@@ -55,6 +55,28 @@ describe('externalFoodProduct nutrition parsing', () => {
       };
       expect(parseProductNutritionPer100g('usda', product).calories).toBe(90);
     });
+
+    it('preserves full USDA vitamins/minerals and honors FDC 4-digit unitName', () => {
+      const product = {
+        dataType: 'Branded',
+        foodNutrients: [
+          { nutrientNumber: '1008', value: 120 },
+          { nutrientNumber: '1093', unitName: 'G', value: 0.25 },
+          { nutrientNumber: '1087', unitName: 'MG', value: 150 },
+          { nutrientNumber: '401', unitName: 'MG', value: 45 },
+          { nutrientNumber: '2000', unitName: 'G', value: -3 },
+        ],
+      };
+
+      const nutrition = parseProductNutritionPer100g('usda', product);
+      expect(nutrition.sodium).toBeCloseTo(0.25, 9);
+      expect(nutrition.sugar).toBeUndefined();
+      expect(microsFromNutrition(nutrition)).toEqual({
+        sodium: 0.25,
+        calcium: 0.15,
+        vitaminC: 0.045,
+      });
+    });
   });
 
   describe('parseProductNutritionPer100g — musclog', () => {
@@ -197,6 +219,46 @@ describe('externalFoodProduct nutrition parsing', () => {
     it('returns all-zero nutrition when no nutriments are available', () => {
       expect(parseProductNutritionPer100g('openfood', {})).toEqual(EMPTY_PRODUCT_NUTRITION);
     });
+
+    it('does not save alcohol_unit "% vol" via effectiveMicrosPer100g', () => {
+      const nutrition = parseProductNutritionPer100g('openfood', {
+        nutriments: {
+          'energy-kcal_100g': 45,
+          alcohol_100g: 5,
+          alcohol_unit: '% vol',
+          calcium_100g: 0.01,
+        },
+      });
+
+      expect(nutrition.alcohol).toBeUndefined();
+      expect(microsFromNutrition(nutrition)).toEqual({ calcium: 0.01 });
+    });
+
+    it('preserves OFF V3 aggregated_set and nutriments_estimated vitamins/minerals on parse and save', () => {
+      const v3Nutrition = parseProductNutritionPer100g('openfood', {
+        nutrition: {
+          aggregated_set: {
+            proteins: { value: 4 },
+            calcium: { value: 0.12 },
+            'vitamin-c': { value_per_100g: 0.025 },
+          },
+        },
+      } as any);
+
+      expect(v3Nutrition.micros).toEqual({ calcium: 0.12, vitaminC: 0.025 });
+      expect(microsFromNutrition(v3Nutrition)).toEqual({ calcium: 0.12, vitaminC: 0.025 });
+
+      const estimatedNutrition = parseProductNutritionPer100g('openfood', {
+        nutriments_estimated: {
+          'energy-kcal_100g': 100,
+          iron_100g: 0.004,
+          'vitamin-d_100g': 0.00001,
+        },
+      } as any);
+
+      expect(estimatedNutrition.micros).toEqual({ iron: 0.004, vitaminD: 0.00001 });
+      expect(microsFromNutrition(estimatedNutrition)).toEqual({ iron: 0.004, vitaminD: 0.00001 });
+    });
   });
 
   describe('mapOpenFoodFactsProduct', () => {
@@ -254,7 +316,7 @@ describe('externalFoodProduct nutrition parsing', () => {
   });
 
   describe('microsFromNutrition', () => {
-    it('keeps stated zeros and drops unknown or non-finite values', () => {
+    it('keeps stated zeros and drops unknown, negative, or non-finite values', () => {
       expect(
         microsFromNutrition({
           sugar: 8,
@@ -264,14 +326,45 @@ describe('externalFoodProduct nutrition parsing', () => {
           potassium: 2,
           magnesium: Number.NaN,
           zinc: 0.5,
+          micros: {
+            calcium: 0.12,
+            vitaminC: -1,
+            sugar: 99,
+          },
         })
       ).toEqual({
+        calcium: 0.12,
         sugar: 8,
         saturatedFat: 0,
         sodium: 0.3,
         alcohol: 0,
         potassium: 2,
         zinc: 0.5,
+      });
+    });
+
+    it('preserves full CNF micronutrients through microsFromNutrition', () => {
+      const nutrition = parseProductNutritionPer100g('cnf', {
+        source: 'cnf',
+        foodCode: 7215,
+        name: 'Apple',
+        groupName: 'Fruits',
+        comment: '',
+        nutrition: {
+          calories: 58,
+          protein: 0.4,
+          carbs: 13.6,
+          fat: 0.2,
+          fiber: 2.8,
+          vitaminC: 0.0046,
+          transFat: 0,
+        },
+        measures: [],
+      });
+
+      expect(microsFromNutrition(nutrition)).toEqual({
+        vitaminC: 0.0046,
+        transFat: 0,
       });
     });
   });

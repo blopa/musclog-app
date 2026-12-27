@@ -178,7 +178,7 @@ describe('FoodMicrosRepair', () => {
     expect((await reload(bare.id)).updatedAt).toBe(CREATED_AT);
   });
 
-  it('changes nothing the second time', async () => {
+  it('changes nothing the second time and skips acquiring a write lock when 0 rows need repair', async () => {
     const food = await createFood(
       'foundation',
       { vitaminC: 97.3 },
@@ -188,7 +188,13 @@ describe('FoodMicrosRepair', () => {
     await FoodMicrosRepair.run();
     const repaired = await microsOf(food.id);
 
-    expect(await FoodMicrosRepair.run()).toBe(0);
+    const writeSpy = jest.spyOn(database, 'write');
+    try {
+      expect(await FoodMicrosRepair.run()).toBe(0);
+      expect(writeSpy).not.toHaveBeenCalled();
+    } finally {
+      writeSpy.mockRestore();
+    }
     expect(await microsOf(food.id)).toEqual(repaired);
   });
 });

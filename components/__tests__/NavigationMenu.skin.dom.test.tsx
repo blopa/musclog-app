@@ -185,6 +185,10 @@ describe('NavigationMenu skin', () => {
     const inactive = long.parentElement as HTMLElement;
     expect(inactive.style.paddingLeft).toBe('0px');
     expect(inactive.style.borderLeftWidth).toBe('0px');
+    const inactiveSlot = inactive.parentElement as HTMLElement;
+    const retro = THEMES['kinetic-retro'];
+    expect(inactiveSlot.style.paddingRight).toBe(`${retro.skin.plateOffset.sm}px`);
+    expect(inactiveSlot.style.paddingBottom).toBe(`${retro.skin.plateOffset.sm}px`);
   });
 
   it('leaves the flat labels at their class size', () => {

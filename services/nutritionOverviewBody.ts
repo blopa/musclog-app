@@ -12,9 +12,10 @@ import type { LockScreenDetail } from '@/utils/notificationPolicy';
 import { nutritionOverviewFigures } from '@/utils/nutritionOverview';
 
 async function readFigures(now: Date) {
-  const [isIntuitive, lockScopes] = await Promise.all([
+  const [isIntuitive, lockScopes, energyUnit] = await Promise.all([
     SettingsService.get(SETTINGS.intuitiveEatingMode),
     SettingsService.get(SETTINGS.appLockScopes),
+    SettingsService.get(SETTINGS.energyUnit),
   ]);
   if (isIntuitive || isAreaLockProtected(lockScopes, 'nutrition')) {
     return null;
@@ -29,13 +30,17 @@ async function readFigures(now: Date) {
   }
 
   const target = (await NutritionTargetService.resolve(goal, now)) ?? goal;
-
-  return nutritionOverviewFigures({
+  const figures = nutritionOverviewFigures({
     consumedCalories: nutrients.calories,
     consumedProtein: nutrients.protein,
     goalCalories: target.totalCalories,
     goalProtein: target.protein,
   });
+  if (!figures) {
+    return null;
+  }
+
+  return { figures, energyUnit };
 }
 
 export async function nutritionOverviewBody(
@@ -48,17 +53,16 @@ export async function nutritionOverviewBody(
   }
 
   try {
-    const figures = await readFigures(now);
-    if (!figures) {
+    const result = await readFigures(now);
+    if (!result) {
       return generic;
     }
 
     const locale = i18n.resolvedLanguage ?? i18n.language;
-    const energyUnit = await SettingsService.get(SETTINGS.energyUnit);
 
-    return i18n.t(`notifications.types.nutritionOverview.${figures.key}`, {
-      calories: formatEnergyWithUnitLabel(figures.calories, energyUnit),
-      protein: formatAppInteger(locale, figures.protein),
+    return i18n.t(`notifications.types.nutritionOverview.${result.figures.key}`, {
+      calories: formatEnergyWithUnitLabel(result.figures.calories, result.energyUnit),
+      protein: formatAppInteger(locale, result.figures.protein),
     });
   } catch (error) {
     handleError(error, 'nutritionOverviewBody', { showSnackbar: false });

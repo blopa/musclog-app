@@ -80,7 +80,7 @@ export default function ProgressScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
   const router = useRouter();
-  const { units, chartTooltipPosition, showDietBalance, trackingFocus } = useSettings();
+  const { units, chartTooltipPosition } = useSettings();
   const {
     data,
     allAggregationData,
@@ -220,8 +220,6 @@ export default function ProgressScreen() {
             setAdvancedSettingsVisible={setAdvancedSettingsVisible}
             showMenu={showMenu}
             setShowMenu={setShowMenu}
-            showDietBalance={showDietBalance}
-            trackingFocus={trackingFocus}
             t={t}
             theme={theme}
             units={units}
@@ -250,8 +248,6 @@ function ProgressScreenContent({
   setAdvancedSettingsVisible,
   showMenu,
   setShowMenu,
-  showDietBalance,
-  trackingFocus,
   t,
   theme,
   units,
@@ -328,11 +324,7 @@ function ProgressScreenContent({
                       weightHistory={data?.weightTrendHistory || []}
                       units={units}
                     />
-                    {showDietBalance && tracksNutrition(trackingFocus) ? (
-                      <View style={{ marginBottom: 16 }}>
-                        <DietBalanceCard />
-                      </View>
-                    ) : null}
+                    <DietBalanceCard />
                   </IntakeChart>
 
                   <UnlessLocked area="workout">

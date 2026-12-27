@@ -8,7 +8,8 @@ import {
 } from '@google/genai';
 import type { ChatCompletionMessageParam } from 'openai/resources';
 
-import { getAiModelList } from '@/utils/aiModelList';
+import { loadStoredAiModelList } from '@/services/aiModelList';
+import { resolveAiModel } from '@/utils/aiModelList';
 
 import type { AiEffort } from './aiEffort';
 import { AiInvalidKeyError } from './aiErrors';
@@ -72,7 +73,8 @@ export const configureBasicGenAI = async (
   systemParts?: Part[]
 ) => {
   const genAI = await getGenerativeAI({ apiKey, httpOptions });
-  const modelName = model || getAiModelList().gemini.default;
+  await loadStoredAiModelList();
+  const modelName = model?.trim() || resolveAiModel('gemini', model);
 
   const buildConfig = (abortSignal?: AbortSignal) => ({
     safetySettings,

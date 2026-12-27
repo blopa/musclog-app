@@ -1,3 +1,4 @@
+import { WIDGET_ACTIONS, type WidgetAction } from '@/constants/widgetDeepLinks';
 import { isOnboardingCompleted } from '@/utils/onboardingService';
 import { OPEN_LINK_ROUTES, parseOpenLink } from '@/utils/openLink';
 import { setPendingOpenLink } from '@/utils/openLinkInbox';
@@ -14,22 +15,13 @@ import { setPendingOpenLink } from '@/utils/openLinkInbox';
 // - open links (`https://musclog.app/open#workout=...`, utils/openLink.ts): the payload is stashed
 //   for the screen that owns it and the route is that screen.
 
-const VALID_ACTIONS = [
-  'open-camera',
-  'open-nutrition',
-  'open-cycle',
-  'open-home',
-  'open-add-food',
-] as const;
-type ValidAction = (typeof VALID_ACTIONS)[number];
-
-function isValidAction(action: string | null): action is ValidAction {
-  if (!action) {
-    return false;
-  }
-
-  return VALID_ACTIONS.includes(action as ValidAction);
-}
+const ACTION_ROUTES: Record<WidgetAction, () => string> = {
+  [WIDGET_ACTIONS.SmartCamera]: () => '/app/camera',
+  [WIDGET_ACTIONS.Nutrition]: () => '/app/nutrition/food',
+  [WIDGET_ACTIONS.Cycle]: () => '/app/cycle',
+  [WIDGET_ACTIONS.LogFood]: () => `/app/nutrition/food?open=addFood&openKey=${Date.now()}`,
+  [WIDGET_ACTIONS.ActivityHeatmap]: () => '/app',
+};
 
 export const redirectSystemPath = async ({ path, initial }: { path: string; initial: boolean }) => {
   try {
@@ -48,7 +40,7 @@ export const redirectSystemPath = async ({ path, initial }: { path: string; init
       const url = new URL(fullUrl);
       const action = url.searchParams.get('action');
 
-      if (!isValidAction(action)) {
+      if (!action || !Object.hasOwn(ACTION_ROUTES, action)) {
         console.warn(`[redirectSystemPath] Ignoring invalid deep link action: ${action}`);
         return path;
       }
@@ -58,25 +50,7 @@ export const redirectSystemPath = async ({ path, initial }: { path: string; init
         return null;
       }
 
-      if (action === 'open-camera') {
-        return '/app/camera';
-      }
-
-      if (action === 'open-nutrition') {
-        return '/app/nutrition/food';
-      }
-
-      if (action === 'open-cycle') {
-        return '/app/cycle';
-      }
-
-      if (action === 'open-add-food') {
-        return `/app/nutrition/food?open=addFood&openKey=${Date.now()}`;
-      }
-
-      if (action === 'open-home') {
-        return '/app';
-      }
+      return ACTION_ROUTES[action as WidgetAction]();
     }
   } catch {}
 

@@ -65,12 +65,13 @@ describe('plated stat-strip readouts', () => {
   it('draws every plated cell as a PlatedStatTile, pressable or not', () => {
     expect(statStrip).toMatch(/function PlatedStatTiles[\s\S]*?<PlatedStatTile\b/);
     expect(statStrip).toContain('onPress={item.onPress}');
-    expect(statStrip).not.toContain('SkinSurface');
+    expect(statStrip).not.toContain('<SkinSurface');
   });
 
   it('keeps flat cells level with a raised, pressable neighbour', () => {
-    expect(statStrip).toContain('items.some((item) => item.onPress) ? skin.plateOffset.sm : 0');
-    expect(statStrip).toContain('paddingBottom: item.onPress ? 0 : raisedRoom');
+    expect(statStrip).toContain('items.some((item) => item.onPress)');
+    expect(statStrip).toContain('<PlateSlot');
+    expect(statStrip).toContain("reserve={hasPressable && !item.onPress ? 'sm' : 'none'}");
   });
 
   it('has no separate readout branch or filled flag', () => {

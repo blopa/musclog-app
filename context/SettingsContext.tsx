@@ -5,6 +5,8 @@ import { type AiProviderKind } from '@/constants/ai';
 import { type HomeActionKey, parseHomeActions } from '@/constants/homeActions';
 import { isStaticExport } from '@/constants/platform';
 import {
+  ENCRYPTED_SETTING_NAMES,
+  type EncryptedSettingName,
   readFoodWeightUnits,
   readSetting,
   readSettings,
@@ -18,28 +20,18 @@ import {
   BLE_GENERATE_CHART_PAYLOAD_SETTING_TYPE,
   CHART_TOOLTIP_POSITION_SETTING_TYPE,
   type ChartTooltipPosition,
-  CLAUDE_API_KEY_SETTING_TYPE,
   CONNECT_HEALTH_DATA_SETTING_TYPE,
   CONVERSATION_CONTEXT,
   DAILY_NUTRITION_INSIGHTS_SETTING_TYPE,
   DISABLE_MINIMUM_CALORIES_SETTING_TYPE,
   ENABLE_FASTED_DAY_SETTING_TYPE,
-  ENABLE_GOOGLE_GEMINI_SETTING_TYPE,
-  ENABLE_LOCAL_LLM_SETTING_TYPE,
-  ENABLE_OPENAI_SETTING_TYPE,
   FOOD_SEARCH_SOURCE_SETTING_TYPE,
-  GOOGLE_GEMINI_API_KEY_SETTING_TYPE,
-  GOOGLE_GEMINI_MODEL_SETTING_TYPE,
   HOME_ACTIONS_SETTING_TYPE,
   HOME_SUMMARY_CARD_SETTING_TYPE,
   type HomeSummaryCard,
   INCLUDE_FIBER_IN_CARBS_SETTING_TYPE,
   INTUITIVE_EATING_MODE_SETTING_TYPE,
   LANGUAGE_SETTING_TYPE,
-  LOCAL_LLM_API_KEY_SETTING_TYPE,
-  LOCAL_LLM_BASE_URL_SETTING_TYPE,
-  LOCAL_LLM_HEADERS_SETTING_TYPE,
-  LOCAL_LLM_MODEL_SETTING_TYPE,
   MAX_AI_MEMORIES_SETTING_TYPE,
   NAV_SLOT_1_SETTING_TYPE,
   NAV_SLOT_2_SETTING_TYPE,
@@ -56,8 +48,6 @@ import {
   NUTRITION_DISPLAY_SETTING_TYPE,
   NUTRITION_LOG_HISTORY_DAYS_SETTING_TYPE,
   type NutritionLogHistoryDays,
-  OPENAI_API_KEY_SETTING_TYPE,
-  OPENAI_MODEL_SETTING_TYPE,
   PROGRESSION_MODE_SETTING_TYPE,
   type ProgressionMode,
   READ_HEALTH_DATA_SETTING_TYPE,
@@ -89,12 +79,12 @@ import { database } from '@/database';
 import { isDbReady, waitForDbReady } from '@/database/dbReady';
 import Setting from '@/database/models/Setting';
 import { SettingsService } from '@/database/services/SettingsService';
-import { useAiModelList } from '@/hooks/useAiModelList';
 import { useOnDeviceStatus } from '@/hooks/useOnDeviceStatus';
 import { DEFAULT_LANG } from '@/lang/lang';
+import { useAiModelList } from '@/services/aiModelList';
 import { getInstallLook } from '@/services/installTheme';
 import { refreshOnDeviceStatus } from '@/services/localModels/onDeviceStatusStore';
-import { resolveClaudeModel, resolveGeminiModel, resolveOpenAiModel } from '@/utils/aiModels';
+import { resolveAiModel } from '@/utils/aiModelList';
 import { parseAiProviderOrder, usableProvidersInOrder } from '@/utils/aiProviderOrder';
 import { setHapticFeedbackEnabled } from '@/utils/feedbackHaptics';
 import { effectiveUseMusclogGateway } from '@/utils/musclogGatewayAvailability';
@@ -208,19 +198,19 @@ function deriveStateFromMap(map: Map<string, string>): SettingsState {
     readHealthData: getBoolean(map, READ_HEALTH_DATA_SETTING_TYPE),
     writeHealthData: getBoolean(map, WRITE_HEALTH_DATA_SETTING_TYPE),
     anonymousBugReport: getBoolean(map, ANONYMOUS_BUG_REPORT_SETTING_TYPE, true),
-    googleGeminiApiKey: getString(map, GOOGLE_GEMINI_API_KEY_SETTING_TYPE),
-    googleGeminiModel: getString(map, GOOGLE_GEMINI_MODEL_SETTING_TYPE),
-    openAiApiKey: getString(map, OPENAI_API_KEY_SETTING_TYPE),
-    openAiModel: getString(map, OPENAI_MODEL_SETTING_TYPE),
-    claudeApiKey: getString(map, CLAUDE_API_KEY_SETTING_TYPE),
+    googleGeminiApiKey: readSetting(map, SETTINGS.googleGeminiApiKey),
+    googleGeminiModel: readSetting(map, SETTINGS.googleGeminiModel),
+    openAiApiKey: readSetting(map, SETTINGS.openAiApiKey),
+    openAiModel: readSetting(map, SETTINGS.openAiModel),
+    claudeApiKey: readSetting(map, SETTINGS.claudeApiKey),
     claudeModel: readSetting(map, SETTINGS.claudeModel),
-    localLlmApiKey: getString(map, LOCAL_LLM_API_KEY_SETTING_TYPE),
-    localLlmHeaders: getString(map, LOCAL_LLM_HEADERS_SETTING_TYPE),
-    localLlmModel: getString(map, LOCAL_LLM_MODEL_SETTING_TYPE, 'llama3'),
-    localLlmBaseUrl: getString(map, LOCAL_LLM_BASE_URL_SETTING_TYPE, 'http://localhost:11434/v1'),
-    enableGoogleGemini: getBoolean(map, ENABLE_GOOGLE_GEMINI_SETTING_TYPE, true),
-    enableOpenAi: getBoolean(map, ENABLE_OPENAI_SETTING_TYPE, true),
-    enableLocalLlm: getBoolean(map, ENABLE_LOCAL_LLM_SETTING_TYPE, false),
+    localLlmApiKey: readSetting(map, SETTINGS.localLlmApiKey),
+    localLlmHeaders: readSetting(map, SETTINGS.localLlmHeaders),
+    localLlmModel: readSetting(map, SETTINGS.localLlmModel),
+    localLlmBaseUrl: readSetting(map, SETTINGS.localLlmBaseUrl),
+    enableGoogleGemini: readSetting(map, SETTINGS.enableGoogleGemini),
+    enableOpenAi: readSetting(map, SETTINGS.enableOpenAi),
+    enableLocalLlm: readSetting(map, SETTINGS.enableLocalLlm),
     dailyNutritionInsights: getBoolean(map, DAILY_NUTRITION_INSIGHTS_SETTING_TYPE, false),
     workoutInsights: getBoolean(map, WORKOUT_INSIGHTS_SETTING_TYPE),
     notifications: getBoolean(map, NOTIFICATIONS_SETTING_TYPE, true),
@@ -283,6 +273,12 @@ export type SettingsContextType = Omit<SettingsState, 'homeActionsRaw' | 'appLoc
   appLockScopesPending: boolean;
 };
 
+type DecryptedSecrets = Record<EncryptedSettingName, string>;
+
+const EMPTY_DECRYPTED_SECRETS = Object.fromEntries(
+  ENCRYPTED_SETTING_NAMES.map((name) => [name, ''])
+) as DecryptedSecrets;
+
 const SettingsContext = createContext<SettingsContextType | undefined>(undefined);
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
@@ -293,13 +289,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   }));
   const [lockScopesUnknownAtMount] = useState(() => getSettingsMirror() === null && isDbReady());
   const [canReadSettingsDb, setCanReadSettingsDb] = useState(false);
-  const [decryptedApiKeys, setDecryptedApiKeys] = useState({
-    googleGeminiApiKey: '',
-    openAiApiKey: '',
-    claudeApiKey: '',
-    localLlmApiKey: '',
-    localLlmHeaders: '',
-  });
+  const [decryptedApiKeys, setDecryptedApiKeys] =
+    useState<DecryptedSecrets>(EMPTY_DECRYPTED_SECRETS);
 
   useEffect(() => {
     if (isStaticExport) {
@@ -351,28 +342,22 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  const encryptedRawSignature = JSON.stringify(ENCRYPTED_SETTING_NAMES.map((name) => state[name]));
+
   useEffect(() => {
     if (state.isLoading || !canReadSettingsDb) {
       return;
     }
 
     let cancelled = false;
-    Promise.all([
-      SettingsService.getGoogleGeminiApiKey(),
-      SettingsService.getOpenAiApiKey(),
-      SettingsService.getClaudeApiKey(),
-      SettingsService.getLocalLlmApiKey(),
-      SettingsService.getLocalLlmHeaders(),
-    ])
-      .then(([gemini, openAi, claude, localLlm, localLlmHeaders]) => {
+    Promise.all(
+      ENCRYPTED_SETTING_NAMES.map(
+        async (name) => [name, await SettingsService.get(SETTINGS[name])] as const
+      )
+    )
+      .then((entries) => {
         if (!cancelled) {
-          setDecryptedApiKeys({
-            googleGeminiApiKey: gemini,
-            openAiApiKey: openAi,
-            claudeApiKey: claude,
-            localLlmApiKey: localLlm,
-            localLlmHeaders,
-          });
+          setDecryptedApiKeys(Object.fromEntries(entries) as DecryptedSecrets);
         }
       })
       .catch(() => {});
@@ -380,15 +365,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [
-    state.googleGeminiApiKey,
-    state.openAiApiKey,
-    state.claudeApiKey,
-    state.localLlmApiKey,
-    state.localLlmHeaders,
-    state.isLoading,
-    canReadSettingsDb,
-  ]);
+  }, [encryptedRawSignature, state.isLoading, canReadSettingsDb]);
 
   const hostedOn = isPremiumUiEnabled() && state.useHostedAi;
 
@@ -463,14 +440,10 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
     return {
       ...publicState,
-      googleGeminiApiKey: decryptedApiKeys.googleGeminiApiKey,
-      openAiApiKey: decryptedApiKeys.openAiApiKey,
-      claudeApiKey: decryptedApiKeys.claudeApiKey,
-      localLlmApiKey: decryptedApiKeys.localLlmApiKey,
-      localLlmHeaders: decryptedApiKeys.localLlmHeaders,
-      googleGeminiModel: resolveGeminiModel(state.googleGeminiModel, aiModelList),
-      openAiModel: resolveOpenAiModel(state.openAiModel, aiModelList),
-      claudeModel: resolveClaudeModel(state.claudeModel, aiModelList),
+      ...decryptedApiKeys,
+      googleGeminiModel: resolveAiModel('gemini', state.googleGeminiModel, aiModelList),
+      openAiModel: resolveAiModel('openai', state.openAiModel, aiModelList),
+      claudeModel: resolveAiModel('claude', state.claudeModel, aiModelList),
       homeActions,
       appLockScopes,
       appLockScopesPending,

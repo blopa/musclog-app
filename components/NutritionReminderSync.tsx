@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform } from 'react-native';
 
@@ -14,6 +14,7 @@ export function NutritionReminderSync() {
   const { isLoading, intuitiveEatingMode, appLockScopes, energyUnit } = useSettings();
   const { i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
+  const hasMountedRef = useRef(false);
 
   useEffect(() => {
     if (Platform.OS === 'web' || isLoading) {
@@ -32,7 +33,11 @@ export function NutritionReminderSync() {
     };
 
     const unsubscribe = widgetEvents.onNutritionWidgetUpdate(replan);
-    replan();
+    if (hasMountedRef.current) {
+      replan();
+    } else {
+      hasMountedRef.current = true;
+    }
 
     return () => {
       clearTimeout(timer);

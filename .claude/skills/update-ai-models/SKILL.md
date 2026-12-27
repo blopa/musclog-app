@@ -20,7 +20,7 @@ stale and shipped models that were already shut down). This skill brings them cu
 The app also downloads a published copy of these lists (`https://musclog.app/data/ai-models/v1.json`, about once
 a day while a Gemini, OpenAI or Claude key is saved and the "Update the AI model list automatically" setting is on).
 A downloaded list is used only while its revision is higher than the one shipped in the app, so an app update
-with newer lists replaces it. `utils/aiModels.ts` maps any stored model that is not in the list in use to the
+with newer lists replaces it. `utils/aiModelList.ts` maps any stored model that is not in the list in use to the
 provider's default **at use time**; `AiService.getAiConfig` does not write that replacement back, so the stored
 choice returns if a list containing that model loads later. So:
 
@@ -82,7 +82,7 @@ the gateway default if it is part of the published file):
 1. Raise `AI_MODEL_LIST_REVISION` in `constants/ai.ts` to a new value of the form `YYYYMMDDNN` (for example
    `2026122701`: date, then a two-digit counter for the day). The generator refuses changed lists whose revision
    was not raised, and an installed app ignores a list whose revision is not higher than its own.
-2. Run `npm run generate-ai-resources`, which writes `public/data/ai-models/v1.json` (`utils/aiModelListResource.ts`).
+2. Run `npm run generate-ai-resources`, which writes `public/data/ai-models/v1.json` (`utils/aiModelList.ts`).
    Never hand-edit that file.
 3. Commit `public/data/ai-models/v1.json` with the constants change. The website deploy is what makes it live.
 
@@ -143,9 +143,9 @@ the default the same way as the lists:
 Run (never `npm run lint:all`, it stages files and dirties the tree):
 
 ```bash
-npx jest --selectProjects node --runTestsByPath utils/__tests__/aiModels.test.ts utils/__tests__/geminiGenerationConfig.test.ts services/__tests__/AiService.test.ts utils/__tests__/llmRetry.test.ts utils/__tests__/claude.test.ts utils/__tests__/coachAIClaude.test.ts
+npx jest --selectProjects node --runTestsByPath utils/__tests__/aiModelList.test.ts utils/__tests__/geminiGenerationConfig.test.ts services/__tests__/AiService.test.ts utils/__tests__/llmRetry.test.ts utils/__tests__/claude.test.ts utils/__tests__/coachAIClaude.test.ts
 npx tsc --noEmit -p .
-npx eslint constants/ai.ts constants/gateway.ts utils/aiModels.ts utils/gemini.ts utils/claude.ts services/AiService.ts
+npx eslint constants/ai.ts constants/gateway.ts utils/aiModelList.ts utils/gemini.ts utils/claude.ts services/AiService.ts
 npx prettier --check constants/ai.ts constants/gateway.ts utils/gemini.ts utils/__tests__/geminiGenerationConfig.test.ts
 ```
 

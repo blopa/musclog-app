@@ -52,10 +52,10 @@ sources:
   - utils/barcodeScanner.android.ts
   - utils/barcodeScanner.ios.ts
   - components/camera/CameraModeButton.tsx
+  - components/camera/CameraPhotoContext.tsx
   - components/camera/PhotoChoiceSheet.tsx
   - components/camera/ReadAsMealNotice.tsx
   - components/camera/usePhotoRouting.ts
-  - components/camera/PhotoRoutingSheet.tsx
   - components/camera/CameraErrorNotice.tsx
   - utils/imageCodes.ts
 tests:

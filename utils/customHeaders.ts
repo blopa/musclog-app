@@ -88,25 +88,29 @@ export function parseCustomHeaders(stored: string): CustomHeader[] {
   const names = new Set<string>();
 
   return parsed.filter((entry): entry is CustomHeader => {
-    const isHeader =
-      isRecord(entry) &&
-      typeof entry.name === 'string' &&
-      typeof entry.value === 'string' &&
-      problemOf({ name: entry.name, value: entry.value }, names) === null;
-
-    if (isHeader) {
-      names.add((entry as CustomHeader).name.toLowerCase());
+    if (!isRecord(entry) || typeof entry.name !== 'string' || typeof entry.value !== 'string') {
+      return false;
     }
 
-    return isHeader;
+    if (problemOf({ name: entry.name, value: entry.value }, names) !== null) {
+      return false;
+    }
+
+    names.add(entry.name.toLowerCase());
+    return true;
   });
 }
 
+/**
+ * Wraps `baseFetch` (defaulting to global `fetch`) to apply custom headers on every request,
+ * or returns `baseFetch` unchanged when no headers are configured.
+ */
 export function customHeadersFetch(
-  headers: readonly CustomHeader[] | undefined
+  headers: readonly CustomHeader[] | undefined,
+  baseFetch?: typeof fetch
 ): typeof fetch | undefined {
   if (!headers?.length) {
-    return undefined;
+    return baseFetch;
   }
 
   return (url, init) => {
@@ -115,6 +119,6 @@ export function customHeadersFetch(
       merged.set(name, value);
     }
 
-    return fetch(url, { ...init, headers: merged });
+    return (baseFetch ?? fetch)(url, { ...init, headers: merged });
   };
 }

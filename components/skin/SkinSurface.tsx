@@ -20,7 +20,7 @@ import { FlexRules } from '@/components/skin/FlexRules';
 import { RestoredInkContext } from '@/context/RestoredInkContext';
 import { SurfaceColorProvider } from '@/context/SurfaceColorContext';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated, type PlatedSkin, type PlateSize, type ToneName } from '@/utils/skin';
+import { isPlated, type PlatedSkin, type PlateSize, type Skin, type ToneName } from '@/utils/skin';
 import { buildSlab } from '@/utils/slabPath';
 
 type SurfaceSize = { width: number; height: number };
@@ -29,6 +29,7 @@ export type SkinSurfaceProps = {
   tone?: ToneName;
   plateTone?: ToneName;
   plate?: PlateSize | 'none';
+  reservePlate?: PlateSize;
   outline?: 'regular' | 'strong' | 'none';
   outlineColor?: string;
   tier?: 'rect' | 'slab';
@@ -61,6 +62,7 @@ function PlatedSurface({
   tone: toneName = 'dark',
   plateTone,
   plate = 'md',
+  reservePlate,
   outline = 'regular',
   outlineColor,
   tier = 'rect',
@@ -80,6 +82,7 @@ function PlatedSurface({
 }: PlatedSurfaceProps) {
   const tone = skin.tones[toneName];
   const offset = plate === 'none' ? 0 : skin.plateOffset[plate];
+  const reservedOffset = plate === 'none' && reservePlate ? skin.plateOffset[reservePlate] : offset;
   const outlineWidth = outline === 'none' ? 0 : skin.outline[outline];
   const plateFill = plateTone ? skin.tones[plateTone].fill : tone.plate;
   const travel = offset * skin.pressTravel;
@@ -127,7 +130,7 @@ function PlatedSurface({
     <FlexRules mode={constrainContent ? 'compatibility' : 'strict'}>
       <View
         className={className}
-        style={[{ paddingBottom: offset, paddingRight: offset }, style]}
+        style={[{ paddingBottom: reservedOffset, paddingRight: reservedOffset }, style]}
         testID={testID}
       >
         {offset > 0 && !drawn ? (
@@ -229,4 +232,37 @@ export function SkinSurface(props: SkinSurfaceProps) {
   }
 
   return <PlatedSurface {...props} skin={skin} />;
+}
+
+export function plateReserveStyle(skin: Skin, plate: PlateSize | 'none'): ViewStyle | undefined {
+  if (!isPlated(skin) || plate === 'none') {
+    return undefined;
+  }
+
+  const offset = skin.plateOffset[plate];
+
+  return { paddingBottom: offset, paddingRight: offset };
+}
+
+export function PlateSlot({
+  reserve = 'none',
+  className,
+  style,
+  testID,
+  children,
+}: {
+  reserve?: PlateSize | 'none';
+  className?: string;
+  style?: StyleProp<ViewStyle>;
+  testID?: string;
+  children: ReactNode;
+}) {
+  const { skin } = useTheme();
+  const reserved = plateReserveStyle(skin, reserve);
+
+  return (
+    <View className={className} style={[reserved, style]} testID={testID}>
+      {children}
+    </View>
+  );
 }

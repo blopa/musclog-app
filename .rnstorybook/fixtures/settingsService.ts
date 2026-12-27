@@ -2,7 +2,11 @@ import { Observable } from 'rxjs';
 
 import type { CustomCoachPersona } from '@/constants/coachPersonas';
 import { type HomeActionKey, MAX_HOME_ACTIONS } from '@/constants/homeActions';
-import { type SettingDefinition, SETTINGS } from '@/constants/settingDefinitions';
+import {
+  type SettingDefinition,
+  SETTINGS,
+  type SettingWriteEntry,
+} from '@/constants/settingDefinitions';
 import {
   DUMP_LLM_REQUESTS_SETTING_TYPE,
   LAST_HOME_WATER_PROMPT_ANSWERED_DAY_SETTING_TYPE,
@@ -67,6 +71,7 @@ const methods = {
       return subscribePreviewSettings(() => observer.next(current(setting)));
     }),
   set,
+  setSettings: async (entries: readonly SettingWriteEntry[]) => setSettingValues(entries),
   update,
   setSettingValues,
   updateSettingValues: async (

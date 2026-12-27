@@ -7,6 +7,7 @@ import { NutritionTargetService } from '@/database/services/NutritionTargetServi
 import { SettingsService } from '@/database/services/SettingsService';
 import { settingsGetMock } from '@/database/services/__tests__/settingsGetMock';
 import { NutritionNotificationService } from '@/services/NutritionNotificationService';
+import { localDayStartMs } from '@/utils/calendarDate';
 import { parseComebackState } from '@/utils/comeback/comebackState';
 import { DEFAULT_NOTIFICATION_PREFERENCES } from '@/utils/notificationPolicy';
 import { weeklyReviewPeriod } from '@/utils/weeklyReviewPeriod';
@@ -506,6 +507,147 @@ describe('NutritionNotificationService', () => {
       await NutritionNotificationService.scheduleNutritionOverview();
 
       expect(bodyByDay().every(({ body }) => body === GENERIC_BODY)).toBe(true);
+    });
+
+    it('uses deterministic per-day identifiers and avoids cancelling or rescheduling when unchanged', async () => {
+      await NutritionNotificationService.scheduleNutritionOverview();
+
+      const scheduledFromFirstRun = overviewCalls().map(([req]) => ({
+        identifier: req.identifier,
+        content: req.content,
+        trigger: req.trigger,
+      }));
+      expect(scheduledFromFirstRun.length).toBeGreaterThan(1);
+      for (const item of scheduledFromFirstRun) {
+        const triggerDate = (item.trigger as { date: Date }).date;
+        expect(item.identifier).toBe(`nutrition-overview-${localDayStartMs(triggerDate)}`);
+        expect(item.content.data?.triggerAt).toBe(triggerDate.getTime());
+      }
+
+      mockNotifications.scheduleNotificationAsync.mockClear();
+      mockNotifications.cancelScheduledNotificationAsync.mockClear();
+      mockNotifications.getAllScheduledNotificationsAsync.mockResolvedValue(
+        scheduledFromFirstRun as any
+      );
+
+      await NutritionNotificationService.scheduleNutritionOverview();
+
+      expect(mockNotifications.cancelScheduledNotificationAsync).not.toHaveBeenCalled();
+      expect(mockNotifications.scheduleNotificationAsync).not.toHaveBeenCalled();
+    });
+
+    it('keeps iOS timeInterval-serialized overview notifications when data.triggerAt and copy match', async () => {
+      await NutritionNotificationService.scheduleNutritionOverview();
+
+      const iosSerialized = overviewCalls().map(([req]) => ({
+        identifier: req.identifier,
+        content: req.content,
+        trigger: { type: 'timeInterval', seconds: 3600, repeats: false },
+      }));
+
+      mockNotifications.scheduleNotificationAsync.mockClear();
+      mockNotifications.cancelScheduledNotificationAsync.mockClear();
+      mockNotifications.getAllScheduledNotificationsAsync.mockResolvedValue(iosSerialized as any);
+
+      await NutritionNotificationService.scheduleNutritionOverview();
+
+      expect(mockNotifications.cancelScheduledNotificationAsync).not.toHaveBeenCalled();
+      expect(mockNotifications.scheduleNotificationAsync).not.toHaveBeenCalled();
+    });
+
+    it('cancels and reschedules only today when only today’s body changes', async () => {
+      await NutritionNotificationService.scheduleNutritionOverview();
+
+      const scheduledFromFirstRun = overviewCalls().map(([req]) => ({
+        identifier: req.identifier,
+        content: req.content,
+        trigger: req.trigger,
+      }));
+      const todayId = `nutrition-overview-${localDayStartMs(now)}`;
+
+      mockNotifications.scheduleNotificationAsync.mockClear();
+      mockNotifications.cancelScheduledNotificationAsync.mockClear();
+      mockNotifications.getAllScheduledNotificationsAsync.mockResolvedValue(
+        scheduledFromFirstRun as any
+      );
+      jest.mocked(NutritionService.getDailyNutrients).mockResolvedValue({
+        calories: 1800,
+        protein: 100,
+      } as any);
+
+      await NutritionNotificationService.scheduleNutritionOverview();
+
+      expect(mockNotifications.cancelScheduledNotificationAsync).toHaveBeenCalledTimes(1);
+      expect(mockNotifications.cancelScheduledNotificationAsync).toHaveBeenCalledWith(todayId);
+      expect(mockNotifications.scheduleNotificationAsync).toHaveBeenCalledTimes(1);
+      expect(mockNotifications.scheduleNotificationAsync.mock.calls[0][0].identifier).toBe(todayId);
+      expect(mockNotifications.scheduleNotificationAsync.mock.calls[0][0].content.body).toContain(
+        '200'
+      );
+    });
+
+    it('cancels only stale reminders and skips nutrition queries after today’s trigger time has passed', async () => {
+      const lateNight = new Date(2026, 9, 12, 22, 0, 0);
+      jest.setSystemTime(lateNight);
+
+      await NutritionNotificationService.scheduleNutritionOverview();
+      expect(NutritionService.getDailyNutrients).not.toHaveBeenCalled();
+
+      const futureScheduled = overviewCalls().map(([req]) => ({
+        identifier: req.identifier,
+        content: req.content,
+        trigger: req.trigger,
+      }));
+      const staleTodayId = `nutrition-overview-${localDayStartMs(lateNight)}`;
+
+      mockNotifications.scheduleNotificationAsync.mockClear();
+      mockNotifications.cancelScheduledNotificationAsync.mockClear();
+      mockNotifications.getAllScheduledNotificationsAsync.mockResolvedValue([
+        {
+          identifier: staleTodayId,
+          content: {
+            title: 'notifications.types.nutritionOverview.title',
+            body: GENERIC_BODY,
+            data: { type: 'nutrition-overview' },
+          },
+          trigger: { type: 'date', date: new Date(2026, 9, 12, 21, 0, 0) },
+        },
+        ...futureScheduled,
+      ] as any);
+
+      await NutritionNotificationService.scheduleNutritionOverview();
+
+      expect(NutritionService.getDailyNutrients).not.toHaveBeenCalled();
+      expect(mockNotifications.cancelScheduledNotificationAsync).toHaveBeenCalledTimes(1);
+      expect(mockNotifications.cancelScheduledNotificationAsync).toHaveBeenCalledWith(staleTodayId);
+      expect(mockNotifications.scheduleNotificationAsync).not.toHaveBeenCalled();
+    });
+
+    it('skips cancelling when disabled or backed off and nothing is scheduled', async () => {
+      mockSettingsService.getNotificationsNutritionOverview.mockResolvedValue(false);
+      mockNotifications.getAllScheduledNotificationsAsync.mockResolvedValue([
+        { identifier: 'weekly-review-1', content: { data: { type: 'weekly-review' } } },
+      ] as any);
+
+      await NutritionNotificationService.scheduleNutritionOverview();
+
+      expect(mockNotifications.cancelScheduledNotificationAsync).not.toHaveBeenCalled();
+      expect(mockNotifications.scheduleNotificationAsync).not.toHaveBeenCalled();
+    });
+
+    it('cancels only nutrition-overview reminders when backed off and some are scheduled', async () => {
+      mockNotifications.getAllScheduledNotificationsAsync.mockResolvedValue([
+        { identifier: 'nutrition-overview-1', content: { data: { type: 'nutrition-overview' } } },
+        { identifier: 'weekly-review-1', content: { data: { type: 'weekly-review' } } },
+      ] as any);
+
+      await NutritionNotificationService.scheduleNutritionOverview({ backOff: true });
+
+      expect(mockNotifications.cancelScheduledNotificationAsync).toHaveBeenCalledTimes(1);
+      expect(mockNotifications.cancelScheduledNotificationAsync).toHaveBeenCalledWith(
+        'nutrition-overview-1'
+      );
+      expect(mockNotifications.scheduleNotificationAsync).not.toHaveBeenCalled();
     });
   });
 });

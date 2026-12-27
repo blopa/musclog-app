@@ -36,10 +36,25 @@ import { createWidgetRefreshQueue } from './widgetRefreshQueue';
 import {
   buildNutritionWidgetSnapshot,
   CAMERA_WIDGET_URL,
+  type CameraPlatedLayers,
   expiredWidgetSnapshot,
   LOG_FOOD_WIDGET_URL,
+  type PlatedTileLayers,
   widgetPalette,
 } from './widgetSnapshot';
+
+function reportRefreshError(error: unknown) {
+  handleError(error, 'widgets.refresh', { showSnackbar: false });
+}
+
+function toPlatedTileLayers({
+  plateEdge,
+  plate,
+  edge,
+  face,
+}: CameraPlatedLayers): PlatedTileLayers {
+  return { plateEdge, plate, edge, face };
+}
 
 const UNREADABLE_CYCLE_INPUTS: CycleWidgetInputs = { lockScopes: ['app'], elapsedDay: null };
 
@@ -107,9 +122,6 @@ export function WidgetSync() {
     }
 
     const palette = widgetPalette(theme.colors, theme.skin);
-    const report = (error: unknown) => {
-      handleError(error, 'widgets.refresh', { showSnackbar: false });
-    };
 
     const nutritionQueue = createWidgetRefreshQueue(
       async () => {
@@ -136,7 +148,7 @@ export function WidgetSync() {
         };
       },
       ({ date, snapshot }) => publishDaily(NutritionWidget, date, snapshot, expiredWidgetSnapshot),
-      report
+      reportRefreshError
     );
 
     const cycleQueue = createWidgetRefreshQueue(
@@ -153,7 +165,7 @@ export function WidgetSync() {
         };
       },
       ({ date, snapshot }) => publishDaily(CycleWidget, date, snapshot, expiredCycleWidgetSnapshot),
-      report
+      reportRefreshError
     );
 
     const activityQueue = createWidgetRefreshQueue(
@@ -172,34 +184,10 @@ export function WidgetSync() {
       },
       ({ date, snapshot }) =>
         publishDaily(ActivityHeatmapWidget, date, snapshot, expiredActivityWidgetSnapshot),
-      report
+      reportRefreshError
     );
 
-    const cameraQueue = createWidgetRefreshQueue(
-      sharedCameraImage,
-      (artwork) =>
-        SmartCameraWidget.updateSnapshot({
-          label: t('widgets.smartCamera'),
-          palette,
-          ...artwork,
-          url: CAMERA_WIDGET_URL,
-        }),
-      report
-    );
-
-    const logFoodQueue = createWidgetRefreshQueue(
-      sharedCameraImage,
-      ({ layers }) =>
-        LogFoodWidget.updateSnapshot({
-          label: t('widgets.logFood'),
-          palette,
-          ...(layers ? { layers } : {}),
-          url: LOG_FOOD_WIDGET_URL,
-        }),
-      report
-    );
-
-    const queues = [nutritionQueue, cycleQueue, activityQueue, cameraQueue, logFoodQueue];
+    const queues = [nutritionQueue, cycleQueue, activityQueue];
     const refresh = () => {
       queues.forEach((queue) => void queue.refresh());
     };
@@ -234,6 +222,46 @@ export function WidgetSync() {
       subscription.remove();
     };
   }, [isLoading, locale, t, theme, today, appLockScopes, energyUnit, intake.isHidden]);
+
+  useEffect(() => {
+    if (isLoading) {
+      return;
+    }
+
+    const palette = widgetPalette(theme.colors, theme.skin);
+    const shortcutQueue = createWidgetRefreshQueue(
+      sharedCameraImage,
+      (artwork) => {
+        SmartCameraWidget.updateSnapshot({
+          label: t('widgets.smartCamera'),
+          palette,
+          ...artwork,
+          url: CAMERA_WIDGET_URL,
+        });
+        LogFoodWidget.updateSnapshot({
+          label: t('widgets.logFood'),
+          palette,
+          ...(artwork.layers ? { layers: toPlatedTileLayers(artwork.layers) } : {}),
+          url: LOG_FOOD_WIDGET_URL,
+        });
+      },
+      reportRefreshError
+    );
+
+    const unsubscribeReset = widgetEvents.onReset(() => shortcutQueue.reset());
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') {
+        void shortcutQueue.refresh();
+      }
+    });
+    void shortcutQueue.refresh();
+
+    return () => {
+      shortcutQueue.dispose();
+      unsubscribeReset();
+      subscription.remove();
+    };
+  }, [isLoading, locale, t, theme]);
 
   return null;
 }

@@ -4,6 +4,7 @@ import { FoodService } from '@/database/services/FoodService';
 import { NutritionService } from '@/database/services/NutritionService';
 import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
 import type { SearchResultProduct } from '@/types/openFoodFacts';
+import type { CnfProduct } from '@/utils/cnf/cnfTypes';
 import type { TrackMealIngredient } from '@/utils/coachAI';
 import { microsFromNutrition, parseProductNutritionPer100g } from '@/utils/externalFoodProduct';
 import { resolveRoundedPer100gCaloriesForDisplay } from '@/utils/inferCaloriesFromMacros';
@@ -46,7 +47,7 @@ export async function savePickedFood(
 
   const nutrition = parseProductNutritionPer100g(
     picked.source,
-    picked._raw as SearchResultProduct | USDAFood
+    picked._raw as SearchResultProduct | USDAFood | CnfProduct
   );
   if (nutrition.calories <= 0) {
     nutrition.calories = resolveRoundedPer100gCaloriesForDisplay(nutrition);
@@ -67,10 +68,9 @@ export async function savePickedFood(
   });
 }
 
-export async function ingredientFromPickedFood(
-  ingredient: TrackMealIngredient,
+export async function resolvePickedFood(
   picked: UnifiedFoodResult
-): Promise<PickedResolution<PickedRow>> {
+): Promise<PickedResolution<Food>> {
   const food = await savePickedFood(picked);
   if (food === 'noNutrition') {
     return { ok: false, reason: 'noNutrition' };
@@ -84,8 +84,27 @@ export async function ingredientFromPickedFood(
     return { ok: false, reason: 'perServing' };
   }
 
+  return { ok: true, value: food };
+}
+
+export async function normalizePickedFood(
+  ingredient: TrackMealIngredient,
+  food: Food
+): Promise<PickedRow> {
   const [row] = await NutritionService.normalizeAiMealIngredients([
     { ...ingredient, foodId: food.id },
   ]);
-  return { ok: true, value: { row, microsPer100g: food.micros } };
+  return { row, microsPer100g: food.micros };
+}
+
+export async function ingredientFromPickedFood(
+  ingredient: TrackMealIngredient,
+  picked: UnifiedFoodResult
+): Promise<PickedResolution<PickedRow>> {
+  const resolved = await resolvePickedFood(picked);
+  if (!resolved.ok) {
+    return resolved;
+  }
+
+  return { ok: true, value: await normalizePickedFood(ingredient, resolved.value) };
 }

@@ -1,7 +1,7 @@
 import { Check, type LucideIcon } from 'lucide-react-native';
-import { Pressable, Text } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
-import { SkinSurface } from '@/components/skin/SkinSurface';
+import { plateReserveStyle, SkinSurface } from '@/components/skin/SkinSurface';
 import { usePressTravel } from '@/components/skin/usePressTravel';
 import { choiceProps, type ChoiceRole } from '@/components/theme/choiceProps';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
@@ -14,6 +14,7 @@ export type ChipVariant = 'outline' | 'solid' | 'speech' | 'tab';
 
 export type ChipRole = ChoiceRole;
 
+/** Controls idle tab framing: flat `'framed'` uses tint, `'framedOnTint'` uses card; plated leaves idle tabs bare unless set. */
 export type ChipIdleStyle = 'framed' | 'framedOnTint';
 
 type ChipProps = {
@@ -129,39 +130,39 @@ function PlatedChip({
   const press = usePressTravel();
   const isSpeech = variant === 'speech';
   const isTab = variant === 'tab';
+  const isBareIdleTab = isTab && !selected && idleStyle === undefined;
   const drawsPlate = (selected || Boolean(platedTone)) && !disabled;
   const tone: ToneName = platedTone ?? (drawsPlate ? 'primary' : 'dark');
-  const ink = disabled && !platedTone ? theme.colors.text.tertiary : skin.tones[tone].ink;
-  const plateOffset = theme.skin.plateOffset.sm;
 
-  if (isTab && !selected && idleStyle === undefined) {
-    const bareInk = disabled ? theme.colors.text.tertiary : theme.colors.text.secondary;
-
-    return (
-      <Pressable
-        {...choiceProps(role, selected, onPress, disabled)}
-        accessibilityLabel={accessibilityLabel}
-        aria-disabled={disabled}
-        disabled={disabled}
-        testID={testID}
-        hitSlop={4}
-        className={`min-h-9 min-w-9 flex-row items-center justify-center px-4 ${
-          disabled ? 'opacity-50' : 'active:opacity-70'
-        }`}
-        style={{
-          paddingRight: plateOffset + theme.spacing.padding.base,
-          paddingBottom: plateOffset,
-        }}
-      >
-        {Icon ? <Icon size={theme.iconSize.sm} color={bareInk} /> : null}
-        <Text
-          className={`text-sm font-medium ${disabled ? 'text-text-tertiary' : 'text-text-secondary'}`}
-        >
-          {label}
-        </Text>
-      </Pressable>
-    );
+  let ink = skin.tones[tone].ink;
+  if (disabled && !platedTone) {
+    ink = theme.colors.text.tertiary;
+  } else if (isBareIdleTab) {
+    ink = theme.colors.text.secondary;
   }
+
+  let pressStateClass = '';
+  if (disabled && isBareIdleTab) {
+    pressStateClass = 'opacity-50';
+  } else if (!drawsPlate && !disabled) {
+    pressStateClass = 'active:opacity-70';
+  }
+
+  const faceClassName = `${platedTone ? 'min-h-11' : 'min-h-9'} flex-row items-center justify-center ${
+    isTab ? 'px-4' : 'px-3'
+  } ${isSpeech ? 'max-w-full gap-2 py-2' : 'gap-1.5'}`;
+  const content = (
+    <>
+      {Icon ? <Icon size={theme.iconSize.sm} color={ink} /> : null}
+      <Text
+        className={`text-sm ${platedTone ? 'font-semibold' : 'font-medium'} ${isSpeech ? 'shrink' : ''}`}
+        style={[platedTone ? displayFont : undefined, { color: ink }]}
+      >
+        {label}
+      </Text>
+      {checkmark && selected ? <Check size={theme.iconSize.sm} color={ink} /> : null}
+    </>
+  );
 
   return (
     <Pressable
@@ -173,35 +174,28 @@ function PlatedChip({
       onPressOut={drawsPlate ? press.onPressOut : undefined}
       testID={testID}
       hitSlop={4}
-      className={`${platedTone ? 'min-h-11' : 'min-h-9'} min-w-9 flex-row items-center justify-center ${
-        !drawsPlate && !disabled ? 'active:opacity-70' : ''
-      }`}
+      className={`${platedTone ? 'min-h-11' : 'min-h-9'} min-w-9 flex-row items-center justify-center ${pressStateClass}`}
       style={[
         disabled && platedTone ? { opacity: 0.5 } : undefined,
-        isTab && !selected ? { paddingRight: plateOffset, paddingBottom: plateOffset } : undefined,
+        isTab && !selected ? plateReserveStyle(skin, 'sm') : undefined,
       ]}
     >
-      <SkinSurface
-        tone={tone}
-        plate={drawsPlate ? 'sm' : 'none'}
-        tier="rect"
-        radius={isSpeech ? theme.borderRadius.card : theme.borderRadius.control}
-        press={drawsPlate ? press.progress : undefined}
-        testID={testID ? `${testID}-surface` : undefined}
-        faceClassName={`${platedTone ? 'min-h-11' : 'min-h-9'} flex-row items-center justify-center ${
-          isTab ? 'px-4' : 'px-3'
-        } ${isSpeech ? 'max-w-full gap-2 py-2' : 'gap-1.5'}`}
-        faceStyle={isSpeech ? { borderBottomLeftRadius: theme.borderRadius.tag } : undefined}
-      >
-        {Icon ? <Icon size={theme.iconSize.sm} color={ink} /> : null}
-        <Text
-          className={`text-sm ${platedTone ? 'font-semibold' : 'font-medium'} ${isSpeech ? 'shrink' : ''}`}
-          style={[platedTone ? displayFont : undefined, { color: ink }]}
+      {isBareIdleTab ? (
+        <View className={faceClassName}>{content}</View>
+      ) : (
+        <SkinSurface
+          tone={tone}
+          plate={drawsPlate ? 'sm' : 'none'}
+          tier="rect"
+          radius={isSpeech ? theme.borderRadius.card : theme.borderRadius.control}
+          press={drawsPlate ? press.progress : undefined}
+          testID={testID ? `${testID}-surface` : undefined}
+          faceClassName={faceClassName}
+          faceStyle={isSpeech ? { borderBottomLeftRadius: theme.borderRadius.tag } : undefined}
         >
-          {label}
-        </Text>
-        {checkmark && selected ? <Check size={theme.iconSize.sm} color={ink} /> : null}
-      </SkinSurface>
+          {content}
+        </SkinSurface>
+      )}
     </Pressable>
   );
 }

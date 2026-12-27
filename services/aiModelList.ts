@@ -1,14 +1,22 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useSyncExternalStore } from 'react';
 
 import { AI_MODEL_LIST_NEXT_CHECK_KEY, AI_MODEL_LIST_STORAGE_KEY } from '@/constants/misc';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { waitForDbReady } from '@/database/dbReady';
 import { SettingsService } from '@/database/services/SettingsService';
-import { applyDownloadedAiModelList, getAiModelList, parseAiModelList } from '@/utils/aiModelList';
+import {
+  AI_MODEL_LIST_PATH,
+  type AiModelList,
+  applyDownloadedAiModelList,
+  getAiModelList,
+  parseAiModelList,
+  subscribeAiModelList,
+} from '@/utils/aiModelList';
 import { handleError } from '@/utils/handleError';
 import { reportMessage } from '@/utils/sentry';
 
-export const AI_MODEL_LIST_URL = 'https://musclog.app/data/ai-models/v1.json';
+export const AI_MODEL_LIST_URL = `https://musclog.app/${AI_MODEL_LIST_PATH}`;
 
 const CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
 const RETRY_INTERVAL_MS = 60 * 60 * 1000;
@@ -16,11 +24,25 @@ const REQUEST_TIMEOUT_MS = 10_000;
 
 let loading: Promise<void> | null = null;
 let refreshing: Promise<void> | null = null;
+let forcedRefreshing: Promise<void> | null = null;
 
+/**
+ * Subscribes a React component to updates to the active AI model list.
+ */
+export function useAiModelList(): AiModelList {
+  return useSyncExternalStore(subscribeAiModelList, getAiModelList, getAiModelList);
+}
+
+/**
+ * Loads any downloaded AI model list from AsyncStorage once per session, retrying if a read fails.
+ */
 export function loadStoredAiModelList(): Promise<void> {
   loading ??= AsyncStorage.getItem(AI_MODEL_LIST_STORAGE_KEY)
     .then((text) => applyDownloadedAiModelList(text ? parseAiModelList(text) : null))
-    .catch((error) => handleError(error, 'aiModelList.load', { showSnackbar: false }));
+    .catch((error) => {
+      loading = null;
+      handleError(error, 'aiModelList.load', { showSnackbar: false });
+    });
   return loading;
 }
 
@@ -46,20 +68,23 @@ async function downloadList(): Promise<string | null> {
   }
 }
 
-async function refreshIfDue(): Promise<void> {
+async function refreshIfDue(force: boolean): Promise<void> {
   await loadStoredAiModelList();
   if (process.env.EXPO_PUBLIC_SCREENSHOT_MODE === '1') {
     return;
   }
 
   const now = Date.now();
-  const nextCheck = Number(await AsyncStorage.getItem(AI_MODEL_LIST_NEXT_CHECK_KEY)) || 0;
-  if (now < nextCheck && nextCheck - now <= CHECK_INTERVAL_MS) {
-    return;
+  if (!force) {
+    const nextCheck = Number(await AsyncStorage.getItem(AI_MODEL_LIST_NEXT_CHECK_KEY)) || 0;
+    if (now < nextCheck && nextCheck - now <= CHECK_INTERVAL_MS) {
+      return;
+    }
   }
 
   await waitForDbReady();
   if (!(await SettingsService.get(SETTINGS.autoUpdateAiModels)) || !(await hasOwnAiKey())) {
+    await AsyncStorage.setItem(AI_MODEL_LIST_NEXT_CHECK_KEY, String(now + CHECK_INTERVAL_MS));
     return;
   }
 
@@ -83,11 +108,49 @@ async function refreshIfDue(): Promise<void> {
   await AsyncStorage.setItem(AI_MODEL_LIST_NEXT_CHECK_KEY, String(now + CHECK_INTERVAL_MS));
 }
 
-export function refreshAiModelList(): Promise<void> {
-  refreshing ??= refreshIfDue()
-    .catch((error) => handleError(error, 'aiModelList.refresh', { showSnackbar: false }))
-    .finally(() => {
-      refreshing = null;
+function runRefresh(force: boolean): Promise<void> {
+  return refreshIfDue(force).catch((error) =>
+    handleError(error, 'aiModelList.refresh', { showSnackbar: false })
+  );
+}
+
+/**
+ * Checks for a newer AI model list when due, or immediately when `force` is true.
+ * A forced refresh waits for any in-flight non-forced pass and then runs a fresh check.
+ */
+export function refreshAiModelList(options?: { force?: boolean }): Promise<void> {
+  const force = options?.force ?? false;
+  if (!force) {
+    if (refreshing) {
+      return refreshing;
+    }
+
+    const current = runRefresh(false).finally(() => {
+      if (refreshing === current) {
+        refreshing = null;
+      }
     });
-  return refreshing;
+    refreshing = current;
+    return current;
+  }
+
+  if (forcedRefreshing) {
+    return forcedRefreshing;
+  }
+
+  const previous = refreshing;
+  const current = (previous ? previous.then(() => runRefresh(true)) : runRefresh(true)).finally(
+    () => {
+      if (forcedRefreshing === current) {
+        forcedRefreshing = null;
+      }
+
+      if (refreshing === current) {
+        refreshing = null;
+      }
+    }
+  );
+  forcedRefreshing = current;
+  refreshing = current;
+  return current;
 }

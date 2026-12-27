@@ -1,6 +1,12 @@
 import type { LabelEnergyUnitChoice } from '@/constants/settings';
+import {
+  definedMicros,
+  MILLIGRAMS_PER_GRAM,
+  SALT_G_PER_SODIUM_G,
+  statedNonNegativeNumber,
+} from '@/utils/nutrientUnits';
 
-import { statedAmount, withPlausibleMicros } from './aiMicros';
+import { plausibleMicrosPer100g } from './aiMicros';
 import { totalCarbsForFoodSource } from './carbsConvention';
 import type { MacroEstimate } from './coachAI';
 import { readLabelEnergyKcal } from './labelEnergy';
@@ -44,25 +50,23 @@ function printedBarcode(value: string | null | undefined): string | undefined {
   return checksum % 10 === 0 ? digits : undefined;
 }
 
-const SALT_G_PER_SODIUM_G = 2.5;
-
 const sodiumMgFromSalt = (salt: number | undefined): number | undefined =>
-  salt === undefined ? undefined : (salt / SALT_G_PER_SODIUM_G) * 1000;
+  salt === undefined ? undefined : (salt / SALT_G_PER_SODIUM_G) * MILLIGRAMS_PER_GRAM;
 
 export function labelReplyToEstimate(
   { energyText, saturatedFat, sugar, salt, sodiumMg, ...reply }: LabelReply,
   energyUnit: LabelEnergyUnitChoice,
   labelText: string
 ): MacroEstimate {
-  const printed = {
-    saturatedFat: statedAmount(saturatedFat),
-    sugar: statedAmount(sugar),
-    sodiumMg: statedAmount(sodiumMg) ?? sodiumMgFromSalt(statedAmount(salt)),
-  };
+  const printed = definedMicros({
+    saturatedFat: statedNonNegativeNumber(saturatedFat),
+    sugar: statedNonNegativeNumber(sugar),
+    sodiumMg: statedNonNegativeNumber(sodiumMg) ?? sodiumMgFromSalt(statedNonNegativeNumber(salt)),
+  });
 
   return {
+    ...(printed ?? {}),
     ...reply,
-    ...Object.fromEntries(Object.entries(printed).filter(([, value]) => value !== undefined)),
     kcal: readLabelEnergyKcal(String(energyText ?? ''), energyUnit, labelText),
   };
 }
@@ -82,18 +86,14 @@ export function labelEstimateToProduct(estimate: MacroEstimate): AiLabelProduct 
   const optionalPer100g = (value: number | undefined): number | undefined =>
     value === undefined ? undefined : per100g(value);
   const sodiumMg = optionalPer100g(estimate.sodiumMg);
-  const { microsPer100g: micros } = withPlausibleMicros({
-    kcal,
-    protein,
-    carbs,
-    fat,
-    grams: 100,
-    microsPer100g: {
+  const micros = plausibleMicrosPer100g(
+    {
       saturatedFat: optionalPer100g(estimate.saturatedFat),
       sugar: optionalPer100g(estimate.sugar),
-      sodium: sodiumMg === undefined ? undefined : sodiumMg / 1000,
+      sodium: sodiumMg === undefined ? undefined : sodiumMg / MILLIGRAMS_PER_GRAM,
     },
-  });
+    { fat, carbs }
+  );
   const code = printedBarcode(estimate.barcode);
 
   return {

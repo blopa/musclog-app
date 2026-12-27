@@ -845,6 +845,11 @@ describe('FoodMealTrackingActionService provider micronutrients', () => {
     (resolveExternalFoodSource as jest.Mock).mockReturnValue(source);
     (FoodService[create] as jest.Mock).mockResolvedValue({ id: 'new' });
 
+    const actualExternal = jest.requireActual(
+      '@/utils/externalFoodProduct'
+    ) as typeof import('@/utils/externalFoodProduct');
+    const parsed = actualExternal.parseProductNutritionPer100g(source, product as never);
+
     await FoodMealTrackingActionService.createFoodFromExternalProduct({
       productDetails: null,
       refetchedProductDetails: null,
@@ -852,8 +857,8 @@ describe('FoodMealTrackingActionService provider micronutrients', () => {
       barcode: null,
       matchedPortion: null,
       nutrition: {
-        nutritionalData: cnfNutritionalData,
-        effectiveMicrosPer100g: {},
+        nutritionalData: parsed,
+        effectiveMicrosPer100g: actualExternal.microsFromNutrition(parsed),
         editedOverrides: null,
       },
       isFavorite: false,

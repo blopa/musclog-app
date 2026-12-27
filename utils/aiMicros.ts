@@ -1,16 +1,40 @@
 import { median } from 'simple-statistics';
 
 import type { MicrosData } from '@/database/models/Food';
+import { definedMicros, MILLIGRAMS_PER_GRAM, statedNonNegativeNumber } from '@/utils/nutrientUnits';
 import { nutritionRules } from '@/utils/rules/nutrition';
 
-import type { MealSchemaDialect } from './structuredDialect';
+import { type MealSchemaDialect, optionalSchemaProperty } from './structuredDialect';
 
-type MicroReply = {
-  saturatedFat?: unknown;
-  sugar?: unknown;
-  sodiumMg?: unknown;
-  potassiumMg?: unknown;
-};
+const ESTIMATED_MICROS = [
+  {
+    wireKey: 'saturatedFat',
+    microKey: 'saturatedFat',
+    unitsPerGram: 1,
+    description: 'Saturated fat in grams, part of "fat"',
+  },
+  {
+    wireKey: 'sugar',
+    microKey: 'sugar',
+    unitsPerGram: 1,
+    description: 'Total sugars in grams (natural and added), part of "carbs"',
+  },
+  {
+    wireKey: 'sodiumMg',
+    microKey: 'sodium',
+    unitsPerGram: MILLIGRAMS_PER_GRAM,
+    description: 'Sodium in milligrams, including salt added in cooking or processing',
+  },
+  {
+    wireKey: 'potassiumMg',
+    microKey: 'potassium',
+    unitsPerGram: MILLIGRAMS_PER_GRAM,
+    description: 'Potassium in milligrams',
+  },
+] as const;
+
+type MicroWireKey = (typeof ESTIMATED_MICROS)[number]['wireKey'];
+type MicroReply = Partial<Record<MicroWireKey, unknown>>;
 
 type EstimatedFood = {
   kcal: number;
@@ -29,23 +53,10 @@ const {
   maxPotassiumMgPerGram: MAX_POTASSIUM_MG_PER_GRAM,
 } = nutritionRules.mealPlausibility;
 
-const ESTIMATED_MICRO_KEYS = ['saturatedFat', 'sugar', 'sodium', 'potassium'] as const;
-
-const MICRO_PROPERTIES = {
-  saturatedFat: {
-    type: 'number',
-    description: 'Saturated fat in grams, part of "fat"',
-  },
-  sugar: {
-    type: 'number',
-    description: 'Total sugars in grams (natural and added), part of "carbs"',
-  },
-  sodiumMg: {
-    type: 'number',
-    description: 'Sodium in milligrams, including salt added in cooking or processing',
-  },
-  potassiumMg: { type: 'number', description: 'Potassium in milligrams' },
-};
+const MICRO_PROPERTIES: Record<string, object> = Object.fromEntries(
+  ESTIMATED_MICROS.map(({ wireKey, description }) => [wireKey, { type: 'number', description }])
+);
+const MICRO_REQUIRED = ESTIMATED_MICROS.map(({ wireKey }) => wireKey);
 
 export const asksForMicros = (dialect: MealSchemaDialect): boolean =>
   dialect === 'openai' || dialect === 'gemini' || dialect === 'claude';
@@ -55,7 +66,7 @@ export function microSchemaProperties(dialect: MealSchemaDialect): {
   required: string[];
 } {
   return asksForMicros(dialect)
-    ? { properties: MICRO_PROPERTIES, required: Object.keys(MICRO_PROPERTIES) }
+    ? { properties: MICRO_PROPERTIES, required: MICRO_REQUIRED }
     : { properties: {}, required: [] };
 }
 
@@ -74,26 +85,19 @@ export function printedMicroSchemaProperties(dialect: MealSchemaDialect): {
     return { properties: {}, required: [] };
   }
 
-  const isStrict = dialect === 'openai';
-
   return {
     properties: Object.fromEntries(
       Object.entries(PRINTED_MICRO_DESCRIPTIONS).map(([key, description]) => [
         key,
-        isStrict
-          ? {
-              type: ['number', 'null'],
-              description: `${description}. null when it is not printed.`,
-            }
-          : { type: 'number', description: `${description}. Omit it when it is not printed.` },
+        optionalSchemaProperty(dialect, 'number', description, 'when it is not printed.'),
       ])
     ),
-    required: isStrict ? Object.keys(PRINTED_MICRO_DESCRIPTIONS) : [],
+    required: dialect === 'openai' ? Object.keys(PRINTED_MICRO_DESCRIPTIONS) : [],
   };
 }
 
-export const statedAmount = (value: unknown): number | undefined =>
-  typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : undefined;
+export const statedAmount = statedNonNegativeNumber;
+export { definedMicros };
 
 const partOf = (amount: number | undefined, whole: number): number | undefined =>
   amount === undefined || amount > whole * (1 + MASS_TOLERANCE_SHARE) + MASS_SLACK_G
@@ -103,10 +107,20 @@ const partOf = (amount: number | undefined, whole: number): number | undefined =
 const atMost = (amount: number | undefined, limit: number): number | undefined =>
   amount === undefined || amount > limit ? undefined : amount;
 
-export function definedMicros(micros: MicrosData): MicrosData | undefined {
-  const stated = Object.entries(micros).filter(([, value]) => value !== undefined);
-
-  return stated.length > 0 ? Object.fromEntries(stated) : undefined;
+/**
+ * Clamps or discards implausible per-100g micronutrients against per-100g fat/carbs and upper bounds.
+ */
+export function plausibleMicrosPer100g(
+  micros: MicrosData,
+  macrosPer100g: { fat: number; carbs: number }
+): MicrosData | undefined {
+  return definedMicros({
+    ...micros,
+    saturatedFat: partOf(micros.saturatedFat, macrosPer100g.fat),
+    sugar: partOf(micros.sugar, macrosPer100g.carbs),
+    sodium: atMost(micros.sodium, MAX_SODIUM_MG_PER_GRAM / 10),
+    potassium: atMost(micros.potassium, MAX_POTASSIUM_MG_PER_GRAM / 10),
+  });
 }
 
 export function withPlausibleMicros<T extends EstimatedFood>(food: T): T {
@@ -114,28 +128,36 @@ export function withPlausibleMicros<T extends EstimatedFood>(food: T): T {
     return food;
   }
 
-  const { microsPer100g, ...rest } = food;
   const per100g = (amount: number) => (amount / food.grams) * 100;
   const plausible =
     food.grams > 0
-      ? definedMicros({
-          ...microsPer100g,
-          saturatedFat: partOf(microsPer100g.saturatedFat, per100g(food.fat)),
-          sugar: partOf(microsPer100g.sugar, per100g(food.carbs)),
-          sodium: atMost(microsPer100g.sodium, MAX_SODIUM_MG_PER_GRAM / 10),
-          potassium: atMost(microsPer100g.potassium, MAX_POTASSIUM_MG_PER_GRAM / 10),
+      ? plausibleMicrosPer100g(food.microsPer100g, {
+          fat: per100g(food.fat),
+          carbs: per100g(food.carbs),
         })
       : undefined;
 
-  return (plausible ? { ...rest, microsPer100g: plausible } : rest) as T;
+  const copy: T = Object.assign({}, food);
+  if (plausible) {
+    const asEstimated: EstimatedFood = copy;
+    asEstimated.microsPer100g = plausible;
+  } else {
+    Reflect.deleteProperty(copy, 'microsPer100g');
+  }
+
+  return copy;
 }
 
-export function readEstimatedMicros<T extends EstimatedFood>(reply: T): T {
-  const { saturatedFat, sugar, sodiumMg, potassiumMg, ...food } = reply as T & MicroReply;
+export function readEstimatedMicros<T extends EstimatedFood>(reply: T & MicroReply): T {
+  const food: T = Object.assign({}, reply);
+  for (const { wireKey } of ESTIMATED_MICROS) {
+    Reflect.deleteProperty(food, wireKey);
+  }
+
   const isDatabaseClaim =
     Boolean(food.foodId) && !(food.kcal > 0 || food.protein > 0 || food.carbs > 0 || food.fat > 0);
   if (isDatabaseClaim || !(food.grams > 0)) {
-    return food as unknown as T;
+    return food;
   }
 
   const per100g = (value: unknown, unitsPerGram = 1): number | undefined => {
@@ -144,14 +166,22 @@ export function readEstimatedMicros<T extends EstimatedFood>(reply: T): T {
     return amount === undefined ? undefined : ((amount / food.grams) * 100) / unitsPerGram;
   };
 
-  const microsPer100g = definedMicros({
-    saturatedFat: per100g(saturatedFat),
-    sugar: per100g(sugar),
-    sodium: per100g(sodiumMg, 1000),
-    potassium: per100g(potassiumMg, 1000),
-  });
+  const wire: MicroReply = reply;
+  const microsPer100g = definedMicros(
+    Object.fromEntries(
+      ESTIMATED_MICROS.map(({ wireKey, microKey, unitsPerGram }) => [
+        microKey,
+        per100g(wire[wireKey], unitsPerGram),
+      ])
+    )
+  );
 
-  return withPlausibleMicros((microsPer100g ? { ...food, microsPer100g } : food) as unknown as T);
+  if (microsPer100g) {
+    const asEstimated: EstimatedFood = food;
+    asEstimated.microsPer100g = microsPer100g;
+  }
+
+  return withPlausibleMicros(food);
 }
 
 export function medianMicros(
@@ -159,10 +189,10 @@ export function medianMicros(
 ): MicrosData | undefined {
   return definedMicros(
     Object.fromEntries(
-      ESTIMATED_MICRO_KEYS.map((key) => {
-        const stated = readings.flatMap((micros) => micros?.[key] ?? []);
+      ESTIMATED_MICROS.map(({ microKey }) => {
+        const stated = readings.flatMap((micros) => micros?.[microKey] ?? []);
 
-        return [key, stated.length > 0 ? median(stated) : undefined];
+        return [microKey, stated.length > 0 ? median(stated) : undefined];
       })
     )
   );

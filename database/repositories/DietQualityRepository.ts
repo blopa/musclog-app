@@ -1,4 +1,5 @@
 import type Food from '@/database/models/Food';
+import type FoodPortion from '@/database/models/FoodPortion';
 import type NutritionLog from '@/database/models/NutritionLog';
 import { fetchMapByIds } from '@/database/queryByIds';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
@@ -75,13 +76,24 @@ export class DietQualityRepository {
     }
 
     const uniqueFoodIds = [...new Set(windowLogs.map(({ log }) => log.foodId))];
-    const foodsById = await fetchMapByIds<Food>('foods', 'id', uniqueFoodIds);
+    const uniquePortionIds = [
+      ...new Set(
+        windowLogs.map(({ log }) => log.portionId).filter((id): id is string => Boolean(id))
+      ),
+    ];
+    const [foodsById, portionsById] = await Promise.all([
+      fetchMapByIds<Food>('foods', 'id', uniqueFoodIds),
+      uniquePortionIds.length
+        ? fetchMapByIds<FoodPortion>('food_portions', 'id', uniquePortionIds)
+        : Promise.resolve(new Map<string, FoodPortion>()),
+    ]);
 
     const entries: DietQualityFoodEntry[] = await Promise.all(
       windowLogs.map(async ({ log, dayKey }) => {
         const food = foodsById.get(log.foodId) ?? null;
+        const portion = log.portionId ? (portionsById.get(log.portionId) ?? null) : null;
         const { calories, protein, carbs, fat, fiber, micros, fromSnapshotMicros } =
-          await log.getNutrientsAndMicros(food);
+          await log.getNutrientsAndMicros(food, portion);
 
         return {
           dayKey,

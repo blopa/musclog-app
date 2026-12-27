@@ -1,10 +1,11 @@
 import type { WeightGoal } from '@/database/models/User';
-import { loggedOrFastedDayKeys } from '@/database/nutritionDayCoverage';
+import { getNutritionDayCoverage } from '@/database/nutritionDayCoverage';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { NutritionService } from '@/database/services/NutritionService';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import {
   calendarDateFromRecordDay,
+  dayKeyRange,
   localDayClosedRangeMaxMs,
   localDayKeyPlusCalendarDays,
   localDayStartMs,
@@ -12,11 +13,12 @@ import {
   utcNormalizedDayKey,
 } from '@/utils/calendarDate';
 import { nutritionRules } from '@/utils/rules/nutrition';
-import { storedHeightToCm, storedWeightToKg } from '@/utils/unitConversion';
+import { averagePointsByDay } from '@/utils/trendWeight';
+import { storedWeightToKg } from '@/utils/unitConversion';
 import {
-  findSuddenWeightChange,
+  findSuddenWeightChangeFromDaily,
   foodLeavesChangeUnexplained,
-  forecastGoalWeight,
+  forecastGoalWeightFromDaily,
   isCompleteIntakeDay,
   type SuddenWeightChange,
   type WeightForecast,
@@ -33,6 +35,7 @@ export type WeightOutlookRequest = {
   maintenanceKcal: number | null;
   userGoal: WeightGoal;
   includeForecast: boolean;
+  heightCm?: number | null;
 };
 
 const PHASE_GOAL = { cut: 'lose', maintain: 'maintain', bulk: 'gain' } as const;
@@ -59,38 +62,36 @@ async function readWeighIns(now: Date) {
   );
 }
 
-async function readHeightCm(): Promise<number | null> {
-  const height = await UserMetricService.getLatest('height');
-  if (!height) {
-    return null;
+async function readIntake(dayKeys: number[], maintenanceKcal: number): Promise<(number | null)[]> {
+  if (dayKeys.length === 0) {
+    return [];
   }
 
-  const { value, unit } = await height.getDecrypted();
+  const range = dayKeyRange(Math.min(...dayKeys), Math.max(...dayKeys));
+  const [{ effectiveDayKeys: fastedDayKeys }, dailyNutrients] = await Promise.all([
+    getNutritionDayCoverage([], { range }),
+    Promise.all(
+      dayKeys.map((dayKey) =>
+        NutritionService.getDailyNutrients(calendarDateFromRecordDay(dayKey, '+00:00'))
+      )
+    ),
+  ]);
 
-  return storedHeightToCm(value, unit);
-}
+  return dayKeys.map((dayKey, index) => {
+    const { calories } = dailyNutrients[index];
+    if (fastedDayKeys.has(dayKey) && calories === 0) {
+      return 0;
+    }
 
-async function readIntake(dayKeys: number[], maintenanceKcal: number): Promise<(number | null)[]> {
-  const fastedDayKeys = await loggedOrFastedDayKeys([]);
-
-  return Promise.all(
-    dayKeys.map(async (dayKey) => {
-      const { calories } = await NutritionService.getDailyNutrients(
-        calendarDateFromRecordDay(dayKey, '+00:00')
-      );
-      if (fastedDayKeys.has(dayKey) && calories === 0) {
-        return 0;
-      }
-
-      return isCompleteIntakeDay(calories, maintenanceKcal) ? calories : null;
-    })
-  );
+    return isCompleteIntakeDay(calories, maintenanceKcal) ? calories : null;
+  });
 }
 
 export async function loadWeightOutlook({
   maintenanceKcal,
   userGoal,
   includeForecast,
+  heightCm = null,
 }: WeightOutlookRequest): Promise<WeightOutlook> {
   const now = new Date();
   const todayKey = utcDayKeyFromLocalDate(now);
@@ -99,8 +100,9 @@ export async function loadWeightOutlook({
     NutritionGoalService.getCurrent(),
   ]);
 
-  const change = findSuddenWeightChange(
-    weighInsKg,
+  const dailyWeightsKg = averagePointsByDay(weighInsKg, { skipNonPositive: true });
+  const change = findSuddenWeightChangeFromDaily(
+    dailyWeightsKg,
     todayKey,
     goal?.eatingPhase ? PHASE_GOAL[goal.eatingPhase] : userGoal
   );
@@ -117,11 +119,11 @@ export async function loadWeightOutlook({
     jump: unexplained ? { changeKg: change.changeKg, sinceDayKey: change.sinceDayKey } : null,
     forecast:
       includeForecast && goal?.targetWeight
-        ? forecastGoalWeight({
-            weighInsKg,
+        ? forecastGoalWeightFromDaily({
+            dailyWeightsKg,
             todayKey,
             targetKg: goal.targetWeight,
-            heightCm: await readHeightCm(),
+            heightCm,
           })
         : null,
   };

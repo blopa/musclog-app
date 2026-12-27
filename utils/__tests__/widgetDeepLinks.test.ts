@@ -1,3 +1,5 @@
+import { WIDGET_ACTIONS, WIDGET_URL_SCHEME, widgetActionUrl } from '@/constants/widgetDeepLinks';
+
 import { redirectSystemPath } from '../../app/+native-intent';
 import { isOnboardingCompleted } from '../onboardingService';
 
@@ -91,4 +93,38 @@ it('leaves an ordinary app route intact', async () => {
   const path = '/app/progress';
   await expect(redirectSystemPath({ path, initial: true })).resolves.toBe(path);
   expect(isOnboardingCompleted).not.toHaveBeenCalled();
+});
+
+it.each(['open-unknown', '', 'toString'])(
+  'ignores invalid deep link action %j and returns the path unchanged',
+  async (action) => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const path = `${WIDGET_URL_SCHEME}://?action=${action}`;
+    try {
+      await expect(redirectSystemPath({ path, initial: true })).resolves.toBe(path);
+      expect(isOnboardingCompleted).not.toHaveBeenCalled();
+    } finally {
+      warn.mockRestore();
+    }
+  }
+);
+
+it('routes every registered widget action from constants/widgetDeepLinks', async () => {
+  const now = jest.spyOn(Date, 'now').mockReturnValue(1767225600000);
+  try {
+    const routes = await Promise.all(
+      Object.values(WIDGET_ACTIONS).map((action) =>
+        redirectSystemPath({ path: widgetActionUrl(action), initial: false })
+      )
+    );
+    expect(routes).toEqual([
+      '/app/nutrition/food',
+      '/app/camera',
+      '/app/cycle',
+      '/app',
+      '/app/nutrition/food?open=addFood&openKey=1767225600000',
+    ]);
+  } finally {
+    now.mockRestore();
+  }
 });

@@ -46,8 +46,34 @@ describe('usdaMicrosPer100g', () => {
     ).toEqual({});
   });
 
-  it('ignores rows without an amount and input that is not a list', () => {
+  it('maps FDC 4-digit nutrient codes and Branded unitName conversions in one pass', () => {
+    const micros = usdaMicrosPer100g([
+      { nutrientNumber: '2000', unitName: 'G', value: 12 },
+      { nutrientNumber: '1258', unitName: 'G', value: 3.5 },
+      { nutrientNumber: '1093', unitName: 'G', value: 0.4 },
+      { nutrientNumber: '1018', unitName: 'G', value: 2 },
+      { nutrientNumber: '1092', value: 350 },
+      { nutrientNumber: '1090', unitName: 'MG', value: 40 },
+      { nutrientNumber: '1095', unitName: 'MG', value: 1.5 },
+      { nutrientId: 1087, unitName: 'MG', value: 100 },
+      { nutrientNumber: '1110', unitName: 'IU', value: 200 },
+    ]);
+
+    expect(micros.sugar).toBe(12);
+    expect(micros.saturatedFat).toBe(3.5);
+    expect(micros.sodium).toBeCloseTo(0.4, 9);
+    expect(micros.alcohol).toBe(2);
+    expect(micros.potassium).toBeCloseTo(0.35, 9);
+    expect(micros.magnesium).toBeCloseTo(0.04, 9);
+    expect(micros.zinc).toBeCloseTo(0.0015, 9);
+    expect(micros.calcium).toBeCloseTo(0.1, 9);
+    expect(micros.vitaminD).toBeCloseTo(0.000005, 12);
+  });
+
+  it('ignores rows without an amount, negative amounts, and input that is not a list', () => {
     expect(usdaMicrosPer100g([{ nutrientNumber: '301' }])).toEqual({});
+    expect(usdaMicrosPer100g([{ nutrientNumber: '301', value: -10 }])).toEqual({});
+    expect(usdaMicrosPer100g([{ nutrientNumber: '324', value: -400 }])).toEqual({});
     expect(usdaMicrosPer100g(undefined)).toEqual({});
   });
 });
@@ -85,6 +111,36 @@ describe('offMicrosPer100g', () => {
     expect(offMicrosPer100g({ alcohol_100g: 5, alcohol_unit: '% vol' })).toEqual({});
     expect(offMicrosPer100g({ alcohol_100g: 5 })).toEqual({});
     expect(offMicrosPer100g({ alcohol_100g: 5, alcohol_unit: 'g' })).toEqual({ alcohol: 5 });
+  });
+
+  it('reads vitamins and minerals from V3 aggregated_set and nutriments_estimated products', () => {
+    expect(
+      offMicrosPer100g({
+        nutrition: {
+          aggregated_set: {
+            calcium: { value: 0.12 },
+            'vitamin-d': { value_per_100g: 0.00001 },
+            alcohol: { value: 5, unit: '% vol' },
+          },
+        },
+      })
+    ).toEqual({
+      calcium: 0.12,
+      vitaminD: 0.00001,
+    });
+
+    expect(
+      offMicrosPer100g({
+        nutriments_estimated: {
+          iron_100g: 0.004,
+          'vitamin-c_100g': 0.02,
+          calcium_100g: -0.1,
+        },
+      })
+    ).toEqual({
+      iron: 0.004,
+      vitaminC: 0.02,
+    });
   });
 
   it('returns nothing without nutriments', () => {

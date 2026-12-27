@@ -1,4 +1,9 @@
-import { medianMicros, readEstimatedMicros, withPlausibleMicros } from '../aiMicros';
+import {
+  medianMicros,
+  plausibleMicrosPer100g,
+  readEstimatedMicros,
+  withPlausibleMicros,
+} from '../aiMicros';
 
 const reply = (extra: Record<string, unknown> = {}) => ({
   name: 'Lasagne',
@@ -13,9 +18,7 @@ const reply = (extra: Record<string, unknown> = {}) => ({
 describe('readEstimatedMicros', () => {
   it('turns the amounts of a portion into grams per 100 g and drops the reply fields', () => {
     expect(
-      readEstimatedMicros(
-        reply({ saturatedFat: 6, sugar: 5, sodiumMg: 800, potassiumMg: 500 }) as never
-      )
+      readEstimatedMicros(reply({ saturatedFat: 6, sugar: 5, sodiumMg: 800, potassiumMg: 500 }))
     ).toEqual({
       ...reply(),
       microsPer100g: { saturatedFat: 3, sugar: 2.5, sodium: 0.4, potassium: 0.25 },
@@ -23,18 +26,18 @@ describe('readEstimatedMicros', () => {
   });
 
   it('keeps a stated zero and leaves out what was not stated', () => {
-    expect(readEstimatedMicros(reply({ sugar: 0, sodiumMg: null }) as never)).toEqual({
+    expect(readEstimatedMicros(reply({ sugar: 0, sodiumMg: null }))).toEqual({
       ...reply(),
       microsPer100g: { sugar: 0 },
     });
   });
 
   it('returns a reply without the extra nutrients unchanged', () => {
-    expect(readEstimatedMicros(reply() as never)).toEqual(reply());
+    expect(readEstimatedMicros(reply())).toEqual(reply());
   });
 
   it.each([-1, Number.NaN, Number.POSITIVE_INFINITY, '800'])('does not trust %p', (sodiumMg) => {
-    expect(readEstimatedMicros(reply({ sodiumMg }) as never)).toEqual(reply());
+    expect(readEstimatedMicros(reply({ sodiumMg }))).toEqual(reply());
   });
 
   it('ignores the placeholder zeros of an ingredient claimed from the database', () => {
@@ -47,16 +50,35 @@ describe('readEstimatedMicros', () => {
         sugar: 0,
         sodiumMg: 0,
         potassiumMg: 0,
-      } as never)
+      })
     ).toEqual(claimed);
   });
 
   it('reads the sodium of salt, which has no energy', () => {
     const salt = { name: 'Salt', grams: 2, kcal: 0, protein: 0, carbs: 0, fat: 0 };
 
-    expect(readEstimatedMicros({ ...salt, sodiumMg: 786 } as never)).toMatchObject({
+    expect(readEstimatedMicros({ ...salt, sodiumMg: 786 })).toMatchObject({
       microsPer100g: { sodium: 39.3 },
     });
+  });
+});
+
+describe('plausibleMicrosPer100g', () => {
+  it('caps small overshoots against fat/carbs and drops impossible amounts', () => {
+    expect(
+      plausibleMicrosPer100g(
+        { saturatedFat: 12.5, sugar: 31, sodium: 60, potassium: 0.3 },
+        { fat: 12, carbs: 30 }
+      )
+    ).toEqual({
+      saturatedFat: 12,
+      sugar: 30,
+      potassium: 0.3,
+    });
+  });
+
+  it('returns undefined when no plausible micronutrients remain', () => {
+    expect(plausibleMicrosPer100g({ sodium: 60 }, { fat: 10, carbs: 10 })).toBeUndefined();
   });
 });
 

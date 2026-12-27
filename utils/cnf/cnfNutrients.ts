@@ -1,14 +1,10 @@
 import cnfNutrientTable from '@/data/cnfNutrients.json';
 import type { MicrosData } from '@/database/models/Food';
+import { DIVISOR_BY_UNIT } from '@/utils/nutrientUnits';
 
 import { CNF_NUTRIENT_FIELDS, type CnfNutrientField, type CnfNutrition } from './cnfTypes';
 
-export const DIVISOR_BY_UNIT: Readonly<Record<string, number>> = {
-  kilocalorie: 1,
-  Gram: 1,
-  Milligram: 1_000,
-  Microgram: 1_000_000,
-};
+export { DIVISOR_BY_UNIT };
 
 const FIELD_NAMES: ReadonlySet<string> = new Set(CNF_NUTRIENT_FIELDS);
 

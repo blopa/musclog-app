@@ -4,8 +4,8 @@ import { Pressable, type StyleProp, Text, type TextStyle, View } from 'react-nat
 import { FlexRules } from '@/components/skin/FlexRules';
 import { PlatedStatTile } from '@/components/skin/PlatedStatTile';
 import { SkinBox } from '@/components/skin/SkinBox';
+import { PlateSlot } from '@/components/skin/SkinSurface';
 import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
-import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated, type ToneName } from '@/utils/skin';
 
@@ -16,9 +16,11 @@ export type StatStripItem = {
   value: string;
   unit?: string;
   label: string;
+  /** Applies to flat/ruled strips; plated tiles use `plateTone` and skin contrast inks. */
   valueColor?: string;
   blurStyle?: StyleProp<TextStyle>;
   plateTone?: ToneName;
+  /** `color` applies to flat/ruled strips; plated tiles tint the glyph with the band ink. */
   icon?: { Glyph: StatStripIcon; color: string };
   onPress?: () => void;
   accessibilityLabel?: string;
@@ -180,17 +182,18 @@ function PlatedStatTiles({
   items: StatStripItem[];
   size: NonNullable<StatStripProps['size']>;
 }) {
-  const skin = usePlatedSkin();
-  const raisedRoom = items.some((item) => item.onPress) ? skin.plateOffset.sm : 0;
+  const hasPressable = items.some((item) => item.onPress);
 
   return (
     <FlexRules mode="strict">
       <View className={`flex-row items-stretch gap-1.5 ${className ?? ''}`}>
         {items.map((item) => (
-          <View
+          // Static neighbours reserve the same plate footprint as pressable tiles; PlatedStatTile
+          // ignores valueColor/icon.color in favour of plateTone + dark ink for guaranteed contrast.
+          <PlateSlot
             key={item.key}
+            reserve={hasPressable && !item.onPress ? 'sm' : 'none'}
             className="min-w-0 flex-1 flex-row items-stretch"
-            style={{ paddingBottom: item.onPress ? 0 : raisedRoom }}
           >
             <PlatedStatTile
               centered
@@ -205,7 +208,7 @@ function PlatedStatTiles({
               accessibilityLabel={item.accessibilityLabel}
               testID={`stat-${item.key}`}
             />
-          </View>
+          </PlateSlot>
         ))}
       </View>
     </FlexRules>

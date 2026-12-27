@@ -94,4 +94,31 @@ describe('customHeaders', () => {
 
     fetchSpy.mockRestore();
   });
+
+  it('composes custom headers with a custom baseFetch', async () => {
+    const baseFetch = jest.fn().mockResolvedValue({ ok: true } as Response);
+    expect(customHeadersFetch(undefined, baseFetch)).toBe(baseFetch);
+    expect(customHeadersFetch([], baseFetch)).toBe(baseFetch);
+
+    const fetchSpy = jest.spyOn(global, 'fetch');
+    await customHeadersFetch([{ name: 'X-Team', value: 'gym' }], baseFetch)?.(
+      'https://gateway.example/v1/chat',
+      {
+        method: 'POST',
+        headers: new Headers({ 'Content-Type': 'application/json' }),
+        body: '{"ok":true}',
+      }
+    );
+
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(baseFetch).toHaveBeenCalledTimes(1);
+    const [url, init] = baseFetch.mock.calls[0];
+    expect(url).toBe('https://gateway.example/v1/chat');
+    expect(init?.body).toBe('{"ok":true}');
+    const headers = new Headers(init?.headers);
+    expect(headers.get('x-team')).toBe('gym');
+    expect(headers.get('content-type')).toBe('application/json');
+
+    fetchSpy.mockRestore();
+  });
 });

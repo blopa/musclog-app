@@ -1,4 +1,5 @@
 import type { AppLockScope } from '@/constants/settings';
+import { WIDGET_ACTIONS, widgetActionUrl } from '@/constants/widgetDeepLinks';
 import { isAreaLockProtected } from '@/utils/appLockState';
 import { formatAppInteger } from '@/utils/formatAppNumber';
 
@@ -21,7 +22,7 @@ export type CycleWidgetInputs = {
   elapsedDay: number | null;
 };
 
-export const CYCLE_WIDGET_URL = 'com.werules.logger://?action=open-cycle';
+export const CYCLE_WIDGET_URL = widgetActionUrl(WIDGET_ACTIONS.Cycle);
 
 const NEUTRAL_TITLE = 'Musclog';
 

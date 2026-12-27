@@ -1,3 +1,5 @@
+import { isExternalMicroSource, UNSTATED_WHEN_ZERO_MICRO_KEYS } from '@/utils/foodMicrosPolicy';
+
 import { CORE_MICRO_KEYS } from './targets';
 import type { CoreMicroKey, DietQualityFoodEntry } from './types';
 
@@ -15,9 +17,7 @@ export type SanitizedDietEntry = {
   micros: Partial<Record<SanitizedMicroKey, number>>;
 };
 
-const OWN_RULE_SOURCES = new Set(['cnf', 'foundation']);
-const EXTERNAL_SOURCES = new Set(['ai', 'openfood', 'usda', 'musclog']);
-const UNSTATED_WHEN_ZERO = new Set<SanitizedMicroKey>(['sugar', 'saturatedFat', 'sodium']);
+const UNSTATED_WHEN_ZERO = new Set<SanitizedMicroKey>(UNSTATED_WHEN_ZERO_MICRO_KEYS);
 const FIBER_UNKNOWN_WHEN_ZERO_SOURCES = new Set(['openfood', 'musclog']);
 const ALL_SANITIZED_MICRO_KEYS: readonly SanitizedMicroKey[] = [
   'saturatedFat',
@@ -35,16 +35,10 @@ function sanitizeNonNegative(value: number | undefined): number | undefined {
 }
 
 function isExternalSnapshotEntry(entry: DietQualityFoodEntry): boolean {
-  if (entry.fromSnapshotMicros !== true) {
-    return false;
-  }
-
-  const source = entry.foodSource ?? '';
-  if (OWN_RULE_SOURCES.has(source)) {
-    return false;
-  }
-
-  return EXTERNAL_SOURCES.has(source) || entry.isAiGenerated === true;
+  return (
+    entry.fromSnapshotMicros === true &&
+    isExternalMicroSource(entry.foodSource, entry.isAiGenerated)
+  );
 }
 
 /**

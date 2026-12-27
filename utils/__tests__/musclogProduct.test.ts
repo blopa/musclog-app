@@ -131,5 +131,24 @@ describe('musclogProduct', () => {
         sodium: 0,
       });
     });
+
+    it('rejects negative macros and micronutrients', () => {
+      expect(
+        getMusclogNutritionPer100g({
+          kcal: -10,
+          protein: -2,
+          carbs: -5,
+          fat: -1,
+          fiber: -3,
+          other_nutrients: { sugar: -4, saturated_fat: '-1', sodium: -0.5 },
+        })
+      ).toStrictEqual({
+        calories: 0,
+        protein: 0,
+        carbs: 0,
+        fat: 0,
+        fiber: 0,
+      });
+    });
   });
 });

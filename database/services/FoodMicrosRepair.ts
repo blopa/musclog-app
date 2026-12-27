@@ -6,20 +6,14 @@ import Food, { type MicrosData } from '@/database/models/Food';
 import { chunked, fetchByIds, MAX_BATCH_OPERATIONS } from '@/database/queryByIds';
 import { isUntouched } from '@/utils/bundledText';
 import {
-  type FoundationFoodSeedRow,
-  parseFoundationFoodSeed,
-  SEED_MICRO_COLUMNS,
-  seedNumber,
-} from '@/utils/foundationFoodSeed';
-
-const EXTERNAL_SOURCES = ['ai', 'openfood', 'usda', 'musclog'];
-const OWN_RULE_SOURCES = ['cnf', 'foundation'];
-const UNSTATED_WHEN_ZERO = ['sugar', 'saturatedFat', 'sodium'] as const;
-
-type MicroKey = keyof MicrosData;
+  EXTERNAL_MICRO_SOURCES,
+  isExternalMicroSource,
+  UNSTATED_WHEN_ZERO_MICRO_KEYS,
+} from '@/utils/foodMicrosPolicy';
+import { type FoundationFoodSeedRow, repairUsdaSeedMicros } from '@/utils/foundationFoodSeed';
 
 function repairExternalMicros(stored: MicrosData): MicrosData | undefined {
-  const zeros = UNSTATED_WHEN_ZERO.filter((key) => stored[key] === 0);
+  const zeros = UNSTATED_WHEN_ZERO_MICRO_KEYS.filter((key) => stored[key] === 0);
   if (zeros.length === 0) {
     return undefined;
   }
@@ -30,31 +24,6 @@ function repairExternalMicros(stored: MicrosData): MicrosData | undefined {
   }
 
   return micros;
-}
-
-function repairFoundationMicros(
-  stored: MicrosData,
-  row: FoundationFoodSeedRow
-): MicrosData | undefined {
-  const seed = parseFoundationFoodSeed(row, 'usda');
-  const micros = { ...stored };
-  let changed = false;
-
-  for (const [column, name] of Object.entries(SEED_MICRO_COLUMNS)) {
-    const key = name as MicroKey;
-    const value = micros[key];
-    const next: number | undefined = seed.micros[key];
-
-    if (value === 0 && next === undefined) {
-      delete micros[key];
-      changed = true;
-    } else if (next !== undefined && value === seedNumber(row[column]) && value !== next) {
-      micros[key] = next;
-      changed = true;
-    }
-  }
-
-  return changed ? micros : undefined;
 }
 
 function usdaRowsByExternalId(): Map<string, FoundationFoodSeedRow> {
@@ -73,49 +42,57 @@ export class FoodMicrosRepair {
   static async run(): Promise<number> {
     const seedRows = usdaRowsByExternalId();
 
-    return await database.write(async () => {
-      const external = await database
+    const [external, foundation] = await Promise.all([
+      database
         .get<Food>('foods')
         .query(
-          Q.or(Q.where('source', Q.oneOf(EXTERNAL_SOURCES)), Q.where('is_ai_generated', true)),
+          Q.or(
+            Q.where('source', Q.oneOf([...EXTERNAL_MICRO_SOURCES])),
+            Q.where('is_ai_generated', true)
+          ),
           Q.where('deleted_at', Q.eq(null))
         )
-        .fetch();
-      const foundation = await fetchByIds<Food>(
+        .fetch(),
+      fetchByIds<Food>(
         'foods',
         'external_id',
         [...seedRows.keys()],
         Q.where('source', 'foundation'),
         Q.where('deleted_at', Q.eq(null))
-      );
+      ),
+    ]);
 
-      const repairs = [
-        ...external
-          .filter((food) => !OWN_RULE_SOURCES.includes(food.source ?? ''))
-          .map((food) => ({
-            food,
-            micros: repairExternalMicros(food.micros ?? {}),
-          })),
-        ...foundation.map((food) => ({
-          food,
-          micros: repairFoundationMicros(food.micros ?? {}, seedRows.get(food.externalId!)!),
-        })),
-      ];
-
-      const now = Date.now();
-      const updates = repairs.flatMap(({ food, micros }) => {
-        if (!micros) {
+    const repairs = [
+      ...external
+        .filter((food) => isExternalMicroSource(food.source, food.isAiGenerated))
+        .flatMap((food) => {
+          const micros = repairExternalMicros(food.micros ?? {});
+          return micros ? [{ food, micros }] : [];
+        }),
+      ...foundation.flatMap((food) => {
+        const row = food.externalId ? seedRows.get(food.externalId) : undefined;
+        if (!row) {
           return [];
         }
 
+        const micros = repairUsdaSeedMicros(food.micros ?? {}, row);
+        return micros ? [{ food, micros }] : [];
+      }),
+    ];
+
+    if (repairs.length === 0) {
+      return 0;
+    }
+
+    const now = Date.now();
+    return await database.write(async () => {
+      const updates = repairs.map(({ food, micros }) => {
         const untouched = isUntouched(food);
 
-        return [
-          food.prepareUpdate((record) => {
-            record.micros = micros;
-            record.updatedAt = untouched ? record.createdAt : now;
-          }),
-        ];
+        return food.prepareUpdate((record) => {
+          record.micros = micros;
+          record.updatedAt = untouched ? record.createdAt : now;
+        });
       });
 
       for (const chunk of chunked(updates, MAX_BATCH_OPERATIONS)) {

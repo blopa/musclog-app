@@ -2,15 +2,10 @@ const { withDangerousMod } = require('expo/config-plugins');
 const fs = require('fs');
 const path = require('path');
 
+const { WIDGET_ACTIONS, widgetActionUrl } = require('../constants/widgetDeepLinks');
+
 // SDK 58's Glance buttons broadcast interactions; JS listeners only run while the app is alive.
 // Route the launcher shortcuts natively so they also work after the app has been terminated.
-const ACTIONS = {
-  Nutrition: 'open-nutrition',
-  SmartCamera: 'open-camera',
-  Cycle: 'open-cycle',
-  ActivityHeatmap: 'open-home',
-  LogFood: 'open-add-food',
-};
 
 function widgetProviderSource(androidPackage, name, action) {
   return `package ${androidPackage}
@@ -26,7 +21,7 @@ class ${name}Provider : ExpoWidgetsAppWidgetProvider("${name}") {
         intent.getStringExtra("expo.modules.widgets.extra.SOURCE") == "${name}" &&
         intent.getStringExtra("expo.modules.widgets.extra.TARGET") == "__expo_widgets_target_0") {
       context.startActivity(Intent(Intent.ACTION_VIEW,
-        Uri.parse("com.werules.logger://?action=${action}"))
+        Uri.parse("${widgetActionUrl(action)}"))
         .setPackage(context.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
       return
     }
@@ -46,7 +41,7 @@ module.exports = function withWidgetDeepLinks(config) {
         'app/src/main/java',
         ...androidPackage.split('.')
       );
-      for (const [name, action] of Object.entries(ACTIONS)) {
+      for (const [name, action] of Object.entries(WIDGET_ACTIONS)) {
         const provider = path.join(directory, `${name}Provider.kt`);
         if (!fs.existsSync(provider)) {
           throw new Error(

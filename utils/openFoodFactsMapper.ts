@@ -9,352 +9,38 @@ import { formatEnergyWithUnitLabel } from './energyLabel';
 import { per100gDisplayAmount } from './foodDescriptionAmount';
 import type { FoodDisplayQuality } from './foodDisplayQuality';
 import { resolveRoundedPer100gCaloriesForDisplay, toFiniteMacro } from './inferCaloriesFromMacros';
+import { definedMicros, statedNonNegativeNumber } from './nutrientUnits';
+import {
+  getNutrimentsFromV3Nutrition,
+  getNutrimentsWithFallback,
+  getNutrimentValue,
+  mapAllNutriments,
+  NUTRIMENT_PROPERTIES,
+  OFF_MICRO_FIELDS,
+  offMicrosPer100g,
+  type OpenFoodFactsNutritionProduct,
+  parseNumericNutriment,
+  resolveOpenFoodFactsAlcoholPer100g,
+  resolveOpenFoodFactsFiberPer100g,
+  resolveOpenFoodFactsSodiumPer100g,
+} from './offNutriments';
 import { getProductName as _getProductName } from './productName';
 import { getMassUnitI18nKey } from './units';
 
+export type { OpenFoodFactsNutritionProduct } from './offNutriments';
 export type { ProductNameResult } from './productName';
-
-const NUTRIMENT_PROPERTIES = [
-  'carbohydrates',
-  'carbohydrates_100g',
-  'carbohydrates_serving',
-  'carbohydrates_unit',
-  'carbohydrates_value',
-  'energy',
-  'energy-kcal',
-  'energy-kcal_100g',
-  'energy-kcal_serving',
-  'energy-kcal_unit',
-  'energy-kcal_value',
-  'energy-kj',
-  'energy-kj_100g',
-  'energy-kj_serving',
-  'energy-kj_unit',
-  'energy-kj_value',
-  'energy_100g',
-  'energy_serving',
-  'energy_unit',
-  'energy_value',
-  'fat',
-  'fat_100g',
-  'fat_serving',
-  'fat_unit',
-  'fat_value',
-  'fiber',
-  'fiber_100g',
-  'fiber_serving',
-  'fiber_unit',
-  'fiber_value',
-  'nova-group',
-  'nova-group_100g',
-  'nova-group_serving',
-  'nova-group_unit',
-  'nova-group_value',
-  'proteins',
-  'proteins_100g',
-  'proteins_serving',
-  'proteins_unit',
-  'proteins_value',
-  'salt',
-  'salt_100g',
-  'salt_serving',
-  'salt_unit',
-  'salt_value',
-  'saturated-fat',
-  'saturated-fat_100g',
-  'saturated-fat_serving',
-  'saturated-fat_unit',
-  'saturated-fat_value',
-  'sodium',
-  'sodium_100g',
-  'sodium_serving',
-  'sodium_unit',
-  'sodium_value',
-  'sugars',
-  'sugars_100g',
-  'sugars_serving',
-  'sugars_unit',
-  'sugars_value',
-  'alcohol',
-  'alcohol_100g',
-  'alcohol_serving',
-  'alcohol_unit',
-  'alcohol_value',
-  'cerotic-acid',
-  'cerotic-acid_100g',
-  'cerotic-acid_serving',
-  'cerotic-acid_unit',
-  'cerotic-acid_value',
-  'choline',
-  'choline_100g',
-  'choline_serving',
-  'choline_unit',
-  'choline_value',
-  'starch',
-  'starch_100g',
-  'starch_serving',
-  'starch_unit',
-  'starch_value',
-  'added-sugars',
-  'added-sugars_100g',
-  'added-sugars_unit',
-  'added-sugars_value',
-  'caffeine',
-  'caffeine_100g',
-  'caffeine_unit',
-  'caffeine_value',
-  'copper',
-  'copper_100g',
-  'copper_unit',
-  'copper_value',
-  'iron',
-  'iron_100g',
-  'iron_unit',
-  'iron_value',
-  'magnesium',
-  'magnesium_100g',
-  'magnesium_unit',
-  'magnesium_value',
-  'manganese',
-  'manganese_100g',
-  'manganese_unit',
-  'manganese_value',
-  'phosphorus',
-  'phosphorus_100g',
-  'phosphorus_unit',
-  'phosphorus_value',
-  'selenium',
-  'selenium_100g',
-  'selenium_unit',
-  'selenium_value',
-  'vitamin-a',
-  'vitamin-a_100g',
-  'vitamin-a_unit',
-  'vitamin-a_value',
-  'vitamin-c',
-  'vitamin-c_100g',
-  'vitamin-c_unit',
-  'vitamin-c_value',
-  'vitamin-e',
-  'vitamin-e_100g',
-  'vitamin-e_unit',
-  'vitamin-e_value',
-  'vitamin-k',
-  'vitamin-k_100g',
-  'vitamin-k_unit',
-  'vitamin-k_value',
-  'zinc',
-  'zinc_100g',
-  'zinc_unit',
-  'zinc_value',
-  'calcium',
-  'calcium_100g',
-  'calcium_serving',
-  'calcium_unit',
-  'calcium_value',
-  'cholesterol',
-  'cholesterol_100g',
-  'cholesterol_serving',
-  'cholesterol_unit',
-  'cholesterol_value',
-  'iron_serving',
-  'potassium',
-  'potassium_100g',
-  'potassium_serving',
-  'potassium_unit',
-  'potassium_value',
-  'added-sugars_serving',
-  'caffeine_serving',
-  'copper_serving',
-  'magnesium_serving',
-  'manganese_serving',
-  'phosphorus_serving',
-  'selenium_serving',
-  'vitamin-a_serving',
-  'vitamin-c_serving',
-  'vitamin-e_serving',
-  'vitamin-k_serving',
-  'zinc_serving',
-  'trans-fat',
-  'trans-fat_100g',
-  'trans-fat_serving',
-  'trans-fat_unit',
-  'trans-fat_value',
-  'polyunsaturated-fat_100g',
-  'monounsaturated-fat_100g',
-  'nutrition-score-fr',
-  'nutrition-score-fr_100g',
-  'nutrition-score-fr_serving',
-  'nutrition-score-uk',
-  'nutrition-score-uk_100g',
-  'nutrition-score-uk_serving',
-  'iron_label',
-  'calcium_label',
-  'vitamin-a_label',
-  'vitamin-c_label',
-  'trans-fat_label',
-  'fruits-vegetables-nuts-estimate-from-ingredients_100g',
-  'fruits-vegetables-nuts-estimate-from-ingredients_serving',
-  'fruits-vegetables-legumes-estimate-from-ingredients_100g',
-  'fruits-vegetables-legumes-estimate-from-ingredients_serving',
-  'carbon-footprint-from-known-ingredients_100g',
-  'carbon-footprint-from-known-ingredients_product',
-  'energy-kj_value_computed',
-];
-
-type NutrimentsWithEstimated = SuccessFoodProductState['product']['nutriments'] & {
-  isEstimated: boolean;
+export {
+  getNutrimentsFromV3Nutrition,
+  getNutrimentsWithFallback,
+  getNutrimentValue,
+  NUTRIMENT_PROPERTIES,
+  OFF_MICRO_FIELDS,
+  offMicrosPer100g,
+  parseNumericNutriment,
+  resolveOpenFoodFactsAlcoholPer100g,
+  resolveOpenFoodFactsFiberPer100g,
+  resolveOpenFoodFactsSodiumPer100g,
 };
-
-export type OpenFoodFactsNutritionProduct =
-  | SearchResultProduct
-  | SuccessFoodProductState['product']
-  | (ProductV3 & {
-      nutriments_estimated?: ProductV3['nutriments'];
-      nutrition?: SuccessFoodProductState['product']['nutrition'];
-    });
-
-export function getNutrimentsWithFallback(
-  product: OpenFoodFactsNutritionProduct
-): NutrimentsWithEstimated | null {
-  if (!product?.nutriments && !product?.nutriments_estimated) {
-    const v3 = getNutrimentsFromV3Nutrition(product);
-    return v3 ? (v3 as NutrimentsWithEstimated) : null;
-  }
-
-  const estimated =
-    product?.nutriments_estimated && typeof product.nutriments_estimated === 'object'
-      ? product.nutriments_estimated
-      : {};
-
-  const nutriments =
-    product?.nutriments && typeof product.nutriments === 'object' ? product.nutriments : {};
-
-  return {
-    ...nutriments,
-    ...estimated,
-    isEstimated: !!(product?.nutriments_estimated && !product?.nutriments),
-  } as NutrimentsWithEstimated;
-}
-
-function v3NutrientValue(n: unknown): number | undefined {
-  if (n == null) {
-    return undefined;
-  }
-
-  const v =
-    (n as { value?: number; value_per_100g?: number }).value ??
-    (n as { value_per_100g?: number }).value_per_100g;
-
-  return typeof v === 'number' && !Number.isNaN(v) ? v : undefined;
-}
-
-export function getNutrimentsFromV3Nutrition(
-  product: OpenFoodFactsNutritionProduct
-): Record<string, number> | null {
-  const nutrition =
-    product?.nutrition && typeof product.nutrition === 'object' ? product.nutrition : undefined;
-  const set = nutrition?.aggregated_set ?? nutrition?.input_sets?.[0];
-  if (!set) {
-    return null;
-  }
-
-  const result: Record<string, number> = {};
-  const coreNutriments = ['energy-kcal', 'proteins', 'carbohydrates', 'fat'];
-  for (const prop of coreNutriments) {
-    result[prop] = v3NutrientValue(set[prop]) ?? 0;
-  }
-
-  NUTRIMENT_PROPERTIES.forEach((prop) => {
-    const value = v3NutrientValue(set[prop]);
-    const isAmount = !prop.includes('_unit') && !prop.includes('_label');
-    if (isAmount && !coreNutriments.includes(prop) && value !== undefined) {
-      result[prop] = value;
-    }
-  });
-
-  const carbsTotal = v3NutrientValue(set['carbohydrates-total']);
-  if (carbsTotal !== undefined) {
-    result['carbohydrates-total'] = carbsTotal;
-  }
-
-  return result;
-}
-
-export function getNutrimentValue(
-  nutriments: Record<string, unknown>,
-  baseName: string
-): number | undefined {
-  const value100g = nutriments[`${baseName}_100g`];
-  const valueServing = nutriments[`${baseName}_serving`];
-  const baseValue = nutriments[baseName];
-  const valueField = nutriments[`${baseName}_value`];
-
-  const raw = value100g ?? valueServing ?? baseValue ?? valueField;
-  let num: number;
-  if (typeof raw === 'number') {
-    num = raw;
-  } else if (typeof raw === 'string') {
-    num = Number.parseFloat(raw.replace(',', '.'));
-  } else {
-    num = Number.NaN;
-  }
-
-  return Number.isFinite(num) ? num : undefined;
-}
-
-/**
- * Resolve OFF per-100g fiber: prefer the direct `fiber` nutriment, otherwise derive it from
- * `carbohydrates-total − carbohydrates` (OFF's `carbohydrates` is the net value when a separate
- * total is present). Always non-negative; falls back to 0 when neither path is available.
- */
-export function resolveOpenFoodFactsFiberPer100g(nutriments: Record<string, unknown>): number {
-  const directFiber = getNutrimentValue(nutriments, 'fiber');
-  if (directFiber !== undefined) {
-    return Math.max(0, directFiber);
-  }
-
-  const carbsTotal = getNutrimentValue(nutriments, 'carbohydrates-total');
-  const carbs = getNutrimentValue(nutriments, 'carbohydrates');
-  if (carbsTotal !== undefined && carbs !== undefined) {
-    return Math.max(0, carbsTotal - carbs);
-  }
-
-  return 0;
-}
-
-/**
- * Resolve OFF per-100g sodium: prefer direct `sodium`, otherwise convert `salt` by dividing by 2.5
- * (table salt is ~40% sodium). Always finite and non-negative.
- */
-export function resolveOpenFoodFactsSodiumPer100g(
-  nutriments: Record<string, unknown>
-): number | undefined {
-  const sodium = getNutrimentValue(nutriments, 'sodium');
-  if (sodium !== undefined) {
-    return toFiniteMacro(sodium);
-  }
-
-  const salt = getNutrimentValue(nutriments, 'salt');
-  return salt !== undefined ? toFiniteMacro(salt / 2.5) : undefined;
-}
-
-function mapAllNutriments(nutriments: unknown): Record<string, unknown> {
-  if (!nutriments || typeof nutriments !== 'object') {
-    return {};
-  }
-
-  const rawNutriments = nutriments as Record<string, unknown>;
-  const mappedNutriments: Record<string, unknown> = {};
-
-  NUTRIMENT_PROPERTIES.forEach((prop) => {
-    if (rawNutriments[prop] !== undefined) {
-      mappedNutriments[prop] = rawNutriments[prop];
-    }
-  });
-
-  return mappedNutriments;
-}
 
 export type OpenFoodFactsNutritionPer100g = {
   calories: number;
@@ -370,6 +56,7 @@ export type OpenFoodFactsNutritionPer100g = {
   potassium?: number;
   magnesium?: number;
   zinc?: number;
+  micros?: MicrosData;
 };
 
 export type ParsedOpenFoodFactsNutrition = {
@@ -415,11 +102,10 @@ export function parseOpenFoodFactsNutritionPer100g(
   }
 
   const allNutriments = mapAllNutriments(nutriments);
+  const offMicros = offMicrosPer100g(nutriments);
   const numberFor = (key: string): number => toFiniteMacro(getNutrimentValue(nutriments, key) ?? 0);
-  const statedFor = (key: string): number | undefined => {
-    const value = getNutrimentValue(nutriments, key);
-    return value === undefined ? undefined : toFiniteMacro(value);
-  };
+  const statedNonNeg = (key: string): number | undefined =>
+    statedNonNegativeNumber(getNutrimentValue(nutriments, key));
 
   const rawCalories = getNutrimentValue(nutriments, 'energy-kcal');
   const rawProtein = getNutrimentValue(nutriments, 'proteins');
@@ -433,6 +119,12 @@ export function parseOpenFoodFactsNutritionPer100g(
   const carbsTotalRaw = getNutrimentValue(nutriments, 'carbohydrates-total');
   const fiber = resolveOpenFoodFactsFiberPer100g(nutriments);
 
+  const sugar = statedNonNeg('sugars');
+  const saturatedFat = statedNonNeg('saturated-fat');
+  const sodium = resolveOpenFoodFactsSodiumPer100g(nutriments);
+  const salt = statedNonNeg('salt');
+  const alcohol = offMicros.alcohol;
+
   const carbs =
     availableCarbs !== undefined
       ? totalCarbsForFoodSource('openfood', {
@@ -443,7 +135,7 @@ export function parseOpenFoodFactsNutritionPer100g(
             statedKcalPer100g: numberFor('energy-kcal'),
             protein,
             fat,
-            alcohol: statedFor('alcohol'),
+            alcohol,
           },
         })
       : 0;
@@ -456,6 +148,13 @@ export function parseOpenFoodFactsNutritionPer100g(
     fiber,
   });
 
+  const micros = definedMicros({
+    ...offMicros,
+    ...(sugar !== undefined ? { sugar } : {}),
+    ...(saturatedFat !== undefined ? { saturatedFat } : {}),
+    ...(sodium !== undefined ? { sodium } : {}),
+  });
+
   return {
     nutrition: {
       calories: numberFor('energy-kcal'),
@@ -463,15 +162,16 @@ export function parseOpenFoodFactsNutritionPer100g(
       carbs,
       fat,
       fiber,
-      sugar: statedFor('sugars'),
-      saturatedFat: statedFor('saturated-fat'),
-      sodium: resolveOpenFoodFactsSodiumPer100g(nutriments),
-      salt: statedFor('salt'),
-      alcohol: statedFor('alcohol'),
+      sugar,
+      saturatedFat,
+      sodium,
+      salt,
+      alcohol,
       // OFF stores minerals in grams per 100g — no unit conversion needed.
-      potassium: statedFor('potassium'),
-      magnesium: statedFor('magnesium'),
-      zinc: statedFor('zinc'),
+      potassium: offMicros.potassium,
+      magnesium: offMicros.magnesium,
+      zinc: offMicros.zinc,
+      ...(micros ? { micros } : {}),
     },
     availability: {
       calories: rawCalories !== undefined,
@@ -482,55 +182,6 @@ export function parseOpenFoodFactsNutritionPer100g(
     allNutriments,
     roundedCaloriesForDisplay,
   };
-}
-
-const OFF_MICRO_FIELDS = {
-  'vitamin-a': 'vitaminA',
-  'vitamin-c': 'vitaminC',
-  'vitamin-d': 'vitaminD',
-  'vitamin-e': 'vitaminE',
-  'vitamin-k': 'vitaminK',
-  'vitamin-b1': 'thiamin',
-  'vitamin-b2': 'riboflavin',
-  'vitamin-pp': 'niacin',
-  'vitamin-b6': 'vitaminB6',
-  'vitamin-b9': 'folate',
-  'vitamin-b12': 'vitaminB12',
-  'pantothenic-acid': 'pantothenicAcid',
-  biotin: 'biotin',
-  calcium: 'calcium',
-  iron: 'iron',
-  magnesium: 'magnesium',
-  phosphorus: 'phosphorus',
-  zinc: 'zinc',
-  copper: 'copper',
-  manganese: 'manganese',
-  selenium: 'selenium',
-  potassium: 'potassium',
-  'trans-fat': 'transFat',
-  'monounsaturated-fat': 'monounsaturatedFat',
-  'polyunsaturated-fat': 'polyFat',
-  cholesterol: 'cholesterol',
-  alcohol: 'alcohol',
-  caffeine: 'caffeine',
-} as const satisfies Record<string, keyof MicrosData>;
-
-export function offMicrosPer100g(nutriments: unknown): MicrosData {
-  if (!nutriments || typeof nutriments !== 'object') {
-    return {};
-  }
-
-  const raw = nutriments as Record<string, unknown>;
-  const micros: MicrosData = {};
-  for (const [name, field] of Object.entries(OFF_MICRO_FIELDS)) {
-    const value = getNutrimentValue({ [name]: raw[`${name}_100g`] }, name);
-    const isVolumeShare = name === 'alcohol' && raw.alcohol_unit !== 'g';
-    if (value !== undefined && value >= 0 && !isVolumeShare) {
-      micros[field] = value;
-    }
-  }
-
-  return micros;
 }
 
 export function extractLabelsFromOFFProduct(product: {
@@ -632,11 +283,10 @@ export function mapOpenFoodFactsProduct(
   units: Units = 'metric',
   energyUnit: EnergyUnit = 'kcal'
 ): UnifiedFoodResult {
-  const nutriments = getNutrimentsWithFallback(product);
   const parsedNutrition = parseOpenFoodFactsNutritionPer100g(product);
   const { availability, nutrition, allNutriments } = parsedNutrition;
-  const nutrimentValue = (key: string): number | undefined =>
-    nutriments ? getNutrimentValue(nutriments, key) : undefined;
+  const micros = nutrition.micros;
+  const scoreValue = (key: string): number | undefined => getNutrimentValue(allNutriments, key);
 
   const calories =
     parsedNutrition.roundedCaloriesForDisplay > 0
@@ -647,40 +297,17 @@ export function mapOpenFoodFactsProduct(
   const fat = availability.fat ? nutrition.fat : undefined;
   const fiber = nutrition.fiber;
 
-  const sugars = nutrimentValue('sugars');
-  const saturatedFat = nutrimentValue('saturated-fat');
-  const sodium = nutrimentValue('sodium');
-  const salt = nutrimentValue('salt');
+  const nutritionScoreFr = scoreValue('nutrition-score-fr');
+  const nutritionScoreUk = scoreValue('nutrition-score-uk');
 
-  const vitaminA = nutrimentValue('vitamin-a');
-  const vitaminC = nutrimentValue('vitamin-c');
-  const vitaminE = nutrimentValue('vitamin-e');
-  const vitaminK = nutrimentValue('vitamin-k');
-  const calcium = nutrimentValue('calcium');
-  const iron = nutrimentValue('iron');
-  const magnesium = nutrimentValue('magnesium');
-  const potassium = nutrimentValue('potassium');
-  const zinc = nutrimentValue('zinc');
-
-  const cholesterol = nutrimentValue('cholesterol');
-  const caffeine = nutrimentValue('caffeine');
-  const alcohol = nutrimentValue('alcohol');
-
-  const transFat = nutrimentValue('trans-fat');
-  const polyunsaturatedFat = nutrimentValue('polyunsaturated-fat');
-  const monounsaturatedFat = nutrimentValue('monounsaturated-fat');
-
-  const nutritionScoreFr = nutrimentValue('nutrition-score-fr');
-  const nutritionScoreUk = nutrimentValue('nutrition-score-uk');
-
-  const fruitsVegetablesNutsEstimate = nutrimentValue(
+  const fruitsVegetablesNutsEstimate = scoreValue(
     'fruits-vegetables-nuts-estimate-from-ingredients'
   );
-  const fruitsVegetablesLegumesEstimate = nutrimentValue(
+  const fruitsVegetablesLegumesEstimate = scoreValue(
     'fruits-vegetables-legumes-estimate-from-ingredients'
   );
 
-  const carbonFootprint = nutrimentValue('carbon-footprint-from-known-ingredients');
+  const carbonFootprint = scoreValue('carbon-footprint-from-known-ingredients');
 
   const {
     nutriScore: nutriscoreGrade,
@@ -718,26 +345,26 @@ export function mapOpenFoodFactsProduct(
         carbs,
         fat,
         fiber,
-        sugars,
-        saturatedFat,
-        transFat,
-        polyunsaturatedFat,
-        monounsaturatedFat,
-        alcohol,
+        sugars: nutrition.sugar,
+        saturatedFat: nutrition.saturatedFat,
+        transFat: micros?.transFat,
+        polyunsaturatedFat: micros?.polyFat,
+        monounsaturatedFat: micros?.monounsaturatedFat,
+        alcohol: micros?.alcohol,
       },
       vitamins: {
-        vitaminA,
-        vitaminC,
-        vitaminE,
-        vitaminK,
+        vitaminA: micros?.vitaminA,
+        vitaminC: micros?.vitaminC,
+        vitaminE: micros?.vitaminE,
+        vitaminK: micros?.vitaminK,
       },
       minerals: {
-        calcium,
-        iron,
-        magnesium,
-        potassium,
-        zinc,
-        sodium,
+        calcium: micros?.calcium,
+        iron: micros?.iron,
+        magnesium: micros?.magnesium,
+        potassium: micros?.potassium,
+        zinc: micros?.zinc,
+        sodium: nutrition.sodium,
       },
       scores: {
         nutritionScoreFr,
@@ -751,9 +378,9 @@ export function mapOpenFoodFactsProduct(
         carbonFootprint,
       },
       other: {
-        cholesterol,
-        caffeine,
-        salt,
+        cholesterol: micros?.cholesterol,
+        caffeine: micros?.caffeine,
+        salt: nutrition.salt,
       },
     },
     category: product.generic_name?.trim() || undefined,
@@ -776,5 +403,3 @@ export type GetProductNameInput =
 export function getProductName(data: GetProductNameInput | null | undefined): string {
   return _getProductName(data).name;
 }
-
-export { NUTRIMENT_PROPERTIES };

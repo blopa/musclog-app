@@ -1,5 +1,5 @@
+import type { TFunction } from 'i18next';
 import type { ReactNode } from 'react';
-import { useTranslation } from 'react-i18next';
 
 import type { cameraModeTraits } from '@/components/camera/cameraModeTraits';
 import { LabelEnergyUnitButton } from '@/components/camera/LabelEnergyUnitButton';
@@ -8,42 +8,25 @@ import type { useMealCameraSession } from '@/components/camera/useMealCameraSess
 import { AILabelContextModal } from '@/components/modals/AILabelContextModal';
 import { AINutritionTrackingContextModal } from '@/components/modals/AINutritionTrackingContextModal';
 
-type UseCameraPhotoContextOptions = {
+type CameraPhotoContextProps = {
   notes: ReturnType<typeof cameraModeTraits>['notes'];
   label: ReturnType<typeof useLabelScanSession>;
   meal: ReturnType<typeof useMealCameraSession>;
-  onClose: () => void;
 };
 
-type CameraPhotoContext = {
+export function cameraPhotoContextMeta(
+  { notes, label, meal }: CameraPhotoContextProps,
+  t: TFunction
+): {
   title: string;
   isSet: boolean;
   accessory: ReactNode;
-  renderSheet: () => ReactNode;
-};
-
-export function useCameraPhotoContext({
-  notes,
-  label,
-  meal,
-  onClose,
-}: UseCameraPhotoContextOptions): CameraPhotoContext {
-  const { t } = useTranslation();
-
+} {
   if (notes === 'label') {
     return {
       title: t('food.aiLabelContext.title'),
       isSet: Boolean(label.note),
       accessory: <LabelEnergyUnitButton {...label.energy} />,
-      renderSheet: () => (
-        <AILabelContextModal
-          visible={true}
-          onClose={onClose}
-          onApply={label.setNote}
-          initialNote={label.note}
-          labelEnergy={label.energy}
-        />
-      ),
     };
   }
 
@@ -51,14 +34,34 @@ export function useCameraPhotoContext({
     title: t('food.aiNutritionContext.title'),
     isSet: Boolean(meal.note),
     accessory: null,
-    renderSheet: () => (
-      <AINutritionTrackingContextModal
+  };
+}
+
+export function CameraPhotoContextSheet({
+  notes,
+  label,
+  meal,
+  onClose,
+}: CameraPhotoContextProps & { onClose: () => void }) {
+  if (notes === 'label') {
+    return (
+      <AILabelContextModal
         visible={true}
         onClose={onClose}
-        onApply={meal.applyNote}
-        value={meal.typedNote}
-        onChange={meal.setTypedNote}
+        onApply={label.setNote}
+        initialNote={label.note}
+        labelEnergy={label.energy}
       />
-    ),
-  };
+    );
+  }
+
+  return (
+    <AINutritionTrackingContextModal
+      visible={true}
+      onClose={onClose}
+      onApply={meal.applyNote}
+      value={meal.typedNote}
+      onChange={meal.setTypedNote}
+    />
+  );
 }

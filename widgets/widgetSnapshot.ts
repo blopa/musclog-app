@@ -1,4 +1,5 @@
 import { ENERGY_UNIT_LABEL_KEYS, type EnergyUnit } from '@/constants/settings';
+import { WIDGET_ACTIONS, widgetActionUrl } from '@/constants/widgetDeepLinks';
 import type { Theme } from '@/theme';
 import { digestibleCarbs } from '@/utils/carbsConvention';
 import { energyToDisplay } from '@/utils/energyUnit';
@@ -57,11 +58,14 @@ export type NutritionWidgetSnapshot = {
   url: string;
 };
 
-export type CameraPlatedLayers = {
+export type PlatedTileLayers = {
   plateEdge: string;
   plate: string;
   edge: string;
   face: string;
+};
+
+export type CameraPlatedLayers = PlatedTileLayers & {
   markShadow: string;
   markEdge: string;
   mark: string;
@@ -79,7 +83,7 @@ export type CameraWidgetSnapshot = {
 export type LogFoodWidgetSnapshot = {
   label: string;
   palette: WidgetPalette;
-  layers?: CameraPlatedLayers;
+  layers?: PlatedTileLayers;
   url: string;
 };
 
@@ -144,9 +148,9 @@ export function widgetPalette(
 }
 
 export const INITIAL_WIDGET_PALETTE = widgetPalette(themeColorsById[DEFAULT_THEME_BY_MODE.dark]);
-export const NUTRITION_WIDGET_URL = 'com.werules.logger://?action=open-nutrition';
-export const CAMERA_WIDGET_URL = 'com.werules.logger://?action=open-camera';
-export const LOG_FOOD_WIDGET_URL = 'com.werules.logger://?action=open-add-food';
+export const NUTRITION_WIDGET_URL = widgetActionUrl(WIDGET_ACTIONS.Nutrition);
+export const CAMERA_WIDGET_URL = widgetActionUrl(WIDGET_ACTIONS.SmartCamera);
+export const LOG_FOOD_WIDGET_URL = widgetActionUrl(WIDGET_ACTIONS.LogFood);
 export const INITIAL_NUTRITION_SNAPSHOT: NutritionWidgetSnapshot = {
   state: 'stale',
   dateLabel: 'Musclog',

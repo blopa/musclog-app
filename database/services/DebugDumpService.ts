@@ -1,5 +1,7 @@
+import { ENCRYPTED_SETTING_NAMES, SETTINGS } from '@/constants/settingDefinitions';
 import { database } from '@/database/database-instance';
 import DebugDump, { type DebugDumpDirection } from '@/database/models/DebugDump';
+import { parseCustomHeaders } from '@/utils/customHeaders';
 
 import SettingsService from './SettingsService';
 
@@ -102,14 +104,21 @@ export class DebugDumpService {
       return;
     }
 
-    const settingsSecrets = await Promise.all([
-      SettingsService.getGoogleGeminiApiKey(),
-      SettingsService.getOpenAiApiKey(),
-      SettingsService.getClaudeApiKey(),
-      SettingsService.getLocalLlmApiKey(),
-    ]);
+    const loadedSecrets = await Promise.all(
+      ENCRYPTED_SETTING_NAMES.map(
+        async (name) => [name, await SettingsService.get(SETTINGS[name])] as const
+      )
+    );
 
-    const secrets = [...settingsSecrets, ...(params.secrets ?? [])]
+    const headerSecrets = loadedSecrets
+      .filter(([name]) => name === 'localLlmHeaders')
+      .flatMap(([, raw]) => parseCustomHeaders(raw).map((header) => header.value));
+
+    const secrets = [
+      ...loadedSecrets.map(([, value]) => value),
+      ...headerSecrets,
+      ...(params.secrets ?? []),
+    ]
       .map((secret) => secret?.trim())
       .filter((secret): secret is string => Boolean(secret));
 

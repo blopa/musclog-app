@@ -82,10 +82,24 @@ export async function refreshNutritionOverview(): Promise<void> {
     return;
   }
 
+  const [isNotificationsEnabled, isOverviewEnabled] = await Promise.all([
+    SettingsService.getNotifications(),
+    SettingsService.getNotificationsNutritionOverview(),
+  ]);
+  if (!isNotificationsEnabled || !isOverviewEnabled) {
+    await NutritionNotificationService.scheduleNutritionOverview({ backOff: true });
+    return;
+  }
+
   const focus = await loadTrackingFocus();
+  if (!tracksNutrition(focus)) {
+    await NutritionNotificationService.scheduleNutritionOverview({ backOff: true });
+    return;
+  }
+
   const backOff = shouldBackOffReminders(await loadComebackContext(focus));
 
   await NutritionNotificationService.scheduleNutritionOverview({
-    backOff: backOff || !tracksNutrition(focus),
+    backOff,
   });
 }

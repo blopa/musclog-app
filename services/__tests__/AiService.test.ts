@@ -5,7 +5,12 @@ import {
   DEFAULT_OPENAI_MODEL,
   OPENAI_MODELS,
 } from '@/constants/ai';
-import { CLAUDE_MODEL_SETTING_TYPE, ENABLE_CLAUDE_SETTING_TYPE } from '@/constants/settings';
+import {
+  CLAUDE_MODEL_SETTING_TYPE,
+  ENABLE_CLAUDE_SETTING_TYPE,
+  GOOGLE_GEMINI_MODEL_SETTING_TYPE,
+  OPENAI_MODEL_SETTING_TYPE,
+} from '@/constants/settings';
 import { applyDownloadedAiModelList, BUNDLED_AI_MODEL_LIST } from '@/utils/aiModelList';
 
 import AiService from '../AiService';
@@ -80,11 +85,13 @@ describe('AiService.getAiConfig stored models', () => {
   });
 
   it('uses the default for an unsupported stored Gemini model and does not save it', async () => {
-    setSettings({
-      getEnableGoogleGemini: true,
-      getGoogleGeminiApiKey: 'g',
-      getGoogleGeminiModel: 'gemini-3-pro-preview',
-    });
+    setSettings(
+      {
+        getEnableGoogleGemini: true,
+        getGoogleGeminiApiKey: 'g',
+      },
+      { [GOOGLE_GEMINI_MODEL_SETTING_TYPE]: 'gemini-3-pro-preview' }
+    );
     mockSettings.setGoogleGeminiModel = jest.fn().mockResolvedValue(undefined);
 
     await expect(AiService.getAiConfig()).resolves.toMatchObject({
@@ -96,11 +103,13 @@ describe('AiService.getAiConfig stored models', () => {
   });
 
   it('uses the default for an unsupported stored OpenAI model and does not save it', async () => {
-    setSettings({
-      getEnableOpenAi: true,
-      getOpenAiApiKey: 'o',
-      getOpenAiModel: 'gpt-4o',
-    });
+    setSettings(
+      {
+        getEnableOpenAi: true,
+        getOpenAiApiKey: 'o',
+      },
+      { [OPENAI_MODEL_SETTING_TYPE]: 'gpt-4o' }
+    );
     mockSettings.setOpenAiModel = jest.fn().mockResolvedValue(undefined);
 
     await expect(AiService.getAiConfig()).resolves.toMatchObject({
@@ -112,11 +121,13 @@ describe('AiService.getAiConfig stored models', () => {
   });
 
   it('keeps and does not rewrite a supported stored model', async () => {
-    setSettings({
-      getEnableOpenAi: true,
-      getOpenAiApiKey: 'o',
-      getOpenAiModel: OPENAI_MODELS.GPT_6_3_ASTRA.value,
-    });
+    setSettings(
+      {
+        getEnableOpenAi: true,
+        getOpenAiApiKey: 'o',
+      },
+      { [OPENAI_MODEL_SETTING_TYPE]: OPENAI_MODELS.GPT_6_3_ASTRA.value }
+    );
     mockSettings.setOpenAiModel = jest.fn();
     await expect(AiService.getAiConfig()).resolves.toMatchObject({ model: 'gpt-6.3-astra' });
     expect(mockSettings.setOpenAiModel).not.toHaveBeenCalled();
@@ -131,11 +142,13 @@ describe('AiService.getAiConfig stored models', () => {
         models: [...BUNDLED_AI_MODEL_LIST.openai.models, 'gpt-7-x'],
       },
     });
-    setSettings({
-      getEnableOpenAi: true,
-      getOpenAiApiKey: 'o',
-      getOpenAiModel: 'gpt-7-x',
-    });
+    setSettings(
+      {
+        getEnableOpenAi: true,
+        getOpenAiApiKey: 'o',
+      },
+      { [OPENAI_MODEL_SETTING_TYPE]: 'gpt-7-x' }
+    );
     mockSettings.setOpenAiModel = jest.fn();
 
     await expect(AiService.getAiConfig()).resolves.toMatchObject({

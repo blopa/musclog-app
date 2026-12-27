@@ -31,7 +31,7 @@ export function WeightOutlookInfo({ color, showForecast = false }: WeightOutlook
   const { t, i18n } = useTranslation();
   const { units } = useSettings();
   const { formatRoundedDecimal } = useFormatAppNumber();
-  const { jump, forecast } = useWeightOutlook();
+  const { jump, forecast } = useWeightOutlook({ showForecast });
   const [isOpen, setIsOpen] = useState(false);
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const withUnit = (kg: number) =>

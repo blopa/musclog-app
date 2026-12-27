@@ -1,10 +1,10 @@
 {
   "dietBalance": {
-    "title": "Diet Balance",
+    "title": "Diet balance",
     "lastSevenDays": "Last 7 completed days",
     "outOf100": "/ {{max}}",
     "viewDetails": "See breakdown",
-    "detailsTitle": "Diet Balance",
+    "detailsTitle": "Diet balance",
     "detailsSubtitle": "Last 7 completed days",
     "bands": {
       "strong": "Strong balance",

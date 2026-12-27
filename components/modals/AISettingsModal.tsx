@@ -1,13 +1,13 @@
 import { Bot, ChevronDown, Settings2 } from 'lucide-react-native';
-import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
+import { ReactNode, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Linking, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
 import { LegalLinksCard } from '@/components/cards/LegalLinksCard';
 import { AiProviderOrderSection } from '@/components/settings/AiProviderOrderSection';
-import { CustomHeadersInput } from '@/components/settings/CustomHeadersInput';
+import { LocalLlmSettingsSection } from '@/components/settings/LocalLlmSettingsSection';
 import { OnDeviceAiSection } from '@/components/settings/OnDeviceAiSection';
 import { PremiumCard } from '@/components/settings/PremiumCard';
 import { SmartRoutingSection } from '@/components/settings/SmartRoutingSection';
@@ -17,29 +17,21 @@ import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { IconBadge } from '@/components/theme/IconBadge';
 import { ListRow } from '@/components/theme/ListRow';
 import { SecretInput } from '@/components/theme/SecretInput';
-import { TextInput } from '@/components/theme/TextInput';
 import { ToggleInput } from '@/components/theme/ToggleInput';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useAiConsentGate } from '@/hooks/useAiConsentGate';
-import { useAiModelList } from '@/hooks/useAiModelList';
 import { useDebouncedSettings } from '@/hooks/useDebouncedSettings';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { usePremium } from '@/hooks/usePremium';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
-import { refreshAiModelList } from '@/services/aiModelList';
+import { refreshAiModelList, useAiModelList } from '@/services/aiModelList';
 import { needsFreeTierConsent } from '@/utils/aiConsent';
 import { type AiKeyTestResult, testApiKey } from '@/utils/aiKeyTest';
-import {
-  type CustomHeader,
-  type CustomHeaderProblem,
-  findCustomHeaderProblem,
-  parseCustomHeaders,
-  serializeCustomHeaders,
-} from '@/utils/customHeaders';
+import { resolveAiModel } from '@/utils/aiModelList';
 import { inBackground } from '@/utils/inBackground';
 import {
   effectiveUseMusclogGateway,
@@ -56,13 +48,6 @@ const AI_KEY_TEST_MESSAGE_KEYS = {
   rejected: 'errors.aiKeyTestRejected',
   network: 'errors.aiKeyTestNetwork',
 } as const satisfies Record<AiKeyTestResult, string>;
-
-const CUSTOM_HEADER_ERROR_KEYS = {
-  name: 'settings.aiSettings.customHeaders.errorName',
-  reserved: 'settings.aiSettings.customHeaders.errorReserved',
-  repeated: 'settings.aiSettings.customHeaders.errorRepeated',
-  value: 'settings.aiSettings.customHeaders.errorValue',
-} as const satisfies Record<CustomHeaderProblem, string>;
 
 function ModelSelectorRow({
   label,
@@ -124,7 +109,6 @@ type AIIntegrationCardProps = {
     subtitle?: string;
   }[];
   enabled?: boolean;
-  headerContent?: ReactNode;
   apiKeyLabel: string;
   apiKeyValue: string;
   onApiKeyChange: (value: string) => void;
@@ -144,7 +128,6 @@ function AIIntegrationCard({
   sectionTitleColor,
   toggleItems,
   enabled = true,
-  headerContent,
   apiKeyLabel,
   apiKeyValue,
   onApiKeyChange,
@@ -157,9 +140,7 @@ function AIIntegrationCard({
   modelValue,
   onModelPress,
   modelFallbackText,
-  extraInputs,
-  afterApiKey,
-}: AIIntegrationCardProps & { extraInputs?: ReactNode; afterApiKey?: ReactNode }) {
+}: AIIntegrationCardProps) {
   const theme = useTheme();
   const { t } = useTranslation();
   const [testResult, setTestResult] = useState<AiKeyTestResult | 'testing' | null>(null);
@@ -191,19 +172,6 @@ function AIIntegrationCard({
             overflow: 'hidden',
           }}
         >
-          {headerContent ? (
-            <View
-              className="w-full items-center"
-              style={{
-                padding: theme.spacing.padding.base,
-                borderBottomWidth: theme.borderWidth.thin,
-                borderBottomColor: theme.colors.border.light,
-              }}
-            >
-              {headerContent}
-            </View>
-          ) : null}
-
           <View
             style={{
               padding: theme.spacing.padding.base,
@@ -211,8 +179,6 @@ function AIIntegrationCard({
               borderBottomColor: theme.colors.border.light,
             }}
           >
-            {extraInputs}
-
             <SecretInput
               label={apiKeyLabel}
               value={apiKeyValue}
@@ -231,8 +197,6 @@ function AIIntegrationCard({
                 {apiKeyHelper}
               </Text>
             ) : null}
-
-            {afterApiKey}
 
             <View className="mb-2 mt-3">
               <Button
@@ -347,6 +311,70 @@ const OWN_KEY_PROVIDERS = {
 
 const OWN_KEY_PROVIDER_ORDER: readonly OwnKeyProvider[] = ['gemini', 'openai', 'claude'];
 
+function OwnKeyProviderCard({
+  provider,
+  enabled,
+  savedKey,
+  savedModel,
+  onToggle,
+  onSaveKey,
+  onOpenModelMenu,
+}: {
+  provider: OwnKeyProvider;
+  enabled: boolean;
+  savedKey: string;
+  savedModel: string;
+  onToggle: (value: boolean) => void;
+  onSaveKey: (provider: OwnKeyProvider, key: string) => void;
+  onOpenModelMenu: (provider: OwnKeyProvider) => void;
+}) {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const [localKey, setLocalKey] = useKeyedState<string>(() => savedKey, [savedKey]);
+  const config = OWN_KEY_PROVIDERS[provider];
+  const tint =
+    config.iconTint === 'info'
+      ? { background: theme.colors.tint.info10, foreground: theme.colors.status.info }
+      : { background: theme.colors.tint.indigo10, foreground: theme.colors.status.indigo };
+
+  return (
+    <AIIntegrationCard
+      sectionTitle={t(config.sectionTitle)}
+      sectionTitleColor={theme.colors.accent.primary}
+      toggleItems={[
+        {
+          key: `enable-${provider}`,
+          label: t(config.toggleLabel),
+          value: enabled,
+          onValueChange: onToggle,
+          icon: (
+            <IconBadge
+              icon={Bot}
+              color={tint.foreground}
+              backgroundColor={tint.background}
+              iconSize={config.iconSize === 'lg' ? theme.iconSize.lg : theme.iconSize.md}
+              tone={config.iconTint === 'info' ? 'cyan' : 'lilac'}
+            />
+          ),
+        },
+      ]}
+      enabled={enabled}
+      apiKeyLabel={t(config.apiKeyLabel)}
+      apiKeyValue={localKey}
+      onApiKeyChange={setLocalKey}
+      apiKeyPlaceholder={t('settings.aiSettings.apiKeyPlaceholder')}
+      apiKeyHelper={config.apiKeyHelper ? t(config.apiKeyHelper) : undefined}
+      onSaveApiKey={() => onSaveKey(provider, localKey)}
+      onTestKey={() => testApiKey(provider, localKey)}
+      hasUnsavedChanges={localKey !== savedKey}
+      modelLabel={t(config.modelLabel)}
+      modelValue={savedModel}
+      onModelPress={() => onOpenModelMenu(provider)}
+      modelFallbackText={config.modelFallbackText ? t(config.modelFallbackText) : undefined}
+    />
+  );
+}
+
 export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -362,6 +390,14 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
   const premium = usePremium({ load: visible });
   const isMusclogIronActive =
     premium.enabled && premium.view.phase === 'active' && premium.useHostedAi;
+  const [optimisticAutoUpdate, setOptimisticAutoUpdate] = useState<{
+    base: boolean;
+    value: boolean;
+  } | null>(null);
+  const autoUpdateAiModels =
+    optimisticAutoUpdate && optimisticAutoUpdate.base === settings.autoUpdateAiModels
+      ? optimisticAutoUpdate.value
+      : settings.autoUpdateAiModels;
 
   const savedKeys: Record<OwnKeyProvider, string> = {
     gemini: settings.googleGeminiApiKey ?? '',
@@ -369,14 +405,10 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
     claude: settings.claudeApiKey ?? '',
   };
   const savedModels: Record<OwnKeyProvider, string> = {
-    gemini: settings.googleGeminiModel,
-    openai: settings.openAiModel,
-    claude: settings.claudeModel,
+    gemini: resolveAiModel('gemini', settings.googleGeminiModel, modelList),
+    openai: resolveAiModel('openai', settings.openAiModel, modelList),
+    claude: resolveAiModel('claude', settings.claudeModel, modelList),
   };
-  const resolvedLocalLlmApiKey = settings.localLlmApiKey ?? '';
-  const resolvedLocalLlmHeaders = settings.localLlmHeaders ?? '';
-  const resolvedLocalLlmModel = settings.localLlmModel ?? 'llama3';
-  const resolvedLocalLlmBaseUrl = settings.localLlmBaseUrl ?? 'http://localhost:11434/v1';
 
   const {
     enableGoogleGemini: debouncedEnableGoogleGemini,
@@ -384,7 +416,6 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
     enableClaude: debouncedEnableClaude,
     enableLocalLlm: debouncedEnableLocalLlm,
     useMusclogFreeTier: debouncedUseMusclogFreeTier,
-    autoUpdateAiModels: debouncedAutoUpdateAiModels,
     thinkingLevel: debouncedThinkingLevel,
     flushAllPendingChanges,
     handleChange,
@@ -425,72 +456,10 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
     flush();
   }, [visible, flushAllPendingChanges]);
 
-  const savedDraft = useMemo(
-    () => ({
-      keys: {
-        gemini: savedKeys.gemini,
-        openai: savedKeys.openai,
-        claude: savedKeys.claude,
-      },
-      llmApiKey: resolvedLocalLlmApiKey,
-      llmHeaders: resolvedLocalLlmHeaders,
-      llmModel: resolvedLocalLlmModel,
-      llmBaseUrl: resolvedLocalLlmBaseUrl,
-    }),
-    [
-      savedKeys.gemini,
-      savedKeys.openai,
-      savedKeys.claude,
-      resolvedLocalLlmApiKey,
-      resolvedLocalLlmHeaders,
-      resolvedLocalLlmModel,
-      resolvedLocalLlmBaseUrl,
-    ]
-  );
-
-  const [localKeys, setLocalKeys] = useKeyedState<Record<OwnKeyProvider, string>>(
-    (previous) => (previous === undefined ? savedKeys : savedDraft.keys),
-    [savedDraft]
-  );
-  const [localStateLlmApiKey, setLocalStateLlmApiKey] = useKeyedState<string>(
-    (previous) => (previous === undefined ? resolvedLocalLlmApiKey : savedDraft.llmApiKey),
-    [savedDraft]
-  );
-  const [localStateLlmModel, setLocalStateLlmModel] = useKeyedState<string>(
-    (previous) => (previous === undefined ? resolvedLocalLlmModel : savedDraft.llmModel),
-    [savedDraft]
-  );
-  const [localStateLlmBaseUrl, setLocalStateLlmBaseUrl] = useKeyedState<string>(
-    (previous) => (previous === undefined ? resolvedLocalLlmBaseUrl : savedDraft.llmBaseUrl),
-    [savedDraft]
-  );
-
-  const [localStateLlmHeaders, setLocalStateLlmHeaders] = useKeyedState<CustomHeader[]>(
-    () => parseCustomHeaders(savedDraft.llmHeaders),
-    [savedDraft]
-  );
-  const [customHeaderProblem, setCustomHeaderProblem] = useState<CustomHeaderProblem | null>(null);
-
-  const handleCustomHeadersChange = (headers: CustomHeader[]) => {
-    setLocalStateLlmHeaders(headers);
-    setCustomHeaderProblem(null);
-  };
-
-  const setLocalKey = (provider: OwnKeyProvider, value: string) => {
-    setLocalKeys((previous) => ({ ...previous, [provider]: value }));
-  };
-
-  const hasLocalLlmChanges =
-    localStateLlmApiKey !== resolvedLocalLlmApiKey ||
-    serializeCustomHeaders(localStateLlmHeaders) !== resolvedLocalLlmHeaders ||
-    localStateLlmModel !== resolvedLocalLlmModel ||
-    localStateLlmBaseUrl !== resolvedLocalLlmBaseUrl;
-
-  const saveOwnKey = (provider: OwnKeyProvider) => {
-    const key = localKeys[provider];
+  const saveOwnKey = (provider: OwnKeyProvider, key: string) => {
     const save = () => {
       inBackground(
-        OWN_KEY_PROVIDERS[provider].saveKey(key).then(refreshAiModelList),
+        OWN_KEY_PROVIDERS[provider].saveKey(key).then(() => refreshAiModelList({ force: true })),
         'AISettingsModal.saveOwnKey'
       );
     };
@@ -499,28 +468,6 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
       inBackground(consent.request(provider, save), 'AISettingsModal.consent.request');
     } else {
       save();
-    }
-  };
-
-  const saveLocalLlmConfig = () => {
-    void SettingsService.setLocalLlmApiKey(localStateLlmApiKey);
-    void SettingsService.setLocalLlmHeaders(serializeCustomHeaders(localStateLlmHeaders));
-    void SettingsService.setLocalLlmModel(localStateLlmModel);
-    void SettingsService.setLocalLlmBaseUrl(localStateLlmBaseUrl);
-  };
-
-  const handleSaveLocalLlmConfig = () => {
-    const problem = findCustomHeaderProblem(localStateLlmHeaders);
-    setCustomHeaderProblem(problem);
-
-    if (problem) {
-      return;
-    }
-
-    if (debouncedEnableLocalLlm) {
-      inBackground(consent.request('local', saveLocalLlmConfig), 'AISettingsModal.consent.request');
-    } else {
-      saveLocalLlmConfig();
     }
   };
 
@@ -535,63 +482,16 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
     claude: handleChange.bind(null, 'enableClaude'),
   };
 
-  const ownKeyToggleItem = (provider: OwnKeyProvider) => {
-    const config = OWN_KEY_PROVIDERS[provider];
-    const tint =
-      config.iconTint === 'info'
-        ? { background: theme.colors.tint.info10, foreground: theme.colors.status.info }
-        : { background: theme.colors.tint.indigo10, foreground: theme.colors.status.indigo };
-
-    return {
-      key: `enable-${provider}`,
-      label: t(config.toggleLabel),
-      value: ownKeyEnabled[provider],
-      onValueChange: (value: boolean) => {
-        if (value) {
-          inBackground(
-            consent.request(provider, () => ownKeyEnableHandlers[provider](true)),
-            'AISettingsModal.consent.request'
-          );
-        } else {
-          ownKeyEnableHandlers[provider](false);
-        }
-      },
-      icon: (
-        <IconBadge
-          icon={Bot}
-          color={tint.foreground}
-          backgroundColor={tint.background}
-          iconSize={config.iconSize === 'lg' ? theme.iconSize.lg : theme.iconSize.md}
-          tone={config.iconTint === 'info' ? 'cyan' : 'lilac'}
-        />
-      ),
-    };
+  const handleOwnKeyToggle = (provider: OwnKeyProvider, value: boolean) => {
+    if (value) {
+      inBackground(
+        consent.request(provider, () => ownKeyEnableHandlers[provider](true)),
+        'AISettingsModal.consent.request'
+      );
+    } else {
+      ownKeyEnableHandlers[provider](false);
+    }
   };
-
-  const localLlmToggleItems = [
-    {
-      key: 'enable-local-llm',
-      label: t('settings.aiSettings.enableLocalLlm'),
-      value: debouncedEnableLocalLlm,
-      onValueChange: (value: boolean) => {
-        if (value) {
-          inBackground(
-            consent.request('local', () => handleEnableLocalLlmWithThinking(true)),
-            'AISettingsModal.consent.request'
-          );
-        } else {
-          handleEnableLocalLlmWithThinking(false);
-        }
-      },
-      icon: (
-        <IconBadge
-          icon={Bot}
-          color={theme.colors.status.success}
-          backgroundColor={theme.colors.tint.success20}
-        />
-      ),
-    },
-  ];
 
   const ownKeyModelMenuItems = (provider: OwnKeyProvider): BottomPopUpMenuItem[] => {
     const config = OWN_KEY_PROVIDERS[provider];
@@ -613,32 +513,6 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
         items: ownKeyModelMenuItems(activeModelMenu),
       }
     : null;
-
-  const ownKeyCard = (provider: OwnKeyProvider) => {
-    const config = OWN_KEY_PROVIDERS[provider];
-
-    return (
-      <AIIntegrationCard
-        key={provider}
-        sectionTitle={t(config.sectionTitle)}
-        sectionTitleColor={theme.colors.accent.primary}
-        toggleItems={[ownKeyToggleItem(provider)]}
-        enabled={ownKeyEnabled[provider]}
-        apiKeyLabel={t(config.apiKeyLabel)}
-        apiKeyValue={localKeys[provider]}
-        onApiKeyChange={(value) => setLocalKey(provider, value)}
-        apiKeyPlaceholder={t('settings.aiSettings.apiKeyPlaceholder')}
-        apiKeyHelper={config.apiKeyHelper ? t(config.apiKeyHelper) : undefined}
-        onSaveApiKey={() => saveOwnKey(provider)}
-        onTestKey={() => testApiKey(provider, localKeys[provider])}
-        hasUnsavedChanges={localKeys[provider] !== savedKeys[provider]}
-        modelLabel={t(config.modelLabel)}
-        modelValue={savedModels[provider]}
-        onModelPress={() => setActiveModelMenu(provider)}
-        modelFallbackText={config.modelFallbackText ? t(config.modelFallbackText) : undefined}
-      />
-    );
-  };
 
   return (
     <FullScreenModal visible={visible} onClose={onClose} title={t('settings.aiSettings.title')}>
@@ -698,60 +572,23 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
           pointerEvents={useMusclogGateway ? 'none' : 'auto'}
         >
           <View className="gap-6">
-            {OWN_KEY_PROVIDER_ORDER.map(ownKeyCard)}
+            {OWN_KEY_PROVIDER_ORDER.map((provider) => (
+              <OwnKeyProviderCard
+                key={provider}
+                provider={provider}
+                enabled={ownKeyEnabled[provider]}
+                savedKey={savedKeys[provider]}
+                savedModel={savedModels[provider]}
+                onToggle={(value) => handleOwnKeyToggle(provider, value)}
+                onSaveKey={saveOwnKey}
+                onOpenModelMenu={setActiveModelMenu}
+              />
+            ))}
 
-            <AIIntegrationCard
-              sectionTitle={t('settings.aiSettings.localLlmIntegration')}
-              sectionTitleColor={theme.colors.accent.primary}
-              toggleItems={localLlmToggleItems}
+            <LocalLlmSettingsSection
               enabled={debouncedEnableLocalLlm}
-              headerContent={
-                <Button
-                  label={t('settings.aiSettings.localLlmHelp')}
-                  onPress={() => {
-                    Linking.openURL('https://ollama.com/blog/openai-compatibility').catch(() => {});
-                  }}
-                  size="sm"
-                  width="full"
-                  variant="outline"
-                />
-              }
-              apiKeyLabel={t('settings.aiSettings.localLlmApiKey')}
-              apiKeyValue={localStateLlmApiKey}
-              onApiKeyChange={setLocalStateLlmApiKey}
-              apiKeyPlaceholder={t('settings.aiSettings.apiKeyPlaceholder')}
-              apiKeyHelper={t('settings.aiSettings.localLlmApiKeyHelper')}
-              afterApiKey={
-                <CustomHeadersInput
-                  headers={localStateLlmHeaders}
-                  onChange={handleCustomHeadersChange}
-                  error={
-                    customHeaderProblem
-                      ? t(CUSTOM_HEADER_ERROR_KEYS[customHeaderProblem])
-                      : undefined
-                  }
-                />
-              }
-              onSaveApiKey={handleSaveLocalLlmConfig}
-              hasUnsavedChanges={hasLocalLlmChanges}
-              modelLabel={t('settings.aiSettings.localLlmModel')}
-              modelValue={localStateLlmModel}
-              extraInputs={
-                <View className="mb-4 gap-4">
-                  <TextInput
-                    label={t('settings.aiSettings.localLlmBaseUrl')}
-                    value={localStateLlmBaseUrl}
-                    onChangeText={setLocalStateLlmBaseUrl}
-                    placeholder="http://localhost:11434/v1"
-                  />
-                  <TextInput
-                    label={t('settings.aiSettings.localLlmModel')}
-                    value={localStateLlmModel}
-                    onChangeText={setLocalStateLlmModel}
-                    placeholder="llama3"
-                  />
-                </View>
-              }
+              onToggle={handleEnableLocalLlmWithThinking}
+              requestConsent={consent.request}
             />
 
             <OnDeviceAiSection
@@ -766,8 +603,16 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
               key: 'auto-update-ai-models',
               label: t('settings.aiSettings.modelList.toggle'),
               subtitle: t('settings.aiSettings.modelList.toggleSubtitle'),
-              value: debouncedAutoUpdateAiModels,
-              onValueChange: (value: boolean) => handleChange('autoUpdateAiModels', value),
+              value: autoUpdateAiModels,
+              onValueChange: (value: boolean) => {
+                setOptimisticAutoUpdate({ base: settings.autoUpdateAiModels, value });
+                inBackground(
+                  SettingsService.set(SETTINGS.autoUpdateAiModels, value).then(() =>
+                    value ? refreshAiModelList({ force: true }) : undefined
+                  ),
+                  'AISettingsModal.autoUpdateAiModels'
+                );
+              },
             },
           ]}
         />

@@ -1,10 +1,17 @@
 import type { ReactNode } from 'react';
-import { Platform, Pressable, type PressableProps, Text, type TextStyle, View } from 'react-native';
+import {
+  Platform,
+  Pressable,
+  type PressableProps,
+  Text,
+  type TextStyle,
+  View,
+  type ViewStyle,
+} from 'react-native';
 
-import { SkinSurface } from '@/components/skin/SkinSurface';
+import { plateReserveStyle, SkinSurface } from '@/components/skin/SkinSurface';
 import { usePressTravel } from '@/components/skin/usePressTravel';
 import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
-import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { usePressRipple } from '@/hooks/usePressRipple';
 import { useTheme } from '@/hooks/useTheme';
 import { selectionHaptic } from '@/utils/feedbackHaptics';
@@ -37,28 +44,38 @@ type SegmentOptionProps = PressableProps & {
 const PILL_TRACK_PADDING = 8;
 const PILL_OPTION_GAP = 4;
 const PILL_OPTION_PADDING = 24;
+const PLATED_OPTION_PADDING = 16;
 const PILL_ICON_ROOM = 22;
 
-function usePillFit(options: Option[], fullWidth: boolean, plateRoom: number) {
+function usePillFit(options: Option[], enabled: boolean) {
   const theme = useTheme();
   const { width: trackWidth, fontScale, onLayout } = useMeasuredWidth();
+
+  if (!enabled) {
+    return { fitClass: '', onLayout: undefined };
+  }
+
+  const plated = isPlated(theme.skin);
+  const trackOutline = plated ? 2 * theme.skin.outline.regular : 0;
+  const optionPadding = plated
+    ? PLATED_OPTION_PADDING + 2 * theme.skin.outline.regular + theme.skin.plateOffset.sm
+    : PILL_OPTION_PADDING;
   const iconRoom = options.some((option) => Boolean(option.icon)) ? PILL_ICON_ROOM : 0;
   const sharesEvenly = labelsFitEvenly(
     options.map((option) => option.label),
-    trackWidth === null ? null : trackWidth - PILL_TRACK_PADDING,
+    trackWidth === null ? null : trackWidth - PILL_TRACK_PADDING - trackOutline,
     {
       fontSize: theme.typography.fontSize.sm,
-      chrome: PILL_OPTION_PADDING + plateRoom + iconRoom,
+      chrome: optionPadding + iconRoom,
       gap: PILL_OPTION_GAP,
       fontScale,
     }
   );
-  let fitClass = '';
-  if (fullWidth) {
-    fitClass = sharesEvenly ? 'flex-1 justify-center' : 'flex-auto justify-center';
-  }
 
-  return { fitClass, onLayout };
+  return {
+    fitClass: sharesEvenly ? 'flex-1 justify-center' : 'flex-auto justify-center',
+    onLayout,
+  };
 }
 
 const ARROW_STEPS: Record<string, number> = {
@@ -114,14 +131,127 @@ function useRadioGroupKeys(options: Option[], onValueChange: (value: string) => 
   };
 }
 
-export function SegmentedControl(props: TestSegmentedControlProps) {
-  const theme = useTheme();
+type SegmentAppearance = {
+  trackClassName: string;
+  trackStyle?: ViewStyle;
+  optionClass: string;
+  optionMinHeight: number;
+  optionRadius: number;
+  selectedInk: string;
+  idleInk: string;
+  labelSize: 'text-xs' | 'text-sm';
+  labelStyle?: TextStyle;
+};
 
-  if (isPlated(theme.skin)) {
-    return <PlatedSegmentedControl {...props} />;
+function flatTrackClass(variant: SegmentedControlVariant, fullWidth: boolean): string {
+  switch (variant) {
+    case 'elevated':
+    case 'gradient':
+      return 'flex-row rounded-control bg-bg-cardElevated';
+    case 'outline':
+      return 'flex-row rounded-control bg-transparent border border-border-light';
+    case 'pill':
+      return `flex-row flex-wrap gap-1 rounded-control bg-bg-tint p-1 ${
+        fullWidth ? 'self-stretch' : 'self-start'
+      }`;
+  }
+}
+
+export function SegmentedControl({
+  options,
+  value,
+  onValueChange,
+  variant = 'elevated',
+  fullWidth = false,
+}: TestSegmentedControlProps) {
+  const theme = useTheme();
+  const ripple = usePressRipple();
+  const plated = isPlated(theme.skin);
+  const isPill = variant === 'pill';
+  const { fitClass, onLayout } = usePillFit(options, isPill && fullWidth);
+  const onKeyDown = useRadioGroupKeys(options, onValueChange);
+
+  const appearance: SegmentAppearance = {
+    trackClassName: plated ? '' : flatTrackClass(variant, fullWidth),
+    trackStyle:
+      !plated && !isPill
+        ? {
+            flexWrap: 'wrap',
+            minHeight: theme.size['12'],
+            padding: theme.spacing.padding.xs,
+            gap: theme.spacing.gap.xs,
+          }
+        : undefined,
+    optionClass: isPill
+      ? `min-w-0 justify-center ${fitClass}`
+      : 'min-w-0 flex-auto justify-center self-stretch',
+    optionMinHeight: isPill ? (plated ? theme.size['8'] : 36) : theme.size['10'],
+    optionRadius: plated || isPill ? theme.borderRadius.inner : theme.borderRadius.xs,
+    selectedInk: isPlated(theme.skin) ? theme.skin.tones.primary.ink : theme.colors.text.onAccent,
+    idleInk: theme.colors.text.secondary,
+    labelSize: variant === 'gradient' ? 'text-xs' : 'text-sm',
+    // Android pads the glyph box asymmetrically, which sat the label below the icon.
+    labelStyle:
+      isPill && !plated ? { includeFontPadding: false, textAlignVertical: 'center' } : undefined,
+  };
+
+  const items = options.map((option) => (
+    <SegmentItem
+      key={option.value}
+      option={option}
+      isSelected={value === option.value}
+      onValueChange={onValueChange}
+      plated={plated}
+      isPill={isPill}
+      appearance={appearance}
+      ripple={ripple}
+    />
+  ));
+
+  if (plated) {
+    let alignSelf: 'stretch' | 'flex-start' | undefined;
+    if (isPill) {
+      alignSelf = fullWidth ? 'stretch' : 'flex-start';
+    }
+
+    return (
+      <View
+        accessibilityRole="radiogroup"
+        onLayout={onLayout}
+        style={alignSelf ? { alignSelf } : undefined}
+        {...{ onKeyDown }}
+      >
+        <SkinSurface
+          tone="dark"
+          plate="none"
+          outline="regular"
+          tier="rect"
+          radius={theme.borderRadius.control}
+          faceStyle={{
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            minHeight: isPill ? undefined : theme.size['12'],
+            padding: theme.spacing.padding.xs,
+            gap: theme.spacing.gap.xs,
+          }}
+        >
+          {items}
+        </SkinSurface>
+      </View>
+    );
   }
 
-  return <FlatSegmentedControl {...props} />;
+  return (
+    <View
+      className={appearance.trackClassName}
+      accessibilityRole="radiogroup"
+      onLayout={onLayout}
+      style={appearance.trackStyle}
+      {...{ onKeyDown }}
+    >
+      {items}
+    </View>
+  );
 }
 
 function SegmentOption({
@@ -170,275 +300,112 @@ function SegmentBadge({ badge }: { badge: number }) {
   );
 }
 
-function FlatSegmentedControl({
-  options,
-  value,
-  onValueChange,
-  variant = 'elevated',
-  fullWidth = false,
-}: TestSegmentedControlProps) {
-  const theme = useTheme();
-  const ripple = usePressRipple();
-  const { fitClass, onLayout: onTrackLayout } = usePillFit(options, fullWidth, 0);
-  const onKeyDown = useRadioGroupKeys(options, onValueChange);
-
-  const containerBase = 'flex-row rounded-control';
-  const segmentBorderRadius = theme.borderRadius.xs;
-
-  const getContainerClass = (variant: SegmentedControlVariant): string => {
-    switch (variant) {
-      case 'elevated':
-      case 'gradient':
-        return `${containerBase} bg-bg-cardElevated`;
-      case 'outline':
-        return `${containerBase} bg-transparent border border-border-light`;
-      case 'pill':
-        return `flex-row flex-wrap gap-1 rounded-control bg-bg-tint p-1 ${fullWidth ? 'self-stretch' : 'self-start'}`;
-      default:
-        return `${containerBase} bg-bg-card`;
-    }
-  };
-
-  const containerClass = getContainerClass(variant);
-  const labelSize = variant === 'gradient' ? 'text-xs' : 'text-sm';
-
-  if (variant === 'pill') {
-    // Android pads the glyph box asymmetrically, which sat the label below the icon.
-    const pillLabelStyle: TextStyle = { includeFontPadding: false, textAlignVertical: 'center' };
-
-    return (
-      <View
-        className={containerClass}
-        accessibilityRole="radiogroup"
-        onLayout={onTrackLayout}
-        {...{ onKeyDown }}
-      >
-        {options.map((option) => {
-          const isSelected = value === option.value;
-          return (
-            <SegmentOption
-              key={option.value}
-              option={option}
-              isSelected={isSelected}
-              onValueChange={onValueChange}
-              {...ripple}
-              hitSlop={{ top: 4, bottom: 4 }}
-              className={`min-h-9 min-w-0 flex-row items-center gap-1.5 overflow-hidden rounded-inner px-3 py-2 active:opacity-70 ${fitClass} ${isSelected ? 'bg-accent-primary' : ''}`}
-            >
-              <SegmentContent
-                option={option}
-                isSelected={isSelected}
-                color={isSelected ? theme.colors.text.onAccent : theme.colors.text.secondary}
-                labelClassName={`min-w-0 shrink text-center text-sm font-medium leading-5 ${isSelected ? 'text-text-on-accent' : 'text-text-secondary'}`}
-                labelStyle={pillLabelStyle}
-              />
-            </SegmentOption>
-          );
-        })}
-      </View>
-    );
-  }
-
-  return (
-    <View
-      className={containerClass}
-      accessibilityRole="radiogroup"
-      {...{ onKeyDown }}
-      style={{
-        flexWrap: 'wrap',
-        minHeight: theme.size['12'],
-        padding: theme.spacing.padding.xs,
-        gap: theme.spacing.gap.xs,
-      }}
-    >
-      {options.map((option) => {
-        const isSelected = value === option.value;
-        const ink = isSelected ? theme.colors.text.onAccent : theme.colors.text.secondary;
-        const labelClassName = `min-w-0 shrink text-center ${labelSize} ${isSelected ? 'font-semibold text-text-on-accent' : 'font-medium text-text-secondary'}`;
-
-        return (
-          <SegmentOption
-            key={option.value}
-            option={option}
-            isSelected={isSelected}
-            onValueChange={onValueChange}
-            {...ripple}
-            className="min-w-0 flex-auto justify-center self-stretch overflow-hidden active:opacity-70"
-            hitSlop={{ top: 4, bottom: 4 }}
-            style={{ borderRadius: segmentBorderRadius, minHeight: theme.size['10'] }}
-          >
-            {isSelected ? (
-              <View
-                style={{
-                  flexGrow: 1,
-                  paddingHorizontal: theme.spacing.padding.sm,
-                  paddingVertical: theme.spacing.padding['1half'],
-                  borderRadius: segmentBorderRadius,
-                  backgroundColor: theme.colors.accent.primary,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <View className="min-w-0 flex-row items-center justify-center gap-1.5 self-stretch">
-                  <SegmentContent
-                    option={option}
-                    isSelected={isSelected}
-                    color={ink}
-                    labelClassName={labelClassName}
-                  />
-                </View>
-              </View>
-            ) : (
-              <View className="min-w-0 flex-row items-center justify-center gap-1.5 px-2 py-1.5">
-                <SegmentContent
-                  option={option}
-                  isSelected={isSelected}
-                  color={ink}
-                  labelClassName={labelClassName}
-                />
-              </View>
-            )}
-            {option.badge ? <SegmentBadge badge={option.badge} /> : null}
-          </SegmentOption>
-        );
-      })}
-    </View>
-  );
-}
-
-function PlatedSegmentedControl({
-  options,
-  value,
-  onValueChange,
-  variant,
-  fullWidth = false,
-}: TestSegmentedControlProps) {
-  const theme = useTheme();
-  const skin = usePlatedSkin();
-  const plateOffset = skin.plateOffset.sm;
-  const isPill = variant === 'pill';
-  const { fitClass, onLayout } = usePillFit(options, fullWidth, plateOffset);
-  const onKeyDown = useRadioGroupKeys(options, onValueChange);
-  const optionClass = isPill
-    ? `min-w-0 justify-center ${fitClass}`
-    : 'min-w-0 flex-auto justify-center self-stretch';
-  let alignSelf: 'stretch' | 'flex-start' | undefined;
-  if (isPill) {
-    alignSelf = fullWidth ? 'stretch' : 'flex-start';
-  }
-
-  const selectedInk = skin.tones.primary.ink;
-
-  return (
-    <View
-      accessibilityRole="radiogroup"
-      onLayout={onLayout}
-      style={{ alignSelf }}
-      {...{ onKeyDown }}
-    >
-      <SkinSurface
-        tone="dark"
-        plate="none"
-        outline="regular"
-        tier="rect"
-        radius={theme.borderRadius.control}
-        faceStyle={{
-          flexDirection: 'row',
-          flexWrap: 'wrap',
-          minHeight: isPill ? undefined : theme.size['12'],
-          padding: theme.spacing.padding.xs,
-          gap: theme.spacing.gap.xs,
-        }}
-      >
-        {options.map((option) => (
-          <PlatedSegment
-            key={option.value}
-            option={option}
-            isSelected={value === option.value}
-            onValueChange={onValueChange}
-            optionClass={optionClass}
-            minHeight={theme.size[isPill ? '8' : '10']}
-            plateOffset={plateOffset}
-            selectedInk={selectedInk}
-            secondaryInk={theme.colors.text.secondary}
-          />
-        ))}
-      </SkinSurface>
-    </View>
-  );
-}
-
-function PlatedSegment({
+function SegmentItem({
   option,
   isSelected,
   onValueChange,
-  optionClass,
-  minHeight,
-  plateOffset,
-  selectedInk,
-  secondaryInk,
+  plated,
+  isPill,
+  appearance,
+  ripple,
 }: {
   option: Option;
   isSelected: boolean;
   onValueChange: (value: string) => void;
-  optionClass: string;
-  minHeight: number;
-  plateOffset: number;
-  selectedInk: string;
-  secondaryInk: string;
+  plated: boolean;
+  isPill: boolean;
+  appearance: SegmentAppearance;
+  ripple: ReturnType<typeof usePressRipple>;
 }) {
   const theme = useTheme();
   const press = usePressTravel();
+  const ink = isSelected ? appearance.selectedInk : appearance.idleInk;
+  const labelStateClass = isSelected
+    ? 'font-semibold text-text-on-accent'
+    : 'font-medium text-text-secondary';
+  const labelClassName = `min-w-0 shrink text-center ${appearance.labelSize} ${labelStateClass}${
+    isPill && !plated ? ' leading-5' : ''
+  }`;
+  const labelStyle =
+    plated && isSelected ? { ...appearance.labelStyle, color: ink } : appearance.labelStyle;
+
+  const content = (
+    <SegmentContent
+      option={option}
+      isSelected={isSelected}
+      color={ink}
+      labelClassName={labelClassName}
+      labelStyle={labelStyle}
+    />
+  );
+
+  let surface: ReactNode;
+  if (plated && isSelected) {
+    surface = (
+      <SkinSurface
+        tone="primary"
+        plate="sm"
+        tier="rect"
+        radius={appearance.optionRadius}
+        press={press.progress}
+        faceStyle={{
+          alignItems: 'center',
+          justifyContent: 'center',
+          paddingHorizontal: theme.spacing.padding.sm,
+          paddingVertical: theme.spacing.padding['1half'],
+        }}
+      >
+        <View className="min-w-0 flex-row items-center justify-center gap-1.5">{content}</View>
+      </SkinSurface>
+    );
+  } else if (plated) {
+    surface = (
+      <View className="min-w-0 flex-row items-center justify-center gap-1.5 px-2 py-1.5">
+        {content}
+      </View>
+    );
+  } else {
+    surface = (
+      <View
+        className={`min-w-0 flex-1 flex-row items-center justify-center gap-1.5 overflow-hidden ${
+          isPill ? 'min-h-9 rounded-inner px-3 py-2' : 'px-2 py-1.5'
+        }`}
+        style={{
+          borderRadius: appearance.optionRadius,
+          ...(isSelected ? { backgroundColor: theme.colors.accent.primary } : undefined),
+        }}
+      >
+        {content}
+      </View>
+    );
+  }
+
+  const interactiveProps = plated
+    ? {
+        onPressIn: isSelected ? press.onPressIn : undefined,
+        onPressOut: isSelected ? press.onPressOut : undefined,
+      }
+    : ripple;
 
   return (
     <SegmentOption
       option={option}
       isSelected={isSelected}
       onValueChange={onValueChange}
-      className={isSelected ? optionClass : `${optionClass} active:opacity-70`}
+      {...interactiveProps}
+      className={
+        plated && isSelected
+          ? appearance.optionClass
+          : `${appearance.optionClass} active:opacity-70`
+      }
       hitSlop={{ top: 4, bottom: 4 }}
-      onPressIn={isSelected ? press.onPressIn : undefined}
-      onPressOut={isSelected ? press.onPressOut : undefined}
       style={{
-        borderRadius: theme.borderRadius.inner,
-        minHeight,
-        ...(isSelected ? null : { paddingRight: plateOffset, paddingBottom: plateOffset }),
+        borderRadius: appearance.optionRadius,
+        minHeight: appearance.optionMinHeight,
+        ...(plated && !isSelected ? plateReserveStyle(theme.skin, 'sm') : undefined),
       }}
     >
-      {isSelected ? (
-        <SkinSurface
-          tone="primary"
-          plate="sm"
-          tier="rect"
-          radius={theme.borderRadius.inner}
-          press={press.progress}
-          faceStyle={{
-            alignItems: 'center',
-            justifyContent: 'center',
-            paddingHorizontal: theme.spacing.padding.sm,
-            paddingVertical: theme.spacing.padding['1half'],
-          }}
-        >
-          <View className="min-w-0 flex-row items-center justify-center gap-1.5">
-            <SegmentContent
-              option={option}
-              isSelected={isSelected}
-              color={selectedInk}
-              labelClassName="min-w-0 shrink text-center text-sm font-semibold"
-              labelStyle={{ color: selectedInk }}
-            />
-          </View>
-        </SkinSurface>
-      ) : (
-        <View className="min-w-0 flex-row items-center justify-center gap-1.5 px-2 py-1.5">
-          <SegmentContent
-            option={option}
-            isSelected={isSelected}
-            color={secondaryInk}
-            labelClassName="min-w-0 shrink text-center text-sm font-medium text-text-secondary"
-          />
-        </View>
-      )}
+      {surface}
       {option.badge ? <SegmentBadge badge={option.badge} /> : null}
     </SegmentOption>
   );

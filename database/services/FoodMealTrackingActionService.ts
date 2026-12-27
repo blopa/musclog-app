@@ -22,10 +22,10 @@ import { OPTIONAL_FOOD_TEXT_KEYS } from '@/utils/foodLogEdits';
 import type { VolumeEntry } from '@/utils/foodVolume';
 import { toFiniteMacro } from '@/utils/inferCaloriesFromMacros';
 import type { MusclogProduct } from '@/utils/musclogProduct';
-import { extractLabelsFromOFFProduct, offMicrosPer100g } from '@/utils/openFoodFactsMapper';
+import { extractLabelsFromOFFProduct } from '@/utils/openFoodFactsMapper';
 import { overrideText } from '@/utils/productIdentity';
 import { getProductName } from '@/utils/productName';
-import { type USDAFood, usdaMicrosPer100g } from '@/utils/usdaMapper';
+import type { USDAFood } from '@/utils/usdaMapper';
 
 import { FoodService } from './FoodService';
 import type { ResolvedMeal } from './mealResolution';
@@ -448,31 +448,18 @@ export class FoodMealTrackingActionService {
           overrides
         );
 
-      case 'usda': {
-        const usdaNutrition = {
-          ...this.buildNutritionPayload(nutrition, effectiveIsFavorite),
-          micros: {
-            ...usdaMicrosPer100g(productEntry.product.foodNutrients),
-            ...nutrition.effectiveMicrosPer100g,
-          },
-        };
-
+      case 'usda':
         return FoodService.createFromUSDAProduct(
           productEntry.product,
-          usdaNutrition,
+          this.buildNutritionPayload(nutrition, effectiveIsFavorite),
           input.matchedPortion,
           overrides
         );
-      }
 
       case 'openfood': {
         const searchQuality = searchProductQuality(input.productFromSearch);
         const v3Nutrition = {
           ...this.buildNutritionPayload(nutrition, effectiveIsFavorite),
-          micros: {
-            ...offMicrosPer100g(productEntry.product.nutriments),
-            ...nutrition.effectiveMicrosPer100g,
-          },
           nutriscore:
             this.normalizeGrade(productEntry.product.nutriscore_grade) ?? searchQuality.nutriscore,
           ecoscore:

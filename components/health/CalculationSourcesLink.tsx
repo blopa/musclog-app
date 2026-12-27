@@ -1,12 +1,14 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { CalculationSourcesSheet } from '@/components/health/CalculationSourcesSheet';
 import { TextButton } from '@/components/theme/TextButton';
+import { useHostModalVisible } from '@/context/HostModalVisibleContext';
+import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 
 export function CalculationSourcesLink({ align = 'start' }: { align?: 'start' | 'center' }) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
+  const hostVisible = useHostModalVisible();
+  const [open, setOpen] = useSubModalVisibility(hostVisible ?? true);
 
   return (
     <>
@@ -16,7 +18,7 @@ export function CalculationSourcesLink({ align = 'start' }: { align?: 'start' | 
         onPress={() => setOpen(true)}
         testID="calculation-sources-link"
       />
-      <CalculationSourcesSheet visible={open} onClose={() => setOpen(false)} />
+      {open ? <CalculationSourcesSheet visible onClose={() => setOpen(false)} /> : null}
     </>
   );
 }

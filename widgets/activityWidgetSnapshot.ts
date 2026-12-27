@@ -1,4 +1,5 @@
 import { ACTIVITY_HEATMAP_SOURCES, type ActivityHeatmapSource } from '@/constants/settings';
+import { WIDGET_ACTIONS, widgetActionUrl } from '@/constants/widgetDeepLinks';
 import { mixHex } from '@/theme.color';
 import type { ActivityHeatmapDay } from '@/utils/activityHeatmap';
 import { ACTIVITY_LEVEL_OPACITY, buildActivityStrip } from '@/utils/activityHeatmap';
@@ -28,7 +29,7 @@ export type ActivityWidgetSnapshot = {
 
 export const ACTIVITY_WIDGET_DAYS = 30;
 
-export const ACTIVITY_WIDGET_URL = 'com.werules.logger://?action=open-home';
+export const ACTIVITY_WIDGET_URL = widgetActionUrl(WIDGET_ACTIONS.ActivityHeatmap);
 
 export const INITIAL_ACTIVITY_SNAPSHOT: ActivityWidgetSnapshot = {
   state: 'stale',

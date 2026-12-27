@@ -2,8 +2,10 @@ import type Meal from '@/database/models/Meal';
 import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
 import {
   ingredientFromPickedFood,
+  normalizePickedFood,
   type PickedResolution,
   type PickedRow,
+  resolvePickedFood,
 } from '@/services/pickedFoodIngredient';
 import { savedRow } from '@/services/savedItemMatch';
 import type { TrackMealIngredient } from '@/utils/coachAI';
@@ -24,14 +26,22 @@ export async function pickedRow(
     return row ? { ok: true, value: { row } } : { ok: false, reason: 'mealUnusable' };
   }
 
-  const result = await ingredientFromPickedFood(base, pick.food);
-  if (!result.ok || keepsGrams || !result.value.row.foodId) {
-    return result;
+  if (keepsGrams) {
+    return ingredientFromPickedFood(base, pick.food);
   }
 
-  const usual = await savedRow({ kind: 'food', id: result.value.row.foodId }, undefined, base.item);
+  const resolved = await resolvePickedFood(pick.food);
+  if (!resolved.ok) {
+    return resolved;
+  }
 
-  return usual ? { ok: true, value: { ...result.value, row: usual } } : result;
+  const food = resolved.value;
+  const row = await savedRow({ kind: 'food', id: food.id }, undefined, base.item);
+  if (row) {
+    return { ok: true, value: { row, microsPer100g: food.micros } };
+  }
+
+  return { ok: true, value: await normalizePickedFood(base, food) };
 }
 
 export async function pickedDraft(

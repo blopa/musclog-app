@@ -684,4 +684,57 @@ describe('DietQualityRepository.fetchWindowData', () => {
     expect(decryptNumberSpy).toHaveBeenCalledTimes(5);
     expect(decryptJsonSpy).toHaveBeenCalledTimes(1);
   });
+
+  it('prefetches unique food_portions in one batch without per-log portion queries', async () => {
+    const fetchMapByIdsSpy = jest.spyOn(queryByIds, 'fetchMapByIds');
+
+    await seedFood({
+      id: 'food-whey',
+      name: 'Whey Isolate',
+      source: 'custom',
+      nutritionBasis: 'per_100g',
+    });
+    const scoopId = await seedPortion('portion-whey-scoop', 'Scoop', 30);
+
+    await seedEncryptedNutritionLog({
+      foodId: 'food-whey',
+      date: localTimeOnOffsetDay(-2, 10),
+      amount: 2,
+      portionId: scoopId,
+      snapshotBasis: 'per_100g',
+      snapshot: {
+        loggedFoodName: 'Whey Isolate',
+        loggedCalories: 400,
+        loggedProtein: 85,
+        loggedCarbs: 5,
+        loggedFat: 2,
+        loggedFiber: 0,
+        loggedMicros: { calcium: 0.5 },
+      },
+    });
+    await seedEncryptedNutritionLog({
+      foodId: 'food-whey',
+      date: localTimeOnOffsetDay(-1, 10),
+      amount: 1,
+      portionId: scoopId,
+      snapshotBasis: 'per_100g',
+      snapshot: {
+        loggedFoodName: 'Whey Isolate',
+        loggedCalories: 400,
+        loggedProtein: 85,
+        loggedCarbs: 5,
+        loggedFat: 2,
+        loggedFiber: 0,
+        loggedMicros: { calcium: 0.5 },
+      },
+    });
+
+    const result = await DietQualityRepository.fetchWindowData(NOW);
+
+    expect(result.entries).toHaveLength(2);
+    expect(result.entries.map((e) => e.calories).sort((a, b) => a - b)).toEqual([120, 240]);
+    expect(fetchMapByIdsSpy).toHaveBeenCalledTimes(2);
+    expect(fetchMapByIdsSpy).toHaveBeenCalledWith('foods', 'id', ['food-whey']);
+    expect(fetchMapByIdsSpy).toHaveBeenCalledWith('food_portions', 'id', [scoopId]);
+  });
 });

@@ -21,7 +21,7 @@ function loadPublicResources() {
   return [
     ...jiti(path.join(ROOT, 'utils/aiWorkoutPlan/publicResources.ts')).buildPublicResources(),
     ...jiti(path.join(ROOT, 'utils/mealPlanPublicResources.ts')).buildMealPlanPublicResources(),
-    jiti(path.join(ROOT, 'utils/aiModelListResource.ts')).buildAiModelListResource(),
+    jiti(path.join(ROOT, 'utils/aiModelList.ts')).buildAiModelListResource(),
   ];
 }
 

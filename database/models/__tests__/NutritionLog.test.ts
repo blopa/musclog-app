@@ -152,3 +152,78 @@ describe('NutritionLog.getMacroGrams', () => {
     expect(macros.protein).toBe(0);
   });
 });
+
+describe('NutritionLog.getGramWeight and fallbackPortion', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('uses fallbackPortion without accessing the portion relation', async () => {
+    const portionGetter = jest.fn(() => Promise.resolve({ gramWeight: 999 }));
+    const log = makeLog({ amount: 3, portionId: 'portion-1' });
+    Object.defineProperty(log, 'portion', { get: portionGetter });
+
+    const grams = await log.getGramWeight({ gramWeight: 40 } as never);
+
+    expect(grams).toBe(120);
+    expect(portionGetter).not.toHaveBeenCalled();
+  });
+
+  it('treats explicit null fallbackPortion as missing without querying the portion relation', async () => {
+    const portionGetter = jest.fn(() => Promise.resolve({ gramWeight: 50 }));
+    const log = makeLog({ amount: 75, portionId: 'portion-1' });
+    Object.defineProperty(log, 'portion', { get: portionGetter });
+
+    const grams = await log.getGramWeight(null);
+
+    expect(grams).toBe(75);
+    expect(portionGetter).not.toHaveBeenCalled();
+  });
+});
+
+describe('NutritionLog.getConsumedMicros', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('delegates to single-pass decryption and scales snapshot micros without decrypting food name', async () => {
+    const log = makeLog({
+      amount: 2,
+      portionId: 'portion-scoop',
+      loggedMicrosRaw: JSON.stringify({ potassium: 0.3, sodium: 0.1 }),
+    });
+    const portionGetter = jest.fn();
+    Object.defineProperty(log, 'portion', { get: portionGetter });
+
+    const micros = await log.getConsumedMicros(undefined, { gramWeight: 50 } as never);
+
+    expect(micros).toEqual({ potassium: 0.3, sodium: 0.1 });
+    expect(mockDecryptNumber).toHaveBeenCalledTimes(5);
+    expect(decryptJson).toHaveBeenCalledTimes(1);
+    expect(decryptOptionalString).not.toHaveBeenCalled();
+    expect(portionGetter).not.toHaveBeenCalled();
+  });
+
+  it('scales per-serving snapshot micros and falls back to fallbackFood when snapshot is incomplete', async () => {
+    const servingLog = makeLog({
+      snapshotBasis: 'per_serving',
+      amount: 3,
+      loggedMicrosRaw: JSON.stringify({ iron: 0.002 }),
+    });
+    expect(await servingLog.getConsumedMicros()).toEqual({ iron: 0.006 });
+
+    mockDecryptNumber.mockResolvedValueOnce(Number.NaN);
+    const fallbackFood = {
+      resolvedNutritionBasis: 'per_100g',
+      micros: { calcium: 0.12, potassium: 0.2 },
+      getNutrientsForAmount: jest.fn(() => ({
+        calories: 100,
+        protein: 5,
+        carbs: 10,
+        fat: 2,
+        fiber: 1,
+      })),
+    };
+    const noSnapLog = makeLog({ amount: 250 });
+    expect(await noSnapLog.getConsumedMicros(fallbackFood as never, null)).toEqual({
+      calcium: 0.3,
+      potassium: 0.5,
+    });
+  });
+});

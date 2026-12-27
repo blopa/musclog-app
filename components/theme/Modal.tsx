@@ -6,6 +6,7 @@ import { AppLockOverlay } from '@/components/lock/AppLockOverlay';
 import { SnackbarHost } from '@/components/SnackbarHost';
 import { SkipExitingOnClose } from '@/components/theme/SkipExitingOnClose';
 import { ThemeTransitionHost } from '@/components/theme/ThemeTransitionHost';
+import { HostModalVisibleContext } from '@/context/HostModalVisibleContext';
 
 export type ShellAwareModalProps = {
   visible: boolean;
@@ -36,7 +37,9 @@ export function Modal({
       statusBarTranslucent={statusBarTranslucent}
     >
       <SkipExitingOnClose>
-        {transparent ? children : <ThemeTransitionHost>{children}</ThemeTransitionHost>}
+        <HostModalVisibleContext.Provider value={visible}>
+          {transparent ? children : <ThemeTransitionHost>{children}</ThemeTransitionHost>}
+        </HostModalVisibleContext.Provider>
         <SnackbarHost />
         <AppLockOverlay />
         <FatalErrorOverlay />

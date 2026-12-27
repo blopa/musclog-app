@@ -483,4 +483,17 @@ describe('DietBalanceCard', () => {
     expect(screen.getByTestId('plated-band-card')).toBeTruthy();
     expect(screen.queryByTestId('generic-card')).toBeNull();
   });
+
+  it('renders nothing (no bottom margin spacer) when loading or comparison is empty, and wraps with 16px bottom margin when visible', () => {
+    mockUseDietQuality.mockReturnValue({ isLoading: true, comparison: null });
+    const loadingRender = render(<DietBalanceCard />);
+    expect(loadingRender.container.innerHTML).toBe('');
+
+    mockUseDietQuality.mockReturnValue({ isLoading: false, comparison: makeComparison() });
+    const loadedRender = render(<DietBalanceCard />);
+    const spacer = Array.from(loadedRender.container.querySelectorAll('div')).find(
+      (node) => node.style.marginBottom === '16px'
+    );
+    expect(spacer).toBeTruthy();
+  });
 });

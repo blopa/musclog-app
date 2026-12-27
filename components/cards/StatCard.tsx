@@ -7,7 +7,7 @@ import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { useTheme } from '@/hooks/useTheme';
-import { fitLabelFontSize, insetWidth, WORD_GLYPH_RATIO } from '@/utils/fitText';
+import { fitLineFontSize, insetWidth, layoutIconRow, WORD_GLYPH_RATIO } from '@/utils/fitText';
 import { isPlated, type ToneName } from '@/utils/skin';
 
 import { GenericCard } from './GenericCard';
@@ -49,11 +49,11 @@ export function StatCard({
   const unitGlyphWidth = theme.typography.fontSize.xs * WORD_GLYPH_RATIO;
   const unitRoom = unit ? (unit.length * unitGlyphWidth + UNIT_GAP) * Math.max(1, fontScale) : 0;
   const contentWidth = insetWidth(cardWidth, cardPadding);
-  const valueSize = fitLabelFontSize(
-    value,
-    contentWidth === null ? null : contentWidth - unitRoom,
-    { maxSize: VALUE_MAX_SIZE, minSize: VALUE_MIN_SIZE, fontScale }
-  );
+  const valueSize = fitLineFontSize(value, contentWidth === null ? null : contentWidth - unitRoom, {
+    maxSize: VALUE_MAX_SIZE,
+    minSize: VALUE_MIN_SIZE,
+    fontScale,
+  });
   const getChangeColor = () => {
     if (changeType === 'positive') {
       return theme.colors.accent.primary;
@@ -68,26 +68,26 @@ export function StatCard({
 
   const changeColor = getChangeColor();
 
-  const fitTitle = (cornerRoom: number) =>
-    fitLabelFontSize(title, contentWidth === null ? null : contentWidth - cornerRoom, {
-      maxSize: theme.typography.fontSize.xs,
-      minSize: theme.typography.fontSize.xxs,
-      fontScale,
-      glyphWidthRatio: WORD_GLYPH_RATIO,
-    });
+  const plated = isPlated(theme.skin);
   const iconRoom = theme.iconSize.xs + CORNER_GAP;
-  const showsIcon = action === undefined && fitTitle(iconRoom) === theme.typography.fontSize.xs;
-  const actionRoom = action ? HEADER_HEIGHT + CORNER_GAP : 0;
-  const titleSize = fitTitle(showsIcon ? iconRoom : actionRoom);
+  const actionRoom = (plated ? HEADER_HEIGHT : theme.iconSize.sm) + CORNER_GAP;
+  const { showIcon: showsIcon, fontSize: titleSize } = layoutIconRow([title], contentWidth, {
+    fontSize: theme.typography.fontSize.xs,
+    minSize: theme.typography.fontSize.xxs,
+    iconRoom,
+    trailingRoom: action ? actionRoom : 0,
+    dropIcon: action !== undefined,
+    fontScale,
+  });
 
-  const palette = tone && isPlated(theme.skin) ? theme.skin.tones[tone] : null;
+  const palette = isPlated(theme.skin) && tone ? theme.skin.tones[tone] : null;
 
   const renderCorner = () => {
     if (!action) {
       return showsIcon ? <Icon size={theme.iconSize.xs} color={palette?.ink ?? iconColor} /> : null;
     }
 
-    return palette ? (
+    return plated ? (
       <Sticker size={HEADER_HEIGHT} tone="paper" tilt={-4}>
         {(ink) => <Plus size={theme.iconSize.sm} color={ink} />}
       </Sticker>
@@ -129,7 +129,8 @@ export function StatCard({
             className="pr-1 font-bold tabular-nums text-text-primary"
             style={[
               { fontSize: valueSize, lineHeight: VALUE_LINE_HEIGHT },
-              palette ? [{ color: palette.ink }, displayFont] : undefined,
+              palette ? { color: palette.ink } : undefined,
+              plated ? displayFont : undefined,
             ]}
             numberOfLines={1}
           >

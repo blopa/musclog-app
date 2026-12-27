@@ -9,7 +9,7 @@ import { useCoach } from '@/components/CoachContext';
 import { CoachUnreadBadgeIcon } from '@/components/CoachUnreadBadgeIcon';
 import { CenterNavControl } from '@/components/navigation/CenterNavControl';
 import { HOME_ROUTE, isHomePath, NAV_DESTINATIONS } from '@/components/navigation/navDestinations';
-import { SkinSurface } from '@/components/skin/SkinSurface';
+import { PlateSlot, SkinSurface } from '@/components/skin/SkinSurface';
 import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
 import type { NavItemKey } from '@/constants/settings';
 import { useSmartCamera } from '@/context/SmartCameraContext';
@@ -157,21 +157,21 @@ function PlatedNavSlotButton(props: NavSlotButtonProps) {
           {content}
         </SkinSurface>
       ) : (
-        <View
-          style={{
-            paddingRight: skin.plateOffset.sm,
-            paddingBottom: skin.plateOffset.sm,
-            maxWidth: '100%',
-            borderWidth: skin.outline.regular,
-            borderColor: colors.background.card,
-            ...faceStyle,
-            borderLeftWidth: 0,
-            borderRightWidth: 0,
-            paddingHorizontal: 0,
-          }}
-        >
-          {content}
-        </View>
+        <PlateSlot reserve="sm" style={{ maxWidth: '100%' }}>
+          <View
+            style={{
+              ...faceStyle,
+              borderTopWidth: skin.outline.regular,
+              borderBottomWidth: skin.outline.regular,
+              borderLeftWidth: 0,
+              borderRightWidth: 0,
+              borderColor: 'transparent',
+              paddingHorizontal: 0,
+            }}
+          >
+            {content}
+          </View>
+        </PlateSlot>
       )}
     </Pressable>
   );

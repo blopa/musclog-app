@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useWindowDimensions } from 'react-native';
 
@@ -13,14 +13,17 @@ import {
   processingModeFor,
   readsMealPhotos,
 } from '@/components/camera/cameraModeTraits';
+import {
+  cameraPhotoContextMeta,
+  CameraPhotoContextSheet,
+} from '@/components/camera/CameraPhotoContext';
 import { MealPhotoDetailsModal } from '@/components/camera/MealPhotoDetailsModal';
-import { PhotoRoutingSheet } from '@/components/camera/PhotoRoutingSheet';
+import { PhotoChoiceSheet } from '@/components/camera/PhotoChoiceSheet';
 import { ReadAsMealNotice } from '@/components/camera/ReadAsMealNotice';
 import { useCameraAiProcessing } from '@/components/camera/useCameraAiProcessing';
-import { useCameraPhotoContext } from '@/components/camera/useCameraPhotoContext';
 import { useLabelScanSession } from '@/components/camera/useLabelScanSession';
 import { useMealCameraSession } from '@/components/camera/useMealCameraSession';
-import { usePhotoRouting } from '@/components/camera/usePhotoRouting';
+import { type PhotoChoice, usePhotoRouting } from '@/components/camera/usePhotoRouting';
 import { CameraView, type CameraViewRef, type PermissionResponse } from '@/components/CameraView';
 import ConfettiOverlay from '@/components/ConfettiOverlay';
 import { DraftOffer, DraftRestoredNotice } from '@/components/DraftRestoredNotice';
@@ -31,7 +34,7 @@ import { aiSettingsHref } from '@/constants/aiSettingsRoute';
 import type { CameraSelection } from '@/constants/camera';
 import { ConfettiActivity } from '@/context/ConfettiInteractionsContext';
 import { type MealType } from '@/database/models';
-import { useBarcodeLookup } from '@/hooks/useBarcodeLookup';
+import { type MissingProduct, useBarcodeLookup } from '@/hooks/useBarcodeLookup';
 import {
   AI_PHOTO_QUALITY,
   BARCODE_PHOTO_QUALITY,
@@ -45,7 +48,7 @@ import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import type { TrackedMeal } from '@/services/trackedMealLogging';
 import type { AiLabelProduct } from '@/utils/aiLabelProduct';
 import { formatLocalCalendarDayIso } from '@/utils/calendarDate';
-import { inBackground } from '@/utils/inBackground';
+import { handleError } from '@/utils/handleError';
 import { showSnackbar } from '@/utils/snackbarService';
 import { singleFoodOf } from '@/utils/trackedMealTotals';
 
@@ -170,7 +173,6 @@ export default function SmartCameraModal({
       scannedLabel && pendingBarcode ? { ...scannedLabel, code: pendingBarcode } : scannedLabel,
     [scannedLabel, pendingBarcode]
   );
-  const isFoodDetailsModalVisible = barcode.detectedBarcode !== null || aiLabelProduct !== null;
 
   const { closeAfterNested: handleClose } = nested;
 
@@ -216,7 +218,7 @@ export default function SmartCameraModal({
 
   const { isDraftFull, openSheet } = meal;
 
-  const runCapture = (capture: () => Promise<void>, context: string) => {
+  const runCapture = async (capture: () => Promise<void>, context: string) => {
     if (isDraftFull) {
       openSheet();
 
@@ -228,12 +230,13 @@ export default function SmartCameraModal({
     }
 
     captureClaimRef.current = true;
-    inBackground(
-      capture().finally(() => {
-        captureClaimRef.current = false;
-      }),
-      context
-    );
+    try {
+      await capture();
+    } catch (error) {
+      handleError(error, context, { showSnackbar: false });
+    } finally {
+      captureClaimRef.current = false;
+    }
   };
 
   const handleShutterPress = () => runCapture(takePicture, 'SmartCameraModal.takePicture');
@@ -345,12 +348,7 @@ export default function SmartCameraModal({
   };
 
   const closeOverlay = () => setActiveOverlay(null);
-  const photoContext = useCameraPhotoContext({
-    notes: traits.notes,
-    label,
-    meal,
-    onClose: closeOverlay,
-  });
+  const photoContext = cameraPhotoContextMeta({ notes: traits.notes, label, meal }, t);
 
   const bottomRightControl = (
     <BottomRightControl
@@ -405,134 +403,191 @@ export default function SmartCameraModal({
     return meal.collectsPhotos ? null : mealGuessNotice;
   };
 
-  const childModals = [
-    opticalOffer.receiver ? (
-      <Fragment key="opticalReceiver">{opticalOffer.receiver}</Fragment>
-    ) : null,
-    activeOverlay?.kind === 'modeMenu' ? (
-      <CameraModeMenu
-        key="modeMenu"
-        visible={true}
-        selection={cameraMode}
-        canReadLabel={isAiEnabled}
-        canReadMeal={isAIVisionEnabled}
-        onSelect={handleModeChange}
-        onClose={() => setActiveOverlay((prev) => (prev?.kind === 'modeMenu' ? null : prev))}
-      />
-    ) : null,
-    routing.choice ? (
-      <PhotoRoutingSheet
-        key="photoChoice"
-        routing={routing}
-        choice={routing.choice}
-        canReadLabel={isAiEnabled}
-        canReadMeal={isAIVisionEnabled}
-        onTypeBarcode={() => setActiveOverlay({ kind: 'barcodeTextSearch' })}
-        onSearchFood={handleChoiceSearchFood}
-        onCreateFood={handleChoiceCreateFood}
-        onOpenAiSettings={handleChoiceOpenAiSettings}
-      />
-    ) : null,
-    meal.isSheetVisible && !routing.choice ? (
-      <MealPhotoDetailsModal
-        key="mealPhotos"
-        visible={true}
-        draft={meal.draft}
-        dispatch={meal.dispatch}
-        photoLimit={meal.photoLimit}
-        onAddPhoto={handleAddMealPhoto}
-        onEstimate={meal.estimateDraft}
-        onDiscard={meal.discardDraft}
-        errorMessage={meal.error}
-        notice={sheetNotice}
-      />
-    ) : null,
-    activeOverlay?.kind === 'context' ? (
-      <Fragment key="context">{photoContext.renderSheet()}</Fragment>
-    ) : null,
-    activeOverlay?.kind === 'barcodeTextSearch' ? (
-      <BarcodeTextSearchSheet
-        key="barcodeTextSearch"
-        visible={true}
-        value={barcodeTextSearchValue}
-        onChangeText={setBarcodeTextSearchValue}
-        onClose={closeOverlay}
-        onSubmit={handleBarcodeTextSearchSubmit}
-      />
-    ) : null,
-    isFoodDetailsModalVisible ? (
-      <FoodMealTrackingDetailsModal
-        key="foodDetails"
-        visible={true}
-        onClose={handleFoodDetailsClose}
-        lookup={
-          aiLabelProduct
-            ? { kind: 'product', product: aiLabelProduct }
-            : {
-                kind: 'barcode',
-                barcode: barcode.detectedBarcode,
-                onNotFound: barcode.reportNotFound,
-              }
-        }
-        onBarcodeLookupComplete={barcode.handleBarcodeLookupComplete}
-        onFoodTracked={handleClose}
-        isAiEnabled={isAiEnabled}
-        canEdit={!!aiLabelProduct}
-        aiOutputKind={aiLabelProduct ? 'import' : undefined}
-        initialDate={logDate}
-        initialMealType={mealTypeForLog}
-      />
-    ) : null,
-    barcode.missingProduct ? (
-      <FoodNotFoundModal
-        key="missingProduct"
-        {...barcode.missingProduct}
-        onRetry={barcode.missingProduct.kind === 'lookupFailed' ? barcode.retryLookUp : undefined}
-        visible={true}
-        onClose={barcode.closeProduct}
-        onReadLabel={isAiEnabled ? readLabelForMissingProduct : undefined}
-        onSearchByName={handleSearchFoodPress}
-        onCreateCustom={() => handleCreateCustomFood(undefined, barcode.missingProduct?.barcode)}
-      />
-    ) : null,
-    activeOverlay?.kind === 'newCustomFood' ? (
-      <CreateCustomFoodModal
-        key="newCustomFood"
-        visible={true}
-        trackFoodAfterSave={true}
-        initialName={activeOverlay.name}
-        initialBarcode={activeOverlay.barcode}
-        onClose={handleNewCustomFoodClose}
-        isAiEnabled={isAiEnabled}
-        initialMealType={mealTypeForLog}
-      />
-    ) : null,
-    activeOverlay?.kind === 'foodSearch' ? (
-      <FoodSearchModal
-        key="foodSearch"
-        visible={true}
-        onClose={closeOverlay}
-        mealType={mealTypeForLog}
-        initialTab={activeOverlay.initialTab}
-        onBarcodeScanPress={handleScanBarcodePress}
-        onCreatePress={handleCreateCustomFood}
-        isAiEnabled={isAiEnabled}
-      />
-    ) : null,
-    meal.review && !routing.choice ? (
-      <LogMealModal
-        key="mealReview"
-        onClose={meal.dismissReview}
-        mealName={meal.review.mealName}
-        ingredients={meal.review.ingredients}
-        onSubmit={handleLogMeal}
-        reviewEdit={{ edit: meal.review.edit, onEdit: meal.editReview }}
-        notice={getReviewNotice()}
-        initialDate={logDate}
-        initialMealType={mealTypeForLog}
-      />
-    ) : null,
-  ];
+  type ActiveModal =
+    | { kind: 'opticalReceiver' }
+    | { kind: 'photoChoice'; choice: PhotoChoice }
+    | Exclude<CameraOverlay, { kind: 'aiLabelDetails' }>
+    | { kind: 'foodDetails' }
+    | { kind: 'missingProduct'; product: MissingProduct }
+    | { kind: 'mealPhotos' }
+    | { kind: 'mealReview'; review: NonNullable<typeof meal.review> };
+
+  const activeModal: ActiveModal | null = (() => {
+    if (opticalOffer.isReceiveVisible) {
+      return { kind: 'opticalReceiver' };
+    }
+
+    if (routing.choice) {
+      return { kind: 'photoChoice', choice: routing.choice };
+    }
+
+    if (activeOverlay) {
+      return activeOverlay.kind === 'aiLabelDetails' ? { kind: 'foodDetails' } : activeOverlay;
+    }
+
+    if (barcode.detectedBarcode !== null) {
+      return { kind: 'foodDetails' };
+    }
+
+    if (barcode.missingProduct) {
+      return { kind: 'missingProduct', product: barcode.missingProduct };
+    }
+
+    if (meal.isSheetVisible) {
+      return { kind: 'mealPhotos' };
+    }
+
+    if (meal.review) {
+      return { kind: 'mealReview', review: meal.review };
+    }
+
+    return null;
+  })();
+
+  const leaveChoiceFor = (next: () => void) => () => {
+    routing.leave();
+    next();
+  };
+
+  const renderActiveModal = (modal: ActiveModal) => {
+    switch (modal.kind) {
+      case 'opticalReceiver':
+        return opticalOffer.receiver;
+      case 'modeMenu':
+        return (
+          <CameraModeMenu
+            visible={true}
+            selection={cameraMode}
+            canReadLabel={isAiEnabled}
+            canReadMeal={isAIVisionEnabled}
+            onSelect={handleModeChange}
+            onClose={() => setActiveOverlay((prev) => (prev?.kind === 'modeMenu' ? null : prev))}
+          />
+        );
+      case 'photoChoice':
+        return (
+          <PhotoChoiceSheet
+            visible={true}
+            reason={modal.choice.reason}
+            canReadLabel={isAiEnabled}
+            canReadMeal={isAIVisionEnabled}
+            onReadLabel={routing.chooseLabel}
+            onReadMeal={routing.chooseMeal}
+            onTypeBarcode={leaveChoiceFor(() => setActiveOverlay({ kind: 'barcodeTextSearch' }))}
+            onSearchFood={leaveChoiceFor(handleChoiceSearchFood)}
+            onCreateFood={leaveChoiceFor(handleChoiceCreateFood)}
+            onRetake={routing.leave}
+            onOpenAiSettings={leaveChoiceFor(handleChoiceOpenAiSettings)}
+            onClose={routing.closeChoice}
+          />
+        );
+      case 'mealPhotos':
+        return (
+          <MealPhotoDetailsModal
+            visible={true}
+            draft={meal.draft}
+            dispatch={meal.dispatch}
+            photoLimit={meal.photoLimit}
+            onAddPhoto={handleAddMealPhoto}
+            onEstimate={meal.estimateDraft}
+            onDiscard={meal.discardDraft}
+            errorMessage={meal.error}
+            notice={sheetNotice}
+          />
+        );
+      case 'context':
+        return (
+          <CameraPhotoContextSheet
+            notes={traits.notes}
+            label={label}
+            meal={meal}
+            onClose={closeOverlay}
+          />
+        );
+      case 'barcodeTextSearch':
+        return (
+          <BarcodeTextSearchSheet
+            visible={true}
+            value={barcodeTextSearchValue}
+            onChangeText={setBarcodeTextSearchValue}
+            onClose={closeOverlay}
+            onSubmit={handleBarcodeTextSearchSubmit}
+          />
+        );
+      case 'foodDetails':
+        return (
+          <FoodMealTrackingDetailsModal
+            visible={true}
+            onClose={handleFoodDetailsClose}
+            lookup={
+              aiLabelProduct
+                ? { kind: 'product', product: aiLabelProduct }
+                : {
+                    kind: 'barcode',
+                    barcode: barcode.detectedBarcode,
+                    onNotFound: barcode.reportNotFound,
+                  }
+            }
+            onBarcodeLookupComplete={barcode.handleBarcodeLookupComplete}
+            onFoodTracked={handleClose}
+            isAiEnabled={isAiEnabled}
+            canEdit={!!aiLabelProduct}
+            aiOutputKind={aiLabelProduct ? 'import' : undefined}
+            initialDate={logDate}
+            initialMealType={mealTypeForLog}
+          />
+        );
+      case 'missingProduct':
+        return (
+          <FoodNotFoundModal
+            {...modal.product}
+            onRetry={modal.product.kind === 'lookupFailed' ? barcode.retryLookUp : undefined}
+            visible={true}
+            onClose={barcode.closeProduct}
+            onReadLabel={isAiEnabled ? readLabelForMissingProduct : undefined}
+            onSearchByName={handleSearchFoodPress}
+            onCreateCustom={() => handleCreateCustomFood(undefined, modal.product.barcode)}
+          />
+        );
+      case 'newCustomFood':
+        return (
+          <CreateCustomFoodModal
+            visible={true}
+            trackFoodAfterSave={true}
+            initialName={modal.name}
+            initialBarcode={modal.barcode}
+            onClose={handleNewCustomFoodClose}
+            isAiEnabled={isAiEnabled}
+            initialMealType={mealTypeForLog}
+          />
+        );
+      case 'foodSearch':
+        return (
+          <FoodSearchModal
+            visible={true}
+            onClose={closeOverlay}
+            mealType={mealTypeForLog}
+            initialTab={modal.initialTab}
+            onBarcodeScanPress={handleScanBarcodePress}
+            onCreatePress={handleCreateCustomFood}
+            isAiEnabled={isAiEnabled}
+          />
+        );
+      case 'mealReview':
+        return (
+          <LogMealModal
+            onClose={meal.dismissReview}
+            mealName={modal.review.mealName}
+            ingredients={modal.review.ingredients}
+            onSubmit={handleLogMeal}
+            reviewEdit={{ edit: modal.review.edit, onEdit: meal.editReview }}
+            notice={getReviewNotice()}
+            initialDate={logDate}
+            initialMealType={mealTypeForLog}
+          />
+        );
+    }
+  };
 
   const isCameraActive =
     visible &&
@@ -540,7 +595,7 @@ export default function SmartCameraModal({
     !barcode.isSearchingBarcode &&
     !ai.processing &&
     !routing.isChecking &&
-    !childModals.some(Boolean);
+    activeModal === null;
 
   const isScanningForBarcode =
     traits.watchesCodes &&
@@ -618,7 +673,9 @@ export default function SmartCameraModal({
         }
         galleryWithoutCamera={isAllInOne}
       >
-        <NestedModalScope closer={nested}>{childModals}</NestedModalScope>
+        <NestedModalScope closer={nested}>
+          {activeModal ? renderActiveModal(activeModal) : null}
+        </NestedModalScope>
       </SmartCameraShell>
       {showConfetti ? <ConfettiOverlay pose="eating" /> : null}
     </>

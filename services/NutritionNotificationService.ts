@@ -19,23 +19,71 @@ import { nutritionOverviewBody } from '@/services/nutritionOverviewBody';
 import { localDayKeyPlusCalendarDaysFromNow, localDayStartMs } from '@/utils/calendarDate';
 import { isComebackPaused } from '@/utils/comeback/comebackPause';
 import { isSuppressed, planNutritionOverview } from '@/utils/notificationPolicy';
-import { createKeyedSerialQueue } from '@/utils/serialQueue';
+import { createSerialQueue } from '@/utils/serialQueue';
 import { weeklyReviewHalves } from '@/utils/weeklyReviewEmptyState';
 import { weeklyReviewPeriod } from '@/utils/weeklyReviewPeriod';
 
-const overviewQueue = createKeyedSerialQueue();
+const overviewQueue = createSerialQueue();
+const NUTRITION_OVERVIEW_TYPE = 'nutrition-overview';
+
+interface DesiredOverviewNotification {
+  identifier: string;
+  date: Date;
+  title: string;
+  body: string;
+}
+
+function scheduledTriggerTimestamp(notification: Notifications.NotificationRequest): number | null {
+  const trigger = notification.trigger as
+    { date?: Date | number; value?: number } | null | undefined;
+  if (trigger?.date instanceof Date) {
+    return trigger.date.getTime();
+  }
+
+  if (typeof trigger?.date === 'number') {
+    return trigger.date;
+  }
+
+  if (typeof trigger?.value === 'number') {
+    return trigger.value;
+  }
+
+  const dataTriggerAt = notification.content.data?.triggerAt;
+  return typeof dataTriggerAt === 'number' ? dataTriggerAt : null;
+}
+
+function isSameOverviewNotification(
+  existing: Notifications.NotificationRequest,
+  desired: DesiredOverviewNotification
+): boolean {
+  return (
+    existing.identifier === desired.identifier &&
+    existing.content.title === desired.title &&
+    existing.content.body === desired.body &&
+    scheduledTriggerTimestamp(existing) === desired.date.getTime()
+  );
+}
 
 async function replanNutritionOverview({ backOff }: { backOff?: boolean }) {
   if (Platform.OS === 'web') {
     return;
   }
 
-  const isEnabled = await SettingsService.getNotificationsNutritionOverview();
-  const isNotificationsEnabled = await SettingsService.getNotifications();
+  const [isEnabled, isNotificationsEnabled, scheduled] = await Promise.all([
+    SettingsService.getNotificationsNutritionOverview(),
+    SettingsService.getNotifications(),
+    Notifications.getAllScheduledNotificationsAsync(),
+  ]);
 
-  await cancelScheduledByType('nutrition-overview');
+  const existingOverview = (scheduled ?? []).filter(
+    (notification) => notification.content.data?.type === NUTRITION_OVERVIEW_TYPE
+  );
 
   if (!isEnabled || !isNotificationsEnabled || backOff) {
+    if (existingOverview.length > 0) {
+      await cancelScheduledWhere(() => true, existingOverview);
+    }
+
     return;
   }
 
@@ -43,30 +91,63 @@ async function replanNutritionOverview({ backOff }: { backOff?: boolean }) {
   const now = new Date();
   const dates = planNutritionOverview(now, prefs);
   const today = localDayStartMs(now);
-  const todayBody = dates.some((date) => localDayStartMs(date) === today)
-    ? await nutritionOverviewBody(now, prefs.lockScreenDetail)
-    : null;
+  const title = i18n.t('notifications.types.nutritionOverview.title');
+  const genericBody = i18n.t('notifications.types.nutritionOverview.body');
+  const hasToday = dates.some((date) => localDayStartMs(date) === today);
+  const todayBody = hasToday ? await nutritionOverviewBody(now, prefs.lockScreenDetail) : null;
 
-  await Promise.all(
-    dates.map((date) =>
-      Notifications.scheduleNotificationAsync({
-        content: {
-          title: i18n.t('notifications.types.nutritionOverview.title'),
-          body:
-            localDayStartMs(date) === today && todayBody
-              ? todayBody
-              : i18n.t('notifications.types.nutritionOverview.body'),
-          data: { type: 'nutrition-overview' },
-        },
-        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date },
-      })
-    )
+  const desired: DesiredOverviewNotification[] = dates.map((date) => {
+    const dayKey = localDayStartMs(date);
+    return {
+      identifier: `${NUTRITION_OVERVIEW_TYPE}-${dayKey}`,
+      date,
+      title,
+      body: dayKey === today && todayBody ? todayBody : genericBody,
+    };
+  });
+
+  const desiredById = new Map(desired.map((item) => [item.identifier, item]));
+  const existingById = new Map(
+    existingOverview.map((notification) => [notification.identifier, notification])
   );
+  const toCancel = existingOverview.filter((notification) => {
+    const target = desiredById.get(notification.identifier);
+    return !target || !isSameOverviewNotification(notification, target);
+  });
+  const cancelledIds = new Set(toCancel.map((notification) => notification.identifier));
+  const toSchedule = desired.filter((item) => {
+    if (cancelledIds.has(item.identifier)) {
+      return true;
+    }
+
+    const existing = existingById.get(item.identifier);
+    return !existing || !isSameOverviewNotification(existing, item);
+  });
+
+  if (toCancel.length > 0) {
+    await cancelScheduledWhere(() => true, toCancel);
+  }
+
+  if (toSchedule.length > 0) {
+    await Promise.all(
+      toSchedule.map((item) =>
+        Notifications.scheduleNotificationAsync({
+          identifier: item.identifier,
+          content: {
+            title: item.title,
+            body: item.body,
+            data: { type: NUTRITION_OVERVIEW_TYPE, triggerAt: item.date.getTime() },
+          },
+          trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: item.date },
+        })
+      )
+    );
+  }
 }
 
 export class NutritionNotificationService {
   static scheduleNutritionOverview(options: { backOff?: boolean } = {}): Promise<void> {
-    return overviewQueue.run(['nutrition-overview'], () => replanNutritionOverview(options));
+    return overviewQueue.run(() => replanNutritionOverview(options));
   }
 
   static async scheduleCheckinNotifications(options: { focus?: TrackingFocus } = {}) {

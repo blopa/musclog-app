@@ -1,14 +1,25 @@
+import type Food from '@/database/models/Food';
 import type Meal from '@/database/models/Meal';
 import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
-import { ingredientFromPickedFood } from '@/services/pickedFoodIngredient';
+import {
+  ingredientFromPickedFood,
+  normalizePickedFood,
+  resolvePickedFood,
+} from '@/services/pickedFoodIngredient';
 import { pickedDraft, pickedRow } from '@/services/pickedRow';
 import { savedRow } from '@/services/savedItemMatch';
 import type { TrackMealIngredient } from '@/utils/coachAI';
 
-jest.mock('@/services/pickedFoodIngredient', () => ({ ingredientFromPickedFood: jest.fn() }));
+jest.mock('@/services/pickedFoodIngredient', () => ({
+  ingredientFromPickedFood: jest.fn(),
+  normalizePickedFood: jest.fn(),
+  resolvePickedFood: jest.fn(),
+}));
 jest.mock('@/services/savedItemMatch', () => ({ savedRow: jest.fn() }));
 
 const mockFromFood = jest.mocked(ingredientFromPickedFood);
+const mockNormalize = jest.mocked(normalizePickedFood);
+const mockResolveFood = jest.mocked(resolvePickedFood);
 const mockSavedRow = jest.mocked(savedRow);
 
 const food = { food: { name: 'Oats', source: 'local' } as UnifiedFoodResult };
@@ -40,6 +51,10 @@ beforeEach(() => {
     ok: true,
     value: { row: perGram(row.grams) },
   }));
+  mockResolveFood.mockResolvedValue({
+    ok: true,
+    value: { id: 'food-1', micros: { iron: 4 } } as unknown as Food,
+  });
 });
 
 describe('pickedRow', () => {
@@ -50,13 +65,30 @@ describe('pickedRow', () => {
     expect(mockSavedRow).not.toHaveBeenCalled();
   });
 
-  it('takes the usual amount of a food when nothing was said', async () => {
+  it('takes the usual amount of a food without normalizing the discarded base grams first', async () => {
     mockSavedRow.mockResolvedValue(perGram(40));
 
     const result = await pickedRow(food, { base, keepsGrams: false });
 
+    expect(mockResolveFood).toHaveBeenCalledTimes(1);
+    expect(mockFromFood).not.toHaveBeenCalled();
+    expect(mockNormalize).not.toHaveBeenCalled();
     expect(mockSavedRow).toHaveBeenCalledWith({ kind: 'food', id: 'food-1' }, undefined, undefined);
-    expect(result).toMatchObject({ ok: true, value: { row: { grams: 40 } } });
+    expect(result).toEqual({
+      ok: true,
+      value: { row: perGram(40), microsPer100g: { iron: 4 } },
+    });
+  });
+
+  it('returns refusal without calling savedRow when resolvePickedFood refuses', async () => {
+    mockResolveFood.mockResolvedValue({ ok: false, reason: 'perServing' });
+
+    await expect(pickedRow(food, { base, keepsGrams: false })).resolves.toEqual({
+      ok: false,
+      reason: 'perServing',
+    });
+    expect(mockSavedRow).not.toHaveBeenCalled();
+    expect(mockNormalize).not.toHaveBeenCalled();
   });
 
   it('refuses a meal that cannot be read', async () => {

@@ -49,7 +49,6 @@ import {
   localCalendarDayDate,
   wallClockDateInTimezone,
 } from '@/utils/calendarDate';
-import { cnfMicrosFromNutrition } from '@/utils/cnf/cnfNutrients';
 import { isCnfProduct } from '@/utils/cnf/cnfProduct';
 import { cnfExternalId } from '@/utils/cnf/cnfTypes';
 import { defaultMealType } from '@/utils/defaultMealType';
@@ -765,12 +764,8 @@ export function FoodMealTrackingDetailsModal({
       return { ...foodLogDecrypted.loggedMicros };
     }
 
-    if (isCnfProduct(productFromSearch)) {
-      return cnfMicrosFromNutrition(productFromSearch.nutrition);
-    }
-
     return microsFromNutrition(rawNutritionalData);
-  }, [food, localFood, foodLog, foodLogDecrypted, productFromSearch, rawNutritionalData]);
+  }, [food, localFood, foodLog, foodLogDecrypted, rawNutritionalData]);
 
   const [isEditPopUpVisible, setIsEditPopUpVisible] = useSubModalVisibility(visible);
   const {

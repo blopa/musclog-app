@@ -1,8 +1,11 @@
 import fs from 'fs';
 import path from 'path';
 
-import { assertAiModelListRevision, buildAiModelListResource } from '@/utils/aiModelListResource';
-import { BUNDLED_AI_MODEL_LIST } from '@/utils/aiModelList';
+import {
+  assertAiModelListRevision,
+  buildAiModelListResource,
+  BUNDLED_AI_MODEL_LIST,
+} from '@/utils/aiModelList';
 
 const PUBLISHED_FILE = path.join(__dirname, '../../public/data/ai-models/v1.json');
 

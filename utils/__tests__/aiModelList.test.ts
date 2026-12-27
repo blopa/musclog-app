@@ -1,13 +1,19 @@
+import {
+  CLAUDE_MODELS,
+  DEFAULT_CLAUDE_MODEL,
+  DEFAULT_GEMINI_MODEL,
+  DEFAULT_OPENAI_MODEL,
+  GEMINI_MODELS,
+  OPENAI_MODELS,
+} from '@/constants/ai';
 import { AI_MODEL_LIST_MAX_CHARS } from '@/utils/aiModelList';
 
 describe('aiModelList', () => {
   let aiModelList: typeof import('@/utils/aiModelList');
-  let aiModels: typeof import('@/utils/aiModels');
 
   beforeEach(() => {
     jest.resetModules();
     aiModelList = require('@/utils/aiModelList');
-    aiModels = require('@/utils/aiModels');
   });
 
   const bundled = () => aiModelList.BUNDLED_AI_MODEL_LIST;
@@ -118,17 +124,39 @@ describe('aiModelList', () => {
       expect(listener).toHaveBeenCalledTimes(1);
     });
 
-    it('makes the resolvers accept only models the downloaded list has', () => {
+    it('makes resolveAiModel accept only models the downloaded list has', () => {
       aiModelList.applyDownloadedAiModelList(
         listWith(bundled().revision + 1, {
           openai: { default: 'gpt-7-x', models: ['gpt-7-x'] },
         })
       );
 
-      expect(aiModels.resolveOpenAiModel('gpt-7-x')).toBe('gpt-7-x');
-      expect(aiModels.resolveOpenAiModel('gpt-6-luna')).toBe('gpt-7-x');
-      expect(aiModels.resolveOpenAiModel(undefined)).toBe('gpt-7-x');
-      expect(aiModels.resolveGeminiModel('gemini-9-x')).toBe(bundled().gemini.default);
+      expect(aiModelList.resolveAiModel('openai', 'gpt-7-x')).toBe('gpt-7-x');
+      expect(aiModelList.resolveAiModel('openai', 'gpt-6-luna')).toBe('gpt-7-x');
+      expect(aiModelList.resolveAiModel('openai', undefined)).toBe('gpt-7-x');
+      expect(aiModelList.resolveAiModel('gemini', 'gemini-9-x')).toBe(bundled().gemini.default);
     });
+  });
+
+  describe('resolveAiModel', () => {
+    it.each([
+      ['gemini', GEMINI_MODELS, DEFAULT_GEMINI_MODEL],
+      ['openai', OPENAI_MODELS, DEFAULT_OPENAI_MODEL],
+      ['claude', CLAUDE_MODELS, DEFAULT_CLAUDE_MODEL],
+    ] as const)(
+      'keeps every listed %s model and falls back for unknown values',
+      (provider, entries, fallback) => {
+        const listed = Object.values(entries).map((entry) => entry.value);
+        expect(listed).toContain(fallback);
+
+        for (const value of listed) {
+          expect(aiModelList.resolveAiModel(provider, value)).toBe(value);
+        }
+
+        for (const stored of [undefined, null, '', '   ', 'unknown-model', 'gpt-4o']) {
+          expect(aiModelList.resolveAiModel(provider, stored)).toBe(fallback);
+        }
+      }
+    );
   });
 });

@@ -195,14 +195,14 @@ export default class NutritionLog extends Model {
     };
   }
 
-  async getGramWeight(): Promise<number> {
+  async getGramWeight(fallbackPortion?: FoodPortion | null): Promise<number> {
     if (this.snapshotBasis === 'per_serving') {
       return 0;
     }
 
     if (this.portionId) {
       try {
-        const portion = await this.portion;
+        const portion = fallbackPortion !== undefined ? fallbackPortion : await this.portion;
         if (portion) {
           return this.amount * (portion.gramWeight ?? 0);
         }
@@ -263,9 +263,12 @@ export default class NutritionLog extends Model {
 
   /**
    * Decrypts nutrient and micronutrient snapshot columns in a single pass (never decrypts the food name).
-   * Pass a pre-fetched `fallbackFood` to avoid per-row DB lookups when falling back to food data.
+   * Pass pre-fetched `fallbackFood` / `fallbackPortion` to avoid per-row DB lookups.
    */
-  async getNutrientsAndMicros(fallbackFood?: Food | null): Promise<{
+  async getNutrientsAndMicros(
+    fallbackFood?: Food | null,
+    fallbackPortion?: FoodPortion | null
+  ): Promise<{
     calories: number;
     protein: number;
     carbs: number;
@@ -275,32 +278,26 @@ export default class NutritionLog extends Model {
     micros: MicrosData;
     fromSnapshotMicros: boolean;
   }> {
+    let calories = 0;
+    let protein = 0;
+    let carbs = 0;
+    let fat = 0;
+    let fiber = 0;
+    let baseMicros: MicrosData = {};
+    let scale = 0;
+    let fromSnapshotMicros = false;
+
     const s = await this.getDecryptedNutrients();
     if (isCompleteSnapshot(s)) {
-      const hasSnapshotMicros = s.loggedMicros !== undefined;
-      const baseMicros = s.loggedMicros ?? fallbackFood?.micros ?? (await this.currentFoodMicros());
+      fromSnapshotMicros = s.loggedMicros !== undefined;
+      baseMicros = s.loggedMicros ?? fallbackFood?.micros ?? (await this.currentFoodMicros());
+      const isPerServing = this.snapshotBasis === 'per_serving';
+      scale = isPerServing ? this.amount : (await this.getGramWeight(fallbackPortion)) / 100;
 
-      if (this.snapshotBasis === 'per_serving') {
-        const servings = this.amount;
-        return {
-          calories: Math.max(0, s.loggedCalories ?? 0) * servings,
-          protein: Math.max(0, s.loggedProtein ?? 0) * servings,
-          carbs: Math.max(0, s.loggedCarbs ?? 0) * servings,
-          fat: Math.max(0, s.loggedFat ?? 0) * servings,
-          fiber: Math.max(0, s.loggedFiber ?? 0) * servings,
-          alcohol: Math.max(0, baseMicros.alcohol ?? 0) * servings,
-          micros: scaleMicros(baseMicros, servings),
-          fromSnapshotMicros: hasSnapshotMicros,
-        };
-      }
-
-      const totalGrams = await this.getGramWeight();
-      const scale = totalGrams / 100;
+      let baseCalories = s.loggedCalories ?? 0;
       const loggedAlcohol = baseMicros.alcohol ?? 0;
-
-      let caloriesPer100g = s.loggedCalories ?? 0;
-      if (caloriesPer100g === 0 && loggedAlcohol > 0) {
-        caloriesPer100g = inferCaloriesFromMacrosPer100g(
+      if (!isPerServing && baseCalories === 0 && loggedAlcohol > 0) {
+        baseCalories = inferCaloriesFromMacrosPer100g(
           s.loggedProtein,
           s.loggedCarbs,
           s.loggedFat,
@@ -309,64 +306,46 @@ export default class NutritionLog extends Model {
         );
       }
 
-      return {
-        calories: Math.max(0, caloriesPer100g) * scale,
-        protein: Math.max(0, s.loggedProtein ?? 0) * scale,
-        carbs: Math.max(0, s.loggedCarbs ?? 0) * scale,
-        fat: Math.max(0, s.loggedFat ?? 0) * scale,
-        fiber: Math.max(0, s.loggedFiber ?? 0) * scale,
-        alcohol: Math.max(0, loggedAlcohol) * scale,
-        micros: scaleMicros(baseMicros, scale),
-        fromSnapshotMicros: hasSnapshotMicros,
-      };
+      calories = Math.max(0, baseCalories) * scale;
+      protein = Math.max(0, s.loggedProtein ?? 0) * scale;
+      carbs = Math.max(0, s.loggedCarbs ?? 0) * scale;
+      fat = Math.max(0, s.loggedFat ?? 0) * scale;
+      fiber = Math.max(0, s.loggedFiber ?? 0) * scale;
+    } else {
+      try {
+        const food = fallbackFood ?? (await this.food);
+        if (!food) {
+          throw new Error('Food not found for nutrition log');
+        }
+
+        const isPerServing = food.resolvedNutritionBasis === 'per_serving';
+        const totalGrams = isPerServing ? 0 : await this.getGramWeight(fallbackPortion);
+        scale = isPerServing ? this.amount : totalGrams / 100;
+        const nutrients = isPerServing
+          ? food.getNutrientsForServingCount(this.amount)
+          : food.getNutrientsForAmount(totalGrams);
+
+        calories = nutrients.calories;
+        protein = nutrients.protein;
+        carbs = nutrients.carbs;
+        fat = nutrients.fat;
+        fiber = nutrients.fiber;
+        baseMicros = food.micros ?? {};
+      } catch (error) {
+        console.error('Error getting nutrients for nutrition log:', error);
+      }
     }
 
-    try {
-      const food = fallbackFood ?? (await this.food);
-      if (!food) {
-        throw new Error('Food not found for nutrition log');
-      }
-
-      if (food.resolvedNutritionBasis === 'per_serving') {
-        const nutrients = food.getNutrientsForServingCount(this.amount);
-        return {
-          calories: nutrients.calories,
-          protein: nutrients.protein,
-          carbs: nutrients.carbs,
-          fat: nutrients.fat,
-          fiber: nutrients.fiber,
-          alcohol: (food.micros?.alcohol ?? 0) * this.amount,
-          micros: scaleMicros(food.micros ?? {}, this.amount),
-          fromSnapshotMicros: false,
-        };
-      }
-
-      const totalGrams = await this.getGramWeight();
-      const scale = totalGrams / 100;
-      const nutrients = food.getNutrientsForAmount(totalGrams);
-      return {
-        calories: nutrients.calories,
-        protein: nutrients.protein,
-        carbs: nutrients.carbs,
-        fat: nutrients.fat,
-        fiber: nutrients.fiber,
-        alcohol: (food.micros?.alcohol ?? 0) * scale,
-        micros: scaleMicros(food.micros ?? {}, scale),
-        fromSnapshotMicros: false,
-      };
-    } catch (error) {
-      console.error('Error getting nutrients for nutrition log:', error);
-      return {
-        calories: 0,
-        protein: 0,
-        carbs: 0,
-        fat: 0,
-        fiber: 0,
-        alcohol: 0,
-        micros: {},
-        fromSnapshotMicros: false,
-      };
-    }
+    return {
+      calories,
+      protein,
+      carbs,
+      fat,
+      fiber,
+      alcohol: Math.max(0, baseMicros.alcohol ?? 0) * scale,
+      micros: scaleMicros(baseMicros, scale),
+      fromSnapshotMicros,
+    };
   }
 
   private async currentFoodMicros(): Promise<MicrosData> {
@@ -378,31 +357,11 @@ export default class NutritionLog extends Model {
     }
   }
 
-  async getConsumedMicros(): Promise<MicrosData> {
-    try {
-      const hasSnap = await this.hasSnapshot();
-      if (hasSnap) {
-        const s = await this.getDecryptedSnapshot();
-        const micros = s.loggedMicros ?? (await this.currentFoodMicros());
-        const scale =
-          s.snapshotBasis === 'per_serving' ? this.amount : (await this.getGramWeight()) / 100;
-        return scaleMicros(micros, scale);
-      }
-
-      const food = await this.food;
-      if (!food) {
-        return {};
-      }
-
-      const scale =
-        food.resolvedNutritionBasis === 'per_serving'
-          ? this.amount
-          : (await this.getGramWeight()) / 100;
-      return scaleMicros(food.micros ?? {}, scale);
-    } catch (error) {
-      handleError(error, 'NutritionLog.getConsumedMicros');
-      return {};
-    }
+  async getConsumedMicros(
+    fallbackFood?: Food | null,
+    fallbackPortion?: FoodPortion | null
+  ): Promise<MicrosData> {
+    return (await this.getNutrientsAndMicros(fallbackFood, fallbackPortion)).micros;
   }
 
   async getDisplayName(): Promise<string> {

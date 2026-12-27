@@ -17,12 +17,11 @@ export type WeightForecast =
   | { status: 'notMoving'; targetKg: number }
   | { status: 'reached'; targetKg: number };
 
-export function findSuddenWeightChange(
-  weighInsKg: WeightPoint[],
+export function findSuddenWeightChangeFromDaily(
+  days: WeightPoint[],
   todayKey: number,
   goal: WeightGoal
 ): SuddenWeightChange | null {
-  const days = averagePointsByDay(weighInsKg, { skipNonPositive: true });
   const latest = days[days.length - 1];
   const previous = days[days.length - 2];
   if (!previous || latest.date !== todayKey) {
@@ -48,6 +47,18 @@ export function findSuddenWeightChange(
   };
 }
 
+export function findSuddenWeightChange(
+  weighInsKg: WeightPoint[],
+  todayKey: number,
+  goal: WeightGoal
+): SuddenWeightChange | null {
+  return findSuddenWeightChangeFromDaily(
+    averagePointsByDay(weighInsKg, { skipNonPositive: true }),
+    todayKey,
+    goal
+  );
+}
+
 export function foodLeavesChangeUnexplained(
   change: SuddenWeightChange,
   intakeKcalByDay: (number | null)[],
@@ -69,23 +80,27 @@ export function isCompleteIntakeDay(kcal: number, maintenanceKcal: number): bool
   return kcal >= maintenanceKcal * weightNote.minLoggedDayShare;
 }
 
-export function forecastGoalWeight({
-  weighInsKg,
+function isEligibleForecastTarget(targetKg: number, heightCm: number | null): boolean {
+  return targetKg > 0 && !(heightCm && targetKg / (heightCm / 100) ** 2 < underweightBmi);
+}
+
+export function forecastGoalWeightFromDaily({
+  dailyWeightsKg,
   todayKey,
   targetKg,
   heightCm,
 }: {
-  weighInsKg: WeightPoint[];
+  dailyWeightsKg: WeightPoint[];
   todayKey: number;
   targetKg: number;
   heightCm: number | null;
 }): WeightForecast | null {
-  if (targetKg <= 0 || (heightCm && targetKg / (heightCm / 100) ** 2 < underweightBmi)) {
+  if (!isEligibleForecastTarget(targetKg, heightCm)) {
     return null;
   }
 
   const windowStart = todayKey - weightForecast.windowDays * MS_PER_SOLAR_DAY;
-  const points = averagePointsByDay(weighInsKg, { skipNonPositive: true })
+  const points = dailyWeightsKg
     .filter((point) => point.date >= windowStart && point.date <= todayKey)
     .map((point) => ({ day: (point.date - todayKey) / MS_PER_SOLAR_DAY, kg: point.value }));
   if (points.length < weightForecast.minWeighIns) {
@@ -124,4 +139,27 @@ export function forecastGoalWeight({
   return daysAway > weightForecast.maxHorizonDays
     ? null
     : { status: 'onPace', targetKg, dayKey: todayKey + daysAway * MS_PER_SOLAR_DAY };
+}
+
+export function forecastGoalWeight({
+  weighInsKg,
+  todayKey,
+  targetKg,
+  heightCm,
+}: {
+  weighInsKg: WeightPoint[];
+  todayKey: number;
+  targetKg: number;
+  heightCm: number | null;
+}): WeightForecast | null {
+  if (!isEligibleForecastTarget(targetKg, heightCm)) {
+    return null;
+  }
+
+  return forecastGoalWeightFromDaily({
+    dailyWeightsKg: averagePointsByDay(weighInsKg, { skipNonPositive: true }),
+    todayKey,
+    targetKg,
+    heightCm,
+  });
 }

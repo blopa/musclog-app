@@ -140,6 +140,11 @@ function apply(combo: Combo) {
   for (const [type, value] of pairs) {
     mockStore[type] = value === 'true' ? true : value === 'false' ? false : value;
   }
+  mockStore[SETTINGS.googleGeminiApiKey.type] = combo.gemini ? 'gemini-key' : '';
+  mockStore[SETTINGS.openAiApiKey.type] = combo.openai ? 'openai-key' : '';
+  mockStore[SETTINGS.claudeApiKey.type] = combo.claude ? 'claude-key' : '';
+  mockStore[SETTINGS.localLlmApiKey.type] = '';
+  mockStore[SETTINGS.localLlmHeaders.type] = '';
   mockRows.current = pairs.map(([type, value], index) => ({
     id: String(index),
     type,

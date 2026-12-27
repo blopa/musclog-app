@@ -47,6 +47,8 @@ jest.mock('@/components/skin/SkinSurface', () => ({
   SkinSurface: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="review-plated">{children}</div>
   ),
+  PlateSlot: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  plateReserveStyle: () => undefined,
 }));
 jest.mock('@/components/skin/PlatedList', () => ({
   PlatedList: ({ children }: { children: React.ReactNode }) => (

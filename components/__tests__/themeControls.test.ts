@@ -123,7 +123,7 @@ describe('theme controls', () => {
   it('marks the selected segment with the accent in every full-width variant', () => {
     const source = code('components/theme/SegmentedControl.tsx');
     expect(source).toMatch(
-      /\{isSelected \? \(\s*<View\s+style=\{\{[^}]*backgroundColor: theme.colors.accent.primary/
+      /isSelected \? \{ backgroundColor: theme\.colors\.accent\.primary \} : undefined/
     );
     expect(source).not.toContain('bg-bg-card ');
     expect(source).not.toMatch(/variant === 'gradient' && isSelected/);
@@ -151,14 +151,17 @@ describe('theme controls', () => {
 
   it('inks the plated selected segment with selectedInk', () => {
     const source = code('components/theme/SegmentedControl.tsx');
-    const platedSource = source.slice(source.indexOf('function PlatedSegmentedControl'));
-    expect(platedSource).toMatch(/<SegmentContent\b[^/]*color=\{selectedInk\}/);
+    expect(source).toContain('theme.skin.tones.primary.ink');
+    expect(source).toMatch(
+      /const ink = isSelected \? appearance\.selectedInk : appearance\.idleInk;/
+    );
+    expect(source).toMatch(/<SegmentContent[\s\S]*color=\{ink\}/);
   });
 
   it('announces every segment as a radio, whatever the variant', () => {
     const source = code('components/theme/SegmentedControl.tsx');
-    expect(source.match(/accessibilityRole="radiogroup"/g)).toHaveLength(3);
-    expect(source.match(/<SegmentOption\b/g)).toHaveLength(3);
+    expect(source.match(/accessibilityRole="radiogroup"/g)).toHaveLength(2);
+    expect(source.match(/<SegmentOption\b/g)).toHaveLength(1);
     expect(source.match(/<Pressable\b/g)).toHaveLength(1);
     expect(source).toContain('accessibilityRole="radio"');
     expect(source).toContain('checked: isSelected');

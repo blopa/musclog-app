@@ -18,6 +18,7 @@ sources:
   - components/modals/AiProviderConsentModal.tsx
   - components/settings/AiProviderOrderSection.tsx
   - components/settings/CustomHeadersInput.tsx
+  - components/settings/LocalLlmSettingsSection.tsx
   - utils/customHeaders.ts
   - components/ai/ThinkingLevelPicker.tsx
   - components/ai/AiContextAndOcrControls.tsx
@@ -26,23 +27,20 @@ sources:
   - services/GatewayService.ts
   - utils/aiProviderOrder.ts
   - utils/aiConsent.ts
-  - utils/aiModels.ts
   - utils/aiThinkingLevel.ts
   - utils/aiImage.ts
   - utils/aiImagePlan.ts
   - utils/claude.ts
   - utils/coachAI.ts
+  - utils/coachNutritionTypes.ts
   - utils/aiFailover.ts
   - services/aiModelList.ts
   - utils/aiModelList.ts
-  - utils/aiModelListResource.ts
-  - hooks/useAiModelList.ts
   - public/data/ai-models/
 tests:
   - utils/__tests__/aiConsent.test.ts
   - utils/__tests__/customHeaders.test.ts
   - components/settings/__tests__/CustomHeadersInput.dom.test.tsx
-  - utils/__tests__/aiModels.test.ts
   - services/__tests__/AiService.test.ts
   - services/__tests__/AiService.hosted.test.ts
   - utils/__tests__/aiFailover.test.ts
@@ -122,14 +120,14 @@ Two screens decide how every AI feature in Musclog answers: AI providers (which 
 - Changing thinking level, photo quality or the meal camera flow changes the stored setting (`use_thinking_mode`, `ai_image_quality`, `ai_meal_camera_flow`) and takes effect on the next request.
 - Without a real provider: use Jest mocks (`services/__tests__/AiService.test.ts`, `AiService.hosted.test.ts`) that replace the SDK clients; the voice fakes in `tests/helpers/voiceFakes.ts` answer OpenAI calls by reply schema name with a made-up key. Never use a real key to test.
 - Cannot be verified without a real model: the quality of answers, real rate limits, real key validity, and how long a high thinking level takes.
-- Consent and age rules: `utils/__tests__/aiConsent.test.ts`; model lists: `utils/__tests__/aiModels.test.ts`.
+- Consent and age rules: `utils/__tests__/aiConsent.test.ts`; model lists: `utils/__tests__/aiModelList.test.ts`.
 
 ## Implementation references
 
-- Screens: `components/modals/AISettingsModal.tsx` (providers), `components/modals/AIBehaviorSettingsModal.tsx` (behavior), `components/modals/AiProviderConsentModal.tsx` (consent sheet), `components/settings/AiProviderOrderSection.tsx`, `components/ai/ThinkingLevelPicker.tsx`, `components/ai/AiContextAndOcrControls.tsx`.
+- Screens: `components/modals/AISettingsModal.tsx` (providers), `components/settings/LocalLlmSettingsSection.tsx` (local server card), `components/modals/AIBehaviorSettingsModal.tsx` (behavior), `components/modals/AiProviderConsentModal.tsx` (consent sheet), `components/settings/AiProviderOrderSection.tsx`, `components/ai/ThinkingLevelPicker.tsx`, `components/ai/AiContextAndOcrControls.tsx`.
 - Consent: `hooks/useAiConsentGate.ts`, `utils/aiConsent.ts`.
 - Routing and requests: `services/AiService.ts` (`getAiConfig`, provider order), `services/GatewayService.ts` (free tier), `utils/aiProviderOrder.ts`, `utils/coachAI.ts` (every request funnel), `utils/claude.ts`.
-- Models and thinking: `utils/aiModels.ts` (supported model lists), `utils/aiThinkingLevel.ts`.
+- Models and thinking: `utils/aiModelList.ts` (`resolveAiModel` and supported model lists), `services/aiModelList.ts` (`useAiModelList`, download/refresh), `utils/aiThinkingLevel.ts`.
 - Photos: `utils/aiImage.ts`, `utils/aiImagePlan.ts`.
 - Settings keys: `constants/settings.ts` (`*_SETTING_TYPE`).
 

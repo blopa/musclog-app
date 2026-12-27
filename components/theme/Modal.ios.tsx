@@ -7,6 +7,7 @@ import { AppLockOverlay } from '@/components/lock/AppLockOverlay';
 import { SnackbarHost } from '@/components/SnackbarHost';
 import { SkipExitingOnClose } from '@/components/theme/SkipExitingOnClose';
 import { ThemeTransitionHost } from '@/components/theme/ThemeTransitionHost';
+import { HostModalVisibleContext } from '@/context/HostModalVisibleContext';
 import { useModalPresentationWatchdog } from '@/hooks/useModalPresentationWatchdog';
 import { NestedModalContext, useNestedModalGuard } from '@/hooks/useNestedModalGuard';
 
@@ -51,7 +52,9 @@ export function Modal({
         <GestureHandlerRootView style={{ flex: 1 }}>
           <SafeAreaProvider initialMetrics={initialWindowMetrics}>
             <NestedModalContext.Provider value={tracker}>
-              {transparent ? children : <ThemeTransitionHost>{children}</ThemeTransitionHost>}
+              <HostModalVisibleContext.Provider value={visible}>
+                {transparent ? children : <ThemeTransitionHost>{children}</ThemeTransitionHost>}
+              </HostModalVisibleContext.Provider>
               <SnackbarHost />
               <AppLockOverlay />
             </NestedModalContext.Provider>
