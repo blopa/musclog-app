@@ -18,7 +18,6 @@ import {
   ActivityIndicator,
   FlatList,
   Image,
-  ImageSourcePropType,
   type ListRenderItemInfo,
   Pressable,
   ScrollView,
@@ -27,7 +26,7 @@ import {
   View,
 } from 'react-native';
 
-import { FoodSearchItemCard } from '@/components/cards/FoodSearchItemCard';
+import { type FoodSearchItem, FoodSearchItemCard } from '@/components/cards/FoodSearchItemCard';
 import { SameAsYesterdayCard } from '@/components/cards/SameAsYesterdayCard';
 import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
 import { ScrollableChipRow } from '@/components/ScrollableChipRow';
@@ -54,6 +53,7 @@ import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { useKeyedState } from '@/hooks/useKeyedState';
+import { useLocalFoodResult } from '@/hooks/useLocalFoodResult';
 import { useMeals, type UseMealsResultBasic } from '@/hooks/useMeals';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useNutritionLogs } from '@/hooks/useNutritionLogs';
@@ -70,14 +70,10 @@ import { CNF_DATASET } from '@/utils/cnf/cnfDataset';
 import { prefersCnfFirst } from '@/utils/cnf/cnfRegion';
 import { defaultMealType } from '@/utils/defaultMealType';
 import { confirmHaptic } from '@/utils/feedbackHaptics';
-import { per100gDisplayAmount } from '@/utils/foodDescriptionAmount';
-import { foodOriginLabelKey } from '@/utils/foodOriginLabel';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
-import { resolveRoundedPer100gCaloriesForDisplay } from '@/utils/inferCaloriesFromMacros';
 import { mealLabelKey } from '@/utils/mealTypes';
 import { isPlated } from '@/utils/skin';
-import { getMassUnitI18nKey } from '@/utils/units';
 
 import { ConfirmationModal } from './ConfirmationModal';
 import { FoodMealTrackingDetailsModal, type ProductLookup } from './FoodMealTrackingDetailsModal';
@@ -119,13 +115,6 @@ const CNF_NOTICE_KEYS = {
   failed: 'foodSearch.cnfNotice.failed',
 } as const;
 
-type FoodItem = UnifiedFoodResult & {
-  image?: ImageSourcePropType;
-  grade?: string;
-  gradeColor?: string;
-  lastGramWeight?: number;
-};
-
 type FoodSearchModalProps = {
   visible: boolean;
   onClose: () => void;
@@ -135,8 +124,8 @@ type FoodSearchModalProps = {
   initialQuery?: string;
   onCreatePress?: (name?: string) => void;
   onBarcodeScanPress?: () => void;
-  onFoodSelect?: (food: FoodItem) => void;
-  onFoodPicked?: (food: FoodItem) => void;
+  onFoodSelect?: (food: FoodSearchItem) => void;
+  onFoodPicked?: (food: FoodSearchItem) => void;
   onMealPicked?: (meal: Meal) => void;
   children?: ReactNode;
   onFoodTracked?: () => void;
@@ -382,8 +371,8 @@ export function FoodSearchModal({
   const { closeAfterNested } = nested;
   const theme = useTheme();
   const { t } = useTranslation();
-  const { formatEnergyWithUnit } = useEnergyUnit();
-  const { foodSearchSource, units } = useSettings();
+  const { foodSearchSource } = useSettings();
+  const localFoodResult = useLocalFoodResult();
   const searchMode = { isPick: !!onFoodPicked, showMealsTab: !onFoodPicked || !!onMealPicked };
   const [clockMealType] = useKeyedState<MealType>(() => defaultMealType(), [visible]);
   const mealType = launchMealType ?? clockMealType;
@@ -399,7 +388,7 @@ export function FoodSearchModal({
     (previous) => (visible ? initialTab : (previous?.value ?? 'all')),
     seedDeps
   );
-  const [selectedFood, setSelectedFood] = useSubModalState<FoodItem | null>(visible, null);
+  const [selectedFood, setSelectedFood] = useSubModalState<FoodSearchItem | null>(visible, null);
   const [selectedMeal, setSelectedMeal] = useSubModalState<Meal | null>(visible, null);
   const [isFoodDetailsVisible, setIsFoodDetailsVisible] = useSubModalVisibility(visible);
   const [isMealDetailsVisible, setIsMealDetailsVisible] = useSubModalVisibility(visible);
@@ -444,42 +433,14 @@ export function FoodSearchModal({
     enableReactivity: true,
   });
 
-  const recentFoods = useMemo(() => {
-    return (recentFoodsRaw || []).map((item) => {
-      const food = item.food;
-
-      return {
-        id: food.id,
-        name: food.name ?? '',
-        description: t('food.descriptionFormat', {
-          brand: food.brand || t(foodOriginLabelKey(food.source)),
-          calories: formatEnergyWithUnit(
-            resolveRoundedPer100gCaloriesForDisplay({
-              calories: food.calories,
-              protein: food.protein,
-              carbs: food.carbs,
-              fat: food.fat,
-              fiber: food.fiber,
-            })
-          ),
-          amount: per100gDisplayAmount(units),
-          unit: t(getMassUnitI18nKey(units)),
-        }),
-        brand: food.brand,
-        serving_size: portion100gName,
-        calories: food.calories,
-        protein: food.protein,
-        carbs: food.carbs,
-        fat: food.fat,
-        fiber: food.fiber,
-        imageUrl: food.imageUrl,
-        source: 'local',
-        originSource: food.source,
+  const recentFoods = useMemo(
+    () =>
+      (recentFoodsRaw || []).map((item) => ({
+        ...localFoodResult(item.food, portion100gName),
         lastGramWeight: item.lastGramWeight,
-        _raw: food,
-      } as FoodItem;
-    });
-  }, [recentFoodsRaw, t, formatEnergyWithUnit, units, portion100gName]);
+      })),
+    [recentFoodsRaw, localFoodResult, portion100gName]
+  );
 
   const { apiLimit: openFoodLimit, usdaLimit } = useMemo(() => {
     if (
@@ -599,37 +560,11 @@ export function FoodSearchModal({
   });
 
   const toLocalFoodItem = useCallback(
-    (f: Food): FoodItem =>
-      ({
-        id: f.id,
-        name: f.name ?? t('food.generic'),
-        description: t('food.descriptionFormat', {
-          brand: f.brand || t(foodOriginLabelKey(f.source)),
-          calories: formatEnergyWithUnit(
-            resolveRoundedPer100gCaloriesForDisplay({
-              calories: f.calories,
-              protein: f.protein,
-              carbs: f.carbs,
-              fat: f.fat,
-              fiber: f.fiber,
-            })
-          ),
-          amount: per100gDisplayAmount(units),
-          unit: t(getMassUnitI18nKey(units)),
-        }),
-        brand: f.brand,
-        serving_size: portion100gName,
-        calories: f.calories,
-        protein: f.protein,
-        carbs: f.carbs,
-        fat: f.fat,
-        fiber: f.fiber,
-        source: 'local',
-        originSource: f.source,
-        imageUrl: f.imageUrl ? f.imageUrl : undefined,
-        _raw: f,
-      }) as FoodItem,
-    [t, formatEnergyWithUnit, units, portion100gName]
+    (f: Food): FoodSearchItem => ({
+      ...localFoodResult(f, portion100gName),
+      name: f.name ?? t('food.generic'),
+    }),
+    [localFoodResult, portion100gName, t]
   );
 
   const favoriteFoods = useMemo(
@@ -767,7 +702,7 @@ export function FoodSearchModal({
   ]);
 
   const handleFoodClick = (food: UnifiedFoodResult) => {
-    const foodItem: FoodItem = { ...food };
+    const foodItem: FoodSearchItem = { ...food };
 
     // Always close the history modal before opening food details — if it was open,
     // leaving it visible would stack two native modal windows and block touches.
@@ -802,7 +737,7 @@ export function FoodSearchModal({
         }))
       );
 
-      onFoodSelect?.({} as FoodItem);
+      onFoodSelect?.({} as FoodSearchItem);
       onFirstNutritionLog?.();
       onFoodTracked?.();
       closeAfterNested();
@@ -825,7 +760,7 @@ export function FoodSearchModal({
     t,
   ]);
 
-  const { rows, endReached } = buildFoodSearchRows<FoodItem, MealCardData>({
+  const { rows, endReached } = buildFoodSearchRows<FoodSearchItem, MealCardData>({
     t,
     searchQuery,
     activeFilter: activeTab as FoodSearchFilter,
@@ -914,7 +849,7 @@ export function FoodSearchModal({
   const renderRow = ({
     item: row,
     index,
-  }: ListRenderItemInfo<FoodSearchRow<FoodItem, MealCardData>>) => {
+  }: ListRenderItemInfo<FoodSearchRow<FoodSearchItem, MealCardData>>) => {
     switch (row.kind) {
       case 'header':
         return (

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Linking, Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
+import { HealthDisclaimer } from '@/components/HealthDisclaimer';
 import { CALCULATION_SOURCE_TOPICS } from '@/components/health/calculationSources';
 import { ListRow } from '@/components/theme/ListRow';
 import { useSnackbar } from '@/context/SnackbarContext';
@@ -46,9 +47,7 @@ export function CalculationSourcesSheet({ visible, onClose }: CalculationSources
             ))}
           </View>
         ))}
-        <Text className="text-xs" style={{ color: theme.colors.text.secondary }}>
-          {t('common.healthDisclaimer')}
-        </Text>
+        <HealthDisclaimer />
       </View>
     </BottomPopUp>
   );

@@ -1,34 +1,21 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, ImageSourcePropType, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 
-import { FoodSearchItemCard } from '@/components/cards/FoodSearchItemCard';
+import { type FoodSearchItem, FoodSearchItemCard } from '@/components/cards/FoodSearchItemCard';
 import { Button } from '@/components/theme/Button';
 import { MealType } from '@/database/models';
-import { useEnergyUnit } from '@/hooks/useEnergyUnit';
+import { useLocalFoodResult } from '@/hooks/useLocalFoodResult';
 import { useRecentFoodHistory } from '@/hooks/useRecentFoodHistory';
-import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
-import { type UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
-import { per100gDisplayAmount } from '@/utils/foodDescriptionAmount';
-import { foodOriginLabelKey } from '@/utils/foodOriginLabel';
 import { inBackground } from '@/utils/inBackground';
-import { resolveRoundedPer100gCaloriesForDisplay } from '@/utils/inferCaloriesFromMacros';
-import { getMassUnitI18nKey } from '@/utils/units';
 
 import { FullScreenModal } from './FullScreenModal';
-
-type FoodItem = UnifiedFoodResult & {
-  image?: ImageSourcePropType;
-  grade?: string;
-  gradeColor?: string;
-  lastGramWeight?: number;
-};
 
 type RecentNutritionHistoryModalProps = {
   visible: boolean;
   onClose: () => void;
-  onFoodClick: (food: FoodItem) => void;
+  onFoodClick: (food: FoodSearchItem) => void;
   portion100gName?: string;
   mealType?: MealType;
 };
@@ -42,49 +29,20 @@ export function RecentNutritionHistoryModal({
 }: RecentNutritionHistoryModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const { formatEnergyWithUnit } = useEnergyUnit();
-  const { units } = useSettings();
+  const localFoodResult = useLocalFoodResult();
   const { entries, isLoading, isLoadingMore, hasMore, loadMore } = useRecentFoodHistory(
     visible,
     mealType
   );
 
-  const foods = useMemo(() => {
-    return entries.map((item) => {
-      const food = item.food;
-
-      return {
-        id: food.id,
-        name: food.name ?? '',
-        description: t('food.descriptionFormat', {
-          brand: food.brand || t(foodOriginLabelKey(food.source)),
-          calories: formatEnergyWithUnit(
-            resolveRoundedPer100gCaloriesForDisplay({
-              calories: food.calories,
-              protein: food.protein,
-              carbs: food.carbs,
-              fat: food.fat,
-              fiber: food.fiber,
-            })
-          ),
-          amount: per100gDisplayAmount(units),
-          unit: t(getMassUnitI18nKey(units)),
-        }),
-        brand: food.brand,
-        serving_size: portion100gName,
-        calories: food.calories,
-        protein: food.protein,
-        carbs: food.carbs,
-        fat: food.fat,
-        fiber: food.fiber,
-        imageUrl: food.imageUrl,
-        source: 'local',
-        originSource: food.source,
+  const foods = useMemo(
+    () =>
+      entries.map((item) => ({
+        ...localFoodResult(item.food, portion100gName),
         lastGramWeight: item.lastGramWeight,
-        _raw: food,
-      } as FoodItem;
-    });
-  }, [entries, t, formatEnergyWithUnit, units, portion100gName]);
+      })),
+    [entries, localFoodResult, portion100gName]
+  );
 
   const renderRecentFoods = () => {
     if (isLoading) {

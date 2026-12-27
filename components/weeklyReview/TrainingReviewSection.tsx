@@ -163,7 +163,6 @@ export function TrainingReviewSection({
               label: t('weeklyReview.stats.volume'),
             },
           ]}
-          quiet
         />
       ) : null}
 

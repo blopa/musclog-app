@@ -46,7 +46,6 @@ describe('stat strip', () => {
       'background.primary',
       'border.light',
       'text.secondary',
-      'text.tertiary',
       'text.primary',
       'text.primary30',
       'colorfulCard.panel',

@@ -20,14 +20,15 @@ import { addOpacityToHex } from '@/theme';
 import { foodOriginLabelKey } from '@/utils/foodOriginLabel';
 import { isPlated } from '@/utils/skin';
 
-type FoodItem = UnifiedFoodResult & {
+export type FoodSearchItem = UnifiedFoodResult & {
   image?: ImageSourcePropType;
   grade?: string;
   gradeColor?: string;
+  lastGramWeight?: number;
 };
 
 type FoodSearchItemCardProps = {
-  food: FoodItem;
+  food: FoodSearchItem;
   onAddPress: () => void;
   index?: number;
 };

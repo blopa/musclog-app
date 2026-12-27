@@ -103,16 +103,15 @@ export function useMealReviewFoods({
 }: MealReviewFoodsOptions) {
   const runPick = useGuardedPick();
   const stored = edit.ingredients ?? ingredients ?? NO_FOODS;
+  const isCleared = edit.portionGrams === 0;
   const foods = useMemo(() => {
-    if (edit.portionGrams === undefined) {
-      return stored;
+    if (isCleared) {
+      return stored.map(withoutAmount);
     }
 
-    return edit.portionGrams > 0
-      ? withMealGrams(stored, edit.portionGrams)
-      : stored.map(withoutAmount);
-  }, [stored, edit.portionGrams]);
-  const editable = edit.portionGrams === 0 ? stored : foods;
+    return edit.portionGrams === undefined ? stored : withMealGrams(stored, edit.portionGrams);
+  }, [stored, edit.portionGrams, isCleared]);
+  const basis = isCleared ? stored : foods;
   const changedRows = useMemo(() => new Set(edit.changedRows), [edit.changedRows]);
   const dishes = useMemo(() => groupDishes(foods), [foods]);
   const [changing, setChanging] = useState<number[] | null>(null);
@@ -154,7 +153,7 @@ export function useMealReviewFoods({
         return;
       }
 
-      const { grams, keepsGrams, tag, base } = planReplacement(editable, positions);
+      const { grams, keepsGrams, tag, base } = planReplacement(basis, positions);
 
       setIsReplacing(true);
       try {
@@ -163,19 +162,24 @@ export function useMealReviewFoods({
         );
 
         if (picked) {
-          commit(withRowsReplaced(editable, changedRows, positions, picked.row));
+          const replaced = withRowsReplaced(basis, changedRows, positions, picked.row);
+          if (isCleared) {
+            onEdit(replaced);
+          } else {
+            commit(replaced);
+          }
         }
       } finally {
         setIsReplacing(false);
       }
     },
-    [changing, setChanging, editable, changedRows, commit, runPick]
+    [changing, setChanging, basis, changedRows, isCleared, onEdit, commit, runPick]
   );
 
   const setGrams = useCallback(
     (positions: number[], grams: number) =>
-      commit({ ingredients: withDishGrams(editable, positions, grams) }),
-    [editable, commit]
+      commit({ ingredients: withDishGrams(basis, positions, grams) }),
+    [basis, commit]
   );
 
   const setSingleFoodAmount = useCallback(
@@ -193,32 +197,32 @@ export function useMealReviewFoods({
       const typedVolume = next.enteredUnit === undefined ? undefined : typed;
 
       if (targetGrams === 0) {
-        onEdit({ ingredients: [{ ...editable[0], volume: typedVolume }], portionGrams: 0 });
+        onEdit({ ingredients: [{ ...basis[0], volume: typedVolume }], portionGrams: 0 });
 
         return;
       }
 
-      const [scaled] = withDishGrams(editable, [0], targetGrams);
+      const [scaled] = withDishGrams(basis, [0], targetGrams);
       commit({ ingredients: [{ ...scaled, volume: sanitizeVolumeEntry(next) }] });
     },
-    [foods.length, editable, onEdit, commit]
+    [foods.length, basis, onEdit, commit]
   );
 
   const startEdit = useCallback(
     (position: number) => {
       const { name, source } = items[position];
-      const dish = wholeDishAt(editable, [position]);
+      const dish = wholeDishAt(basis, [position]);
       setEditing({
         position,
-        row: editable[position],
+        row: basis[position],
         grams: foods[position].grams,
         name,
         source,
-        query: dish?.tag?.name ?? editable[position].name,
+        query: dish?.tag?.name ?? basis[position].name,
         canReplaceWithMeal: dish !== undefined,
       });
     },
-    [editable, foods, items, setEditing]
+    [basis, foods, items, setEditing]
   );
 
   const cancelEdit = useCallback(() => setEditing(null), [setEditing]);
@@ -235,7 +239,7 @@ export function useMealReviewFoods({
       setEditing(null);
       commit(
         withRowSet(
-          editable,
+          basis,
           changedRows,
           editing.position,
           trackedFromDraft(draft, editing.row),
@@ -243,7 +247,7 @@ export function useMealReviewFoods({
         )
       );
     },
-    [changedRows, commit, editing, editable, setEditing]
+    [changedRows, commit, editing, basis, setEditing]
   );
 
   const removeEdited = useCallback(() => {
@@ -252,8 +256,8 @@ export function useMealReviewFoods({
     }
 
     setEditing(null);
-    commit(withRowRemoved(editable, changedRows, editing.position));
-  }, [changedRows, commit, editing, editable, setEditing]);
+    commit(withRowRemoved(basis, changedRows, editing.position));
+  }, [changedRows, commit, editing, basis, setEditing]);
 
   const editor: MealRowEditorState | undefined = editing
     ? {

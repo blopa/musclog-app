@@ -124,7 +124,6 @@ export function HelpAndFeedbackCard() {
       />
       {/* eslint-disable-next-line local/no-sibling-modals */}
       <SupporterModal visible={isSupporterVisible} onClose={() => setIsSupporterVisible(false)} />
-      {}
       <CalculationSourcesSheet
         visible={isSourcesVisible}
         onClose={() => setIsSourcesVisible(false)}

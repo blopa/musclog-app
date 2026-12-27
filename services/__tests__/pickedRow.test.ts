@@ -82,33 +82,4 @@ describe('pickedDraft', () => {
       },
     });
   });
-
-  it('keeps the figures of a food picked while the amount is 0 g', async () => {
-    const result = await pickedDraft(food, { ...base, grams: 0 }, 'Your food');
-
-    expect(result).toMatchObject({
-      ok: true,
-      value: { grams: 0, nutritionPer100g: { calories: 400 } },
-    });
-  });
-
-  it('keeps the figures of a saved meal picked while the amount is 0 g', async () => {
-    mockSavedRow.mockImplementation(async (_candidate, said) => ({
-      ...perGram(said ?? 0),
-      foodId: undefined,
-      mealId: 'meal-1',
-    }));
-
-    const result = await pickedDraft(meal, { ...base, grams: 0 }, 'Saved meal');
-
-    expect(result).toMatchObject({
-      ok: true,
-      value: {
-        name: 'Oats saved',
-        grams: 0,
-        origin: { mealId: 'meal-1' },
-        nutritionPer100g: { calories: 400 },
-      },
-    });
-  });
 });

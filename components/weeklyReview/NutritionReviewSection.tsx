@@ -337,7 +337,6 @@ export function NutritionReviewSection({
             label: t('weeklyReview.stats.weighIns'),
           },
         ]}
-        quiet
       />
 
       <SkinBox nested className="overflow-hidden rounded-control border border-border-light">
@@ -520,7 +519,6 @@ function NutritionEmptyState({
                 : formatInteger(Math.round(current[field])),
             label: t(MACRO_LABEL_KEYS[field], { unit: unitLabel }),
           }))}
-          quiet
         />
       </View>
       <Text className="text-sm text-text-secondary">

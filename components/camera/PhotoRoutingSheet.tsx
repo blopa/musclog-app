@@ -1,9 +1,10 @@
 import { PhotoChoiceSheet } from '@/components/camera/PhotoChoiceSheet';
-import type { usePhotoRouting } from '@/components/camera/usePhotoRouting';
+import type { PhotoChoice, usePhotoRouting } from '@/components/camera/usePhotoRouting';
 import type { PhotoRoutingAbilities } from '@/utils/photoRouting';
 
 type PhotoRoutingSheetProps = PhotoRoutingAbilities & {
   routing: ReturnType<typeof usePhotoRouting>;
+  choice: PhotoChoice;
   onTypeBarcode: () => void;
   onSearchFood: () => void;
   onCreateFood: () => void;
@@ -12,6 +13,7 @@ type PhotoRoutingSheetProps = PhotoRoutingAbilities & {
 
 export function PhotoRoutingSheet({
   routing,
+  choice,
   canReadLabel,
   canReadMeal,
   onTypeBarcode,
@@ -19,10 +21,6 @@ export function PhotoRoutingSheet({
   onCreateFood,
   onOpenAiSettings,
 }: PhotoRoutingSheetProps) {
-  if (!routing.choice) {
-    return null;
-  }
-
   const leaveFor = (next: () => void) => () => {
     routing.leave();
     next();
@@ -31,7 +29,7 @@ export function PhotoRoutingSheet({
   return (
     <PhotoChoiceSheet
       visible={true}
-      reason={routing.choice.reason}
+      reason={choice.reason}
       canReadLabel={canReadLabel}
       canReadMeal={canReadMeal}
       onReadLabel={routing.chooseLabel}

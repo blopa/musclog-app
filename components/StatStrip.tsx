@@ -32,7 +32,6 @@ type StatStripProps = {
   className?: string;
   size?: 'md' | 'lg';
   surface?: StatStripSurface;
-  quiet?: boolean;
   platedAs?: StatStripPlating;
 };
 
@@ -51,11 +50,7 @@ const SIZE = {
   lg: { value: 'text-2xl', unit: 'text-sm', label: 'text-sm', cell: 'py-3' },
 } as const;
 
-function statStripColors(
-  colors: ThemeColors,
-  surface: StatStripSurface,
-  quiet: boolean
-): StatStripColors {
+function statStripColors(colors: ThemeColors, surface: StatStripSurface): StatStripColors {
   if (surface === 'colorfulCard') {
     return {
       background: colors.colorfulCard.panel,
@@ -66,13 +61,11 @@ function statStripColors(
     };
   }
 
-  const secondary = quiet ? colors.text.tertiary : colors.text.secondary;
-
   return {
     background: surface === 'page' ? colors.background.primary : colors.background.card,
     border: colors.border.light,
-    label: secondary,
-    unit: secondary,
+    label: colors.text.secondary,
+    unit: colors.text.secondary,
     value: colors.text.primary,
   };
 }
@@ -126,7 +119,7 @@ function StatStripBody({
   );
 }
 
-function FlatStatStrip({
+function RuledStatStrip({
   boxed,
   className,
   colors,
@@ -215,7 +208,6 @@ export function StatStrip({
   className,
   items,
   platedAs = 'tiles',
-  quiet = false,
   size = 'md',
   surface = 'card',
 }: StatStripProps) {
@@ -230,10 +222,10 @@ export function StatStrip({
   }
 
   return (
-    <FlatStatStrip
+    <RuledStatStrip
       boxed={platedAs === 'box'}
       className={className}
-      colors={statStripColors(colors, surface, quiet)}
+      colors={statStripColors(colors, surface)}
       items={items}
       size={size}
     />

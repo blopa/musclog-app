@@ -20,8 +20,6 @@ type PickedRowOptions = {
   tag?: TrackMealItem;
 };
 
-const PER_100_G = 100;
-
 export async function pickedRow(
   pick: MealPick,
   { base, keptGrams, tag }: PickedRowOptions
@@ -51,12 +49,7 @@ export async function pickedDraft(
   base: TrackMealIngredient,
   sourceLabel: string
 ): Promise<PickedResolution<IngredientDraft<ReviewOrigin>>> {
-  const grams = base.grams > 0 ? base.grams : PER_100_G;
-  const result = await pickedRow(pick, {
-    base: { ...base, grams },
-    keptGrams: grams,
-    tag: base.item,
-  });
+  const result = await pickedRow(pick, { base, keptGrams: base.grams, tag: base.item });
   if (!result.ok) {
     return result;
   }

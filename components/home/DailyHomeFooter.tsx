@@ -82,7 +82,7 @@ export function DailyHomeFooter({
 
   return (
     <>
-      <StatStrip className="mt-3" items={items} quiet />
+      <StatStrip className="mt-3" items={items} />
 
       <UserMetricDataModal
         visible={isMetricHistoryVisible}

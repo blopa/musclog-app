@@ -5,18 +5,19 @@ import { useWindowDimensions } from 'react-native';
 
 import { BottomRightControl } from '@/components/camera/BottomRightControl';
 import { CameraErrorNotice } from '@/components/camera/CameraErrorNotice';
-import { CameraModeButton, CameraModeMenu } from '@/components/camera/CameraModeButton';
+import { CameraModeMenu } from '@/components/camera/CameraModeButton';
+import { CameraModeControl } from '@/components/camera/CameraModeControl';
 import {
   cameraModeTraits,
   getSafeCameraMode,
   processingModeFor,
   readsMealPhotos,
 } from '@/components/camera/cameraModeTraits';
-import { LabelEnergyUnitButton } from '@/components/camera/LabelEnergyUnitButton';
 import { MealPhotoDetailsModal } from '@/components/camera/MealPhotoDetailsModal';
 import { PhotoRoutingSheet } from '@/components/camera/PhotoRoutingSheet';
 import { ReadAsMealNotice } from '@/components/camera/ReadAsMealNotice';
 import { useCameraAiProcessing } from '@/components/camera/useCameraAiProcessing';
+import { useCameraPhotoContext } from '@/components/camera/useCameraPhotoContext';
 import { useLabelScanSession } from '@/components/camera/useLabelScanSession';
 import { useMealCameraSession } from '@/components/camera/useMealCameraSession';
 import { usePhotoRouting } from '@/components/camera/usePhotoRouting';
@@ -26,7 +27,6 @@ import { DraftOffer, DraftRestoredNotice } from '@/components/DraftRestoredNotic
 import { NAV_DESTINATIONS } from '@/components/navigation/navDestinations';
 import { SmartCameraPlaceholder } from '@/components/SmartCameraActions';
 import { SMALL_SCREEN_HEIGHT } from '@/components/SmartCameraFrame';
-import { SmartCameraModePicker } from '@/components/SmartCameraModePicker';
 import { aiSettingsHref } from '@/constants/aiSettingsRoute';
 import type { CameraSelection } from '@/constants/camera';
 import { ConfettiActivity } from '@/context/ConfettiInteractionsContext';
@@ -49,8 +49,6 @@ import { inBackground } from '@/utils/inBackground';
 import { showSnackbar } from '@/utils/snackbarService';
 import { singleFoodOf } from '@/utils/trackedMealTotals';
 
-import { AILabelContextModal } from './AILabelContextModal';
-import { AINutritionTrackingContextModal } from './AINutritionTrackingContextModal';
 import { BarcodeTextSearchSheet } from './BarcodeTextSearchSheet';
 import CreateCustomFoodModal from './CreateCustomFoodModal';
 import { FoodMealTrackingDetailsModal } from './FoodMealTrackingDetailsModal';
@@ -347,36 +345,12 @@ export default function SmartCameraModal({
   };
 
   const closeOverlay = () => setActiveOverlay(null);
-  const photoContext =
-    traits.notes === 'label'
-      ? {
-          title: t('food.aiLabelContext.title'),
-          isSet: Boolean(label.note),
-          accessory: <LabelEnergyUnitButton {...label.energy} />,
-          renderSheet: () => (
-            <AILabelContextModal
-              visible={true}
-              onClose={closeOverlay}
-              onApply={label.setNote}
-              initialNote={label.note}
-              labelEnergy={label.energy}
-            />
-          ),
-        }
-      : {
-          title: t('food.aiNutritionContext.title'),
-          isSet: Boolean(meal.note),
-          accessory: null,
-          renderSheet: () => (
-            <AINutritionTrackingContextModal
-              visible={true}
-              onClose={closeOverlay}
-              onApply={meal.applyNote}
-              value={meal.typedNote}
-              onChange={meal.setTypedNote}
-            />
-          ),
-        };
+  const photoContext = useCameraPhotoContext({
+    notes: traits.notes,
+    label,
+    meal,
+    onClose: closeOverlay,
+  });
 
   const bottomRightControl = (
     <BottomRightControl
@@ -392,28 +366,18 @@ export default function SmartCameraModal({
   const barcodeNotice = traits.watchesCodes ? opticalOffer.notice : null;
   const isBusy = barcode.isSearchingBarcode || ai.processing || routing.isChecking;
 
-  const renderModePicker = (disabled: boolean) => {
-    if (isAllInOne) {
-      return (
-        <CameraModeButton
-          selection={cameraMode}
-          disabled={disabled}
-          isSmallScreen={isSmallScreen}
-          onPress={() => setActiveOverlay({ kind: 'modeMenu' })}
-        />
-      );
-    }
-
-    return cameraMode !== 'auto' && isAiEnabled ? (
-      <SmartCameraModePicker
-        cameraMode={cameraMode}
-        disabled={disabled}
-        isAIVisionEnabled={isAIVisionEnabled}
-        isSmallScreen={isSmallScreen}
-        onModeChange={handleModeChange}
-      />
-    ) : null;
-  };
+  const renderModePicker = (disabled: boolean) => (
+    <CameraModeControl
+      isAllInOne={isAllInOne}
+      cameraMode={cameraMode}
+      disabled={disabled}
+      isSmallScreen={isSmallScreen}
+      isAiEnabled={isAiEnabled}
+      isAIVisionEnabled={isAIVisionEnabled}
+      onModeChange={handleModeChange}
+      onOpenMenu={() => setActiveOverlay({ kind: 'modeMenu' })}
+    />
+  );
 
   const getCancelLoading = () => {
     if (routing.isChecking) {
@@ -460,6 +424,7 @@ export default function SmartCameraModal({
       <PhotoRoutingSheet
         key="photoChoice"
         routing={routing}
+        choice={routing.choice}
         canReadLabel={isAiEnabled}
         canReadMeal={isAIVisionEnabled}
         onTypeBarcode={() => setActiveOverlay({ kind: 'barcodeTextSearch' })}

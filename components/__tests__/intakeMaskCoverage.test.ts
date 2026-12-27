@@ -58,8 +58,6 @@ const UNMASKED_ALLOWED: Record<string, string> = {
   'components/modals/GenericEditModal/entityEditConfig.ts': 'edit field label config only',
   'components/nutrition/FoodNutritionFields.tsx': 'shared food nutrition label form fields',
   'components/home/DailyHomeFooter.tsx': 'HomeBody passes consumedKcal=null when intake.isHidden',
-  'components/modals/RecentNutritionHistoryModal.tsx':
-    'FoodSearchItemCard shows the brand instead of this description when intake is hidden',
   'components/progress/MoodCaloriesChart.tsx': 'wrapped in <IntakeChart> in progress.tsx',
   'components/progress/NutritionCharts.tsx': 'wrapped in <IntakeChart> in progress.tsx',
   'components/progress/VolumeCaloriesChart.tsx': 'wrapped in <IntakeChart> in progress.tsx',
