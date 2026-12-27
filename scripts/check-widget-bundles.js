@@ -30,6 +30,7 @@ try {
     assert.deepEqual(Object.keys(registry).sort(), [
       'ActivityHeatmap',
       'Cycle',
+      'LogFood',
       'Nutrition',
       'SmartCamera',
     ]);
@@ -90,6 +91,7 @@ try {
         Nutrition: '987',
         SmartCamera: platform === 'ios' ? 'barcode.viewfinder' : 'camera.png',
         Cycle: '12',
+        LogFood: 'Log food',
         ActivityHeatmap: '#abcdef',
       }[name];
       assert.ok(rendered.includes(expected), `${platform}/${name} renders its populated data`);

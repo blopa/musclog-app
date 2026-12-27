@@ -1,11 +1,12 @@
 import { ENERGY_UNIT_LABEL_KEYS, type EnergyUnit } from '@/constants/settings';
-import { WIDGET_ACTIONS, widgetActionUrl } from '@/constants/widgetDeepLinks';
 import type { Theme } from '@/theme';
 import { digestibleCarbs } from '@/utils/carbsConvention';
 import { energyToDisplay } from '@/utils/energyUnit';
 import { formatAppInteger } from '@/utils/formatAppNumber';
 import { isPlated } from '@/utils/skin';
 
+// eslint-disable-next-line no-relative-import-paths/no-relative-import-paths -- Expo's initial-layout registry stubs project aliases.
+import { WIDGET_ACTIONS, widgetActionUrl } from '../constants/widgetDeepLinks';
 // eslint-disable-next-line no-relative-import-paths/no-relative-import-paths -- Expo's initial-layout registry stubs project aliases.
 import { DEFAULT_THEME_BY_MODE } from '../theme.registry';
 // eslint-disable-next-line no-relative-import-paths/no-relative-import-paths -- Must resolve in the isolated initial-layout registry.

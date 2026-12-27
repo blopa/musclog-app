@@ -1,8 +1,9 @@
 import type { AppLockScope } from '@/constants/settings';
-import { WIDGET_ACTIONS, widgetActionUrl } from '@/constants/widgetDeepLinks';
 import { isAreaLockProtected } from '@/utils/appLockState';
 import { formatAppInteger } from '@/utils/formatAppNumber';
 
+// eslint-disable-next-line no-relative-import-paths/no-relative-import-paths -- Expo's initial-layout registry stubs project aliases.
+import { WIDGET_ACTIONS, widgetActionUrl } from '../constants/widgetDeepLinks';
 import { INITIAL_WIDGET_PALETTE, type WidgetPalette } from './widgetSnapshot';
 
 export type CycleWidgetState = 'day' | 'private' | 'stale';

@@ -1,11 +1,12 @@
 import { ACTIVITY_HEATMAP_SOURCES, type ActivityHeatmapSource } from '@/constants/settings';
-import { WIDGET_ACTIONS, widgetActionUrl } from '@/constants/widgetDeepLinks';
 import { mixHex } from '@/theme.color';
 import type { ActivityHeatmapDay } from '@/utils/activityHeatmap';
 import { ACTIVITY_LEVEL_OPACITY, buildActivityStrip } from '@/utils/activityHeatmap';
 import { ACTIVITY_SOURCES } from '@/utils/activityHeatmapData';
 import type { Translate } from '@/utils/translate';
 
+// eslint-disable-next-line no-relative-import-paths/no-relative-import-paths -- Expo's initial-layout registry stubs project aliases.
+import { WIDGET_ACTIONS, widgetActionUrl } from '../constants/widgetDeepLinks';
 import { INITIAL_WIDGET_PALETTE, widgetColorWithAlpha, type WidgetPalette } from './widgetSnapshot';
 
 export type ActivityWidgetState = 'ready' | 'stale';
