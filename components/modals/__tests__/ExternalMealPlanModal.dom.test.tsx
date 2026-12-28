@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import * as Clipboard from 'expo-clipboard';
 
 import type Food from '@/database/models/Food';
 import { ExternalMealPlanModal } from '@/components/modals/ExternalMealPlanModal';
@@ -693,7 +694,7 @@ it('shows what the plan holds and how many foods are checked while it looks them
   expect(screen.queryByText('food.externalMealPlan.checking')).toBeNull();
 });
 
-it('closes the paste sheet while the check runs and leaves the review uncovered', async () => {
+it('goes straight to the check for valid pasted JSON, without opening the paste sheet', async () => {
   let finish: (plan: ResolvedMealPlan) => void = () => {};
   jest.mocked(resolveMealPlanIngredients).mockImplementationOnce(
     () =>
@@ -701,12 +702,10 @@ it('closes the paste sheet while the check runs and leaves the review uncovered'
         finish = resolve;
       })
   );
-  mockPastedText = JSON.stringify(payload);
+  jest.mocked(Clipboard.getStringAsync).mockResolvedValueOnce(JSON.stringify(payload));
   render(<ExternalMealPlanModal visible onClose={jest.fn()} />);
   fireEvent.click(screen.getByRole('button', { name: 'Paste JSON' }));
-  expect(screen.getByTestId('paste-sheet')).toBeTruthy();
 
-  fireEvent.click(screen.getByRole('button', { name: 'Submit paste' }));
   await screen.findByText('food.externalMealPlan.checking');
   expect(screen.queryByTestId('paste-sheet')).toBeNull();
 
@@ -717,10 +716,9 @@ it('closes the paste sheet while the check runs and leaves the review uncovered'
 
 it('brings the paste sheet back with the error when the check fails', async () => {
   jest.mocked(resolveMealPlanIngredients).mockRejectedValueOnce(new Error('offline'));
-  mockPastedText = JSON.stringify(payload);
+  jest.mocked(Clipboard.getStringAsync).mockResolvedValueOnce(JSON.stringify(payload));
   render(<ExternalMealPlanModal visible onClose={jest.fn()} />);
   fireEvent.click(screen.getByRole('button', { name: 'Paste JSON' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Submit paste' }));
 
   const sheet = await screen.findByTestId('paste-sheet');
   expect(within(sheet).getByText('food.externalMealPlan.couldNotCheck')).toBeTruthy();

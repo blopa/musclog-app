@@ -1,5 +1,8 @@
 import { OPEN_LINK_BASE_URL, OPEN_LINK_SUGGESTED_MAX_CHARS, type OpenLinkKind } from './openLink';
 
+export const isAssistantInstructions = (text: string): boolean =>
+  text.trimStart().startsWith('# Musclog ');
+
 export function buildOpenLinkSteps({
   kind,
   fileName,
