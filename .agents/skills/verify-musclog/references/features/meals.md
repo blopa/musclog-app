@@ -179,7 +179,7 @@ A meal is a named set of foods, with an amount, that you log to the diary as one
 
 - Intended: in intuitive eating mode Saved for later and its "Track this meal" sheet show no calories or macros.
 - Intended: there is no meal-level row. A meal is the set of diary rows that share `group_id`; its portion is the sum of its members.
-- Intended: the review of an AI meal shows no vitamins, minerals, sugar, sodium or saturated fat. They are asked for in the background after the meal is logged or saved (`services/nutrientFollowUp.ts`) and appear on the food and its diary entry a few seconds later, or stay absent when the request fails. The 1.2B on-device model fills eight nutrients (no sodium); the 450M and Apple's model fill none.
+- Intended: the review of an AI meal shows no vitamins, minerals, sugar, sodium or saturated fat. They are asked for in the background after the meal is logged or saved (`services/nutrientFollowUp.ts`) and appear on the food and its diary entry a few seconds later, or stay absent when the request fails. With on-device AI nothing is asked: a row that took its numbers from the food table inside the app already has its vitamins and minerals in "Ingredient details", and gaps on stored foods are filled from that table after logging (see [food-logging](food-logging.md)).
 - Intended: a single food is never a group. An AI estimate with one food is logged as that food.
 - Intended: `MealService.getMealSuggestions` counts usage by `logged_meal_name`, not by distinct `group_id`, so repeat loggings are counted correctly.
 - Intended: the review sheet's totals and the diary's totals are computed from the same list (`trackedMealTotals`), so they match.

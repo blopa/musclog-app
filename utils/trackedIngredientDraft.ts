@@ -39,9 +39,17 @@ export function trackedFromDraft(
   original: TrackMealIngredient
 ): TrackMealIngredient {
   const { origin } = draft;
-  const { foodId: _foodId, mealId: _mealId, microsPer100g: _micros, ...rest } = original;
+  const {
+    foodId: _foodId,
+    mealId: _mealId,
+    microsPer100g: originalMicros,
+    tableFoodCode,
+    ...rest
+  } = original;
   const nutrients = portionNutrition(draft.nutritionPer100g, draft.grams);
   const linked = Boolean(origin?.foodId || origin?.mealId);
+  const keepsTableNutrients =
+    !linked && tableFoodCode !== undefined && draft.microsPer100g === originalMicros;
 
   return {
     ...rest,
@@ -54,6 +62,7 @@ export function trackedFromDraft(
     fiber: nutrients.fiber,
     volume: sanitizeVolumeEntry(draft.volume),
     ...(!linked && draft.microsPer100g ? { microsPer100g: draft.microsPer100g } : {}),
+    ...(keepsTableNutrients ? { tableFoodCode } : {}),
     ...(origin?.foodId ? { foodId: origin.foodId } : {}),
     ...(origin?.mealId ? { mealId: origin.mealId } : {}),
     ...(original.item && draft.grams !== original.grams

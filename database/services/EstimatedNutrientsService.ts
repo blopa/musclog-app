@@ -1,5 +1,6 @@
 import { Q } from '@nozbe/watermelondb';
 
+import { getEnglishFoodTableName } from '@/data/foundationFoodCatalogue';
 import { commitPrepared } from '@/database/commitPrepared';
 import { database } from '@/database/database-instance';
 import { decryptJson, encryptJson } from '@/database/encryptionHelpers';
@@ -9,13 +10,16 @@ import type NutritionLog from '@/database/models/NutritionLog';
 import { fetchByIds } from '@/database/queryByIds';
 import { FoodService } from '@/database/services/FoodService';
 import { plausibleMicrosPer100g } from '@/utils/aiMicros';
+import { isUntouched } from '@/utils/bundledText';
 import { getEncryptionKey } from '@/utils/encryption';
 import { normalizeFoodName } from '@/utils/foodName';
+import { findFoodInTable } from '@/utils/foodTable/cnfFoodTable';
 import {
   type FoodToEstimate,
   lacksNutrients,
   withEstimatedNutrients,
 } from '@/utils/nutrientEstimate';
+import { nutritionRules } from '@/utils/rules/nutrition';
 
 export type PendingFood = FoodToEstimate & { foodId: string };
 
@@ -23,6 +27,32 @@ export type FoodNutrientEstimate = { foodId: string; name: string; microsPer100g
 
 const isEstimatedPer100g = (food: Food): boolean =>
   food.isAiGenerated && food.resolvedNutritionBasis === 'per_100g';
+
+const NOT_FILLED_FROM_TABLE: ReadonlySet<string> = new Set(['saturatedFat', 'sugar']);
+
+const mayFillFromTable = (food: Food): boolean =>
+  food.resolvedNutritionBasis === 'per_100g' && food.source !== 'cnf';
+
+function hasSimilarCalories(kcal: number, tableKcal: number): boolean {
+  const { differenceShare, slackKcal } = nutritionRules.foodTable.sameFoodCalories;
+
+  return (
+    Math.abs(kcal - tableKcal) <= Math.max(slackKcal, differenceShare * Math.max(kcal, tableKcal))
+  );
+}
+
+function missingFromTable(food: Food): MicrosData | undefined {
+  const match = findFoodInTable(getEnglishFoodTableName(food));
+  if (!match || !hasSimilarCalories(food.calories ?? 0, match.per100g.kcal)) {
+    return undefined;
+  }
+
+  const missing = Object.entries(match.microsPer100g).filter(
+    ([key]) => !NOT_FILLED_FROM_TABLE.has(key) && food.micros?.[key] === undefined
+  );
+
+  return missing.length > 0 ? Object.fromEntries(missing) : undefined;
+}
 
 export class EstimatedNutrientsService {
   static async findFoodsToEstimate(foodIds: readonly string[]): Promise<PendingFood[]> {
@@ -45,27 +75,48 @@ export class EstimatedNutrientsService {
     estimates: readonly FoodNutrientEstimate[],
     logIds: readonly string[]
   ): Promise<void> {
-    if (estimates.length === 0) {
+    const byFoodId = new Map(estimates.map((estimate) => [estimate.foodId, estimate]));
+
+    await EstimatedNutrientsService.fillGaps([...byFoodId.keys()], logIds, (food) => {
+      const estimate = byFoodId.get(food.id);
+
+      return estimate &&
+        isEstimatedPer100g(food) &&
+        normalizeFoodName(food.name) === normalizeFoodName(estimate.name)
+        ? estimate.microsPer100g
+        : undefined;
+    });
+  }
+
+  static async fillGapsFromFoodTable(
+    foodIds: readonly string[],
+    logIds: readonly string[]
+  ): Promise<void> {
+    await EstimatedNutrientsService.fillGaps([...new Set(foodIds)], logIds, (food) =>
+      mayFillFromTable(food) ? missingFromTable(food) : undefined
+    );
+  }
+
+  private static async fillGaps(
+    foodIds: readonly string[],
+    logIds: readonly string[],
+    microsFor: (food: Food) => MicrosData | undefined
+  ): Promise<void> {
+    if (foodIds.length === 0) {
       return;
     }
 
     await getEncryptionKey();
     await database.write(async () => {
-      const foods = await FoodService.getLiveFoodsByIds(estimates.map(({ foodId }) => foodId));
+      const foods = await FoodService.getLiveFoodsByIds([...foodIds]);
       const accepted = new Map(
-        estimates.flatMap(({ foodId, name, microsPer100g }) => {
-          const food = foods.get(foodId);
+        [...foods.values()].flatMap((food) => {
+          const offered = microsFor(food);
           const micros =
-            food &&
-            isEstimatedPer100g(food) &&
-            normalizeFoodName(food.name) === normalizeFoodName(name)
-              ? plausibleMicrosPer100g(microsPer100g, {
-                  fat: food.fat ?? 0,
-                  carbs: food.carbs ?? 0,
-                })
-              : undefined;
+            offered &&
+            plausibleMicrosPer100g(offered, { fat: food.fat ?? 0, carbs: food.carbs ?? 0 });
 
-          return food && micros ? [[foodId, { food, micros }] as const] : [];
+          return micros ? [[food.id, { food, micros }] as const] : [];
         })
       );
       if (accepted.size === 0) {
@@ -101,12 +152,15 @@ export class EstimatedNutrientsService {
         database,
         [...filled.map(({ food }) => food), ...snapshots.map(({ log }) => log)],
         () => [
-          ...filled.map(({ food, micros }) =>
-            food.prepareUpdate((record) => {
+          ...filled.map(({ food, micros }) => {
+            const updatedAt =
+              food.source === 'foundation' && isUntouched(food) ? food.updatedAt : now;
+
+            return food.prepareUpdate((record) => {
               record.micros = withEstimatedNutrients(food.micros, micros);
-              record.updatedAt = now;
-            })
-          ),
+              record.updatedAt = updatedAt;
+            });
+          }),
           ...snapshots.map(({ log, micros }) =>
             log.prepareUpdate((record) => {
               record.loggedMicrosRaw = micros;

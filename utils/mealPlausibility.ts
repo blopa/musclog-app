@@ -75,6 +75,17 @@ export function ingredientMacroProblems(ingredient: CheckableIngredient): MacroP
   return problems;
 }
 
+export const hasDatabaseNumbers = (ingredient: {
+  foodId?: string;
+  tableFoodCode?: number;
+}): boolean => Boolean(ingredient.foodId) || ingredient.tableFoodCode !== undefined;
+
+export function estimateProblems(
+  ingredient: CheckableIngredient & { foodId?: string; tableFoodCode?: number }
+): MacroProblem[] {
+  return hasDatabaseNumbers(ingredient) ? [] : ingredientMacroProblems(ingredient);
+}
+
 export function clampNonNegative(value: unknown): number {
   return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : 0;
 }

@@ -65,6 +65,23 @@ describe('providerPolicyFor', () => {
     }
   });
 
+  it('lets only the on-device engines read food names from the food table, and none estimates nutrients itself', () => {
+    const onDevice = [
+      { provider: 'on-device', engine: 'gguf', textModel: true },
+      { provider: 'on-device', engine: 'gguf' },
+      { provider: 'on-device', engine: 'apple' },
+    ] as const;
+
+    for (const config of onDevice) {
+      expect(providerPolicyFor(config).usesFoodTable).toBe(true);
+      expect(providerPolicyFor(config).cannotEstimateNutrients).toBe(true);
+    }
+
+    for (const provider of ['gemini', 'openai', 'claude', 'gateway', 'hosted', 'local'] as const) {
+      expect(providerPolicyFor({ provider }).usesFoodTable).toBeFalsy();
+    }
+  });
+
   it('gives a custom local server and the downloaded model the same small-model rules', () => {
     const local = providerPolicyFor({ provider: 'local' });
     const gguf = providerPolicyFor({ provider: 'on-device', engine: 'gguf' });

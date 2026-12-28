@@ -36,3 +36,7 @@ public/schemas/
 
 # Written by scripts/generate-loggy-catalogue.js; generateLoggyCatalogue.test.ts fails on a hand edit
 .rnstorybook/loggy/loggyCatalogue.generated.json
+
+# Written by scripts/generate-cnf-dataset.js; cnfFoodTable.test.ts fails on a hand edit
+data/cnfFoodTable.json
+data/cnfFoodNamesEnUs.json

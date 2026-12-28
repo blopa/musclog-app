@@ -60,17 +60,6 @@ const NUTRIENTS = {
 
 export const ESTIMATED_NUTRIENT_KEYS = Object.keys(NUTRIENTS) as EstimatedNutrientKey[];
 
-export const SMALL_MODEL_NUTRIENT_KEYS = [
-  'saturatedFat',
-  'sugar',
-  'potassium',
-  'calcium',
-  'iron',
-  'zinc',
-  'vitaminC',
-  'folate',
-] as const satisfies readonly EstimatedNutrientKey[];
-
 const UNIT_NAMES: Record<NutrientUnit, string> = {
   g: 'grams',
   mg: 'milligrams',
@@ -111,22 +100,10 @@ Foods:
 ${JSON.stringify(foods.map(foodForPrompt))}`;
 }
 
-const plainLabel = (key: EstimatedNutrientKey): string => NUTRIENTS[key].label.split(',')[0];
-
-export function getSmallModelNutrientPrompt(names: readonly string[]): string {
-  const listing = SMALL_MODEL_NUTRIENT_KEYS.map(
-    (key) => `${plainLabel(key)} (${NUTRIENTS[key].unit})`
-  ).join(', ');
-
-  return `Nutrition facts labels: ${listing}, per 100 g, for each food in this list:\n${JSON.stringify(names)}`;
-}
-
 export const getNutrientEstimateUserMessage = (): string => 'Answer in JSON.';
 
-export function getNutrientEstimateSchema(
-  dialect: MealSchemaDialect,
-  keys: readonly EstimatedNutrientKey[] = ESTIMATED_NUTRIENT_KEYS
-): object {
+export function getNutrientEstimateSchema(dialect: MealSchemaDialect): object {
+  const keys = ESTIMATED_NUTRIENT_KEYS;
   const wireKeys = keys.map(nutrientWireKey);
 
   return {

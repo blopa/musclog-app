@@ -28,6 +28,7 @@ export type TrackMealIngredient = {
   fiber?: number;
   grams: number;
   microsPer100g?: MicrosData;
+  tableFoodCode?: number;
   foodId?: string;
   mealId?: string;
   item?: TrackMealItem;

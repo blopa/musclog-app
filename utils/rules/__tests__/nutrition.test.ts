@@ -156,6 +156,84 @@ describe('nutrition rules', () => {
     });
   });
 
+  it('pins the bundled food table matching rules', () => {
+    expect(nutritionRules.foodTable).toEqual({
+      minWordShare: 0.6,
+      sameFoodCalories: { differenceShare: 0.25, slackKcal: 25 },
+      leadWordBonus: 0.12,
+      leadWords: { singleWordHead: 3, longHead: 2 },
+      extraWordPenalty: 0.06,
+      extraWordCost: { rarityDivisor: 8, min: 0.2, max: 1 },
+      unaskedHeadPenalty: 0.1,
+      unaskedFormPenalty: 0.35,
+      ignoredWords: ['with', 'and', 'in', 'of', 'the', 'a', 'on', 'or', 'from', 'for', 'to'],
+      freeWords: [
+        'raw',
+        'cooked',
+        'plain',
+        'whole',
+        'fresh',
+        'regular',
+        'average',
+        'homemade',
+        'restaurant',
+        'commercial',
+        'drained',
+        'boiled',
+        'prepared',
+        'meat',
+        'only',
+        'ready',
+        'eat',
+        'serve',
+        'fat',
+        'added',
+        'no',
+      ],
+      dryWords: [
+        'dry',
+        'dried',
+        'dehydrated',
+        'uncooked',
+        'unprepared',
+        'condensed',
+        'powder',
+        'flour',
+        'mix',
+        'undiluted',
+        'concentrate',
+      ],
+      fatCuts: ['fat', 'separable fat'],
+      groupWords: [
+        'fish',
+        'crustaceans',
+        'mollusks',
+        'grains',
+        'nuts',
+        'seeds',
+        'alcohol',
+        'sweets',
+        'candies',
+        'spices',
+        'carbonated',
+        'drinks',
+        'plant',
+        'based',
+        'beverage',
+        'fast',
+        'foods',
+        'deli',
+        'game',
+        'meat',
+        'dessert',
+        'chinese',
+        'indian',
+        'dish',
+        'cereal',
+      ],
+    });
+  });
+
   it('pins the diet quality rules', () => {
     expect(nutritionRules.dietQuality).toEqual({
       windowDays: 7,
@@ -459,6 +537,21 @@ describe('nutrition rules', () => {
     [
       'diet quality minJudgedPoints above highCoveragePoints',
       (raw: any) => (raw.dietQuality.minJudgedPoints = raw.dietQuality.highCoveragePoints + 1),
+    ],
+    ['food table minWordShare too low', (raw: any) => (raw.foodTable.minWordShare = 0.39)],
+    [
+      'food table inverted extra word cost',
+      (raw: any) => {
+        raw.foodTable.extraWordCost.min = 0.9;
+        raw.foodTable.extraWordCost.max = 0.5;
+      },
+    ],
+    ['food table unknown key', (raw: any) => (raw.foodTable.surprise = true)],
+    ['food table dry word with a space', (raw: any) => raw.foodTable.dryWords.push('dry mix')],
+    ['food table dry word with a capital', (raw: any) => raw.foodTable.dryWords.push('Dry')],
+    [
+      'food table same food difference above half',
+      (raw: any) => (raw.foodTable.sameFoodCalories.differenceShare = 0.51),
     ],
     [
       'nutrient estimates foodsPerRequest of 0',

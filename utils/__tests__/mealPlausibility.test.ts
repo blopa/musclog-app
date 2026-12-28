@@ -1,4 +1,5 @@
 import {
+  estimateProblems,
   ingredientMacroProblems,
   macroEnergyKcal,
   reconcileIngredientMacros,
@@ -200,5 +201,21 @@ describe('reconcileIngredientMacros', () => {
     const ingredient = { grams: 0, kcal: 10, protein: 1, carbs: 1, fat: 1 };
 
     expect(reconcileIngredientMacros(ingredient)).toBe(ingredient);
+  });
+});
+
+describe('estimateProblems', () => {
+  const impossible = { kcal: 0, protein: 20, carbs: 10, fat: 5, grams: 100 };
+
+  it.each([{ foodId: 'f1' }, { tableFoodCode: 1704 }, { tableFoodCode: 0 }])(
+    'trusts the numbers of a row with %o',
+    (link) => {
+      expect(estimateProblems({ ...impossible, ...link })).toEqual([]);
+    }
+  );
+
+  it('checks a row with neither like any estimate', () => {
+    expect(estimateProblems(impossible)).toEqual(ingredientMacroProblems(impossible));
+    expect(estimateProblems(impossible)).not.toEqual([]);
   });
 });

@@ -40,10 +40,7 @@ describe('estimateNutrients', () => {
     jest.clearAllMocks();
     mockGenerate.mockImplementation(async (_config, { systemPrompt }) => ({
       foods: JSON.parse(systemPrompt.slice(systemPrompt.lastIndexOf('\n') + 1)).map(
-        (asked: string | { name: string }) => ({
-          name: typeof asked === 'string' ? asked : asked.name,
-          calciumMg: 40,
-        })
+        ({ name }: { name: string }) => ({ name, calciumMg: 40 })
       ),
     }));
   });
@@ -64,18 +61,16 @@ describe('estimateNutrients', () => {
     expect(namesAsked(1)).toEqual(['Food 4']);
   });
 
-  it('sends the larger model on the phone the names only, and asks the others nothing', async () => {
+  it('asks no on-device model for nutrients, whichever engine or model', async () => {
     const onDevice = { provider: 'on-device', model: 'm', engine: 'gguf', vision: true };
-    const textModel = { ...onDevice, textModel: true } as CoachAIConfig;
+    const configs = [
+      onDevice,
+      { ...onDevice, textModel: true },
+      { provider: 'on-device', model: 'm', engine: 'apple' },
+    ] as CoachAIConfig[];
 
-    await estimateNutrients(textModel, [food('Rice')]);
-    expect(mockGenerate.mock.calls[0][1].systemPrompt).toMatch(
-      /^Nutrition facts labels: .*\["Rice"\]$/s
-    );
-
-    mockGenerate.mockClear();
-    for (const config of [onDevice, { ...onDevice, engine: 'apple' }]) {
-      expect(await estimateNutrients(config as CoachAIConfig, [food('Rice')])).toEqual([undefined]);
+    for (const config of configs) {
+      expect(await estimateNutrients(config, [food('Rice')])).toEqual([undefined]);
     }
 
     expect(mockGenerate).not.toHaveBeenCalled();

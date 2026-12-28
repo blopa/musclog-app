@@ -65,6 +65,11 @@ sources:
   - database/services/EstimatedNutrientsService.ts
   - utils/coachNutrients.ts
   - utils/nutrientEstimate.ts
+  - utils/coachMealFoods.ts
+  - utils/foodTable/*.ts
+  - data/cnfFoodTable.json
+  - data/cnfFoodNamesEnUs.json
+  - components/FoodSourceCredit.tsx
   - components/modals/MealReviewDishList.tsx
   - components/modals/MealReviewFoodList.tsx
   - components/modals/MealRowEditorModal.tsx
@@ -107,6 +112,11 @@ tests:
   - components/modals/__tests__/AddFoodModalQuickTrack.dom.test.tsx
   - components/modals/__tests__/AddFoodModalMeals.dom.test.tsx
   - utils/__tests__/coachMealEstimateRegressions.test.ts
+  - utils/__tests__/coachAIFoodTable.test.ts
+  - utils/foodTable/__tests__/cnfFoodTable.test.ts
+  - utils/foodTable/__tests__/foodTableMatch.test.ts
+  - services/__tests__/foodTableDiary.integration.test.ts
+  - services/__tests__/foodTableGaps.integration.test.ts
   - utils/__tests__/mealItems.test.ts
   - utils/__tests__/coachMealItems.test.ts
   - services/__tests__/savedItemMatch.integration.test.ts
@@ -202,6 +212,7 @@ A home screen widget also reaches this: the Log Food widget opens the food diary
 - Review totals equal the diary totals for the same items (carbs use the stored total convention; see `storedMealCarbs` in `utils/carbsConvention.ts`). Tap an ingredient row to review its details, adjust the portion, edit name and per-100 g nutrients (with the calorie/macro mismatch warning), replace with a local or provider pick while preserving the amount, or remove. Apply changes and check updated totals; Back discards unapplied edits. Verify no food or diary row is added during review. Log explicitly and verify the picked food ID and nutrient snapshot in the new diary row.
 - A picked food or saved meal is remembered: `food_aliases` gets one live row per normalized name (with `display_name`, the wording as typed or said); deleting the food or the meal soft-deletes its picks. The picks can be reviewed, added and removed from "Names you use" in Edit food and Edit meal (see [food-database](food-database.md)).
 - Saved meals and foods are reused before an estimate (voice, coach, meal camera): the dishes are listed, matched and only the rest estimated. Rules and requests: `docs/THINKING_LEVELS.md` → Saved meals and foods first. With nothing saved, or on the phone's own AI (camera excepted), there is no list request.
+- On-device AI (Android and iOS): the AI only names foods and grams. A food you have wins; else a match in the Canadian Nutrient File copy inside the app gives calories, macros, vitamins and minerals; else the AI's own calories and macros stay, with no vitamins. When a row uses that copy, one line crediting Health Canada shows under the food list of the review. After logging, vitamins and minerals missing on a stored food are filled from the same copy, foods typed by hand included; a value already there, zero included, is never replaced. Cloud providers and local servers do not use it.
 - Covered by tests: food picks (`FoodAliasService.integration.test.ts`), entry editing (`trackedDetailsEdit.dom.test.tsx`), the AI meal review (`LogMealModal.dom.test.tsx`), search picking (`FoodSearchModalPickMode.dom.test.tsx`). Shortcut selection, ordering, availability and persistence writes are covered by `FoodQuickActionsPicker.dom.test.tsx`, `FoodQuickActions.dom.test.tsx` and `foodQuickActionsSettings.test.ts`. No test drives the add-food sheet end to end.
 
 ## Implementation references
@@ -214,6 +225,7 @@ A home screen widget also reaches this: the Log Food widget opens the food diary
 - Scanned product: `components/modals/ScannedFoodDetailsModal.tsx`.
 - Logged entry details: `components/modals/FoodMealTrackingDetailsModal.tsx`, `components/modals/FoodMealDetailsModal.tsx`.
 - AI meal review: `components/modals/LogMealModal.tsx`, `components/modals/MealReviewBody.tsx`, `hooks/useMealReview.ts`, `components/modals/MealReviewDishList.tsx`, `components/modals/MealReviewFoodList.tsx`, `hooks/useMealReviewFoods.ts`, `components/modals/MealRowEditorModal.tsx`, `services/trackedMealLogging.ts`.
+- Food table for on-device estimates: `utils/coachMealFoods.ts` (order: own food, table, AI), `utils/foodTable/cnfFoodTable.ts`, `utils/foodTable/foodTableMatch.ts`, gaps in `database/services/EstimatedNutrientsService.ts`.
 - Saved meals and foods in an estimate: `utils/coachMealItems.ts`, `utils/mealItems.ts`, `services/savedItemMatch.ts`.
 - ChatGPT/Claude hand-off: see [external-food-log](external-food-log.md).
 - Writes: `database/services/NutritionService.ts` (`logCustomMeal`, `logCustomMealsBatch`, `logTrackedGroups`), `database/services/FoodAliasService.ts`.

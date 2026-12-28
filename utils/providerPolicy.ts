@@ -49,7 +49,7 @@ export type ProviderPolicy = {
   skipsMealFirstLook?: boolean;
   estimatesFoodsFromLabels?: boolean;
   cannotEstimateNutrients?: boolean;
-  estimatesNutrientsFromNames?: boolean;
+  usesFoodTable?: boolean;
   structuredFailureIsNoAnswer?: boolean;
   runsSamplesSequentially?: boolean;
   prepareImage?: (
@@ -145,6 +145,7 @@ const ON_DEVICE_CAPABILITIES: ProviderPolicy = {
   skipsMealFirstLook: true,
   estimatesFoodsFromLabels: true,
   cannotEstimateNutrients: true,
+  usesFoodTable: true,
   structuredFailureIsNoAnswer: true,
   skipsChatReview: true,
   reviewsShortPeriods: true,
@@ -168,8 +169,6 @@ const GGUF_BASE_MODEL_POLICY: ProviderPolicy = {
 const GGUF_TEXT_MODEL_POLICY: ProviderPolicy = {
   ...GGUF_ON_DEVICE_POLICY,
   nativeVoiceModel: 'text',
-  cannotEstimateNutrients: false,
-  estimatesNutrientsFromNames: true,
 };
 
 const LOCAL_SERVER_POLICY: ProviderPolicy = {

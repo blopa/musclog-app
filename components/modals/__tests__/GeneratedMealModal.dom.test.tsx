@@ -227,6 +227,39 @@ describe('GeneratedMealModal', () => {
     await waitFor(() => expect(onSave).toHaveBeenCalledWith([rice, chicken]));
   });
 
+  it('credits the food table once when rows use its numbers', () => {
+    renderModal(
+      session({
+        review: {
+          ingredients: [
+            { ...rice, tableFoodCode: 4501 },
+            { ...chicken, tableFoodCode: 842 },
+          ],
+          name: 'Chicken and rice',
+          suggestedName: 'Chicken and rice',
+          edit: {},
+        },
+      })
+    );
+
+    expect(screen.getAllByText('foodSearch.credit.cnfTable')).toHaveLength(1);
+  });
+
+  it('gives no food table credit for ordinary rows or a row with a stored food', () => {
+    renderModal(
+      session({
+        review: {
+          ingredients: [rice, { ...chicken, foodId: 'p1', tableFoodCode: 842 }],
+          name: 'Chicken and rice',
+          suggestedName: 'Chicken and rice',
+          edit: {},
+        },
+      })
+    );
+
+    expect(screen.queryByText('foodSearch.credit.cnfTable')).toBeNull();
+  });
+
   it('opens the details of a food row with the ingredient name as the search', () => {
     renderModal(session());
 

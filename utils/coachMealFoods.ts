@@ -5,14 +5,16 @@ import { FoodService } from '@/database/services/FoodService';
 import { NutritionService } from '@/database/services/NutritionService';
 import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
 
-import { reportAiError } from './coachAI';
+import { type CoachAIConfig, reportAiError } from './coachAI';
 import { normalizeFoodName } from './foodName';
+import { foodTableRow } from './foodTable/foodTableRow';
 import {
   decideFoodMatch,
   type FoodCandidate,
   matchNameOf,
   searchSpellingsFor,
 } from './localFoodPhoto';
+import { providerPolicyFor } from './providerPolicy';
 
 function toFoodCandidate(food: Food): FoodCandidate | null {
   if (food.nutritionBasis === 'per_serving') {
@@ -115,20 +117,18 @@ export async function withRememberedFoods<T extends NamedIngredient & { foodId?:
   });
 }
 
-export async function matchIngredientsToOwnFoods(
-  ingredients: readonly { name: string; grams: number; englishName?: string }[],
+type FoodToMatch = { name: string; grams: number; englishName?: string };
+
+type FoodRow = TrackMealIngredient | null;
+
+async function ownFoodRows(
+  ingredients: readonly FoodToMatch[],
   knownRemembered?: readonly (string | undefined)[]
-): Promise<{
-  matched: TrackMealIngredient[];
-  unmatched: { name: string; grams: number }[];
-}> {
-  const stubs: TrackMealIngredient[] = [];
-  const unmatched: { name: string; grams: number }[] = [];
+): Promise<FoodRow[]> {
   const remembered = knownRemembered ?? (await rememberedFoodIds(ingredients));
 
   try {
     const entries = ingredients.map((ingredient, index) => ({
-      ingredient,
       lookupName: matchNameOf(ingredient),
       rememberedId: remembered[index],
     }));
@@ -144,34 +144,58 @@ export async function matchIngredientsToOwnFoods(
         ({ lookupName, rememberedId }) => rememberedId ?? resolveFoodId(lookupName, candidates)
       )
     );
-
-    for (const [index, { ingredient }] of entries.entries()) {
-      const { name, grams } = ingredient;
+    const stubs = ingredients.flatMap(({ name, grams }, index): TrackMealIngredient[] => {
       const foodId = foodIds[index];
-      if (foodId) {
-        stubs.push({ name, grams, foodId, kcal: 0, protein: 0, carbs: 0, fat: 0 });
-      } else {
-        unmatched.push({ name, grams });
-      }
-    }
 
+      return foodId ? [{ name, grams, foodId, kcal: 0, protein: 0, carbs: 0, fat: 0 }] : [];
+    });
     if (stubs.length === 0) {
-      return { matched: [], unmatched };
+      return ingredients.map(() => null);
     }
 
-    const normalized = await NutritionService.normalizeAiMealIngredients(stubs);
-    const matched = normalized.filter((ingredient) => ingredient.foodId);
-    for (const ingredient of normalized.filter((item) => !item.foodId)) {
-      unmatched.push({ name: ingredient.name, grams: ingredient.grams });
-    }
+    const numbered = (await NutritionService.normalizeAiMealIngredients(stubs)).values();
 
-    return { matched, unmatched };
+    return foodIds.map((foodId): FoodRow => {
+      const row = foodId ? numbered.next().value : undefined;
+
+      return row?.foodId ? row : null;
+    });
   } catch (error) {
-    reportAiError(error, 'coachAI.matchIngredientsToOwnFoods');
+    reportAiError(error, 'coachAI.matchIngredientsToKnownFoods');
 
-    return {
-      matched: [],
-      unmatched: ingredients.map(({ name, grams }) => ({ name, grams })),
-    };
+    return ingredients.map(() => null);
   }
+}
+
+function withFoodTableRows(ingredients: readonly FoodToMatch[], rows: FoodRow[]): FoodRow[] {
+  try {
+    return rows.map((row, index) => row ?? foodTableRow(ingredients[index]));
+  } catch (error) {
+    reportAiError(error, 'coachAI.foodTable');
+
+    return rows;
+  }
+}
+
+export async function matchIngredientsToKnownFoods(
+  config: CoachAIConfig,
+  ingredients: readonly FoodToMatch[],
+  knownRemembered?: readonly (string | undefined)[]
+): Promise<{
+  rows: FoodRow[];
+  matched: TrackMealIngredient[];
+  unmatched: { name: string; grams: number }[];
+}> {
+  const ownRows = await ownFoodRows(ingredients, knownRemembered);
+  const rows = providerPolicyFor(config).usesFoodTable
+    ? withFoodTableRows(ingredients, ownRows)
+    : ownRows;
+
+  return {
+    rows,
+    matched: rows.flatMap((row) => row ?? []),
+    unmatched: ingredients.flatMap(({ name, grams }, index) =>
+      rows[index] ? [] : [{ name, grams }]
+    ),
+  };
 }

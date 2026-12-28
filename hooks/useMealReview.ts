@@ -35,6 +35,9 @@ const clampPortionGrams = (grams: number): number =>
       )
     : nutritionRules.mealReview.minPortionGrams;
 
+export const usesFoodTable = (foods: TrackMealIngredient[]): boolean =>
+  foods.some((food) => food.tableFoodCode !== undefined && !food.foodId && !food.mealId);
+
 export function useMealReview({
   ingredients,
   mealName: givenName,
@@ -95,6 +98,7 @@ export function useMealReview({
     rows,
     totals,
     hasDishCards,
+    usesFoodTable: usesFoodTable(foods),
     single,
     portionGrams,
     setPortionGrams: (grams: number) => onEdit({ portionGrams: clampPortionGrams(grams) }),

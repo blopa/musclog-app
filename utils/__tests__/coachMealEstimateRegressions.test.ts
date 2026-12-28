@@ -27,6 +27,7 @@ jest.mock('../gemini', () => ({
   buildGeminiGenerationConfig: jest.fn(() => ({})),
   extractGeminiText: jest.fn(() => ({ text: '', thoughtOnly: false })),
 }));
+jest.mock('../foodTable/foodTableRow', () => ({ foodTableRow: () => null }));
 jest.mock('../handleError', () => ({ handleError: jest.fn() }));
 jest.mock('../aiErrorNotice', () => ({
   holdAiErrorNotices: jest.fn(() => () => {}),

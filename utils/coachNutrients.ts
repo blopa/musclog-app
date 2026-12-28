@@ -13,11 +13,9 @@ import {
   getNutrientEstimatePrompt,
   getNutrientEstimateSchema,
   getNutrientEstimateUserMessage,
-  getSmallModelNutrientPrompt,
   type NutrientReply,
   readNutrientEstimate,
   sameFoodKey,
-  SMALL_MODEL_NUTRIENT_KEYS,
 } from './nutrientEstimate';
 import { providerPolicyFor } from './providerPolicy';
 
@@ -30,16 +28,10 @@ async function askForNutrients(
   config: CoachAIConfig,
   foods: readonly FoodToEstimate[]
 ): Promise<(MicrosData | undefined)[]> {
-  const fromNames = providerPolicyFor(config).estimatesNutrientsFromNames;
   const reply = await generateStructured<NutrientReply>(config, {
-    systemPrompt: fromNames
-      ? getSmallModelNutrientPrompt(foods.map(({ name }) => name))
-      : getNutrientEstimatePrompt(foods),
+    systemPrompt: getNutrientEstimatePrompt(foods),
     userMessage: getNutrientEstimateUserMessage(),
-    schema: getNutrientEstimateSchema(
-      mealSchemaDialect(config),
-      fromNames ? SMALL_MODEL_NUTRIENT_KEYS : undefined
-    ),
+    schema: getNutrientEstimateSchema(mealSchemaDialect(config)),
     schemaName: 'estimateNutrients',
   });
   const named = (reply?.foods ?? []).filter((food) => typeof food?.name === 'string');

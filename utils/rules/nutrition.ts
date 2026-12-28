@@ -23,6 +23,8 @@ const range = (minLow: number, minHigh: number, maxLow: number, maxHigh: number)
     })
     .refine((bounds) => bounds.min < bounds.max, { message: 'min must be below max' });
 
+const foodWord = z.string().regex(/^[a-z0-9%]+$/);
+
 const microTargetSetSchema = z.strictObject({
   potassiumMg: z.number().min(1000).max(6000),
   calciumMg: z.number().min(500).max(2000),
@@ -248,6 +250,33 @@ const nutritionRulesSchema = z.strictObject({
       vitaminB12Mcg: z.number().min(20).max(1000),
       folateMcg: z.number().min(500).max(10000),
     }),
+  }),
+  foodTable: z.strictObject({
+    minWordShare: z.number().min(0.4).max(1),
+    sameFoodCalories: z.strictObject({
+      differenceShare: z.number().min(0.05).max(0.5),
+      slackKcal: z.number().min(0).max(60),
+    }),
+    leadWordBonus: z.number().min(0).max(0.5),
+    leadWords: z.strictObject({
+      singleWordHead: z.number().int().min(1).max(5),
+      longHead: z.number().int().min(1).max(5),
+    }),
+    extraWordPenalty: z.number().min(0).max(0.3),
+    extraWordCost: z
+      .strictObject({
+        rarityDivisor: z.number().min(1).max(20),
+        min: z.number().min(0).max(1),
+        max: z.number().min(0).max(2),
+      })
+      .refine((cost) => cost.min <= cost.max, { message: 'min cannot exceed max' }),
+    unaskedHeadPenalty: z.number().min(0).max(0.5),
+    unaskedFormPenalty: z.number().min(0).max(1),
+    ignoredWords: z.array(foodWord).min(1),
+    freeWords: z.array(foodWord).min(1),
+    dryWords: z.array(foodWord).min(1),
+    fatCuts: z.array(z.string().regex(/^[a-z ]+$/)).min(1),
+    groupWords: z.array(foodWord).min(1),
   }),
   historicalNutrition: z
     .strictObject({

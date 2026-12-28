@@ -23,6 +23,13 @@ describe('third-party notices', () => {
     expect(encoder?.text?.startsWith('Permission is hereby granted')).toBe(true);
   });
 
+  it('credits the Canadian Nutrient File and says the built-in copy is rounded', () => {
+    const cnf = notices.find((notice) => notice.id === 'canadian-nutrient-file');
+    expect(cnf?.license).toBe('Open Government Licence - Canada');
+    expect(cnf?.copyright).toContain('Open Government Licence - Canada');
+    expect(cnf?.copyright).toContain('rounded to 3 significant digits');
+  });
+
   it('carries the MIT permission text for llama.rn', () => {
     const llama = notices.find((notice) => notice.id === 'llama-rn');
     expect(llama?.text?.startsWith('Permission is hereby granted')).toBe(true);

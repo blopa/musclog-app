@@ -14,6 +14,7 @@ const metroConfig = require('../../metro.config.js') as {
 const ROOT = path.resolve(__dirname, '../..');
 const EMPTY_STUB = path.resolve(ROOT, 'native-empty-stub.js');
 const ROUTE_STUB = path.resolve(ROOT, 'web-route-stub.js');
+const CNF_STUB = path.resolve(ROOT, 'cnf-food-table-stub.js');
 
 function resolve(moduleName: string, platform: string | null) {
   const context = { resolveRequest: () => ({ filePath: moduleName, type: 'sourceFile' }) };
@@ -54,6 +55,36 @@ describe('website-only modules on native', () => {
       './locales/de-de/settings.json'
     );
     expect(resolve('./locales/de-de/settings.json', 'ios')).toBe('./locales/de-de/settings.json');
+  });
+});
+
+describe('bundled food table on web', () => {
+  const FILES = ['@/data/cnfFoodTable.json', '../../data/cnfFoodNamesEnUs.json'];
+
+  it('empties the table and its names on web', () => {
+    for (const moduleName of FILES) {
+      expect(resolve(moduleName, 'web')).toBe(CNF_STUB);
+    }
+  });
+
+  it('keeps them in the android and ios bundles', () => {
+    for (const platform of ['android', 'ios']) {
+      for (const moduleName of FILES) {
+        expect(resolve(moduleName, platform)).toBe(moduleName);
+      }
+    }
+  });
+
+  it('leaves the download manifest alone on web', () => {
+    expect(resolve('@/data/cnfDataset.json', 'web')).toBe('@/data/cnfDataset.json');
+  });
+
+  it('exports an empty table from the stub', () => {
+    expect(require('../../cnf-food-table-stub.js')).toEqual({
+      nutrients: [],
+      foods: {},
+      names: {},
+    });
   });
 });
 

@@ -4,12 +4,10 @@ import {
   ESTIMATED_NUTRIENT_KEYS,
   getNutrientEstimatePrompt,
   getNutrientEstimateSchema,
-  getSmallModelNutrientPrompt,
   lacksNutrients,
   nutrientWireKey,
   readNutrientEstimate,
   sameFoodKey,
-  SMALL_MODEL_NUTRIENT_KEYS,
   withEstimatedNutrients,
 } from '../nutrientEstimate';
 
@@ -47,32 +45,6 @@ describe('the nutrient request', () => {
 
     expect(required).toEqual(Object.keys(properties));
     expect(itemOf(getNutrientEstimateSchema('optional')).required).toEqual(['name']);
-  });
-});
-
-describe('the small model request', () => {
-  it('names the foods without their macros, in the words that were measured', () => {
-    expect(getSmallModelNutrientPrompt(['Orange'])).toBe(
-      'Nutrition facts labels: saturated fat (g), total sugars (g), potassium (mg), calcium (mg), iron (mg), zinc (mg), vitamin C (mg), folate (mcg), per 100 g, for each food in this list:\n["Orange"]'
-    );
-  });
-
-  it('asks only for what the model gets right, yet enough for a diet score', () => {
-    const { minMicrosTracked, minJudgedPoints, weights } = nutritionRules.dietQuality;
-    const minerals = SMALL_MODEL_NUTRIENT_KEYS.filter(
-      (key) => key !== 'saturatedFat' && key !== 'sugar'
-    );
-    const { required } = itemOf(getNutrientEstimateSchema('gguf', SMALL_MODEL_NUTRIENT_KEYS));
-
-    expect(required).toHaveLength(SMALL_MODEL_NUTRIENT_KEYS.length + 1);
-    expect(required).not.toContain('sodiumMg');
-    expect(minerals.length).toBeGreaterThanOrEqual(minMicrosTracked);
-    expect(
-      weights.fiber + weights.protein + weights.micros + weights.saturatedFat + weights.sugar
-    ).toBeGreaterThanOrEqual(minJudgedPoints);
-    expect(
-      lacksNutrients(Object.fromEntries(SMALL_MODEL_NUTRIENT_KEYS.map((key) => [key, 1])))
-    ).toBe(false);
   });
 });
 

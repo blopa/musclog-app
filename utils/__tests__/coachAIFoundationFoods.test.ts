@@ -22,6 +22,7 @@ jest.mock('../onDeviceAi', () => ({
   sendOnDeviceStructured: (...args: unknown[]) => mockSendOnDeviceStructured(...args),
 }));
 jest.mock('../gemini', () => ({ configureBasicGenAI: jest.fn() }));
+jest.mock('../foodTable/foodTableRow', () => ({ foodTableRow: () => null }));
 jest.mock('../handleError', () => ({ handleError: jest.fn() }));
 jest.mock('@/database/services/DebugDumpService', () => ({
   DebugDumpService: { logJsonEvent: jest.fn() },

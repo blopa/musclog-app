@@ -141,6 +141,22 @@ describe('LogMealModal', () => {
     expect(screen.queryByText('food.estimateReview.estimate')).toBeNull();
   });
 
+  it('credits the food table once when rows use its numbers', () => {
+    renderModal([
+      { ...milk, tableFoodCode: 61 },
+      { ...milk, name: 'Rice', tableFoodCode: 4501 },
+    ]);
+
+    expect(screen.getAllByText('foodSearch.credit.cnfTable')).toHaveLength(1);
+  });
+
+  it('gives no food table credit for ordinary rows or a row with a stored food', async () => {
+    renderModal([milk, { ...rice, tableFoodCode: 4501 }]);
+
+    await screen.findByText('Breakfast');
+    expect(screen.queryByText('foodSearch.credit.cnfTable')).toBeNull();
+  });
+
   it('shows the meal and its ingredient count for several ingredients', () => {
     renderModal([
       { name: 'Rice', kcal: 120, protein: 3, carbs: 26, fat: 0, grams: 92 },

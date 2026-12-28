@@ -5,6 +5,7 @@ import { ActivityIndicator, Image, Text, useWindowDimensions, View } from 'react
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { FoodInfoCard } from '@/components/cards/FoodInfoCard';
 import { GenericCard } from '@/components/cards/GenericCard';
+import { FoodSourceCredit } from '@/components/FoodSourceCredit';
 import { LoggyPose } from '@/components/LoggyPose';
 import { Button } from '@/components/theme/Button';
 import { FormFooter } from '@/components/theme/FormFooter';
@@ -18,6 +19,7 @@ import type {
   GeneratedMealRequest,
   MealGenerationSession,
 } from '@/hooks/useGenerateMealFromAi';
+import { usesFoodTable } from '@/hooks/useMealReview';
 import { type MealReviewEdit, useMealReviewFoods } from '@/hooks/useMealReviewFoods';
 import { useTheme } from '@/hooks/useTheme';
 import { rememberReviewPicks } from '@/services/reviewPicks';
@@ -220,16 +222,19 @@ export function GeneratedMealModal({
 
         <AiOutputNotice kind="mealSave" />
 
-        <MealReviewFoodList
-          foods={items.map(({ food, name, source }) => ({
-            name,
-            grams: food.grams,
-            kcal: food.kcal,
-            source,
-          }))}
-          disabled={isBusy}
-          onEdit={(index) => startEdit(index)}
-        />
+        <View>
+          <MealReviewFoodList
+            foods={items.map(({ food, name, source }) => ({
+              name,
+              grams: food.grams,
+              kcal: food.kcal,
+              source,
+            }))}
+            disabled={isBusy}
+            onEdit={(index) => startEdit(index)}
+          />
+          {usesFoodTable(foods) ? <FoodSourceCredit source="cnfTable" /> : null}
+        </View>
 
         <RequestSummary request={request} />
       </View>

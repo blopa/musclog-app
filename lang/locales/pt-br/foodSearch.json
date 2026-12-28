@@ -71,7 +71,8 @@
       "openFoodFacts": "Dados de produtos: © colaboradores do Open Food Facts, licença Open Database License.",
       "usda": "Dados de alimentos: USDA FoodData Central.",
       "musclog": "Dados de produtos: banco de alimentos do Musclog, com informações de supermercados nos Países Baixos. O Musclog não é afiliado a eles.",
-      "cnf": "Dados de alimentos: Canadian Nutrient File, Health Canada, 2026, mostrados por 100 g e por porção. O Musclog não é afiliado nem endossado pela Health Canada."
+      "cnf": "Dados de alimentos: Canadian Nutrient File, Health Canada, 2026, mostrados por 100 g e por porção. O Musclog não é afiliado nem endossado pela Health Canada.",
+      "cnfTable": "Alguns valores aqui vêm do Canadian Nutrient File, Health Canada, 2026, arredondados e ajustados ao peso de cada alimento. O Musclog não é afiliado nem endossado pela Health Canada."
     }
   }
 }

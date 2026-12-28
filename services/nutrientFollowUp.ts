@@ -6,6 +6,7 @@ import { AiService } from '@/services/AiService';
 import { canEstimateNutrients, estimateNutrients } from '@/utils/coachNutrients';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
+import { providerPolicyFor } from '@/utils/providerPolicy';
 
 export type LoggedFood = { foodId: string; logId?: string };
 
@@ -15,15 +16,21 @@ let waiting: LoggedFood[] = [];
 let isRunning = false;
 
 async function estimateAndSave(items: readonly LoggedFood[]): Promise<void> {
-  const foods: PendingFood[] = await EstimatedNutrientsService.findFoodsToEstimate(
-    items.map(({ foodId }) => foodId)
-  );
-  if (foods.length === 0) {
+  const config = await AiService.getAiConfig();
+  if (!config) {
     return;
   }
 
-  const config = await AiService.getAiConfig();
-  if (!config || !canEstimateNutrients(config)) {
+  const foodIds = items.map(({ foodId }) => foodId);
+  const logIds = items.flatMap(({ logId }) => logId ?? []);
+  if (providerPolicyFor(config).usesFoodTable) {
+    await EstimatedNutrientsService.fillGapsFromFoodTable(foodIds, logIds);
+
+    return;
+  }
+
+  const foods: PendingFood[] = await EstimatedNutrientsService.findFoodsToEstimate(foodIds);
+  if (foods.length === 0 || !canEstimateNutrients(config)) {
     return;
   }
 
@@ -34,7 +41,7 @@ async function estimateAndSave(items: readonly LoggedFood[]): Promise<void> {
 
       return microsPer100g ? [{ foodId, name, microsPer100g }] : [];
     }),
-    items.flatMap(({ logId }) => logId ?? [])
+    logIds
   );
 }
 
