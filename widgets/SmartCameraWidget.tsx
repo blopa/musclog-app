@@ -13,11 +13,11 @@ import {
 } from '@expo/ui/swift-ui/modifiers';
 import { createWidget } from 'expo-widgets';
 
-import { type CameraWidgetSnapshot, INITIAL_CAMERA_SNAPSHOT } from './widgetSnapshot';
+import { INITIAL_CAMERA_SNAPSHOT, type ShortcutWidgetSnapshot } from './widgetSnapshot';
 
 // A flat theme fills the whole widget, which WidgetKit shapes like an app icon. A plated skin
 // draws its own outlined face and offset plate on the theme's background.
-function SmartCameraWidget(props: CameraWidgetSnapshot) {
+function SmartCameraWidget(props: ShortcutWidgetSnapshot) {
   'widget';
   const { palette } = props;
   const face = palette.camera ?? { fill: palette.accent, ink: palette.background };

@@ -59,32 +59,22 @@ export type NutritionWidgetSnapshot = {
   url: string;
 };
 
-export type PlatedTileLayers = {
+export type ShortcutPlatedLayers = {
   plateEdge: string;
   plate: string;
   edge: string;
   face: string;
-};
-
-export type CameraPlatedLayers = PlatedTileLayers & {
   markShadow: string;
   markEdge: string;
   mark: string;
 };
 
-export type CameraWidgetSnapshot = {
+export type ShortcutWidgetSnapshot = {
   label: string;
   palette: WidgetPalette;
   /** Empty when there is no artwork; never null, which UserDefaults rejects as NSNull. */
   imageUri: string;
-  layers?: CameraPlatedLayers;
-  url: string;
-};
-
-export type LogFoodWidgetSnapshot = {
-  label: string;
-  palette: WidgetPalette;
-  layers?: PlatedTileLayers;
+  layers?: ShortcutPlatedLayers;
   url: string;
 };
 
@@ -163,16 +153,17 @@ export const INITIAL_NUTRITION_SNAPSHOT: NutritionWidgetSnapshot = {
   refreshMessage: 'Open Musclog to refresh',
   url: NUTRITION_WIDGET_URL,
 };
-export const INITIAL_CAMERA_SNAPSHOT: CameraWidgetSnapshot = {
+export const INITIAL_CAMERA_SNAPSHOT: ShortcutWidgetSnapshot = {
   label: 'Smart Camera',
   palette: INITIAL_WIDGET_PALETTE,
   imageUri: '',
   url: CAMERA_WIDGET_URL,
 };
 
-export const INITIAL_LOG_FOOD_SNAPSHOT: LogFoodWidgetSnapshot = {
+export const INITIAL_LOG_FOOD_SNAPSHOT: ShortcutWidgetSnapshot = {
   label: 'Log food',
   palette: INITIAL_WIDGET_PALETTE,
+  imageUri: '',
   url: LOG_FOOD_WIDGET_URL,
 };
 

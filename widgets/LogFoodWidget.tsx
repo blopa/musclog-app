@@ -6,7 +6,6 @@ import {
   font,
   foregroundStyle,
   frame,
-  multilineTextAlignment,
   padding,
   shadow,
   shapes,
@@ -14,11 +13,11 @@ import {
 } from '@expo/ui/swift-ui/modifiers';
 import { createWidget } from 'expo-widgets';
 
-import { INITIAL_LOG_FOOD_SNAPSHOT, type LogFoodWidgetSnapshot } from './widgetSnapshot';
+import { INITIAL_LOG_FOOD_SNAPSHOT, type ShortcutWidgetSnapshot } from './widgetSnapshot';
 
 // The same tile as the camera widget: a flat theme fills the widget, a plated skin draws its own
 // outlined face and offset plate on the theme's background.
-function LogFoodWidget(props: LogFoodWidgetSnapshot) {
+function LogFoodWidget(props: ShortcutWidgetSnapshot) {
   'widget';
   const { palette } = props;
   const face = palette.camera ?? { fill: palette.accent, ink: palette.background };
@@ -57,16 +56,9 @@ function LogFoodWidget(props: LogFoodWidgetSnapshot) {
             : []),
         ]}
       >
-        <Image systemName="plus.circle" size={52} color={ink} modifiers={lettering} />
-        <Text
-          modifiers={[
-            font({ size: 15, weight: 'bold' }),
-            foregroundStyle(ink),
-            multilineTextAlignment('center'),
-            ...lettering,
-          ]}
-        >
-          {props.label}
+        <Image systemName="fork.knife" size={56} color={ink} modifiers={lettering} />
+        <Text modifiers={[font({ size: 17, weight: 'bold' }), foregroundStyle(ink), ...lettering]}>
+          Musclog
         </Text>
       </VStack>
     </Link>

@@ -49,7 +49,11 @@ it('configures both platforms, previews, identities, and existing compact Androi
   expect(config.widgets[4].ios.supportedFamilies).toEqual(['systemSmall']);
   for (const widget of config.widgets) {
     expect(readFileSync(join(root, widget.ios.initialLayout), 'utf8')).toContain("'widget'");
-    expect(readFileSync(join(root, widget.android.initialLayout), 'utf8')).toContain("'widget'");
+    const android = readFileSync(join(root, widget.android.initialLayout), 'utf8');
+    const layout = android.includes("from './AndroidShortcutTile'")
+      ? readFileSync(join(root, 'widgets/AndroidShortcutTile.tsx'), 'utf8')
+      : android;
+    expect(layout).toContain("'widget'");
   }
 
   const source = readFileSync(join(root, 'ios/ExpoWidgetsTarget/Info.plist'), 'utf8');

@@ -21,7 +21,7 @@ import {
   buildActivityWidgetSnapshot,
   expiredActivityWidgetSnapshot,
 } from './activityWidgetSnapshot';
-import { type CameraArtwork, copyCameraArtwork } from './cameraArtwork';
+import { copyShortcutArtwork, type ShortcutArtwork } from './cameraArtwork';
 import CycleWidget from './CycleWidget';
 import { loadCycleWidgetInputs, subscribeToCycleChanges } from './cycleWidgetData';
 import {
@@ -36,24 +36,13 @@ import { createWidgetRefreshQueue } from './widgetRefreshQueue';
 import {
   buildNutritionWidgetSnapshot,
   CAMERA_WIDGET_URL,
-  type CameraPlatedLayers,
   expiredWidgetSnapshot,
   LOG_FOOD_WIDGET_URL,
-  type PlatedTileLayers,
   widgetPalette,
 } from './widgetSnapshot';
 
 function reportRefreshError(error: unknown) {
   handleError(error, 'widgets.refresh', { showSnackbar: false });
-}
-
-function toPlatedTileLayers({
-  plateEdge,
-  plate,
-  edge,
-  face,
-}: CameraPlatedLayers): PlatedTileLayers {
-  return { plateEdge, plate, edge, face };
 }
 
 const UNREADABLE_CYCLE_INPUTS: CycleWidgetInputs = { lockScopes: ['app'], elapsedDay: null };
@@ -92,20 +81,23 @@ function publishDaily<T>(
   }
 }
 
-let cameraImage: Promise<CameraArtwork> | undefined;
+type ShortcutArtworks = Awaited<ReturnType<typeof copyShortcutArtwork>>;
 
-function sharedCameraImage(): Promise<CameraArtwork> {
-  cameraImage ??= (
+const NO_ARTWORK: ShortcutArtwork = { imageUri: '' };
+let shortcutArtwork: Promise<ShortcutArtworks> | undefined;
+
+function sharedShortcutArtwork(): Promise<ShortcutArtworks> {
+  shortcutArtwork ??= (
     widgetsDirectory && Platform.OS === 'android'
-      ? copyCameraArtwork(widgetsDirectory)
-      : Promise.resolve({ imageUri: '' })
+      ? copyShortcutArtwork(widgetsDirectory)
+      : Promise.resolve({ camera: NO_ARTWORK, logFood: NO_ARTWORK })
   ).catch((error) => {
-    cameraImage = undefined;
+    shortcutArtwork = undefined;
     handleError(error, 'widgets.cameraArtwork', { showSnackbar: false });
-    return { imageUri: '' };
+    return { camera: NO_ARTWORK, logFood: NO_ARTWORK };
   });
 
-  return cameraImage;
+  return shortcutArtwork;
 }
 
 export function WidgetSync() {
@@ -230,18 +222,18 @@ export function WidgetSync() {
 
     const palette = widgetPalette(theme.colors, theme.skin);
     const shortcutQueue = createWidgetRefreshQueue(
-      sharedCameraImage,
-      (artwork) => {
+      sharedShortcutArtwork,
+      ({ camera, logFood }) => {
         SmartCameraWidget.updateSnapshot({
           label: t('widgets.smartCamera'),
           palette,
-          ...artwork,
+          ...camera,
           url: CAMERA_WIDGET_URL,
         });
         LogFoodWidget.updateSnapshot({
           label: t('widgets.logFood'),
           palette,
-          ...(artwork.layers ? { layers: toPlatedTileLayers(artwork.layers) } : {}),
+          ...logFood,
           url: LOG_FOOD_WIDGET_URL,
         });
       },

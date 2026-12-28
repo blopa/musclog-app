@@ -118,6 +118,7 @@ const cases: [string, keyof typeof layouts, object][] = [
   ['camera with artwork', 'SmartCamera', { ...INITIAL_CAMERA_SNAPSHOT, imageUri: 'file:///a.png' }],
   ['camera without artwork', 'SmartCamera', INITIAL_CAMERA_SNAPSHOT],
   ['log food', 'LogFood', INITIAL_LOG_FOOD_SNAPSHOT],
+  ['log food with artwork', 'LogFood', { ...INITIAL_LOG_FOOD_SNAPSHOT, imageUri: 'file:///a.png' }],
   ['cycle private', 'Cycle', INITIAL_CYCLE_SNAPSHOT],
   ['activity heatmap with data', 'ActivityHeatmap', activity],
   ['activity heatmap without data', 'ActivityHeatmap', INITIAL_ACTIVITY_SNAPSHOT],
@@ -401,6 +402,12 @@ describe('Android widget layouts', () => {
         ['mark', '#ffffff'],
       ].map(([layer, tint]) => [{ uri: layers[layer as keyof typeof layers] }, tint])
     );
+  });
+
+  it('draws log food as the same tile as the camera, with its own artwork', () => {
+    const props = { ...INITIAL_CAMERA_SNAPSHOT, imageUri: 'file:///a.png' };
+
+    expect(layouts.LogFood()(props)).toEqual(layouts.SmartCamera()(props));
   });
 
   it('keeps the camera tile inside a narrow launcher cell', () => {

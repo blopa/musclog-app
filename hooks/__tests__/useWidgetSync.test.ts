@@ -17,7 +17,7 @@ const mockLogFoodSnapshot = jest.fn();
 const mockReadCycleInputs = jest.fn();
 const mockReport = jest.fn();
 const mockTranslate = (key: string) => key;
-const mockCopyCameraArtwork = jest.fn();
+const mockCopyShortcutArtwork = jest.fn();
 let mockTheme = resolveTheme('kinetic-depth');
 let mockSettings = {
   isLoading: false,
@@ -35,7 +35,7 @@ jest.mock('expo-asset', () => ({ Asset: {} }));
 jest.mock('expo-file-system', () => ({ File: {} }));
 jest.mock('expo-widgets', () => ({ widgetsDirectory: '/widgets' }));
 jest.mock('@/widgets/cameraArtwork', () => ({
-  copyCameraArtwork: (...args: unknown[]) => mockCopyCameraArtwork(...args),
+  copyShortcutArtwork: (...args: unknown[]) => mockCopyShortcutArtwork(...args),
 }));
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: mockTranslate, i18n: { language: 'en-US' } }),
@@ -96,6 +96,25 @@ jest.mock('@/widgets/LogFoodWidget', () => ({
   __esModule: true,
   default: { updateSnapshot: (...args: unknown[]) => mockLogFoodSnapshot(...args) },
 }));
+const TILE_LAYERS = {
+  plateEdge: 'file:///plate-edge.png',
+  plate: 'file:///plate.png',
+  edge: 'file:///edge.png',
+  face: 'file:///face.png',
+};
+const CAMERA_LAYERS = {
+  ...TILE_LAYERS,
+  markShadow: 'file:///mark-shadow.png',
+  markEdge: 'file:///mark-edge.png',
+  mark: 'file:///mark.png',
+};
+const FOOD_LAYERS = {
+  ...TILE_LAYERS,
+  markShadow: 'file:///food-mark-shadow.png',
+  markEdge: 'file:///food-mark-edge.png',
+  mark: 'file:///food-mark.png',
+};
+
 beforeEach(() => {
   jest.clearAllMocks();
   mockSettings = {
@@ -105,17 +124,9 @@ beforeEach(() => {
     intuitiveEatingMode: false,
   };
   mockTheme = resolveTheme('kinetic-depth');
-  mockCopyCameraArtwork.mockResolvedValue({
-    imageUri: 'file:///camera.png',
-    layers: {
-      plateEdge: 'file:///plate-edge.png',
-      plate: 'file:///plate.png',
-      edge: 'file:///edge.png',
-      face: 'file:///face.png',
-      markShadow: 'file:///mark-shadow.png',
-      markEdge: 'file:///mark-edge.png',
-      mark: 'file:///mark.png',
-    },
+  mockCopyShortcutArtwork.mockResolvedValue({
+    camera: { imageUri: 'file:///camera.png', layers: CAMERA_LAYERS },
+    logFood: { imageUri: 'file:///log-food.png', layers: FOOD_LAYERS },
   });
   mockReadCycleInputs.mockResolvedValue({ lockScopes: [], elapsedDay: 12 });
   mockActivityDays.mockResolvedValue({ workouts: [], nutrition: [] });
@@ -278,7 +289,7 @@ it('keeps widgets updating after widgetEvents.emitReset() and discards stale pre
   await waitFor(() => expect(mockNutritionSnapshot).toHaveBeenCalledTimes(1));
 });
 
-it('publishes only the four plated tile layers to LogFoodWidget without camera mark URIs', async () => {
+it('publishes each shortcut tile with its own artwork', async () => {
   const { Platform } = jest.requireMock('react-native');
   Platform.OS = 'android';
   render(createElement(WidgetSync));
@@ -288,25 +299,15 @@ it('publishes only the four plated tile layers to LogFoodWidget without camera m
     expect(mockLogFoodSnapshot).toHaveBeenCalled();
   });
 
-  const cameraLayers = mockCameraSnapshot.mock.calls.at(-1)?.[0].layers;
-  const logFoodLayers = mockLogFoodSnapshot.mock.calls.at(-1)?.[0].layers;
-  expect(cameraLayers).toEqual({
-    plateEdge: 'file:///plate-edge.png',
-    plate: 'file:///plate.png',
-    edge: 'file:///edge.png',
-    face: 'file:///face.png',
-    markShadow: 'file:///mark-shadow.png',
-    markEdge: 'file:///mark-edge.png',
-    mark: 'file:///mark.png',
+  expect(mockCameraSnapshot.mock.calls.at(-1)?.[0]).toMatchObject({
+    imageUri: 'file:///camera.png',
+    layers: CAMERA_LAYERS,
   });
-  expect(logFoodLayers).toEqual({
-    plateEdge: 'file:///plate-edge.png',
-    plate: 'file:///plate.png',
-    edge: 'file:///edge.png',
-    face: 'file:///face.png',
+  expect(mockLogFoodSnapshot.mock.calls.at(-1)?.[0]).toMatchObject({
+    imageUri: 'file:///log-food.png',
+    layers: FOOD_LAYERS,
   });
-  expect(Object.keys(logFoodLayers)).toEqual(['plateEdge', 'plate', 'edge', 'face']);
-  expect(mockCopyCameraArtwork.mock.calls.length).toBeLessThanOrEqual(1);
+  expect(mockCopyShortcutArtwork.mock.calls.length).toBeLessThanOrEqual(1);
 });
 
 it('does not re-push static shortcut widgets when energyUnit or intake.isHidden changes', async () => {
