@@ -2,7 +2,7 @@ jest.mock('@/widgets/resetWidgets', () => ({ resetWidgets: jest.fn(async () => {
 import '@/database/services/__tests__/cycleTestSetup';
 
 import { database } from '@/database/database-instance';
-import { decryptJson, encryptJson } from '@/database/encryptionHelpers';
+import { decryptJson, encryptJson, encryptNumber } from '@/database/encryptionHelpers';
 import type Food from '@/database/models/Food';
 import type { FoodNutritionBasis, MicrosData } from '@/database/models/Food';
 import type NutritionLog from '@/database/models/NutritionLog';
@@ -63,13 +63,15 @@ const createFood = (source: string, micros: MicrosData, nutritionBasis?: FoodNut
     })
   );
 
-const createLog = async (foodId: string, micros: MicrosData) => {
+const createLog = async (foodId: string, micros: MicrosData, carbs = 0) => {
   const cipher = await encryptJson(micros);
+  const carbsCipher = await encryptNumber(carbs);
 
   return database.write(() =>
     database.get<NutritionLog>('nutrition_logs').create((record) => {
       record.foodId = foodId;
       record.loggedMicrosRaw = cipher;
+      record.loggedCarbsRaw = carbsCipher;
       record.createdAt = CREATED_AT;
       record.updatedAt = CREATED_AT;
     })
@@ -152,6 +154,41 @@ describe('StoredMicrosRepair', () => {
 
     expect(await foodMicros(only.id)).toEqual({ monounsaturatedFat: 4 });
     expect(await foodMicros(both.id)).toEqual({ monounsaturatedFat: 7 });
+  });
+
+  it('repairs a diary entry whose food needs nothing', async () => {
+    const food = await createFood('user', { sugar: 2 });
+    const log = await createLog(food.id, { iron: 2.71 });
+
+    await expect(StoredMicrosRepair.run()).resolves.toBe(1);
+
+    expect(await logMicros(log.id)).toEqual({ iron: 0.00271 });
+  });
+
+  it('does not take a diary entry without a food for hand-typed', async () => {
+    const log = await createLog('missing-food', { iron: 2.71, sugar: 3 });
+
+    await StoredMicrosRepair.run();
+
+    expect(await logMicros(log.id)).toEqual({ sugar: 3 });
+  });
+
+  it('leaves the totals of an entry with a made-up weight alone', async () => {
+    const pizza = await createFood('openfood', { sugar: 4 });
+    const log = await createLog(pizza.id, { sugar: 400, saturatedFat: 300 }, 2267);
+
+    await expect(StoredMicrosRepair.run()).resolves.toBe(0);
+
+    expect(await logMicros(log.id)).toEqual({ sugar: 400, saturatedFat: 300 });
+  });
+
+  it('still removes an impossible value from an entry with real macros', async () => {
+    const cereal = await createFood('openfood', { sugar: 4 });
+    const log = await createLog(cereal.id, { zinc: 0.32, iron: 0.004 }, 84);
+
+    await StoredMicrosRepair.run();
+
+    expect(await logMicros(log.id)).toEqual({ iron: 0.004 });
   });
 
   it('does nothing the second time', async () => {

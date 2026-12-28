@@ -6,7 +6,9 @@ import '@/database/services/__tests__/cycleTestSetup';
 import { database } from '@/database/database-instance';
 import type Food from '@/database/models/Food';
 import type NutritionLog from '@/database/models/NutritionLog';
+import type Setting from '@/database/models/Setting';
 import { MigrationService } from '@/database/services/MigrationService';
+import { OneXDiaryRepair } from '@/database/services/OneXDiaryRepair';
 import { handleError } from '@/utils/handleError';
 
 import { loadLegacyDump } from './loadLegacyDump';
@@ -198,5 +200,33 @@ describe('MigrationService 1.x foods', () => {
     });
 
     expect(JSON.parse(String(food._getRaw('micros_json')))).toEqual({});
+  });
+});
+
+describe('OneXDiaryRepair after a 1.x upgrade', () => {
+  it('leaves the per 100 g diary the upgrade wrote alone', async () => {
+    const entries = await migrate([
+      { ...TOMATO, grams: 50, sugar: 7 },
+      { ...TOMATO, grams: 300, sugar: 6 },
+    ]);
+    await database.write(() =>
+      database.get<Setting>('settings').create((record) => {
+        record.type = 'theme';
+        record.value = 'system';
+        record.createdAt = Date.now();
+        record.updatedAt = Date.now();
+      })
+    );
+
+    await expect(OneXDiaryRepair.run()).resolves.toBe(0);
+
+    const logs = await database.get<NutritionLog>('nutrition_logs').query().fetch();
+    const sugar = await Promise.all(
+      logs
+        .sort((first, second) => first.createdAt - second.createdAt)
+        .map(async (log) => (await log.getDecryptedSnapshot()).loggedMicros?.sugar)
+    );
+    expect(sugar).toEqual(entries.map((entry) => entry.snapshot.loggedMicros?.sugar));
+    expect(sugar).toEqual([14, 2]);
   });
 });

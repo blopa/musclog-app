@@ -99,7 +99,9 @@
       "potassium": 53000
     },
     "perServingFactor": 10,
-    "legacyZeroMinKeys": 25
+    "legacyZeroMinKeys": 25,
+    "impossibleMacrosAboveG": 105,
+    "oneXDiary": { "macroToleranceShare": 0.15, "macroSlackG": 0.6 }
   },
   "mealPlausibility": {
     "negligibleKcal": 20,

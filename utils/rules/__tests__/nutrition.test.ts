@@ -172,6 +172,8 @@ describe('nutrition rules', () => {
       },
       perServingFactor: 10,
       legacyZeroMinKeys: 25,
+      impossibleMacrosAboveG: 105,
+      oneXDiary: { macroToleranceShare: 0.15, macroSlackG: 0.6 },
     });
   });
 

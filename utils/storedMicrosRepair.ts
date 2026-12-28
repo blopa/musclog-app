@@ -3,7 +3,7 @@ import { microCeilingGrams } from '@/utils/microCeilings';
 import { type MicronutrientKey, microToGrams } from '@/utils/nutrientUnits';
 import { nutritionRules } from '@/utils/rules/nutrition';
 
-const { perServingFactor, legacyZeroMinKeys } = nutritionRules.storedMicros;
+const { perServingFactor, legacyZeroMinKeys, impossibleMacrosAboveG } = nutritionRules.storedMicros;
 
 const UNUSED_IN_1X: ReadonlySet<string> = new Set([
   'zinc',
@@ -38,7 +38,11 @@ const UNUSED_IN_1X: ReadonlySet<string> = new Set([
   'potassium',
 ]);
 
-export type StoredMicrosOwner = { typedByHand: boolean; isPerServing: boolean };
+export type StoredMicrosOwner = {
+  typedByHand: boolean;
+  isPerServing: boolean;
+  macros?: { protein: number; carbs: number; fat: number };
+};
 
 function dropUpgradeZeros(micros: Map<string, number>): boolean {
   const legacy = [...UNUSED_IN_1X].map((key) => micros.get(key));
@@ -72,18 +76,43 @@ function mergeDuplicateMonoFat(micros: Map<string, number>): boolean {
   return true;
 }
 
+const allowanceFor = ({ isPerServing }: StoredMicrosOwner) => (isPerServing ? perServingFactor : 1);
+
+function isOverCeiling(key: string, grams: number, owner: StoredMicrosOwner): boolean {
+  const ceiling = microCeilingGrams(key);
+
+  return ceiling !== undefined && grams > ceiling * allowanceFor(owner);
+}
+
+export function hasValueOverCeiling(stored: MicrosData, owner: StoredMicrosOwner): boolean {
+  return Object.entries(stored).some(
+    ([key, grams]) => grams !== undefined && isOverCeiling(key, grams, owner)
+  );
+}
+
+function hasMadeUpWeight({ isPerServing, macros }: StoredMicrosOwner): boolean {
+  return (
+    !isPerServing &&
+    macros !== undefined &&
+    macros.protein + macros.carbs + macros.fat > impossibleMacrosAboveG
+  );
+}
+
 function fixImpossibleValues(micros: Map<string, number>, owner: StoredMicrosOwner): boolean {
-  const allowance = owner.isPerServing ? perServingFactor : 1;
+  if (hasMadeUpWeight(owner)) {
+    return false;
+  }
+
   let changed = false;
 
   for (const [key, grams] of micros) {
-    const ceiling = microCeilingGrams(key);
-    if (ceiling === undefined || grams <= ceiling * allowance) {
+    if (!isOverCeiling(key, grams, owner)) {
       continue;
     }
 
+    const limit = (microCeilingGrams(key) as number) * allowanceFor(owner);
     const typed = owner.typedByHand ? microToGrams(key as MicronutrientKey, grams) : undefined;
-    if (typed !== undefined && typed <= ceiling * allowance) {
+    if (typed !== undefined && typed <= limit) {
       micros.set(key, typed);
     } else {
       micros.delete(key);

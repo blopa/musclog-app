@@ -91,6 +91,9 @@ jest.mock('@/database/services/MilligramMicrosRepair', () => ({
 jest.mock('@/database/services/StoredMicrosRepair', () => ({
   StoredMicrosRepair: { run: noop() },
 }));
+jest.mock('@/database/services/OneXDiaryRepair', () => ({
+  OneXDiaryRepair: { run: noop() },
+}));
 jest.mock('@/database/services/CycleRecordPurge', () => ({
   CycleRecordPurge: { purgeDeleted: noop() },
 }));

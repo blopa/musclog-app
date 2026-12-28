@@ -31,6 +31,7 @@ import { MilligramMicrosRepair } from '@/database/services/MilligramMicrosRepair
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { NutritionHealthOwnershipMigration } from '@/database/services/NutritionHealthOwnershipMigration';
 import { NutritionService } from '@/database/services/NutritionService';
+import { OneXDiaryRepair } from '@/database/services/OneXDiaryRepair';
 import { SettingsService } from '@/database/services/SettingsService';
 import { StoredMicrosRepair } from '@/database/services/StoredMicrosRepair';
 import { TimezoneMigrationService } from '@/database/services/TimezoneMigrationService';
@@ -155,6 +156,11 @@ const BOOT_MIGRATIONS: BootMigration[] = [
     tag: 'MilligramMicrosRepair.run',
     runOnce: true,
     run: (cutoffMs) => MilligramMicrosRepair.run(cutoffMs),
+  },
+  {
+    tag: 'OneXDiaryRepair.run',
+    runOnce: true,
+    run: () => OneXDiaryRepair.run(),
   },
   {
     tag: 'StoredMicrosRepair.run',

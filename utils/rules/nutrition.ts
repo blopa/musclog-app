@@ -246,6 +246,11 @@ const nutritionRulesSchema = z.strictObject({
     ceilingPer100g: z.record(z.enum(MICRONUTRIENT_FORM_KEYS), z.number().positive()),
     perServingFactor: z.number().min(2).max(20),
     legacyZeroMinKeys: z.number().int().min(10).max(30),
+    impossibleMacrosAboveG: z.number().min(100).max(200),
+    oneXDiary: z.strictObject({
+      macroToleranceShare: share,
+      macroSlackG: z.number().min(0).max(5),
+    }),
   }),
   mealPlausibility: z.strictObject({
     negligibleKcal: z.number().positive(),

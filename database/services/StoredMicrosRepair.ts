@@ -1,51 +1,58 @@
 import { Q } from '@nozbe/watermelondb';
 
 import { database } from '@/database/database-instance';
-import { decryptJson, encryptJson } from '@/database/encryptionHelpers';
+import { decryptJson, decryptNumber, encryptJson } from '@/database/encryptionHelpers';
 import type Food from '@/database/models/Food';
 import type { MicrosData } from '@/database/models/Food';
 import type NutritionLog from '@/database/models/NutritionLog';
 import type SavedForLaterItem from '@/database/models/SavedForLaterItem';
-import { chunked, fetchByIds, MAX_BATCH_OPERATIONS } from '@/database/queryByIds';
+import { chunked, MAX_BATCH_OPERATIONS } from '@/database/queryByIds';
 import { yieldToUi } from '@/utils/flushLoadingPaint';
-import { repairStoredMicros, type StoredMicrosOwner } from '@/utils/storedMicrosRepair';
+import {
+  hasValueOverCeiling,
+  repairStoredMicros,
+  type StoredMicrosOwner,
+} from '@/utils/storedMicrosRepair';
 
 const SNAPSHOT_TABLES = ['nutrition_logs', 'saved_for_later_items'] as const;
 const DECRYPTS_PER_UI_YIELD = 50;
 
 type Snapshot = NutritionLog | SavedForLaterItem;
 
-const ownerOf = (food: Food): StoredMicrosOwner => ({
-  typedByHand: !food.source || food.source === 'user',
-  isPerServing: food.nutritionBasis === 'per_serving',
+const ownerOf = (food: Food | undefined): StoredMicrosOwner => ({
+  typedByHand: food !== undefined && (!food.source || food.source === 'user'),
+  isPerServing: food?.nutritionBasis === 'per_serving',
 });
+
+async function snapshotMacros(row: Snapshot): Promise<StoredMicrosOwner['macros']> {
+  const [protein, carbs, fat] = await Promise.all([
+    decryptNumber(row.loggedProteinRaw),
+    decryptNumber(row.loggedCarbsRaw),
+    decryptNumber(row.loggedFatRaw),
+  ]);
+
+  return { protein, carbs, fat };
+}
 
 export class StoredMicrosRepair {
   static async run(): Promise<number> {
     const foods = await database.get<Food>('foods').query().fetch();
     const foodRepairs = foods.flatMap((food) => {
-      const micros = repairStoredMicros(food.micros ?? {}, ownerOf(food));
+      const micros = repairStoredMicros(food.micros ?? {}, { ...ownerOf(food), macros: food });
 
       return micros ? [{ food, micros }] : [];
     });
-    if (foodRepairs.length === 0) {
-      return 0;
-    }
-
-    const repairedById = new Map(foodRepairs.map(({ food }) => [food.id, food]));
+    const foodsById = new Map(foods.map((food) => [food.id, food]));
     const snapshotRepairs: { row: Snapshot; cipher: string }[] = [];
     let decrypted = 0;
     for (const table of SNAPSHOT_TABLES) {
-      const rows = await fetchByIds<Snapshot>(
-        table,
-        'food_id',
-        [...repairedById.keys()],
-        Q.where('logged_micros_json', Q.notEq(null))
-      );
+      const rows = await database
+        .get<Snapshot>(table)
+        .query(Q.where('logged_micros_json', Q.notEq(null)))
+        .fetch();
 
       for (const row of rows) {
-        const food = repairedById.get(row.foodId ?? '');
-        if (!food || !row.loggedMicrosRaw) {
+        if (!row.loggedMicrosRaw) {
           continue;
         }
 
@@ -55,11 +62,17 @@ export class StoredMicrosRepair {
         }
 
         const stored = (await decryptJson(row.loggedMicrosRaw)) as MicrosData;
-        const micros = repairStoredMicros(stored, ownerOf(food));
+        const owner = ownerOf(foodsById.get(row.foodId ?? ''));
+        const macros = hasValueOverCeiling(stored, owner) ? await snapshotMacros(row) : undefined;
+        const micros = repairStoredMicros(stored, { ...owner, macros });
         if (micros) {
           snapshotRepairs.push({ row, cipher: await encryptJson({ ...micros }) });
         }
       }
+    }
+
+    if (foodRepairs.length === 0 && snapshotRepairs.length === 0) {
+      return 0;
     }
 
     const repairedAt = Date.now();

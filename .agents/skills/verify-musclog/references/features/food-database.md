@@ -46,6 +46,8 @@ sources:
   - utils/offNutriments.ts
   - database/services/StoredMicrosRepair.ts
   - utils/storedMicrosRepair.ts
+  - database/services/OneXDiaryRepair.ts
+  - utils/oneXDiaryRepair.ts
   - data/rules/nutrition.json
   - database/services/CatalogueTranslationService.ts
   - database/services/FoodDensityBackfill.ts
@@ -86,6 +88,8 @@ tests:
   - utils/__tests__/foodEditForm.test.ts
   - utils/__tests__/microCeilings.test.ts
   - database/services/__tests__/StoredMicrosRepair.integration.test.ts
+  - database/services/__tests__/OneXDiaryRepair.integration.test.ts
+  - utils/__tests__/oneXDiaryRepair.test.ts
   - components/modals/__tests__/EditFoodModal.dom.test.tsx
   - utils/rules/__tests__/nutrition.test.ts
   - database/services/__tests__/FoodPortionServiceUsage.test.ts
@@ -204,6 +208,7 @@ Every food you log comes from one of five places: a search in Open Food Facts, U
 
 - Intended: a vitamin or mineral above the limit in `data/rules/nutrition.json` → `storedMicros` (per 100 g) is left out of a searched or scanned product, even when a concentrated supplement really holds that much.
 - Intended: once after updating, `StoredMicrosRepair` removes the zeros the 1.x upgrade wrote on hand-typed foods and fixes or drops impossible stored values, in foods, diary entries and saved-for-later items.
+- Intended: once after updating, `OneXDiaryRepair` turns the sugar and fats of diary entries carried over from 1.x from eaten totals into per 100 g, only when the data shows they are totals (`docs/FIXES.md`).
 - Intended: a search row without a brand is labelled by where the food came from: "Built-in food" for bundled foundation foods, "Imported food" for USDA, Canadian Nutrient File, Open Food Facts and Musclog API foods, and "Custom food" for the person's own and AI-estimated foods (`utils/foodOriginLabel.ts`). The "Your Foods" section header and the "My foods" filter are unchanged.
 - Intended: in intuitive eating mode a search or recent-history row shows the brand under the name, or else the food's category or origin label, never the "per 100 g" line with its calories, and its macros read 0.
 - Intended: in imperial units a search row's amount reads "per 3.5 oz" (one decimal), the same as the details screen (`utils/foodDescriptionAmount.ts`), not a rounded "per 4 oz".
