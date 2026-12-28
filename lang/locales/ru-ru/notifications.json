@@ -1,14 +1,5 @@
 {
   "notifications": {
-    "header": {
-      "title": "Уведомления",
-      "clearAll": "Очистить все"
-    },
-    "sections": {
-      "today": "Сегодня",
-      "yesterday": "Вчера",
-      "earlier": "Ранее"
-    },
     "channels": {
       "default": "По умолчанию",
       "activeWorkout": "Активная тренировка",
@@ -17,28 +8,7 @@
       "workoutReminders": "Напоминания о тренировках",
       "restTimerQuiet": "Таймер отдыха (без звука)"
     },
-    "startNow": "Начать сейчас",
     "types": {
-      "aiInsight": {
-        "title": "Совет ИИ",
-        "description": "На основе ваших последних тренировок попробуйте увеличить потребление белка на 15г сегодня для оптимального восстановления."
-      },
-      "workoutReminder": {
-        "title": "Напоминание о тренировке",
-        "description": "Готовы к {{workoutName}}? Запланировано на {{time}} сегодня."
-      },
-      "workoutCompleted": {
-        "title": "Тренировка завершена",
-        "description": "Тренировка {{workoutName}} завершена. Вы сожгли {{calories}}."
-      },
-      "kudosReceived": {
-        "title": "Получены поздравления",
-        "description": "{{name}} и ещё {{count}} человек оценили ваш результат: \"{{milestone}}\""
-      },
-      "weeklyReport": {
-        "title": "Еженедельный отчёт готов",
-        "description": "Ваш отчёт о прогрессе за прошлую неделю доступен. Проверьте показатели."
-      },
       "activeWorkout": {
         "title": "Тренировка: {{workoutName}}",
         "body": "{{totalTime}} - {{currentExercise}}",

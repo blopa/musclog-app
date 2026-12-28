@@ -5,7 +5,6 @@ import { Platform, Text, View } from 'react-native';
 import { action } from 'storybook/actions';
 
 import { Button } from '@/components/theme/Button';
-import { BlankWorkoutStats as Blank } from '@/components/workout/BlankWorkoutStats';
 import { BodyweightRepCeilingPicker as RepPicker } from '@/components/workout/BodyweightRepCeilingPicker';
 import { CardioSummaryCard as Cardio } from '@/components/workout/CardioSummaryCard';
 import { CreateExerciseButton as CreateExercise } from '@/components/workout/CreateExerciseButton';
@@ -14,10 +13,6 @@ import { ExerciseNotesSheet as NotesSheet } from '@/components/workout/ExerciseN
 import { ExerciseRestrictionSection as Restrictions } from '@/components/workout/ExerciseRestrictionSection';
 import { ExerciseUserSettingsSection as Settings } from '@/components/workout/ExerciseUserSettingsSection';
 import { PlateCalculatorSheet as Plates } from '@/components/workout/PlateCalculatorSheet';
-import {
-  PlatedExerciseBandCard as ExerciseBand,
-  PlatedSuccessSticker as SuccessSticker,
-} from '@/components/workout/PlatedFreeSessionExercise';
 import {
   PlatedHistoryCard as HistoryCard,
   PlatedHistoryCardSkeleton as HistorySkeleton,
@@ -54,7 +49,6 @@ import type { WorkoutTemplateWithMetadata } from '@/hooks/useWorkoutTemplates';
 import { defaultProgressionRule, type ProgressionRule } from '@/utils/progressionRuleSchema';
 import { isPlated } from '@/utils/skin';
 import type { WeightUnitOverride } from '@/utils/unitConversion';
-import { getWeightUnitI18nKey } from '@/utils/units';
 import type { WorkoutHistoryItem } from '@/utils/workoutHistory';
 import type { PlanMembershipSummary, WorkoutPlanSummary } from '@/utils/workoutPlanGrouping';
 
@@ -166,9 +160,6 @@ function Sheet({
   );
 }
 
-export const BlankWorkoutStats: Story = {
-  render: (_args) => <Blank startTime={Date.now() - 620000} />,
-};
 export const BodyweightRepCeilingPicker: Story = {
   render: function Render(_args) {
     const [value, setValue] = useState(12);
@@ -228,27 +219,6 @@ export const PlateCalculatorSheetUnevenLoad: Story = {
         <Plates visible={visible} onClose={onClose} targetKg={83} gym={null} units="metric" />
       )}
     />
-  ),
-};
-export const PlatedSuccessSticker: Story = {
-  render: (_args) => (
-    <PlatedOnly>
-      <SuccessSticker />
-    </PlatedOnly>
-  ),
-};
-export const PlatedExerciseBandCard: Story = {
-  render: (_args) => (
-    <PlatedOnly>
-      <ExerciseBand
-        exerciseName={exercise.name!}
-        photo={null}
-        icon={Dumbbell}
-        displayVolume="1,400"
-        weightUnitKey={getWeightUnitI18nKey('metric')}
-        setsCompleted={3}
-      />
-    </PlatedOnly>
   ),
 };
 export const PlatedHistoryCard: Story = {

@@ -1,14 +1,5 @@
 {
   "notifications": {
-    "header": {
-      "title": "Powiadomienia",
-      "clearAll": "Wyczyść wszystkie"
-    },
-    "sections": {
-      "today": "Dzisiaj",
-      "yesterday": "Wczoraj",
-      "earlier": "Wcześniej"
-    },
     "channels": {
       "default": "Domyślne",
       "activeWorkout": "Trwający trening",
@@ -17,28 +8,7 @@
       "workoutReminders": "Przypomnienia o treningach",
       "restTimerQuiet": "Timer odpoczynku (bez dźwięku)"
     },
-    "startNow": "Zacznij teraz",
     "types": {
-      "aiInsight": {
-        "title": "Wskazówka AI",
-        "description": "Na podstawie ostatnich ćwiczeń spróbuj dziś zjeść 15 g białka więcej, żeby lepiej się regenerować."
-      },
-      "workoutReminder": {
-        "title": "Przypomnienie o treningu",
-        "description": "Gotowy na {{workoutName}}? Zaplanowano na dziś na {{time}}."
-      },
-      "workoutCompleted": {
-        "title": "Trening ukończony",
-        "description": "{{workoutName}} zakończony. Spalono {{calories}}."
-      },
-      "kudosReceived": {
-        "title": "Otrzymano pochwałę",
-        "description": "{{name}} i {{count}} innych polubiło twój ostatni sukces: „{{milestone}}”"
-      },
-      "weeklyReport": {
-        "title": "Raport tygodniowy gotowy",
-        "description": "Raport postępów za poprzedni tydzień jest dostępny. Sprawdź swoje statystyki."
-      },
       "activeWorkout": {
         "title": "Trening: {{workoutName}}",
         "body": "{{totalTime}} - {{currentExercise}}",

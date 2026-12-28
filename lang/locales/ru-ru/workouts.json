@@ -129,33 +129,6 @@
       "exerciseDescriptionWithWeight": "{{sets}} подх. × {{reps}} повт. @ {{weight}}{{unit}}",
       "exerciseDescriptionLead": "{{sets}} подх. × {{reps}} повт. @"
     },
-    "filterWorkouts": {
-      "title": "Фильтр тренировок",
-      "clear": "Очистить",
-      "clearFilters": "Очистить фильтры",
-      "applyFilters": "Применить фильтры",
-      "workoutType": "Тип тренировки",
-      "targetMuscles": "Целевые мышцы",
-      "duration": "Длительность",
-      "upTo": "До {{duration}}",
-      "workoutTypes": {
-        "strength": "Силовые",
-        "strengthDescription": "Отягощения, с весом тела",
-        "cardio": "Кардио",
-        "cardioDescription": "Бег, езда на велосипеде, HIIT",
-        "flexibility": "Гибкость",
-        "flexibilityDescription": "Йога, растяжка"
-      },
-      "muscleGroups": {
-        "fullBody": "Всё тело",
-        "chest": "Грудь",
-        "back": "Спина",
-        "legs": "Ноги",
-        "shoulders": "Плечи",
-        "arms": "Руки",
-        "core": "Кор"
-      }
-    },
     "createWorkoutOptions": {
       "generateWithAi": "Создать с помощью ИИ",
       "generateWithAiSubtitle": "Пусть Musclog построит персональную программу на основе ваших целей и оборудования.",

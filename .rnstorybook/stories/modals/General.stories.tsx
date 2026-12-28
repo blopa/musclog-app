@@ -12,7 +12,6 @@ import { HeightPickerInput } from '@/components/modals/HeightPickerInput';
 import { HeightPickerModal } from '@/components/modals/HeightPickerModal';
 import { ModalScrollBody } from '@/components/modals/ModalScrollBody';
 import { PickerFieldSurface } from '@/components/modals/PickerFieldSurface';
-import { SelectModal } from '@/components/modals/SelectModal';
 import { ThemePickerModal } from '@/components/modals/ThemePickerModal';
 import { ThemePickerPreview } from '@/components/modals/ThemePickerPreview';
 import { ThirdPartyNoticesModal } from '@/components/modals/ThirdPartyNoticesModal';
@@ -237,32 +236,6 @@ export const PickerSurface: Story = {
     </View>
   ),
 };
-
-function SelectionExample({ close }: { close: () => void }) {
-  const [value, setValue] = useState('a');
-  return (
-    <SelectModal
-      visible
-      onClose={close}
-      title="Select training goal"
-      options={[
-        { value: 'a', label: 'Build strength' },
-        { value: 'b', label: 'General fitness' },
-        { value: 'c', label: 'A longer endurance and conditioning goal' },
-      ]}
-      selectedValue={value}
-      onSelect={(v: string) => {
-        action('Select training goal')(v);
-        setValue(v);
-        close();
-      }}
-    />
-  );
-}
-
-export const Selection: Story = modalStory('select modal', (close) => (
-  <SelectionExample close={close} />
-));
 
 export const ThemePicker: Story = modalStory('theme picker', (close) => (
   <ThemePickerModal

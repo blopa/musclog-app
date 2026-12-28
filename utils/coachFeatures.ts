@@ -8,11 +8,7 @@ import {
 } from '@/services/coachReviewPrompts';
 import type { OcrResult } from '@/services/OcrService';
 import { getEstimateMacrosFunctions, getGenerateMealPlanFunctions } from '@/utils/aiToolSchemas';
-import type {
-  GenerateMealPlanResponse,
-  MacroEstimate,
-  NutritionEntry,
-} from '@/utils/coachNutritionTypes';
+import type { GenerateMealPlanResponse, MacroEstimate } from '@/utils/coachNutritionTypes';
 
 import { notifyUserFacingAiError } from './aiErrorNotice';
 import { AiCancelledError } from './aiErrors';
@@ -61,10 +57,8 @@ import {
   getNutritionInsightsPrompt,
   getParsePastWorkoutsFunctions,
   getParsePastWorkoutsPrompt,
-  getParseRetrospectiveNutritionFunctions,
   getRecentWorkoutInsightsPromptByLogId,
   getRecentWorkoutsInsightsPrompt,
-  getRetrospectiveNutritionPrompt,
   getWorkoutInsightsPrompt,
   getWorkoutVolumeInsightsPrompt,
   withCustomPrompts,
@@ -564,33 +558,6 @@ async function parsePastWorkoutsJob(
 }
 
 export const parsePastWorkouts = withFailover(parsePastWorkoutsJob);
-
-async function parseRetrospectiveNutritionJob(
-  config: CoachAIConfig,
-  userMessage: string,
-  targetDate: string
-): Promise<NutritionEntry[] | null> {
-  return userFacing('parseRetrospectiveNutrition', async () => {
-    const lang = config.language ?? DEFAULT_LANG;
-    const systemPrompt = await getRetrospectiveNutritionPrompt(targetDate, userMessage, lang);
-    const schema = schemaOfFunction(getParseRetrospectiveNutritionFunctions());
-    const parsed = await extractWithConsensus<{ nutritionEntries: NutritionEntry[] }>(
-      config,
-      (followUp) =>
-        generateStructured<{ nutritionEntries: NutritionEntry[] }>(config, {
-          systemPrompt,
-          userMessage: i18n.t('coach.aiInstructions.parseRetrospectiveNutrition', { lng: lang }),
-          schema,
-          schemaName: 'parseRetrospectiveNutrition',
-          followUp,
-        })
-    );
-
-    return parsed?.nutritionEntries ?? null;
-  });
-}
-
-export const parseRetrospectiveNutrition = withFailover(parseRetrospectiveNutritionJob);
 
 async function getDiaryCritiqueJob(
   config: CoachAIConfig,

@@ -1,14 +1,5 @@
 {
   "notifications": {
-    "header": {
-      "title": "Notifiche",
-      "clearAll": "Cancella tutte"
-    },
-    "sections": {
-      "today": "Oggi",
-      "yesterday": "Ieri",
-      "earlier": "Precedenti"
-    },
     "channels": {
       "default": "Predefinito",
       "activeWorkout": "Allenamento in corso",
@@ -17,28 +8,7 @@
       "workoutReminders": "Promemoria allenamento",
       "restTimerQuiet": "Timer di recupero (senza suono)"
     },
-    "startNow": "Inizia ora",
     "types": {
-      "aiInsight": {
-        "title": "Analisi IA",
-        "description": "In base ai tuoi ultimi sollevamenti, prova ad aumentare oggi l'apporto di proteine di 15 g per un recupero ottimale."
-      },
-      "workoutReminder": {
-        "title": "Promemoria allenamento",
-        "description": "Pronto per {{workoutName}}? Previsto per oggi alle {{time}}."
-      },
-      "workoutCompleted": {
-        "title": "Allenamento completato",
-        "description": "{{workoutName}} completato. Hai bruciato {{calories}}."
-      },
-      "kudosReceived": {
-        "title": "Complimenti ricevuti",
-        "description": "{{name}} e altre {{count}} persone hanno apprezzato il tuo ultimo traguardo: \"{{milestone}}\""
-      },
-      "weeklyReport": {
-        "title": "Report settimanale pronto",
-        "description": "Il tuo report sui progressi della settimana scorsa è disponibile. Controlla le tue statistiche."
-      },
       "activeWorkout": {
         "title": "Allenamento: {{workoutName}}",
         "body": "{{totalTime}} - {{currentExercise}}",

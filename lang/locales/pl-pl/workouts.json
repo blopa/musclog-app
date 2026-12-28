@@ -129,33 +129,6 @@
       "exerciseDescriptionWithWeight": "Serie: {{sets}} × {{reps}} powt. @ {{weight}}{{unit}}",
       "exerciseDescriptionLead": "Serie: {{sets}} × {{reps}} powt. @"
     },
-    "filterWorkouts": {
-      "title": "Filtruj treningi",
-      "clear": "Wyczyść",
-      "clearFilters": "Wyczyść filtry",
-      "applyFilters": "Zastosuj filtry",
-      "workoutType": "Typ treningu",
-      "targetMuscles": "Mięśnie docelowe",
-      "duration": "Czas trwania",
-      "upTo": "Do {{duration}}",
-      "workoutTypes": {
-        "strength": "Siła",
-        "strengthDescription": "Ciężary, masa ciała",
-        "cardio": "Kardio",
-        "cardioDescription": "Bieganie, jazda na rowerze, HIIT",
-        "flexibility": "Gibkość",
-        "flexibilityDescription": "Joga, rozciąganie"
-      },
-      "muscleGroups": {
-        "fullBody": "Całe ciało",
-        "chest": "Klatka",
-        "back": "Plecy",
-        "legs": "Nogi",
-        "shoulders": "Barki",
-        "arms": "Ramiona",
-        "core": "Core"
-      }
-    },
     "createWorkoutOptions": {
       "generateWithAi": "Generuj z AI",
       "generateWithAiSubtitle": "Pozwól Musclog ułożyć spersonalizowany plan na podstawie celów i sprzętu.",

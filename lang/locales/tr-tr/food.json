@@ -99,7 +99,6 @@
       "today": "Bugün",
       "yesterday": "Dün"
     },
-    "calories": "Kalori",
     "macros": {
       "protein": "Protein",
       "proteinShort": "P",
@@ -365,7 +364,6 @@
       "200g": "Çift porsiyon",
       "250g": "Büyük porsiyon"
     },
-    "common": {},
     "foodDetails": {
       "addTo": "{{meal}} öğününe ekle · {{day}}",
       "editFoodInfo": "Besin bilgisini düzenle",

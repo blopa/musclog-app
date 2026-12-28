@@ -129,33 +129,6 @@
       "exerciseDescriptionWithWeight": "{{sets}} set × {{reps}} tekrar @ {{weight}}{{unit}}",
       "exerciseDescriptionLead": "{{sets}} set × {{reps}} tekrar @"
     },
-    "filterWorkouts": {
-      "title": "Antrenmanları filtrele",
-      "clear": "Temizle",
-      "clearFilters": "Filtreleri temizle",
-      "applyFilters": "Filtreleri uygula",
-      "workoutType": "Antrenman türü",
-      "targetMuscles": "Hedef kaslar",
-      "duration": "Süre",
-      "upTo": "{{duration}} kadar",
-      "workoutTypes": {
-        "strength": "Kuvvet",
-        "strengthDescription": "Ağırlıklar, vücut ağırlığı",
-        "cardio": "Kardiyo",
-        "cardioDescription": "Koşu, bisiklet, HIIT",
-        "flexibility": "Esneklik",
-        "flexibilityDescription": "Yoga, germe"
-      },
-      "muscleGroups": {
-        "fullBody": "Tüm vücut",
-        "chest": "Göğüs",
-        "back": "Sırt",
-        "legs": "Bacak",
-        "shoulders": "Omuz",
-        "arms": "Kol",
-        "core": "Gövde"
-      }
-    },
     "createWorkoutOptions": {
       "generateWithAi": "Yapay zekâyla oluştur",
       "generateWithAiSubtitle": "Musclog, hedeflerine ve ekipmanına göre kişisel bir rutin oluştursun.",

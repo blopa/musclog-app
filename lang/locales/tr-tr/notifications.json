@@ -1,14 +1,5 @@
 {
   "notifications": {
-    "header": {
-      "title": "Bildirimler",
-      "clearAll": "Tümünü temizle"
-    },
-    "sections": {
-      "today": "Bugün",
-      "yesterday": "Dün",
-      "earlier": "Daha önce"
-    },
     "channels": {
       "default": "Varsayılan",
       "activeWorkout": "Devam eden antrenman",
@@ -17,28 +8,7 @@
       "workoutReminders": "Antrenman hatırlatıcıları",
       "restTimerQuiet": "Dinlenme zamanlayıcısı (sessiz)"
     },
-    "startNow": "Şimdi başla",
     "types": {
-      "aiInsight": {
-        "title": "Yapay zekâ içgörüsü",
-        "description": "Son kaldırışlarına göre, en iyi toparlanma için bugün proteini 15g artırmayı dene."
-      },
-      "workoutReminder": {
-        "title": "Antrenman hatırlatıcısı",
-        "description": "{{workoutName}} için hazır mısın? Bugün {{time}} için planlandı."
-      },
-      "workoutCompleted": {
-        "title": "Antrenman tamamlandı",
-        "description": "{{workoutName}} tamamlandı. {{calories}} yaktın."
-      },
-      "kudosReceived": {
-        "title": "Beğeni aldın",
-        "description": "{{name}} ve {{count}} kişi son kilometre taşını beğendi: \"{{milestone}}\""
-      },
-      "weeklyReport": {
-        "title": "Haftalık rapor hazır",
-        "description": "Geçen haftaki ilerleme raporun hazır. İstatistiklerine bak."
-      },
       "activeWorkout": {
         "title": "Antrenman: {{workoutName}}",
         "body": "{{totalTime}} - {{currentExercise}}",

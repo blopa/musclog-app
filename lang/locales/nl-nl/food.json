@@ -99,7 +99,6 @@
       "today": "Vandaag",
       "yesterday": "Gisteren"
     },
-    "calories": "Calorieën",
     "macros": {
       "protein": "Eiwit",
       "proteinShort": "E",
@@ -365,7 +364,6 @@
       "200g": "Dubbele portie",
       "250g": "Grote portie"
     },
-    "common": {},
     "foodDetails": {
       "addTo": "Toevoegen aan {{meal}} · {{day}}",
       "editFoodInfo": "Voedingsinfo bewerken",

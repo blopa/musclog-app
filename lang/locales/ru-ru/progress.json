@@ -48,10 +48,8 @@
       "evening": "Вечернее расслабление"
     },
     "metabolicSummary": "Метаболическая сводка",
-    "currentTdee": "Текущий TDEE",
     "basedOnRecentActivity": "На основе недавней активности и питания",
     "basedOnActivityLevel": "На основе уровня активности и показателей",
-    "kcalPerDay": "{{unit}}/день",
     "title": "Прогресс",
     "custom": "Произвольный",
     "startDate": "Дата начала",

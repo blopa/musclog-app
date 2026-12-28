@@ -12,7 +12,6 @@ routes:
   - /app/workout/workout-session
   - /app/nutrition/food
 sources:
-  - components/modals/NotificationsModal.tsx
   - components/modals/NotificationsSettingsModal.tsx
   - components/workout/RestAlertsPrompt.tsx
   - components/workout/WorkoutReminderExplainerSheet.tsx
@@ -98,8 +97,6 @@ Musclog schedules its own reminders on the phone: a workout due on a planned day
 - Settings → "Notifications" (in the app group; its subtitle reads "Workout, nutrition, and cycle alerts"). Route: `/app/settings`. The row opens `NotificationsSettingsModal`, a modal. Close it with the close control.
 - A tapped notification opens its screen (see Gotchas for the routing table): a workout reminder opens the workout explainer, a rest alert or unfinished workout opens the live session (`/app/workout/workout-session`), the nutrition overview opens the food diary (`/app/nutrition/food`).
 - Permission prompts appear in context: the rest-alert prompt after the first completed set, the cycle prompt when a cycle reminder is switched on.
-
-- `NotificationsModal` lists today's notifications, such as AI insights and workout reminders, and is opened from Home (`app/app/(tabs)/index.tsx`).
 
 ## User journeys
 

@@ -4,28 +4,18 @@
     "food": {
       "title": "Alimento"
     },
-    "analyze": "Analizar",
     "calories": "Calorías",
     "carbs": "Carbohidratos",
     "confirmAndSave": "Confirmar y Guardar",
     "createCustom": "Crear Personalizado",
     "createCustomDesc": "Añadir detalles de nutrición manualmente",
     "dailyTotals": "Totales Diarios",
-    "dateLabel": "Fecha",
-    "emptyDescription": "Por favor, introduce una descripción de la comida.",
     "entriesCount": "Entradas",
-    "example": "Ejemplo",
     "fat": "Grasas",
     "fiber": "Fibra",
     "foodNotFound": "Alimento No Encontrado",
     "foodNotFoundDescription": "No pudimos encontrar ningún alimento con este código de barras. Revisa que coincida con el del envase.",
-    "logPastDay": "Registrar un Día Pasado",
-    "mealDescriptionPlaceholder": "ej. Avena con plátano, 2 huevos, café con leche",
-    "processing": "Procesando...",
-    "processingFailed": "No se pudieron procesar los datos. Por favor, comprueba el formato e inténtalo de nuevo.",
     "protein": "Proteínas",
-    "retrospectiveExample": "ej. Desayuno: avena y plátano. Almuerzo: ensalada de pollo. Cena: pasta con verduras.",
-    "retrospectiveInstructions": "Describe lo que comiste ese día con tus propias palabras. La IA estimará las porciones y los nutrientes.",
     "review": "Revisar",
     "lookupFailedTitle": "No se pudo consultar el código de barras",
     "lookupFailedDescription": "Revisa tu conexión e inténtalo de nuevo.",
@@ -96,7 +86,6 @@
         }
       }
     },
-    "common": {},
     "createMeal": {
       "estimated": "Estimado",
       "totalNutrition": "Nutrición Total"

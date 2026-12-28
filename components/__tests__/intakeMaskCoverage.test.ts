@@ -31,9 +31,6 @@ const SETTING_READ_ALLOWED = new Set([
 ]);
 
 const UNMASKED_ALLOWED: Record<string, string> = {
-  // Storybook/fixture-only cards (not mounted on any app route):
-  'components/cards/CaloriesRemainingCard.tsx': 'fixture/storybook only; not used by any app route',
-  'components/cards/MacroCard.tsx': 'fixture/storybook only; only used by CaloriesRemainingCard',
   'components/cards/FoodItemCard.tsx':
     'every energy and macro value goes through MacroItem, which masks it',
   'components/cards/MealGroupCard.tsx':
@@ -41,14 +38,11 @@ const UNMASKED_ALLOWED: Record<string, string> = {
   'app/app/workout/workout-summary.tsx': 'workout calories burned, not food intake',
   'components/cards/CaloriesBurnedCard.tsx': 'calories burned / TDEE, not food intake',
   'components/cards/ChatWorkoutCard.tsx': 'workout calories burned, not food intake',
-  'components/cards/TdeeCard.tsx': 'TDEE display, not food intake',
   'components/cards/WorkoutSummaryStatsCard.tsx': 'workout calories burned, not food intake',
   'components/home/HomeRecentWorkouts.tsx': 'workout calories burned, not food intake',
   'components/modals/CircadianScienceModal.tsx': 'circadian TDEE / burn science, not food intake',
   'components/modals/LogCardioModal.tsx': 'cardio calories burned, not food intake',
-  'components/modals/NotificationsModal.tsx': 'sample notification with workout calories burned',
   'components/modals/PastWorkoutDetailModal.tsx': 'workout calories burned, not food intake',
-  'components/workout/BlankWorkoutStats.tsx': 'workout calories burned, not food intake',
   'app/app/onboarding/nutrition-goals-results.tsx': 'nutrition goals onboarding setup screen',
   'components/NutritionGoalsBody.tsx': 'nutrition goals editor',
   'components/cards/CurrentGoalsCard.tsx': 'nutrition goal target card',

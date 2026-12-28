@@ -48,10 +48,8 @@
       "evening": "Avondontspanning"
     },
     "metabolicSummary": "Metabolische samenvatting",
-    "currentTdee": "Huidige TDEE",
     "basedOnRecentActivity": "Gebaseerd op recente activiteit & voeding",
     "basedOnActivityLevel": "Gebaseerd op activiteitsniveau & stats",
-    "kcalPerDay": "{{unit}}/dag",
     "title": "Voortgang",
     "custom": "Aangepast",
     "startDate": "Startdatum",

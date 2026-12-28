@@ -48,10 +48,8 @@
       "evening": "Evening wind-down"
     },
     "metabolicSummary": "Metabolic summary",
-    "currentTdee": "Current TDEE",
     "basedOnRecentActivity": "Based on recent activity & nutrition",
     "basedOnActivityLevel": "Based on activity level & stats",
-    "kcalPerDay": "{{unit}}/day",
     "title": "Progress",
     "custom": "Custom",
     "startDate": "Start date",

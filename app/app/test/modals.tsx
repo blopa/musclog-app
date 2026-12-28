@@ -64,12 +64,10 @@ import ExercisesModal from '@/components/modals/ExercisesModal';
 import { ExternalFoodLogModal } from '@/components/modals/ExternalFoodLogModal';
 import { ExternalMealPlanModal } from '@/components/modals/ExternalMealPlanModal';
 import { ExternalWorkoutPlanModal } from '@/components/modals/ExternalWorkoutPlanModal';
-import { FilterWorkoutsModal } from '@/components/modals/FilterWorkoutsModal';
 import { FoodDayReviewModal } from '@/components/modals/FoodDayReviewModal';
 import { FoodMealTrackingDetailsModal } from '@/components/modals/FoodMealTrackingDetailsModal';
 import { FoodNotFoundModal } from '@/components/modals/FoodNotFoundModal';
 import { FoodSearchModal } from '@/components/modals/FoodSearchModal';
-import { FreeSessionExerciseCompleteModal } from '@/components/modals/FreeSessionExerciseCompleteModal';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
 import { GenericEditModal } from '@/components/modals/GenericEditModal';
 import GoalsManagementModal from '@/components/modals/GoalsManagementModal';
@@ -79,7 +77,6 @@ import { MealPlanReviewModal } from '@/components/modals/MealPlanReviewModal';
 import { MealPrepModal } from '@/components/modals/MealPrepModal';
 import { MoveCopyMealModal } from '@/components/modals/MoveCopyMealModal';
 import MyMealsModal from '@/components/modals/MyMealsModal';
-import { NotificationsModal } from '@/components/modals/NotificationsModal';
 import { NotificationsSettingsModal } from '@/components/modals/NotificationsSettingsModal';
 import { NutritionGoals, NutritionGoalsModal } from '@/components/modals/NutritionGoalsModal';
 import { PastWorkoutBottomMenu } from '@/components/modals/PastWorkoutBottomMenu';
@@ -91,10 +88,8 @@ import { PortionSizesPickerModal } from '@/components/modals/PortionSizesPickerM
 import { PremiumModal } from '@/components/modals/PremiumModal';
 import { RecentNutritionHistoryModal } from '@/components/modals/RecentNutritionHistoryModal';
 import { ReplaceExerciseModal } from '@/components/modals/ReplaceExerciseModal';
-import { RetrospectiveNutritionModal } from '@/components/modals/RetrospectiveNutritionModal';
 import { SavedForLaterModal } from '@/components/modals/SavedForLaterModal';
 import { ScannedFoodDetailsModal } from '@/components/modals/ScannedFoodDetailsModal';
-import { SelectModal } from '@/components/modals/SelectModal';
 import { SessionFeedbackModal } from '@/components/modals/SessionFeedbackModal';
 import { ShareLinkImportModal } from '@/components/modals/ShareLinkImportModal';
 import { SupporterModal } from '@/components/modals/SupporterModal';
@@ -505,7 +500,6 @@ export default function ModalsTestScreen() {
   const [isAiSettingsVisible, setIsAiSettingsVisible] = useState(false);
   const [isAiBehaviorVisible, setIsAiBehaviorVisible] = useState(false);
   const [isAiNotConfiguredVisible, setIsAiNotConfiguredVisible] = useState(false);
-  const [isFilterWorkoutsVisible, setIsFilterWorkoutsVisible] = useState(false);
 
   const [isSessionFeedbackVisible, setIsSessionFeedbackVisible] = useState(false);
 
@@ -523,8 +517,6 @@ export default function ModalsTestScreen() {
 
   const [isFoodSearchVisible, setIsFoodSearchVisible] = useState(false);
   const [isFoodNotFoundVisible, setIsFoodNotFoundVisible] = useState(false);
-
-  const [isNotificationsVisible, setIsNotificationsVisible] = useState(false);
 
   const [isWorkoutOptionsVisible, setIsWorkoutOptionsVisible] = useState(false);
 
@@ -628,12 +620,7 @@ export default function ModalsTestScreen() {
   const [isTimePickerVisible, setIsTimePickerVisible] = useState(false);
   const [selectedTime, setSelectedTime] = useState(new Date());
 
-  const [isFreeSessionExerciseCompleteVisible, setIsFreeSessionExerciseCompleteVisible] =
-    useState(false);
-
   const [isImportWorkoutsVisible, setIsImportWorkoutsVisible] = useState(false);
-
-  const [isRetrospectiveNutritionVisible, setIsRetrospectiveNutritionVisible] = useState(false);
 
   const [isAiNutritionContextVisible, setIsAiNutritionContextVisible] = useState(false);
   const [aiNutritionContext, setAiNutritionContext] = useState<NutritionContextValue>({
@@ -652,9 +639,6 @@ export default function ModalsTestScreen() {
   const [isCycleSettingsVisible, setIsCycleSettingsVisible] = useState(false);
 
   const [isGenericEditVisible, setIsGenericEditVisible] = useState(false);
-
-  const [isSelectModalTestVisible, setIsSelectModalTestVisible] = useState(false);
-  const [selectModalTestValue, setSelectModalTestValue] = useState('a');
 
   const [isMoveCopyMealVisible, setIsMoveCopyMealVisible] = useState(false);
   const [moveCopyMode, setMoveCopyMode] = useState<'move' | 'copy' | 'split'>('move');
@@ -688,26 +672,6 @@ export default function ModalsTestScreen() {
             <Text className="mb-2 text-3xl font-bold text-text-primary">Modals Test</Text>
             <Text className="text-base text-text-secondary">
               Test various modal components in the app
-            </Text>
-          </View>
-
-          <View className="mb-6 rounded-control border border-accent-primary/30 bg-bg-card p-4">
-            <Text className="mb-1 text-lg font-semibold text-text-primary">
-              Native row padding (device QA)
-            </Text>
-            <Text className="mb-4 text-sm text-text-secondary">
-              Use these on a phone to confirm trailing chevrons/checkmarks are not flush to the
-              right edge. Includes SelectModal list rows, compact date/time (food details style),
-              and Generic Edit with a select field.
-            </Text>
-            <Button
-              label="Open Select Modal (list rows)"
-              variant="accent"
-              width="full"
-              onPress={() => setIsSelectModalTestVisible(true)}
-            />
-            <Text className="mt-2 text-xs text-text-tertiary">
-              Selected: {selectModalTestValue}
             </Text>
           </View>
 
@@ -1328,21 +1292,6 @@ export default function ModalsTestScreen() {
           </View>
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
-              Notifications Modal
-            </Text>
-            <Text className="mb-4 text-sm text-text-secondary">
-              Modal displaying app notifications.
-            </Text>
-            <Button
-              label="Open Notifications Modal"
-              variant="accent"
-              width="full"
-              onPress={() => setIsNotificationsVisible(true)}
-            />
-          </View>
-
-          <View className="mb-6">
-            <Text className="mb-2 text-lg font-semibold text-text-primary">
               Workout Options Modal
             </Text>
             <Text className="mb-4 text-sm text-text-secondary">
@@ -1435,21 +1384,6 @@ export default function ModalsTestScreen() {
 
                 setIsWorkoutHistoryVisible(true);
               }}
-            />
-          </View>
-
-          <View className="mb-6">
-            <Text className="mb-2 text-lg font-semibold text-text-primary">
-              Filter Workouts Modal
-            </Text>
-            <Text className="mb-4 text-sm text-text-secondary">
-              Filter workouts by type, target muscles, and duration.
-            </Text>
-            <Button
-              label="Open Filter Workouts Modal"
-              variant="accent"
-              width="full"
-              onPress={() => setIsFilterWorkoutsVisible(true)}
             />
           </View>
 
@@ -1899,22 +1833,6 @@ export default function ModalsTestScreen() {
 
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
-              Free Session Exercise Complete Modal
-            </Text>
-            <Text className="mb-4 text-sm text-text-secondary">
-              Modal displayed when completing an exercise in a free training session with summary
-              stats and options.
-            </Text>
-            <Button
-              label="Open Free Session Exercise Complete Modal"
-              variant="accent"
-              width="full"
-              onPress={() => setIsFreeSessionExerciseCompleteVisible(true)}
-            />
-          </View>
-
-          <View className="mb-6">
-            <Text className="mb-2 text-lg font-semibold text-text-primary">
               Nutrition Goal Data Modal
             </Text>
             <Text className="mb-4 text-sm text-text-secondary">
@@ -1940,21 +1858,6 @@ export default function ModalsTestScreen() {
               variant="accent"
               width="full"
               onPress={() => setIsImportWorkoutsVisible(true)}
-            />
-          </View>
-
-          <View className="mb-6">
-            <Text className="mb-2 text-lg font-semibold text-text-primary">
-              Retrospective Nutrition Modal
-            </Text>
-            <Text className="mb-4 text-sm text-text-secondary">
-              Modal for describing meals in natural language to log nutrition for a past date.
-            </Text>
-            <Button
-              label="Open Retrospective Nutrition Modal"
-              variant="accent"
-              width="full"
-              onPress={() => setIsRetrospectiveNutritionVisible(true)}
             />
           </View>
 
@@ -2678,14 +2581,6 @@ export default function ModalsTestScreen() {
         }}
       />
 
-      <NotificationsModal
-        visible={isNotificationsVisible}
-        onClose={() => setIsNotificationsVisible(false)}
-        onClearAll={() => {
-          console.log('Clear all notifications');
-        }}
-      />
-
       <WorkoutOptionsModal
         visible={isWorkoutOptionsVisible}
         onClose={() => setIsWorkoutOptionsVisible(false)}
@@ -2822,13 +2717,6 @@ export default function ModalsTestScreen() {
         visible={isAiNotConfiguredVisible}
         onClose={() => setIsAiNotConfiguredVisible(false)}
         onOpenAISettings={() => setIsAiSettingsVisible(true)}
-      />
-
-      <FilterWorkoutsModal
-        visible={isFilterWorkoutsVisible}
-        onClose={() => setIsFilterWorkoutsVisible(false)}
-        onApplyFilters={(filters) => console.log('Applied filters:', filters)}
-        onClearFilters={() => console.log('Cleared filters')}
       />
 
       <AddFoodItemToMealModal
@@ -3052,48 +2940,10 @@ export default function ModalsTestScreen() {
         }}
       />
 
-      <FreeSessionExerciseCompleteModal
-        visible={isFreeSessionExerciseCompleteVisible}
-        onClose={() => setIsFreeSessionExerciseCompleteVisible(false)}
-        exerciseName="Bench Press"
-        exerciseId="test-exercise-id"
-        sets={
-          [
-            {
-              id: '1',
-              logExerciseId: 'test-log-exercise-id',
-              exerciseId: 'test-exercise-id',
-              reps: 10,
-              weight: 80,
-              difficultyLevel: 8,
-              completionStatus: 'performed',
-            },
-            {
-              id: '2',
-              logExerciseId: 'test-log-exercise-id',
-              exerciseId: 'test-exercise-id',
-              reps: 8,
-              weight: 85,
-              difficultyLevel: 9,
-              completionStatus: 'performed',
-            },
-          ] as EnrichedWorkoutLogSet[]
-        }
-        units="metric"
-        onAddNextExercise={() => console.log('Add next exercise pressed')}
-        onFinishWorkout={() => console.log('Finish workout pressed')}
-        isFinishing={false}
-      />
       <ImportWorkoutsModal
         visible={isImportWorkoutsVisible}
         onClose={() => setIsImportWorkoutsVisible(false)}
         onParsed={() => {}}
-      />
-
-      <RetrospectiveNutritionModal
-        visible={isRetrospectiveNutritionVisible}
-        onClose={() => setIsRetrospectiveNutritionVisible(false)}
-        targetDate={new Date()}
       />
 
       <MealPhotoDetailsModal
@@ -3172,22 +3022,6 @@ export default function ModalsTestScreen() {
         onSave={async (values) => {
           console.log('Generic edit saved:', values);
           setIsGenericEditVisible(false);
-        }}
-      />
-
-      <SelectModal
-        visible={isSelectModalTestVisible}
-        onClose={() => setIsSelectModalTestVisible(false)}
-        title="Select modal (QA)"
-        options={[
-          { value: 'a', label: 'First option' },
-          { value: 'b', label: 'Second option' },
-          { value: 'c', label: 'Third option with a longer label' },
-        ]}
-        selectedValue={selectModalTestValue}
-        onSelect={(val) => {
-          setSelectModalTestValue(val);
-          setIsSelectModalTestVisible(false);
         }}
       />
 

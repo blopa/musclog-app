@@ -23,7 +23,6 @@ import MyMealsModal from '@/components/modals/MyMealsModal';
 import { PlannedMealsModal } from '@/components/modals/PlannedMealsModal';
 import { PortionSizesPickerModal } from '@/components/modals/PortionSizesPickerModal';
 import { RecentNutritionHistoryModal } from '@/components/modals/RecentNutritionHistoryModal';
-import { RetrospectiveNutritionModal } from '@/components/modals/RetrospectiveNutritionModal';
 import { SavedForLaterModal } from '@/components/modals/SavedForLaterModal';
 import { SaveForLaterPortionModal } from '@/components/modals/SaveForLaterPortionModal';
 import { ScaleMealPortionModal } from '@/components/modals/ScaleMealPortionModal';
@@ -392,14 +391,6 @@ export const RecentNutrition: Story = modalStory('recent nutrition history', (cl
     onClose={close}
     onFoodClick={finishModal(close, 'Pick recent food')}
     portion100gName="100 g"
-  />
-));
-export const RetrospectiveNutrition: Story = modalStory('retrospective nutrition', (close) => (
-  <RetrospectiveNutritionModal
-    visible
-    targetDate={DAY}
-    onClose={close}
-    onNutritionEntered={finishModal(close, 'Enter retrospective nutrition')}
   />
 ));
 export const SavedForLater: Story = modalStory('saved for later', (close) => (

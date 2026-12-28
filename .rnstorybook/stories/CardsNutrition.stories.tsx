@@ -3,14 +3,12 @@ import type { Meta, StoryObj } from '@storybook/react-native';
 import { View } from 'react-native';
 import { fn } from 'storybook/test';
 
-import { CaloriesRemainingCard } from '@/components/cards/CaloriesRemainingCard';
 import { ChatMealCard } from '@/components/cards/ChatMealCard';
 import { DailySummaryCard } from '@/components/cards/DailySummaryCard/DailySummaryCard';
 import { DailySummaryEmptyState } from '@/components/cards/DailySummaryCard/DailySummaryEmptyState';
 import { FoodInfoCard } from '@/components/cards/FoodInfoCard';
 import { FoodItemCard } from '@/components/cards/FoodItemCard';
 import { FoodSearchItemCard } from '@/components/cards/FoodSearchItemCard';
-import { MacroCard } from '@/components/cards/MacroCard';
 import { MealGroupCard } from '@/components/cards/MealGroupCard';
 import { MealItemCard } from '@/components/cards/MealItemCard';
 import { SameAsYesterdayCard } from '@/components/cards/SameAsYesterdayCard';
@@ -19,70 +17,6 @@ import { useTheme } from '@/hooks/useTheme';
 const meta = { title: 'Cards/Nutrition' } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
-
-function CaloriesRemainingPreview() {
-  const theme = useTheme();
-  return (
-    <CaloriesRemainingCard
-      calories={{ consumed: 1800, total: 2200, percentage: 82 }}
-      macros={{
-        protein: {
-          percentage: 40,
-          amount: '120g',
-          goal: 150,
-          color: theme.colors.status.brandBright,
-          progressColor: theme.colors.status.indigo,
-        },
-        carbs: {
-          percentage: 50,
-          amount: '200g',
-          goal: 250,
-          color: theme.colors.status.indigo,
-          progressColor: theme.colors.status.brandBright,
-        },
-        fat: {
-          percentage: 10,
-          amount: '50g',
-          goal: 80,
-          color: theme.colors.status.error,
-          progressColor: theme.colors.status.error,
-        },
-      }}
-    />
-  );
-}
-
-function MacroCardsPreview() {
-  const theme = useTheme();
-  return (
-    <View className="flex-row gap-3">
-      <MacroCard
-        name="Protein"
-        percentage={40}
-        amount="120g"
-        goal={150}
-        color={theme.colors.macros.protein.text}
-        progressColor={theme.colors.macros.protein.bg}
-      />
-      <MacroCard
-        name="Carbs"
-        percentage={45}
-        amount="200g"
-        goal={250}
-        color={theme.colors.macros.carbs.text}
-        progressColor={theme.colors.macros.carbs.bg}
-      />
-      <MacroCard
-        name="Fat"
-        percentage={15}
-        amount="50g"
-        goal={80}
-        color={theme.colors.macros.fat.text}
-        progressColor={theme.colors.macros.fat.bg}
-      />
-    </View>
-  );
-}
 
 function FoodSearchItemPreview() {
   const theme = useTheme();
@@ -138,10 +72,6 @@ export const DailySummaryEmptyStateExample: Story = {
   render: (_args) => <DailySummaryEmptyState onSetGoals={fn()} />,
 };
 
-export const CaloriesRemainingExample: Story = {
-  render: (_args) => <CaloriesRemainingPreview />,
-};
-
 export const FoodInfoExample: Story = {
   render: (_args) => (
     <FoodInfoCard
@@ -155,10 +85,6 @@ export const FoodInfoExample: Story = {
       }}
     />
   ),
-};
-
-export const MacroCardsExample: Story = {
-  render: (_args) => <MacroCardsPreview />,
 };
 
 export const FoodItemExample: Story = {

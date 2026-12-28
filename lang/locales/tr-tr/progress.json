@@ -48,10 +48,8 @@
       "evening": "Akşam dinlenmesi"
     },
     "metabolicSummary": "Metabolik özet",
-    "currentTdee": "Mevcut TDEE",
     "basedOnRecentActivity": "Son aktivite ve beslenmeye göre",
     "basedOnActivityLevel": "Aktivite düzeyi ve istatistiklere göre",
-    "kcalPerDay": "{{unit}}/gün",
     "title": "İlerleme",
     "custom": "Özel",
     "startDate": "Başlangıç tarihi",

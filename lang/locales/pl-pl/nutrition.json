@@ -4,28 +4,18 @@
     "food": {
       "title": "Jedzenie"
     },
-    "analyze": "Analizuj",
     "calories": "Kalorie",
     "carbs": "Węglowodany",
     "confirmAndSave": "Potwierdź i zapisz",
     "createCustom": "Utwórz własny",
     "createCustomDesc": "Ręcznie dodaj dane żywieniowe",
     "dailyTotals": "Sumy dzienne",
-    "dateLabel": "Data",
-    "emptyDescription": "Opisz posiłek.",
     "entriesCount": "Wpisy",
-    "example": "Przykład",
     "fat": "Tłuszcze",
     "fiber": "Błonnik",
     "foodNotFound": "Nie znaleziono produktu",
     "foodNotFoundDescription": "Nie znaleźliśmy produktu z tym kodem kreskowym. Sprawdź, czy zgadza się z tym na opakowaniu.",
-    "logPastDay": "Zapisz miniony dzień",
-    "mealDescriptionPlaceholder": "np. owsianka z bananem, 2 jajka, kawa z mlekiem",
-    "processing": "Przetwarzanie...",
-    "processingFailed": "Nie udało się przetworzyć danych. Sprawdź format i spróbuj ponownie.",
     "protein": "Białko",
-    "retrospectiveExample": "np. Śniadanie: owsianka i banan. Obiad: sałatka z kurczakiem. Kolacja: makaron z warzywami.",
-    "retrospectiveInstructions": "Opisz własnymi słowami, co jadłeś tego dnia. AI oszacuje porcje i składniki odżywcze.",
     "review": "Przegląd",
     "lookupFailedTitle": "Nie udało się sprawdzić kodu kreskowego",
     "lookupFailedDescription": "Sprawdź połączenie i spróbuj ponownie.",
@@ -96,7 +86,6 @@
         }
       }
     },
-    "common": {},
     "createMeal": {
       "estimated": "Szacunkowo",
       "totalNutrition": "Łączne wartości odżywcze"

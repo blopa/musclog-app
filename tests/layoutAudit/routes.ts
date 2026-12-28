@@ -461,7 +461,6 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
     unaudited: 'not scripted yet: Goals → a fitness goal (the audit seed creates two)',
   },
   'components/modals/ExercisesModal.tsx': { fixture: 'Open Exercises Modal' },
-  'components/modals/FilterWorkoutsModal.tsx': { fixture: 'Open Filter Workouts Modal' },
   'components/modals/FoodMealDetailsModal.tsx': { flow: 'diary (food entry)' },
   'components/modals/FoodMealTrackingDetailsModal.tsx': { flow: 'diary (saved meal)' },
   'components/modals/FoodNotFoundModal.tsx': { fixture: 'Open Food Not Found Modal' },
@@ -473,9 +472,6 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   'components/freshStart/FreshStartSheet.tsx': {
     unaudited:
       'not scripted yet: Home → New year card (26 December to the first Monday of January, so the flow needs page.clock.setFixedTime inside it) → Plan my weeks',
-  },
-  'components/modals/FreeSessionExerciseCompleteModal.tsx': {
-    fixture: 'Open Free Session Exercise Complete Modal',
   },
   'components/modals/DraftIngredientDetailsModal.tsx': {
     unaudited:
@@ -545,7 +541,6 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   },
   'components/modals/MoveCopyMealModal.tsx': { fixture: 'Move Mode' },
   'components/modals/MyMealsModal.tsx': { flow: 'diary (my meals)' },
-  'components/modals/NotificationsModal.tsx': { fixture: 'Open Notifications Modal' },
   'components/modals/NotificationsSettingsModal.tsx': {
     fixture: 'Open Notifications Settings Modal',
   },
@@ -576,9 +571,6 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
     fixture: 'Open Recent Nutrition History Modal',
   },
   'components/modals/ReplaceExerciseModal.tsx': { fixture: 'Open Replace Exercise Modal' },
-  'components/modals/RetrospectiveNutritionModal.tsx': {
-    fixture: 'Open Retrospective Nutrition Modal',
-  },
   'components/modals/SaveForLaterPortionModal.tsx': {
     unaudited: 'not scripted yet: diary → a log’s menu → save for later',
   },
@@ -587,7 +579,6 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
     unaudited: 'not scripted yet: diary → a grouped meal’s menu → change portion',
   },
   'components/modals/ScannedFoodDetailsModal.tsx': { fixture: 'Open Scanned Food Details Modal' },
-  'components/modals/SelectModal.tsx': { fixture: 'Open Select Modal (list rows)' },
   'components/modals/SessionFeedbackModal.tsx': { flow: 'workout-summary (session feedback)' },
   'components/modals/ShareOpticalSendModal.tsx': {
     unaudited: 'not scripted yet: My meals → a meal’s menu → send to phone',

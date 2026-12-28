@@ -10,12 +10,7 @@ const ROUTES_THAT_ARE_NOT_SCREENS = {
   '/app/nutrition/checkin-list': 'redirect',
   '/app/open': 'redirect',
 };
-const UNOPENED_MODALS = [
-  'FilterWorkoutsModal',
-  'FreeSessionExerciseCompleteModal',
-  'NotificationsModal',
-  'RetrospectiveNutritionModal',
-];
+const UNOPENED_MODALS = [];
 const SHARED_FRAMES = ['FullScreenModal', 'SmartCameraShell'];
 const ONE_SCREEN_PER_FORM = ['EditFoodModal', 'MealPrepForms'];
 const SHEET_ONLY_FORMS = ['PortionForm'];
@@ -27,7 +22,6 @@ const MODAL_FILES_THAT_ARE_NOT_SCREENS = [
   'components/modals/DatePickerModal.tsx',
   'components/modals/EndWorkoutModal.tsx',
   'components/modals/FullScreenModal.tsx',
-  'components/modals/SelectModal.tsx',
   'components/modals/UserMenuModal.tsx',
   'components/theme/Modal.ios.tsx',
   'components/theme/Modal.tsx',

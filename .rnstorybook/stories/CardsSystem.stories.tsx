@@ -5,12 +5,10 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { fn } from 'storybook/test';
 
-import { DateTimeSelectorCard } from '@/components/cards/DateTimeSelectorCard';
 import { GenericCard } from '@/components/cards/GenericCard';
 import { InfoCard } from '@/components/cards/InfoCard';
 import { LegalLinksCard } from '@/components/cards/LegalLinksCard';
 import { MoodSelectorCard } from '@/components/cards/MoodSelectorCard';
-import { NotificationCard } from '@/components/cards/NotificationCard';
 import { SettingsCard } from '@/components/cards/SettingsCard';
 import { ListGroup } from '@/components/theme/ListGroup';
 import { useTheme } from '@/hooks/useTheme';
@@ -18,41 +16,6 @@ import { useTheme } from '@/hooks/useTheme';
 const meta = { title: 'Cards/System' } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
-
-function NotificationsPreview() {
-  const theme = useTheme();
-  return (
-    <View className="gap-4">
-      <NotificationCard
-        type="ai-insight"
-        icon={<Sparkles size={theme.iconSize.xl} color={theme.colors.accent.primary} />}
-        iconBg={theme.colors.tint.primary10}
-        title="AI Workout Suggestion"
-        description="Based on your progress, we recommend adding 2 more sets to your bench press."
-        time="2 hours ago"
-        unread={true}
-      />
-      <NotificationCard
-        type="workout-reminder"
-        icon={<Bell size={theme.iconSize.xl} color={theme.colors.status.info} />}
-        iconBg={theme.colors.tint.info10}
-        title="Workout Reminder"
-        description="Don't forget your Push Day workout scheduled for today at 6:00 PM"
-        time="5 hours ago"
-        hasAction={true}
-        onActionPress={fn()}
-      />
-      <NotificationCard
-        type="workout-completed"
-        icon={<Trophy size={theme.iconSize.xl} color={theme.colors.status.warning} />}
-        iconBg={theme.colors.tint.warning10}
-        title="Workout Completed!"
-        description="Great job completing your Leg Day workout. You hit 3 personal records!"
-        time="Yesterday"
-      />
-    </View>
-  );
-}
 
 function SettingsPreview() {
   const theme = useTheme();
@@ -129,10 +92,6 @@ function MoodSelectorPreview() {
   return <MoodSelectorCard value={mood} onChange={setMood} />;
 }
 
-export const NotificationsExample: Story = {
-  render: (_args) => <NotificationsPreview />,
-};
-
 export const SettingsExample: Story = {
   render: (_args) => <SettingsPreview />,
 };
@@ -161,27 +120,6 @@ export const InfoCardExample: Story = {
         message="You've completed 5 workouts this week! Keep it up!"
         size="xs"
         inlineLabel={true}
-      />
-    </View>
-  ),
-};
-
-export const DateTimeSelectorExample: Story = {
-  render: (_args) => (
-    <View style={{ gap: 16 }}>
-      <DateTimeSelectorCard
-        type="date"
-        value={new Date()}
-        onEdit={fn()}
-        label="Workout Date"
-        formattedValue="January 15, 2026"
-      />
-      <DateTimeSelectorCard
-        type="time"
-        value={new Date()}
-        onEdit={fn()}
-        label="Workout Time"
-        formattedValue="6:00 PM"
       />
     </View>
   ),

@@ -1,7 +1,6 @@
 {
   "freeTraining": {
     "workoutName": "Vrije training",
-    "blankWorkout": "Lege workout",
     "title": "Vrije training",
     "titleSession": "Sessie",
     "subtitle": "Stel je workout samen terwijl je traint. Geen sjablonen, alleen voortgang.",
@@ -9,23 +8,11 @@
     "tip": "Tip: Je kunt op elk moment meer oefeningen toevoegen.",
     "startFreeTraining": "Vrije training starten",
     "startFreeTrainingSubtitle": "Stel je workout samen terwijl je traint. Geen sjablonen, alleen voortgang.",
-    "duration": "Duur",
-    "calories": "Calorieën",
-    "volume": "Geschat volume",
-    "inProgress": "In uitvoering",
     "addExercise": {
       "title": "Oefening toevoegen",
       "numberOfSets": "Aantal sets",
       "addToWorkout": "Toevoegen aan workout",
       "menuDescription": "Voeg oefeningen en sets toe aan deze sessie"
-    },
-    "exerciseComplete": {
-      "title": "Oefening voltooid",
-      "subtitle": "Oefening voltooid. Klaar voor meer?",
-      "setsCompleted": "{{count}} sets voltooid",
-      "totalVolume": "Totaal volume",
-      "addNextExercise": "Volgende oefening toevoegen",
-      "finishWorkout": "Workout beëindigen"
     }
   }
 }

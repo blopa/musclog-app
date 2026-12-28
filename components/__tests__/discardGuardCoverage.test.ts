@@ -16,7 +16,6 @@ const GUARDED_FORMS = [
   'components/modals/GenericEditModal.tsx',
   'components/modals/EditPastWorkoutDataModal.tsx',
   'components/modals/CreateEditPlanModal.tsx',
-  'components/modals/RetrospectiveNutritionModal.tsx',
   'components/modals/EditPersonalInfoModal.tsx',
   'components/modals/EditFitnessDetailsModal.tsx',
   'components/modals/AddUserMetricEntryModal.tsx',

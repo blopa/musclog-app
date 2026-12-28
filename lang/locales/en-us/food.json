@@ -99,7 +99,6 @@
       "today": "Today",
       "yesterday": "Yesterday"
     },
-    "calories": "Calories",
     "macros": {
       "protein": "Protein",
       "proteinShort": "P",
@@ -365,7 +364,6 @@
       "200g": "Double portion",
       "250g": "Big portion"
     },
-    "common": {},
     "foodDetails": {
       "addTo": "Add to {{meal}} · {{day}}",
       "editFoodInfo": "Edit food info",

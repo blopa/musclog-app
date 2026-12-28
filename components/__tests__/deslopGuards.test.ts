@@ -379,7 +379,6 @@ const SPARKLES_ALLOWLIST = [
   'components/modals/CreateWorkoutModal.tsx',
   'components/modals/CreateWorkoutOptionsModal.tsx',
   'components/modals/GenerateWorkoutWithAiModal.tsx',
-  'components/modals/NotificationsModal.tsx',
   'components/modals/PastWorkoutBottomMenu.tsx',
   'components/modals/SmartCameraShell.tsx',
   'components/nutrition/FoodQuickActions.tsx',

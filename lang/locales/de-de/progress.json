@@ -48,10 +48,8 @@
       "evening": "Abendliche Entspannung"
     },
     "metabolicSummary": "Stoffwechsel-Zusammenfassung",
-    "currentTdee": "Aktueller Gesamtumsatz",
     "basedOnRecentActivity": "Basierend auf letzter Aktivität & Ernährung",
     "basedOnActivityLevel": "Basierend auf Aktivitätsniveau & Werten",
-    "kcalPerDay": "{{unit}}/Tag",
     "title": "Fortschritt",
     "custom": "Benutzerdefiniert",
     "startDate": "Startdatum",

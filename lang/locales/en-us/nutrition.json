@@ -4,28 +4,18 @@
     "food": {
       "title": "Food"
     },
-    "analyze": "Analyze",
     "calories": "Calories",
     "carbs": "Carbs",
     "confirmAndSave": "Confirm & save",
     "createCustom": "Create custom",
     "createCustomDesc": "Manually add nutrition details",
     "dailyTotals": "Daily totals",
-    "dateLabel": "Date",
-    "emptyDescription": "Please enter a meal description.",
     "entriesCount": "Entries",
-    "example": "Example",
     "fat": "Fat",
     "fiber": "Fiber",
     "foodNotFound": "Food not found",
     "foodNotFoundDescription": "We couldn't find a food with this barcode. Check that it matches the one on the package.",
-    "logPastDay": "Log a past day",
-    "mealDescriptionPlaceholder": "e.g. Oatmeal with banana, 2 eggs, coffee with milk",
-    "processing": "Processing...",
-    "processingFailed": "Could not process the data. Please check the format and try again.",
     "protein": "Protein",
-    "retrospectiveExample": "e.g. Breakfast: oatmeal and banana. Lunch: chicken salad. Dinner: pasta with vegetables.",
-    "retrospectiveInstructions": "Describe what you ate that day in your own words. AI will estimate portions and nutrients.",
     "review": "Review",
     "lookupFailedTitle": "Couldn't look up barcode",
     "lookupFailedDescription": "Check your connection and try again.",
@@ -96,7 +86,6 @@
         }
       }
     },
-    "common": {},
     "createMeal": {
       "estimated": "Estimated",
       "totalNutrition": "Total nutrition"

@@ -1,14 +1,5 @@
 {
   "notifications": {
-    "header": {
-      "title": "Meldingen",
-      "clearAll": "Alles wissen"
-    },
-    "sections": {
-      "today": "Vandaag",
-      "yesterday": "Gisteren",
-      "earlier": "Eerder"
-    },
     "channels": {
       "default": "Standaard",
       "activeWorkout": "Actieve Workout",
@@ -17,28 +8,7 @@
       "workoutReminders": "Trainingsherinneringen",
       "restTimerQuiet": "Rusttimer (zonder geluid)"
     },
-    "startNow": "Nu starten",
     "types": {
-      "aiInsight": {
-        "title": "AI-inzicht",
-        "description": "Op basis van je recente trainingen, probeer vandaag je eiwitinname met 15g te verhogen voor optimaal herstel."
-      },
-      "workoutReminder": {
-        "title": "Workout-herinnering",
-        "description": "Klaar voor {{workoutName}}? Gepland voor {{time}} vandaag."
-      },
-      "workoutCompleted": {
-        "title": "Workout voltooid",
-        "description": "{{workoutName}} voltooid. Je hebt {{calories}} verbrand."
-      },
-      "kudosReceived": {
-        "title": "Kudo's ontvangen",
-        "description": "{{name}} en {{count}} anderen vonden je recente mijlpaal leuk: \"{{milestone}}\""
-      },
-      "weeklyReport": {
-        "title": "Wekelijks rapport staat klaar",
-        "description": "Je voortgangsrapport van vorige week is beschikbaar. Bekijk je statistieken."
-      },
       "activeWorkout": {
         "title": "Workout: {{workoutName}}",
         "body": "{{totalTime}} - {{currentExercise}}",

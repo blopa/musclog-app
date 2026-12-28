@@ -48,10 +48,8 @@
       "evening": "Détente du soir"
     },
     "metabolicSummary": "Résumé métabolique",
-    "currentTdee": "TDEE actuelle",
     "basedOnRecentActivity": "Basé sur l'activité et la nutrition récentes",
     "basedOnActivityLevel": "Basé sur le niveau d'activité et les données",
-    "kcalPerDay": "{{unit}}/jour",
     "title": "Progrès",
     "custom": "Personnalisé",
     "startDate": "Date de début",

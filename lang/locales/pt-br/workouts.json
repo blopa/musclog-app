@@ -129,33 +129,6 @@
       "exerciseDescriptionWithWeight": "{{sets}} séries × {{reps}} repetições @ {{weight}}{{unit}}",
       "exerciseDescriptionLead": "{{sets}} séries × {{reps}} repetições @"
     },
-    "filterWorkouts": {
-      "title": "Filtrar Treinos",
-      "clear": "Limpar",
-      "clearFilters": "Limpar Filtros",
-      "applyFilters": "Aplicar Filtros",
-      "workoutType": "Tipo de Treino",
-      "targetMuscles": "Músculos alvo",
-      "duration": "Duração",
-      "upTo": "Até {{duration}}",
-      "workoutTypes": {
-        "strength": "Força",
-        "strengthDescription": "Pesos, Peso Corporal",
-        "cardio": "Cardio",
-        "cardioDescription": "Corrida, Ciclismo, HIIT",
-        "flexibility": "Flexibilidade",
-        "flexibilityDescription": "Yoga, Alongamento"
-      },
-      "muscleGroups": {
-        "fullBody": "Corpo Inteiro",
-        "chest": "Peito",
-        "back": "Costas",
-        "legs": "Pernas",
-        "shoulders": "Ombros",
-        "arms": "Braços",
-        "core": "Core"
-      }
-    },
     "createWorkoutOptions": {
       "generateWithAi": "Gerar com IA",
       "generateWithAiSubtitle": "Deixe o Musclog criar uma rotina personalizada baseada em seus objetivos e equipamentos.",

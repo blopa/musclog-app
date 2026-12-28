@@ -39,7 +39,6 @@
     "components/modals/FullScreenModal.tsx",
     "components/modals/GenericEditModal.tsx",
     "components/modals/HeightPickerModal.tsx",
-    "components/modals/SelectModal.tsx",
     "components/modals/TimePickerModal.tsx"
   ],
   "shared": [

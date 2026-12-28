@@ -48,10 +48,8 @@
       "evening": "Relajación Nocturna"
     },
     "metabolicSummary": "Resumen Metabólico",
-    "currentTdee": "TDEE Actual",
     "basedOnRecentActivity": "Basado en actividad y nutrición recientes",
     "basedOnActivityLevel": "Basado en nivel de actividad y estadísticas",
-    "kcalPerDay": "{{unit}}/día",
     "title": "Progreso",
     "custom": "Personalizado",
     "startDate": "Fecha de Inicio",

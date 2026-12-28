@@ -4,28 +4,18 @@
     "food": {
       "title": "Essen"
     },
-    "analyze": "Analysieren",
     "calories": "Kalorien",
     "carbs": "Kohlenhydrate",
     "confirmAndSave": "Bestätigen & speichern",
     "createCustom": "Eigene erstellen",
     "createCustomDesc": "Nährwertdetails manuell hinzufügen",
     "dailyTotals": "Tagessummen",
-    "dateLabel": "Datum",
-    "emptyDescription": "Bitte gib eine Beschreibung der Mahlzeit ein.",
     "entriesCount": "Einträge",
-    "example": "Beispiel",
     "fat": "Fett",
     "fiber": "Ballaststoffe",
     "foodNotFound": "Lebensmittel nicht gefunden",
     "foodNotFoundDescription": "Wir konnten zu diesem Barcode kein Lebensmittel finden. Prüfe, ob er mit dem auf der Verpackung übereinstimmt.",
-    "logPastDay": "Einen vergangenen Tag erfassen",
-    "mealDescriptionPlaceholder": "z. B. Haferflocken mit Banane, 2 Eier, Kaffee mit Milch",
-    "processing": "Wird verarbeitet …",
-    "processingFailed": "Die Daten konnten nicht verarbeitet werden. Bitte prüfe das Format und versuche es erneut.",
     "protein": "Protein",
-    "retrospectiveExample": "z. B. Frühstück: Haferflocken und Banane. Mittag: Hähnchensalat. Abendessen: Nudeln mit Gemüse.",
-    "retrospectiveInstructions": "Beschreibe mit deinen eigenen Worten, was du an diesem Tag gegessen hast. Die KI schätzt Portionen und Nährstoffe.",
     "review": "Prüfen",
     "lookupFailedTitle": "Barcode konnte nicht abgerufen werden",
     "lookupFailedDescription": "Prüfe deine Verbindung und versuche es erneut.",
@@ -96,7 +86,6 @@
         }
       }
     },
-    "common": {},
     "createMeal": {
       "estimated": "Geschätzt",
       "totalNutrition": "Gesamte Nährwerte"

@@ -48,10 +48,8 @@
       "evening": "Relax serale"
     },
     "metabolicSummary": "Riepilogo metabolico",
-    "currentTdee": "TDEE attuale",
     "basedOnRecentActivity": "In base all'attività e all'alimentazione recenti",
     "basedOnActivityLevel": "In base al livello di attività e ai dati",
-    "kcalPerDay": "{{unit}}/giorno",
     "title": "Progressi",
     "custom": "Personalizzato",
     "startDate": "Data di inizio",

@@ -913,22 +913,6 @@ export const getParsePastWorkoutsPrompt = async (
   ].join('\n');
 };
 
-export const getRetrospectiveNutritionPrompt = async (
-  targetDate: string,
-  userMessage: string,
-  language: string = DEFAULT_LANG
-): Promise<string> => {
-  const sanitizedUserMessage = wrapUserContent(userMessage);
-
-  return [
-    await getBaseSystemPrompt(language),
-    `The user wants to log nutrition data for ${targetDate}. Break down their natural language description into individual food items.`,
-    'Categorize each item by meal type: 1=Breakfast, 2=Lunch, 3=Dinner, 4=Snack.',
-    'Estimate reasonable portions and nutritional values based on common serving sizes.',
-    sanitizedUserMessage,
-  ].join('\n');
-};
-
 const MACRO_CALORIE_NOTE =
   'Keep in mind the relation between macros and calories: 1g protein ≈ 4 kcal, 1g carbs ≈ 4 kcal, 1g fat ≈ 9 kcal, 1g fiber ≈ 2 kcal. Ensure your kcal estimate is consistent with the macros you return.';
 
@@ -1358,71 +1342,6 @@ export const getParsePastWorkoutsFunctions = ():
           },
         },
         required: ['pastWorkouts'],
-      },
-    },
-  ];
-};
-
-export const getParseRetrospectiveNutritionFunctions = ():
-  FunctionDeclaration[] | OpenAI.Chat.ChatCompletionCreateParams.Function[] => {
-  return [
-    {
-      name: 'parseRetrospectiveNutrition',
-      description: 'Parses a natural language description of meals eaten on a specific day',
-      parameters: {
-        type: 'object',
-        properties: {
-          nutritionEntries: {
-            type: 'array',
-            minItems: 1,
-            items: {
-              type: 'object',
-              properties: {
-                productTitle: {
-                  type: 'string',
-                  description: 'Food item name',
-                },
-                calories: {
-                  type: 'number',
-                },
-                carbs: {
-                  type: 'number',
-                },
-                fat: {
-                  type: 'number',
-                },
-                protein: {
-                  type: 'number',
-                },
-                mealType: {
-                  type: 'number',
-                  description: '1=Breakfast, 2=Lunch, 3=Dinner, 4=Snack, 5=Other',
-                },
-                fiber: {
-                  type: 'number',
-                },
-                sodium: {
-                  type: 'number',
-                },
-                sugar: {
-                  type: 'number',
-                },
-              },
-              required: [
-                'productTitle',
-                'calories',
-                'carbs',
-                'fat',
-                'protein',
-                'mealType',
-                'fiber',
-                'sodium',
-                'sugar',
-              ],
-            },
-          },
-        },
-        required: ['nutritionEntries'],
       },
     },
   ];

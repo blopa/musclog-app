@@ -5,7 +5,6 @@ import { action } from 'storybook/actions';
 
 import { LocalBackupsModal } from '@/components/modals/LocalBackupsModal';
 import { MealPhotoCaptureModal } from '@/components/modals/MealPhotoCaptureModal';
-import { NotificationsModal } from '@/components/modals/NotificationsModal';
 import { NotificationsSettingsModal } from '@/components/modals/NotificationsSettingsModal';
 import { PremiumModal } from '@/components/modals/PremiumModal';
 import SmartCameraModal from '@/components/modals/SmartCameraModal';
@@ -40,9 +39,6 @@ export const MealPhotoCapture: Story = modalStory(
     />
   )
 );
-export const Notifications: Story = modalStory('notifications', (close) => (
-  <NotificationsModal visible onClose={close} onClearAll={action('Clear all notifications')} />
-));
 export const NotificationSettings: Story = modalStory('notification settings', (close) => (
   <NotificationsSettingsModal visible onClose={close} />
 ));
