@@ -1,4 +1,6 @@
-import { existsSync, readFileSync } from 'fs';
+import { readFileSync } from 'fs';
+
+import { composeFoodName } from '@/utils/foodTable/composeFoodName';
 
 import { LOCALES, namesFile, namesTextFromCommitted } from '../generate-cnf-food-names.js';
 import { buildCnfFoodNames } from '../lib/cnfFoodNames.js';
@@ -15,13 +17,7 @@ const food = (code: number, en: string, fr = en, otherEn = '', otherFr = '', gro
 const dataset = (...foods: unknown[][]) => ({ edition: '2026', foods });
 
 describe('committed food names', () => {
-  const generated = Object.keys(LOCALES).filter((language) => existsSync(namesFile(language)));
-
-  it('has at least the two languages Health Canada publishes', () => {
-    expect(generated).toEqual(expect.arrayContaining(['en', 'fr']));
-  });
-
-  it.each(generated)('matches a rebuild byte for byte: %s', (language) => {
+  it.each(Object.keys(LOCALES))('matches a rebuild byte for byte: %s', (language) => {
     expect(namesTextFromCommitted(language) === readFileSync(namesFile(language), 'utf8')).toBe(
       true
     );
@@ -80,14 +76,23 @@ describe('buildCnfFoodNames', () => {
     });
   });
 
-  it('composes a translated name, preferring a translation for that head', () => {
+  it('gives a translated language the parts in use, corrected by hand', () => {
     const data = dataset(food(1, 'Egg, white'), food(2, 'Bread, white'));
-    const translations = { Egg: 'huevo', Bread: 'pan', white: 'blanco', 'Egg|white': 'clara' };
+    const translations = { Egg: 'huevo', Bread: 'pan', white: 'blanco', Unused: 'nada' };
+    const overrides = {
+      segments: { 'Egg|white': 'clara' },
+      foods: { 2: { name: 'pan de molde', also: ['pan'] } },
+    };
 
-    expect(buildCnfFoodNames(data, 'es', { translations }).names).toEqual({
-      1: 'huevo, clara',
-      2: 'pan, blanco',
+    const built = buildCnfFoodNames(data, 'es', { translations, overrides });
+
+    expect(built).toEqual({
+      segments: { Egg: 'huevo', Bread: 'pan', white: 'blanco', 'Egg|white': 'clara' },
+      names: { 2: 'pan de molde' },
+      aliases: { 2: 'pan' },
     });
+    expect(composeFoodName('Egg, white', built.segments)).toBe('huevo, clara');
+    expect(composeFoodName('Bread, white', built.segments)).toBe('pan, blanco');
   });
 
   it('leaves out baby food', () => {
@@ -100,6 +105,12 @@ describe('buildCnfFoodNames', () => {
     const data = dataset(food(1, 'Apple'));
 
     expect(() => buildCnfFoodNames(data, 'es', { translations: {} })).toThrow('Apple');
+    expect(() =>
+      buildCnfFoodNames(data, 'es', {
+        translations: { Apple: 'manzana' },
+        overrides: { words: { manzana: ['poma'] } },
+      })
+    ).toThrow('segments');
     expect(() =>
       buildCnfFoodNames(data, 'en', { overrides: { foods: { 9: { also: ['x'] } } } })
     ).toThrow('9');

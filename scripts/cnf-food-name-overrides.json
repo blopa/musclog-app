@@ -701,7 +701,7 @@
         "also": ["Nudeln", "Spaghetti"]
       },
       "4523": {
-        "also": ["Reis"]
+        "also": ["Reis", "weißer Reis"]
       },
       "4634": {
         "also": ["Hamburger"]
@@ -960,7 +960,7 @@
         "also": ["pasta", "spaghetti"]
       },
       "4523": {
-        "also": ["riso"]
+        "also": ["riso", "riso bianco"]
       },
       "4634": {
         "also": ["hamburger"]
@@ -1075,7 +1075,7 @@
         "also": ["makaron"]
       },
       "4523": {
-        "also": ["ryż"]
+        "also": ["ryż", "biały ryż"]
       },
       "4634": {
         "also": ["hamburger"]
@@ -1199,7 +1199,7 @@
         "also": ["makarna"]
       },
       "4523": {
-        "also": ["pirinç", "pilav"]
+        "also": ["pirinç", "pilav", "beyaz pirinç"]
       },
       "4634": {
         "also": ["hamburger"]

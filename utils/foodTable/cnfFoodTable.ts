@@ -31,7 +31,7 @@ export type FoodTableFood = {
 };
 
 type OpenTable = {
-  indexFor: (language: FoodTableLanguage) => FoodTableIndex | null;
+  indexFor: (language: FoodTableLanguage) => FoodTableIndex;
   foodFor: (code: number) => FoodTableFood;
 };
 
@@ -54,13 +54,11 @@ function toFood(code: number, nutrition: CnfNutrition): FoodTableFood {
 function openFoodTable(): OpenTable {
   const table: FoodTableFile = require('@/data/cnfFoodTable.json');
   const fields = table.nutrients.map(cnfFieldForCode);
-  const indexes = new Map<FoodTableLanguage, FoodTableIndex | null>();
+  const indexes = new Map<FoodTableLanguage, FoodTableIndex>();
   let forms: ReadonlyMap<number, FoodForm> | undefined;
 
   const formsByCode = () => {
-    forms ??= new Map(
-      (cnfFoodNames('en') ?? []).map(({ code, names }) => [code, foodFormOf(names[0])])
-    );
+    forms ??= new Map(cnfFoodNames('en').map(({ code, names }) => [code, foodFormOf(names[0])]));
 
     return forms;
   };
@@ -68,14 +66,11 @@ function openFoodTable(): OpenTable {
   return {
     indexFor: (language) => {
       let index = indexes.get(language);
-      if (index === undefined) {
-        const foods = cnfFoodNames(language);
-        index = foods
-          ? buildFoodTableIndex(
-              foods.map((food) => ({ ...food, form: formsByCode().get(food.code) })),
-              language
-            )
-          : null;
+      if (!index) {
+        index = buildFoodTableIndex(
+          cnfFoodNames(language).map((food) => ({ ...food, form: formsByCode().get(food.code) })),
+          language
+        );
         indexes.set(language, index);
       }
 
@@ -100,11 +95,7 @@ export function findFoodInTable(
 ): FoodTableFood | null {
   opened ??= openFoodTable();
   const { indexFor, foodFor } = opened;
-  const match = (of: FoodTableLanguage, query: string) => {
-    const index = indexFor(of);
-
-    return index ? bestFoodTableMatch(index, query) : null;
-  };
+  const match = (of: FoodTableLanguage, query: string) => bestFoodTableMatch(indexFor(of), query);
 
   const code = pickFoodTableMatch([
     match('en', englishName?.trim() || name),

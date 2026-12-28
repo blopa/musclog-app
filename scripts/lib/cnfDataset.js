@@ -293,23 +293,24 @@ function buildCnfFoodTable(dataset) {
   };
 }
 
-/** JSON with one line per food in each of `keys`, so a regenerated file diffs food by food. */
-function serializeByFoodCode(document, ...keys) {
+/** JSON with one line per entry in each of `keys`, so a regenerated file diffs entry by entry. */
+function serializeOneEntryPerLine(document, ...keys) {
   const rest = Object.entries(document).filter(([key]) => !keys.includes(key));
   const head = JSON.stringify(Object.fromEntries(rest)).slice(0, -1);
   const sections = keys.map((key) => {
     const lines = Object.entries(document[key]).map(
-      ([code, value]) => `${JSON.stringify(code)}:${JSON.stringify(value)}`
+      ([entry, value]) => `${JSON.stringify(entry)}:${JSON.stringify(value)}`
     );
+    const body = lines.length > 0 ? `\n${lines.join(',\n')}\n` : '';
 
-    return `${JSON.stringify(key)}:{\n${lines.join(',\n')}\n}`;
+    return `${JSON.stringify(key)}:{${body}}`;
   });
 
   return `${head},${sections.join(',\n')}}\n`;
 }
 
 function serializeCnfFoodTable(table) {
-  return serializeByFoodCode(table, 'foods');
+  return serializeOneEntryPerLine(table, 'foods');
 }
 
 module.exports = {
@@ -320,7 +321,7 @@ module.exports = {
   buildCnfDataset,
   buildCnfFoodTable,
   parseCsv,
-  serializeByFoodCode,
+  serializeOneEntryPerLine,
   serializeCnfDataset,
   serializeCnfFoodTable,
 };

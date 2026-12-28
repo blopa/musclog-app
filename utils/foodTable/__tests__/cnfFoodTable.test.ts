@@ -54,9 +54,22 @@ describe('findFoodInTable on the bundled table', () => {
     expect(find('olive oil').per100g.kcal).toBeCloseTo(885, -1);
   });
 
-  it('finds a French name when the app is in French', () => {
-    expect(findFoodInTable('riz blanc', undefined, 'fr')?.code).toBe(4523);
+  it('reads another language only when the app is in it', () => {
     expect(findFoodInTable('riz blanc', undefined, 'en')).toBeNull();
+  });
+
+  it.each([
+    ['es', 'arroz blanco'],
+    ['nl', 'witte rijst'],
+    ['pt', 'arroz branco'],
+    ['ru', 'белый рис'],
+    ['de', 'weißer Reis'],
+    ['fr', 'riz blanc'],
+    ['it', 'riso bianco'],
+    ['pl', 'biały ryż'],
+    ['tr', 'beyaz pirinç'],
+  ] as const)('answers white rice in %s', (language, query) => {
+    expect(findFoodInTable(query, undefined, language)?.code).toBe(4523);
   });
 
   it.each([

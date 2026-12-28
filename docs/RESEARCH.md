@@ -990,7 +990,7 @@ To publish a new edition: point `SOURCE` (URL and SHA-256) and `EDITION` in `scr
 
 ### The small copy inside the app, for on-device meal estimates (2026-12-28)
 
-On-device AI only names each food and its grams. Calories, macros, vitamins and minerals come from a trimmed copy of the CNF that ships in the app: `data/cnfFoodTable.json` (numbers, keyed by food code; written by `scripts/generate-cnf-dataset.js`, `--table-only` to rebuild just it) and one names file per language, `data/cnfFoodNames<Xx><Xx>.json` (next subsection). Both are never hand-edited; `scripts/__tests__/cnfFoodTable.test.ts` and `cnfFoodNames.test.ts` compare them with the published dataset. The table holds every food except group 3 (baby food), 5,894 foods with 21 nutrients at 3 significant digits. With the English and French names it is 1.3 MB of JSON, about 330 KB gzipped. They are loaded on first use, by on-device AI only (`ProviderPolicy.usesFoodTable`), and the web build gets `cnf-food-table-stub.js` instead. The full dataset a person can download is separate and unchanged.
+On-device AI only names each food and its grams. Calories, macros, vitamins and minerals come from a trimmed copy of the CNF that ships in the app: `data/cnfFoodTable.json` (numbers, keyed by food code; written by `scripts/generate-cnf-dataset.js`, `--table-only` to rebuild just it) and one names file per language, `data/cnfFoodNames<Xx><Xx>.json` (next subsection). Both are never hand-edited; `scripts/__tests__/cnfFoodTable.test.ts` and `cnfFoodNames.test.ts` compare them with the published dataset. The table holds every food except group 3 (baby food), 5,894 foods with 21 nutrients at 3 significant digits. With the names of all ten languages it is 2.5 MB of JSON, about 700 KB gzipped. They are loaded on first use, one language at a time, by on-device AI only (`ProviderPolicy.usesFoodTable`), and the web build gets `cnf-food-table-stub.js` instead. The full dataset a person can download is separate and unchanged.
 
 **The order for each ingredient**: a food the person already has (a remembered pick, then a name match), then the table, then the AI's own calories and macros with no vitamins. `matchIngredientsToKnownFoods` (`utils/coachMealFoods.ts`) answers it for every path. The table's carbohydrate includes fibre, so a row carries carbs minus fibre, like every AI ingredient without a food id. Folate is the natural folate plus folic acid (432 + 431), because the diet score reads only `folate`; a downloaded CNF food keeps the two apart, so its folate reads lower.
 
@@ -1008,32 +1008,35 @@ The 1.2B model guessing the same nutrients scored 22% on the UK and 36% on the U
 
 - **Tried and dropped**: refusing every entry whose main word was not asked for. It fixes "red wine" (vinegar) and "oatmeal" (a cookie), but quality on held-out names stayed the same (42%, 55%, 56%) and it answered 6 to 16 points fewer foods, because "cheddar", "feta", "salsa" and "popcorn" sit under another main word.
 - **One-word names** went to absurd entries before the foods had other names: oatmeal (a cookie), steak (a pie), hamburger (the bun), red wine (vinegar), bacon (turkey bacon), milk (chocolate milk), rice (Spanish rice). Everyday names in the overrides file fix the ones found, not another matching rule. A food the person has still wins over the table. Vitamins D, E and K stay weak.
-- **Languages**: the search uses the English name the model gives (or the displayed name without one) against the English names, and the displayed name against the app language's names when the app bundles them. The better of the two answers wins. There is no translation request.
+- **Languages**: the search uses the English name the model gives (or the displayed name without one) against the English names, and the displayed name against the app language's names. The better of the two answers wins. There is no translation request.
 
 #### Names per language (2026-12-28)
 
-`scripts/generate-cnf-food-names.js` (`npm run generate-cnf-food-names`, pure half in `scripts/lib/cnfFoodNames.js`) writes the files; `utils/foodTable/cnfFoodNames.ts` is the one reader and decides which languages the app bundles. The other languages' files are generated and committed but not bundled until the maintainer accepts their size.
+`scripts/generate-cnf-food-names.js` (`npm run generate-cnf-food-names`, pure half in `scripts/lib/cnfFoodNames.js`) writes the files; `utils/foodTable/cnfFoodNames.ts` is the one reader, and the app bundles all ten.
 
 - **English and French** are Health Canada's own (the French is Canadian: yogourt, soya, croustilles, so the overrides add the European words as synonyms).
-- **The other languages** are composed from translations of the 3,655 comma-separated parts the English names are made of (`scripts/cnf-food-name-segments/<lang>.json`, machine translated; only a missing part is ever translated again). A part whose meaning depends on the food takes a `head|part` correction: "white" is egg white after "Egg" and a colour elsewhere, and unqualified translations had it wrong.
+- **The other languages** are composed on the phone from translations of the 3,655 comma-separated parts the English names are made of (`scripts/cnf-food-name-segments/<lang>.json`, machine translated; only a missing part is ever translated again). Their files hold those parts, not a name per food, and `utils/foodTable/composeFoodName.js`, shared with the generator, puts them together. A name per food would have cost the eight languages 3.5 MB installed and 750 KB of download instead of 670 KB and 334 KB. A part whose meaning depends on the food takes a `head|part` correction: "white" is egg white after "Egg" and a colour elsewhere, and unqualified translations had it wrong.
 - **Health Canada's "other names" are search tags as much as names**, so most are left out: claims ("fat free", "no fat"), repeats of the name, names shared by more than 4 foods and names that more than 2 other foods are already called. What is left are `aliases`, which answer only when every one of their words was asked for. As ordinary names, short tags took over generic words ("coffee" went to a creamer, "beer" to ginger ale).
 - **Corrections** are in `scripts/cnf-food-name-overrides.json`: `drop`, `words` (synonyms), `segments` and `foods` (`name`, `also`).
 
-Measured 2026-12-28 on the 225 foundation food names, for a food that arrives with no English name. "Right" is calories within 25% (or 25 kcal) of the foundation food. Sizes are what the names add to the compiled app (Hermes bytecode, gzipped for the download).
+Measured 2026-12-28 on the 225 foundation food names, for a food that arrives with no English name. "Right" is calories within 25% (or 25 kcal) of the foundation food. Sizes are what one language's file adds to the compiled app (Hermes bytecode, gzipped for the download).
 
 | Language   | English names only: answered, right | With its names: answered, right | Installed | Download |
 | ---------- | ----------------------------------- | ------------------------------- | --------- | -------- |
-| French     | 3%, 2%                              | 56%, 44%                        | 612 KB    | 121 KB   |
-| Portuguese | 2%, 2%                              | 48%, 36%                        | 493 KB    | 102 KB   |
-| Italian    | 4%, 4%                              | 48%, 35%                        | 335 KB    | 95 KB    |
-| Turkish    | 1%, 1%                              | 41%, 30%                        | 554 KB    | 102 KB   |
-| Spanish    | 7%, 4%                              | 38%, 29%                        | 450 KB    | 101 KB   |
-| Polish     | 1%, 1%                              | 36%, 27%                        | 563 KB    | 107 KB   |
-| Russian    | 0%, 0%                              | 35%, 26%                        | 617 KB    | 106 KB   |
-| Dutch      | 3%, 2%                              | 33%, 24%                        | 308 KB    | 93 KB    |
-| German     | 3%, 2%                              | 27%, 20%                        | 461 KB    | 101 KB   |
+| French     | 3%, 2%                              | 56%, 44%                        | 588 KB    | 103 KB   |
+| Portuguese | 2%, 2%                              | 48%, 36%                        | 112 KB    | 69 KB    |
+| Italian    | 4%, 4%                              | 48%, 35%                        | 96 KB     | 68 KB    |
+| Turkish    | 1%, 1%                              | 41%, 30%                        | 125 KB    | 69 KB    |
+| Spanish    | 7%, 4%                              | 38%, 29%                        | 108 KB    | 69 KB    |
+| Polish     | 1%, 1%                              | 36%, 27%                        | 124 KB    | 72 KB    |
+| Russian    | 0%, 0%                              | 35%, 26%                        | 146 KB    | 73 KB    |
+| Dutch      | 3%, 2%                              | 33%, 24%                        | 92 KB     | 67 KB    |
+| German     | 3%, 2%                              | 27%, 20%                        | 109 KB    | 71 KB    |
 
-The matcher compares whole words and only removes English plurals, so an inflected form misses unless a name or an override has it. Storing only the translated parts and composing names on the phone would cost 60 to 110 KB installed and 36 to 42 KB download per language; it is not built.
+The eight translated languages together are 670 KB and 334 KB, less than their sum, because the English parts they are keyed by are stored once. All the names, French and the English other names included, add 1.24 MB installed and 444 KB of download to the app.
+
+The matcher compares whole words and only removes English plurals, so an inflected form misses unless a name or an override has it. An answer that is not right puts wrong numbers where the AI's own guess would have been.
+
 **Gaps on foods the person already has.** After an on-device meal is logged, vitamins and minerals such a food lacks are filled from its table match (`EstimatedNutrientsService.fillGapsFromFoodTable`). A stated value, zero included, is never replaced, and saturated fat and sugar are left alone. Foods typed by hand are filled the same way (the maintainer's choice, 2026-12-28): the hand-entry form saves a blank field as absent, so what the person typed, zero included, stays. Foods counted per serving and CNF foods are not touched. Because this writes to the person's food, the table entry must also have similar calories (within 25% or 25 kcal, `foodTable.sameFoodCalories`): without that, raw rice took the vitamins of cooked rice. A built-in USDA food is looked up by its description, because the numbers follow it and the name can be another food ("Pine Nuts" is described as walnuts, "Clam Juice" as prune juice). 110 of the 225 built-in foods find an entry this way.
 
 **Credit**: a line under the food list of the meal review whenever a row uses the table (`foodSearch.credit.cnfTable`), and Settings → Third-party notices, which says the built-in copy is rounded.

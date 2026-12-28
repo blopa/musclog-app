@@ -10,26 +10,29 @@
  *   npm run generate-cnf-food-names -- fr de
  *
  * English and French come from the published dataset (`public/data/cnf/`), so no download is needed.
- * The other languages are composed from `scripts/cnf-food-name-segments/<lang>.json`, a translation
- * of every English descriptor. A descriptor missing there (a new CNF edition) is machine translated
- * and saved; an existing translation is never replaced.
+ * The other languages come from `scripts/cnf-food-name-segments/<lang>.json`, a translation of every
+ * English descriptor. A descriptor missing there (a new CNF edition) is machine translated and saved;
+ * an existing translation is never replaced.
  *
- * A file holds `names` (full descriptions) and `aliases` (other names, matched only whole).
+ * A file holds `names` (full descriptions) and `aliases` (other names, matched only whole). A
+ * translated language's file holds `segments` instead of the names, which the app composes from the
+ * English ones (`utils/foodTable/composeFoodName.js`).
+ *
  * Hand corrections live in `scripts/cnf-food-name-overrides.json`, per language:
  *   drop      other names of Health Canada's to leave out (en, fr)
- *   words     a word and what else it is called; every name holding it gets one more name
+ *   words     a word and what else it is called; every name holding it gets one more name (en, fr)
  *   segments  a better translation of a descriptor (translated languages); `"Egg|white"` applies to the
  *             foods whose first descriptor is `Egg` only
  *   foods     `{ code: { name?, also? } }` to replace a food's name or add aliases to it
  *
- * Never hand-edit the generated files: add an override and run this again. Which languages the app
- * bundles is decided in `utils/foodTable/cnfFoodNames.ts`.
+ * Never hand-edit the generated files: add an override and run this again. The app reads them
+ * through `utils/foodTable/cnfFoodNames.ts`.
  */
 
 const fs = require('fs');
 const path = require('path');
 
-const { serializeByFoodCode } = require('./lib/cnfDataset');
+const { serializeOneEntryPerLine } = require('./lib/cnfDataset');
 const { PUBLISHED_COLUMNS, buildCnfFoodNames, descriptorsOf } = require('./lib/cnfFoodNames');
 const { LOCALE_SUFFIXES, translateEntries, writeJson } = require('./lib/machineTranslate');
 
@@ -63,12 +66,11 @@ function publishedDataset() {
 
 function namesText(dataset, language, translations) {
   const overrides = readJson(OVERRIDES_FILE)[language];
-  const { names, aliases } = buildCnfFoodNames(dataset, language, { overrides, translations });
+  const built = buildCnfFoodNames(dataset, language, { overrides, translations });
 
-  return serializeByFoodCode(
-    { edition: dataset.edition, language: LOCALES[language], names, aliases },
-    'names',
-    'aliases'
+  return serializeOneEntryPerLine(
+    { edition: dataset.edition, language: LOCALES[language], ...built },
+    ...Object.keys(built)
   );
 }
 

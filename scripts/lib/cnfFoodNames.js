@@ -2,11 +2,13 @@
  * Pure half of `scripts/generate-cnf-food-names.js`: the names a food of the bundled Canadian
  * Nutrient File table answers to, per language. Nothing here reads a file or the network.
  *
- * English and French names are Health Canada's. Every other language is composed from translations
- * of the English descriptors, the comma-separated parts a CNF name is made of. Health Canada's
- * "alternate descriptions" are search tags as much as names, so most of them are filtered out.
+ * English and French names are Health Canada's. Every other language is a translation of each
+ * English descriptor, the comma-separated parts a CNF name is made of, which the app composes names
+ * from. Health Canada's "alternate descriptions" are search tags as much as names, so most of them
+ * are filtered out.
  */
 
+const { splitDescriptors } = require('../../utils/foodTable/composeFoodName');
 const { BABY_FOOD_GROUP } = require('./cnfDataset');
 
 const PUBLISHED_COLUMNS = { en: { name: 1, others: 3 }, fr: { name: 2, others: 4 } };
@@ -34,26 +36,6 @@ function plainWords(text) {
 }
 
 const plainName = (text) => plainWords(text).join(' ');
-
-function splitDescriptors(name) {
-  const parts = [''];
-  let depth = 0;
-  for (const char of name) {
-    if (char === '(') {
-      depth += 1;
-    } else if (char === ')') {
-      depth = Math.max(0, depth - 1);
-    }
-
-    if (char === ',' && depth === 0) {
-      parts.push('');
-    } else {
-      parts[parts.length - 1] += char;
-    }
-  }
-
-  return parts.map((part) => part.trim()).filter(Boolean);
-}
 
 function tableFoods(dataset) {
   return dataset.foods.filter((row) => row[5] !== BABY_FOOD_GROUP);
@@ -145,18 +127,6 @@ function withSynonyms(names, synonyms = {}) {
   return [...names, ...added];
 }
 
-// A descriptor keyed `head|descriptor` wins for the foods of that head: "white" is egg white after
-// "Egg" and a colour everywhere else.
-function translatedName(englishName, translations) {
-  const descriptors = splitDescriptors(englishName);
-
-  return descriptors
-    .map(
-      (descriptor) => translations[`${descriptors[0]}|${descriptor}`] ?? translations[descriptor]
-    )
-    .join(', ');
-}
-
 function assertKnownFoods(overrides, codes, language) {
   const unknown = Object.keys(overrides.foods ?? {}).filter((code) => !codes.has(code));
   if (unknown.length > 0) {
@@ -164,46 +134,61 @@ function assertKnownFoods(overrides, codes, language) {
   }
 }
 
+function translatedSegments(dataset, language, overrides, translations) {
+  if (overrides.words) {
+    throw new Error(`${language} is composed from translations: use "segments", not "words"`);
+  }
+
+  const descriptors = [...descriptorsOf(dataset).keys()];
+  const missing = descriptors.filter((key) => !translations?.[key]);
+  if (missing.length > 0) {
+    throw new Error(`${language} lacks ${missing.length} descriptor(s), e.g. "${missing[0]}"`);
+  }
+
+  return {
+    ...Object.fromEntries(descriptors.map((key) => [key, translations[key]])),
+    ...overrides.segments,
+  };
+}
+
 const oneOrMany = (list) => (list.length === 1 ? list[0] : list);
+
+const namesFor = (list, synonyms) => [...new Set(withSynonyms(list, synonyms))];
 
 /**
  * One language's `names` (a full description each, matched like any other) and `aliases` (another
  * name for the food, matched only when all of its words were asked for), both keyed by food code.
- * `translations` maps every English descriptor to that language and is only read for the languages
- * Health Canada does not publish.
+ * A language Health Canada does not publish also gets `segments`, from `translations` of every
+ * English descriptor, and its `names` hold only the replaced ones.
  */
 function buildCnfFoodNames(dataset, language, { overrides = {}, translations } = {}) {
   const foods = tableFoods(dataset);
   assertKnownFoods(overrides, new Set(foods.map((row) => String(row[0]))), language);
 
   const column = PUBLISHED_COLUMNS[language];
+  const segments = column
+    ? undefined
+    : translatedSegments(dataset, language, overrides, translations);
   const others = column ? otherNames(foods, language, overrides.drop) : [];
-  if (!column) {
-    const missing = [...descriptorsOf(dataset).keys()].filter((key) => !translations?.[key]);
-    if (missing.length > 0) {
-      throw new Error(`${language} lacks ${missing.length} descriptor(s), e.g. "${missing[0]}"`);
-    }
-  }
-
-  const merged = column ? undefined : { ...translations, ...overrides.segments };
 
   const names = {};
   const aliases = {};
   for (const [index, row] of foods.entries()) {
     const code = String(row[0]);
     const { name, also = [] } = overrides.foods?.[code] ?? {};
-    const primary =
-      name ?? (column ? row[column.name] : translatedName(row[PUBLISHED_COLUMNS.en.name], merged));
-    const full = [...new Set(withSynonyms([primary], overrides.words))];
-    const other = [...new Set(withSynonyms([...(others[index] ?? []), ...also], overrides.words))];
+    const primary = name ?? (column && row[column.name]);
+    const other = namesFor([...(others[index] ?? []), ...also], overrides.words);
 
-    names[code] = oneOrMany(full);
+    if (primary) {
+      names[code] = oneOrMany(namesFor([primary], overrides.words));
+    }
+
     if (other.length > 0) {
       aliases[code] = oneOrMany(other);
     }
   }
 
-  return { names, aliases };
+  return segments ? { segments, names, aliases } : { names, aliases };
 }
 
 module.exports = {
@@ -211,7 +196,6 @@ module.exports = {
   buildCnfFoodNames,
   descriptorsOf,
   otherNames,
-  splitDescriptors,
   tableFoods,
   withSynonyms,
 };

@@ -63,6 +63,7 @@ describe('bundled food table on web', () => {
     '@/data/cnfFoodTable.json',
     '../../data/cnfFoodNamesEnUs.json',
     '@/data/cnfFoodNamesFrFr.json',
+    '@/data/cnfFoodNamesRuRu.json',
   ];
 
   it('empties the table and its names on web', () => {
