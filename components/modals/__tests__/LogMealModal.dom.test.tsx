@@ -150,6 +150,39 @@ describe('LogMealModal', () => {
     expect(screen.getAllByText('foodSearch.credit.cnfTable')).toHaveLength(1);
   });
 
+  it('names the food table entry behind a row in place of the estimate label', () => {
+    renderModal([
+      { ...milk, tableFoodCode: 61 },
+      { ...milk, name: 'Rice' },
+    ]);
+
+    expect(
+      within(screen.getByTestId('meal-review-edit-0')).getByText(
+        '80 kcal · Milk, fluid, partly skimmed, 2% M.F.'
+      )
+    ).toBeTruthy();
+    expect(
+      within(screen.getByTestId('meal-review-edit-1')).getByText(
+        '80 kcal · food.estimateReview.estimate'
+      )
+    ).toBeTruthy();
+  });
+
+  it('names no food table entry on a row with a stored food', async () => {
+    renderModal([{ ...rice, tableFoodCode: 4501 }]);
+
+    await screen.findAllByText('Arborio Rice');
+    expect(screen.queryByText(/Grains, wheat flour/)).toBeNull();
+  });
+
+  it('tells the row details which food table entry the row came from', () => {
+    renderModal([{ ...milk, tableFoodCode: 61 }]);
+
+    fireEvent.click(screen.getByTestId('meal-review-edit-0'));
+
+    expect(screen.getByText('table:Milk, fluid, partly skimmed, 2% M.F.')).toBeTruthy();
+  });
+
   it('gives no food table credit for ordinary rows or a row with a stored food', async () => {
     renderModal([milk, { ...rice, tableFoodCode: 4501 }]);
 

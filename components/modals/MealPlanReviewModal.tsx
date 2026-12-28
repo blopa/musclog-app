@@ -51,8 +51,9 @@ function MealFoods({ meal, edit, onEdit, disabled }: MealReviewProps) {
         <IngredientReviewList
           disabled={disabled}
           items={toItems(
-            items.map(({ food, name, source }) => ({
+            items.map(({ food, name, source, tableName }) => ({
               name,
+              tableName,
               grams: food.grams,
               kcal: food.kcal,
               source,

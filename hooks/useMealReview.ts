@@ -71,8 +71,9 @@ export function useMealReview({
   const hasDishCards = review.dishes.length > 1;
   const portionGrams = edit.portionGrams ?? totalGrams;
 
-  const rows = items.map(({ name, source, food }) => ({
+  const rows = items.map(({ name, source, tableName, food }) => ({
     name,
+    tableName,
     kcal: food.kcal,
     protein: food.protein,
     carbs: storedMealCarbs(food),

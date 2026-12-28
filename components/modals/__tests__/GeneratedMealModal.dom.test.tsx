@@ -36,8 +36,10 @@ jest.mock('@/hooks/useSettings', () => ({
   useSettings: () => ({ intuitiveEatingMode: false }),
 }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
-const mockT = (key: string) => key;
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: mockT }) }));
+const mockT = (key: string, values?: { first: string; second: string }) =>
+  key === 'common.joinDot' && values ? `${values.first} · ${values.second}` : key;
+const mockI18n = { resolvedLanguage: 'en-US', language: 'en-US' };
+jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: mockT, i18n: mockI18n }) }));
 jest.mock('@/lang/lang', () => ({ __esModule: true, default: { t: (key: string) => key } }));
 jest.mock('@/components/ai/AiOutputNotice', () => ({ AiOutputNotice: () => null }));
 jest.mock('@/components/LoggyPose', () => ({ LoggyPose: () => null }));
@@ -243,6 +245,7 @@ describe('GeneratedMealModal', () => {
     );
 
     expect(screen.getAllByText('foodSearch.credit.cnfTable')).toHaveLength(1);
+    expect(screen.getByText(/· Grains, wheat flour, white, all purpose, bleached$/)).toBeTruthy();
   });
 
   it('gives no food table credit for ordinary rows or a row with a stored food', () => {

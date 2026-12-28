@@ -58,6 +58,7 @@ export function MealRowEditorModal({
       onRemove={onRemove}
       onReplace={replaceWithFood}
       onReplaceMeal={target.canReplaceWithMeal ? replaceWithMeal : undefined}
+      tableName={target.tableName}
       gramsRange={GRAMS_RANGE}
       maxNameLength={FOOD_NAME_MAX}
       mealType={mealType}

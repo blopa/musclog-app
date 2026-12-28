@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import type Food from '@/database/models/Food';
 import type { MealType } from '@/database/models/NutritionLog';
@@ -7,6 +8,8 @@ import { type StoredFoodSummary, useStoredFoods } from '@/hooks/useStoredFoods';
 import { type MealPick, pickedRow } from '@/services/pickedRow';
 import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
 import { type FoodAmountValue, sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
+import { cnfFoodName, foodTableLanguage } from '@/utils/foodTable/cnfFoodNames';
+import { tableFoodCodeOf } from '@/utils/foodTable/hasFoodTableRows';
 import type { IngredientDraft } from '@/utils/ingredientDraft';
 import {
   groupDishes,
@@ -38,6 +41,7 @@ export type MealReviewItem = {
   food: TrackMealIngredient;
   name: string;
   source: MealReviewFoodSource | null;
+  tableName?: string;
   record?: Food;
 };
 
@@ -78,6 +82,7 @@ type MealRowTarget = {
   grams: number;
   name: string;
   source: MealReviewFoodSource | null;
+  tableName?: string;
   query: string;
   canReplaceWithMeal: boolean;
 };
@@ -102,6 +107,8 @@ export function useMealReviewFoods({
   mealType,
 }: MealReviewFoodsOptions) {
   const runPick = useGuardedPick();
+  const { i18n } = useTranslation();
+  const language = foodTableLanguage(i18n.resolvedLanguage ?? i18n.language);
   const stored = edit.ingredients ?? ingredients ?? NO_FOODS;
   const isCleared = edit.portionGrams === 0;
   const rows = useMemo(
@@ -125,15 +132,17 @@ export function useMealReviewFoods({
     () =>
       foods.map((food) => {
         const storedSummary = storedFood(food);
+        const tableCode = tableFoodCodeOf(food);
 
         return {
           food,
           name: storedSummary?.name ?? food.name,
           source: sourceOf(food, storedSummary),
+          tableName: tableCode === undefined ? undefined : cnfFoodName(tableCode, language),
           record: storedSummary?.food,
         };
       }),
-    [foods, storedFood]
+    [foods, storedFood, language]
   );
 
   const changingDish = changing ? wholeDishAt(foods, changing) : undefined;
@@ -205,7 +214,7 @@ export function useMealReviewFoods({
 
   const startEdit = useCallback(
     (position: number) => {
-      const { name, source } = items[position];
+      const { name, source, tableName } = items[position];
       const dish = wholeDishAt(rows, [position]);
       setEditing({
         position,
@@ -213,6 +222,7 @@ export function useMealReviewFoods({
         grams: foods[position].grams,
         name,
         source,
+        tableName,
         query: dish?.tag?.name ?? rows[position].name,
         canReplaceWithMeal: dish !== undefined,
       });

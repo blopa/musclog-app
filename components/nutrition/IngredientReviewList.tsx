@@ -43,7 +43,7 @@ export function IngredientReviewList({
         const text = (
           <View className="min-w-0 flex-1 gap-1">
             <Text className="text-sm font-medium text-text-primary">{item.name}</Text>
-            <View className="flex-row flex-wrap items-center gap-x-2 gap-y-1">
+            <View className="flex-row flex-wrap items-start gap-x-2 gap-y-1">
               <Text className="text-xs tabular-nums text-text-secondary">{item.amount}</Text>
               {item.details}
             </View>

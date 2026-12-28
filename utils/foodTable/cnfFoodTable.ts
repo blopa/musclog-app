@@ -6,9 +6,8 @@ import {
   cnfNutritionFromValues,
 } from '@/utils/cnf/cnfNutrients';
 import type { CnfNutrition } from '@/utils/cnf/cnfTypes';
-import { nutritionRules } from '@/utils/rules/nutrition';
 
-import { cnfFoodNames } from './cnfFoodNames';
+import { cnfFoodNames, foodTableLanguage } from './cnfFoodNames';
 import {
   bestFoodTableMatch,
   buildFoodTableIndex,
@@ -80,18 +79,12 @@ function openFoodTable(): OpenTable {
   };
 }
 
-function appLanguage(): FoodTableLanguage {
-  const [language] = (i18n.resolvedLanguage ?? i18n.language ?? '').split('-');
-
-  return language in nutritionRules.foodTable.words ? (language as FoodTableLanguage) : 'en';
-}
-
 let opened: OpenTable | undefined;
 
 export function findFoodInTable(
   name: string,
   englishName?: string,
-  language: FoodTableLanguage = appLanguage()
+  language: FoodTableLanguage = foodTableLanguage(i18n.resolvedLanguage ?? i18n.language)
 ): FoodTableFood | null {
   opened ??= openFoodTable();
   const { indexFor, foodFor } = opened;

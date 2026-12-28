@@ -41,6 +41,7 @@ jest.mock('@/components/modals/DraftIngredientDetailsModal', () => ({
   DraftIngredientDetailsModal: (props: {
     initial: { name: string; grams: number; sourceLabel: string };
     searchQuery?: string;
+    tableName?: string;
     onApply: (draft: unknown) => void;
     onClose: () => void;
     onRemove?: () => void;
@@ -52,6 +53,7 @@ jest.mock('@/components/modals/DraftIngredientDetailsModal', () => ({
         details:{props.initial.name}|{props.initial.grams}|{props.initial.sourceLabel}
       </span>
       <span>query:{props.searchQuery}</span>
+      <span>table:{props.tableName}</span>
       <button onClick={() => props.onApply({ ...props.initial })}>apply-same</button>
       <button onClick={() => props.onApply({ ...props.initial, grams: props.initial.grams + 10 })}>
         apply-more

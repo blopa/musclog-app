@@ -102,6 +102,7 @@ type Props<Origin> = {
   maxNameLength: number;
   mealType?: MealType;
   searchQuery?: string;
+  tableName?: string;
   getLocalFoodId?: (origin: Origin) => string | undefined;
 };
 
@@ -116,6 +117,7 @@ export function DraftIngredientDetailsModal<Origin>({
   maxNameLength,
   mealType,
   searchQuery,
+  tableName,
   getLocalFoodId,
   wording = 'ingredient',
 }: Props<Origin>) {
@@ -133,6 +135,7 @@ export function DraftIngredientDetailsModal<Origin>({
   const [editing, setEditing] = useState(false);
   const [searching, setSearching] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [replaced, setReplaced] = useState(false);
   const [confirmingRemove, setConfirmingRemove] = useSubModalVisibility(true);
   const nested = useCloseAfterNestedModals(() => onRemove?.());
   const active = useRef(true);
@@ -167,6 +170,7 @@ export function DraftIngredientDetailsModal<Origin>({
       const result = await resolve();
       if (result && active.current) {
         setDraft({ ...result, volume: undefined });
+        setReplaced(true);
       }
     } finally {
       pending.current = false;
@@ -237,13 +241,18 @@ export function DraftIngredientDetailsModal<Origin>({
             {t('food.estimateReview.invalidAmount')}
           </Text>
         ) : null}
-        <TextButton
-          label={t('food.estimateReview.replaceIngredient')}
-          icon={Repeat}
-          align="center"
-          disabled={busy || !validAmount}
-          onPress={() => setSearching(true)}
-        />
+        <View className="gap-1">
+          {tableName && !replaced ? (
+            <Text className="text-center text-xs text-text-secondary">{tableName}</Text>
+          ) : null}
+          <TextButton
+            label={t('food.estimateReview.replaceIngredient')}
+            icon={Repeat}
+            align="center"
+            disabled={busy || !validAmount}
+            onPress={() => setSearching(true)}
+          />
+        </View>
         {!onRemove ? <Text className="text-xs text-text-secondary">{t(copy.lastKey)}</Text> : null}
       </View>
     </View>
