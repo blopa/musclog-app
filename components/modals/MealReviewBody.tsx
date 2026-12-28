@@ -5,6 +5,7 @@ import { View } from 'react-native';
 
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { FoodNutritionSectionCard } from '@/components/cards/FoodNutritionSectionCard';
+import { FoodSourceCredit } from '@/components/FoodSourceCredit';
 import { DiaryLogFields } from '@/components/nutrition/DiaryLogFields';
 import { FoodAmountInput } from '@/components/nutrition/FoodAmountInput';
 import { TextButton } from '@/components/theme/TextButton';
@@ -115,22 +116,25 @@ export function MealReviewBody({
           />
         ) : null}
 
-        {hasDishCards ? (
-          <MealReviewDishList
-            dishes={dishCards(review)}
-            disabled={isBusy}
-            onChange={review.startChange}
-            onEdit={review.startEdit}
-            onGrams={review.setGrams}
-          />
-        ) : (
-          <MealReviewFoodList
-            foods={rows}
-            disabled={isBusy}
-            onEdit={review.startEdit}
-            showTitle={!single}
-          />
-        )}
+        <View>
+          {hasDishCards ? (
+            <MealReviewDishList
+              dishes={dishCards(review)}
+              disabled={isBusy}
+              onChange={review.startChange}
+              onEdit={review.startEdit}
+              onGrams={review.setGrams}
+            />
+          ) : (
+            <MealReviewFoodList
+              foods={rows}
+              disabled={isBusy}
+              onEdit={review.startEdit}
+              showTitle={!single}
+            />
+          )}
+          {review.hasFoodTableRows ? <FoodSourceCredit source="cnfTable" /> : null}
+        </View>
 
         <DiaryLogFields
           amount={

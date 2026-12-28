@@ -42,7 +42,8 @@
       "eaten": "Yenilen",
       "deficit": "Açık",
       "surplus": "Fazla",
-      "even": "Dengede"
+      "even": "Dengede",
+      "burnedHint": "Bu nasıl tahmin ediliyor"
     },
     "heatmaps": {
       "lastWeeks_one": "Son hafta",

@@ -126,8 +126,8 @@
             "description": "Simple grouped lists instead of stacks of cards, with Settings split into seven clearer groups."
           },
           "widgets": {
-            "label": "Widgets on iOS and Android",
-            "description": "Nutrition Progress and Smart Camera now work on iOS too. On Android, remove your old Musclog widgets and add them again from the widget picker."
+            "label": "Home screen widgets",
+            "description": "Nutrition Progress and Smart Camera are home screen widgets. If a Musclog widget from before stopped working, remove it and add it again from the widget picker."
           },
           "lock": {
             "label": "Lock parts of the app",
@@ -578,6 +578,34 @@
         "foodQuickActions": {
           "title": "Customize your food shortcuts",
           "description": "Choose your three Food screen buttons in Settings → Appearance and home → Food diary. Pick any method from More options, and arrange the buttons in the order you prefer."
+        }
+      },
+      "v2_23_11": {
+        "dietBalance": {
+          "title": "Meet your diet balance",
+          "description": "A score out of 100 for what you ate over the last 7 completed days. You will find it on the Progress screen.",
+          "items": {
+            "score": {
+              "label": "Six things, one score",
+              "description": "Fiber, vitamins and minerals, saturated fat, sodium, total sugar and protein."
+            },
+            "opportunity": {
+              "label": "Your biggest opportunity",
+              "description": "See which one would lift your score the most."
+            },
+            "missing": {
+              "label": "Missing is not zero",
+              "description": "If your foods do not list a nutrient, it shows as not tracked and does not count against you."
+            },
+            "private": {
+              "label": "Worked out on your phone",
+              "description": "No AI is involved. You can hide the card in Settings, under Tracking preferences."
+            }
+          },
+          "action": {
+            "label": "See my diet balance",
+            "description": "A score needs at least 4 fully logged days."
+          }
         }
       },
       "v2_22_18": {

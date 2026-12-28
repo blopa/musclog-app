@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 
 import { ChipScroller } from '@/components/ChipScroller';
-import { Chip } from '@/components/theme/Chip';
+import { Chip, type ChipIdleStyle } from '@/components/theme/Chip';
 import { useTheme } from '@/hooks/useTheme';
 
 type ChipRowOption<Id extends string> = {
@@ -18,8 +18,7 @@ type ScrollableChipRowProps<Id extends string> = {
   inset?: 'base' | 'xl';
   verticalPadding?: number;
   withCheckmark?: boolean;
-  platedInactiveOutline?: boolean;
-  inactiveOnCard?: boolean;
+  idleStyle?: ChipIdleStyle;
   role?: 'radio';
 };
 
@@ -32,8 +31,7 @@ export function ScrollableChipRow<Id extends string = string>({
   inset,
   verticalPadding,
   withCheckmark,
-  platedInactiveOutline,
-  inactiveOnCard,
+  idleStyle,
   role,
 }: ScrollableChipRowProps<Id>) {
   const theme = useTheme();
@@ -55,8 +53,7 @@ export function ScrollableChipRow<Id extends string = string>({
           selected={activeTab === tab.id}
           onPress={() => onTabChange(tab.id)}
           checkmark={withCheckmark}
-          outlinedIdle={platedInactiveOutline}
-          idleOnCard={inactiveOnCard}
+          idleStyle={idleStyle}
           testID={`chip-row-${tab.label}`}
         />
       ))}

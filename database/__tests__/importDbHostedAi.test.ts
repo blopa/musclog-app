@@ -48,7 +48,7 @@ jest.mock('@/database/services/MuscleService', () => ({
   },
 }));
 jest.mock('@/database/services/SettingsService', () => ({
-  SettingsService: { setUseMusclogFreeTier: jest.fn(async () => {}) },
+  SettingsService: { set: jest.fn(async () => {}) },
 }));
 jest.mock('@/utils/app', () => ({ reloadApp: jest.fn(async () => {}) }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));

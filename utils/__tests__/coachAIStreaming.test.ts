@@ -40,7 +40,7 @@ jest.mock('../prompts', () => ({
   getNutritionInsightsPrompt: jest.fn().mockResolvedValue('SYSTEM'),
   getChatMessagePromptContent: jest.fn().mockResolvedValue({ text: 'SYSTEM', sources: [] }),
 }));
-jest.mock('../coachReviewPrompts', () => ({
+jest.mock('@/services/coachReviewPrompts', () => ({
   getDiaryCritiquePrompt: jest.fn().mockResolvedValue({ prompt: 'SYSTEM', sources: [] }),
 }));
 jest.mock('../aiReviewPrompts', () => ({

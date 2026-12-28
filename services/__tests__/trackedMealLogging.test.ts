@@ -14,6 +14,10 @@ const mockRemember = jest.fn();
 jest.mock('@/database/services/FoodAliasService', () => ({
   FoodAliasService: { remember: (...args: unknown[]) => mockRemember(...args) },
 }));
+const mockEstimateLater = jest.fn();
+jest.mock('@/services/nutrientFollowUp', () => ({
+  estimateNutrientsLater: (...args: unknown[]) => mockEstimateLater(...args),
+}));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 jest.mock('expo-crypto', () => ({ randomUUID: () => 'group-1' }));
 
@@ -41,7 +45,10 @@ const rice = {
 };
 
 describe('logTrackedMeal', () => {
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockLogTrackedEntries.mockResolvedValue([{ id: 'log-1', foodId: 'food-1' }]);
+  });
 
   it('logs a meal of several foods as one group that keeps their ids and fiber', async () => {
     const { usedImage } = await logTrackedMeal({
@@ -55,6 +62,7 @@ describe('logTrackedMeal', () => {
     });
 
     expect(mockLogTrackedEntries).toHaveBeenCalledTimes(1);
+    expect(mockEstimateLater).toHaveBeenCalledWith([{ foodId: 'food-1', logId: 'log-1' }]);
     const [loggedDate, entries] = mockLogTrackedEntries.mock.calls[0];
     const [{ groups, mealType, consumedTime: loggedTime }] = entries;
     expect(groups).toEqual([
@@ -113,6 +121,25 @@ describe('logTrackedMeal', () => {
     expect(usedImage).toBe(false);
   });
 
+  it('logs the extra nutrients of an estimate, never over those of a stored food', async () => {
+    const microsPer100g = { sodium: 0.4 };
+    await logTrackedMeal({
+      ingredients: [
+        { ...chicken, microsPer100g },
+        { ...rice, microsPer100g },
+      ],
+      changedRows: undefined,
+      date,
+      mealType: 'lunch',
+      mealName: 'Chicken and rice',
+    });
+
+    const [, [{ groups }]] = mockLogTrackedEntries.mock.calls[0];
+    const [loggedChicken, loggedRice] = groups[0].foods;
+    expect(loggedChicken.microsPer100g).toEqual(microsPer100g);
+    expect(loggedRice).not.toHaveProperty('microsPer100g');
+  });
+
   it('keeps the photo on a single estimated food', async () => {
     const { usedImage } = await logTrackedMeal({
       ingredients: [chicken],
@@ -135,7 +162,10 @@ describe('logTrackedMeal', () => {
 });
 
 describe('logTrackedMeal by dish', () => {
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockLogTrackedEntries.mockResolvedValue([{ id: 'log-1', foodId: 'food-1' }]);
+  });
 
   const pasta = {
     name: 'Pasta bowl',
@@ -292,7 +322,10 @@ describe('logTrackedMeal by dish', () => {
 });
 
 describe('logTrackedMeals', () => {
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockLogTrackedEntries.mockResolvedValue([{ id: 'log-1', foodId: 'food-1' }]);
+  });
 
   it('logs every meal in one call, at its own grams, meal type and time, grouped like one meal', async () => {
     const breakfastTime = new Date(2026, 10, 25, 8, 0);
@@ -343,7 +376,10 @@ describe('logTrackedMeals', () => {
 });
 
 describe('remembering the foods picked in a review', () => {
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockLogTrackedEntries.mockResolvedValue([{ id: 'log-1', foodId: 'food-1' }]);
+  });
 
   const picked = { ingredients: [chicken, rice], changedRows: [1], mealType: 'lunch' as const };
 

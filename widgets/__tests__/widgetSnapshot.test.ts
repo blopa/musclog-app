@@ -1,11 +1,16 @@
+import { WIDGET_ACTIONS, widgetActionUrl } from '@/constants/widgetDeepLinks';
 import { resolveTheme } from '@/theme';
 
 import {
   buildNutritionWidgetSnapshot,
+  CAMERA_WIDGET_URL,
   expiredWidgetSnapshot,
   INITIAL_CAMERA_SNAPSHOT,
+  INITIAL_LOG_FOOD_SNAPSHOT,
   INITIAL_NUTRITION_SNAPSHOT,
   INITIAL_WIDGET_PALETTE,
+  LOG_FOOD_WIDGET_URL,
+  NUTRITION_WIDGET_URL,
   widgetColorWithAlpha,
   widgetPalette,
   widgetProgress,
@@ -30,6 +35,7 @@ describe('nutrition widget snapshots', () => {
   it('never carries a null, which iOS UserDefaults rejects as NSNull', () => {
     expect(containsNull(INITIAL_NUTRITION_SNAPSHOT)).toBe(false);
     expect(containsNull(INITIAL_CAMERA_SNAPSHOT)).toBe(false);
+    expect(containsNull(INITIAL_LOG_FOOD_SNAPSHOT)).toBe(false);
     expect(containsNull(buildNutritionWidgetSnapshot(input))).toBe(false);
     expect(containsNull(buildNutritionWidgetSnapshot({ ...input, goal: null }))).toBe(false);
   });
@@ -133,5 +139,11 @@ describe('camera widget colours', () => {
       'outline',
       'plate',
     ]);
+  });
+
+  it('derives widget deep-link URLs from shared WIDGET_ACTIONS', () => {
+    expect(NUTRITION_WIDGET_URL).toBe(widgetActionUrl(WIDGET_ACTIONS.Nutrition));
+    expect(CAMERA_WIDGET_URL).toBe(widgetActionUrl(WIDGET_ACTIONS.SmartCamera));
+    expect(LOG_FOOD_WIDGET_URL).toBe(widgetActionUrl(WIDGET_ACTIONS.LogFood));
   });
 });

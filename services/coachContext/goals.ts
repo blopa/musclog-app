@@ -1,3 +1,4 @@
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { ExerciseGoalService } from '@/database/services/ExerciseGoalService';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { NutritionTargetService } from '@/database/services/NutritionTargetService';
@@ -85,7 +86,7 @@ async function readExerciseGoals(): Promise<
 export const retrieveGoals: Retriever = async (request) => {
   const intuitive = await attempt(
     'goals.intuitive',
-    () => SettingsService.getIntuitiveEatingMode(),
+    () => SettingsService.get(SETTINGS.intuitiveEatingMode),
     true
   );
   const [nutrition, person, exercise] = await Promise.all([

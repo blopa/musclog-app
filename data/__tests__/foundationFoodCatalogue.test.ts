@@ -3,6 +3,7 @@ import path from 'path';
 
 import {
   findFoundationFoodExternalIds,
+  getEnglishFoodTableName,
   getEnglishFoundationFoodText,
   localizeFoundationFood,
 } from '@/data/foundationFoodCatalogue';
@@ -237,5 +238,33 @@ describe('findFoundationFoodExternalIds', () => {
   it('returns nothing for an empty or whitespace term', () => {
     expect(findFoundationFoodExternalIds('')).toEqual([]);
     expect(findFoundationFoodExternalIds('   ')).toEqual([]);
+  });
+});
+
+describe('getEnglishFoodTableName', () => {
+  const stored = (
+    row: { name: string; description: string; external_id: string },
+    source = 'foundation'
+  ) => ({
+    name: row.name,
+    description: row.description,
+    externalId: row.external_id,
+    source,
+    createdAt: 1000,
+    updatedAt: 1000,
+  });
+  const pineNuts = usdaFoundationFoods.find((row) => row.name === 'Pine Nuts')!;
+  const pizza = commonFoundationFoods.find((row) => row.name === 'Pizza Margherita')!;
+
+  it('uses the description of a USDA row, which says what the food is', () => {
+    expect(getEnglishFoodTableName(stored(pineNuts))).toBe('Nuts, walnuts, English, halves, raw');
+  });
+
+  it('uses the name of a common foundation row', () => {
+    expect(getEnglishFoodTableName(stored(pizza))).toBe('Pizza Margherita');
+  });
+
+  it('uses the name of a food that is not a foundation food', () => {
+    expect(getEnglishFoodTableName(stored(pineNuts, 'user'))).toBe('Pine Nuts');
   });
 });

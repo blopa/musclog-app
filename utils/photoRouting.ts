@@ -1,3 +1,4 @@
+import type { OcrResult } from '@/services/OcrService';
 import type { ImageCodes } from '@/utils/imageCodes';
 import { classifyLabelText } from '@/utils/nutritionLabelText';
 import { readOpticalStreamIdentity } from '@/utils/optical/frameProbe';
@@ -12,9 +13,9 @@ export type PhotoChoiceReason =
 export type PhotoRoute =
   | { kind: 'barcode'; barcode: string }
   | { kind: 'optical' }
-  | { kind: 'label'; text: string }
+  | { kind: 'label'; ocr: OcrResult }
   | { kind: 'meal' }
-  | { kind: 'choose'; reason: PhotoChoiceReason; text?: string }
+  | { kind: 'choose'; reason: PhotoChoiceReason; ocr?: OcrResult }
   | { kind: 'cancelled' };
 
 export type PhotoRoutingAbilities = {
@@ -26,7 +27,7 @@ export type PhotoRoutingInput = PhotoRoutingAbilities & {
   uri: string;
   signal: AbortSignal;
   detectCodes: (uri: string) => Promise<ImageCodes>;
-  readText: (uri: string) => Promise<{ text: string }>;
+  readText: (uri: string) => Promise<OcrResult>;
   onStageError: (error: unknown, stage: 'codes' | 'text') => void;
 };
 
@@ -80,14 +81,14 @@ export async function routeFoodPhoto({
     return { kind: 'choose', reason: { kind: 'noAi' } };
   }
 
-  let text: string;
+  let ocr: OcrResult;
   try {
     const read = await untilAborted(readText(uri), signal);
     if (read === ABORTED) {
       return { kind: 'cancelled' };
     }
 
-    text = read.text;
+    ocr = read;
   } catch (error) {
     onStageError(error, 'text');
 
@@ -96,14 +97,14 @@ export async function routeFoodPhoto({
       : { kind: 'choose', reason: { kind: 'ocrFailed' } };
   }
 
-  const verdict = classifyLabelText(text);
+  const verdict = classifyLabelText(ocr.text);
   if (verdict === 'label' && canReadLabel) {
-    return { kind: 'label', text };
+    return { kind: 'label', ocr };
   }
 
   if (verdict === 'notLabel' && canReadMeal) {
     return { kind: 'meal' };
   }
 
-  return { kind: 'choose', reason: { kind: 'unsure' }, text };
+  return { kind: 'choose', reason: { kind: 'unsure' }, ocr };
 }

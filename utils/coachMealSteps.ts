@@ -1,6 +1,18 @@
 import { NutritionService } from '@/database/services/NutritionService';
 import { SettingsService } from '@/database/services/SettingsService';
 import { DEFAULT_LANG } from '@/lang/lang';
+import {
+  getEstimateMissingIngredientsFunctions,
+  getRecipeExtractionFunctions,
+} from '@/utils/aiToolSchemas';
+import type {
+  MissingIngredientMacrosResponse,
+  RecipeExtractionResponse,
+  RecipeIngredient,
+  TrackedMeal,
+  TrackMealIngredient,
+  TrackMealResponse,
+} from '@/utils/coachNutritionTypes';
 
 import type { AiTask } from './aiEffort';
 import { AiCancelledError } from './aiErrors';
@@ -14,17 +26,11 @@ import {
   generateStructured,
   generateWithImagesStructured,
   mealSchemaDialect,
-  type MissingIngredientMacrosResponse,
-  type RecipeExtractionResponse,
-  type RecipeIngredient,
   reportAiError,
   schemaOfFunction,
   thinkingLevelFor,
-  type TrackedMeal,
-  type TrackMealIngredient,
-  type TrackMealResponse,
 } from './coachAI';
-import { matchIngredientsToOwnFoods, withRememberedFoods } from './coachMealFoods';
+import { matchIngredientsToKnownFoods, withRememberedFoods } from './coachMealFoods';
 import { alignEstimates } from './foodName';
 import { resolveFoundationRefs, resolveFoundationRefsInMeals } from './foundationFoodList';
 import type { MealEstimateProgressListener } from './mealEstimateProgress';
@@ -40,7 +46,12 @@ import {
   getMealReviewFunctions,
   getMealReviewPrompt,
 } from './mealPassPrompts';
-import { ingredientMacroProblems, reconcileIngredientMacros } from './mealPlausibility';
+import {
+  estimateProblems,
+  hasDatabaseNumbers,
+  ingredientMacroProblems,
+  reconcileIngredientMacros,
+} from './mealPlausibility';
 import { applyMealReview, type MealReview } from './mealReview';
 import {
   getOnDeviceFiberFunctions,
@@ -59,9 +70,7 @@ import {
 } from './onDeviceMacros';
 import {
   type FoundationFoodsPrompt,
-  getEstimateMissingIngredientsFunctions,
   getMissingIngredientsMacrosPrompt,
-  getRecipeExtractionFunctions,
   getRecipeExtractionPrompt,
   withCustomPrompts,
 } from './prompts';
@@ -360,9 +369,7 @@ async function recheckImplausibleIngredients(
   ingredients: TrackMealIngredient[],
   onProgress?: MealEstimateProgressListener
 ): Promise<RecheckedIngredients> {
-  const suspects = ingredients.filter(
-    (ingredient) => !ingredient.foodId && ingredientMacroProblems(ingredient).length > 0
-  );
+  const suspects = ingredients.filter((ingredient) => estimateProblems(ingredient).length > 0);
   if (suspects.length === 0) {
     return { ingredients, rechecked: false };
   }
@@ -398,7 +405,8 @@ async function fillUnnumberedClaimedIngredients(
   onProgress?: MealEstimateProgressListener
 ): Promise<TrackMealIngredient[]> {
   const unnumbered = ingredients.filter(
-    (ingredient, index) => claimedFoodId[index] && !ingredient.foodId && hasNoNumbers(ingredient)
+    (ingredient, index) =>
+      claimedFoodId[index] && !hasDatabaseNumbers(ingredient) && hasNoNumbers(ingredient)
   );
   if (unnumbered.length === 0) {
     return ingredients;
@@ -443,6 +451,23 @@ export async function finalizeMealIngredients(
     .ingredients;
 }
 
+async function withKnownFoodNumbers(
+  config: CoachAIConfig,
+  ingredients: TrackMealIngredient[]
+): Promise<TrackMealIngredient[]> {
+  if (!providerPolicyFor(config).usesFoodTable) {
+    return ingredients;
+  }
+
+  const { rows } = await matchIngredientsToKnownFoods(config, ingredients, {
+    rememberedPicksApplied: true,
+  });
+
+  return ingredients.map((ingredient, index) =>
+    ingredient.foodId ? ingredient : { ...ingredient, ...rows[index] }
+  );
+}
+
 export async function refineTrackedMeals(
   config: CoachAIConfig,
   response: TrackMealResponse,
@@ -460,7 +485,10 @@ export async function refineTrackedMeals(
       ingredients: await finalizeMealIngredients(
         config,
         meal.mealName ?? meal.mealType,
-        await withRememberedFoods(resolveFoundationRefs(original, foundation)),
+        await withKnownFoodNumbers(
+          config,
+          await withRememberedFoods(resolveFoundationRefs(original, foundation))
+        ),
         onProgress,
         claimedFoodId
       ),
@@ -486,10 +514,9 @@ async function completeMealIngredients(
   const claimed = normalizedClaimed.filter((ingredient) => ingredient.foodId);
   const unconfirmed = claimedSource.filter((_, index) => !normalizedClaimed[index]?.foodId);
   const unclaimed = [...preferred.filter((ingredient) => !ingredient.foodId), ...unconfirmed];
-  const byName = await matchIngredientsToOwnFoods(
-    unclaimed,
-    unclaimed.map(() => undefined)
-  );
+  const byName = await matchIngredientsToKnownFoods(config, unclaimed, {
+    rememberedPicksApplied: true,
+  });
   const matched = [...claimed, ...byName.matched];
   if (byName.unmatched.length === 0) {
     return { ingredients: matched, rechecked: false };
@@ -498,7 +525,7 @@ async function completeMealIngredients(
   reportMealProgress(onProgress, {
     step: 'estimating',
     count: byName.unmatched.length,
-    matched: matched.length,
+    matched: matched.filter((ingredient) => ingredient.foodId).length,
   });
   const targets = byName.unmatched;
   const estimates = await estimateIngredients(config, mealName, targets, matched);
@@ -589,9 +616,7 @@ export function countMealProblems(response: TrackMealResponse): number {
   return response.meals.reduce(
     (total, meal) =>
       total +
-      meal.ingredients
-        .filter((ingredient) => !ingredient.foodId)
-        .reduce((sum, ingredient) => sum + ingredientMacroProblems(ingredient).length, 0),
+      meal.ingredients.reduce((sum, ingredient) => sum + estimateProblems(ingredient).length, 0),
     0
   );
 }
@@ -628,16 +653,19 @@ export async function reviewTrackedMeal(
   }
 
   const mealName = corrected.mealName ?? corrected.mealType;
-  const { matched: fromOwnFoods, unmatched: toEstimate } = await matchIngredientsToOwnFoods(added);
+  const { matched: knownFoods, unmatched: toEstimate } = await matchIngredientsToKnownFoods(
+    config,
+    added
+  );
   const estimated =
     toEstimate.length > 0
       ? await estimateIngredients(config, mealName, toEstimate, [
           ...corrected.ingredients.filter((ingredient) => ingredient.foodId),
-          ...fromOwnFoods,
+          ...knownFoods,
         ])
       : [];
   const additions = [
-    ...fromOwnFoods,
+    ...knownFoods,
     ...estimated.flatMap((estimate) => (estimate ? [estimate] : [])),
   ];
   if (additions.length === 0) {

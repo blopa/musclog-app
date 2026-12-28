@@ -59,14 +59,16 @@ describe('EditMealModal', () => {
   it('reports the changed rows without remembering them', async () => {
     mockIngredientFromPickedFood.mockResolvedValue({
       ok: true,
-      ingredient: {
-        name: 'Oats',
-        kcal: 200,
-        protein: 9,
-        carbs: 30,
-        fat: 4,
-        grams: 40,
-        foodId: 'p1',
+      value: {
+        row: {
+          name: 'Oats',
+          kcal: 200,
+          protein: 9,
+          carbs: 30,
+          fat: 4,
+          grams: 40,
+          foodId: 'p1',
+        },
       },
     });
     const { onApply } = renderDraft();

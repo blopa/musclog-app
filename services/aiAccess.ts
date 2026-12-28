@@ -14,8 +14,8 @@ export async function enforceCloudAiAge(): Promise<void> {
     return;
   }
 
-  if (await SettingsService.getUseMusclogFreeTier()) {
-    await SettingsService.setUseMusclogFreeTier(false);
+  if (await SettingsService.get(SETTINGS.useMusclogFreeTier)) {
+    await SettingsService.set(SETTINGS.useMusclogFreeTier, false);
   }
 
   if (await SettingsService.get(SETTINGS.useHostedAi)) {

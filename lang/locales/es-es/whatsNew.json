@@ -126,8 +126,8 @@
             "description": "Listas agrupadas sencillas en lugar de pilas de tarjetas, con Ajustes dividido en siete grupos más claros."
           },
           "widgets": {
-            "label": "Widgets en iOS y Android",
-            "description": "Progreso nutricional y Cámara inteligente ahora también funcionan en iOS. En Android, elimina tus widgets antiguos de Musclog y vuelve a añadirlos desde el selector de widgets."
+            "label": "Widgets de la pantalla de inicio",
+            "description": "Progreso nutricional y Cámara inteligente son widgets de la pantalla de inicio. Si un widget de Musclog de antes dejó de funcionar, elimínalo y vuelve a añadirlo desde el selector de widgets."
           },
           "lock": {
             "label": "Bloquea partes de la app",
@@ -578,6 +578,34 @@
         "foodQuickActions": {
           "title": "Personaliza los accesos directos de comida",
           "description": "Elige los tres botones de la pantalla Comida en Ajustes → Apariencia e inicio → Diario de comidas. Selecciona cualquier método de Más Opciones y organiza los botones en el orden que prefieras."
+        }
+      },
+      "v2_23_11": {
+        "dietBalance": {
+          "title": "Conoce el equilibrio nutricional",
+          "description": "Una puntuación de 100 sobre lo que comiste en los últimos 7 días completos. La encontrarás en la pantalla Progreso.",
+          "items": {
+            "score": {
+              "label": "Seis factores, una puntuación",
+              "description": "Fibra, vitaminas y minerales, grasas saturadas, sodio, azúcares totales y proteína."
+            },
+            "opportunity": {
+              "label": "Tu mayor margen de mejora",
+              "description": "Mira cuál subiría más tu puntuación."
+            },
+            "missing": {
+              "label": "Lo que falta no es cero",
+              "description": "Si tus alimentos no indican un nutriente, aparece como Sin registrar y no cuenta en tu contra."
+            },
+            "private": {
+              "label": "Calculado en tu teléfono",
+              "description": "No interviene ninguna IA. Puedes ocultar la tarjeta en Ajustes, en Preferencias de seguimiento."
+            }
+          },
+          "action": {
+            "label": "Ver mi equilibrio nutricional",
+            "description": "La puntuación necesita al menos 4 días completamente registrados."
+          }
         }
       },
       "v2_22_18": {

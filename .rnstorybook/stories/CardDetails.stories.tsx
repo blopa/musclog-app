@@ -23,8 +23,8 @@ import { NoteRow } from '@/components/cards/NoteRow';
 import { NutritionQualityData } from '@/components/cards/NutritionQualityData';
 import { PhysiologicalInsightsCard } from '@/components/cards/PhysiologicalInsightsCard';
 import { SkinCard } from '@/components/cards/SkinCard';
-import { INTAKE_BLUR } from '@/utils/blurFilter';
 import { Button } from '@/components/theme/Button';
+import { INTAKE_BLUR } from '@/utils/blurFilter';
 
 const meta = { title: 'Cards/Details and variants' } satisfies Meta;
 export default meta;

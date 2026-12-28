@@ -94,6 +94,7 @@ A hand-off that needs no AI provider inside Musclog. Musclog gives the person in
 - Intended: the file's carbs are net of fiber and the diary stores the total, which the review shows.
 - Intended: a food whose foundation id does not resolve and that brought no numbers is never logged at 0 kcal; it is reported instead.
 - Intended: one link covers one day.
+- Intended: imported foods are never sent to the person's AI provider for nutrients, unlike foods the app's own AI estimated.
 
 ## Verification status
 

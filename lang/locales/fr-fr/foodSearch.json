@@ -71,7 +71,8 @@
       "openFoodFacts": "Données produits : © contributeurs d'Open Food Facts, sous licence Open Database License.",
       "usda": "Données alimentaires : USDA FoodData Central.",
       "musclog": "Données produits : base alimentaire Musclog, à partir de supermarchés aux Pays-Bas. Musclog n'est pas affilié à ces supermarchés.",
-      "cnf": "Données alimentaires : Fichier canadien sur les éléments nutritifs, Santé Canada, 2026, indiquées pour 100 g et par portion. Musclog n'est ni affiliée à Santé Canada ni approuvée par elle."
+      "cnf": "Données alimentaires : Fichier canadien sur les éléments nutritifs, Santé Canada, 2026, indiquées pour 100 g et par portion. Musclog n'est ni affiliée à Santé Canada ni approuvée par elle.",
+      "cnfTable": "Certaines valeurs ici proviennent du Fichier canadien sur les éléments nutritifs, Santé Canada, 2026, arrondies et ajustées au poids de chaque aliment. Musclog n'est ni affiliée à Santé Canada ni approuvée par elle."
     }
   }
 }

@@ -20,8 +20,9 @@ jest.mock('@/database/services/DebugDumpService', () => ({
 }));
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
-    get: jest.fn(async () => 'off'),
-    getSendFoundationFoodsToLlm: jest.fn(async () => false),
+    get: jest.fn(async (setting: { type: string }) =>
+      setting.type === 'send_foundation_foods_to_llm' ? false : 'off'
+    ),
   },
 }));
 jest.mock('@/utils/aiImage', () => ({
@@ -36,6 +37,12 @@ jest.mock('@/utils/prompts', () => {
     ...actual,
     getActiveCustomPrompts: jest.fn(async () => []),
     getMealAnalysisPrompt: jest.fn(async () => 'SYSTEM'),
+  };
+});
+jest.mock('@/utils/aiToolSchemas', () => {
+  const actual = jest.requireActual('@/utils/aiToolSchemas');
+  return {
+    ...actual,
     getEstimateMacrosFunctions: jest.fn(() => ({ type: 'object', properties: {} })),
   };
 });

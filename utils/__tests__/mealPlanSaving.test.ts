@@ -1,4 +1,4 @@
-import type { GenerateMealPlanResponse } from '@/utils/coachAI';
+import type { GenerateMealPlanResponse } from '@/utils/coachNutritionTypes';
 import { prepareMealPlan, saveMealPlan, summarizeMealPlanMeal } from '@/utils/nutritionAI';
 
 const mockNormalize = jest.fn();

@@ -1,8 +1,6 @@
-import type {
-  CalculateVolumeResponse,
-  GenerateMealPlanResponse,
-  GenerateWorkoutPlanResponse,
-} from './coachAI';
+import type { GenerateMealPlanResponse } from '@/utils/coachNutritionTypes';
+
+import type { CalculateVolumeResponse, GenerateWorkoutPlanResponse } from './coachAI';
 import { ingredientMacroProblems } from './mealPlausibility';
 
 const MAX_SETS = 10;

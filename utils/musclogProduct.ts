@@ -1,6 +1,7 @@
 import { type FoodLabels } from '@/database/models/Food';
 import { totalCarbsForFoodSource } from '@/utils/carbsConvention';
 import type { FoodDisplayQuality } from '@/utils/foodDisplayQuality';
+import { parseStatedNonNegativeNumber } from '@/utils/nutrientUnits';
 
 type NumericLike = number | string | null | undefined;
 
@@ -38,9 +39,9 @@ export type MusclogNutritionPer100g = {
   carbs: number;
   fat: number;
   fiber: number;
-  sugar: number;
-  saturatedFat: number;
-  sodium: number;
+  sugar?: number;
+  saturatedFat?: number;
+  sodium?: number;
 };
 
 export type MusclogFoodQuality = {
@@ -52,8 +53,7 @@ export type MusclogFoodQuality = {
 export type MusclogDisplayQuality = FoodDisplayQuality;
 
 function parseMusclogNumber(value: NumericLike): number {
-  const parsed = typeof value === 'number' ? value : parseFloat(String(value ?? '0'));
-  return Number.isFinite(parsed) ? parsed : 0;
+  return parseStatedNonNegativeNumber(value) ?? 0;
 }
 
 export function getMusclogQualityScores(product: MusclogProduct): MusclogFoodQuality {
@@ -124,16 +124,20 @@ export function getMusclogNutritionPer100g(product: MusclogProduct): MusclogNutr
   const carbs = parseMusclogNumber(product.carbs);
   const fiber = parseMusclogNumber(product.fiber);
 
+  const sugar = parseStatedNonNegativeNumber(product.other_nutrients?.sugar ?? product.sugar);
+  const saturatedFat = parseStatedNonNegativeNumber(
+    product.other_nutrients?.saturated_fat ?? product.saturatedFat
+  );
+  const sodium = parseStatedNonNegativeNumber(product.other_nutrients?.sodium ?? product.sodium);
+
   return {
     calories: parseMusclogNumber(product.kcal ?? product.calories),
     protein: parseMusclogNumber(product.protein),
     carbs: totalCarbsForFoodSource('musclog', { carbs, fiber }),
     fat: parseMusclogNumber(product.fat),
     fiber,
-    sugar: parseMusclogNumber(product.other_nutrients?.sugar ?? product.sugar),
-    saturatedFat: parseMusclogNumber(
-      product.other_nutrients?.saturated_fat ?? product.saturatedFat
-    ),
-    sodium: parseMusclogNumber(product.other_nutrients?.sodium ?? product.sodium),
+    ...(sugar !== undefined ? { sugar } : {}),
+    ...(saturatedFat !== undefined ? { saturatedFat } : {}),
+    ...(sodium !== undefined ? { sodium } : {}),
   };
 }

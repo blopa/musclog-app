@@ -1,5 +1,7 @@
+import { loadStoredAiModelList } from '@/services/aiModelList';
+import { resolveAiModel } from '@/utils/aiModelList';
+
 import { isInvalidApiKeyError } from './aiErrors';
-import { resolveGeminiModel } from './aiModels';
 
 export type AiKeyTestResult = 'ok' | 'rejected' | 'network';
 
@@ -31,10 +33,11 @@ export async function testApiKey(
 
   try {
     if (provider === 'gemini') {
+      await loadStoredAiModelList();
       const { configureBasicGenAI } = await import('./gemini');
       const client = await configureBasicGenAI({
         apiKey: key,
-        model: resolveGeminiModel(model),
+        model: resolveAiModel('gemini', model),
         generationConfig: { maxOutputTokens: 1 },
       });
       await withTimeout(

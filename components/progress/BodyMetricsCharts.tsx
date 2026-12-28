@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { LineChart } from '@/components/charts/LineChart';
+import { CalculationSourcesLink } from '@/components/health/CalculationSourcesLink';
 import { MetricPoint } from '@/database/services/ProgressService';
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
@@ -100,6 +101,8 @@ export function BodyMetricsCharts({
           />
         </ProgressChartSection>
       ) : null}
+
+      <CalculationSourcesLink />
     </View>
   );
 }

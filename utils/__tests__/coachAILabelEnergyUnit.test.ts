@@ -25,8 +25,9 @@ jest.mock('@/database/services/DebugDumpService', () => ({
 }));
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
-    get: jest.fn(async () => 'off'),
-    getSendFoundationFoodsToLlm: jest.fn(async () => false),
+    get: jest.fn(async (setting: { type: string }) =>
+      setting.type === 'send_foundation_foods_to_llm' ? false : 'off'
+    ),
   },
 }));
 jest.mock('../prompts', () => ({
@@ -59,7 +60,7 @@ describe('extractMacrosFromLabelText energy unit', () => {
 
     const result = await extractMacrosFromLabelText(openai, 'Energy 1540 kJ', hint('kj'));
 
-    expect(result?.nutriments['energy-kcal_100g']).toBeCloseTo(1540 / 4.184, 5);
+    expect(result?.nutrition.calories).toBeCloseTo(1540 / 4.184, 5);
     expect(result).not.toHaveProperty('kj');
   });
 
@@ -68,7 +69,7 @@ describe('extractMacrosFromLabelText energy unit', () => {
 
     const result = await extractMacrosFromLabelText(openai, 'Energy 1540 kJ / 368 kcal', hint(''));
 
-    expect(result?.nutriments['energy-kcal_100g']).toBe(368);
+    expect(result?.nutrition.calories).toBe(368);
   });
 
   it('reads the kilojoule figure of a label printed in both units when kilojoules are asked for', async () => {
@@ -80,7 +81,7 @@ describe('extractMacrosFromLabelText energy unit', () => {
       hint('kj')
     );
 
-    expect(result?.nutriments['energy-kcal_100g']).toBeCloseTo(1540 / 4.184, 5);
+    expect(result?.nutrition.calories).toBeCloseTo(1540 / 4.184, 5);
   });
 
   it('asks for kilojoules in the system prompt when the label is read in kJ', async () => {
@@ -105,6 +106,6 @@ describe('extractMacrosFromLabelText energy unit', () => {
 
     const result = await extractMacrosFromLabelText(openai, 'Calories 230', hint(''));
 
-    expect(result?.nutriments['energy-kcal_100g']).toBeCloseTo(230, 5);
+    expect(result?.nutrition.calories).toBeCloseTo(230, 5);
   });
 });

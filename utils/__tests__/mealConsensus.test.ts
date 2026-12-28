@@ -358,3 +358,43 @@ describe('keepsAtHalf', () => {
     expect(keepsAtHalf([-1, -1])).toBe(false);
   });
 });
+
+describe('consensusMeals with table foods', () => {
+  const micros = { iron: 0.001 };
+  const tableRow = (grams: number) =>
+    ing('Banana', grams, grams * 0.9, { tableFoodCode: 1704, microsPer100g: micros });
+  const guess = (grams: number) => ing('Banana', grams, grams * 3);
+  const merged = (...ingredients: ReturnType<typeof ing>[]) =>
+    consensusMeals(ingredients.map((item) => ({ meals: [meal([item])] }))).meals[0].ingredients[0];
+
+  it('keeps the code and micros and the table numbers per gram at the median grams', () => {
+    const banana = merged(tableRow(100), tableRow(150), tableRow(200));
+
+    expect(banana).toMatchObject({ grams: 150, kcal: 135, protein: 13.5, tableFoodCode: 1704 });
+    expect(banana.microsPer100g).toEqual(micros);
+  });
+
+  it('lets one table row among guesses decide the numbers', () => {
+    const banana = merged(guess(100), tableRow(100), guess(100));
+
+    expect(banana).toMatchObject({ kcal: 90, protein: 9, tableFoodCode: 1704 });
+    expect(banana.microsPer100g).toEqual(micros);
+  });
+
+  it('lets an own-food majority win without a table code', () => {
+    const own = ing('Banana', 100, 120, { foodId: 'f1' });
+    const banana = merged(own, own, tableRow(100));
+
+    expect(banana.foodId).toBe('f1');
+    expect(banana.kcal).toBe(120);
+    expect(banana).not.toHaveProperty('tableFoodCode');
+    expect(banana).not.toHaveProperty('microsPer100g');
+  });
+
+  it('adds no table keys when no sample used the table', () => {
+    const banana = merged(guess(100), guess(100));
+
+    expect(banana).not.toHaveProperty('tableFoodCode');
+    expect(banana).not.toHaveProperty('microsPer100g');
+  });
+});

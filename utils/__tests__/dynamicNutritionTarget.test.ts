@@ -16,8 +16,7 @@ import {
 
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
-    getDisableMinimumCalories: jest.fn(() => Promise.resolve(false)),
-    getUseBfForCalculations: jest.fn(() => Promise.resolve(false)),
+    get: require('@/database/services/__tests__/settingsGetMock').settingsGetMock(),
   },
 }));
 

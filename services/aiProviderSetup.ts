@@ -15,19 +15,19 @@ export async function testAndSaveApiKey(
   }
 
   if (provider === 'gemini') {
-    await SettingsService.setGoogleGeminiApiKey(key);
-    await SettingsService.setEnableGoogleGemini(true);
+    await SettingsService.set(SETTINGS.googleGeminiApiKey, key);
+    await SettingsService.set(SETTINGS.enableGoogleGemini, true);
   } else if (provider === 'claude') {
-    await SettingsService.setClaudeApiKey(key);
+    await SettingsService.set(SETTINGS.claudeApiKey, key);
     await SettingsService.set(SETTINGS.enableClaude, true);
   } else {
-    await SettingsService.setOpenAiApiKey(key);
-    await SettingsService.setEnableOpenAi(true);
+    await SettingsService.set(SETTINGS.openAiApiKey, key);
+    await SettingsService.set(SETTINGS.enableOpenAi, true);
   }
 
   return 'ok';
 }
 
 export async function enableFreeTier(): Promise<void> {
-  await SettingsService.setUseMusclogFreeTier(true);
+  await SettingsService.set(SETTINGS.useMusclogFreeTier, true);
 }

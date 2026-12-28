@@ -1,8 +1,8 @@
 import { MealService } from '@/database/services/MealService';
 import { NutritionService } from '@/database/services/NutritionService';
 import { saveGeneratedMeal } from '@/services/generatedMealSaving';
+import type { GenerateMealPlanResponse, TrackMealIngredient } from '@/utils/coachNutritionTypes';
 
-import type { GenerateMealPlanResponse, TrackMealIngredient } from './coachAI';
 import { trackedMealTotals } from './trackedMealTotals';
 
 export type PreparedMealPlanMeal = {

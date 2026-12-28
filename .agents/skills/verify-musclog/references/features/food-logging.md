@@ -60,6 +60,20 @@ sources:
   - database/services/NutritionService.ts
   - hooks/useMealUi.ts
   - utils/coachMealEstimate.ts
+  - utils/aiMicros.ts
+  - services/nutrientFollowUp.ts
+  - database/services/EstimatedNutrientsService.ts
+  - utils/coachNutrients.ts
+  - utils/nutrientEstimate.ts
+  - utils/coachMealFoods.ts
+  - utils/foodTable/*.ts
+  - data/cnfFoodTable.json
+  - data/cnfFoodNames*.json
+  - scripts/generate-cnf-food-names.js
+  - scripts/lib/cnfFoodNames.js
+  - scripts/cnf-food-name-overrides.json
+  - utils/foodTable/composeFoodName.js
+  - components/FoodSourceCredit.tsx
   - components/modals/MealReviewDishList.tsx
   - components/modals/MealReviewFoodList.tsx
   - components/modals/MealRowEditorModal.tsx
@@ -102,6 +116,13 @@ tests:
   - components/modals/__tests__/AddFoodModalQuickTrack.dom.test.tsx
   - components/modals/__tests__/AddFoodModalMeals.dom.test.tsx
   - utils/__tests__/coachMealEstimateRegressions.test.ts
+  - utils/__tests__/coachAIFoodTable.test.ts
+  - utils/foodTable/__tests__/cnfFoodTable.test.ts
+  - utils/foodTable/__tests__/foodTableMatch.test.ts
+  - scripts/__tests__/cnfFoodNames.test.ts
+  - utils/foodTable/__tests__/cnfFoodNames.test.ts
+  - services/__tests__/foodTableDiary.integration.test.ts
+  - services/__tests__/foodTableGaps.integration.test.ts
   - utils/__tests__/mealItems.test.ts
   - utils/__tests__/coachMealItems.test.ts
   - services/__tests__/savedItemMatch.integration.test.ts
@@ -143,6 +164,8 @@ The set of entry points that write a food into the diary. The person taps "Add f
 - `details-edit`: editing an entry after it is logged, in `FoodMealTrackingDetailsModal` and `FoodMealDetailsModal`, which a single food in the diary or on Home and an ingredient row of a grouped meal both open first. The logged entry shows its date and time with a clock directly under the name. Details show everything. Plated mode adds a short side rule; unplated mode uses a muted subtitle with no enclosing panel. The Edit button opens the full `EditFoodModal` in draft mode (including brand, barcode, description, photo, favorite, net/total carbs and micronutrients); the same editor is used from `ScannedFoodDetailsModal`. Diary logging controls share `DiaryLogFields` (amount, meal type, date, time) and the unified `FoodAmountInput` (grams/oz, servings, quick portions, ½×–2× meal multipliers, and volume with density for local, scanned, external and draft foods). The unit chips scroll sideways in one row, with a fade when more choices are offscreen. Copying or moving food from the diary also lets the person pick the time it lands at (one time for every entry copied or moved).
 
 ## User navigation
+
+A home screen widget also reaches this: the Log Food widget opens the food diary on today with the "What did you eat?" sheet open (`com.werules.logger://?action=open-add-food`). See [widgets](widgets.md).
 
 - From the Food diary, tap "Add food to <meal>" (the chip row in compact mode, or a meal section). This opens `AddFoodModal` with no meal chips, because the meal was already chosen and every method below uses it (`lockMealType`, set by `food.tsx` only when the add started from a meal). The title names the meal instead ("What did you eat for breakfast?", "…for lunch?", "…for dinner?", "What did you have as a snack?", from `food.addFoodModal.titleForMeal.*`); "Other" has no such sentence, so it keeps "What did you eat?" with the subtitle "Add food to Other".
 - Opened from the Food screen's "More options", the sheet is titled "More tracking methods"; other unlocked entry points keep "What did you eat?" with the subtitle "Choose a method to track your meal" and, under "Meal", a row of chips (Breakfast, Lunch, Dinner, Snacks, Other; in one sideways-scrolling row) preselected from the meal the add started from, otherwise from the default meal (below), never from a chip picked without saving anything (the one exception is the sheet coming back after a method was closed unfinished, below); every method below uses the chosen meal.
@@ -195,6 +218,7 @@ The set of entry points that write a food into the diary. The person taps "Add f
 - Review totals equal the diary totals for the same items (carbs use the stored total convention; see `storedMealCarbs` in `utils/carbsConvention.ts`). Tap an ingredient row to review its details, adjust the portion, edit name and per-100 g nutrients (with the calorie/macro mismatch warning), replace with a local or provider pick while preserving the amount, or remove. Apply changes and check updated totals; Back discards unapplied edits. Verify no food or diary row is added during review. Log explicitly and verify the picked food ID and nutrient snapshot in the new diary row.
 - A picked food or saved meal is remembered: `food_aliases` gets one live row per normalized name (with `display_name`, the wording as typed or said); deleting the food or the meal soft-deletes its picks. The picks can be reviewed, added and removed from "Names you use" in Edit food and Edit meal (see [food-database](food-database.md)).
 - Saved meals and foods are reused before an estimate (voice, coach, meal camera): the dishes are listed, matched and only the rest estimated. Rules and requests: `docs/THINKING_LEVELS.md` → Saved meals and foods first. With nothing saved, or on the phone's own AI (camera excepted), there is no list request.
+- On-device AI (Android and iOS): the AI only names foods and grams. A food you have wins; else a match in the Canadian Nutrient File copy inside the app gives calories, macros, vitamins and minerals; else the AI's own calories and macros stay, with no vitamins. The copy is searched by the English name the AI gives and by the food's name in the app's language. When a row uses that copy, one line crediting Health Canada shows under the food list of the review. After logging, vitamins and minerals missing on a stored food are filled from the same copy, foods typed by hand included; a value already there, zero included, is never replaced. Cloud providers and local servers do not use it.
 - Covered by tests: food picks (`FoodAliasService.integration.test.ts`), entry editing (`trackedDetailsEdit.dom.test.tsx`), the AI meal review (`LogMealModal.dom.test.tsx`), search picking (`FoodSearchModalPickMode.dom.test.tsx`). Shortcut selection, ordering, availability and persistence writes are covered by `FoodQuickActionsPicker.dom.test.tsx`, `FoodQuickActions.dom.test.tsx` and `foodQuickActionsSettings.test.ts`. No test drives the add-food sheet end to end.
 
 ## Implementation references
@@ -207,6 +231,7 @@ The set of entry points that write a food into the diary. The person taps "Add f
 - Scanned product: `components/modals/ScannedFoodDetailsModal.tsx`.
 - Logged entry details: `components/modals/FoodMealTrackingDetailsModal.tsx`, `components/modals/FoodMealDetailsModal.tsx`.
 - AI meal review: `components/modals/LogMealModal.tsx`, `components/modals/MealReviewBody.tsx`, `hooks/useMealReview.ts`, `components/modals/MealReviewDishList.tsx`, `components/modals/MealReviewFoodList.tsx`, `hooks/useMealReviewFoods.ts`, `components/modals/MealRowEditorModal.tsx`, `services/trackedMealLogging.ts`.
+- Food table for on-device estimates: `utils/coachMealFoods.ts` (order: own food, table, AI), `utils/foodTable/cnfFoodTable.ts`, `utils/foodTable/foodTableMatch.ts`, the names per language (`utils/foodTable/cnfFoodNames.ts`, composed by `utils/foodTable/composeFoodName.js`), gaps in `database/services/EstimatedNutrientsService.ts`.
 - Saved meals and foods in an estimate: `utils/coachMealItems.ts`, `utils/mealItems.ts`, `services/savedItemMatch.ts`.
 - ChatGPT/Claude hand-off: see [external-food-log](external-food-log.md).
 - Writes: `database/services/NutritionService.ts` (`logCustomMeal`, `logCustomMealsBatch`, `logTrackedGroups`), `database/services/FoodAliasService.ts`.

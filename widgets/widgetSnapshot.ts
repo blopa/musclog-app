@@ -6,6 +6,8 @@ import { formatAppInteger } from '@/utils/formatAppNumber';
 import { isPlated } from '@/utils/skin';
 
 // eslint-disable-next-line no-relative-import-paths/no-relative-import-paths -- Expo's initial-layout registry stubs project aliases.
+import { WIDGET_ACTIONS, widgetActionUrl } from '../constants/widgetDeepLinks';
+// eslint-disable-next-line no-relative-import-paths/no-relative-import-paths -- Expo's initial-layout registry stubs project aliases.
 import { DEFAULT_THEME_BY_MODE } from '../theme.registry';
 // eslint-disable-next-line no-relative-import-paths/no-relative-import-paths -- Must resolve in the isolated initial-layout registry.
 import { themeColorsById } from '../theme.tokens';
@@ -57,7 +59,7 @@ export type NutritionWidgetSnapshot = {
   url: string;
 };
 
-export type CameraPlatedLayers = {
+export type ShortcutPlatedLayers = {
   plateEdge: string;
   plate: string;
   edge: string;
@@ -67,12 +69,12 @@ export type CameraPlatedLayers = {
   mark: string;
 };
 
-export type CameraWidgetSnapshot = {
+export type ShortcutWidgetSnapshot = {
   label: string;
   palette: WidgetPalette;
   /** Empty when there is no artwork; never null, which UserDefaults rejects as NSNull. */
   imageUri: string;
-  layers?: CameraPlatedLayers;
+  layers?: ShortcutPlatedLayers;
   url: string;
 };
 
@@ -137,8 +139,9 @@ export function widgetPalette(
 }
 
 export const INITIAL_WIDGET_PALETTE = widgetPalette(themeColorsById[DEFAULT_THEME_BY_MODE.dark]);
-export const NUTRITION_WIDGET_URL = 'com.werules.logger://?action=open-nutrition';
-export const CAMERA_WIDGET_URL = 'com.werules.logger://?action=open-camera';
+export const NUTRITION_WIDGET_URL = widgetActionUrl(WIDGET_ACTIONS.Nutrition);
+export const CAMERA_WIDGET_URL = widgetActionUrl(WIDGET_ACTIONS.SmartCamera);
+export const LOG_FOOD_WIDGET_URL = widgetActionUrl(WIDGET_ACTIONS.LogFood);
 export const INITIAL_NUTRITION_SNAPSHOT: NutritionWidgetSnapshot = {
   state: 'stale',
   dateLabel: 'Musclog',
@@ -150,11 +153,18 @@ export const INITIAL_NUTRITION_SNAPSHOT: NutritionWidgetSnapshot = {
   refreshMessage: 'Open Musclog to refresh',
   url: NUTRITION_WIDGET_URL,
 };
-export const INITIAL_CAMERA_SNAPSHOT: CameraWidgetSnapshot = {
+export const INITIAL_CAMERA_SNAPSHOT: ShortcutWidgetSnapshot = {
   label: 'Smart Camera',
   palette: INITIAL_WIDGET_PALETTE,
   imageUri: '',
   url: CAMERA_WIDGET_URL,
+};
+
+export const INITIAL_LOG_FOOD_SNAPSHOT: ShortcutWidgetSnapshot = {
+  label: 'Log food',
+  palette: INITIAL_WIDGET_PALETTE,
+  imageUri: '',
+  url: LOG_FOOD_WIDGET_URL,
 };
 
 const HIDDEN_AMOUNT = '—';

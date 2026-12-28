@@ -12,6 +12,7 @@ sources:
   - components/NutritionGoalsBody.tsx
   - components/nutrition/CalorieTargetCard.tsx
   - components/nutritionGoalsMacroDraft.ts
+  - components/health/
   - components/modals/GoalsManagementModal.tsx
   - components/modals/CheckinDetailsModal.tsx
   - components/cards/CurrentGoalsCard.tsx
@@ -71,6 +72,7 @@ A nutrition goal is your daily calorie target and its protein, carbs, fat and fi
 - `no-body-data`: without a profile, weight and height, "New goal" offers only manual entry and says why, and Daily mode says what is missing instead of a retry. A goal with no calories cannot be saved.
 - `safety`: warnings for a target below the minimum, a cut while underweight, or an underweight target goal.
 - `intuitive-tracking`: hides numbers on the summary card while you still log food.
+- `calculation-sources`: "See sources" under the health disclaimer of the goals form opens a sheet (`CalculationSourcesSheet`) listing the research behind the energy, weight-change, macro, body-composition, one-rep max and daily burn estimates; each row opens the paper or page in the browser. The same link is under the onboarding results, the body charts on Progress and the circadian burn explanation, and Settings → Help & feedback has a "Sources" row. Citations and paper titles stay in English (`components/health/calculationSources.ts`); add a source there when a formula changes, and cite nothing the app does not use.
 
 ## User navigation
 

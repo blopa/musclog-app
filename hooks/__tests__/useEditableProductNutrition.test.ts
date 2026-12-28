@@ -14,10 +14,7 @@ const sampleNutrition: ProductNutritionPer100g = {
   carbs: 20,
   fat: 8,
   fiber: 4,
-  sugar: 6,
-  saturatedFat: 2,
-  sodium: 0.3,
-  potassium: 0.25,
+  micros: { sugar: 6, saturatedFat: 2, sodium: 0.3, potassium: 0.25 },
 };
 
 describe('useEditableProductNutrition', () => {
@@ -39,8 +36,9 @@ describe('useEditableProductNutrition', () => {
       saturatedFat: 2,
       sodium: 0.3,
       potassium: 0.25,
-      zinc: 0,
     });
+    expect(result.current.nutritionalData.zinc).toBeUndefined();
+    expect(result.current.nutritionalData.alcohol).toBeUndefined();
 
     act(() => {
       result.current.handleSaveDraft({

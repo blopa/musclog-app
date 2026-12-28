@@ -1,3 +1,5 @@
+import type { TrackMealResponse } from '@/utils/coachNutritionTypes';
+
 import { AiCancelledError } from './aiErrors';
 import { runSamples } from './aiPasses';
 import { reportAiEvent } from './aiTelemetry';
@@ -9,7 +11,6 @@ import {
   requestStructuredOnce,
   type StructuredRequest,
   thinkingLevelFor,
-  type TrackMealResponse,
 } from './coachAI';
 import { savedMealRowsFor } from './coachMealItems';
 import { bestEffort, completeAndCheckMealIngredients, reportMealProgress } from './coachMealSteps';

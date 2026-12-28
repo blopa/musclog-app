@@ -126,8 +126,8 @@
             "description": "Elenchi semplici e raggruppati invece di pile di schede, con le Impostazioni divise in sette gruppi più chiari."
           },
           "widgets": {
-            "label": "Widget su iOS e Android",
-            "description": "Progressi nutrizionali e Fotocamera intelligente ora funzionano anche su iOS. Su Android, rimuovi i vecchi widget di Musclog e aggiungili di nuovo dal selettore dei widget."
+            "label": "Widget della schermata Home",
+            "description": "Progressi nutrizionali e Fotocamera intelligente sono widget della schermata Home. Se un vecchio widget di Musclog ha smesso di funzionare, rimuovilo e aggiungilo di nuovo dal selettore dei widget."
           },
           "lock": {
             "label": "Blocca parti dell'app",
@@ -578,6 +578,34 @@
         "foodQuickActions": {
           "title": "Personalizza le scorciatoie alimentari",
           "description": "Scegli i tre pulsanti della schermata Cibo in Impostazioni → Aspetto e home → Diario alimentare. Seleziona un metodo da Altre opzioni e disponi i pulsanti nell’ordine che preferisci."
+        }
+      },
+      "v2_23_11": {
+        "dietBalance": {
+          "title": "Scopri l’equilibrio alimentare",
+          "description": "Un punteggio su 100 per quello che hai mangiato negli ultimi 7 giorni completi. Lo trovi nella schermata Progressi.",
+          "items": {
+            "score": {
+              "label": "Sei elementi, un punteggio",
+              "description": "Fibre, vitamine e minerali, grassi saturi, sodio, zuccheri totali e proteine."
+            },
+            "opportunity": {
+              "label": "La tua opportunità principale",
+              "description": "Scopri quale alzerebbe di più il tuo punteggio."
+            },
+            "missing": {
+              "label": "Non registrato non vuol dire zero",
+              "description": "Se i tuoi alimenti non riportano un nutriente, viene mostrato come Non registrato e non ti penalizza."
+            },
+            "private": {
+              "label": "Calcolato sul tuo telefono",
+              "description": "Nessuna IA coinvolta. Puoi nascondere la scheda in Impostazioni, sotto Preferenze di monitoraggio."
+            }
+          },
+          "action": {
+            "label": "Vedi il mio equilibrio alimentare",
+            "description": "Un punteggio richiede almeno 4 giorni registrati per intero."
+          }
         }
       },
       "v2_22_18": {

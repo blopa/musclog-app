@@ -18,7 +18,7 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
-import { StatCard } from '@/components/cards/StatCard';
+import { StatCard, StatCardSkeleton } from '@/components/cards/StatCard';
 import { type PersonalInfo } from '@/components/EditPersonalInfoBody';
 import { ManagementItem } from '@/components/ManagementItem';
 import AddUserMetricEntryModal from '@/components/modals/AddUserMetricEntryModal';
@@ -31,6 +31,7 @@ import { EditPersonalInfoModal } from '@/components/modals/EditPersonalInfoModal
 import { FinishSetupCard } from '@/components/profile/FinishSetupCard';
 import { ProfileIdentityHeader } from '@/components/profile/ProfileIdentityHeader';
 import { RestGameHighscoreCard } from '@/components/profile/RestGameHighscoreCard';
+import { WeightOutlookInfo } from '@/components/progress/WeightOutlookInfo';
 import { ScreenLayout } from '@/components/ScreenLayout';
 import ShowMoreButton from '@/components/ShowMoreButton';
 import { Sticker } from '@/components/skin/Sticker';
@@ -39,13 +40,13 @@ import { IconButton } from '@/components/theme/IconButton';
 import { ListGroup } from '@/components/theme/ListGroup';
 import { ProgressIndicator } from '@/components/theme/ProgressIndicator';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
-import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { useAppLock } from '@/context/AppLockContext';
 import { type Gender } from '@/database/models';
 import { UserService } from '@/database/services/UserService';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useDisplayName } from '@/hooks/useDisplayName';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useIsCramped } from '@/hooks/useIsCramped';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useMenstrualCycle } from '@/hooks/useMenstrualCycle';
 import { useNeedsSetup } from '@/hooks/useNeedsSetup';
@@ -185,6 +186,7 @@ export default function ProfileScreen() {
     return items.filter((item) => !needsSetup || !item.needsProfile);
   }, [needsSetup]);
 
+  const isCramped = useIsCramped();
   const isFocused = useIsFocused();
   const [hasBeenFocused] = useKeyedState<boolean>(
     (previous) => isFocused || (previous?.value ?? false),
@@ -303,6 +305,8 @@ export default function ProfileScreen() {
     });
   }
 
+  const statColumns = isCramped || stats.length === 2 || stats.length === 4 ? 2 : 3;
+
   const getStatUnit = (stat: (typeof stats)[0]) => {
     if (stat.id === 'weight') {
       return weightUnit;
@@ -394,9 +398,12 @@ export default function ProfileScreen() {
 
         <View className="mb-6 px-4">
           <View className="flex-row items-center justify-between">
-            <Text className="text-lg font-semibold text-text-primary" style={displayFont}>
-              {t('profile.currentStats')}
-            </Text>
+            <View className="flex-row items-center gap-1">
+              <Text className="text-lg font-semibold text-text-primary" style={displayFont}>
+                {t('profile.currentStats')}
+              </Text>
+              {progressLocked ? null : <WeightOutlookInfo />}
+            </View>
             {!progressLocked ? (
               <ShowMoreButton
                 onPress={() => setMetricsSheet('history')}
@@ -404,11 +411,11 @@ export default function ProfileScreen() {
               />
             ) : null}
           </View>
-          <View className="-mx-1.5 flex-row flex-wrap">
+          <View className="-mx-1 flex-row flex-wrap">
             {isLoadingMetrics || isLoadingUser ? (
-              [1, 2, 3, 4].map((i) => (
-                <View key={i} className="mb-3 w-1/2 px-1.5">
-                  <SkeletonLoader height={80} borderRadius={12} />
+              [1, 2, 3, 4, 5, 6].map((i) => (
+                <View key={i} className="mb-2 w-1/3 px-1">
+                  <StatCardSkeleton />
                 </View>
               ))
             ) : (
@@ -420,12 +427,16 @@ export default function ProfileScreen() {
                 }}
               >
                 {stats.length === 0 ? (
-                  <Text className="w-full px-1.5 pt-2 text-sm text-text-secondary">
+                  <Text className="w-full px-1 pt-2 text-sm text-text-secondary">
                     {t('bodyMetrics.manageMetricData.noEntries')}
                   </Text>
                 ) : null}
                 {stats.map((stat, index) => (
-                  <View key={stat.id} className="mb-3 w-1/2 px-1.5">
+                  <View
+                    key={stat.id}
+                    className="mb-2 grow px-1"
+                    style={{ flexBasis: `${100 / statColumns}%` }}
+                  >
                     <StatCard
                       title={t(stat.titleKey)}
                       value={stat.value}

@@ -1,5 +1,5 @@
 import type { MicrosData } from '@/database/models/Food';
-import type { TrackMealIngredient } from '@/utils/coachAI';
+import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
 
 import type { FoodLogFood } from './contract';
 

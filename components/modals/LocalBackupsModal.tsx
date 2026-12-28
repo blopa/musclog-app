@@ -9,6 +9,7 @@ import { GenericCard } from '@/components/cards/GenericCard';
 import { LoadableContent } from '@/components/LoadableContent';
 import { MenuButton } from '@/components/theme/MenuButton';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { restoreDatabase } from '@/database/importDb';
 import {
@@ -70,7 +71,7 @@ export function LocalBackupsModal({ visible, onClose }: LocalBackupsModalProps) 
       setBackups(data);
 
       try {
-        const requireExportSetting = await SettingsService.getRequireExportEncryption();
+        const requireExportSetting = await SettingsService.get(SETTINGS.requireExportEncryption);
         setRequireExportEncryption(requireExportSetting);
         setDatabaseFailedToInitiate(false);
       } catch (settingsError) {

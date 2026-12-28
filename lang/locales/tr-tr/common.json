@@ -242,6 +242,19 @@
       "cloudAi": "Musclog Iron ve ücretsiz yapay zekâ seçeneği {{age}} yaş ve üzeri insanlar içindir."
     },
     "healthDisclaimer": "Kalori hedefleri, kilolar ve planlar tahmindir, tıbbi tavsiye değildir. Hamileysen veya emziriyorsan, yeme bozukluğun varsa veya geçmişte olduysa, bir yaralanman ya da tıbbi bir durumun varsa, bunları takip etmeden önce bir doktora veya başka bir uzmana danış.",
+    "sources": {
+      "title": "Kaynaklar",
+      "subtitle": "Musclog'un yaptığı tahminlerin arkasındaki araştırmalar.",
+      "link": "Kaynakları gör",
+      "topics": {
+        "energy": "Yakılan kalori ve kalori hedefleri",
+        "weightChange": "Kilo değişim hızı",
+        "macros": "Protein, yağ, karbonhidrat ve lif",
+        "bodyComposition": "VKİ ve yağsız kütle indeksi",
+        "oneRepMax": "Tek tekrar maksimumu (1RM) tahminleri",
+        "dailyBurn": "Gün içindeki enerji kullanımı"
+      }
+    },
     "joinBullet": "{{first}} • {{second}}",
     "joinDot": "{{first}} · {{second}}",
     "macroSummaryRich": "<protein>{{protein}}</protein><separator> · </separator><carbs>{{carbs}}</carbs><separator> · </separator><fat>{{fat}}</fat>",

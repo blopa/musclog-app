@@ -42,7 +42,7 @@ jest.mock('@/database/services/NutritionGoalService', () => ({
   NutritionGoalService: { getCurrent: jest.fn() },
 }));
 jest.mock('@/database/services/SettingsService', () => ({
-  SettingsService: { getUseBfForCalculations: jest.fn() },
+  SettingsService: { get: require('./settingsGetMock').settingsGetMock() },
 }));
 jest.mock('@/database/services/UserMetricService', () => ({
   UserMetricService: {

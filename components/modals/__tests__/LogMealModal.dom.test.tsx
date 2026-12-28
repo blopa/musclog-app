@@ -141,6 +141,22 @@ describe('LogMealModal', () => {
     expect(screen.queryByText('food.estimateReview.estimate')).toBeNull();
   });
 
+  it('credits the food table once when rows use its numbers', () => {
+    renderModal([
+      { ...milk, tableFoodCode: 61 },
+      { ...milk, name: 'Rice', tableFoodCode: 4501 },
+    ]);
+
+    expect(screen.getAllByText('foodSearch.credit.cnfTable')).toHaveLength(1);
+  });
+
+  it('gives no food table credit for ordinary rows or a row with a stored food', async () => {
+    renderModal([milk, { ...rice, tableFoodCode: 4501 }]);
+
+    await screen.findByText('Breakfast');
+    expect(screen.queryByText('foodSearch.credit.cnfTable')).toBeNull();
+  });
+
   it('shows the meal and its ingredient count for several ingredients', () => {
     renderModal([
       { name: 'Rice', kcal: 120, protein: 3, carbs: 26, fat: 0, grams: 92 },
@@ -166,16 +182,18 @@ describe('LogMealModal', () => {
   it('replaces the changed row with the picked food from its details', async () => {
     mockIngredientFromPickedFood.mockResolvedValue({
       ok: true,
-      ingredient: {
-        name: 'Oats',
-        kcal: 200,
-        protein: 9,
-        carbs: 30,
-        fat: 4,
-        grams: 40,
-        foodId: 'p1',
+      value: {
+        row: {
+          name: 'Oats',
+          kcal: 200,
+          protein: 9,
+          carbs: 30,
+          fat: 4,
+          grams: 40,
+          foodId: 'p1',
+        },
+        microsPer100g: { iron: 4.7 },
       },
-      microsPer100g: { iron: 4.7 },
     });
     const onLogMeal = jest.fn();
     renderModal([rice, oats, milk], onLogMeal);
@@ -224,14 +242,16 @@ describe('LogMealModal', () => {
   it('replaces a single food from its row details', async () => {
     mockIngredientFromPickedFood.mockResolvedValue({
       ok: true,
-      ingredient: {
-        name: 'Rice',
-        kcal: 200,
-        protein: 4,
-        carbs: 40,
-        fat: 1,
-        grams: 92,
-        foodId: 'p1',
+      value: {
+        row: {
+          name: 'Rice',
+          kcal: 200,
+          protein: 4,
+          carbs: 40,
+          fat: 1,
+          grams: 92,
+          foodId: 'p1',
+        },
       },
     });
     renderModal([{ name: 'Rice', kcal: 120, protein: 3, carbs: 26, fat: 0, grams: 92 }]);
@@ -483,7 +503,7 @@ describe('LogMealModal', () => {
     it('submits the picked rows, and only those, and saves nothing itself', async () => {
       mockIngredientFromPickedFood.mockResolvedValue({
         ok: true,
-        ingredient: { ...picked, foodId: 'p1' },
+        value: { row: { ...picked, foodId: 'p1' } },
       });
       const onLogMeal = jest.fn();
       const onClose = jest.fn();

@@ -7,7 +7,8 @@ import {
 } from '@/services/savedItemMatch';
 
 import { reportAiEvent } from '../aiTelemetry';
-import type { CoachAIConfig, TrackMealResponse } from '../coachAI';
+import type { CoachAIConfig } from '../coachAI';
+import type { TrackMealResponse } from '@/utils/coachNutritionTypes';
 import { estimateWithSavedItems, savedMealRowsFor } from '../coachMealItems';
 import { generateMealStructured } from '../coachMealSteps';
 import type { IdentifiedFood } from '../localFoodPhoto';

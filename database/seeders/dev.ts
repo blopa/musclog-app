@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { subDays } from 'date-fns';
 
 import { ENCRYPTION_KEY, SEEDING_COMPLETE_KEY } from '@/constants/database';
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { getEnglishFoundationFoodText } from '@/data/foundationFoodCatalogue';
 import { database } from '@/database/database-instance';
 import { waitForBootMigrations, waitForDbReady } from '@/database/dbReady';
@@ -1811,11 +1812,11 @@ export async function seedDevData({
   await AsyncStorage.setItem(SEEDING_COMPLETE_KEY, 'true');
 
   if (process.env.EXPO_PUBLIC_SCREENSHOT_MODE === '1') {
-    await SettingsService.setShowDailyWaterPrompt(false);
+    await SettingsService.set(SETTINGS.showDailyWaterPrompt, false);
   }
 
-  await SettingsService.setEnableGoogleGemini(true);
-  await SettingsService.setGoogleGeminiApiKey('dev-gemini-api-key-12345');
+  await SettingsService.set(SETTINGS.enableGoogleGemini, true);
+  await SettingsService.set(SETTINGS.googleGeminiApiKey, 'dev-gemini-api-key-12345');
   await SettingsService.setDumpLlmRequests(true);
   console.log('Seeded Gemini AI settings: enabled=true, apiKey=dev-gemini-api-key-12345');
 

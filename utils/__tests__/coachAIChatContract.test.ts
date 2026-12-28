@@ -50,8 +50,9 @@ jest.mock('@/database/services/DebugDumpService', () => ({
 const mockSettingsGet = jest.fn().mockResolvedValue('off');
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
-    get: (...args: unknown[]) => mockSettingsGet(...args),
-    getSendFoundationFoodsToLlm: jest.fn().mockResolvedValue(false),
+    get: jest.fn(async (setting: { type: string }) =>
+      setting.type === 'send_foundation_foods_to_llm' ? false : mockSettingsGet(setting)
+    ),
   },
 }));
 

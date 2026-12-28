@@ -1,13 +1,16 @@
 import { FoodService } from '@/database/services/FoodService';
 
 import {
+  getEstimateMissingIngredientsFunctions,
+  getGenerateMealPlanFunctions,
+  getRecipeExtractionFunctions,
+  getTrackMealFunctions,
+} from '@/utils/aiToolSchemas';
+import {
   ENGLISH_NAME_PROMPT_NOTE,
   getFoundationFoodsPrompt,
-  getGenerateMealPlanFunctions,
   getMealAnalysisPrompt,
-  getRecipeExtractionFunctions,
   getRecipeExtractionPrompt,
-  getTrackMealFunctions,
 } from '../prompts';
 import { getMealReviewFunctions, getMealReviewPrompt } from '../mealPassPrompts';
 import type { MealSchemaDialect } from '../structuredDialect';
@@ -102,6 +105,26 @@ describe('trackMeal schema', () => {
 
   it('defaults the dialect to gemini', () => {
     expect(getTrackMealFunctions(true)).toEqual(getTrackMealFunctions(true, 'gemini'));
+  });
+});
+
+describe('the extra nutrients', () => {
+  const EXTRA = ['saturatedFat', 'sugar', 'sodiumMg', 'potassiumMg'];
+  const missingIngredient = () =>
+    (getEstimateMissingIngredientsFunctions()[0] as any).parameters.properties.ingredients.items;
+
+  it.each([
+    ['trackMeal', (dialect: MealSchemaDialect) => trackIngredient(dialect, false)],
+    ['the missing-ingredient estimate', missingIngredient],
+    ['a whole meal plan', (dialect: MealSchemaDialect) => planIngredient(dialect, true)],
+  ])('are never asked of any dialect by %s', (_, of) => {
+    for (const dialect of ALL_DIALECTS) {
+      const schema = of(dialect);
+      for (const key of EXTRA) {
+        expect(schema.properties).not.toHaveProperty(key);
+        expect(schema.required).not.toContain(key);
+      }
+    }
   });
 });
 

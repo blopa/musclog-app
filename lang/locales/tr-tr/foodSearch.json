@@ -71,7 +71,8 @@
       "openFoodFacts": "Ürün verileri: © Open Food Facts katkıda bulunanları, Open Database License.",
       "usda": "Besin verileri: USDA FoodData Central.",
       "musclog": "Ürün verileri: Musclog besin veritabanı, Hollanda'daki süpermarketlerden. Musclog bunlarla bağlantılı değildir.",
-      "cnf": "Besin verileri: Canadian Nutrient File, Health Canada, 2026, 100 g ve porsiyon başına gösterilir. Musclog, Health Canada ile bağlantılı değildir ve onun onayı yoktur."
+      "cnf": "Besin verileri: Canadian Nutrient File, Health Canada, 2026, 100 g ve porsiyon başına gösterilir. Musclog, Health Canada ile bağlantılı değildir ve onun onayı yoktur.",
+      "cnfTable": "Buradaki bazı değerler Canadian Nutrient File, Health Canada, 2026 kaynağından alınmış, yuvarlanmış ve her besinin ağırlığına göre hesaplanmıştır. Musclog, Health Canada ile bağlantılı değildir ve onun onayı yoktur."
     }
   }
 }

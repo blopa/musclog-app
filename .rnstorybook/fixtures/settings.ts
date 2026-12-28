@@ -6,6 +6,11 @@ import { DEFAULT_SETTINGS_STATE } from '@/context/settingsDefaults';
 const defaults: SettingsContextType = {
   ...DEFAULT_SETTINGS_STATE,
   language: 'en-US',
+  googleGeminiApiKey: '',
+  openAiApiKey: '',
+  claudeApiKey: '',
+  localLlmApiKey: '',
+  localLlmHeaders: '',
   units: 'metric',
   theme: 'kinetic-scope',
   anonymousBugReport: false,

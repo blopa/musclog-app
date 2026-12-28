@@ -1,9 +1,10 @@
-import { Bug, Heart, Lightbulb, Mail, MessageCircle, Star } from 'lucide-react-native';
+import { BookOpen, Bug, Heart, Lightbulb, Mail, MessageCircle, Star } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Platform } from 'react-native';
 
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
+import { CalculationSourcesSheet } from '@/components/health/CalculationSourcesSheet';
 import { SupporterModal } from '@/components/modals/SupporterModal';
 import { GOOGLE_PLAY_URL } from '@/components/website/storeLinks';
 import { DISCORD_INVITE_URL } from '@/constants/misc';
@@ -25,6 +26,7 @@ export function HelpAndFeedbackCard() {
   const { showSnackbar } = useSnackbar();
   const [isMenuVisible, setIsMenuVisible] = useState(false);
   const [isSupporterVisible, setIsSupporterVisible] = useState(false);
+  const [isSourcesVisible, setIsSourcesVisible] = useState(false);
   const isSupporter = useSupporterRecord()?.owned === true;
 
   const open = (url: string) => {
@@ -95,6 +97,9 @@ export function HelpAndFeedbackCard() {
             () => open(GOOGLE_PLAY_URL)
           ),
         ]),
+    item(BookOpen, t('common.sources.title'), t('common.sources.subtitle'), () =>
+      setIsSourcesVisible(true)
+    ),
     item(Mail, t('settings.helpAndFeedback.email'), t('settings.helpAndFeedback.emailHint'), () =>
       open(buildSupportMailto(environment()))
     ),
@@ -119,6 +124,10 @@ export function HelpAndFeedbackCard() {
       />
       {/* eslint-disable-next-line local/no-sibling-modals */}
       <SupporterModal visible={isSupporterVisible} onClose={() => setIsSupporterVisible(false)} />
+      <CalculationSourcesSheet
+        visible={isSourcesVisible}
+        onClose={() => setIsSourcesVisible(false)}
+      />
     </>
   );
 }

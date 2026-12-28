@@ -24,6 +24,7 @@ export function buildEnUsTranslation() {
     ...require('./locales/en-us/dailySummaryCard.json'),
     ...require('./locales/en-us/datePicker.json'),
     ...require('./locales/en-us/devices.json'),
+    ...require('./locales/en-us/dietBalance.json'),
     ...require('./locales/en-us/eatingPhaseBadge.json'),
     ...require('./locales/en-us/editFitnessDetails.json'),
     ...require('./locales/en-us/editPersonalInfo.json'),

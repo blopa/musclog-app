@@ -1,6 +1,11 @@
 import { median } from 'simple-statistics';
 
-import type { TrackedMeal, TrackMealIngredient, TrackMealResponse } from './coachAI';
+import type {
+  TrackedMeal,
+  TrackMealIngredient,
+  TrackMealResponse,
+} from '@/utils/coachNutritionTypes';
+
 import { normalizeFoodName } from './foodName';
 import type { MealObservation } from './mealObservation';
 import { ingredientMacroProblems } from './mealPlausibility';
@@ -9,7 +14,7 @@ const round1 = (value: number): number => Math.round(value * 10) / 10;
 
 const MACRO_KEYS = ['kcal', 'protein', 'carbs', 'fat', 'fiber'] as const;
 
-function mostCommon(counts: number[]): number {
+function mostCommon(counts: readonly number[]): number {
   const tally = new Map<number, number>();
   for (const count of counts) {
     tally.set(count, (tally.get(count) ?? 0) + 1);
@@ -54,6 +59,36 @@ function nearestOccurrence(
   }
 
   return { ...best, grams, ...scaled };
+}
+
+function withTableNumbers(
+  merged: TrackMealIngredient,
+  occurrences: readonly TrackMealIngredient[]
+): TrackMealIngredient {
+  const codes = occurrences.flatMap((item) => item.tableFoodCode ?? []);
+  if (codes.length === 0) {
+    return merged;
+  }
+
+  const tableFoodCode = mostCommon(codes);
+  const row = occurrences.reduce((best, item) =>
+    item.tableFoodCode === tableFoodCode &&
+    (best.tableFoodCode !== tableFoodCode || item.grams > best.grams)
+      ? item
+      : best
+  );
+  const share = row.grams > 0 ? merged.grams / row.grams : 0;
+
+  return {
+    ...merged,
+    kcal: round1(row.kcal * share),
+    protein: round1(row.protein * share),
+    carbs: round1(row.carbs * share),
+    fat: round1(row.fat * share),
+    fiber: round1((row.fiber ?? 0) * share),
+    microsPer100g: row.microsPer100g,
+    tableFoodCode,
+  };
 }
 
 function mergeIngredient(occurrences: TrackMealIngredient[]): TrackMealIngredient {
@@ -111,10 +146,10 @@ function mergeIngredient(occurrences: TrackMealIngredient[]): TrackMealIngredien
 
   const [topId, topTimes] = [...ids.entries()].sort((a, b) => b[1] - a[1])[0] ?? [];
   if (topId && topTimes > occurrences.length / 2) {
-    merged.foodId = topId;
+    return { ...merged, foodId: topId };
   }
 
-  return merged;
+  return withTableNumbers(merged, occurrences);
 }
 
 export function keepsAtHalf(agreeingLooks: readonly number[] | undefined): boolean {

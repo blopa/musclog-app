@@ -1,0 +1,58 @@
+{
+  "version": "2.23.11",
+  "pages": [
+    {
+      "id": "dietBalance",
+      "requires": "dietBalance",
+      "blocks": [
+        {
+          "id": "dietBalance",
+          "type": "info",
+          "icon": "target",
+          "pose": "salad",
+          "titleKey": "whatsNew.releases.v2_23_11.dietBalance.title",
+          "descriptionKey": "whatsNew.releases.v2_23_11.dietBalance.description"
+        },
+        {
+          "id": "highlights",
+          "type": "featureList",
+          "items": [
+            {
+              "id": "score",
+              "icon": "utensils",
+              "labelKey": "whatsNew.releases.v2_23_11.dietBalance.items.score.label",
+              "descriptionKey": "whatsNew.releases.v2_23_11.dietBalance.items.score.description"
+            },
+            {
+              "id": "opportunity",
+              "icon": "trendingUp",
+              "labelKey": "whatsNew.releases.v2_23_11.dietBalance.items.opportunity.label",
+              "descriptionKey": "whatsNew.releases.v2_23_11.dietBalance.items.opportunity.description"
+            },
+            {
+              "id": "missing",
+              "icon": "circleCheck",
+              "labelKey": "whatsNew.releases.v2_23_11.dietBalance.items.missing.label",
+              "descriptionKey": "whatsNew.releases.v2_23_11.dietBalance.items.missing.description"
+            },
+            {
+              "id": "private",
+              "icon": "shield",
+              "labelKey": "whatsNew.releases.v2_23_11.dietBalance.items.private.label",
+              "descriptionKey": "whatsNew.releases.v2_23_11.dietBalance.items.private.description"
+            }
+          ]
+        },
+        {
+          "id": "open",
+          "type": "action",
+          "action": "openProgress",
+          "icon": "trendingUp",
+          "primary": true,
+          "labelKey": "whatsNew.releases.v2_23_11.dietBalance.action.label",
+          "descriptionKey": "whatsNew.releases.v2_23_11.dietBalance.action.description"
+        }
+      ]
+    }
+  ]
+}

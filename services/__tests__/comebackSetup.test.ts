@@ -1,3 +1,4 @@
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { getWorkoutTemplates } from '@/data/workoutTemplates';
 import { ComebackNutritionService } from '@/database/services/ComebackNutritionService';
 import { ExerciseGoalService } from '@/database/services/ExerciseGoalService';
@@ -20,7 +21,7 @@ jest.mock('@/database/services/ExerciseGoalService', () => ({
   ExerciseGoalService: { saveGoal: jest.fn() },
 }));
 jest.mock('@/database/services/SettingsService', () => ({
-  SettingsService: { getComebackState: jest.fn(), updateComebackState: jest.fn() },
+  SettingsService: { get: jest.fn(), updateComebackState: jest.fn() },
 }));
 jest.mock('@/database/services/WorkoutPlanService', () => ({
   WorkoutPlanService: { getPlanSnapshot: jest.fn() },
@@ -39,7 +40,9 @@ describe('startComeback', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     stored = { ...DEFAULT_COMEBACK_STATE };
-    (SettingsService.getComebackState as jest.Mock).mockImplementation(async () => stored);
+    (SettingsService.get as jest.Mock).mockImplementation(async (setting: unknown) =>
+      setting === SETTINGS.comebackState ? stored : undefined
+    );
     (SettingsService.updateComebackState as jest.Mock).mockImplementation(async (change) => {
       stored = typeof change === 'function' ? change(stored) : { ...stored, ...change };
       return stored;

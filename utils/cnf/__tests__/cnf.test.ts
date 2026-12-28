@@ -145,6 +145,13 @@ describe('cnfMicrosFromNutrition', () => {
   });
 });
 
+describe('category', () => {
+  it('sets the category from the group name the card shows', () => {
+    const product = productOf(7215);
+    expect(mapCnfProductToUnified(product).category).toBe(product.groupName.trim());
+  });
+});
+
 describe('carbohydrates', () => {
   it('uses the published total carbohydrate for the apple without subtracting fiber', () => {
     expect(parseProductNutritionPer100g('cnf', productOf(7215)).carbs).toBeCloseTo(13.61, 9);

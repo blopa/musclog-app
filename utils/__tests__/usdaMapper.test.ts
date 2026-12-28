@@ -12,6 +12,22 @@ describe('usdaMapper', () => {
       expect(mapUSDANutritient([{ nutrient: { number: '1008' }, value: 250 }], '1008')).toBe(250);
     });
 
+    it('takes the first listed number that has a value', () => {
+      const rows = [
+        { nutrientNumber: '1008' },
+        { nutrientNumber: '208', value: 90 },
+        { nutrientNumber: '957', value: 95 },
+      ];
+
+      expect(mapUSDANutritient(rows, '1008', '208', '957')).toBe(90);
+      expect(mapUSDANutritient(rows, '957', '208')).toBe(95);
+    });
+
+    it('matches a row that only carries the nutrient id, as the micronutrients do', () => {
+      expect(mapUSDANutritient([{ nutrientId: 1008, value: 250 }], '1008')).toBe(250);
+      expect(mapUSDANutritient([{ nutrient: { id: 1003 }, amount: 12 }], '1003')).toBe(12);
+    });
+
     it('falls back from value to amount', () => {
       expect(mapUSDANutritient([{ nutrientNumber: '1003', amount: 12 }], '1003')).toBe(12);
     });
@@ -122,6 +138,8 @@ describe('usdaMapper', () => {
       } as any);
       expect(neither.brand).toBeUndefined();
       expect(neither.description).toContain('Foundation');
+      expect(neither.category).toBe('Foundation');
+      expect(owner.category).toBeUndefined();
     });
 
     it('converts the gram serving in the description to oz for imperial users', () => {

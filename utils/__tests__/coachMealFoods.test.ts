@@ -1,8 +1,8 @@
 import { FoodAliasService } from '@/database/services/FoodAliasService';
 import { FoodService } from '@/database/services/FoodService';
 import { NutritionService } from '@/database/services/NutritionService';
-import { reportAiError } from '@/utils/coachAI';
-import { matchIngredientsToOwnFoods } from '@/utils/coachMealFoods';
+import { type CoachAIConfig, reportAiError } from '@/utils/coachAI';
+import { matchIngredientsToKnownFoods } from '@/utils/coachMealFoods';
 
 jest.mock('@/database/services/FoodService', () => ({
   FoodService: {
@@ -23,6 +23,10 @@ jest.mock('@/database/services/NutritionService', () => ({
     getMostRecentlyLoggedFoodId: jest.fn(),
   },
 }));
+
+const CLOUD = { provider: 'openai', model: 'm', apiKey: 'k' } as CoachAIConfig;
+const matchOwnFoods = (ingredients: Parameters<typeof matchIngredientsToKnownFoods>[1]) =>
+  matchIngredientsToKnownFoods(CLOUD, ingredients);
 
 const mockSearchFoodsByTerms = FoodService.searchFoodsByTerms as jest.Mock;
 const mockNormalize = NutritionService.normalizeAiMealIngredients as jest.Mock;
@@ -50,7 +54,7 @@ describe('coachMealFoods batched lookup', () => {
     jest.clearAllMocks();
   });
 
-  it('batches all ingredients in matchIngredientsToOwnFoods into a single query with one deduplicated term each', async () => {
+  it('batches all ingredients in matchIngredientsToKnownFoods into a single query with one deduplicated term each', async () => {
     mockSearchFoodsByTerms.mockResolvedValue([
       {
         id: 'f-chicken',
@@ -77,7 +81,7 @@ describe('coachMealFoods batched lookup', () => {
       stubs.map((stub) => ({ ...stub, kcal: 100 }))
     );
 
-    const res = await matchIngredientsToOwnFoods([
+    const res = await matchOwnFoods([
       { name: 'Chicken breast', grams: 150 },
       { name: 'Chicken thigh', grams: 100 },
       { name: 'Olive oil', grams: 10 },
@@ -93,7 +97,7 @@ describe('coachMealFoods batched lookup', () => {
   });
 });
 
-describe('matchIngredientsToOwnFoods with several equally good foods', () => {
+describe('matchIngredientsToKnownFoods with several equally good foods', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockNormalize.mockImplementation(async (stubs: unknown[]) => stubs);
@@ -108,7 +112,7 @@ describe('matchIngredientsToOwnFoods with several equally good foods', () => {
     ]);
     mockLastLogged.mockResolvedValue('recent');
 
-    const res = await matchIngredientsToOwnFoods(rice);
+    const res = await matchOwnFoods(rice);
 
     expect(mockLastLogged).toHaveBeenCalledWith(['older', 'recent']);
     expect(res.matched.map((item) => item.foodId)).toEqual(['recent']);
@@ -122,7 +126,7 @@ describe('matchIngredientsToOwnFoods with several equally good foods', () => {
     ]);
     mockLastLogged.mockResolvedValue(undefined);
 
-    const res = await matchIngredientsToOwnFoods(rice);
+    const res = await matchOwnFoods(rice);
 
     expect(res.matched).toEqual([]);
     expect(res.unmatched).toEqual(rice);
@@ -136,14 +140,14 @@ describe('matchIngredientsToOwnFoods with several equally good foods', () => {
     ]);
     mockLastLogged.mockResolvedValue('a');
 
-    const res = await matchIngredientsToOwnFoods(rice);
+    const res = await matchOwnFoods(rice);
 
     expect(mockLastLogged).not.toHaveBeenCalled();
     expect(res.matched).toEqual([]);
   });
 });
 
-describe('matchIngredientsToOwnFoods with a remembered pick', () => {
+describe('matchIngredientsToKnownFoods with a remembered pick', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockNormalize.mockImplementation(async (stubs: unknown[]) => stubs);
@@ -155,7 +159,7 @@ describe('matchIngredientsToOwnFoods with a remembered pick', () => {
     remembered({ 'basmati rice': 'picked' });
     mockSearchFoodsByTerms.mockResolvedValue([food('exact', 'Basmati rice')]);
 
-    const res = await matchIngredientsToOwnFoods(rice);
+    const res = await matchOwnFoods(rice);
 
     expect(res.matched).toEqual([expect.objectContaining({ foodId: 'picked', grams: 92 })]);
     expect(res.unmatched).toEqual([]);
@@ -170,7 +174,7 @@ describe('matchIngredientsToOwnFoods with a remembered pick', () => {
     ]);
     mockLastLogged.mockResolvedValue('recent');
 
-    const res = await matchIngredientsToOwnFoods(rice);
+    const res = await matchOwnFoods(rice);
 
     expect(res.matched.map((item) => item.foodId)).toEqual(['picked']);
     expect(mockLastLogged).not.toHaveBeenCalled();
@@ -179,9 +183,7 @@ describe('matchIngredientsToOwnFoods with a remembered pick', () => {
   it('asks for the name and the English name, and prefers the name', async () => {
     remembered({ arroz: 'by-name', rice: 'by-english' });
 
-    const res = await matchIngredientsToOwnFoods([
-      { name: 'Arroz', englishName: 'rice', grams: 100 },
-    ]);
+    const res = await matchOwnFoods([{ name: 'Arroz', englishName: 'rice', grams: 100 }]);
 
     expect(mockFindRemembered).toHaveBeenCalledWith(['Arroz', 'rice']);
     expect(res.matched.map((item) => item.foodId)).toEqual(['by-name']);
@@ -190,9 +192,7 @@ describe('matchIngredientsToOwnFoods with a remembered pick', () => {
   it('finds it by the English name when the name has none', async () => {
     remembered({ rice: 'by-english' });
 
-    const res = await matchIngredientsToOwnFoods([
-      { name: 'Рис', englishName: 'Rice', grams: 100 },
-    ]);
+    const res = await matchOwnFoods([{ name: 'Рис', englishName: 'Rice', grams: 100 }]);
 
     expect(res.matched.map((item) => item.foodId)).toEqual(['by-english']);
   });
@@ -203,7 +203,7 @@ describe('matchIngredientsToOwnFoods with a remembered pick', () => {
       stubs.map(({ foodId: _, ...stub }) => stub)
     );
 
-    const res = await matchIngredientsToOwnFoods(rice);
+    const res = await matchOwnFoods(rice);
 
     expect(res.matched).toEqual([]);
     expect(res.unmatched).toEqual(rice);
@@ -213,7 +213,7 @@ describe('matchIngredientsToOwnFoods with a remembered pick', () => {
     mockFindRemembered.mockRejectedValue(new Error('database is closed'));
     mockSearchFoodsByTerms.mockResolvedValue([food('exact', 'Basmati rice')]);
 
-    const res = await matchIngredientsToOwnFoods(rice);
+    const res = await matchOwnFoods(rice);
 
     expect(res.matched.map((item) => item.foodId)).toEqual(['exact']);
     expect(reportAiError).toHaveBeenCalledWith(expect.any(Error), 'coachAI.rememberedFoods');

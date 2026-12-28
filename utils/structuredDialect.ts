@@ -1,8 +1,24 @@
 export type StructuredDialect = 'openai' | 'gemini' | 'claude' | 'on-device' | 'gguf';
 
-/**
- * The dialect a meal schema is written in: a provider's own, or `optional` for a custom local server,
- * which enforces no schema on its side. A required field it leaves out fails our own shape check and
- * costs a repair request, so for it (and for the small on-device models) nothing here is required.
- */
+// Custom local servers enforce no schema, so a required field there costs a repair request.
 export type MealSchemaDialect = StructuredDialect | 'optional';
+
+export const isCloudDialect = (dialect: MealSchemaDialect): boolean =>
+  dialect === 'openai' || dialect === 'gemini' || dialect === 'claude';
+
+export function optionalSchemaProperty<T extends 'string' | 'number' | 'boolean'>(
+  dialect: MealSchemaDialect,
+  type: T,
+  description: string,
+  missingNote?: string
+): { type: T | [T, 'null']; description: string } {
+  const base = description.endsWith('.') ? description : `${description}.`;
+  const formattedDescription = missingNote
+    ? `${base} ${dialect === 'openai' ? 'null' : 'Omit it'} ${missingNote}`
+    : description;
+
+  return {
+    type: dialect === 'openai' ? [type, 'null'] : type,
+    description: formattedDescription,
+  };
+}

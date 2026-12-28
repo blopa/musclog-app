@@ -36,7 +36,7 @@ sources:
   - hooks/useCoachFeedback.ts
   - services/coachFeedback.ts
   - services/periodPromptData.ts
-  - utils/coachReviewPrompts.ts
+  - services/coachReviewPrompts.ts
   - components/coach/CoachComposer.tsx
   - context/CoachSheetContext.ts
 tests:

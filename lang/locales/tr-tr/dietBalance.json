@@ -1,0 +1,109 @@
+{
+  "dietBalance": {
+    "title": "Beslenme dengesi",
+    "lastSevenDays": "Son 7 tamamlanan gün",
+    "outOf100": "/ {{max}}",
+    "viewDetails": "Ayrıntıları gör",
+    "detailsTitle": "Beslenme dengesi",
+    "detailsSubtitle": "Son 7 tamamlanan gün",
+    "bands": {
+      "strong": "Güçlü denge",
+      "solid": "Sağlam denge",
+      "moderate": "Orta düzey denge",
+      "diversify": "Çeşitlendirmeye açık"
+    },
+    "coverage": {
+      "high": "Yüksek veri kapsamı",
+      "partial": "Kısmi kapsam ({{judged}}/{{total}} puan takip edildi)",
+      "estimated": "Çoğunlukla yapay zekâ tahmini"
+    },
+    "aiEstimates": {
+      "included": "Yapay zekâ tahminleri içeriyor",
+      "share": "Bu kalorilerin yaklaşık %{{percent}} kadarını oluşturan yiyeceklerin besin öğelerini yapay zekâ tahmin etti. Vitamin ve mineral değerleri yalnızca kaba tahminlerdir."
+    },
+    "trend": {
+      "up": "Önceki haftaya göre +{{points}}",
+      "down": "Önceki haftaya göre -{{points}}",
+      "similar": "Geçen haftayla benzer"
+    },
+    "daysCount_one": "{{count}} uygun gün",
+    "daysCount_few": "{{count}} uygun gün",
+    "daysCount_many": "{{count}} uygun gün",
+    "daysCount_other": "{{count}} uygun gün",
+    "notTracked": "Takip edilmedi",
+    "pointsPair": "{{earned}} / {{max}}",
+    "componentsHeading": "Dağılım",
+    "components": {
+      "fiber": "Lif",
+      "micros": "Vitamin ve mineraller",
+      "saturatedFat": "Doymuş yağ",
+      "sodium": "Sodyum",
+      "sugar": "Toplam şeker",
+      "protein": "Protein"
+    },
+    "componentTargets": {
+      "fiber": "{{value}} g / {{energy}} · hedef {{target}}+ g",
+      "micros": "ort. %{{value}} · {{total}} içinden {{tracked}} takip edildi",
+      "saturatedFat": "enerjinin %{{value}} kadarı · hedef ≤%{{target}}",
+      "sodium": "{{value}} mg / {{energy}} · hedef ≤{{target}} mg",
+      "sugar": "enerjinin %{{value}} kadarı · hedef ≤%{{target}}",
+      "proteinPerKg": "{{value}} g/kg · hedef {{target}} g/kg",
+      "proteinPct": "enerjinin %{{value}} kadarı · hedef %{{target}}"
+    },
+    "componentCoverage": "Kalorilerin %{{percent}} kadarı bunu içeriyor",
+    "componentMicrosCoverage": "{{total}} temel besin öğesinden {{tracked}} tanesi %{{minPercent}}+ kapsamda",
+    "opportunityPrefix": "En büyük gelişim alanı:",
+    "opportunities": {
+      "fiber": "Lif açısından zengin besinler (baklagiller, yulaf, sebze, meyve) eklemek bunu en çok yükseltir.",
+      "micros": "Besin yoğunluğu yüksek tam gıdalarda çeşitliliği artırmak vitamin ve mineral dengesini en çok yükseltir.",
+      "saturatedFat": "Doymuş yağın bir kısmını doymamış yağlarla değiştirmek bunu en çok yükseltir.",
+      "sodium": "Daha düşük sodyumlu temel gıdalar veya soslar seçmek bunu en çok yükseltir.",
+      "sugar": "Şekerli içecekleri veya atıştırmalıkları azaltmak bunu en çok yükseltir.",
+      "protein": "Öğünlere yağsız protein eklemek bunu en çok yükseltir."
+    },
+    "insufficientDays": {
+      "title": "Henüz yeterli gün kaydedilmedi",
+      "progress": "{{minEnergy}}+ ile {{required}} günden {{current}} gün",
+      "body": "Beslenme dengesi son 7 tamamlanan günü (bugün hariç) inceler ve en az {{minEnergy}} kaydedilmiş en az {{required}} gün gerektirir.",
+      "knownSoFar": "Şimdiye kadar takip edilen"
+    },
+    "insufficientCoverage": {
+      "title": "Yeterli besin öğesi verisi yok",
+      "progress": "{{required}} puandan {{judged}} puan kapsandı",
+      "body": "Kaydedilen kalorilerin çok büyük bir kısmında güvenilir bir haftalık puan hesaplamak için besin ayrıntıları eksik. Bilinen bileşenler yine de aşağıda gösterilir.",
+      "missingNutrientsLabel": "Eksik ayrıntılar:",
+      "missingFoodsLabel": "Besin ayrıntıları eksik yiyecekler:",
+      "tip": "USDA veya Canadian Nutrient File besinlerini arayın ya da eksik etiket değerlerini eklemek için sık kullandığınız besinleri düzenleyin."
+    },
+    "detail": {
+      "howItWorksTitle": "Beslenme dengesi nasıl çalışır",
+      "howItWorksBody": "Kaydettiğin besin öğelerinin son 7 tamamlanan gün (bugün hariç) boyunca kamuya açık beslenme referans aralıklarıyla nasıl karşılaştırıldığını özetler. Yapay zekâ olmadan cihazında hesaplanır; eksik alanlar bilinmeyen olarak kalır ve asla sıfır sayılmaz.",
+      "scoredSummary": "{{days}} tam güne dayanır ({{judged}}/{{total}} puan takip edildi).",
+      "microsHeading": "Temel mikro besinler ({{tracked}}/{{total}} takip edildi)",
+      "microsEmpty": "Tek tek mikro besinleri görmek için kalorilerin en az %{{percent}} kadarını kapsayan vitamin ve mineral verili besinler kaydet.",
+      "microValue": "{{intake}} / {{target}} {{unit}} (%{{percent}})",
+      "lowCalloutsHeading": "Bu hafta daha düşük olanlar",
+      "lowCalloutsNote": "Kaydettiğin günler boyunca günlük referans aralıklarının %{{percent}} altında ortalama alan takip edilmiş mikro besinler.",
+      "lowCalloutRow": "{{name}}, referans aralığının ortalama %{{percent}} kadarına ulaştı ({{intake}} / {{target}} {{unit}}).",
+      "hideHint": "Beslenme dengesini istediğin zaman Ayarlar → Takip tercihleri bölümünden gizleyebilirsin."
+    },
+    "microNames": {
+      "potassium": "Potasyum",
+      "calcium": "Kalsiyum",
+      "iron": "Demir",
+      "magnesium": "Magnezyum",
+      "zinc": "Çinko",
+      "vitaminA": "A Vitamini",
+      "vitaminC": "C Vitamini",
+      "vitaminD": "D Vitamini",
+      "vitaminE": "E Vitamini",
+      "vitaminK": "K Vitamini",
+      "vitaminB12": "B12 Vitamini",
+      "folate": "Folat"
+    },
+    "units": {
+      "mg": "mg",
+      "mcg": "µg"
+    }
+  }
+}

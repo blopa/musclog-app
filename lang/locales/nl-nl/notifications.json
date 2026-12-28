@@ -51,7 +51,11 @@
       },
       "nutritionOverview": {
         "title": "Dagelijks voedingsoverzicht",
-        "body": "Bekijk hoe je voeding van vandaag zich verhoudt tot je doelen."
+        "body": "Bekijk hoe je voeding van vandaag zich verhoudt tot je doelen.",
+        "leftBoth": "Nog {{calories}} en {{protein}} g eiwit over vandaag.",
+        "leftProteinMet": "Nog {{calories}} over vandaag. Eiwitdoel behaald.",
+        "overProteinLeft": "{{calories}} boven je caloriedoel vandaag. Nog {{protein}} g eiwit over.",
+        "overProteinMet": "{{calories}} boven je caloriedoel vandaag. Eiwitdoel behaald."
       },
       "nutritionCheckin": {
         "title": "Wekelijkse voortgangscontrole",

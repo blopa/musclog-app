@@ -106,6 +106,7 @@ import { nutritionDayShareKey } from '@/database/share/buildNutritionDayShare';
 import { useAddFoodSheet } from '@/hooks/useAddFoodSheet';
 import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
 import { useDailyNutritionSummary } from '@/hooks/useDailyNutritionSummary';
+import { useDiaryDay } from '@/hooks/useDiaryDay';
 import { useDiaryVoiceActions } from '@/hooks/useDiaryVoiceActions';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFastingDay } from '@/hooks/useFastingDay';
@@ -114,8 +115,6 @@ import { useFoodItemUi } from '@/hooks/useFoodItemUi';
 import { useFoodScreenModals } from '@/hooks/useFoodScreenModals';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useIntakeMask } from '@/hooks/useIntakeMask';
-import { useKeyedState } from '@/hooks/useKeyedState';
-import { useLocalToday } from '@/hooks/useLocalToday';
 import { useMealGroupUi } from '@/hooks/useMealGroupUi';
 import { useMealUi } from '@/hooks/useMealUi';
 import { useNeedsSetup } from '@/hooks/useNeedsSetup';
@@ -130,11 +129,8 @@ import { useWeeklyReviewStatus } from '@/hooks/useWeeklyReviewStatus';
 import type { DiaryMeal } from '@/services/coachFeedback';
 import {
   calendarDateFromRecordDay,
-  followTodayAfterRollover,
   formatLocalCalendarDayIso,
   formatLocalCalendarDayNumericIntl,
-  localCalendarDayFromParam,
-  localDayStartMs,
 } from '@/utils/calendarDate';
 import { digestibleCarbs } from '@/utils/carbsConvention';
 import { defaultMealType } from '@/utils/defaultMealType';
@@ -288,24 +284,13 @@ export default function FoodScreen() {
       openMyMealsModal();
     } else if (openParam === 'copyDay') {
       openCopyDayModal();
+    } else if (openParam === 'addFood') {
+      openAddFoodModal();
     }
-  }, [openParam, openKey, openMyMealsModal, openCopyDayModal]);
+  }, [openParam, openKey, openMyMealsModal, openCopyDayModal, openAddFoodModal]);
 
-  const today = useLocalToday();
-  const [selectedDate, setSelectedDate] = useKeyedState<Date>(
-    (previous) => {
-      if (previous === undefined || (dateParam && dateParam !== previous.deps[0])) {
-        return localCalendarDayFromParam(dateParam);
-      }
-
-      const previousToday = previous.deps[1] as number;
-      return (
-        followTodayAfterRollover(localDayStartMs(previous.value), previousToday, today) ??
-        previous.value
-      );
-    },
-    [dateParam, today]
-  );
+  const addFoodKey = openParam === 'addFood' ? openKey : undefined;
+  const [selectedDate, setSelectedDate] = useDiaryDay({ dateParam, addFoodKey });
   const selectedDayIso = formatLocalCalendarDayIso(selectedDate);
   const planningEnabled = mealPrepState.state.planningEnabled !== false;
   const plannedMeals = useMemo(

@@ -27,8 +27,9 @@ jest.mock('@/database/services/DebugDumpService', () => ({
 }));
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
-    get: jest.fn(async () => mockThinking.level),
-    getSendFoundationFoodsToLlm: jest.fn(async () => false),
+    get: jest.fn(async (setting: { type: string }) =>
+      setting.type === 'send_foundation_foods_to_llm' ? false : mockThinking.level
+    ),
   },
 }));
 jest.mock('../prompts', () => ({
@@ -66,7 +67,7 @@ describe('extractions at each thinking level', () => {
 
     const result = await extractMacrosFromLabelText(openai, 'Protein 10 g', hint);
 
-    expect(result).toMatchObject({ nutriments: expect.objectContaining({ proteins_100g: 10 }) });
+    expect(result).toMatchObject({ nutrition: expect.objectContaining({ protein: 10 }) });
     expect(mockCreate).toHaveBeenCalledTimes(1);
   });
 
@@ -76,7 +77,7 @@ describe('extractions at each thinking level', () => {
 
     const result = await extractMacrosFromLabelText(openai, 'Protein 10 g', hint);
 
-    expect(result).toMatchObject({ nutriments: expect.objectContaining({ proteins_100g: 10 }) });
+    expect(result).toMatchObject({ nutrition: expect.objectContaining({ protein: 10 }) });
     expect(mockCreate).toHaveBeenCalledTimes(2);
   });
 
@@ -92,7 +93,7 @@ describe('extractions at each thinking level', () => {
     expect(mockCreate).toHaveBeenCalledTimes(3);
     expect(lastUserMessage(2)).toContain('Protein 12 g');
     expect(lastUserMessage(2)).toContain('Disputed fields: protein');
-    expect(result).toMatchObject({ nutriments: expect.objectContaining({ proteins_100g: 12 }) });
+    expect(result).toMatchObject({ nutrition: expect.objectContaining({ protein: 12 }) });
   });
 
   it('lets the arbiter settle only the disputed field, never one the readings agreed on', async () => {
@@ -107,7 +108,7 @@ describe('extractions at each thinking level', () => {
     const result = await extractMacrosFromLabelText(openai, 'Protein 12 g', hint);
 
     expect(result).toMatchObject({
-      nutriments: expect.objectContaining({ proteins_100g: 12, 'energy-kcal_100g': 200 }),
+      nutrition: expect.objectContaining({ protein: 12, calories: 200 }),
       product_name: 'Oat bar',
     });
   });
@@ -122,7 +123,7 @@ describe('extractions at each thinking level', () => {
     const result = await extractMacrosFromLabelText(openai, 'Protein 12 g', hint);
 
     expect(result).toMatchObject({
-      nutriments: expect.objectContaining({ proteins_100g: 13 }),
+      nutrition: expect.objectContaining({ protein: 13 }),
       product_name: 'Oat bar',
     });
   });
@@ -133,7 +134,7 @@ describe('extractions at each thinking level', () => {
 
     const result = await extractMacrosFromLabelText(openai, 'Protein 10 g', hint);
 
-    expect(result).toMatchObject({ nutriments: expect.objectContaining({ proteins_100g: 10 }) });
+    expect(result).toMatchObject({ nutrition: expect.objectContaining({ protein: 10 }) });
     expect(mockCreate).toHaveBeenCalledTimes(2);
   });
 
@@ -150,7 +151,7 @@ describe('extractions at each thinking level', () => {
     expect(mockCreate).toHaveBeenCalledTimes(4);
     expect(lastUserMessage(2)).not.toContain('Disputed fields');
     expect(lastUserMessage(3)).toContain('Disputed fields: protein');
-    expect(result).toMatchObject({ nutriments: expect.objectContaining({ proteins_100g: 12 }) });
+    expect(result).toMatchObject({ nutrition: expect.objectContaining({ protein: 12 }) });
   });
 
   it('still asks the arbiter when the third reading fails', async () => {
@@ -165,7 +166,7 @@ describe('extractions at each thinking level', () => {
 
     expect(mockCreate).toHaveBeenCalledTimes(4);
     expect(lastUserMessage(3)).toContain('Disputed fields: protein');
-    expect(result).toMatchObject({ nutriments: expect.objectContaining({ proteins_100g: 12 }) });
+    expect(result).toMatchObject({ nutrition: expect.objectContaining({ protein: 12 }) });
   });
 
   it('takes another reading when one of the first two fails, so tokenmaxxing never ends on a single reading', async () => {
@@ -178,7 +179,7 @@ describe('extractions at each thinking level', () => {
     const result = await extractMacrosFromLabelText(openai, 'Protein 12 g', hint);
 
     expect(mockCreate).toHaveBeenCalledTimes(3);
-    expect(result).toMatchObject({ nutriments: expect.objectContaining({ proteins_100g: 12 }) });
+    expect(result).toMatchObject({ nutrition: expect.objectContaining({ protein: 12 }) });
     expect(lastUserMessage(2)).not.toContain('Disputed fields');
   });
 

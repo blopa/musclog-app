@@ -22,6 +22,7 @@ jest.mock('../onDeviceAi', () => ({
   sendOnDeviceStructured: (...args: unknown[]) => mockSendOnDeviceStructured(...args),
 }));
 jest.mock('../gemini', () => ({ configureBasicGenAI: jest.fn() }));
+jest.mock('../foodTable/foodTableRow', () => ({ foodTableRow: () => null }));
 jest.mock('../handleError', () => ({ handleError: jest.fn() }));
 jest.mock('@/database/services/DebugDumpService', () => ({
   DebugDumpService: { logJsonEvent: jest.fn() },
@@ -29,7 +30,6 @@ jest.mock('@/database/services/DebugDumpService', () => ({
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
     get: jest.fn(),
-    getSendFoundationFoodsToLlm: jest.fn(),
     getNutritionDisplay: jest.fn().mockResolvedValue('11101'),
   },
 }));
@@ -163,8 +163,9 @@ beforeEach(() => {
   mockSearchFoods.mockReset();
   mockFoundation.mockReset();
   mockFoundation.mockResolvedValue(FOUNDATION);
-  (SettingsService.get as jest.Mock).mockResolvedValue('off');
-  (SettingsService.getSendFoundationFoodsToLlm as jest.Mock).mockResolvedValue(true);
+  (SettingsService.get as jest.Mock).mockImplementation(async (setting: { type: string }) =>
+    setting.type === 'send_foundation_foods_to_llm' ? true : 'off'
+  );
 });
 
 describe('which providers are offered the list', () => {
@@ -188,7 +189,9 @@ describe('which providers are offered the list', () => {
   });
 
   it('still leaves the list out for a local server when the person turned it off', async () => {
-    (SettingsService.getSendFoundationFoodsToLlm as jest.Mock).mockResolvedValue(false);
+    (SettingsService.get as jest.Mock).mockImplementation(async (setting: { type: string }) =>
+      setting.type === 'send_foundation_foods_to_llm' ? false : 'off'
+    );
     mockCreate.mockResolvedValue(
       reply(oneMeal([{ name: 'Apple', englishName: 'apple', grams: 100, ...PLAUSIBLE }]))
     );
@@ -346,7 +349,9 @@ describe('a name in the person’s language is matched through its English name'
   const recipeOf = (ingredients: Record<string, unknown>[]) => oneMeal(ingredients);
 
   beforeEach(() => {
-    (SettingsService.get as jest.Mock).mockResolvedValue('medium');
+    (SettingsService.get as jest.Mock).mockImplementation(async (setting: { type: string }) =>
+      setting.type === 'send_foundation_foods_to_llm' ? true : 'medium'
+    );
   });
 
   it('matches a Russian name by its English name and keeps the Russian name', async () => {

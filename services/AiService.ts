@@ -1,6 +1,7 @@
 import { AI_PROVIDER_KINDS } from '@/constants/ai';
-import { SETTINGS } from '@/constants/settingDefinitions';
+import { type SettingDefinition, SETTINGS } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
+import { loadStoredAiModelList } from '@/services/aiModelList';
 import { GatewayService } from '@/services/GatewayService';
 import {
   getOnDeviceStatusSnapshot,
@@ -8,60 +9,35 @@ import {
 } from '@/services/localModels/onDeviceStatusStore';
 import { getSessionGrant, hostedAiBaseUrl } from '@/services/premium/premiumService';
 import { ensureFailoverNotice } from '@/utils/aiFailoverNotice';
-import { resolveClaudeModel, resolveGeminiModel, resolveOpenAiModel } from '@/utils/aiModels';
+import { type ListedAiProvider, resolveAiModel } from '@/utils/aiModelList';
 import { parseAiProviderOrder } from '@/utils/aiProviderOrder';
 import type { CoachAIConfig, CoachAIProvider } from '@/utils/coachAI';
+import { parseCustomHeaders } from '@/utils/customHeaders';
 import { handleError } from '@/utils/handleError';
 import { effectiveUseMusclogGateway } from '@/utils/musclogGatewayAvailability';
 import { PREMIUM_CONSENT_VERSION } from '@/utils/premium/premiumConsent';
 import { isPremiumUiEnabled } from '@/utils/premium/premiumUiFlag';
 
-async function currentGeminiModel(): Promise<string> {
-  const stored = await SettingsService.getGoogleGeminiModel();
-  const model = resolveGeminiModel(stored);
-  if (stored && stored !== model) {
-    await SettingsService.setGoogleGeminiModel(model).catch((error) =>
-      handleError(error, 'currentGeminiModel')
-    );
-  }
-
-  return model;
-}
-
-async function currentOpenAiModel(): Promise<string> {
-  const stored = await SettingsService.getOpenAiModel();
-  const model = resolveOpenAiModel(stored);
-  if (stored && stored !== model) {
-    await SettingsService.setOpenAiModel(model).catch((error) =>
-      handleError(error, 'currentOpenAiModel')
-    );
-  }
-
-  return model;
-}
-
-async function currentClaudeModel(): Promise<string> {
-  const stored = await SettingsService.get(SETTINGS.claudeModel);
-  const model = resolveClaudeModel(stored);
-  if (stored && stored !== model) {
-    await SettingsService.set(SETTINGS.claudeModel, model).catch((error) =>
-      handleError(error, 'currentClaudeModel')
-    );
-  }
-
-  return model;
+async function currentModel(
+  provider: ListedAiProvider,
+  setting: SettingDefinition<string>
+): Promise<string> {
+  const [stored] = await Promise.all([SettingsService.get(setting), loadStoredAiModelList()]);
+  return resolveAiModel(provider, stored);
 }
 
 async function localConfig(baseUrl: string, language: string): Promise<CoachAIConfig> {
-  const [localKey, localModel] = await Promise.all([
-    SettingsService.getLocalLlmApiKey(),
-    SettingsService.getLocalLlmModel(),
+  const [localKey, localModel, localHeaders] = await Promise.all([
+    SettingsService.get(SETTINGS.localLlmApiKey),
+    SettingsService.get(SETTINGS.localLlmModel),
+    SettingsService.get(SETTINGS.localLlmHeaders),
   ]);
   return {
     provider: 'local',
     apiKey: localKey.trim() || 'ollama',
     model: localModel || 'llama3',
     baseUrl,
+    headers: parseCustomHeaders(localHeaders),
     language,
   };
 }
@@ -70,7 +46,7 @@ async function geminiConfig(apiKey: string, language: string): Promise<CoachAICo
   return {
     provider: 'gemini',
     apiKey,
-    model: await currentGeminiModel(),
+    model: await currentModel('gemini', SETTINGS.googleGeminiModel),
     language,
   };
 }
@@ -79,7 +55,7 @@ async function openAiConfig(apiKey: string, language: string): Promise<CoachAICo
   return {
     provider: 'openai',
     apiKey,
-    model: await currentOpenAiModel(),
+    model: await currentModel('openai', SETTINGS.openAiModel),
     language,
   };
 }
@@ -88,7 +64,7 @@ async function claudeConfig(apiKey: string, language: string): Promise<CoachAICo
   return {
     provider: 'claude',
     apiKey,
-    model: await currentClaudeModel(),
+    model: await currentModel('claude', SETTINGS.claudeModel),
     language,
   };
 }
@@ -131,7 +107,7 @@ const PROVIDER_PROBES: Record<CoachAIProvider, () => Promise<ProviderBuilder | n
     };
   },
   gateway: async () =>
-    effectiveUseMusclogGateway(await SettingsService.getUseMusclogFreeTier())
+    effectiveUseMusclogGateway(await SettingsService.get(SETTINGS.useMusclogFreeTier))
       ? async (language) => GatewayService.buildGatewayConfig(language)
       : null,
   'on-device': async () =>
@@ -153,8 +129,8 @@ const PROVIDER_PROBES: Record<CoachAIProvider, () => Promise<ProviderBuilder | n
       : null,
   local: async () => {
     const [enabled, baseUrlRaw] = await Promise.all([
-      SettingsService.getEnableLocalLlm(),
-      SettingsService.getLocalLlmBaseUrl(),
+      SettingsService.get(SETTINGS.enableLocalLlm),
+      SettingsService.get(SETTINGS.localLlmBaseUrl),
     ]);
     const baseUrl = baseUrlRaw.trim();
 
@@ -162,8 +138,8 @@ const PROVIDER_PROBES: Record<CoachAIProvider, () => Promise<ProviderBuilder | n
   },
   gemini: async () => {
     const [enabled, keyRaw] = await Promise.all([
-      SettingsService.getEnableGoogleGemini(),
-      SettingsService.getGoogleGeminiApiKey(),
+      SettingsService.get(SETTINGS.enableGoogleGemini),
+      SettingsService.get(SETTINGS.googleGeminiApiKey),
     ]);
     const key = keyRaw.trim();
 
@@ -171,8 +147,8 @@ const PROVIDER_PROBES: Record<CoachAIProvider, () => Promise<ProviderBuilder | n
   },
   openai: async () => {
     const [enabled, keyRaw] = await Promise.all([
-      SettingsService.getEnableOpenAi(),
-      SettingsService.getOpenAiApiKey(),
+      SettingsService.get(SETTINGS.enableOpenAi),
+      SettingsService.get(SETTINGS.openAiApiKey),
     ]);
     const key = keyRaw.trim();
 
@@ -181,7 +157,7 @@ const PROVIDER_PROBES: Record<CoachAIProvider, () => Promise<ProviderBuilder | n
   claude: async () => {
     const [enabled, keyRaw] = await Promise.all([
       SettingsService.get(SETTINGS.enableClaude),
-      SettingsService.getClaudeApiKey(),
+      SettingsService.get(SETTINGS.claudeApiKey),
     ]);
     const key = keyRaw.trim();
 

@@ -15,6 +15,7 @@
 		865539BBB7134E76B9B7B61D /* Cycle.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA165607AD2441EFA9C29AEB /* Cycle.swift */; };
 		8F35B0082D5FAD32EA471B63 /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA320D7EE3604A6B4F19E1A2 /* ExpoModulesProvider.swift */; };
 		936A472E186E49B9AE5C544D /* SmartCamera.swift in Sources */ = {isa = PBXBuildFile; fileRef = C077CC90C203455B96DC529C /* SmartCamera.swift */; };
+		1634E3BF1EC243A4855A45D9 /* LogFood.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA10FE626BDF4510A411B6A7 /* LogFood.swift */; };
 		93CE29BC8197AA455EA26BD1 /* libPods-ExpoWidgetsTarget.a in Frameworks */ = {isa = PBXBuildFile; fileRef = C8510CB5ADC674ED55989916 /* libPods-ExpoWidgetsTarget.a */; };
 		A56394D6503F458F83F4F6C0 /* ActivityHeatmap.swift in Sources */ = {isa = PBXBuildFile; fileRef = A51CF75AEE3F4A2FA1364676 /* ActivityHeatmap.swift */; };
 		AF46FCEEE5234AAA85E1F2A7 /* Nutrition.swift in Sources */ = {isa = PBXBuildFile; fileRef = 994267FF8A0245699251EEAF /* Nutrition.swift */; };
@@ -66,6 +67,7 @@
 		AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = SplashScreen.storyboard; path = MusclogLiftLogRepeat/SplashScreen.storyboard; sourceTree = "<group>"; };
 		BB2F792C24A3F905000567C9 /* Expo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Expo.plist; sourceTree = "<group>"; };
 		C077CC90C203455B96DC529C /* SmartCamera.swift */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = sourcecode.swift; name = SmartCamera.swift; path = SmartCamera.swift; sourceTree = "<group>"; };
+		FA10FE626BDF4510A411B6A7 /* LogFood.swift */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = sourcecode.swift; name = LogFood.swift; path = LogFood.swift; sourceTree = "<group>"; };
 		C8510CB5ADC674ED55989916 /* libPods-ExpoWidgetsTarget.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-ExpoWidgetsTarget.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		C9AE5F9120D84EE499D6B41E /* ExpoWidgetsTarget.entitlements */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = ExpoWidgetsTarget.entitlements; path = ExpoWidgetsTarget.entitlements; sourceTree = "<group>"; };
 		EA29007B38BE4BC49967C1EF /* ExpoWidgetsLayoutRegistry.config.json */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = ExpoWidgetsLayoutRegistry.config.json; path = ExpoWidgetsLayoutRegistry.config.json; sourceTree = "<group>"; };
@@ -211,6 +213,7 @@
 				73E17E6FF8A04801A473AD39 /* index.swift */,
 				994267FF8A0245699251EEAF /* Nutrition.swift */,
 				C077CC90C203455B96DC529C /* SmartCamera.swift */,
+				FA10FE626BDF4510A411B6A7 /* LogFood.swift */,
 				A51CF75AEE3F4A2FA1364676 /* ActivityHeatmap.swift */,
 				FA165607AD2441EFA9C29AEB /* Cycle.swift */,
 			);
@@ -472,7 +475,6 @@
 				"${PODS_CONFIGURATION_BUILD_DIR}/ExpoLocalization/ExpoLocalization_privacy.bundle",
 				"${PODS_CONFIGURATION_BUILD_DIR}/ExpoNotifications/ExpoNotifications_privacy.bundle",
 				"${PODS_CONFIGURATION_BUILD_DIR}/ExpoSystemUI/ExpoSystemUI_privacy.bundle",
-				"${PODS_CONFIGURATION_BUILD_DIR}/ExpoTaskManager/ExpoTaskManager_privacy.bundle",
 				"${PODS_CONFIGURATION_BUILD_DIR}/ExpoWidgets/ExpoWidgets.bundle",
 				"${PODS_CONFIGURATION_BUILD_DIR}/GTMSessionFetcher/GTMSessionFetcher_Core_Privacy.bundle",
 				"${PODS_CONFIGURATION_BUILD_DIR}/GoogleDataTransport/GoogleDataTransport_Privacy.bundle",
@@ -508,7 +510,6 @@
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/ExpoLocalization_privacy.bundle",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/ExpoNotifications_privacy.bundle",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/ExpoSystemUI_privacy.bundle",
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/ExpoTaskManager_privacy.bundle",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/ExpoWidgets.bundle",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/GTMSessionFetcher_Core_Privacy.bundle",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/GoogleDataTransport_Privacy.bundle",
@@ -639,6 +640,7 @@
 				4E3A467284554677992B83AF /* index.swift in Sources */,
 				AF46FCEEE5234AAA85E1F2A7 /* Nutrition.swift in Sources */,
 				936A472E186E49B9AE5C544D /* SmartCamera.swift in Sources */,
+				1634E3BF1EC243A4855A45D9 /* LogFood.swift in Sources */,
 				A56394D6503F458F83F4F6C0 /* ActivityHeatmap.swift in Sources */,
 				865539BBB7134E76B9B7B61D /* Cycle.swift in Sources */,
 				8F35B0082D5FAD32EA471B63 /* ExpoModulesProvider.swift in Sources */,

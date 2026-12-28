@@ -21,6 +21,7 @@ export type GenericCardProps = {
   variant?: CardVariant;
   isPressable?: boolean;
   accessibilityRole?: 'button';
+  accessibilityLabel?: string;
   fill?: boolean;
   containerStyle?: StyleProp<ViewStyle>;
   decor?: DecorPlacement[];
@@ -35,6 +36,7 @@ function FlatCard({
   variant = 'flat',
   isPressable = false,
   accessibilityRole,
+  accessibilityLabel,
   fill = false,
   containerStyle,
 }: GenericCardProps) {
@@ -61,6 +63,7 @@ function FlatCard({
         onLongPress={onLongPress}
         delayLongPress={LONG_PRESS_DELAY_MS}
         accessibilityRole={accessibilityRole}
+        accessibilityLabel={accessibilityLabel}
         accessibilityState={onLongPress ? { selected } : undefined}
         className="active:opacity-85"
         style={[cardStyle, containerStyle]}

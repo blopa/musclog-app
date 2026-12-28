@@ -15,6 +15,7 @@ import Svg, { Line as SvgLine, Polyline, Rect as SvgRect, Text as SvgText } from
 import { NavigationMenu } from '@/components/NavigationMenu';
 import { ScreenLayout } from '@/components/ScreenLayout';
 import { Button } from '@/components/theme/Button';
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
 import type { WitMotionVector3 } from '@/modules/witmotion-ble';
 import { useWitMotion, witMotionClient } from '@/modules/witmotion-ble';
@@ -810,7 +811,7 @@ export default function WitMotionTestScreen() {
 
     let generatePayload = false;
     try {
-      generatePayload = await SettingsService.getBleGenerateChartPayload();
+      generatePayload = await SettingsService.get(SETTINGS.bleGenerateChartPayload);
     } catch (error) {
       console.warn(
         '[witmotion] Failed to read payload generation setting, defaulting to false:',

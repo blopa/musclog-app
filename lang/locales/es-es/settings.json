@@ -221,6 +221,8 @@
       "showFoodWeightUnitsSubtitle": "Elige gramos u onzas al registrar alimentos.",
       "showWeightPrediction": "Mostrar Predicción de Peso",
       "showWeightPredictionSubtitle": "Mostrar una tarjeta de peso predicho en la pantalla de perfil cuando no se haya registrado peso durante 4 días",
+      "showDietBalance": "Mostrar Equilibrio nutricional",
+      "showDietBalanceSubtitle": "Mostrar un resumen del equilibrio nutricional de 7 días en la pantalla de Progreso",
       "intuitiveEatingMode": "Modo de Seguimiento Intuitivo",
       "intuitiveEatingModeSubtitle": "Ocultar cantidades registradas en la tarjeta de resumen diario, mostrando ?? en lugar de valores exactos",
       "nutrition": "Nutrición",
@@ -377,6 +379,18 @@
       "localLlmApiKey": "Clave API del LLM Local (Opcional)",
       "localLlmApiKeyHelper": "La mayoría de los LLM locales no requieren clave API, pero puedes poner una si es necesario.",
       "localLlmHelp": "¿Necesitas ayuda? Consulta la guía oficial",
+      "customHeaders": {
+        "title": "Encabezados personalizados (opcional)",
+        "helper": "Se envían con cada solicitud a tu servidor, por ejemplo para saltar el inicio de sesión de un proxy. Se guardan cifrados y no se incluyen en las copias de seguridad.",
+        "add": "Añadir encabezado",
+        "name": "Nombre del encabezado",
+        "value": "Valor",
+        "remove": "Quitar encabezado",
+        "errorName": "El nombre de un encabezado no puede estar vacío ni tener espacios, dos puntos u otros símbolos como estos.",
+        "errorReserved": "La app define ese encabezado por sí misma, así que no se puede cambiar.",
+        "errorRepeated": "Cada nombre de encabezado solo se puede usar una vez.",
+        "errorValue": "El valor de un encabezado no puede estar vacío y solo puede usar caracteres latinos sencillos."
+      },
       "geminiModel": "Modelo de Gemini",
       "openAiModel": "Modelo de OpenAI",
       "selectModel": "Selecciona un modelo",
@@ -549,6 +563,10 @@
         "toggle": "Probar el siguiente si falla",
         "toggleSubtitle": "Si el primer proveedor no puede responder (sin conexión, tiempo agotado, cuota agotada), la misma petición se envía al siguiente de la lista. Tu texto y las fotos, si las hay, irán entonces a ese proveedor. Solo se usan los proveedores que hayas activado, y los planes nunca se envían a la IA en el dispositivo.",
         "used": "{{from}} no respondió, así que respondió {{to}}."
+      },
+      "modelList": {
+        "toggle": "Actualizar automáticamente la lista de modelos de IA",
+        "toggleSubtitle": "Consulta musclog.app aproximadamente una vez al día si hay nuevos modelos de Gemini, OpenAI y Claude mientras usas tu propia clave. No se envían datos personales."
       }
     },
     "aiBehavior": {
@@ -782,7 +800,6 @@
     },
     "theme": {
       "sectionTitle": "Apariencia",
-      "sectionSubtitle": "Elige cómo se ve Musclog. «Sistema» sigue la configuración de tu dispositivo.",
       "popupTitle": "Apariencia",
       "popupSubtitle": "Selecciona un tema",
       "picker": {

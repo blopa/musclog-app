@@ -1,6 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 
 import { isFoodSourceEnabled } from '@/constants/settings';
 import type Food from '@/database/models/Food';
@@ -13,17 +12,16 @@ import {
 import { mapCnfProductToUnified } from '@/utils/cnf/cnfMapper';
 import type { CnfSourceStatus } from '@/utils/cnf/cnfStatus';
 import type { CnfProduct } from '@/utils/cnf/cnfTypes';
-import { per100gDisplayAmount } from '@/utils/foodDescriptionAmount';
-import { foodOriginLabelKey } from '@/utils/foodOriginLabel';
-import { resolveRoundedPer100gCaloriesForDisplay } from '@/utils/inferCaloriesFromMacros';
-import { getNutrimentsWithFallback, mapOpenFoodFactsProduct } from '@/utils/openFoodFactsMapper';
+import { getNutrimentsWithFallback } from '@/utils/offNutriments';
+import { mapOpenFoodFactsProduct } from '@/utils/openFoodFactsMapper';
 import { getProductName } from '@/utils/productName';
-import { getMassUnit, getMassUnitI18nKey } from '@/utils/units';
+import { getMassUnit } from '@/utils/units';
 import { mapUSDAFoodToUnified, type USDAFood } from '@/utils/usdaMapper';
 
 import { useCnfSearch } from './useCnfSearch';
 import { useEnergyUnit } from './useEnergyUnit';
 import { useFoods } from './useFoods';
+import { useLocalFoodResult } from './useLocalFoodResult';
 import { useSettings } from './useSettings';
 
 export type UnifiedFoodResult = {
@@ -31,6 +29,8 @@ export type UnifiedFoodResult = {
   name: string;
   description: string;
   brand?: string;
+  category?: string;
+  originSource?: string;
   imageUrl?: string;
   serving_size?: string;
   nutriments?: SuccessFoodProductState['product']['nutriments'] | MappedNutriments;
@@ -71,9 +71,9 @@ export function useUnifiedFoodSearch({
   cnfLimit = 10,
   debounceMs = 300,
 }: UseUnifiedFoodSearchProps) {
-  const { t } = useTranslation();
   const { units, foodSearchSource } = useSettings();
-  const { formatEnergyWithUnit, energyUnit } = useEnergyUnit();
+  const { energyUnit } = useEnergyUnit();
+  const localFoodResult = useLocalFoodResult();
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState(searchTerm);
   const [apiCompleted, setApiCompleted] = useState(false);
   const [firstResolvedApi, setFirstResolvedApi] = useState<'openfood' | 'usda' | null>(null);
@@ -372,40 +372,10 @@ export function useUnifiedFoodSearch({
       return [];
     }
 
-    return localFoods.map((food) => {
-      const massUnit = getMassUnit(units);
-      const displayAmount = per100gDisplayAmount(units);
+    const massUnit = getMassUnit(units);
 
-      const displayCalories = resolveRoundedPer100gCaloriesForDisplay({
-        calories: food.calories,
-        protein: food.protein,
-        carbs: food.carbs,
-        fat: food.fat,
-        fiber: food.fiber,
-      });
-
-      return {
-        id: food.id,
-        name: food.name,
-        description: t('food.descriptionFormat', {
-          brand: food.brand || t(foodOriginLabelKey(food.source)),
-          calories: formatEnergyWithUnit(displayCalories),
-          amount: displayAmount,
-          unit: t(getMassUnitI18nKey(units)),
-        }),
-        brand: food.brand,
-        imageUrl: food.imageUrl,
-        serving_size: `100 ${massUnit}`,
-        calories: displayCalories > 0 ? displayCalories : food.calories,
-        protein: food.protein,
-        carbs: food.carbs,
-        fat: food.fat,
-        fiber: food.fiber,
-        source: 'local' as const,
-        _raw: food,
-      };
-    });
-  }, [localFoods, includeLocal, units, t, formatEnergyWithUnit]);
+    return localFoods.map((food) => localFoodResult(food, `100 ${massUnit}`));
+  }, [localFoods, includeLocal, units, localFoodResult]);
 
   const apiResultsFormatted = useMemo(() => {
     if (!includeAPI || !includeOpenFood) {

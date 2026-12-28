@@ -101,7 +101,7 @@ provides none.
 - Thomas, Erdman, and Burke, Nutrition and Athletic Performance (2016):
   <https://pubmed.ncbi.nlm.nih.gov/26920240/>
 - Helms, Aragon, and Fitschen, natural bodybuilding recommendations (2014):
-  <https://pubmed.ncbi.nlm.nih.gov/25000063/>
+  <https://pubmed.ncbi.nlm.nih.gov/24864135/>
 - Hall, “What is the required energy deficit per unit weight loss?” (2008):
   <https://pubmed.ncbi.nlm.nih.gov/17848938/>
 - Müller et al., tissue loss and metabolic adaptation (2022):
@@ -229,6 +229,54 @@ is read from the OCR text. That backup exists only on the OCR path.
 Picking a unit changes the instruction to "the energy in kcal" or "the energy in kJ". Replayed through
 the shipped code, including labels that do not print the picked unit: kcal picked 34/34 (450M) and
 32/34 (1.2B), kJ picked 34/34 and 34/34.
+
+### Reading a label by code (2026-12-28)
+
+The small models misread real labels far more often than typed ones, so on-device AI and a local
+server that reads the label as text are corrected by code, in four steps:
+
+1. **Rows from positions.** Text recognition returns the names and the amounts of a table as separate
+   blocks. `ocrRowsText` (`utils/ocrRows.ts`) rebuilds the rows from where each line sits in the photo.
+2. **A table.** `readTable` (`utils/labelTable.ts`) finds the amounts of each nutrient per column, with
+   the names in `data/nutritionLabelTerms.json`, and undoes the common misreads (a "g" read as 9, the
+   letter O as 0).
+3. **The sum decides.** Fat, carbs and protein are accepted only when they add up to an energy figure
+   printed on the label (`labelCheck` in `data/rules/nutrition.json`: 4.5% or 5 kcal; fiber counted
+   either way, sugar alcohols at 2.4 kcal/g). The model may supply one of the three when its row is
+   unreadable, or all three, never two. Of several that fit, fewest model values wins, then the 100 g
+   column.
+4. **The weight** (`columnWeights`, `utils/labelWeight.ts`) follows from which energy column fitted, so
+   the model's own weight is not used.
+
+When nothing adds up, the model's macros stay, only the weight is corrected, and saturated fat, sugar
+and salt are kept only if all three macros of the model match one column.
+
+**Measured** on photos from Open Food Facts with Google's text recognition and the values people
+entered, only labels whose entered values are readable in the text; llama.cpp b10256 on a laptop.
+A label counts as right when energy, fat, carbs and protein per 100 g are all right. "Aside" labels
+were not used to build the reader, except for one misread noticed there ("every number ends in 9").
+
+| Labels            | 450M before | 450M after | 1.2B before | 1.2B after |
+| ----------------- | ----------- | ---------- | ----------- | ---------- |
+| Used for building | 1 of 78     | 62 of 78   | 6 of 63     | 50 of 63   |
+| Aside             | 5 of 73     | 55 of 73   | 5 of 65     | 51 of 65   |
+| Aside, text only  | 5 of 73     | 32 of 73   | 5 of 65     | 32 of 65   |
+
+- The code broke no label the model had right. On the aside labels it accepted a reading for 62 (450M)
+  and 7 of those did not match the entered values.
+- Extras on the aside labels, 450M (right, wrong, missing): saturated fat 51, 0, 17; sugar 52, 0, 17;
+  salt 53, 2, 14.
+- By language, both sets, 450M: Turkish 7 of 15 and Russian 7 of 11 are the weakest; the other eight are
+  between 76% and 93%.
+- "Text only" is the web, where the recogniser gives no positions.
+- Most of the model's misses were a made-up weight plus wrong macros; with the weight forced to 100 g
+  the 450M was still right on only 9 of 79.
+- **Tried and dropped**: a second AI request for the extras (on 26 typed labels: 39 right and 14 wrong
+  for the 450M, 52 and 10 for the 1.2B, against 59 and 62 right for code); sending the model the rebuilt
+  rows instead of the raw text (same result); pairing a list of names with a list of amounts, and
+  reading amounts in order (nothing gained on the labels used for building).
+- **Limits.** Carbs and protein both count 4 kcal/g, so a swap passes the sum. Labels with alcohol do
+  not add up. Not measured: a phone's own recogniser and camera, a custom local server.
 
 ## Reactive WatermelonDB data
 
@@ -435,6 +483,23 @@ value (Gemini 3 Pro `LOW`, 2.5 Pro budget 128) rather than zero.
 `[SmartCamera.aiPhoto] image-read=… settings-read=… request=… total=…` (`adb logcat`), and
 `AiService.getAiConfig` no longer awaits up to a dozen settings reads in sequence. If the log shows a
 slow `settings-read` or `image-read` on the first scan after boot, record the cause in `docs/FIXES.md`.
+
+## Downloaded AI model list
+
+A provider can switch a model off faster than a store release reaches people, and over-the-air updates
+are off in this app. So the model lists are data the app may download, with the bundled lists as the floor.
+
+- **The bundled list always works.** The download replaces it only while its revision is higher, so a
+  person who turns the request off still gets new models with each app update, and an update that ships a
+  newer list wins over an older download.
+- **Names only.** The file carries no address, key or request setting, so whoever serves it cannot move a
+  key elsewhere. It can change which model (and price) an own-key user gets by default.
+- **Own-key users only.** Musclog Iron's model is set by its Worker, the free tier's is pinned by a
+  guardrail and on-device models are hash-pinned downloads.
+- **A stored choice is never overwritten.** Right after a restore on a new phone the list naming the chosen
+  model is not there yet; saving the default at that moment would lose the choice for good.
+- **A model that needs new request code cannot be added this way.** Every released app with this feature
+  reads `v1.json`; a change it cannot follow goes in a new `v2.json`.
 
 ## Reasoning effort per job
 
@@ -923,6 +988,75 @@ Mapping rules (`data/cnfNutrients.json`): energy is code 208 (kcal), never 268 (
 
 To publish a new edition: point `SOURCE` (URL and SHA-256) and `EDITION` in `scripts/generate-cnf-dataset.js` at the new zip (or bump `REVISION` for a change in the conversion), run `npm run generate-cnf-dataset`, review the diff of `data/cnfDataset.json`, and keep the older `public/data/cnf/` file while released apps still pin it. An installed copy stays usable until the person taps Update in Settings → Basic settings.
 
+### The small copy inside the app, for on-device meal estimates (2026-12-28)
+
+On-device AI only names each food and its grams. Calories, macros, vitamins and minerals come from a trimmed copy of the CNF that ships in the app: `data/cnfFoodTable.json` (numbers, keyed by food code; written by `scripts/generate-cnf-dataset.js`, `--table-only` to rebuild just it) and one names file per language, `data/cnfFoodNames<Xx><Xx>.json` (next subsection). Both are never hand-edited; `scripts/__tests__/cnfFoodTable.test.ts` and `cnfFoodNames.test.ts` compare them with the published dataset. The table holds every food except group 3 (baby food), 5,894 foods with 21 nutrients at 3 significant digits. With the names of all ten languages it is 2.5 MB of JSON, about 700 KB gzipped. They are loaded on first use, one language at a time, by on-device AI only (`ProviderPolicy.usesFoodTable`), and the web build gets `cnf-food-table-stub.js` instead. The full dataset a person can download is separate and unchanged.
+
+**The order for each ingredient**: a food the person already has (a remembered pick, then a name match), then the table, then the AI's own calories and macros with no vitamins. `matchIngredientsToKnownFoods` (`utils/coachMealFoods.ts`) answers it for every path. The table's carbohydrate includes fibre, so a row carries carbs minus fibre, like every AI ingredient without a food id. Folate is the natural folate plus folic acid (432 + 431), because the diet score reads only `folate`; a downloaded CNF food keeps the two apart, so its folate reads lower.
+
+**The match** (`utils/foodTable/foodTableMatch.ts`, numbers in `data/rules/nutrition.json` → `foodTable`) scores words by how rare they are, prefers entries whose first words were asked for, and charges for words nobody asked for and for dry or unprepared entries. The single best entry is taken, and only when at least 60% of the name (by rarity) is found in it. Averaging the best 3 or 5 entries was worse. Two rules were added to the first version of the formula, because short everyday names went to absurd entries ("milk" to a milk cracker, "beef" to raw beef fat): a charge when the food's main word, the part before the first comma, was not asked for, and the dry-food charge also for entries that are a cut of fat.
+
+Measured on names it was not tuned on (share of simulated 12-food days whose vitamin and mineral totals land within 30% of the truth):
+
+| Food names                    | First formula | Shipped | Foods answered |
+| ----------------------------- | ------------- | ------- | -------------- |
+| UK composition table (CoFID)  | 42%           | 42%     | 59%            |
+| US survey foods (FNDDS)       | 54%           | 56%     | 78%            |
+| Short US survey names ("NFS") | 53%           | 57%     | 89%            |
+
+The 1.2B model guessing the same nutrients scored 22% on the UK and 36% on the US names. Calories land within 25% for 50 to 60% of the foods the table answers.
+
+- **Tried and dropped**: refusing every entry whose main word was not asked for. It fixes "red wine" (vinegar) and "oatmeal" (a cookie), but quality on held-out names stayed the same (42%, 55%, 56%) and it answered 6 to 16 points fewer foods, because "cheddar", "feta", "salsa" and "popcorn" sit under another main word.
+- **One-word names** went to absurd entries before the foods had other names: oatmeal (a cookie), steak (a pie), hamburger (the bun), red wine (vinegar), bacon (turkey bacon), milk (chocolate milk), rice (Spanish rice). Everyday names in the overrides file fix the ones found, not another matching rule. A food the person has still wins over the table. Vitamins D, E and K stay weak.
+- **Languages**: the search uses the English name the model gives (or the displayed name without one) against the English names, and the displayed name against the app language's names. The better of the two answers wins. There is no translation request.
+
+#### Names per language (2026-12-28)
+
+`scripts/generate-cnf-food-names.js` (`npm run generate-cnf-food-names`, pure half in `scripts/lib/cnfFoodNames.js`) writes the files; `utils/foodTable/cnfFoodNames.ts` is the one reader, and the app bundles all ten.
+
+- **English and French** are Health Canada's own (the French is Canadian: yogourt, soya, croustilles, so the overrides add the European words as synonyms).
+- **The other languages** are composed on the phone from translations of the 3,655 comma-separated parts the English names are made of (`scripts/cnf-food-name-segments/<lang>.json`, machine translated; only a missing part is ever translated again). Their files hold those parts, not a name per food, and `utils/foodTable/composeFoodName.js`, shared with the generator, puts them together. A name per food would have cost the eight languages 3.5 MB installed and 750 KB of download instead of 670 KB and 334 KB. A part whose meaning depends on the food takes a `head|part` correction: "white" is egg white after "Egg" and a colour elsewhere, and unqualified translations had it wrong.
+- **Health Canada's "other names" are search tags as much as names**, so most are left out: claims ("fat free", "no fat"), repeats of the name, names shared by more than 4 foods and names that more than 2 other foods are already called. What is left are `aliases`, which answer only when every one of their words was asked for. As ordinary names, short tags took over generic words ("coffee" went to a creamer, "beer" to ginger ale).
+- **Corrections** are in `scripts/cnf-food-name-overrides.json`: `drop`, `words` (synonyms), `segments` and `foods` (`name`, `also`).
+
+Measured 2026-12-28 on the 225 foundation food names, for a food that arrives with no English name. "Right" is calories within 25% (or 25 kcal) of the foundation food. Sizes are what one language's file adds to the compiled app (Hermes bytecode, gzipped for the download).
+
+| Language   | English names only: answered, right | With its names: answered, right | Installed | Download |
+| ---------- | ----------------------------------- | ------------------------------- | --------- | -------- |
+| French     | 3%, 2%                              | 56%, 44%                        | 588 KB    | 103 KB   |
+| Portuguese | 2%, 2%                              | 48%, 36%                        | 112 KB    | 69 KB    |
+| Italian    | 4%, 4%                              | 48%, 35%                        | 96 KB     | 68 KB    |
+| Turkish    | 1%, 1%                              | 41%, 30%                        | 125 KB    | 69 KB    |
+| Spanish    | 7%, 4%                              | 38%, 29%                        | 108 KB    | 69 KB    |
+| Polish     | 1%, 1%                              | 36%, 27%                        | 124 KB    | 72 KB    |
+| Russian    | 0%, 0%                              | 35%, 26%                        | 146 KB    | 73 KB    |
+| Dutch      | 3%, 2%                              | 33%, 24%                        | 92 KB     | 67 KB    |
+| German     | 3%, 2%                              | 27%, 20%                        | 109 KB    | 71 KB    |
+
+The eight translated languages together are 670 KB and 334 KB, less than their sum, because the English parts they are keyed by are stored once. All the names, French and the English other names included, add 1.24 MB installed and 444 KB of download to the app.
+
+The matcher compares whole words and only removes English plurals, so an inflected form misses unless a name or an override has it. An answer that is not right puts wrong numbers where the AI's own guess would have been.
+
+**Gaps on foods the person already has.** After an on-device meal is logged, vitamins and minerals such a food lacks are filled from its table match (`EstimatedNutrientsService.fillGapsFromFoodTable`). A stated value, zero included, is never replaced, and saturated fat and sugar are left alone. Foods typed by hand are filled the same way (the maintainer's choice, 2026-12-28): the hand-entry form saves a blank field as absent, so what the person typed, zero included, stays. Foods counted per serving and CNF foods are not touched. Because this writes to the person's food, the table entry must also have similar calories (within 25% or 25 kcal, `foodTable.sameFoodCalories`): without that, raw rice took the vitamins of cooked rice. A built-in USDA food is looked up by its description, because the numbers follow it and the name can be another food ("Pine Nuts" is described as walnuts, "Clam Juice" as prune juice). 110 of the 225 built-in foods find an entry this way.
+
+**Credit**: a line under the food list of the meal review whenever a row uses the table (`foodSearch.credit.cnfTable`), and Settings → Third-party notices, which says the built-in copy is rounded.
+
+## Unknown nutrients are not zero
+
+Decided 2026-12-27, before any diet score reads these fields: a score that takes "not stated" for "none" calls a salty meal low in sodium.
+
+- **`foods.micros_json` is grams per 100 g, and a key is there only when somebody stated it.** A stated 0 is kept. Product mappers (`utils/externalFoodProduct.ts`, `openFoodFactsMapper.ts`, `usdaMapper.ts`, `musclogProduct.ts`), AI estimates and quick entries leave a missing nutrient out; the details screens hide it either way.
+- **`MicrosData` keys only.** The `@json` sanitizer drops every other key when the food is saved, which is how USDA's nutrient numbers and Open Food Facts' `vitamin-c_100g` were lost. `usdaMicrosPer100g` reuses the unit table of `data/cnfNutrients.json`; `offMicrosPer100g` has its own field list.
+- **AI meal estimates get these nutrients from a second request, after the meal is logged** (decided 2026-12-27). The first request gives foods, grams and macros and nothing else, so nobody waits for vitamins. Then `estimateNutrientsLater` (`services/nutrientFollowUp.ts`) sends the final foods with their macros per 100 g and asks for saturated fat, sugar, sodium and the 12 vitamins and minerals Diet Balance reads (`utils/nutrientEstimate.ts`, `utils/coachNutrients.ts`), each in the unit food tables print. `EstimatedNutrientsService` writes the answer to the food and to the diary entry just logged.
+  - **It only fills gaps.** A stated value, zero included, always wins. A food that already has 40% of the fifteen (`nutrientEstimates.minKnownShare`) is not asked about, so an estimate that is reused costs nothing. A food renamed or deleted meanwhile is skipped.
+  - **It is allowed to fail.** Nothing is shown, the nutrients stay unknown, and the next time that food is logged from an AI estimate it is asked again. It uses only the first provider, never the fallback, because a fallback announces itself on screen. Closing the app drops a request that has not finished.
+  - **What it refuses**: more saturated fat than fat, more sugar than carbs, more of a vitamin or mineral than any Canadian Nutrient File food holds (`nutrientEstimates.maxPer100g`, which catches milligrams read as grams), and an answer where all twelve vitamins and minerals are 0, which is a model that did not know.
+  - **Who is asked**: every cloud provider and a custom local server, for all fifteen. On-device AI is not asked (next bullet). Meals and meal plans the app generates are covered too. Foods imported from a ChatGPT or Claude file are not: that data was never sent to the person's provider, and logging it must not start sending it.
+- **On-device AI never estimates nutrients: they come from the food table** (previous section). Measured 2026-12-27 with llama.cpp b10256 on 40 everyday foods, as the share of 300 simulated days of 12 foods whose total lands within 30% of the truth: LFM2.5-VL 450M scored 0 to 11%, below giving every food the median of the others (17 to 20%), and mostly answered 0, which says "none" where the truth is "unknown". LFM2.5 1.2B, asked for eight nutrients by name alone, scored 39% against 23% for the median, with sodium at a fifth of the truth and vitamin D 25 to 120 times too high. It shipped for a day and was removed on 2026-12-28, when the table did clearly better. Not measured: any custom local server and every cloud model.
+- **AI label scans** keep saturated fat, sugar, salt and sodium when printed; code turns salt into sodium (÷ 2.5). A cloud model copies them itself. On-device AI and a local server get only the macro request they always had; `readPrintedLabel` (`utils/labelNutrients.ts`) then reads the label by code (next section).
+- **Fiber is still a number that cannot be unknown** (`foods.fiber`), so a 0 from Open Food Facts or the Musclog barcode database may mean "not stated".
+- **Old data**: `FoodMicrosRepair` (once, at boot) removes the zeros of sugar, saturated fat and sodium from AI, Open Food Facts, USDA and Musclog foods, where an invented 0 cannot be told from a real one, and corrects the units of the built-in foods. Diary entries keep their encrypted snapshot, and vitamins that were dropped at save time come back only when the food is saved again.
+
 ## Coach conversation quality: what the chats showed and what we changed
 
 **Why this exists.** A maintainer export of real coach chats (2024-07 to 2026-08; 370 messages, 35 from the person, the rest daily insights) showed four repeatable failures, all on the request side rather than the model: (1) after "as you know I'm cutting at 1700 kcal" the coach suggested HIIT to someone who then said hunger was the problem, because it only ever saw one-sentence summaries of its own earlier replies; (2) "Top" and "Hehe ok thank you" were answered with "Awesome! … I'm here to help you achieve your goals!"; (3) one finished workout was described as two sessions with 7 personal records (the same session was in the system prompt's workout list and again in the history); (4) nothing told the model that three weeks had passed. The free tier is Gemma 4 31B and Premium is `openai/gpt-6-luna` at low reasoning, so both are small models that follow a long, list-shaped prompt literally.
@@ -1377,3 +1511,54 @@ Evidence that a new-year start leads to more lasting success is unproven. "Quitt
 - Files loaded by name only (Metro stubs, scripts, Storybook stories, `tests/layoutAudit/viewer.js`) are listed as entries. So are `tests/helpers/` and some `tests/layoutAudit/` files, which `../musclog-promotions` imports.
 - An export kept on purpose takes the `@public` JSDoc tag.
 - `knip --fix --fix-type exports` only removes the `export` keyword. It does not delete the declaration.
+
+## Diet Balance score (v1)
+
+Public, deterministic specification for the Progress screen's Diet Balance card (`components/progress/DietBalanceCard.tsx`, `components/progress/DietBalanceDetailModal.tsx`, `hooks/useDietQuality.ts`, `database/services/DietQualityService.ts`, `utils/dietQuality/`). All numeric constants live in `data/rules/nutrition.json` under `dietQuality`.
+
+### Why this formula
+
+- **On-device and deterministic.** `evaluateDietQualityWindow` and `evaluateDietQualityWithTrend` (`utils/dietQuality/scoreDietQuality.ts`) run locally on decrypted diary data with zero AI calls and zero network requests.
+- **No moralizing labels or red badges.** Bands (`strong` ≥ 80, `solid` ≥ 60, `moderate` ≥ 40, `diversify` < 40) map to calm theme tones (`status.success`, `accent.primary`, `status.info`, `text.secondary` in `getBandToneColor` inside `components/progress/dietBalanceCopy.ts`), never error/danger red, and the lowest band reads `"Room to diversify"`.
+- **Weekly pooled window.** `buildDietQualityWindows` (`database/services/DietQualityService.ts`) evaluates the last 7 completed local days excluding today (`windowDays: 7`) and pools entries across days with at least `minDayCalories: 1000` kcal, requiring `minEligibleDays: 4` eligible days before showing a headline score. Pooling across 4–7 days dampens single-day meal variance (e.g., eating liver or takeout once). Today is excluded so an unfinished day never looks artificially poor.
+
+### Components, weights, marks, and judgment calls vs. references
+
+Each component requires at least `minCoverageShare` (70% of total eligible-day calories from entries with a known value for that nutrient) to be marked `known` and scored. Unknown entries are never treated as zero (`sanitizeDietEntry` in `utils/dietQuality/sanitizeEntry.ts`); instead, scored components sum into `judgedPoints`, and once `judgedPoints >= minJudgedPoints` (70), the headline score scales proportionally: `clamp(0, 100, (earnedPoints / judgedPoints) * 100)`.
+
+| Component                                 | Weight | Scoring curve & marks                                                                                                                                                                                                                                                       | Reference / judgment call                                                                                                                                                                                     |
+| ----------------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Fiber density (`fiber`)                   | 25 pts | Linear `0 → 14` g / 1,000 kcal (`lerpUp`) over known-fiber calories                                                                                                                                                                                                         | **Threshold**: US Dietary Guidelines figure of 14 g per 1,000 kcal, taken from the Institute of Medicine's adequate intake (the HEI itself has no fiber component). **Weight**: product-design judgment call. |
+| Core 12 micronutrient adequacy (`micros`) | 20 pts | Mean Adequacy Ratio (MAR) across tracked core 12 micronutrients, each capped at `microCapRatio: 1` (100% of daily DRI); each micronutrient requires ≥ 70% kcal coverage and scales daily intake by `totalKcal / knownKcal`; requires ≥ `minMicrosTracked: 6` of 12 tracked  | **Targets**: NIH ODS / NASEM DRIs (see below). **Weight, 6-of-12 gate, 70% gate, 100% cap, and calorie scaling**: product-design judgment calls.                                                              |
+| Sodium density (`sodium`)                 | 20 pts | Linear `2,000 → 1,100` mg / 1,000 kcal (`lerpDown`) over known-sodium calories                                                                                                                                                                                              | **Thresholds**: HEI-2020 sodium bounds (≤ 1,100 mg / 1,000 kcal max score; ≥ 2,000 mg / 1,000 kcal zero points). **Weight**: product-design judgment call.                                                    |
+| Saturated fat (`saturatedFat`)            | 15 pts | Linear `16% → 8%` of known energy (`lerpDown`, at 9 kcal/g)                                                                                                                                                                                                                 | **Thresholds**: HEI-2020 saturated fat bounds (≤ 8% energy max score; ≥ 16% zero points). **Weight**: product-design judgment call.                                                                           |
+| Total sugar proxy (`sugar`)               | 10 pts | Linear `25% → 10%` of known energy (`lerpDown`, at 4 kcal/g)                                                                                                                                                                                                                | **Lower bound**: WHO free sugars guideline (< 10% energy); **upper bound (25%) and proxy status**: product-design judgment call (nutrition labels rarely separate added/free sugar from total sugar).         |
+| Protein (`protein`)                       | 10 pts | Piecewise linear `0 → 0.8` g/kg (`midpointWeightShare: 0.5` = 5 pts) then `0.8 → 1.6` g/kg (remaining 5 pts) via `proteinReferenceWeightKg` (`utils/nutritionCalculator.ts`); falls back to `0 → 15%` of total energy (`proteinPctEnergyFallback`) when no weight is logged | **Anchors**: adult RDA (`0.8` g/kg) and Morton et al. (2018) hypertrophy plateau (`1.6` g/kg). **Weight, 50/50 split, and 15% fallback**: product-design judgment calls.                                      |
+
+**Why two components from the original 8-component draft were dropped.** An earlier 8-component draft included a potassium-to-sodium (K:Na) ratio and trans fat. K:Na was dropped because sodium already carries 20 points and potassium is already one of the 12 core micronutrients (keeping both would double-count sodium). Trans fat was dropped because EU nutrition labels, AI meal estimates, barcode databases, and built-in seed foods rarely report it. Their weights were rebalanced onto the 6 remaining components to sum to 100 points.
+
+**Product-design judgment calls (not empirical constants).** In addition to the component weights (`25 / 20 / 15 / 20 / 10 / 10`), the following marks in `data/rules/nutrition.json` (`dietQuality`) are explicit product choices:
+
+- Window and day eligibility: `windowDays: 7`, `minEligibleDays: 4`, `minDayCalories: 1000`.
+- Coverage gates and renormalization: `minCoverageShare: 0.7`, `minMicrosTracked: 6`, `minJudgedPoints: 70`, `highCoveragePoints: 90` (`High coverage` vs `Partial coverage`), `aiEstimates` (from `noticeShare: 0.1` of the energy the card says it includes AI estimates; above `highCoverageMaxShare: 0.5` the badge says `Mostly AI estimates` instead of `High coverage`), and scaling `(earnedPoints / judgedPoints) * 100`.
+- Interpretation bands (`bands`): `strong: 80`, `solid: 60`, `moderate: 40`, `< 40` (`diversify`).
+- Week-over-week trend threshold: `meaningfulChangePoints: 5` (`|delta| < 5` reports `"Similar to last week"`).
+- Guidance thresholds: `lowNutrientAlertShare: 0.5` (flags tracked micronutrients averaging below 50% of DRI in `"Lower this week"`), `minOpportunityLossPoints: 0.5` (a component must lose more than this to be named as the opportunity), and `topMissingFoodsLimit: 3` (highest-calorie foods missing unscored components).
+- Reference-menu sanity checks in `utils/dietQuality/__tests__/referenceMenus.test.ts` verify that Mediterranean/DASH/whole-food vegan menus score ≥ 80, high-protein cut and bulk menus score 65–85, fast food scores < 50, and this rank order survives ±5-point pairwise weight perturbations.
+
+### Reference targets & primary sources
+
+- **HEI-2020 (USDA / NCI)** — Krebs-Smith et al. (2018), _Update of the Healthy Eating Index: HEI-2015_ / USDA FNS HEI-2020: sodium density (`1,100` to `2,000 mg / 1,000 kcal`) and saturated fat (`8%` to `16%` of energy). Fiber density (`14 g / 1,000 kcal`) is not an HEI mark: it is the US Dietary Guidelines figure, from the Institute of Medicine's adequate intake.
+- **WHO Guideline: Sugars intake for adults and children (2015)** — strong recommendation to reduce free sugars below `10%` of total energy intake.
+- **Morton et al. (2018)**, _British Journal of Sports Medicine_ 52(6):376–384 — protein supplementation meta-analysis showing fat-free mass gains plateau at `1.62 g/kg/day` (rounded to `1.6 g/kg` full mark, with the `0.8 g/kg` RDA as midpoint).
+- **NIH Office of Dietary Supplements (ODS) / NASEM Dietary Reference Intakes (DRIs)** for the 12 `CORE_MICRO_KEYS` (`utils/dietQuality/targets.ts`: potassium, calcium, iron, magnesium, zinc, vitamin A, vitamin C, vitamin D, vitamin E, vitamin K, vitamin B12, folate) across 5 age brackets (`age16To18`, `age19To30`, `age31To50`, `age51To70`, `age71Plus`).
+  - **Sex and age handling (`resolveMicroTargets`).** `'other'` gender uses the arithmetic midpoint of male and female targets. When birthday is unset (`ageYears === null`), scoring silently defaults to `age19To30` and never surfaces an inferred age in the UI.
+  - **Three deliberate adjustments from FDA Daily Values (21 CFR 101.9):** (1) **Vitamin D** is `15 µg/day` for ages 16–70 and `20 µg/day` only for `age71Plus` (FDA DV is `20 µg` for everyone 4+); (2) **Zinc** is sex-specific at `11 mg` male / `8 mg` female (`9 mg` for females 16–18) instead of a flat `11 mg` FDA DV; (3) **Magnesium** uses age/sex RDAs (`400–420 mg` male, `310–320 mg` female 19+, `360 mg` female 16–18) instead of a flat `420 mg` FDA DV.
+
+### Data limits and open risks
+
+1. **Unknown is never zero (and edge-case inference).** Extending `## Unknown nutrients are not zero`: `sanitizeDietEntry` (`utils/dietQuality/sanitizeEntry.ts`) drops `fiber === 0` to `undefined` when `carbs > 0` on `openfood` and `musclog` entries (where `0` often means unstated), runs zero-macro inference (`carbs === 0` sets missing `fiber`/`sugar` to `0`; `fat === 0` sets missing `saturatedFat` to `0`), and strips `0` for `sugar`, `saturatedFat`, and `sodium` on older encrypted snapshots (`fromSnapshotMicros: true` in `NutritionLog.getNutrientsAndMicros`) from external/AI sources unless `currentFoodMicros` on the live `Food` record explicitly states `0`. `FoodMicrosRepair` (`database/services/FoodMicrosRepair.ts`) cleans legacy zero-padded food rows once at boot, but encrypted historical log snapshots remain until re-logged or checked against `currentFoodMicros`.
+2. **Built-in seed foods lack key nutrients.** `data/usda_foundation_foods.json` and `data/common_foundation_foods.json` currently populate only `fiber`, `sugar`, `sodium`, `magnesium`, `vitamin_c`, and `vitamin_d` — they lack saturated fat (`15` pts), potassium, and 9 of the 12 core micronutrients (`20` pts). A diary built strictly from these unenriched seeds cannot reach the 70-point coverage gate (and yields at most 45/100 on the macro/sodium subset measured before enrichment) until those seed files are enriched or combined with CNF / full USDA records.
+3. **Cloud AI nutrient estimates are unbenchmarked.** They are asked for after logging (see `## Unknown nutrients are not zero`). How close a cloud model gets has **not been measured**, which is why the card labels them. The on-device models have been measured (same section).
+4. **No server-side diary telemetry.** Musclog stores logs strictly on-device, so real-world user-day coverage rates (how often users hit ≥ 70 judged points or ≥ 6 of 12 micronutrients) have **not been audited across 1,000+ real diaries**.
+5. **Total sugar is a v1 proxy.** Because food databases rarely distinguish added or free sugars from intrinsic fruit/milk sugars, `sugar` scores total sugar against `10%–25%` of energy as a temporary proxy until added/free sugar fields are populated in a future version.

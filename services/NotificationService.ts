@@ -267,7 +267,7 @@ export class NotificationService {
       return;
     }
 
-    const isEnabled = await SettingsService.getNotificationsActiveWorkout();
+    const isEnabled = await SettingsService.get(SETTINGS.notificationsActiveWorkout);
     const isNotificationsEnabled = await SettingsService.getNotifications();
     if (!isEnabled || !isNotificationsEnabled) {
       return;
@@ -400,7 +400,7 @@ export class NotificationService {
       return;
     }
 
-    const isEnabled = await SettingsService.getNotificationsWorkoutReminders();
+    const isEnabled = await SettingsService.get(SETTINGS.notificationsWorkoutReminders);
     const isNotificationsEnabled = await SettingsService.getNotifications();
 
     await cancelScheduledByType('workout-reminder');
@@ -491,7 +491,7 @@ export class NotificationService {
 
     const generation = this.restSlot.begin();
 
-    const isEnabled = await SettingsService.getNotificationsRestTimer();
+    const isEnabled = await SettingsService.get(SETTINGS.notificationsRestTimer);
     const isNotificationsEnabled = await SettingsService.getNotifications();
     if (!this.restSlot.isCurrent(generation) || !isEnabled || !isNotificationsEnabled) {
       return;
@@ -577,7 +577,7 @@ export class NotificationService {
     const generation = this.workSlot.begin();
 
     const [isEnabled, isNotificationsEnabled, withSound] = await Promise.all([
-      SettingsService.getNotificationsRestTimer(),
+      SettingsService.get(SETTINGS.notificationsRestTimer),
       SettingsService.getNotifications(),
       SettingsService.get(SETTINGS.restAlertSound).then((sound) => sound === 'on'),
     ]);
@@ -799,7 +799,7 @@ export class NotificationService {
       return;
     }
 
-    const isEnabled = await SettingsService.getNotificationsWorkoutDuration();
+    const isEnabled = await SettingsService.get(SETTINGS.notificationsWorkoutDuration);
     const isNotificationsEnabled = await SettingsService.getNotifications();
     if (!isEnabled || !isNotificationsEnabled) {
       return;

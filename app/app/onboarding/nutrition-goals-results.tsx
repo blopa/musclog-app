@@ -8,6 +8,7 @@ import { ActivityIndicator, Platform, Text, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
 import { LineChart } from '@/components/charts/LineChart';
+import { CalculationSourcesLink } from '@/components/health/CalculationSourcesLink';
 import { HealthDisclaimer } from '@/components/HealthDisclaimer';
 import { CalorieResultSummary } from '@/components/nutrition/CalorieResultSummary';
 import { MacroResult, MacroResultTiles, MacroSplitBar } from '@/components/onboarding/MacroResults';
@@ -560,6 +561,7 @@ export default function NutritionGoalsResults() {
               : t('nutritionGoals.results.manualDescription')}
           </Text>
           <HealthDisclaimer className="mt-3 max-w-[300px] text-center" />
+          <CalculationSourcesLink align="center" />
         </View>
 
         {quickSetup ? (

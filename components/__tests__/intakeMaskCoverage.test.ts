@@ -4,6 +4,7 @@ import path from 'node:path';
 const ROOT = path.resolve(__dirname, '../..');
 
 const SETTING_READ_ALLOWED = new Set([
+  'components/NutritionReminderSync.tsx',
   'components/modals/AdvancedSettingsModal.tsx',
   'constants/settingDefinitions.ts',
   'constants/settings.ts',
@@ -18,13 +19,15 @@ const SETTING_READ_ALLOWED = new Set([
   'hooks/useIntakeMask.ts',
   'hooks/useSetupNudge.ts',
   'services/NutritionNotificationService.ts',
+  'services/nutritionOverviewBody.ts',
   'services/coachContext/foodHistory.ts',
   'services/coachContext/goals.ts',
   'services/coachContext/todayFood.ts',
+  'services/coachReviewPrompts.ts',
   'services/coachSnapshot.ts',
   'services/periodPromptData.ts',
-  'utils/coachReviewPrompts.ts',
   'utils/prompts.ts',
+  'utils/whatsNew/context.ts',
 ]);
 
 const UNMASKED_ALLOWED: Record<string, string> = {
@@ -57,9 +60,9 @@ const UNMASKED_ALLOWED: Record<string, string> = {
   'components/modals/EditFoodModal.tsx': 'food nutrition label editing form',
   'components/modals/GenericEditModal/entityEditConfig.ts': 'edit field label config only',
   'components/nutrition/FoodNutritionFields.tsx': 'shared food nutrition label form fields',
+  'components/progress/DietBalanceShared.tsx':
+    'formats the fixed minimum energy of a counted day; the card and breakdown are hidden',
   'components/home/DailyHomeFooter.tsx': 'HomeBody passes consumedKcal=null when intake.isHidden',
-  'components/modals/RecentNutritionHistoryModal.tsx':
-    'FoodSearchItemCard shows the brand instead of this description when intake is hidden',
   'components/progress/MoodCaloriesChart.tsx': 'wrapped in <IntakeChart> in progress.tsx',
   'components/progress/NutritionCharts.tsx': 'wrapped in <IntakeChart> in progress.tsx',
   'components/progress/VolumeCaloriesChart.tsx': 'wrapped in <IntakeChart> in progress.tsx',
@@ -107,7 +110,7 @@ describe('intake mask coverage', () => {
 
   it('only allows listed files to read intuitive_eating_mode', () => {
     const settingPattern =
-      /\b(?:INTUITIVE_EATING_MODE_SETTING_TYPE|intuitive_eating_mode|intuitiveEatingMode|getIntuitiveEatingMode)\b/;
+      /\b(?:INTUITIVE_EATING_MODE_SETTING_TYPE|intuitive_eating_mode|intuitiveEatingMode|SETTINGS\.intuitiveEatingMode)\b/;
     const unexpected = allSources.filter((file) => {
       if (SETTING_READ_ALLOWED.has(file)) {
         return false;

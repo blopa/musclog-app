@@ -142,6 +142,10 @@ What the scripts could not do, done with `asc` directly:
 - `release-ios.sh submit` adds only the app version. A first subscription goes in with `asc review items-add --item-type subscriptionGroupVersions` and `subscriptionVersions` before `submissions-submit`.
 - App Privacy and the medical device answer need an Apple web login (`asc web auth login`, then `asc web privacy plan|apply|publish` and `asc web apps medical-device set`).
 
+## Open legal question: age signals (noted 2026-12-27)
+
+The compliance audit found state laws that ask an app to read the store's age signal (on iOS, the Declared Age Range API): California AB 1043 and Alabama HB 161, both dated 1 January 2027. Alabama's is being challenged and no ruling was found; California's text was not checked beyond the compliance skill's own notes. Washington HB 2225 (companion chatbots) may also matter for the coach personas and memory. **Nothing in the app reads an age signal today** (`ageAssurance` is `false`, the birthday is optional), and nothing was changed. It needs a legal view before it is either built or ruled out.
+
 ## The compliance gate
 
 Every `check` (so every `build`, `testflight` and `submit`) runs `scripts/appstore-guard.sh`: the vendored
@@ -325,17 +329,19 @@ Not declared: food lookups (a typed search or a barcode sent to Open Food Facts 
 
 `app.json` `expo.ios.privacyManifests` and the committed `ios/MusclogLiftLogRepeat/PrivacyInfo.xcprivacy` carry the same list (regenerated on 2026-11-22: the committed file had lacked Purchase History and Device ID since the Premium work, and `iosPrivacyConfig.test.ts` now checks every collected type of `app.json` is in it). Everything above: not used for tracking, not linked to the person's identity (there is no account). The RevenueCat iOS SDK ships its own privacy manifest: after `npm run prebuild:ios` on a Mac, read the merged result (`ios/` build output, or `Pods/RevenueCat/.../PrivacyInfo.xcprivacy`) and make sure no collected type or required-reason API appears that the app-level manifest lacks. Re-run `scripts/appstore.sh audit` and `scripts/release-ios.sh check` afterwards.
 
-**App Review notes** (describe only; no demo account exists because there is no account):
+**App Review notes** (paste into App Store Connect → the version → App Review Information, or `asc review details-update --id <detail id> --notes`; 4000 characters at most; describe only, no demo account exists because there is no account). Item 7 is true only of a build that has the Sources sheet.
 
-1. No account can be created in the app: no email, name or login. Premium is tied to a device-derived identifier made on the device, so guideline 5.1.1(v) (account deletion) does not apply. "Reset Premium on this device" (the Premium card in AI settings opens the Premium screen) forgets this device's key and enrollment; it does not cancel the subscription.
-2. Premium is one auto-renewing monthly subscription for a hosted AI allowance. Everything else, including the free AI route and own-key providers, needs no purchase. The price shown is the App Store's own string; the 3.1.2(c) text (what it gives, monthly, auto-renewal, cancel at least 24 hours before renewal, Terms and Privacy links) is in the description and in the Premium screen.
-3. **Restore Purchases** is the "Restore purchases" button in the Premium screen (the Premium card in AI settings). It is also how a second device is added. Manage or cancel: the "Manage subscription" button opens the App Store's subscriptions page.
-4. To see it: sign in with a sandbox Apple Account on the review device and subscribe in the Premium screen. The nine other languages follow the system language.
-5. Family Sharing is off; there are no offers or free trials.
-6. Permissions, each optional and asked in context: camera (barcode and label scanning, AI meal photos, optical transfer), microphone and speech recognition (hold-to-talk on the centre button, recognised on the phone), Face ID (the app lock), Bluetooth (a motion sensor the person adds under Settings → Devices, asked for only when they search or connect; the `bluetooth-central` background mode lets a connected sensor stay linked while the app is in the background, and the listing and review notes never promise that a recording continues while the screen is off), local network (an AI server the person runs themselves, off unless set up), Apple Health (sync of weight, nutrition, workouts and body metrics; cycle data is written only when the person exports it), notifications (every one is scheduled on the phone; there is no remote push).
-7. The location usage string exists only because a bundled library contains location code; Musclog never requests location.
-8. AI is optional and never needed to use the app. Each option (own key, local server, on-device, the free option for 18+, Musclog Iron) asks first, naming where the data goes, and every AI answer is labelled as possibly wrong.
-9. While supporter purchases are not sold on iOS (`SUPPORTER_IOS_SELLING_IN_RELEASE` is `false`) the notes say nothing about them; see "Supporter purchases".
+```text
+1. No account can be created in the app: no email, name or login, so no demo account is needed. Musclog Iron is tied to an identifier made on the device. "Reset Musclog Iron on this device" in the Musclog Iron screen forgets this device's key and enrollment; it does not cancel the subscription.
+2. Musclog Iron is one auto-renewing monthly subscription for a hosted AI allowance. Everything else, including the free AI option and your own provider keys, needs no purchase. The price shown is the App Store's own string; the subscription terms are in the description and in the Musclog Iron screen.
+3. Where to find the purchase: on Home, tap the account button, then Settings, then AI providers, then the Musclog Iron card, and subscribe with a sandbox Apple Account. "Restore purchases" and "Manage subscription" are on the same screen. Musclog Iron is for adults: if a birthday under 18 was entered, the screen says so instead of offering the subscription, so leave the birthday empty or enter an adult one. Family Sharing is off; there are no offers or free trials.
+4. Permissions, each optional and asked in context: camera (barcode and label scanning, AI meal photos, QR data transfer), microphone and speech recognition (hold-to-talk on the center button, recognized on the device), Face ID (app lock), Bluetooth (a motion sensor paired in Settings; the bluetooth-central background mode lets a connected sensor stay linked while the app is in the background), local network (an AI server the person runs themselves, off unless set up), Apple Health (sync of weight, nutrition, workouts and body metrics; cycle data is written only when the person exports it), notifications (all scheduled on the device; no remote push).
+5. The location usage string exists only because a bundled library contains location code; Musclog never requests location.
+6. AI is optional and never needed to use the app. Each option (own key, local server, on-device, the free option for 18+, Musclog Iron) asks first and names where the data goes, and AI answers are labelled as possibly wrong.
+7. The research behind the calorie, macro and strength estimates is linked in the app: Settings, Help & feedback, Sources, and "See sources" under the nutrition targets.
+```
+
+While supporter purchases are not sold on iOS (`SUPPORTER_IOS_SELLING_IN_RELEASE` is `false`) the notes say nothing about them; see "Supporter purchases". Never promise that a sensor recording continues while the screen is off. Keeping the `bluetooth-central` background mode can draw a request for a demo video of the sensor on a real phone (2.5.4).
 
 ## Supporter purchases (non-consumables, created 2026-11-30)
 

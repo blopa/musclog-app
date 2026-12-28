@@ -221,6 +221,8 @@
       "showFoodWeightUnitsSubtitle": "Wybierz gramy lub uncje podczas zapisywania jedzenia.",
       "showWeightPrediction": "Pokaż przewidywaną wagę",
       "showWeightPredictionSubtitle": "Pokaż na ekranie profilu kartę z przewidywaną wagą, gdy przez 4 dni nie zapisano wagi",
+      "showDietBalance": "Pokaż Równowagę diety",
+      "showDietBalanceSubtitle": "Pokaż na ekranie Postępy 7-dniowe podsumowanie równowagi składników odżywczych",
       "intuitiveEatingMode": "Tryb intuicyjnego śledzenia",
       "intuitiveEatingModeSubtitle": "Ukryj ilości w karcie dziennego podsumowania i pokaż ?? zamiast dokładnych wartości",
       "nutrition": "Odżywianie",
@@ -377,6 +379,18 @@
       "localLlmApiKey": "Klucz API lokalnego LLM (opcjonalnie)",
       "localLlmApiKeyHelper": "Większość lokalnych LLM nie wymaga klucza API, ale w razie potrzeby możesz go ustawić.",
       "localLlmHelp": "Potrzebujesz pomocy? Sprawdź oficjalny przewodnik",
+      "customHeaders": {
+        "title": "Własne nagłówki (opcjonalnie)",
+        "helper": "Są wysyłane z każdym żądaniem do Twojego serwera, na przykład aby ominąć logowanie proxy. Są zapisywane zaszyfrowane i nie trafiają do kopii zapasowych.",
+        "add": "Dodaj nagłówek",
+        "name": "Nazwa nagłówka",
+        "value": "Wartość",
+        "remove": "Usuń nagłówek",
+        "errorName": "Nazwa nagłówka nie może być pusta ani zawierać spacji, dwukropków czy podobnych znaków.",
+        "errorReserved": "Ten nagłówek ustawia sama aplikacja, więc nie można go zmienić.",
+        "errorRepeated": "Każdej nazwy nagłówka można użyć tylko raz.",
+        "errorValue": "Wartość nagłówka nie może być pusta i może zawierać tylko zwykłe znaki łacińskie."
+      },
       "geminiModel": "Model Gemini",
       "openAiModel": "Model OpenAI",
       "selectModel": "Wybierz model",
@@ -549,6 +563,10 @@
         "toggle": "Spróbuj następnego, gdy się nie uda",
         "toggleSubtitle": "Jeśli pierwszy dostawca nie może odpowiedzieć (brak połączenia, przekroczony czas, wyczerpany limit), to samo zapytanie zostaje wysłane do następnego na liście. Twój tekst i ewentualne zdjęcia trafiają wtedy do tego dostawcy. Używani są tylko włączeni dostawcy, a plany nigdy nie trafiają do AI na urządzeniu.",
         "used": "{{from}} nie odpowiedział, więc odpowiedział {{to}}."
+      },
+      "modelList": {
+        "toggle": "Automatycznie aktualizuj listę modeli AI",
+        "toggleSubtitle": "Raz dziennie w przybliżeniu sprawdza na musclog.app nowe modele Gemini, OpenAI i Claude, gdy korzystasz z własnego klucza. Nie są wysyłane żadne dane osobowe."
       }
     },
     "aiBehavior": {
@@ -782,7 +800,6 @@
     },
     "theme": {
       "sectionTitle": "Wygląd",
-      "sectionSubtitle": "Wybierz wygląd Musclog. System dopasowuje się do ustawień urządzenia.",
       "popupTitle": "Wygląd",
       "popupSubtitle": "Wybierz motyw",
       "picker": {

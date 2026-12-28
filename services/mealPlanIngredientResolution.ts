@@ -2,10 +2,7 @@ import { type FoodSearchSource, isFoodSourceEnabled } from '@/constants/settings
 import type { MicrosData } from '@/database/models/Food';
 import { fetchOFFProductByBarcode, fetchUSDAProductById } from '@/hooks/useFoodProductDetails';
 import { isSuccessFoodDetailProductState } from '@/types/guards/openFoodFacts';
-import {
-  parseProductNutritionPer100g,
-  reviewedMicrosFromNutrition,
-} from '@/utils/externalFoodProduct';
+import { parseProductNutritionPer100g } from '@/utils/externalFoodProduct';
 import type { VolumeEntry } from '@/utils/foodVolume';
 import { isRecord } from '@/utils/isRecord';
 import {
@@ -16,10 +13,8 @@ import {
   mealPlanNutritionSchema,
   type MealPlanV1,
 } from '@/utils/mealPlanContract';
-import {
-  type OpenFoodFactsNutritionProduct,
-  parseOpenFoodFactsNutritionPer100g,
-} from '@/utils/openFoodFactsMapper';
+import type { OpenFoodFactsNutritionProduct } from '@/utils/offNutriments';
+import { parseOpenFoodFactsNutritionPer100g } from '@/utils/openFoodFactsMapper';
 import { getProductName } from '@/utils/productName';
 import { mapUSDANutritient } from '@/utils/usdaMapper';
 
@@ -190,7 +185,7 @@ const lookupProvider: ProviderLookup = async (source, id, signal) => {
     return nutritionPer100g && product
       ? {
           nutritionPer100g,
-          microsPer100g: reviewedMicrosFromNutrition(parseProductNutritionPer100g('usda', product)),
+          microsPer100g: parseProductNutritionPer100g('usda', product).micros,
           name: result.found ? result.name : undefined,
         }
       : null;
@@ -202,9 +197,7 @@ const lookupProvider: ProviderLookup = async (source, id, signal) => {
   return nutritionPer100g && isSuccessFoodDetailProductState(state)
     ? {
         nutritionPer100g,
-        microsPer100g: reviewedMicrosFromNutrition(
-          parseProductNutritionPer100g('openfood', state.product)
-        ),
+        microsPer100g: parseProductNutritionPer100g('openfood', state.product).micros,
         name: result.found ? result.name : undefined,
       }
     : null;

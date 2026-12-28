@@ -99,8 +99,12 @@ describe('onboarding AI choice screen', () => {
   });
 
   it('turns the free tier on only from the free choice after consent', () => {
-    expect(MUSCLOG_API.match(/setUseMusclogFreeTier\(/g)).toHaveLength(1);
-    expect(MUSCLOG_API).toContain('setUseMusclogFreeTier(enableFreeTier)');
+    expect(MUSCLOG_API.match(/SettingsService\.set\(SETTINGS\.useMusclogFreeTier,/g)).toHaveLength(
+      1
+    );
+    expect(MUSCLOG_API).toContain(
+      'SettingsService.set(SETTINGS.useMusclogFreeTier, enableFreeTier)'
+    );
     expect(MUSCLOG_API.match(/finish\(true\)/g)).toHaveLength(1);
     expect(MUSCLOG_API).toMatch(
       /case 'free':\s*inBackground\(\s*consent\.request\('gateway',[\s\S]*?finish\(true\)/

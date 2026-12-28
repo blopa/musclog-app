@@ -1,6 +1,6 @@
 import { FoodAliasService } from '@/database/services/FoodAliasService';
 import { rememberReviewPicks } from '@/services/reviewPicks';
-import type { TrackMealIngredient } from '@/utils/coachAI';
+import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
 import { handleError } from '@/utils/handleError';
 
 jest.mock('@/database/services/FoodAliasService', () => ({

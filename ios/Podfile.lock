@@ -153,9 +153,6 @@ PODS:
     - ExpoModulesCore
   - ExpoAsset (58.0.21):
     - ExpoModulesCore
-  - ExpoBackgroundTask (58.0.16):
-    - ExpoModulesCore
-    - ExpoTaskManager
   - ExpoBlur (58.0.7):
     - ExpoModulesCore
   - ExpoClipboard (58.0.4):
@@ -278,9 +275,6 @@ PODS:
     - ExpoModulesCore
   - ExpoSystemUI (58.0.7):
     - ExpoModulesCore
-  - ExpoTaskManager (58.0.17):
-    - ExpoModulesCore
-    - UMAppLoader
   - ExpoUI (58.2.1):
     - ExpoModulesCore
     - ExpoModulesWorklets
@@ -2941,7 +2935,6 @@ PODS:
   - SwiftUIIntrospect (1.3.0)
   - ThemeAppIcon (0.1.0):
     - ExpoModulesCore
-  - UMAppLoader (58.0.2)
   - VisionCamera (4.7.3):
     - VisionCamera/Core (= 4.7.3)
     - VisionCamera/React (= 4.7.3)
@@ -2996,7 +2989,6 @@ DEPENDENCIES:
   - expo-dev-menu-interface (from `../node_modules/expo-dev-menu-interface/ios`)
   - ExpoApplication (from `../node_modules/expo-application/ios`)
   - ExpoAsset (from `../node_modules/expo-asset/ios`)
-  - ExpoBackgroundTask (from `../node_modules/expo-background-task/ios`)
   - ExpoBlur (from `../node_modules/expo-blur/ios`)
   - ExpoClipboard (from `../node_modules/expo-clipboard/ios`)
   - ExpoCrypto (from `../node_modules/expo-crypto/ios`)
@@ -3032,7 +3024,6 @@ DEPENDENCIES:
   - ExpoStatusBar (from `../node_modules/expo-status-bar/ios`)
   - ExpoStoreReview (from `../node_modules/expo-store-review/ios`)
   - ExpoSystemUI (from `../node_modules/expo-system-ui/ios`)
-  - ExpoTaskManager (from `../node_modules/expo-task-manager/ios`)
   - "ExpoUI (from `../node_modules/@expo/ui/ios`)"
   - ExpoWebBrowser (from `../node_modules/expo-web-browser/ios`)
   - ExpoWidgets (from `../node_modules/expo-widgets/ios`)
@@ -3158,7 +3149,6 @@ DEPENDENCIES:
   - "simdjson (from `../node_modules/@nozbe/simdjson`)"
   - SocketRocket (from `build/rndeps-facades/SocketRocket`)
   - ThemeAppIcon (from `../modules/theme-app-icon/ios`)
-  - UMAppLoader (from `../node_modules/unimodules-app-loader/ios`)
   - VisionCamera (from `../node_modules/react-native-vision-camera`)
   - "WatermelonDB (from `../node_modules/@nozbe/watermelondb`)"
   - whisper-rn (from `../node_modules/whisper.rn`)
@@ -3215,8 +3205,6 @@ EXTERNAL SOURCES:
     :path: "../node_modules/expo-application/ios"
   ExpoAsset:
     :path: "../node_modules/expo-asset/ios"
-  ExpoBackgroundTask:
-    :path: "../node_modules/expo-background-task/ios"
   ExpoBlur:
     :path: "../node_modules/expo-blur/ios"
   ExpoClipboard:
@@ -3287,8 +3275,6 @@ EXTERNAL SOURCES:
     :path: "../node_modules/expo-store-review/ios"
   ExpoSystemUI:
     :path: "../node_modules/expo-system-ui/ios"
-  ExpoTaskManager:
-    :path: "../node_modules/expo-task-manager/ios"
   ExpoUI:
     :path: "../node_modules/@expo/ui/ios"
   ExpoWebBrowser:
@@ -3534,8 +3520,6 @@ EXTERNAL SOURCES:
     :path: build/rndeps-facades/SocketRocket
   ThemeAppIcon:
     :path: "../modules/theme-app-icon/ios"
-  UMAppLoader:
-    :path: "../node_modules/unimodules-app-loader/ios"
   VisionCamera:
     :path: "../node_modules/react-native-vision-camera"
   WatermelonDB:
@@ -3560,7 +3544,6 @@ SPEC CHECKSUMS:
   expo-dev-menu-interface: a0ae020737b9f6de39689628181ffd572881cca9
   ExpoApplication: c83355b2f69f996b5d26b64fef39228e7f1e1208
   ExpoAsset: eda9e4844b55b78d4e71a0e2de767a038f3a0806
-  ExpoBackgroundTask: 755b4a32a44c019e3d882d12f662bc88bdd8dc5f
   ExpoBlur: 18a9788c8e88c03c901f595b80710ad402bc7c13
   ExpoClipboard: 244adf0a38b60ec7105e217042dd266a722f5a5e
   ExpoCrypto: 49e5fad004c5aa19f9fda1266315f3a50d6d5a68
@@ -3596,7 +3579,6 @@ SPEC CHECKSUMS:
   ExpoStatusBar: 2c483956629695fe37c84629ba590c7e5025a8b0
   ExpoStoreReview: 70299dc7a36228eb985a8bbd3f65307a8a519c31
   ExpoSystemUI: bfbae2409cccd81019ac00a8f57a8724f0534cfd
-  ExpoTaskManager: 0e0965a924756a80ee3ccd46ef87a4c806438a92
   ExpoUI: e4e62d3504075ca0805f55deaf529cd9eb4d4660
   ExpoWebBrowser: f70b404ac8e3a522e0757cb2b64b175e01cc47c5
   ExpoWidgets: 05c31a1879f91bfaf79953a20eb9da83d8e42657
@@ -3738,7 +3720,6 @@ SPEC CHECKSUMS:
   SSZipArchive: c69881e8ac5521f0e622291387add5f60f30f3c4
   SwiftUIIntrospect: fee9aa07293ee280373a591e1824e8ddc869ba5d
   ThemeAppIcon: b5458c6507cf94533dca2f8607c0f529e72d2b8c
-  UMAppLoader: 813e4d172a12484f5bb149d9e99b1e7c11ae0b0c
   VisionCamera: 7187b3dac1ff3071234ead959ce311875748e14f
   WatermelonDB: 0cbaa82707933f25e4296952bf4a79ac1e9770a7
   whisper-rn: 19ffa42447860bc6f6967e13cfa78f8c59d83944

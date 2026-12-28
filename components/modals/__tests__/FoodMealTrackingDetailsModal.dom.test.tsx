@@ -499,12 +499,7 @@ describe('FoodMealTrackingDetailsModal external search local resolution and favo
     const aiProduct = {
       source: 'ai',
       product_name: 'Homemade Bowl',
-      nutriments: {
-        'energy-kcal_100g': 200,
-        proteins_100g: 15,
-        carbohydrates_100g: 20,
-        fat_100g: 6,
-      },
+      nutrition: { calories: 200, protein: 15, carbs: 20, fat: 6, fiber: 0 },
     };
 
     render(

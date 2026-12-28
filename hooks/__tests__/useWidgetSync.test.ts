@@ -13,13 +13,17 @@ const mockCycleTimeline = jest.fn();
 const mockNutritionSnapshot = jest.fn();
 const mockNutritionTimeline = jest.fn();
 const mockCameraSnapshot = jest.fn();
+const mockLogFoodSnapshot = jest.fn();
 const mockReadCycleInputs = jest.fn();
 const mockReport = jest.fn();
 const mockTranslate = (key: string) => key;
+const mockCopyShortcutArtwork = jest.fn();
 let mockTheme = resolveTheme('kinetic-depth');
 let mockSettings = {
   isLoading: false,
   appLockScopes: [] as string[],
+  energyUnit: 'kcal' as 'kcal' | 'kj',
+  intuitiveEatingMode: false,
 };
 
 jest.mock('react-native', () => ({
@@ -29,7 +33,10 @@ jest.mock('react-native', () => ({
 }));
 jest.mock('expo-asset', () => ({ Asset: {} }));
 jest.mock('expo-file-system', () => ({ File: {} }));
-jest.mock('expo-widgets', () => ({ widgetsDirectory: null }));
+jest.mock('expo-widgets', () => ({ widgetsDirectory: '/widgets' }));
+jest.mock('@/widgets/cameraArtwork', () => ({
+  copyShortcutArtwork: (...args: unknown[]) => mockCopyShortcutArtwork(...args),
+}));
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: mockTranslate, i18n: { language: 'en-US' } }),
   initReactI18next: { type: '3rdParty', init: () => {} },
@@ -85,10 +92,42 @@ jest.mock('@/widgets/SmartCameraWidget', () => ({
   __esModule: true,
   default: { updateSnapshot: (...args: unknown[]) => mockCameraSnapshot(...args) },
 }));
+jest.mock('@/widgets/LogFoodWidget', () => ({
+  __esModule: true,
+  default: { updateSnapshot: (...args: unknown[]) => mockLogFoodSnapshot(...args) },
+}));
+const TILE_LAYERS = {
+  plateEdge: 'file:///plate-edge.png',
+  plate: 'file:///plate.png',
+  edge: 'file:///edge.png',
+  face: 'file:///face.png',
+};
+const CAMERA_LAYERS = {
+  ...TILE_LAYERS,
+  markShadow: 'file:///mark-shadow.png',
+  markEdge: 'file:///mark-edge.png',
+  mark: 'file:///mark.png',
+};
+const FOOD_LAYERS = {
+  ...TILE_LAYERS,
+  markShadow: 'file:///food-mark-shadow.png',
+  markEdge: 'file:///food-mark-edge.png',
+  mark: 'file:///food-mark.png',
+};
+
 beforeEach(() => {
   jest.clearAllMocks();
-  mockSettings = { isLoading: false, appLockScopes: [] };
+  mockSettings = {
+    isLoading: false,
+    appLockScopes: [],
+    energyUnit: 'kcal',
+    intuitiveEatingMode: false,
+  };
   mockTheme = resolveTheme('kinetic-depth');
+  mockCopyShortcutArtwork.mockResolvedValue({
+    camera: { imageUri: 'file:///camera.png', layers: CAMERA_LAYERS },
+    logFood: { imageUri: 'file:///log-food.png', layers: FOOD_LAYERS },
+  });
   mockReadCycleInputs.mockResolvedValue({ lockScopes: [], elapsedDay: 12 });
   mockActivityDays.mockResolvedValue({ workouts: [], nutrition: [] });
   jest.mocked(NutritionService.getDailyNutrients).mockResolvedValue({
@@ -137,6 +176,24 @@ it('publishes the private fallback while nutrition never finishes', async () => 
   expect(mockNutritionSnapshot).not.toHaveBeenCalled();
   expect(mockCameraSnapshot).toHaveBeenCalled();
 });
+
+it.each(['android', 'ios'])(
+  'publishes the log food tile in the current palette on %s',
+  async (platform) => {
+    const { Platform } = jest.requireMock('react-native');
+    Platform.OS = platform;
+    render(createElement(WidgetSync));
+    await waitFor(() =>
+      expect(mockLogFoodSnapshot).toHaveBeenCalledWith(
+        expect.objectContaining({
+          label: 'widgets.logFood',
+          url: 'com.werules.logger://?action=open-add-food',
+          palette: expect.objectContaining({ background: expect.any(String) }),
+        })
+      )
+    );
+  }
+);
 
 it('keeps the other widgets publishing when the activity read fails', async () => {
   mockActivityDays.mockRejectedValue(new Error('activity read failed'));
@@ -230,4 +287,53 @@ it('keeps widgets updating after widgetEvents.emitReset() and discards stale pre
 
   widgetEvents.emitNutritionWidgetUpdate();
   await waitFor(() => expect(mockNutritionSnapshot).toHaveBeenCalledTimes(1));
+});
+
+it('publishes each shortcut tile with its own artwork', async () => {
+  const { Platform } = jest.requireMock('react-native');
+  Platform.OS = 'android';
+  render(createElement(WidgetSync));
+
+  await waitFor(() => {
+    expect(mockCameraSnapshot).toHaveBeenCalled();
+    expect(mockLogFoodSnapshot).toHaveBeenCalled();
+  });
+
+  expect(mockCameraSnapshot.mock.calls.at(-1)?.[0]).toMatchObject({
+    imageUri: 'file:///camera.png',
+    layers: CAMERA_LAYERS,
+  });
+  expect(mockLogFoodSnapshot.mock.calls.at(-1)?.[0]).toMatchObject({
+    imageUri: 'file:///log-food.png',
+    layers: FOOD_LAYERS,
+  });
+  expect(mockCopyShortcutArtwork.mock.calls.length).toBeLessThanOrEqual(1);
+});
+
+it('does not re-push static shortcut widgets when energyUnit or intake.isHidden changes', async () => {
+  const { Platform } = jest.requireMock('react-native');
+  Platform.OS = 'android';
+  const view = render(createElement(WidgetSync));
+
+  await waitFor(() => {
+    expect(mockNutritionSnapshot).toHaveBeenCalledTimes(1);
+    expect(mockCameraSnapshot).toHaveBeenCalledTimes(1);
+    expect(mockLogFoodSnapshot).toHaveBeenCalledTimes(1);
+  });
+
+  mockSettings = { ...mockSettings, energyUnit: 'kj' };
+  view.rerender(createElement(WidgetSync));
+  await waitFor(() =>
+    expect(mockNutritionSnapshot.mock.calls.at(-1)?.[0].calorieTarget).toContain(
+      'common.energyUnit.kj'
+    )
+  );
+  expect(mockCameraSnapshot).toHaveBeenCalledTimes(1);
+  expect(mockLogFoodSnapshot).toHaveBeenCalledTimes(1);
+
+  mockSettings = { ...mockSettings, intuitiveEatingMode: true };
+  view.rerender(createElement(WidgetSync));
+  await waitFor(() => expect(mockNutritionSnapshot.mock.calls.at(-1)?.[0].calories).toBe('—'));
+  expect(mockCameraSnapshot).toHaveBeenCalledTimes(1);
+  expect(mockLogFoodSnapshot).toHaveBeenCalledTimes(1);
 });

@@ -547,15 +547,9 @@ export function DailySummaryCard({
                   value: intake.mask(formatInteger(Math.round(macro.value))),
                   unit: 'g',
                   label: macro.label,
-                  valueColor: theme.colors.colorfulCard.ink,
                   blurStyle: intake.blur,
                 }))}
-                palette={{
-                  background: theme.colors.colorfulCard.panel,
-                  border: theme.colors.text.primary30,
-                  label: theme.colors.colorfulCard.inkSecondary,
-                  unit: theme.colors.colorfulCard.inkSecondary,
-                }}
+                surface="colorfulCard"
               />
             </View>
           ) : null}

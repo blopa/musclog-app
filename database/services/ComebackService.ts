@@ -1,3 +1,4 @@
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { WorkoutTemplateRepository } from '@/database/repositories/WorkoutTemplateRepository';
 import type { ComebackNutritionResult } from '@/database/services/ComebackNutritionService';
 import { ComebackNutritionService } from '@/database/services/ComebackNutritionService';
@@ -79,7 +80,7 @@ export class ComebackService {
   }
 
   static async acceptDeficit(): Promise<ComebackNutritionResult> {
-    const state = await SettingsService.getComebackState();
+    const state = await SettingsService.get(SETTINGS.comebackState);
     const result = await ComebackNutritionService.apply(state.answers, { applyDeficit: true });
     if (result.status === 'applied' || result.status === 'changedSince') {
       await SettingsService.updateComebackState((current) =>

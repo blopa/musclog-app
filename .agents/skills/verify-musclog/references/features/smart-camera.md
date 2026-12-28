@@ -30,7 +30,12 @@ sources:
   - utils/mealPhotoDraft.ts
   - utils/mealPhotoFiles.ts
   - utils/aiLabelProduct.ts
+  - utils/aiMicros.ts
   - utils/labelEnergy.ts
+  - utils/labelNutrients.ts
+  - utils/labelTable.ts
+  - utils/labelWeight.ts
+  - utils/ocrRows.ts
   - utils/cameraAvailability.ts
   - app/+native-intent.tsx
   - app/app/camera.tsx
@@ -51,10 +56,10 @@ sources:
   - utils/barcodeScanner.android.ts
   - utils/barcodeScanner.ios.ts
   - components/camera/CameraModeButton.tsx
+  - components/camera/CameraPhotoContext.tsx
   - components/camera/PhotoChoiceSheet.tsx
   - components/camera/ReadAsMealNotice.tsx
   - components/camera/usePhotoRouting.ts
-  - components/camera/PhotoRoutingSheet.tsx
   - components/camera/CameraErrorNotice.tsx
   - utils/imageCodes.ts
 tests:
@@ -74,6 +79,11 @@ tests:
   - utils/__tests__/coachAILabelEnergyUnit.test.ts
   - constants/__tests__/labelEnergyUnit.test.ts
   - utils/__tests__/labelEnergy.test.ts
+  - utils/__tests__/labelNutrients.test.ts
+  - utils/__tests__/labelPrintedEnergies.test.ts
+  - utils/__tests__/labelWeight.test.ts
+  - utils/__tests__/ocrRows.test.ts
+  - utils/__tests__/coachAILabelNutrients.test.ts
   - components/camera/__tests__/useLabelScanSession.dom.test.tsx
   - database/services/__tests__/aiLabelFood.integration.test.ts
   - components/modals/__tests__/AINutritionTrackingContextModal.dom.test.tsx
@@ -149,7 +159,7 @@ A full-screen camera sheet the person opens to put food into the diary without t
 3. Meal, detailed flow. AI camera → "Snap your meal" → shutter. The photo joins the draft and the sheet "Your meal" opens with "Add a photo" (count shown as "1 of 5 photos"). Add more photos from the + tile or "Choose from gallery", fill the optional fields, then "Estimate". Expected: "AI is analyzing your meal..." then the review; the logged meal keeps the first photo.
 4. Meal, quick flow. Same, with `ai_meal_camera_flow` set to quick. Shutter goes straight to the estimate.
 5. Discard. In the "Your meal" sheet choose the close control: "Discard this meal?" with "Discard" or "Keep editing". Discard clears the draft.
-6. Error. A failed estimate shows "AI analysis failed. Please try again." and reopens the draft with its photos intact. If saving the reviewed meal fails, "Failed to log meal. Please try again." appears and the review stays open so it can be retried.
+6. Error. A failed estimate shows "AI analysis failed. Please try again." and reopens the draft with its photos intact. If saving the reviewed meal fails, "Couldn't log the food. Try again." appears and the review stays open so it can be retried.
 7. No camera permission. The sheet shows "Requesting camera permission..." then "Grant permission"; denying leaves the gallery pick available where the mode has one.
 8. Camera failure. "Camera unavailable" with "Try again" (and "You can still choose a photo from your gallery." when the gallery works).
 9. All-in-one on. Settings → Tracking preferences → Nutrition → turn on "All-in-one camera" → Home → centre button (camera). Expected: the sheet opens with the title "Scan anything" and the "Auto" mode button.
@@ -200,6 +210,8 @@ A full-screen camera sheet the person opens to put food into the diary without t
 - Observed: with All-in-one camera off, the widget's `open-camera` opens barcode scan with text search; I found no widget action that opens an AI mode.
 - Observed: the camera sheet's `camera-cancel-processing` control is the only testID in this feature's source.
 - Intended: the model only copies the energy text; code decides the unit (`docs/RESEARCH.md` → Reading a label's energy).
+- Intended: a label scan also keeps the saturated fat, sugar and sodium (or salt) printed on the label; one that is not printed is left out. A cloud AI provider copies them itself.
+- Intended: with on-device AI, or a local server that is sent the text, code checks the AI against the recognised text: energy, fat, carbs, protein, fiber and the weight are replaced by the printed ones when they add up to the printed energy, and saturated fat, sugar and salt are read there too. When nothing adds up, the AI's macros stay. On web the text comes without positions, so this works on fewer labels. A local server that is sent the photo gets none of it.
 - Intended: a barcode in the photo wins over label text and over a meal.
 - Intended: Auto never treats a barcode with no product as a meal.
 - Observed: on Android, text recognition cannot read Cyrillic, so a Russian label may not be recognised as one; a blurry label may be read as a meal ("Change" recovers).

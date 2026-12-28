@@ -36,7 +36,8 @@
         "midday": "Il metabolismo resta sostenuto vicino al suo massimo giornaliero. Il pranzo provoca un altro picco dell'effetto termico del cibo, e il movimento spontaneo (NEAT) legato al lavoro alla scrivania o a piccole attività mantiene stabile il consumo.",
         "peak": "Picco circadiano del dispendio a riposo verso le 17, circa il 10% sopra il minimo del mattino anche in completo riposo. L'esercizio strutturato in questa fascia amplifica molto il consumo.",
         "evening": "L'effetto termico della cena è nettamente più basso rispetto al mattino. Quando l'orologio biologico inizia a far scendere la temperatura corporea e a rilassare il tono simpatico, il metabolismo torna verso il valore notturno di base."
-      }
+      },
+      "workoutsNote": "Il tuo consumo giornaliero include già l'allenamento abituale, quindi registrare un allenamento non lo aumenta."
     },
     "circadianPhase": {
       "earlySlеep": "Inizio del sonno",
@@ -157,6 +158,13 @@
       "period": "Mestruazioni registrate",
       "before": "Giorni prima",
       "other": "Altri giorni"
+    },
+    "weightOutlook": {
+      "jumpUp": "Su di {{change}} dal {{date}}. Quello che hai registrato non lo spiega, quindi probabilmente è acqua.",
+      "jumpDown": "Giù di {{change}} dal {{date}}. Quello che hai registrato non lo spiega, quindi probabilmente è acqua.",
+      "onPace": "Al ritmo recente, raggiungeresti {{weight}} intorno al {{date}}.",
+      "notMoving": "Al ritmo recente, il tuo peso non si sta muovendo verso {{weight}}.",
+      "reached": "Hai raggiunto il tuo peso obiettivo di {{weight}}."
     }
   }
 }

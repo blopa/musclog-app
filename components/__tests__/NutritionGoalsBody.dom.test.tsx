@@ -76,6 +76,9 @@ jest.mock('@/components/theme/MacrosPizzaChart', () => ({ MacrosPizzaChart: () =
 jest.mock('@/components/modals/DatePickerModal', () => ({ DatePickerModal: () => null }));
 jest.mock('@/components/modals/DatePickerInput', () => ({ DatePickerInput: () => null }));
 jest.mock('@/components/HealthDisclaimer', () => ({ HealthDisclaimer: () => null }));
+jest.mock('@/components/health/CalculationSourcesLink', () => ({
+  CalculationSourcesLink: () => null,
+}));
 jest.mock('@/components/nutrition/PastTdeeWindowNote', () => ({ PastTdeeWindowNote: () => null }));
 jest.mock('@/components/theme/Button', () => ({
   Button: ({

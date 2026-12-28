@@ -54,6 +54,7 @@ export const OPENAI_MODEL_SETTING_TYPE = 'openai_model';
 export const CLAUDE_API_KEY_SETTING_TYPE = 'claude_api_key';
 
 export const CLAUDE_MODEL_SETTING_TYPE = 'claude_model';
+export const AUTO_UPDATE_AI_MODELS_SETTING_TYPE = 'auto_update_ai_models';
 
 export const ENABLE_CLAUDE_SETTING_TYPE = 'enable_claude';
 
@@ -68,6 +69,8 @@ export const LOCAL_LLM_BASE_URL_SETTING_TYPE = 'local_llm_base_url';
 export const LOCAL_LLM_MODEL_SETTING_TYPE = 'local_llm_model';
 
 export const LOCAL_LLM_API_KEY_SETTING_TYPE = 'local_llm_api_key';
+
+export const LOCAL_LLM_HEADERS_SETTING_TYPE = 'local_llm_headers';
 
 export const DAILY_NUTRITION_INSIGHTS_SETTING_TYPE = 'daily_nutrition_insights';
 
@@ -130,6 +133,7 @@ export const ALWAYS_ALLOW_FOOD_EDITING_SETTING_TYPE = 'always_allow_food_editing
 export const SHOW_FOOD_WEIGHT_UNITS_SETTING_TYPE = 'show_food_weight_units';
 
 export const SHOW_WEIGHT_PREDICTION_SETTING_TYPE = 'show_weight_prediction';
+export const SHOW_DIET_BALANCE_SETTING_TYPE = 'show_diet_balance';
 
 export const REQUIRE_EXPORT_ENCRYPTION_SETTING_TYPE = 'require_export_encryption';
 

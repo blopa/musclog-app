@@ -32,11 +32,10 @@ import { withoutDeletedMeals } from '@/utils/mealReviewDishes';
 
 export type PhotoNote = { description: string; tags: string[] };
 
-export type ChangeOrigin = 'camera' | 'sheet' | 'review';
-
 type SessionReview = Omit<MealReview, 'photoUri'> & {
   photoUri?: string;
   edit: MealReviewEdit;
+  dismissedAt: number | null;
 };
 
 const EMPTY_NOTE: PhotoNote = { description: '', tags: [] };
@@ -65,8 +64,8 @@ export function useMealCameraSession({
   const [isSheetVisible, setIsSheetVisible] = useSubModalVisibility(visible);
   const [error, setError] = useSubModalState<string | null>(visible, null);
   const [review, setReview] = useSubModalState<SessionReview | null>(visible, null);
-  const [isReviewHidden, setIsReviewHidden] = useSubModalVisibility(visible);
-  const [reviewDismissedAt, setReviewDismissedAt] = useSubModalState<number | null>(visible, null);
+  const dismissedAt = review?.dismissedAt ?? null;
+  const shownReview = dismissedAt === null ? review : null;
   const [note, setNote] = useState<PhotoNote | null>(null);
   const [typedNote, setTypedNote] = useState<PhotoNote>(EMPTY_NOTE);
 
@@ -107,7 +106,6 @@ export function useMealCameraSession({
       return;
     }
 
-    setIsReviewHidden(false);
     setReview({
       mealName: saved.meal.name,
       ingredients: withoutDeletedMeals(saved.ingredients, liveMeals).map(
@@ -116,6 +114,7 @@ export function useMealCameraSession({
       ),
       photoUri: fromStoredImage(saved.photo),
       edit: { changedRows: saved.changedRows, portionGrams: saved.portionGrams },
+      dismissedAt: null,
     });
   };
 
@@ -137,20 +136,27 @@ export function useMealCameraSession({
     onRestore: restoreReview,
   });
 
+  const reopenReview = useCallback(
+    () => setReview((current) => current && { ...current, dismissedAt: null }),
+    [setReview]
+  );
+
+  const startOverReview = () => {
+    reviewDraft.startOver();
+    setReview(null);
+  };
+
   const getDraftOffer = () => {
     if (!isMealPhotoMode || hasDraftInput(draft)) {
       return null;
     }
 
-    if (review && isReviewHidden) {
+    if (dismissedAt !== null) {
       return {
         ...reviewDraft,
-        availableAt: reviewDismissedAt,
-        resume: () => setIsReviewHidden(false),
-        discard: () => {
-          reviewDraft.startOver();
-          setReview(null);
-        },
+        availableAt: dismissedAt,
+        resume: reopenReview,
+        discard: startOverReview,
       };
     }
 
@@ -185,11 +191,15 @@ export function useMealCameraSession({
 
   const showReview = useCallback(
     (next: MealReview) => {
-      setReview({ ...next, photoUri: keptPhoto('mealEstimate', next.photoUri), edit: {} });
-      setIsReviewHidden(false);
+      setReview({
+        ...next,
+        photoUri: keptPhoto('mealEstimate', next.photoUri),
+        edit: {},
+        dismissedAt: null,
+      });
       dispatch({ type: 'reset' });
     },
-    [dispatch, setReview, setIsReviewHidden]
+    [dispatch, setReview]
   );
 
   const { cancelResume: cancelPhotoResume } = photoDraft;
@@ -260,21 +270,15 @@ export function useMealCameraSession({
     setTypedNote(next);
   }, []);
 
-  const dismissReview = useCallback(() => {
-    setReviewDismissedAt(Date.now());
-    setIsReviewHidden(true);
-  }, [setReviewDismissedAt, setIsReviewHidden]);
-  const reopenReview = useCallback(() => setIsReviewHidden(false), [setIsReviewHidden]);
+  const dismissReview = useCallback(
+    () => setReview((current) => current && { ...current, dismissedAt: Date.now() }),
+    [setReview]
+  );
   const editReview = useCallback(
     (patch: MealReviewEdit) =>
       setReview((current) => current && { ...current, edit: { ...current.edit, ...patch } }),
     [setReview]
   );
-
-  const startOverReview = () => {
-    reviewDraft.startOver();
-    setReview(null);
-  };
 
   const completeReview = reviewDraft.complete;
   const logReview = useCallback(
@@ -306,24 +310,8 @@ export function useMealCameraSession({
     [review, t, completeReview, dispatch, setReview]
   );
 
-  const suspend = (origin: ChangeOrigin) => {
-    if (origin === 'sheet') {
-      hideSheet();
-    } else if (origin === 'review') {
-      dismissReview();
-    }
-  };
-
-  const resume = (origin: ChangeOrigin | undefined) => {
-    if (origin === 'sheet') {
-      openSheet();
-    } else if (origin === 'review') {
-      reopenReview();
-    }
-  };
-
   const resumeKept = () => {
-    if (review !== null && isReviewHidden) {
+    if (review) {
       reopenReview();
 
       return true;
@@ -338,8 +326,8 @@ export function useMealCameraSession({
     return false;
   };
 
-  const abandon = (origin: ChangeOrigin | undefined) => {
-    if (origin === 'review') {
+  const abandon = () => {
+    if (shownReview) {
       startOverReview();
     }
 
@@ -371,13 +359,11 @@ export function useMealCameraSession({
     setTypedNote,
     applyNote,
     photoDraftRestored: photoDraft.restored,
-    review: isReviewHidden ? null : review,
+    review: shownReview,
     reviewRestored: reviewDraft.restored,
     dismissReview,
     holdsOnlyThisPhoto:
       !hasTypedDetails(draft) && (!(detailed && isMealPhotoMode) || draft.photos.length === 1),
-    suspend,
-    resume,
     resumeKept,
     abandon,
     editReview,

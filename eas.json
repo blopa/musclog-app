@@ -56,6 +56,9 @@
       "android": {
         "buildType": "apk",
         "applicationArchivePath": "android/app/build/outputs/apk/release/app-release.apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_APK_UPDATE_CHECK": "1"
       }
     },
     "premium-harness": {

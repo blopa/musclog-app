@@ -22,7 +22,9 @@ import {
   APP_LOCK_SCOPES_SETTING_TYPE,
   type AppLockScope,
   AUTO_START_REST_TIMER_SETTING_TYPE,
+  AUTO_UPDATE_AI_MODELS_SETTING_TYPE,
   BLE_GENERATE_CHART_PAYLOAD_SETTING_TYPE,
+  CLAUDE_API_KEY_SETTING_TYPE,
   CLAUDE_MODEL_SETTING_TYPE,
   COACH_CUSTOM_PERSONA_SETTING_TYPE,
   COACH_PERSONA_SETTING_TYPE,
@@ -40,6 +42,9 @@ import {
   DISABLE_MINIMUM_CALORIES_SETTING_TYPE,
   ENABLE_CLAUDE_SETTING_TYPE,
   ENABLE_FASTED_DAY_SETTING_TYPE,
+  ENABLE_GOOGLE_GEMINI_SETTING_TYPE,
+  ENABLE_LOCAL_LLM_SETTING_TYPE,
+  ENABLE_OPENAI_SETTING_TYPE,
   ENERGY_UNIT_SETTING_TYPE,
   type EnergyUnit,
   FOOD_DIARY_COMPACT_SETTING_TYPE,
@@ -47,6 +52,8 @@ import {
   FOOD_QUICK_ACTIONS_SETTING_TYPE,
   type FoodDiaryGrouping,
   FRESH_START_STATE_SETTING_TYPE,
+  GOOGLE_GEMINI_API_KEY_SETTING_TYPE,
+  GOOGLE_GEMINI_MODEL_SETTING_TYPE,
   GUEST_USERNAME_SETTING_TYPE,
   HAPTIC_FEEDBACK_SETTING_TYPE,
   HOME_HEATMAP_LAYOUT_SETTING_TYPE,
@@ -57,6 +64,10 @@ import {
   INTUITIVE_EATING_MODE_SETTING_TYPE,
   LABEL_ENERGY_UNIT_SETTING_TYPE,
   type LabelEnergyUnitChoice,
+  LOCAL_LLM_API_KEY_SETTING_TYPE,
+  LOCAL_LLM_BASE_URL_SETTING_TYPE,
+  LOCAL_LLM_HEADERS_SETTING_TYPE,
+  LOCAL_LLM_MODEL_SETTING_TYPE,
   NAV_CENTER_ACTION_SETTING_TYPE,
   type NavCenterAction,
   NOTIFICATIONS_ACTIVE_WORKOUT_SETTING_TYPE,
@@ -67,6 +78,8 @@ import {
   NOTIFICATIONS_WORKOUT_DURATION_SETTING_TYPE,
   NOTIFICATIONS_WORKOUT_REMINDERS_SETTING_TYPE,
   ON_DEVICE_ENGINE_SETTING_TYPE,
+  OPENAI_API_KEY_SETTING_TYPE,
+  OPENAI_MODEL_SETTING_TYPE,
   parseAiMealCameraFlow,
   parseAppLockScopes,
   parseCycleNotificationStyle,
@@ -106,6 +119,7 @@ import {
   SHOW_DAILY_MOOD_PROMPT_SETTING_TYPE,
   SHOW_DAILY_SUPPLEMENT_PROMPT_SETTING_TYPE,
   SHOW_DAILY_WATER_PROMPT_SETTING_TYPE,
+  SHOW_DIET_BALANCE_SETTING_TYPE,
   SHOW_FOOD_WEIGHT_UNITS_SETTING_TYPE,
   SHOW_HOME_STEPS_SETTING_TYPE,
   SHOW_LOGGY_SETTING_TYPE,
@@ -165,33 +179,65 @@ export type SettingDefinition<T> = {
   defaultValue: T;
   parse: (raw: string) => T;
   serialize: (value: T) => string;
+  encrypted?: true;
 };
 
-const booleanSetting = (type: string, defaultValue: boolean): SettingDefinition<boolean> => ({
+export type PlainSettingDefinition<T> = SettingDefinition<T> & { encrypted?: never };
+
+export type EncryptedSettingDefinition = SettingDefinition<string> & { encrypted: true };
+
+export type SettingWriteEntry = {
+  type: string;
+  value: string;
+  encrypted?: true;
+};
+
+export function settingEntry<T>(setting: SettingDefinition<T>, value: T): SettingWriteEntry {
+  return {
+    type: setting.type,
+    value: setting.serialize(value),
+    ...(setting.encrypted ? { encrypted: true } : {}),
+  };
+}
+
+const booleanSetting = (type: string, defaultValue: boolean): PlainSettingDefinition<boolean> => ({
   type,
   defaultValue,
   parse: (raw) => raw === 'true',
   serialize: (value) => String(value),
 });
 
-const optionalBooleanSetting = (type: string): SettingDefinition<boolean | null> => ({
+const optionalBooleanSetting = (type: string): PlainSettingDefinition<boolean | null> => ({
   type,
   defaultValue: null,
   parse: (raw) => (raw === 'true' ? true : raw === 'false' ? false : null),
   serialize: (value) => (value === null ? '' : String(value)),
 });
 
-const textSetting = (type: string): SettingDefinition<string> => ({
+const textSetting = (type: string, defaultValue = ''): PlainSettingDefinition<string> => ({
+  type,
+  defaultValue,
+  parse: (raw) => raw,
+  serialize: (value) => value,
+});
+
+const encryptedSetting = (type: string): EncryptedSettingDefinition => ({
   type,
   defaultValue: '',
   parse: (raw) => raw,
   serialize: (value) => value,
+  encrypted: true,
 });
 
 const choiceSetting = <T extends string>(
   type: string,
   parse: (raw: string) => T
-): SettingDefinition<T> => ({ type, defaultValue: parse(''), parse, serialize: (value) => value });
+): PlainSettingDefinition<T> => ({
+  type,
+  defaultValue: parse(''),
+  parse,
+  serialize: (value) => value,
+});
 
 const DEFAULT_REVIEW_WEEKDAY = 1;
 const isWeekday = (value: number) => Number.isInteger(value) && value >= 0 && value <= 6;
@@ -228,6 +274,7 @@ export const SETTINGS = {
   alwaysAllowFoodEditing: booleanSetting(ALWAYS_ALLOW_FOOD_EDITING_SETTING_TYPE, false),
   showFoodWeightUnits: booleanSetting(SHOW_FOOD_WEIGHT_UNITS_SETTING_TYPE, false),
   showWeightPrediction: booleanSetting(SHOW_WEIGHT_PREDICTION_SETTING_TYPE, true),
+  showDietBalance: booleanSetting(SHOW_DIET_BALANCE_SETTING_TYPE, true),
   requireExportEncryption: booleanSetting(REQUIRE_EXPORT_ENCRYPTION_SETTING_TYPE, true),
   disableMinimumCalories: booleanSetting(DISABLE_MINIMUM_CALORIES_SETTING_TYPE, false),
   useBfForCalculations: booleanSetting(USE_BF_FOR_CALCULATIONS_SETTING_TYPE, false),
@@ -237,8 +284,21 @@ export const SETTINGS = {
   advancedDataManagement: booleanSetting(ADVANCED_DATA_MANAGEMENT_SETTING_TYPE, false),
   bleGenerateChartPayload: booleanSetting(BLE_GENERATE_CHART_PAYLOAD_SETTING_TYPE, false),
   sensorAutoConnect: booleanSetting(SENSOR_AUTO_CONNECT_SETTING_TYPE, true),
+  googleGeminiApiKey: encryptedSetting(GOOGLE_GEMINI_API_KEY_SETTING_TYPE),
+  openAiApiKey: encryptedSetting(OPENAI_API_KEY_SETTING_TYPE),
+  claudeApiKey: encryptedSetting(CLAUDE_API_KEY_SETTING_TYPE),
+  localLlmApiKey: encryptedSetting(LOCAL_LLM_API_KEY_SETTING_TYPE),
+  localLlmHeaders: encryptedSetting(LOCAL_LLM_HEADERS_SETTING_TYPE),
+  googleGeminiModel: textSetting(GOOGLE_GEMINI_MODEL_SETTING_TYPE),
+  openAiModel: textSetting(OPENAI_MODEL_SETTING_TYPE),
   claudeModel: textSetting(CLAUDE_MODEL_SETTING_TYPE),
+  localLlmModel: textSetting(LOCAL_LLM_MODEL_SETTING_TYPE, 'llama3'),
+  localLlmBaseUrl: textSetting(LOCAL_LLM_BASE_URL_SETTING_TYPE, 'http://localhost:11434/v1'),
+  autoUpdateAiModels: booleanSetting(AUTO_UPDATE_AI_MODELS_SETTING_TYPE, true),
+  enableGoogleGemini: booleanSetting(ENABLE_GOOGLE_GEMINI_SETTING_TYPE, true),
+  enableOpenAi: booleanSetting(ENABLE_OPENAI_SETTING_TYPE, true),
   enableClaude: booleanSetting(ENABLE_CLAUDE_SETTING_TYPE, true),
+  enableLocalLlm: booleanSetting(ENABLE_LOCAL_LLM_SETTING_TYPE, false),
   useHostedAi: booleanSetting(USE_HOSTED_AI_SETTING_TYPE, false),
   aiProviderOrder: {
     type: AI_PROVIDER_ORDER_SETTING_TYPE,
@@ -431,6 +491,19 @@ export type SettingName = keyof typeof SETTINGS;
 
 export type SettingValue<N extends SettingName> = ReturnType<(typeof SETTINGS)[N]['parse']>;
 
+export type EncryptedSettingName = {
+  [K in SettingName]: (typeof SETTINGS)[K] extends { encrypted: true } ? K : never;
+}[SettingName];
+
+export const ENCRYPTED_SETTING_NAMES = (Object.keys(SETTINGS) as SettingName[]).filter(
+  (name): name is EncryptedSettingName =>
+    'encrypted' in SETTINGS[name] && SETTINGS[name].encrypted === true
+);
+
+export const ENCRYPTED_SETTING_TYPES: readonly string[] = ENCRYPTED_SETTING_NAMES.map(
+  (name) => SETTINGS[name].type
+);
+
 export function defaultSettings<N extends SettingName>(
   names: readonly N[]
 ): { [K in N]: SettingValue<K> } {
@@ -439,7 +512,7 @@ export function defaultSettings<N extends SettingName>(
   };
 }
 
-export function readSettings<N extends SettingName>(
+export function readSettings<N extends Exclude<SettingName, EncryptedSettingName>>(
   map: ReadonlyMap<string, string>,
   names: readonly N[]
 ): { [K in N]: SettingValue<K> } {
@@ -452,7 +525,7 @@ export function readSettings<N extends SettingName>(
 
 export function readSetting<T>(
   map: ReadonlyMap<string, string>,
-  setting: Pick<SettingDefinition<T>, 'type' | 'defaultValue' | 'parse'>
+  setting: Pick<PlainSettingDefinition<T>, 'type' | 'defaultValue' | 'parse' | 'encrypted'>
 ): T {
   const raw = map.get(setting.type);
   return raw === undefined ? setting.defaultValue : setting.parse(raw);

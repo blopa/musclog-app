@@ -1,5 +1,4 @@
 import { type LabelReply, labelEstimateToProduct, labelReplyToEstimate } from '../aiLabelProduct';
-import { parsePlainNutrimentsNutritionPer100g } from '../externalFoodProduct';
 
 const reading = (
   reply: Record<string, unknown>,
@@ -7,8 +6,7 @@ const reading = (
   labelText = ''
 ) => labelEstimateToProduct(labelReplyToEstimate(reply as LabelReply, energyUnit, labelText));
 
-const reviewed = (reply: Record<string, unknown>) =>
-  parsePlainNutrimentsNutritionPer100g(reading(reply));
+const reviewed = (reply: Record<string, unknown>) => reading(reply).nutrition;
 
 describe('a label reading in the review', () => {
   it('adds the fiber to the net carbs of a label that leaves it out', () => {
@@ -76,7 +74,7 @@ describe('the energy of a label reading', () => {
 
   it('reads the kilojoule figure of a label printed in both units when kilojoules are asked for', () => {
     expect(
-      reading({ ...muesli, energyText: '1540 kJ / 368 kcal' }, 'kj').nutriments['energy-kcal_100g']
+      reading({ ...muesli, energyText: '1540 kJ / 368 kcal' }, 'kj').nutrition.calories
     ).toBeCloseTo(1540 / 4.184, 5);
   });
 
@@ -110,14 +108,15 @@ describe('the product of a label reading', () => {
     const product = reading({ name: 'Cola', energyText: '42 kcal', carbs: 10.6, grams: 0 });
 
     expect(product.serving_size).toBe(100);
-    expect(product.nutriments['energy-kcal_100g']).toBe(42);
+    expect(product.nutrition.calories).toBe(42);
   });
 
   it('treats a missing serving as 100 grams with every nutriment finite', () => {
     const product = reading({ name: 'Cola', energyText: '42 kcal', carbs: 10.6 });
 
     expect(product.serving_size).toBe(100);
-    for (const value of Object.values(product.nutriments)) {
+    const { micros, ...macros } = product.nutrition;
+    for (const value of Object.values(macros)) {
       expect(Number.isFinite(value)).toBe(true);
     }
   });
@@ -155,5 +154,37 @@ describe('the barcode of a label reading', () => {
     ['it is not digits', 'not visible'],
   ])('sets no code when %s', (_, read) => {
     expect(barcodeOf(read)).toBeUndefined();
+  });
+});
+
+describe('the smaller nutrients of a label', () => {
+  const label = {
+    name: 'Biscuits',
+    energyText: '240 kcal',
+    protein: 3,
+    carbs: 32,
+    fat: 11,
+    fiber: 1,
+    grams: 50,
+  };
+
+  it('saves the printed ones per 100 g, with sodium worked out from salt', () => {
+    expect(reviewed({ ...label, saturatedFat: 5, sugar: 12, salt: 0.5 })).toMatchObject({
+      micros: { saturatedFat: 10, sugar: 24, sodium: 0.4 },
+    });
+  });
+
+  it('prefers a printed sodium figure over salt', () => {
+    expect(reading({ ...label, salt: 5, sodiumMg: 200 }).nutrition.micros?.sodium).toBeCloseTo(0.4);
+  });
+
+  it('keeps a printed zero and leaves out what was not printed', () => {
+    const { micros } = reading({ ...label, sugar: 0, saturatedFat: null, salt: null }).nutrition;
+
+    expect(micros).toEqual({ sugar: 0 });
+  });
+
+  it('does not save more saturated fat than fat', () => {
+    expect(reading({ ...label, saturatedFat: 40 }).nutrition.micros?.saturatedFat).toBeUndefined();
   });
 });

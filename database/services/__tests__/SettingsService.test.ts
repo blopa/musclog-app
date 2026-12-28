@@ -1,22 +1,25 @@
 import { of } from 'rxjs';
 
 import { DEFAULT_HOME_ACTIONS, MAX_HOME_ACTIONS, parseHomeActions } from '@/constants/homeActions';
-import { SETTINGS } from '@/constants/settingDefinitions';
+import { settingEntry, SETTINGS } from '@/constants/settingDefinitions';
 import {
   COACH_CUSTOM_PERSONA_SETTING_TYPE,
   COMEBACK_STATE_SETTING_TYPE,
   ENABLE_FASTED_DAY_SETTING_TYPE,
   HOME_ACTIONS_SETTING_TYPE,
+  LOCAL_LLM_BASE_URL_SETTING_TYPE,
+  LOCAL_LLM_HEADERS_SETTING_TYPE,
+  LOCAL_LLM_MODEL_SETTING_TYPE,
   NAV_SLOT_1_SETTING_TYPE,
   NAV_SLOT_2_SETTING_TYPE,
   NAV_SLOT_3_SETTING_TYPE,
   ON_DEVICE_ENGINE_SETTING_TYPE,
-  USE_ON_DEVICE_AI_SETTING_TYPE,
   OPENAI_API_KEY_SETTING_TYPE,
   REQUIRE_EXPORT_ENCRYPTION_SETTING_TYPE,
   SEND_FOUNDATION_FOODS_TO_LLM_SETTING_TYPE,
   THEME_SETTING_TYPE,
   UNITS_SETTING_TYPE,
+  USE_ON_DEVICE_AI_SETTING_TYPE,
 } from '@/constants/settings';
 import { waitForBootMigrations } from '@/database/dbReady';
 import { database } from '@/database/database-instance';
@@ -321,25 +324,25 @@ describe('SettingsService', () => {
     it('defaults the fasting-day feature to off', async () => {
       installSettingsTable();
 
-      expect(await SettingsService.getEnableFastedDay()).toBe(false);
+      expect(await SettingsService.get(SETTINGS.enableFastedDay)).toBe(false);
     });
 
     it('round-trips a boolean through the string column', async () => {
       const rows = installSettingsTable();
 
-      await SettingsService.setEnableFastedDay(true);
+      await SettingsService.set(SETTINGS.enableFastedDay, true);
 
       expect(valuesFor(rows, ENABLE_FASTED_DAY_SETTING_TYPE)).toEqual(['true']);
-      expect(await SettingsService.getEnableFastedDay()).toBe(true);
+      expect(await SettingsService.get(SETTINGS.enableFastedDay)).toBe(true);
 
-      await SettingsService.setEnableFastedDay(false);
-      expect(await SettingsService.getEnableFastedDay()).toBe(false);
+      await SettingsService.set(SETTINGS.enableFastedDay, false);
+      expect(await SettingsService.get(SETTINGS.enableFastedDay)).toBe(false);
     });
 
     it('keeps opt-out defaults true when unset (foundation foods)', async () => {
       installSettingsTable();
 
-      expect(await SettingsService.getSendFoundationFoodsToLlm()).toBe(true);
+      expect(await SettingsService.get(SETTINGS.sendFoundationFoodsToLlm)).toBe(true);
     });
 
     it('reads the most recently updated row when duplicates exist', async () => {
@@ -348,7 +351,7 @@ describe('SettingsService', () => {
         { type: ENABLE_FASTED_DAY_SETTING_TYPE, value: 'true', updatedAt: 200 },
       ]);
 
-      expect(await SettingsService.getEnableFastedDay()).toBe(true);
+      expect(await SettingsService.get(SETTINGS.enableFastedDay)).toBe(true);
     });
 
     it('collapses duplicate rows on write, keeping the newest and soft-deleting the rest', async () => {
@@ -357,11 +360,11 @@ describe('SettingsService', () => {
         { id: 'newest', type: ENABLE_FASTED_DAY_SETTING_TYPE, value: 'false', updatedAt: 200 },
       ]);
 
-      await SettingsService.setEnableFastedDay(true);
+      await SettingsService.set(SETTINGS.enableFastedDay, true);
 
       expect(rows.find((row) => row.id === 'stale')?.deletedAt).not.toBeNull();
       expect(valuesFor(rows, ENABLE_FASTED_DAY_SETTING_TYPE)).toEqual(['true']);
-      expect(await SettingsService.getEnableFastedDay()).toBe(true);
+      expect(await SettingsService.get(SETTINGS.enableFastedDay)).toBe(true);
     });
 
     it('round-trips the theme preference and defaults to "system"', async () => {
@@ -541,7 +544,7 @@ describe('SettingsService', () => {
       expect(rows).toHaveLength(5);
       expect(await SettingsService.get(SETTINGS.thinkingLevel)).toBe('high');
       expect(rows.find((row) => row.type === SETTINGS.thinkingLevel.type)?.value).toBe('high');
-      expect(await SettingsService.getSendFoundationFoodsToLlm()).toBe(false);
+      expect(await SettingsService.get(SETTINGS.sendFoundationFoodsToLlm)).toBe(false);
       expect(await SettingsService.getNutritionLogHistoryDays()).toBe('30');
       expect(await SettingsService.getWorkoutHistoryDays()).toBe('7');
     });
@@ -565,10 +568,10 @@ describe('SettingsService', () => {
     it('never stores an API key in plaintext, and decrypts it on read', async () => {
       const rows = installSettingsTable();
 
-      await SettingsService.setOpenAiApiKey('sk-secret');
+      await SettingsService.set(SETTINGS.openAiApiKey, 'sk-secret');
 
       expect(valuesFor(rows, OPENAI_API_KEY_SETTING_TYPE)).toEqual(['enc(sk-secret)']);
-      expect(await SettingsService.getOpenAiApiKey()).toBe('sk-secret');
+      expect(await SettingsService.get(SETTINGS.openAiApiKey)).toBe('sk-secret');
     });
 
     it('falls back to the raw value for legacy plaintext rows written before encryption', async () => {
@@ -576,27 +579,64 @@ describe('SettingsService', () => {
         { type: OPENAI_API_KEY_SETTING_TYPE, value: 'sk-legacy-plaintext', updatedAt: 1 },
       ]);
 
-      expect(await SettingsService.getOpenAiApiKey()).toBe('sk-legacy-plaintext');
+      expect(await SettingsService.get(SETTINGS.openAiApiKey)).toBe('sk-legacy-plaintext');
     });
 
     it('returns an empty string without attempting decryption when no key is stored', async () => {
       installSettingsTable();
 
-      expect(await SettingsService.getOpenAiApiKey()).toBe('');
+      expect(await SettingsService.get(SETTINGS.openAiApiKey)).toBe('');
       expect(decryptDatabaseValue).not.toHaveBeenCalled();
+    });
+
+    it('round-trips encrypted SettingDefinition values via SettingsService.set and get', async () => {
+      const rows = installSettingsTable();
+      const headers = '[{"name":"CF-Access-Client-Secret","value":"top-secret"}]';
+
+      await SettingsService.set(SETTINGS.localLlmHeaders, headers);
+
+      expect(valuesFor(rows, LOCAL_LLM_HEADERS_SETTING_TYPE)).toEqual([`enc(${headers})`]);
+      expect(await SettingsService.get(SETTINGS.localLlmHeaders)).toBe(headers);
+    });
+
+    it('writes encrypted and plain entries together in one atomic setSettings batch', async () => {
+      const rows = installSettingsTable();
+      const headers = '[{"name":"X-Auth","value":"hdr-secret"}]';
+
+      await SettingsService.setSettings([
+        settingEntry(SETTINGS.localLlmApiKey, 'local-secret'),
+        settingEntry(SETTINGS.localLlmHeaders, headers),
+        settingEntry(SETTINGS.localLlmModel, 'qwen3'),
+        settingEntry(SETTINGS.localLlmBaseUrl, 'http://127.0.0.1:11434/v1'),
+      ]);
+
+      expect(mockDatabase.write).toHaveBeenCalledTimes(1);
+      expect(mockDatabase.batch).toHaveBeenCalledTimes(1);
+      expect(valuesFor(rows, SETTINGS.localLlmApiKey.type)).toEqual(['enc(local-secret)']);
+      expect(valuesFor(rows, LOCAL_LLM_HEADERS_SETTING_TYPE)).toEqual([`enc(${headers})`]);
+      expect(valuesFor(rows, LOCAL_LLM_MODEL_SETTING_TYPE)).toEqual(['qwen3']);
+      expect(valuesFor(rows, LOCAL_LLM_BASE_URL_SETTING_TYPE)).toEqual([
+        'http://127.0.0.1:11434/v1',
+      ]);
+      expect(await SettingsService.get(SETTINGS.localLlmApiKey)).toBe('local-secret');
+      expect(await SettingsService.get(SETTINGS.localLlmHeaders)).toBe(headers);
     });
   });
 
   describe('migrateApiKeysToEncrypted', () => {
-    it('re-saves a legacy plaintext key as ciphertext', async () => {
+    it('re-saves legacy plaintext keys and localLlmHeaders as ciphertext', async () => {
+      const headers = '[{"name":"X-Token","value":"plain-header-secret"}]';
       const rows = installSettingsTable([
         { type: OPENAI_API_KEY_SETTING_TYPE, value: 'sk-legacy', updatedAt: 1 },
+        { type: LOCAL_LLM_HEADERS_SETTING_TYPE, value: headers, updatedAt: 1 },
       ]);
 
       await SettingsService.migrateApiKeysToEncrypted();
 
       expect(valuesFor(rows, OPENAI_API_KEY_SETTING_TYPE)).toEqual(['enc(sk-legacy)']);
-      expect(await SettingsService.getOpenAiApiKey()).toBe('sk-legacy');
+      expect(valuesFor(rows, LOCAL_LLM_HEADERS_SETTING_TYPE)).toEqual([`enc(${headers})`]);
+      expect(await SettingsService.get(SETTINGS.openAiApiKey)).toBe('sk-legacy');
+      expect(await SettingsService.get(SETTINGS.localLlmHeaders)).toBe(headers);
     });
 
     it('leaves an already-encrypted key untouched', async () => {
@@ -639,7 +679,7 @@ describe('SettingsService', () => {
 
       expect(valuesFor(rows, REQUIRE_EXPORT_ENCRYPTION_SETTING_TYPE)).toEqual(['false']);
       expect(mockDatabase.write).not.toHaveBeenCalled();
-      expect(await SettingsService.getRequireExportEncryption()).toBe(false);
+      expect(await SettingsService.get(SETTINGS.requireExportEncryption)).toBe(false);
     });
   });
 
@@ -664,7 +704,7 @@ describe('SettingsService', () => {
     it('reads the default state when nothing is stored', async () => {
       installSettingsTable();
 
-      const state = await SettingsService.getComebackState();
+      const state = await SettingsService.get(SETTINGS.comebackState);
 
       expect(state.status).toBe('none');
       expect(state.minimumDays).toEqual([]);
@@ -684,7 +724,7 @@ describe('SettingsService', () => {
         })),
       ]);
 
-      const state = await SettingsService.getComebackState();
+      const state = await SettingsService.get(SETTINGS.comebackState);
       expect(state.minimumDays).toEqual(['2026-09-01', '2026-09-02']);
       expect(valuesFor(rows, COMEBACK_STATE_SETTING_TYPE)).toHaveLength(1);
     });

@@ -2,6 +2,7 @@ import { type Model, Q } from '@nozbe/watermelondb';
 import { endOfDay } from 'date-fns';
 
 import { REPAIR_DESCRIPTORS } from '@/constants/database';
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { commitPrepared } from '@/database/commitPrepared';
 import { database } from '@/database/database-instance';
 import NutritionGoal, {
@@ -383,8 +384,8 @@ export class NutritionGoalService {
       const heightCm = storedHeightToCm(heightDecrypted.value, heightDecrypted.unit);
 
       const [disableMinimumCalories, useBfForCalculations] = await Promise.all([
-        SettingsService.getDisableMinimumCalories(),
-        SettingsService.getUseBfForCalculations(),
+        SettingsService.get(SETTINGS.disableMinimumCalories),
+        SettingsService.get(SETTINGS.useBfForCalculations),
       ]);
 
       const plan = calculateNutritionPlan({

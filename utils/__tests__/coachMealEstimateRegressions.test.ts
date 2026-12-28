@@ -27,6 +27,7 @@ jest.mock('../gemini', () => ({
   buildGeminiGenerationConfig: jest.fn(() => ({})),
   extractGeminiText: jest.fn(() => ({ text: '', thoughtOnly: false })),
 }));
+jest.mock('../foodTable/foodTableRow', () => ({ foodTableRow: () => null }));
 jest.mock('../handleError', () => ({ handleError: jest.fn() }));
 jest.mock('../aiErrorNotice', () => ({
   holdAiErrorNotices: jest.fn(() => () => {}),
@@ -37,8 +38,9 @@ jest.mock('@/database/services/DebugDumpService', () => ({
 }));
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
-    get: jest.fn().mockResolvedValue('medium'),
-    getSendFoundationFoodsToLlm: jest.fn().mockResolvedValue(false),
+    get: jest.fn(async (setting: { type: string }) =>
+      setting.type === 'send_foundation_foods_to_llm' ? false : 'medium'
+    ),
     getNutritionDisplay: jest.fn().mockResolvedValue('11101'),
   },
 }));

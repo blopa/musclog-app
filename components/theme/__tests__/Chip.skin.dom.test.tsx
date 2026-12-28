@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { View } from 'react-native';
 
-import { Chip } from '@/components/theme/Chip';
+import { PlateSlot } from '@/components/skin/SkinSurface';
+import { Chip, type ChipIdleStyle } from '@/components/theme/Chip';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 
@@ -83,9 +85,9 @@ describe('Chip tab variant skin', () => {
     );
   });
 
-  it('leaves an idle tab bare on the memphis skin unless it is outlined', () => {
+  it('leaves an idle tab bare on the memphis skin unless it is framed', () => {
     mockedTheme.mockReturnValue(retro);
-    const tab = (outlinedIdle: boolean) => (
+    const tab = (idleStyle: ChipIdleStyle | undefined) => (
       <Chip
         variant="tab"
         label="Legs"
@@ -93,13 +95,39 @@ describe('Chip tab variant skin', () => {
         role="button"
         onPress={jest.fn()}
         testID="tab"
-        outlinedIdle={outlinedIdle}
+        idleStyle={idleStyle}
       />
     );
-    const { rerender } = render(tab(false));
+    const { rerender } = render(tab(undefined));
 
     expect(screen.queryByTestId('tab-surface')).toBeNull();
-    rerender(tab(true));
+    rerender(tab('framed'));
     expect(screen.getByTestId('tab-surface').style.paddingRight).toBe('0px');
+  });
+});
+
+describe('PlateSlot', () => {
+  it('does not reserve plate padding on flat skins', () => {
+    mockedTheme.mockReturnValue(depth);
+    render(
+      <PlateSlot reserve="sm" testID="flat-slot">
+        <View />
+      </PlateSlot>
+    );
+
+    expect(screen.getByTestId('flat-slot').style.paddingRight).toBe('');
+  });
+
+  it('reserves plate padding via PlateSlot on plated skins', () => {
+    mockedTheme.mockReturnValue(retro);
+    render(
+      <PlateSlot reserve="sm" testID="plated-slot">
+        <View />
+      </PlateSlot>
+    );
+
+    const slot = screen.getByTestId('plated-slot');
+    expect(slot.style.paddingRight).toBe(`${retro.skin.plateOffset.sm}px`);
+    expect(slot.style.paddingBottom).toBe(`${retro.skin.plateOffset.sm}px`);
   });
 });

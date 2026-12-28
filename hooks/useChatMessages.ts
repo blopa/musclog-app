@@ -16,7 +16,6 @@ import {
   TRACK_MEAL,
 } from '@/constants/chat';
 import { ConfettiActivity } from '@/context/ConfettiInteractionsContext';
-import { type MealType } from '@/database/models';
 import ChatMessage, {
   type ChatMessagePayload,
   type ImagePayload,
@@ -65,13 +64,13 @@ import {
   type ChatHistoryEntry,
   isAiCreditsError,
   reportAiError,
-  type TrackMealIngredient,
 } from '@/utils/coachAI';
 import {
   type CoachContextReport,
   parseCoachContextReport,
 } from '@/utils/coachContext/contextSources';
 import { HISTORY_WINDOW_TURNS, historyText } from '@/utils/coachHistory';
+import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import type { MealEstimateProgressLine } from '@/utils/mealEstimateProgress';

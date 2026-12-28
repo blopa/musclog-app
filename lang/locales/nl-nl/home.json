@@ -42,7 +42,8 @@
       "eaten": "Gegeten",
       "deficit": "Tekort",
       "surplus": "Overschot",
-      "even": "In balans"
+      "even": "In balans",
+      "burnedHint": "Hoe dit wordt geschat"
     },
     "heatmaps": {
       "lastWeeks_one": "Afgelopen week",

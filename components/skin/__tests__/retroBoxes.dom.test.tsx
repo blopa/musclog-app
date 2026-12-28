@@ -16,8 +16,14 @@ const mockedTheme = jest.mocked(useTheme);
 const mockedWidth = jest.mocked(useMeasuredWidth);
 const depth = THEMES['kinetic-depth'];
 const retro = THEMES['kinetic-retro'];
-const palette = { background: '#112233', border: '#334455', label: '#ffffff', unit: '#ffffff' };
 const items = [{ key: 'one', value: '1', label: 'One', valueColor: '#ffffff' }];
+
+function cssColor(hex: string): string {
+  const probe = document.createElement('div');
+  probe.style.backgroundColor = hex;
+
+  return probe.style.backgroundColor;
+}
 
 describe('Retro boxes', () => {
   beforeEach(() => {
@@ -38,7 +44,6 @@ describe('Retro boxes', () => {
             valueColor: '#fff',
           },
         ]}
-        palette={palette}
       />
     );
     const { rerender } = render(strip());
@@ -101,22 +106,37 @@ describe('Retro boxes', () => {
     expect(outer.style.height).toBe(footprint);
   });
 
-  it.each([false, true])('keeps the flat strip surface when boxed is %s', (boxed) => {
+  it.each(['tiles', 'strip', 'box'] as const)(
+    'keeps the flat strip surface when plated as %s',
+    (platedAs) => {
+      mockedTheme.mockReturnValue(depth);
+      const { container } = render(<StatStrip platedAs={platedAs} items={items} />);
+      expect((container.firstElementChild as HTMLElement).style.backgroundColor).toBe(
+        cssColor(depth.colors.background.card)
+      );
+    }
+  );
+
+  it.each([
+    ['card', (colors: typeof depth.colors) => colors.background.card],
+    ['page', (colors: typeof depth.colors) => colors.background.primary],
+    ['colorfulCard', (colors: typeof depth.colors) => colors.colorfulCard.panel],
+  ] as const)('paints the %s surface on a flat theme', (surface, expectedFill) => {
     mockedTheme.mockReturnValue(depth);
-    const { container } = render(<StatStrip boxed={boxed} items={items} palette={palette} />);
+    const { container } = render(<StatStrip items={items} surface={surface} platedAs="strip" />);
     expect((container.firstElementChild as HTMLElement).style.backgroundColor).toBe(
-      'rgb(17, 34, 51)'
+      cssColor(expectedFill(depth.colors))
     );
   });
 
   it('adds a plate only to the boxed Retro strip', () => {
     mockedTheme.mockReturnValue(retro);
-    const unboxed = render(<StatStrip flat items={items} palette={palette} />);
+    const unboxed = render(<StatStrip platedAs="strip" items={items} />);
     expect((unboxed.container.firstElementChild as HTMLElement).style.backgroundColor).toBe(
-      'rgb(17, 34, 51)'
+      cssColor(retro.colors.background.card)
     );
     unboxed.unmount();
-    const boxed = render(<StatStrip boxed flat items={items} palette={palette} />);
+    const boxed = render(<StatStrip platedAs="box" items={items} />);
     const surface = boxed.container.firstElementChild!.firstElementChild as HTMLElement;
     expect(surface.style.paddingRight).toBe(`${retro.skin.plateOffset.sm}px`);
   });
@@ -131,7 +151,6 @@ describe('Retro boxes', () => {
       const onPress = jest.fn();
       render(
         <StatStrip
-          palette={palette}
           items={[
             {
               key: 'burned',

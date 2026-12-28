@@ -101,8 +101,8 @@ describe('AiService hosted (Musclog Iron) probe', () => {
 
   it('still answers as hosted, carrying not_available, when no base URL is configured', async () => {
     reset({ baseUrl: null });
-    named.getEnableGoogleGemini = true;
-    named.getGoogleGeminiApiKey = 'gemini-key';
+    store[SETTINGS.enableGoogleGemini.type] = true;
+    store[SETTINGS.googleGeminiApiKey.type] = 'gemini-key';
 
     await expect(AiService.getAiConfig()).resolves.toMatchObject({
       provider: 'hosted',
@@ -113,8 +113,8 @@ describe('AiService hosted (Musclog Iron) probe', () => {
 
   it('never steps aside for another provider when this device is not enrolled', async () => {
     reset({});
-    named.getEnableGoogleGemini = true;
-    named.getGoogleGeminiApiKey = 'gemini-key';
+    store[SETTINGS.enableGoogleGemini.type] = true;
+    store[SETTINGS.googleGeminiApiKey.type] = 'gemini-key';
     mockGrant.mockResolvedValue({ ok: false, failure: 'not_enrolled' });
 
     await expect(AiService.getAiConfig()).resolves.toMatchObject({
@@ -134,7 +134,7 @@ describe('AiService hosted (Musclog Iron) probe', () => {
 
   it('wins over a configured gateway and uses the session token as the key', async () => {
     reset({});
-    named.getUseMusclogFreeTier = true;
+    store[SETTINGS.useMusclogFreeTier.type] = true;
 
     await expect(AiService.getAiConfig()).resolves.toEqual({
       provider: 'hosted',
@@ -148,9 +148,9 @@ describe('AiService hosted (Musclog Iron) probe', () => {
 
   it('returns the config with the failure and does NOT fall through when the grant fails', async () => {
     reset({});
-    named.getUseMusclogFreeTier = true;
-    named.getEnableGoogleGemini = true;
-    named.getGoogleGeminiApiKey = 'gemini-key';
+    store[SETTINGS.useMusclogFreeTier.type] = true;
+    store[SETTINGS.enableGoogleGemini.type] = true;
+    store[SETTINGS.googleGeminiApiKey.type] = 'gemini-key';
     mockGrant.mockResolvedValue({ ok: false, failure: 'unknown_device' });
 
     const config = await AiService.getAiConfig();
@@ -175,8 +175,8 @@ describe('AiService hosted (Musclog Iron) probe', () => {
 
   it('mints the grant only when the builder runs, not while probing a losing provider', async () => {
     reset({ hosted: false });
-    named.getEnableGoogleGemini = true;
-    named.getGoogleGeminiApiKey = 'gemini-key';
+    store[SETTINGS.enableGoogleGemini.type] = true;
+    store[SETTINGS.googleGeminiApiKey.type] = 'gemini-key';
 
     await expect(AiService.getAiConfig()).resolves.toMatchObject({ provider: 'gemini' });
     expect(mockGrant).not.toHaveBeenCalled();

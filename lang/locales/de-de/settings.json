@@ -221,6 +221,8 @@
       "showFoodWeightUnitsSubtitle": "Beim Erfassen von Lebensmitteln Gramm oder Unzen wählen.",
       "showWeightPrediction": "Gewichtsprognose anzeigen",
       "showWeightPredictionSubtitle": "Zeigt auf dem Profilbildschirm eine Gewichtsprognose, wenn seit 4 Tagen kein Gewicht erfasst wurde",
+      "showDietBalance": "Ernährungsbalance anzeigen",
+      "showDietBalanceSubtitle": "Zeigt eine 7-Tage-Übersicht deiner Nährstoffbalance auf dem Fortschritt-Bildschirm",
       "intuitiveEatingMode": "Intuitiver Tracking-Modus",
       "intuitiveEatingModeSubtitle": "Erfasste Mengen in der Tageskarte ausblenden und stattdessen ?? statt genauer Werte zeigen",
       "nutrition": "Ernährung",
@@ -377,6 +379,18 @@
       "localLlmApiKey": "API-Schlüssel des lokalen LLM (optional)",
       "localLlmApiKeyHelper": "Die meisten lokalen LLMs brauchen keinen API-Schlüssel, du kannst aber bei Bedarf einen festlegen.",
       "localLlmHelp": "Brauchst du Hilfe? Schau in die offizielle Anleitung",
+      "customHeaders": {
+        "title": "Eigene Header (optional)",
+        "helper": "Wird mit jeder Anfrage an deinen Server gesendet, zum Beispiel um die Anmeldung eines Proxys zu umgehen. Sie werden verschlüsselt gespeichert und nicht in Backups übernommen.",
+        "add": "Header hinzufügen",
+        "name": "Header-Name",
+        "value": "Wert",
+        "remove": "Header entfernen",
+        "errorName": "Ein Header-Name darf nicht leer sein und keine Leerzeichen, Doppelpunkte oder ähnliche Symbole enthalten.",
+        "errorReserved": "Diesen Header setzt die App selbst, er kann nicht geändert werden.",
+        "errorRepeated": "Jeder Header-Name kann nur einmal verwendet werden.",
+        "errorValue": "Ein Header-Wert darf nicht leer sein und nur einfache lateinische Zeichen verwenden."
+      },
       "geminiModel": "Gemini-Modell",
       "openAiModel": "OpenAI-Modell",
       "selectModel": "Modell auswählen",
@@ -549,6 +563,10 @@
         "toggle": "Bei einem Fehler den nächsten versuchen",
         "toggleSubtitle": "Wenn der erste Anbieter nicht antworten kann (keine Verbindung, Zeitüberschreitung, aufgebrauchtes Kontingent), wird dieselbe Anfrage an den nächsten Anbieter der Liste geschickt. Dein Text und eventuelle Fotos gehen dann an diesen Anbieter. Es werden nur eingeschaltete Anbieter genutzt, und Pläne gehen nie an die KI auf dem Gerät.",
         "used": "{{from}} hat nicht geantwortet, daher hat {{to}} geantwortet."
+      },
+      "modelList": {
+        "toggle": "Liste der KI-Modelle automatisch aktualisieren",
+        "toggleSubtitle": "Prüft etwa einmal täglich auf musclog.app, ob es neue Gemini-, OpenAI- und Claude-Modelle gibt, während du deinen eigenen Schlüssel verwendest. Es werden keine persönlichen Daten gesendet."
       }
     },
     "aiBehavior": {
@@ -782,7 +800,6 @@
     },
     "theme": {
       "sectionTitle": "Erscheinungsbild",
-      "sectionSubtitle": "Wähle, wie Musclog aussieht. „System“ folgt der Geräteeinstellung.",
       "popupTitle": "Erscheinungsbild",
       "popupSubtitle": "Wähle ein Design",
       "picker": {

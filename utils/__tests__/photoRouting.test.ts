@@ -1,3 +1,4 @@
+import type { OcrResult } from '@/services/OcrService';
 import type { ImageCodes } from '@/utils/imageCodes';
 import { routeFoodPhoto } from '@/utils/photoRouting';
 import { base44Encode } from '@/utils/optical/base44';
@@ -28,7 +29,7 @@ const NO_CODES: ImageCodes = { productBarcode: null, qrTexts: [] };
 
 type Overrides = {
   codes?: ImageCodes | (() => Promise<ImageCodes>);
-  text?: { text: string } | (() => Promise<{ text: string }>);
+  text?: OcrResult | (() => Promise<OcrResult>);
   canReadLabel?: boolean;
   canReadMeal?: boolean;
   signal?: AbortSignal;
@@ -89,7 +90,7 @@ describe('routeFoodPhoto', () => {
       text: { text: LABEL_TEXT },
     });
 
-    await expect(route).resolves.toEqual({ kind: 'label', text: LABEL_TEXT });
+    await expect(route).resolves.toEqual({ kind: 'label', ocr: { text: LABEL_TEXT } });
     expect(readText).toHaveBeenCalledTimes(1);
   });
 
@@ -100,10 +101,10 @@ describe('routeFoodPhoto', () => {
     expect(readText).not.toHaveBeenCalled();
   });
 
-  it('routes label text to label with the text', async () => {
+  it('routes label text to label with the OCR result', async () => {
     const { route } = run({ text: { text: LABEL_TEXT } });
 
-    await expect(route).resolves.toEqual({ kind: 'label', text: LABEL_TEXT });
+    await expect(route).resolves.toEqual({ kind: 'label', ocr: { text: LABEL_TEXT } });
   });
 
   it('does not route label text to label when only the meal reader is available', async () => {
@@ -112,7 +113,7 @@ describe('routeFoodPhoto', () => {
     await expect(route).resolves.toEqual({
       kind: 'choose',
       reason: { kind: 'unsure' },
-      text: LABEL_TEXT,
+      ocr: { text: LABEL_TEXT },
     });
   });
 
@@ -128,16 +129,20 @@ describe('routeFoodPhoto', () => {
     await expect(route).resolves.toEqual({
       kind: 'choose',
       reason: { kind: 'unsure' },
-      text: 'a bowl of pasta',
+      ocr: { text: 'a bowl of pasta' },
     });
   });
 
-  it('chooses unsure for unsure text and carries the text', async () => {
+  it('chooses unsure for unsure text and carries the OCR result', async () => {
     const text =
       'Bread Sourdough Rustic Loaf Freshly Baked Every Morning Family Bakery Warm Crust Soft Inside Local Flour Water Salt Yeast Sea Salt';
     const { route } = run({ text: { text } });
 
-    await expect(route).resolves.toEqual({ kind: 'choose', reason: { kind: 'unsure' }, text });
+    await expect(route).resolves.toEqual({
+      kind: 'choose',
+      reason: { kind: 'unsure' },
+      ocr: { text },
+    });
   });
 
   it('chooses ocrFailed and reports the error when the reader throws', async () => {
@@ -165,7 +170,7 @@ describe('routeFoodPhoto', () => {
       onStageError,
     });
 
-    await expect(route).resolves.toEqual({ kind: 'label', text: LABEL_TEXT });
+    await expect(route).resolves.toEqual({ kind: 'label', ocr: { text: LABEL_TEXT } });
     expect(onStageError).toHaveBeenCalledWith(error, 'codes');
   });
 
@@ -199,7 +204,7 @@ describe('routeFoodPhoto', () => {
     const controller = new AbortController();
     const { route } = run({
       signal: controller.signal,
-      text: () => never<{ text: string }>(controller.signal),
+      text: () => never<OcrResult>(controller.signal),
     });
 
     setTimeout(() => controller.abort(), 0);

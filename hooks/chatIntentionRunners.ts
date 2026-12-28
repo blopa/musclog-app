@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next';
 
+import { SETTINGS } from '@/constants/settingDefinitions';
 import type {
   MealPlanPayload,
   TrackMealPayload,
@@ -151,7 +152,7 @@ export async function runTrackMealIntention(
     ...(mealImageUri ? { mealImageUri } : {}),
   };
 
-  const intuitive = await SettingsService.getIntuitiveEatingMode();
+  const intuitive = await SettingsService.get(SETTINGS.intuitiveEatingMode);
   const summary = {
     count: meals.length,
     meals: meals.map((meal) => meal.mealType).join(', '),

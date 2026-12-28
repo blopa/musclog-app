@@ -1,13 +1,9 @@
 import { NutritionService } from '@/database/services/NutritionService';
+import type { TrackedMeal, TrackMealResponse } from '@/utils/coachNutritionTypes';
 
 import { reviewAndRevise, runSamples, sameValue } from './aiPasses';
 import { THINKING_PIPELINE, type ThinkingLevel } from './aiThinkingLevel';
-import {
-  type CoachAIConfig,
-  reportAiError,
-  type TrackedMeal,
-  type TrackMealResponse,
-} from './coachAI';
+import { type CoachAIConfig, reportAiError } from './coachAI';
 import {
   bestEffort,
   countMealProblems,

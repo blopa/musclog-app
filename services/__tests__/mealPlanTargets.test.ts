@@ -1,3 +1,4 @@
+import { settingsGetMock } from '@/database/services/__tests__/settingsGetMock';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { NutritionTargetService } from '@/database/services/NutritionTargetService';
 import { SettingsService } from '@/database/services/SettingsService';
@@ -23,14 +24,14 @@ jest.mock('@/database/services/UserMetricService', () => ({
 }));
 
 jest.mock('@/database/services/SettingsService', () => ({
-  SettingsService: { getDisableMinimumCalories: jest.fn() },
+  SettingsService: { get: jest.fn() },
 }));
 
 const mockGetCurrent = NutritionGoalService.getCurrent as jest.Mock;
 const mockResolve = NutritionTargetService.resolve as jest.Mock;
 const mockGetCurrentUser = UserService.getCurrentUser as jest.Mock;
 const mockGetLatest = UserMetricService.getLatest as jest.Mock;
-const mockDisableMinimum = SettingsService.getDisableMinimumCalories as jest.Mock;
+const mockSettingGet = SettingsService.get as jest.Mock;
 
 const goal = {
   totalCalories: 2500,
@@ -53,7 +54,7 @@ const user = {
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockDisableMinimum.mockResolvedValue(false);
+  mockSettingGet.mockImplementation(settingsGetMock({ disableMinimumCalories: false }));
 });
 
 describe('resolveMealPlanMacroTargets with a current goal', () => {
@@ -202,7 +203,7 @@ describe('resolveMealPlanMacroTargets and the minimum calories', () => {
   });
 
   it('leaves it alone for someone who turned the minimum off', async () => {
-    mockDisableMinimum.mockResolvedValue(true);
+    mockSettingGet.mockImplementation(settingsGetMock({ disableMinimumCalories: true }));
     mockGetCurrent.mockResolvedValue({
       totalCalories: 600,
       protein: 50,

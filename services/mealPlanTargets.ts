@@ -1,3 +1,4 @@
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { NutritionTargetService } from '@/database/services/NutritionTargetService';
 import { SettingsService } from '@/database/services/SettingsService';
@@ -18,7 +19,7 @@ export type MealPlanMacroTargets = {
 async function atLeastMinimumCalories(
   targets: MealPlanMacroTargets
 ): Promise<MealPlanMacroTargets> {
-  if (await SettingsService.getDisableMinimumCalories()) {
+  if (await SettingsService.get(SETTINGS.disableMinimumCalories)) {
     return targets;
   }
 
@@ -64,7 +65,7 @@ export async function resolveMealPlanMacroTargets(): Promise<MealPlanMacroTarget
 
   const profile = calculationProfile(user);
 
-  const disableMinimumCalories = await SettingsService.getDisableMinimumCalories();
+  const disableMinimumCalories = await SettingsService.get(SETTINGS.disableMinimumCalories);
   const { value: weightKg } = await latestWeight.getDecrypted();
   const heightCm = latestHeight
     ? (await latestHeight.getDecrypted()).value

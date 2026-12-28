@@ -52,16 +52,18 @@ describe('credentials stay out of everything the AI setup shares', () => {
   ];
 
   it.each(NEVER_MENTION_A_KEY)('%s has no API key in it', (file) => {
-    expect(code(file)).not.toMatch(/apiKey|api_key|getGoogleGeminiApiKey|getOpenAiApiKey/);
+    expect(code(file)).not.toMatch(/apiKey|api_key|ApiKey/);
   });
 
   it('only the provider setup service saves a key, and only after the test passes', () => {
     const setup = read('services/aiProviderSetup.ts');
 
     expect(setup.indexOf("result !== 'ok'")).toBeGreaterThan(-1);
-    expect(setup.indexOf("result !== 'ok'")).toBeLessThan(setup.indexOf('setGoogleGeminiApiKey'));
+    expect(setup.indexOf("result !== 'ok'")).toBeLessThan(
+      setup.indexOf('SETTINGS.googleGeminiApiKey')
+    );
     for (const file of AI_ONBOARDING_FILES.filter((f) => f !== 'services/aiProviderSetup.ts')) {
-      expect(read(file)).not.toMatch(/setGoogleGeminiApiKey|setOpenAiApiKey/);
+      expect(read(file)).not.toMatch(/SETTINGS\.(googleGeminiApiKey|openAiApiKey)\b/);
     }
   });
 

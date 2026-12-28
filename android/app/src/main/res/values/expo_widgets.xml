@@ -3,6 +3,7 @@
   <string-array name="expo_widgets_names">
     <item>Nutrition</item>
     <item>SmartCamera</item>
+    <item>LogFood</item>
     <item>ActivityHeatmap</item>
     <item>Cycle</item>
   </string-array>
@@ -10,6 +11,8 @@
   <string name="nutrition_description">Shows daily nutrition progress</string>
   <string name="smart_camera_display_name">Smart Camera</string>
   <string name="smart_camera_description">Open Smart Camera</string>
+  <string name="log_food_display_name">Log Food</string>
+  <string name="log_food_description">Opens the ways to add food</string>
   <string name="activity_heatmap_display_name">Activity Heatmap</string>
   <string name="activity_heatmap_description">Shows your last 30 days of workouts and food logging</string>
   <string name="cycle_display_name">Cycle</string>

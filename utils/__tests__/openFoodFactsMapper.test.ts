@@ -1,13 +1,15 @@
 import i18n from '@/lang/lang';
 import {
-  extractLabelsFromOFFProduct,
   getNutrimentsWithFallback,
   getNutrimentValue,
+  resolveOpenFoodFactsFiberPer100g,
+} from '@/utils/offNutriments';
+import {
+  extractLabelsFromOFFProduct,
   getOffDisplayQuality,
   getProductName,
   mapOpenFoodFactsProduct,
   parseOpenFoodFactsNutritionPer100g,
-  resolveOpenFoodFactsFiberPer100g,
 } from '@/utils/openFoodFactsMapper';
 
 const carbsCase = (extra: Record<string, unknown>) => ({
@@ -165,8 +167,63 @@ describe('openFoodFactsMapper', () => {
       const { nutrition } = parseOpenFoodFactsNutritionPer100g({
         nutriments: { salt_100g: 1.2 },
       } as any);
-      expect(nutrition.sodium).toBeCloseTo(0.48, 6);
+      expect(nutrition.micros?.sodium).toBeCloseTo(0.48, 6);
       expect(nutrition.salt).toBe(1.2);
+      expect(nutrition.micros?.sodium).toBeCloseTo(0.48, 6);
+    });
+
+    it('enforces alcohol_unit === g and excludes % vol from both nutrition and micros', () => {
+      const beer = parseOpenFoodFactsNutritionPer100g({
+        nutriments: {
+          'energy-kcal_100g': 43,
+          proteins_100g: 0.5,
+          carbohydrates_100g: 3.5,
+          fat_100g: 0,
+          alcohol_100g: 5,
+          alcohol_unit: '% vol',
+        },
+      } as any);
+      expect(beer.nutrition.micros?.alcohol).toBeUndefined();
+      expect(beer.nutrition.micros).toBeUndefined();
+
+      const spirits = parseOpenFoodFactsNutritionPer100g({
+        nutriments: {
+          alcohol_100g: 32,
+          alcohol_unit: 'g',
+        },
+      } as any);
+      expect(spirits.nutrition.micros?.alcohol).toBe(32);
+      expect(spirits.nutrition.micros).toEqual({ alcohol: 32 });
+    });
+
+    it('includes full vitamins and minerals from V3 aggregated_set and nutriments_estimated', () => {
+      const v3 = parseOpenFoodFactsNutritionPer100g({
+        nutrition: {
+          aggregated_set: {
+            proteins: { value: 3 },
+            sugars: { value: 5 },
+            calcium: { value: 0.12 },
+            'vitamin-c': { value: 0.015 },
+          },
+        },
+      } as any);
+      expect(v3.nutrition.micros).toEqual({
+        sugar: 5,
+        calcium: 0.12,
+        vitaminC: 0.015,
+      });
+
+      const estimated = parseOpenFoodFactsNutritionPer100g({
+        nutriments_estimated: {
+          'energy-kcal_100g': 100,
+          'vitamin-d_100g': 0.00001,
+          iron_100g: 0.003,
+        },
+      } as any);
+      expect(estimated.nutrition.micros).toEqual({
+        vitaminD: 0.00001,
+        iron: 0.003,
+      });
     });
   });
 
@@ -257,6 +314,24 @@ describe('openFoodFactsMapper', () => {
   });
 
   describe('mapOpenFoodFactsProduct', () => {
+    it('sets the category from the generic name, trimmed, and omits it when empty', () => {
+      const withName = mapOpenFoodFactsProduct({
+        code: '1',
+        product_name: 'Porridge',
+        generic_name: '  Oat porridge ',
+        nutriments: { 'energy-kcal_100g': 370 },
+      } as any);
+      expect(withName.category).toBe('Oat porridge');
+
+      const blank = mapOpenFoodFactsProduct({
+        code: '2',
+        product_name: 'Porridge',
+        generic_name: '   ',
+        nutriments: { 'energy-kcal_100g': 370 },
+      } as any);
+      expect(blank.category).toBeUndefined();
+    });
+
     it('carries the normalised quality badges onto the unified result under the OFF source', () => {
       const result = mapOpenFoodFactsProduct({
         code: '1234',
@@ -292,6 +367,24 @@ describe('openFoodFactsMapper', () => {
       const result = mapOpenFoodFactsProduct(carbsCase({ 'energy-kcal_100g': 179 }) as any);
       expect(result.carbs).toBe(36);
       expect(result.fiber).toBe(6);
+    });
+
+    it('reuses parsed micros for vitamins, minerals, and alcohol_unit gating', () => {
+      const result = mapOpenFoodFactsProduct({
+        code: '777',
+        product_name: 'Fortified drink',
+        nutriments: {
+          'energy-kcal_100g': 40,
+          calcium_100g: 0.12,
+          'vitamin-c_100g': 0.03,
+          alcohol_100g: 4.5,
+          alcohol_unit: '% vol',
+        },
+      } as any);
+
+      expect(result.nutriments?.vitamins).toMatchObject({ vitaminC: 0.03 });
+      expect(result.nutriments?.minerals).toMatchObject({ calcium: 0.12 });
+      expect(result.nutriments?.macronutrients?.alcohol).toBeUndefined();
     });
   });
 

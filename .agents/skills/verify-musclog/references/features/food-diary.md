@@ -15,6 +15,7 @@ sources:
   - components/MealSection.tsx
   - components/modals/MealInsightsModal.tsx
   - app/app/(tabs)/nutrition/food.tsx
+  - hooks/useDiaryDay.ts
   - components/cards/DailySummaryCard/DailyIntakeCard.tsx
   - components/cards/DailySummaryCard/DailySummaryCard.tsx
   - components/cards/DailySummaryCard/SummaryHeadline.tsx

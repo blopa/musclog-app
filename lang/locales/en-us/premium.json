@@ -36,9 +36,9 @@
       "confirm": "Use Musclog Iron",
       "cancel": "Not now"
     },
-    "renewalDisclosure": "Musclog Iron is a monthly subscription that renews automatically. Payment is charged to your App Store or Google Play account at confirmation. It renews unless you cancel at least 24 hours before the current period ends. Manage or cancel it in your store account settings. The price shown is what the store charges.",
+    "renewalDisclosure": "Musclog Iron is a monthly subscription that renews automatically. Payment is charged to your app store account at confirmation. It renews unless you cancel at least 24 hours before the current period ends. Manage or cancel it in your store account settings. The price shown is what the store charges.",
     "devicesNote": "One subscription and one allowance, shared by all your devices.",
-    "platformsNote": "iOS and Android subscriptions are separate.",
+    "platformsNote": "A subscription bought from one app store does not carry over to another.",
     "terms": "Terms of use",
     "privacy": "Privacy policy",
     "card": {

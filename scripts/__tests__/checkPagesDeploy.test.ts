@@ -101,7 +101,6 @@ describe('check-pages-deploy', () => {
       'x/.git/config',
       'a/.DS_Store',
       'functions/x.js',
-      '_redirects',
       '_routes.json',
       '_worker.js',
       '.wrangler/x',
@@ -116,6 +115,7 @@ describe('check-pages-deploy', () => {
     it.each([
       'assets/vendor/a.ttf',
       '_headers',
+      '_redirects',
       'src/functions/x.js',
       'node_modules_x/y.js',
       'my.git.txt',
@@ -144,17 +144,29 @@ describe('check-pages-deploy', () => {
       ['x/.git/config', true],
       ['a/.DS_Store', true],
       ['functions/x.js', true],
-      ['_redirects', true],
       ['_routes.json', true],
       ['_worker.js', true],
       ['.wrangler/x', true],
       ['assets/vendor/a.ttf', false],
       ['_headers', false],
+      ['_redirects', false],
       ['src/functions/x.js', false],
       ['node_modules_x/y.js', false],
       ['my.git.txt', false],
     ])('isSkippedByWrangler(%s) is %s', (filePath, expected) => {
       expect(isSkippedByWrangler(filePath)).toBe(expected);
+    });
+  });
+
+  describe('public/_redirects', () => {
+    it('sends the old unprefixed blog addresses to their /en/blog URLs with a 301', () => {
+      const rules = fs
+        .readFileSync(path.join(__dirname, '..', '..', 'public', '_redirects'), 'utf8')
+        .split('\n')
+        .map((line) => line.trim())
+        .filter((line) => line.length > 0);
+
+      expect(rules).toEqual(['/blog /en/blog 301', '/blog/* /en/blog/:splat 301']);
     });
   });
 

@@ -1,82 +1,48 @@
 import { Q } from '@nozbe/watermelondb';
 import { createContext, ReactNode, useContext, useEffect, useMemo, useState } from 'react';
 
-import { type AiProviderKind, DEFAULT_GEMINI_MODEL, DEFAULT_OPENAI_MODEL } from '@/constants/ai';
+import { type AiProviderKind } from '@/constants/ai';
 import { type HomeActionKey, parseHomeActions } from '@/constants/homeActions';
 import { isStaticExport } from '@/constants/platform';
 import {
+  ENCRYPTED_SETTING_NAMES,
+  type EncryptedSettingName,
   readFoodWeightUnits,
   readSetting,
   readSettings,
   SETTINGS,
 } from '@/constants/settingDefinitions';
 import {
-  ADVANCED_DATA_MANAGEMENT_SETTING_TYPE,
-  ALWAYS_ALLOW_FOOD_EDITING_SETTING_TYPE,
   ANONYMOUS_BUG_REPORT_SETTING_TYPE,
   type AppLockScope,
-  BLE_GENERATE_CHART_PAYLOAD_SETTING_TYPE,
   CHART_TOOLTIP_POSITION_SETTING_TYPE,
   type ChartTooltipPosition,
-  CLAUDE_API_KEY_SETTING_TYPE,
-  CONNECT_HEALTH_DATA_SETTING_TYPE,
   CONVERSATION_CONTEXT,
   DAILY_NUTRITION_INSIGHTS_SETTING_TYPE,
-  DISABLE_MINIMUM_CALORIES_SETTING_TYPE,
-  ENABLE_FASTED_DAY_SETTING_TYPE,
-  ENABLE_GOOGLE_GEMINI_SETTING_TYPE,
-  ENABLE_LOCAL_LLM_SETTING_TYPE,
-  ENABLE_OPENAI_SETTING_TYPE,
   FOOD_SEARCH_SOURCE_SETTING_TYPE,
-  GOOGLE_GEMINI_API_KEY_SETTING_TYPE,
-  GOOGLE_GEMINI_MODEL_SETTING_TYPE,
   HOME_ACTIONS_SETTING_TYPE,
   HOME_SUMMARY_CARD_SETTING_TYPE,
   type HomeSummaryCard,
-  INCLUDE_FIBER_IN_CARBS_SETTING_TYPE,
-  INTUITIVE_EATING_MODE_SETTING_TYPE,
   LANGUAGE_SETTING_TYPE,
-  LOCAL_LLM_API_KEY_SETTING_TYPE,
-  LOCAL_LLM_BASE_URL_SETTING_TYPE,
-  LOCAL_LLM_MODEL_SETTING_TYPE,
   MAX_AI_MEMORIES_SETTING_TYPE,
   NAV_SLOT_1_SETTING_TYPE,
   NAV_SLOT_2_SETTING_TYPE,
   NAV_SLOT_3_SETTING_TYPE,
   type NavItemKey,
   normalizeFoodSearchSource,
-  NOTIFICATIONS_ACTIVE_WORKOUT_SETTING_TYPE,
-  NOTIFICATIONS_MENSTRUAL_CYCLE_SETTING_TYPE,
-  NOTIFICATIONS_NUTRITION_OVERVIEW_SETTING_TYPE,
-  NOTIFICATIONS_REST_TIMER_SETTING_TYPE,
   NOTIFICATIONS_SETTING_TYPE,
-  NOTIFICATIONS_WORKOUT_DURATION_SETTING_TYPE,
-  NOTIFICATIONS_WORKOUT_REMINDERS_SETTING_TYPE,
   NUTRITION_DISPLAY_SETTING_TYPE,
   NUTRITION_LOG_HISTORY_DAYS_SETTING_TYPE,
   type NutritionLogHistoryDays,
-  OPENAI_API_KEY_SETTING_TYPE,
-  OPENAI_MODEL_SETTING_TYPE,
   PROGRESSION_MODE_SETTING_TYPE,
   type ProgressionMode,
-  READ_HEALTH_DATA_SETTING_TYPE,
-  REQUIRE_EXPORT_ENCRYPTION_SETTING_TYPE,
-  SEND_FOUNDATION_FOODS_TO_LLM_SETTING_TYPE,
-  SHOW_DAILY_MOOD_PROMPT_SETTING_TYPE,
-  SHOW_DAILY_SUPPLEMENT_PROMPT_SETTING_TYPE,
-  SHOW_DAILY_WATER_PROMPT_SETTING_TYPE,
-  SHOW_WEIGHT_PREDICTION_SETTING_TYPE,
   THEME_SETTING_TYPE,
   type Units,
   UNITS_SETTING_TYPE,
-  USE_BF_FOR_CALCULATIONS_SETTING_TYPE,
-  USE_MUSCLOG_FREE_TIER_SETTING_TYPE,
-  USE_OCR_BEFORE_AI_SETTING_TYPE,
   USE_ON_DEVICE_AI_SETTING_TYPE,
   WORKOUT_HISTORY_DAYS_SETTING_TYPE,
   WORKOUT_INSIGHTS_SETTING_TYPE,
   type WorkoutHistoryDays,
-  WRITE_HEALTH_DATA_SETTING_TYPE,
 } from '@/constants/settings';
 import {
   DEFAULT_SETTINGS_STATE,
@@ -85,13 +51,15 @@ import {
 } from '@/context/settingsDefaults';
 import { database } from '@/database';
 import { isDbReady, waitForDbReady } from '@/database/dbReady';
+import { decodeSetting } from '@/database/decodeSetting';
 import Setting from '@/database/models/Setting';
-import { SettingsService } from '@/database/services/SettingsService';
+import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { useOnDeviceStatus } from '@/hooks/useOnDeviceStatus';
 import { DEFAULT_LANG } from '@/lang/lang';
+import { useAiModelList } from '@/services/aiModelList';
 import { getInstallLook } from '@/services/installTheme';
 import { refreshOnDeviceStatus } from '@/services/localModels/onDeviceStatusStore';
-import { resolveClaudeModel, resolveGeminiModel, resolveOpenAiModel } from '@/utils/aiModels';
+import { resolveAiModel } from '@/utils/aiModelList';
 import { parseAiProviderOrder, usableProvidersInOrder } from '@/utils/aiProviderOrder';
 import { setHapticFeedbackEnabled } from '@/utils/feedbackHaptics';
 import { effectiveUseMusclogGateway } from '@/utils/musclogGatewayAvailability';
@@ -201,39 +169,14 @@ function deriveStateFromMap(map: Map<string, string>): SettingsState {
     language,
     units,
     theme,
-    connectHealthData: getBoolean(map, CONNECT_HEALTH_DATA_SETTING_TYPE),
-    readHealthData: getBoolean(map, READ_HEALTH_DATA_SETTING_TYPE),
-    writeHealthData: getBoolean(map, WRITE_HEALTH_DATA_SETTING_TYPE),
     anonymousBugReport: getBoolean(map, ANONYMOUS_BUG_REPORT_SETTING_TYPE, true),
-    googleGeminiApiKey: getString(map, GOOGLE_GEMINI_API_KEY_SETTING_TYPE),
-    googleGeminiModel: resolveGeminiModel(
-      getString(map, GOOGLE_GEMINI_MODEL_SETTING_TYPE, DEFAULT_GEMINI_MODEL)
+    encryptedSecretsRaw: JSON.stringify(
+      ENCRYPTED_SETTING_NAMES.map((name) => map.get(SETTINGS[name].type) ?? null)
     ),
-    openAiApiKey: getString(map, OPENAI_API_KEY_SETTING_TYPE),
-    openAiModel: resolveOpenAiModel(
-      getString(map, OPENAI_MODEL_SETTING_TYPE, DEFAULT_OPENAI_MODEL)
-    ),
-    claudeApiKey: getString(map, CLAUDE_API_KEY_SETTING_TYPE),
-    claudeModel: resolveClaudeModel(readSetting(map, SETTINGS.claudeModel)),
-    localLlmApiKey: getString(map, LOCAL_LLM_API_KEY_SETTING_TYPE),
-    localLlmModel: getString(map, LOCAL_LLM_MODEL_SETTING_TYPE, 'llama3'),
-    localLlmBaseUrl: getString(map, LOCAL_LLM_BASE_URL_SETTING_TYPE, 'http://localhost:11434/v1'),
-    enableGoogleGemini: getBoolean(map, ENABLE_GOOGLE_GEMINI_SETTING_TYPE, true),
-    enableOpenAi: getBoolean(map, ENABLE_OPENAI_SETTING_TYPE, true),
-    enableLocalLlm: getBoolean(map, ENABLE_LOCAL_LLM_SETTING_TYPE, false),
     dailyNutritionInsights: getBoolean(map, DAILY_NUTRITION_INSIGHTS_SETTING_TYPE, false),
     workoutInsights: getBoolean(map, WORKOUT_INSIGHTS_SETTING_TYPE),
     notifications: getBoolean(map, NOTIFICATIONS_SETTING_TYPE, true),
-    notificationsWorkoutReminders: getBoolean(map, NOTIFICATIONS_WORKOUT_REMINDERS_SETTING_TYPE),
-    notificationsActiveWorkout: getBoolean(map, NOTIFICATIONS_ACTIVE_WORKOUT_SETTING_TYPE),
-    notificationsNutritionOverview: getBoolean(map, NOTIFICATIONS_NUTRITION_OVERVIEW_SETTING_TYPE),
-    notificationsMenstrualCycle: getBoolean(map, NOTIFICATIONS_MENSTRUAL_CYCLE_SETTING_TYPE),
-    notificationsRestTimer: getBoolean(map, NOTIFICATIONS_REST_TIMER_SETTING_TYPE),
-    notificationsWorkoutDuration: getBoolean(map, NOTIFICATIONS_WORKOUT_DURATION_SETTING_TYPE),
-    useOcrBeforeAi: getBoolean(map, USE_OCR_BEFORE_AI_SETTING_TYPE),
     useOnDeviceAi: getBoolean(map, USE_ON_DEVICE_AI_SETTING_TYPE, false),
-    useMusclogFreeTier: getBoolean(map, USE_MUSCLOG_FREE_TIER_SETTING_TYPE, false),
-    sendFoundationFoodsToLlm: getBoolean(map, SEND_FOUNDATION_FOODS_TO_LLM_SETTING_TYPE, true),
     navSlot1: (rawNavSlot1 as NavItemKey) || FOCUS_PRESETS.both.navSlot1,
     navSlot2: (rawNavSlot2 as NavItemKey) || FOCUS_PRESETS.both.navSlot2,
     navSlot3: (rawNavSlot3 as NavItemKey) || FOCUS_PRESETS.both.navSlot3,
@@ -242,25 +185,12 @@ function deriveStateFromMap(map: Map<string, string>): SettingsState {
       (rawConversationContext as 'general' | 'exercise' | 'nutrition') || 'general',
     chartTooltipPosition: (rawChartTooltipPosition as ChartTooltipPosition) || 'right',
     maxAiMemories,
-    showDailyMoodPrompt: getBoolean(map, SHOW_DAILY_MOOD_PROMPT_SETTING_TYPE, true),
-    showDailyWaterPrompt: getBoolean(map, SHOW_DAILY_WATER_PROMPT_SETTING_TYPE, true),
-    showDailySupplementPrompt: getBoolean(map, SHOW_DAILY_SUPPLEMENT_PROMPT_SETTING_TYPE, true),
-    alwaysAllowFoodEditing: getBoolean(map, ALWAYS_ALLOW_FOOD_EDITING_SETTING_TYPE, false),
     showFoodWeightUnits: readFoodWeightUnits(map, units),
-    showWeightPrediction: getBoolean(map, SHOW_WEIGHT_PREDICTION_SETTING_TYPE, true),
-    requireExportEncryption: getBoolean(map, REQUIRE_EXPORT_ENCRYPTION_SETTING_TYPE, true),
-    disableMinimumCalories: getBoolean(map, DISABLE_MINIMUM_CALORIES_SETTING_TYPE, false),
-    useBfForCalculations: getBoolean(map, USE_BF_FOR_CALCULATIONS_SETTING_TYPE, false),
-    intuitiveEatingMode: getBoolean(map, INTUITIVE_EATING_MODE_SETTING_TYPE, false),
-    enableFastedDay: getBoolean(map, ENABLE_FASTED_DAY_SETTING_TYPE, false),
     cycleQuickLogRaw: readSetting(map, SETTINGS.cycleQuickLog),
     appLockScopesRaw: map.get(SETTINGS.appLockScopes.type) ?? '',
-    includeFiberInCarbs: getBoolean(map, INCLUDE_FIBER_IN_CARBS_SETTING_TYPE, true),
     progressionMode,
     activeGymId: readSetting(map, SETTINGS.activeGymId) ?? '',
     nutritionDisplay: getString(map, NUTRITION_DISPLAY_SETTING_TYPE, '11111'),
-    advancedDataManagement: getBoolean(map, ADVANCED_DATA_MANAGEMENT_SETTING_TYPE, false),
-    bleGenerateChartPayload: getBoolean(map, BLE_GENERATE_CHART_PAYLOAD_SETTING_TYPE, false),
     nutritionLogHistoryDays: (rawNutritionLogHistoryDays as NutritionLogHistoryDays) || 'none',
     workoutHistoryDays: (rawWorkoutHistoryDays as WorkoutHistoryDays) || 'none',
     homeSummaryCard,
@@ -269,18 +199,40 @@ function deriveStateFromMap(map: Map<string, string>): SettingsState {
   };
 }
 
-export type SettingsContextType = Omit<SettingsState, 'homeActionsRaw' | 'appLockScopesRaw'> & {
-  weightUnit: 'kg' | 'lbs';
-  heightUnit: 'cm' | 'in';
-  isAiConfigured: boolean;
-  isAiMealPhotoEnabled: boolean;
-  aiProvider: AiProviderKind | null;
-  aiProviderPriority: readonly AiProviderKind[];
-  aiUsableProviders: readonly AiProviderKind[];
-  homeActions: readonly HomeActionKey[];
-  appLockScopes: readonly AppLockScope[];
-  appLockScopesPending: boolean;
-};
+type DecryptedSecrets = Record<EncryptedSettingName, string>;
+
+export type SettingsContextType = Omit<
+  SettingsState,
+  'homeActionsRaw' | 'appLockScopesRaw' | 'encryptedSecretsRaw'
+> &
+  DecryptedSecrets & {
+    weightUnit: 'kg' | 'lbs';
+    heightUnit: 'cm' | 'in';
+    isAiConfigured: boolean;
+    isAiMealPhotoEnabled: boolean;
+    aiProvider: AiProviderKind | null;
+    aiProviderPriority: readonly AiProviderKind[];
+    aiUsableProviders: readonly AiProviderKind[];
+    homeActions: readonly HomeActionKey[];
+    appLockScopes: readonly AppLockScope[];
+    appLockScopesPending: boolean;
+  };
+
+const EMPTY_DECRYPTED_SECRETS = Object.fromEntries(
+  ENCRYPTED_SETTING_NAMES.map((name) => [name, ''])
+) as DecryptedSecrets;
+
+async function decryptSecrets(encryptedSecretsRaw: string): Promise<DecryptedSecrets> {
+  const values: (string | null)[] = JSON.parse(encryptedSecretsRaw);
+  const entries = await Promise.all(
+    ENCRYPTED_SETTING_NAMES.map(
+      async (name, index) =>
+        [name, await decodeSetting(SETTINGS[name], values[index] ?? undefined)] as const
+    )
+  );
+
+  return Object.fromEntries(entries) as DecryptedSecrets;
+}
 
 const SettingsContext = createContext<SettingsContextType | undefined>(undefined);
 
@@ -291,14 +243,6 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     ...getSettingsMirror(),
   }));
   const [lockScopesUnknownAtMount] = useState(() => getSettingsMirror() === null && isDbReady());
-  const [canReadSettingsDb, setCanReadSettingsDb] = useState(false);
-  const [decryptedApiKeys, setDecryptedApiKeys] = useState({
-    googleGeminiApiKey: '',
-    openAiApiKey: '',
-    claudeApiKey: '',
-    localLlmApiKey: '',
-  });
-
   useEffect(() => {
     if (isStaticExport) {
       // eslint-disable-next-line react-hooks/set-state-in-effect, react-you-might-not-need-an-effect/no-initialize-state -- the exported HTML must render the same loading state as the browser's first render, so the static export leaves loading only after mount
@@ -316,7 +260,6 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
           return;
         }
 
-        setCanReadSettingsDb(true);
         const query = database.get<Setting>('settings').query(Q.where('deleted_at', Q.eq(null)));
         subscription = query.observeWithColumns(['value']).subscribe({
           next: (settings) => {
@@ -349,41 +292,13 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  useEffect(() => {
-    if (state.isLoading || !canReadSettingsDb) {
-      return;
-    }
-
-    let cancelled = false;
-    Promise.all([
-      SettingsService.getGoogleGeminiApiKey(),
-      SettingsService.getOpenAiApiKey(),
-      SettingsService.getClaudeApiKey(),
-      SettingsService.getLocalLlmApiKey(),
-    ])
-      .then(([gemini, openAi, claude, localLlm]) => {
-        if (!cancelled) {
-          setDecryptedApiKeys({
-            googleGeminiApiKey: gemini,
-            openAiApiKey: openAi,
-            claudeApiKey: claude,
-            localLlmApiKey: localLlm,
-          });
-        }
-      })
-      .catch(() => {});
-
-    return () => {
-      cancelled = true;
-    };
-  }, [
-    state.googleGeminiApiKey,
-    state.openAiApiKey,
-    state.claudeApiKey,
-    state.localLlmApiKey,
-    state.isLoading,
-    canReadSettingsDb,
-  ]);
+  const secrets = useKeyedAsync(
+    state.encryptedSecretsRaw || null,
+    decryptSecrets,
+    EMPTY_DECRYPTED_SECRETS,
+    { scope: 'SettingsContext.decryptSecrets' }
+  );
+  const decryptedApiKeys = secrets.isLoading ? secrets.previous : secrets.value;
 
   const hostedOn = isPremiumUiEnabled() && state.useHostedAi;
 
@@ -447,20 +362,22 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   );
 
   const appLockScopesPending = lockScopesUnknownAtMount && state.isLoading;
+  const aiModelList = useAiModelList();
 
   const value = useMemo(() => {
     const {
       homeActionsRaw: _homeActionsRaw,
       appLockScopesRaw: _appLockScopesRaw,
+      encryptedSecretsRaw: _encryptedSecretsRaw,
       ...publicState
     } = state;
 
     return {
       ...publicState,
-      googleGeminiApiKey: decryptedApiKeys.googleGeminiApiKey,
-      openAiApiKey: decryptedApiKeys.openAiApiKey,
-      claudeApiKey: decryptedApiKeys.claudeApiKey,
-      localLlmApiKey: decryptedApiKeys.localLlmApiKey,
+      ...decryptedApiKeys,
+      googleGeminiModel: resolveAiModel('gemini', state.googleGeminiModel, aiModelList),
+      openAiModel: resolveAiModel('openai', state.openAiModel, aiModelList),
+      claudeModel: resolveAiModel('claude', state.claudeModel, aiModelList),
       homeActions,
       appLockScopes,
       appLockScopesPending,
@@ -475,6 +392,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   }, [
     state,
     decryptedApiKeys,
+    aiModelList,
     homeActions,
     appLockScopes,
     appLockScopesPending,

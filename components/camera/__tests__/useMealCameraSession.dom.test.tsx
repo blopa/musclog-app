@@ -71,7 +71,12 @@ const render = (isMealPhotoMode = true) =>
     initialProps: { visible: true },
   });
 
-const keptReview = { ...review, photoUri: 'file:///drafts/mealEstimate/crop.jpg', edit: {} };
+const keptReview = {
+  ...review,
+  photoUri: 'file:///drafts/mealEstimate/crop.jpg',
+  edit: {},
+  dismissedAt: null,
+};
 
 async function reopen(isMealPhotoMode?: boolean) {
   const hook = render(isMealPhotoMode);
@@ -352,45 +357,22 @@ describe('failures in the quick flow', () => {
 });
 
 describe('a change of meal the routing asks for', () => {
-  it('hides the sheet on suspend from the sheet and opens it again on resume', async () => {
-    mockFlow = 'detailed';
-    const hook = render();
-    await act(async () => hook.result.current.takePhoto('file:///a.jpg'));
-    expect(hook.result.current.isSheetVisible).toBe(true);
-
-    act(() => hook.result.current.suspend('sheet'));
-    expect(hook.result.current.isSheetVisible).toBe(false);
-
-    act(() => hook.result.current.resume('sheet'));
-    expect(hook.result.current.isSheetVisible).toBe(true);
-  });
-
-  it('hides the review on suspend from the review and shows it again on resume', async () => {
+  it('answers that a review on screen is already there instead of estimating again', async () => {
     const hook = await reviewing();
 
-    act(() => hook.result.current.suspend('review'));
-    expect(hook.result.current.review).toBeNull();
+    let kept = false;
+    act(() => {
+      kept = hook.result.current.resumeKept();
+    });
 
-    act(() => hook.result.current.resume('review'));
-    expect(hook.result.current.review).toEqual(keptReview);
-  });
-
-  it('leaves the sheet alone for a change from the camera', async () => {
-    mockFlow = 'detailed';
-    const hook = render();
-    await act(async () => hook.result.current.takePhoto('file:///a.jpg'));
-
-    act(() => hook.result.current.suspend('camera'));
-    expect(hook.result.current.isSheetVisible).toBe(true);
-
-    act(() => hook.result.current.resume('camera'));
-    expect(hook.result.current.isSheetVisible).toBe(true);
-    expect(hook.result.current.draft.photos).toEqual(['file:///drafts/cameraMeal/a.jpg']);
+    expect(kept).toBe(true);
+    expect(hook.result.current.review).toMatchObject(keptReview);
+    expect(mockEstimate).toHaveBeenCalledTimes(1);
   });
 
   it('brings a hidden review back instead of estimating again', async () => {
     const hook = await reviewing();
-    act(() => hook.result.current.suspend('review'));
+    act(() => hook.result.current.dismissReview());
 
     let kept = false;
     act(() => {
@@ -431,13 +413,26 @@ describe('a change of meal the routing asks for', () => {
     expect(hook.result.current.isSheetVisible).toBe(false);
   });
 
-  it('starts the review over when abandoned from the review', async () => {
+  it('starts over a review that is on screen when it is abandoned', async () => {
     const hook = await reviewing();
 
-    act(() => hook.result.current.abandon('review'));
+    act(() => hook.result.current.abandon());
 
     expect(hook.result.current.review).toBeNull();
     expect(hook.result.current.isSheetVisible).toBe(false);
+  });
+
+  it('keeps a dismissed review when a later photo is abandoned', async () => {
+    const hook = await reviewing();
+    act(() => hook.result.current.dismissReview());
+
+    act(() => hook.result.current.abandon());
+    expect(hook.result.current.draftOffer).not.toBeNull();
+    act(() => {
+      hook.result.current.resumeKept();
+    });
+
+    expect(hook.result.current.review).toMatchObject(keptReview);
   });
 
   it('discards typed photos and hides the sheet when abandoned with input', async () => {
@@ -445,7 +440,7 @@ describe('a change of meal the routing asks for', () => {
     const hook = render();
     await act(async () => hook.result.current.takePhoto('file:///a.jpg'));
 
-    act(() => hook.result.current.abandon(undefined));
+    act(() => hook.result.current.abandon());
 
     expect(hook.result.current.draft.photos).toEqual([]);
     expect(hook.result.current.isSheetVisible).toBe(false);
@@ -457,7 +452,7 @@ describe('a change of meal the routing asks for', () => {
     const hook = render();
     act(() => hook.result.current.openSheet());
 
-    act(() => hook.result.current.abandon(undefined));
+    act(() => hook.result.current.abandon());
 
     expect(hook.result.current.isSheetVisible).toBe(false);
     expect(hook.result.current.draft.photos).toEqual([]);

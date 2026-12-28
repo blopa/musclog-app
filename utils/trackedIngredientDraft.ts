@@ -1,5 +1,5 @@
 import { digestibleCarbs, storedMealCarbs } from '@/utils/carbsConvention';
-import type { TrackMealIngredient } from '@/utils/coachAI';
+import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
 import { sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
 import { type IngredientDraft, portionNutrition } from '@/utils/ingredientDraft';
 import type { MealPlanNutritionPer100g } from '@/utils/mealPlanContract';
@@ -30,6 +30,7 @@ export function draftFromTracked(
     origin: { foodId: row.foodId, mealId: row.mealId },
     sourceLabel,
     volume: sanitizeVolumeEntry(row.volume),
+    ...(row.microsPer100g ? { microsPer100g: row.microsPer100g } : {}),
   };
 }
 
@@ -38,9 +39,17 @@ export function trackedFromDraft(
   original: TrackMealIngredient
 ): TrackMealIngredient {
   const { origin } = draft;
-  const { foodId: _foodId, mealId: _mealId, ...rest } = original;
+  const {
+    foodId: _foodId,
+    mealId: _mealId,
+    microsPer100g: originalMicros,
+    tableFoodCode,
+    ...rest
+  } = original;
   const nutrients = portionNutrition(draft.nutritionPer100g, draft.grams);
   const linked = Boolean(origin?.foodId || origin?.mealId);
+  const keepsTableNutrients =
+    !linked && tableFoodCode !== undefined && draft.microsPer100g === originalMicros;
 
   return {
     ...rest,
@@ -52,6 +61,8 @@ export function trackedFromDraft(
     fat: nutrients.fat,
     fiber: nutrients.fiber,
     volume: sanitizeVolumeEntry(draft.volume),
+    ...(!linked && draft.microsPer100g ? { microsPer100g: draft.microsPer100g } : {}),
+    ...(keepsTableNutrients ? { tableFoodCode } : {}),
     ...(origin?.foodId ? { foodId: origin.foodId } : {}),
     ...(origin?.mealId ? { mealId: origin.mealId } : {}),
     ...(original.item && draft.grams !== original.grams

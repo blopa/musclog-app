@@ -2,16 +2,20 @@
 /* eslint-disable no-undef */
 
 /**
- * Rebuilds the offline Canadian Nutrient File dataset the app downloads on demand.
+ * Rebuilds the offline Canadian Nutrient File dataset the app downloads on demand, and the
+ * trimmed table native builds ship with.
  *
  *   npm run generate-cnf-dataset                      (downloads the pinned open-data zip)
  *   npm run generate-cnf-dataset -- --source <zip|dir>  (a zip, or a folder of the CSV files)
+ *   npm run generate-cnf-dataset -- --table-only       (no download: from the committed public file)
  *
- * Writes `public/data/cnf/cnf-<version>.json` (served by musclog.app, like the exercise photos) and
- * `data/cnfDataset.json`, the manifest the app pins (version, URL, size, SHA-256). The output is
- * deterministic: the same source gives byte-identical files. To publish a new edition or change the
- * transformation, bump `REVISION` (or `EDITION` and `SOURCE_*`), regenerate, and keep the previous
- * data file in `public/data/cnf/` for as long as released apps still pin it.
+ * Writes `public/data/cnf/cnf-<version>.json` (served by musclog.app, like the exercise photos),
+ * `data/cnfDataset.json`, the manifest the app pins (version, URL, size, SHA-256), and
+ * `data/cnfFoodTable.json`, the numbers bundled in native builds. Its names per language are written
+ * by `npm run generate-cnf-food-names`: run it after this one. The output is deterministic: the same
+ * source gives byte-identical files. To publish a new edition or change the transformation, bump
+ * `REVISION` (or `EDITION` and `SOURCE_*`), regenerate, and keep the previous data file in
+ * `public/data/cnf/` for as long as released apps still pin it.
  *
  * Which nutrients are kept, and what they are called in the app, is `data/cnfNutrients.json`.
  */
@@ -22,12 +26,18 @@ const os = require('os');
 const path = require('path');
 const { unzipSync } = require('fflate');
 
-const { buildCnfDataset, serializeCnfDataset } = require('./lib/cnfDataset');
+const {
+  buildCnfDataset,
+  buildCnfFoodTable,
+  serializeCnfDataset,
+  serializeCnfFoodTable,
+} = require('./lib/cnfDataset');
 const nutrients = require('../data/cnfNutrients.json');
 
 const ROOT = path.join(__dirname, '..');
 const OUTPUT_DIR = path.join(ROOT, 'public', 'data', 'cnf');
 const MANIFEST_FILE = path.join(ROOT, 'data', 'cnfDataset.json');
+const FOOD_TABLE_FILE = path.join(ROOT, 'data', 'cnfFoodTable.json');
 
 const EDITION = '2026';
 const REVISION = 1;
@@ -138,17 +148,49 @@ function generateFrom(tables) {
   return { text, file, manifest, skippedWithoutNutrition };
 }
 
+function foodTableText(dataset) {
+  return serializeCnfFoodTable(buildCnfFoodTable(dataset));
+}
+
+function foodTableTextFromPublished() {
+  const manifest = JSON.parse(fs.readFileSync(MANIFEST_FILE, 'utf8'));
+  const bytes = fs.readFileSync(path.join(OUTPUT_DIR, manifest.file));
+  const digest = sha256(bytes);
+  if (digest !== manifest.sha256) {
+    throw new Error(`${manifest.file} has SHA-256 ${digest}, expected ${manifest.sha256}`);
+  }
+
+  return foodTableText(JSON.parse(bytes.toString('utf8')));
+}
+
 async function generate({ source } = {}) {
   const result = generateFrom(await loadSource(source));
   fs.mkdirSync(OUTPUT_DIR, { recursive: true });
   fs.writeFileSync(path.join(OUTPUT_DIR, result.file), result.text);
   fs.writeFileSync(MANIFEST_FILE, `${JSON.stringify(result.manifest, null, 2)}\n`);
+  fs.writeFileSync(FOOD_TABLE_FILE, foodTableText(JSON.parse(result.text)));
   return result;
 }
 
-module.exports = { EDITION, REVISION, SOURCE, generate, generateFrom, sha256 };
+module.exports = {
+  EDITION,
+  REVISION,
+  SOURCE,
+  foodTableTextFromPublished,
+  generate,
+  generateFrom,
+  sha256,
+};
 
-if (require.main === module) {
+if (require.main === module && process.argv.includes('--table-only')) {
+  try {
+    fs.writeFileSync(FOOD_TABLE_FILE, foodTableTextFromPublished());
+    console.log('Wrote data/cnfFoodTable.json');
+  } catch (error) {
+    console.error(error.message);
+    process.exit(1);
+  }
+} else if (require.main === module) {
   const index = process.argv.indexOf('--source');
   generate({ source: index >= 0 ? process.argv[index + 1] : undefined })
     .then(({ manifest, skippedWithoutNutrition }) => {
@@ -158,6 +200,8 @@ if (require.main === module) {
       if (skippedWithoutNutrition > 0) {
         console.log(`Left out ${skippedWithoutNutrition} food(s) with no nutrition values.`);
       }
+
+      console.log('Now run: npm run generate-cnf-food-names');
     })
     .catch((error) => {
       console.error(error.message);

@@ -7,11 +7,13 @@ import {
   useMealReviewFoods,
 } from '@/hooks/useMealReviewFoods';
 import { storedMealCarbs } from '@/utils/carbsConvention';
-import type { TrackMealIngredient } from '@/utils/coachAI';
+import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
 import { defaultMealType } from '@/utils/defaultMealType';
 import { sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
+import { hasFoodTableRows } from '@/utils/foodTable/hasFoodTableRows';
 import { mealNameFromFoods } from '@/utils/mealNameFromFoods';
 import type { MealType } from '@/utils/mealTypes';
+import { nutritionRules } from '@/utils/rules/nutrition';
 import { singleFoodOf, trackedMealTotals } from '@/utils/trackedMealTotals';
 
 type MealReviewOptions = {
@@ -23,14 +25,16 @@ type MealReviewOptions = {
   reviewEdit?: MealReviewEditState;
 };
 
-const MIN_PORTION_G = 1;
-const MAX_PORTION_G = 9999;
-
 const withSanitizedVolume = (row: TrackMealIngredient): TrackMealIngredient =>
   row.volume ? { ...row, volume: sanitizeVolumeEntry(row.volume) } : row;
 
 const clampPortionGrams = (grams: number): number =>
-  Number.isFinite(grams) ? Math.min(MAX_PORTION_G, Math.max(MIN_PORTION_G, grams)) : MIN_PORTION_G;
+  Number.isFinite(grams)
+    ? Math.min(
+        nutritionRules.mealReview.maxPortionGrams,
+        Math.max(nutritionRules.mealReview.minPortionGrams, grams)
+      )
+    : nutritionRules.mealReview.minPortionGrams;
 
 export function useMealReview({
   ingredients,
@@ -92,6 +96,7 @@ export function useMealReview({
     rows,
     totals,
     hasDishCards,
+    hasFoodTableRows: hasFoodTableRows(foods),
     single,
     portionGrams,
     setPortionGrams: (grams: number) => onEdit({ portionGrams: clampPortionGrams(grams) }),

@@ -31,6 +31,11 @@ describe('nutrition rules', () => {
       unsureMinNutrients: 2,
       unsureMinWords: 20,
     });
+    expect(nutritionRules.labelCheck).toEqual({
+      energyToleranceShare: 0.045,
+      energyToleranceKcal: 5,
+      servingRatioTolerance: 0.08,
+    });
     expect(nutritionRules.mealTypeInference).toEqual({
       recentLogWindowMinutes: 20,
       typicalHours: { breakfast: 8, lunch: 13, snack: 16, dinner: 19, other: 12 },
@@ -64,6 +69,39 @@ describe('nutrition rules', () => {
     expect(nutritionRules.protein.minFatCalorieShare).toBe(0.15);
   });
 
+  it('pins the weight note and forecast rules', () => {
+    expect(nutritionRules.weightNote).toEqual({
+      maxGapDays: 7,
+      minChangeKg: 0.5,
+      maxChangeShare: 0.03,
+      maintenanceMarginKcal: 200,
+      minLoggedDayShare: 0.5,
+    });
+    expect(nutritionRules.weightForecast).toEqual({
+      windowDays: 28,
+      minSpanDays: 14,
+      minWeighIns: 4,
+      maxWeighInAgeDays: 10,
+      minWeeklyChangeKg: 0.1,
+      reachedToleranceKg: 0.5,
+      maxHorizonDays: 730,
+    });
+  });
+
+  it('pins the meal review portion bounds', () => {
+    expect(nutritionRules.mealReview).toEqual({ minPortionGrams: 1, maxPortionGrams: 9999 });
+  });
+
+  it('refuses meal review bounds that do not form a range', () => {
+    expect(() =>
+      parseNutritionRules(
+        mutate((raw) => {
+          raw.mealReview.minPortionGrams = 9999;
+        })
+      )
+    ).toThrow();
+  });
+
   it('pins the frequent foods window', () => {
     expect(nutritionRules.frequentFoods).toEqual({ lookbackDays: 90 });
     expect(nutritionRules.healthPrefill).toEqual({
@@ -95,6 +133,264 @@ describe('nutrition rules', () => {
 
   it('pins the remembered food name limits', () => {
     expect(nutritionRules.foodAliases).toEqual({ maxPerTarget: 10, maxNameLength: 40 });
+  });
+
+  it('pins how AI nutrient estimates are asked for and limited', () => {
+    expect(nutritionRules.nutrientEstimates).toEqual({
+      foodsPerRequest: 8,
+      smallModelFoodsPerRequest: 4,
+      minKnownShare: 0.4,
+      maxPer100g: {
+        calciumMg: 7500,
+        ironMg: 125,
+        magnesiumMg: 800,
+        zincMg: 95,
+        vitaminCMg: 2000,
+        vitaminEMg: 150,
+        vitaminAMcg: 30000,
+        vitaminDMcg: 320,
+        vitaminKMcg: 1800,
+        vitaminB12Mcg: 100,
+        folateMcg: 2400,
+      },
+    });
+  });
+
+  it('pins the bundled food table matching rules', () => {
+    const { words, ...rules } = nutritionRules.foodTable;
+
+    expect(rules).toEqual({
+      minWordShare: 0.6,
+      sameFoodCalories: { differenceShare: 0.25, slackKcal: 25 },
+      leadWordBonus: 0.12,
+      leadWords: { singleWordHead: 3, longHead: 2 },
+      extraWordPenalty: 0.06,
+      extraWordCost: { rarityDivisor: 8, min: 0.2, max: 1 },
+      unaskedHeadPenalty: 0.1,
+      unaskedFormPenalty: 0.35,
+      fatCuts: ['fat', 'separable fat'],
+    });
+    expect(Object.keys(words)).toEqual([
+      'en',
+      'es',
+      'nl',
+      'pt',
+      'ru',
+      'de',
+      'fr',
+      'it',
+      'pl',
+      'tr',
+    ]);
+    expect(words.en.dryWords).toEqual([
+      'dry',
+      'dried',
+      'dehydrated',
+      'uncooked',
+      'unprepared',
+      'condensed',
+      'powder',
+      'flour',
+      'mix',
+      'undiluted',
+      'concentrate',
+    ]);
+  });
+
+  it('pins the diet quality rules', () => {
+    expect(nutritionRules.dietQuality).toEqual({
+      windowDays: 7,
+      minEligibleDays: 4,
+      minDayCalories: 1000,
+      minCoverageShare: 0.7,
+      minJudgedPoints: 70,
+      highCoveragePoints: 90,
+      meaningfulChangePoints: 5,
+      minMicrosTracked: 6,
+      microCapRatio: 1,
+      lowNutrientAlertShare: 0.5,
+      minOpportunityLossPoints: 0.5,
+      topMissingFoodsLimit: 3,
+      aiEstimates: { noticeShare: 0.1, highCoverageMaxShare: 0.5 },
+      weights: {
+        fiber: 25,
+        micros: 20,
+        saturatedFat: 15,
+        sodium: 20,
+        sugar: 10,
+        protein: 10,
+      },
+      thresholds: {
+        fiberGramsPer1000Kcal: { zero: 0, full: 14 },
+        saturatedFatPctEnergy: { full: 8, zero: 16 },
+        sodiumMgPer1000Kcal: { full: 1100, zero: 2000 },
+        sugarPctEnergy: { full: 10, zero: 25 },
+        proteinGramsPerKg: {
+          zero: 0,
+          midpoint: 0.8,
+          midpointWeightShare: 0.5,
+          full: 1.6,
+        },
+        proteinPctEnergyFallback: { zero: 0, full: 15 },
+      },
+      bands: {
+        strong: 80,
+        solid: 60,
+        moderate: 40,
+      },
+      microTargets: {
+        age16To18: {
+          male: {
+            potassiumMg: 3000,
+            calciumMg: 1300,
+            ironMg: 11,
+            magnesiumMg: 410,
+            zincMg: 11,
+            vitaminAMcg: 900,
+            vitaminCMg: 75,
+            vitaminDMcg: 15,
+            vitaminEMg: 15,
+            vitaminKMcg: 75,
+            vitaminB12Mcg: 2.4,
+            folateMcg: 400,
+          },
+          female: {
+            potassiumMg: 2300,
+            calciumMg: 1300,
+            ironMg: 15,
+            magnesiumMg: 360,
+            zincMg: 9,
+            vitaminAMcg: 700,
+            vitaminCMg: 65,
+            vitaminDMcg: 15,
+            vitaminEMg: 15,
+            vitaminKMcg: 75,
+            vitaminB12Mcg: 2.4,
+            folateMcg: 400,
+          },
+        },
+        age19To30: {
+          male: {
+            potassiumMg: 3400,
+            calciumMg: 1000,
+            ironMg: 8,
+            magnesiumMg: 400,
+            zincMg: 11,
+            vitaminAMcg: 900,
+            vitaminCMg: 90,
+            vitaminDMcg: 15,
+            vitaminEMg: 15,
+            vitaminKMcg: 120,
+            vitaminB12Mcg: 2.4,
+            folateMcg: 400,
+          },
+          female: {
+            potassiumMg: 2600,
+            calciumMg: 1000,
+            ironMg: 18,
+            magnesiumMg: 310,
+            zincMg: 8,
+            vitaminAMcg: 700,
+            vitaminCMg: 75,
+            vitaminDMcg: 15,
+            vitaminEMg: 15,
+            vitaminKMcg: 90,
+            vitaminB12Mcg: 2.4,
+            folateMcg: 400,
+          },
+        },
+        age31To50: {
+          male: {
+            potassiumMg: 3400,
+            calciumMg: 1000,
+            ironMg: 8,
+            magnesiumMg: 420,
+            zincMg: 11,
+            vitaminAMcg: 900,
+            vitaminCMg: 90,
+            vitaminDMcg: 15,
+            vitaminEMg: 15,
+            vitaminKMcg: 120,
+            vitaminB12Mcg: 2.4,
+            folateMcg: 400,
+          },
+          female: {
+            potassiumMg: 2600,
+            calciumMg: 1000,
+            ironMg: 18,
+            magnesiumMg: 320,
+            zincMg: 8,
+            vitaminAMcg: 700,
+            vitaminCMg: 75,
+            vitaminDMcg: 15,
+            vitaminEMg: 15,
+            vitaminKMcg: 90,
+            vitaminB12Mcg: 2.4,
+            folateMcg: 400,
+          },
+        },
+        age51To70: {
+          male: {
+            potassiumMg: 3400,
+            calciumMg: 1000,
+            ironMg: 8,
+            magnesiumMg: 420,
+            zincMg: 11,
+            vitaminAMcg: 900,
+            vitaminCMg: 90,
+            vitaminDMcg: 15,
+            vitaminEMg: 15,
+            vitaminKMcg: 120,
+            vitaminB12Mcg: 2.4,
+            folateMcg: 400,
+          },
+          female: {
+            potassiumMg: 2600,
+            calciumMg: 1200,
+            ironMg: 8,
+            magnesiumMg: 320,
+            zincMg: 8,
+            vitaminAMcg: 700,
+            vitaminCMg: 75,
+            vitaminDMcg: 15,
+            vitaminEMg: 15,
+            vitaminKMcg: 90,
+            vitaminB12Mcg: 2.4,
+            folateMcg: 400,
+          },
+        },
+        age71Plus: {
+          male: {
+            potassiumMg: 3400,
+            calciumMg: 1200,
+            ironMg: 8,
+            magnesiumMg: 420,
+            zincMg: 11,
+            vitaminAMcg: 900,
+            vitaminCMg: 90,
+            vitaminDMcg: 20,
+            vitaminEMg: 15,
+            vitaminKMcg: 120,
+            vitaminB12Mcg: 2.4,
+            folateMcg: 400,
+          },
+          female: {
+            potassiumMg: 2600,
+            calciumMg: 1200,
+            ironMg: 8,
+            magnesiumMg: 320,
+            zincMg: 8,
+            vitaminAMcg: 700,
+            vitaminCMg: 75,
+            vitaminDMcg: 20,
+            vitaminEMg: 15,
+            vitaminKMcg: 90,
+            vitaminB12Mcg: 2.4,
+            folateMcg: 400,
+          },
+        },
+      },
+    });
   });
 
   it('pins the smart scale rules', () => {
@@ -197,6 +493,121 @@ describe('nutrition rules', () => {
       (raw: any) => {
         raw.historicalNutrition.minDaysWithNutrition = raw.historicalNutrition.lookbackDays + 1;
       },
+    ],
+    ['diet quality weights not summing to 100', (raw: any) => (raw.dietQuality.weights.fiber = 30)],
+    [
+      'diet quality minEligibleDays above windowDays',
+      (raw: any) => (raw.dietQuality.minEligibleDays = raw.dietQuality.windowDays + 1),
+    ],
+    [
+      'diet quality minJudgedPoints above highCoveragePoints',
+      (raw: any) => (raw.dietQuality.minJudgedPoints = raw.dietQuality.highCoveragePoints + 1),
+    ],
+    ['food table minWordShare too low', (raw: any) => (raw.foodTable.minWordShare = 0.39)],
+    [
+      'food table inverted extra word cost',
+      (raw: any) => {
+        raw.foodTable.extraWordCost.min = 0.9;
+        raw.foodTable.extraWordCost.max = 0.5;
+      },
+    ],
+    ['food table unknown key', (raw: any) => (raw.foodTable.surprise = true)],
+    [
+      'food table dry word with a space',
+      (raw: any) => raw.foodTable.words.en.dryWords.push('dry mix'),
+    ],
+    [
+      'food table dry word with a capital',
+      (raw: any) => raw.foodTable.words.fr.dryWords.push('Dry'),
+    ],
+    [
+      'food table same food difference above half',
+      (raw: any) => (raw.foodTable.sameFoodCalories.differenceShare = 0.51),
+    ],
+    [
+      'nutrient estimates foodsPerRequest of 0',
+      (raw: any) => (raw.nutrientEstimates.foodsPerRequest = 0),
+    ],
+    [
+      'nutrient estimates minKnownShare above 1',
+      (raw: any) => (raw.nutrientEstimates.minKnownShare = 1.01),
+    ],
+    [
+      'nutrient estimates vitamin C ceiling of 0',
+      (raw: any) => (raw.nutrientEstimates.maxPer100g.vitaminCMg = 0),
+    ],
+    [
+      'diet quality AI noticeShare above 0.5',
+      (raw: any) => (raw.dietQuality.aiEstimates.noticeShare = 0.51),
+    ],
+    [
+      'diet quality AI highCoverageMaxShare below 0.2',
+      (raw: any) => (raw.dietQuality.aiEstimates.highCoverageMaxShare = 0.19),
+    ],
+    [
+      'diet quality AI highCoverageMaxShare above 0.9',
+      (raw: any) => (raw.dietQuality.aiEstimates.highCoverageMaxShare = 0.91),
+    ],
+    [
+      'diet quality AI noticeShare above highCoverageMaxShare',
+      (raw: any) => {
+        raw.dietQuality.aiEstimates.noticeShare = 0.4;
+        raw.dietQuality.aiEstimates.highCoverageMaxShare = 0.3;
+      },
+    ],
+    ['diet quality minDayCalories below 500', (raw: any) => (raw.dietQuality.minDayCalories = 499)],
+    [
+      'diet quality minCoverageShare below 0.5',
+      (raw: any) => (raw.dietQuality.minCoverageShare = 0.49),
+    ],
+    [
+      'diet quality minCoverageShare above 1',
+      (raw: any) => (raw.dietQuality.minCoverageShare = 1.01),
+    ],
+    [
+      'diet quality inverted fiberGramsPer1000Kcal',
+      (raw: any) => {
+        raw.dietQuality.thresholds.fiberGramsPer1000Kcal.zero = 10;
+        raw.dietQuality.thresholds.fiberGramsPer1000Kcal.full = 10;
+      },
+    ],
+    [
+      'diet quality inverted saturatedFatPctEnergy',
+      (raw: any) => {
+        raw.dietQuality.thresholds.saturatedFatPctEnergy.full = 12;
+        raw.dietQuality.thresholds.saturatedFatPctEnergy.zero = 12;
+      },
+    ],
+    [
+      'diet quality inverted sodiumMgPer1000Kcal',
+      (raw: any) => {
+        raw.dietQuality.thresholds.sodiumMgPer1000Kcal.full = 1500;
+        raw.dietQuality.thresholds.sodiumMgPer1000Kcal.zero = 1500;
+      },
+    ],
+    [
+      'diet quality inverted sugarPctEnergy',
+      (raw: any) => {
+        raw.dietQuality.thresholds.sugarPctEnergy.full = 18;
+        raw.dietQuality.thresholds.sugarPctEnergy.zero = 18;
+      },
+    ],
+    [
+      'diet quality invalid proteinGramsPerKg',
+      (raw: any) => {
+        raw.dietQuality.thresholds.proteinGramsPerKg.midpoint = 1.2;
+        raw.dietQuality.thresholds.proteinGramsPerKg.full = 1.2;
+      },
+    ],
+    [
+      'diet quality inverted bands',
+      (raw: any) => (raw.dietQuality.bands.solid = raw.dietQuality.bands.strong),
+    ],
+    ['a label check with no tolerance', (raw: any) => (raw.labelCheck.energyToleranceShare = 0)],
+    ['diet quality unknown key', (raw: any) => (raw.dietQuality.surprise = true)],
+    [
+      'diet quality out-of-range micronutrient target',
+      (raw: any) => (raw.dietQuality.microTargets.age19To30.male.ironMg = 100),
     ],
   ])('rejects %s', (_label, change) => {
     expect(() => parseNutritionRules(mutate(change))).toThrow();

@@ -126,8 +126,8 @@
             "description": "Einfache gruppierte Listen statt Kartenstapel, die Einstellungen sind in sieben klarere Gruppen aufgeteilt."
           },
           "widgets": {
-            "label": "Widgets auf iOS und Android",
-            "description": "Ernährungsfortschritt und Smarte Kamera funktionieren jetzt auch auf iOS. Entferne auf Android deine alten Musclog-Widgets und füge sie im Widget-Auswahlmenü neu hinzu."
+            "label": "Widgets auf dem Startbildschirm",
+            "description": "Ernährungsfortschritt und Smarte Kamera sind Widgets für den Startbildschirm. Wenn ein Musclog-Widget von früher nicht mehr funktioniert, entferne es und füge es im Widget-Auswahlmenü neu hinzu."
           },
           "lock": {
             "label": "Teile der App sperren",
@@ -578,6 +578,34 @@
         "foodQuickActions": {
           "title": "Passe deine Ernährungs-Kurzbefehle an",
           "description": "Wähle die drei Schaltflächen auf dem Bildschirm „Essen“ unter Einstellungen → Darstellung und Startseite → Ernährungstagebuch. Wähle eine beliebige Methode unter Weitere Optionen und ordne die Schaltflächen nach Wunsch."
+        }
+      },
+      "v2_23_11": {
+        "dietBalance": {
+          "title": "Lerne die Ernährungsbalance kennen",
+          "description": "Ein Wert von 100 für das, was du in den letzten 7 abgeschlossenen Tagen gegessen hast. Du findest ihn auf dem Bildschirm Fortschritt.",
+          "items": {
+            "score": {
+              "label": "Sechs Bereiche, ein Wert",
+              "description": "Ballaststoffe, Vitamine & Mineralstoffe, gesättigte Fettsäuren, Natrium, Gesamtzucker und Protein."
+            },
+            "opportunity": {
+              "label": "Dein größter Hebel",
+              "description": "Sieh, welcher Bereich deinen Wert am stärksten anheben würde."
+            },
+            "missing": {
+              "label": "Fehlend ist nicht null",
+              "description": "Wenn deine Lebensmittel einen Nährstoff nicht angeben, wird er als Nicht erfasst gezeigt und zählt nicht gegen dich."
+            },
+            "private": {
+              "label": "Auf deinem Telefon berechnet",
+              "description": "Hier ist keine KI beteiligt. Du kannst die Karte in den Einstellungen unter Tracking-Einstellungen ausblenden."
+            }
+          },
+          "action": {
+            "label": "Meine Ernährungsbalance ansehen",
+            "description": "Ein Wert braucht mindestens 4 vollständig erfasste Tage."
+          }
         }
       },
       "v2_22_18": {

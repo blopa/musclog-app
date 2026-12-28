@@ -15,9 +15,14 @@ jest.mock('../coachAI', () => ({
   reportAiError: (...args: unknown[]) => mockReportAiError(...args),
 }));
 
-import { matchIngredientsToOwnFoods } from '../coachMealFoods';
+import type { CoachAIConfig } from '../coachAI';
+import { matchIngredientsToKnownFoods } from '../coachMealFoods';
 
-describe('matchIngredientsToOwnFoods candidate search', () => {
+const CLOUD = { provider: 'openai', model: 'm', apiKey: 'k' } as CoachAIConfig;
+const matchOwnFoods = (ingredients: Parameters<typeof matchIngredientsToKnownFoods>[1]) =>
+  matchIngredientsToKnownFoods(CLOUD, ingredients);
+
+describe('matchIngredientsToKnownFoods candidate search', () => {
   beforeEach(() => {
     mockSearchFoodsByTerms.mockReset();
     mockSearchFoodsByTerms.mockResolvedValue([]);
@@ -25,7 +30,7 @@ describe('matchIngredientsToOwnFoods candidate search', () => {
   });
 
   it('queries only the first (longest) term of each ingredient, with no limit', async () => {
-    await matchIngredientsToOwnFoods([
+    await matchOwnFoods([
       { name: 'olive oil', grams: 10 },
       { name: 'smoked salmon fillet', grams: 120 },
     ]);
@@ -41,7 +46,7 @@ describe('matchIngredientsToOwnFoods candidate search', () => {
   it('an ingredient named "olive oil" queries only "olive"', async () => {
     expect(searchTermsFor('olive oil')[0]).toBe('olive');
 
-    await matchIngredientsToOwnFoods([{ name: 'olive oil', grams: 10 }]);
+    await matchOwnFoods([{ name: 'olive oil', grams: 10 }]);
 
     expect(mockSearchFoodsByTerms.mock.calls[0][0]).toEqual(['olive']);
   });
@@ -70,13 +75,13 @@ describe('matchIngredientsToOwnFoods candidate search', () => {
       async (stubs: { foodId?: string }[]) => stubs
     );
 
-    const result = await matchIngredientsToOwnFoods([{ name: 'Açaí bowl', grams: 200 }]);
+    const result = await matchOwnFoods([{ name: 'Açaí bowl', grams: 200 }]);
 
     expect(result.matched.map((item) => item.foodId)).toEqual(['acai-1']);
   });
 });
 
-describe('matchIngredientsToOwnFoods with a localized foundation food', () => {
+describe('matchIngredientsToKnownFoods with a localized foundation food', () => {
   it('matches a bundled food stored in German by its English name', async () => {
     const stored = {
       id: 'found-1',
@@ -99,7 +104,7 @@ describe('matchIngredientsToOwnFoods with a localized foundation food', () => {
       async (stubs: { foodId?: string }[]) => stubs
     );
 
-    const result = await matchIngredientsToOwnFoods([
+    const result = await matchOwnFoods([
       { name: 'Spring Mix a Medley of Baby Lettuces & Greens', grams: 80 },
     ]);
 

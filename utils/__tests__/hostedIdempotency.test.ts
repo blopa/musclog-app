@@ -22,8 +22,9 @@ jest.mock('@/database/services/DebugDumpService', () => ({
 }));
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
-    get: jest.fn(async () => 'off'),
-    getSendFoundationFoodsToLlm: jest.fn(async () => false),
+    get: jest.fn(async (setting: { type: string }) =>
+      setting.type === 'send_foundation_foods_to_llm' ? false : 'off'
+    ),
   },
 }));
 jest.mock('@/utils/hostedImage', () => ({
@@ -37,6 +38,12 @@ jest.mock('@/utils/prompts', () => {
     getChatMessagePromptContent: jest.fn(async () => ({ text: 'SYSTEM', sources: [] })),
     getNutritionInsightsPrompt: jest.fn(async () => 'SYSTEM'),
     getMealAnalysisPrompt: jest.fn(async () => 'SYSTEM'),
+  };
+});
+jest.mock('@/utils/aiToolSchemas', () => {
+  const actual = jest.requireActual('@/utils/aiToolSchemas');
+  return {
+    ...actual,
     getTrackMealFunctions: jest.fn(() => [
       { name: 'track_meal', description: 'Track', parameters: { type: 'object', properties: {} } },
     ]),

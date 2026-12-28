@@ -19,6 +19,7 @@ export function SkinCard({
   variant = 'flat',
   isPressable = false,
   accessibilityRole,
+  accessibilityLabel,
   fill = false,
   containerStyle,
   decor,
@@ -64,6 +65,7 @@ export function SkinCard({
           onPressIn={press.onPressIn}
           onPressOut={press.onPressOut}
           accessibilityRole={accessibilityRole}
+          accessibilityLabel={accessibilityLabel}
           accessibilityState={onLongPress ? { selected } : undefined}
           style={[size, styles.outer]}
         >

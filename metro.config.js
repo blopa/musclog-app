@@ -92,6 +92,13 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
     };
   }
 
+  if (platform === 'web' && /(^|\/)data\/cnfFood(Table|Names[A-Za-z]+)\.json$/.test(moduleName)) {
+    return {
+      filePath: path.resolve(__dirname, 'cnf-food-table-stub.js'),
+      type: 'sourceFile',
+    };
+  }
+
   if (moduleName === 'sharp' || moduleName.startsWith('sharp/')) {
     return {
       filePath: path.resolve(__dirname, 'sharp-stub.js'),

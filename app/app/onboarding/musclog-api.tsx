@@ -16,6 +16,7 @@ import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
 import { ScreenLayout } from '@/components/ScreenLayout';
 import { Button } from '@/components/theme/Button';
 import { TextButton } from '@/components/theme/TextButton';
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useAiConsentGate } from '@/hooks/useAiConsentGate';
 import { usePremium } from '@/hooks/usePremium';
@@ -80,7 +81,7 @@ export default function MusclogApiScreen() {
     async (enableFreeTier: boolean) => {
       setIsSaving(true);
       try {
-        await SettingsService.setUseMusclogFreeTier(enableFreeTier);
+        await SettingsService.set(SETTINGS.useMusclogFreeTier, enableFreeTier);
         router.navigate(toHref(resolvedNextRoute));
       } catch (e) {
         handleError(e, 'musclogApi.finish', {

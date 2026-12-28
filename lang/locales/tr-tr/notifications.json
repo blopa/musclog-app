@@ -51,7 +51,11 @@
       },
       "nutritionOverview": {
         "title": "Günlük beslenme özeti",
-        "body": "Bugünkü beslenmenin hedeflerinle nasıl karşılaştığına bak."
+        "body": "Bugünkü beslenmenin hedeflerinle nasıl karşılaştığına bak.",
+        "leftBoth": "Bugün {{calories}} ve {{protein}} g protein kaldı.",
+        "leftProteinMet": "Bugün {{calories}} kaldı. Protein hedefine ulaşıldı.",
+        "overProteinLeft": "Bugün kalori hedefini {{calories}} aştın. {{protein}} g protein kaldı.",
+        "overProteinMet": "Bugün kalori hedefini {{calories}} aştın. Protein hedefine ulaşıldı."
       },
       "nutritionCheckin": {
         "title": "Haftalık ilerleme kontrolü",

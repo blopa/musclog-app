@@ -242,6 +242,19 @@
       "cloudAi": "Musclog Iron and the free AI option are for people aged {{age}} and over."
     },
     "healthDisclaimer": "Calorie targets, weights and plans are estimates, not medical advice. If you are pregnant or breastfeeding, have or have had an eating disorder, or have an injury or medical condition, talk to a doctor or another professional before you follow them.",
+    "sources": {
+      "title": "Sources",
+      "subtitle": "The research behind the estimates Musclog makes.",
+      "link": "See sources",
+      "topics": {
+        "energy": "Calories burned and calorie targets",
+        "weightChange": "Rate of weight change",
+        "macros": "Protein, fat, carbs and fiber",
+        "bodyComposition": "BMI and fat-free mass index",
+        "oneRepMax": "One-rep max estimates",
+        "dailyBurn": "Energy use through the day"
+      }
+    },
     "joinBullet": "{{first}} • {{second}}",
     "joinDot": "{{first}} · {{second}}",
     "macroSummaryRich": "<protein>{{protein}}</protein><separator> · </separator><carbs>{{carbs}}</carbs><separator> · </separator><fat>{{fat}}</fat>",

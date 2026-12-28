@@ -31,10 +31,9 @@ jest.mock('@/database/services/NutritionService', () => ({
 
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
-    get: jest.fn(),
     getUnits: jest.fn(),
     getNutritionLogHistoryDays: jest.fn(),
-    getIntuitiveEatingMode: jest.fn(),
+    get: jest.fn(),
   },
 }));
 
@@ -62,7 +61,6 @@ beforeEach(() => {
   (SettingsService.get as jest.Mock) = settingsGetMock({ coachPersona: 'dracula' });
   (SettingsService.getUnits as jest.Mock).mockResolvedValue('metric');
   (SettingsService.getNutritionLogHistoryDays as jest.Mock).mockResolvedValue('7');
-  (SettingsService.getIntuitiveEatingMode as jest.Mock).mockResolvedValue(false);
   (AiCustomPromptService.getActivePrompts as jest.Mock).mockResolvedValue([]);
   (AiCustomPromptService.getMemoriesForPrompt as jest.Mock).mockResolvedValue([]);
 });
@@ -169,7 +167,7 @@ describe('on-device chat prompt', () => {
   it('tells the model not to volunteer calorie or macro figures to an intuitive eater', async () => {
     expect(await onDevicePrompt()).not.toContain('tracks food intuitively');
 
-    (SettingsService.getIntuitiveEatingMode as jest.Mock).mockResolvedValue(true);
+    SettingsService.get = settingsGetMock({ coachPersona: 'dracula', intuitiveEatingMode: true });
     const prompt = await onDevicePrompt();
 
     expect(prompt).toContain('- This person tracks food intuitively');

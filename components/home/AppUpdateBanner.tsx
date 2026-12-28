@@ -6,7 +6,7 @@ import { Linking, Platform, Text, View } from 'react-native';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { IconButton } from '@/components/theme/IconButton';
 import { TextButton } from '@/components/theme/TextButton';
-import { checkAppUpdate, dismissAppUpdate } from '@/services/appUpdate';
+import { checkAppUpdate, dismissAppUpdate, isApkUpdateCheckEnabled } from '@/services/appUpdate';
 
 const RELEASES_URL = 'https://github.com/blopa/musclog-app/releases/latest';
 
@@ -15,7 +15,13 @@ export function AppUpdateBanner() {
   const [version, setVersion] = useState<string | null>(null);
 
   useEffect(() => {
-    if (Platform.OS === 'web' || __DEV__) {
+    const enabled = isApkUpdateCheckEnabled({
+      platform: Platform.OS,
+      flag: process.env.EXPO_PUBLIC_APK_UPDATE_CHECK,
+      dev: __DEV__,
+    });
+
+    if (!enabled) {
       return;
     }
 

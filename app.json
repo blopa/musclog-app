@@ -2,7 +2,7 @@
   "expo": {
     "name": "Musclog - Lift, Log, Repeat",
     "slug": "logger",
-    "version": "2.23.10",
+    "version": "2.23.13",
     "scheme": "com.werules.logger",
     "userInterfaceStyle": "automatic",
     "platforms": ["ios", "android", "web"],
@@ -95,7 +95,6 @@
           }
         }
       ],
-      "expo-background-task",
       "expo-web-browser",
       [
         "expo-local-authentication",
@@ -146,6 +145,23 @@
               }
             },
             {
+              "name": "LogFood",
+              "displayName": "Log Food",
+              "description": "Opens the ways to add food",
+              "ios": {
+                "supportedFamilies": ["systemSmall"],
+                "initialLayout": "widgets/LogFoodWidget.tsx"
+              },
+              "android": {
+                "minWidth": 60,
+                "minHeight": 60,
+                "targetCellWidth": 1,
+                "targetCellHeight": 1,
+                "resizeMode": "none",
+                "initialLayout": "widgets/LogFoodWidget.android.tsx"
+              }
+            },
+            {
               "name": "ActivityHeatmap",
               "displayName": "Activity Heatmap",
               "description": "Shows your last 30 days of workouts and food logging",
@@ -187,7 +203,8 @@
         "@kingstinct/react-native-healthkit",
         {
           "NSHealthShareUsageDescription": "Musclog reads workouts, nutrition, body measurements, date of birth and biological sex, and optionally menstrual bleeding and basal temperature when you request a cycle import.",
-          "NSHealthUpdateUsageDescription": "Musclog writes workouts, nutrition and body metrics, and optionally your manually logged bleeding and basal temperature when you request a cycle export."
+          "NSHealthUpdateUsageDescription": "Musclog writes workouts, nutrition and body metrics, and optionally your manually logged bleeding and basal temperature when you request a cycle export.",
+          "background": false
         }
       ],
       "expo-secure-store",
@@ -227,7 +244,7 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.werules.logger",
       "associatedDomains": ["applinks:musclog.app"],
-      "buildNumber": "448",
+      "buildNumber": "451",
       "entitlements": {
         "com.apple.developer.usernotifications.time-sensitive": true
       },
@@ -236,8 +253,7 @@
         "NSPhotoLibraryUsageDescription": "Allow Musclog to access your photos to select food images and exercise demonstrations.",
         "NSFaceIDUsageDescription": "Musclog uses Face ID to unlock the parts of the app you choose to lock, such as cycle tracking or your workouts.",
         "NSLocationWhenInUseUsageDescription": "Musclog never asks for your location. iOS requires this text because a bundled library contains location code that Musclog does not call.",
-        "NSLocalNetworkUsageDescription": "Musclog uses the local network only to reach an AI model you run on your own computer or home server, if you set one up in AI settings.",
-        "UIBackgroundModes": ["fetch"]
+        "NSLocalNetworkUsageDescription": "Musclog uses the local network only to reach an AI model you run on your own computer or home server, if you set one up in AI settings."
       },
       "privacyManifests": {
         "NSPrivacyTracking": false,
@@ -347,7 +363,7 @@
           "category": ["BROWSABLE", "DEFAULT"]
         }
       ],
-      "versionCode": 448,
+      "versionCode": 451,
       "adaptiveIcon": {
         "foregroundImage": "./assets/theme-icons/icon-bg-kinetic-depth.png",
         "backgroundColor": "#0a0a0a"

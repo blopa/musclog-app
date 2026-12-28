@@ -6,8 +6,9 @@ import {
   type TrackedLogFood,
   type TrackedLogGroup,
 } from '@/database/services/NutritionService';
+import { estimateNutrientsLater } from '@/services/nutrientFollowUp';
 import { rememberReviewPicks, type ReviewedFoods } from '@/services/reviewPicks';
-import type { TrackMealIngredient } from '@/utils/coachAI';
+import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
 import { sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
 import { groupDishes } from '@/utils/mealReviewDishes';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
@@ -31,6 +32,7 @@ function roundedRow(item: TrackMealIngredient): DiaryRow {
     fiber: roundToDecimalPlaces(item.fiber ?? 0, 2),
     grams: item.grams > 0 ? roundToDecimalPlaces(item.grams, 1) : 1,
     foodId: item.foodId,
+    ...(!item.foodId && item.microsPer100g ? { microsPer100g: item.microsPer100g } : {}),
     volume,
     mealId: item.mealId,
     item: item.item,
@@ -110,9 +112,10 @@ export async function logTrackedMeal({
   ...meal
 }: TrackedMeal & { imageUrl?: string }): Promise<{ usedImage: boolean }> {
   const { groups, usedImage } = mealGroups(meal, imageUrl);
-  await NutritionService.logTrackedEntries(date, [
+  const logs = await NutritionService.logTrackedEntries(date, [
     { groups, mealType: meal.mealType, consumedTime: meal.consumedTime },
   ]);
+  estimateNutrientsLater(logs.map(({ id, foodId }) => ({ foodId, logId: id })));
   await rememberReviewPicks([meal]);
 
   return { usedImage };

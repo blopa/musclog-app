@@ -1,7 +1,9 @@
 import type { AppLockScope } from '@/constants/settings';
-import { isCycleLockProtected } from '@/utils/appLockState';
+import { isAreaLockProtected } from '@/utils/appLockState';
 import { formatAppInteger } from '@/utils/formatAppNumber';
 
+// eslint-disable-next-line no-relative-import-paths/no-relative-import-paths -- Expo's initial-layout registry stubs project aliases.
+import { WIDGET_ACTIONS, widgetActionUrl } from '../constants/widgetDeepLinks';
 import { INITIAL_WIDGET_PALETTE, type WidgetPalette } from './widgetSnapshot';
 
 export type CycleWidgetState = 'day' | 'private' | 'stale';
@@ -21,7 +23,7 @@ export type CycleWidgetInputs = {
   elapsedDay: number | null;
 };
 
-export const CYCLE_WIDGET_URL = 'com.werules.logger://?action=open-cycle';
+export const CYCLE_WIDGET_URL = widgetActionUrl(WIDGET_ACTIONS.Cycle);
 
 const NEUTRAL_TITLE = 'Musclog';
 
@@ -36,7 +38,7 @@ export const INITIAL_CYCLE_SNAPSHOT: CycleWidgetSnapshot = {
 };
 
 export function cycleWidgetMayShowDay(lockScopes: readonly AppLockScope[]): boolean {
-  return !isCycleLockProtected(lockScopes);
+  return !isAreaLockProtected(lockScopes, 'cycle');
 }
 
 export function buildCycleWidgetSnapshot({

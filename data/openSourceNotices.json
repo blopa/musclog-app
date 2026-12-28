@@ -2809,12 +2809,6 @@
       "copyright": "Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)"
     },
     {
-      "name": "expo-background-task",
-      "version": "58.0.16",
-      "license": "MIT",
-      "copyright": "Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)"
-    },
-    {
       "name": "expo-blur",
       "version": "58.0.7",
       "license": "MIT",
@@ -3081,12 +3075,6 @@
     {
       "name": "expo-system-ui",
       "version": "58.0.7",
-      "license": "MIT",
-      "copyright": "Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)"
-    },
-    {
-      "name": "expo-task-manager",
-      "version": "58.0.17",
       "license": "MIT",
       "copyright": "Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)"
     },
@@ -5501,12 +5489,6 @@
       "version": "0.3.0",
       "license": "MIT",
       "copyright": "Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)"
-    },
-    {
-      "name": "unimodules-app-loader",
-      "version": "58.0.2",
-      "license": "MIT",
-      "copyright": "Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)"
     },
     {
       "name": "unpipe",

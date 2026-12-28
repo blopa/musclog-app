@@ -17,7 +17,6 @@ const mockRecognizeText = jest.fn();
 const mockReadLabel = jest.fn();
 const mockTakeMealPhoto = jest.fn();
 const mockDiscardDraft = jest.fn();
-const mockReopenReview = jest.fn();
 const mockStartOverReview = jest.fn();
 let mockOnProduct: (product: { name: string; code?: string }) => void;
 let mockName: string;
@@ -83,10 +82,7 @@ jest.mock('@/components/camera/useMealCameraSession', () => {
       const [review, setReview] = useState(null);
       const [hidden, setHidden] = useState(false);
 
-      const reopenReview = () => {
-        mockReopenReview();
-        setHidden(false);
-      };
+      const reopenReview = () => setHidden(false);
 
       return {
         takePhoto: async (...args: unknown[]) => {
@@ -108,18 +104,8 @@ jest.mock('@/components/camera/useMealCameraSession', () => {
         discardDraft: mockDiscardDraft,
         dismissReview: () => setHidden(true),
         holdsOnlyThisPhoto: mockName === '' && (!mockDetailed || mockPhotos.length === 1),
-        suspend: (origin: string) => {
-          if (origin === 'review') {
-            setHidden(true);
-          }
-        },
-        resume: (origin?: string) => {
-          if (origin === 'review') {
-            reopenReview();
-          }
-        },
         resumeKept: () => {
-          if (hidden && review !== null) {
+          if (review !== null) {
             reopenReview();
 
             return true;
@@ -127,8 +113,8 @@ jest.mock('@/components/camera/useMealCameraSession', () => {
 
           return mockPhotos.length > 0;
         },
-        abandon: (origin?: string) => {
-          if (origin === 'review') {
+        abandon: () => {
+          if (review !== null && !hidden) {
             mockStartOverReview();
             setReview(null);
           }
@@ -435,7 +421,7 @@ describe('all-in-one camera', () => {
 
     expect(mockReadLabel).toHaveBeenCalledWith(
       PHOTO,
-      expect.objectContaining({ text: LABEL_TEXT })
+      expect.objectContaining({ ocr: { text: LABEL_TEXT } })
     );
     expect(mockTakeMealPhoto).not.toHaveBeenCalled();
   });
@@ -668,13 +654,14 @@ describe('all-in-one camera', () => {
       expect(mockReadLabel).toHaveBeenCalledWith(PHOTO, expect.anything());
     });
 
-    it('brings the review back when the choice is closed', async () => {
+    it('takes the review down while it asks and shows it again when closed', async () => {
       await readMealFromGallery();
+      expect(screen.queryByTestId('log-meal')).toBeNull();
 
       await press('close-choice');
 
-      expect(mockReopenReview).toHaveBeenCalledTimes(1);
       expect(screen.getByTestId('log-meal')).toBeTruthy();
+      expect(mockStartOverReview).not.toHaveBeenCalled();
     });
 
     it('brings the review back without a second estimate when it was a meal', async () => {
@@ -682,7 +669,7 @@ describe('all-in-one camera', () => {
 
       await press('choose-meal');
 
-      expect(mockReopenReview).toHaveBeenCalledTimes(1);
+      expect(screen.getByTestId('log-meal')).toBeTruthy();
       expect(mockTakeMealPhoto).toHaveBeenCalledTimes(1);
       expect(mockStartOverReview).not.toHaveBeenCalled();
     });

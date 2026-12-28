@@ -4,7 +4,7 @@ import { SETTINGS } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useLabelScanSession } from '@/components/camera/useLabelScanSession';
 import { useSettings } from '@/hooks/useSettings';
-import { recognizeText } from '@/services/OcrService';
+import { type OcrResult, recognizeText } from '@/services/OcrService';
 import { extractMacrosFromLabelPhoto, extractMacrosFromLabelText } from '@/utils/coachFeatures';
 import { readFileAsStringAsync } from '@/utils/file';
 import { inBackground } from '@/utils/inBackground';
@@ -189,12 +189,12 @@ describe('useLabelScanSession photo reading', () => {
   });
 });
 
-describe('useLabelScanSession supplied text', () => {
-  it('extracts from the supplied text without running OCR on the text path', async () => {
+describe('useLabelScanSession supplied OCR result', () => {
+  it('extracts from the supplied OCR text without running OCR on the text path', async () => {
     const { result } = setup({ prefersText: true });
 
     await act(async () => {
-      await result.current.takePhoto('file:///label.jpg', { text: 'Read text' });
+      await result.current.takePhoto('file:///label.jpg', { ocr: { text: 'Read text' } });
     });
 
     expect(recognizeText).not.toHaveBeenCalled();
@@ -202,6 +202,35 @@ describe('useLabelScanSession supplied text', () => {
       energyUnit: '',
       note: '',
     });
+  });
+});
+
+describe('useLabelScanSession line positions', () => {
+  const blocks = [{ text: 'Energy 120 kcal' }] as OcrResult['blocks'];
+
+  it('passes the blocks of its own OCR read to the extraction', async () => {
+    (recognizeText as jest.Mock).mockResolvedValue({ text: 'Energy 120 kcal', blocks });
+    const { result } = setup({ prefersText: true });
+
+    await takePhoto(result);
+
+    expect(jest.mocked(extractMacrosFromLabelText).mock.calls[0][2]).toEqual(
+      expect.objectContaining({ blocks })
+    );
+  });
+
+  it('passes the blocks of a supplied OCR result to the extraction', async () => {
+    const { result } = setup({ prefersText: true });
+
+    await act(async () => {
+      await result.current.takePhoto('file:///label.jpg', {
+        ocr: { text: 'Read text', blocks },
+      });
+    });
+
+    expect(jest.mocked(extractMacrosFromLabelText).mock.calls[0][2]).toEqual(
+      expect.objectContaining({ blocks })
+    );
   });
 });
 

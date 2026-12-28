@@ -2,6 +2,7 @@ import MaterialIcons from '@react-native-vector-icons/material-icons/static';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { CircadianScienceModal } from '@/components/modals/CircadianScienceModal';
 import { UserMetricDataModal } from '@/components/modals/dataLogModals';
 import { StatStrip, type StatStripItem } from '@/components/StatStrip';
 import { useCircadianBurn } from '@/hooks/useCircadianBurn';
@@ -25,6 +26,10 @@ function StepsIcon({ color, size }: { color: string; size: number }) {
   return <MaterialIcons color={color} name="directions-walk" size={size} />;
 }
 
+function InfoIcon({ color, size }: { color: string; size: number }) {
+  return <MaterialIcons color={color} name="info-outline" size={size} />;
+}
+
 export function DailyHomeFooter({
   cardShowsEaten,
   consumedKcal,
@@ -37,6 +42,7 @@ export function DailyHomeFooter({
   const { formatEnergy, unitLabel } = useEnergyUnit();
 
   const [isMetricHistoryVisible, setIsMetricHistoryVisible] = useState(false);
+  const [isBurnScienceVisible, setIsBurnScienceVisible] = useState(false);
 
   const steps = useDailySteps(date);
   const { burned: burnedSoFar } = useCircadianBurn(tdee ?? 0);
@@ -62,6 +68,7 @@ export function DailyHomeFooter({
     const value = cell.showsUnit ? formatEnergy(cell.value) : formatInteger(cell.value);
 
     const isSteps = cell.key === 'steps';
+    const isBurned = cell.key === 'burned';
     const plateTone: ToneName =
       cell.key === 'balance'
         ? ({ neutral: 'paper', good: 'primary', caution: 'orange' } as const)[cell.tone]
@@ -74,31 +81,41 @@ export function DailyHomeFooter({
       label,
       valueColor: toneColor[cell.tone],
       plateTone,
-      icon: isSteps ? { Glyph: StepsIcon, color: theme.colors.accent.primary } : undefined,
-      onPress: isSteps ? () => setIsMetricHistoryVisible(true) : undefined,
-      accessibilityLabel: isSteps ? `${label}: ${value}` : undefined,
+      ...(isSteps
+        ? {
+            icon: { Glyph: StepsIcon, color: theme.colors.accent.primary },
+            onPress: () => setIsMetricHistoryVisible(true),
+            accessibilityLabel: `${label}: ${value}`,
+          }
+        : {}),
+      ...(isBurned
+        ? {
+            icon: { Glyph: InfoIcon, color: theme.colors.text.secondary },
+            onPress: () => setIsBurnScienceVisible(true),
+            accessibilityLabel: `${label}: ${value} ${unitLabel}. ${t('home.dailyStats.burnedHint')}`,
+          }
+        : {}),
     };
   });
 
   return (
     <>
-      <StatStrip
-        boxed
-        className="mt-3"
-        items={items}
-        palette={{
-          background: theme.colors.background.card,
-          border: theme.colors.border.light,
-          label: theme.colors.text.tertiary,
-          unit: theme.colors.text.tertiary,
-        }}
-      />
+      <StatStrip className="mt-3" items={items} />
 
       <UserMetricDataModal
         visible={isMetricHistoryVisible}
         onClose={() => setIsMetricHistoryVisible(false)}
         metricType="daily_steps"
       />
+
+      {tdee === null ? null : (
+        // eslint-disable-next-line local/no-sibling-modals -- both sheets open only from a tap on the strip, so never together
+        <CircadianScienceModal
+          visible={isBurnScienceVisible}
+          onClose={() => setIsBurnScienceVisible(false)}
+          tdee={tdee}
+        />
+      )}
     </>
   );
 }

@@ -1,5 +1,6 @@
 import { differenceInCalendarDays } from 'date-fns';
 
+import { SETTINGS } from '@/constants/settingDefinitions';
 import type { EatingPhase, Gender, LiftingExperience } from '@/database/models';
 import type NutritionGoal from '@/database/models/NutritionGoal';
 import { SettingsService } from '@/database/services/SettingsService';
@@ -151,8 +152,8 @@ async function resolveDynamicGoalLike(
     hasExplicitTrajectoryTarget && !alwaysReadHistory
       ? Promise.resolve(null)
       : readHistory(date, recentWindowOnly),
-    SettingsService.getDisableMinimumCalories(),
-    SettingsService.getUseBfForCalculations(),
+    SettingsService.get(SETTINGS.disableMinimumCalories),
+    SettingsService.get(SETTINGS.useBfForCalculations),
   ]);
 
   if (!weightMetric || !heightMetric) {

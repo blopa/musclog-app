@@ -113,7 +113,7 @@ async function seedUSDAFoundationFoods(): Promise<void> {
           }
 
           try {
-            const seed = localizeFoundationFood(parseFoundationFoodSeed(row));
+            const seed = localizeFoundationFood(parseFoundationFoodSeed(row, 'usda'));
 
             const food = await database.get<Food>('foods').create((food) => {
               food.isAiGenerated = false;
@@ -252,7 +252,7 @@ export async function seedDatabaseContents(
   await SettingsService.setUnits(defaultUnits);
   await SettingsService.set(SETTINGS.workoutView, 'inline');
 
-  await SettingsService.setIncludeFiberInCarbs(defaultUnits === 'imperial');
+  await SettingsService.set(SETTINGS.includeFiberInCarbs, defaultUnits === 'imperial');
   console.log(`Set default include-fiber-in-carbs to ${defaultUnits === 'imperial'}`);
 
   await seedUSDAFoundationFoods();
@@ -261,12 +261,12 @@ export async function seedDatabaseContents(
   console.log('Set anonymous bug report to true by default');
 
   await SettingsService.setNotifications(false);
-  await SettingsService.setNotificationsWorkoutReminders(false);
-  await SettingsService.setNotificationsActiveWorkout(false);
-  await SettingsService.setNotificationsNutritionOverview(false);
-  await SettingsService.setNotificationsMenstrualCycle(false);
-  await SettingsService.setNotificationsRestTimer(false);
-  await SettingsService.setNotificationsWorkoutDuration(false);
+  await SettingsService.set(SETTINGS.notificationsWorkoutReminders, false);
+  await SettingsService.set(SETTINGS.notificationsActiveWorkout, false);
+  await SettingsService.set(SETTINGS.notificationsNutritionOverview, false);
+  await SettingsService.set(SETTINGS.notificationsMenstrualCycle, false);
+  await SettingsService.set(SETTINGS.notificationsRestTimer, false);
+  await SettingsService.set(SETTINGS.notificationsWorkoutDuration, false);
   console.log('Set default notification settings to false');
 
   await SettingsService.setCoachConversationContext('general');
@@ -282,7 +282,7 @@ export async function seedDatabaseContents(
   );
   console.log('Set default food search sources');
 
-  await SettingsService.setSendFoundationFoodsToLlm(true);
+  await SettingsService.set(SETTINGS.sendFoundationFoodsToLlm, true);
   console.log('Set default send foundation foods to LLM to true');
 
   await SettingsService.setMaxAiMemories(50);
@@ -291,18 +291,18 @@ export async function seedDatabaseContents(
   await SettingsService.set(SETTINGS.thinkingLevel, 'off');
   console.log('Set default AI thinking level to off');
 
-  await SettingsService.setEnableGoogleGemini(false);
-  await SettingsService.setEnableOpenAi(false);
+  await SettingsService.set(SETTINGS.enableGoogleGemini, false);
+  await SettingsService.set(SETTINGS.enableOpenAi, false);
   await SettingsService.set(SETTINGS.enableClaude, false);
   console.log('Set default Gemini, OpenAI and Claude enabled to false');
 
-  await SettingsService.setUseMusclogFreeTier(false);
+  await SettingsService.set(SETTINGS.useMusclogFreeTier, false);
   console.log('Set default Musclog free tier to false');
 
-  await SettingsService.setBleGenerateChartPayload(false);
+  await SettingsService.set(SETTINGS.bleGenerateChartPayload, false);
   console.log(`Set default WitMotion chart payload generation to 'false'}`);
 
-  await SettingsService.setEnableFastedDay(false);
+  await SettingsService.set(SETTINGS.enableFastedDay, false);
   console.log("Set default fasting-day feature to 'false'");
 
   await SettingsService.setNutritionLogHistoryDays('none');

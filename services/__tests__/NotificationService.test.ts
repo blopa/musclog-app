@@ -6,6 +6,7 @@ import { database } from '@/database';
 import { CycleRepository, readCycleConfig } from '@/database/repositories/CycleRepository';
 import { CycleDayLogService } from '@/database/services/CycleDayLogService';
 import { WorkoutPlanRepository } from '@/database/repositories/WorkoutPlanRepository';
+import { SETTINGS, type SettingDefinition } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
 import { CycleNotificationService } from '@/services/CycleNotificationService';
 import { NotificationService } from '@/services/NotificationService';
@@ -36,6 +37,10 @@ jest.mock('@/database/models/WorkoutTemplate', () => ({ __esModule: true, defaul
 // stubbed down to `Q` here, so that module graph cannot load.
 jest.mock('@/database/repositories/WorkoutPlanRepository', () => ({
   WorkoutPlanRepository: { getResolvedSchedules: jest.fn() },
+}));
+
+jest.mock('@/services/nutritionOverviewBody', () => ({
+  nutritionOverviewBody: jest.fn().mockResolvedValue('overview'),
 }));
 
 jest.mock('expo-notifications', () => ({
@@ -71,8 +76,6 @@ jest.mock('@/database/models/WorkoutLog', () => ({ __esModule: true, default: cl
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
     getNotifications: jest.fn(),
-    getNotificationsWorkoutReminders: jest.fn(),
-    getNotificationsMenstrualCycle: jest.fn(),
     get: jest.fn(),
     getNotificationPreferences: jest.fn(),
   },
@@ -98,6 +101,13 @@ const mockDatabase = database as jest.Mocked<typeof database>;
 const mockGetResolvedSchedules = WorkoutPlanRepository.getResolvedSchedules as jest.Mock;
 const mockSettingsService = SettingsService as jest.Mocked<typeof SettingsService>;
 const mockNotifications = Notifications as jest.Mocked<typeof Notifications>;
+
+function overrideSettingRead(setting: SettingDefinition<unknown>, read: () => Promise<unknown>) {
+  const current = (mockSettingsService.get as jest.Mock).getMockImplementation();
+  (mockSettingsService.get as jest.Mock).mockImplementation(async (requested: unknown) =>
+    requested === setting ? read() : current?.(requested)
+  );
+}
 
 function installTables(tables: Record<string, any[]>) {
   mockDatabase.get.mockImplementation(
@@ -129,7 +139,9 @@ describe('NotificationService.scheduleWorkoutReminders', () => {
       DEFAULT_NOTIFICATION_PREFERENCES
     );
     mockSettingsService.getNotifications.mockResolvedValue(true);
-    mockSettingsService.getNotificationsWorkoutReminders.mockResolvedValue(true);
+    mockSettingsService.get.mockImplementation(
+      settingsGetMock({ notificationsWorkoutReminders: true })
+    );
     mockNotifications.getAllScheduledNotificationsAsync.mockResolvedValue([
       {
         identifier: 'old-workout',
@@ -215,7 +227,6 @@ describe('weekly review reminders', () => {
     jest.setSystemTime(new Date(2026, 9, 12, 7));
     Object.assign(mockSettingsService, {
       get: settingsGetMock({ notificationsWeeklyReview: true, reviewWeekday: 1 }),
-      getIntuitiveEatingMode: jest.fn(async () => false),
     });
     mockSettingsService.getNotifications.mockResolvedValue(true);
     mockNotifications.getAllScheduledNotificationsAsync.mockResolvedValue([]);
@@ -276,12 +287,12 @@ describe('cycle reminders', () => {
 
   function arrange(periods: ReturnType<typeof period>[], style: 'discreet' | 'detailed') {
     mockSettingsService.getNotifications.mockResolvedValue(true);
-    (mockSettingsService.getNotificationsMenstrualCycle as jest.Mock).mockResolvedValue(true);
     Object.assign(mockSettingsService, {
       get: settingsGetMock({
         cycleShowPredictions: true,
         cycleShowFertility: false,
         cycleNotificationStyle: style,
+        notificationsMenstrualCycle: true,
       }),
     });
     mockNotifications.getAllScheduledNotificationsAsync.mockResolvedValue([]);
@@ -401,12 +412,12 @@ describe('cycle reminder buttons', () => {
       reminders: { ...DEFAULT_CYCLE_REMINDERS, pill },
     });
     mockSettingsService.getNotifications.mockResolvedValue(true);
-    (mockSettingsService.getNotificationsMenstrualCycle as jest.Mock).mockResolvedValue(true);
     Object.assign(mockSettingsService, {
       get: settingsGetMock({
         cycleShowPredictions: true,
         cycleShowFertility: false,
         cycleNotificationStyle: 'discreet',
+        notificationsMenstrualCycle: true,
       }),
     });
     mockNotifications.getAllScheduledNotificationsAsync.mockResolvedValue(scheduled as never);
@@ -555,7 +566,7 @@ describe('cycle reminder buttons', () => {
 
   it('drops every snoozed reminder when cycle reminders are turned off', async () => {
     arrange([snoozed('pill'), snoozed('period-start')]);
-    (mockSettingsService.getNotificationsMenstrualCycle as jest.Mock).mockResolvedValue(false);
+    overrideSettingRead(SETTINGS.notificationsMenstrualCycle, async () => false);
     await CycleNotificationService.scheduleMenstrualCycleNotifications();
     const cancelled = mockNotifications.cancelScheduledNotificationAsync.mock.calls.map(
       ([id]) => id
@@ -631,12 +642,15 @@ describe('rest alert', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     settings.getNotifications = jest.fn().mockResolvedValue(true);
-    settings.getNotificationsRestTimer = jest.fn().mockResolvedValue(true);
     mockSettingsService.getNotificationPreferences.mockResolvedValue(
       DEFAULT_NOTIFICATION_PREFERENCES
     );
     Object.assign(mockSettingsService, {
-      get: settingsGetMock({ restAlertSound: 'on', restHeadsUpSeconds: 10 }),
+      get: settingsGetMock({
+        restAlertSound: 'on',
+        restHeadsUpSeconds: 10,
+        notificationsRestTimer: true,
+      }),
     });
     mockNotifications.scheduleNotificationAsync.mockResolvedValue('id');
     mockNotifications.cancelScheduledNotificationAsync.mockResolvedValue(undefined as never);
@@ -658,7 +672,11 @@ describe('rest alert', () => {
 
   it('keeps the vibration but drops the chime when the sound is off', async () => {
     Object.assign(mockSettingsService, {
-      get: settingsGetMock({ restAlertSound: 'off', restHeadsUpSeconds: 10 }),
+      get: settingsGetMock({
+        restAlertSound: 'off',
+        restHeadsUpSeconds: 10,
+        notificationsRestTimer: true,
+      }),
     });
     await NotificationService.scheduleRestTimerNotification(90, 'log1');
     expect(scheduled().find((r) => r.identifier === 'rest-timer-notification')!.content.sound).toBe(
@@ -670,7 +688,11 @@ describe('rest alert', () => {
     const select = jest.mocked(Platform.select);
     select.mockImplementation(((choices: Record<string, unknown>) => choices.android) as never);
     Object.assign(mockSettingsService, {
-      get: settingsGetMock({ restAlertSound: 'off', restHeadsUpSeconds: 10 }),
+      get: settingsGetMock({
+        restAlertSound: 'off',
+        restHeadsUpSeconds: 10,
+        notificationsRestTimer: true,
+      }),
     });
     try {
       await NotificationService.scheduleRestTimerNotification(90, 'log1');
@@ -687,7 +709,11 @@ describe('rest alert', () => {
 
   it('schedules no heads-up when it is off or the rest is too short to have a before and after', async () => {
     Object.assign(mockSettingsService, {
-      get: settingsGetMock({ restAlertSound: 'on', restHeadsUpSeconds: 0 }),
+      get: settingsGetMock({
+        restAlertSound: 'on',
+        restHeadsUpSeconds: 0,
+        notificationsRestTimer: true,
+      }),
     });
     await NotificationService.scheduleRestTimerNotification(90, 'log1');
     expect(scheduled().some((r) => r.identifier === 'rest-timer-heads-up-notification')).toBe(
@@ -696,7 +722,11 @@ describe('rest alert', () => {
 
     mockNotifications.scheduleNotificationAsync.mockClear();
     Object.assign(mockSettingsService, {
-      get: settingsGetMock({ restAlertSound: 'on', restHeadsUpSeconds: 30 }),
+      get: settingsGetMock({
+        restAlertSound: 'on',
+        restHeadsUpSeconds: 30,
+        notificationsRestTimer: true,
+      }),
     });
     await NotificationService.scheduleRestTimerNotification(33, 'log1');
     expect(scheduled().some((r) => r.identifier === 'rest-timer-heads-up-notification')).toBe(
@@ -720,7 +750,8 @@ describe('rest alert', () => {
 
   it('does not enqueue a rest alert when cancelled while settings are loading', async () => {
     let resolveEnabled!: (value: boolean) => void;
-    settings.getNotificationsRestTimer = jest.fn(
+    overrideSettingRead(
+      SETTINGS.notificationsRestTimer,
       () => new Promise<boolean>((resolve) => (resolveEnabled = resolve))
     );
 
@@ -734,10 +765,13 @@ describe('rest alert', () => {
 
   it('does not enqueue a replaced rest alert after its settings read completes late', async () => {
     let resolveFirst!: (value: boolean) => void;
-    settings.getNotificationsRestTimer = jest
-      .fn()
-      .mockImplementationOnce(() => new Promise<boolean>((resolve) => (resolveFirst = resolve)))
-      .mockResolvedValue(true);
+    let restTimerReads = 0;
+    overrideSettingRead(SETTINGS.notificationsRestTimer, () => {
+      restTimerReads += 1;
+      return restTimerReads === 1
+        ? new Promise<boolean>((resolve) => (resolveFirst = resolve))
+        : Promise.resolve(true);
+    });
 
     const first = NotificationService.scheduleRestTimerNotification(90);
     await NotificationService.scheduleRestTimerNotification(120);
@@ -788,8 +822,9 @@ describe('work timer alert', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     settings.getNotifications = jest.fn().mockResolvedValue(true);
-    settings.getNotificationsRestTimer = jest.fn().mockResolvedValue(true);
-    Object.assign(mockSettingsService, { get: settingsGetMock({ restAlertSound: 'on' }) });
+    Object.assign(mockSettingsService, {
+      get: settingsGetMock({ restAlertSound: 'on', notificationsRestTimer: true }),
+    });
     mockNotifications.scheduleNotificationAsync.mockResolvedValue('id');
     mockNotifications.cancelScheduledNotificationAsync.mockResolvedValue(undefined as never);
   });
@@ -803,14 +838,15 @@ describe('work timer alert', () => {
   });
 
   it('rides the rest alert switch: nothing is scheduled when those alerts are off', async () => {
-    settings.getNotificationsRestTimer.mockResolvedValue(false);
+    overrideSettingRead(SETTINGS.notificationsRestTimer, async () => false);
     await NotificationService.scheduleWorkTimerNotification(45);
     expect(mockNotifications.scheduleNotificationAsync).not.toHaveBeenCalled();
   });
 
   it('does not enqueue a work alert when cancelled while settings are loading', async () => {
     let resolveEnabled!: (value: boolean) => void;
-    settings.getNotificationsRestTimer = jest.fn(
+    overrideSettingRead(
+      SETTINGS.notificationsRestTimer,
       () => new Promise<boolean>((resolve) => (resolveEnabled = resolve))
     );
 
@@ -855,14 +891,17 @@ describe('Android channelId on trigger', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     settings.getNotifications = jest.fn().mockResolvedValue(true);
-    settings.getNotificationsRestTimer = jest.fn().mockResolvedValue(true);
-    settings.getNotificationsActiveWorkout = jest.fn().mockResolvedValue(true);
     mockSettingsService.getNotificationPreferences.mockResolvedValue({
       ...DEFAULT_NOTIFICATION_PREFERENCES,
       restTimerRepeat: true,
     });
     Object.assign(mockSettingsService, {
-      get: settingsGetMock({ restAlertSound: 'on', restHeadsUpSeconds: 10 }),
+      get: settingsGetMock({
+        restAlertSound: 'on',
+        restHeadsUpSeconds: 10,
+        notificationsRestTimer: true,
+        notificationsActiveWorkout: true,
+      }),
     });
     mockNotifications.scheduleNotificationAsync.mockResolvedValue('id');
     mockNotifications.cancelScheduledNotificationAsync.mockResolvedValue(undefined as never);

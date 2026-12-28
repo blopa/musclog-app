@@ -20,7 +20,7 @@ import { FlexRules } from '@/components/skin/FlexRules';
 import { RestoredInkContext } from '@/context/RestoredInkContext';
 import { SurfaceColorProvider } from '@/context/SurfaceColorContext';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated, type PlatedSkin, type PlateSize, type ToneName } from '@/utils/skin';
+import { isPlated, type PlatedSkin, type PlateSize, type Skin, type ToneName } from '@/utils/skin';
 import { buildSlab } from '@/utils/slabPath';
 
 type SurfaceSize = { width: number; height: number };
@@ -229,4 +229,37 @@ export function SkinSurface(props: SkinSurfaceProps) {
   }
 
   return <PlatedSurface {...props} skin={skin} />;
+}
+
+export function plateReserveStyle(skin: Skin, plate: PlateSize | 'none'): ViewStyle | undefined {
+  if (!isPlated(skin) || plate === 'none') {
+    return undefined;
+  }
+
+  const offset = skin.plateOffset[plate];
+
+  return { paddingBottom: offset, paddingRight: offset };
+}
+
+export function PlateSlot({
+  reserve = 'none',
+  className,
+  style,
+  testID,
+  children,
+}: {
+  reserve?: PlateSize | 'none';
+  className?: string;
+  style?: StyleProp<ViewStyle>;
+  testID?: string;
+  children: ReactNode;
+}) {
+  const { skin } = useTheme();
+  const reserved = plateReserveStyle(skin, reserve);
+
+  return (
+    <View className={className} style={[reserved, style]} testID={testID}>
+      {children}
+    </View>
+  );
 }

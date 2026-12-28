@@ -323,29 +323,20 @@ export function NutritionReviewSection({
                 : '–',
             unit: data.trendWeight != null ? t(getWeightUnitI18nKey(units)) : undefined,
             label: t('weeklyReview.stats.trendWeight'),
-            valueColor: theme.colors.text.primary,
           },
           {
             plateTone: 'orange',
             key: 'food',
             value: `${formatInteger(recommendation?.foodDays ?? data.evidence.foodDays)}/7`,
             label: t('weeklyReview.stats.foodDays'),
-            valueColor: theme.colors.text.primary,
           },
           {
             plateTone: 'cyan',
             key: 'weight',
             value: `${formatInteger(recommendation?.weightDays ?? data.evidence.weightDays)}/7`,
             label: t('weeklyReview.stats.weighIns'),
-            valueColor: theme.colors.text.primary,
           },
         ]}
-        palette={{
-          background: theme.colors.background.card,
-          border: theme.colors.border.light,
-          label: theme.colors.text.tertiary,
-          unit: theme.colors.text.tertiary,
-        }}
       />
 
       <SkinBox nested className="overflow-hidden rounded-control border border-border-light">
@@ -484,7 +475,6 @@ function NutritionEmptyState({
   onLogFirstMeal: () => void;
 }) {
   const { t } = useTranslation();
-  const theme = useTheme();
   const { formatInteger } = useFormatAppNumber();
   const { formatEnergy, unitLabel } = useEnergyUnit();
   const { trackingFocus } = useSettings();
@@ -528,14 +518,7 @@ function NutritionEmptyState({
                 ? formatEnergy(current[field])
                 : formatInteger(Math.round(current[field])),
             label: t(MACRO_LABEL_KEYS[field], { unit: unitLabel }),
-            valueColor: theme.colors.text.primary,
           }))}
-          palette={{
-            background: theme.colors.background.card,
-            border: theme.colors.border.light,
-            label: theme.colors.text.tertiary,
-            unit: theme.colors.text.tertiary,
-          }}
         />
       </View>
       <Text className="text-sm text-text-secondary">

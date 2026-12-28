@@ -126,8 +126,8 @@
             "description": "Proste, pogrupowane listy zamiast stosów kart, a ustawienia podzielone na siedem wyraźniejszych grup."
           },
           "widgets": {
-            "label": "Widżety na iOS i Androidzie",
-            "description": "Postęp odżywiania i Inteligentna kamera działają teraz też na iOS. Na Androidzie usuń stare widżety Musclog i dodaj je ponownie z wyboru widżetów."
+            "label": "Widżety na ekranie głównym",
+            "description": "Postęp odżywiania i Inteligentna kamera to widżety ekranu głównego. Jeśli stary widżet Musclog przestał działać, usuń go i dodaj ponownie z wyboru widżetów."
           },
           "lock": {
             "label": "Zablokuj części aplikacji",
@@ -578,6 +578,34 @@
         "foodQuickActions": {
           "title": "Dostosuj skróty żywieniowe",
           "description": "Wybierz trzy przyciski ekranu Jedzenie w Ustawienia → Wygląd i ekran główny → Dziennik posiłków. Wybierz dowolną metodę z Więcej opcji i ustaw przyciski w wybranej kolejności."
+        }
+      },
+      "v2_23_11": {
+        "dietBalance": {
+          "title": "Poznaj Równowagę diety",
+          "description": "Wynik w skali 100 za to, co jadłeś w ostatnich 7 pełnych dniach. Znajdziesz go na ekranie Postęp.",
+          "items": {
+            "score": {
+              "label": "Sześć składników, jeden wynik",
+              "description": "Błonnik, witaminy i minerały, tłuszcze nasycone, sód, cukry ogółem i białko."
+            },
+            "opportunity": {
+              "label": "Twoja największa szansa",
+              "description": "Zobacz, co najbardziej podniesie wynik."
+            },
+            "missing": {
+              "label": "Brak danych to nie zero",
+              "description": "Jeśli produkty nie podają składnika, pojawia się jako Nie śledzono i nie działa na Twoją niekorzyść."
+            },
+            "private": {
+              "label": "Liczone na Twoim telefonie",
+              "description": "Nie bierze w tym udziału AI. Kartę możesz ukryć w Ustawieniach, w sekcji Preferencje śledzenia."
+            }
+          },
+          "action": {
+            "label": "Zobacz moją Równowagę diety",
+            "description": "Wynik wymaga co najmniej 4 w pełni zapisanych dni."
+          }
         }
       },
       "v2_22_18": {

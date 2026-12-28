@@ -51,7 +51,11 @@
       },
       "nutritionOverview": {
         "title": "Riepilogo alimentare giornaliero",
-        "body": "Scopri come l'alimentazione di oggi si confronta con i tuoi obiettivi."
+        "body": "Scopri come l'alimentazione di oggi si confronta con i tuoi obiettivi.",
+        "leftBoth": "Ti restano {{calories}} e {{protein}} g di proteine per oggi.",
+        "leftProteinMet": "Ti restano {{calories}} per oggi. Obiettivo proteine raggiunto.",
+        "overProteinLeft": "Oggi hai superato l'obiettivo calorico di {{calories}}. Ti restano {{protein}} g di proteine.",
+        "overProteinMet": "Oggi hai superato l'obiettivo calorico di {{calories}}. Obiettivo proteine raggiunto."
       },
       "nutritionCheckin": {
         "title": "Controllo settimanale dei progressi",

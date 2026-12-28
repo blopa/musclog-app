@@ -8,22 +8,25 @@ import {
   Coffee,
   Droplets,
   Dumbbell,
+  Leaf,
   Pill,
   Scale,
   ScanLine,
   Wheat,
 } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
+import { type ComponentType, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { SettingsCard } from '@/components/cards/SettingsCard';
+import { IconBadge } from '@/components/theme/IconBadge';
 import { ListGroup } from '@/components/theme/ListGroup';
 import { SectionLabel } from '@/components/theme/SectionLabel';
 import { ToggleInput } from '@/components/theme/ToggleInput';
 import { useDebouncedSettings } from '@/hooks/useDebouncedSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { inBackground } from '@/utils/inBackground';
+import type { ToneName } from '@/utils/skin';
 
 import { ConfirmationModal } from './ConfirmationModal';
 import { FullScreenModal } from './FullScreenModal';
@@ -48,6 +51,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
     showFoodWeightUnits: debouncedShowFoodWeightUnits,
     allInOneCamera: debouncedAllInOneCamera,
     showWeightPrediction: debouncedShowWeightPrediction,
+    showDietBalance: debouncedShowDietBalance,
     disableMinimumCalories: debouncedDisableMinimumCalories,
     useBfForCalculations: debouncedUseBfForCalculations,
     includeFiberInCarbs: debouncedIncludeFiberInCarbs,
@@ -64,25 +68,29 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
     }
   }, [visible, flushAllPendingChanges]);
 
+  const badge = (
+    icon: ComponentType<{ size: number; color: string }>,
+    color: string,
+    backgroundColor: string,
+    tone?: ToneName
+  ) => (
+    <IconBadge
+      icon={icon}
+      color={color}
+      backgroundColor={backgroundColor}
+      size={theme.size['10']}
+      iconSize={theme.iconSize.xl}
+      radius={theme.borderRadius.sm}
+      tone={tone}
+    />
+  );
+
   const bugReportItems = [
     {
       key: 'bug-report',
       label: t('settings.advancedSettings.anonymousBugReport'),
       subtitle: t('settings.advancedSettings.anonymousBugReportSubtitle'),
-      icon: (
-        <View
-          style={{
-            width: theme.size['10'],
-            height: theme.size['10'],
-            borderRadius: theme.borderRadius.sm,
-            backgroundColor: theme.colors.tint.purple20,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Bug size={theme.iconSize.xl} color={theme.colors.status.purple} />
-        </View>
-      ),
+      icon: badge(Bug, theme.colors.status.purple, theme.colors.tint.purple20, 'lilac'),
       value: debouncedAnonymousBugReport,
       onValueChange: handleChange.bind(null, 'anonymousBugReport'),
     },
@@ -93,20 +101,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
       key: 'daily-mood-prompt',
       label: t('settings.advancedSettings.dailyMoodPrompt'),
       subtitle: t('settings.advancedSettings.dailyMoodPromptSubtitle'),
-      icon: (
-        <View
-          style={{
-            width: theme.size['10'],
-            height: theme.size['10'],
-            borderRadius: theme.borderRadius.sm,
-            backgroundColor: theme.colors.tint.primary20,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Activity size={theme.iconSize.xl} color={theme.colors.accent.primary} />
-        </View>
-      ),
+      icon: badge(Activity, theme.colors.accent.primary, theme.colors.tint.primary20),
       value: debouncedShowDailyMoodPrompt,
       onValueChange: handleChange.bind(null, 'showDailyMoodPrompt'),
     },
@@ -114,20 +109,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
       key: 'daily-water-prompt',
       label: t('settings.advancedSettings.dailyWaterPrompt'),
       subtitle: t('settings.advancedSettings.dailyWaterPromptSubtitle'),
-      icon: (
-        <View
-          style={{
-            width: theme.size['10'],
-            height: theme.size['10'],
-            borderRadius: theme.borderRadius.sm,
-            backgroundColor: theme.colors.tint.info10,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Droplets size={theme.iconSize.xl} color={theme.colors.status.info} />
-        </View>
-      ),
+      icon: badge(Droplets, theme.colors.status.info, theme.colors.tint.info10, 'cyan'),
       value: debouncedShowDailyWaterPrompt,
       onValueChange: handleChange.bind(null, 'showDailyWaterPrompt'),
     },
@@ -135,20 +117,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
       key: 'daily-supplement-prompt',
       label: t('settings.advancedSettings.dailySupplementPrompt'),
       subtitle: t('settings.advancedSettings.dailySupplementPromptSubtitle'),
-      icon: (
-        <View
-          style={{
-            width: theme.size['10'],
-            height: theme.size['10'],
-            borderRadius: theme.borderRadius.sm,
-            backgroundColor: theme.colors.tint.primary20,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Pill size={theme.iconSize.xl} color={theme.colors.accent.primary} />
-        </View>
-      ),
+      icon: badge(Pill, theme.colors.accent.primary, theme.colors.tint.primary20),
       value: debouncedShowDailySupplementPrompt,
       onValueChange: handleChange.bind(null, 'showDailySupplementPrompt'),
     },
@@ -159,20 +128,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
       key: 'always-allow-food-editing',
       label: t('settings.advancedSettings.alwaysAllowFoodEditing'),
       subtitle: t('settings.advancedSettings.alwaysAllowFoodEditingSubtitle'),
-      icon: (
-        <View
-          style={{
-            width: theme.size['10'],
-            height: theme.size['10'],
-            borderRadius: theme.borderRadius.sm,
-            backgroundColor: theme.colors.tint.amber20,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <AlignLeft size={theme.iconSize.xl} color={theme.colors.status.amber} />
-        </View>
-      ),
+      icon: badge(AlignLeft, theme.colors.status.amber, theme.colors.tint.amber20, 'yellow'),
       value: debouncedAlwaysAllowFoodEditing,
       onValueChange: handleChange.bind(null, 'alwaysAllowFoodEditing'),
     },
@@ -180,41 +136,23 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
       key: 'show-weight-prediction',
       label: t('settings.advancedSettings.showWeightPrediction'),
       subtitle: t('settings.advancedSettings.showWeightPredictionSubtitle'),
-      icon: (
-        <View
-          style={{
-            width: theme.size['10'],
-            height: theme.size['10'],
-            borderRadius: theme.borderRadius.sm,
-            backgroundColor: theme.colors.tint.info10,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <BrainCircuit size={theme.iconSize.xl} color={theme.colors.status.info} />
-        </View>
-      ),
+      icon: badge(BrainCircuit, theme.colors.status.info, theme.colors.tint.info10, 'cyan'),
       value: debouncedShowWeightPrediction,
       onValueChange: handleChange.bind(null, 'showWeightPrediction'),
+    },
+    {
+      key: 'show-diet-balance',
+      label: t('settings.advancedSettings.showDietBalance'),
+      subtitle: t('settings.advancedSettings.showDietBalanceSubtitle'),
+      icon: badge(Leaf, theme.colors.accent.primary, theme.colors.tint.primary20),
+      value: debouncedShowDietBalance,
+      onValueChange: handleChange.bind(null, 'showDietBalance'),
     },
     {
       key: 'intuitive-eating-mode',
       label: t('settings.advancedSettings.intuitiveEatingMode'),
       subtitle: t('settings.advancedSettings.intuitiveEatingModeSubtitle'),
-      icon: (
-        <View
-          style={{
-            width: theme.size['10'],
-            height: theme.size['10'],
-            borderRadius: theme.borderRadius.sm,
-            backgroundColor: theme.colors.tint.primary20,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Coffee size={theme.iconSize.xl} color={theme.colors.accent.primary} />
-        </View>
-      ),
+      icon: badge(Coffee, theme.colors.accent.primary, theme.colors.tint.primary20),
       value: debouncedIntuitiveEatingMode,
       onValueChange: handleChange.bind(null, 'intuitiveEatingMode'),
     },
@@ -225,22 +163,10 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
       key: 'chart-tooltip-left',
       label: t('settings.advancedSettings.chartTooltipLeft'),
       subtitle: t('settings.advancedSettings.chartTooltipLeftSubtitle'),
-      icon: (
-        <View
-          style={{
-            width: theme.size['10'],
-            height: theme.size['10'],
-            borderRadius: theme.borderRadius.sm,
-            backgroundColor: theme.colors.tint.primary20,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <AlignHorizontalJustifyStart
-            size={theme.iconSize.xl}
-            color={theme.colors.accent.primary}
-          />
-        </View>
+      icon: badge(
+        AlignHorizontalJustifyStart,
+        theme.colors.accent.primary,
+        theme.colors.tint.primary20
       ),
       value: debouncedChartTooltipPosition === 'left',
       onValueChange: (v: boolean) => handleChange('chartTooltipPosition', v ? 'left' : 'right'),
@@ -265,20 +191,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
       key: 'all-in-one-camera',
       label: t('settings.advancedSettings.allInOneCamera'),
       subtitle: t('settings.advancedSettings.allInOneCameraSubtitle'),
-      icon: (
-        <View
-          style={{
-            width: theme.size['10'],
-            height: theme.size['10'],
-            borderRadius: theme.borderRadius.sm,
-            backgroundColor: theme.colors.tint.primary20,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <ScanLine size={theme.iconSize.xl} color={theme.colors.accent.primary} />
-        </View>
-      ),
+      icon: badge(ScanLine, theme.colors.accent.primary, theme.colors.tint.primary20),
       value: debouncedAllInOneCamera,
       onValueChange: handleChange.bind(null, 'allInOneCamera'),
     },
@@ -286,20 +199,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
       key: 'show-food-weight-units',
       label: t('settings.advancedSettings.showFoodWeightUnits'),
       subtitle: t('settings.advancedSettings.showFoodWeightUnitsSubtitle'),
-      icon: (
-        <View
-          style={{
-            width: theme.size['10'],
-            height: theme.size['10'],
-            borderRadius: theme.borderRadius.sm,
-            backgroundColor: theme.colors.tint.primary20,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Scale size={theme.iconSize.xl} color={theme.colors.accent.primary} />
-        </View>
-      ),
+      icon: badge(Scale, theme.colors.accent.primary, theme.colors.tint.primary20),
       value: debouncedShowFoodWeightUnits,
       onValueChange: handleChange.bind(null, 'showFoodWeightUnits'),
     },
@@ -307,19 +207,11 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
       key: 'disable-minimum-calories',
       label: t('settings.advancedSettings.disableMinimumCalories'),
       subtitle: t('settings.advancedSettings.disableMinimumCaloriesSubtitle'),
-      icon: (
-        <View
-          style={{
-            width: theme.size['10'],
-            height: theme.size['10'],
-            borderRadius: theme.borderRadius.sm,
-            backgroundColor: theme.colors.tint.warning10,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <AlertTriangle size={theme.iconSize.xl} color={theme.colors.status.warning} />
-        </View>
+      icon: badge(
+        AlertTriangle,
+        theme.colors.status.warning,
+        theme.colors.tint.warning10,
+        'orange'
       ),
       value: debouncedDisableMinimumCalories,
       onValueChange: handleDisableMinimumCaloriesToggle,
@@ -328,20 +220,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
       key: 'use-bf-for-calculations',
       label: t('settings.advancedSettings.useBfForCalculations'),
       subtitle: t('settings.advancedSettings.useBfForCalculationsSubtitle'),
-      icon: (
-        <View
-          style={{
-            width: theme.size['10'],
-            height: theme.size['10'],
-            borderRadius: theme.borderRadius.sm,
-            backgroundColor: theme.colors.tint.primary20,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Activity size={theme.iconSize.xl} color={theme.colors.accent.primary} />
-        </View>
-      ),
+      icon: badge(Activity, theme.colors.accent.primary, theme.colors.tint.primary20),
       value: debouncedUseBfForCalculations,
       onValueChange: handleChange.bind(null, 'useBfForCalculations'),
     },
@@ -349,20 +228,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
       key: 'include-fiber-in-carbs',
       label: t('settings.advancedSettings.includeFiberInCarbs'),
       subtitle: t('settings.advancedSettings.includeFiberInCarbsSubtitle'),
-      icon: (
-        <View
-          style={{
-            width: theme.size['10'],
-            height: theme.size['10'],
-            borderRadius: theme.borderRadius.sm,
-            backgroundColor: theme.colors.tint.amber20,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Wheat size={theme.iconSize.xl} color={theme.colors.status.amber} />
-        </View>
-      ),
+      icon: badge(Wheat, theme.colors.status.amber, theme.colors.tint.amber20, 'yellow'),
       value: debouncedIncludeFiberInCarbs,
       onValueChange: handleChange.bind(null, 'includeFiberInCarbs'),
     },
@@ -370,20 +236,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
       key: 'enable-fasted-day',
       label: t('settings.advancedSettings.enableFastedDay'),
       subtitle: t('settings.advancedSettings.enableFastedDaySubtitle'),
-      icon: (
-        <View
-          style={{
-            width: theme.size['10'],
-            height: theme.size['10'],
-            borderRadius: theme.borderRadius.sm,
-            backgroundColor: theme.colors.tint.primary20,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Coffee size={theme.iconSize.xl} color={theme.colors.accent.primary} />
-        </View>
-      ),
+      icon: badge(Coffee, theme.colors.accent.primary, theme.colors.tint.primary20),
       value: debouncedEnableFastedDay,
       onValueChange: handleChange.bind(null, 'enableFastedDay'),
     },
@@ -430,20 +283,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
                 key: 'progression-mode-weight-first',
                 label: t('settings.advancedSettings.progressionModeWeightFirst'),
                 subtitle: t('settings.advancedSettings.progressionModeWeightFirstSubtitle'),
-                icon: (
-                  <View
-                    style={{
-                      width: theme.size['10'],
-                      height: theme.size['10'],
-                      borderRadius: theme.borderRadius.sm,
-                      backgroundColor: theme.colors.tint.primary20,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    <Dumbbell size={theme.iconSize.xl} color={theme.colors.accent.primary} />
-                  </View>
-                ),
+                icon: badge(Dumbbell, theme.colors.accent.primary, theme.colors.tint.primary20),
                 value: debouncedProgressionMode === 'weight_first',
                 onValueChange: (v: boolean) =>
                   handleChange('progressionMode', v ? 'weight_first' : 'reps_first'),

@@ -2,7 +2,7 @@ import {
   mealEstimateReview,
   mealEstimateReviewFromIngredients,
 } from '@/components/camera/mealEstimateReview';
-import type { TrackMealIngredient, TrackMealResponse } from '@/utils/coachAI';
+import type { TrackMealIngredient, TrackMealResponse } from '@/utils/coachNutritionTypes';
 
 const FALLBACK = 'Breakfast';
 

@@ -17,6 +17,10 @@ sources:
   - components/profile/FinishSetupCard.tsx
   - components/BodyMeasureInput.tsx
   - hooks/useWeightPrediction.ts
+  - components/progress/WeightOutlookInfo.tsx
+  - hooks/useWeightOutlook.ts
+  - services/weightOutlook.ts
+  - utils/weightOutlook.ts
   - components/modals/EditPersonalInfoModal.tsx
   - components/modals/EditFitnessDetailsModal.tsx
   - components/EditPersonalInfoBody.tsx
@@ -47,12 +51,13 @@ runtime: []
 
 ## Overview
 
-The Profile tab shows who the person is in the app and their current body figures. It has the name, the goal and the avatar at the top, a "Current stats" grid (weight, height, body fat, BMI, and age and gender when known), an optional weight prediction card, and a Management list that opens the editors for personal info and fitness details. The Weight card also opens a new weigh-in ("Log weight"); the other stat cards only show the latest values.
+The Profile tab shows who the person is in the app and their current body figures. It has the name, the goal and the avatar at the top, a compact "Current stats" grid (weight, height, body fat, BMI, and age and gender when known), an optional weight prediction card, and a Management list that opens the editors for personal info and fitness details. The Weight card also opens a new weigh-in (its "+"); the other stat cards only show the latest values.
 
 ## Availability
 
 - Platforms: Android, iOS and web; `app/app/(tabs)/profile.tsx` has no `.web.tsx` sibling and no `Platform.OS` branch.
 - Health sync is native only: the screen runs a background sync on mount and shows "Syncing with HealthKit..." while it runs (`profile.syncing.healthKit`).
+- When there is a sudden-change note (see [progress-analytics](progress-analytics.md)) and the progress scope is not locked, an info button next to "Current stats" opens it in a sheet titled "Weight trend". The goal-weight forecast is not shown here.
 - The weight prediction card appears only when `show_weight_prediction` is on and a prediction exists.
 - The rest game highscore card is rendered on this screen (`components/profile/RestGameHighscoreCard.tsx`).
 - The "Update with AI" management row is always listed; it opens the AI setup route for the profile.
@@ -62,8 +67,8 @@ The Profile tab shows who the person is in the app and their current body figure
 ## Sub-features
 
 - `header-and-avatar`: the name (or "Loading..."), the goal line ("Goal:" with the goal label), and the avatar with an edit control (accessibility label "Edit profile").
-- `current-stats`: six stat cards, each titled by `profile.stats.*`: Weight, Height, Body fat, BMI, Age, Gender. BMI shows a status word (for example "Normal weight").
-- `log-weight`: the Weight card shows "Log weight" and opens the add-entry sheet on Weight, prefilled with the latest weigh-in.
+- `current-stats`: up to six stat cards, each titled by `profile.stats.*`: Weight, Height, Body fat, BMI, Age, Gender, three to a row (two with two or four cards, or on a narrow screen at large text). A card drops its corner icon when its title needs the room.
+- `log-weight`: the Weight card shows a "+" (its accessibility label ends with "Log weight") and opens the add-entry sheet on Weight, prefilled with the latest weigh-in.
 - `history`: "History" button opens the body metrics history sheet ([body-metrics](body-metrics.md)).
 - `weight-prediction`: card titled "Weight prediction" with the predicted weight and its unit.
 - `edit-personal-info`: "Edit personal info" (name, email, birthday, gender, handedness, avatar, colour, cycle tracking question). Colour choices have localized accessibility labels and expose which choice is selected.
@@ -78,7 +83,7 @@ The Profile tab shows who the person is in the app and their current body figure
 - Edit icon on the avatar card (accessibility label "Edit profile") → "Edit personal info" sheet.
 - Management rows: "Edit personal info" → personal sheet; "Edit fitness details" → fitness sheet; "Update with AI" → AI setup; "App preferences" → Settings.
 - History button next to "Current stats" → body metrics history.
-- Weight card ("Log weight") → add-entry sheet. The card is shown once there is a weight.
+- Weight card (the "+", labelled "Log weight") → add-entry sheet. The card is shown once there is a weight.
 - Leave a sheet with its close control; leave the tab with the bottom bar.
 
 ## User journeys

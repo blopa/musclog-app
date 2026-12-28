@@ -101,7 +101,7 @@ Everything Musclog knows is stored on the phone. This feature is where a person 
 - Export encryption: a passphrase is optional by default. The setting "Require export encryption" makes it mandatory (`settings.advancedSettings.requireExportEncryption`). "Include deleted records" adds soft-deleted rows to an export. Export confirmation warns that local photos are not included in the backup.
 - No subscription or AI provider is needed.
 - Sensitive values (weight, body fat, nutrition logs and cycle data) are stored encrypted in the database. A backup carries them encrypted; the person sees no difference in the screens.
-- Excluded from backups: the keys in `ASYNC_STORAGE_EXCLUDED_KEYS` (`constants/exportImport.ts`), including encryption keys, the AI API keys and device-local download states. Those are not in the file and must be set again after a restore.
+- Excluded from backups: the keys in `ASYNC_STORAGE_EXCLUDED_KEYS` (`constants/exportImport.ts`), including encryption keys and device-local download states, and the settings in `SETTINGS_EXCLUDED_TYPES`, including every AI API key and the local server's custom headers. Those are not in the file and must be set again after a restore.
 - App lock: when any area lock is active, exporting a backup, opening "Manage local backups" or opening "Optical transfer" asks to unlock first; unlocking Advanced data management checks for any enrolled device credential (biometrics or PIN/passcode) before prompting.
 
 ## Sub-features

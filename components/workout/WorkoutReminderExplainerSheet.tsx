@@ -7,6 +7,7 @@ import { Text, View } from 'react-native';
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { NotificationsSettingsModal } from '@/components/modals/NotificationsSettingsModal';
 import { Button } from '@/components/theme/Button';
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { database } from '@/database';
 import type WorkoutTemplate from '@/database/models/WorkoutTemplate';
 import { SettingsService } from '@/database/services/SettingsService';
@@ -144,7 +145,7 @@ export function WorkoutReminderExplainerSheet({
               disabled={busy}
               onPress={() =>
                 void apply(
-                  () => SettingsService.setNotificationsWorkoutReminders(false),
+                  () => SettingsService.set(SETTINGS.notificationsWorkoutReminders, false),
                   t('workoutReminder.why.turnedOff')
                 )
               }

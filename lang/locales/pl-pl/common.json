@@ -242,6 +242,19 @@
       "cloudAi": "Musclog Iron i darmowa opcja AI są dla osób w wieku {{age}} lat i więcej."
     },
     "healthDisclaimer": "Cele kaloryczne, wagi i plany są szacunkami, a nie poradą medyczną. Jeśli jesteś w ciąży lub karmisz piersią, masz lub miałeś/miałaś zaburzenie odżywiania, kontuzję lub schorzenie, porozmawiaj z lekarzem lub innym specjalistą, zanim zaczniesz się do nich stosować.",
+    "sources": {
+      "title": "Źródła",
+      "subtitle": "Badania stojące za szacunkami Musclog.",
+      "link": "Zobacz źródła",
+      "topics": {
+        "energy": "Spalone kalorie i cele kaloryczne",
+        "weightChange": "Tempo zmiany masy ciała",
+        "macros": "Białko, tłuszcz, węglowodany i błonnik",
+        "bodyComposition": "BMI i wskaźnik masy beztłuszczowej",
+        "oneRepMax": "Szacunki 1RM",
+        "dailyBurn": "Zużycie energii w ciągu dnia"
+      }
+    },
     "joinBullet": "{{first}} • {{second}}",
     "joinDot": "{{first}} · {{second}}",
     "macroSummaryRich": "<protein>{{protein}}</protein><separator> · </separator><carbs>{{carbs}}</carbs><separator> · </separator><fat>{{fat}}</fat>",

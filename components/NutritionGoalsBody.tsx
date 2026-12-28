@@ -18,6 +18,7 @@ import type { TextInputInstance } from 'react-native';
 import { Text, useWindowDimensions, View } from 'react-native';
 
 import { chartSkinStyle } from '@/components/charts/chartConstants';
+import { CalculationSourcesLink } from '@/components/health/CalculationSourcesLink';
 import { SkinBox } from '@/components/skin/SkinBox';
 import {
   CALORIES_FOR_CARBS,
@@ -1290,6 +1291,7 @@ export function NutritionGoalsBody({
             ))
           : null}
         <HealthDisclaimer />
+        <CalculationSourcesLink />
       </View>
 
       {showSaveButton ? (

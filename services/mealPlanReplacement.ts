@@ -5,10 +5,7 @@ import type {
   ResolvedMealPlanIngredient,
 } from '@/services/mealPlanIngredientResolution';
 import type { SearchResultProduct } from '@/types/openFoodFacts';
-import {
-  parseProductNutritionPer100g,
-  reviewedMicrosFromNutrition,
-} from '@/utils/externalFoodProduct';
+import { parseProductNutritionPer100g } from '@/utils/externalFoodProduct';
 import { resolveRoundedPer100gCaloriesForDisplay } from '@/utils/inferCaloriesFromMacros';
 import {
   isPlausibleMealPlanNutrition,
@@ -108,7 +105,7 @@ function fromProduct(
     grams: current.grams,
     nutritionPer100g,
     providerName: name,
-    microsPer100g: reviewedMicrosFromNutrition(product),
+    microsPer100g: product.micros,
   };
   return {
     ok: true,

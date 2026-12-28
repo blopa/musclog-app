@@ -1,15 +1,11 @@
 import { useCallback, useMemo, useState } from 'react';
 
 import type Food from '@/database/models/Food';
-import type Meal from '@/database/models/Meal';
 import type { MealType } from '@/database/models/NutritionLog';
-import { useKeyedState } from '@/hooks/useKeyedState';
-import { useGuardedPick } from '@/hooks/usePickedFoodReplacement';
+import { useGuardedPick } from '@/hooks/useGuardedPick';
 import { type StoredFoodSummary, useStoredFoods } from '@/hooks/useStoredFoods';
-import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
-import { ingredientFromPickedFood } from '@/services/pickedFoodIngredient';
-import { savedRow } from '@/services/savedItemMatch';
-import type { TrackMealIngredient } from '@/utils/coachAI';
+import { type MealPick, pickedRow } from '@/services/pickedRow';
+import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
 import { type FoodAmountValue, sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
 import type { IngredientDraft } from '@/utils/ingredientDraft';
 import {
@@ -22,6 +18,7 @@ import {
   withRowSet,
   withRowsReplaced,
 } from '@/utils/mealReviewDishes';
+import { nutritionRules } from '@/utils/rules/nutrition';
 import { isPickedLink, type ReviewOrigin, trackedFromDraft } from '@/utils/trackedIngredientDraft';
 
 export type MealReviewFoodSource = 'savedMeal' | 'yours' | 'savedEstimate' | 'estimate';
@@ -44,8 +41,6 @@ export type MealReviewItem = {
   record?: Food;
 };
 
-type MealReviewPick = { food: UnifiedFoodResult } | { meal: Meal };
-
 function sourceOf(
   food: TrackMealIngredient,
   stored: StoredFoodSummary | undefined
@@ -66,7 +61,6 @@ function sourceOf(
 }
 
 const NO_FOODS: TrackMealIngredient[] = [];
-const MAX_SINGLE_FOOD_GRAMS = 9999;
 
 const withoutAmount = (food: TrackMealIngredient): TrackMealIngredient => ({
   ...food,
@@ -81,6 +75,7 @@ const withoutAmount = (food: TrackMealIngredient): TrackMealIngredient => ({
 type MealRowTarget = {
   position: number;
   row: TrackMealIngredient;
+  grams: number;
   name: string;
   source: MealReviewFoodSource | null;
   query: string;
@@ -108,32 +103,22 @@ export function useMealReviewFoods({
 }: MealReviewFoodsOptions) {
   const runPick = useGuardedPick();
   const stored = edit.ingredients ?? ingredients ?? NO_FOODS;
-  const foods = useMemo(() => {
-    if (edit.portionGrams === undefined) {
-      return stored;
-    }
-
-    return edit.portionGrams > 0
-      ? withMealGrams(stored, edit.portionGrams)
-      : stored.map(withoutAmount);
-  }, [stored, edit.portionGrams]);
+  const isCleared = edit.portionGrams === 0;
+  const rows = useMemo(
+    () => (edit.portionGrams === undefined ? stored : withMealGrams(stored, edit.portionGrams)),
+    [stored, edit.portionGrams]
+  );
+  const foods = useMemo(() => (isCleared ? rows.map(withoutAmount) : rows), [rows, isCleared]);
   const changedRows = useMemo(() => new Set(edit.changedRows), [edit.changedRows]);
   const dishes = useMemo(() => groupDishes(foods), [foods]);
   const [changing, setChanging] = useState<number[] | null>(null);
   const [editing, setEditing] = useState<MealRowTarget | null>(null);
   const [isReplacing, setIsReplacing] = useState(false);
-  // Preserves macro density if a single food is cleared to 0 g and then given a positive weight again.
-  const [lastPositiveSingle, setLastPositiveSingle] = useKeyedState<TrackMealIngredient | null>(
-    () => null,
-    [ingredients]
-  );
   const storedFood = useStoredFoods(foods);
   const commit = useCallback(
-    (patch: { ingredients: TrackMealIngredient[]; changedRows?: number[] }) => {
-      setLastPositiveSingle(null);
-      onEdit({ ...patch, portionGrams: undefined });
-    },
-    [onEdit, setLastPositiveSingle]
+    (patch: { ingredients: TrackMealIngredient[]; changedRows?: number[] }) =>
+      onEdit({ ...patch, portionGrams: undefined }),
+    [onEdit]
   );
 
   const items = useMemo<MealReviewItem[]>(
@@ -158,57 +143,38 @@ export function useMealReviewFoods({
   const cancelChange = useCallback(() => setChanging(null), [setChanging]);
 
   const replace = useCallback(
-    async (pick: MealReviewPick) => {
+    async (pick: MealPick) => {
       const positions = changing;
       setChanging(null);
       if (positions === null) {
         return;
       }
 
-      const { grams, keepsGrams, tag, base } = planReplacement(foods, positions);
+      const plan = planReplacement(rows, positions);
 
       setIsReplacing(true);
       try {
-        const replacement = await runPick('useMealReviewFoods.replace', async () => {
-          if ('meal' in pick) {
-            const row = await savedRow(
-              { kind: 'meal', id: pick.meal.id },
-              keepsGrams ? grams : undefined,
-              tag
-            );
+        const picked = await runPick('useMealReviewFoods.replace', () => pickedRow(pick, plan));
 
-            return row ? { ok: true, value: row } : { ok: false, reason: 'mealUnusable' };
+        if (picked) {
+          const replaced = withRowsReplaced(rows, changedRows, positions, picked.row);
+          if (isCleared) {
+            onEdit(replaced);
+          } else {
+            commit(replaced);
           }
-
-          const result = await ingredientFromPickedFood({ ...base, item: tag }, pick.food);
-          if (!result.ok) {
-            return result;
-          }
-
-          let ingredient = result.ingredient;
-          const { foodId } = ingredient;
-          if (!keepsGrams && foodId) {
-            ingredient =
-              (await savedRow({ kind: 'food', id: foodId }, undefined, tag)) ?? ingredient;
-          }
-
-          return { ok: true, value: ingredient };
-        });
-
-        if (replacement) {
-          commit(withRowsReplaced(foods, changedRows, positions, replacement));
         }
       } finally {
         setIsReplacing(false);
       }
     },
-    [changing, setChanging, foods, changedRows, commit, runPick]
+    [changing, setChanging, rows, changedRows, isCleared, onEdit, commit, runPick]
   );
 
   const setGrams = useCallback(
     (positions: number[], grams: number) =>
-      commit({ ingredients: withDishGrams(foods, positions, grams) }),
-    [foods, commit]
+      commit({ ingredients: withDishGrams(rows, positions, grams) }),
+    [rows, commit]
   );
 
   const setSingleFoodAmount = useCallback(
@@ -218,48 +184,40 @@ export function useMealReviewFoods({
       }
 
       const rawAmount = Number.isFinite(next.amount) ? next.amount : 0;
-      const targetGrams = Math.min(MAX_SINGLE_FOOD_GRAMS, Math.max(0, rawAmount));
+      const targetGrams = Math.min(
+        nutritionRules.mealReview.maxPortionGrams,
+        Math.max(0, rawAmount)
+      );
       const { amount: _amount, ...typed } = next;
       const typedVolume = next.enteredUnit === undefined ? undefined : typed;
 
       if (targetGrams === 0) {
-        if (foods[0].grams > 0) {
-          setLastPositiveSingle(foods[0]);
-        }
-
-        onEdit({
-          ingredients: [{ ...withoutAmount(foods[0]), volume: typedVolume }],
-          portionGrams: undefined,
-        });
+        onEdit({ ingredients: [{ ...rows[0], volume: typedVolume }], portionGrams: 0 });
 
         return;
       }
 
-      const base = foods[0].grams > 0 ? foods[0] : (lastPositiveSingle ?? foods[0]);
-      const scaled = withDishGrams([base], [0], targetGrams);
-      setLastPositiveSingle(null);
-      onEdit({
-        ingredients: [{ ...scaled[0], volume: sanitizeVolumeEntry(next) }],
-        portionGrams: undefined,
-      });
+      const [scaled] = withDishGrams(rows, [0], targetGrams);
+      commit({ ingredients: [{ ...scaled, volume: sanitizeVolumeEntry(next) }] });
     },
-    [foods, lastPositiveSingle, onEdit, setLastPositiveSingle]
+    [foods.length, rows, onEdit, commit]
   );
 
   const startEdit = useCallback(
     (position: number) => {
       const { name, source } = items[position];
-      const dish = wholeDishAt(foods, [position]);
+      const dish = wholeDishAt(rows, [position]);
       setEditing({
         position,
-        row: foods[position],
+        row: rows[position],
+        grams: foods[position].grams,
         name,
         source,
-        query: dish?.tag?.name ?? foods[position].name,
+        query: dish?.tag?.name ?? rows[position].name,
         canReplaceWithMeal: dish !== undefined,
       });
     },
-    [foods, items, setEditing]
+    [rows, foods, items, setEditing]
   );
 
   const cancelEdit = useCallback(() => setEditing(null), [setEditing]);
@@ -276,7 +234,7 @@ export function useMealReviewFoods({
       setEditing(null);
       commit(
         withRowSet(
-          foods,
+          rows,
           changedRows,
           editing.position,
           trackedFromDraft(draft, editing.row),
@@ -284,7 +242,7 @@ export function useMealReviewFoods({
         )
       );
     },
-    [changedRows, commit, editing, foods, setEditing]
+    [changedRows, commit, editing, rows, setEditing]
   );
 
   const removeEdited = useCallback(() => {
@@ -293,8 +251,8 @@ export function useMealReviewFoods({
     }
 
     setEditing(null);
-    commit(withRowRemoved(foods, changedRows, editing.position));
-  }, [changedRows, commit, editing, foods, setEditing]);
+    commit(withRowRemoved(rows, changedRows, editing.position));
+  }, [changedRows, commit, editing, rows, setEditing]);
 
   const editor: MealRowEditorState | undefined = editing
     ? {

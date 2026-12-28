@@ -221,6 +221,8 @@
       "showFoodWeightUnitsSubtitle": "Choose grams or ounces when logging food.",
       "showWeightPrediction": "Show weight prediction",
       "showWeightPredictionSubtitle": "Show a predicted weight card on the profile screen when no weight has been logged for 4 days",
+      "showDietBalance": "Show diet balance",
+      "showDietBalanceSubtitle": "Show a 7-day nutrient balance summary on the Progress screen",
       "intuitiveEatingMode": "Intuitive tracking mode",
       "intuitiveEatingModeSubtitle": "Hide tracked amounts in the daily summary card, showing ?? instead of exact values",
       "nutrition": "Nutrition",
@@ -377,6 +379,18 @@
       "localLlmApiKey": "Local LLM API key (optional)",
       "localLlmApiKeyHelper": "Most local LLMs don't require an API key, but you can set one if needed.",
       "localLlmHelp": "Need help? Check the official guide",
+      "customHeaders": {
+        "title": "Custom headers (optional)",
+        "helper": "Sent with every request to your server, for example to get past a proxy's login. They are stored encrypted and left out of backups.",
+        "add": "Add header",
+        "name": "Header name",
+        "value": "Value",
+        "remove": "Remove header",
+        "errorName": "A header name can't be empty or have spaces, colons or similar symbols.",
+        "errorReserved": "The app sets that header itself, so it can't be changed.",
+        "errorRepeated": "Each header name can only be used once.",
+        "errorValue": "A header value can't be empty and can only use plain Latin characters."
+      },
       "geminiModel": "Gemini model",
       "openAiModel": "OpenAI model",
       "selectModel": "Select a model",
@@ -549,6 +563,10 @@
         "toggle": "Try the next one if it fails",
         "toggleSubtitle": "If the first provider cannot answer (no connection, a timeout, a spent allowance), the same request is sent to the next one on the list. Your text, and any photos, then go to that provider instead. Only providers you have switched on are used, and plans are never handed to AI on this phone.",
         "used": "{{from}} did not answer, so {{to}} did."
+      },
+      "modelList": {
+        "toggle": "Update the AI model list automatically",
+        "toggleSubtitle": "Checks musclog.app about once a day for new Gemini, OpenAI and Claude models while you use your own key. No personal data is sent."
       }
     },
     "visualSettings": {
@@ -778,7 +796,6 @@
     },
     "theme": {
       "sectionTitle": "Appearance",
-      "sectionSubtitle": "Choose how Musclog looks. System follows your device setting.",
       "popupTitle": "Appearance",
       "popupSubtitle": "Select a theme",
       "picker": {

@@ -24,8 +24,6 @@ jest.mock('@/database/services/SettingsService', () => ({
     updateComebackState: jest.fn(),
     getProgressionMode: async () => 'weight_first',
     getThemePreference: async () => 'kinetic-depth',
-    getIntuitiveEatingMode: async () => false,
-    getEnableFastedDay: jest.fn(async () => false),
   },
 }));
 jest.mock('@/database/services/ExerciseUserSettingsService', () => ({

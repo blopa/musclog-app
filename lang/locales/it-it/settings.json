@@ -221,6 +221,8 @@
       "showFoodWeightUnitsSubtitle": "Scegli grammi o once quando registri gli alimenti.",
       "showWeightPrediction": "Mostra previsione del peso",
       "showWeightPredictionSubtitle": "Mostra nel profilo una scheda con il peso previsto quando non registri un peso da 4 giorni",
+      "showDietBalance": "Mostra Equilibrio alimentare",
+      "showDietBalanceSubtitle": "Mostra nella schermata Progressi un riepilogo di 7 giorni dell'equilibrio dei nutrienti",
       "intuitiveEatingMode": "Modalità di monitoraggio intuitivo",
       "intuitiveEatingModeSubtitle": "Nasconde le quantità registrate nella scheda del riepilogo giornaliero, mostrando ?? al posto dei valori esatti",
       "nutrition": "Alimentazione",
@@ -377,6 +379,18 @@
       "localLlmApiKey": "Chiave API dell'LLM locale (facoltativa)",
       "localLlmApiKeyHelper": "La maggior parte degli LLM locali non richiede una chiave API, ma puoi impostarne una se serve.",
       "localLlmHelp": "Serve aiuto? Consulta la guida ufficiale",
+      "customHeaders": {
+        "title": "Intestazioni personalizzate (facoltativo)",
+        "helper": "Vengono inviate con ogni richiesta al tuo server, per esempio per superare il login di un proxy. Sono salvate cifrate e non vengono incluse nei backup.",
+        "add": "Aggiungi intestazione",
+        "name": "Nome intestazione",
+        "value": "Valore",
+        "remove": "Rimuovi intestazione",
+        "errorName": "Il nome di un'intestazione non può essere vuoto né contenere spazi, due punti o altri simboli come questi.",
+        "errorReserved": "Quell'intestazione è impostata dall'app stessa, quindi non può essere modificata.",
+        "errorRepeated": "Ogni nome di intestazione può essere usato una sola volta.",
+        "errorValue": "Il valore di un'intestazione non può essere vuoto e può usare solo caratteri latini semplici."
+      },
       "geminiModel": "Modello Gemini",
       "openAiModel": "Modello OpenAI",
       "selectModel": "Scegli un modello",
@@ -549,6 +563,10 @@
         "toggle": "Prova il successivo se fallisce",
         "toggleSubtitle": "Se il primo fornitore non riesce a rispondere (nessuna connessione, timeout, crediti esauriti), la stessa richiesta viene inviata al successivo della lista. Il tuo testo e le eventuali foto vanno quindi a quel fornitore. Vengono usati solo i fornitori che hai attivato, e i piani non vengono mai passati all'AI sul dispositivo.",
         "used": "{{from}} non ha risposto, quindi ha risposto {{to}}."
+      },
+      "modelList": {
+        "toggle": "Aggiorna automaticamente l'elenco dei modelli AI",
+        "toggleSubtitle": "Controlla su musclog.app circa una volta al giorno se ci sono nuovi modelli Gemini, OpenAI e Claude mentre usi la tua chiave. Non vengono inviati dati personali."
       }
     },
     "aiBehavior": {
@@ -782,7 +800,6 @@
     },
     "theme": {
       "sectionTitle": "Aspetto",
-      "sectionSubtitle": "Scegli come appare Musclog. Sistema segue l'impostazione del dispositivo.",
       "popupTitle": "Aspetto",
       "popupSubtitle": "Seleziona un tema",
       "picker": {

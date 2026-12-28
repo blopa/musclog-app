@@ -4,18 +4,34 @@ import { File } from 'expo-file-system';
 import { handleError } from '@/utils/handleError';
 
 import { absoluteFileUri } from './absoluteFileUri';
-import type { CameraPlatedLayers } from './widgetSnapshot';
+import type { ShortcutPlatedLayers } from './widgetSnapshot';
 
-export type CameraArtwork = { imageUri: string; layers?: CameraPlatedLayers };
+export type ShortcutArtwork = { imageUri: string; layers?: ShortcutPlatedLayers };
 
-const PLATED_LAYERS: Record<keyof CameraPlatedLayers, [file: string, module: () => number]> = {
+type Layer = [file: string, module: () => number];
+type MarkLayers = Pick<ShortcutPlatedLayers, 'markShadow' | 'markEdge' | 'mark'>;
+type TileLayers = Omit<ShortcutPlatedLayers, keyof MarkLayers>;
+
+const TILE_LAYERS: Record<keyof TileLayers, Layer> = {
   plateEdge: ['plate-edge', () => require('../assets/camera-widget-layers/plate-edge.png')],
   plate: ['plate', () => require('../assets/camera-widget-layers/plate.png')],
   edge: ['edge', () => require('../assets/camera-widget-layers/edge.png')],
   face: ['face', () => require('../assets/camera-widget-layers/face.png')],
+};
+
+const CAMERA_MARK: Record<keyof MarkLayers, Layer> = {
   markShadow: ['mark-shadow', () => require('../assets/camera-widget-layers/mark-shadow.png')],
   markEdge: ['mark-edge', () => require('../assets/camera-widget-layers/mark-edge.png')],
   mark: ['mark', () => require('../assets/camera-widget-layers/mark.png')],
+};
+
+const FOOD_MARK: Record<keyof MarkLayers, Layer> = {
+  markShadow: [
+    'food-mark-shadow',
+    () => require('../assets/camera-widget-layers/food-mark-shadow.png'),
+  ],
+  markEdge: ['food-mark-edge', () => require('../assets/camera-widget-layers/food-mark-edge.png')],
+  mark: ['food-mark', () => require('../assets/camera-widget-layers/food-mark.png')],
 };
 
 /**
@@ -60,28 +76,51 @@ async function copyArtwork(directory: string, name: string, module: number): Pro
   return copied.exists ? copied.uri : '';
 }
 
-async function copyPlatedLayers(directory: string): Promise<CameraPlatedLayers | undefined> {
+async function copyLayers<Key extends string>(
+  directory: string,
+  layers: Record<Key, Layer>
+): Promise<Record<Key, string> | undefined> {
   const copied = await Promise.all(
-    Object.entries(PLATED_LAYERS).map(async ([layer, [file, module]]) => [
+    Object.entries<Layer>(layers).map(async ([layer, [file, module]]) => [
       layer,
       await copyArtwork(directory, `smart-camera-${file}.png`, module()),
     ])
   );
 
   return copied.every(([, uri]) => uri)
-    ? (Object.fromEntries(copied) as CameraPlatedLayers)
+    ? (Object.fromEntries(copied) as Record<Key, string>)
     : undefined;
 }
 
-export async function copyCameraArtwork(directory: string): Promise<CameraArtwork> {
-  const [imageUri, layers] = await Promise.all([
-    copyArtwork(directory, 'smart-camera.png', require('../assets/camera-widget.png')),
-    copyPlatedLayers(directory).catch((error: unknown) => {
-      handleError(error, 'cameraArtwork.copyPlatedLayers', { showSnackbar: false });
+function copyPlatedLayers<Key extends string>(directory: string, layers: Record<Key, Layer>) {
+  return copyLayers(directory, layers).catch((error: unknown) => {
+    handleError(error, 'cameraArtwork.copyPlatedLayers', { showSnackbar: false });
 
-      return undefined;
-    }),
+    return undefined;
+  });
+}
+
+function shortcutArtwork(
+  imageUri: string,
+  tile: TileLayers | undefined,
+  mark: MarkLayers | undefined
+): ShortcutArtwork {
+  return tile && mark ? { imageUri, layers: { ...tile, ...mark } } : { imageUri };
+}
+
+export async function copyShortcutArtwork(
+  directory: string
+): Promise<{ camera: ShortcutArtwork; logFood: ShortcutArtwork }> {
+  const [cameraUri, foodUri, tile, cameraMark, foodMark] = await Promise.all([
+    copyArtwork(directory, 'smart-camera.png', require('../assets/camera-widget.png')),
+    copyArtwork(directory, 'log-food.png', require('../assets/log-food-widget.png')),
+    copyPlatedLayers(directory, TILE_LAYERS),
+    copyPlatedLayers(directory, CAMERA_MARK),
+    copyPlatedLayers(directory, FOOD_MARK),
   ]);
 
-  return layers ? { imageUri, layers } : { imageUri };
+  return {
+    camera: shortcutArtwork(cameraUri, tile, cameraMark),
+    logFood: shortcutArtwork(foodUri, tile, foodMark),
+  };
 }

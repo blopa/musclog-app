@@ -19,6 +19,7 @@ type ProgressBarProps = {
   style?: StyleProp<ViewStyle>;
   testID?: string;
   animate?: boolean;
+  fillColor?: string;
 };
 
 function AnimatedFill({ percent, style }: { percent: number; style: ViewStyle }) {
@@ -38,12 +39,14 @@ export function ProgressBar({
   style,
   testID,
   animate = false,
+  fillColor,
 }: ProgressBarProps) {
   const theme = useTheme();
   const { skin } = theme;
   const clamped = Math.min(100, Math.max(0, percent));
 
   if (isPlated(skin)) {
+    const fill = fillColor ?? skin.tones.primary.fill;
     const height = size === 'sm' ? 10 : 16;
     const borderRadius = size === 'sm' ? 2 : theme.borderRadius.tag;
 
@@ -63,13 +66,13 @@ export function ProgressBar({
         ]}
       >
         {animate ? (
-          <AnimatedFill percent={clamped} style={{ backgroundColor: skin.tones.primary.fill }} />
+          <AnimatedFill percent={clamped} style={{ backgroundColor: fill }} />
         ) : (
           <View
             className="h-full"
             style={{
               width: `${clamped}%`,
-              backgroundColor: skin.tones.primary.fill,
+              backgroundColor: fill,
               borderRightWidth: clamped > 0 && clamped < 100 ? skin.outline.regular : 0,
               borderRightColor: skin.tones.dark.outline,
             }}
@@ -86,9 +89,15 @@ export function ProgressBar({
       style={style}
     >
       {animate ? (
-        <AnimatedFill percent={clamped} style={{ backgroundColor: theme.colors.accent.primary }} />
+        <AnimatedFill
+          percent={clamped}
+          style={{ backgroundColor: fillColor ?? theme.colors.accent.primary }}
+        />
       ) : (
-        <View className="h-full bg-accent-primary" style={{ width: `${clamped}%` }} />
+        <View
+          className="h-full bg-accent-primary"
+          style={{ width: `${clamped}%`, backgroundColor: fillColor }}
+        />
       )}
     </View>
   );

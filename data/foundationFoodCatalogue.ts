@@ -87,6 +87,17 @@ export function getEnglishFoundationFoodText(food: StoredFoodText): BundledText 
   return getFoundationFoodText(food, EN_US);
 }
 
+let usdaFoodIds: Set<string> | undefined;
+
+export function getEnglishFoodTableName(food: StoredFoodText): string {
+  const { name, description } = getEnglishFoundationFoodText(food);
+  usdaFoodIds ??= new Set(usdaFoundationFoods.map((row) => row.external_id));
+  const isUsdaRow =
+    food.source === 'foundation' && !!food.externalId && usdaFoodIds.has(food.externalId);
+
+  return isUsdaRow && description ? description : name;
+}
+
 /** Lowercase without diacritics. SQLite's `LIKE` only ignores case for ASCII. */
 function fold(text: string): string {
   return text.toLowerCase().normalize('NFD').replace(COMBINING_MARKS, '');

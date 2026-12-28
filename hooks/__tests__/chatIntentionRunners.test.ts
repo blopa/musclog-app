@@ -1,7 +1,6 @@
 import type { TFunction } from 'i18next';
 
 import { NutritionService } from '@/database/services/NutritionService';
-import { SettingsService } from '@/database/services/SettingsService';
 import {
   runMealPlanIntention,
   runTrackMealIntention,
@@ -20,6 +19,7 @@ import {
 import { prepareMealPlan } from '@/utils/nutritionAI';
 import { prepareWorkoutPlan } from '@/utils/workoutAI';
 
+const mockIntuitiveEating = { value: false };
 jest.mock('@/utils/coachFeatures', () => ({
   generateMealPlan: jest.fn(),
   generateWorkoutPlan: jest.fn(),
@@ -43,7 +43,11 @@ jest.mock('@/database/services/NutritionService', () => ({
 }));
 
 jest.mock('@/database/services/SettingsService', () => ({
-  SettingsService: { getIntuitiveEatingMode: jest.fn() },
+  SettingsService: {
+    get: jest.fn(async (setting: { type: string; defaultValue: unknown }) =>
+      setting.type === 'intuitive_eating_mode' ? mockIntuitiveEating.value : setting.defaultValue
+    ),
+  },
 }));
 
 jest.mock('@/services/mealPlanTargets', () => ({ resolveMealPlanMacroTargets: jest.fn() }));
@@ -57,7 +61,6 @@ const mockSaveImage = saveBase64ImageToFile as jest.Mock;
 const mockNormalize = NutritionService.normalizeAiMealIngredients as jest.Mock;
 const mockResolveTargets = resolveMealPlanMacroTargets as jest.Mock;
 const mockHandleError = handleError as jest.Mock;
-const mockIntuitive = SettingsService.getIntuitiveEatingMode as jest.Mock;
 
 const aiConfig = { provider: 'openai', apiKey: 'key' } as unknown as CoachAIConfig;
 const conversation: ChatHistoryEntry[] = [{ role: 'user', content: 'plan my meals' } as never];
@@ -76,7 +79,7 @@ const ingredient = (name: string, kcal: number) => ({
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockIntuitive.mockResolvedValue(false);
+  mockIntuitiveEating.value = false;
 });
 
 describe('runMealPlanIntention', () => {
@@ -260,7 +263,7 @@ describe('runTrackMealIntention', () => {
   });
 
   it('says no calories in intuitive mode', async () => {
-    mockIntuitive.mockResolvedValue(true);
+    mockIntuitiveEating.value = true;
     mockTrackMeal.mockResolvedValue({
       meals: [{ mealType: 'breakfast', ingredients: [ingredient('Oats', 100)] }],
     });

@@ -9,6 +9,10 @@
       "initialLayout": "widgets/SmartCameraWidget.tsx"
     },
     {
+      "name": "LogFood",
+      "initialLayout": "widgets/LogFoodWidget.tsx"
+    },
+    {
       "name": "ActivityHeatmap",
       "initialLayout": "widgets/ActivityHeatmapWidget.tsx"
     },

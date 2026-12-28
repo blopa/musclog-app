@@ -51,7 +51,11 @@
       },
       "nutritionOverview": {
         "title": "Tagesübersicht Ernährung",
-        "body": "Sieh nach, wie deine heutige Ernährung zu deinen Zielen passt."
+        "body": "Sieh nach, wie deine heutige Ernährung zu deinen Zielen passt.",
+        "leftBoth": "Heute noch {{calories}} und {{protein}} g Protein übrig.",
+        "leftProteinMet": "Heute noch {{calories}} übrig. Proteinziel erreicht.",
+        "overProteinLeft": "Heute {{calories}} über deinem Kalorienziel. Noch {{protein}} g Protein übrig.",
+        "overProteinMet": "Heute {{calories}} über deinem Kalorienziel. Proteinziel erreicht."
       },
       "nutritionCheckin": {
         "title": "Wöchentlicher Fortschritts-Check-in",

@@ -1,3 +1,4 @@
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { TrainingWeekRepository } from '@/database/repositories/TrainingWeekRepository';
 import { WorkoutTodayRepository } from '@/database/repositories/WorkoutTodayRepository';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
@@ -22,7 +23,7 @@ const WEIGHT_TREND_MIN_DAYS = 7;
 export async function readNutrition(
   now: Date
 ): Promise<Pick<CoachSnapshotInput, 'targets' | 'eatenToday' | 'loggedFoodToday'>> {
-  if (await SettingsService.getIntuitiveEatingMode()) {
+  if (await SettingsService.get(SETTINGS.intuitiveEatingMode)) {
     return { targets: null, eatenToday: null, loggedFoodToday: false };
   }
 

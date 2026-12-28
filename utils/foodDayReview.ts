@@ -1,5 +1,5 @@
 import { clockTime, combineLocalDateAndTime, localDayStartMs } from '@/utils/calendarDate';
-import type { TrackMealIngredient } from '@/utils/coachAI';
+import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
 import { mealTypeForHour } from '@/utils/mealTypeForHour';
 import type { MealType } from '@/utils/mealTypes';
 import { nutritionRules } from '@/utils/rules/nutrition';

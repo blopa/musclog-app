@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 
-import type { SettingDefinition } from '@/constants/settingDefinitions';
+import type { PlainSettingDefinition } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
 import { handleError } from '@/utils/handleError';
 
 export type UseObservedSettingResult<T> = { value: T; isLoading: boolean };
 
 export function useObservedSetting<T>(
-  setting: SettingDefinition<T>,
+  setting: PlainSettingDefinition<T>,
   scope: string
 ): UseObservedSettingResult<T> {
   const [value, setValue] = useState<T>(setting.defaultValue);

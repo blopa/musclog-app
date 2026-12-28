@@ -13,6 +13,7 @@ import { DataSettingsModal } from '@/components/modals/DataSettingsModal';
 import { AdherenceHistoryChart } from '@/components/progress/AdherenceHistoryChart';
 import { BodyCompProteinChart } from '@/components/progress/BodyCompProteinChart';
 import { BodyMetricsCharts } from '@/components/progress/BodyMetricsCharts';
+import { DietBalanceCard } from '@/components/progress/DietBalanceCard';
 import { MacroMuscleChart } from '@/components/progress/MacroMuscleChart';
 import { MenstrualPerformanceChart } from '@/components/progress/MenstrualPerformanceChart';
 import { MoodCaloriesChart } from '@/components/progress/MoodCaloriesChart';
@@ -323,6 +324,7 @@ function ProgressScreenContent({
                       weightHistory={data?.weightTrendHistory || []}
                       units={units}
                     />
+                    <DietBalanceCard />
                   </IntakeChart>
 
                   <UnlessLocked area="workout">

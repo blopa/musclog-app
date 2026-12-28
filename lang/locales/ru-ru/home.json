@@ -42,7 +42,8 @@
       "eaten": "Съедено",
       "deficit": "Дефицит",
       "surplus": "Профицит",
-      "even": "Баланс"
+      "even": "Баланс",
+      "burnedHint": "Как это рассчитывается"
     },
     "heatmaps": {
       "lastWeeks_one": "Последняя {{count}} неделя",

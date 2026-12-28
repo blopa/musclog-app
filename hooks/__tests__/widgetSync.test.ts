@@ -5,6 +5,7 @@ import { NutritionService } from '@/database/services/NutritionService';
 import { widgetEvents } from '@/utils/widgetEvents';
 import ActivityHeatmapWidget from '@/widgets/ActivityHeatmapWidget';
 import CycleWidget from '@/widgets/CycleWidget';
+import LogFoodWidget from '@/widgets/LogFoodWidget';
 import NutritionWidget from '@/widgets/NutritionWidget';
 import { WidgetSync } from '@/widgets/WidgetSync';
 
@@ -93,6 +94,10 @@ jest.mock('@/widgets/SmartCameraWidget', () => ({
   __esModule: true,
   default: { updateSnapshot: jest.fn() },
 }));
+jest.mock('@/widgets/LogFoodWidget', () => ({
+  __esModule: true,
+  default: { updateSnapshot: jest.fn() },
+}));
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -114,6 +119,18 @@ it('waits for settings and publishes resolved targets with a midnight expiration
   expect(entries[1].props.state).toBe('stale');
   expect(entries[0].props.palette.background).toBe('#001122');
   unmount();
+});
+
+it('publishes the log food tile with its label and the add-food deep link', async () => {
+  renderHook(() => WidgetSync());
+  await waitFor(() =>
+    expect(LogFoodWidget.updateSnapshot).toHaveBeenCalledWith(
+      expect.objectContaining({
+        label: 'widgets.logFood',
+        url: 'com.werules.logger://?action=open-add-food',
+      })
+    )
+  );
 });
 
 it('refreshes after nutrition events, foregrounding, language and day changes, and unsubscribes', async () => {

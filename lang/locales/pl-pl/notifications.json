@@ -51,7 +51,11 @@
       },
       "nutritionOverview": {
         "title": "Dzienne podsumowanie odżywiania",
-        "body": "Zobacz, jak dzisiejsze odżywianie wypada na tle celów."
+        "body": "Zobacz, jak dzisiejsze odżywianie wypada na tle celów.",
+        "leftBoth": "Zostało dziś {{calories}} i {{protein}} g białka.",
+        "leftProteinMet": "Zostało dziś {{calories}}. Cel białka osiągnięty.",
+        "overProteinLeft": "Dziś przekroczono cel kaloryczny o {{calories}}. Zostało {{protein}} g białka.",
+        "overProteinMet": "Dziś przekroczono cel kaloryczny o {{calories}}. Cel białka osiągnięty."
       },
       "nutritionCheckin": {
         "title": "Tygodniowa kontrola postępów",

@@ -18,7 +18,7 @@ import {
   mergeCoachContextSources,
 } from '@/utils/coachContext/contextSources';
 import { dataBudgetChars } from '@/utils/coachContext/fitBlocks';
-import type { VolumeEntry } from '@/utils/foodVolume';
+import { type CustomHeader, customHeadersFetch } from '@/utils/customHeaders';
 import { type HostedErrorKind, hostedErrorKindOf } from '@/utils/hostedAiError';
 import type { PremiumActionFailure } from '@/utils/premium/premiumState';
 import type { CoachDataLabel } from '@/utils/rules/coach';
@@ -171,6 +171,7 @@ type CoachAIConfigFields = {
   apiKey?: string;
   model: string;
   baseUrl?: string;
+  headers?: readonly CustomHeader[];
   language?: string;
   signal?: AbortSignal;
   timeoutMs?: number;
@@ -260,7 +261,7 @@ async function buildOpenAIClient(config: CoachAIConfig): Promise<OpenAI> {
     dangerouslyAllowBrowser: true,
     // Disable the SDK's own retries so withLlmRetry controls attempts.
     maxRetries: 0,
-    fetch: pinFetch,
+    fetch: customHeadersFetch(config.headers, pinFetch),
   });
 }
 
@@ -278,7 +279,10 @@ export async function logLlmDebugEvent(params: {
       direction: params.direction,
       operation: params.operation,
       payload: params.redact || params.config?.redactDump ? { redacted: true } : params.payload,
-      secrets: params.config?.apiKey ? [params.config.apiKey] : [],
+      secrets: [
+        ...(params.config?.apiKey ? [params.config.apiKey] : []),
+        ...(params.config?.headers ?? []).map(({ value }) => value),
+      ],
     });
   } catch (error) {
     console.warn('[coachAI] Failed to write debug dump:', error);
@@ -754,18 +758,6 @@ export type CalculateVolumeResponse = {
   }[];
 };
 
-export type MacroEstimate = {
-  name: string;
-  kcal: number;
-  carbs: number;
-  fat: number;
-  protein: number;
-  fiber: number;
-  grams: number;
-  barcode?: string;
-  foodId?: string;
-};
-
 export type ParsedWorkout = {
   title: string;
   date: string;
@@ -781,76 +773,6 @@ export type ParsedWorkout = {
       weightUnit?: 'kg' | 'lbs' | 'none';
     }[];
   }[];
-};
-
-export type TrackMealIngredient = {
-  volume?: VolumeEntry;
-  name: string;
-  kcal: number;
-  carbs: number;
-  fat: number;
-  protein: number;
-  fiber?: number;
-  grams: number;
-  foodId?: string;
-  mealId?: string;
-  item?: TrackMealItem;
-};
-
-export type TrackMealItem = { index: number; name: string; said: boolean };
-
-export type TrackedMeal = {
-  mealType: 'breakfast' | 'lunch' | 'dinner' | 'snack';
-  mealName?: string;
-  ingredients: TrackMealIngredient[];
-};
-
-export type TrackMealResponse = {
-  meals: TrackedMeal[];
-};
-
-export type RecipeIngredient = {
-  name: string;
-  englishName?: string;
-  grams: number;
-  foodId?: string;
-};
-
-export type RecipeTrackedMeal = {
-  mealType: 'breakfast' | 'lunch' | 'dinner' | 'snack';
-  mealName: string;
-  ingredients: RecipeIngredient[];
-};
-
-export type RecipeExtractionResponse = {
-  meals: RecipeTrackedMeal[];
-};
-
-export type MissingIngredientMacrosResponse = {
-  ingredients: TrackMealIngredient[];
-};
-
-export type GenerateMealPlanResponse = {
-  meals: {
-    day: number;
-    mealType: 'breakfast' | 'lunch' | 'dinner' | 'snack';
-    name: string;
-    description: string;
-    ingredients: TrackMealIngredient[];
-  }[];
-  description: string;
-};
-
-export type NutritionEntry = {
-  productTitle: string;
-  calories: number;
-  carbs: number;
-  fat: number;
-  protein: number;
-  mealType: number;
-  fiber?: number;
-  sodium?: number;
-  sugar?: number;
 };
 
 const baseSchemaProperties = {
@@ -1627,7 +1549,7 @@ export async function foundationFoodsFor(
     return null;
   }
 
-  return (await SettingsService.getSendFoundationFoodsToLlm())
+  return (await SettingsService.get(SETTINGS.sendFoundationFoodsToLlm))
     ? getFoundationFoodsPrompt(style)
     : null;
 }

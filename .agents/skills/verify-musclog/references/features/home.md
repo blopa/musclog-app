@@ -11,6 +11,8 @@ routes:
 sources:
   - app/app/(tabs)/index.tsx
   - components/home/
+  - components/modals/CircadianScienceModal.tsx
+  - services/appUpdate.ts
   - components/home/useHomeShell.tsx
   - components/home/HomeBody.tsx
   - hooks/useRestartSlot.ts
@@ -31,6 +33,7 @@ sources:
   - hooks/usePendingSupplements.ts
   - hooks/useWeeklyWorkoutProgress.ts
 tests:
+  - services/__tests__/appUpdate.test.ts
   - components/home/__tests__/homeActions.test.ts
   - components/home/__tests__/dailyHomeStats.test.ts
   - components/home/__tests__/homeHeatmaps.test.ts
@@ -68,6 +71,7 @@ Home adapts to `tracking_focus` (`both`, `workout`, `nutrition`; see [tracking-f
 - The daily summary card is replaced by the weekly streak card when `home_summary_card` is `weekly_streak` (on `both` focus).
 - Under `workout` focus, `WeeklyHomeSummary` runs with `includeFoodStreak={false}`, `DailyHomeFooter` receives `consumedKcal={null}` (steps only), and water prompt + Recent foods are omitted. Under `nutrition` focus, `WorkoutTodayCard` runs `activeOnly` and Recent workouts are omitted.
 - `useHomeShell` (no JSX) owns the shared subscriptions: `useDailyNutritionSummary`, `useNutritionLogs('recent-logs')` (`visible: tracksNutrition(focus)`), and `useWorkoutHistory` (`visible: tracksWorkouts(focus)`).
+- The update banner ("a new version is on GitHub") exists only in the sideload APK: `isApkUpdateCheckEnabled` needs Android, `EXPO_PUBLIC_APK_UPDATE_CHECK=1` (set only by the `production-apk` EAS profile) and a non-development build. Store builds, iOS, web and dev never ask GitHub.
 - The Home first-run tour and the update banner are separate prompts (see [whats-new](whats-new.md)).
 - Per-area app locks (`workout`, `nutrition`) replace locked summaries and recent sections on Home with an inline lock card (`home-locked-workout`, `home-locked-nutrition`), omit locked heatmap rows and the comeback card, and ask to unlock before opening locked actions or sheets (see [app-lock](app-lock.md)).
 
@@ -75,7 +79,7 @@ Home adapts to `tracking_focus` (`both`, `workout`, `nutrition`; see [tracking-f
 
 - `focus-layouts`: one `HomeBody` whose sections come from `homeSections(focus, card, showHomeSteps)`. `both` shows `WorkoutTodayCard activeOnly`, the summary card chosen by `home_summary_card` and both Recent lists; `workout` shows the full `WorkoutTodayCard` (via `useWorkoutTodayActions` + `WorkoutTodayModals`), `WeeklyHomeSummary` with `includeFoodStreak={false}`, `DailyHomeFooter` with `consumedKcal={null}`, mood + supplement prompts without water, and Recent workouts; `nutrition` shows `WorkoutTodayCard activeOnly`, always `DailyHomeSummary` + `DailyHomeFooter`, mood/water/supplement prompts and Recent foods with no Recent workouts. `HomeActionsRow`, `WeeklyReviewCard` and `HomeHeatmaps` are shown in every focus.
 - `summary-card`: `daily_summary` (calories and macros for the day) or `weekly_streak` (workouts this week and logging streak, on `both` focus). With Plated style enabled, the weekly card uses square goal markers and an inset panel for the streak, when shown.
-- `daily-stat-strip`: steps, burned so far, eaten, and the deficit/surplus balance (`show_home_steps`). With Plated style enabled, the energy figures and weekly-average macros use low-profile inset readouts; the raised steps tile is the only one that opens history. The four weekly macro tiles keep visible top accent lines in both light and dark themes without changing their inset surfaces. The stat row keeps its intrinsic height while values fit the available width; it does not let Android shrink them to fit a transient height. The compact mood prompt uses raised keys for the choices and plain text for the current mood.
+- `daily-stat-strip`: steps, burned so far, eaten, and the deficit/surplus balance (`show_home_steps`). Tapping "Burned" (its info icon) opens the calorie burn science sheet, which says "Your daily burn already includes your usual training, so logging a workout doesn't add to it." With Plated style enabled, the energy figures and weekly-average macros use low-profile inset readouts; the raised steps tile is the only one that opens history. The four weekly macro tiles keep visible top accent lines in both light and dark themes without changing their inset surfaces. The stat row keeps its intrinsic height while values fit the available width; it does not let Android shrink them to fit a transient height. The compact mood prompt uses raised keys for the choices and plain text for the current mood.
 - `home-actions`: a grid of 2 to 4 quick actions, chosen in Settings → Home actions; `reconcileHomeActions` tops up according to focus (e.g. `nutrition` with no camera gets `my_meals`, never `start_workout`). Labels: "Start workout", "Track food", "Scan barcode", "AI photo", "My meals", "Add note", "Log walk/run".
 - `heatmaps`: `home_heatmaps` (off, workouts, nutrition, both) in layouts `full`, `side_by_side` or `compact`. The `side_by_side` grids read top-to-bottom within each column, oldest first. With Plated style enabled, the compact chart uses inset lanes, plain row icons and a text header, while the tappable day cells retain a raised edge. Tapping still shows the date and count.
 - `recent-sections`: "Recent foods" and "Recent workouts", each with "See all". A recent food row ends in an arrow and opens its food details (a diary row keeps its menu button instead, and a row that opens nothing has neither). With Plated style enabled, the two empty states show an icon sticker and a raised Log or Plan button, and populated workout rows show metric chips and one row-wide action. Under "Recent workouts" a "Start workout" link appears only while the "Start workout" quick action is not on Home, so the two never repeat.

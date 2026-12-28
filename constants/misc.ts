@@ -36,6 +36,8 @@ export const VOICE_BROWSER_NOTICE_ACCEPTED = 'voiceBrowserNoticeAccepted';
 
 export const COACH_RESTORED_COMPOSER = 'coachRestoredComposer';
 
+export const AI_MODEL_LIST_STORAGE_KEY = 'aiModelList';
+export const AI_MODEL_LIST_NEXT_CHECK_KEY = 'aiModelListNextCheck';
 export const CRASH_REPORT_CONSENT_KEY = 'crashReportConsent';
 
 export const MACRO_STREAK_STATE = 'macroStreakState';

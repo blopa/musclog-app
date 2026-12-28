@@ -32,6 +32,7 @@ sources:
   - components/website/programs/programsModel.ts
   - components/website/blogRoutes.js
   - utils/blogPosts.server.ts
+  - utils/blogMarkdownLinks.ts
   - components/website/alternatives/competitors.ts
   - components/website/WebsiteWrapper.web.tsx
   - components/website/WebsitePreferences.tsx
@@ -72,6 +73,7 @@ sources:
   - scripts/split-large-web-chunks.js
   - scripts/check-pages-deploy.js
   - public/_headers
+  - public/_redirects
   - public/404.html
 tests:
   - components/website/__tests__/
@@ -84,6 +86,7 @@ tests:
   - scripts/__tests__/generateProgramPdfs.test.ts
   - utils/__tests__/blogRoutes.test.ts
   - utils/__tests__/blogPosts.server.test.ts
+  - utils/__tests__/blogMarkdownLinks.test.ts
   - scripts/__tests__/generate-web-seo-files.test.ts
   - scripts/__tests__/blogPostsDue.test.ts
   - utils/__tests__/websiteAnalyticsGtag.test.ts
@@ -179,6 +182,7 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 ## Gotchas
 
 - Intended: an unprefixed address such as `/tools/one-rep-max` serves the English page and rewrites its own URL to `/en/…` (`scripts/write-unprefixed-pages.js`). Never link to an unprefixed address or list one in the sitemap.
+- Intended: the blog is the exception on the live site: `public/_redirects` answers `/blog…` with a 301 to `/en/blog…` (Cloudflare Pages only, so no local server does it), and an unprefixed link written in a post is rendered with `/en`.
 - Intended: internal links must go through `useWebsiteHref()`. A hard-coded `href` fails `websiteHrefs.test.ts`.
 - Intended: a stored language preference never redirects a prefixed address. Only an unprefixed address reads it.
 - Intended: a post dated in the future is hidden by `isBlogPostPublished` (`components/website/blogRoutes.js`) in the loader and the sitemap generator, and the daily 00:10 UTC run of `deploy-website.yml` builds only when a post carries today's date; the development server shows scheduled posts for preview.

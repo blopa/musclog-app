@@ -1,0 +1,109 @@
+{
+  "dietBalance": {
+    "title": "Voedingsbalans",
+    "lastSevenDays": "Laatste 7 voltooide dagen",
+    "outOf100": "/ {{max}}",
+    "viewDetails": "Bekijk verdeling",
+    "detailsTitle": "Voedingsbalans",
+    "detailsSubtitle": "Laatste 7 voltooide dagen",
+    "bands": {
+      "strong": "Sterke balans",
+      "solid": "Solide balans",
+      "moderate": "Gemiddelde balans",
+      "diversify": "Ruimte om te variëren"
+    },
+    "coverage": {
+      "high": "Hoge dekking",
+      "partial": "Gedeeltelijke dekking ({{judged}}/{{total}} ptn bijgehouden)",
+      "estimated": "Vooral AI-schattingen"
+    },
+    "aiEstimates": {
+      "included": "Bevat AI-schattingen",
+      "share": "AI heeft de voedingsstoffen geschat van voedingsmiddelen die samen ongeveer {{percent}}% van deze calorieën leveren. De cijfers voor vitaminen en mineralen zijn ruwe schattingen."
+    },
+    "trend": {
+      "up": "+{{points}} t.o.v. vorige week",
+      "down": "-{{points}} t.o.v. vorige week",
+      "similar": "Vergelijkbaar met vorige week"
+    },
+    "daysCount_one": "{{count}} geldige dag",
+    "daysCount_few": "{{count}} geldige dagen",
+    "daysCount_many": "{{count}} geldige dagen",
+    "daysCount_other": "{{count}} geldige dagen",
+    "notTracked": "Niet bijgehouden",
+    "pointsPair": "{{earned}} / {{max}}",
+    "componentsHeading": "Verdeling",
+    "components": {
+      "fiber": "Vezels",
+      "micros": "Vitaminen en mineralen",
+      "saturatedFat": "Verzadigd vet",
+      "sodium": "Natrium",
+      "sugar": "Totaal suiker",
+      "protein": "Eiwit"
+    },
+    "componentTargets": {
+      "fiber": "{{value}} g / {{energy}} · doel {{target}}+ g",
+      "micros": "{{value}}% gem. · {{tracked}} van {{total}} bijgehouden",
+      "saturatedFat": "{{value}}% van energie · doel ≤{{target}}%",
+      "sodium": "{{value}} mg / {{energy}} · doel ≤{{target}} mg",
+      "sugar": "{{value}}% van energie · doel ≤{{target}}%",
+      "proteinPerKg": "{{value}} g/kg · doel {{target}} g/kg",
+      "proteinPct": "{{value}}% van energie · doel {{target}}%"
+    },
+    "componentCoverage": "{{percent}}% van de calorieën vermeldt dit",
+    "componentMicrosCoverage": "{{tracked}} van {{total}} kernvoedingsstoffen met {{minPercent}}%+ dekking",
+    "opportunityPrefix": "Grootste kans:",
+    "opportunities": {
+      "fiber": "Meer vezelrijke voeding (bonen, haver, groenten, fruit) zou dit het meest verhogen.",
+      "micros": "Meer variatie in voedzame onbewerkte voeding zou de vitamine- en mineralenbalans het meest verhogen.",
+      "saturatedFat": "Wat verzadigd vet vervangen door onverzadigde vetten zou dit het meest verhogen.",
+      "sodium": "Kiezen voor basisproducten of sauzen met minder natrium zou dit het meest verhogen.",
+      "sugar": "Minderen met suikerhoudende dranken of snacks zou dit het meest verhogen.",
+      "protein": "Magere eiwitten toevoegen bij maaltijden zou dit het meest verhogen."
+    },
+    "insufficientDays": {
+      "title": "Nog niet genoeg gelogde dagen",
+      "progress": "{{current}} van {{required}} dagen met {{minEnergy}}+",
+      "body": "Voedingsbalans kijkt naar de laatste 7 voltooide dagen (exclusief vandaag) en heeft minstens {{required}} dagen nodig waarop {{minEnergy}} of meer is gelogd.",
+      "knownSoFar": "Tot nu toe bijgehouden"
+    },
+    "insufficientCoverage": {
+      "title": "Niet genoeg voedingsstofgegevens",
+      "progress": "{{judged}} van {{required}} punten gedekt",
+      "body": "Te veel gelogde calorieën missen voedingsstofgegevens voor een betrouwbare weekscore. Bekende onderdelen staan wel hieronder.",
+      "missingNutrientsLabel": "Ontbrekende gegevens:",
+      "missingFoodsLabel": "Producten zonder voedingsstofgegevens:",
+      "tip": "Zoek producten uit USDA of Canadian Nutrient File, of bewerk je veelgebruikte producten om ontbrekende waarden van het etiket toe te voegen."
+    },
+    "detail": {
+      "howItWorksTitle": "Hoe Voedingsbalans werkt",
+      "howItWorksBody": "Vat samen hoe je gelogde voedingsstoffen zich verhouden tot openbare voedingsreferentiewaarden over de laatste 7 voltooide dagen (exclusief vandaag). Lokaal op je apparaat berekend zonder AI; ontbrekende velden blijven onbekend en worden nooit als nul geteld.",
+      "scoredSummary": "Gebaseerd op {{days}} volledige dagen ({{judged}}/{{total}} punten bijgehouden).",
+      "microsHeading": "Belangrijkste micronutriënten ({{tracked}}/{{total}} bijgehouden)",
+      "microsEmpty": "Log voeding met vitamine- en mineralengegevens voor minstens {{percent}}% van de calorieën om afzonderlijke micronutriënten te zien.",
+      "microValue": "{{intake}} / {{target}} {{unit}} ({{percent}}%)",
+      "lowCalloutsHeading": "Lager deze week",
+      "lowCalloutsNote": "Bijgehouden micronutriënten die gemiddeld onder {{percent}}% van de dagelijkse referentiewaarden uitkwamen op je gelogde dagen.",
+      "lowCalloutRow": "{{name}} kwam gemiddeld uit op {{percent}}% van het referentiebereik ({{intake}} / {{target}} {{unit}}).",
+      "hideHint": "Je kunt Voedingsbalans altijd verbergen via Instellingen → Trackingvoorkeuren."
+    },
+    "microNames": {
+      "potassium": "Kalium",
+      "calcium": "Calcium",
+      "iron": "IJzer",
+      "magnesium": "Magnesium",
+      "zinc": "Zink",
+      "vitaminA": "Vitamine A",
+      "vitaminC": "Vitamine C",
+      "vitaminD": "Vitamine D",
+      "vitaminE": "Vitamine E",
+      "vitaminK": "Vitamine K",
+      "vitaminB12": "Vitamine B12",
+      "folate": "Folaat"
+    },
+    "units": {
+      "mg": "mg",
+      "mcg": "µg"
+    }
+  }
+}

@@ -140,7 +140,7 @@ export class WeeklyReviewService {
       SettingsService.get(SETTINGS.reviewWeekday),
       SettingsService.get(SETTINGS.trackingFocus),
       NutritionGoalService.getCurrent(),
-      SettingsService.getIntuitiveEatingMode(),
+      SettingsService.get(SETTINGS.intuitiveEatingMode),
       this.history(),
     ]);
     const period = weeklyReviewPeriod(now, weekday);
@@ -245,7 +245,7 @@ export class WeeklyReviewService {
     const goal = saved ? savedGoal : await NutritionGoalService.getCurrent();
     const [reviews, intuitive, workouts, upcoming, activity] = await Promise.all([
       this.history(),
-      SettingsService.getIntuitiveEatingMode(),
+      SettingsService.get(SETTINGS.intuitiveEatingMode),
       database
         .get<WorkoutLog>('workout_logs')
         .query(

@@ -5,6 +5,7 @@
     "cycle": {
       "day": "Day",
       "privateCaption": "Tap to open"
-    }
+    },
+    "logFood": "Log food"
   }
 }

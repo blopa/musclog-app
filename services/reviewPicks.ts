@@ -1,5 +1,5 @@
 import { type FoodAliasPick, FoodAliasService } from '@/database/services/FoodAliasService';
-import type { TrackMealIngredient } from '@/utils/coachAI';
+import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
 import { handleError } from '@/utils/handleError';
 import { groupDishes } from '@/utils/mealReviewDishes';
 

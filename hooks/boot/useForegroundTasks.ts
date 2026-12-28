@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { AppState, Platform } from 'react-native';
 
 import { waitForDbReady } from '@/database/dbReady';
+import { refreshAiModelList } from '@/services/aiModelList';
 import { refreshAllNotifications } from '@/services/notificationRefresh';
 import { checkPendingSupporter } from '@/services/supporter/supporterService';
 import { captureBootException } from '@/utils/bootErrorReporting';
@@ -19,6 +20,8 @@ function refreshNotificationsWhenReady() {
 
 export function useForegroundTasks() {
   useEffect(() => {
+    void refreshAiModelList();
+
     if (Platform.OS === 'web') {
       return;
     }
@@ -31,6 +34,7 @@ export function useForegroundTasks() {
       if (status === 'active') {
         checkSupporter();
         refreshNotificationsWhenReady();
+        void refreshAiModelList();
       }
     });
 

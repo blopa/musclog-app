@@ -46,6 +46,7 @@ export function mapCnfProductToUnified(
         : undefined,
     fat: fat !== undefined ? Math.max(0, fat) : undefined,
     fiber: fiber !== undefined ? Math.max(0, fiber) : undefined,
+    category: product.groupName?.trim() || undefined,
     source: 'cnf',
     _raw: product,
   };

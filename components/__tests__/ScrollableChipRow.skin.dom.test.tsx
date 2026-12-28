@@ -45,12 +45,7 @@ describe('ScrollableChipRow skin', () => {
     mockedTheme.mockReturnValue(retro);
     const onTabChange = jest.fn();
     const { container } = render(
-      <ScrollableChipRow
-        tabs={tabs}
-        activeTab="all"
-        onTabChange={onTabChange}
-        platedInactiveOutline
-      />
+      <ScrollableChipRow tabs={tabs} activeTab="all" onTabChange={onTabChange} idleStyle="framed" />
     );
 
     expect(container.querySelectorAll('[data-testid="chip-row-All-surface"]')).toHaveLength(1);
@@ -60,10 +55,10 @@ describe('ScrollableChipRow skin', () => {
   });
 
   it.each([
-    ['flat', depth, false],
-    ['plated', retro, false],
-    ['plated outlined', retro, true],
-  ])('exposes the choices as radios on the %s skin', (_name, theme, platedInactiveOutline) => {
+    ['flat', depth, undefined],
+    ['plated', retro, undefined],
+    ['plated outlined', retro, 'framed' as const],
+  ])('exposes the choices as radios on the %s skin', (_name, theme, idleStyle) => {
     mockedTheme.mockReturnValue(theme);
     const onTabChange = jest.fn();
     render(
@@ -71,7 +66,7 @@ describe('ScrollableChipRow skin', () => {
         tabs={tabs}
         activeTab="all"
         onTabChange={onTabChange}
-        platedInactiveOutline={platedInactiveOutline}
+        idleStyle={idleStyle}
         role="radio"
       />
     );

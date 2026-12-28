@@ -34,6 +34,7 @@ import { Platform, Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
+import { SettingsCard } from '@/components/cards/SettingsCard';
 import {
   HOME_ACTIONS,
   homeActionListLabel,
@@ -42,6 +43,7 @@ import {
 import { HomeActionsPicker } from '@/components/home/HomeActionsPicker';
 import { NAV_DESTINATIONS } from '@/components/navigation/navDestinations';
 import { FoodQuickActionsPicker } from '@/components/settings/FoodQuickActionsPicker';
+import { ListGroup } from '@/components/theme/ListGroup';
 import { OptionsMultiSelector } from '@/components/theme/OptionsMultiSelector/OptionsMultiSelector';
 import { PickerButton } from '@/components/theme/PickerButton';
 import { ToggleInput } from '@/components/theme/ToggleInput';
@@ -450,23 +452,14 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
           />
         </View>
 
-        <View
-          style={{
-            marginHorizontal: theme.spacing.padding.base,
-          }}
-        >
-          <Text className="mb-1 px-1 text-lg font-semibold text-text-primary">
-            {t('settings.theme.sectionTitle')}
-          </Text>
-          <Text className="mb-3 px-1 text-sm" style={{ color: theme.colors.text.secondary }}>
-            {t('settings.theme.sectionSubtitle')}
-          </Text>
-          <PickerButton
-            icon={<ThemeIcon size={theme.iconSize.md} color={theme.colors.accent.primary} />}
-            label={t(`settings.theme.options.${themePreference}.label`)}
+        <ListGroup>
+          <SettingsCard
+            title={t('settings.theme.sectionTitle')}
+            subtitle={t(`settings.theme.options.${themePreference}.label`)}
+            icon={<ThemeIcon />}
             onPress={() => setThemePopupVisible(true)}
           />
-        </View>
+        </ListGroup>
 
         <View
           style={{

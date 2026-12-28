@@ -4,7 +4,8 @@ import { FoodService } from '@/database/services/FoodService';
 import { NutritionService } from '@/database/services/NutritionService';
 import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
 import type { SearchResultProduct } from '@/types/openFoodFacts';
-import type { TrackMealIngredient } from '@/utils/coachAI';
+import type { CnfProduct } from '@/utils/cnf/cnfTypes';
+import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
 import { microsFromNutrition, parseProductNutritionPer100g } from '@/utils/externalFoodProduct';
 import { resolveRoundedPer100gCaloriesForDisplay } from '@/utils/inferCaloriesFromMacros';
 import type { USDAFood } from '@/utils/usdaMapper';
@@ -15,9 +16,10 @@ export const REFUSED_PICKS = {
   mealUnusable: 'food.estimateReview.mealUnusable',
 } as const;
 
-export type PickedFoodReplacement =
-  | { ok: true; ingredient: TrackMealIngredient; microsPer100g?: MicrosData }
-  | { ok: false; reason: 'perServing' | 'noNutrition' };
+export type PickedResolution<T> =
+  { ok: true; value: T } | { ok: false; reason: keyof typeof REFUSED_PICKS };
+
+export type PickedRow = { row: TrackMealIngredient; microsPer100g?: MicrosData };
 
 export async function savePickedFood(
   picked: UnifiedFoodResult
@@ -45,7 +47,7 @@ export async function savePickedFood(
 
   const nutrition = parseProductNutritionPer100g(
     picked.source,
-    picked._raw as SearchResultProduct | USDAFood
+    picked._raw as SearchResultProduct | USDAFood | CnfProduct
   );
   if (nutrition.calories <= 0) {
     nutrition.calories = resolveRoundedPer100gCaloriesForDisplay(nutrition);
@@ -66,10 +68,9 @@ export async function savePickedFood(
   });
 }
 
-export async function ingredientFromPickedFood(
-  ingredient: TrackMealIngredient,
+export async function resolvePickedFood(
   picked: UnifiedFoodResult
-): Promise<PickedFoodReplacement> {
+): Promise<PickedResolution<Food>> {
   const food = await savePickedFood(picked);
   if (food === 'noNutrition') {
     return { ok: false, reason: 'noNutrition' };
@@ -83,8 +84,27 @@ export async function ingredientFromPickedFood(
     return { ok: false, reason: 'perServing' };
   }
 
-  const [replacement] = await NutritionService.normalizeAiMealIngredients([
+  return { ok: true, value: food };
+}
+
+export async function normalizePickedFood(
+  ingredient: TrackMealIngredient,
+  food: Food
+): Promise<PickedRow> {
+  const [row] = await NutritionService.normalizeAiMealIngredients([
     { ...ingredient, foodId: food.id },
   ]);
-  return { ok: true, ingredient: replacement, microsPer100g: food.micros };
+  return { row, microsPer100g: food.micros };
+}
+
+export async function ingredientFromPickedFood(
+  ingredient: TrackMealIngredient,
+  picked: UnifiedFoodResult
+): Promise<PickedResolution<PickedRow>> {
+  const resolved = await resolvePickedFood(picked);
+  if (!resolved.ok) {
+    return resolved;
+  }
+
+  return { ok: true, value: await normalizePickedFood(ingredient, resolved.value) };
 }

@@ -3,7 +3,7 @@ import { APP_LOCK_SCOPES } from '@/constants/settings';
 import {
   APP_LOCK_GRACE_MS,
   INITIAL_LOCK_STATE,
-  isCycleLockProtected,
+  isAreaLockProtected,
   isObscured,
   isScopeLocked,
   lockReducer,
@@ -32,12 +32,12 @@ describe('scopeRequiresLock', () => {
   });
 });
 
-describe('isCycleLockProtected', () => {
+describe('isAreaLockProtected', () => {
   it('is true for the cycle or whole-app lock only', () => {
-    expect(isCycleLockProtected(['cycle'])).toBe(true);
-    expect(isCycleLockProtected(['app'])).toBe(true);
-    expect(isCycleLockProtected(['workout', 'nutrition', 'progress'])).toBe(false);
-    expect(isCycleLockProtected([])).toBe(false);
+    expect(isAreaLockProtected(['cycle'], 'cycle')).toBe(true);
+    expect(isAreaLockProtected(['app'], 'cycle')).toBe(true);
+    expect(isAreaLockProtected(['workout', 'nutrition', 'progress'], 'cycle')).toBe(false);
+    expect(isAreaLockProtected([], 'cycle')).toBe(false);
   });
 });
 

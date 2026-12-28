@@ -5,8 +5,11 @@ import { useTranslation } from 'react-i18next';
 
 import { useMenstrualCycleContext } from '@/components/MenstrualCycleContext';
 import { WhatsNewModal } from '@/components/whatsNew/WhatsNewModal';
+import { tracksNutrition } from '@/constants/trackingFocus';
 import { whatsNewReleases } from '@/data/whatsNew/releases';
+import { useHidesIntake } from '@/hooks/useHidesIntake';
 import { useOnDeviceStatus } from '@/hooks/useOnDeviceStatus';
+import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { getAppVersion } from '@/utils/appVersion';
 import { hasLocalAiOption } from '@/utils/onDeviceStatus';
@@ -22,6 +25,8 @@ export function WhatsNewCard() {
   const router = useRouter();
   const [visible, setVisible] = useState(false);
   const { isActive: cycleTracking } = useMenstrualCycleContext();
+  const { trackingFocus } = useSettings();
+  const hidesIntake = useHidesIntake();
   const onDeviceStatus = useOnDeviceStatus({ refresh: true });
   const onDeviceAiPossible = hasLocalAiOption(onDeviceStatus);
   const flow = useMemo(
@@ -34,9 +39,10 @@ export function WhatsNewCard() {
           premium: isPremiumUiEnabled(),
           onDeviceAiPossible,
           supporter: isSupporterSellingEnabled(),
+          dietBalance: tracksNutrition(trackingFocus) && !hidesIntake,
         },
       }),
-    [cycleTracking, onDeviceAiPossible]
+    [cycleTracking, onDeviceAiPossible, trackingFocus, hidesIntake]
   );
   if (!flow.pages.length) {
     return null;

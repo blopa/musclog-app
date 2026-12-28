@@ -87,7 +87,9 @@ notes and the build-version footer. The tag is created only when the release is 
 nothing behind and running it again retries; if only the publishing job failed, "Re-run failed jobs" reuses the built
 APK. It never bumps the version and never touches Google Play. The APK is signed with the EAS upload key, not whatever
 key Play App Signing signs store installs with (compare in Play Console → App signing): where they differ, one cannot
-update the other.
+update the other. This is the only build that offers the in-app "new version on GitHub" banner: the `production-apk`
+profile sets `EXPO_PUBLIC_APK_UPDATE_CHECK=1` and no other profile may, because neither store allows an app to point
+people at an install from outside it (`services/__tests__/appUpdate.test.ts`).
 
 Both workflows share their setup (disk space, Node, Java, `npm ci`, version check) in
 `.github/actions/setup-android-build`, pin every third-party action by commit SHA, and the AAB one installs `gplay`

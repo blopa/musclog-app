@@ -9,7 +9,7 @@ import { useCoach } from '@/components/CoachContext';
 import { CoachUnreadBadgeIcon } from '@/components/CoachUnreadBadgeIcon';
 import { CenterNavControl } from '@/components/navigation/CenterNavControl';
 import { HOME_ROUTE, isHomePath, NAV_DESTINATIONS } from '@/components/navigation/navDestinations';
-import { SkinSurface } from '@/components/skin/SkinSurface';
+import { PlateSlot, SkinSurface } from '@/components/skin/SkinSurface';
 import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
 import type { NavItemKey } from '@/constants/settings';
 import { useSmartCamera } from '@/context/SmartCameraContext';
@@ -36,9 +36,6 @@ const PLATED_LABEL_MIN_SIZE = 9;
 
 type NavigationMenuProps = {
   visible?: boolean;
-  onCoachPress?: () => void;
-  onCameraPress?: () => void;
-  frameHeight?: number;
 };
 
 type NavSlotButtonProps = {
@@ -160,21 +157,21 @@ function PlatedNavSlotButton(props: NavSlotButtonProps) {
           {content}
         </SkinSurface>
       ) : (
-        <View
-          style={{
-            paddingRight: skin.plateOffset.sm,
-            paddingBottom: skin.plateOffset.sm,
-            maxWidth: '100%',
-            borderWidth: skin.outline.regular,
-            borderColor: colors.background.card,
-            ...faceStyle,
-            borderLeftWidth: 0,
-            borderRightWidth: 0,
-            paddingHorizontal: 0,
-          }}
-        >
-          {content}
-        </View>
+        <PlateSlot reserve="sm" style={{ maxWidth: '100%' }}>
+          <View
+            style={{
+              ...faceStyle,
+              borderTopWidth: skin.outline.regular,
+              borderBottomWidth: skin.outline.regular,
+              borderLeftWidth: 0,
+              borderRightWidth: 0,
+              borderColor: 'transparent',
+              paddingHorizontal: 0,
+            }}
+          >
+            {content}
+          </View>
+        </PlateSlot>
       )}
     </Pressable>
   );
@@ -214,9 +211,6 @@ const NAV_SLOTS: Record<Exclude<NavItemKey, 'coach'>, NavSlotConfig> = {
 
 export const NavigationMenu = memo(function NavigationMenu({
   visible = true,
-  onCoachPress,
-  onCameraPress,
-  frameHeight,
 }: NavigationMenuProps) {
   const theme = useTheme();
   const { skin } = theme;
@@ -235,8 +229,7 @@ export const NavigationMenu = memo(function NavigationMenu({
     centerAction !== null && canSwitchCenterAction(centerAction, { hasCamera, voiceReady });
   const { openCamera } = useSmartCamera();
   const { openCoach } = useCoach();
-  const { height: safeAreaFrameHeight } = useSafeAreaFrame();
-  const resolvedFrameHeight = frameHeight ?? safeAreaFrameHeight;
+  const { height: frameHeight } = useSafeAreaFrame();
   const insets = useAppSafeAreaInsets();
   const isFocused = useIsFocused();
   const [barId] = useState(newBottomBarId);
@@ -257,16 +250,13 @@ export const NavigationMenu = memo(function NavigationMenu({
   }, [barId, barHeight, isFocused, visible]);
 
   const handleCameraPress = useCallback(
-    () => (onCameraPress ? onCameraPress() : openCamera({ showBarcodeTextSearch: true })),
-    [onCameraPress, openCamera]
+    () => openCamera({ showBarcodeTextSearch: true }),
+    [openCamera]
   );
 
   // NavigationMenu wires this straight into `onPress`, so React Native would hand openCoach a
   // GestureResponderEvent as its options argument. Swallow it.
-  const handleCoachPress = useCallback(
-    () => (onCoachPress ? onCoachPress() : openCoach()),
-    [onCoachPress, openCoach]
-  );
+  const handleCoachPress = useCallback(() => openCoach(), [openCoach]);
   const openSetupFromMicrophone = useCallback(() => openSpeechSetup('microphone'), []);
 
   const isPathActive = useCallback(
@@ -411,7 +401,7 @@ export const NavigationMenu = memo(function NavigationMenu({
             autoSendSeconds={voiceAutoSendSeconds}
             cameraActive={cameraFabActive}
             onCameraPress={handleCameraPress}
-            frameHeight={resolvedFrameHeight}
+            frameHeight={frameHeight}
           />
         ) : null}
 

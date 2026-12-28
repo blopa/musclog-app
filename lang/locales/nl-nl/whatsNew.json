@@ -126,8 +126,8 @@
             "description": "Eenvoudige gegroepeerde lijsten in plaats van stapels kaarten, met Instellingen verdeeld in zeven duidelijkere groepen."
           },
           "widgets": {
-            "label": "Widgets op iOS en Android",
-            "description": "Voedingsvoortgang en Slimme camera werken nu ook op iOS. Verwijder op Android je oude Musclog-widgets en voeg ze opnieuw toe via de widgetkiezer."
+            "label": "Widgets op het startscherm",
+            "description": "Voedingsvoortgang en Slimme camera zijn widgets voor het startscherm. Als een oud Musclog-widget niet meer werkt, verwijder het dan en voeg het opnieuw toe via de widgetkiezer."
           },
           "lock": {
             "label": "Vergrendel delen van de app",
@@ -578,6 +578,34 @@
         "foodQuickActions": {
           "title": "Pas je voedingssnelkoppelingen aan",
           "description": "Kies de drie knoppen op het scherm Voeding via Instellingen → Uiterlijk en start → Voedingsdagboek. Kies een methode uit Meer opties en rangschik de knoppen in de gewenste volgorde."
+        }
+      },
+      "v2_23_11": {
+        "dietBalance": {
+          "title": "Maak kennis met Voedingsbalans",
+          "description": "Een score van 100 voor wat je de afgelopen 7 volledige dagen hebt gegeten. Je vindt hem op het scherm Voortgang.",
+          "items": {
+            "score": {
+              "label": "Zes dingen, één score",
+              "description": "Vezels, vitaminen en mineralen, verzadigd vet, natrium, totaal suiker en eiwit."
+            },
+            "opportunity": {
+              "label": "Je grootste kans",
+              "description": "Zie welke je score het meest zou verhogen."
+            },
+            "missing": {
+              "label": "Ontbrekend is niet nul",
+              "description": "Als je voeding een voedingsstof niet vermeldt, staat die als Niet bijgehouden en telt die niet tegen je."
+            },
+            "private": {
+              "label": "Berekend op je telefoon",
+              "description": "Er is geen AI bij betrokken. Je kunt de kaart verbergen in Instellingen, onder Trackingvoorkeuren."
+            }
+          },
+          "action": {
+            "label": "Bekijk mijn Voedingsbalans",
+            "description": "Een score heeft minstens 4 volledig gelogde dagen nodig."
+          }
         }
       },
       "v2_22_18": {

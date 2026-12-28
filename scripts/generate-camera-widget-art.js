@@ -6,11 +6,8 @@ const { dirname, join } = require('node:path');
 const fontkit = require('fontkit');
 const sharp = require('sharp');
 
-const OUTPUT_DIRECTORY = join(
-  dirname(require.resolve('../package.json')),
-  'assets',
-  'camera-widget-layers'
-);
+const ASSETS_DIRECTORY = join(dirname(require.resolve('../package.json')), 'assets');
+const OUTPUT_DIRECTORY = join(ASSETS_DIRECTORY, 'camera-widget-layers');
 const FONT_PATH = require.resolve('../assets/fonts/rubik/Rubik-ExtraBoldItalic.ttf');
 
 const CANVAS = 512;
@@ -30,6 +27,17 @@ const BARS = [
   [222, 36],
   [288, 16],
 ].map(([x, width]) => `M${x} 130h${width}v92h-${width}z`);
+// An apple with a plus taking a bite out of it, in the space the barcode viewfinder takes.
+const APPLE_WITH_PLUS = Object.freeze({
+  stem: 'M222 112Q230 84 258 72',
+  solids: [
+    'M220 122C196 100 134 108 134 174C134 226 170 276 198 276C208 276 212 270 222 270C232 270 236 276 246 276C260 276 274 264 286 246A58 58 0 0 1 310 138C282 102 242 104 220 122Z',
+    'M308 156h26v30h30v26h-30v30h-26v-30h-30v-26h30z',
+  ],
+});
+const STEM_WIDTH = 20;
+const ICON_SIZE = 512;
+const ICON_VIEW_BOX = '126 61 246 224';
 const WORDMARK = Object.freeze({ text: 'Musclog', width: 348, centre: 236, baseline: 404 });
 
 function wordmarkPath({ text, width, centre, baseline }) {
@@ -60,12 +68,32 @@ function insetSquare(origin, side, chamfer, by) {
   return chamferedSquare(origin + by, side - by * 2, chamfer - by * (2 - Math.SQRT2));
 }
 
-function mark(grow, offset = 0) {
-  const solid = [wordmarkPath(WORDMARK), ...BARS].join('');
-  const stroke = (d, width, fill) =>
-    `<path d="${d}" fill="${fill}" stroke="#fff" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+function stroke(d, width, fill) {
+  return `<path d="${d}" fill="${fill}" stroke="#fff" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
 
-  return `<g transform="translate(${offset} ${offset})">${stroke(BRACKETS, BRACKET_WIDTH + grow * 2, 'none')}${stroke(solid, grow * 2, '#fff')}</g>`;
+const GLYPHS = Object.freeze({
+  '': { line: BRACKETS, lineWidth: BRACKET_WIDTH, solids: BARS },
+  'food-': { line: APPLE_WITH_PLUS.stem, lineWidth: STEM_WIDTH, solids: APPLE_WITH_PLUS.solids },
+});
+
+function glyphPaths({ line, lineWidth, solids }, grow) {
+  return `${stroke(line, lineWidth + grow * 2, 'none')}${stroke(solids.join(''), grow * 2, '#fff')}`;
+}
+
+function mark(glyph, grow, offset = 0) {
+  return `<g transform="translate(${offset} ${offset})">${glyphPaths(glyph, grow)}${stroke(wordmarkPath(WORDMARK), grow * 2, '#fff')}</g>`;
+}
+
+function markLayers(prefix, glyph) {
+  return {
+    [`${prefix}mark-shadow`]: () =>
+      Array.from({ length: SHADOW_DEPTH }, (_, step) => mark(glyph, MARK_OUTLINE, step + 1)).join(
+        ''
+      ),
+    [`${prefix}mark-edge`]: () => mark(glyph, MARK_OUTLINE),
+    [`${prefix}mark`]: () => mark(glyph, 0),
+  };
 }
 
 const LAYERS = Object.freeze({
@@ -73,21 +101,35 @@ const LAYERS = Object.freeze({
   plate: () => insetSquare(PLATE_OFFSET, FACE, CHAMFER, OUTLINE),
   edge: () => chamferedSquare(0, FACE, CHAMFER),
   face: () => insetSquare(0, FACE, CHAMFER, OUTLINE),
-  'mark-shadow': () =>
-    Array.from({ length: SHADOW_DEPTH }, (_, step) => mark(MARK_OUTLINE, step + 1)).join(''),
-  'mark-edge': () => mark(MARK_OUTLINE),
-  mark: () => mark(0),
+  ...Object.assign(
+    {},
+    ...Object.entries(GLYPHS).map(([prefix, glyph]) => markLayers(prefix, glyph))
+  ),
 });
+
+async function writePng(path, size, viewBox, body) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="${viewBox}">${body}</svg>`;
+  await sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toFile(path);
+}
 
 async function generate() {
   mkdirSync(OUTPUT_DIRECTORY, { recursive: true });
 
   for (const [name, draw] of Object.entries(LAYERS)) {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${OUTPUT_SIZE}" height="${OUTPUT_SIZE}" viewBox="0 0 ${CANVAS} ${CANVAS}">${draw()}</svg>`;
-    await sharp(Buffer.from(svg))
-      .png({ compressionLevel: 9 })
-      .toFile(join(OUTPUT_DIRECTORY, `${name}.png`));
+    await writePng(
+      join(OUTPUT_DIRECTORY, `${name}.png`),
+      OUTPUT_SIZE,
+      `0 0 ${CANVAS} ${CANVAS}`,
+      draw()
+    );
   }
+
+  await writePng(
+    join(ASSETS_DIRECTORY, 'log-food-widget.png'),
+    ICON_SIZE,
+    ICON_VIEW_BOX,
+    glyphPaths(GLYPHS['food-'], 0)
+  );
 }
 
 generate().catch((error) => {

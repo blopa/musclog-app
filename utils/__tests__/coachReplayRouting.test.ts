@@ -33,6 +33,7 @@ import { getChatMessagePromptContent, getOnDeviceIdentityReminder } from '../pro
 import routing from './fixtures/coachReplay/routing.json';
 import scenarios from './fixtures/coachReplay/scenarios.json';
 
+const mockIntuitiveEating = { value: false };
 jest.mock('@/database/services/UserService', () => ({
   UserService: { getCurrentUser: jest.fn() },
 }));
@@ -51,10 +52,11 @@ jest.mock('@/database/services/NutritionService', () => ({
 
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
-    get: jest.fn(),
     getUnits: jest.fn(),
     getNutritionLogHistoryDays: jest.fn(),
-    getIntuitiveEatingMode: jest.fn(),
+    get: jest.fn(async (setting: { type: string; defaultValue: unknown }) =>
+      setting.type === 'intuitive_eating_mode' ? mockIntuitiveEating.value : setting.defaultValue
+    ),
   },
 }));
 

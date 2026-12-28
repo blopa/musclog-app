@@ -1,5 +1,5 @@
 import { SETTINGS } from '@/constants/settingDefinitions';
-import { refreshAllNotifications } from '@/services/notificationRefresh';
+import { refreshAllNotifications, refreshNutritionOverview } from '@/services/notificationRefresh';
 import { DEFAULT_COMEBACK_STATE } from '@/utils/comeback/comebackState';
 
 const mockRun = jest.fn(async (..._args: unknown[]) => undefined);
@@ -7,6 +7,8 @@ const mockActivity = jest.fn();
 const mockState = jest.fn();
 const mockFocus = jest.fn();
 const mockSettingGet = jest.fn();
+const mockNotificationsEnabled = jest.fn();
+const mockOverviewEnabled = jest.fn();
 
 jest.mock('react-native', () => ({ Platform: { OS: 'ios' } }));
 jest.mock('@/services/NotificationService', () => ({
@@ -30,7 +32,14 @@ jest.mock('@/database/repositories/ActivityRepository', () => ({
   ActivityRepository: { lastActivity: () => mockActivity() },
 }));
 jest.mock('@/database/services/SettingsService', () => ({
-  SettingsService: { get: (setting: unknown) => mockSettingGet(setting) },
+  SettingsService: {
+    get: (setting: { type: string }) =>
+      setting.type ===
+      require('@/constants/settingDefinitions').SETTINGS.notificationsNutritionOverview.type
+        ? mockOverviewEnabled()
+        : mockSettingGet(setting),
+    getNotifications: () => mockNotificationsEnabled(),
+  },
 }));
 jest.mock('@/services/YearReviewNotificationService', () => ({
   YearReviewNotificationService: {
@@ -51,6 +60,11 @@ const DAY = 24 * 60 * 60 * 1000;
 describe('refreshAllNotifications', () => {
   beforeEach(() => {
     mockRun.mockClear();
+    mockActivity.mockClear();
+    mockFocus.mockClear();
+    mockSettingGet.mockClear();
+    mockNotificationsEnabled.mockResolvedValue(true);
+    mockOverviewEnabled.mockResolvedValue(true);
     mockActivity.mockResolvedValue({
       lastWorkoutAt: Date.now() - DAY,
       lastFoodAt: null,
@@ -224,5 +238,76 @@ describe('refreshAllNotifications', () => {
     await refreshAllNotifications();
     expect(mockRun.mock.calls.map(([key]) => key)).toContain('overview');
     expect(optionsFor('overview')).toEqual({ backOff: true });
+  });
+});
+
+describe('refreshNutritionOverview', () => {
+  beforeEach(() => {
+    mockRun.mockClear();
+    mockActivity.mockClear();
+    mockFocus.mockClear();
+    mockSettingGet.mockClear();
+    mockNotificationsEnabled.mockResolvedValue(true);
+    mockOverviewEnabled.mockResolvedValue(true);
+    mockActivity.mockResolvedValue({
+      lastWorkoutAt: null,
+      lastFoodAt: Date.now() - DAY,
+      lastWeighInAt: null,
+    });
+    mockState.mockResolvedValue({ status: 'none' });
+    mockFocus.mockResolvedValue('both');
+    mockSettingGet.mockImplementation(async (setting: unknown) =>
+      setting === SETTINGS.trackingFocus ? mockFocus() : mockState()
+    );
+  });
+
+  it('short-circuits before reading activity or trackingFocus when notifications are disabled', async () => {
+    mockNotificationsEnabled.mockResolvedValue(false);
+
+    await refreshNutritionOverview();
+
+    expect(mockActivity).not.toHaveBeenCalled();
+    expect(mockSettingGet).not.toHaveBeenCalled();
+    expect(mockRun).toHaveBeenCalledWith('overview', { backOff: true });
+  });
+
+  it('short-circuits before reading activity or trackingFocus when nutrition overview is disabled', async () => {
+    mockOverviewEnabled.mockResolvedValue(false);
+
+    await refreshNutritionOverview();
+
+    expect(mockActivity).not.toHaveBeenCalled();
+    expect(mockSettingGet).not.toHaveBeenCalled();
+    expect(mockRun).toHaveBeenCalledWith('overview', { backOff: true });
+  });
+
+  it('short-circuits before reading activity when trackingFocus is workout', async () => {
+    mockFocus.mockResolvedValue('workout');
+
+    await refreshNutritionOverview();
+
+    expect(mockActivity).not.toHaveBeenCalled();
+    expect(mockRun).toHaveBeenCalledWith('overview', { backOff: true });
+  });
+
+  it('loads comeback context and schedules with backOff false when active and enabled', async () => {
+    await refreshNutritionOverview();
+
+    expect(mockActivity).toHaveBeenCalledTimes(1);
+    expect(mockRun).toHaveBeenCalledWith('overview', { backOff: false });
+  });
+
+  it('backs off after two weeks without nutrition or weigh-in activity', async () => {
+    mockActivity.mockResolvedValue({
+      lastWorkoutAt: Date.now() - DAY,
+      lastFoodAt: Date.now() - 40 * DAY,
+      lastWeighInAt: null,
+    });
+    mockFocus.mockResolvedValue('nutrition');
+
+    await refreshNutritionOverview();
+
+    expect(mockActivity).toHaveBeenCalledTimes(1);
+    expect(mockRun).toHaveBeenCalledWith('overview', { backOff: true });
   });
 });

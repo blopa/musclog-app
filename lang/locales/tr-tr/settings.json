@@ -221,6 +221,8 @@
       "showFoodWeightUnitsSubtitle": "Yemek kaydederken gram veya ons seçin.",
       "showWeightPrediction": "Kilo tahminini göster",
       "showWeightPredictionSubtitle": "4 gündür kilo kaydedilmediğinde profil ekranında tahmini bir kilo kartı göster",
+      "showDietBalance": "Beslenme dengesini göster",
+      "showDietBalanceSubtitle": "İlerleme ekranında 7 günlük besin dengesi özetini göster",
       "intuitiveEatingMode": "Sezgisel takip modu",
       "intuitiveEatingModeSubtitle": "Günlük özet kartında takip edilen miktarları gizle, tam değerler yerine ?? göster",
       "nutrition": "Beslenme",
@@ -377,6 +379,18 @@
       "localLlmApiKey": "Yerel LLM API anahtarı (isteğe bağlı)",
       "localLlmApiKeyHelper": "Çoğu yerel LLM API anahtarı gerektirmez, ama istersen bir anahtar ayarlayabilirsin.",
       "localLlmHelp": "Yardım mı lazım? Resmi rehbere bak",
+      "customHeaders": {
+        "title": "Özel başlıklar (isteğe bağlı)",
+        "helper": "Sunucunuza yapılan her istekle gönderilir, örneğin bir proxy'nin girişini aşmak için. Şifreli olarak saklanır ve yedeklemelere dahil edilmez.",
+        "add": "Başlık ekle",
+        "name": "Başlık adı",
+        "value": "Değer",
+        "remove": "Başlığı kaldır",
+        "errorName": "Bir başlık adı boş olamaz; boşluk, iki nokta üst üste ya da bunlar gibi simgeler içeremez.",
+        "errorReserved": "Bu başlığı uygulama kendisi ayarlar, bu yüzden değiştirilemez.",
+        "errorRepeated": "Her başlık adı yalnızca bir kez kullanılabilir.",
+        "errorValue": "Bir başlık değeri boş olamaz ve yalnızca sade Latin harflerini kullanabilir."
+      },
       "geminiModel": "Gemini modeli",
       "openAiModel": "OpenAI modeli",
       "selectModel": "Bir model seç",
@@ -549,6 +563,10 @@
         "toggle": "Başarısız olursa sıradakini dene",
         "toggleSubtitle": "İlk sağlayıcı yanıt veremezse (bağlantı yok, zaman aşımı, kullanım hakkı bitti), aynı istek listedeki bir sonrakine gönderilir. Metniniz ve varsa fotoğraflarınız o zaman o sağlayıcıya gider. Yalnızca açtığınız sağlayıcılar kullanılır ve planlar hiçbir zaman cihaz üzerindeki yapay zekâya gönderilmez.",
         "used": "{{from}} yanıt vermedi, bu yüzden {{to}} yanıt verdi."
+      },
+      "modelList": {
+        "toggle": "Yapay zekâ model listesini otomatik güncelle",
+        "toggleSubtitle": "Kendi anahtarını kullanırken yaklaşık günde bir kez musclog.app'i yeni Gemini, OpenAI ve Claude modelleri için denetler. Kişisel veri gönderilmez."
       }
     },
     "aiBehavior": {
@@ -782,7 +800,6 @@
     },
     "theme": {
       "sectionTitle": "Görünüm",
-      "sectionSubtitle": "Musclog'un nasıl görüneceğini seç. Sistem, cihazının ayarını takip eder.",
       "popupTitle": "Görünüm",
       "popupSubtitle": "Bir tema seç",
       "picker": {

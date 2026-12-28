@@ -1,7 +1,9 @@
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { ComebackNutritionService } from '@/database/services/ComebackNutritionService';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { NutritionTargetService } from '@/database/services/NutritionTargetService';
 import { SettingsService } from '@/database/services/SettingsService';
+import { settingsGetMock, type SettingValues } from '@/database/services/__tests__/settingsGetMock';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { UserService } from '@/database/services/UserService';
 import { DEFAULT_COMEBACK_STATE } from '@/utils/comeback/comebackState';
@@ -15,11 +17,9 @@ jest.mock('@/database/services/NutritionTargetService', () => ({
 }));
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
-    getComebackState: jest.fn(),
+    get: jest.fn(),
+    set: jest.fn(),
     updateComebackState: jest.fn(),
-    getUseBfForCalculations: jest.fn(),
-    setIntuitiveEatingMode: jest.fn(),
-    getIntuitiveEatingMode: jest.fn(),
     setNutritionDisplay: jest.fn(),
     getNutritionDisplay: jest.fn(),
   },
@@ -31,6 +31,8 @@ jest.mock('@/database/services/UserService', () => ({
   UserService: { getCurrentUser: jest.fn() },
 }));
 jest.mock('@/utils/timezone', () => ({ getCurrentTimezone: () => 'UTC' }));
+
+const mockSettingValues: SettingValues = {};
 
 const metric = (value: number, unit: string, date = 1_000) => ({
   date,
@@ -50,7 +52,7 @@ function mockProfile() {
     if (type === 'height') return metric(180, 'cm');
     return null;
   });
-  (SettingsService.getUseBfForCalculations as jest.Mock).mockResolvedValue(false);
+  mockSettingValues.useBfForCalculations = false;
 }
 
 const resolved = (totalCalories: number) => ({
@@ -69,7 +71,8 @@ describe('ComebackNutritionService', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockProfile();
-    (SettingsService.getComebackState as jest.Mock).mockResolvedValue(DEFAULT_COMEBACK_STATE);
+    (SettingsService.get as jest.Mock).mockImplementation(settingsGetMock(mockSettingValues));
+    mockSettingValues.comebackState = DEFAULT_COMEBACK_STATE;
     (SettingsService.updateComebackState as jest.Mock).mockResolvedValue(DEFAULT_COMEBACK_STATE);
   });
 
@@ -165,10 +168,10 @@ describe('ComebackNutritionService', () => {
   it('takes the deficit when the goal still holds what setup wrote', async () => {
     (NutritionGoalService.getCurrent as jest.Mock).mockResolvedValue({ id: 'goal-1' });
     (NutritionTargetService.resolve as jest.Mock).mockResolvedValue(resolved(2700));
-    (SettingsService.getComebackState as jest.Mock).mockResolvedValue({
+    mockSettingValues.comebackState = {
       ...DEFAULT_COMEBACK_STATE,
       appliedTargets: { totalCalories: 2700, at: 1 },
-    });
+    };
 
     const result = await ComebackNutritionService.apply(
       { nutritionGoal: 'loseSlowly', energy: 'plenty' },
@@ -185,10 +188,10 @@ describe('ComebackNutritionService', () => {
   it('stands down when a Weekly Review changed the targets since setup', async () => {
     (NutritionGoalService.getCurrent as jest.Mock).mockResolvedValue({ id: 'goal-1' });
     (NutritionTargetService.resolve as jest.Mock).mockResolvedValue(resolved(2450));
-    (SettingsService.getComebackState as jest.Mock).mockResolvedValue({
+    mockSettingValues.comebackState = {
       ...DEFAULT_COMEBACK_STATE,
       appliedTargets: { totalCalories: 2700, at: 1 },
-    });
+    };
 
     const result = await ComebackNutritionService.apply(
       { nutritionGoal: 'loseSlowly' },
@@ -203,14 +206,14 @@ describe('ComebackNutritionService', () => {
     it('meals only turns intuitive eating on and leaves the macro display alone', async () => {
       await ComebackNutritionService.setTrackingDepth('mealsOnly');
 
-      expect(SettingsService.setIntuitiveEatingMode).toHaveBeenCalledWith(true);
+      expect(SettingsService.set).toHaveBeenCalledWith(SETTINGS.intuitiveEatingMode, true);
       expect(SettingsService.setNutritionDisplay).not.toHaveBeenCalled();
     });
 
     it('calories and protein turns numbers on with protein the only macro shown', async () => {
       await ComebackNutritionService.setTrackingDepth('caloriesProtein');
 
-      expect(SettingsService.setIntuitiveEatingMode).toHaveBeenCalledWith(false);
+      expect(SettingsService.set).toHaveBeenCalledWith(SETTINGS.intuitiveEatingMode, false);
       expect(SettingsService.setNutritionDisplay).toHaveBeenCalledWith('01000');
     });
 
@@ -221,14 +224,14 @@ describe('ComebackNutritionService', () => {
     });
 
     it('reads the depth the settings amount to', async () => {
-      (SettingsService.getIntuitiveEatingMode as jest.Mock).mockResolvedValue(false);
+      mockSettingValues.intuitiveEatingMode = false;
       (SettingsService.getNutritionDisplay as jest.Mock).mockResolvedValue('01000');
       expect(await ComebackNutritionService.currentTrackingDepth()).toBe('caloriesProtein');
 
       (SettingsService.getNutritionDisplay as jest.Mock).mockResolvedValue('11111');
       expect(await ComebackNutritionService.currentTrackingDepth()).toBe('full');
 
-      (SettingsService.getIntuitiveEatingMode as jest.Mock).mockResolvedValue(true);
+      mockSettingValues.intuitiveEatingMode = true;
       expect(await ComebackNutritionService.currentTrackingDepth()).toBe('mealsOnly');
     });
   });

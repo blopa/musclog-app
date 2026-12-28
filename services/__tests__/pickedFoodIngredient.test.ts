@@ -3,7 +3,7 @@ import { FoodMealTrackingActionService } from '@/database/services/FoodMealTrack
 import { FoodService } from '@/database/services/FoodService';
 import { NutritionService } from '@/database/services/NutritionService';
 import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
-import type { TrackMealIngredient } from '@/utils/coachAI';
+import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
 
 import { ingredientFromPickedFood, REFUSED_PICKS } from '../pickedFoodIngredient';
 
@@ -73,8 +73,10 @@ describe('ingredientFromPickedFood', () => {
     expect(mockedNormalize).toHaveBeenCalledWith([{ ...ingredient, foodId: 'food-1' }]);
     expect(result).toEqual({
       ok: true,
-      ingredient: expect.objectContaining({ foodId: 'food-1', name: 'oats', grams: 80 }),
-      microsPer100g: { iron: 4, sodium: 12 },
+      value: {
+        row: expect.objectContaining({ foodId: 'food-1', name: 'oats', grams: 80 }),
+        microsPer100g: { iron: 4, sodium: 12 },
+      },
     });
   });
 
@@ -119,7 +121,7 @@ describe('ingredientFromPickedFood', () => {
 
     expect(mockedFoodService.getFoodByBarcode).toHaveBeenCalledWith('4006381333931');
     expect(FoodMealTrackingActionService.createFoodFromExternalProduct).not.toHaveBeenCalled();
-    expect(result.ok && result.ingredient.foodId).toBe('saved-off');
+    expect(result.ok && result.value.row.foodId).toBe('saved-off');
   });
 
   it('creates a new Open Food Facts product once with per-100 g numbers', async () => {
@@ -155,7 +157,7 @@ describe('ingredientFromPickedFood', () => {
     expect(input.nutrition.nutritionalData).toEqual(
       expect.objectContaining({ calories: 380, protein: 10, carbs: 65, fat: 6 })
     );
-    expect(result.ok && result.ingredient.foodId).toBe('new-off');
+    expect(result.ok && result.value.row.foodId).toBe('new-off');
   });
 
   it('looks up a USDA product by external id', async () => {
@@ -177,7 +179,7 @@ describe('ingredientFromPickedFood', () => {
 
     expect(mockedFoodService.getFoodByExternalId).toHaveBeenCalledWith('171705');
     expect(FoodMealTrackingActionService.createFoodFromExternalProduct).not.toHaveBeenCalled();
-    expect(result.ok && result.ingredient.foodId).toBe('usda-saved');
+    expect(result.ok && result.value.row.foodId).toBe('usda-saved');
   });
 
   it('refuses a product with no nutrition and creates nothing', async () => {

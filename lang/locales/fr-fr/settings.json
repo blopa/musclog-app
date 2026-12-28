@@ -221,6 +221,8 @@
       "showFoodWeightUnitsSubtitle": "Choisissez les grammes ou les onces lors de la saisie des aliments.",
       "showWeightPrediction": "Afficher la prévision de poids",
       "showWeightPredictionSubtitle": "Affiche une carte de poids prévu sur le profil quand aucun poids n'a été noté depuis 4 jours",
+      "showDietBalance": "Afficher l'équilibre alimentaire",
+      "showDietBalanceSubtitle": "Affiche un résumé de l'équilibre nutritionnel sur 7 jours sur l'écran Progression",
       "intuitiveEatingMode": "Mode de suivi intuitif",
       "intuitiveEatingModeSubtitle": "Masque les quantités suivies dans la carte du résumé du jour et affiche ?? à la place des valeurs exactes",
       "nutrition": "Nutrition",
@@ -377,6 +379,18 @@
       "localLlmApiKey": "Clé API du LLM local (facultative)",
       "localLlmApiKeyHelper": "La plupart des LLM locaux n'ont pas besoin de clé API, mais tu peux en définir une si besoin.",
       "localLlmHelp": "Besoin d'aide ? Consulte le guide officiel",
+      "customHeaders": {
+        "title": "En-têtes personnalisés (facultatif)",
+        "helper": "Envoyés avec chaque requête vers ton serveur, par exemple pour passer la connexion d'un proxy. Ils sont stockés chiffrés et exclus des sauvegardes.",
+        "add": "Ajouter un en-tête",
+        "name": "Nom de l'en-tête",
+        "value": "Valeur",
+        "remove": "Supprimer l'en-tête",
+        "errorName": "Le nom d'un en-tête ne peut pas être vide ni contenir d'espaces, de deux-points ou d'autres symboles de ce type.",
+        "errorReserved": "L'application définit elle-même cet en-tête, il ne peut donc pas être modifié.",
+        "errorRepeated": "Chaque nom d'en-tête ne peut être utilisé qu'une seule fois.",
+        "errorValue": "La valeur d'un en-tête ne peut pas être vide et ne peut utiliser que des caractères latins simples."
+      },
       "geminiModel": "Modèle Gemini",
       "openAiModel": "Modèle OpenAI",
       "selectModel": "Choisir un modèle",
@@ -549,6 +563,10 @@
         "toggle": "Essayer le suivant en cas d'échec",
         "toggleSubtitle": "Si le premier fournisseur ne peut pas répondre (pas de connexion, délai dépassé, quota épuisé), la même demande est envoyée au suivant de la liste. Votre texte et vos photos éventuelles sont alors envoyés à ce fournisseur. Seuls les fournisseurs activés sont utilisés, et les plans ne sont jamais confiés à l'IA sur l'appareil.",
         "used": "{{from}} n'a pas répondu, c'est {{to}} qui a répondu."
+      },
+      "modelList": {
+        "toggle": "Mettre à jour automatiquement la liste des modèles d'IA",
+        "toggleSubtitle": "Vérifie sur musclog.app environ une fois par jour s'il existe de nouveaux modèles Gemini, OpenAI et Claude pendant que tu utilises ta propre clé. Aucune donnée personnelle n'est envoyée."
       }
     },
     "aiBehavior": {
@@ -782,7 +800,6 @@
     },
     "theme": {
       "sectionTitle": "Apparence",
-      "sectionSubtitle": "Choisis l'apparence de Musclog. Système suit le réglage de ton appareil.",
       "popupTitle": "Apparence",
       "popupSubtitle": "Sélectionne un thème",
       "picker": {

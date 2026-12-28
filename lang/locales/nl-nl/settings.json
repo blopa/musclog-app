@@ -221,6 +221,8 @@
       "showFoodWeightUnitsSubtitle": "Kies gram of ounces bij het registreren van voeding.",
       "showWeightPrediction": "Voorspeld gewicht tonen",
       "showWeightPredictionSubtitle": "Toon een kaart met het voorspelde gewicht op het profielscherm als er 4 dagen geen gewicht is gelogd",
+      "showDietBalance": "Voedingsbalans tonen",
+      "showDietBalanceSubtitle": "Toon een 7-daags overzicht van je voedingsbalans op het Voortgang-scherm",
       "intuitiveEatingMode": "Intuïtieve volgmodus",
       "intuitiveEatingModeSubtitle": "Verberg bijgehouden hoeveelheden in de dagsamenvatting, toont ?? in plaats van exacte waarden",
       "nutrition": "Voeding",
@@ -377,6 +379,18 @@
       "localLlmApiKey": "Lokale LLM API-sleutel (optioneel)",
       "localLlmApiKeyHelper": "De meeste lokale LLM's vereisen geen API-sleutel, maar je kunt er een instellen indien nodig.",
       "localLlmHelp": "Hulp nodig? Bekijk de officiële gids",
+      "customHeaders": {
+        "title": "Eigen headers (optioneel)",
+        "helper": "Worden bij elk verzoek naar je server gestuurd, bijvoorbeeld om de inlog van een proxy te omzeilen. Ze worden versleuteld opgeslagen en niet meegenomen in back-ups.",
+        "add": "Header toevoegen",
+        "name": "Headernaam",
+        "value": "Waarde",
+        "remove": "Header verwijderen",
+        "errorName": "Een headernaam mag niet leeg zijn en geen spaties, dubbele punten of vergelijkbare symbolen bevatten.",
+        "errorReserved": "De app stelt die header zelf in, dus die kan niet worden gewijzigd.",
+        "errorRepeated": "Elke headernaam kan maar één keer worden gebruikt.",
+        "errorValue": "Een headerwaarde mag niet leeg zijn en mag alleen gewone Latijnse tekens gebruiken."
+      },
       "geminiModel": "Gemini Model",
       "openAiModel": "OpenAI Model",
       "selectModel": "Selecteer een model",
@@ -549,6 +563,10 @@
         "toggle": "Probeer de volgende als het mislukt",
         "toggleSubtitle": "Als de eerste aanbieder niet kan antwoorden (geen verbinding, time-out, opgebruikt tegoed), wordt hetzelfde verzoek naar de volgende aanbieder in de lijst gestuurd. Je tekst en eventuele foto's gaan dan naar die aanbieder. Alleen ingeschakelde aanbieders worden gebruikt, en plannen worden nooit aan on-device AI gegeven.",
         "used": "{{from}} heeft niet geantwoord, dus {{to}} heeft geantwoord."
+      },
+      "modelList": {
+        "toggle": "De lijst met AI-modellen automatisch bijwerken",
+        "toggleSubtitle": "Controleert ongeveer eens per dag op musclog.app op nieuwe Gemini-, OpenAI- en Claude-modellen terwijl je je eigen sleutel gebruikt. Er worden geen persoonsgegevens verzonden."
       }
     },
     "aiBehavior": {
@@ -782,7 +800,6 @@
     },
     "theme": {
       "sectionTitle": "Weergave",
-      "sectionSubtitle": "Kies hoe Musclog eruitziet. 'Systeem' volgt de instelling van je apparaat.",
       "popupTitle": "Weergave",
       "popupSubtitle": "Kies een thema",
       "picker": {

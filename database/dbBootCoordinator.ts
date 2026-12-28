@@ -20,6 +20,7 @@ import { CycleRecordPurge } from '@/database/services/CycleRecordPurge';
 import { DuplicateFoodMerge } from '@/database/services/DuplicateFoodMerge';
 import { ExerciseService } from '@/database/services/ExerciseService';
 import { FoodDensityBackfill } from '@/database/services/FoodDensityBackfill';
+import { FoodMicrosRepair } from '@/database/services/FoodMicrosRepair';
 import { FoodPortionService } from '@/database/services/FoodPortionService';
 import { FoodService } from '@/database/services/FoodService';
 import { ImportedActiveCaloriesPurge } from '@/database/services/ImportedActiveCaloriesPurge';
@@ -137,6 +138,11 @@ const BOOT_MIGRATIONS: BootMigration[] = [
   {
     tag: 'FoodDensityBackfill.run',
     run: () => FoodDensityBackfill.run(),
+  },
+  {
+    tag: 'FoodMicrosRepair.run',
+    runOnce: true,
+    run: () => FoodMicrosRepair.run(),
   },
   {
     tag: 'DuplicateFoodMerge.run',

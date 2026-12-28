@@ -44,12 +44,12 @@ import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { isSuccessFoodDetailProductState, isSuccessStatus } from '@/types/guards/openFoodFacts';
+import type { AiLabelProduct } from '@/utils/aiLabelProduct';
 import {
   calendarDateFromRecordDay,
   localCalendarDayDate,
   wallClockDateInTimezone,
 } from '@/utils/calendarDate';
-import { cnfMicrosFromNutrition } from '@/utils/cnf/cnfNutrients';
 import { isCnfProduct } from '@/utils/cnf/cnfProduct';
 import { cnfExternalId } from '@/utils/cnf/cnfTypes';
 import { defaultMealType } from '@/utils/defaultMealType';
@@ -62,7 +62,6 @@ import {
   hasNoOffNutritionData,
   inferBarcodeNutritionSource,
   microsFromNutrition,
-  parsePlainNutrimentsNutritionPer100g,
   parseProductNutritionPer100g,
   parseServingSizeFromProduct,
   type ProductNutritionPer100g,
@@ -76,7 +75,8 @@ import { formatRelativeDay } from '@/utils/formatDateLabels';
 import { formatDisplayGrams } from '@/utils/formatDisplayWeight';
 import { inBackground } from '@/utils/inBackground';
 import { computeMealScaleFactor } from '@/utils/mealPortion';
-import { getNutrimentsWithFallback, mapOpenFoodFactsProduct } from '@/utils/openFoodFactsMapper';
+import { getNutrimentsWithFallback } from '@/utils/offNutriments';
+import { mapOpenFoodFactsProduct } from '@/utils/openFoodFactsMapper';
 import { overrideText, type ProductIdentity, productIdentity } from '@/utils/productIdentity';
 import { getProductName } from '@/utils/productName';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
@@ -607,7 +607,9 @@ export function FoodMealTrackingDetailsModal({
 
       const nutriments = productFromSearch ? getNutrimentsWithFallback(productFromSearch) : null;
       const carriesOwnNutrition =
-        productFromSearch?.source === 'usda' || isCnfProduct(productFromSearch);
+        productFromSearch?.source === 'usda' ||
+        productFromSearch?.source === 'ai' ||
+        isCnfProduct(productFromSearch);
 
       if (getProductName(productFromSearch).found && (nutriments || carriesOwnNutrition)) {
         setIsFoodDetailsModalVisible(true);
@@ -685,13 +687,7 @@ export function FoodMealTrackingDetailsModal({
         carbs: foodLogDecrypted.loggedCarbs ?? 0,
         fat: foodLogDecrypted.loggedFat ?? 0,
         fiber: foodLogDecrypted.loggedFiber ?? 0,
-        sugar: foodLogDecrypted.loggedMicros?.sugar ?? 0,
-        saturatedFat: foodLogDecrypted.loggedMicros?.saturatedFat ?? 0,
-        sodium: foodLogDecrypted.loggedMicros?.sodium ?? 0,
-        alcohol: foodLogDecrypted.loggedMicros?.alcohol ?? 0,
-        potassium: foodLogDecrypted.loggedMicros?.potassium ?? 0,
-        magnesium: foodLogDecrypted.loggedMicros?.magnesium ?? 0,
-        zinc: foodLogDecrypted.loggedMicros?.zinc ?? 0,
+        micros: foodLogDecrypted.loggedMicros,
       };
     }
 
@@ -703,13 +699,7 @@ export function FoodMealTrackingDetailsModal({
         carbs: foodData!.carbs || 0,
         fat: foodData!.fat || 0,
         fiber: foodData!.fiber || 0,
-        sugar: foodData!.micros?.sugar || 0,
-        saturatedFat: foodData!.micros?.saturatedFat || 0,
-        sodium: foodData!.micros?.sodium || 0,
-        alcohol: foodData!.micros?.alcohol || 0,
-        potassium: foodData!.micros?.potassium || 0,
-        magnesium: foodData!.micros?.magnesium || 0,
-        zinc: foodData!.micros?.zinc || 0,
+        micros: foodData!.micros,
       };
     }
 
@@ -731,11 +721,8 @@ export function FoodMealTrackingDetailsModal({
       return parseProductNutritionPer100g('openfood', productFromSearch);
     }
 
-    if (productFromSearch) {
-      const plainNutrition = parsePlainNutrimentsNutritionPer100g(productFromSearch);
-      if (plainNutrition) {
-        return plainNutrition;
-      }
+    if (productFromSearch?.source === 'ai') {
+      return (productFromSearch as AiLabelProduct).nutrition;
     }
 
     return { ...EMPTY_PRODUCT_NUTRITION };
@@ -765,12 +752,8 @@ export function FoodMealTrackingDetailsModal({
       return { ...foodLogDecrypted.loggedMicros };
     }
 
-    if (isCnfProduct(productFromSearch)) {
-      return cnfMicrosFromNutrition(productFromSearch.nutrition);
-    }
-
     return microsFromNutrition(rawNutritionalData);
-  }, [food, localFood, foodLog, foodLogDecrypted, productFromSearch, rawNutritionalData]);
+  }, [food, localFood, foodLog, foodLogDecrypted, rawNutritionalData]);
 
   const [isEditPopUpVisible, setIsEditPopUpVisible] = useSubModalVisibility(visible);
   const {

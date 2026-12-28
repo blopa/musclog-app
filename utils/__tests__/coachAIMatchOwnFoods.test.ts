@@ -26,14 +26,16 @@ jest.mock('../onDeviceAi', () => ({
   sendOnDeviceStructured: (...args: unknown[]) => mockSendOnDeviceStructured(...args),
 }));
 jest.mock('../gemini', () => ({ configureBasicGenAI: jest.fn() }));
+jest.mock('../foodTable/foodTableRow', () => ({ foodTableRow: () => null }));
 jest.mock('../handleError', () => ({ handleError: jest.fn() }));
 jest.mock('@/database/services/DebugDumpService', () => ({
   DebugDumpService: { logJsonEvent: jest.fn() },
 }));
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
-    get: jest.fn().mockResolvedValue('medium'),
-    getSendFoundationFoodsToLlm: jest.fn().mockResolvedValue(true),
+    get: jest.fn(async (setting: { type: string }) =>
+      setting.type === 'send_foundation_foods_to_llm' ? true : 'medium'
+    ),
     getNutritionDisplay: jest.fn().mockResolvedValue('11101'),
   },
 }));
