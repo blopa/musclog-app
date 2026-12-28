@@ -8,6 +8,7 @@ import { totalCarbsForFoodSource } from './carbsConvention';
 import { formatEnergyWithUnitLabel } from './energyLabel';
 import { per100gDisplayAmount } from './foodDescriptionAmount';
 import { resolveRoundedPer100gCaloriesForDisplay } from './inferCaloriesFromMacros';
+import { dropImpossibleMicros } from './microCeilings';
 import { DIVISOR_BY_UNIT, statedNonNegativeNumber, VITAMIN_D_IU_PER_GRAM } from './nutrientUnits';
 import { getMassUnitI18nKey } from './units';
 
@@ -75,7 +76,6 @@ const USDA_NUTRIENT_COLUMNS: readonly UsdaNutrientColumn[] = [
   { field: 'biotin', unit: 'Microgram', numbers: ['1176', '416'] },
   { field: 'vitaminB12', unit: 'Microgram', numbers: ['1178', '418'] },
   { field: 'folicAcid', unit: 'Microgram', numbers: ['1186', '431'] },
-  { field: 'folate', unit: 'Microgram', numbers: ['1187', '1177', '417', '432'] },
   { field: 'caffeine', unit: 'Milligram', numbers: ['1057', '262'] },
 ];
 
@@ -129,6 +129,16 @@ export function usdaMicrosPer100g(nutrients: unknown): MicrosData {
     }
   }
 
+  const totalFolate = read(['1177', '417'], 'Microgram');
+  if (totalFolate !== undefined) {
+    micros.folate = totalFolate;
+  } else {
+    const naturalFolate = read(['1187', '432'], 'Microgram');
+    if (naturalFolate !== undefined) {
+      micros.folate = naturalFolate + (micros.folicAcid ?? 0);
+    }
+  }
+
   if (micros.vitaminD === undefined) {
     for (const number of VITAMIN_D_IU_NUMBERS) {
       const vitaminDInIu = rows.get(number);
@@ -140,7 +150,7 @@ export function usdaMicrosPer100g(nutrients: unknown): MicrosData {
     }
   }
 
-  return micros;
+  return dropImpossibleMicros(micros);
 }
 
 export function mapUSDANutritient(

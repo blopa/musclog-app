@@ -117,7 +117,7 @@ export async function writeNutritionLogToHealthConnect(
       protein: { value: params.protein, unit: 'grams' as const },
       totalCarbohydrate: { value: params.carbs, unit: 'grams' as const },
       totalFat: { value: params.fat, unit: 'grams' as const },
-      fiber: { value: params.fiber, unit: 'grams' as const },
+      dietaryFiber: { value: params.fiber, unit: 'grams' as const },
       metadata: {
         clientRecordId: params.logId,
         // Health Connect only replaces a record with the same clientRecordId when the version is

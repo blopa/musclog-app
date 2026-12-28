@@ -1,6 +1,7 @@
 import { type FoodLabels } from '@/database/models/Food';
 import { totalCarbsForFoodSource } from '@/utils/carbsConvention';
 import type { FoodDisplayQuality } from '@/utils/foodDisplayQuality';
+import { dropImpossibleMicros } from '@/utils/microCeilings';
 import { MILLIGRAMS_PER_GRAM, parseStatedNonNegativeNumber } from '@/utils/nutrientUnits';
 
 type NumericLike = number | string | null | undefined;
@@ -124,12 +125,16 @@ export function getMusclogNutritionPer100g(product: MusclogProduct): MusclogNutr
   const carbs = parseMusclogNumber(product.carbs);
   const fiber = parseMusclogNumber(product.fiber);
 
-  const sugar = parseStatedNonNegativeNumber(product.other_nutrients?.sugar ?? product.sugar);
-  const saturatedFat = parseStatedNonNegativeNumber(
+  const sugarStated = parseStatedNonNegativeNumber(product.other_nutrients?.sugar ?? product.sugar);
+  const saturatedFatStated = parseStatedNonNegativeNumber(
     product.other_nutrients?.saturated_fat ?? product.saturatedFat
   );
   const sodiumMg = parseStatedNonNegativeNumber(product.other_nutrients?.sodium ?? product.sodium);
-  const sodium = sodiumMg === undefined ? undefined : sodiumMg / MILLIGRAMS_PER_GRAM;
+  const { sugar, saturatedFat, sodium } = dropImpossibleMicros({
+    sugar: sugarStated,
+    saturatedFat: saturatedFatStated,
+    sodium: sodiumMg === undefined ? undefined : sodiumMg / MILLIGRAMS_PER_GRAM,
+  });
 
   return {
     calories: parseMusclogNumber(product.kcal ?? product.calories),

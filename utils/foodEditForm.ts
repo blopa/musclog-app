@@ -10,7 +10,10 @@ import {
 } from '@/utils/carbsConvention';
 import { energyKcalAfterEdit, energyToDisplay } from '@/utils/energyUnit';
 import { parseLocalizedDecimalString } from '@/utils/localizedDecimalInput';
+import { microFromGrams, type MicronutrientKey, microToGrams } from '@/utils/nutrientUnits';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
+
+export const MICRO_FIELD_DECIMALS = 3;
 
 export type FoodEditSource = Pick<
   Food,
@@ -64,17 +67,21 @@ export type FoodEditUpdates = {
   micros?: MicrosData;
 };
 
-function toFieldString(value: number, decimalSeparator: ',' | '.'): string {
-  return String(roundToDecimalPlaces(value, 2)).replace('.', decimalSeparator);
+function toFieldString(value: number, decimalSeparator: ',' | '.', decimals = 2): string {
+  return String(roundToDecimalPlaces(value, decimals)).replace('.', decimalSeparator);
 }
 
 function parseNonNegative(value: string, decimalSeparator: ',' | '.'): number {
   return Math.max(0, parseLocalizedDecimalString(value, decimalSeparator));
 }
 
-function microFieldString(value: unknown, decimalSeparator: ',' | '.'): string {
-  return typeof value === 'number' && Number.isFinite(value)
-    ? toFieldString(value, decimalSeparator)
+function microFieldString(
+  key: MicronutrientKey,
+  grams: unknown,
+  decimalSeparator: ',' | '.'
+): string {
+  return typeof grams === 'number' && Number.isFinite(grams)
+    ? toFieldString(microFromGrams(key, grams), decimalSeparator, MICRO_FIELD_DECIMALS)
     : '';
 }
 
@@ -89,7 +96,7 @@ export function foodEditFields(food: FoodEditSource, options: FoodEditOptions): 
   const micronutrients = Object.fromEntries(
     MICRONUTRIENT_FORM_KEYS.map((key) => [
       key,
-      microFieldString(food.micros?.[key], decimalSeparator),
+      microFieldString(key, food.micros?.[key], decimalSeparator),
     ])
   ) as MicronutrientFormStrings;
 
@@ -191,7 +198,7 @@ export function foodEditUpdates(
       if (text === '') {
         delete micros[key];
       } else {
-        micros[key] = parseNonNegative(text, decimalSeparator);
+        micros[key] = microToGrams(key, parseNonNegative(text, decimalSeparator));
       }
     }
 

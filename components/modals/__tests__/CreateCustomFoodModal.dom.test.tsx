@@ -10,7 +10,8 @@ jest.mock('@/hooks/useDateFnsLocale', () => ({
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (key: string) => key,
+    t: (key: string, options?: { label?: string; unit?: string }) =>
+      options?.label ? `${options.label} (${options.unit})` : key,
     i18n: { resolvedLanguage: 'en-US', language: 'en-US' },
   }),
 }));
@@ -398,11 +399,11 @@ describe('CreateCustomFoodModal trackFoodAfterSave', () => {
     });
     fireEvent.click(screen.getByLabelText('food.newCustomFood.addToFavorites'));
     fireEvent.click(screen.getByText('food.newCustomFood.micronutrients'));
-    fireEvent.change(screen.getByLabelText('food.newCustomFood.sugar'), {
+    fireEvent.change(screen.getByLabelText('food.newCustomFood.sugar (common.units.g)'), {
       target: { value: '2.5' },
     });
-    fireEvent.change(screen.getByLabelText('food.newCustomFood.sodium'), {
-      target: { value: '0.4' },
+    fireEvent.change(screen.getByLabelText('food.newCustomFood.sodium (dietBalance.units.mg)'), {
+      target: { value: '400' },
     });
 
     await act(async () => {

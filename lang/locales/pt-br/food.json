@@ -639,6 +639,7 @@
       "fat": "Gordura",
       "fiber": "Fibras",
       "micronutrients": "Micronutrientes",
+      "labelWithUnit": "{{label}} ({{unit}})",
       "sugar": "Açúcar",
       "alcohol": "Álcool",
       "monounsatFat": "Gord. Monoinsaturada",

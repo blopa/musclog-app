@@ -68,5 +68,9 @@ export function cnfMicrosFromNutrition(nutrition: CnfNutrition): MicrosData {
     }
   }
 
+  if (nutrition.folate !== undefined && nutrition.folicAcid !== undefined) {
+    micros.folate = nutrition.folate + nutrition.folicAcid;
+  }
+
   return micros;
 }

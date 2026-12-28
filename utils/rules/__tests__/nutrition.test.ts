@@ -129,6 +129,62 @@ describe('nutrition rules', () => {
     ).toThrow();
   });
 
+  it('pins the limits of a stored vitamin or mineral, in the unit a person reads', () => {
+    expect(nutritionRules.storedMicros).toEqual({
+      ceilingPer100g: {
+        sugar: 105,
+        alcohol: 100,
+        polyFat: 105,
+        monounsaturatedFat: 105,
+        saturatedFat: 105,
+        transFat: 105,
+        unsaturatedFat: 105,
+        zinc: 200,
+        vitaminK: 5000,
+        vitaminC: 5000,
+        vitaminB12: 1000,
+        vitaminA: 60000,
+        vitaminE: 600,
+        thiamin: 200,
+        selenium: 5000,
+        vitaminB6: 300,
+        pantothenicAcid: 200,
+        niacin: 500,
+        calcium: 10000,
+        iodine: 500000,
+        molybdenum: 10000,
+        vitaminD: 1000,
+        manganese: 300,
+        magnesium: 5000,
+        folicAcid: 10000,
+        copper: 100,
+        iron: 500,
+        chromium: 5000,
+        caffeine: 10000,
+        cholesterol: 4000,
+        phosphorus: 20000,
+        chloride: 70000,
+        folate: 10000,
+        biotin: 2000,
+        sodium: 40000,
+        riboflavin: 200,
+        potassium: 53000,
+      },
+      perServingFactor: 10,
+      legacyZeroMinKeys: 25,
+    });
+  });
+
+  it('refuses a nutrient without a stored limit', () => {
+    expect(() =>
+      parseNutritionRules(
+        mutate((raw) => {
+          delete raw.storedMicros.ceilingPer100g.zinc;
+        })
+      )
+    ).toThrow();
+  });
+
   it('refuses a frequent foods window outside its bounds', () => {
     expect(() =>
       parseNutritionRules(mutate((raw) => (raw.frequentFoods.lookbackDays = 3)))

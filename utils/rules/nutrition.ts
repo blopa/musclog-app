@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { MICRONUTRIENT_FORM_KEYS } from '@/constants/micronutrientFormKeys';
 import rawNutritionRules from '@/data/rules/nutrition.json';
 
 const macroSplit = z
@@ -240,6 +241,11 @@ const nutritionRulesSchema = z.strictObject({
       cholesterol: z.number().min(3.5).max(20),
     }),
     storedMusclogSodiumAboveG: z.number().min(1).max(40),
+  }),
+  storedMicros: z.strictObject({
+    ceilingPer100g: z.record(z.enum(MICRONUTRIENT_FORM_KEYS), z.number().positive()),
+    perServingFactor: z.number().min(2).max(20),
+    legacyZeroMinKeys: z.number().int().min(10).max(30),
   }),
   mealPlausibility: z.strictObject({
     negligibleKcal: z.number().positive(),

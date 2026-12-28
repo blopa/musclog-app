@@ -1,4 +1,5 @@
 import type { MicrosData } from '@/database/models/Food';
+import { microCeilingGrams } from '@/utils/microCeilings';
 import { definedMicros, MICROGRAMS_PER_GRAM, MILLIGRAMS_PER_GRAM } from '@/utils/nutrientUnits';
 import { nutritionRules } from '@/utils/rules/nutrition';
 
@@ -71,7 +72,8 @@ export function plausibleMicrosPer100g(
   const withinLimits = Object.fromEntries(
     Object.entries(micros).filter(
       ([key, amount]) =>
-        amount === undefined || amount <= (GRAM_LIMITS_PER_100G[key] ?? Number.POSITIVE_INFINITY)
+        amount === undefined ||
+        amount <= (GRAM_LIMITS_PER_100G[key] ?? microCeilingGrams(key) ?? Number.POSITIVE_INFINITY)
     )
   );
 

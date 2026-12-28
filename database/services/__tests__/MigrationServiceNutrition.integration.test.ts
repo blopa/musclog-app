@@ -134,9 +134,18 @@ describe('MigrationService 1.x diary entries', () => {
     const [entry] = await migrate([{ ...TOMATO, ...totals, grams: 250 }]);
 
     for (const [key, total] of Object.entries(totals)) {
-      expect(entry.snapshot.loggedMicros?.[key]).toBeCloseTo(total * 0.4);
-      expect(entry.consumed.micros[key]).toBeCloseTo(total);
+      const appKey = key === 'polyunsaturatedFat' ? 'polyFat' : key;
+      expect(entry.snapshot.loggedMicros?.[appKey]).toBeCloseTo(total * 0.4);
+      expect(entry.consumed.micros[appKey]).toBeCloseTo(total);
     }
+  });
+
+  it("logs a 1.x polyunsaturated fat under the app's polyFat key", async () => {
+    const [entry] = await migrate([{ ...TOMATO, polyunsaturatedFat: 1, grams: 250 }]);
+
+    expect(entry.snapshot.loggedMicros?.polyFat).toBeCloseTo(0.4);
+    expect(entry.consumed.micros.polyFat).toBeCloseTo(1);
+    expect(entry.consumed.micros.polyunsaturatedFat).toBeUndefined();
   });
 
   it('keeps those totals for an entry matched by name whose grams come from the food', async () => {
@@ -145,5 +154,49 @@ describe('MigrationService 1.x diary entries', () => {
     expect(entry.food.name).toBe('Strawberry');
     expect(entry.amount).toBeCloseTo(200);
     expect(entry.consumed.micros.sugar).toBeCloseTo(10);
+  });
+});
+
+describe('MigrationService 1.x foods', () => {
+  const migrateFood = async (food: { name: string } & object) => {
+    const service = new MigrationService({
+      database: loadLegacyDump({
+        Food: [{ id: 1, deletedAt: null, ...food }],
+        UserNutrition: [],
+      }),
+      valuesEncrypted: false,
+    }) as unknown as NutritionSteps;
+
+    await service.migrateFoods();
+    expect(handleError).not.toHaveBeenCalled();
+
+    const foods = await database.get<Food>('foods').query().fetch();
+    return foods.find((candidate) => candidate.name === food.name) as Food;
+  };
+
+  it('keeps only the micros a 1.x food really has', async () => {
+    const food = await migrateFood({
+      ...STRAWBERRY,
+      name: 'Kiwi',
+      zinc: 0,
+      sodium: 0,
+      vitaminC: 0.012,
+      sugar: 5,
+    });
+
+    expect(food.micros).toEqual({ vitaminC: 0.012, sugar: 5 });
+  });
+
+  it('leaves micros undefined for a food whose micros are all zero', async () => {
+    const food = await migrateFood({
+      ...STRAWBERRY,
+      name: 'Plain',
+      zinc: 0,
+      sodium: 0,
+      sugar: 0,
+      vitaminC: 0,
+    });
+
+    expect(JSON.parse(String(food._getRaw('micros_json')))).toEqual({});
   });
 });

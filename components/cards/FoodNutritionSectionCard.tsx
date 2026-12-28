@@ -11,6 +11,7 @@ import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useTheme } from '@/hooks/useTheme';
 import { addOpacityToHex } from '@/theme';
+import { MILLIGRAMS_PER_GRAM, SALT_G_PER_SODIUM_G } from '@/utils/nutrientUnits';
 
 import { AdditionalNutritionCard } from './AdditionalNutritionCard';
 import { FoodInfoCard } from './FoodInfoCard';
@@ -128,7 +129,12 @@ export function FoodNutritionSectionCard({
       label: t('food.foodDetails.saturatedFat'),
       value: nutritionalData.saturatedFat,
     },
-    { key: 'sodium', label: t('food.foodDetails.salt'), value: nutritionalData.sodium },
+    {
+      key: 'salt',
+      label: t('food.foodDetails.salt'),
+      value: (nutritionalData.sodium ?? 0) * SALT_G_PER_SODIUM_G,
+      decimals: 2,
+    },
     { key: 'alcohol', label: t('food.macros.alcohol'), value: nutritionalData.alcohol },
     {
       key: 'potassium',
@@ -154,7 +160,7 @@ export function FoodNutritionSectionCard({
       return [];
     }
 
-    const scaled = value * scaleFactor * (unit === 'mg' ? 1000 : 1);
+    const scaled = value * scaleFactor * (unit === 'mg' ? MILLIGRAMS_PER_GRAM : 1);
 
     return [
       {

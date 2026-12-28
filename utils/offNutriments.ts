@@ -147,7 +147,9 @@ export function getNutrimentsFromV3Nutrition(
 ): Record<string, number | string> | null {
   const nutrition =
     product?.nutrition && typeof product.nutrition === 'object' ? product.nutrition : undefined;
-  const rawSet = nutrition?.aggregated_set ?? nutrition?.input_sets?.[0];
+  const rawSet =
+    nutrition?.aggregated_set ??
+    nutrition?.input_sets?.find((inputSet) => inputSet?.per !== 'serving');
   if (!rawSet) {
     return null;
   }
@@ -252,13 +254,15 @@ export function getNutrimentValue(
   nutriments: Record<string, unknown>,
   baseName: string
 ): number | undefined {
-  const raw =
-    nutriments[`${baseName}_100g`] ??
-    nutriments[`${baseName}_serving`] ??
-    nutriments[baseName] ??
-    nutriments[`${baseName}_value`];
+  if (nutriments[`${baseName}_100g`] != null) {
+    return parseNumericNutriment(nutriments[`${baseName}_100g`]);
+  }
 
-  return parseNumericNutriment(raw);
+  if (nutriments[`${baseName}_serving`] != null) {
+    return undefined;
+  }
+
+  return parseNumericNutriment(nutriments[baseName] ?? nutriments[`${baseName}_value`]);
 }
 
 // OFF's carbohydrates is the net value when a separate carbohydrates-total is present.

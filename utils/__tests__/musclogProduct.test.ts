@@ -165,3 +165,15 @@ describe('musclogProduct', () => {
     });
   });
 });
+
+describe('getMusclogNutritionPer100g upper limits', () => {
+  it('omits sugar, saturated fat and sodium above their largest possible amounts', () => {
+    const nutrition = getMusclogNutritionPer100g({
+      other_nutrients: { sugar: '150', saturated_fat: '120', sodium: '50000' },
+    });
+
+    expect(nutrition).not.toHaveProperty('sugar');
+    expect(nutrition).not.toHaveProperty('saturatedFat');
+    expect(nutrition).not.toHaveProperty('sodium');
+  });
+});

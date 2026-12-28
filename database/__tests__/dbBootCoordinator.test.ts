@@ -88,6 +88,9 @@ jest.mock('@/database/services/DuplicateFoodMerge', () => ({
 jest.mock('@/database/services/MilligramMicrosRepair', () => ({
   MilligramMicrosRepair: { run: noop() },
 }));
+jest.mock('@/database/services/StoredMicrosRepair', () => ({
+  StoredMicrosRepair: { run: noop() },
+}));
 jest.mock('@/database/services/CycleRecordPurge', () => ({
   CycleRecordPurge: { purgeDeleted: noop() },
 }));

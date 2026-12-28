@@ -178,6 +178,94 @@ describe('iOS replacement cleanup counts', () => {
   );
 });
 
+describe('iOS nutrition pull unit conversion', () => {
+  async function pullQuantities(objects: Array<Record<string, unknown>>) {
+    const { encryptNutritionLogSnapshot } = jest.requireMock('@/database/encryptionHelpers');
+    encryptNutritionLogSnapshot.mockResolvedValue({});
+    mockGetCollection.mockImplementation((table: string) => {
+      if (table === 'nutrition_logs') {
+        return {
+          ...queriedRows([]),
+          create: jest.fn(async (build: (log: Record<string, unknown>) => void) => build({})),
+        };
+      }
+      if (table === 'foods') {
+        return queriedRows([{ id: 'sentinel' }]);
+      }
+      return queriedRows([{ value: 'true' }]);
+    });
+    mockQueryCorrelations.mockResolvedValue([
+      {
+        uuid: 'foreign-correlation',
+        startDate: new Date(params.date),
+        objects,
+        metadata: { HKFoodType: 'Oats' },
+      },
+    ]);
+    mockLoadOwnership.mockResolvedValue({
+      ownLogs: new Map(),
+      ownedLogIds: new Set(),
+      tombstonedExternalIds: new Set(),
+      ignoredRecordIds: new Set(),
+    });
+    const { classifyHealthRecord } = jest.requireMock('../nutritionHealthOwnership');
+    classifyHealthRecord.mockReturnValue('foreign');
+
+    await syncNutritionFromHealthConnect(
+      { startTime: params.date - 86_400_000, endTime: params.date + 86_400_000 },
+      { retryAttempts: 1 }
+    );
+
+    return encryptNutritionLogSnapshot.mock.calls[0][0];
+  }
+
+  const quantity = (quantityType: string, value: number, unit?: string) => ({
+    uuid: `${quantityType}-sample`,
+    quantityType,
+    quantity: value,
+    ...(unit === undefined ? {} : { unit }),
+  });
+
+  it.each([
+    ['kcal', 420, 420],
+    ['Cal', 420, 420],
+    ['cal', 420000, 420],
+    ['kJ', 1758, 1758 / 4.184],
+    ['J', 4184, 1],
+  ])('converts energy reported in %s', async (unit, value, expectedKcal) => {
+    const encrypted = await pullQuantities([
+      quantity('HKQuantityTypeIdentifierDietaryEnergyConsumed', value, unit),
+    ]);
+
+    expect(encrypted.loggedCalories).toBeCloseTo(expectedKcal, 6);
+  });
+
+  it.each([
+    ['g', 20, 20],
+    ['mg', 1500, 1.5],
+    ['mcg', 2500, 0.0025],
+    ['kg', 0.1, 100],
+    ['oz', 1, 28.349523125],
+    ['lb', 1, 453.59237],
+  ])('converts mass reported in %s to grams', async (unit, value, expectedGrams) => {
+    const encrypted = await pullQuantities([
+      quantity('HKQuantityTypeIdentifierDietaryProtein', value, unit),
+    ]);
+
+    expect(encrypted.loggedProtein).toBeCloseTo(expectedGrams, 6);
+  });
+
+  it('keeps the raw number when the unit is missing or unknown', async () => {
+    const encrypted = await pullQuantities([
+      quantity('HKQuantityTypeIdentifierDietaryEnergyConsumed', 300),
+      quantity('HKQuantityTypeIdentifierDietaryProtein', 12, 'furlongs'),
+    ]);
+
+    expect(encrypted.loggedCalories).toBe(300);
+    expect(encrypted.loggedProtein).toBe(12);
+  });
+});
+
 describe('iOS nutrition pull deletion policy', () => {
   it('keeps missing locally owned logs and newer export ids while removing missing foreign imports', async () => {
     const makeLog = (id: string, externalId: string) => {

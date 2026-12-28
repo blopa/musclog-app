@@ -34,10 +34,8 @@ type OpenTable = {
   foodFor: (code: number) => FoodTableFood;
 };
 
-function withTotalFolate({ folate, folicAcid, ...micros }: MicrosData): MicrosData {
-  return folate === undefined && folicAcid === undefined
-    ? micros
-    : { ...micros, folate: (folate ?? 0) + (folicAcid ?? 0) };
+function withTotalFolate({ folicAcid, ...micros }: MicrosData): MicrosData {
+  return folicAcid === undefined ? micros : { ...micros, folate: micros.folate ?? folicAcid };
 }
 
 function toFood(code: number, nutrition: CnfNutrition): FoodTableFood {

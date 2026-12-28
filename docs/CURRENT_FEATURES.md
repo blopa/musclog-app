@@ -102,7 +102,7 @@ The source of truth for user-facing features that ship today, grouped by area.
 - Tap any meal photo (diary, meal groups, coach chat and attachments) to open it full screen: pinch to zoom up to 5×, drag to pan, double-tap to zoom, swipe down to close, and save or share it from the viewer
 - OCR label scanning to extract nutrition info from packaging (optional local pre-processing)
 - Create custom foods manually with full nutrition values
-- Edit any stored food (Settings → Data → Advanced → Manage food data → Edit food) in the same form as a new one: name, brand, barcode, description, photo, favorite, energy, macros, fiber and micronutrients; its serving basis and portions stay as created
+- Edit any stored food (Settings → Data → Advanced → Manage food data → Edit food) in the same form as a new one: name, brand, barcode, description, photo, favorite, energy, macros, fiber and micronutrients, each vitamin and mineral typed in the unit food labels print (g, mg or mcg); its serving basis and portions stay as created
 - A food search with no result offers to create what you typed, with the name already filled in
 - Flexible serving sizes (grams, ounces, standard portions)
 - Save meal templates for quick reuse
@@ -130,7 +130,7 @@ The source of truth for user-facing features that ship today, grouped by area.
 - Intuitive eating mode (hides calorie and macro numbers)
 - Fasting days (opt-in): mark an empty day as an intentional fast so it counts as a real 0-calorie day in TDEE, averages, check-ins, and streaks — while unflagged empty days (forgotten logs) are skipped
 - The food diary's date picker marks each day of the visible month: a filled circle where food was logged, a dashed ring where the day is flagged as fasted (only while Fasting days is on, and food on the day wins over the flag), nothing where nothing was tracked, with a legend that lists only the marks on screen
-- View full micronutrient breakdown, ingredient list, and allergen info per food, with the vitamins and minerals USDA and Open Food Facts publish; a nutrient nobody stated is left out instead of shown as zero
+- View full micronutrient breakdown, ingredient list, and allergen info per food, with the vitamins and minerals USDA and Open Food Facts publish; a nutrient nobody stated, or a value no food could hold, is left out instead of shown
 - After an AI-estimated meal is logged or saved, a second request in the background fills in saturated fat, sugar, sodium and twelve vitamins and minerals for its foods; nobody waits for it, and what the AI does not answer stays unknown. With on-device AI there is no such request: the AI only names each food and its weight, and calories, macros, vitamins and minerals come from a small copy of the Canadian Nutrient File inside the app (your own foods first; the AI's own calories and macros when nothing matches). It also fills vitamins and minerals your database foods lack, never a food you typed yourself. An AI label scan keeps the saturated fat, sugar and salt printed on the label. With on-device AI, or a local server that reads the label as text, the app checks the calories, macros and weight against the printed numbers and corrects them when the printed ones add up
 
 ---

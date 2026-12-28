@@ -568,11 +568,13 @@ export class MigrationService {
           'sodium',
           'riboflavin',
           'potassium',
+          'sugar',
         ];
 
         for (const field of microFields) {
-          if (oldFood[field] !== null && oldFood[field] !== undefined) {
-            micros[field] = oldFood[field];
+          const amount = Number(oldFood[field]);
+          if (Number.isFinite(amount) && amount > 0) {
+            micros[field] = amount;
           }
         }
 
@@ -722,7 +724,7 @@ export class MigrationService {
           { field: 'alcohol', value: alcohol },
           { field: 'sugar', value: sugar },
           { field: 'monounsaturatedFat', value: monounsaturatedFat },
-          { field: 'polyunsaturatedFat', value: polyunsaturatedFat },
+          { field: 'polyFat', value: polyunsaturatedFat },
           { field: 'saturatedFat', value: saturatedFat },
           { field: 'transFat', value: transFat },
           { field: 'unsaturatedFat', value: unsaturatedFat },

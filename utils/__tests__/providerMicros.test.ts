@@ -162,3 +162,39 @@ describe('usdaMicrosPer100g nutrient priority', () => {
     expect(usdaMicrosPer100g([{ nutrientNumber: '269', unitName: 'G', value: 2 }]).sugar).toBe(2);
   });
 });
+
+describe('usdaMicrosPer100g folate total', () => {
+  it('reads a stated total folate as folate, not the natural part', () => {
+    expect(
+      usdaMicrosPer100g([
+        { nutrientNumber: '432', unitName: 'UG', value: 7 },
+        { nutrientNumber: '417', unitName: 'UG', value: 10 },
+      ]).folate
+    ).toBeCloseTo(0.00001, 12);
+  });
+
+  it('adds folic acid to natural folate when no total is stated', () => {
+    const micros = usdaMicrosPer100g([
+      { nutrientNumber: '432', unitName: 'UG', value: 7 },
+      { nutrientNumber: '431', unitName: 'UG', value: 2 },
+    ]);
+
+    expect(micros.folate).toBeCloseTo(0.000009, 12);
+    expect(micros.folicAcid).toBeCloseTo(0.000002, 12);
+  });
+
+  it('leaves folate unset when only folic acid is stated', () => {
+    const micros = usdaMicrosPer100g([{ nutrientNumber: '431', unitName: 'UG', value: 2 }]);
+
+    expect(micros.folate).toBeUndefined();
+    expect(micros.folicAcid).toBeCloseTo(0.000002, 12);
+  });
+});
+
+describe('usdaMicrosPer100g upper limits', () => {
+  it('omits a value above the largest amount any food can hold', () => {
+    const micros = usdaMicrosPer100g([{ nutrientNumber: '269', unitName: 'G', value: 200 }]);
+
+    expect(micros).not.toHaveProperty('sugar');
+  });
+});

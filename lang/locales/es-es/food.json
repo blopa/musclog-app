@@ -639,6 +639,7 @@
       "fat": "Grasas",
       "fiber": "Fibra",
       "micronutrients": "Micronutrientes",
+      "labelWithUnit": "{{label}} ({{unit}})",
       "sugar": "Azúcar",
       "alcohol": "Alcohol",
       "monounsatFat": "Grasa Monoinsat.",
