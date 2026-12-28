@@ -660,7 +660,7 @@
   { "externalId": "2460077", "name": "Tomatillo's", "description": "Tomatillos, gepeld, rauw" },
   {
     "externalId": "2369392",
-    "name": "Watermeloenstukjes, Watermeloen",
+    "name": "Watermeloen",
     "description": "Watermeloen, pitloos, alleen vruchtvlees, rauw"
   },
   {
@@ -733,11 +733,7 @@
     "description": "Appelsap, met toegevoegde vitamine C, uit concentraat, houdbaar"
   },
   { "externalId": "2652552", "name": "Aardbeien", "description": "Aardbeien, rauw" },
-  {
-    "externalId": "2291370",
-    "name": "In blokjes gesneden koolraap",
-    "description": "Koolraap, geschild, rauw"
-  },
+  { "externalId": "2291370", "name": "Koolraap", "description": "Koolraap, geschild, rauw" },
   {
     "externalId": "2464657",
     "name": "Havermeel",

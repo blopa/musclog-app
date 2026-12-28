@@ -154,6 +154,24 @@ describe('FoundationFoodReplacement', () => {
     expect(updated.updatedAt).toBe(updated.createdAt);
   });
 
+  it.each(['2369392', '2291370'])(
+    'gives a never-used food seeded with broken numbers real ones (%s)',
+    async (externalId) => {
+      const entry = replacedFoundationFoods.find((item) => item.row.external_id === externalId)!;
+      const food = await createFood({ entry });
+      const seed = parseFoundationFoodSeed(newRow(externalId), 'usda');
+
+      await FoundationFoodReplacement.run();
+
+      const updated = await reload(food.id);
+      expect(updated.name).toBe(seed.name);
+      expect(updated.barcode).toBeFalsy();
+      expect(updated.calories).toBe(seed.calories);
+      expect(updated.carbs).toBe(seed.carbs);
+      expect(updated.micros).toEqual(seed.micros);
+    }
+  );
+
   it('replaces a Spanish seeded food with the Spanish text of the generic food', async () => {
     const spanish = (CORN.copies as Copies)['es-ES']!;
     const food = await createFood({ name: spanish.name, description: spanish.description });

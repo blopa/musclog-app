@@ -3592,6 +3592,63 @@
   },
   {
     "row": {
+      "barcode": "810112960600",
+      "description": "Watermelon, seedless, flesh only, raw",
+      "external_id": "2369392",
+      "name": "Watermelon Chunks, Watermelon",
+      "kcal": "2.8",
+      "protein": "0.7",
+      "carbs": "0",
+      "fat": "0",
+      "fiber": "0.7",
+      "sugar": "0",
+      "sodium": "0",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "0"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Wassermelonenstücke, Wassermelone",
+        "description": "Wassermelone, kernlos, nur Fruchtfleisch, roh"
+      },
+      "es-ES": {
+        "name": "Trozos De Sandía, Sandía",
+        "description": "Sandía, sin semillas, sólo pulpa, cruda"
+      },
+      "fr-FR": {
+        "name": "Morceaux de pastèque, pastèque",
+        "description": "Pastèque, sans pépins, chair seulement, crue"
+      },
+      "it-IT": {
+        "name": "Pezzi Di Anguria, Anguria",
+        "description": "Anguria, senza semi, solo polpa, cruda"
+      },
+      "nl-NL": {
+        "name": "Watermeloenstukjes, Watermeloen",
+        "description": "Watermeloen, pitloos, alleen vruchtvlees, rauw"
+      },
+      "pl-PL": {
+        "name": "Kawałki Arbuza, Arbuz",
+        "description": "Arbuz bez pestek, sam miąższ, surowy"
+      },
+      "pt-BR": {
+        "name": "Pedaços de melancia, melancia",
+        "description": "Melancia, sem sementes, apenas polpa, crua"
+      },
+      "ru-RU": {
+        "name": "Кусочки Арбуза, Арбуз",
+        "description": "Арбуз, без косточек, только мякоть, сырой"
+      },
+      "tr-TR": {
+        "name": "Karpuz Parçaları, Karpuz",
+        "description": "Karpuz, çekirdeksiz, sadece etli, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
       "barcode": "810487003247",
       "description": "Carrots, frozen, unprepared",
       "external_id": "2604043",
@@ -3986,6 +4043,63 @@
       "tr-TR": {
         "name": "King Arpacık Siyah Sarımsak, Siyah",
         "description": "Arpacık soğanı, soyulmuş, kökü alınmış, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "826766780891",
+      "description": "Rutabaga, peeled, raw",
+      "external_id": "2291370",
+      "name": "Diced Rutabaga",
+      "kcal": "0",
+      "protein": "0",
+      "carbs": "0",
+      "fat": "0",
+      "fiber": "0",
+      "sugar": "0",
+      "sodium": "0",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "0"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Gewürfelte Steckrüben",
+        "description": "Steckrüben, geschält, roh"
+      },
+      "es-ES": {
+        "name": "Rutabaga cortada en cubitos",
+        "description": "Rutabaga, pelada, cruda"
+      },
+      "fr-FR": {
+        "name": "Rutabaga en dés",
+        "description": "Rutabaga, pelé, cru"
+      },
+      "it-IT": {
+        "name": "Rutabaga a dadini",
+        "description": "Rutabaga, sbucciata, cruda"
+      },
+      "nl-NL": {
+        "name": "In blokjes gesneden koolraap",
+        "description": "Koolraap, geschild, rauw"
+      },
+      "pl-PL": {
+        "name": "Rutabaga pokrojona w kostkę",
+        "description": "Rutabaga, obrana, surowa"
+      },
+      "pt-BR": {
+        "name": "Rutabaga em cubos",
+        "description": "Rutabaga, descascada, crua"
+      },
+      "ru-RU": {
+        "name": "Нарезанная кубиками брюква",
+        "description": "Брюква, очищенная, сырая"
+      },
+      "tr-TR": {
+        "name": "Rutabaga doğranmış",
+        "description": "Rutabaga, soyulmuş, çiğ"
       }
     }
   },

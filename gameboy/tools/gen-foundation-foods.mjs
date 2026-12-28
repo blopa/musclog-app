@@ -49,6 +49,8 @@ const LEFT_OUT_WHEN_FROZEN = new Set([
   '2274736',
   '2466144',
   '2452675',
+  '2369392',
+  '2291370',
 ]);
 
 const MAX_KCAL_PER_100G = 950;

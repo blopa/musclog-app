@@ -688,7 +688,7 @@
   },
   {
     "externalId": "2369392",
-    "name": "Morceaux de pastèque, pastèque",
+    "name": "Pastèque",
     "description": "Pastèque, sans pépins, chair seulement, crue"
   },
   {
@@ -761,7 +761,7 @@
     "description": "Jus de pomme, enrichi en vitamine C, à partir de concentré, de longue conservation"
   },
   { "externalId": "2652552", "name": "Fraises", "description": "Fraises, crues" },
-  { "externalId": "2291370", "name": "Rutabaga en dés", "description": "Rutabaga, pelé, cru" },
+  { "externalId": "2291370", "name": "Rutabaga", "description": "Rutabaga, pelé, cru" },
   {
     "externalId": "2464657",
     "name": "Farine d'Avoine",

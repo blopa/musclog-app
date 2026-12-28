@@ -716,7 +716,7 @@
   },
   {
     "externalId": "2369392",
-    "name": "Trozos De Sandía, Sandía",
+    "name": "Sandía",
     "description": "Sandía, sin semillas, sólo pulpa, cruda"
   },
   {
@@ -793,11 +793,7 @@
     "description": "Jugo de manzana, con vitamina C añadida, a partir de concentrado, estable en almacenamiento"
   },
   { "externalId": "2652552", "name": "Fresas", "description": "Fresas, crudas" },
-  {
-    "externalId": "2291370",
-    "name": "Rutabaga cortada en cubitos",
-    "description": "Rutabaga, pelada, cruda"
-  },
+  { "externalId": "2291370", "name": "Rutabaga", "description": "Rutabaga, pelada, cruda" },
   {
     "externalId": "2464657",
     "name": "Harina de avena",

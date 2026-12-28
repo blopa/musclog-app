@@ -716,7 +716,7 @@
   { "externalId": "2460077", "name": "Miechunka", "description": "Miechunki, łuskane, surowe" },
   {
     "externalId": "2369392",
-    "name": "Kawałki Arbuza, Arbuz",
+    "name": "Arbuz",
     "description": "Arbuz bez pestek, sam miąższ, surowy"
   },
   {
@@ -785,11 +785,7 @@
     "description": "Sok jabłkowy z dodatkiem witaminy C, z koncentratu, trwały"
   },
   { "externalId": "2652552", "name": "Truskawki", "description": "Truskawki, surowy" },
-  {
-    "externalId": "2291370",
-    "name": "Rutabaga pokrojona w kostkę",
-    "description": "Rutabaga, obrana, surowa"
-  },
+  { "externalId": "2291370", "name": "Brukiew", "description": "Brukiew, obrana, surowa" },
   {
     "externalId": "2464657",
     "name": "Mąka owsiana",

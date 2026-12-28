@@ -648,7 +648,7 @@
   { "externalId": "2460077", "name": "Tomatillo", "description": "Tomaten, geschält, roh" },
   {
     "externalId": "2369392",
-    "name": "Wassermelonenstücke, Wassermelone",
+    "name": "Wassermelone",
     "description": "Wassermelone, kernlos, nur Fruchtfleisch, roh"
   },
   {
@@ -717,11 +717,7 @@
     "description": "Apfelsaft, mit Zusatz von Vitamin C, aus Konzentrat, haltbar"
   },
   { "externalId": "2652552", "name": "Erdbeeren", "description": "Erdbeeren, roh" },
-  {
-    "externalId": "2291370",
-    "name": "Gewürfelte Steckrüben",
-    "description": "Steckrüben, geschält, roh"
-  },
+  { "externalId": "2291370", "name": "Steckrübe", "description": "Steckrüben, geschält, roh" },
   {
     "externalId": "2464657",
     "name": "Hafermehl",

@@ -106,6 +106,12 @@
     "2274736": {
       "name": "Kuchenkürbis"
     },
+    "2291370": {
+      "name": "Steckrübe"
+    },
+    "2369392": {
+      "name": "Wassermelone"
+    },
     "2375018": {
       "description": "Frühlingszwiebel (Lauchzwiebel), Zwiebel und Grün, Wurzel entfernt, roh",
       "name": "Frühlingszwiebel"
@@ -422,6 +428,12 @@
     },
     "2274736": {
       "name": "Calabaza para tarta"
+    },
+    "2291370": {
+      "name": "Rutabaga"
+    },
+    "2369392": {
+      "name": "Sandía"
     },
     "2375018": {
       "name": "Cebolleta"
@@ -755,6 +767,12 @@
     },
     "2274736": {
       "name": "Citrouille à tarte"
+    },
+    "2291370": {
+      "name": "Rutabaga"
+    },
+    "2369392": {
+      "name": "Pastèque"
     },
     "2375018": {
       "name": "Oignon vert",
@@ -1098,6 +1116,12 @@
     },
     "2274736": {
       "name": "Zucca da torta"
+    },
+    "2291370": {
+      "name": "Rutabaga"
+    },
+    "2369392": {
+      "name": "Anguria"
     },
     "2375018": {
       "name": "Cipollotto",
@@ -1470,6 +1494,12 @@
     "2274736": {
       "name": "Taartpompoen"
     },
+    "2291370": {
+      "name": "Koolraap"
+    },
+    "2369392": {
+      "name": "Watermeloen"
+    },
     "2375018": {
       "name": "Lente-ui"
     },
@@ -1841,6 +1871,13 @@
     },
     "2274736": {
       "name": "Dynia deserowa"
+    },
+    "2291370": {
+      "name": "Brukiew",
+      "description": "Brukiew, obrana, surowa"
+    },
+    "2369392": {
+      "name": "Arbuz"
     },
     "2375018": {
       "name": "Szczypiorek"
@@ -2248,6 +2285,12 @@
     "2274736": {
       "name": "Abóbora de torta"
     },
+    "2291370": {
+      "name": "Rutabaga"
+    },
+    "2369392": {
+      "name": "Melancia"
+    },
     "2375018": {
       "name": "Cebolinha"
     },
@@ -2630,7 +2673,11 @@
       "name": "Тыква для пирога"
     },
     "2291370": {
-      "description": "Брюква, очищенная, сырая"
+      "description": "Брюква, очищенная, сырая",
+      "name": "Брюква"
+    },
+    "2369392": {
+      "name": "Арбуз"
     },
     "2375018": {
       "description": "Зеленый лук, луковица и зелень, корень удален, сырой",
@@ -3089,6 +3136,13 @@
     },
     "2274736": {
       "name": "Turta kabağı"
+    },
+    "2291370": {
+      "name": "İsveç şalgamı",
+      "description": "İsveç şalgamı, soyulmuş, çiğ"
+    },
+    "2369392": {
+      "name": "Karpuz"
     },
     "2375018": {
       "name": "Yeşil soğan"

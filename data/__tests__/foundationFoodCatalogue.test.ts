@@ -268,3 +268,16 @@ describe('getEnglishFoodTableName', () => {
     expect(getEnglishFoodTableName(stored(quickOats, 'user'))).toBe('Quick Oats');
   });
 });
+
+describe('built-in USDA food numbers', () => {
+  const amount = (value: string | undefined) => Number.parseFloat(value ?? '0');
+
+  it('gives every food but salt energy, and none more fiber than carbs', () => {
+    const broken = usdaFoundationFoods.filter(
+      (row) =>
+        (row.name !== 'Salt' && amount(row.kcal) <= 0) || amount(row.fiber) > amount(row.carbs)
+    );
+
+    expect(broken.map((row) => row.description)).toEqual([]);
+  });
+});

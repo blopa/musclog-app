@@ -692,7 +692,7 @@
   { "externalId": "2460077", "name": "Tomatillo", "description": "Tomatillos decorticati crudi" },
   {
     "externalId": "2369392",
-    "name": "Pezzi Di Anguria, Anguria",
+    "name": "Anguria",
     "description": "Anguria, senza semi, solo polpa, cruda"
   },
   {
@@ -765,11 +765,7 @@
     "description": "Succo di mela, con aggiunta di vitamina C, da concentrato, stabile alla conservazione"
   },
   { "externalId": "2652552", "name": "Fragole", "description": "Fragole, crude" },
-  {
-    "externalId": "2291370",
-    "name": "Rutabaga a dadini",
-    "description": "Rutabaga, sbucciata, cruda"
-  },
+  { "externalId": "2291370", "name": "Rutabaga", "description": "Rutabaga, sbucciata, cruda" },
   {
     "externalId": "2464657",
     "name": "Farina d'Avena",

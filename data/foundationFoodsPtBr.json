@@ -692,7 +692,7 @@
   { "externalId": "2460077", "name": "Tomatilho", "description": "Tomatillos, descascados, crus" },
   {
     "externalId": "2369392",
-    "name": "Pedaços de melancia, melancia",
+    "name": "Melancia",
     "description": "Melancia, sem sementes, apenas polpa, crua"
   },
   {
@@ -765,11 +765,7 @@
     "description": "Suco de maçã, com adição de vitamina C, proveniente de concentrado, estável em armazenamento"
   },
   { "externalId": "2652552", "name": "Morangos", "description": "Morangos crus" },
-  {
-    "externalId": "2291370",
-    "name": "Rutabaga em cubos",
-    "description": "Rutabaga, descascada, crua"
-  },
+  { "externalId": "2291370", "name": "Rutabaga", "description": "Rutabaga, descascada, crua" },
   {
     "externalId": "2464657",
     "name": "Farinha de Aveia",
