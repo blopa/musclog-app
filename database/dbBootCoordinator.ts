@@ -27,6 +27,7 @@ import { FoundationFoodReplacement } from '@/database/services/FoundationFoodRep
 import { ImportedActiveCaloriesPurge } from '@/database/services/ImportedActiveCaloriesPurge';
 import { LegacyExerciseCatalogueMigration } from '@/database/services/LegacyExerciseCatalogueMigration';
 import { LegacyWorkoutTemplateIdRepair } from '@/database/services/LegacyWorkoutTemplateIdRepair';
+import { MilligramMicrosRepair } from '@/database/services/MilligramMicrosRepair';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { NutritionHealthOwnershipMigration } from '@/database/services/NutritionHealthOwnershipMigration';
 import { NutritionService } from '@/database/services/NutritionService';
@@ -148,6 +149,11 @@ const BOOT_MIGRATIONS: BootMigration[] = [
     tag: 'FoodMicrosRepair.run',
     runOnce: true,
     run: () => FoodMicrosRepair.run(),
+  },
+  {
+    tag: 'MilligramMicrosRepair.run',
+    runOnce: true,
+    run: (cutoffMs) => MilligramMicrosRepair.run(cutoffMs),
   },
   {
     tag: 'DuplicateFoodMerge.run',

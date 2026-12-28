@@ -49,6 +49,15 @@
     "maxCalorieShare": 0.75,
     "minFatCalorieShare": 0.15
   },
+  "mgAsGrams": {
+    "impossibleAboveG": {
+      "sodium": 40,
+      "potassium": 55,
+      "calcium": 45,
+      "cholesterol": 4
+    },
+    "storedMusclogSodiumAboveG": 5
+  },
   "mealPlausibility": {
     "negligibleKcal": 20,
     "energyToleranceShare": 0.25,

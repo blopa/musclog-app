@@ -398,3 +398,12 @@ describe('openFoodFactsMapper', () => {
     });
   });
 });
+
+describe('Open Food Facts milligram minerals', () => {
+  it('stores calcium stated in milligrams as grams', () => {
+    const { nutrition } = parseOpenFoodFactsNutritionPer100g({
+      nutriments: { calcium_100g: 140 },
+    } as any);
+    expect(nutrition.micros?.calcium).toBeCloseTo(0.14, 10);
+  });
+});

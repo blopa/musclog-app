@@ -86,7 +86,7 @@ describe('externalFoodProduct nutrition parsing', () => {
         carbs: 22,
         fat: 6,
         fiber: 3,
-        other_nutrients: { sugar: 11, saturated_fat: 2, sodium: 0.4 },
+        other_nutrients: { sugar: 11, saturated_fat: 2, sodium: '400' },
       };
 
       const result = parseProductNutritionPer100g('musclog', product);

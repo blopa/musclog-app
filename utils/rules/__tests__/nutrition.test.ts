@@ -112,6 +112,23 @@ describe('nutrition rules', () => {
     });
   });
 
+  it('pins the limits above which a mineral was saved in milligrams as grams', () => {
+    expect(nutritionRules.mgAsGrams).toEqual({
+      impossibleAboveG: { sodium: 40, potassium: 55, calcium: 45, cholesterol: 4 },
+      storedMusclogSodiumAboveG: 5,
+    });
+  });
+
+  it('refuses a sodium limit that pure salt would cross', () => {
+    expect(() =>
+      parseNutritionRules(
+        mutate((raw) => {
+          raw.mgAsGrams.impossibleAboveG.sodium = 30;
+        })
+      )
+    ).toThrow();
+  });
+
   it('refuses a frequent foods window outside its bounds', () => {
     expect(() =>
       parseNutritionRules(mutate((raw) => (raw.frequentFoods.lookbackDays = 3)))

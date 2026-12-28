@@ -232,6 +232,15 @@ const nutritionRulesSchema = z.strictObject({
   mealGeneration: z.strictObject({
     minDescriptionLength: z.number().int().min(1).max(100),
   }),
+  mgAsGrams: z.strictObject({
+    impossibleAboveG: z.strictObject({
+      sodium: z.number().min(39).max(100),
+      potassium: z.number().min(53).max(100),
+      calcium: z.number().min(41).max(100),
+      cholesterol: z.number().min(3.5).max(20),
+    }),
+    storedMusclogSodiumAboveG: z.number().min(1).max(40),
+  }),
   mealPlausibility: z.strictObject({
     negligibleKcal: z.number().positive(),
     energyToleranceShare: share,
