@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import type { MicrosData } from '@/database/models/Food';
 import {
   type DocumentParseError,
   type NormalizerError,
@@ -8,10 +9,11 @@ import {
 } from '@/utils/externalDocument';
 import { isRecord } from '@/utils/isRecord';
 import { MEAL_TYPE_ORDER } from '@/utils/mealTypes';
+import { NUTRIENT_WIRE_KEYS, readStatedNutrients } from '@/utils/nutrientEstimate';
 
 export const FOOD_LOG_SCHEMA_ID = 'musclog-food-log';
 export const FOOD_LOG_MAJOR = 2;
-export const MAX_FOOD_LOG_BYTES = 64 * 1024;
+export const MAX_FOOD_LOG_BYTES = 256 * 1024;
 
 export const MAX_MEALS = 10;
 export const MAX_FOODS = 30;
@@ -33,6 +35,9 @@ const gramsSchema = z.number().min(GRAMS_RANGE[0]).max(GRAMS_RANGE[1]);
 const caloriesSchema = z.number().min(0).max(CALORIES_MAX);
 const macroSchema = z.number().min(0).max(MACRO_GRAMS_MAX);
 const foodIdSchema = z.string().min(1).max(FOOD_ID_MAX);
+const nutrientShape = Object.fromEntries(
+  NUTRIENT_WIRE_KEYS.map((key) => [key, z.number().min(0).optional()])
+);
 
 const foodSchema = z.strictObject({
   name: nameSchema,
@@ -42,6 +47,7 @@ const foodSchema = z.strictObject({
   carbs: macroSchema,
   fat: macroSchema,
   fiber: macroSchema.optional(),
+  ...nutrientShape,
 });
 
 const foodWithIdSchema = z.strictObject({
@@ -53,6 +59,7 @@ const foodWithIdSchema = z.strictObject({
   carbs: macroSchema.optional(),
   fat: macroSchema.optional(),
   fiber: macroSchema.optional(),
+  ...nutrientShape,
 });
 
 export function buildFoodLogDocumentSchema({ withFoodIds }: { withFoodIds: boolean }) {
@@ -82,6 +89,7 @@ export type FoodLogFood = {
   fat?: number;
   fiber?: number;
   foodId?: string;
+  nutrients?: MicrosData;
 };
 
 export type FoodLogMeal = {
@@ -149,6 +157,9 @@ function readFood(raw: unknown): FoodLogFood | null {
   const carbs = bounded(raw.carbs, macroSchema);
   const fat = bounded(raw.fat, macroSchema);
   const fiber = bounded(raw.fiber, macroSchema);
+  const nutrients = readStatedNutrients(
+    Object.fromEntries(NUTRIENT_WIRE_KEYS.map((key) => [key, toNumber(raw[key])]))
+  );
 
   const hasMacros =
     calories !== undefined && protein !== undefined && carbs !== undefined && fat !== undefined;
@@ -165,6 +176,7 @@ function readFood(raw: unknown): FoodLogFood | null {
     ...(fat === undefined ? {} : { fat }),
     ...(fiber === undefined ? {} : { fiber }),
     ...(foodId ? { foodId } : {}),
+    ...(nutrients ? { nutrients } : {}),
   };
 }
 

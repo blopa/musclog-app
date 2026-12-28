@@ -71,6 +71,23 @@ const WIRE_SUFFIX: Record<NutrientUnit, string> = { g: 'G', mg: 'Mg', mcg: 'Mcg'
 export const nutrientWireKey = (key: EstimatedNutrientKey): string =>
   `${key}${WIRE_SUFFIX[NUTRIENTS[key].unit]}`;
 
+export const NUTRIENT_WIRE_KEYS = ESTIMATED_NUTRIENT_KEYS.map(nutrientWireKey);
+
+export const describeNutrient = (key: EstimatedNutrientKey): string =>
+  `${UNIT_NAMES[NUTRIENTS[key].unit]} of ${NUTRIENTS[key].label}`;
+
+export function readStatedNutrients(reply: Record<string, unknown>): MicrosData | undefined {
+  return definedMicros(
+    Object.fromEntries(
+      ESTIMATED_NUTRIENT_KEYS.map((key) => {
+        const amount = statedNonNegativeNumber(reply[nutrientWireKey(key)]);
+
+        return [key, amount === undefined ? undefined : amount * NUTRIENTS[key].gramsPerUnit];
+      })
+    )
+  );
+}
+
 export type NutrientReply = { foods: ({ name: string } & Record<string, unknown>)[] };
 
 const round1 = (value: number): number => Math.round(value * 10) / 10;
@@ -117,14 +134,10 @@ export function getNutrientEstimateSchema(dialect: MealSchemaDialect): object {
           properties: {
             name: { type: 'string', description: 'Name of the food, exactly as given' },
             ...Object.fromEntries(
-              keys.map((key) => {
-                const { unit, label } = NUTRIENTS[key];
-
-                return [
-                  nutrientWireKey(key),
-                  { type: 'number', description: `${UNIT_NAMES[unit]} of ${label}, per 100 g` },
-                ];
-              })
+              keys.map((key) => [
+                nutrientWireKey(key),
+                { type: 'number', description: `${describeNutrient(key)}, per 100 g` },
+              ])
             ),
           },
           required: ['name', ...(dialect === 'optional' ? [] : wireKeys)],
@@ -139,16 +152,7 @@ export function readNutrientEstimate(
   reply: Record<string, unknown>,
   food: Pick<FoodToEstimate, 'carbs' | 'fat'>
 ): MicrosData | undefined {
-  const stated = definedMicros(
-    Object.fromEntries(
-      ESTIMATED_NUTRIENT_KEYS.map((key) => {
-        const amount = statedNonNegativeNumber(reply[nutrientWireKey(key)]);
-
-        return [key, amount === undefined ? undefined : amount * NUTRIENTS[key].gramsPerUnit];
-      })
-    )
-  );
-
+  const stated = readStatedNutrients(reply);
   const statesNoNutrient = CORE_MICRO_KEYS.every((key) => !stated?.[key]);
 
   return stated && !statesNoNutrient ? plausibleMicrosPer100g(stated, food) : undefined;

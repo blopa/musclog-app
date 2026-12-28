@@ -15,12 +15,14 @@ export function readDocumentText<R extends { ok: boolean }>({
   maxBytes,
   parseJson,
   fail,
+  prefersBlock,
 }: {
   text: string;
   kind: OpenLinkKind;
   maxBytes: number;
   parseJson: (json: string) => R;
   fail: (error: OpenDocumentError) => R;
+  prefersBlock?: (fromBlock: R, fromLink: R) => boolean;
 }): R {
   if (!text.trim()) {
     return fail('empty');
@@ -45,14 +47,14 @@ export function readDocumentText<R extends { ok: boolean }>({
   }
 
   const fromLink = parseJson(link.payload);
-  if (fromLink.ok) {
+  if (fromLink.ok && !prefersBlock) {
     return fromLink;
   }
 
   const block = extractJsonCandidate(text);
   if (block && utf8ByteLength(block) <= maxBytes) {
     const fromBlock = parseJson(block);
-    if (fromBlock.ok) {
+    if (fromBlock.ok && (!fromLink.ok || prefersBlock?.(fromBlock, fromLink))) {
       return fromBlock;
     }
   }
@@ -85,11 +87,13 @@ export function documentParser<R extends { ok: boolean }>({
   maxBytes,
   normalize,
   fail,
+  prefersBlock,
 }: {
   kind: OpenLinkKind;
   maxBytes: number;
   normalize: (parsed: unknown) => R;
   fail: (error: OpenDocumentError) => R;
+  prefersBlock?: (fromBlock: R, fromLink: R) => boolean;
 }): (text: string) => R {
   return (text) =>
     readDocumentText<R>({
@@ -98,5 +102,6 @@ export function documentParser<R extends { ok: boolean }>({
       maxBytes,
       parseJson: (json) => parseJsonDocument(json, normalize, fail),
       fail,
+      prefersBlock,
     });
 }

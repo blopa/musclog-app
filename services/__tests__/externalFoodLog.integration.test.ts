@@ -283,3 +283,91 @@ describe('logging a day of an assistant-written file', () => {
     expect(await database.get<Food>('foods').query().fetch()).toHaveLength(0);
   });
 });
+
+describe('logging nutrients from an assistant-written file', () => {
+  const micronutrients = { sodiumMg: 300, vitaminB12Mcg: 0.4, saturatedFatG: 1, sugarG: 4 };
+  const foodRow = async (name: string) =>
+    (await database.get<Food>('foods').query().fetch()).find((food) => food.name === name);
+
+  it('stores the per-100 g micros on the new food and on the log snapshot', async () => {
+    await importAndLog([{ ...chicken, ...micronutrients }]);
+
+    const food = await foodRow(chicken.name);
+    const [log] = await storedLogs();
+    const snapshot = await log.getDecryptedSnapshot();
+
+    expect(food?.micros.sodium).toBeCloseTo(0.2, 10);
+    expect(food?.micros.vitaminB12).toBeCloseTo(4e-7 / 1.5, 14);
+    expect(food?.micros.saturatedFat).toBeCloseTo(1 / 1.5, 10);
+    expect(snapshot.loggedMicros?.sodium).toBeCloseTo(0.2, 10);
+    expect(snapshot.loggedMicros?.vitaminB12).toBeCloseTo(4e-7 / 1.5, 14);
+  });
+
+  it('scales the stored micros with the portion, so the diary reads the eaten amount', async () => {
+    await importAndLog([{ ...chicken, ...micronutrients }], {}, 1.5);
+
+    const [log] = await storedLogs();
+    const { micros } = await log.getNutrientsAndMicros();
+
+    expect(log.amount).toBeCloseTo(225, 6);
+    expect(micros.sodium).toBeCloseTo(0.45, 10);
+    expect(micros.vitaminB12).toBeCloseTo(6e-7, 14);
+  });
+
+  it('ignores the file nutrients for a food matched to a foundation food by its id', async () => {
+    const banana = await database.write(() =>
+      database.get<Food>('foods').create((food) => {
+        food.name = 'Banana, raw';
+        food.source = 'foundation';
+        food.calories = 89;
+        food.protein = 1.1;
+        food.carbs = 22.8;
+        food.fat = 0.3;
+        food.fiber = 2.6;
+        food.micros = {};
+        food.isAiGenerated = false;
+        food.isFavorite = false;
+        food.createdAt = Date.now();
+        food.updatedAt = Date.now();
+      })
+    );
+
+    await importAndLog([{ name: 'Banana', grams: 120, foodId: banana.id, sodiumMg: 300 }]);
+
+    const [log] = await storedLogs();
+    const snapshot = await log.getDecryptedSnapshot();
+    const { micros } = await log.getNutrientsAndMicros();
+
+    expect(log.foodId).toBe(banana.id);
+    expect(snapshot.loggedMicros?.sodium).toBeUndefined();
+    expect(micros.sodium).toBeUndefined();
+    expect(banana.micros).toEqual({});
+    expect(await database.get<Food>('foods').query().fetch()).toHaveLength(1);
+  });
+
+  it('stores the same micros when the day is logged through logTrackedMeals', async () => {
+    const read = await readExternalFoodLog(file([{ ...chicken, ...micronutrients }]), 'lunch');
+    if (!read.ok) {
+      throw new Error(`file was refused: ${read.error}`);
+    }
+
+    await logTrackedMeals(
+      day,
+      read.meals.map(({ ingredients, mealType, mealName }) => ({
+        ingredients,
+        changedRows: undefined,
+        mealType,
+        mealName: mealNameFromFoods(ingredients, mealName),
+        consumedTime: lunchtime,
+      }))
+    );
+
+    const food = await foodRow(chicken.name);
+    const [log] = await storedLogs();
+    const snapshot = await log.getDecryptedSnapshot();
+
+    expect(food?.micros.sodium).toBeCloseTo(0.2, 10);
+    expect(snapshot.loggedMicros?.sodium).toBeCloseTo(0.2, 10);
+    expect((await log.getNutrientsAndMicros()).micros.sodium).toBeCloseTo(0.3, 10);
+  });
+});
