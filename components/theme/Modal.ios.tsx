@@ -18,6 +18,7 @@ export type ShellAwareModalProps = {
   onRequestClose?: () => void;
   onShow?: () => void;
   statusBarTranslucent?: boolean;
+  modalOrigin?: string;
 };
 
 export function Modal({
@@ -28,9 +29,10 @@ export function Modal({
   onRequestClose,
   onShow,
   statusBarTranslucent,
+  modalOrigin,
 }: ShellAwareModalProps) {
   const { tracker, presented } = useNestedModalGuard(visible);
-  const handleShow = useModalPresentationWatchdog(presented, onShow);
+  const handleShow = useModalPresentationWatchdog(presented, onShow, modalOrigin);
 
   return (
     <RNModal

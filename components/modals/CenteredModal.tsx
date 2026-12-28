@@ -23,6 +23,7 @@ type CenteredModalProps = {
   maxWidth?: number;
   isLoading?: boolean;
   scrollable?: boolean;
+  modalOrigin?: string;
 };
 
 export function CenteredModal({
@@ -35,6 +36,7 @@ export function CenteredModal({
   maxWidth,
   isLoading = false,
   scrollable = false,
+  modalOrigin,
 }: CenteredModalProps) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -104,6 +106,7 @@ export function CenteredModal({
 
   return (
     <Modal
+      modalOrigin={modalOrigin}
       visible={visible}
       transparent
       animationType="fade"

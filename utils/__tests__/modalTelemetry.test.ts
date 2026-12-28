@@ -40,6 +40,22 @@ describe('reportModalEvent', () => {
     });
   });
 
+  it('reports each modal that fails once, in the same group', () => {
+    const fail = (modal: string) =>
+      reportModalEvent('ios-modal-not-presented', 'inside-another', { modal });
+
+    fail('MealPrepModal:FullScreenModal');
+    fail('MealPrepModal:FullScreenModal');
+    fail('MealPhotoDetailsModal:FullScreenModal');
+
+    expect(reportMessage).toHaveBeenCalledTimes(2);
+    expect(reportMessage).toHaveBeenLastCalledWith('ios-modal-not-presented', {
+      level: 'warning',
+      tags: { modal: 'MealPhotoDetailsModal:FullScreenModal', shape: 'inside-another' },
+      fingerprint: ['ios-modal-not-presented', 'inside-another'],
+    });
+  });
+
   it('reports each event and shape once per session', () => {
     reportModalEvent('ios-modal-hold-expired', 'nested-still-presented');
     reportModalEvent('ios-modal-hold-expired', 'nested-still-presented');

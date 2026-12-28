@@ -31,7 +31,7 @@ export function reportModalEvent<Event extends ModalTelemetryEvent>(
   shape: ModalEventShapes[Event],
   tags: Record<string, string> = {}
 ): void {
-  const key = `${event}:${shape}`;
+  const key = `${event}:${shape}:${tags.modal ?? ''}`;
   if (reported.has(key)) {
     return;
   }

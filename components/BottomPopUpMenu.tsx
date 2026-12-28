@@ -38,6 +38,7 @@ type BottomPopUpMenuProps = {
   scrollable?: boolean;
   isLoading?: boolean;
   loadingTitle?: string;
+  modalOrigin?: string;
 };
 
 function orderMenuItems(
@@ -61,6 +62,7 @@ export function BottomPopUpMenu({
   scrollable = true,
   isLoading = false,
   loadingTitle,
+  modalOrigin,
 }: BottomPopUpMenuProps) {
   const theme = useTheme();
   const isDestructive = (item: BottomPopUpMenuItem) =>
@@ -83,6 +85,7 @@ export function BottomPopUpMenu({
 
   return (
     <BottomPopUp
+      modalOrigin={modalOrigin}
       visible={visible}
       onClose={isLoading ? undefined : onClose}
       title={title}

@@ -60,6 +60,7 @@ type BottomPopUpProps = {
   maxHeight?: number | 'auto' | `${number}%`;
   headerIcon?: ReactNode;
   scrollable?: boolean;
+  modalOrigin?: string;
 };
 
 export function BottomPopUp({
@@ -73,6 +74,7 @@ export function BottomPopUp({
   maxHeight,
   headerIcon,
   scrollable = true,
+  modalOrigin,
 }: BottomPopUpProps) {
   // On Android, flex:1 children require a definite parent height — maxHeight alone is not enough.
   // When scrollable=false (custom sticky-header + inner ScrollView layout), set an explicit height
@@ -337,6 +339,7 @@ export function BottomPopUp({
   return (
     <SurfaceColorProvider color={sheetSurfaceColorValue}>
       <Modal
+        modalOrigin={modalOrigin}
         visible={visible}
         transparent
         animationType="fade"
