@@ -421,7 +421,7 @@ describe('all-in-one camera', () => {
 
     expect(mockReadLabel).toHaveBeenCalledWith(
       PHOTO,
-      expect.objectContaining({ text: LABEL_TEXT })
+      expect.objectContaining({ ocr: { text: LABEL_TEXT } })
     );
     expect(mockTakeMealPhoto).not.toHaveBeenCalled();
   });

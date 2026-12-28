@@ -88,14 +88,16 @@ describe('usePhotoRouting routes each result to its callback', () => {
     expect(onOptical).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a label with the text the router already found', async () => {
-    jest.mocked(routeFoodPhoto).mockResolvedValueOnce({ kind: 'label', text: 'Energy 120 kcal' });
+  it('reads a label with the OCR result the router already found', async () => {
+    jest
+      .mocked(routeFoodPhoto)
+      .mockResolvedValueOnce({ kind: 'label', ocr: { text: 'Energy 120 kcal' } });
     const { hook, onLabel } = setup();
 
     await routeTo(hook.result);
 
     expect(onLabel).toHaveBeenCalledWith(uri, {
-      text: 'Energy 120 kcal',
+      ocr: { text: 'Energy 120 kcal' },
       onFailure: expect.any(Function),
     });
   });
@@ -115,7 +117,7 @@ describe('usePhotoRouting routes each result to its callback', () => {
     jest.mocked(routeFoodPhoto).mockResolvedValueOnce({
       kind: 'choose',
       reason: { kind: 'unsure' },
-      text: 'some words',
+      ocr: { text: 'some words' },
     });
     const { hook, meal, onLabel } = setup();
 
@@ -124,7 +126,7 @@ describe('usePhotoRouting routes each result to its callback', () => {
     expect(hook.result.current.choice).toMatchObject({
       uri,
       reason: { kind: 'unsure' },
-      text: 'some words',
+      ocr: { text: 'some words' },
     });
     expect(hook.result.current.choice?.isGuess).toBeFalsy();
     expect(onLabel).not.toHaveBeenCalled();
@@ -161,7 +163,7 @@ describe('usePhotoRouting routes each result to its callback', () => {
 
 describe('usePhotoRouting failures', () => {
   it('opens a failed choice when the label read fails', async () => {
-    jest.mocked(routeFoodPhoto).mockResolvedValueOnce({ kind: 'label', text: 'Energy' });
+    jest.mocked(routeFoodPhoto).mockResolvedValueOnce({ kind: 'label', ocr: { text: 'Energy' } });
     const onLabel = jest.fn(async (_uri: string, options: { onFailure: (m: string) => void }) => {
       options.onFailure('label broke');
     });
@@ -171,7 +173,7 @@ describe('usePhotoRouting failures', () => {
 
     expect(hook.result.current.choice).toMatchObject({
       uri,
-      text: 'Energy',
+      ocr: { text: 'Energy' },
       reason: { kind: 'failed', message: 'label broke' },
     });
   });
@@ -217,11 +219,11 @@ const readAsMeal = async (options: Options = {}) => {
 };
 
 describe('usePhotoRouting choice actions', () => {
-  it('reads the stored text as a label and leaves the meal to the session', async () => {
+  it('reads the stored OCR result as a label and leaves the meal to the session', async () => {
     jest.mocked(routeFoodPhoto).mockResolvedValueOnce({
       kind: 'choose',
       reason: { kind: 'unsure' },
-      text: 'Energy 90',
+      ocr: { text: 'Energy 90' },
     });
     const { hook, meal, onLabel } = setup();
     await routeTo(hook.result);
@@ -232,7 +234,7 @@ describe('usePhotoRouting choice actions', () => {
 
     expect(meal.abandon).toHaveBeenCalledTimes(1);
     expect(onLabel).toHaveBeenCalledWith(uri, {
-      text: 'Energy 90',
+      ocr: { text: 'Energy 90' },
       onFailure: expect.any(Function),
     });
     expect(hook.result.current.choice).toBeNull();
@@ -242,7 +244,7 @@ describe('usePhotoRouting choice actions', () => {
     jest.mocked(routeFoodPhoto).mockResolvedValueOnce({
       kind: 'choose',
       reason: { kind: 'unsure' },
-      text: 'x',
+      ocr: { text: 'x' },
     });
     const { hook, meal } = setup();
     await routeTo(hook.result);
@@ -324,7 +326,7 @@ describe('usePhotoRouting visibility', () => {
     jest.mocked(routeFoodPhoto).mockResolvedValueOnce({
       kind: 'choose',
       reason: { kind: 'unsure' },
-      text: 'x',
+      ocr: { text: 'x' },
     });
     const { hook } = setup();
     await routeTo(hook.result);

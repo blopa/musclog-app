@@ -42,7 +42,6 @@ const GUARDED: Record<string, Guarded> = {
     kind: 'function',
     users: {
       'components/camera/useMealCameraSession.ts': CAMERA,
-      'components/modals/ExternalFoodLogModal.tsx': EXTERNAL_FOOD,
       'context/VoiceCommandContext.tsx': {
         review: 'LogMealModal',
         screen: 'components/modals/VoiceCommandModal.tsx',

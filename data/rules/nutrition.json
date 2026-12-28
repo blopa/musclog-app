@@ -141,6 +141,11 @@
     "unsureMinNutrients": 2,
     "unsureMinWords": 20
   },
+  "labelCheck": {
+    "energyToleranceShare": 0.045,
+    "energyToleranceKcal": 5,
+    "servingRatioTolerance": 0.08
+  },
   "mealReview": {
     "minPortionGrams": 1,
     "maxPortionGrams": 9999

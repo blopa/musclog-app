@@ -32,6 +32,10 @@ sources:
   - utils/aiLabelProduct.ts
   - utils/aiMicros.ts
   - utils/labelEnergy.ts
+  - utils/labelNutrients.ts
+  - utils/labelTable.ts
+  - utils/labelWeight.ts
+  - utils/ocrRows.ts
   - utils/cameraAvailability.ts
   - app/+native-intent.tsx
   - app/app/camera.tsx
@@ -75,6 +79,11 @@ tests:
   - utils/__tests__/coachAILabelEnergyUnit.test.ts
   - constants/__tests__/labelEnergyUnit.test.ts
   - utils/__tests__/labelEnergy.test.ts
+  - utils/__tests__/labelNutrients.test.ts
+  - utils/__tests__/labelPrintedEnergies.test.ts
+  - utils/__tests__/labelWeight.test.ts
+  - utils/__tests__/ocrRows.test.ts
+  - utils/__tests__/coachAILabelNutrients.test.ts
   - components/camera/__tests__/useLabelScanSession.dom.test.tsx
   - database/services/__tests__/aiLabelFood.integration.test.ts
   - components/modals/__tests__/AINutritionTrackingContextModal.dom.test.tsx
@@ -201,7 +210,8 @@ A full-screen camera sheet the person opens to put food into the diary without t
 - Observed: with All-in-one camera off, the widget's `open-camera` opens barcode scan with text search; I found no widget action that opens an AI mode.
 - Observed: the camera sheet's `camera-cancel-processing` control is the only testID in this feature's source.
 - Intended: the model only copies the energy text; code decides the unit (`docs/RESEARCH.md` → Reading a label's energy).
-- Intended: with a cloud AI provider a label scan also keeps the saturated fat, sugar and sodium (or salt) printed on the label; one that is not printed is left out.
+- Intended: a label scan also keeps the saturated fat, sugar and sodium (or salt) printed on the label; one that is not printed is left out. A cloud AI provider copies them itself.
+- Intended: with on-device AI, or a local server that is sent the text, code checks the AI against the recognised text: energy, fat, carbs, protein, fiber and the weight are replaced by the printed ones when they add up to the printed energy, and saturated fat, sugar and salt are read there too. When nothing adds up, the AI's macros stay. On web the text comes without positions, so this works on fewer labels. A local server that is sent the photo gets none of it.
 - Intended: a barcode in the photo wins over label text and over a meal.
 - Intended: Auto never treats a barcode with no product as a meal.
 - Observed: on Android, text recognition cannot read Cyrillic, so a Russian label may not be recognised as one; a blurry label may be read as a meal ("Change" recovers).

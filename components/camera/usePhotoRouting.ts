@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { LabelPhotoOptions } from '@/components/camera/useLabelScanSession';
 import type { useMealCameraSession } from '@/components/camera/useMealCameraSession';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
-import { recognizeText } from '@/services/OcrService';
+import { type OcrResult, recognizeText } from '@/services/OcrService';
 import { detectImageCodes } from '@/utils/barcodeScanner';
 import { handleError } from '@/utils/handleError';
 import {
@@ -16,7 +16,7 @@ import {
 export type PhotoChoice = {
   uri: string;
   reason: PhotoChoiceReason;
-  text?: string;
+  ocr?: OcrResult;
   isGuess?: boolean;
 };
 
@@ -69,13 +69,13 @@ export function usePhotoRouting({
 
   const cancel = useCallback(() => abortRef.current?.abort(), []);
 
-  const readLabel = async (uri: string, text?: string) => {
+  const readLabel = async (uri: string, ocr?: OcrResult) => {
     setFlow({ kind: 'readingLabel' });
     try {
       await onLabel(uri, {
-        text,
+        ocr,
         onFailure: (message) =>
-          setFlow(asChoosing({ uri, text, reason: { kind: 'failed', message } })),
+          setFlow(asChoosing({ uri, ocr, reason: { kind: 'failed', message } })),
       });
     } finally {
       setFlow((current) => (current.kind === 'readingLabel' ? IDLE : current));
@@ -129,13 +129,13 @@ export function usePhotoRouting({
         onOptical();
         break;
       case 'label':
-        await readLabel(uri, result.text);
+        await readLabel(uri, result.ocr);
         break;
       case 'meal':
         await readMeal(uri, true);
         break;
       case 'choose':
-        setFlow(asChoosing({ uri, reason: result.reason, text: result.text }));
+        setFlow(asChoosing({ uri, reason: result.reason, ocr: result.ocr }));
         break;
       case 'cancelled':
         break;
@@ -153,7 +153,7 @@ export function usePhotoRouting({
     }
 
     leave();
-    void readLabel(choice.uri, choice.text);
+    void readLabel(choice.uri, choice.ocr);
   };
 
   const chooseMeal = () => {

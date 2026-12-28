@@ -88,3 +88,50 @@ export function readLabelEnergyKcal(
 
   return chooseKcal(labelled, picked, onlyPrinted) ?? 0;
 }
+
+export type PrintedEnergy = { kcal: number; unit: EnergyUnit };
+
+export const isSamePrintedEnergy = (a: PrintedEnergy, b: PrintedEnergy): boolean =>
+  Math.abs(a.kcal - b.kcal) <= RATIO_TOLERANCE * b.kcal;
+
+const DAILY_REFERENCE = /(?:8[\s.,]?400|2[\s.,]?000)(?=\s*[kк])/gi;
+const NAMES_ENERGY = /kcal|k[jl]|кдж|ккал|calor|\d\s*\/\s*\d/i;
+
+const isSamePair = (kj?: Figure, kcal?: Figure) =>
+  kj !== undefined && kcal !== undefined && isSameEnergy(kcal, kj);
+
+function unitInRow(figures: Figure[], index: number): EnergyUnit | undefined {
+  const figure = figures[index];
+  const [before, after] = [figures[index - 1], figures[index + 1]];
+  if (isSamePair(figure, after) || isSamePair(figure, before)) {
+    return 'kj';
+  }
+
+  if (isSamePair(before, figure) || isSamePair(after, figure)) {
+    return 'kcal';
+  }
+
+  if (figure.unit) {
+    return figure.unit;
+  }
+
+  const named = new Set(figures.flatMap(({ unit }) => (unit ? [unit] : [])));
+
+  return named.size === 1 ? [...named][0] : undefined;
+}
+
+export function printedEnergies(text: string): PrintedEnergy[] {
+  return text
+    .replace(DAILY_REFERENCE, ' ')
+    .split('\n')
+    .filter((line) => NAMES_ENERGY.test(line))
+    .flatMap((line) => {
+      const figures = findFigures(line);
+
+      return figures.flatMap(({ value }, index): PrintedEnergy[] => {
+        const unit = unitInRow(figures, index);
+
+        return unit ? [{ kcal: unit === 'kj' ? kjToKcal(value) : value, unit }] : [];
+      });
+    });
+}

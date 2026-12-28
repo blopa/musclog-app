@@ -6,6 +6,7 @@ import {
   getPeriodReviewPrompt,
   type ReviewPrompt,
 } from '@/services/coachReviewPrompts';
+import type { OcrResult } from '@/services/OcrService';
 import { getEstimateMacrosFunctions, getGenerateMealPlanFunctions } from '@/utils/aiToolSchemas';
 import type {
   GenerateMealPlanResponse,
@@ -45,6 +46,8 @@ import {
 import type { CoachContextSource } from './coachContext/contextSources';
 import { combineExtractions } from './extractionConsensus';
 import { resolveFoundationRefsInMeals } from './foundationFoodList';
+import { type LabelText, readPrintedLabel } from './labelNutrients';
+import { ocrRowsText } from './ocrRows';
 import type { PeriodReviewAreas } from './periodReviewRange';
 import { mealPlanFindings, workoutPlanFindings, workoutVolumeFindings } from './planFindings';
 import {
@@ -68,6 +71,7 @@ import {
 } from './prompts';
 import { prepareChatText, wrapUserContent } from './promptSanitizer';
 import { providerPolicyFor } from './providerPolicy';
+import { isCloudDialect } from './structuredDialect';
 
 const INSIGHTS_USER_MESSAGE = 'Based on the data above, provide your analysis and insights.';
 
@@ -442,7 +446,11 @@ async function extractWithConsensus<T>(
   }
 }
 
-export type LabelHint = { energyUnit: LabelEnergyUnitChoice; note: string };
+export type LabelHint = {
+  energyUnit: LabelEnergyUnitChoice;
+  note: string;
+  blocks?: OcrResult['blocks'];
+};
 
 const formatLabelNote = (note: string): string =>
   note.trim() ? `Note about this label: ${note.trim()}` : '';
@@ -450,17 +458,26 @@ const formatLabelNote = (note: string): string =>
 async function readLabel(
   config: CoachAIConfig,
   energyUnit: LabelEnergyUnitChoice,
-  labelText: string,
+  label: LabelText,
   request: (schema: object, followUp?: FollowUp) => Promise<LabelReply | null | undefined>
 ): Promise<AiLabelProduct | null> {
-  const schema = schemaOfFunction(getEstimateMacrosFunctions(mealSchemaDialect(config)));
+  const dialect = mealSchemaDialect(config);
+  const schema = schemaOfFunction(getEstimateMacrosFunctions(dialect));
   const estimate = await extractWithConsensus<MacroEstimate>(config, async (followUp) => {
     const reply = await request(schema, followUp);
 
-    return reply && labelReplyToEstimate(reply, energyUnit, labelText);
+    return reply && labelReplyToEstimate(reply, energyUnit, label.text);
   });
 
-  return estimate && labelEstimateToProduct(estimate);
+  if (!estimate) {
+    return null;
+  }
+
+  return labelEstimateToProduct(
+    isCloudDialect(dialect)
+      ? estimate
+      : { ...estimate, ...readPrintedLabel(label, estimate, energyUnit) }
+  );
 }
 
 async function extractMacrosFromLabelPhotoJob(
@@ -473,7 +490,7 @@ async function extractMacrosFromLabelPhotoJob(
     const base64 = base64Image.replace(/^data:image\/\w+;base64,/, '');
     const mimeType = base64Image.startsWith('data:image/png') ? 'image/png' : 'image/jpeg';
 
-    return readLabel(config, energyUnit, '', (schema, followUp) =>
+    return readLabel(config, energyUnit, { text: '', rows: '' }, (schema, followUp) =>
       generateWithImagesStructured<LabelReply>(config, {
         systemPrompt,
         images: [{ base64, mimeType }],
@@ -493,7 +510,7 @@ export const extractMacrosFromLabelPhoto = withFailover(extractMacrosFromLabelPh
 async function extractMacrosFromLabelTextJob(
   config: CoachAIConfig,
   ocrText: string,
-  { energyUnit, note }: LabelHint
+  { energyUnit, note, blocks }: LabelHint
 ): Promise<AiLabelProduct | null> {
   return userFacing('extractMacrosFromLabelText', async () => {
     const noteText = formatLabelNote(note);
@@ -506,7 +523,9 @@ async function extractMacrosFromLabelTextJob(
       (ocrText.trim() || 'No text extracted from the label.') + (noteText ? `\n\n${noteText}` : '')
     );
 
-    return readLabel(config, energyUnit, ocrText, (schema, followUp) =>
+    const label = { text: ocrText, rows: ocrRowsText({ blocks }) };
+
+    return readLabel(config, energyUnit, label, (schema, followUp) =>
       generateStructured<LabelReply>(config, {
         systemPrompt,
         userMessage,

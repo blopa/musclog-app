@@ -314,6 +314,11 @@ const nutritionRulesSchema = z.strictObject({
     .refine((rules) => rules.unsureMinNutrients <= rules.labelMinNutrients, {
       message: 'an unsure photo cannot need more nutrients than a label',
     }),
+  labelCheck: z.strictObject({
+    energyToleranceShare: z.number().gt(0).max(0.2),
+    energyToleranceKcal: z.number().min(1).max(20),
+    servingRatioTolerance: z.number().gt(0).max(0.2),
+  }),
   mealReview: z
     .strictObject({
       minPortionGrams: z.number().min(1).max(100),

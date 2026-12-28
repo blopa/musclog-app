@@ -1,0 +1,198 @@
+import terms from '@/data/nutritionLabelTerms.json';
+import { MILLIGRAMS_PER_GRAM } from '@/utils/nutrientUnits';
+import { foldLabelText } from '@/utils/nutritionLabelText';
+
+export type LabelRow =
+  | 'fat'
+  | 'carbohydrate'
+  | 'protein'
+  | 'fiber'
+  | 'saturatedFat'
+  | 'sugar'
+  | 'salt'
+  | 'sodium'
+  | 'polyols'
+  | 'energy'
+  | 'other';
+
+export type LabelTable = Map<LabelRow, number[][]>;
+
+const LETTER = 'a-zа-я';
+
+const sodiumTerms = new Set(terms.rows.sodium);
+const ROW_TERMS: Record<LabelRow, string[]> = {
+  fat: [...terms.nutrients.fat, ...terms.rows.fat],
+  carbohydrate: [...terms.nutrients.carbohydrate, ...terms.rows.carbohydrate],
+  protein: [...terms.nutrients.protein, ...terms.rows.protein],
+  fiber: [...terms.nutrients.fiber, ...terms.rows.fiber],
+  saturatedFat: terms.rows.saturatedFat,
+  sugar: terms.nutrients.sugar,
+  salt: terms.nutrients.salt.filter((term) => !sodiumTerms.has(term)),
+  sodium: terms.rows.sodium,
+  polyols: terms.rows.polyols,
+  energy: [...terms.energyWords, ...terms.rows.energy],
+  other: terms.rows.other,
+};
+
+const ROW_BY_TERM = new Map(
+  (Object.entries(ROW_TERMS) as [LabelRow, string[]][]).flatMap(([row, list]) =>
+    list.map((term): [string, LabelRow] => [foldLabelText(term), row])
+  )
+);
+
+const escaped = (text: string) => text.replace(/[.]/g, '\\.');
+const TERM = new RegExp(
+  `(?<![${LETTER}])(?:${[...ROW_BY_TERM.keys()]
+    .sort((a, b) => b.length - a.length)
+    .map(escaped)
+    .join('|')})(?![${LETTER}])`,
+  'g'
+);
+
+const GROUPED_MILLIGRAMS = '[1-9]\\d{0,2}(?:[.,]\\d{3})+(?=\\s*(?:mg|мг))';
+const FIGURE = new RegExp(
+  `(?<![\\d%${LETTER}])(?<![${LETTER}]-)(${GROUPED_MILLIGRAMS}|\\d{1,3}(?:[.,]\\d+)?(?!\\d))(\\s*(?:%|[${LETTER}µ°]+))?`,
+  'g'
+);
+const GRAMS = /^(?:g|gr|г|гр)$/;
+const MILLIGRAMS = /^(?:mg|мг)$/;
+const UNIT_BESIDE_NAME = /\(\s*(mg|мг|g|г)\s*\)/;
+const UNIT_COLUMN = new RegExp(`(?<=[${LETTER})]\\s+)[g9](?=\\s+(?:<\\s*)?\\d)`, 'g');
+const MIN_UNIT_COLUMN_ROWS = 3;
+const MIN_HEADING_NAMES = 3;
+const MIN_NINES = 3;
+
+const REWRITES: [RegExp, string][] = [
+  [
+    /(?:(?<![a-zа-я])(?:per|por|pour|pro|je|na|w|x|на|в)\s*|\/\s*)100\s*(?:g|ml|г|мл|6|9)(?![a-zа-я\d])/g,
+    ' ',
+  ],
+  [new RegExp(`(?<=[${LETTER}])!`, 'g'), 'i'],
+  [/\(\s*[aq9]\s*\)/g, '(g)'],
+  [new RegExp(`(?<=\\d\\s*)[aq](?![${LETTER}])`, 'g'), 'g'],
+  [new RegExp(`(?<![${LETTER}\\d])[oо](?=[.,]\\d|\\s*(?:g|mg|г|мг)(?![${LETTER}]))`, 'g'), '0'],
+];
+
+type Figure = { digits: string; unit: string };
+type Amount = { grams: number; isMeasured: boolean; withoutNine?: number };
+type NamedAmounts = { row: LabelRow; amounts: Amount[] };
+
+const toNumber = (digits: string) => Number(digits.replace(',', '.'));
+const isMass = ({ unit }: Figure) => GRAMS.test(unit) || MILLIGRAMS.test(unit);
+
+function milligramsToGrams(digits: string): number {
+  const isGrouped = /^[1-9]\d{0,2}([.,]\d{3})+$/.test(digits);
+
+  return (isGrouped ? Number(digits.replace(/[.,]/g, '')) : toNumber(digits)) / MILLIGRAMS_PER_GRAM;
+}
+
+function amountsIn(segment: string): Amount[] {
+  const besideName = UNIT_BESIDE_NAME.exec(segment)?.[1] ?? '';
+  const figures = [...segment.matchAll(FIGURE)].map(([, digits, unit = '']) => ({
+    digits,
+    unit: unit.trim(),
+  }));
+  const hasUnits = figures.some(isMass);
+
+  return figures.flatMap((figure): Amount[] => {
+    const { digits, unit } = figure;
+    if (isMass(figure)) {
+      return [
+        {
+          grams: MILLIGRAMS.test(unit) ? milligramsToGrams(digits) : toNumber(digits),
+          isMeasured: true,
+        },
+      ];
+    }
+
+    const endsInNine = /^\d+(?:[.,]\d+)?9$/.test(digits);
+    if (unit || (hasUnits && !endsInNine)) {
+      return [];
+    }
+
+    if (besideName) {
+      return [
+        {
+          grams: MILLIGRAMS.test(besideName) ? milligramsToGrams(digits) : toNumber(digits),
+          isMeasured: true,
+        },
+      ];
+    }
+
+    return [
+      {
+        grams: toNumber(digits),
+        isMeasured: false,
+        withoutNine: endsInNine ? toNumber(digits.slice(0, -1).replace(/[.,]$/, '')) : undefined,
+      },
+    ];
+  });
+}
+
+const rowOf = (match: RegExpExecArray) => ROW_BY_TERM.get(match[0]) as LabelRow;
+
+function linesOf(text: string): string[] {
+  const folded = REWRITES.reduce(
+    (current, [printed, meant]) => current.replace(printed, meant),
+    foldLabelText(text)
+  );
+  const hasUnitColumn = (folded.match(UNIT_COLUMN)?.length ?? 0) >= MIN_UNIT_COLUMN_ROWS;
+
+  return (hasUnitColumn ? folded.replace(UNIT_COLUMN, '') : folded)
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+}
+
+function toTable(rows: NamedAmounts[]): LabelTable {
+  const all = rows.flatMap(({ amounts }) => amounts);
+  const unmeasured = all.filter(({ isMeasured }) => !isMeasured);
+  const readsNineAsG =
+    unmeasured.length * 2 <= all.length ||
+    (unmeasured.length >= MIN_NINES &&
+      unmeasured.every(({ withoutNine }) => withoutNine !== undefined));
+  const isMeasured = ({ amounts }: NamedAmounts) => amounts.some((amount) => amount.isMeasured);
+  const measuredRows = new Set(rows.filter(isMeasured).map(({ row }) => row));
+  const table: LabelTable = new Map();
+
+  for (const { row, amounts } of rows) {
+    if (amounts.length > 0 && (!measuredRows.has(row) || isMeasured({ row, amounts }))) {
+      const grams = amounts.map((amount) =>
+        readsNineAsG ? (amount.withoutNine ?? amount.grams) : amount.grams
+      );
+      table.set(row, [...(table.get(row) ?? []), grams]);
+    }
+  }
+
+  return table;
+}
+
+export function readTable(text: string): LabelTable {
+  const lines = linesOf(text).map((line) => ({ line, names: [...line.matchAll(TERM)] }));
+
+  return toTable(
+    lines.flatMap(({ line, names }, index) => {
+      const isHeading = new Set(names.map(rowOf)).size >= MIN_HEADING_NAMES;
+
+      return names.map((name, position): NamedAmounts => {
+        const next = names[position + 1];
+        const amounts = amountsIn(line.slice(name.index + name[0].length, next?.index));
+        const following = lines[index + 1];
+        if (amounts.length > 0 || next || !following || isHeading) {
+          return { row: rowOf(name), amounts };
+        }
+
+        const [nextName] = following.names;
+        const continuation = following.line.slice(0, nextName?.index);
+
+        return {
+          row: rowOf(name),
+          amounts: !nextName || /^[\s<|.,:–-]*\d/.test(continuation) ? amountsIn(continuation) : [],
+        };
+      });
+    })
+  );
+}
+
+export const namesRow = (text: string, row: LabelRow): boolean =>
+  [...foldLabelText(text).matchAll(TERM)].some((match) => rowOf(match) === row);

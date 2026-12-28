@@ -230,6 +230,54 @@ Picking a unit changes the instruction to "the energy in kcal" or "the energy in
 the shipped code, including labels that do not print the picked unit: kcal picked 34/34 (450M) and
 32/34 (1.2B), kJ picked 34/34 and 34/34.
 
+### Reading a label by code (2026-12-28)
+
+The small models misread real labels far more often than typed ones, so on-device AI and a local
+server that reads the label as text are corrected by code, in four steps:
+
+1. **Rows from positions.** Text recognition returns the names and the amounts of a table as separate
+   blocks. `ocrRowsText` (`utils/ocrRows.ts`) rebuilds the rows from where each line sits in the photo.
+2. **A table.** `readTable` (`utils/labelTable.ts`) finds the amounts of each nutrient per column, with
+   the names in `data/nutritionLabelTerms.json`, and undoes the common misreads (a "g" read as 9, the
+   letter O as 0).
+3. **The sum decides.** Fat, carbs and protein are accepted only when they add up to an energy figure
+   printed on the label (`labelCheck` in `data/rules/nutrition.json`: 4.5% or 5 kcal; fiber counted
+   either way, sugar alcohols at 2.4 kcal/g). The model may supply one of the three when its row is
+   unreadable, or all three, never two. Of several that fit, fewest model values wins, then the 100 g
+   column.
+4. **The weight** (`columnWeights`, `utils/labelWeight.ts`) follows from which energy column fitted, so
+   the model's own weight is not used.
+
+When nothing adds up, the model's macros stay, only the weight is corrected, and saturated fat, sugar
+and salt are kept only if all three macros of the model match one column.
+
+**Measured** on photos from Open Food Facts with Google's text recognition and the values people
+entered, only labels whose entered values are readable in the text; llama.cpp b10256 on a laptop.
+A label counts as right when energy, fat, carbs and protein per 100 g are all right. "Aside" labels
+were not used to build the reader, except for one misread noticed there ("every number ends in 9").
+
+| Labels            | 450M before | 450M after | 1.2B before | 1.2B after |
+| ----------------- | ----------- | ---------- | ----------- | ---------- |
+| Used for building | 1 of 78     | 62 of 78   | 6 of 63     | 50 of 63   |
+| Aside             | 5 of 73     | 55 of 73   | 5 of 65     | 51 of 65   |
+| Aside, text only  | 5 of 73     | 32 of 73   | 5 of 65     | 32 of 65   |
+
+- The code broke no label the model had right. On the aside labels it accepted a reading for 62 (450M)
+  and 7 of those did not match the entered values.
+- Extras on the aside labels, 450M (right, wrong, missing): saturated fat 51, 0, 17; sugar 52, 0, 17;
+  salt 53, 2, 14.
+- By language, both sets, 450M: Turkish 7 of 15 and Russian 7 of 11 are the weakest; the other eight are
+  between 76% and 93%.
+- "Text only" is the web, where the recogniser gives no positions.
+- Most of the model's misses were a made-up weight plus wrong macros; with the weight forced to 100 g
+  the 450M was still right on only 9 of 79.
+- **Tried and dropped**: a second AI request for the extras (on 26 typed labels: 39 right and 14 wrong
+  for the 450M, 52 and 10 for the 1.2B, against 59 and 62 right for code); sending the model the rebuilt
+  rows instead of the raw text (same result); pairing a list of names with a list of amounts, and
+  reading amounts in order (nothing gained on the labels used for building).
+- **Limits.** Carbs and protein both count 4 kcal/g, so a swap passes the sum. Labels with alcohol do
+  not add up. Not measured: a phone's own recogniser and camera, a custom local server.
+
 ## Reactive WatermelonDB data
 
 The default pattern is a service-owned query observed by a focused hook. WatermelonDB broadcasts
@@ -957,7 +1005,7 @@ Decided 2026-12-27, before any diet score reads these fields: a score that takes
   - The form that ships, over three runs: saturated fat 24 to 38% of days, sugar 15 to 30%, potassium 43 to 70%, calcium 36 to 48%, iron 46 to 59%, zinc 27 to 45%, vitamin C 30 to 41%, folate 31 to 48%; together 39% against 23% for the guess. Potassium is no better than the guess (69%), and sugar reads at a third to a half of the truth, which flatters that part of the score. These are rough numbers, which is what the AI labels on the card are for.
   - Without sodium such a week can be judged on 80 of the 100 points.
   - Not measured: Apple's on-device model (so it is not asked), any custom local server, and every cloud model.
-- **AI label scans** (cloud only) copy saturated fat, sugar, salt and sodium when printed; code turns salt into sodium (÷ 2.5).
+- **AI label scans** keep saturated fat, sugar, salt and sodium when printed; code turns salt into sodium (÷ 2.5). A cloud model copies them itself. On-device AI and a local server get only the macro request they always had; `readPrintedLabel` (`utils/labelNutrients.ts`) then reads the label by code (next section).
 - **Fiber is still a number that cannot be unknown** (`foods.fiber`), so a 0 from Open Food Facts or the Musclog barcode database may mean "not stated".
 - **Old data**: `FoodMicrosRepair` (once, at boot) removes the zeros of sugar, saturated fat and sodium from AI, Open Food Facts, USDA and Musclog foods, where an invented 0 cannot be told from a real one, and corrects the units of the built-in foods. Diary entries keep their encrypted snapshot, and vitamins that were dropped at save time come back only when the food is saved again.
 

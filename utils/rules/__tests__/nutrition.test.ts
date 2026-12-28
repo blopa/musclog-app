@@ -31,6 +31,11 @@ describe('nutrition rules', () => {
       unsureMinNutrients: 2,
       unsureMinWords: 20,
     });
+    expect(nutritionRules.labelCheck).toEqual({
+      energyToleranceShare: 0.045,
+      energyToleranceKcal: 5,
+      servingRatioTolerance: 0.08,
+    });
     expect(nutritionRules.mealTypeInference).toEqual({
       recentLogWindowMinutes: 20,
       typicalHours: { breakfast: 8, lunch: 13, snack: 16, dinner: 19, other: 12 },
@@ -534,6 +539,7 @@ describe('nutrition rules', () => {
       'diet quality inverted bands',
       (raw: any) => (raw.dietQuality.bands.solid = raw.dietQuality.bands.strong),
     ],
+    ['a label check with no tolerance', (raw: any) => (raw.labelCheck.energyToleranceShare = 0)],
     ['diet quality unknown key', (raw: any) => (raw.dietQuality.surprise = true)],
     [
       'diet quality out-of-range micronutrient target',

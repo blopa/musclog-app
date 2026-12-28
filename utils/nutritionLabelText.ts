@@ -5,7 +5,7 @@ export type LabelTextVerdict = 'label' | 'unsure' | 'notLabel';
 
 const LETTER = 'a-zа-я';
 
-function fold(text: string): string {
+export function foldLabelText(text: string): string {
   return text
     .toLowerCase()
     .normalize('NFD')
@@ -24,13 +24,13 @@ function words(folded: string): string[] {
 }
 
 const phrase = (tokens: string[]) => ` ${tokens.join(' ')} `;
-const foldTerms = (list: string[]) => list.map((term) => phrase(words(fold(term))));
+const foldTerms = (list: string[]) => list.map((term) => phrase(words(foldLabelText(term))));
 
 const NUTRIENTS = Object.values(terms.nutrients).map(foldTerms);
 const ENERGY_WORDS = foldTerms(terms.energyWords);
 const HEADERS = foldTerms(terms.headers);
 
-const alternation = (units: string[]) => units.map(fold).join('|');
+const alternation = (units: string[]) => units.map(foldLabelText).join('|');
 const amountPattern = (units: string[]) =>
   new RegExp(`\\d\\s*(?:${alternation(units)})(?![${LETTER}])`, 'g');
 
@@ -41,7 +41,7 @@ const ENERGY_UNIT = new RegExp(
 
 export function classifyLabelText(text: string): LabelTextVerdict {
   const rules = nutritionRules.photoRouting;
-  const folded = fold(text);
+  const folded = foldLabelText(text);
   const tokens = words(folded);
   const haystack = phrase(tokens);
   const has = (needles: string[]) => needles.some((needle) => haystack.includes(needle));

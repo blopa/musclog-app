@@ -7,7 +7,7 @@ import type { LabelEnergyUnitChoice } from '@/constants/settings';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
-import { recognizeText } from '@/services/OcrService';
+import { type OcrResult, recognizeText } from '@/services/OcrService';
 import type { AiLabelProduct } from '@/utils/aiLabelProduct';
 import { extractMacrosFromLabelPhoto, extractMacrosFromLabelText } from '@/utils/coachFeatures';
 import { readFileAsStringAsync } from '@/utils/file';
@@ -15,7 +15,7 @@ import { inBackground } from '@/utils/inBackground';
 import { showSnackbar } from '@/utils/snackbarService';
 
 export type LabelPhotoOptions = {
-  text?: string;
+  ocr?: OcrResult;
   onFailure?: (message: string) => void;
 };
 
@@ -43,7 +43,7 @@ export function useLabelScanSession({
   }, []);
 
   const takePhoto = useCallback(
-    (uri: string, { text: readText, onFailure }: LabelPhotoOptions = {}) =>
+    (uri: string, { ocr, onFailure }: LabelPhotoOptions = {}) =>
       run({
         timerName: 'SmartCamera.aiPhoto',
         logLabel: 'Error processing AI photo',
@@ -54,7 +54,7 @@ export function useLabelScanSession({
           let product: AiLabelProduct | null;
 
           if (prefersText || config.provider === 'on-device') {
-            const text = readText ?? (await recognizeText(uri, ocrLanguage)).text;
+            const { text, blocks } = ocr ?? (await recognizeText(uri, ocrLanguage));
             if (signal.aborted) {
               return null;
             }
@@ -63,7 +63,7 @@ export function useLabelScanSession({
               return failed;
             }
 
-            product = await extractMacrosFromLabelText(config, text, hint);
+            product = await extractMacrosFromLabelText(config, text, { ...hint, blocks });
           } else {
             const base64 = await readFileAsStringAsync(uri, { encoding: 'base64' });
             if (signal.aborted) {
