@@ -114,7 +114,6 @@ function MicroDetailRow({ micro }: { micro: DietQualityMicroResult }) {
   const { formatInteger, formatGroupedInteger, formatRoundedDecimal } = useFormatAppNumber();
   const { known } = micro;
   const percent = micro.known ? Math.round(micro.adequacyRatio * 100) : 0;
-  const barWidth = Math.min(100, Math.max(0, percent));
 
   return (
     <View className="gap-1">
@@ -149,7 +148,7 @@ function MicroDetailRow({ micro }: { micro: DietQualityMicroResult }) {
       {known ? (
         <DietBalanceBar
           height="sm"
-          fillPercent={barWidth}
+          fillPercent={percent}
           fillColor={
             percent >= Math.round(nutritionRules.dietQuality.lowNutrientAlertShare * 100)
               ? theme.colors.accent.primary
@@ -221,7 +220,7 @@ export function DietBalanceDetailModal({
   const { t } = useTranslation();
   const fmt = useFormatAppNumber();
   const { formatInteger, formatGroupedInteger, formatRoundedDecimal } = fmt;
-  const { formatEnergy, unitLabel } = useEnergyUnit();
+  const { formatEnergyWithUnit } = useEnergyUnit();
   const hidesIntake = useHidesIntake();
 
   if (hidesIntake) {
@@ -232,7 +231,7 @@ export function DietBalanceDetailModal({
   const rules = nutritionRules.dietQuality;
   const minCoveragePercent = Math.round(rules.minCoverageShare * 100);
   const lowAlertPercent = Math.round(rules.lowNutrientAlertShare * 100);
-  const energy1000 = `${formatEnergy(1000)} ${unitLabel}`;
+  const energy1000 = formatEnergyWithUnit(1000);
   const trackedMicrosCount = current.micros.filter((micro) => micro.known).length;
 
   return (

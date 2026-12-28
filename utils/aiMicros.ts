@@ -1,6 +1,6 @@
 import type { MicrosData } from '@/database/models/Food';
 import { microCeilingGrams } from '@/utils/microCeilings';
-import { definedMicros, MICROGRAMS_PER_GRAM, MILLIGRAMS_PER_GRAM } from '@/utils/nutrientUnits';
+import { definedMicros } from '@/utils/nutrientUnits';
 import { nutritionRules } from '@/utils/rules/nutrition';
 
 import {
@@ -13,20 +13,6 @@ const { massToleranceShare: MASS_TOLERANCE_SHARE, massSlackG: MASS_SLACK_G } =
   nutritionRules.mealPlausibility;
 
 const { maxPer100g: MAX_PER_100G } = nutritionRules.nutrientEstimates;
-
-const GRAM_LIMITS_PER_100G: Record<string, number> = {
-  calcium: MAX_PER_100G.calciumMg / MILLIGRAMS_PER_GRAM,
-  iron: MAX_PER_100G.ironMg / MILLIGRAMS_PER_GRAM,
-  magnesium: MAX_PER_100G.magnesiumMg / MILLIGRAMS_PER_GRAM,
-  zinc: MAX_PER_100G.zincMg / MILLIGRAMS_PER_GRAM,
-  vitaminC: MAX_PER_100G.vitaminCMg / MILLIGRAMS_PER_GRAM,
-  vitaminE: MAX_PER_100G.vitaminEMg / MILLIGRAMS_PER_GRAM,
-  vitaminA: MAX_PER_100G.vitaminAMcg / MICROGRAMS_PER_GRAM,
-  vitaminD: MAX_PER_100G.vitaminDMcg / MICROGRAMS_PER_GRAM,
-  vitaminK: MAX_PER_100G.vitaminKMcg / MICROGRAMS_PER_GRAM,
-  vitaminB12: MAX_PER_100G.vitaminB12Mcg / MICROGRAMS_PER_GRAM,
-  folate: MAX_PER_100G.folateMcg / MICROGRAMS_PER_GRAM,
-};
 
 const PRINTED_MICRO_DESCRIPTIONS = {
   saturatedFat: 'Saturated fat in grams',
@@ -67,7 +53,7 @@ export function plausibleMicrosPer100g(
     Object.entries(micros).filter(
       ([key, amount]) =>
         amount === undefined ||
-        amount <= (GRAM_LIMITS_PER_100G[key] ?? microCeilingGrams(key) ?? Number.POSITIVE_INFINITY)
+        amount <= (microCeilingGrams(key, MAX_PER_100G) ?? Number.POSITIVE_INFINITY)
     )
   );
 

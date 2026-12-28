@@ -1,5 +1,3 @@
-import { isExternalMicroSource, UNSTATED_WHEN_ZERO_MICRO_KEYS } from '@/utils/foodMicrosPolicy';
-
 import { CORE_MICRO_KEYS } from './targets';
 import type { CoreMicroKey, DietQualityFoodEntry } from './types';
 
@@ -18,7 +16,6 @@ export type SanitizedDietEntry = {
   micros: Partial<Record<SanitizedMicroKey, number>>;
 };
 
-const UNSTATED_WHEN_ZERO = new Set<SanitizedMicroKey>(UNSTATED_WHEN_ZERO_MICRO_KEYS);
 const FIBER_UNKNOWN_WHEN_ZERO_SOURCES = new Set(['openfood', 'musclog']);
 const ALL_SANITIZED_MICRO_KEYS: readonly SanitizedMicroKey[] = [
   'saturatedFat',
@@ -35,13 +32,6 @@ function sanitizeNonNegative(value: number | undefined): number | undefined {
   return Math.max(0, value);
 }
 
-function isExternalSnapshotEntry(entry: DietQualityFoodEntry): boolean {
-  return (
-    entry.fromSnapshotMicros === true &&
-    isExternalMicroSource(entry.foodSource, entry.isAiGenerated)
-  );
-}
-
 export function sanitizeDietEntry(entry: DietQualityFoodEntry): SanitizedDietEntry {
   const calories = sanitizeNonNegative(entry.calories) ?? 0;
   const protein = sanitizeNonNegative(entry.protein) ?? 0;
@@ -54,26 +44,14 @@ export function sanitizeDietEntry(entry: DietQualityFoodEntry): SanitizedDietEnt
   }
 
   const micros: Partial<Record<SanitizedMicroKey, number>> = {};
-  const externalSnapshot = isExternalSnapshotEntry(entry);
   const rawMicros = entry.micros;
 
   if (rawMicros) {
     for (const key of ALL_SANITIZED_MICRO_KEYS) {
       const sanitized = sanitizeNonNegative(rawMicros[key]);
-      if (sanitized === undefined) {
-        continue;
+      if (sanitized !== undefined) {
+        micros[key] = sanitized;
       }
-
-      if (
-        externalSnapshot &&
-        UNSTATED_WHEN_ZERO.has(key) &&
-        sanitized === 0 &&
-        entry.currentFoodMicros?.[key] !== 0
-      ) {
-        continue;
-      }
-
-      micros[key] = sanitized;
     }
   }
 

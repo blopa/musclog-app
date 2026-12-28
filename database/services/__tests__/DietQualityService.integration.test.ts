@@ -468,7 +468,6 @@ describe('DietQualityService.fetchWindowData', () => {
 
     expect(result.entries).toHaveLength(1);
     const [entry] = result.entries;
-    expect(entry.fromSnapshotMicros).toBe(false);
     expect(entry.micros).toEqual({
       calcium: expect.closeTo(0.275, 6),
       potassium: expect.closeTo(0.35, 6),
@@ -476,18 +475,9 @@ describe('DietQualityService.fetchWindowData', () => {
       sodium: expect.closeTo(0.09, 6),
       sugar: expect.closeTo(8, 6),
     });
-    expect(entry.currentFoodMicros).toEqual(
-      expect.objectContaining({
-        calcium: 0.11,
-        potassium: 0.14,
-        saturatedFat: 0.2,
-        sodium: 0.036,
-        sugar: 3.2,
-      })
-    );
   });
 
-  it('preserves fromSnapshotMicros: true and attaches currentFoodMicros, foodSource, and isAiGenerated in one batched food query', async () => {
+  it('attaches the food source and AI flag from one batched food query', async () => {
     const fetchMapByIdsSpy = jest.spyOn(queryByIds, 'fetchMapByIds');
 
     await seedFood({
@@ -549,20 +539,12 @@ describe('DietQualityService.fetchWindowData', () => {
 
     const aiEntry = result.entries.find((e) => e.foodId === 'food-ai-bowl');
     expect(aiEntry).toBeDefined();
-    expect(aiEntry!.fromSnapshotMicros).toBe(true);
     expect(aiEntry!.foodSource).toBe('ai');
     expect(aiEntry!.isAiGenerated).toBe(true);
     expect(aiEntry!.micros).toEqual({
       potassium: 0,
       sodium: expect.closeTo(0.3, 6),
     });
-    expect(aiEntry!.currentFoodMicros).toEqual(
-      expect.objectContaining({
-        potassium: 0.45,
-        iron: 0.002,
-        sodium: 0.15,
-      })
-    );
 
     // Deleted food is still resolved for source/micros metadata
     const appleEntry = result.entries.find((e) => e.foodId === 'food-apple');

@@ -4,10 +4,13 @@ import { nutritionRules } from '@/utils/rules/nutrition';
 
 const CEILING_PER_100G: Readonly<Record<string, number>> = nutritionRules.microCeilingPer100g;
 
-export function microCeilingGrams(key: string): number | undefined {
-  return Object.hasOwn(CEILING_PER_100G, key)
-    ? microToGrams(key as MicronutrientKey, CEILING_PER_100G[key])
-    : undefined;
+export function microCeilingGrams(
+  key: string,
+  tighterPer100g: Readonly<Record<string, number>> = {}
+): number | undefined {
+  const table = Object.hasOwn(tighterPer100g, key) ? tighterPer100g : CEILING_PER_100G;
+
+  return Object.hasOwn(table, key) ? microToGrams(key as MicronutrientKey, table[key]) : undefined;
 }
 
 export function dropImpossibleMicros(micros: MicrosData): MicrosData {

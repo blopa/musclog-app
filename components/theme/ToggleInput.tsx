@@ -9,7 +9,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { insetWidth, layoutToggleRow } from '@/utils/fitText';
 import { isPlated } from '@/utils/skin';
 
-type ToggleItem = {
+export type ToggleItem = {
   key: string;
   label: string;
   subtitle?: string;

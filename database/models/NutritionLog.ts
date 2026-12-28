@@ -5,6 +5,7 @@ import { field, relation, writer } from '@nozbe/watermelondb/decorators';
 import { decryptJson, decryptNumber, decryptOptionalString } from '@/database/encryptionHelpers';
 import i18n from '@/lang/lang';
 import { formatLocalCalendarDayIso, localDayStartFromUtcMs } from '@/utils/calendarDate';
+import { dropUnstatedZeros, isExternalMicroSource } from '@/utils/foodMicrosPolicy';
 import { handleError } from '@/utils/handleError';
 import { inferCaloriesFromMacrosPer100g } from '@/utils/inferCaloriesFromMacros';
 import type { MealType } from '@/utils/mealTypes';
@@ -56,7 +57,6 @@ type LoggedNutrientTotals = {
 
 type ConsumedNutrients = LoggedNutrientTotals & {
   recordedMicros: MicrosData | undefined;
-  fromSnapshot: boolean;
   scale: number;
 };
 
@@ -286,22 +286,22 @@ export default class NutritionLog extends Model {
   async getNutrientsAndMicros(
     fallbackFood?: Food | null,
     fallbackPortion?: FoodPortion | null
-  ): Promise<LoggedNutrientTotals & { micros: MicrosData; fromSnapshotMicros: boolean }> {
+  ): Promise<LoggedNutrientTotals & { micros: MicrosData }> {
     try {
-      const { recordedMicros, fromSnapshot, scale, ...totals } = await this.readConsumed(
+      const { recordedMicros, scale, ...totals } = await this.readConsumed(
         fallbackFood,
         fallbackPortion
       );
-      const micros = recordedMicros ?? fallbackFood?.micros ?? (await this.currentFoodMicros());
+      const food = fallbackFood ?? (await this.currentFood());
+      const micros = recordedMicros ?? food?.micros ?? {};
+      const stated = isExternalMicroSource(food?.source, food?.isAiGenerated)
+        ? dropUnstatedZeros(micros, food?.micros)
+        : micros;
 
-      return {
-        ...totals,
-        micros: scaleMicros(micros, scale),
-        fromSnapshotMicros: fromSnapshot && recordedMicros !== undefined,
-      };
+      return { ...totals, micros: scaleMicros(stated, scale) };
     } catch (error) {
       handleError(error, 'NutritionLog.getNutrientsAndMicros');
-      return { ...NOTHING_CONSUMED, micros: {}, fromSnapshotMicros: false };
+      return { ...NOTHING_CONSUMED, micros: {} };
     }
   }
 
@@ -344,7 +344,6 @@ export default class NutritionLog extends Model {
       fiber: consumed(snapshot.loggedFiber),
       alcohol: consumed(loggedAlcohol),
       recordedMicros: snapshot.loggedMicros,
-      fromSnapshot: true,
       scale,
     };
   }
@@ -373,17 +372,15 @@ export default class NutritionLog extends Model {
       fiber: nutrients.fiber,
       alcohol: Math.max(0, food.micros?.alcohol ?? 0) * scale,
       recordedMicros: food.micros ?? {},
-      fromSnapshot: false,
       scale,
     };
   }
 
-  private async currentFoodMicros(): Promise<MicrosData> {
+  private async currentFood(): Promise<Food | null> {
     try {
-      const food = await this.food;
-      return food?.micros ?? {};
+      return (await this.food) ?? null;
     } catch {
-      return {};
+      return null;
     }
   }
 

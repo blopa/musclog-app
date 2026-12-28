@@ -78,8 +78,10 @@ export class DietQualityService {
       logs.map(async (log) => {
         const food = foodsById.get(log.foodId) ?? null;
         const portion = log.portionId ? (portionsById.get(log.portionId) ?? null) : null;
-        const { calories, protein, carbs, fat, fiber, micros, fromSnapshotMicros } =
-          await log.getNutrientsAndMicros(food, portion);
+        const { calories, protein, carbs, fat, fiber, micros } = await log.getNutrientsAndMicros(
+          food,
+          portion
+        );
 
         return {
           dayKey: utcNormalizedDayKey(log.date, log.timezone),
@@ -93,8 +95,6 @@ export class DietQualityService {
           fat,
           fiber,
           micros,
-          fromSnapshotMicros,
-          currentFoodMicros: food?.micros,
         };
       })
     );

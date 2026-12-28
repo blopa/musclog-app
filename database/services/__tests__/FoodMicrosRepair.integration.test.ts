@@ -178,6 +178,22 @@ describe('FoodMicrosRepair', () => {
     expect((await reload(bare.id)).updatedAt).toBe(CREATED_AT);
   });
 
+  it('keeps an edit made while the repair was waiting to write', async () => {
+    const food = await createFood('openfood', { sugar: 0, vitaminC: 0.02 });
+    let repair: Promise<number> | undefined;
+
+    await database.write(async () => {
+      repair = FoodMicrosRepair.run();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      await food.update((record) => {
+        record.micros = { sugar: 0, vitaminC: 0.5 };
+      });
+    });
+    await repair;
+
+    expect(await microsOf(food.id)).toEqual({ vitaminC: 0.5 });
+  });
+
   it('changes nothing the second time and skips acquiring a write lock when 0 rows need repair', async () => {
     const food = await createFood(
       'foundation',

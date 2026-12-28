@@ -3,7 +3,7 @@
  */
 
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { Subject } from 'rxjs';
+import { BehaviorSubject } from 'rxjs';
 
 import { database } from '@/database/database-instance';
 import { useTableQuery } from '@/hooks/useTableQuery';
@@ -16,7 +16,7 @@ jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 const { handleError } = jest.requireMock('@/utils/handleError');
 
 function mockChanges() {
-  const changes = new Subject<void>();
+  const changes = new BehaviorSubject<void>(undefined);
   const unsubscribe = jest.fn();
   jest.mocked(database.withChangesForTables).mockReturnValue({
     subscribe: (observer: () => void) => {
@@ -109,6 +109,31 @@ describe('useTableQuery', () => {
     expect(result.current).toEqual({ data: 'empty', isLoading: false });
     expect(load).not.toHaveBeenCalled();
     expect(database.withChangesForTables).not.toHaveBeenCalled();
+  });
+
+  it('holds reloads while told to and catches up once when released', async () => {
+    const { changes } = mockChanges();
+    const load = jest.fn().mockImplementation(async () => `read ${load.mock.calls.length}`);
+    const { result, rerender } = renderHook(
+      ({ holdReloads }) =>
+        useTableQuery({ tables: ['t'], load, empty: 'empty', scope: 'test', holdReloads }),
+      { initialProps: { holdReloads: true } }
+    );
+    await waitFor(() => expect(result.current.data).toBe('read 1'));
+
+    rerender({ holdReloads: false });
+    rerender({ holdReloads: true });
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
+    expect(load).toHaveBeenCalledTimes(1);
+
+    act(() => changes.next());
+    act(() => changes.next());
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
+    expect(load).toHaveBeenCalledTimes(1);
+
+    rerender({ holdReloads: false });
+    await waitFor(() => expect(result.current.data).toBe('read 2'));
+    expect(load).toHaveBeenCalledTimes(2);
   });
 
   it('reads again for a new key and stops watching on unmount', async () => {

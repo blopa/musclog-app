@@ -11,7 +11,6 @@ import { LocalLlmSettingsSection } from '@/components/settings/LocalLlmSettingsS
 import { OnDeviceAiSection } from '@/components/settings/OnDeviceAiSection';
 import {
   OWN_KEY_PROVIDERS,
-  type OwnKeyProvider,
   OwnKeyProviderSection,
 } from '@/components/settings/OwnKeyProviderSection';
 import { PremiumCard } from '@/components/settings/PremiumCard';
@@ -31,6 +30,7 @@ import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { refreshAiModelList, useAiModelList } from '@/services/aiModelList';
 import { needsFreeTierConsent } from '@/utils/aiConsent';
+import type { ListedAiProvider } from '@/utils/aiModelList';
 import { inBackground } from '@/utils/inBackground';
 import {
   effectiveUseMusclogGateway,
@@ -47,14 +47,14 @@ type AISettingsModalProps = {
   onClose: () => void;
 };
 
-const OWN_KEY_PROVIDER_ORDER: readonly OwnKeyProvider[] = ['gemini', 'openai', 'claude'];
+const OWN_KEY_PROVIDER_ORDER: readonly ListedAiProvider[] = ['gemini', 'openai', 'claude'];
 
 export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
   const settings = useSettings();
   const modelList = useAiModelList();
-  const [activeModelMenu, setActiveModelMenu] = useSubModalState<OwnKeyProvider | null>(
+  const [activeModelMenu, setActiveModelMenu] = useSubModalState<ListedAiProvider | null>(
     visible,
     null
   );
@@ -69,27 +69,14 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
     [settings.autoUpdateAiModels]
   );
 
-  const savedKeys: Record<OwnKeyProvider, string> = {
-    gemini: settings.googleGeminiApiKey ?? '',
-    openai: settings.openAiApiKey ?? '',
-    claude: settings.claudeApiKey ?? '',
-  };
-  const savedModels: Record<OwnKeyProvider, string> = {
-    gemini: settings.googleGeminiModel,
-    openai: settings.openAiModel,
-    claude: settings.claudeModel,
-  };
-
+  const debounced = useDebouncedSettings(500);
   const {
-    enableGoogleGemini: debouncedEnableGoogleGemini,
-    enableOpenAi: debouncedEnableOpenAi,
-    enableClaude: debouncedEnableClaude,
     enableLocalLlm: debouncedEnableLocalLlm,
     useMusclogFreeTier: debouncedUseMusclogFreeTier,
     thinkingLevel: debouncedThinkingLevel,
     flushAllPendingChanges,
     handleChange,
-  } = useDebouncedSettings(500);
+  } = debounced;
   const { showSnackbar } = useSnackbar();
 
   const handleEnableLocalLlmWithThinking = useCallback(
@@ -126,52 +113,18 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
     flush();
   }, [visible, flushAllPendingChanges]);
 
-  const saveOwnKey = (provider: OwnKeyProvider, key: string) => {
-    const save = () => {
-      inBackground(
-        OWN_KEY_PROVIDERS[provider].saveKey(key).then(() => refreshAiModelList({ force: true })),
-        'AISettingsModal.saveOwnKey'
-      );
-    };
-
-    if (key.trim()) {
-      inBackground(consent.request(provider, save), 'AISettingsModal.consent.request');
-    } else {
-      save();
-    }
-  };
-
-  const ownKeyEnabled: Record<OwnKeyProvider, boolean> = {
-    gemini: debouncedEnableGoogleGemini,
-    openai: debouncedEnableOpenAi,
-    claude: debouncedEnableClaude,
-  };
-  const ownKeyEnableHandlers: Record<OwnKeyProvider, (enabled: boolean) => void> = {
-    gemini: handleChange.bind(null, 'enableGoogleGemini'),
-    openai: handleChange.bind(null, 'enableOpenAi'),
-    claude: handleChange.bind(null, 'enableClaude'),
-  };
-
-  const handleOwnKeyToggle = (provider: OwnKeyProvider, value: boolean) => {
-    if (value) {
-      inBackground(
-        consent.request(provider, () => ownKeyEnableHandlers[provider](true)),
-        'AISettingsModal.consent.request'
-      );
-    } else {
-      ownKeyEnableHandlers[provider](false);
-    }
-  };
-
-  const ownKeyModelMenuItems = (provider: OwnKeyProvider): BottomPopUpMenuItem[] => {
+  const ownKeyModelMenuItems = (provider: ListedAiProvider): BottomPopUpMenuItem[] => {
     const config = OWN_KEY_PROVIDERS[provider];
     return modelList[provider].models.map((model) => ({
       icon: Bot,
-      selected: model === savedModels[provider],
+      selected: model === settings[config.modelSetting],
       title: model,
       description: `${config.modelDescriptionPrefix} ${model}`,
       onPress: () => {
-        void config.selectModel(model);
+        inBackground(
+          SettingsService.set(SETTINGS[config.modelSetting], model),
+          'AISettingsModal.selectModel'
+        );
       },
     }));
   };
@@ -246,11 +199,11 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
               <OwnKeyProviderSection
                 key={provider}
                 provider={provider}
-                enabled={ownKeyEnabled[provider]}
-                savedKey={savedKeys[provider]}
-                savedModel={savedModels[provider]}
-                onToggle={(value) => handleOwnKeyToggle(provider, value)}
-                onSaveKey={saveOwnKey}
+                enabled={debounced[OWN_KEY_PROVIDERS[provider].enabledSetting]}
+                onToggle={(value) =>
+                  handleChange(OWN_KEY_PROVIDERS[provider].enabledSetting, value)
+                }
+                requestConsent={consent.request}
                 onOpenModelMenu={setActiveModelMenu}
               />
             ))}

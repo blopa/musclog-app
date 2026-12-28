@@ -42,15 +42,14 @@ export async function estimateNutrients(
   config: CoachAIConfig,
   foods: readonly FoodToEstimate[]
 ): Promise<(MicrosData | undefined)[]> {
-  if (providerPolicyFor(config).usesFoodTable) {
+  const policy = providerPolicyFor(config);
+  if (policy.usesFoodTable) {
     return foods.map(() => undefined);
   }
 
   const silent: CoachAIConfig = { ...config, background: true, failover: undefined };
   const distinct = [...new Map(foods.map((food) => [sameFoodKey(food), food])).entries()];
-  const batchSize = providerPolicyFor(config).runsSamplesSequentially
-    ? smallModelFoodsPerRequest
-    : foodsPerRequest;
+  const batchSize = policy.runsSamplesSequentially ? smallModelFoodsPerRequest : foodsPerRequest;
   const answers = new Map<string, MicrosData | undefined>();
 
   try {
