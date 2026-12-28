@@ -14,7 +14,7 @@ const LICENCE_URL = 'https://open.canada.ca/en/open-government-licence-canada';
 const MODIFICATION_NOTICE =
   'Converted by Musclog from the official CSV files: food names, 37 of the 173 nutrients and the user-defined serving weights, with nutrient values unchanged. Not an official version; not affiliated with or endorsed by Health Canada.';
 const FOOD_TABLE_NOTICE =
-  'Shortened by Musclog from the official CSV files for estimates made on the phone: English food names and 21 of the 173 nutrients, rounded to 3 significant digits, without baby food. Not an official version; not affiliated with or endorsed by Health Canada.';
+  'Shortened by Musclog from the official CSV files for estimates made on the phone: 21 of the 173 nutrients, rounded to 3 significant digits, without baby food. Not an official version; not affiliated with or endorsed by Health Canada.';
 const FOOD_TABLE_NUTRIENTS = [
   208, 203, 205, 204, 291, 606, 269, 307, 306, 301, 303, 304, 309, 401, 323, 320, 328, 430, 418,
   431, 432,
@@ -269,9 +269,8 @@ function buildCnfFoodTable(dataset) {
     return column;
   });
   const foods = {};
-  const names = {};
 
-  for (const [code, nameEn, , , , group, , , values] of dataset.foods) {
+  for (const [code, , , , , group, , , values] of dataset.foods) {
     if (group === BABY_FOOD_GROUP) {
       continue;
     }
@@ -279,49 +278,49 @@ function buildCnfFoodTable(dataset) {
     foods[code] = columns.map((column) =>
       values[column] === null ? null : Number(values[column].toPrecision(3))
     );
-    names[code] = nameEn;
   }
 
   const { edition, source, licence, licenceUrl } = dataset;
 
   return {
-    table: {
-      edition,
-      source,
-      licence,
-      licenceUrl,
-      notice: FOOD_TABLE_NOTICE,
-      nutrients: FOOD_TABLE_NUTRIENTS,
-      foods,
-    },
-    names: { edition, language: 'en-us', names },
+    edition,
+    source,
+    licence,
+    licenceUrl,
+    notice: FOOD_TABLE_NOTICE,
+    nutrients: FOOD_TABLE_NUTRIENTS,
+    foods,
   };
 }
 
-function serializeByFoodCode(document, key) {
-  const { [key]: byCode, ...rest } = document;
-  const head = JSON.stringify(rest).slice(0, -1);
-  const lines = Object.entries(byCode).map(
-    ([code, value]) => `${JSON.stringify(code)}:${JSON.stringify(value)}`
-  );
+/** JSON with one line per food in each of `keys`, so a regenerated file diffs food by food. */
+function serializeByFoodCode(document, ...keys) {
+  const rest = Object.entries(document).filter(([key]) => !keys.includes(key));
+  const head = JSON.stringify(Object.fromEntries(rest)).slice(0, -1);
+  const sections = keys.map((key) => {
+    const lines = Object.entries(document[key]).map(
+      ([code, value]) => `${JSON.stringify(code)}:${JSON.stringify(value)}`
+    );
 
-  return `${head},${JSON.stringify(key)}:{\n${lines.join(',\n')}\n}}\n`;
+    return `${JSON.stringify(key)}:{\n${lines.join(',\n')}\n}`;
+  });
+
+  return `${head},${sections.join(',\n')}}\n`;
 }
 
-function serializeCnfFoodTable({ table, names }) {
-  return {
-    tableText: serializeByFoodCode(table, 'foods'),
-    namesText: serializeByFoodCode(names, 'names'),
-  };
+function serializeCnfFoodTable(table) {
+  return serializeByFoodCode(table, 'foods');
 }
 
 module.exports = {
+  BABY_FOOD_GROUP,
   DATASET_FORMAT,
   FOOD_TABLE_NUTRIENTS,
   SOURCE_CREDIT,
   buildCnfDataset,
   buildCnfFoodTable,
   parseCsv,
+  serializeByFoodCode,
   serializeCnfDataset,
   serializeCnfFoodTable,
 };

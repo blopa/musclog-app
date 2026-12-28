@@ -68,7 +68,10 @@ sources:
   - utils/coachMealFoods.ts
   - utils/foodTable/*.ts
   - data/cnfFoodTable.json
-  - data/cnfFoodNamesEnUs.json
+  - data/cnfFoodNames*.json
+  - scripts/generate-cnf-food-names.js
+  - scripts/lib/cnfFoodNames.js
+  - scripts/cnf-food-name-overrides.json
   - components/FoodSourceCredit.tsx
   - components/modals/MealReviewDishList.tsx
   - components/modals/MealReviewFoodList.tsx
@@ -115,6 +118,7 @@ tests:
   - utils/__tests__/coachAIFoodTable.test.ts
   - utils/foodTable/__tests__/cnfFoodTable.test.ts
   - utils/foodTable/__tests__/foodTableMatch.test.ts
+  - scripts/__tests__/cnfFoodNames.test.ts
   - services/__tests__/foodTableDiary.integration.test.ts
   - services/__tests__/foodTableGaps.integration.test.ts
   - utils/__tests__/mealItems.test.ts
@@ -225,7 +229,7 @@ A home screen widget also reaches this: the Log Food widget opens the food diary
 - Scanned product: `components/modals/ScannedFoodDetailsModal.tsx`.
 - Logged entry details: `components/modals/FoodMealTrackingDetailsModal.tsx`, `components/modals/FoodMealDetailsModal.tsx`.
 - AI meal review: `components/modals/LogMealModal.tsx`, `components/modals/MealReviewBody.tsx`, `hooks/useMealReview.ts`, `components/modals/MealReviewDishList.tsx`, `components/modals/MealReviewFoodList.tsx`, `hooks/useMealReviewFoods.ts`, `components/modals/MealRowEditorModal.tsx`, `services/trackedMealLogging.ts`.
-- Food table for on-device estimates: `utils/coachMealFoods.ts` (order: own food, table, AI), `utils/foodTable/cnfFoodTable.ts`, `utils/foodTable/foodTableMatch.ts`, gaps in `database/services/EstimatedNutrientsService.ts`.
+- Food table for on-device estimates: `utils/coachMealFoods.ts` (order: own food, table, AI), `utils/foodTable/cnfFoodTable.ts`, `utils/foodTable/foodTableMatch.ts`, the names per language (`utils/foodTable/cnfFoodNames.ts`), gaps in `database/services/EstimatedNutrientsService.ts`.
 - Saved meals and foods in an estimate: `utils/coachMealItems.ts`, `utils/mealItems.ts`, `services/savedItemMatch.ts`.
 - ChatGPT/Claude hand-off: see [external-food-log](external-food-log.md).
 - Writes: `database/services/NutritionService.ts` (`logCustomMeal`, `logCustomMealsBatch`, `logTrackedGroups`), `database/services/FoodAliasService.ts`.

@@ -1,6 +1,5 @@
 import { digestibleCarbs } from '@/utils/carbsConvention';
 import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
-import { matchNameOf } from '@/utils/localFoodPhoto';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 
 import { findFoodInTable } from './cnfFoodTable';
@@ -11,7 +10,7 @@ export function foodTableRow(ingredient: {
   englishName?: string;
 }): TrackMealIngredient | null {
   const { name, grams } = ingredient;
-  const food = grams > 0 ? findFoodInTable(matchNameOf(ingredient)) : null;
+  const food = grams > 0 ? findFoodInTable(name, ingredient.englishName) : null;
   if (!food) {
     return null;
   }

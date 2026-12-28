@@ -1,0 +1,1226 @@
+{
+  "en": {
+    "drop": [
+      "ham and/or bacon",
+      "ham and pineapple",
+      "red and green bell peppers",
+      "green and yellow bell peppers",
+      "black olives",
+      "red",
+      "sunday"
+    ],
+    "words": {
+      "yogourt": ["yogurt"]
+    },
+    "foods": {
+      "61": {
+        "also": ["milk"]
+      },
+      "110": {
+        "also": ["mozzarella"]
+      },
+      "119": {
+        "also": ["cheese"]
+      },
+      "120": {
+        "also": ["cottage cheese"]
+      },
+      "130": {
+        "also": ["egg", "boiled egg"]
+      },
+      "567": {
+        "also": ["chicken"]
+      },
+      "1199": {
+        "also": ["sausage"]
+      },
+      "1465": {
+        "also": ["oatmeal", "porridge"]
+      },
+      "2422": {
+        "also": ["potato", "boiled potato"]
+      },
+      "2460": {
+        "also": ["tomato"]
+      },
+      "2694": {
+        "also": ["beef", "ground beef", "minced beef"]
+      },
+      "2846": {
+        "also": ["vodka"]
+      },
+      "2850": {
+        "also": ["red wine"]
+      },
+      "2873": {
+        "also": ["coffee", "black coffee"]
+      },
+      "3081": {
+        "also": ["tuna"]
+      },
+      "3183": {
+        "also": ["salmon"]
+      },
+      "3212": {
+        "also": ["shrimp", "prawn"]
+      },
+      "3393": {
+        "also": ["lentils"]
+      },
+      "3418": {
+        "also": ["tofu"]
+      },
+      "3732": {
+        "also": ["toast"]
+      },
+      "4066": {
+        "also": ["bread", "white bread"]
+      },
+      "4163": {
+        "also": ["ice cream"]
+      },
+      "4186": {
+        "also": ["chocolate", "milk chocolate"]
+      },
+      "4318": {
+        "also": ["sugar"]
+      },
+      "4458": {
+        "also": ["noodles"]
+      },
+      "4464": {
+        "also": ["pasta", "spaghetti", "macaroni"]
+      },
+      "4523": {
+        "also": ["rice", "white rice"]
+      },
+      "4634": {
+        "also": ["hamburger"]
+      },
+      "4664": {
+        "also": ["french fries", "fries"]
+      },
+      "5407": {
+        "also": ["bacon"]
+      },
+      "6145": {
+        "also": ["steak"]
+      },
+      "6961": {
+        "also": ["yogurt", "plain yogurt", "plain yogourt"]
+      }
+    }
+  },
+  "es": {
+    "segments": {
+      "white": "blanco",
+      "Egg|white": "clara",
+      "whole": "entero",
+      "Milk|whole": "entera",
+      "dry": "seco"
+    },
+    "foods": {
+      "61": {
+        "also": ["leche"]
+      },
+      "118": {
+        "also": ["mantequilla"]
+      },
+      "119": {
+        "also": ["queso"]
+      },
+      "130": {
+        "also": ["huevo", "huevo cocido"]
+      },
+      "422": {
+        "also": ["aceite de oliva"]
+      },
+      "567": {
+        "also": ["pollo"]
+      },
+      "691": {
+        "also": ["pavo"]
+      },
+      "842": {
+        "also": ["pechuga de pollo"]
+      },
+      "1199": {
+        "also": ["salchicha"]
+      },
+      "1465": {
+        "also": ["avena", "gachas de avena"]
+      },
+      "1696": {
+        "also": ["manzana"]
+      },
+      "1704": {
+        "also": ["plátano", "banana"]
+      },
+      "1718": {
+        "also": ["uva"]
+      },
+      "1749": {
+        "also": ["fresa"]
+      },
+      "2380": {
+        "also": ["zanahoria"]
+      },
+      "2398": {
+        "also": ["lechuga"]
+      },
+      "2422": {
+        "also": ["patata", "patata cocida", "papa"]
+      },
+      "2460": {
+        "also": ["tomate"]
+      },
+      "2694": {
+        "also": ["carne picada", "ternera"]
+      },
+      "2850": {
+        "also": ["vino tinto"]
+      },
+      "2873": {
+        "also": ["café"]
+      },
+      "2943": {
+        "also": ["cerveza"]
+      },
+      "3081": {
+        "also": ["atún"]
+      },
+      "3183": {
+        "also": ["salmón"]
+      },
+      "3212": {
+        "also": ["gambas", "camarones"]
+      },
+      "3393": {
+        "also": ["lentejas"]
+      },
+      "4066": {
+        "also": ["pan", "pan blanco"]
+      },
+      "4163": {
+        "also": ["helado"]
+      },
+      "4186": {
+        "also": ["chocolate"]
+      },
+      "4318": {
+        "also": ["azúcar"]
+      },
+      "4464": {
+        "also": ["pasta", "espaguetis", "macarrones"]
+      },
+      "4523": {
+        "also": ["arroz", "arroz blanco"]
+      },
+      "4634": {
+        "also": ["hamburguesa"]
+      },
+      "4664": {
+        "also": ["patatas fritas"]
+      },
+      "5407": {
+        "also": ["beicon", "bacon"]
+      },
+      "6145": {
+        "also": ["filete", "bistec"]
+      },
+      "6961": {
+        "also": ["yogur", "yogur natural"]
+      }
+    }
+  },
+  "nl": {
+    "segments": {
+      "Egg|white": "eiwit",
+      "whole": "heel",
+      "Milk|whole": "volle",
+      "Yogourt (yogurt)": "yoghurt"
+    },
+    "foods": {
+      "61": {
+        "also": ["melk"]
+      },
+      "118": {
+        "also": ["boter"]
+      },
+      "119": {
+        "also": ["kaas"]
+      },
+      "130": {
+        "also": ["ei", "gekookt ei", "eieren"]
+      },
+      "422": {
+        "also": ["olijfolie"]
+      },
+      "567": {
+        "also": ["kip"]
+      },
+      "691": {
+        "also": ["kalkoen"]
+      },
+      "842": {
+        "also": ["kipfilet"]
+      },
+      "1199": {
+        "also": ["worst"]
+      },
+      "1465": {
+        "also": ["havermout"]
+      },
+      "1696": {
+        "also": ["appel", "appels"]
+      },
+      "1704": {
+        "also": ["banaan", "bananen"]
+      },
+      "1718": {
+        "also": ["druif", "druiven"]
+      },
+      "1749": {
+        "also": ["aardbei", "aardbeien"]
+      },
+      "2380": {
+        "also": ["wortel", "wortelen"]
+      },
+      "2398": {
+        "also": ["sla"]
+      },
+      "2422": {
+        "also": ["aardappel", "aardappelen"]
+      },
+      "2460": {
+        "also": ["tomaat", "tomaten"]
+      },
+      "2694": {
+        "also": ["gehakt", "rundvlees"]
+      },
+      "2850": {
+        "also": ["rode wijn"]
+      },
+      "2873": {
+        "also": ["koffie"]
+      },
+      "2943": {
+        "also": ["bier"]
+      },
+      "3081": {
+        "also": ["tonijn"]
+      },
+      "3183": {
+        "also": ["zalm"]
+      },
+      "3212": {
+        "also": ["garnalen"]
+      },
+      "3393": {
+        "also": ["linzen"]
+      },
+      "4066": {
+        "also": ["brood", "wit brood"]
+      },
+      "4163": {
+        "also": ["ijs"]
+      },
+      "4186": {
+        "also": ["chocolade"]
+      },
+      "4318": {
+        "also": ["suiker"]
+      },
+      "4464": {
+        "also": ["pasta", "spaghetti"]
+      },
+      "4523": {
+        "also": ["rijst", "witte rijst"]
+      },
+      "4634": {
+        "also": ["hamburger"]
+      },
+      "4664": {
+        "also": ["friet", "patat"]
+      },
+      "5407": {
+        "also": ["spek", "bacon"]
+      },
+      "6145": {
+        "also": ["biefstuk"]
+      },
+      "6961": {
+        "also": ["yoghurt"]
+      }
+    }
+  },
+  "pt": {
+    "foods": {
+      "61": {
+        "also": ["leite"]
+      },
+      "118": {
+        "also": ["manteiga"]
+      },
+      "119": {
+        "also": ["queijo"]
+      },
+      "130": {
+        "also": ["ovo", "ovo cozido"]
+      },
+      "422": {
+        "also": ["azeite", "azeite de oliva"]
+      },
+      "567": {
+        "also": ["frango"]
+      },
+      "691": {
+        "also": ["peru"]
+      },
+      "842": {
+        "also": ["peito de frango"]
+      },
+      "1199": {
+        "also": ["linguiça", "salsicha"]
+      },
+      "1465": {
+        "also": ["aveia", "mingau de aveia"]
+      },
+      "1696": {
+        "also": ["maçã"]
+      },
+      "1704": {
+        "also": ["banana"]
+      },
+      "1718": {
+        "also": ["uva"]
+      },
+      "1749": {
+        "also": ["morango"]
+      },
+      "2380": {
+        "also": ["cenoura"]
+      },
+      "2398": {
+        "also": ["alface"]
+      },
+      "2422": {
+        "also": ["batata", "batata cozida"]
+      },
+      "2460": {
+        "also": ["tomate"]
+      },
+      "2694": {
+        "also": ["carne moída", "carne bovina"]
+      },
+      "2850": {
+        "also": ["vinho tinto"]
+      },
+      "2873": {
+        "also": ["café"]
+      },
+      "2943": {
+        "also": ["cerveja"]
+      },
+      "3081": {
+        "also": ["atum"]
+      },
+      "3183": {
+        "also": ["salmão"]
+      },
+      "3212": {
+        "also": ["camarão"]
+      },
+      "3393": {
+        "also": ["lentilha", "lentilhas"]
+      },
+      "4066": {
+        "also": ["pão", "pão branco"]
+      },
+      "4163": {
+        "also": ["sorvete"]
+      },
+      "4186": {
+        "also": ["chocolate"]
+      },
+      "4318": {
+        "also": ["açúcar"]
+      },
+      "4464": {
+        "also": ["macarrão", "massa"]
+      },
+      "4523": {
+        "also": ["arroz", "arroz branco"]
+      },
+      "4634": {
+        "also": ["hambúrguer"]
+      },
+      "4664": {
+        "also": ["batata frita"]
+      },
+      "5407": {
+        "also": ["bacon"]
+      },
+      "6145": {
+        "also": ["bife"]
+      },
+      "6961": {
+        "also": ["iogurte", "iogurte natural"]
+      }
+    },
+    "segments": {
+      "white": "branco",
+      "Egg|white": "clara",
+      "whole": "inteiro",
+      "Milk|whole": "integral",
+      "dry": "seco",
+      "Yogourt (yogurt)": "iogurte"
+    }
+  },
+  "ru": {
+    "foods": {
+      "61": {
+        "also": ["молоко"]
+      },
+      "118": {
+        "also": ["сливочное масло"]
+      },
+      "119": {
+        "also": ["сыр"]
+      },
+      "130": {
+        "also": ["яйцо", "вареное яйцо", "яйца", "вареные яйца"]
+      },
+      "422": {
+        "also": ["оливковое масло"]
+      },
+      "567": {
+        "also": ["курица"]
+      },
+      "691": {
+        "also": ["индейка"]
+      },
+      "842": {
+        "also": ["куриная грудка"]
+      },
+      "1199": {
+        "also": ["сосиска"]
+      },
+      "1465": {
+        "also": ["овсянка", "овсяная каша"]
+      },
+      "1696": {
+        "also": ["яблоко", "яблоки"]
+      },
+      "1704": {
+        "also": ["банан", "бананы"]
+      },
+      "1718": {
+        "also": ["виноград"]
+      },
+      "1749": {
+        "also": ["клубника"]
+      },
+      "2380": {
+        "also": ["морковь", "морковка"]
+      },
+      "2398": {
+        "also": ["салат латук"]
+      },
+      "2422": {
+        "also": ["картофель", "картошка"]
+      },
+      "2460": {
+        "also": ["помидор", "томат", "помидоры", "томаты"]
+      },
+      "2694": {
+        "also": ["фарш", "говядина"]
+      },
+      "2850": {
+        "also": ["красное вино"]
+      },
+      "2873": {
+        "also": ["кофе"]
+      },
+      "2943": {
+        "also": ["пиво"]
+      },
+      "3081": {
+        "also": ["тунец"]
+      },
+      "3183": {
+        "also": ["лосось"]
+      },
+      "3212": {
+        "also": ["креветки"]
+      },
+      "3393": {
+        "also": ["чечевица"]
+      },
+      "4066": {
+        "also": ["хлеб", "белый хлеб"]
+      },
+      "4163": {
+        "also": ["мороженое"]
+      },
+      "4186": {
+        "also": ["шоколад"]
+      },
+      "4318": {
+        "also": ["сахар"]
+      },
+      "4464": {
+        "also": ["макароны", "паста"]
+      },
+      "4523": {
+        "also": ["рис", "белый рис"]
+      },
+      "4634": {
+        "also": ["гамбургер"]
+      },
+      "4664": {
+        "also": ["картофель фри"]
+      },
+      "5407": {
+        "also": ["бекон"]
+      },
+      "6145": {
+        "also": ["стейк"]
+      },
+      "6961": {
+        "also": ["йогурт"]
+      }
+    },
+    "segments": {
+      "white": "белый",
+      "Egg|white": "белок",
+      "whole": "цельный",
+      "rice": "рис"
+    }
+  },
+  "de": {
+    "segments": {
+      "white": "weiß",
+      "Egg|white": "Eiweiß",
+      "whole": "ganz",
+      "Milk|whole": "Vollmilch",
+      "Yogourt (yogurt)": "Joghurt"
+    },
+    "foods": {
+      "61": {
+        "also": ["Milch"]
+      },
+      "118": {
+        "also": ["Butter"]
+      },
+      "119": {
+        "also": ["Käse"]
+      },
+      "130": {
+        "also": ["Ei", "gekochtes Ei", "Eier", "gekochte Eier"]
+      },
+      "422": {
+        "also": ["Olivenöl"]
+      },
+      "567": {
+        "also": ["Hähnchen", "Huhn"]
+      },
+      "691": {
+        "also": ["Pute", "Truthahn"]
+      },
+      "842": {
+        "also": ["Hähnchenbrust"]
+      },
+      "1199": {
+        "also": ["Wurst"]
+      },
+      "1465": {
+        "also": ["Haferflocken", "Haferbrei"]
+      },
+      "1696": {
+        "also": ["Apfel", "Äpfel"]
+      },
+      "1704": {
+        "also": ["Banane", "Bananen"]
+      },
+      "1718": {
+        "also": ["Trauben", "Weintrauben"]
+      },
+      "1749": {
+        "also": ["Erdbeere", "Erdbeeren"]
+      },
+      "2380": {
+        "also": ["Karotte", "Karotten", "Möhre", "Möhren"]
+      },
+      "2398": {
+        "also": ["Kopfsalat"]
+      },
+      "2422": {
+        "also": ["Kartoffel", "Kartoffeln"]
+      },
+      "2460": {
+        "also": ["Tomate", "Tomaten"]
+      },
+      "2694": {
+        "also": ["Hackfleisch", "Rindfleisch"]
+      },
+      "2850": {
+        "also": ["Rotwein"]
+      },
+      "2873": {
+        "also": ["Kaffee"]
+      },
+      "2943": {
+        "also": ["Bier"]
+      },
+      "3081": {
+        "also": ["Thunfisch"]
+      },
+      "3183": {
+        "also": ["Lachs"]
+      },
+      "3212": {
+        "also": ["Garnelen"]
+      },
+      "3393": {
+        "also": ["Linsen"]
+      },
+      "4066": {
+        "also": ["Brot", "Weißbrot"]
+      },
+      "4163": {
+        "also": ["Eis"]
+      },
+      "4186": {
+        "also": ["Schokolade"]
+      },
+      "4318": {
+        "also": ["Zucker"]
+      },
+      "4464": {
+        "also": ["Nudeln", "Spaghetti"]
+      },
+      "4523": {
+        "also": ["Reis"]
+      },
+      "4634": {
+        "also": ["Hamburger"]
+      },
+      "4664": {
+        "also": ["Pommes", "Pommes frites"]
+      },
+      "5407": {
+        "also": ["Speck", "Bacon"]
+      },
+      "6145": {
+        "also": ["Steak"]
+      },
+      "6961": {
+        "also": ["Joghurt"]
+      }
+    }
+  },
+  "fr": {
+    "words": {
+      "yogourt": ["yaourt"],
+      "soya": ["soja"],
+      "arachide": ["cacahuète"],
+      "arachides": ["cacahuètes"],
+      "croustilles": ["chips"],
+      "breuvage": ["boisson"],
+      "bleuet": ["myrtille"],
+      "crème glacée": ["glace"],
+      "hambourgeois": ["hamburger"],
+      "melon d'eau": ["pastèque"],
+      "gruau": ["flocons d'avoine"],
+      "maïs soufflé": ["popcorn"],
+      "craquelin": ["cracker"],
+      "beigne": ["beignet"],
+      "zucchini": ["courgette"],
+      "cari": ["curry"]
+    },
+    "foods": {
+      "61": {
+        "also": ["lait"]
+      },
+      "119": {
+        "also": ["fromage"]
+      },
+      "130": {
+        "also": ["oeuf", "oeuf dur"]
+      },
+      "567": {
+        "also": ["poulet"]
+      },
+      "691": {
+        "also": ["dinde"]
+      },
+      "842": {
+        "also": ["blanc de poulet"]
+      },
+      "1199": {
+        "also": ["saucisse"]
+      },
+      "1465": {
+        "also": ["porridge", "flocons d'avoine"]
+      },
+      "1696": {
+        "also": ["pomme"]
+      },
+      "1718": {
+        "also": ["raisin"]
+      },
+      "1749": {
+        "also": ["fraise"]
+      },
+      "2314": {
+        "also": ["purée", "purée de pommes de terre"]
+      },
+      "2371": {
+        "also": ["haricots verts"]
+      },
+      "2380": {
+        "also": ["carotte"]
+      },
+      "2398": {
+        "also": ["salade verte", "laitue", "salade"]
+      },
+      "2422": {
+        "also": ["pomme de terre"]
+      },
+      "2460": {
+        "also": ["tomate"]
+      },
+      "2694": {
+        "also": ["steak haché", "boeuf", "viande hachée"]
+      },
+      "2850": {
+        "also": ["vin rouge"]
+      },
+      "2873": {
+        "also": ["café"]
+      },
+      "2943": {
+        "also": ["bière"]
+      },
+      "3081": {
+        "also": ["thon"]
+      },
+      "3183": {
+        "also": ["saumon"]
+      },
+      "3212": {
+        "also": ["crevettes"]
+      },
+      "3393": {
+        "also": ["lentilles"]
+      },
+      "3414": {
+        "also": ["beurre de cacahuète"]
+      },
+      "3732": {
+        "also": ["pain grillé"]
+      },
+      "3786": {
+        "also": ["gâteau"]
+      },
+      "3882": {
+        "also": ["croissant"]
+      },
+      "4063": {
+        "also": ["baguette"]
+      },
+      "4066": {
+        "also": ["pain", "pain blanc"]
+      },
+      "4163": {
+        "also": ["glace vanille", "glace à la vanille"]
+      },
+      "4186": {
+        "also": ["chocolat", "chocolat au lait"]
+      },
+      "4407": {
+        "also": ["chips"]
+      },
+      "4464": {
+        "also": ["pâtes", "spaghetti"]
+      },
+      "4523": {
+        "also": ["riz", "riz blanc"]
+      },
+      "4664": {
+        "also": ["frites"]
+      },
+      "6961": {
+        "also": ["yaourt nature"]
+      }
+    }
+  },
+  "it": {
+    "segments": {
+      "white": "bianco",
+      "Egg|white": "albume",
+      "Milk|whole": "intero",
+      "dry": "secco",
+      "Vegetable oil|olive": "di oliva",
+      "Yogourt (yogurt)": "yogurt"
+    },
+    "foods": {
+      "61": {
+        "also": ["latte"]
+      },
+      "118": {
+        "also": ["burro"]
+      },
+      "119": {
+        "also": ["formaggio"]
+      },
+      "130": {
+        "also": ["uovo", "uovo sodo", "uova", "uova sode"]
+      },
+      "422": {
+        "also": ["olio d'oliva"]
+      },
+      "567": {
+        "also": ["pollo"]
+      },
+      "691": {
+        "also": ["tacchino"]
+      },
+      "842": {
+        "also": ["petto di pollo"]
+      },
+      "1199": {
+        "also": ["salsiccia"]
+      },
+      "1465": {
+        "also": ["porridge", "fiocchi d'avena"]
+      },
+      "1696": {
+        "also": ["mela", "mele"]
+      },
+      "1704": {
+        "also": ["banana", "banane"]
+      },
+      "1718": {
+        "also": ["uva"]
+      },
+      "1749": {
+        "also": ["fragola", "fragole"]
+      },
+      "2380": {
+        "also": ["carota", "carote"]
+      },
+      "2398": {
+        "also": ["lattuga"]
+      },
+      "2422": {
+        "also": ["patata", "patate"]
+      },
+      "2460": {
+        "also": ["pomodoro", "pomodori"]
+      },
+      "2694": {
+        "also": ["carne macinata", "manzo"]
+      },
+      "2850": {
+        "also": ["vino rosso"]
+      },
+      "2873": {
+        "also": ["caffè"]
+      },
+      "2943": {
+        "also": ["birra"]
+      },
+      "3081": {
+        "also": ["tonno"]
+      },
+      "3183": {
+        "also": ["salmone"]
+      },
+      "3212": {
+        "also": ["gamberi"]
+      },
+      "3393": {
+        "also": ["lenticchie"]
+      },
+      "4066": {
+        "also": ["pane", "pane bianco"]
+      },
+      "4163": {
+        "also": ["gelato"]
+      },
+      "4186": {
+        "also": ["cioccolato"]
+      },
+      "4318": {
+        "also": ["zucchero"]
+      },
+      "4464": {
+        "also": ["pasta", "spaghetti"]
+      },
+      "4523": {
+        "also": ["riso"]
+      },
+      "4634": {
+        "also": ["hamburger"]
+      },
+      "4664": {
+        "also": ["patatine fritte"]
+      },
+      "5407": {
+        "also": ["pancetta", "bacon"]
+      },
+      "6145": {
+        "also": ["bistecca"]
+      },
+      "6961": {
+        "also": ["yogurt"]
+      }
+    }
+  },
+  "pl": {
+    "foods": {
+      "61": {
+        "also": ["mleko"]
+      },
+      "118": {
+        "also": ["masło"]
+      },
+      "119": {
+        "also": ["ser żółty", "ser"]
+      },
+      "130": {
+        "also": ["jajko", "jajko na twardo", "jajka"]
+      },
+      "422": {
+        "also": ["oliwa", "oliwa z oliwek"]
+      },
+      "567": {
+        "also": ["kurczak"]
+      },
+      "691": {
+        "also": ["indyk"]
+      },
+      "842": {
+        "also": ["pierś z kurczaka"]
+      },
+      "1199": {
+        "also": ["kiełbasa"]
+      },
+      "1465": {
+        "also": ["owsianka", "płatki owsiane"]
+      },
+      "1696": {
+        "also": ["jabłko", "jabłka"]
+      },
+      "1704": {
+        "also": ["banan", "banany"]
+      },
+      "1718": {
+        "also": ["winogrona"]
+      },
+      "1749": {
+        "also": ["truskawka", "truskawki"]
+      },
+      "2380": {
+        "also": ["marchew", "marchewka"]
+      },
+      "2398": {
+        "also": ["sałata"]
+      },
+      "2422": {
+        "also": ["ziemniak", "ziemniaki"]
+      },
+      "2460": {
+        "also": ["pomidor", "pomidory"]
+      },
+      "2694": {
+        "also": ["mięso mielone", "wołowina"]
+      },
+      "2850": {
+        "also": ["czerwone wino"]
+      },
+      "2873": {
+        "also": ["kawa"]
+      },
+      "2943": {
+        "also": ["piwo"]
+      },
+      "3081": {
+        "also": ["tuńczyk"]
+      },
+      "3183": {
+        "also": ["łosoś"]
+      },
+      "3212": {
+        "also": ["krewetki"]
+      },
+      "3393": {
+        "also": ["soczewica"]
+      },
+      "4066": {
+        "also": ["chleb", "biały chleb"]
+      },
+      "4163": {
+        "also": ["lody"]
+      },
+      "4186": {
+        "also": ["czekolada"]
+      },
+      "4318": {
+        "also": ["cukier"]
+      },
+      "4464": {
+        "also": ["makaron"]
+      },
+      "4523": {
+        "also": ["ryż"]
+      },
+      "4634": {
+        "also": ["hamburger"]
+      },
+      "4664": {
+        "also": ["frytki"]
+      },
+      "5407": {
+        "also": ["boczek"]
+      },
+      "6145": {
+        "also": ["stek"]
+      },
+      "6961": {
+        "also": ["jogurt", "jogurt naturalny"]
+      }
+    },
+    "segments": {
+      "white": "biały",
+      "Egg|white": "białko",
+      "Bread|white": "biały",
+      "Milk|whole": "pełne",
+      "whole": "cały",
+      "rice": "ryż",
+      "Yogourt (yogurt)": "Jogurt"
+    }
+  },
+  "tr": {
+    "foods": {
+      "61": {
+        "also": ["süt"]
+      },
+      "118": {
+        "also": ["tereyağı"]
+      },
+      "119": {
+        "also": ["peynir"]
+      },
+      "130": {
+        "also": ["yumurta", "haşlanmış yumurta", "yumurtalar"]
+      },
+      "422": {
+        "also": ["zeytinyağı"]
+      },
+      "567": {
+        "also": ["tavuk"]
+      },
+      "691": {
+        "also": ["hindi"]
+      },
+      "842": {
+        "also": ["tavuk göğsü"]
+      },
+      "1199": {
+        "also": ["sosis"]
+      },
+      "1465": {
+        "also": ["yulaf ezmesi"]
+      },
+      "1696": {
+        "also": ["elma"]
+      },
+      "1704": {
+        "also": ["muz"]
+      },
+      "1718": {
+        "also": ["üzüm"]
+      },
+      "1749": {
+        "also": ["çilek"]
+      },
+      "2380": {
+        "also": ["havuç"]
+      },
+      "2398": {
+        "also": ["marul"]
+      },
+      "2422": {
+        "also": ["patates"]
+      },
+      "2460": {
+        "also": ["domates"]
+      },
+      "2694": {
+        "also": ["kıyma", "dana eti"]
+      },
+      "2850": {
+        "also": ["kırmızı şarap"]
+      },
+      "2873": {
+        "also": ["kahve"]
+      },
+      "2943": {
+        "also": ["bira"]
+      },
+      "3081": {
+        "also": ["ton balığı"]
+      },
+      "3183": {
+        "also": ["somon"]
+      },
+      "3212": {
+        "also": ["karides"]
+      },
+      "3393": {
+        "also": ["mercimek"]
+      },
+      "4066": {
+        "also": ["ekmek", "beyaz ekmek"]
+      },
+      "4163": {
+        "also": ["dondurma"]
+      },
+      "4186": {
+        "also": ["çikolata"]
+      },
+      "4318": {
+        "also": ["şeker"]
+      },
+      "4464": {
+        "also": ["makarna"]
+      },
+      "4523": {
+        "also": ["pirinç", "pilav"]
+      },
+      "4634": {
+        "also": ["hamburger"]
+      },
+      "4664": {
+        "also": ["patates kızartması"]
+      },
+      "5407": {
+        "also": ["bacon"]
+      },
+      "6145": {
+        "also": ["biftek"]
+      },
+      "6961": {
+        "also": ["yoğurt"]
+      }
+    },
+    "segments": {
+      "Yogourt (yogurt)": "Yoğurt",
+      "Egg|white": "beyazı",
+      "Milk|whole": "tam yağlı"
+    }
+  }
+}

@@ -69,7 +69,7 @@
     "license": "Open Government Licence - Canada",
     "licenseUrl": "https://open.canada.ca/en/open-government-licence-canada",
     "projectUrl": "https://open.canada.ca/data/en/dataset/1b6139bd-ed7e-4043-bc28-ff00e10f3109",
-    "copyright": "Contains information licensed under the Open Government Licence - Canada. Source: Canadian Nutrient File, Health Canada, 2026. Musclog converts the files into its own format. The full copy you can download shows values per 100 g and per serving, unchanged. The shorter copy built into the app, used for meal estimates made on the phone, holds 21 nutrients rounded to 3 significant digits and is scaled to each food's weight. This is not an official version, and Musclog is not affiliated with or endorsed by Health Canada."
+    "copyright": "Contains information licensed under the Open Government Licence - Canada. Source: Canadian Nutrient File, Health Canada, 2026. Musclog converts the files into its own format. The full copy you can download shows values per 100 g and per serving, unchanged. The shorter copy built into the app, used for meal estimates made on the phone, holds 21 nutrients rounded to 3 significant digits and is scaled to each food's weight. Its French food names are Health Canada's; its names in other languages are Musclog's translations, and Musclog adds everyday names of its own. This is not an official version, and Musclog is not affiliated with or endorsed by Health Canada."
   },
   {
     "id": "free-exercise-db",

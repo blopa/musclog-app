@@ -1,7 +1,7 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
-import { foodTableFilesFromPublished } from '../generate-cnf-dataset.js';
+import { foodTableTextFromPublished } from '../generate-cnf-dataset.js';
 import { buildCnfFoodTable, FOOD_TABLE_NUTRIENTS } from '../lib/cnfDataset.js';
 
 const DATA = join(__dirname, '..', '..', 'data');
@@ -47,13 +47,10 @@ function tinyDataset(nutrients: number[] = NUTRIENTS) {
 
 describe('committed food table', () => {
   it('matches a rebuild from the published dataset byte for byte', () => {
-    const rebuilt = foodTableFilesFromPublished();
-
-    expect(rebuilt.tableText === tableText).toBe(true);
-    expect(rebuilt.namesText === namesText).toBe(true);
+    expect(foodTableTextFromPublished() === tableText).toBe(true);
   });
 
-  it('keys the same foods in both files, without baby food', () => {
+  it('keys the same foods as the English names, without baby food', () => {
     const published = JSON.parse(
       readFileSync(join(DATA, '..', 'public', 'data', 'cnf', 'cnf-2026.1.json'), 'utf8')
     ) as { foods: unknown[][] };
@@ -77,16 +74,13 @@ describe('committed food table', () => {
 
 describe('buildCnfFoodTable', () => {
   it('rounds to 3 significant digits and keeps a stated zero apart from a missing value', () => {
-    const { table } = buildCnfFoodTable(tinyDataset());
+    const table = buildCnfFoodTable(tinyDataset());
 
     expect(table.foods['2'].slice(0, 5)).toEqual([123, 0.00123, 0, 98800, null]);
   });
 
   it('leaves out baby food', () => {
-    const { table, names } = buildCnfFoodTable(tinyDataset());
-
-    expect(Object.keys(table.foods)).toEqual(['2']);
-    expect(names).toEqual({ edition: '2026', language: 'en-us', names: { 2: 'Food 2' } });
+    expect(Object.keys(buildCnfFoodTable(tinyDataset()).foods)).toEqual(['2']);
   });
 
   it('refuses a dataset without a wanted nutrient', () => {

@@ -59,7 +59,11 @@ describe('website-only modules on native', () => {
 });
 
 describe('bundled food table on web', () => {
-  const FILES = ['@/data/cnfFoodTable.json', '../../data/cnfFoodNamesEnUs.json'];
+  const FILES = [
+    '@/data/cnfFoodTable.json',
+    '../../data/cnfFoodNamesEnUs.json',
+    '@/data/cnfFoodNamesFrFr.json',
+  ];
 
   it('empties the table and its names on web', () => {
     for (const moduleName of FILES) {

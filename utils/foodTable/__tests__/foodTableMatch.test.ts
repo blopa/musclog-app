@@ -21,6 +21,29 @@ describe('matchFoodTable', () => {
     expect(match(eggplant, 'zucchini')).toBe(900);
   });
 
+  it('answers by an alias only when all of its words were asked for', () => {
+    const index = buildFoodTableIndex([
+      { code: 1, names: ['Coffee whitener, powder'], aliases: ['coffee mate'] },
+      { code: 2, names: ['Coffee, brewed'] },
+    ]);
+
+    expect(matchFoodTable(index, 'coffee')).toBe(2);
+    expect(matchFoodTable(index, 'coffee mate')).toBe(1);
+  });
+
+  it('matches in the words of another language', () => {
+    const index = buildFoodTableIndex(
+      [
+        { code: 1, names: ['Riz blanc, cuit'] },
+        { code: 2, names: ['Riz blanc, sec'] },
+      ],
+      'fr'
+    );
+
+    expect(matchFoodTable(index, 'du riz blanc')).toBe(1);
+    expect(matchFoodTable(index, 'riz blanc sec')).toBe(2);
+  });
+
   it('scores each name on its own instead of merging the words of all names', () => {
     const index = buildFoodTableIndex(eggplant);
 

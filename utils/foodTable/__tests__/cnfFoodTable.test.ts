@@ -54,6 +54,20 @@ describe('findFoodInTable on the bundled table', () => {
     expect(find('olive oil').per100g.kcal).toBeCloseTo(885, -1);
   });
 
+  it('finds a French name when the app is in French', () => {
+    expect(findFoodInTable('riz blanc', undefined, 'fr')?.code).toBe(4523);
+    expect(findFoodInTable('riz blanc', undefined, 'en')).toBeNull();
+  });
+
+  it.each([
+    ['oatmeal', 1465],
+    ['bacon', 5407],
+    ['milk', 61],
+    ['rice', 4523],
+  ])('answers the everyday word %s', (query, code) => {
+    expect(findFoodInTable(query)?.code).toBe(code);
+  });
+
   it('finds nothing for a nonsense word', () => {
     expect(findFoodInTable('xyzzyq')).toBeNull();
   });

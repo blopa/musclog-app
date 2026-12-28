@@ -1,19 +1,28 @@
 import type { MicrosData } from '@/database/models/Food';
+import i18n from '@/lang/lang';
 import {
   cnfFieldForCode,
   cnfMicrosFromNutrition,
   cnfNutritionFromValues,
 } from '@/utils/cnf/cnfNutrients';
 import type { CnfNutrition } from '@/utils/cnf/cnfTypes';
+import { nutritionRules } from '@/utils/rules/nutrition';
 
-import { buildFoodTableIndex, type FoodTableIndex, matchFoodTable } from './foodTableMatch';
+import { cnfFoodNames } from './cnfFoodNames';
+import {
+  bestFoodTableMatch,
+  buildFoodTableIndex,
+  type FoodForm,
+  foodFormOf,
+  type FoodTableIndex,
+  type FoodTableLanguage,
+  pickFoodTableMatch,
+} from './foodTableMatch';
 
 type FoodTableFile = {
   nutrients: readonly number[];
   foods: Readonly<Record<string, readonly (number | null)[]>>;
 };
-
-type FoodNamesFile = { names: Readonly<Record<string, string>> };
 
 export type FoodTableFood = {
   code: number;
@@ -21,7 +30,10 @@ export type FoodTableFood = {
   microsPer100g: MicrosData;
 };
 
-type OpenTable = { index: FoodTableIndex; foodFor: (code: number) => FoodTableFood };
+type OpenTable = {
+  indexFor: (language: FoodTableLanguage) => FoodTableIndex | null;
+  foodFor: (code: number) => FoodTableFood;
+};
 
 function withTotalFolate({ folate, folicAcid, ...micros }: MicrosData): MicrosData {
   return folate === undefined && folicAcid === undefined
@@ -41,22 +53,63 @@ function toFood(code: number, nutrition: CnfNutrition): FoodTableFood {
 
 function openFoodTable(): OpenTable {
   const table: FoodTableFile = require('@/data/cnfFoodTable.json');
-  const { names }: FoodNamesFile = require('@/data/cnfFoodNamesEnUs.json');
   const fields = table.nutrients.map(cnfFieldForCode);
+  const indexes = new Map<FoodTableLanguage, FoodTableIndex | null>();
+  let forms: ReadonlyMap<number, FoodForm> | undefined;
+
+  const formsByCode = () => {
+    forms ??= new Map(
+      (cnfFoodNames('en') ?? []).map(({ code, names }) => [code, foodFormOf(names[0])])
+    );
+
+    return forms;
+  };
 
   return {
-    index: buildFoodTableIndex(
-      Object.entries(names).map(([code, name]) => ({ code: Number(code), names: [name] }))
-    ),
+    indexFor: (language) => {
+      let index = indexes.get(language);
+      if (index === undefined) {
+        const foods = cnfFoodNames(language);
+        index = foods
+          ? buildFoodTableIndex(
+              foods.map((food) => ({ ...food, form: formsByCode().get(food.code) })),
+              language
+            )
+          : null;
+        indexes.set(language, index);
+      }
+
+      return index;
+    },
     foodFor: (code) => toFood(code, cnfNutritionFromValues(table.foods[code], fields)),
   };
 }
 
+function appLanguage(): FoodTableLanguage {
+  const [language] = (i18n.resolvedLanguage ?? i18n.language ?? '').split('-');
+
+  return language in nutritionRules.foodTable.words ? (language as FoodTableLanguage) : 'en';
+}
+
 let opened: OpenTable | undefined;
 
-export function findFoodInTable(name: string): FoodTableFood | null {
+export function findFoodInTable(
+  name: string,
+  englishName?: string,
+  language: FoodTableLanguage = appLanguage()
+): FoodTableFood | null {
   opened ??= openFoodTable();
-  const code = matchFoodTable(opened.index, name);
+  const { indexFor, foodFor } = opened;
+  const match = (of: FoodTableLanguage, query: string) => {
+    const index = indexFor(of);
 
-  return code === null ? null : opened.foodFor(code);
+    return index ? bestFoodTableMatch(index, query) : null;
+  };
+
+  const code = pickFoodTableMatch([
+    match('en', englishName?.trim() || name),
+    language === 'en' ? null : match(language, name),
+  ]);
+
+  return code === null ? null : foodFor(code);
 }
