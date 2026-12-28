@@ -100,7 +100,7 @@ test('external food log reviews and replaces a draft ingredient', async ({ page 
   await screenshot(page, testInfo, '03-edit');
   await page.getByText('Micronutrients', { exact: true }).click();
   const sugar = page
-    .getByText('Sugar', { exact: true })
+    .getByText('Sugar (g)', { exact: true })
     .locator('xpath=ancestor::*[.//input][1]')
     .locator('input');
   await sugar.fill('2.5');
@@ -183,7 +183,7 @@ test('external meal plan reviews and corrects a draft ingredient', async ({ page
   await screenshot(page, testInfo, '08-plan-edit');
   await page.getByText('Micronutrients', { exact: true }).click();
   const sugar = page
-    .getByText('Sugar', { exact: true })
+    .getByText('Sugar (g)', { exact: true })
     .locator('xpath=ancestor::*[.//input][1]')
     .locator('input');
   await sugar.fill('1.5');
