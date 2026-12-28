@@ -1,6 +1,6 @@
 module.exports = {
   __esModule: true,
-  default: function WebOnlyRoute() {
+  default: function EmptyRoute() {
     return null;
   },
 };

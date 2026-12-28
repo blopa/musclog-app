@@ -1518,6 +1518,18 @@ Evidence that a new-year start leads to more lasting success is unproven. "Quitt
 - An export kept on purpose takes the `@public` JSDoc tag.
 - `knip --fix --fix-type exports` only removes the `export` keyword. It does not delete the declaration.
 
+## Test screens in release builds (2026-12-28)
+
+`app/app/test/_layout.tsx` redirects every test screen in a release build, but expo-router's `require.context` still pulled each screen, and everything only they import, into the bundle. `metro.config.js` now resolves those files to `empty-route-stub.js` in any bundle that is not a development one.
+
+- The `_layout.tsx` stays, because it is the redirect.
+- The web screenshot build keeps every test screen, since its fixtures open them.
+- A native premium harness build keeps `premium-harness.tsx`.
+- `app/(website)/test.tsx` is stubbed on Android and iOS only. On the web it renders nothing in production but still supplies its `noindex` metadata.
+- A screen that a release build must open does not go in `app/app/test/`.
+
+On the Android export of 2026-12-28 this removed 129 modules (the screens, the components, fixtures and scale engine only they used, and `react-native-ble-plx`'s JavaScript): the Hermes bundle went from 44.45 MB to 43.36 MB, 1.09 MB less and 0.47 MB less gzipped. Native libraries are unaffected, because autolinking still packages them.
+
 ## Diet Balance score (v1)
 
 Public, deterministic specification for the Progress screen's Diet Balance card (`components/progress/DietBalanceCard.tsx`, `components/progress/DietBalanceDetailModal.tsx`, `hooks/useDietQuality.ts`, `database/services/DietQualityService.ts`, `utils/dietQuality/`). All numeric constants live in `data/rules/nutrition.json` under `dietQuality`.

@@ -4,7 +4,7 @@ const path = require('node:path') as typeof import('node:path');
 const metroConfig = require('../../metro.config.js') as {
   resolver: {
     resolveRequest: (
-      context: { resolveRequest: (...args: unknown[]) => unknown },
+      context: { dev: boolean; resolveRequest: (...args: unknown[]) => unknown },
       moduleName: string,
       platform: string | null
     ) => { filePath: string; type: string };
@@ -13,11 +13,11 @@ const metroConfig = require('../../metro.config.js') as {
 
 const ROOT = path.resolve(__dirname, '../..');
 const EMPTY_STUB = path.resolve(ROOT, 'native-empty-stub.js');
-const ROUTE_STUB = path.resolve(ROOT, 'web-route-stub.js');
+const ROUTE_STUB = path.resolve(ROOT, 'empty-route-stub.js');
 const CNF_STUB = path.resolve(ROOT, 'cnf-food-table-stub.js');
 
-function resolve(moduleName: string, platform: string | null) {
-  const context = { resolveRequest: () => ({ filePath: moduleName, type: 'sourceFile' }) };
+function resolve(moduleName: string, platform: string | null, { dev = false } = {}) {
+  const context = { dev, resolveRequest: () => ({ filePath: moduleName, type: 'sourceFile' }) };
   return metroConfig.resolver.resolveRequest(context as never, moduleName, platform).filePath;
 }
 
@@ -109,13 +109,92 @@ describe('web route files on native', () => {
   });
 });
 
-describe('native-empty-stub and web-route-stub surface', () => {
+describe('developer test screens', () => {
+  const testRoute = (name: string) => path.join(ROOT, 'app', 'app', 'test', name);
+  const SCREENS = [
+    'debug.tsx',
+    'modals.tsx',
+    'ai-choice.tsx',
+    'premium-harness.tsx',
+    'components/TestSection.tsx',
+  ].map(testRoute);
+  const PLATFORMS = ['android', 'ios', 'web'];
+  const FLAGS = ['EXPO_PUBLIC_SCREENSHOT_MODE', 'EXPO_PUBLIC_PREMIUM_HARNESS'] as const;
+  const originalEnv = FLAGS.map((flag) => [flag, process.env[flag]] as const);
+
+  beforeEach(() => {
+    for (const flag of FLAGS) {
+      delete process.env[flag];
+    }
+  });
+
+  afterAll(() => {
+    for (const [flag, value] of originalEnv) {
+      if (value === undefined) {
+        delete process.env[flag];
+      } else {
+        process.env[flag] = value;
+      }
+    }
+  });
+
+  it('stubs every test screen out of a release build', () => {
+    for (const platform of PLATFORMS) {
+      for (const screen of SCREENS) {
+        expect(resolve(screen, platform)).toBe(ROUTE_STUB);
+      }
+    }
+  });
+
+  it('keeps them under the development server', () => {
+    for (const platform of PLATFORMS) {
+      for (const screen of SCREENS) {
+        expect(resolve(screen, platform, { dev: true })).toBe(screen);
+      }
+    }
+  });
+
+  it('always keeps the layout that redirects them', () => {
+    for (const platform of PLATFORMS) {
+      expect(resolve(testRoute('_layout.tsx'), platform)).toBe(testRoute('_layout.tsx'));
+    }
+  });
+
+  it('keeps them in the web screenshot build, whose fixtures open them', () => {
+    process.env.EXPO_PUBLIC_SCREENSHOT_MODE = '1';
+
+    for (const screen of SCREENS) {
+      expect(resolve(screen, 'web')).toBe(screen);
+      expect(resolve(screen, 'android')).toBe(ROUTE_STUB);
+    }
+  });
+
+  it('keeps only the harness screen in a native premium harness build', () => {
+    process.env.EXPO_PUBLIC_PREMIUM_HARNESS = '1';
+    const harness = testRoute('premium-harness.tsx');
+
+    expect(resolve(harness, 'android')).toBe(harness);
+    expect(resolve(harness, 'ios')).toBe(harness);
+    expect(resolve(harness, 'web')).toBe(ROUTE_STUB);
+    expect(resolve(testRoute('debug.tsx'), 'android')).toBe(ROUTE_STUB);
+  });
+
+  it('stubs the website test page on native only', () => {
+    const page = path.join(ROOT, 'app', '(website)', 'test.tsx');
+
+    expect(resolve(page, 'android')).toBe(ROUTE_STUB);
+    expect(resolve(page, 'ios')).toBe(ROUTE_STUB);
+    expect(resolve(page, 'web')).toBe(page);
+  });
+});
+
+describe('native-empty-stub and empty-route-stub surface', () => {
   it('exports an empty object for the empty stub', () => {
     expect(require('../../native-empty-stub.js')).toEqual({});
   });
 
   it('exports a default route component that renders nothing', () => {
-    const stub = require('../../web-route-stub.js') as { default: () => unknown };
+    const stub = require('../../empty-route-stub.js') as { default: () => unknown };
     expect(typeof stub.default).toBe('function');
     expect(stub.default()).toBeNull();
   });
