@@ -639,6 +639,7 @@
       "fat": "Tłuszcze",
       "fiber": "Błonnik",
       "micronutrients": "Mikroskładniki",
+      "labelWithUnit": "{{label}} ({{unit}})",
       "sugar": "Cukier",
       "alcohol": "Alkohol",
       "monounsatFat": "Tłuszcze jednonienasycone",

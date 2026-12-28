@@ -639,6 +639,7 @@
       "fat": "Vetten",
       "fiber": "Vezels",
       "micronutrients": "Micronutriënten",
+      "labelWithUnit": "{{label}} ({{unit}})",
       "sugar": "Suiker",
       "alcohol": "Alcohol",
       "monounsatFat": "Enkelv. onverz. vet",

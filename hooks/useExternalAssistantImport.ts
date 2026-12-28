@@ -11,6 +11,7 @@ import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { buildExternalChatUrl, type ExternalTarget } from '@/utils/aiOnboarding/instructions';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
+import { isAssistantInstructions } from '@/utils/openLinkInstructions';
 import { pickTextFile } from '@/utils/pickTextFile';
 
 export type ExternalHandoffCopy = {
@@ -86,11 +87,26 @@ export function useExternalAssistantImport({
   const [settledLinkKey, setSettledLinkKey] = useState<number | null>(null);
   const [fallbackNotice, setFallbackNotice] = useState(false);
 
-  const latest = useRef({ accept, buildInstructions, copy, onLeave, replaceIncomingWhileReading });
+  const latest = useRef({
+    accept,
+    buildInstructions,
+    copy,
+    onLeave,
+    replaceIncomingWhileReading,
+    visible,
+  });
   useEffect(() => {
-    latest.current = { accept, buildInstructions, copy, onLeave, replaceIncomingWhileReading };
+    latest.current = {
+      accept,
+      buildInstructions,
+      copy,
+      onLeave,
+      replaceIncomingWhileReading,
+      visible,
+    };
   });
   const activeRead = useRef<symbol | null>(null);
+  const pasteAttempt = useRef<symbol | null>(null);
   const handledLinkKey = useRef<number | null>(null);
 
   const loadInstructions = useCallback(async (): Promise<string | null> => {
@@ -229,19 +245,43 @@ export function useExternalAssistantImport({
     }
   };
 
-  const openPaste = () => {
-    setPasteText('');
-    setPasteError(null);
-    setLinkError(null);
-    setPasteOpen(true);
+  const pasteFromClipboard = async () => {
+    if (activeRead.current) {
+      return;
+    }
 
-    inBackground(
-      Clipboard.getStringAsync().then((clipboard) => setPasteText((typed) => typed || clipboard)),
-      'externalAssistant.readClipboard'
-    );
+    const attempt = Symbol('assistant-paste');
+    pasteAttempt.current = attempt;
+    const isAbandoned = () => pasteAttempt.current !== attempt || !latest.current.visible;
+
+    const clipboard = await Clipboard.getStringAsync().catch((error: unknown) => {
+      handleError(error, 'externalAssistant.readClipboard', { showSnackbar: false });
+      return '';
+    });
+    if (isAbandoned()) {
+      return;
+    }
+
+    let problem: string | null = null;
+    if (clipboard.trim() && !isAssistantInstructions(clipboard)) {
+      problem = await acceptText(clipboard);
+      if (!problem || isAbandoned()) {
+        return;
+      }
+    }
+
+    setPasteText(clipboard);
+    setPasteError(problem);
+    setPasteOpen(true);
+  };
+
+  const openPaste = () => {
+    setLinkError(null);
+    inBackground(pasteFromClipboard(), `${scope}.paste`);
   };
 
   const reset = () => {
+    pasteAttempt.current = null;
     setFileError(null);
     setLinkError(null);
     setFallbackNotice(false);
@@ -261,7 +301,10 @@ export function useExternalAssistantImport({
     pasteSheetProps: {
       visible: pasteOpen,
       text: pasteText,
-      onChangeText: setPasteText,
+      onChangeText: (text: string) => {
+        setPasteText(text);
+        setPasteError(null);
+      },
       onClose: () => setPasteOpen(false),
       onSubmit: submitPasted,
       error: pasteError,

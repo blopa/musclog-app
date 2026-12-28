@@ -16,6 +16,7 @@ export type MealReviewFood = {
   grams: number;
   kcal: number;
   source: MealReviewFoodSource | null;
+  tableName?: string;
 };
 
 type MealReviewFoodListProps = {
@@ -55,9 +56,11 @@ export function useReviewItems() {
     positions?: readonly number[]
   ): IngredientReviewItem[] =>
     foods.map((food, index) => {
+      const sourceLabel =
+        food.tableName ?? (food.source ? t(SOURCE_LABELS[food.source].labelKey) : undefined);
       const details = joinDetails([
         ...(intake.isHidden ? [] : [formatEnergyWithUnit(food.kcal)]),
-        ...(food.source ? [t(SOURCE_LABELS[food.source].labelKey)] : []),
+        ...(sourceLabel ? [sourceLabel] : []),
       ]);
 
       return {
@@ -65,7 +68,15 @@ export function useReviewItems() {
         name: food.name,
         amount: formatMass(food.grams),
         details: details ? (
-          <Text className="text-xs tabular-nums text-text-secondary">{details}</Text>
+          <Text
+            className={
+              food.tableName
+                ? 'min-w-0 shrink grow basis-[160px] text-xs tabular-nums text-text-secondary'
+                : 'text-xs tabular-nums text-text-secondary'
+            }
+          >
+            {details}
+          </Text>
         ) : undefined,
         changeTestID: `meal-review-edit-${positions?.[index] ?? index}`,
         onChange: () => onEdit(index),

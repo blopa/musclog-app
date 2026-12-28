@@ -4,47 +4,49 @@ import { children, field, json, writer } from '@nozbe/watermelondb/decorators';
 import { FoodFoodPortion, MealFood, NutritionLog } from './index';
 
 // TODO: import data from https://www.eurofir.org/food-information/food-composition-databases/
+export type Grams = number;
+
 export interface MicrosData {
-  sugar?: number;
-  alcohol?: number;
-  monoFat?: number;
-  polyFat?: number;
+  sugar?: Grams;
+  alcohol?: Grams;
+  monoFat?: Grams;
+  polyFat?: Grams;
 
-  monounsaturatedFat?: number;
-  saturatedFat?: number;
-  transFat?: number;
-  unsaturatedFat?: number;
+  monounsaturatedFat?: Grams;
+  saturatedFat?: Grams;
+  transFat?: Grams;
+  unsaturatedFat?: Grams;
 
-  zinc?: number;
-  vitaminK?: number;
-  vitaminC?: number;
-  vitaminB12?: number;
-  vitaminA?: number;
-  vitaminE?: number;
-  thiamin?: number;
-  selenium?: number;
-  vitaminB6?: number;
-  pantothenicAcid?: number;
-  niacin?: number;
-  calcium?: number;
-  iodine?: number;
-  molybdenum?: number;
-  vitaminD?: number;
-  manganese?: number;
-  magnesium?: number;
-  folicAcid?: number;
-  copper?: number;
-  iron?: number;
-  chromium?: number;
-  caffeine?: number;
-  cholesterol?: number;
-  phosphorus?: number;
-  chloride?: number;
-  folate?: number;
-  biotin?: number;
-  sodium?: number;
-  riboflavin?: number;
-  potassium?: number;
+  zinc?: Grams;
+  vitaminK?: Grams;
+  vitaminC?: Grams;
+  vitaminB12?: Grams;
+  vitaminA?: Grams;
+  vitaminE?: Grams;
+  thiamin?: Grams;
+  selenium?: Grams;
+  vitaminB6?: Grams;
+  pantothenicAcid?: Grams;
+  niacin?: Grams;
+  calcium?: Grams;
+  iodine?: Grams;
+  molybdenum?: Grams;
+  vitaminD?: Grams;
+  manganese?: Grams;
+  magnesium?: Grams;
+  folicAcid?: Grams;
+  copper?: Grams;
+  iron?: Grams;
+  chromium?: Grams;
+  caffeine?: Grams;
+  cholesterol?: Grams;
+  phosphorus?: Grams;
+  chloride?: Grams;
+  folate?: Grams;
+  biotin?: Grams;
+  sodium?: Grams;
+  riboflavin?: Grams;
+  potassium?: Grams;
 
   [key: string]: number | undefined;
 }

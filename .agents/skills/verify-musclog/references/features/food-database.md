@@ -40,6 +40,14 @@ sources:
   - utils/foodName.ts
   - components/MicronutrientsExpandableSection.tsx
   - constants/micronutrientFormKeys.ts
+  - components/nutrition/foodMicronutrientRows.ts
+  - utils/nutrientUnits.ts
+  - utils/microCeilings.ts
+  - utils/offNutriments.ts
+  - database/services/StoredMicrosRepair.ts
+  - utils/storedMicrosRepair.ts
+  - constants/oneXFoodMicros.ts
+  - utils/oneXDiaryRepair.ts
   - data/rules/nutrition.json
   - database/services/CatalogueTranslationService.ts
   - database/services/FoodDensityBackfill.ts
@@ -62,6 +70,10 @@ sources:
   - scripts/generate-cnf-dataset.js
   - data/cnfNutrients.json
   - database/services/FoodMicrosRepair.ts
+  - utils/mgAsGrams.ts
+  - database/services/FoundationFoodReplacement.ts
+  - database/services/foundationFoodRecords.ts
+  - database/foodReferences.ts
   - utils/foundationFoodSeed.ts
   - hooks/useFoods.ts
   - hooks/useUnifiedFoodSearch.ts
@@ -74,11 +86,19 @@ tests:
   - components/nutrition/__tests__/NamesYouUseSheet.dom.test.tsx
   - hooks/__tests__/useFoodAliases.test.ts
   - utils/__tests__/foodEditForm.test.ts
+  - utils/__tests__/microCeilings.test.ts
+  - database/services/__tests__/StoredMicrosRepair.integration.test.ts
+  - database/services/__tests__/StoredMicrosRepairMilligrams.integration.test.ts
+  - database/services/__tests__/StoredMicrosRepairOneXDiary.integration.test.ts
+  - database/services/__tests__/StoredMicrosRepairWrites.integration.test.ts
+  - utils/__tests__/oneXDiaryRepair.test.ts
+  - components/modals/__tests__/EditFoodModal.dom.test.tsx
   - utils/rules/__tests__/nutrition.test.ts
   - database/services/__tests__/FoodPortionServiceUsage.test.ts
   - database/services/__tests__/FoodService.test.ts
   - database/services/__tests__/FoodDensityBackfill.integration.test.ts
   - database/services/__tests__/DuplicateFoodMerge.integration.test.ts
+  - database/services/__tests__/FoundationFoodReplacement.integration.test.ts
   - database/services/__tests__/CatalogueTranslationService.test.ts
   - utils/__tests__/foodDisplayQuality.test.ts
   - utils/__tests__/carbsConvention.test.ts
@@ -132,6 +152,7 @@ Every food you log comes from one of five places: a search in Open Food Facts, U
 - `serving-size`: For foods logged by weight, the unified `FoodAmountInput` starts in the account unit with optional volume units (ml, L, tsp, tbsp, cup, fl oz) and density entry; grams stay canonical. The weight and volume unit chips stay on one horizontally scrollable row, with a fade when more choices are offscreen. "Servings" appears when a portion is available. Settings → Tracking preferences → Nutrition → "Show grams and ounces" adds both "By grams" and "By oz". It defaults on for imperial and off for metric until changed.
 - `quality-badges`: Nutri-Score, NOVA group and Eco-Score when the source provides them. A food without them shows no badge.
 - `edit-food`: "Edit food" opens `EditFoodModal` (through `FoodEditHost` from the Food data list, and in full draft mode from `FoodMealTrackingDetailsModal` and `ScannedFoodDetailsModal`) with a food prefilled with its name, brand, barcode, description, photo, favorite, energy, macros, fiber and micronutrients; "Save changes" writes only what changed (`FoodService.updateFood` or `FoodMealTrackingActionService`) and does nothing when nothing changed. The serving basis (per 100 g or per serving) and the portion sizes are shown read-only ("The serving basis and portion sizes can't be changed after a food is created."). Closing after a change asks before discarding; an edit keeps no draft. External LLM and draft ingredient reviews use the same `EditFoodModal` in nutrition-only draft mode, without the catalogue-specific metadata or direct database update.
+- `micronutrients`: in the create and edit forms each vitamin and mineral field names its unit (g, mg or mcg, `MICRO_DISPLAY_UNIT`); you type in that unit and the food stores grams. The food card's "Salt" row is sodium × 2.5.
 - `aliases`: a food you picked for an AI-estimated ingredient is remembered under the ingredient's name (see Gotchas). "Names you use" (`NamesYouUseRow` in Edit food, `NamesYouUseSheet`) lists every name that points to the food, with a remove button per name and an "Add a name" field (up to 10 names per food, 40 characters each, limits in `data/rules/nutrition.json` → `foodAliases`). A name that already points to another food or saved meal asks "{name} already uses {item}. Replace?"; an empty, too long or duplicate name and a full list are reported under the field. A food counted per serving shows its names marked "Not used: this food is counted per serving, not by weight". Changes save at once; typed text asks before the sheet closes.
 - `translate-foods`: Settings → Profile and units → Localization → "Translate foods" renames the built-in foundation foods into the app language.
 
@@ -171,6 +192,7 @@ Every food you log comes from one of five places: a search in Open Food Facts, U
 - After saving Edit food, the `foods` row holds the new values and `updated_at` moved; carbs are stored as total including fiber whichever way they were typed. An untouched field keeps its exact stored value.
 - After "Add" in Names you use, `food_aliases` gets one live row with `alias` (the normalized key), `food_id` and `display_name` (what you typed); after a remove its `deleted_at` is set. A name added for an old row has no `display_name` and shows its normalized key with a capital first letter.
 - Quality badges appear only on foods whose source provides them.
+- Typing 400 in "Sodium (mg)" stores `sodium: 0.4` in `micros_json`; reopening the form shows 400.
 - Tests: `FoodAliasService.integration.test.ts` (remembered picks and the names section: add, remove, replace, limits, deleted food, archived meal, backup round trip), `NamesYouUseSheet.dom.test.tsx`, `useFoodAliases.test.ts`, `foodEditForm.test.ts` (edit-form mapping), `EditFoodModal.dom.test.tsx`, `CreateCustomFoodModal.dom.test.tsx`, `FoodPortionServiceUsage.test.ts`, `CatalogueTranslationService.test.ts`, `foodDisplayQuality.test.ts`, `carbsConvention.test.ts`, `foodDensity.test.ts`, `foundationFoodCatalogue.test.ts`. No test covers the search sheet UI.
 
 ## Implementation references
@@ -186,12 +208,16 @@ Every food you log comes from one of five places: a search in Open Food Facts, U
 
 ## Gotchas
 
+- Intended: a vitamin or mineral above the limit in `data/rules/nutrition.json` → `microCeilingPer100g` (per 100 g) is left out of a searched or scanned product, even when a concentrated supplement really holds that much.
+- Intended: once after updating, `StoredMicrosRepair` removes the zeros the 1.x upgrade wrote on hand-typed foods, turns the sugar and fats of diary entries carried over from 1.x from eaten totals into per 100 g (only when the data shows they are totals), and fixes or drops impossible stored values, in foods, diary entries and saved-for-later items, all in one write (`docs/FIXES.md`).
 - Intended: a search row without a brand is labelled by where the food came from: "Built-in food" for bundled foundation foods, "Imported food" for USDA, Canadian Nutrient File, Open Food Facts and Musclog API foods, and "Custom food" for the person's own and AI-estimated foods (`utils/foodOriginLabel.ts`). The "Your Foods" section header and the "My foods" filter are unchanged.
 - Intended: in intuitive eating mode a search or recent-history row shows the brand under the name, or else the food's category or origin label, never the "per 100 g" line with its calories, and its macros read 0.
 - Intended: in imperial units a search row's amount reads "per 3.5 oz" (one decimal), the same as the details screen (`utils/foodDescriptionAmount.ts`), not a rounded "per 4 oz".
 - Intended: food carbs are stored as total carbs including fiber. Each source converts at ingestion; AI estimates and Musclog sources are treated as net and get fiber added; an AI label reading is judged from its printed energy, like Open Food Facts. See `utils/carbsConvention.ts`.
 - Intended: a food saved from an AI label scan is an AI food (not an Open Food Facts one), and it takes the printed barcode only when no other food has it, so an earlier barcode food keeps winning the lookup.
 - Intended: a foundation food's stored words may not be English. AI lists and meal matching read the English copy through `getEnglishFoundationFoodText`.
+- Intended: on launch, a built-in food seeded with a branded product's numbers becomes the generic food its description names. One the person logged, put in a meal, favourited or edited keeps its content, and the generic food is added beside it unless it is already there.
+- Intended: a generic built-in food keeps that product's id, so finding the online product by id skips it and saves the product as its own food.
 - Intended: "Translate foods" never runs by itself. It renames only untouched rows and rows whose text matches a built-in copy; your own wording is kept.
 - Intended: a remembered pick (`food_aliases`) is keyed by the normalized ingredient name, exact match only. "Fried rice" is not "rice". Deleting a food soft-deletes its picks.
 - Intended: the 10-name limit applies to adding by hand only. A pick made in an estimate review always saves, so a food can hold more than 10 names; removing is always allowed. The original wording is kept in `display_name` (migration v46).
@@ -200,6 +226,7 @@ Every food you log comes from one of five places: a search in Open Food Facts, U
 - Intended: Canadian Nutrient File has no barcode lookup; it is searched by name only. The matching score favors whole words over prefixes and allows a match inside a word only for search terms of at least three characters.
 - Intended: the dataset file is published on musclog.app (website deploy), so the download works only after that deploy.
 - Intended: a nutrient a source does not state (Canadian Nutrient File, USDA, Open Food Facts, Musclog, an AI estimate) is left out, not 0; a stated 0 is kept. Fiber is the exception: it is always a number. Foods saved before 2026-12-27 had their invented zeros removed once at boot (`FoodMicrosRepair`), but vitamins lost at save time return only when the food is saved again.
+- Intended: the Musclog barcode API states sodium in mg; the app stores grams. A sodium, potassium, calcium or cholesterol above what any food can hold is read as mg, both from Open Food Facts and once at boot for stored imported foods, diary entries and saved-for-later items (`StoredMicrosRepair`). This milligram rule never touches foods you typed yourself; only the impossible-value rule does.
 - Intended: a logged Canadian Nutrient File food is saved like any other food, so it keeps working offline and after the dataset is removed.
 - Observed: the portion manager is in Settings → Data → Advanced rather than next to the food it applies to.
 

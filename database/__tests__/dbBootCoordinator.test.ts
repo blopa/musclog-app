@@ -85,6 +85,9 @@ jest.mock('@/database/services/CycleDataEncryptionMigration', () => ({
 jest.mock('@/database/services/DuplicateFoodMerge', () => ({
   DuplicateFoodMerge: { run: noop() },
 }));
+jest.mock('@/database/services/StoredMicrosRepair', () => ({
+  StoredMicrosRepair: { run: noop() },
+}));
 jest.mock('@/database/services/CycleRecordPurge', () => ({
   CycleRecordPurge: { purgeDeleted: noop() },
 }));

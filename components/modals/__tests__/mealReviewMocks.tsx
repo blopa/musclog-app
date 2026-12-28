@@ -179,15 +179,18 @@ jest.mock('@/components/cards/FoodNutritionSectionCard', () => ({
   FoodNutritionSectionCard: ({
     food,
     ingredients,
+    onEditPress,
   }: {
     food: { name: string; category: string; calories: number };
     ingredients?: unknown[];
+    onEditPress?: () => void;
   }) => (
     <div>
       <span>{food.name}</span>
       <span>{food.category}</span>
       <span data-testid="card-kcal">{Math.round(food.calories)}</span>
       <span>{ingredients ? ingredients.length : 'none'}</span>
+      {onEditPress ? <button onClick={onEditPress}>edit-food</button> : null}
     </div>
   ),
 }));

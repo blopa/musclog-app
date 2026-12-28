@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import {
   Apple,
   Battery,
@@ -22,6 +23,7 @@ import {
 import type { MacroInputVariant } from '@/components/MacroInput';
 import type { MicronutrientFormKey } from '@/components/MicronutrientsExpandableSection';
 import type { Theme } from '@/theme';
+import { MICRO_DISPLAY_UNIT, type MicroUnit } from '@/utils/nutrientUnits';
 
 export type FoodMicronutrientRow = {
   key: MicronutrientFormKey;
@@ -31,8 +33,19 @@ export type FoodMicronutrientRow = {
   variant: MacroInputVariant;
 };
 
-export function foodMicronutrientRows(t: (key: string) => string): FoodMicronutrientRow[] {
-  return [
+function unitLabel(t: TFunction, unit: MicroUnit): string {
+  switch (unit) {
+    case 'g':
+      return t('common.units.g');
+    case 'mg':
+      return t('dietBalance.units.mg');
+    case 'mcg':
+      return t('dietBalance.units.mcg');
+  }
+}
+
+export function foodMicronutrientRows(t: TFunction): FoodMicronutrientRow[] {
+  const rows: FoodMicronutrientRow[] = [
     {
       key: 'sugar',
       label: t('food.newCustomFood.sugar'),
@@ -46,13 +59,6 @@ export function foodMicronutrientRows(t: (key: string) => string): FoodMicronutr
       icon: Wine,
       iconColor: (theme) => theme.colors.status.indigo,
       variant: 'info',
-    },
-    {
-      key: 'monoFat',
-      label: t('food.newCustomFood.monounsatFat'),
-      icon: Droplet,
-      iconColor: (theme) => theme.colors.status.brandPale,
-      variant: 'success',
     },
     {
       key: 'polyFat',
@@ -300,4 +306,12 @@ export function foodMicronutrientRows(t: (key: string) => string): FoodMicronutr
       variant: 'default',
     },
   ];
+
+  return rows.map((row) => ({
+    ...row,
+    label: t('food.newCustomFood.labelWithUnit', {
+      label: row.label,
+      unit: unitLabel(t, MICRO_DISPLAY_UNIT[row.key]),
+    }),
+  }));
 }

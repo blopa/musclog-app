@@ -224,8 +224,9 @@ export function GeneratedMealModal({
 
         <View>
           <MealReviewFoodList
-            foods={items.map(({ food, name, source }) => ({
+            foods={items.map(({ food, name, source, tableName }) => ({
               name,
+              tableName,
               grams: food.grams,
               kcal: food.kcal,
               source,

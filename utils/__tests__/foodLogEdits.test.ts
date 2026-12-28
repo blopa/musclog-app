@@ -160,4 +160,10 @@ describe('planFoodLogEdits', () => {
 
     expect(plan).toEqual({ food: {}, snapshot: {} });
   });
+
+  it('keeps a vitamin edit too small to be a whole hundredth of a gram', () => {
+    const plan = planFoodLogEdits({ micros: { vitaminC: 0.035, sodium: 0.085 } }, food, snapshot);
+
+    expect(plan.food.micros).toEqual({ sugar: 5, zinc: 2, vitaminC: 0.035, sodium: 0.085 });
+  });
 });

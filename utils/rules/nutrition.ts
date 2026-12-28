@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { MICRONUTRIENT_FORM_KEYS } from '@/constants/micronutrientFormKeys';
 import rawNutritionRules from '@/data/rules/nutrition.json';
 
 const macroSplit = z
@@ -232,6 +233,25 @@ const nutritionRulesSchema = z.strictObject({
   mealGeneration: z.strictObject({
     minDescriptionLength: z.number().int().min(1).max(100),
   }),
+  mgAsGrams: z.strictObject({
+    impossibleAboveG: z.strictObject({
+      sodium: z.number().min(39).max(100),
+      potassium: z.number().min(53).max(100),
+      calcium: z.number().min(41).max(100),
+      cholesterol: z.number().min(3.5).max(20),
+    }),
+  }),
+  microCeilingPer100g: z.record(z.enum(MICRONUTRIENT_FORM_KEYS), z.number().positive()),
+  microRepair: z.strictObject({
+    perServingFactor: z.number().min(2).max(20),
+    legacyZeroMinKeys: z.number().int().min(10).max(30),
+    impossibleMacrosAboveG: z.number().min(100).max(200),
+    oneXDiary: z.strictObject({
+      macroToleranceShare: share,
+      macroSlackG: z.number().min(0).max(5),
+    }),
+    musclogSodiumAboveG: z.number().min(1).max(40),
+  }),
   mealPlausibility: z.strictObject({
     negligibleKcal: z.number().positive(),
     energyToleranceShare: share,
@@ -240,8 +260,6 @@ const nutritionRulesSchema = z.strictObject({
     massSlackG: z.number().min(0),
     maxKcalPerGram: z.number().min(9).max(12),
     densitySlackKcal: z.number().min(0),
-    maxSodiumMgPerGram: z.number().min(100).max(1000),
-    maxPotassiumMgPerGram: z.number().min(100).max(1000),
   }),
   nutrientEstimates: z.strictObject({
     foodsPerRequest: z.number().int().min(1).max(12),

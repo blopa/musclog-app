@@ -17,7 +17,7 @@ import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
-import type { FoodEditFields } from '@/utils/foodEditForm';
+import { type FoodEditFields, MICRO_FIELD_DECIMALS } from '@/utils/foodEditForm';
 import type { FoodFormSetter } from '@/utils/foodFormFields';
 import { getDecimalSeparator, sanitizeLocalizedDecimalInput } from '@/utils/localizedDecimalInput';
 
@@ -47,7 +47,7 @@ export function FoodNutritionFields({ form, setField }: FoodNutritionFieldsProps
   ) => {
     setField('micronutrients', (previous) => ({
       ...previous,
-      [key]: sanitizeLocalizedDecimalInput(value, decimalSeparator, 2),
+      [key]: sanitizeLocalizedDecimalInput(value, decimalSeparator, MICRO_FIELD_DECIMALS),
     }));
   };
 

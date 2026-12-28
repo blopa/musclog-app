@@ -4,6 +4,7 @@ import {
   OPEN_LINK_BASE_URL,
   OPEN_LINK_SUGGESTED_MAX_CHARS,
 } from '@/utils/openLink';
+import { NUTRIENT_WIRE_KEYS } from '@/utils/nutrientEstimate';
 
 import {
   buildFoodLogDocumentSchema,
@@ -353,7 +354,7 @@ describe('buildFoodLogInstructions', () => {
   const instructions = buildFoodLogInstructions({ language: 'pt-BR' });
 
   it('asks for the open link, its encoding rule and the JSON fallback', () => {
-    expect(FOOD_LOG_INSTRUCTIONS_REVISION).toBe(3);
+    expect(FOOD_LOG_INSTRUCTIONS_REVISION).toBe(4);
     expect(instructions).toContain(`[Open in Musclog](${OPEN_LINK_BASE_URL}#food=<encoded JSON>)`);
     expect(instructions).toContain('A-Z a-z 0-9 - _ . ~');
     expect(instructions).toContain("urllib.parse.quote(minified, safe='')");
@@ -519,5 +520,267 @@ describe('planning a log', () => {
       },
     ]);
     expect(toTrackMealIngredients(toIngredients([rice]))[0]).not.toHaveProperty('foodId');
+  });
+});
+
+const NUTRIENTS = {
+  saturatedFatG: 1,
+  sugarG: 2,
+  sodiumMg: 100,
+  potassiumMg: 300,
+  calciumMg: 120,
+  ironMg: 2,
+  magnesiumMg: 30,
+  zincMg: 1.5,
+  vitaminAMcg: 90,
+  vitaminCMg: 12,
+  vitaminDMcg: 1,
+  vitaminEMg: 1.2,
+  vitaminKMcg: 15,
+  vitaminB12Mcg: 0.6,
+  folateMcg: 60,
+};
+
+const ZERO_VITAMINS_AND_MINERALS = {
+  potassiumMg: 0,
+  calciumMg: 0,
+  ironMg: 0,
+  magnesiumMg: 0,
+  zincMg: 0,
+  vitaminAMcg: 0,
+  vitaminCMg: 0,
+  vitaminDMcg: 0,
+  vitaminEMg: 0,
+  vitaminKMcg: 0,
+  vitaminB12Mcg: 0,
+  folateMcg: 0,
+};
+
+const foodWithNutrients = (food: Record<string, unknown>, nutrients: Record<string, unknown>) =>
+  parsedMeals(document({ foods: [{ ...food, ...nutrients }] }))[0].foods[0];
+
+describe('reading nutrients from a food', () => {
+  it('has fifteen nutrients on the wire', () => {
+    expect(NUTRIENT_WIRE_KEYS).toHaveLength(15);
+  });
+
+  it('reads every nutrient, all fifteen, into the food', () => {
+    const food = foodWithNutrients(chicken, NUTRIENTS);
+
+    expect(food.nutrients).toBeDefined();
+    expect(Object.keys(food.nutrients ?? {})).toHaveLength(15);
+  });
+
+  it('converts the stated amount to grams for the amount eaten', () => {
+    const food = foodWithNutrients(chicken, { sodiumMg: 300 });
+
+    expect(food.nutrients?.sodium).toBeCloseTo(0.3, 10);
+  });
+
+  it('keeps a very small microgram value instead of rounding it away', () => {
+    const food = foodWithNutrients(chicken, { vitaminB12Mcg: 0.04 });
+
+    expect(food.nutrients?.vitaminB12).toBeCloseTo(4e-8, 12);
+    expect(food.nutrients?.vitaminB12).toBeGreaterThan(0);
+  });
+
+  it('reads a nutrient written with a decimal comma', () => {
+    const food = foodWithNutrients(chicken, { sugarG: '2,5' });
+
+    expect(food.nutrients?.sugar).toBeCloseTo(2.5, 10);
+  });
+
+  it('ignores a negative or non-numeric nutrient and keeps the food', () => {
+    const result = parse(
+      document({
+        foods: [{ ...chicken, sodiumMg: -5, sugarG: 'lots', calciumMg: 100 }],
+      })
+    );
+
+    expect(result).toMatchObject({ ok: true, skippedFoods: 0 });
+    if (!result.ok) {
+      throw new Error(result.error);
+    }
+    const [food] = result.log.meals[0].foods;
+    expect(food.name).toBe(chicken.name);
+    expect(food.nutrients).toEqual({ calcium: 0.1 });
+  });
+
+  it('leaves the nutrients key out of a food that states none', () => {
+    const [food] = parsedMeals(document({ foods: [chicken] }))[0].foods;
+
+    expect(food).not.toHaveProperty('nutrients');
+  });
+});
+
+describe('the food log schema with nutrients', () => {
+  const food = { ...chicken, ...NUTRIENTS };
+
+  it.each([[true], [false]])('accepts all fifteen nutrients (with foodIds: %s)', (withFoodIds) => {
+    const schema = buildFoodLogDocumentSchema({ withFoodIds });
+
+    expect(schema.safeParse(document({ foods: [food] })).success).toBe(true);
+  });
+
+  it.each([[true], [false]])('requires no nutrient (with foodIds: %s)', (withFoodIds) => {
+    const schema = buildFoodLogDocumentSchema({ withFoodIds });
+
+    expect(schema.safeParse(document({ foods: [chicken] })).success).toBe(true);
+  });
+
+  it('lists every nutrient wire key in the embedded JSON Schema', () => {
+    const instructions = buildFoodLogInstructions({ language: 'en-US' });
+    const embedded = JSON.parse(
+      instructions.slice(instructions.indexOf('## JSON Schema') + '## JSON Schema'.length).trim()
+    );
+    const properties = embedded.properties.meals.items.properties.foods.items.properties;
+
+    for (const key of NUTRIENT_WIRE_KEYS) {
+      expect(properties).toHaveProperty(key);
+    }
+  });
+});
+
+describe('nutrients in the instructions', () => {
+  const instructions = buildFoodLogInstructions({ language: 'en-US' });
+
+  it.each(NUTRIENT_WIRE_KEYS.map((key) => [key]))('quotes the wire key %s', (key) => {
+    expect(instructions).toContain(`"${key}"`);
+  });
+
+  it('says to leave the nutrients out of a link that is too long, and to copy only the code block', () => {
+    expect(instructions).toContain('without the 15 nutrient fields');
+    expect(instructions).toContain('copy only the code block');
+  });
+
+  it('lets a matched foundation food leave out the other nutrients', () => {
+    const withFoods = buildFoodLogInstructions({
+      language: 'en-US',
+      foundationFoods: [{ id: 'food-1', name: 'Banana, raw' }],
+    });
+
+    expect(withFoods).toContain('the other nutrients');
+  });
+});
+
+describe('nutrients per 100 g for the diary', () => {
+  const fattyRice = { ...rice, fat: 20 };
+
+  it('states micros per 100 g, so 300 mg of sodium on 200 g is 0.15 g', () => {
+    const [ingredient] = toIngredients([foodWithNutrients(rice, { sodiumMg: 300 })]);
+
+    expect(ingredient.microsPer100g?.sodium).toBeCloseTo(0.15, 10);
+  });
+
+  it('halves sugar on 200 g that stated 10 g when carbs and fiber allow it', () => {
+    const [ingredient] = toIngredients([foodWithNutrients(rice, { sugarG: 10 })]);
+
+    expect(ingredient.microsPer100g?.sugar).toBeCloseTo(5, 10);
+  });
+
+  it('drops saturated fat above the food fat', () => {
+    const [ingredient] = toIngredients([
+      foodWithNutrients(rice, { saturatedFatG: 5, sugarG: 10, sodiumMg: 300 }),
+    ]);
+
+    expect(ingredient.microsPer100g).not.toHaveProperty('saturatedFat');
+    expect(ingredient.microsPer100g?.sugar).toBeCloseTo(5, 10);
+    expect(ingredient.microsPer100g?.sodium).toBeCloseTo(0.15, 10);
+  });
+
+  it('drops a value above the per 100 g ceiling', () => {
+    const [ingredient] = toIngredients([
+      foodWithNutrients({ ...rice, grams: 100 }, { ironMg: 1000, sodiumMg: 300 }),
+    ]);
+
+    expect(ingredient.microsPer100g).not.toHaveProperty('iron');
+    expect(ingredient.microsPer100g?.sodium).toBeCloseTo(0.3, 10);
+  });
+
+  it('leaves out the vitamins and minerals when all twelve are zero, but keeps saturated fat, sugar and sodium', () => {
+    const [ingredient] = toIngredients([
+      foodWithNutrients(fattyRice, {
+        ...ZERO_VITAMINS_AND_MINERALS,
+        saturatedFatG: 1,
+        sugarG: 2,
+        sodiumMg: 100,
+      }),
+    ]);
+
+    expect(Object.keys(ingredient.microsPer100g ?? {}).sort()).toEqual([
+      'saturatedFat',
+      'sodium',
+      'sugar',
+    ]);
+  });
+
+  it('has no micros key when the food states no nutrients', () => {
+    const [ingredient] = toIngredients([rice]);
+
+    expect(ingredient).not.toHaveProperty('microsPer100g');
+  });
+
+  it('carries the micros into the tracked meal ingredients', () => {
+    const [ingredient] = toIngredients([foodWithNutrients(rice, { sodiumMg: 300 })]);
+    const [tracked] = toTrackMealIngredients([ingredient]);
+
+    expect(tracked.microsPer100g).toEqual(ingredient.microsPer100g);
+  });
+});
+
+describe('a food log that carries nutrients alongside an open link', () => {
+  const linkPayload = JSON.stringify(document());
+  const link = buildOpenHttpsUrl({ kind: 'food', payload: linkPayload });
+
+  it('returns the nutrients the JSON block states for the same foods', () => {
+    const block = JSON.stringify(
+      document({
+        foods: [
+          { ...chicken, ...NUTRIENTS },
+          { ...rice, ...NUTRIENTS },
+        ],
+      })
+    );
+
+    const parsed = parseFoodLogText(`[Open in Musclog](${link})\n\n\`\`\`json\n${block}\n\`\`\``);
+
+    expect(parsed).toMatchObject({ ok: true });
+    if (!parsed.ok) {
+      throw new Error(parsed.error);
+    }
+    expect(Object.keys(parsed.log.meals[0].foods[0].nutrients ?? {})).toHaveLength(15);
+    expect(parsed.log.meals[0].foods[1].nutrients?.sodium).toBeCloseTo(0.1, 10);
+  });
+
+  it('keeps the link when the JSON block names different foods', () => {
+    const block = JSON.stringify(document({ foods: [{ ...rice, ...NUTRIENTS }] }));
+
+    const parsed = parseFoodLogText(`[Open in Musclog](${link})\n\n\`\`\`json\n${block}\n\`\`\``);
+
+    expect(parsed).toMatchObject({ ok: true });
+    if (!parsed.ok) {
+      throw new Error(parsed.error);
+    }
+    expect(parsed.log.meals[0].foods).toEqual([chicken, rice]);
+    expect(parsed.log.meals[0].foods[1]).not.toHaveProperty('nutrients');
+  });
+});
+
+describe('a pretty-printed day at the largest size', () => {
+  it('parses MAX_MEALS meals of MAX_FOODS foods, each with fifteen nutrients', () => {
+    const food = { ...chicken, ...NUTRIENTS };
+    const meals = Array.from({ length: MAX_MEALS }, () => ({
+      foods: Array.from({ length: MAX_FOODS }, () => food),
+    }));
+    const text = JSON.stringify(
+      { schema: FOOD_LOG_SCHEMA_ID, version: FOOD_LOG_MAJOR, meals },
+      null,
+      2
+    );
+
+    const result = parseFoodLogText(text);
+
+    expect(result).toMatchObject({ ok: true, skippedFoods: 0 });
+    expect(result.ok && result.log.meals).toHaveLength(MAX_MEALS);
   });
 });

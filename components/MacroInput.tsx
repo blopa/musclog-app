@@ -77,8 +77,8 @@ export function MacroInput({
 
   const content = (
     <>
-      <View className="mb-1 flex-row items-start justify-between">
-        <Text className="text-xs font-semibold text-text-secondary">{label}</Text>
+      <View className="mb-1 flex-row items-start justify-between gap-2">
+        <Text className="min-w-0 flex-1 text-xs font-semibold text-text-secondary">{label}</Text>
         {topRightElement}
       </View>
       <RNTextInput

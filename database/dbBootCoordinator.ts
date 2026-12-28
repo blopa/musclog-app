@@ -23,6 +23,7 @@ import { FoodDensityBackfill } from '@/database/services/FoodDensityBackfill';
 import { FoodMicrosRepair } from '@/database/services/FoodMicrosRepair';
 import { FoodPortionService } from '@/database/services/FoodPortionService';
 import { FoodService } from '@/database/services/FoodService';
+import { FoundationFoodReplacement } from '@/database/services/FoundationFoodReplacement';
 import { ImportedActiveCaloriesPurge } from '@/database/services/ImportedActiveCaloriesPurge';
 import { LegacyExerciseCatalogueMigration } from '@/database/services/LegacyExerciseCatalogueMigration';
 import { LegacyWorkoutTemplateIdRepair } from '@/database/services/LegacyWorkoutTemplateIdRepair';
@@ -30,6 +31,7 @@ import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { NutritionHealthOwnershipMigration } from '@/database/services/NutritionHealthOwnershipMigration';
 import { NutritionService } from '@/database/services/NutritionService';
 import { SettingsService } from '@/database/services/SettingsService';
+import { StoredMicrosRepair } from '@/database/services/StoredMicrosRepair';
 import { TimezoneMigrationService } from '@/database/services/TimezoneMigrationService';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { WorkoutService } from '@/database/services/WorkoutService';
@@ -136,6 +138,10 @@ const BOOT_MIGRATIONS: BootMigration[] = [
     run: () => WorkoutSetStatusMigration.run(),
   },
   {
+    tag: 'FoundationFoodReplacement.run',
+    run: () => FoundationFoodReplacement.run(),
+  },
+  {
     tag: 'FoodDensityBackfill.run',
     run: () => FoodDensityBackfill.run(),
   },
@@ -143,6 +149,11 @@ const BOOT_MIGRATIONS: BootMigration[] = [
     tag: 'FoodMicrosRepair.run',
     runOnce: true,
     run: () => FoodMicrosRepair.run(),
+  },
+  {
+    tag: 'StoredMicrosRepair.run',
+    runOnce: true,
+    run: (cutoffMs) => StoredMicrosRepair.run(cutoffMs),
   },
   {
     tag: 'DuplicateFoodMerge.run',

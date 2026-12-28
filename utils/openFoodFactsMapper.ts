@@ -9,6 +9,8 @@ import { formatEnergyWithUnitLabel } from './energyLabel';
 import { per100gDisplayAmount } from './foodDescriptionAmount';
 import type { FoodDisplayQuality } from './foodDisplayQuality';
 import { resolveRoundedPer100gCaloriesForDisplay, toFiniteMacro } from './inferCaloriesFromMacros';
+import { repairMilligramsAsGrams } from './mgAsGrams';
+import { dropImpossibleMicros } from './microCeilings';
 import { definedMicros, statedNonNegativeNumber } from './nutrientUnits';
 import {
   getNutrimentsWithFallback,
@@ -117,7 +119,9 @@ export function parseOpenFoodFactsNutritionPer100g(
     fiber,
   });
 
-  const micros = definedMicros({ ...offMicros, sugar, saturatedFat, sodium });
+  const stated = definedMicros({ ...offMicros, sugar, saturatedFat, sodium });
+  const micros =
+    stated && definedMicros(dropImpossibleMicros(repairMilligramsAsGrams(stated) ?? stated));
 
   return {
     nutrition: {

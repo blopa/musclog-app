@@ -639,6 +639,7 @@
       "fat": "Yağ",
       "fiber": "Lif",
       "micronutrients": "Mikro besinler",
+      "labelWithUnit": "{{label}} ({{unit}})",
       "sugar": "Şeker",
       "alcohol": "Alkol",
       "monounsatFat": "Tekli doymamış yağ",

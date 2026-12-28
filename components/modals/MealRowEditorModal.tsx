@@ -49,7 +49,7 @@ export function MealRowEditorModal({
         ...draftFromTracked(
           target.row,
           target.name,
-          target.source ? t(SOURCE_LABELS[target.source].labelKey) : ''
+          target.tableName ?? (target.source ? t(SOURCE_LABELS[target.source].labelKey) : '')
         ),
         grams: target.grams,
       }}

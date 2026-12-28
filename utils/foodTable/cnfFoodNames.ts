@@ -24,13 +24,30 @@ const FILES: Record<FoodTableLanguage, () => NamesFile> = {
   tr: () => require('@/data/cnfFoodNamesTrTr.json'),
 };
 
+const listedIn = (file: NamesFile): ByFoodCode => (file.segments ? FILES.en() : file).names;
+
+const fullName = ({ segments, names }: NamesFile, code: string, listed: ByFoodCode[string]) =>
+  segments ? (names[code] ?? composeFoodName([listed].flat()[0], segments)) : listed;
+
 export function cnfFoodNames(language: FoodTableLanguage): FoodNames[] {
-  const { segments, names, aliases } = FILES[language]();
-  const listed = segments ? FILES.en().names : names;
+  const file = FILES[language]();
 
-  return Object.entries(listed).map(([code, value]) => {
-    const full = segments ? (names[code] ?? composeFoodName([value].flat()[0], segments)) : value;
+  return Object.entries(listedIn(file)).map(([code, listed]) => ({
+    code: Number(code),
+    names: [fullName(file, code, listed)].flat(),
+    aliases: [file.aliases[code] ?? []].flat(),
+  }));
+}
 
-    return { code: Number(code), names: [full].flat(), aliases: [aliases[code] ?? []].flat() };
-  });
+export function foodTableName(code: number, language: FoodTableLanguage): string | undefined {
+  const file = FILES[language]();
+  const listed = listedIn(file)[code];
+
+  return listed === undefined ? undefined : [fullName(file, String(code), listed)].flat()[0];
+}
+
+export function foodTableLanguage(locale: string | undefined): FoodTableLanguage {
+  const [language] = (locale ?? '').split('-');
+
+  return language in FILES ? (language as FoodTableLanguage) : 'en';
 }

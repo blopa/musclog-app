@@ -3,7 +3,6 @@ import type { MicrosData } from '@/database/models/Food';
 export const MICRONUTRIENT_FORM_KEYS = [
   'sugar',
   'alcohol',
-  'monoFat',
   'polyFat',
   'monounsaturatedFat',
   'saturatedFat',

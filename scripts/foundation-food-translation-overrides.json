@@ -1,25 +1,194 @@
 {
   "de": {
+    "1133958": {
+      "name": "Dunkle Süßkirschen"
+    },
+    "1633846": {
+      "name": "Marinara-Soße"
+    },
+    "1728651": {
+      "name": "Buchenpilz"
+    },
+    "1759691": {
+      "name": "Gelbe Paprika"
+    },
+    "1889459": {
+      "name": "Tilapia"
+    },
+    "1891048": {
+      "name": "Weißes Sorghummehl"
+    },
+    "1897135": {
+      "name": "Vollkorn-Dinkelmehl",
+      "description": "Mehl, Dinkel, Vollkorn"
+    },
+    "1899988": {
+      "name": "Pinienkerne"
+    },
+    "1900839": {
+      "name": "Rohe Mandeln"
+    },
+    "1915143": {
+      "name": "Blaue Schwimmkrabbe"
+    },
+    "1919968": {
+      "name": "Süße Erbsen aus der Dose"
+    },
+    "1938429": {
+      "name": "Chorizo vom Schwein, gebraten"
+    },
     "1943184": {
-      "name": "Gefilte Fisch mit Karotten"
+      "name": "Atlantik-Kabeljau"
+    },
+    "1960704": {
+      "name": "Weicher Haferkeks mit Rosinen"
+    },
+    "1983090": {
+      "name": "Kernlose rote Trauben"
+    },
+    "2042179": {
+      "name": "Paranüsse"
+    },
+    "2060308": {
+      "name": "Serrano-Chili"
+    },
+    "2066269": {
+      "name": "Traubentomaten"
+    },
+    "2069211": {
+      "name": "Frühstücksbratwurst vom Truthahn"
     },
     "2083070": {
-      "name": "Leichte Sahne"
+      "name": "Saure Sahne"
+    },
+    "2083628": {
+      "name": "Pflaumensaft"
+    },
+    "2122593": {
+      "name": "Zuckermais"
+    },
+    "2129494": {
+      "name": "Sonnenblumenkerne"
+    },
+    "2135417": {
+      "name": "Igelstachelbart"
+    },
+    "2146840": {
+      "name": "Pak Choi"
     },
     "2151413": {
       "name": "Truthahn-Oktoberfest-Pastetchen, Truthahn"
     },
+    "2158186": {
+      "name": "Grüner Spargel"
+    },
+    "2159863": {
+      "name": "Grüne Anjou-Birne"
+    },
+    "2161852": {
+      "name": "Mildes Olivenöl"
+    },
+    "2180044": {
+      "name": "Great-Northern-Bohnen aus der Dose"
+    },
+    "2181695": {
+      "name": "Hähnchenschenkel ohne Knochen und Haut"
+    },
+    "2185701": {
+      "name": "Magerjoghurt natur"
+    },
+    "2192156": {
+      "name": "Walnüsse"
+    },
+    "2253421": {
+      "name": "Reife Banane"
+    },
+    "2274736": {
+      "name": "Kuchenkürbis"
+    },
+    "2291370": {
+      "name": "Steckrübe"
+    },
+    "2369392": {
+      "name": "Wassermelone"
+    },
     "2375018": {
-      "description": "Frühlingszwiebel (Lauchzwiebel), Zwiebel und Grün, Wurzel entfernt, roh"
+      "description": "Frühlingszwiebel (Lauchzwiebel), Zwiebel und Grün, Wurzel entfernt, roh",
+      "name": "Frühlingszwiebel"
+    },
+    "2384535": {
+      "name": "Chinakohl"
+    },
+    "2387087": {
+      "name": "Radicchio"
     },
     "2396166": {
       "name": "Aufgeschlagener Frischkäse, Sahne"
     },
+    "2397511": {
+      "name": "Gerstenmehl"
+    },
     "2398274": {
-      "description": "Bohnen, grün, in Dosen, normale Packung, abgetropfte Feststoffe"
+      "description": "Bohnen, grün, in Dosen, normale Packung, abgetropfte Feststoffe",
+      "name": "Grüne Bohnen aus der Dose"
+    },
+    "2406586": {
+      "name": "Navelorange"
+    },
+    "2422848": {
+      "name": "Schweinehackfleisch"
+    },
+    "2423124": {
+      "name": "Hähnchenschenkel mit Haut"
+    },
+    "2423541": {
+      "name": "Brombeeren"
+    },
+    "2430317": {
+      "name": "Kokosöl"
+    },
+    "2430401": {
+      "name": "Schweinekotelett, Mittelstück"
+    },
+    "2433643": {
+      "name": "Tomatensaft"
+    },
+    "2447532": {
+      "name": "Überreife Banane"
+    },
+    "2452675": {
+      "name": "Schalotte"
+    },
+    "2455279": {
+      "name": "Frühstücksbratwurst vom Rind"
+    },
+    "2460077": {
+      "name": "Tomatillo"
+    },
+    "2466144": {
+      "name": "Rinderhackfleisch 90 % mager"
+    },
+    "2466495": {
+      "name": "Sellerie"
+    },
+    "2467894": {
+      "name": "Geröstete gesalzene Mandeln"
+    },
+    "2474515": {
+      "name": "Reife Kochbanane"
+    },
+    "2476441": {
+      "name": "Austernpilz"
+    },
+    "2484651": {
+      "name": "Rohe Garnelen"
+    },
+    "2487241": {
+      "name": "Champignons"
     },
     "2495161": {
-      "description": "Pilz, Kräuterseitling"
+      "description": "Pilz, Kräuterseitling",
+      "name": "Kräuterseitling"
     },
     "2508901": {
       "description": "Farro, geperlt, trocken, roh"
@@ -27,14 +196,85 @@
     "2518353": {
       "name": "Egg Beaters flüssige Eier"
     },
+    "2567726": {
+      "name": "Rote Zwiebel"
+    },
     "2576392": {
-      "description": "Grünkohl, gefroren, gekocht, abgetropft, ohne Salz"
+      "description": "Grünkohl, gefroren, gekocht, abgetropft, ohne Salz",
+      "name": "Gefrorener Grünkohl, gegart"
+    },
+    "2577482": {
+      "name": "Leinsamen, gemahlen"
+    },
+    "2593092": {
+      "name": "Seelachs"
+    },
+    "2594852": {
+      "name": "Rotlachs"
+    },
+    "2596270": {
+      "name": "Honeycrisp-Apfel"
+    },
+    "2603491": {
+      "name": "Getrocknete Kichererbsen"
+    },
+    "2604043": {
+      "name": "Tiefgekühlte Karotten"
+    },
+    "2621263": {
+      "name": "Weiße Rübe"
+    },
+    "2629570": {
+      "name": "Grüne Kochbanane"
+    },
+    "2632582": {
+      "name": "Klebreismehl"
+    },
+    "2637169": {
+      "name": "Goldkartoffeln"
+    },
+    "2640507": {
+      "name": "Fenchel"
+    },
+    "2640901": {
+      "name": "Ungesüßte Sojamilch"
     },
     "2641766": {
       "name": "Ungepökelter Schinken"
     },
+    "2642169": {
+      "name": "Schwarze Pflaume"
+    },
     "2642990": {
       "name": "Geviertelte Kürbismischung"
+    },
+    "2652057": {
+      "name": "Grüne Bohnen",
+      "description": "Bohnen, grüne Bohnen, roh"
+    },
+    "2661756": {
+      "name": "Hähnchenbrust mit Haut"
+    },
+    "2665752": {
+      "name": "Rübenblätter"
+    },
+    "2667706": {
+      "name": "Kartoffelmehl"
+    },
+    "2671029": {
+      "name": "Knoblauch"
+    },
+    "2672968": {
+      "name": "Pinto-Bohnen aus der Dose"
+    },
+    "2676314": {
+      "name": "Italienische Bratwurst, gebraten"
+    },
+    "2679700": {
+      "name": "Weißer Sorghum"
+    },
+    "569064": {
+      "name": "Sauerkirschsaft"
     },
     "common:biscuits-and-gravy": {
       "name": "Biscuits mit Bratensoße"
@@ -80,29 +320,278 @@
     }
   },
   "es": {
+    "1133958": {
+      "name": "Cerezas dulces oscuras"
+    },
+    "1633846": {
+      "name": "Salsa marinara para pasta"
+    },
+    "1728651": {
+      "name": "Seta de haya"
+    },
+    "1759691": {
+      "name": "Pimiento amarillo"
+    },
+    "1889459": {
+      "name": "Tilapia"
+    },
+    "1891048": {
+      "name": "Harina de sorgo blanco"
+    },
+    "1897135": {
+      "name": "Harina integral de espelta",
+      "description": "Harina, espelta, integral"
+    },
+    "1899988": {
+      "name": "Piñones"
+    },
+    "1900839": {
+      "name": "Almendras crudas"
+    },
+    "1915143": {
+      "name": "Cangrejo azul nadador"
+    },
+    "1919968": {
+      "name": "Guisantes dulces en lata"
+    },
+    "1938429": {
+      "name": "Chorizo de cerdo cocido"
+    },
+    "1943184": {
+      "name": "Bacalao del Atlántico"
+    },
+    "1960704": {
+      "name": "Galleta de avena y pasas blanda"
+    },
+    "1983090": {
+      "name": "Uvas rojas sin semillas"
+    },
+    "2042179": {
+      "name": "Nueces de Brasil"
+    },
+    "2060308": {
+      "name": "Chile serrano"
+    },
+    "2066269": {
+      "name": "Tomates cherry"
+    },
+    "2069211": {
+      "name": "Salchicha de pavo para desayuno"
+    },
+    "2083070": {
+      "name": "Crema agria"
+    },
+    "2083628": {
+      "name": "Zumo de ciruela pasa"
+    },
     "2105474": {
       "description": "Melones, melón de miel, crudos"
+    },
+    "2122593": {
+      "name": "Maíz dulce"
+    },
+    "2129494": {
+      "name": "Pipas de girasol"
+    },
+    "2135417": {
+      "name": "Melena de león"
+    },
+    "2146840": {
+      "name": "Bok choy"
     },
     "2151413": {
       "name": "Hamburguesas de pavo estilo Oktoberfest, Pavo"
     },
+    "2158186": {
+      "name": "Espárragos verdes"
+    },
+    "2159863": {
+      "name": "Pera Anjou verde"
+    },
+    "2161852": {
+      "name": "Aceite de oliva suave"
+    },
+    "2180044": {
+      "name": "Alubias Great Northern en lata"
+    },
+    "2181695": {
+      "name": "Muslo de pollo deshuesado sin piel"
+    },
+    "2185701": {
+      "name": "Yogur natural desnatado"
+    },
+    "2192156": {
+      "name": "Nueces"
+    },
+    "2253421": {
+      "name": "Plátano maduro"
+    },
     "2274736": {
-      "name": "Calabaza butternut"
+      "name": "Calabaza para tarta"
+    },
+    "2291370": {
+      "name": "Rutabaga"
+    },
+    "2369392": {
+      "name": "Sandía"
+    },
+    "2375018": {
+      "name": "Cebolleta"
+    },
+    "2384535": {
+      "name": "Col china (napa)"
+    },
+    "2387087": {
+      "name": "Radicchio"
     },
     "2396424": {
       "name": "Bisonte molido"
     },
+    "2397511": {
+      "name": "Harina de cebada"
+    },
+    "2398274": {
+      "name": "Judías verdes en lata"
+    },
     "2406586": {
-      "description": "Naranjas, crudas, variedad navel"
+      "description": "Naranjas, crudas, variedad navel",
+      "name": "Naranja navel"
+    },
+    "2422848": {
+      "name": "Carne de cerdo picada"
     },
     "2423081": {
       "name": "Mezcla triple de pimientos, pimiento"
     },
+    "2423124": {
+      "name": "Pata de pollo con piel"
+    },
+    "2423541": {
+      "name": "Moras"
+    },
+    "2430317": {
+      "name": "Aceite de coco"
+    },
+    "2430401": {
+      "name": "Chuleta de cerdo, corte central"
+    },
+    "2433643": {
+      "name": "Zumo de tomate"
+    },
+    "2447532": {
+      "name": "Plátano muy maduro"
+    },
+    "2452675": {
+      "name": "Chalota"
+    },
+    "2455279": {
+      "name": "Salchicha de desayuno de ternera"
+    },
+    "2460077": {
+      "name": "Tomatillos"
+    },
+    "2466144": {
+      "name": "Carne picada de ternera 90% magra"
+    },
+    "2466495": {
+      "name": "Apio"
+    },
+    "2467894": {
+      "name": "Almendras tostadas y saladas"
+    },
+    "2474515": {
+      "name": "Plátano macho maduro"
+    },
+    "2476441": {
+      "name": "Seta de ostra"
+    },
+    "2484651": {
+      "name": "Gambas crudas"
+    },
+    "2487241": {
+      "name": "Champiñones blancos"
+    },
+    "2495161": {
+      "name": "Seta king oyster"
+    },
     "2518353": {
       "name": "Huevos líquidos Egg Beaters"
     },
+    "2567726": {
+      "name": "Cebolla morada"
+    },
+    "2576392": {
+      "name": "Kale congelado cocido"
+    },
+    "2577482": {
+      "name": "Semillas de lino molidas"
+    },
+    "2593092": {
+      "name": "Abadejo"
+    },
+    "2594852": {
+      "name": "Salmón rojo"
+    },
+    "2596270": {
+      "name": "Manzana Honeycrisp"
+    },
+    "2603491": {
+      "name": "Garbanzos secos"
+    },
+    "2604043": {
+      "name": "Zanahorias congeladas"
+    },
+    "2621263": {
+      "name": "Nabo"
+    },
+    "2629570": {
+      "name": "Plátano macho verde"
+    },
+    "2632582": {
+      "name": "Harina de arroz glutinoso"
+    },
     "2633820": {
       "name": "Melón cantalupo"
+    },
+    "2637169": {
+      "name": "Patatas doradas"
+    },
+    "2640507": {
+      "name": "Hinojo"
+    },
+    "2640901": {
+      "name": "Leche de soja sin azúcar"
+    },
+    "2642169": {
+      "name": "Ciruela negra"
+    },
+    "2652057": {
+      "name": "Judías verdes",
+      "description": "Judías, verdes, tiernas, crudas"
+    },
+    "2661756": {
+      "name": "Pechuga de pollo con piel"
+    },
+    "2665752": {
+      "name": "Hojas de remolacha"
+    },
+    "2667706": {
+      "name": "Harina de patata"
+    },
+    "2671029": {
+      "name": "Ajo"
+    },
+    "2672968": {
+      "name": "Frijoles pintos en lata"
+    },
+    "2676314": {
+      "name": "Salchicha italiana cocida"
+    },
+    "2679700": {
+      "name": "Grano de sorgo blanco"
+    },
+    "569064": {
+      "name": "Zumo de cereza ácida"
     },
     "common:baiao-de-dois": {
       "name": "Baião de dois"
@@ -169,36 +658,273 @@
     }
   },
   "fr": {
+    "1133958": {
+      "name": "Cerises douces noires"
+    },
+    "1633846": {
+      "name": "Sauce marinara"
+    },
+    "1728651": {
+      "name": "Shimeji"
+    },
+    "1759691": {
+      "name": "Poivron jaune"
+    },
+    "1889459": {
+      "name": "Tilapia"
+    },
+    "1891048": {
+      "name": "Farine de sorgho blanc"
+    },
+    "1897135": {
+      "name": "Farine complète d'épeautre",
+      "description": "Farine, épeautre, complète"
+    },
+    "1899988": {
+      "name": "Pignons de pin"
+    },
+    "1900839": {
+      "name": "Amandes crues"
+    },
+    "1915143": {
+      "name": "Crabe bleu nageur"
+    },
+    "1919968": {
+      "name": "Petits pois en conserve"
+    },
+    "1938429": {
+      "name": "Chorizo de porc cuit"
+    },
     "1943184": {
-      "name": "Poisson gefilte aux carottes"
+      "name": "Cabillaud de l'Atlantique"
+    },
+    "1960704": {
+      "name": "Cookie moelleux avoine et raisins secs"
+    },
+    "1983090": {
+      "name": "Raisins rouges sans pépins"
+    },
+    "2042179": {
+      "name": "Noix du Brésil"
+    },
+    "2060308": {
+      "name": "Piment serrano"
+    },
+    "2066269": {
+      "name": "Tomates raisin"
+    },
+    "2069211": {
+      "name": "Saucisse de dinde pour le petit-déjeuner"
+    },
+    "2083070": {
+      "name": "Crème aigre"
+    },
+    "2083628": {
+      "name": "Jus de pruneau"
     },
     "2105474": {
       "description": "Melons, melon miel, crus"
     },
+    "2122593": {
+      "name": "Maïs doux"
+    },
     "2129494": {
-      "name": "Beurre d'amande superalimentaire avec graines de chia, de chanvre et goji"
+      "name": "Graines de tournesol"
+    },
+    "2135417": {
+      "name": "Hydne hérissé"
     },
     "2146840": {
-      "name": "Salade de laitue romaine, carottes râpées et chou rouge"
+      "name": "Pak choï"
     },
     "2151413": {
       "name": "Galettes d'Oktoberfest à la dinde, dinde"
     },
+    "2158186": {
+      "name": "Asperges vertes"
+    },
+    "2159863": {
+      "name": "Poire Anjou verte"
+    },
+    "2161852": {
+      "name": "Huile d'olive extra légère"
+    },
+    "2180044": {
+      "name": "Haricots Great Northern en conserve"
+    },
+    "2181695": {
+      "name": "Haut de cuisse de poulet sans os ni peau"
+    },
+    "2185701": {
+      "name": "Yaourt nature 0 %"
+    },
     "2192156": {
-      "description": "Noix, noix anglaises, moitiés, crues"
+      "description": "Noix, noix anglaises, moitiés, crues",
+      "name": "Noix"
+    },
+    "2253421": {
+      "name": "Banane mûre"
+    },
+    "2274736": {
+      "name": "Citrouille à tarte"
+    },
+    "2291370": {
+      "name": "Rutabaga"
+    },
+    "2369392": {
+      "name": "Pastèque"
     },
     "2375018": {
-      "name": "Mélange de poivrons et d'oignons",
+      "name": "Oignon vert",
       "description": "Oignon vert, bulbe et légumes verts, racine enlevée, cru"
     },
+    "2384535": {
+      "name": "Chou chinois"
+    },
     "2387087": {
-      "name": "Mélange printanier biologique de jeunes laitues et de légumes verts"
+      "name": "Radicchio"
+    },
+    "2397511": {
+      "name": "Farine d'orge"
+    },
+    "2398274": {
+      "name": "Haricots verts en conserve"
     },
     "2406125": {
       "name": "Chou en dés, poivrons et oignons"
     },
+    "2406586": {
+      "name": "Orange navel"
+    },
+    "2422848": {
+      "name": "Porc haché"
+    },
+    "2423124": {
+      "name": "Pilon de poulet avec peau"
+    },
+    "2423541": {
+      "name": "Mûres"
+    },
+    "2430317": {
+      "name": "Huile de coco"
+    },
+    "2430401": {
+      "name": "Côte de porc, longe centrale"
+    },
+    "2433643": {
+      "name": "Jus de tomate"
+    },
+    "2447532": {
+      "name": "Banane très mûre"
+    },
+    "2452675": {
+      "name": "Échalote"
+    },
+    "2455279": {
+      "name": "Saucisse de petit-déjeuner au bœuf"
+    },
+    "2460077": {
+      "name": "Tomatillos"
+    },
+    "2466144": {
+      "name": "Bœuf haché 90 % maigre"
+    },
+    "2466495": {
+      "name": "Céleri"
+    },
+    "2467894": {
+      "name": "Amandes grillées salées"
+    },
+    "2474515": {
+      "name": "Banane plantain mûre"
+    },
+    "2476441": {
+      "name": "Pleurote"
+    },
+    "2484651": {
+      "name": "Crevettes crues"
+    },
+    "2487241": {
+      "name": "Champignons de Paris"
+    },
+    "2495161": {
+      "name": "Pleurote du panicaut"
+    },
     "2518353": {
       "name": "Egg Beaters, œufs liquides"
+    },
+    "2567726": {
+      "name": "Oignon rouge"
+    },
+    "2576392": {
+      "name": "Chou frisé surgelé cuit"
+    },
+    "2577482": {
+      "name": "Graines de lin moulues"
+    },
+    "2593092": {
+      "name": "Goberge"
+    },
+    "2594852": {
+      "name": "Saumon rouge"
+    },
+    "2596270": {
+      "name": "Pomme Honeycrisp"
+    },
+    "2603491": {
+      "name": "Pois chiches secs"
+    },
+    "2604043": {
+      "name": "Carottes surgelées"
+    },
+    "2621263": {
+      "name": "Navet"
+    },
+    "2629570": {
+      "name": "Banane plantain verte"
+    },
+    "2632582": {
+      "name": "Farine de riz gluant"
+    },
+    "2637169": {
+      "name": "Pommes de terre à chair jaune"
+    },
+    "2640507": {
+      "name": "Fenouil"
+    },
+    "2640901": {
+      "name": "Lait de soja non sucré"
+    },
+    "2642169": {
+      "name": "Prune noire"
+    },
+    "2652057": {
+      "name": "Haricots verts",
+      "description": "Haricots, mange-tout, verts, crus"
+    },
+    "2661756": {
+      "name": "Blanc de poulet avec peau"
+    },
+    "2665752": {
+      "name": "Feuilles de betterave"
+    },
+    "2667706": {
+      "name": "Farine de pomme de terre"
+    },
+    "2671029": {
+      "name": "Ail"
+    },
+    "2672968": {
+      "name": "Haricots pinto en conserve"
+    },
+    "2676314": {
+      "name": "Saucisse italienne cuite"
+    },
+    "2679700": {
+      "name": "Grains de sorgho blanc"
+    },
+    "569064": {
+      "name": "Jus de cerise acide"
     },
     "common:bitterballen": {
       "name": "Bitterballen"
@@ -271,43 +997,147 @@
     }
   },
   "it": {
+    "1133958": {
+      "name": "Ciliegie dolci scure"
+    },
+    "1633846": {
+      "name": "Salsa marinara"
+    },
     "1703909": {
       "name": "Mix primaverile, miscuglio di lattughe e verdure"
     },
+    "1728651": {
+      "name": "Shimeji"
+    },
     "1759691": {
-      "name": "Peperoncini"
+      "name": "Peperone giallo"
+    },
+    "1889459": {
+      "name": "Tilapia"
+    },
+    "1891048": {
+      "name": "Farina di sorgo bianco"
+    },
+    "1897135": {
+      "name": "Farina integrale di farro",
+      "description": "Farina, farro, integrale"
+    },
+    "1899988": {
+      "name": "Pinoli"
+    },
+    "1900839": {
+      "name": "Mandorle crude"
+    },
+    "1915143": {
+      "name": "Granchio blu nuotatore"
+    },
+    "1919968": {
+      "name": "Piselli dolci in scatola"
+    },
+    "1938429": {
+      "name": "Chorizo di maiale cotto"
     },
     "1943184": {
-      "name": "Gefilte fish con carote"
+      "name": "Merluzzo atlantico"
+    },
+    "1960704": {
+      "name": "Biscotto morbido avena e uvetta"
+    },
+    "1983090": {
+      "name": "Uva rossa senza semi"
     },
     "2023830": {
       "name": "Farina per pane"
+    },
+    "2042179": {
+      "name": "Noci del Brasile"
+    },
+    "2060308": {
+      "name": "Peperoncino serrano"
+    },
+    "2066269": {
+      "name": "Pomodorini d'uva"
+    },
+    "2069211": {
+      "name": "Salsiccia di tacchino da colazione"
+    },
+    "2083070": {
+      "name": "Panna acida"
+    },
+    "2083628": {
+      "name": "Succo di prugna"
     },
     "2121377": {
       "name": "Fiocchi di latte",
       "description": "Fiocchi di latte, interi, cagliata grande o piccola"
     },
+    "2122593": {
+      "name": "Mais dolce"
+    },
+    "2129494": {
+      "name": "Semi di girasole"
+    },
+    "2135417": {
+      "name": "Hericium"
+    },
     "2146840": {
-      "name": "Insalata di lattuga romana, carote e cavolo rosso"
+      "name": "Pak choi"
     },
     "2151413": {
       "name": "Tortini dell'Oktoberfest al tacchino, tacchino"
     },
+    "2158186": {
+      "name": "Asparagi verdi"
+    },
+    "2159863": {
+      "name": "Pera Anjou verde"
+    },
+    "2161852": {
+      "name": "Olio di oliva extra leggero"
+    },
     "2178032": {
       "description": "Carote baby, crude"
     },
+    "2180044": {
+      "name": "Fagioli Great Northern in scatola"
+    },
+    "2181695": {
+      "name": "Sovracoscia di pollo disossata senza pelle"
+    },
     "2185701": {
-      "name": "Yogurt magro"
+      "name": "Yogurt magro naturale"
     },
     "2192156": {
-      "description": "Noci, noci inglesi, metà, crude"
+      "description": "Noci, noci inglesi, metà, crude",
+      "name": "Noci"
+    },
+    "2253421": {
+      "name": "Banana matura"
+    },
+    "2274736": {
+      "name": "Zucca da torta"
+    },
+    "2291370": {
+      "name": "Rutabaga"
+    },
+    "2369392": {
+      "name": "Anguria"
     },
     "2375018": {
-      "name": "Mix di peperoni e cipolle",
+      "name": "Cipollotto",
       "description": "Cipolla verde, bulbo e verdure, radice rimossa, cruda"
     },
+    "2384535": {
+      "name": "Cavolo cinese (napa)"
+    },
     "2387087": {
-      "name": "Mix primaverile biologico di lattughe e verdure fresche"
+      "name": "Radicchio"
+    },
+    "2397511": {
+      "name": "Farina d'orzo"
+    },
+    "2398274": {
+      "name": "Fagiolini verdi in scatola"
     },
     "2406124": {
       "name": "Cavolo e carote a dadini, slaw del sud"
@@ -315,20 +1145,144 @@
     "2406125": {
       "name": "Cavolo cappuccio, peperoni e cipolle a dadini"
     },
+    "2406586": {
+      "name": "Arancia navel"
+    },
+    "2422848": {
+      "name": "Carne di maiale macinata"
+    },
+    "2423124": {
+      "name": "Fusello di pollo con pelle"
+    },
+    "2423541": {
+      "name": "More"
+    },
+    "2430317": {
+      "name": "Olio di cocco"
+    },
     "2430401": {
-      "name": "Carnitas di maiale sfilacciate e condite, maiale"
+      "name": "Costoletta di maiale, taglio centrale"
     },
     "2433643": {
-      "name": "Pomodori a cubetti senza sale aggiunto nel succo di pomodoro"
+      "name": "Succo di pomodoro"
+    },
+    "2447532": {
+      "name": "Banana stramatura"
+    },
+    "2452675": {
+      "name": "Scalogno"
+    },
+    "2455279": {
+      "name": "Salsiccia da colazione di manzo"
+    },
+    "2460077": {
+      "name": "Tomatillo"
+    },
+    "2466144": {
+      "name": "Manzo macinato magro 90%"
+    },
+    "2466495": {
+      "name": "Sedano"
+    },
+    "2467894": {
+      "name": "Mandorle tostate salate"
+    },
+    "2474515": {
+      "name": "Platano maturo"
+    },
+    "2476441": {
+      "name": "Funghi pleurotus"
     },
     "2477312": {
       "name": "Cavolo riccio e cavolo verde biologici"
     },
+    "2484651": {
+      "name": "Gamberi crudi"
+    },
+    "2487241": {
+      "name": "Champignon bianchi"
+    },
+    "2495161": {
+      "name": "Cardoncello"
+    },
     "2518353": {
       "name": "Egg Beaters, uova liquide"
     },
+    "2567726": {
+      "name": "Cipolla rossa"
+    },
+    "2576392": {
+      "name": "Cavolo riccio surgelato cotto"
+    },
+    "2577482": {
+      "name": "Semi di lino macinati"
+    },
+    "2593092": {
+      "name": "Merluzzo d'Alaska"
+    },
+    "2594852": {
+      "name": "Salmone sockeye"
+    },
+    "2596270": {
+      "name": "Mela Honeycrisp"
+    },
+    "2603491": {
+      "name": "Ceci secchi"
+    },
+    "2604043": {
+      "name": "Carote surgelate"
+    },
+    "2621263": {
+      "name": "Rapa"
+    },
+    "2629570": {
+      "name": "Platano verde"
+    },
+    "2632582": {
+      "name": "Farina di riso glutinoso"
+    },
+    "2637169": {
+      "name": "Patate gialle"
+    },
+    "2640507": {
+      "name": "Finocchio"
+    },
+    "2640901": {
+      "name": "Latte di soia non zuccherato"
+    },
+    "2642169": {
+      "name": "Prugna nera"
+    },
+    "2652057": {
+      "name": "Fagiolini verdi",
+      "description": "Fagioli, fagiolini, verdi, crudi"
+    },
+    "2661756": {
+      "name": "Petto di pollo con pelle"
+    },
+    "2665752": {
+      "name": "Foglie di barbabietola"
+    },
+    "2667706": {
+      "name": "Farina di patate"
+    },
+    "2671029": {
+      "name": "Aglio"
+    },
+    "2672968": {
+      "name": "Fagioli pinto in scatola"
+    },
+    "2676314": {
+      "name": "Salsiccia italiana cotta"
+    },
     "2678631": {
       "name": "Olive regina"
+    },
+    "2679700": {
+      "name": "Chicchi di sorgo bianco"
+    },
+    "569064": {
+      "name": "Succo di amarena"
     },
     "common:bacon-cheeseburger": {
       "name": "Cheeseburger alla pancetta"
@@ -437,44 +1391,276 @@
     }
   },
   "nl": {
+    "1133958": {
+      "name": "Donkere zoete kersen"
+    },
+    "1633846": {
+      "name": "Marinarasaus"
+    },
+    "1728651": {
+      "name": "Beukenzwam"
+    },
+    "1759691": {
+      "name": "Gele paprika"
+    },
+    "1889459": {
+      "name": "Tilapia"
+    },
+    "1891048": {
+      "name": "Witte sorghumbloem"
+    },
+    "1897135": {
+      "name": "Volkoren speltmeel",
+      "description": "Meel, spelt, volkoren"
+    },
+    "1899988": {
+      "name": "Pijnboompitten"
+    },
+    "1900839": {
+      "name": "Rauwe amandelen"
+    },
+    "1915143": {
+      "name": "Blauwe zwemkrab"
+    },
+    "1919968": {
+      "name": "Zoete erwten uit blik"
+    },
+    "1938429": {
+      "name": "Gekookte chorizo"
+    },
     "1943184": {
-      "name": "Gefilte Fish met Wortelen"
+      "name": "Atlantische kabeljauw"
+    },
+    "1960704": {
+      "name": "Zachte havermout-rozijnenkoek"
+    },
+    "1983090": {
+      "name": "Rode druiven zonder pit"
+    },
+    "2042179": {
+      "name": "Paranoten"
+    },
+    "2060308": {
+      "name": "Serranopeper"
+    },
+    "2066269": {
+      "name": "Druiventomaten"
+    },
+    "2069211": {
+      "name": "Kalkoenontbijtworst"
     },
     "2083070": {
-      "name": "Lichte room"
+      "name": "Zure room"
     },
     "2083628": {
-      "name": "Schelpdiersap"
+      "name": "Pruimensap"
+    },
+    "2122593": {
+      "name": "Zoete maïs"
+    },
+    "2129494": {
+      "name": "Zonnebloempitten"
+    },
+    "2135417": {
+      "name": "Leeuwenmanenzwam"
+    },
+    "2146840": {
+      "name": "Pak choi"
+    },
+    "2158186": {
+      "name": "Groene asperges"
+    },
+    "2159863": {
+      "name": "Groene Anjou-peer"
+    },
+    "2161852": {
+      "name": "Lichte olijfolie"
+    },
+    "2180044": {
+      "name": "Great Northern-bonen uit blik"
+    },
+    "2181695": {
+      "name": "Kippendijfilet zonder vel"
+    },
+    "2185701": {
+      "name": "Mager natuurlijk yoghurt"
+    },
+    "2192156": {
+      "name": "Walnoten"
+    },
+    "2253421": {
+      "name": "Rijpe banaan"
     },
     "2274736": {
-      "name": "Butternutpompoen, Butternut"
+      "name": "Taartpompoen"
+    },
+    "2291370": {
+      "name": "Koolraap"
+    },
+    "2369392": {
+      "name": "Watermeloen"
+    },
+    "2375018": {
+      "name": "Lente-ui"
+    },
+    "2384535": {
+      "name": "Chinese kool"
+    },
+    "2387087": {
+      "name": "Radicchio"
+    },
+    "2397511": {
+      "name": "Gerstemeel"
+    },
+    "2398274": {
+      "name": "Sperziebonen uit blik"
+    },
+    "2406586": {
+      "name": "Navelsinaasappel"
+    },
+    "2422848": {
+      "name": "Varkensgehakt"
     },
     "2423081": {
       "name": "Paprika Tri-Blend, Paprika"
     },
     "2423124": {
-      "description": "Kip, kippenpoot, vlees en vel, rauw"
+      "description": "Kip, kippenpoot, vlees en vel, rauw",
+      "name": "Kippenpoot met vel"
+    },
+    "2423541": {
+      "name": "Bramen"
+    },
+    "2430317": {
+      "name": "Kokosolie"
+    },
+    "2430401": {
+      "name": "Varkenskotelet, middenstuk"
+    },
+    "2433643": {
+      "name": "Tomatensap"
+    },
+    "2447532": {
+      "name": "Overrijpe banaan"
+    },
+    "2452675": {
+      "name": "Sjalot"
+    },
+    "2455279": {
+      "name": "Ontbijtworst van rundvlees"
+    },
+    "2460077": {
+      "name": "Tomatillo's"
+    },
+    "2466144": {
+      "name": "Rundergehakt 90% mager"
+    },
+    "2466495": {
+      "name": "Selderij"
+    },
+    "2467894": {
+      "name": "Droog geroosterde gezouten amandelen"
     },
     "2474515": {
-      "name": "Bakbanaantortilla's"
+      "name": "Rijpe bakbanaan"
     },
     "2475001": {
       "description": "Melk, vetarm, vloeibaar, 2% melkvet, met toegevoegde vitamine A en vitamine D"
     },
+    "2476441": {
+      "name": "Oesterzwam"
+    },
     "2477312": {
       "name": "Biologische boerenkool en collards"
+    },
+    "2484651": {
+      "name": "Rauwe garnalen"
+    },
+    "2487241": {
+      "name": "Champignons"
+    },
+    "2495161": {
+      "name": "Koningsoesterzwam"
     },
     "2518353": {
       "name": "Egg Beaters vloeibare eieren"
     },
+    "2567726": {
+      "name": "Rode ui"
+    },
+    "2576392": {
+      "name": "Gekookte diepvriesboerenkool"
+    },
     "2577482": {
-      "name": "Hatch-chili met chia en lijnzaad, Hatch-chili"
+      "name": "Gemalen lijnzaad"
+    },
+    "2593092": {
+      "name": "Koolvis"
+    },
+    "2594852": {
+      "name": "Rode zalm"
+    },
+    "2596270": {
+      "name": "Honeycrisp-appel"
+    },
+    "2603491": {
+      "name": "Gedroogde kikkererwten"
+    },
+    "2604043": {
+      "name": "Diepvriesworteltjes"
+    },
+    "2621263": {
+      "name": "Witte raap"
+    },
+    "2629570": {
+      "name": "Groene bakbanaan"
+    },
+    "2632582": {
+      "name": "Kleefrijstmeel"
     },
     "2633820": {
       "name": "Cantaloupe-meloen"
     },
+    "2637169": {
+      "name": "Goudgele aardappelen"
+    },
+    "2640507": {
+      "name": "Venkel"
+    },
+    "2640901": {
+      "name": "Ongezoete sojamelk"
+    },
+    "2642169": {
+      "name": "Zwarte pruim"
+    },
+    "2652057": {
+      "name": "Sperziebonen",
+      "description": "Bonen, sperziebonen, groen, rauw"
+    },
+    "2661756": {
+      "name": "Kipfilet met vel"
+    },
     "2665752": {
-      "description": "Bietengroen, rauw"
+      "description": "Bietengroen, rauw",
+      "name": "Bietenblad"
+    },
+    "2667706": {
+      "name": "Aardappelmeel"
+    },
+    "2671029": {
+      "name": "Knoflook"
+    },
+    "2672968": {
+      "name": "Pintobonen uit blik"
+    },
+    "2676314": {
+      "name": "Gekookte Italiaanse worst"
+    },
+    "2679700": {
+      "name": "Witte sorghum"
+    },
+    "569064": {
+      "name": "Zure kersensap"
     },
     "common:bagel-with-cream-cheese": {
       "description": "Bagelbeleg met roomkaas"
@@ -538,8 +1724,11 @@
     }
   },
   "pl": {
+    "1133958": {
+      "name": "Czereśnie ciemne"
+    },
     "1633846": {
-      "name": "Brokuły w pikantnym sosie serowym",
+      "name": "Sos marinara",
       "description": "Sos, makaron, spaghetti/marinara, gotowe do podania"
     },
     "1664271": {
@@ -549,20 +1738,53 @@
       "name": "Wiosenna mieszanka młodych sałat i zielonych warzyw"
     },
     "1728651": {
-      "description": "Grzyb, buczniak"
+      "description": "Grzyb, buczniak",
+      "name": "Buczniak"
     },
     "1759691": {
-      "name": "Papryka pepperoncini"
+      "name": "Papryka żółta"
     },
     "1882390": {
       "name": "Blue Print, sok tłoczony na zimno, rukola, jarmuż, jabłko, sałata rzymska, seler, ogórek, cytryna, imbir",
       "description": "Blue Print, sok tłoczony na zimno, rukola, jarmuż"
     },
+    "1889459": {
+      "name": "Tilapia"
+    },
+    "1891048": {
+      "name": "Mąka z białego sorgo"
+    },
+    "1897135": {
+      "name": "Mąka pełnoziarnista orkiszowa",
+      "description": "Mąka, orkiszowa, pełnoziarnista"
+    },
+    "1899988": {
+      "name": "Orzeszki piniowe"
+    },
+    "1900839": {
+      "name": "Migdały surowe"
+    },
     "1915143": {
-      "description": "Skorupiaki, krab pływak (blue swimming), kawałki mięsa, pasteryzowane, chłodzone"
+      "description": "Skorupiaki, krab pływak (blue swimming), kawałki mięsa, pasteryzowane, chłodzone",
+      "name": "Krab pływak"
+    },
+    "1919968": {
+      "name": "Groszek konserwowy"
+    },
+    "1938429": {
+      "name": "Chorizo wieprzowe smażone"
+    },
+    "1943184": {
+      "name": "Dorsz atlantycki"
+    },
+    "1960704": {
+      "name": "Miękkie ciastko owsiane z rodzynkami"
     },
     "1970280": {
       "description": "Grzyb, pieczarka brązowa"
+    },
+    "1983090": {
+      "name": "Czerwone winogrona bezpestkowe"
     },
     "2023830": {
       "description": "Mąka, semolina, drobna"
@@ -570,17 +1792,30 @@
     "2039105": {
       "name": "Oryginalne mleko sojowe"
     },
+    "2042179": {
+      "name": "Orzechy brazylijskie"
+    },
+    "2060308": {
+      "name": "Papryka serrano"
+    },
     "2060309": {
       "name": "Świeży żółty kabaczek"
     },
     "2066269": {
-      "description": "Pomidory winogronowe, surowe"
+      "description": "Pomidory winogronowe, surowe",
+      "name": "Pomidory winogronowe"
+    },
+    "2069211": {
+      "name": "Kiełbaski śniadaniowe z indyka"
     },
     "2071650": {
       "description": "Jabłka, Granny Smith, ze skórką, surowe"
     },
     "2083070": {
-      "name": "Lekki krem"
+      "name": "Śmietana kwaśna"
+    },
+    "2083628": {
+      "name": "Sok śliwkowy"
     },
     "2089873": {
       "name": "Ogórki O'Pete, przetworzone, pikantne"
@@ -588,42 +1823,80 @@
     "2105474": {
       "description": "Melony miodowe, surowe"
     },
+    "2122593": {
+      "name": "Kukurydza słodka"
+    },
     "2129494": {
-      "name": "Superfood masło migdałowe z nasionami chia, konopi i goji"
+      "name": "Nasiona słonecznika"
     },
     "2134133": {
       "name": "Dynia żołędziowa",
       "description": "Dynia zimowa, żołędziowa, surowa"
     },
+    "2135417": {
+      "name": "Soplówka jeżowata"
+    },
     "2146840": {
-      "name": "Sałata rzymska, szatkowana marchewka i czerwona kapusta"
+      "name": "Pak choi"
     },
     "2151413": {
       "name": "Indyk Oktoberfest Paszteciki, Indyk"
     },
     "2158186": {
-      "name": "Smażone szparagi"
+      "name": "Szparagi zielone"
+    },
+    "2159863": {
+      "name": "Gruszka Anjou zielona"
+    },
+    "2161852": {
+      "name": "Oliwa extra light"
     },
     "2178032": {
       "description": "Marchewka baby, surowa"
     },
+    "2180044": {
+      "name": "Fasola Great Northern z puszki"
+    },
+    "2181695": {
+      "name": "Udko z kurczaka bez kości i skóry"
+    },
     "2185701": {
-      "name": "Jogurt beztłuszczowy"
+      "name": "Jogurt naturalny beztłuszczowy"
+    },
+    "2192156": {
+      "name": "Orzechy włoskie"
+    },
+    "2253421": {
+      "name": "Dojrzały banan"
+    },
+    "2274736": {
+      "name": "Dynia deserowa"
+    },
+    "2291370": {
+      "name": "Brukiew",
+      "description": "Brukiew, obrana, surowa"
+    },
+    "2369392": {
+      "name": "Arbuz"
     },
     "2375018": {
-      "name": "Mieszanka papryki i cebuli"
+      "name": "Szczypiorek"
     },
     "2384535": {
-      "description": "Kapusta pekińska, liść, pozbawiona łodyg, surowa"
+      "description": "Kapusta pekińska, liść, pozbawiona łodyg, surowa",
+      "name": "Kapusta pekińska"
     },
     "2387087": {
-      "name": "Organiczna mieszanka wiosenna młodych sałat i zielonych warzyw"
+      "name": "Radicchio"
     },
     "2396166": {
       "name": "Ubity serek śmietankowy"
     },
+    "2397511": {
+      "name": "Mąka jęczmienna"
+    },
     "2398274": {
-      "name": "Marynowana fasola szparagowa Cool Beans"
+      "name": "Zielona fasolka z puszki"
     },
     "2406124": {
       "name": "Surówka południowa z kapusty i marchewki w kostkę"
@@ -631,33 +1904,70 @@
     "2406125": {
       "name": "Surówka południowa z kapusty, papryki i cebuli"
     },
+    "2406586": {
+      "name": "Pomarańcza navel"
+    },
+    "2422848": {
+      "name": "Mielona wieprzowina"
+    },
+    "2423124": {
+      "name": "Pałka z kurczaka ze skórą"
+    },
+    "2423541": {
+      "name": "Jeżyny"
+    },
     "2430317": {
-      "description": "Olej kokosowy"
+      "description": "Olej kokosowy",
+      "name": "Olej kokosowy"
     },
     "2430401": {
-      "name": "Rozdrobniona i doprawiona wieprzowina carnitas"
+      "name": "Kotlet wieprzowy, środkowy"
     },
     "2433643": {
-      "name": "Pomidory w kostkę bez dodatku soli w soku pomidorowym"
+      "name": "Sok pomidorowy"
     },
     "2447532": {
-      "name": "Lody bananowe na patyku, banan"
+      "name": "Przejrzały banan"
+    },
+    "2452675": {
+      "name": "Szalotka"
+    },
+    "2455279": {
+      "name": "Kiełbaski śniadaniowe wołowe"
     },
     "2460077": {
-      "description": "Miechunki, łuskane, surowe"
+      "description": "Miechunki, łuskane, surowe",
+      "name": "Miechunka"
+    },
+    "2466144": {
+      "name": "Wołowina mielona 90% chuda"
+    },
+    "2466495": {
+      "name": "Seler"
+    },
+    "2467894": {
+      "name": "Migdały prażone solone"
     },
     "2474515": {
-      "name": "Tortille z plantanów"
+      "name": "Dojrzały plantan"
+    },
+    "2476441": {
+      "name": "Boczniak ostrygowaty"
     },
     "2477312": {
       "name": "Organiczny jarmuż i kapusta liściasta",
       "description": "Jarmuż, surowy"
     },
+    "2484651": {
+      "name": "Surowe krewetki"
+    },
     "2487241": {
-      "description": "Grzyby, pieczarki białe"
+      "description": "Grzyby, pieczarki białe",
+      "name": "Pieczarki"
     },
     "2495161": {
-      "description": "Grzyb, boczniak królewski"
+      "description": "Grzyb, boczniak królewski",
+      "name": "Boczniak królewski"
     },
     "2505655": {
       "name": "Jarmuż"
@@ -665,26 +1975,88 @@
     "2518353": {
       "name": "Płynne jajka Egg Beaters"
     },
+    "2567726": {
+      "name": "Cebula czerwona"
+    },
     "2576392": {
-      "description": "Jarmuż mrożony, gotowany, odsączony, bez soli"
+      "description": "Jarmuż mrożony, gotowany, odsączony, bez soli",
+      "name": "Jarmuż mrożony, gotowany"
+    },
+    "2577482": {
+      "name": "Mielone siemię lniane"
+    },
+    "2593092": {
+      "name": "Mintaj"
+    },
+    "2594852": {
+      "name": "Łosoś czerwony"
     },
     "2596170": {
       "description": "Hummus, sklepowy"
     },
+    "2596270": {
+      "name": "Jabłko Honeycrisp"
+    },
+    "2603491": {
+      "name": "Suszona ciecierzyca"
+    },
+    "2604043": {
+      "name": "Mrożona marchew"
+    },
     "2621263": {
-      "name": "Liście rzepy"
+      "name": "Rzepa"
+    },
+    "2629570": {
+      "name": "Zielony plantan"
+    },
+    "2632582": {
+      "name": "Mąka z ryżu kleistego"
+    },
+    "2637169": {
+      "name": "Ziemniaki złociste"
     },
     "2640507": {
-      "name": "Zupa z pomidorów i kopru włoskiego"
+      "name": "Koper włoski"
+    },
+    "2640901": {
+      "name": "Mleko sojowe niesłodzone"
+    },
+    "2642169": {
+      "name": "Śliwka czarna"
     },
     "2642990": {
       "name": "Mieszanka ćwiartowanego kabaczka"
     },
+    "2652057": {
+      "name": "Fasolka szparagowa zielona",
+      "description": "Fasola, szparagowa, zielona, surowa"
+    },
+    "2661756": {
+      "name": "Pierś z kurczaka ze skórą"
+    },
+    "2665752": {
+      "name": "Liście buraka"
+    },
+    "2667706": {
+      "name": "Mąka ziemniaczana"
+    },
+    "2671029": {
+      "name": "Czosnek"
+    },
     "2672968": {
-      "name": "Smażona czarna fasola"
+      "name": "Fasola pinto z puszki"
+    },
+    "2676314": {
+      "name": "Kiełbasa włoska smażona"
     },
     "2679290": {
       "name": "Szybki owies"
+    },
+    "2679700": {
+      "name": "Ziarno białego sorgo"
+    },
+    "569064": {
+      "name": "Sok z wiśni kwaśnej"
     },
     "common:biscuits-and-gravy": {
       "name": "Biscuits and gravy"
@@ -804,11 +2176,129 @@
     }
   },
   "pt": {
+    "1133958": {
+      "name": "Cerejas doces escuras"
+    },
+    "1633846": {
+      "name": "Molho marinara"
+    },
     "1703909": {
       "name": "Mistura primavera de alfaces e verduras"
     },
+    "1728651": {
+      "name": "Cogumelo shimeji"
+    },
+    "1759691": {
+      "name": "Pimentão amarelo"
+    },
+    "1889459": {
+      "name": "Tilápia"
+    },
+    "1891048": {
+      "name": "Farinha de sorgo branco"
+    },
+    "1897135": {
+      "name": "Farinha integral de espelta",
+      "description": "Farinha, espelta, integral"
+    },
+    "1899988": {
+      "name": "Pinhões"
+    },
+    "1900839": {
+      "name": "Amêndoas cruas"
+    },
+    "1915143": {
+      "name": "Siri-azul"
+    },
+    "1919968": {
+      "name": "Ervilhas doces em lata"
+    },
+    "1938429": {
+      "name": "Chouriço de porco cozido"
+    },
+    "1943184": {
+      "name": "Bacalhau do Atlântico"
+    },
+    "1960704": {
+      "name": "Biscoito de aveia e passas macio"
+    },
+    "1983090": {
+      "name": "Uvas vermelhas sem sementes"
+    },
+    "2042179": {
+      "name": "Castanha-do-pará"
+    },
+    "2060308": {
+      "name": "Pimenta serrano"
+    },
+    "2066269": {
+      "name": "Tomate uva"
+    },
+    "2069211": {
+      "name": "Linguiça de peru para café da manhã"
+    },
+    "2083070": {
+      "name": "Creme azedo"
+    },
+    "2083628": {
+      "name": "Suco de ameixa"
+    },
+    "2122593": {
+      "name": "Milho verde"
+    },
+    "2129494": {
+      "name": "Sementes de girassol"
+    },
+    "2135417": {
+      "name": "Cogumelo juba-de-leão"
+    },
+    "2146840": {
+      "name": "Bok choy"
+    },
     "2151413": {
       "name": "Hambúrgueres de peru estilo Oktoberfest, Peru"
+    },
+    "2158186": {
+      "name": "Aspargos verdes"
+    },
+    "2159863": {
+      "name": "Pera Anjou verde"
+    },
+    "2161852": {
+      "name": "Azeite extra leve"
+    },
+    "2180044": {
+      "name": "Feijão Great Northern em lata"
+    },
+    "2181695": {
+      "name": "Sobrecoxa de frango sem osso e pele"
+    },
+    "2185701": {
+      "name": "Iogurte natural desnatado"
+    },
+    "2192156": {
+      "name": "Nozes"
+    },
+    "2253421": {
+      "name": "Banana madura"
+    },
+    "2274736": {
+      "name": "Abóbora de torta"
+    },
+    "2291370": {
+      "name": "Rutabaga"
+    },
+    "2369392": {
+      "name": "Melancia"
+    },
+    "2375018": {
+      "name": "Cebolinha"
+    },
+    "2384535": {
+      "name": "Repolho chinês (napa)"
+    },
+    "2387087": {
+      "name": "Radicchio"
     },
     "2396166": {
       "name": "Cream cheese batido, creme"
@@ -816,27 +2306,155 @@
     "2396424": {
       "name": "Bisão moído"
     },
+    "2397511": {
+      "name": "Farinha de cevada"
+    },
+    "2398274": {
+      "name": "Vagem verde em lata"
+    },
     "2406586": {
-      "description": "Laranjas, cruas, variedade navel"
+      "description": "Laranjas, cruas, variedade navel",
+      "name": "Laranja navel"
+    },
+    "2422848": {
+      "name": "Carne de porco moída"
+    },
+    "2423124": {
+      "name": "Coxinha de frango com pele"
+    },
+    "2423541": {
+      "name": "Amoras"
+    },
+    "2430317": {
+      "name": "Óleo de coco"
+    },
+    "2430401": {
+      "name": "Costeleta de porco, corte central"
+    },
+    "2433643": {
+      "name": "Suco de tomate"
+    },
+    "2447532": {
+      "name": "Banana muito madura"
+    },
+    "2452675": {
+      "name": "Chalota"
+    },
+    "2455279": {
+      "name": "Linguiça de café da manhã bovina"
+    },
+    "2460077": {
+      "name": "Tomatilho"
+    },
+    "2466144": {
+      "name": "Carne moída 90% magra"
+    },
+    "2466495": {
+      "name": "Aipo"
+    },
+    "2467894": {
+      "name": "Amêndoas torradas a seco com sal"
     },
     "2474515": {
-      "name": "Tortilhas de banana-da-terra",
+      "name": "Banana-da-terra madura",
       "description": "Banana-da-terra, madura, crua"
+    },
+    "2476441": {
+      "name": "Cogumelo ostra"
+    },
+    "2484651": {
+      "name": "Camarão cru"
+    },
+    "2487241": {
+      "name": "Cogumelos brancos"
+    },
+    "2495161": {
+      "name": "Cogumelo ostra-rei"
     },
     "2518353": {
       "name": "Ovos líquidos Egg Beaters"
     },
+    "2567726": {
+      "name": "Cebola roxa"
+    },
+    "2576392": {
+      "name": "Couve congelada cozida"
+    },
+    "2577482": {
+      "name": "Linhaça moída"
+    },
+    "2593092": {
+      "name": "Escamudo"
+    },
+    "2594852": {
+      "name": "Salmão sockeye"
+    },
+    "2596270": {
+      "name": "Maçã Honeycrisp"
+    },
+    "2603491": {
+      "name": "Grão-de-bico seco"
+    },
+    "2604043": {
+      "name": "Cenouras congeladas"
+    },
+    "2621263": {
+      "name": "Nabo"
+    },
+    "2629570": {
+      "name": "Banana-da-terra verde"
+    },
+    "2632582": {
+      "name": "Farinha de arroz glutinoso"
+    },
     "2633820": {
       "name": "Melão cantalupo"
     },
+    "2637169": {
+      "name": "Batata dourada"
+    },
+    "2640507": {
+      "name": "Erva-doce"
+    },
+    "2640901": {
+      "name": "Leite de soja sem açúcar"
+    },
+    "2642169": {
+      "name": "Ameixa preta"
+    },
     "2652057": {
-      "name": "Chili de feijão preto"
+      "name": "Vagem",
+      "description": "Feijão, vagem, verde, crua"
+    },
+    "2661756": {
+      "name": "Peito de frango com pele"
     },
     "2665288": {
       "name": "Farinha de painço"
     },
+    "2665752": {
+      "name": "Folhas de beterraba"
+    },
+    "2667706": {
+      "name": "Farinha de batata"
+    },
+    "2671029": {
+      "name": "Alho"
+    },
+    "2672968": {
+      "name": "Feijão pinto em lata"
+    },
+    "2676314": {
+      "name": "Linguiça italiana cozida"
+    },
     "2678631": {
       "name": "Azeitonas rainha"
+    },
+    "2679700": {
+      "name": "Grão de sorgo branco"
+    },
+    "569064": {
+      "name": "Suco de cereja azeda"
     },
     "common:bun-cha": {
       "name": "Bun Cha"
@@ -906,11 +2524,20 @@
     }
   },
   "ru": {
+    "1133958": {
+      "name": "Черешня тёмная"
+    },
     "1460133": {
       "name": "Филе люциана"
     },
+    "1633846": {
+      "name": "Соус маринара"
+    },
+    "1728651": {
+      "name": "Гриб шимеджи"
+    },
     "1759691": {
-      "name": "Перец пепперончини"
+      "name": "Жёлтый болгарский перец"
     },
     "1859625": {
       "name": "Рис арборио"
@@ -924,11 +2551,39 @@
     "1889459": {
       "name": "Тилапия"
     },
+    "1891048": {
+      "name": "Белая сорговая мука"
+    },
     "1897135": {
-      "name": "Органическая тыквенная мука"
+      "name": "Цельнозерновая полбяная мука",
+      "description": "Мука, полбяная, цельнозерновая"
+    },
+    "1899988": {
+      "name": "Кедровые орехи"
+    },
+    "1900839": {
+      "name": "Миндаль сырой"
     },
     "1909135": {
       "description": "Молоко обезжиренное, жидкое, с добавлением витамина А и витамина D (обезжиренное)"
+    },
+    "1915143": {
+      "name": "Синий плавающий краб"
+    },
+    "1919968": {
+      "name": "Горох сладкий консервированный"
+    },
+    "1938429": {
+      "name": "Чоризо свиное жареное"
+    },
+    "1943184": {
+      "name": "Треска атлантическая"
+    },
+    "1960704": {
+      "name": "Мягкое овсяное печенье с изюмом"
+    },
+    "1983090": {
+      "name": "Виноград красный бессемянный"
     },
     "2023830": {
       "name": "Мука для хлеба"
@@ -936,17 +2591,32 @@
     "2039105": {
       "name": "Соевое молоко оригинальное"
     },
+    "2042179": {
+      "name": "Бразильский орех"
+    },
     "2054492": {
       "name": "Хлеб из пекарни"
     },
+    "2060308": {
+      "name": "Перец серрано"
+    },
     "2060309": {
       "name": "Желтый кабачок"
+    },
+    "2066269": {
+      "name": "Виноградные томаты"
+    },
+    "2069211": {
+      "name": "Колбаски на завтрак из индейки"
     },
     "2071280": {
       "name": "Мука бхакри"
     },
     "2083070": {
-      "name": "Лёгкие сливки, лёгкие сливки"
+      "name": "Сметана"
+    },
+    "2083628": {
+      "name": "Сок чернослива"
     },
     "2094460": {
       "description": "Кальмар, замороженный, только трубочки"
@@ -957,42 +2627,77 @@
     "2105474": {
       "description": "Дыни медовые, сырые"
     },
+    "2122593": {
+      "name": "Кукуруза сладкая"
+    },
     "2129494": {
-      "name": "Миндальное масло с семенами чиа, конопли и годжи"
+      "name": "Семечки подсолнечника"
     },
     "2134133": {
       "name": "Желудевая тыква"
     },
+    "2135417": {
+      "name": "Ежовик гребенчатый"
+    },
     "2146840": {
-      "name": "Салат ромэн с тертой морковью и красной капустой"
+      "name": "Пак-чой"
     },
     "2152206": {
       "name": "Груша Бартлетт"
     },
+    "2158186": {
+      "name": "Спаржа зелёная"
+    },
     "2159863": {
-      "name": "Грушевый премиум-нектар"
+      "name": "Груша Анжу зелёная"
+    },
+    "2161852": {
+      "name": "Оливковое масло extra light"
+    },
+    "2180044": {
+      "name": "Фасоль Great Northern консервированная"
+    },
+    "2181695": {
+      "name": "Куриное бедро без кости и кожи"
     },
     "2185701": {
-      "name": "Обезжиренный йогурт"
+      "name": "Обезжиренный натуральный йогурт"
+    },
+    "2192156": {
+      "name": "Грецкие орехи"
+    },
+    "2253421": {
+      "name": "Спелый банан"
     },
     "2274736": {
-      "name": "Тыква баттернат"
+      "name": "Тыква для пирога"
     },
     "2291370": {
-      "description": "Брюква, очищенная, сырая"
+      "description": "Брюква, очищенная, сырая",
+      "name": "Брюква"
+    },
+    "2369392": {
+      "name": "Арбуз"
     },
     "2375018": {
-      "description": "Зеленый лук, луковица и зелень, корень удален, сырой"
+      "description": "Зеленый лук, луковица и зелень, корень удален, сырой",
+      "name": "Зелёный лук"
+    },
+    "2384535": {
+      "name": "Пекинская капуста"
     },
     "2387087": {
-      "name": "Органическая весенняя смесь"
+      "name": "Радиккио"
     },
     "2396424": {
       "name": "Фарш из бизона",
       "description": "Бизон, молотый, сырой"
     },
+    "2397511": {
+      "name": "Ячменная мука"
+    },
     "2398274": {
-      "name": "Маринованная зеленая фасоль"
+      "name": "Стручковая фасоль зелёная консервированная"
     },
     "2404942": {
       "name": "Мука камут цельнозерновая"
@@ -1003,29 +2708,74 @@
     "2406125": {
       "name": "Южный салат из капусты, перца и лука, нарезанных кубиками"
     },
+    "2406586": {
+      "name": "Апельсин навел"
+    },
+    "2422848": {
+      "name": "Свиной фарш"
+    },
     "2423081": {
       "name": "Смесь перцев"
+    },
+    "2423124": {
+      "name": "Куриная голень с кожей"
     },
     "2423382": {
       "name": "Пюре из авокадо"
     },
+    "2423541": {
+      "name": "Ежевика"
+    },
+    "2430317": {
+      "name": "Кокосовое масло"
+    },
     "2430401": {
-      "name": "Свинина карнитас"
+      "name": "Свиная отбивная, центральная часть"
+    },
+    "2433643": {
+      "name": "Томатный сок"
     },
     "2445907": {
       "name": "Батат мини"
     },
+    "2447532": {
+      "name": "Перезрелый банан"
+    },
+    "2452675": {
+      "name": "Шалот"
+    },
+    "2455279": {
+      "name": "Колбаски на завтрак из говядины"
+    },
+    "2460077": {
+      "name": "Томатильо"
+    },
+    "2466144": {
+      "name": "Говяжий фарш 90% нежирный"
+    },
     "2466495": {
-      "name": "Сок сельдерея холодного отжима"
+      "name": "Сельдерей"
+    },
+    "2467894": {
+      "name": "Миндаль жареный соленый"
     },
     "2474515": {
-      "name": "Лепешки из платана"
+      "name": "Спелый плантан"
+    },
+    "2476441": {
+      "name": "Вёшенка"
     },
     "2477312": {
       "name": "Органические кале и листовая капуста"
     },
+    "2484651": {
+      "name": "Креветки сырые"
+    },
     "2487241": {
-      "name": "Грибы маринованные острые"
+      "name": "Шампиньоны"
+    },
+    "2495161": {
+      "name": "Вёшенка королевская"
     },
     "2505655": {
       "name": "Капуста кале"
@@ -1042,42 +2792,101 @@
     "2549919": {
       "name": "Кусочки ананаса в ананасовом соке"
     },
+    "2567726": {
+      "name": "Красный лук"
+    },
+    "2576392": {
+      "name": "Капуста кале замороженная, отварная"
+    },
+    "2577482": {
+      "name": "Молотое льняное семя"
+    },
+    "2593092": {
+      "name": "Минтай"
+    },
     "2594852": {
-      "name": "Копченый лосось нова"
+      "name": "Лосось нерка"
+    },
+    "2596270": {
+      "name": "Яблоко Honeycrisp"
     },
     "2603491": {
-      "name": "Орзо из нута"
+      "name": "Нут сухой"
+    },
+    "2604043": {
+      "name": "Морковь замороженная"
     },
     "2608614": {
       "name": "Фузилли из эйнкорна"
     },
+    "2621263": {
+      "name": "Репа"
+    },
     "2629570": {
-      "description": "Платаны, недозрелые, сырые"
+      "description": "Платаны, недозрелые, сырые",
+      "name": "Зелёный плантан"
     },
     "2631071": {
       "name": "Гребешки джамбо",
       "description": "Гребешки морские, патагонские, замороженные, выловленные в дикой природе"
     },
+    "2632582": {
+      "name": "Клейкая рисовая мука"
+    },
     "2633820": {
       "name": "Дыня канталупа"
     },
     "2637169": {
-      "name": "Картофель О'Брайен с перцем и луком"
+      "name": "Картофель золотистый"
+    },
+    "2640507": {
+      "name": "Фенхель"
+    },
+    "2640901": {
+      "name": "Соевое молоко несладкое"
+    },
+    "2642169": {
+      "name": "Слива чёрная"
     },
     "2642990": {
       "name": "Смесь из кабачков, нарезанных четвертями"
     },
+    "2652057": {
+      "name": "Стручковая фасоль",
+      "description": "Фасоль, стручковая, зелёная, сырая"
+    },
+    "2661756": {
+      "name": "Куриная грудка с кожей"
+    },
     "2664361": {
       "name": "Овсяное молоко Barista"
     },
+    "2665752": {
+      "name": "Листья свёклы"
+    },
+    "2667706": {
+      "name": "Картофельная мука"
+    },
+    "2671029": {
+      "name": "Чеснок"
+    },
     "2672968": {
-      "name": "Жареная черная фасоль"
+      "name": "Фасоль пинто консервированная"
+    },
+    "2676314": {
+      "name": "Итальянская колбаса жареная"
     },
     "2678631": {
       "name": "Оливки королевские"
     },
+    "2679700": {
+      "name": "Зерно белого сорго"
+    },
     "475535": {
       "description": "Киви, зеленый, очищенный, сырой"
+    },
+    "569064": {
+      "name": "Сок терпкой вишни"
     },
     "578159": {
       "name": "Натуральный фарш из баранины"
@@ -1216,29 +3025,133 @@
     }
   },
   "tr": {
+    "1133958": {
+      "name": "Koyu renkli tatlı kiraz"
+    },
     "1633846": {
-      "name": "Soslu brokoli ve baharatlı peynir sosu"
+      "name": "Marinara makarna sosu"
+    },
+    "1728651": {
+      "name": "Kayın mantarı"
+    },
+    "1759691": {
+      "name": "Sarı dolmalık biber"
+    },
+    "1889459": {
+      "name": "Tilapya"
+    },
+    "1891048": {
+      "name": "Beyaz sorgum unu"
+    },
+    "1897135": {
+      "name": "Tam tahıllı spelt unu",
+      "description": "Un, spelt, tam tahıllı"
+    },
+    "1899988": {
+      "name": "Çam fıstığı"
+    },
+    "1900839": {
+      "name": "Çiğ badem"
+    },
+    "1915143": {
+      "name": "Mavi yüzücü yengeç"
+    },
+    "1919968": {
+      "name": "Konserve bezelye"
+    },
+    "1938429": {
+      "name": "Pişmiş domuz chorizo"
+    },
+    "1943184": {
+      "name": "Atlantik morinası"
+    },
+    "1960704": {
+      "name": "Yumuşak yulaflı kuru üzümlü kurabiye"
+    },
+    "1983090": {
+      "name": "Çekirdeksiz kırmızı üzüm"
+    },
+    "2042179": {
+      "name": "Brezilya fıstığı"
+    },
+    "2060308": {
+      "name": "Serrano biberi"
+    },
+    "2066269": {
+      "name": "Üzüm domates"
+    },
+    "2069211": {
+      "name": "Hindi kahvaltılık sosis"
     },
     "2083070": {
-      "name": "Açık krem"
+      "name": "Ekşi krema"
+    },
+    "2083628": {
+      "name": "Erik suyu"
     },
     "2105474": {
       "description": "Bal kavunu, çiğ"
     },
+    "2122593": {
+      "name": "Tatlı mısır"
+    },
+    "2129494": {
+      "name": "Ayçekirdeği"
+    },
+    "2135417": {
+      "name": "Aslan yeleli mantar"
+    },
+    "2146840": {
+      "name": "Pak choy"
+    },
     "2151413": {
       "name": "Hindi Oktoberfest köftesi, Hindi"
+    },
+    "2158186": {
+      "name": "Yeşil kuşkonmaz"
+    },
+    "2159863": {
+      "name": "Yeşil Anjou armudu"
+    },
+    "2161852": {
+      "name": "Ekstra hafif zeytinyağı"
     },
     "2178032": {
       "description": "Bebek havuç, çiğ"
     },
+    "2180044": {
+      "name": "Konserve Great Northern fasulyesi"
+    },
+    "2181695": {
+      "name": "Kemiksiz derisiz tavuk budu"
+    },
     "2185701": {
-      "name": "Yağsız yoğurt"
+      "name": "Yağsız sade yoğurt"
+    },
+    "2192156": {
+      "name": "Ceviz"
+    },
+    "2253421": {
+      "name": "Olgun muz"
+    },
+    "2274736": {
+      "name": "Turta kabağı"
+    },
+    "2291370": {
+      "name": "İsveç şalgamı",
+      "description": "İsveç şalgamı, soyulmuş, çiğ"
+    },
+    "2369392": {
+      "name": "Karpuz"
     },
     "2375018": {
-      "name": "Biber ve soğan karışımı"
+      "name": "Yeşil soğan"
+    },
+    "2384535": {
+      "name": "Çin lahanası"
     },
     "2387087": {
-      "name": "Organik bahar karışımı (bebek marul ve yeşillik)"
+      "name": "Radikyo"
     },
     "2396166": {
       "name": "Çırpılmış krem peynir, krema"
@@ -1247,8 +3160,71 @@
       "name": "Kıyma bizon",
       "description": "Bizon, kıyma, çiğ"
     },
+    "2397511": {
+      "name": "Arpa unu"
+    },
+    "2398274": {
+      "name": "Konserve taze fasulye"
+    },
+    "2406586": {
+      "name": "Navel portakal"
+    },
+    "2422848": {
+      "name": "Domuz kıyması"
+    },
+    "2423124": {
+      "name": "Derili tavuk baget"
+    },
+    "2423541": {
+      "name": "Böğürtlen"
+    },
+    "2430317": {
+      "name": "Hindistan cevizi yağı"
+    },
+    "2430401": {
+      "name": "Domuz pirzola, orta kesim"
+    },
+    "2433643": {
+      "name": "Domates suyu"
+    },
+    "2447532": {
+      "name": "Çok olgun muz"
+    },
+    "2452675": {
+      "name": "Arpacık"
+    },
+    "2455279": {
+      "name": "Sığır kahvaltılık sosis"
+    },
+    "2460077": {
+      "name": "Tomatillo"
+    },
+    "2466144": {
+      "name": "Yağsız kıyma %90"
+    },
+    "2466495": {
+      "name": "Kereviz"
+    },
+    "2467894": {
+      "name": "Tuzlu kavrulmuş badem"
+    },
+    "2474515": {
+      "name": "Olgun plantain"
+    },
+    "2476441": {
+      "name": "İstiridye mantarı"
+    },
     "2477312": {
       "description": "Karalahana, çiğ"
+    },
+    "2484651": {
+      "name": "Çiğ karides"
+    },
+    "2487241": {
+      "name": "Beyaz mantar"
+    },
+    "2495161": {
+      "name": "Kral istiridye mantarı"
     },
     "2505655": {
       "name": "Kıvırcık lahana"
@@ -1259,14 +3235,87 @@
     "2549919": {
       "name": "Ananas suyunda ananas parçaları"
     },
+    "2567726": {
+      "name": "Kırmızı soğan"
+    },
+    "2576392": {
+      "name": "Dondurulmuş pişmiş kıvırcık lahana"
+    },
+    "2577482": {
+      "name": "Öğütülmüş keten tohumu"
+    },
+    "2593092": {
+      "name": "Pollock balığı"
+    },
+    "2594852": {
+      "name": "Sockeye somon"
+    },
+    "2596270": {
+      "name": "Honeycrisp elma"
+    },
+    "2603491": {
+      "name": "Kuru nohut"
+    },
+    "2604043": {
+      "name": "Dondurulmuş havuç"
+    },
+    "2621263": {
+      "name": "Şalgam"
+    },
+    "2629570": {
+      "name": "Yeşil plantain"
+    },
     "2631071": {
       "description": "Deniz tarağı, körfez, Patagonya, dondurulmuş, vahşi yakalanmış"
+    },
+    "2632582": {
+      "name": "Yapışkan pirinç unu"
     },
     "2633820": {
       "name": "Kavun"
     },
+    "2637169": {
+      "name": "Altın patates"
+    },
+    "2640507": {
+      "name": "Rezene"
+    },
+    "2640901": {
+      "name": "Şekersiz soya sütü"
+    },
+    "2642169": {
+      "name": "Siyah erik"
+    },
     "2642990": {
       "name": "Dörtlere bölünmüş kabak karışımı"
+    },
+    "2652057": {
+      "name": "Taze fasulye",
+      "description": "Fasulye, taze, yeşil, çiğ"
+    },
+    "2661756": {
+      "name": "Derili tavuk göğsü"
+    },
+    "2665752": {
+      "name": "Pancar yaprağı"
+    },
+    "2667706": {
+      "name": "Patates unu"
+    },
+    "2671029": {
+      "name": "Sarımsak"
+    },
+    "2672968": {
+      "name": "Konserve pinto fasulyesi"
+    },
+    "2676314": {
+      "name": "Pişmiş İtalyan sosisi"
+    },
+    "2679700": {
+      "name": "Beyaz sorgum tanesi"
+    },
+    "569064": {
+      "name": "Ekşi kiraz suyu"
     },
     "common:banh-mi": {
       "name": "Banh Mi"

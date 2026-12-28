@@ -98,7 +98,7 @@ describe('musclogProduct', () => {
 
     it('prefers the nested other_nutrients block over the flat micro fields', () => {
       const nutrition = getMusclogNutritionPer100g({
-        other_nutrients: { sugar: 11, saturated_fat: 2, sodium: 0.4 },
+        other_nutrients: { sugar: 11, saturated_fat: 2, sodium: '400' },
         sugar: 99,
         saturatedFat: 99,
         sodium: 99,
@@ -108,11 +108,24 @@ describe('musclogProduct', () => {
     });
 
     it('falls back to the flat micro fields when other_nutrients is absent', () => {
-      expect(getMusclogNutritionPer100g({ sugar: 5, saturatedFat: 1, sodium: 0.2 })).toMatchObject({
+      expect(getMusclogNutritionPer100g({ sugar: 5, saturatedFat: 1, sodium: 200 })).toMatchObject({
         sugar: 5,
         saturatedFat: 1,
         sodium: 0.2,
       });
+    });
+
+    it('reads the API sodium in milligrams per 100 g and stores grams', () => {
+      expect(
+        getMusclogNutritionPer100g({ other_nutrients: { sodium: '353.7' } }).sodium
+      ).toBeCloseTo(0.3537, 9);
+      expect(getMusclogNutritionPer100g({ sodium: '353.7' }).sodium).toBeCloseTo(0.3537, 9);
+    });
+
+    it('keeps sugar and saturated fat as grams', () => {
+      expect(
+        getMusclogNutritionPer100g({ other_nutrients: { sugar: '4.2', saturated_fat: '1.5' } })
+      ).toMatchObject({ sugar: 4.2, saturatedFat: 1.5 });
     });
 
     it('coerces missing macros to 0 and leaves missing micronutrients out', () => {
@@ -150,5 +163,17 @@ describe('musclogProduct', () => {
         fiber: 0,
       });
     });
+  });
+});
+
+describe('getMusclogNutritionPer100g upper limits', () => {
+  it('omits sugar, saturated fat and sodium above their largest possible amounts', () => {
+    const nutrition = getMusclogNutritionPer100g({
+      other_nutrients: { sugar: '150', saturated_fat: '120', sodium: '50000' },
+    });
+
+    expect(nutrition).not.toHaveProperty('sugar');
+    expect(nutrition).not.toHaveProperty('saturatedFat');
+    expect(nutrition).not.toHaveProperty('sodium');
   });
 });

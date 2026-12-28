@@ -6,9 +6,8 @@ import {
   cnfNutritionFromValues,
 } from '@/utils/cnf/cnfNutrients';
 import type { CnfNutrition } from '@/utils/cnf/cnfTypes';
-import { nutritionRules } from '@/utils/rules/nutrition';
 
-import { cnfFoodNames } from './cnfFoodNames';
+import { cnfFoodNames, foodTableLanguage } from './cnfFoodNames';
 import {
   bestFoodTableMatch,
   buildFoodTableIndex,
@@ -35,10 +34,8 @@ type OpenTable = {
   foodFor: (code: number) => FoodTableFood;
 };
 
-function withTotalFolate({ folate, folicAcid, ...micros }: MicrosData): MicrosData {
-  return folate === undefined && folicAcid === undefined
-    ? micros
-    : { ...micros, folate: (folate ?? 0) + (folicAcid ?? 0) };
+function withTotalFolate({ folicAcid, ...micros }: MicrosData): MicrosData {
+  return folicAcid === undefined ? micros : { ...micros, folate: micros.folate ?? folicAcid };
 }
 
 function toFood(code: number, nutrition: CnfNutrition): FoodTableFood {
@@ -80,18 +77,12 @@ function openFoodTable(): OpenTable {
   };
 }
 
-function appLanguage(): FoodTableLanguage {
-  const [language] = (i18n.resolvedLanguage ?? i18n.language ?? '').split('-');
-
-  return language in nutritionRules.foodTable.words ? (language as FoodTableLanguage) : 'en';
-}
-
 let opened: OpenTable | undefined;
 
 export function findFoodInTable(
   name: string,
   englishName?: string,
-  language: FoodTableLanguage = appLanguage()
+  language: FoodTableLanguage = foodTableLanguage(i18n.resolvedLanguage ?? i18n.language)
 ): FoodTableFood | null {
   opened ??= openFoodTable();
   const { indexFor, foodFor } = opened;

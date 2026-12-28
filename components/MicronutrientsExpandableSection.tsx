@@ -1,6 +1,7 @@
 import { MICRONUTRIENT_FORM_KEYS } from '@/constants/micronutrientFormKeys';
 import type { MicrosData } from '@/database/models/Food';
 import { parseLocalizedDecimalString } from '@/utils/localizedDecimalInput';
+import { microToGrams } from '@/utils/nutrientUnits';
 
 export type MicronutrientFormKey = (typeof MICRONUTRIENT_FORM_KEYS)[number];
 
@@ -25,7 +26,7 @@ export function parseMicronutrientFormStringsToPartial(
 
     const n = parseLocalizedDecimalString(trimmed, decimalSeparator);
     if (Number.isFinite(n)) {
-      out[key] = n;
+      out[key] = microToGrams(key, n);
     }
   }
 

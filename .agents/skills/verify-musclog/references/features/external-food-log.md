@@ -49,12 +49,13 @@ A hand-off that needs no AI provider inside Musclog. Musclog gives the person in
 - `whole-day`: the file holds two or more meals (up to 10). `FoodDayReviewModal` ("Review your day") shows one date, one row of day totals (energy, protein, carbs, fat; hidden in intuitive eating mode) and a row per meal: meal type and time, name, food count, energy, and "Already in your diary" when that meal type has food on that date (no number in intuitive eating mode).
 - `draft-meal`: tapping a row, or its menu then Edit, opens `EditMealModal`: the same review without a date, with a **Done** button. Nothing is logged or remembered there.
 - `remove-meal`: the row menu removes a meal, with an Undo snackbar. The option is missing for the last meal.
+- `nutrients`: the instructions ask for saturated fat, sugar, sodium and 12 vitamins and minerals per food, as optional totals for the amount eaten (`sodiumMg`, `ironMg`, `vitaminB12Mcg`, …). They are saved per 100 g on the food and the diary entry. A matched foundation food keeps its own values.
 - `old-files`: a file in the first format (one flat list of foods) still opens as one meal.
 
 ## User navigation
 
 - Food diary or Home → add food → "Track with ChatGPT or Claude" → copy the instructions → paste them into the AI app.
-- Back in Musclog, "Paste JSON" opens a three-line field already filled from the clipboard (empty when the clipboard is empty or cannot be read); "Paste from clipboard" reads it again. Paste the JSON or the link, or import the `musclog-food-log.json` file. An `https://musclog.app/open#food=…` link also opens the review directly.
+- Back in Musclog, "Paste JSON" reads the clipboard and, when it holds a food log or its link, opens the review at once. Otherwise it opens a three-line field: filled with the clipboard text and the reason it was refused, or empty when the clipboard is empty or cannot be read. Musclog's own copied instructions fill the field without being read. "Paste from clipboard" reads it again; "Import" reads the field. The `musclog-food-log.json` file can be imported too. An `https://musclog.app/open#food=…` link also opens the review directly.
 - Leaving: back from the review returns to the paste step with nothing saved. A day list asks before it discards.
 
 ## User journeys
@@ -94,7 +95,9 @@ A hand-off that needs no AI provider inside Musclog. Musclog gives the person in
 - Intended: the file's carbs are net of fiber and the diary stores the total, which the review shows.
 - Intended: a food whose foundation id does not resolve and that brought no numbers is never logged at 0 kcal; it is reported instead.
 - Intended: one link covers one day.
-- Intended: imported foods are never sent to the person's AI provider for nutrients, unlike foods the app's own AI estimated.
+- Intended: a link that would be too long leaves the nutrients out; pasting only the code block, or a whole message holding both, brings them in. Tapping the shortened link logs without them.
+- Intended: imported foods are never sent to the person's AI provider for nutrients, unlike foods the app's own AI estimated; the file brings its own.
+- Vitamins and minerals all given as 0 are treated as unknown. Saturated fat, sugar and sodium are still kept.
 
 ## Verification status
 

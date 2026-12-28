@@ -6,7 +6,7 @@
   },
   {
     "externalId": "2122593",
-    "name": "Maïs",
+    "name": "Zoete maïs",
     "description": "Maïs, zoete, gele en witte korrels, vers, rauw"
   },
   {
@@ -19,11 +19,7 @@
     "name": "Tomaten",
     "description": "Tomaten, ingeblikt, rood, rijp, in blokjes gesneden"
   },
-  {
-    "externalId": "2447532",
-    "name": "Bananenijsjes, banaan",
-    "description": "Bananen, overrijp, rauw"
-  },
+  { "externalId": "2447532", "name": "Overrijpe banaan", "description": "Bananen, overrijp, rauw" },
   {
     "externalId": "2448098",
     "name": "Wild gevangen Mahi Mahi-filets zonder vel en zonder been",
@@ -36,7 +32,7 @@
   },
   {
     "externalId": "2406586",
-    "name": "Sinaasappelsap, sinaasappel",
+    "name": "Navelsinaasappel",
     "description": "Sinaasappelen, rauw, navels"
   },
   { "externalId": "2410361", "name": "Radijzen", "description": "Radijzen, rood, rauw" },
@@ -68,7 +64,7 @@
   },
   {
     "externalId": "2495161",
-    "name": "Champignonpastasaus, Champignon",
+    "name": "Koningsoesterzwam",
     "description": "Paddestoel, koningsoester"
   },
   {
@@ -81,24 +77,20 @@
     "name": "Koolblokjes, paprika en uien Zuidelijke slaw, koolblokjes, paprika en uien",
     "description": "Kool, groen, rauw"
   },
-  {
-    "externalId": "2476441",
-    "name": "Paddestoelstengels en -stukken, Paddestoel",
-    "description": "Paddestoel, oester"
-  },
+  { "externalId": "2476441", "name": "Oesterzwam", "description": "Paddestoel, oester" },
   {
     "externalId": "1899988",
-    "name": "Gemengde noten",
+    "name": "Pijnboompitten",
     "description": "Noten, pijnboompitten, rauw"
   },
   {
     "externalId": "1633846",
-    "name": "Gesausde Broccoli En Pittige Kaassaus, Gesausd",
+    "name": "Marinarasaus",
     "description": "Saus, pasta, spaghetti/marinara, klaar om te serveren"
   },
   {
     "externalId": "1919968",
-    "name": "Kikkererwten",
+    "name": "Zoete erwten uit blik",
     "description": "Erwten, groen, zoet, ingeblikt, natrium toegevoegd, suiker toegevoegd, uitgelekt en gespoeld"
   },
   {
@@ -108,18 +100,18 @@
   },
   {
     "externalId": "2135417",
-    "name": "Champignonpastasaus, Champignon",
+    "name": "Leeuwenmanenzwam",
     "description": "Paddestoel, leeuwenmanen"
   },
   { "externalId": "2064619", "name": "Spinazie", "description": "Spinazie, rijp" },
   {
     "externalId": "2192156",
-    "name": "Pijnboompitten",
+    "name": "Walnoten",
     "description": "Noten, walnoten, Engels, gehalveerd, rauw"
   },
   {
     "externalId": "2594852",
-    "name": "Gerookte vis Nova zalmvis",
+    "name": "Rode zalm",
     "description": "Vis, zalm, sockeye, wild gevangen, rauw"
   },
   { "externalId": "2120877", "name": "Zout", "description": "Zout, tafel, gejodeerd" },
@@ -138,15 +130,15 @@
     "name": "Originele sojamelk, origineel",
     "description": "Sojamelk, gezoet, naturel, gekoeld"
   },
-  { "externalId": "2083628", "name": "Schelpdiersap", "description": "Sap, pruim, houdbaar" },
+  { "externalId": "2083628", "name": "Pruimensap", "description": "Sap, pruim, houdbaar" },
   {
     "externalId": "2423124",
-    "name": "Kip Chorizo, Kip",
+    "name": "Kippenpoot met vel",
     "description": "Kip, kippenpoot, vlees en vel, rauw"
   },
   {
     "externalId": "2433643",
-    "name": "Geen zout toegevoegd. Tomatenblokjes in tomatensap, geen zout toegevoegd in tomatensap",
+    "name": "Tomatensap",
     "description": "Tomatensap, met toegevoegde ingrediënten, uit concentraat, houdbaar"
   },
   {
@@ -194,7 +186,7 @@
   { "externalId": "2062594", "name": "Pinda's", "description": "Pinda's, rauw" },
   {
     "externalId": "2467894",
-    "name": "Gemengde noten",
+    "name": "Droog geroosterde gezouten amandelen",
     "description": "Noten, amandelen, droog geroosterd, met zout toegevoegd"
   },
   {
@@ -204,7 +196,7 @@
   },
   {
     "externalId": "2185701",
-    "name": "Magere yoghurt, magere yoghurt",
+    "name": "Mager natuurlijk yoghurt",
     "description": "Yoghurt, naturel, mager"
   },
   {
@@ -214,7 +206,7 @@
   },
   {
     "externalId": "2430401",
-    "name": "Versnipperd en gekruid varkensvlees Carnitas, varkensvlees",
+    "name": "Varkenskotelet, middenstuk",
     "description": "Varkensvlees, karbonade, in het midden gesneden, rauw"
   },
   {
@@ -227,17 +219,17 @@
     "name": "Rundvleesbouillon in een doos, rundvlees",
     "description": "Rundvleesbouillon, rauw"
   },
-  { "externalId": "2632582", "name": "Bakmeel", "description": "Meel, rijst, kleverig" },
-  { "externalId": "2667706", "name": "Gerstmeel", "description": "Meel, aardappel" },
+  { "externalId": "2632582", "name": "Kleefrijstmeel", "description": "Meel, rijst, kleverig" },
+  { "externalId": "2667706", "name": "Aardappelmeel", "description": "Meel, aardappel" },
   {
     "externalId": "2404942",
     "name": "Volkoren steengemalen Kamutmeel, volkoren",
     "description": "Khorasan, graan, droog, rauw"
   },
-  { "externalId": "2397511", "name": "Bruine rijstmeel, bloem", "description": "Meel, gerst" },
+  { "externalId": "2397511", "name": "Gerstemeel", "description": "Meel, gerst" },
   {
     "externalId": "2161852",
-    "name": "Zonnebloemolie en avocado-olie",
+    "name": "Lichte olijfolie",
     "description": "Olie, olijf, extra licht"
   },
   { "externalId": "2596170", "name": "Klassieke Hummus", "description": "Humus, commercieel" },
@@ -263,15 +255,15 @@
     "description": "Cranberrysap, niet verrijkt, uit concentraat, houdbaar"
   },
   { "externalId": "2621245", "name": "Broccolisla, Broccoli", "description": "Broccoli, rauw" },
-  { "externalId": "2621263", "name": "Raapgroenten", "description": "Rapen, rauw" },
+  { "externalId": "2621263", "name": "Witte raap", "description": "Rapen, rauw" },
   {
     "externalId": "2576392",
-    "name": "Kalkoenworst & Boerenkoolsoep, Kalkoenworst & Boerenkool",
+    "name": "Gekookte diepvriesboerenkool",
     "description": "Boerenkool, bevroren, gekookt, gekookt, uitgelekt, zonder zout"
   },
   {
     "externalId": "2596270",
-    "name": "Appelsap, appel",
+    "name": "Honeycrisp-appel",
     "description": "Appels, honingcrisp, met schil, rauw"
   },
   { "externalId": "2431290", "name": "Linzen", "description": "Linzen, droog" },
@@ -280,11 +272,7 @@
     "name": "Instant maïs-masameel",
     "description": "Maïsmeel, masa harina, wit of geel, droog, rauw"
   },
-  {
-    "externalId": "2629570",
-    "name": "Gebakken Rijpe Plantains",
-    "description": "Plantains, onrijp, rauw"
-  },
+  { "externalId": "2629570", "name": "Groene bakbanaan", "description": "Plantains, onrijp, rauw" },
   {
     "externalId": "2467328",
     "name": "Zwaardvissteaks",
@@ -308,11 +296,7 @@
     "name": "Eieren",
     "description": "Ei, heel, rauw, bevroren, gepasteuriseerd"
   },
-  {
-    "externalId": "2387087",
-    "name": "Mix van babysla en groente Biologische lentemix, mix van babysla en groente",
-    "description": "Radicchio, rauw"
-  },
+  { "externalId": "2387087", "name": "Radicchio", "description": "Radicchio, rauw" },
   {
     "externalId": "2275517",
     "name": "Druivensap, druif",
@@ -320,17 +304,13 @@
   },
   {
     "externalId": "2672968",
-    "name": "Zwarte bonen Gebakken bonen, zwarte bonen",
+    "name": "Pintobonen uit blik",
     "description": "Bonen, pinto, ingeblikt, natrium toegevoegd, uitgelekt en gespoeld"
   },
-  {
-    "externalId": "2577482",
-    "name": "Hatch-chili met chia en lijnzaad, Hatch-chili",
-    "description": "Lijnzaad, gemalen"
-  },
+  { "externalId": "2577482", "name": "Gemalen lijnzaad", "description": "Lijnzaad, gemalen" },
   {
     "externalId": "569064",
-    "name": "Sap",
+    "name": "Zure kersensap",
     "description": "Sap, zure kers, uit concentraat, houdbaar"
   },
   {
@@ -338,31 +318,19 @@
     "name": "Bulgur & Quinoa Graanmix",
     "description": "Bulgur, droog, rauw"
   },
-  {
-    "externalId": "2158186",
-    "name": "Asperges Roerbak, Asperges",
-    "description": "Asperges, groen, rauw"
-  },
+  { "externalId": "2158186", "name": "Groene asperges", "description": "Asperges, groen, rauw" },
   { "externalId": "2633820", "name": "Cantaloupe-meloen", "description": "Meloenen, meloen, rauw" },
   {
     "externalId": "2678631",
     "name": "Koningin Olijven",
     "description": "Olijven, groen, Manzanilla, gevuld met pimiento"
   },
-  {
-    "externalId": "2487241",
-    "name": "Paddestoelen Heet Ingelegd, Paddestoelen",
-    "description": "Paddestoelen, witte knop"
-  },
+  { "externalId": "2487241", "name": "Champignons", "description": "Paddestoelen, witte knop" },
   { "externalId": "2056092", "name": "Rundvlees", "description": "Rundvlees, top entrecote, rauw" },
-  {
-    "externalId": "1728651",
-    "name": "Italiaanse Champignonsaus, Champignon",
-    "description": "Paddestoel, beuk"
-  },
+  { "externalId": "1728651", "name": "Beukenzwam", "description": "Paddestoel, beuk" },
   {
     "externalId": "2375018",
-    "name": "Paprika & Uienmix Rode en Groene Paprika's met Uien, Paprika & Uienmix",
+    "name": "Lente-ui",
     "description": "Groene ui, (lente-ui), bol en groen, wortel verwijderd, rauw"
   },
   {
@@ -371,43 +339,35 @@
     "description": "Kreeft, alleen staart, bevroren, wild gevangen"
   },
   { "externalId": "2502452", "name": "Frambozen", "description": "Frambozen, rauw" },
-  {
-    "externalId": "2567726",
-    "name": "Knoflook- en uiensaus, knoflook en uien",
-    "description": "Uien, rood, rauw"
-  },
+  { "externalId": "2567726", "name": "Rode ui", "description": "Uien, rood, rauw" },
   {
     "externalId": "2253421",
-    "name": "Bananenpuddingbekers, Banaan",
+    "name": "Rijpe banaan",
     "description": "Bananen, rijp en licht rijp, rauw"
   },
   {
     "externalId": "2180044",
-    "name": "Zwarte Bonensoep, Zwarte Bonen",
+    "name": "Great Northern-bonen uit blik",
     "description": "Bonen, grote noordelijke, ingeblikt, natrium toegevoegd, uitgelekt en gespoeld"
   },
   {
     "externalId": "1891048",
-    "name": "Sorgho Quinoa & Bruine Rijst",
+    "name": "Witte sorghumbloem",
     "description": "Sorghummeel, wit, gepareld, onverrijkt, droog, rauw"
   },
   {
     "externalId": "2679700",
-    "name": "Sorgho Quinoa & Bruine Rijst",
+    "name": "Witte sorghum",
     "description": "Sorghum, volkoren, wit, droog, rauw"
   },
-  { "externalId": "2083070", "name": "Lichte room", "description": "Room, zuur, vol vet" },
+  { "externalId": "2083070", "name": "Zure room", "description": "Room, zuur, vol vet" },
   { "externalId": "2010041", "name": "Saus", "description": "Saus, salsa, klaar om te serveren" },
   {
     "externalId": "1909135",
     "name": "Melk",
     "description": "Melk, mager, vloeibaar, met toegevoegde vitamine A en vitamine D (vetvrij of magere)"
   },
-  {
-    "externalId": "2066269",
-    "name": "Tomatenpuree, Tomaat",
-    "description": "Tomaten, druif, rauw"
-  },
+  { "externalId": "2066269", "name": "Druiventomaten", "description": "Tomaten, druif, rauw" },
   {
     "externalId": "2063073",
     "name": "Geroosterde Amandelboter",
@@ -416,7 +376,7 @@
   { "externalId": "2063079", "name": "Pindakaas", "description": "Pindakaas, romig" },
   {
     "externalId": "1943184",
-    "name": "Gefilte Fish met Wortelen",
+    "name": "Atlantische kabeljauw",
     "description": "Vis, kabeljauw, Atlantische Oceaan, wild gevangen, rauw"
   },
   { "externalId": "2016892", "name": "Kaas", "description": "Kaas, cheddar" },
@@ -432,7 +392,7 @@
   },
   {
     "externalId": "2398274",
-    "name": "Cool Beans Ingelegde groene bonen, Cool Beans",
+    "name": "Sperziebonen uit blik",
     "description": "Bonen, snap, groen, ingeblikt, gewone verpakking, uitgelekte vaste stoffen"
   },
   {
@@ -452,12 +412,12 @@
   },
   {
     "externalId": "2603491",
-    "name": "Kikkererwten Orzo, Kikkererwten",
+    "name": "Gedroogde kikkererwten",
     "description": "Kikkererwten, (kekerbonen, Bengaalse gram), gedroogd"
   },
   {
     "externalId": "1900839",
-    "name": "Gemengde noten",
+    "name": "Rauwe amandelen",
     "description": "Noten, amandelen, heel, rauw"
   },
   {
@@ -467,26 +427,22 @@
   },
   {
     "externalId": "2676314",
-    "name": "Zomerse Worst",
+    "name": "Gekookte Italiaanse worst",
     "description": "Worst, Italiaans, varkensvlees, mild, gekookt, gebakken"
   },
   {
     "externalId": "1938429",
-    "name": "Italiaanse Worst",
+    "name": "Gekookte chorizo",
     "description": "Worst, varkensvlees, chorizo, link of gemalen, gekookt, gebakken"
   },
-  {
-    "externalId": "2146840",
-    "name": "Romaine Sla, Geraspte Wortelen & Rode Kool Salade, Romaine Sla, Geraspte Wortelen & Rode Kool",
-    "description": "Kool, paksoi, rauw"
-  },
+  { "externalId": "2146840", "name": "Pak choi", "description": "Kool, paksoi, rauw" },
   {
     "externalId": "1888254",
     "name": "Mandarijnen",
     "description": "Mandarijn, pitloos, geschild, rauw"
   },
   { "externalId": "2152206", "name": "Bartlett-peren", "description": "Peren, rauw, Bartlett" },
-  { "externalId": "2042179", "name": "Gemengde noten", "description": "Noten, paranoten, rauw" },
+  { "externalId": "2042179", "name": "Paranoten", "description": "Noten, paranoten, rauw" },
   {
     "externalId": "2096464",
     "name": "Gedroogd eiproduct Hele eieren",
@@ -520,7 +476,7 @@
   },
   {
     "externalId": "2661756",
-    "name": "Kipburgers, Kip",
+    "name": "Kipfilet met vel",
     "description": "Kip, borst, vlees en vel, rauw"
   },
   {
@@ -531,7 +487,7 @@
   { "externalId": "2115066", "name": "Geroosterde Boekweit", "description": "Boekweit, volkoren" },
   {
     "externalId": "2060308",
-    "name": "Paprika's",
+    "name": "Serranopeper",
     "description": "Paprika's, serrano, zonder zaadjes, rauw"
   },
   {
@@ -547,18 +503,14 @@
   },
   {
     "externalId": "2422848",
-    "name": "Ontbijtvarkensworst, Ontbijtvarkensvlees",
+    "name": "Varkensgehakt",
     "description": "Varkensvlees, gemalen, rauw"
   },
-  {
-    "externalId": "2423541",
-    "name": "Blackberry-water doordrenkt met Blackberry-essentie, Blackberry",
-    "description": "Bramen, rauw"
-  },
+  { "externalId": "2423541", "name": "Bramen", "description": "Bramen, rauw" },
   { "externalId": "2641766", "name": "Ongezouten ham", "description": "Ham, gesneden, restaurant" },
   {
     "externalId": "2129494",
-    "name": "Superfood Amandelboter met Chiazaden, Hennepzaden en Goji, Chiazaden, Hennepzaden en Goji",
+    "name": "Zonnebloempitten",
     "description": "Zaden, zonnebloempitten, pit, rauw"
   },
   {
@@ -579,7 +531,7 @@
   { "externalId": "2194474", "name": "Chia-zaden", "description": "Chiazaden, droog, rauw" },
   {
     "externalId": "1133958",
-    "name": "Kersensap, kers",
+    "name": "Donkere zoete kersen",
     "description": "Kersen, zoet, donkerrood, rauw"
   },
   {
@@ -589,12 +541,12 @@
   },
   {
     "externalId": "2642169",
-    "name": "Juni-pruim met gemberfruitnectar, juni-pruim",
+    "name": "Zwarte pruim",
     "description": "Pruim, zwart, met schil, rauw"
   },
   {
     "externalId": "2455279",
-    "name": "Ontbijtworst",
+    "name": "Ontbijtworst van rundvlees",
     "description": "Worst, ontbijtworst, rundvlees, voorgekookt, onbereid"
   },
   {
@@ -604,15 +556,11 @@
   },
   {
     "externalId": "2181695",
-    "name": "Kipburgers, Kip",
+    "name": "Kippendijfilet zonder vel",
     "description": "Kip, dij, zonder bot, zonder vel, rauw"
   },
   { "externalId": "2430237", "name": "Bosbessen", "description": "Bosbessen, rauw" },
-  {
-    "externalId": "2430317",
-    "name": "100% sojaolie, plantaardige olie",
-    "description": "Olie, kokosnoot"
-  },
+  { "externalId": "2430317", "name": "Kokosolie", "description": "Olie, kokosnoot" },
   {
     "externalId": "1925845",
     "name": "Robijnrood biologisch grapefruitsap",
@@ -620,11 +568,11 @@
   },
   {
     "externalId": "2637169",
-    "name": "Potatoes O'Brien Aardappelblokjes met paprika en uien, Potatoes O'Brien",
+    "name": "Goudgele aardappelen",
     "description": "Aardappelen, goud, zonder schil, rauw"
   },
   { "externalId": "1905344", "name": "Spruitjes", "description": "Spruitjes, rauw" },
-  { "externalId": "2665752", "name": "Rode Bieten", "description": "Bietengroen, rauw" },
+  { "externalId": "2665752", "name": "Bietenblad", "description": "Bietengroen, rauw" },
   {
     "externalId": "2507462",
     "name": "Tomatenpuree, Tomaat",
@@ -669,12 +617,12 @@
   },
   {
     "externalId": "2384535",
-    "name": "Salvadoraanse zuurkool, Salvadoraans",
+    "name": "Chinese kool",
     "description": "Kool, napa, blad, ontsteeld, rauw"
   },
   {
     "externalId": "1960704",
-    "name": "Koekjespop, koekje",
+    "name": "Zachte havermout-rozijnenkoek",
     "description": "Koekjes, havermout, zacht, met rozijnen"
   },
   { "externalId": "2009472", "name": "Kaas", "description": "Kaas, queso fresco, stevig" },
@@ -709,22 +657,18 @@
     "description": "Noten, pecannoten, helften, rauw"
   },
   { "externalId": "1548924", "name": "Perziken", "description": "Perziken, geel, rauw" },
-  {
-    "externalId": "2460077",
-    "name": "Tomatillo Cilantro Truffel Hete Saus, Tomatillo Cilantro",
-    "description": "Tomatillos, gepeld, rauw"
-  },
+  { "externalId": "2460077", "name": "Tomatillo's", "description": "Tomatillos, gepeld, rauw" },
   {
     "externalId": "2369392",
-    "name": "Watermeloenstukjes, Watermeloen",
+    "name": "Watermeloen",
     "description": "Watermeloen, pitloos, alleen vruchtvlees, rauw"
   },
   {
     "externalId": "2604043",
-    "name": "Wortel-ananassap, wortel; Ananas",
+    "name": "Diepvriesworteltjes",
     "description": "Wortelen, bevroren, onbereid"
   },
-  { "externalId": "2593092", "name": "Swai vissteak", "description": "Vis, koolvis, rauw" },
+  { "externalId": "2593092", "name": "Koolvis", "description": "Vis, koolvis, rauw" },
   {
     "externalId": "1917372",
     "name": "Sinaasappelsap",
@@ -759,7 +703,7 @@
   { "externalId": "2403289", "name": "Bloemkoolroosjes", "description": "Bloemkool, rauw" },
   {
     "externalId": "2274736",
-    "name": "Butternutpompoen, Butternut",
+    "name": "Taartpompoen",
     "description": "Pompoen, taartpompoen, geschild, zonder zaadjes, rauw"
   },
   {
@@ -769,22 +713,18 @@
   },
   {
     "externalId": "2159863",
-    "name": "Peer Premium Nectar, Peer",
+    "name": "Groene Anjou-peer",
     "description": "Peer, Anjou, groen, met schil, rauw"
   },
   {
     "externalId": "2466144",
-    "name": "Rundvlees",
+    "name": "Rundergehakt 90% mager",
     "description": "Rundvlees, gemalen, 90% mager vlees / 10% vet, rauw"
   },
-  {
-    "externalId": "2466495",
-    "name": "Selderij Koudgeperst groente- en vruchtensap, Selderij",
-    "description": "Selderij, rauw"
-  },
+  { "externalId": "2466495", "name": "Selderij", "description": "Selderij, rauw" },
   {
     "externalId": "2452675",
-    "name": "Koningsjalot Zwarte Knoflook, Zwart",
+    "name": "Sjalot",
     "description": "Sjalotten, bol, geschild, wortel verwijderd, rauw"
   },
   {
@@ -793,21 +733,13 @@
     "description": "Appelsap, met toegevoegde vitamine C, uit concentraat, houdbaar"
   },
   { "externalId": "2652552", "name": "Aardbeien", "description": "Aardbeien, rauw" },
-  {
-    "externalId": "2291370",
-    "name": "In blokjes gesneden koolraap",
-    "description": "Koolraap, geschild, rauw"
-  },
+  { "externalId": "2291370", "name": "Koolraap", "description": "Koolraap, geschild, rauw" },
   {
     "externalId": "2464657",
     "name": "Havermeel",
     "description": "Haver, volkoren, gerold, ouderwets"
   },
-  {
-    "externalId": "2640507",
-    "name": "Tomatenvenkelsoep, Tomatenvenkel",
-    "description": "Venkel, bol, rauw"
-  },
+  { "externalId": "2640507", "name": "Venkel", "description": "Venkel, bol, rauw" },
   { "externalId": "2665288", "name": "Gierstmeel", "description": "Gierst, volkoren" },
   {
     "externalId": "2545121",
@@ -827,40 +759,28 @@
   { "externalId": "2061880", "name": "Kaas", "description": "Kaas, Zwitsers" },
   {
     "externalId": "2484651",
-    "name": "Medium gekookte garnalen",
+    "name": "Rauwe garnalen",
     "description": "Schaaldieren, garnalen, gekweekt, rauw"
   },
   {
     "externalId": "1983090",
-    "name": "Druivensorbatto, druif",
+    "name": "Rode druiven zonder pit",
     "description": "Druiven, rood, pitloos, rauw"
   },
   {
     "externalId": "2652057",
-    "name": "Zwarte bonen chili, zwarte bonen",
-    "description": "Bonen, snap, zwart, rauw"
+    "name": "Sperziebonen",
+    "description": "Bonen, sperziebonen, groen, rauw"
   },
   { "externalId": "1903929", "name": "Gesneden nectarines", "description": "Nectarines, rauw" },
-  {
-    "externalId": "1889459",
-    "name": "Zilveren vis",
-    "description": "Vis, tilapia, gekweekt, rauw"
-  },
+  { "externalId": "1889459", "name": "Tilapia", "description": "Vis, tilapia, gekweekt, rauw" },
   {
     "externalId": "2069211",
-    "name": "Kippenworst",
+    "name": "Kalkoenontbijtworst",
     "description": "Worst, kalkoen, ontbijtlinks, mild, rauw"
   },
-  {
-    "externalId": "2474515",
-    "name": "Bakbanaantortilla's",
-    "description": "Bakbananen, rijp, rauw"
-  },
-  {
-    "externalId": "1897135",
-    "name": "Pompoenmeel, Biologisch Pompoenmeel",
-    "description": "Meel, spelt, volkoren, pompoen"
-  },
+  { "externalId": "2474515", "name": "Rijpe bakbanaan", "description": "Bakbananen, rijp, rauw" },
+  { "externalId": "1897135", "name": "Volkoren speltmeel", "description": "Meel, spelt, volkoren" },
   {
     "externalId": "2402948",
     "name": "Mango's",
@@ -872,11 +792,7 @@
     "description": "Tonijn, ahi of geelvintonijn, bevroren, wild gevangen"
   },
   { "externalId": "2396424", "name": "Gemalen Bizon", "description": "Bizon, gemalen, rauw" },
-  {
-    "externalId": "1759691",
-    "name": "Pepperoncini-paprika's, Pepperoncini-paprika's",
-    "description": "Paprika, bel, geel, rauw"
-  },
+  { "externalId": "1759691", "name": "Gele paprika", "description": "Paprika, bel, geel, rauw" },
   {
     "externalId": "2062044",
     "name": "Gastronomische abrikozen",
@@ -889,7 +805,7 @@
   },
   {
     "externalId": "1915143",
-    "name": "Wild gevangen Maine-kreeftvlees",
+    "name": "Blauwe zwemkrab",
     "description": "Schaaldieren, krab, blauwzwemmen, brokjes, gepasteuriseerd, gekoeld"
   },
   {
@@ -897,7 +813,7 @@
     "name": "Kiwi's",
     "description": "Kiwifruit (kiwi), groen, geschild, rauw"
   },
-  { "externalId": "2671029", "name": "Knoflookpasta, Knoflook", "description": "Knoflook, rauw" },
+  { "externalId": "2671029", "name": "Knoflook", "description": "Knoflook, rauw" },
   {
     "externalId": "578159",
     "name": "Volledig natuurlijk gemalen lamsvlees",
@@ -906,7 +822,7 @@
   { "externalId": "2089626", "name": "Kaas", "description": "Kaas, Monterey Jack, stevig" },
   {
     "externalId": "2640901",
-    "name": "Natuurlijke sojabonenmelk",
+    "name": "Ongezoete sojamelk",
     "description": "Sojamelk, ongezoet, naturel, houdbaar"
   },
   {

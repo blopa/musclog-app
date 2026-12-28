@@ -639,6 +639,7 @@
       "fat": "Fett",
       "fiber": "Ballaststoffe",
       "micronutrients": "Mikronährstoffe",
+      "labelWithUnit": "{{label}} ({{unit}})",
       "sugar": "Zucker",
       "alcohol": "Alkohol",
       "monounsatFat": "Einfach ungesätt. Fett",

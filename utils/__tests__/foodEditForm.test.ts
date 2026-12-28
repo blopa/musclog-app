@@ -112,6 +112,24 @@ describe('foodEditUpdates', () => {
     expect(reTyped).toEqual({ protein: 1 });
   });
 
+  it('shows vitamins and minerals in their own unit and stores what is typed as grams', () => {
+    const spinach = { ...baseFood, micros: { iron: 0.00271, vitaminK: 0.0004829, sodium: 0.079 } };
+    const shown = foodEditFields(spinach, KCAL_OPTIONS).micronutrients;
+    expect([shown.iron, shown.vitaminK, shown.sodium]).toEqual(['2.71', '482.9', '79']);
+
+    const updates = edit(spinach, KCAL_OPTIONS, (f) => ({
+      ...f,
+      micronutrients: { ...f.micronutrients, vitaminD: '5', vitaminC: '28' },
+    }));
+    expect(updates.micros).toEqual({ ...spinach.micros, vitaminD: 0.000005, vitaminC: 0.028 });
+
+    const withComma = edit(spinach, { ...KCAL_OPTIONS, decimalSeparator: ',' }, (f) => ({
+      ...f,
+      micronutrients: { ...f.micronutrients, vitaminC: '28,1' },
+    }));
+    expect(withComma.micros?.vitaminC).toBeCloseTo(0.0281, 10);
+  });
+
   it('keeps micros with an unknown key and unchanged keys exact', () => {
     const updates = edit(baseFood, KCAL_OPTIONS, (f) => ({
       ...f,

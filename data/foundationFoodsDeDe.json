@@ -6,7 +6,7 @@
   },
   {
     "externalId": "2122593",
-    "name": "Mais",
+    "name": "Zuckermais",
     "description": "Mais, süße, gelbe und weiße Körner, frisch, roh"
   },
   {
@@ -19,11 +19,7 @@
     "name": "Tomaten",
     "description": "Tomaten, aus der Dose, rot, reif, gewürfelt"
   },
-  {
-    "externalId": "2447532",
-    "name": "Bananen-Eis am Stiel, Banane",
-    "description": "Bananen, überreif, roh"
-  },
+  { "externalId": "2447532", "name": "Überreife Banane", "description": "Bananen, überreif, roh" },
   {
     "externalId": "2448098",
     "name": "Wild gefangene Mahi-Mahi-Filets ohne Haut und Knochen",
@@ -34,7 +30,7 @@
     "name": "Traubensaft, Traube",
     "description": "Traubensaft, weiß, mit Zusatz von Vitamin C, aus Konzentrat, haltbar"
   },
-  { "externalId": "2406586", "name": "Orangensaft, Orange", "description": "Orangen, roh, Navels" },
+  { "externalId": "2406586", "name": "Navelorange", "description": "Orangen, roh, Navels" },
   { "externalId": "2410361", "name": "Radieschen", "description": "Radieschen, rot, roh" },
   {
     "externalId": "2445907",
@@ -58,11 +54,7 @@
     "name": "Huhn",
     "description": "Huhn, Brust, ohne Knochen, ohne Haut, roh"
   },
-  {
-    "externalId": "2495161",
-    "name": "Pilz-Nudelsauce, Pilze",
-    "description": "Pilz, Kräuterseitling"
-  },
+  { "externalId": "2495161", "name": "Kräuterseitling", "description": "Pilz, Kräuterseitling" },
   {
     "externalId": "2406124",
     "name": "Gewürfelter Kohl und Karotten Südlicher Krautsalat, gewürfelter Kohl und Karotten",
@@ -73,20 +65,16 @@
     "name": "Gewürfelter Kohl, Paprika und Zwiebeln Südlicher Krautsalat, gewürfelter Kohl, Paprika und Zwiebeln",
     "description": "Kohl, grün, roh"
   },
-  {
-    "externalId": "2476441",
-    "name": "Pilzstiele und -stücke, Pilz",
-    "description": "Pilze, Austern"
-  },
-  { "externalId": "1899988", "name": "Gemischte Nüsse", "description": "Nüsse, Pinienkerne, roh" },
+  { "externalId": "2476441", "name": "Austernpilz", "description": "Pilze, Austern" },
+  { "externalId": "1899988", "name": "Pinienkerne", "description": "Nüsse, Pinienkerne, roh" },
   {
     "externalId": "1633846",
-    "name": "Soße aus Brokkoli und pikanter Käsesoße, mit Soße",
+    "name": "Marinara-Soße",
     "description": "Soße, Nudeln, Spaghetti/Marinara, servierfertig"
   },
   {
     "externalId": "1919968",
-    "name": "Kichererbsen",
+    "name": "Süße Erbsen aus der Dose",
     "description": "Erbsen, grün, süß, aus der Dose, mit Natrium versetzt, mit Zucker versetzt, abgetropft und abgespült"
   },
   {
@@ -94,16 +82,16 @@
     "name": "Wilde Kabeljaufilets aus Alaska, Wilder Kabeljau aus Alaska",
     "description": "Kabeljau, Pazifik oder Alaska, gefroren, Wildfang"
   },
-  { "externalId": "2135417", "name": "Pilz-Nudelsauce, Pilze", "description": "Pilz, Löwenmähne" },
+  { "externalId": "2135417", "name": "Igelstachelbart", "description": "Pilz, Löwenmähne" },
   { "externalId": "2064619", "name": "Spinat", "description": "Spinat, gereift" },
   {
     "externalId": "2192156",
-    "name": "Pinienkerne",
+    "name": "Walnüsse",
     "description": "Nüsse, Walnüsse, Englisch, Hälften, roh"
   },
   {
     "externalId": "2594852",
-    "name": "Geräucherter Fisch Nova Lachsfisch",
+    "name": "Rotlachs",
     "description": "Fisch, Lachs, Rotlachs, Wildfang, roh"
   },
   { "externalId": "2120877", "name": "Salz", "description": "Speisesalz, jodiert" },
@@ -122,15 +110,15 @@
     "name": "Original Sojamilch, Original",
     "description": "Sojamilch, gesüßt, pur, gekühlt"
   },
-  { "externalId": "2083628", "name": "Muschelsaft", "description": "Saft, Pflaume, haltbar" },
+  { "externalId": "2083628", "name": "Pflaumensaft", "description": "Saft, Pflaume, haltbar" },
   {
     "externalId": "2423124",
-    "name": "Hühnchen-Chorizo, Hühnchen",
+    "name": "Hähnchenschenkel mit Haut",
     "description": "Huhn, Keule, Fleisch und Haut, roh"
   },
   {
     "externalId": "2433643",
-    "name": "Tomatenwürfel im Tomatensaft ohne Salzzusatz, Tomatensaft ohne Salzzusatz",
+    "name": "Tomatensaft",
     "description": "Tomatensaft, mit Zusatz von Zutaten, aus Konzentrat, haltbar"
   },
   {
@@ -174,7 +162,7 @@
   { "externalId": "2062594", "name": "Erdnüsse", "description": "Erdnüsse, roh" },
   {
     "externalId": "2467894",
-    "name": "Gemischte Nüsse",
+    "name": "Geröstete gesalzene Mandeln",
     "description": "Nüsse, Mandeln, trocken geröstet, mit Salz versetzt"
   },
   {
@@ -184,7 +172,7 @@
   },
   {
     "externalId": "2185701",
-    "name": "Fettfreier Joghurt, fettfreier Joghurt",
+    "name": "Magerjoghurt natur",
     "description": "Joghurt, naturbelassen, fettfrei"
   },
   {
@@ -194,7 +182,7 @@
   },
   {
     "externalId": "2430401",
-    "name": "Geschreddertes und gewürztes Schweinefleisch-Carnitas, Schweinefleisch",
+    "name": "Schweinekotelett, Mittelstück",
     "description": "Schweinefleisch, Kotelett, Mittelschnitt, roh"
   },
   {
@@ -207,17 +195,17 @@
     "name": "Rinderbrühe in einer Box, Rindfleisch",
     "description": "Rinderbrühe, roh"
   },
-  { "externalId": "2632582", "name": "Backmehl", "description": "Mehl, Reis, Klebreis" },
-  { "externalId": "2667706", "name": "Gerstenmehl", "description": "Mehl, Kartoffel" },
+  { "externalId": "2632582", "name": "Klebreismehl", "description": "Mehl, Reis, Klebreis" },
+  { "externalId": "2667706", "name": "Kartoffelmehl", "description": "Mehl, Kartoffel" },
   {
     "externalId": "2404942",
     "name": "Vollkorn-Stein gemahlenes Kamutmehl, Vollkorn",
     "description": "Khorasan, Getreide, trocken, roh"
   },
-  { "externalId": "2397511", "name": "Braunes Reismehl, Mehl", "description": "Mehl, Gerste" },
+  { "externalId": "2397511", "name": "Gerstenmehl", "description": "Mehl, Gerste" },
   {
     "externalId": "2161852",
-    "name": "Sonnenblumenöl und Avocadoöl",
+    "name": "Mildes Olivenöl",
     "description": "Öl, Olivenöl, extra leicht"
   },
   { "externalId": "2596170", "name": "Klassischer Hummus", "description": "Hummus, kommerziell" },
@@ -247,15 +235,15 @@
     "name": "Brokkoli-Krautsalat, Brokkoli",
     "description": "Brokkoli, roh"
   },
-  { "externalId": "2621263", "name": "Rübengrün", "description": "Rüben, roh" },
+  { "externalId": "2621263", "name": "Weiße Rübe", "description": "Rüben, roh" },
   {
     "externalId": "2576392",
-    "name": "Putenwurst- und Grünkohlsuppe, Putenwurst- und Grünkohlsuppe",
+    "name": "Gefrorener Grünkohl, gegart",
     "description": "Grünkohl, gefroren, gekocht, abgetropft, ohne Salz"
   },
   {
     "externalId": "2596270",
-    "name": "Apfelsaft, Apfel",
+    "name": "Honeycrisp-Apfel",
     "description": "Äpfel, honigknusprig, mit Schale, roh"
   },
   { "externalId": "2431290", "name": "Linsen", "description": "Linsen, trocken" },
@@ -266,7 +254,7 @@
   },
   {
     "externalId": "2629570",
-    "name": "Gebackene reife Kochbananen",
+    "name": "Grüne Kochbanane",
     "description": "Kochbananen, unterreif, roh"
   },
   {
@@ -292,11 +280,7 @@
     "name": "Eier",
     "description": "Ei, ganz, roh, gefroren, pasteurisiert"
   },
-  {
-    "externalId": "2387087",
-    "name": "Mischung aus Babysalat und Gemüse. Bio-Frühlingsmischung, Mischung aus Babysalat und Gemüse",
-    "description": "Radicchio, roh"
-  },
+  { "externalId": "2387087", "name": "Radicchio", "description": "Radicchio, roh" },
   {
     "externalId": "2275517",
     "name": "Traubensaft, Traube",
@@ -304,17 +288,13 @@
   },
   {
     "externalId": "2672968",
-    "name": "Schwarze Bohnen Refried Beans, schwarze Bohnen",
+    "name": "Pinto-Bohnen aus der Dose",
     "description": "Bohnen, Pinto, aus der Dose, mit Natrium versetzt, abgetropft und abgespült"
   },
-  {
-    "externalId": "2577482",
-    "name": "Hatch Chile mit Chia und Leinsamen, Hatch Chile",
-    "description": "Leinsamen, gemahlen"
-  },
+  { "externalId": "2577482", "name": "Leinsamen, gemahlen", "description": "Leinsamen, gemahlen" },
   {
     "externalId": "569064",
-    "name": "Saft",
+    "name": "Sauerkirschsaft",
     "description": "Saft, Sauerkirsche, aus Konzentrat, haltbar"
   },
   {
@@ -322,11 +302,7 @@
     "name": "Bulgur- und Quinoa-Getreidemischung",
     "description": "Bulgur, trocken, roh"
   },
-  {
-    "externalId": "2158186",
-    "name": "Spargelpfanne, Spargel",
-    "description": "Spargel, grün, roh"
-  },
+  { "externalId": "2158186", "name": "Grüner Spargel", "description": "Spargel, grün, roh" },
   {
     "externalId": "2633820",
     "name": "Cantaloupe-Melone",
@@ -337,20 +313,16 @@
     "name": "Königin-Oliven",
     "description": "Oliven, grün, Manzanilla, gefüllt mit Pimiento"
   },
-  {
-    "externalId": "2487241",
-    "name": "Pilze, scharf eingelegt, Pilze",
-    "description": "Pilze, weißer Knopf"
-  },
+  { "externalId": "2487241", "name": "Champignons", "description": "Pilze, weißer Knopf" },
   {
     "externalId": "2056092",
     "name": "Rindfleisch",
     "description": "Rindfleisch, Top-Lendensteak, roh"
   },
-  { "externalId": "1728651", "name": "Italienische Pilzsoße, Pilze", "description": "Pilz, Buche" },
+  { "externalId": "1728651", "name": "Buchenpilz", "description": "Pilz, Buche" },
   {
     "externalId": "2375018",
-    "name": "Pfeffer-Zwiebel-Medley Rote und grüne Paprika mit Zwiebeln, Pfeffer-Zwiebel-Medley",
+    "name": "Frühlingszwiebel",
     "description": "Frühlingszwiebel (Lauchzwiebel), Zwiebel und Grün, Wurzel entfernt, roh"
   },
   {
@@ -359,43 +331,35 @@
     "description": "Hummer, nur Schwanz, gefroren, Wildfang"
   },
   { "externalId": "2502452", "name": "Himbeeren", "description": "Himbeeren, roh" },
-  {
-    "externalId": "2567726",
-    "name": "Knoblauch-Zwiebel-Sauce, Knoblauch und Zwiebeln",
-    "description": "Zwiebeln, rot, roh"
-  },
+  { "externalId": "2567726", "name": "Rote Zwiebel", "description": "Zwiebeln, rot, roh" },
   {
     "externalId": "2253421",
-    "name": "Bananenpuddingbecher, Banane",
+    "name": "Reife Banane",
     "description": "Bananen, reif und leicht reif, roh"
   },
   {
     "externalId": "2180044",
-    "name": "Schwarze Bohnensuppe, schwarze Bohnen",
+    "name": "Great-Northern-Bohnen aus der Dose",
     "description": "Bohnen, Great Northern, aus der Dose, mit Natrium versetzt, abgetropft und abgespült"
   },
   {
     "externalId": "1891048",
-    "name": "Sorghum-Quinoa und brauner Reis",
+    "name": "Weißes Sorghummehl",
     "description": "Sorghummehl, weiß, perlförmig, nicht angereichert, trocken, roh"
   },
   {
     "externalId": "2679700",
-    "name": "Sorghum-Quinoa und brauner Reis",
+    "name": "Weißer Sorghum",
     "description": "Sorghum, Vollkorn, weiß, trocken, roh"
   },
-  { "externalId": "2083070", "name": "Leichte Sahne", "description": "Sahne, sauer, vollfett" },
+  { "externalId": "2083070", "name": "Saure Sahne", "description": "Sahne, sauer, vollfett" },
   { "externalId": "2010041", "name": "Soße", "description": "Soße, Salsa, servierfertig" },
   {
     "externalId": "1909135",
     "name": "Milch",
     "description": "Milch, fettfrei, flüssig, mit Zusatz von Vitamin A und Vitamin D (fettfrei oder entrahmt)"
   },
-  {
-    "externalId": "2066269",
-    "name": "Tomatenpüree, Tomate",
-    "description": "Tomaten, Trauben, roh"
-  },
+  { "externalId": "2066269", "name": "Traubentomaten", "description": "Tomaten, Trauben, roh" },
   {
     "externalId": "2063073",
     "name": "Geröstete Mandelbutter",
@@ -404,7 +368,7 @@
   { "externalId": "2063079", "name": "Erdnussbutter", "description": "Erdnussbutter, cremig" },
   {
     "externalId": "1943184",
-    "name": "Gefilte Fisch mit Karotten",
+    "name": "Atlantik-Kabeljau",
     "description": "Fisch, Kabeljau, Atlantik, Wildfang, roh"
   },
   { "externalId": "2016892", "name": "Käse", "description": "Käse, Cheddar" },
@@ -416,7 +380,7 @@
   },
   {
     "externalId": "2398274",
-    "name": "Cool Beans Eingelegte grüne Bohnen, Cool Beans",
+    "name": "Grüne Bohnen aus der Dose",
     "description": "Bohnen, grün, in Dosen, normale Packung, abgetropfte Feststoffe"
   },
   {
@@ -436,14 +400,10 @@
   },
   {
     "externalId": "2603491",
-    "name": "Kichererbse Orzo, Kichererbse",
+    "name": "Getrocknete Kichererbsen",
     "description": "Kichererbsen (Kichererbsen, Bengal-Gramm), trocken"
   },
-  {
-    "externalId": "1900839",
-    "name": "Gemischte Nüsse",
-    "description": "Nüsse, Mandeln, ganz, roh"
-  },
+  { "externalId": "1900839", "name": "Rohe Mandeln", "description": "Nüsse, Mandeln, ganz, roh" },
   {
     "externalId": "2616830",
     "name": "Thumanns Frankfurter Würstchen, 3 Pfund",
@@ -451,26 +411,22 @@
   },
   {
     "externalId": "2676314",
-    "name": "Sommerwurst",
+    "name": "Italienische Bratwurst, gebraten",
     "description": "Wurst, italienisch, Schweinefleisch, mild, gegart, gebraten"
   },
   {
     "externalId": "1938429",
-    "name": "Italienische Wurst",
+    "name": "Chorizo vom Schwein, gebraten",
     "description": "Wurst, Schweinefleisch, Chorizo, gehackt oder gemahlen, gekocht, in der Pfanne gebraten"
   },
-  {
-    "externalId": "2146840",
-    "name": "Salat aus Römersalat, geraspelten Karotten und Rotkohl, Salat aus Römersalat, geraspelten Karotten und Rotkohl",
-    "description": "Kohl, Pak Choi, roh"
-  },
+  { "externalId": "2146840", "name": "Pak Choi", "description": "Kohl, Pak Choi, roh" },
   {
     "externalId": "1888254",
     "name": "Mandarinen",
     "description": "Mandarine, kernlos, geschält, roh"
   },
   { "externalId": "2152206", "name": "Bartlett-Birnen", "description": "Birnen, roh, Bartlett" },
-  { "externalId": "2042179", "name": "Gemischte Nüsse", "description": "Nüsse, Paranüsse, roh" },
+  { "externalId": "2042179", "name": "Paranüsse", "description": "Nüsse, Paranüsse, roh" },
   {
     "externalId": "2096464",
     "name": "Trockeneiprodukt, ganze Eier",
@@ -504,7 +460,7 @@
   },
   {
     "externalId": "2661756",
-    "name": "Hähnchenburger, Hähnchen",
+    "name": "Hähnchenbrust mit Haut",
     "description": "Huhn, Brust, Fleisch und Haut, roh"
   },
   {
@@ -517,7 +473,11 @@
     "name": "Gerösteter Buchweizen",
     "description": "Buchweizen, Vollkorn"
   },
-  { "externalId": "2060308", "name": "Paprika", "description": "Paprika, Serrano, entkernt, roh" },
+  {
+    "externalId": "2060308",
+    "name": "Serrano-Chili",
+    "description": "Paprika, Serrano, entkernt, roh"
+  },
   {
     "externalId": "2060309",
     "name": "Frischer gelber Kürbis",
@@ -531,14 +491,10 @@
   },
   {
     "externalId": "2422848",
-    "name": "Frühstücksschweinswurst, Frühstücksschweinefleisch",
+    "name": "Schweinehackfleisch",
     "description": "Schweinefleisch, gemahlen, roh"
   },
-  {
-    "externalId": "2423541",
-    "name": "Brombeerwasser angereichert mit Brombeeressenz, Brombeere",
-    "description": "Brombeeren, roh"
-  },
+  { "externalId": "2423541", "name": "Brombeeren", "description": "Brombeeren, roh" },
   {
     "externalId": "2641766",
     "name": "Ungepökelter Schinken",
@@ -546,7 +502,7 @@
   },
   {
     "externalId": "2129494",
-    "name": "Superfood-Mandelbutter mit Chia-Samen, Hanfsamen und Goji, Chia-Samen, Hanfsamen und Goji",
+    "name": "Sonnenblumenkerne",
     "description": "Samen, Sonnenblumenkerne, Kerne, roh"
   },
   {
@@ -567,7 +523,7 @@
   { "externalId": "2194474", "name": "Chia-Samen", "description": "Chiasamen, trocken, roh" },
   {
     "externalId": "1133958",
-    "name": "Kirschsaft, Kirsche",
+    "name": "Dunkle Süßkirschen",
     "description": "Kirschen, süß, dunkelrot, roh"
   },
   {
@@ -577,12 +533,12 @@
   },
   {
     "externalId": "2642169",
-    "name": "Junipflaume mit Ingwerfruchtnektar, Junipflaume",
+    "name": "Schwarze Pflaume",
     "description": "Pflaume, schwarz, mit Schale, roh"
   },
   {
     "externalId": "2455279",
-    "name": "Frühstückswurst",
+    "name": "Frühstücksbratwurst vom Rind",
     "description": "Wurst, Frühstückswurst, Rindfleisch, vorgegart, unzubereitet"
   },
   {
@@ -592,11 +548,11 @@
   },
   {
     "externalId": "2181695",
-    "name": "Hähnchenburger, Hähnchen",
+    "name": "Hähnchenschenkel ohne Knochen und Haut",
     "description": "Huhn, Oberschenkel, ohne Knochen, ohne Haut, roh"
   },
   { "externalId": "2430237", "name": "Blaubeeren", "description": "Blaubeeren, roh" },
-  { "externalId": "2430317", "name": "100 % Sojaöl, Pflanzenöl", "description": "Öl, Kokosnuss" },
+  { "externalId": "2430317", "name": "Kokosöl", "description": "Öl, Kokosnuss" },
   {
     "externalId": "1925845",
     "name": "Rubinroter Bio-Grapefruitsaft",
@@ -604,11 +560,11 @@
   },
   {
     "externalId": "2637169",
-    "name": "Kartoffeln O'Brien, gewürfelte Kartoffeln mit Paprika und Zwiebeln, Kartoffeln O'Brien",
+    "name": "Goldkartoffeln",
     "description": "Kartoffeln, Gold, ohne Schale, roh"
   },
   { "externalId": "1905344", "name": "Rosenkohl", "description": "Rosenkohl, roh" },
-  { "externalId": "2665752", "name": "Rote Bete", "description": "Rübengrün, roh" },
+  { "externalId": "2665752", "name": "Rübenblätter", "description": "Rübengrün, roh" },
   {
     "externalId": "2507462",
     "name": "Tomatenpüree, Tomate",
@@ -653,12 +609,12 @@
   },
   {
     "externalId": "2384535",
-    "name": "Salvadorianischer eingelegter Kohl, salvadorianisch",
+    "name": "Chinakohl",
     "description": "Kohl, Chinakohl, Blatt, entrappt, roh"
   },
   {
     "externalId": "1960704",
-    "name": "Cookie-Pop, Cookie",
+    "name": "Weicher Haferkeks mit Rosinen",
     "description": "Kekse, Haferflocken, weich, mit Rosinen"
   },
   { "externalId": "2009472", "name": "Käse", "description": "Käse, Queso-Fresko, fest" },
@@ -689,22 +645,18 @@
     "description": "Nüsse, Pekannüsse, Hälften, roh"
   },
   { "externalId": "1548924", "name": "Pfirsiche", "description": "Pfirsiche, gelb, roh" },
-  {
-    "externalId": "2460077",
-    "name": "Tomatillo-Koriander-Trüffel-scharfe Soße, Tomatillo-Koriander",
-    "description": "Tomaten, geschält, roh"
-  },
+  { "externalId": "2460077", "name": "Tomatillo", "description": "Tomaten, geschält, roh" },
   {
     "externalId": "2369392",
-    "name": "Wassermelonenstücke, Wassermelone",
+    "name": "Wassermelone",
     "description": "Wassermelone, kernlos, nur Fruchtfleisch, roh"
   },
   {
     "externalId": "2604043",
-    "name": "Karotten-Ananas-Saft, Karotte; Ananas",
+    "name": "Tiefgekühlte Karotten",
     "description": "Karotten, gefroren, unvorbereitet"
   },
-  { "externalId": "2593092", "name": "Swai-Fischsteak", "description": "Fisch, Seelachs, roh" },
+  { "externalId": "2593092", "name": "Seelachs", "description": "Fisch, Seelachs, roh" },
   {
     "externalId": "1917372",
     "name": "Orangensaft",
@@ -735,7 +687,7 @@
   { "externalId": "2403289", "name": "Blumenkohlröschen", "description": "Blumenkohl, roh" },
   {
     "externalId": "2274736",
-    "name": "Butternusskürbis, Butternuss",
+    "name": "Kuchenkürbis",
     "description": "Kürbis, Kuchenkürbis, geschält, entkernt, roh"
   },
   {
@@ -745,22 +697,18 @@
   },
   {
     "externalId": "2159863",
-    "name": "Birnen-Premiumnektar, Birne",
+    "name": "Grüne Anjou-Birne",
     "description": "Birne, Anjou, grün, mit Schale, roh"
   },
   {
     "externalId": "2466144",
-    "name": "Rindfleisch",
+    "name": "Rinderhackfleisch 90 % mager",
     "description": "Rindfleisch, gemahlen, 90 % mageres Fleisch / 10 % Fett, roh"
   },
-  {
-    "externalId": "2466495",
-    "name": "Sellerie Kaltgepresster Gemüse- und Fruchtsaft, Sellerie",
-    "description": "Sellerie, roh"
-  },
+  { "externalId": "2466495", "name": "Sellerie", "description": "Sellerie, roh" },
   {
     "externalId": "2452675",
-    "name": "Königsschalotte, schwarzer Knoblauch, schwarz",
+    "name": "Schalotte",
     "description": "Schalotten, Knolle, geschält, Wurzel entfernt, roh"
   },
   {
@@ -769,21 +717,13 @@
     "description": "Apfelsaft, mit Zusatz von Vitamin C, aus Konzentrat, haltbar"
   },
   { "externalId": "2652552", "name": "Erdbeeren", "description": "Erdbeeren, roh" },
-  {
-    "externalId": "2291370",
-    "name": "Gewürfelte Steckrüben",
-    "description": "Steckrüben, geschält, roh"
-  },
+  { "externalId": "2291370", "name": "Steckrübe", "description": "Steckrüben, geschält, roh" },
   {
     "externalId": "2464657",
     "name": "Hafermehl",
     "description": "Hafer, Vollkorn, gerollt, altmodisch"
   },
-  {
-    "externalId": "2640507",
-    "name": "Tomaten-Fenchel-Suppe, Tomaten-Fenchel",
-    "description": "Fenchel, Knolle, roh"
-  },
+  { "externalId": "2640507", "name": "Fenchel", "description": "Fenchel, Knolle, roh" },
   { "externalId": "2665288", "name": "Hirsemehl", "description": "Hirse, Vollkorn" },
   {
     "externalId": "2545121",
@@ -803,35 +743,31 @@
   { "externalId": "2061880", "name": "Käse", "description": "Käse, Schweizer" },
   {
     "externalId": "2484651",
-    "name": "Mittelgekochte Garnelen",
+    "name": "Rohe Garnelen",
     "description": "Krebstiere, Garnelen, vom Bauernhof gezüchtet, roh"
   },
   {
     "externalId": "1983090",
-    "name": "Traubensorbatto, Traube",
+    "name": "Kernlose rote Trauben",
     "description": "Trauben, rot, kernlos, roh"
   },
-  {
-    "externalId": "2652057",
-    "name": "Schwarze Bohnen-Chili, schwarze Bohnen",
-    "description": "Bohnen, Bohnen, schwarz, roh"
-  },
+  { "externalId": "2652057", "name": "Grüne Bohnen", "description": "Bohnen, grüne Bohnen, roh" },
   { "externalId": "1903929", "name": "Geschnittene Nektarinen", "description": "Nektarinen, roh" },
   {
     "externalId": "1889459",
-    "name": "Silberner Fisch",
+    "name": "Tilapia",
     "description": "Fisch, Tilapia, vom Bauernhof gezüchtet, roh"
   },
   {
     "externalId": "2069211",
-    "name": "Hühnerwurst",
+    "name": "Frühstücksbratwurst vom Truthahn",
     "description": "Wurst, Truthahn, Frühstückslinks, mild, roh"
   },
-  { "externalId": "2474515", "name": "Bananen-Tortillas", "description": "Kochbananen, reif, roh" },
+  { "externalId": "2474515", "name": "Reife Kochbanane", "description": "Kochbananen, reif, roh" },
   {
     "externalId": "1897135",
-    "name": "Kürbismehl, Bio-Kürbismehl",
-    "description": "Mehl, Dinkel, Vollkorn, Kürbis"
+    "name": "Vollkorn-Dinkelmehl",
+    "description": "Mehl, Dinkel, Vollkorn"
   },
   {
     "externalId": "2402948",
@@ -846,7 +782,7 @@
   { "externalId": "2396424", "name": "Gemahlener Bison", "description": "Bison, gemahlen, roh" },
   {
     "externalId": "1759691",
-    "name": "Pepperoncini-Paprika, Pepperoncini-Paprika",
+    "name": "Gelbe Paprika",
     "description": "Paprika, Paprika, gelb, roh"
   },
   {
@@ -861,11 +797,11 @@
   },
   {
     "externalId": "1915143",
-    "name": "Wild gefangenes Hummerfleisch aus Maine",
+    "name": "Blaue Schwimmkrabbe",
     "description": "Krebstiere, Krabben, Blauschwimmen, Stücke, pasteurisiert, gekühlt"
   },
   { "externalId": "475535", "name": "Kiwis", "description": "Kiwis (Kiwi), grün, geschält, roh" },
-  { "externalId": "2671029", "name": "Knoblauchpaste, Knoblauch", "description": "Knoblauch, roh" },
+  { "externalId": "2671029", "name": "Knoblauch", "description": "Knoblauch, roh" },
   {
     "externalId": "578159",
     "name": "Ganz natürliches Lammhackfleisch",
@@ -874,7 +810,7 @@
   { "externalId": "2089626", "name": "Käse", "description": "Käse, Monterey Jack, fest" },
   {
     "externalId": "2640901",
-    "name": "Natürliche Sojabohnenmilch",
+    "name": "Ungesüßte Sojamilch",
     "description": "Sojamilch, ungesüßt, naturbelassen, haltbar"
   },
   {

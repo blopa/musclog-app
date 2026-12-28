@@ -24,6 +24,7 @@ import {
   saveBase64ImageToFile,
   saveBase64MealImage,
 } from '@/utils/file';
+import { hasCatalogueOnlyExternalId } from '@/utils/foundationFoodSeed';
 import {
   type FoodShareEnvelope,
   isFiniteNumber,
@@ -155,8 +156,13 @@ async function resolveFoods(rows: ShareRow[]): Promise<Record<string, string>> {
     const barcode = stringValue(row.barcode);
     const name = stringValue(row.name);
     const brand = stringValue(row.brand);
+    const isGeneric = hasCatalogueOnlyExternalId({ source: stringValue(row.source), barcode });
     const match =
-      byExternalId.get(externalId ?? '')?.find((food) => foodBasisMatches(food, row)) ??
+      byExternalId
+        .get(externalId ?? '')
+        ?.find(
+          (food) => foodBasisMatches(food, row) && hasCatalogueOnlyExternalId(food) === isGeneric
+        ) ??
       byBarcode.get(barcode ?? '')?.find((food) => foodBasisMatches(food, row)) ??
       byName
         .get(name ?? '')

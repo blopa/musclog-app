@@ -2,6 +2,7 @@ import type { MicrosData } from '@/database/models';
 import type { EditedFoodOverrides } from '@/types/foodEditing';
 
 const EDIT_FORM_PRECISION = 0.01;
+const MICRO_FLOAT_NOISE_G = 1e-12;
 
 const MACRO_KEYS = ['calories', 'protein', 'carbs', 'fat', 'fiber'] as const;
 export const OPTIONAL_FOOD_TEXT_KEYS = ['brand', 'barcode', 'description', 'imageUrl'] as const;
@@ -47,6 +48,10 @@ const SNAPSHOT_MACRO_KEY = {
 
 function numberChanged(next: number, current: number | null | undefined): boolean {
   return Math.abs(next - (current ?? 0)) >= EDIT_FORM_PRECISION;
+}
+
+function microChanged(next: number, current: number | undefined): boolean {
+  return current === undefined || Math.abs(next - current) > MICRO_FLOAT_NOISE_G;
 }
 
 function textChanged(next: string, current: string | null | undefined): boolean {
@@ -103,7 +108,7 @@ export function planFoodLogEdits(
   const shownMicros = (food ? food.micros : snapshot.loggedMicros) ?? {};
   const changedMicros: MicrosData = {};
   for (const [key, next] of Object.entries(overrides.micros ?? {})) {
-    if (typeof next === 'number' && numberChanged(next, shownMicros[key as keyof MicrosData])) {
+    if (typeof next === 'number' && microChanged(next, shownMicros[key as keyof MicrosData])) {
       changedMicros[key as keyof MicrosData] = next;
     }
   }

@@ -6,7 +6,7 @@
   },
   {
     "externalId": "2122593",
-    "name": "Milho",
+    "name": "Milho verde",
     "description": "Milho, grãos doces, amarelos e brancos, frescos, crus"
   },
   {
@@ -21,7 +21,7 @@
   },
   {
     "externalId": "2447532",
-    "name": "Picolés de banana, banana",
+    "name": "Banana muito madura",
     "description": "Bananas, maduras demais, cruas"
   },
   {
@@ -36,7 +36,7 @@
   },
   {
     "externalId": "2406586",
-    "name": "Suco de Laranja, Laranja",
+    "name": "Laranja navel",
     "description": "Laranjas, cruas, variedade navel"
   },
   { "externalId": "2410361", "name": "Rabanetes", "description": "Rabanetes, vermelhos, crus" },
@@ -66,11 +66,7 @@
     "name": "Frango",
     "description": "Frango, peito, desossado, sem pele, cru"
   },
-  {
-    "externalId": "2495161",
-    "name": "Molho para Macarrão com Cogumelos, Cogumelos",
-    "description": "Cogumelo, ostra rei"
-  },
+  { "externalId": "2495161", "name": "Cogumelo ostra-rei", "description": "Cogumelo, ostra rei" },
   {
     "externalId": "2406124",
     "name": "Repolho e cenoura em cubos Salada do sul, repolho e cenoura em cubos",
@@ -81,20 +77,16 @@
     "name": "Repolho em cubos, pimentão e cebola Salada do sul, repolho em cubos, pimentão e cebola",
     "description": "Repolho, verde, cru"
   },
-  {
-    "externalId": "2476441",
-    "name": "Caules e pedaços de cogumelos, Cogumelo",
-    "description": "Cogumelo, ostra"
-  },
-  { "externalId": "1899988", "name": "Nozes Mistas", "description": "Nozes, pinhões, crus" },
+  { "externalId": "2476441", "name": "Cogumelo ostra", "description": "Cogumelo, ostra" },
+  { "externalId": "1899988", "name": "Pinhões", "description": "Nozes, pinhões, crus" },
   {
     "externalId": "1633846",
-    "name": "Molho de brócolis e queijo picante, molho",
+    "name": "Molho marinara",
     "description": "Molho, macarrão, espaguete/marinara, pronto para servir"
   },
   {
     "externalId": "1919968",
-    "name": "Grão de bico",
+    "name": "Ervilhas doces em lata",
     "description": "Ervilhas, verdes, doces, enlatadas, com adição de sódio, adição de açúcar, escorridas e enxaguadas"
   },
   {
@@ -104,18 +96,18 @@
   },
   {
     "externalId": "2135417",
-    "name": "Molho para Macarrão com Cogumelos, Cogumelos",
+    "name": "Cogumelo juba-de-leão",
     "description": "Cogumelo, juba de leão"
   },
   { "externalId": "2064619", "name": "Espinafre", "description": "Espinafre, maduro" },
   {
     "externalId": "2192156",
-    "name": "Pinhões",
+    "name": "Nozes",
     "description": "Nozes, nozes, inglesas, metades, cruas"
   },
   {
     "externalId": "2594852",
-    "name": "Peixe Defumado Peixe Salmão Nova",
+    "name": "Salmão sockeye",
     "description": "Peixe, salmão, sockeye, selvagem capturado, cru"
   },
   { "externalId": "2120877", "name": "Sal", "description": "Sal de mesa, iodado" },
@@ -136,17 +128,17 @@
   },
   {
     "externalId": "2083628",
-    "name": "Suco de amêijoa",
+    "name": "Suco de ameixa",
     "description": "Suco, ameixa, estável em armazenamento"
   },
   {
     "externalId": "2423124",
-    "name": "Chouriço de Frango, Frango",
+    "name": "Coxinha de frango com pele",
     "description": "Frango, coxinha, carne e pele crua"
   },
   {
     "externalId": "2433643",
-    "name": "Tomates em cubos sem adição de sal no suco de tomate, sem adição de sal no suco de tomate",
+    "name": "Suco de tomate",
     "description": "Suco de tomate, com adição de ingredientes, proveniente de concentrado, estável em armazenamento"
   },
   {
@@ -186,7 +178,7 @@
   { "externalId": "2062594", "name": "Amendoim", "description": "Amendoim cru" },
   {
     "externalId": "2467894",
-    "name": "Nozes Mistas",
+    "name": "Amêndoas torradas a seco com sal",
     "description": "Nozes, amêndoas, torradas a seco, com adição de sal"
   },
   {
@@ -196,7 +188,7 @@
   },
   {
     "externalId": "2185701",
-    "name": "Iogurte Desnatado, Iogurte Desnatado",
+    "name": "Iogurte natural desnatado",
     "description": "Iogurte, simples, desnatado"
   },
   {
@@ -206,7 +198,7 @@
   },
   {
     "externalId": "2430401",
-    "name": "Carnitas de porco desfiado e temperado, carne de porco",
+    "name": "Costeleta de porco, corte central",
     "description": "Carne de porco, costeleta, corte central, crua"
   },
   {
@@ -221,23 +213,19 @@
   },
   {
     "externalId": "2632582",
-    "name": "Farinha para assar",
+    "name": "Farinha de arroz glutinoso",
     "description": "Farinha, arroz, glutinoso"
   },
-  { "externalId": "2667706", "name": "Farinha de Cevada", "description": "Farinha, batata" },
+  { "externalId": "2667706", "name": "Farinha de batata", "description": "Farinha, batata" },
   {
     "externalId": "2404942",
     "name": "Farinha Kamut moída em pedra de grão integral, grão integral",
     "description": "Khorasan, grão, seco, cru"
   },
-  {
-    "externalId": "2397511",
-    "name": "Farinha de Arroz Integral, Farinha",
-    "description": "Farinha, cevada"
-  },
+  { "externalId": "2397511", "name": "Farinha de cevada", "description": "Farinha, cevada" },
   {
     "externalId": "2161852",
-    "name": "Óleo de girassol e óleo de abacate",
+    "name": "Azeite extra leve",
     "description": "Azeite, azeitona, extra light"
   },
   { "externalId": "2596170", "name": "Homus Clássico", "description": "Homus, comercial" },
@@ -267,15 +255,15 @@
     "name": "Salada de brócolis, brócolis",
     "description": "Brócolis cru"
   },
-  { "externalId": "2621263", "name": "Nabo Verde", "description": "Nabos crus" },
+  { "externalId": "2621263", "name": "Nabo", "description": "Nabos crus" },
   {
     "externalId": "2576392",
-    "name": "Sopa de Salsicha de Peru e Couve, Salsicha de Peru e Couve",
+    "name": "Couve congelada cozida",
     "description": "Couve, congelada, cozida, fervida, escorrida, sem sal"
   },
   {
     "externalId": "2596270",
-    "name": "Suco de maçã, maçã",
+    "name": "Maçã Honeycrisp",
     "description": "Maçãs, crocantes, com casca, cruas"
   },
   { "externalId": "2431290", "name": "Lentilhas", "description": "Lentilhas secas" },
@@ -286,7 +274,7 @@
   },
   {
     "externalId": "2629570",
-    "name": "Bananas Maduras Assadas",
+    "name": "Banana-da-terra verde",
     "description": "Bananas, pouco maduras, cruas"
   },
   {
@@ -312,11 +300,7 @@
     "name": "Ovos",
     "description": "Ovo, inteiro, cru, congelado, pasteurizado"
   },
-  {
-    "externalId": "2387087",
-    "name": "Mistura de Alfaces Baby e Verduras Mistura Orgânica de Primavera, Mistura de Alfaces Baby e Verduras",
-    "description": "Radicchio, cru"
-  },
+  { "externalId": "2387087", "name": "Radicchio", "description": "Radicchio, cru" },
   {
     "externalId": "2275517",
     "name": "Suco de uva, uva",
@@ -324,17 +308,13 @@
   },
   {
     "externalId": "2672968",
-    "name": "Feijão Preto Feijão Refrito, Feijão Preto",
+    "name": "Feijão pinto em lata",
     "description": "Feijão, pinto, enlatado, adição de sódio, escorrido e enxaguado"
   },
-  {
-    "externalId": "2577482",
-    "name": "Hatch Chile com Chia e Linhaça, Hatch Chile",
-    "description": "Linhaça, moída"
-  },
+  { "externalId": "2577482", "name": "Linhaça moída", "description": "Linhaça, moída" },
   {
     "externalId": "569064",
-    "name": "Suco",
+    "name": "Suco de cereja azeda",
     "description": "Suco de cereja azeda, concentrado, estável em armazenamento"
   },
   {
@@ -342,11 +322,7 @@
     "name": "Mistura de grãos de bulgur e quinoa",
     "description": "Bulgur, seco, cru"
   },
-  {
-    "externalId": "2158186",
-    "name": "Espargos salteados, espargos",
-    "description": "Espargos, verdes, crus"
-  },
+  { "externalId": "2158186", "name": "Aspargos verdes", "description": "Espargos, verdes, crus" },
   { "externalId": "2633820", "name": "Melão cantalupo", "description": "Melões, melão, cru" },
   {
     "externalId": "2678631",
@@ -355,18 +331,14 @@
   },
   {
     "externalId": "2487241",
-    "name": "Cogumelos em Conserva Quente, Cogumelos",
+    "name": "Cogumelos brancos",
     "description": "Cogumelos, botão branco"
   },
   { "externalId": "2056092", "name": "Carne", "description": "Carne, bife do lombo, cru" },
-  {
-    "externalId": "1728651",
-    "name": "Molho Italiano de Cogumelos, Cogumelos",
-    "description": "Cogumelo, faia"
-  },
+  { "externalId": "1728651", "name": "Cogumelo shimeji", "description": "Cogumelo, faia" },
   {
     "externalId": "2375018",
-    "name": "Medley de Pimenta e Cebola Pimentões Vermelhos e Verdes com Cebola, Medley de Pimenta e Cebola",
+    "name": "Cebolinha",
     "description": "Cebola verde, (cebolinha), bulbo e verduras, raiz removida, crua"
   },
   {
@@ -375,34 +347,30 @@
     "description": "Lagosta, apenas cauda, congelada, selvagem capturada"
   },
   { "externalId": "2502452", "name": "Framboesas", "description": "Framboesas cruas" },
-  {
-    "externalId": "2567726",
-    "name": "Molho de Alho e Cebola, Alho e Cebola",
-    "description": "Cebola, vermelha, crua"
-  },
+  { "externalId": "2567726", "name": "Cebola roxa", "description": "Cebola, vermelha, crua" },
   {
     "externalId": "2253421",
-    "name": "Copos de pudim de banana, banana",
+    "name": "Banana madura",
     "description": "Bananas, maduras e ligeiramente maduras, cruas"
   },
   {
     "externalId": "2180044",
-    "name": "Sopa de Feijão Preto, Feijão Preto",
+    "name": "Feijão Great Northern em lata",
     "description": "Feijão, grande norte, enlatado, com adição de sódio, escorrido e enxaguado"
   },
   {
     "externalId": "1891048",
-    "name": "Sorgo Quinoa e Arroz Integral",
+    "name": "Farinha de sorgo branco",
     "description": "Farinha de sorgo, branca, perolada, não enriquecida, seca, crua"
   },
   {
     "externalId": "2679700",
-    "name": "Sorgo Quinoa e Arroz Integral",
+    "name": "Grão de sorgo branco",
     "description": "Sorgo, grão integral, branco, seco, cru"
   },
   {
     "externalId": "2083070",
-    "name": "Creme Claro, Creme Leve",
+    "name": "Creme azedo",
     "description": "Creme, azedo, cheio de gordura"
   },
   { "externalId": "2010041", "name": "Molho", "description": "Molho, salsa, pronto para servir" },
@@ -411,7 +379,7 @@
     "name": "Leite",
     "description": "Leite, desnatado, fluido, com adição de vitamina A e vitamina D (sem gordura ou desnatado)"
   },
-  { "externalId": "2066269", "name": "Purê de tomate, tomate", "description": "Tomate, uva, cru" },
+  { "externalId": "2066269", "name": "Tomate uva", "description": "Tomate, uva, cru" },
   {
     "externalId": "2063073",
     "name": "Manteiga De Amêndoa Torrada",
@@ -424,7 +392,7 @@
   },
   {
     "externalId": "1943184",
-    "name": "Peixe Gefilte com Cenoura",
+    "name": "Bacalhau do Atlântico",
     "description": "Peixe, bacalhau, Atlântico, selvagem, cru"
   },
   { "externalId": "2016892", "name": "Queijo", "description": "Queijo, cheddar" },
@@ -440,7 +408,7 @@
   },
   {
     "externalId": "2398274",
-    "name": "Feijão Fresco Feijão Verde em Conserva, Feijão Fresco",
+    "name": "Vagem verde em lata",
     "description": "Feijão instantâneo, verde, enlatado, pacote normal, sólido escorrido"
   },
   {
@@ -460,12 +428,12 @@
   },
   {
     "externalId": "2603491",
-    "name": "Grão de bico Orzo, grão de bico",
+    "name": "Grão-de-bico seco",
     "description": "Grão de bico, (grão de bico, grama de bengala), seco"
   },
   {
     "externalId": "1900839",
-    "name": "Nozes Mistas",
+    "name": "Amêndoas cruas",
     "description": "Nozes, amêndoas, inteiras, cruas"
   },
   {
@@ -475,19 +443,15 @@
   },
   {
     "externalId": "2676314",
-    "name": "Salsicha de verão",
+    "name": "Linguiça italiana cozida",
     "description": "Salsicha, italiana, carne de porco, suave, cozida, frita na frigideira"
   },
   {
     "externalId": "1938429",
-    "name": "Salsicha Italiana",
+    "name": "Chouriço de porco cozido",
     "description": "Salsicha, porco, chouriço, link ou moído, cozido, frito"
   },
-  {
-    "externalId": "2146840",
-    "name": "Salada de alface romana, cenoura ralada e repolho roxo, alface romana, cenoura ralada e repolho roxo",
-    "description": "Repolho, bok choy, cru"
-  },
+  { "externalId": "2146840", "name": "Bok choy", "description": "Repolho, bok choy, cru" },
   {
     "externalId": "1888254",
     "name": "Tangerina",
@@ -496,7 +460,7 @@
   { "externalId": "2152206", "name": "Peras Bartlett", "description": "Peras cruas, Bartlett" },
   {
     "externalId": "2042179",
-    "name": "Nozes Mistas",
+    "name": "Castanha-do-pará",
     "description": "Nozes, castanhas-do-pará, cruas"
   },
   {
@@ -532,7 +496,7 @@
   },
   {
     "externalId": "2661756",
-    "name": "Hambúrgueres de Frango, Frango",
+    "name": "Peito de frango com pele",
     "description": "Frango, peito, carne e pele, cru"
   },
   {
@@ -547,7 +511,7 @@
   },
   {
     "externalId": "2060308",
-    "name": "Pimentas",
+    "name": "Pimenta serrano",
     "description": "Pimentão, serrano, sem sementes, cru"
   },
   {
@@ -563,14 +527,10 @@
   },
   {
     "externalId": "2422848",
-    "name": "Salsicha de porco no café da manhã, carne de porco no café da manhã",
+    "name": "Carne de porco moída",
     "description": "Carne de porco, moída, crua"
   },
-  {
-    "externalId": "2423541",
-    "name": "Água de Blackberry com Essência de Blackberry, Blackberry",
-    "description": "Amoras, cruas"
-  },
+  { "externalId": "2423541", "name": "Amoras", "description": "Amoras, cruas" },
   {
     "externalId": "2641766",
     "name": "Presunto não curado",
@@ -578,7 +538,7 @@
   },
   {
     "externalId": "2129494",
-    "name": "Manteiga de amêndoa superalimento com sementes de chia, sementes de cânhamo e goji, sementes de chia, sementes de cânhamo e goji",
+    "name": "Sementes de girassol",
     "description": "Sementes, semente de girassol, caroço, cruas"
   },
   {
@@ -603,7 +563,7 @@
   },
   {
     "externalId": "1133958",
-    "name": "Suco De Cereja, Cereja",
+    "name": "Cerejas doces escuras",
     "description": "Cerejas, doces, vermelho escuro, cruas"
   },
   {
@@ -613,12 +573,12 @@
   },
   {
     "externalId": "2642169",
-    "name": "Ameixa de junho com néctar de gengibre, ameixa de junho",
+    "name": "Ameixa preta",
     "description": "Ameixa, preta, com casca, crua"
   },
   {
     "externalId": "2455279",
-    "name": "Salsicha de café da manhã",
+    "name": "Linguiça de café da manhã bovina",
     "description": "Salsicha, salsicha de café da manhã, carne bovina, pré-cozida, não preparada"
   },
   {
@@ -628,15 +588,11 @@
   },
   {
     "externalId": "2181695",
-    "name": "Hambúrgueres de Frango, Frango",
+    "name": "Sobrecoxa de frango sem osso e pele",
     "description": "Frango, coxa, desossado, sem pele, cru"
   },
   { "externalId": "2430237", "name": "Mirtilos", "description": "Mirtilos crus" },
-  {
-    "externalId": "2430317",
-    "name": "Óleo Vegetal 100% Óleo de Soja",
-    "description": "Óleo, coco"
-  },
+  { "externalId": "2430317", "name": "Óleo de coco", "description": "Óleo, coco" },
   {
     "externalId": "1925845",
     "name": "Suco de toranja orgânico vermelho rubi",
@@ -644,7 +600,7 @@
   },
   {
     "externalId": "2637169",
-    "name": "Batatas O'Brien Batatas em cubos com pimentão e cebola, Batatas O'Brien",
+    "name": "Batata dourada",
     "description": "Batatas, douradas, sem casca, cruas"
   },
   {
@@ -654,7 +610,7 @@
   },
   {
     "externalId": "2665752",
-    "name": "Beterraba Vermelha",
+    "name": "Folhas de beterraba",
     "description": "Folhas de beterraba, cruas"
   },
   {
@@ -701,12 +657,12 @@
   },
   {
     "externalId": "2384535",
-    "name": "Repolho em conserva salvadorenho, salvadorenho",
+    "name": "Repolho chinês (napa)",
     "description": "Repolho, napa, folha, desengaçado, cru"
   },
   {
     "externalId": "1960704",
-    "name": "Biscoito pop, biscoito",
+    "name": "Biscoito de aveia e passas macio",
     "description": "Biscoitos, aveia, macios, com passas"
   },
   { "externalId": "2009472", "name": "Queijo", "description": "Queijo, queso fresco, sólido" },
@@ -733,22 +689,18 @@
   },
   { "externalId": "2167314", "name": "Nozes Pecan", "description": "Nozes, nozes, metades, cruas" },
   { "externalId": "1548924", "name": "Pêssegos", "description": "Pêssegos, amarelos, crus" },
-  {
-    "externalId": "2460077",
-    "name": "Molho picante de trufa de tomatillo coentro, tomatillo coentro",
-    "description": "Tomatillos, descascados, crus"
-  },
+  { "externalId": "2460077", "name": "Tomatilho", "description": "Tomatillos, descascados, crus" },
   {
     "externalId": "2369392",
-    "name": "Pedaços de melancia, melancia",
+    "name": "Melancia",
     "description": "Melancia, sem sementes, apenas polpa, crua"
   },
   {
     "externalId": "2604043",
-    "name": "Suco de Cenoura e Abacaxi, Cenoura; Abacaxi",
+    "name": "Cenouras congeladas",
     "description": "Cenouras, congeladas, despreparadas"
   },
-  { "externalId": "2593092", "name": "Bife de Peixe Swai", "description": "Peixe, escamudo, cru" },
+  { "externalId": "2593092", "name": "Escamudo", "description": "Peixe, escamudo, cru" },
   {
     "externalId": "1917372",
     "name": "Suco de Laranja",
@@ -783,7 +735,7 @@
   { "externalId": "2403289", "name": "Florzinhas de couve-flor", "description": "Couve-flor crua" },
   {
     "externalId": "2274736",
-    "name": "Abóbora Butternut, Abóbora Butternut",
+    "name": "Abóbora de torta",
     "description": "Abóbora, torta de abóbora, descascada, sem sementes, crua"
   },
   {
@@ -793,22 +745,18 @@
   },
   {
     "externalId": "2159863",
-    "name": "Néctar Premium de Pêra, Pêra",
+    "name": "Pera Anjou verde",
     "description": "Pêra, Anjou, verde, com casca, crua"
   },
   {
     "externalId": "2466144",
-    "name": "Carne",
+    "name": "Carne moída 90% magra",
     "description": "Carne moída, 90% carne magra / 10% gordura, crua"
   },
-  {
-    "externalId": "2466495",
-    "name": "Aipo, suco de frutas e vegetais prensados a frio, aipo",
-    "description": "Aipo cru"
-  },
+  { "externalId": "2466495", "name": "Aipo", "description": "Aipo cru" },
   {
     "externalId": "2452675",
-    "name": "King Shallot Alho Preto, Preto",
+    "name": "Chalota",
     "description": "Chalotas, bulbos, descascados, raiz removida, crus"
   },
   {
@@ -817,21 +765,13 @@
     "description": "Suco de maçã, com adição de vitamina C, proveniente de concentrado, estável em armazenamento"
   },
   { "externalId": "2652552", "name": "Morangos", "description": "Morangos crus" },
-  {
-    "externalId": "2291370",
-    "name": "Rutabaga em cubos",
-    "description": "Rutabaga, descascada, crua"
-  },
+  { "externalId": "2291370", "name": "Rutabaga", "description": "Rutabaga, descascada, crua" },
   {
     "externalId": "2464657",
     "name": "Farinha de Aveia",
     "description": "Aveia, grão integral, enrolada, à moda antiga"
   },
-  {
-    "externalId": "2640507",
-    "name": "Sopa de erva-doce com tomate, erva-doce com tomate",
-    "description": "Funcho, bulbo, cru"
-  },
+  { "externalId": "2640507", "name": "Erva-doce", "description": "Funcho, bulbo, cru" },
   { "externalId": "2665288", "name": "Farinha de painço", "description": "Painço, grão integral" },
   {
     "externalId": "2545121",
@@ -851,39 +791,35 @@
   { "externalId": "2061880", "name": "Queijo", "description": "Queijo, suíço" },
   {
     "externalId": "2484651",
-    "name": "Camarão Médio Cozido",
+    "name": "Camarão cru",
     "description": "Crustáceos, camarões, criados em fazendas, crus"
   },
   {
     "externalId": "1983090",
-    "name": "Sorbatto de Uva, Uva",
+    "name": "Uvas vermelhas sem sementes",
     "description": "Uvas, vermelhas, sem sementes, cruas"
   },
-  {
-    "externalId": "2652057",
-    "name": "Chili de feijão preto",
-    "description": "Feijão, snap, preto, cru"
-  },
+  { "externalId": "2652057", "name": "Vagem", "description": "Feijão, vagem, verde, crua" },
   { "externalId": "1903929", "name": "Nectarinas Fatiadas", "description": "Nectarinas cruas" },
   {
     "externalId": "1889459",
-    "name": "Peixe Prateado",
+    "name": "Tilápia",
     "description": "Peixe, tilápia, criado em fazenda, cru"
   },
   {
     "externalId": "2069211",
-    "name": "Salsicha de Frango",
+    "name": "Linguiça de peru para café da manhã",
     "description": "Salsicha, peru, café da manhã, leve, cru"
   },
   {
     "externalId": "2474515",
-    "name": "Tortilhas de banana-da-terra",
+    "name": "Banana-da-terra madura",
     "description": "Banana-da-terra, madura, crua"
   },
   {
     "externalId": "1897135",
-    "name": "Farinha de Abóbora, Farinha de Abóbora Orgânica",
-    "description": "Farinha, espelta, grão integral, abóbora"
+    "name": "Farinha integral de espelta",
+    "description": "Farinha, espelta, integral"
   },
   {
     "externalId": "2402948",
@@ -898,7 +834,7 @@
   { "externalId": "2396424", "name": "Bisão moído", "description": "Bisão, moído, cru" },
   {
     "externalId": "1759691",
-    "name": "Pimentas Pepperoncini, Pimentas Pepperoncini",
+    "name": "Pimentão amarelo",
     "description": "Pimentão, sino, amarelo, cru"
   },
   { "externalId": "2062044", "name": "Damascos Gourmet", "description": "Damasco, com casca, cru" },
@@ -909,11 +845,11 @@
   },
   {
     "externalId": "1915143",
-    "name": "Carne de lagosta do Maine capturada na natureza",
+    "name": "Siri-azul",
     "description": "Crustáceos, caranguejo, natação azul, caroço, pasteurizado, refrigerado"
   },
   { "externalId": "475535", "name": "Kiwi", "description": "Kiwi (kiwi), verde, descascado, cru" },
-  { "externalId": "2671029", "name": "Pasta de alho, alho", "description": "Alho cru" },
+  { "externalId": "2671029", "name": "Alho", "description": "Alho cru" },
   {
     "externalId": "578159",
     "name": "Cordeiro moído totalmente natural",
@@ -922,7 +858,7 @@
   { "externalId": "2089626", "name": "Queijo", "description": "Queijo, monterey jack, sólido" },
   {
     "externalId": "2640901",
-    "name": "Leite de Soja Natural",
+    "name": "Leite de soja sem açúcar",
     "description": "Leite de soja, sem açúcar, simples, estável em armazenamento"
   },
   {

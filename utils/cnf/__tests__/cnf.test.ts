@@ -395,3 +395,12 @@ describe('prefersCnfFirst', () => {
     expect(prefersCnfFirst(undefined)).toBe(false);
   });
 });
+
+describe('cnfMicrosFromNutrition folate total', () => {
+  it('sets folate to natural folate plus folic acid and keeps folic acid', () => {
+    const micros = cnfMicrosFromNutrition({ folate: 7e-6, folicAcid: 2e-6 });
+
+    expect(micros.folate).toBeCloseTo(9e-6, 12);
+    expect(micros.folicAcid).toBeCloseTo(2e-6, 12);
+  });
+});

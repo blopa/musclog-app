@@ -10,7 +10,8 @@ import { pickAndCropImageFromGallery } from '@/utils/galleryImagePicker';
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (key: string) => key,
+    t: (key: string, options?: { label?: string; unit?: string }) =>
+      options?.label ? `${options.label} (${options.unit})` : key,
     i18n: { resolvedLanguage: 'en-US', language: 'en-US' },
   }),
 }));
@@ -348,7 +349,7 @@ describe('EditFoodModal', () => {
     expect(nameField().value).toBe('Rice');
     expect(screen.queryByLabelText('food.newCustomFood.brand')).toBeNull();
     fireEvent.click(screen.getByText('food.newCustomFood.micronutrients'));
-    fireEvent.change(screen.getByLabelText('food.newCustomFood.sugar'), {
+    fireEvent.change(screen.getByLabelText('food.newCustomFood.sugar (common.units.g)'), {
       target: { value: '2.5' },
     });
     fireEvent.change(nameField(), { target: { value: 'Edited rice' } });

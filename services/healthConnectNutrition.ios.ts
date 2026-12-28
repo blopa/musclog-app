@@ -24,6 +24,7 @@ import FoodFoodPortion from '@/database/models/FoodFoodPortion';
 import NutritionLog, { type MealType } from '@/database/models/NutritionLog';
 import Setting from '@/database/models/Setting';
 import { FoodPortionService } from '@/database/services/FoodPortionService';
+import { KJ_PER_KCAL } from '@/utils/energyUnit';
 import { handleError } from '@/utils/handleError';
 import { getTimezoneAt, ianaZoneToTimezoneAt } from '@/utils/timezone';
 
@@ -94,6 +95,35 @@ export interface NutritionWriteParams {
   fiber: number;
 }
 
+const KCAL_PER_UNIT: Record<string, number> = {
+  kcal: 1,
+  Cal: 1,
+  cal: 0.001,
+  kJ: 1 / KJ_PER_KCAL,
+  J: 1 / (KJ_PER_KCAL * 1000),
+};
+
+const GRAMS_PER_UNIT: Record<string, number> = {
+  g: 1,
+  mg: 0.001,
+  mcg: 0.000001,
+  kg: 1000,
+  oz: 28.349523125,
+  lb: 453.59237,
+};
+
+const ENERGY_QUANTITY_TYPE = 'HKQuantityTypeIdentifierDietaryEnergyConsumed';
+
+function toNutritionUnit(value: number, unit: string | undefined, quantityType: string): number {
+  if (!unit) {
+    return value;
+  }
+
+  const factor = quantityType === ENERGY_QUANTITY_TYPE ? KCAL_PER_UNIT[unit] : GRAMS_PER_UNIT[unit];
+
+  return factor === undefined ? value : value * factor;
+}
+
 function extractQuantity(objects: readonly unknown[], id: string): number {
   for (const o of objects) {
     if (!o || typeof o !== 'object') {
@@ -104,7 +134,7 @@ function extractQuantity(objects: readonly unknown[], id: string): number {
     const qt = sample.quantityType;
     const ident = typeof qt === 'string' ? qt : (qt as { identifier?: string })?.identifier;
     if (ident === id) {
-      return sample.quantity ?? 0;
+      return toNutritionUnit(sample.quantity ?? 0, sample.unit, id);
     }
   }
 

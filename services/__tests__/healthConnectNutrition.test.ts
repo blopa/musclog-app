@@ -106,6 +106,14 @@ describe('Android nutrition replacement', () => {
     expect(mockDeleteRecords).not.toHaveBeenCalled();
   });
 
+  it('writes fiber under the dietaryFiber key the Health Connect library reads', async () => {
+    await writeNutritionLogToHealthConnect(params);
+
+    const [[records]] = mockInsertRecords.mock.calls;
+    expect(records[0].dietaryFiber).toEqual({ value: 5, unit: 'grams' });
+    expect(records[0]).not.toHaveProperty('fiber');
+  });
+
   it.each(['unavailable platform', 'denied permission', 'disabled writing'])(
     'reports not-written without inserting when %s',
     async (reason) => {

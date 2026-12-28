@@ -1,4 +1,5 @@
 import i18n from '@/lang/lang';
+import { getNutrimentsFromV3Nutrition } from '@/utils/offNutriments';
 import {
   getNutrimentsWithFallback,
   getNutrimentValue,
@@ -22,6 +23,28 @@ const carbsCase = (extra: Record<string, unknown>) => ({
   },
 });
 
+describe('getNutrimentsFromV3Nutrition input sets', () => {
+  it('uses the first input set that is not per serving', () => {
+    const result = getNutrimentsFromV3Nutrition({
+      nutrition: {
+        input_sets: [
+          { per: 'serving', nutrients: { proteins: { value: 9 } } },
+          { per: '100g', nutrients: { proteins: { value: 3 } } },
+        ],
+      },
+    } as any);
+    expect(result?.proteins_100g).toBe(3);
+  });
+
+  it('returns null when every input set is per serving', () => {
+    expect(
+      getNutrimentsFromV3Nutrition({
+        nutrition: { input_sets: [{ per: 'serving', nutrients: { proteins: { value: 9 } } }] },
+      } as any)
+    ).toBeNull();
+  });
+});
+
 describe('openFoodFactsMapper', () => {
   describe('getNutrimentValue', () => {
     it('prefers _100g over _serving, the bare key and _value', () => {
@@ -32,9 +55,16 @@ describe('openFoodFactsMapper', () => {
         proteins_value: 77,
       };
       expect(getNutrimentValue(nutriments, 'proteins')).toBe(10);
-      expect(getNutrimentValue({ proteins_serving: 4, proteins: 99 }, 'proteins')).toBe(4);
       expect(getNutrimentValue({ proteins: 99, proteins_value: 77 }, 'proteins')).toBe(99);
       expect(getNutrimentValue({ proteins_value: 77 }, 'proteins')).toBe(77);
+    });
+
+    it('returns undefined when only per-serving values exist, never reading them as per 100 g', () => {
+      expect(getNutrimentValue({ proteins_serving: 4, proteins: 99 }, 'proteins')).toBeUndefined();
+      expect(getNutrimentValue({ proteins_serving: 4 }, 'proteins')).toBeUndefined();
+      expect(
+        getNutrimentValue({ proteins_serving: 4, proteins_value: 77 }, 'proteins')
+      ).toBeUndefined();
     });
 
     it('parses comma decimal separators, as OFF stores EU-formatted strings', () => {
@@ -396,5 +426,47 @@ describe('openFoodFactsMapper', () => {
     it('falls back to the localized unknown-food label', () => {
       expect(getProductName(null)).toBe(i18n.t('food.unknownFood'));
     });
+  });
+});
+
+describe('Open Food Facts per-serving only products', () => {
+  it('leaves per-serving values out of the per 100 g nutrition', () => {
+    const { nutrition } = parseOpenFoodFactsNutritionPer100g({
+      nutriments: {
+        proteins_serving: 20,
+        carbohydrates_serving: 30,
+        fat_serving: 5,
+        'energy-kcal_serving': 300,
+      },
+    } as any);
+    expect(nutrition.protein).toBe(0);
+    expect(nutrition.carbs).toBe(0);
+    expect(nutrition.fat).toBe(0);
+  });
+});
+
+describe('Open Food Facts impossible micronutrients', () => {
+  it('drops a zinc value stated in grams beyond its ceiling and keeps a plausible iron value', () => {
+    const { nutrition } = parseOpenFoodFactsNutritionPer100g({
+      nutriments: { zinc_100g: 0.32, iron_100g: 0.003 },
+    } as any);
+    expect(nutrition.micros?.zinc).toBeUndefined();
+    expect(nutrition.micros?.iron).toBeCloseTo(0.003, 10);
+  });
+
+  it('leaves micros undefined when every micronutrient is impossible', () => {
+    const { nutrition } = parseOpenFoodFactsNutritionPer100g({
+      nutriments: { zinc_100g: 0.32 },
+    } as any);
+    expect(nutrition.micros).toBeUndefined();
+  });
+});
+
+describe('Open Food Facts milligram minerals', () => {
+  it('stores calcium stated in milligrams as grams', () => {
+    const { nutrition } = parseOpenFoodFactsNutritionPer100g({
+      nutriments: { calcium_100g: 140 },
+    } as any);
+    expect(nutrition.micros?.calcium).toBeCloseTo(0.14, 10);
   });
 });

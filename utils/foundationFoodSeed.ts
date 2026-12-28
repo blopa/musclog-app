@@ -68,6 +68,15 @@ export function parseFoundationFoodSeed(
   };
 }
 
+// A generic bundled food keeps the id of the product its seed row was first built from, because the
+// Game Boy's frozen food list is keyed by it: that id must not match the product itself.
+export function hasCatalogueOnlyExternalId(food: {
+  source?: string;
+  barcode?: string | null;
+}): boolean {
+  return food.source === 'foundation' && !food.barcode;
+}
+
 export function repairUsdaSeedMicros(
   stored: MicrosData,
   row: FoundationFoodSeedRow

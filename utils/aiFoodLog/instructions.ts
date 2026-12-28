@@ -1,5 +1,10 @@
 import { z } from 'zod';
 
+import {
+  describeNutrient,
+  ESTIMATED_NUTRIENT_KEYS,
+  nutrientWireKey,
+} from '@/utils/nutrientEstimate';
 import { buildOpenLinkSteps } from '@/utils/openLinkInstructions';
 
 import {
@@ -12,7 +17,7 @@ import {
   MAX_MEALS,
 } from './contract';
 
-export const FOOD_LOG_INSTRUCTIONS_REVISION = 3;
+export const FOOD_LOG_INSTRUCTIONS_REVISION = 4;
 
 export const FOOD_LOG_FILE_NAME = 'musclog-food-log.json';
 
@@ -48,11 +53,14 @@ export function buildFoodLogInstructions({
 }): string {
   const withFoodIds = foundationFoods.length > 0;
   const schema = JSON.stringify(buildFoodLogJsonSchema({ withFoodIds }));
+  const nutrients = ESTIMATED_NUTRIENT_KEYS.map(
+    (key) => `"${nutrientWireKey(key)}" (${describeNutrient(key)})`
+  ).join(', ');
 
   const knownFoods = withFoodIds
     ? [
         '## Foods Musclog already knows',
-        'Below is a list of foods Musclog has with exact nutrition. When a food you are logging is a good match for one of them, set "foodId" to that exact id (copied character for character), keep "name" in the person\'s own words, and give the "grams" eaten. For that food you may leave out calories, protein, carbs, fat and fiber: Musclog uses its own values. If nothing is a good match, leave "foodId" out and give all the numbers yourself. Never invent an id.',
+        'Below is a list of foods Musclog has with exact nutrition. When a food you are logging is a good match for one of them, set "foodId" to that exact id (copied character for character), keep "name" in the person\'s own words, and give the "grams" eaten. For that food you may leave out calories, protein, carbs, fat, fiber and the other nutrients: Musclog uses its own values. If nothing is a good match, leave "foodId" out and give all the numbers yourself. Never invent an id.',
         JSON.stringify(foundationFoods.map(({ id, name }) => ({ id, name }))),
         '',
       ]
@@ -78,6 +86,7 @@ export function buildFoodLogInstructions({
     '- "calories", "protein", "carbs", "fat" and "fiber": the totals for the amount eaten (the "grams" above), NOT per 100 g. Calories are in kcal, the others in grams.',
     '- "carbs" is NET carbohydrate: total carbohydrate MINUS fiber. "fiber" is its own field. For example 25 g of total carbohydrate that includes 4 g of fiber is "carbs": 21 and "fiber": 4.',
     '- Keep calories consistent with the macros: about 4 kcal per gram of protein, 4 per gram of net carbs, 9 per gram of fat and 2 per gram of fiber.',
+    `- Also give these ${ESTIMATED_NUTRIENT_KEYS.length} nutrients for every food you write numbers for, again as totals for the amount eaten: ${nutrients}. Estimate them from food composition tables; do not ask the person about them. Write 0 only for a nutrient the food really does not contain, and leave a field out when you cannot tell.`,
     '- For a packaged food, use the label or brand figures the person gives you, scaled to the amount they ate.',
     '- "mealName" (per meal): set it only when the foods of that meal were eaten together as one dish or plate (a bowl, a sandwich, a plate of food), so Musclog can log them as a single dish. Leave it out when they are separate items, such as an apple and a coffee.',
     `- "mealType" (${FOOD_LOG_MEAL_TYPES.join(', ')}): when there is more than one meal, give every meal one. For a single meal, set it only if the person said which meal it was.`,
@@ -88,7 +97,12 @@ export function buildFoodLogInstructions({
     '1. Summarize what you will log as a short list (food, grams, calories), grouped by meal, with the total, and ask the person to confirm or change it. Do not produce the link until they confirm.',
     `2. Write the JSON exactly as the schema below describes. Set "schema" to "${FOOD_LOG_SCHEMA_ID}" and "version" to ${FOOD_LOG_MAJOR}.`,
     '3. If you can run code, validate the JSON against the schema with Python and the jsonschema package, check the calories against the macros, and fix any problem before showing the result.',
-    ...buildOpenLinkSteps({ kind: 'food', fileName: FOOD_LOG_FILE_NAME, firstStep: 4 }),
+    ...buildOpenLinkSteps({
+      kind: 'food',
+      fileName: FOOD_LOG_FILE_NAME,
+      firstStep: 4,
+      leaveOutOfLongLink: `the ${ESTIMATED_NUTRIENT_KEYS.length} nutrient fields listed under "What to write"`,
+    }),
     '',
     '## JSON Schema',
     schema,

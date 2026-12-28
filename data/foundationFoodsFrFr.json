@@ -6,7 +6,7 @@
   },
   {
     "externalId": "2122593",
-    "name": "Maïs",
+    "name": "Maïs doux",
     "description": "Maïs, grains sucrés, jaunes et blancs, frais, cru"
   },
   {
@@ -21,7 +21,7 @@
   },
   {
     "externalId": "2447532",
-    "name": "Sucettes glacées à la banane, banane",
+    "name": "Banane très mûre",
     "description": "Bananes, trop mûres, crues"
   },
   {
@@ -34,11 +34,7 @@
     "name": "Jus de Raisin, Raisin",
     "description": "Jus de raisin, blanc, additionné de vitamine C, à partir de concentré, de longue conservation"
   },
-  {
-    "externalId": "2406586",
-    "name": "Jus d'Orange, Orange",
-    "description": "Oranges, crues, nombrils"
-  },
+  { "externalId": "2406586", "name": "Orange navel", "description": "Oranges, crues, nombrils" },
   { "externalId": "2410361", "name": "Radis", "description": "Radis, rouges, crus" },
   {
     "externalId": "2445907",
@@ -68,7 +64,7 @@
   },
   {
     "externalId": "2495161",
-    "name": "Sauce pour pâtes aux champignons, champignons",
+    "name": "Pleurote du panicaut",
     "description": "Champignon, huître royale"
   },
   { "externalId": "2406124", "name": "Chou et carottes en dés", "description": "Chou, rouge, cru" },
@@ -77,24 +73,20 @@
     "name": "Chou en dés, poivrons et oignons",
     "description": "Chou, vert, cru"
   },
-  {
-    "externalId": "2476441",
-    "name": "Tiges et morceaux de champignons, Champignons",
-    "description": "Champignon, huître"
-  },
+  { "externalId": "2476441", "name": "Pleurote", "description": "Champignon, huître" },
   {
     "externalId": "1899988",
-    "name": "Noix mélangées",
+    "name": "Pignons de pin",
     "description": "Noix, pignons de pin, crus"
   },
   {
     "externalId": "1633846",
-    "name": "Sauce au brocoli et au fromage piquant, en sauce",
+    "name": "Sauce marinara",
     "description": "Sauce, pâtes, spaghetti/marinara, prêtes à servir"
   },
   {
     "externalId": "1919968",
-    "name": "Pois chiches",
+    "name": "Petits pois en conserve",
     "description": "Pois, verts, sucrés, en conserve, sodium ajouté, sucre ajouté, égouttés et rincés"
   },
   {
@@ -104,18 +96,18 @@
   },
   {
     "externalId": "2135417",
-    "name": "Sauce pour pâtes aux champignons, champignons",
+    "name": "Hydne hérissé",
     "description": "Champignon, crinière de lion"
   },
   { "externalId": "2064619", "name": "Épinards", "description": "Épinards, mûrs" },
   {
     "externalId": "2192156",
-    "name": "Pignons De Pin",
+    "name": "Noix",
     "description": "Noix, noix anglaises, moitiés, crues"
   },
   {
     "externalId": "2594852",
-    "name": "Poisson Fumé Nova Saumon Poisson",
+    "name": "Saumon rouge",
     "description": "Poisson, saumon, saumon rouge, pêché dans la nature, cru"
   },
   { "externalId": "2120877", "name": "Sel", "description": "Sel de table iodé" },
@@ -136,17 +128,17 @@
   },
   {
     "externalId": "2083628",
-    "name": "Jus de palourde",
+    "name": "Jus de pruneau",
     "description": "Jus de pruneau, de longue conservation"
   },
   {
     "externalId": "2423124",
-    "name": "Chorizo De Poulet, Poulet",
+    "name": "Pilon de poulet avec peau",
     "description": "Poulet, pilon, viande et peau, crus"
   },
   {
     "externalId": "2433643",
-    "name": "Tomates en dés sans sel ajouté dans le jus de tomate, sans sel ajouté dans le jus de tomate",
+    "name": "Jus de tomate",
     "description": "Jus de tomate, avec ingrédients ajoutés, à partir de concentré, de longue conservation"
   },
   {
@@ -198,7 +190,7 @@
   { "externalId": "2062594", "name": "Cacahuètes", "description": "Cacahuètes, crues" },
   {
     "externalId": "2467894",
-    "name": "Noix mélangées",
+    "name": "Amandes grillées salées",
     "description": "Noix, amandes, grillées à sec, avec sel ajouté"
   },
   {
@@ -208,7 +200,7 @@
   },
   {
     "externalId": "2185701",
-    "name": "Yaourt sans gras, yaourt sans gras",
+    "name": "Yaourt nature 0 %",
     "description": "Yaourt, nature, sans gras"
   },
   {
@@ -218,7 +210,7 @@
   },
   {
     "externalId": "2430401",
-    "name": "Carnitas de porc râpées et assaisonnées, porc",
+    "name": "Côte de porc, longe centrale",
     "description": "Porc, côtelette, coupe centrale, cru"
   },
   {
@@ -231,17 +223,21 @@
     "name": "Bouillon de Bœuf en Boîte, Bœuf",
     "description": "Bouillon de boeuf, cru"
   },
-  { "externalId": "2632582", "name": "Farine à pâtisserie", "description": "Farine, riz, gluant" },
-  { "externalId": "2667706", "name": "Farine d'orge", "description": "Farine, pomme de terre" },
+  { "externalId": "2632582", "name": "Farine de riz gluant", "description": "Farine, riz, gluant" },
+  {
+    "externalId": "2667706",
+    "name": "Farine de pomme de terre",
+    "description": "Farine, pomme de terre"
+  },
   {
     "externalId": "2404942",
     "name": "Farine de Kamut moulue sur pierre à grains entiers, grains entiers",
     "description": "Khorasan, grain, sec, cru"
   },
-  { "externalId": "2397511", "name": "Farine De Riz Brun, Farine", "description": "Farine, orge" },
+  { "externalId": "2397511", "name": "Farine d'orge", "description": "Farine, orge" },
   {
     "externalId": "2161852",
-    "name": "Huile de tournesol et huile d'avocat",
+    "name": "Huile d'olive extra légère",
     "description": "Huile, olive, extra légère"
   },
   { "externalId": "2596170", "name": "Houmous classique", "description": "Houmous, commercial" },
@@ -267,15 +263,15 @@
     "description": "Jus de canneberge, non enrichi, à partir de concentré, de longue conservation"
   },
   { "externalId": "2621245", "name": "Salade de Brocoli, Brocoli", "description": "Brocoli, cru" },
-  { "externalId": "2621263", "name": "Feuilles de navet", "description": "Navets, crus" },
+  { "externalId": "2621263", "name": "Navet", "description": "Navets, crus" },
   {
     "externalId": "2576392",
-    "name": "Soupe aux saucisses de dinde et au chou frisé, Saucisses de dinde et chou frisé",
+    "name": "Chou frisé surgelé cuit",
     "description": "Chou frisé, congelé, cuit, bouilli, égoutté, sans sel"
   },
   {
     "externalId": "2596270",
-    "name": "Jus de pomme, pomme",
+    "name": "Pomme Honeycrisp",
     "description": "Pommes, Honeycrisp, avec la peau, crues"
   },
   { "externalId": "2431290", "name": "Lentilles", "description": "Lentilles, sèches" },
@@ -286,7 +282,7 @@
   },
   {
     "externalId": "2629570",
-    "name": "Plantains mûrs au four",
+    "name": "Banane plantain verte",
     "description": "Plantains, pas mûrs, crus"
   },
   {
@@ -312,11 +308,7 @@
     "name": "Oeufs",
     "description": "Oeuf, entier, cru, congelé, pasteurisé"
   },
-  {
-    "externalId": "2387087",
-    "name": "Mélange printanier biologique de jeunes laitues et de légumes verts",
-    "description": "Radicchio, cru"
-  },
+  { "externalId": "2387087", "name": "Radicchio", "description": "Radicchio, cru" },
   {
     "externalId": "2275517",
     "name": "Jus de Raisin, Raisin",
@@ -324,17 +316,17 @@
   },
   {
     "externalId": "2672968",
-    "name": "Haricots Noirs Haricots Frits, Haricots Noirs",
+    "name": "Haricots pinto en conserve",
     "description": "Haricots pinto, en conserve, sodium ajouté, égouttés et rincés"
   },
   {
     "externalId": "2577482",
-    "name": "Hatch Chile avec chia et graines de lin, Hatch Chile",
+    "name": "Graines de lin moulues",
     "description": "Graines de lin, moulues"
   },
   {
     "externalId": "569064",
-    "name": "Jus",
+    "name": "Jus de cerise acide",
     "description": "Jus de cerise acidulée, à base de concentré, de longue conservation"
   },
   {
@@ -342,11 +334,7 @@
     "name": "Mélange de céréales boulgour et quinoa",
     "description": "Boulgour, sec, cru"
   },
-  {
-    "externalId": "2158186",
-    "name": "Sauté d'asperges, Asperges",
-    "description": "Asperges, vertes, crues"
-  },
+  { "externalId": "2158186", "name": "Asperges vertes", "description": "Asperges, vertes, crues" },
   { "externalId": "2633820", "name": "Melon Cantaloup", "description": "Melons, cantaloup, crus" },
   {
     "externalId": "2678631",
@@ -355,18 +343,14 @@
   },
   {
     "externalId": "2487241",
-    "name": "Champignons marinés à chaud, Champignons",
+    "name": "Champignons de Paris",
     "description": "Champignons, bouton blanc"
   },
   { "externalId": "2056092", "name": "Bœuf", "description": "Bœuf, haut de surlonge, cru" },
-  {
-    "externalId": "1728651",
-    "name": "Sauce italienne aux champignons, champignons",
-    "description": "Champignon, hêtre"
-  },
+  { "externalId": "1728651", "name": "Shimeji", "description": "Champignon, hêtre" },
   {
     "externalId": "2375018",
-    "name": "Mélange de poivrons et d'oignons",
+    "name": "Oignon vert",
     "description": "Oignon vert, bulbe et légumes verts, racine enlevée, cru"
   },
   {
@@ -375,47 +359,35 @@
     "description": "Homard, queue seulement, congelé, pêché dans la nature"
   },
   { "externalId": "2502452", "name": "Framboises", "description": "Framboises, crues" },
-  {
-    "externalId": "2567726",
-    "name": "Sauce à l'ail et à l'oignon, Ail et oignon",
-    "description": "Oignons, rouges, crus"
-  },
+  { "externalId": "2567726", "name": "Oignon rouge", "description": "Oignons, rouges, crus" },
   {
     "externalId": "2253421",
-    "name": "Coupes de pudding à la banane, banane",
+    "name": "Banane mûre",
     "description": "Bananes, mûres et légèrement mûres, crues"
   },
   {
     "externalId": "2180044",
-    "name": "Soupe aux haricots noirs, haricots noirs",
+    "name": "Haricots Great Northern en conserve",
     "description": "Haricots, Great Northern, en conserve, sodium ajouté, égouttés et rincés"
   },
   {
     "externalId": "1891048",
-    "name": "Sorgho, Quinoa et Riz Brun",
+    "name": "Farine de sorgho blanc",
     "description": "Farine de sorgho, blanche, perlée, non enrichie, sèche, crue"
   },
   {
     "externalId": "2679700",
-    "name": "Sorgho, Quinoa et Riz Brun",
+    "name": "Grains de sorgho blanc",
     "description": "Sorgho, grains entiers, blanc, sec, cru"
   },
-  {
-    "externalId": "2083070",
-    "name": "Crème Légère, Crème Légère",
-    "description": "Crème, aigre, entière"
-  },
+  { "externalId": "2083070", "name": "Crème aigre", "description": "Crème, aigre, entière" },
   { "externalId": "2010041", "name": "Sauce", "description": "Sauce, salsa, prête à servir" },
   {
     "externalId": "1909135",
     "name": "Lait",
     "description": "Lait, écrémé, liquide, additionné de vitamine A et de vitamine D (sans gras ou écrémé)"
   },
-  {
-    "externalId": "2066269",
-    "name": "Purée de Tomate, Tomate",
-    "description": "Tomates, raisins, crues"
-  },
+  { "externalId": "2066269", "name": "Tomates raisin", "description": "Tomates, raisins, crues" },
   {
     "externalId": "2063073",
     "name": "Beurre d'amandes grillées",
@@ -428,7 +400,7 @@
   },
   {
     "externalId": "1943184",
-    "name": "Poisson gefilte aux carottes",
+    "name": "Cabillaud de l'Atlantique",
     "description": "Poisson, morue, atlantique, pêché dans la nature, cru"
   },
   { "externalId": "2016892", "name": "Fromage", "description": "Fromage, cheddar" },
@@ -444,7 +416,7 @@
   },
   {
     "externalId": "2398274",
-    "name": "Haricots verts marinés Cool Beans, haricots frais",
+    "name": "Haricots verts en conserve",
     "description": "Haricots mange-tout, verts, en conserve, emballage régulier, solides égouttés"
   },
   {
@@ -464,12 +436,12 @@
   },
   {
     "externalId": "2603491",
-    "name": "Orzo aux pois chiches, pois chiches",
+    "name": "Pois chiches secs",
     "description": "Pois chiches (haricots chiches, gramme de Bengale), secs"
   },
   {
     "externalId": "1900839",
-    "name": "Noix mélangées",
+    "name": "Amandes crues",
     "description": "Noix, amandes, entières, crues"
   },
   {
@@ -479,19 +451,15 @@
   },
   {
     "externalId": "2676314",
-    "name": "Saucisse d'été",
+    "name": "Saucisse italienne cuite",
     "description": "Saucisse, italienne, porc, douce, cuite, poêlée"
   },
   {
     "externalId": "1938429",
-    "name": "Saucisse italienne",
+    "name": "Chorizo de porc cuit",
     "description": "Saucisse, porc, chorizo, lien ou haché, cuit, poêlé"
   },
-  {
-    "externalId": "2146840",
-    "name": "Salade de laitue romaine, carottes râpées et chou rouge",
-    "description": "Chou, bok choy, cru"
-  },
+  { "externalId": "2146840", "name": "Pak choï", "description": "Chou, bok choy, cru" },
   {
     "externalId": "1888254",
     "name": "Mandarines",
@@ -500,7 +468,7 @@
   { "externalId": "2152206", "name": "Poires Bartlett", "description": "Poires, crues, Bartlett" },
   {
     "externalId": "2042179",
-    "name": "Noix mélangées",
+    "name": "Noix du Brésil",
     "description": "Noix, noix du Brésil, crues"
   },
   {
@@ -536,7 +504,7 @@
   },
   {
     "externalId": "2661756",
-    "name": "Burgers de poulet, poulet",
+    "name": "Blanc de poulet avec peau",
     "description": "Poulet, poitrine, viande et peau, crus"
   },
   {
@@ -547,7 +515,7 @@
   { "externalId": "2115066", "name": "Sarrasin rôti", "description": "Sarrasin, grains entiers" },
   {
     "externalId": "2060308",
-    "name": "Poivrons",
+    "name": "Piment serrano",
     "description": "Poivrons, serrano, épépinés, crus"
   },
   {
@@ -561,20 +529,12 @@
     "name": "Fromage à la crème fouettée, crème",
     "description": "Fromage à la crème, entier, bloc"
   },
-  {
-    "externalId": "2422848",
-    "name": "Saucisse de porc pour le petit-déjeuner, porc pour le petit-déjeuner",
-    "description": "Porc, haché, cru"
-  },
-  {
-    "externalId": "2423541",
-    "name": "Eau de Mûre Infusée à l'Essence de Mûre, Mûre",
-    "description": "Mûres, crues"
-  },
+  { "externalId": "2422848", "name": "Porc haché", "description": "Porc, haché, cru" },
+  { "externalId": "2423541", "name": "Mûres", "description": "Mûres, crues" },
   { "externalId": "2641766", "name": "Jambon cru", "description": "Jambon, tranché, restaurant" },
   {
     "externalId": "2129494",
-    "name": "Beurre d'amande superalimentaire avec graines de chia, de chanvre et goji",
+    "name": "Graines de tournesol",
     "description": "Graines, graines de tournesol, noyau, crues"
   },
   {
@@ -595,7 +555,7 @@
   },
   {
     "externalId": "1133958",
-    "name": "Jus de Cerise, Cerise",
+    "name": "Cerises douces noires",
     "description": "Cerises, sucrées, rouge foncé, crues"
   },
   {
@@ -605,12 +565,12 @@
   },
   {
     "externalId": "2642169",
-    "name": "Prune de juin au nectar de fruit de gingembre, prune de juin",
+    "name": "Prune noire",
     "description": "Prune, noire, avec peau, crue"
   },
   {
     "externalId": "2455279",
-    "name": "Saucisse du petit-déjeuner",
+    "name": "Saucisse de petit-déjeuner au bœuf",
     "description": "Saucisse, saucisse de petit-déjeuner, bœuf, précuite, non préparée"
   },
   {
@@ -620,15 +580,11 @@
   },
   {
     "externalId": "2181695",
-    "name": "Burgers de poulet, poulet",
+    "name": "Haut de cuisse de poulet sans os ni peau",
     "description": "Poulet, cuisse, désossé, sans peau, cru"
   },
   { "externalId": "2430237", "name": "Bleuets", "description": "Bleuets, crus" },
-  {
-    "externalId": "2430317",
-    "name": "Huile végétale 100 % huile de soja",
-    "description": "Huile, noix de coco"
-  },
+  { "externalId": "2430317", "name": "Huile de coco", "description": "Huile, noix de coco" },
   {
     "externalId": "1925845",
     "name": "Jus de pamplemousse biologique Ruby Red",
@@ -636,7 +592,7 @@
   },
   {
     "externalId": "2637169",
-    "name": "Pommes de terre O'Brien Pommes de terre en dés avec poivrons et oignons, Pommes de terre O'Brien",
+    "name": "Pommes de terre à chair jaune",
     "description": "Pommes de terre, dorées, sans peau, crues"
   },
   {
@@ -646,7 +602,7 @@
   },
   {
     "externalId": "2665752",
-    "name": "Betteraves rouges",
+    "name": "Feuilles de betterave",
     "description": "Feuilles de betterave, crues"
   },
   {
@@ -693,12 +649,12 @@
   },
   {
     "externalId": "2384535",
-    "name": "Chou mariné salvadorien, salvadorien",
+    "name": "Chou chinois",
     "description": "Chou, napa, feuille, égrappé, cru"
   },
   {
     "externalId": "1960704",
-    "name": "Cookie Pop, Biscuit",
+    "name": "Cookie moelleux avoine et raisins secs",
     "description": "Biscuits à l'avoine, moelleux, aux raisins secs"
   },
   { "externalId": "2009472", "name": "Fromage", "description": "Fromage, queso fresco, solide" },
@@ -727,24 +683,20 @@
   { "externalId": "1548924", "name": "Pêches", "description": "Pêches, jaunes, crues" },
   {
     "externalId": "2460077",
-    "name": "Sauce piquante aux truffes Tomatillo Coriandre, Tomatillo Coriandre",
+    "name": "Tomatillos",
     "description": "Tomatilles, décortiquées, crues"
   },
   {
     "externalId": "2369392",
-    "name": "Morceaux de pastèque, pastèque",
+    "name": "Pastèque",
     "description": "Pastèque, sans pépins, chair seulement, crue"
   },
   {
     "externalId": "2604043",
-    "name": "Jus de Carotte Ananas, Carotte ; Ananas",
+    "name": "Carottes surgelées",
     "description": "Carottes, congelées, non préparées"
   },
-  {
-    "externalId": "2593092",
-    "name": "Steak de poisson Swai",
-    "description": "Poisson, goberge, cru"
-  },
+  { "externalId": "2593092", "name": "Goberge", "description": "Poisson, goberge, cru" },
   {
     "externalId": "1917372",
     "name": "Jus d'Orange",
@@ -779,7 +731,7 @@
   { "externalId": "2403289", "name": "Fleurons de chou-fleur", "description": "Chou-fleur, cru" },
   {
     "externalId": "2274736",
-    "name": "Courge Butternut, Butternut",
+    "name": "Citrouille à tarte",
     "description": "Courge, tarte à la citrouille, pelée, épépinée, crue"
   },
   {
@@ -789,22 +741,18 @@
   },
   {
     "externalId": "2159863",
-    "name": "Nectar Premium de Poire, Poire",
+    "name": "Poire Anjou verte",
     "description": "Poire d'Anjou, verte, avec peau, crue"
   },
   {
     "externalId": "2466144",
-    "name": "Bœuf",
+    "name": "Bœuf haché 90 % maigre",
     "description": "Boeuf, haché, 90% viande maigre / 10% matière grasse, cru"
   },
-  {
-    "externalId": "2466495",
-    "name": "Céleri Jus de Légumes et de Fruits Pressés à Froid, Céleri",
-    "description": "Céleri, cru"
-  },
+  { "externalId": "2466495", "name": "Céleri", "description": "Céleri, cru" },
   {
     "externalId": "2452675",
-    "name": "Échalote royale Ail noir, noir",
+    "name": "Échalote",
     "description": "Échalotes, bulbes, pelées, racines enlevées, crues"
   },
   {
@@ -813,17 +761,13 @@
     "description": "Jus de pomme, enrichi en vitamine C, à partir de concentré, de longue conservation"
   },
   { "externalId": "2652552", "name": "Fraises", "description": "Fraises, crues" },
-  { "externalId": "2291370", "name": "Rutabaga en dés", "description": "Rutabaga, pelé, cru" },
+  { "externalId": "2291370", "name": "Rutabaga", "description": "Rutabaga, pelé, cru" },
   {
     "externalId": "2464657",
     "name": "Farine d'Avoine",
     "description": "Avoine, grains entiers, roulés, à l'ancienne"
   },
-  {
-    "externalId": "2640507",
-    "name": "Soupe Tomate Fenouil, Tomate Fenouil",
-    "description": "Fenouil, bulbe, cru"
-  },
+  { "externalId": "2640507", "name": "Fenouil", "description": "Fenouil, bulbe, cru" },
   { "externalId": "2665288", "name": "Farine de millet", "description": "Millet, grains entiers" },
   {
     "externalId": "2545121",
@@ -843,39 +787,39 @@
   { "externalId": "2061880", "name": "Fromage", "description": "Fromage, suisse" },
   {
     "externalId": "2484651",
-    "name": "Crevettes moyennement cuites",
+    "name": "Crevettes crues",
     "description": "Crustacés, crevettes, d'élevage, crus"
   },
   {
     "externalId": "1983090",
-    "name": "Raisin Sorbatto, Raisin",
+    "name": "Raisins rouges sans pépins",
     "description": "Raisins, rouges, sans pépins, crus"
   },
   {
     "externalId": "2652057",
-    "name": "Chili aux haricots noirs, haricots noirs",
-    "description": "Haricots mange-tout, noirs, crus"
+    "name": "Haricots verts",
+    "description": "Haricots, mange-tout, verts, crus"
   },
   { "externalId": "1903929", "name": "Nectarines tranchées", "description": "Nectarines, crues" },
   {
     "externalId": "1889459",
-    "name": "Poisson d'argent",
+    "name": "Tilapia",
     "description": "Poisson, tilapia, élevé à la ferme, cru"
   },
   {
     "externalId": "2069211",
-    "name": "Saucisse de poulet",
+    "name": "Saucisse de dinde pour le petit-déjeuner",
     "description": "Saucisse, dinde, petits déjeuners, doux, cru"
   },
   {
     "externalId": "2474515",
-    "name": "Tortillas à la plantain",
+    "name": "Banane plantain mûre",
     "description": "Plantains, mûrs, crus"
   },
   {
     "externalId": "1897135",
-    "name": "Farine de citrouille, farine de citrouille biologique",
-    "description": "Farine, épeautre, céréales complètes, potiron"
+    "name": "Farine complète d'épeautre",
+    "description": "Farine, épeautre, complète"
   },
   {
     "externalId": "2402948",
@@ -890,7 +834,7 @@
   { "externalId": "2396424", "name": "Bison moulu", "description": "Bison, haché, cru" },
   {
     "externalId": "1759691",
-    "name": "Piments Pepperoncini, Piments Pepperoncini",
+    "name": "Poivron jaune",
     "description": "Poivrons, cloches, jaunes, crus"
   },
   {
@@ -905,11 +849,11 @@
   },
   {
     "externalId": "1915143",
-    "name": "Chair de homard sauvage du Maine",
+    "name": "Crabe bleu nageur",
     "description": "Crustacés, crabe, nage bleue, en morceaux, pasteurisés, réfrigérés"
   },
   { "externalId": "475535", "name": "Kiwi", "description": "Kiwi (kiwi), vert, pelé, cru" },
-  { "externalId": "2671029", "name": "Pâte d'ail, Ail", "description": "Ail, cru" },
+  { "externalId": "2671029", "name": "Ail", "description": "Ail, cru" },
   {
     "externalId": "578159",
     "name": "Agneau haché entièrement naturel",
@@ -918,7 +862,7 @@
   { "externalId": "2089626", "name": "Fromage", "description": "Fromage, monterey jack, solide" },
   {
     "externalId": "2640901",
-    "name": "Lait de soja naturel",
+    "name": "Lait de soja non sucré",
     "description": "Lait de soja, non sucré, nature, de longue conservation"
   },
   {

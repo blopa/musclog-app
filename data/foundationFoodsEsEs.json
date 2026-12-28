@@ -6,7 +6,7 @@
   },
   {
     "externalId": "2122593",
-    "name": "Maíz",
+    "name": "Maíz dulce",
     "description": "Maíz, dulce, de granos amarillos y blancos, fresco, crudo"
   },
   {
@@ -21,7 +21,7 @@
   },
   {
     "externalId": "2447532",
-    "name": "Paletas De Plátano, Plátano",
+    "name": "Plátano muy maduro",
     "description": "Plátanos, demasiado maduros, crudos"
   },
   {
@@ -36,7 +36,7 @@
   },
   {
     "externalId": "2406586",
-    "name": "Zumo De Naranja, Naranja",
+    "name": "Naranja navel",
     "description": "Naranjas, crudas, variedad navel"
   },
   { "externalId": "2410361", "name": "Rábanos", "description": "Rábanos, rojos, crudos" },
@@ -70,11 +70,7 @@
     "name": "Pollo",
     "description": "Pollo, pechuga, deshuesada, sin piel, cruda"
   },
-  {
-    "externalId": "2495161",
-    "name": "Salsa Para Pasta Con Champiñones, Champiñones",
-    "description": "Hongo, ostra real"
-  },
+  { "externalId": "2495161", "name": "Seta king oyster", "description": "Hongo, ostra real" },
   {
     "externalId": "2406124",
     "name": "Repollo y zanahorias cortados en cubitos Ensalada sureña, repollo y zanahorias cortados en cubitos",
@@ -85,20 +81,16 @@
     "name": "Repollo cortado en cubitos, pimientos y cebollas Ensalada sureña, repollo cortado en cubitos, pimientos y cebollas",
     "description": "Repollo, verde, crudo"
   },
-  {
-    "externalId": "2476441",
-    "name": "Tallos Y Trozos De Hongos, Hongos",
-    "description": "Hongo, ostra"
-  },
-  { "externalId": "1899988", "name": "Nueces Mixtas", "description": "Nueces, piñones, crudos" },
+  { "externalId": "2476441", "name": "Seta de ostra", "description": "Hongo, ostra" },
+  { "externalId": "1899988", "name": "Piñones", "description": "Nueces, piñones, crudos" },
   {
     "externalId": "1633846",
-    "name": "Salsa de brócoli y queso picante, salteada",
+    "name": "Salsa marinara para pasta",
     "description": "Salsa, pasta, espagueti/marinara, lista para servir"
   },
   {
     "externalId": "1919968",
-    "name": "Garbanzos",
+    "name": "Guisantes dulces en lata",
     "description": "Guisantes, verdes, dulces, en lata, sodio añadido, azúcar añadido, escurridos y enjuagados"
   },
   {
@@ -106,20 +98,16 @@
     "name": "Filetes De Bacalao Salvaje De Alaska, Bacalao Salvaje De Alaska",
     "description": "Bacalao, del Pacífico o de Alaska, congelado, capturado en el medio silvestre"
   },
-  {
-    "externalId": "2135417",
-    "name": "Salsa Para Pasta Con Champiñones, Champiñones",
-    "description": "Hongo, melena de león"
-  },
+  { "externalId": "2135417", "name": "Melena de león", "description": "Hongo, melena de león" },
   { "externalId": "2064619", "name": "Espinacas", "description": "Espinacas, maduras" },
   {
     "externalId": "2192156",
-    "name": "Piñones",
+    "name": "Nueces",
     "description": "Nueces, nueces, inglesas, mitades, crudas"
   },
   {
     "externalId": "2594852",
-    "name": "Pescado Ahumado Nova Salmón Pescado",
+    "name": "Salmón rojo",
     "description": "Pescado, salmón, salmón rojo, capturado en estado silvestre, crudo"
   },
   { "externalId": "2120877", "name": "Sal", "description": "Sal de mesa yodada" },
@@ -140,17 +128,17 @@
   },
   {
     "externalId": "2083628",
-    "name": "Jugo de almejas",
+    "name": "Zumo de ciruela pasa",
     "description": "Jugo, ciruela pasa, no perecedero"
   },
   {
     "externalId": "2423124",
-    "name": "Chorizo De Pollo, Pollo",
+    "name": "Pata de pollo con piel",
     "description": "Pollo, muslo, carne y piel, crudo"
   },
   {
     "externalId": "2433643",
-    "name": "Tomates cortados en cubitos sin sal añadida en jugo de tomate, sin sal añadida en jugo de tomate",
+    "name": "Zumo de tomate",
     "description": "Jugo de tomate, con ingredientes añadidos, a partir de concentrado, estable en almacenamiento"
   },
   {
@@ -198,7 +186,7 @@
   { "externalId": "2062594", "name": "Maní", "description": "Maní, crudo" },
   {
     "externalId": "2467894",
-    "name": "Nueces Mixtas",
+    "name": "Almendras tostadas y saladas",
     "description": "Nueces, almendras, tostadas en seco y con sal añadida"
   },
   {
@@ -208,7 +196,7 @@
   },
   {
     "externalId": "2185701",
-    "name": "Yogur descremado, Yogur descremado",
+    "name": "Yogur natural desnatado",
     "description": "Yogur, natural, sin grasa"
   },
   {
@@ -218,7 +206,7 @@
   },
   {
     "externalId": "2430401",
-    "name": "Carnitas De Cerdo Deshebradas Y Sazonadas, Cerdo",
+    "name": "Chuleta de cerdo, corte central",
     "description": "Cerdo, chuleta, corte central, cruda"
   },
   {
@@ -233,23 +221,19 @@
   },
   {
     "externalId": "2632582",
-    "name": "Harina para hornear",
+    "name": "Harina de arroz glutinoso",
     "description": "Harina, arroz, glutinoso"
   },
-  { "externalId": "2667706", "name": "Harina de cebada", "description": "Harina, patata" },
+  { "externalId": "2667706", "name": "Harina de patata", "description": "Harina, patata" },
   {
     "externalId": "2404942",
     "name": "Harina de Kamut integral molida a la piedra, integral",
     "description": "Khorasan, grano, seco, crudo"
   },
-  {
-    "externalId": "2397511",
-    "name": "Harina De Arroz Integral, Harina",
-    "description": "Harina, cebada"
-  },
+  { "externalId": "2397511", "name": "Harina de cebada", "description": "Harina, cebada" },
   {
     "externalId": "2161852",
-    "name": "Aceite de girasol y aceite de aguacate",
+    "name": "Aceite de oliva suave",
     "description": "Aceite, oliva, extra light"
   },
   { "externalId": "2596170", "name": "Hummus Clásico", "description": "Hummus, comercial" },
@@ -279,15 +263,15 @@
     "name": "Ensalada De Brócoli, Brócoli",
     "description": "Brócoli, crudo"
   },
-  { "externalId": "2621263", "name": "Hojas de nabo", "description": "Nabos, crudos" },
+  { "externalId": "2621263", "name": "Nabo", "description": "Nabos, crudos" },
   {
     "externalId": "2576392",
-    "name": "Sopa De Salchicha De Pavo Y Col Rizada, Salchicha De Pavo Y Col Rizada",
+    "name": "Kale congelado cocido",
     "description": "Kale, congelada, cocida, hervida, escurrida, sin sal"
   },
   {
     "externalId": "2596270",
-    "name": "Jugo De Manzana, Manzana",
+    "name": "Manzana Honeycrisp",
     "description": "Manzanas, crujientes, con piel, crudas"
   },
   { "externalId": "2431290", "name": "Lentejas", "description": "Lentejas, secas" },
@@ -298,7 +282,7 @@
   },
   {
     "externalId": "2629570",
-    "name": "Plátanos Maduros Al Horno",
+    "name": "Plátano macho verde",
     "description": "Plátanos, poco maduros, crudos"
   },
   {
@@ -324,11 +308,7 @@
     "name": "Huevos",
     "description": "Huevo, entero, crudo, congelado, pasteurizado"
   },
-  {
-    "externalId": "2387087",
-    "name": "Mezcla de lechugas tiernas y verduras Mezcla orgánica de primavera, Mezcla de lechugas tiernas y verduras",
-    "description": "Achicoria, cruda"
-  },
+  { "externalId": "2387087", "name": "Radicchio", "description": "Achicoria, cruda" },
   {
     "externalId": "2275517",
     "name": "Jugo De Uva, Uva",
@@ -336,17 +316,17 @@
   },
   {
     "externalId": "2672968",
-    "name": "Frijoles Negros Frijoles Refritos, Frijoles Negros",
+    "name": "Frijoles pintos en lata",
     "description": "Frijoles pintos, enlatados, con sodio añadido, escurridos y enjuagados"
   },
   {
     "externalId": "2577482",
-    "name": "Hatch Chile con Chía y Linaza, Hatch Chile",
+    "name": "Semillas de lino molidas",
     "description": "Semilla de lino, molida"
   },
   {
     "externalId": "569064",
-    "name": "Jugo",
+    "name": "Zumo de cereza ácida",
     "description": "Jugo, tarta de cerezas, a partir de concentrado, no perecedero"
   },
   {
@@ -356,7 +336,7 @@
   },
   {
     "externalId": "2158186",
-    "name": "Salteado De Espárragos, Espárragos",
+    "name": "Espárragos verdes",
     "description": "Espárragos, verdes, crudos"
   },
   { "externalId": "2633820", "name": "Melón cantalupo", "description": "Melones, melón, crudos" },
@@ -367,7 +347,7 @@
   },
   {
     "externalId": "2487241",
-    "name": "Champiñones En Escabeche Caliente, Champiñones",
+    "name": "Champiñones blancos",
     "description": "Champiñones, botón blanco"
   },
   {
@@ -375,14 +355,10 @@
     "name": "Carne de res",
     "description": "Carne de res, solomillo superior, cruda"
   },
-  {
-    "externalId": "1728651",
-    "name": "Salsa Italiana De Champiñones, Champiñones",
-    "description": "Seta, haya"
-  },
+  { "externalId": "1728651", "name": "Seta de haya", "description": "Seta, haya" },
   {
     "externalId": "2375018",
-    "name": "Mezcla de pimientos y cebollas Pimientos rojos y verdes con cebollas, mezcla de pimientos y cebollas",
+    "name": "Cebolleta",
     "description": "Cebolla verde (cebolleta), bulbo y hojas verdes, sin raíz, cruda"
   },
   {
@@ -391,47 +367,35 @@
     "description": "Langosta, solo cola, congelada, capturada en el medio silvestre"
   },
   { "externalId": "2502452", "name": "Frambuesas", "description": "Frambuesas, crudas" },
-  {
-    "externalId": "2567726",
-    "name": "Salsa De Ajo Y Cebolla, Ajo Y Cebolla",
-    "description": "Cebollas, rojas, crudas"
-  },
+  { "externalId": "2567726", "name": "Cebolla morada", "description": "Cebollas, rojas, crudas" },
   {
     "externalId": "2253421",
-    "name": "Tazas de pudín de plátano, plátano",
+    "name": "Plátano maduro",
     "description": "Plátanos, maduros y ligeramente maduros, crudos"
   },
   {
     "externalId": "2180044",
-    "name": "Sopa De Frijoles Negros, Frijoles Negros",
+    "name": "Alubias Great Northern en lata",
     "description": "Frijoles, gran norte, enlatados, con sodio añadido, escurridos y enjuagados"
   },
   {
     "externalId": "1891048",
-    "name": "Sorgo, Quinua y Arroz Integral",
+    "name": "Harina de sorgo blanco",
     "description": "Harina de sorgo, blanca, perlada, no enriquecida, seca, cruda"
   },
   {
     "externalId": "2679700",
-    "name": "Sorgo, Quinua y Arroz Integral",
+    "name": "Grano de sorgo blanco",
     "description": "Sorgo, grano entero, blanco, seco, crudo"
   },
-  {
-    "externalId": "2083070",
-    "name": "Crema Ligera, Crema Ligera",
-    "description": "Crema, agria, entera"
-  },
+  { "externalId": "2083070", "name": "Crema agria", "description": "Crema, agria, entera" },
   { "externalId": "2010041", "name": "Salsa", "description": "Salsa, salsa, lista para servir" },
   {
     "externalId": "1909135",
     "name": "Leche",
     "description": "Leche, descremada, líquida, con vitamina A y vitamina D añadidas (sin grasa o descremada)"
   },
-  {
-    "externalId": "2066269",
-    "name": "Puré De Tomate, Tomate",
-    "description": "Tomates, uva, crudos."
-  },
+  { "externalId": "2066269", "name": "Tomates cherry", "description": "Tomates, uva, crudos." },
   {
     "externalId": "2063073",
     "name": "Mantequilla de almendras tostadas",
@@ -444,7 +408,7 @@
   },
   {
     "externalId": "1943184",
-    "name": "Pescado Gefilte Con Zanahorias",
+    "name": "Bacalao del Atlántico",
     "description": "Pescado, bacalao, Atlántico, salvaje, crudo"
   },
   { "externalId": "2016892", "name": "Queso", "description": "Queso, cheddar" },
@@ -460,7 +424,7 @@
   },
   {
     "externalId": "2398274",
-    "name": "Frijoles Frescos Judías Verdes En Escabeche, Frijoles Frescos",
+    "name": "Judías verdes en lata",
     "description": "Frijoles, verdes, en lata, paquete regular, sólidos escurridos"
   },
   {
@@ -480,12 +444,12 @@
   },
   {
     "externalId": "2603491",
-    "name": "Orzo De Garbanzo, Garbanzo",
+    "name": "Garbanzos secos",
     "description": "Garbanzos (garbanzos, gramo de bengala), secos"
   },
   {
     "externalId": "1900839",
-    "name": "Nueces Mixtas",
+    "name": "Almendras crudas",
     "description": "Nueces, almendras, enteras, crudas."
   },
   {
@@ -495,19 +459,15 @@
   },
   {
     "externalId": "2676314",
-    "name": "Salchicha De Verano",
+    "name": "Salchicha italiana cocida",
     "description": "Salchicha, italiana, cerdo, suave, cocida, frita"
   },
   {
     "externalId": "1938429",
-    "name": "Salchicha Italiana",
+    "name": "Chorizo de cerdo cocido",
     "description": "Salchicha, cerdo, chorizo, enlace o molido, cocido, frito"
   },
-  {
-    "externalId": "2146840",
-    "name": "Ensalada de lechuga romana, zanahorias ralladas y repollo rojo, lechuga romana, zanahorias ralladas y repollo rojo",
-    "description": "Repollo, bok choy, crudo"
-  },
+  { "externalId": "2146840", "name": "Bok choy", "description": "Repollo, bok choy, crudo" },
   {
     "externalId": "1888254",
     "name": "Naranjas mandarinas",
@@ -516,7 +476,7 @@
   { "externalId": "2152206", "name": "Peras Bartlett", "description": "Peras, crudas, bartlett" },
   {
     "externalId": "2042179",
-    "name": "Nueces Mixtas",
+    "name": "Nueces de Brasil",
     "description": "Nueces, nueces de Brasil, crudas"
   },
   {
@@ -552,7 +512,7 @@
   },
   {
     "externalId": "2661756",
-    "name": "Hamburguesas De Pollo, Pollo",
+    "name": "Pechuga de pollo con piel",
     "description": "Pollo, pechuga, carne y piel, crudo"
   },
   {
@@ -563,7 +523,7 @@
   { "externalId": "2115066", "name": "Alforfón asado", "description": "Alforfón, grano entero" },
   {
     "externalId": "2060308",
-    "name": "Pimientos",
+    "name": "Chile serrano",
     "description": "Pimientos serranos, sin semillas, crudos"
   },
   {
@@ -579,14 +539,10 @@
   },
   {
     "externalId": "2422848",
-    "name": "Salchicha De Cerdo Para El Desayuno, Cerdo Para El Desayuno",
+    "name": "Carne de cerdo picada",
     "description": "Cerdo, molido, crudo"
   },
-  {
-    "externalId": "2423541",
-    "name": "Agua de mora infundida con esencia de mora, mora",
-    "description": "Moras, crudas"
-  },
+  { "externalId": "2423541", "name": "Moras", "description": "Moras, crudas" },
   {
     "externalId": "2641766",
     "name": "Jamón sin curar",
@@ -594,7 +550,7 @@
   },
   {
     "externalId": "2129494",
-    "name": "Superalimento Mantequilla de Almendras con Semillas de Chía, Semillas de Cáñamo y Goji, Semillas de Chía, Semillas de Cáñamo y Goji",
+    "name": "Pipas de girasol",
     "description": "Semillas, semillas de girasol, almendras, crudas"
   },
   {
@@ -619,18 +575,18 @@
   },
   {
     "externalId": "1133958",
-    "name": "Jugo De Cereza, Cereza",
+    "name": "Cerezas dulces oscuras",
     "description": "Cerezas, dulces, de color rojo oscuro, crudas"
   },
   { "externalId": "576920", "name": "Patatas", "description": "Patatas, rojas, sin piel, crudas" },
   {
     "externalId": "2642169",
-    "name": "Ciruela de Junio con Néctar de Fruta de Jengibre, Ciruela de Junio",
+    "name": "Ciruela negra",
     "description": "Ciruela, negra, con piel, cruda"
   },
   {
     "externalId": "2455279",
-    "name": "Salchicha De Desayuno",
+    "name": "Salchicha de desayuno de ternera",
     "description": "Salchicha, salchicha de desayuno, ternera, precocinada, sin preparar"
   },
   {
@@ -640,15 +596,11 @@
   },
   {
     "externalId": "2181695",
-    "name": "Hamburguesas De Pollo, Pollo",
+    "name": "Muslo de pollo deshuesado sin piel",
     "description": "Pollo, muslo, deshuesado, sin piel, crudo"
   },
   { "externalId": "2430237", "name": "Arándanos", "description": "Arándanos, crudos" },
-  {
-    "externalId": "2430317",
-    "name": "100% Aceite de Soja Aceite Vegetal",
-    "description": "Aceite, coco"
-  },
+  { "externalId": "2430317", "name": "Aceite de coco", "description": "Aceite, coco" },
   {
     "externalId": "1925845",
     "name": "Jugo de pomelo orgánico rojo rubí",
@@ -656,7 +608,7 @@
   },
   {
     "externalId": "2637169",
-    "name": "Patatas O'Brien Patatas cortadas en cubitos con pimientos y cebollas, Patatas O'Brien",
+    "name": "Patatas doradas",
     "description": "Patatas, doradas, sin piel, crudas"
   },
   {
@@ -666,7 +618,7 @@
   },
   {
     "externalId": "2665752",
-    "name": "Remolacha Roja",
+    "name": "Hojas de remolacha",
     "description": "Hojas de remolacha, crudas"
   },
   {
@@ -713,12 +665,12 @@
   },
   {
     "externalId": "2384535",
-    "name": "Repollo En Escabeche Salvadoreño, Salvadoreño",
+    "name": "Col china (napa)",
     "description": "Repollo, napa, hoja, despalillado, crudo"
   },
   {
     "externalId": "1960704",
-    "name": "Galleta Pop, Galleta",
+    "name": "Galleta de avena y pasas blanda",
     "description": "Galletas de avena, suaves, con pasas"
   },
   { "externalId": "2009472", "name": "Queso", "description": "Queso, queso fresco, sólido" },
@@ -759,24 +711,20 @@
   },
   {
     "externalId": "2460077",
-    "name": "Salsa Picante De Trufa De Tomatillo Cilantro, Tomatillo Cilantro",
+    "name": "Tomatillos",
     "description": "Tomatillos, descascarillados, crudos"
   },
   {
     "externalId": "2369392",
-    "name": "Trozos De Sandía, Sandía",
+    "name": "Sandía",
     "description": "Sandía, sin semillas, sólo pulpa, cruda"
   },
   {
     "externalId": "2604043",
-    "name": "Jugo De Zanahoria, Piña, Zanahoria; piña",
+    "name": "Zanahorias congeladas",
     "description": "Zanahorias, congeladas, sin preparar"
   },
-  {
-    "externalId": "2593092",
-    "name": "Filete de pescado swai",
-    "description": "Pescado, abadejo, crudo"
-  },
+  { "externalId": "2593092", "name": "Abadejo", "description": "Pescado, abadejo, crudo" },
   {
     "externalId": "1917372",
     "name": "Jugo de naranja",
@@ -815,7 +763,7 @@
   { "externalId": "2403289", "name": "Floretes de coliflor", "description": "Coliflor, cruda" },
   {
     "externalId": "2274736",
-    "name": "Calabaza butternut",
+    "name": "Calabaza para tarta",
     "description": "Calabaza, calabaza para pastel, pelada, sin semillas, cruda"
   },
   {
@@ -825,22 +773,18 @@
   },
   {
     "externalId": "2159863",
-    "name": "Néctar Premium de Pera, Pera",
+    "name": "Pera Anjou verde",
     "description": "Pera Anjou, verde, con piel, cruda"
   },
   {
     "externalId": "2466144",
-    "name": "Carne de res",
+    "name": "Carne picada de ternera 90% magra",
     "description": "Carne de res, molida, 90% carne magra / 10% grasa, cruda"
   },
-  {
-    "externalId": "2466495",
-    "name": "Apio Jugo de frutas y verduras prensado en frío, Apio",
-    "description": "Apio, crudo"
-  },
+  { "externalId": "2466495", "name": "Apio", "description": "Apio, crudo" },
   {
     "externalId": "2452675",
-    "name": "Chalote Rey Ajo Negro, Negro",
+    "name": "Chalota",
     "description": "Chalotes, bulbo, pelados, sin raíz, crudos"
   },
   {
@@ -849,21 +793,13 @@
     "description": "Jugo de manzana, con vitamina C añadida, a partir de concentrado, estable en almacenamiento"
   },
   { "externalId": "2652552", "name": "Fresas", "description": "Fresas, crudas" },
-  {
-    "externalId": "2291370",
-    "name": "Rutabaga cortada en cubitos",
-    "description": "Rutabaga, pelada, cruda"
-  },
+  { "externalId": "2291370", "name": "Rutabaga", "description": "Rutabaga, pelada, cruda" },
   {
     "externalId": "2464657",
     "name": "Harina de avena",
     "description": "Avena, integral, arrollada, a la antigua"
   },
-  {
-    "externalId": "2640507",
-    "name": "Sopa De Tomate Y Hinojo, Tomate Y Hinojo",
-    "description": "Hinojo, bulbo, crudo"
-  },
+  { "externalId": "2640507", "name": "Hinojo", "description": "Hinojo, bulbo, crudo" },
   { "externalId": "2665288", "name": "Harina de mijo", "description": "Mijo, grano entero" },
   {
     "externalId": "2545121",
@@ -883,39 +819,39 @@
   { "externalId": "2061880", "name": "Queso", "description": "Queso, suizo" },
   {
     "externalId": "2484651",
-    "name": "Camarones Cocidos Medianos",
+    "name": "Gambas crudas",
     "description": "Crustáceos, camarones, criados en granjas, crudos"
   },
   {
     "externalId": "1983090",
-    "name": "Sorbatto De Uva, Uva",
+    "name": "Uvas rojas sin semillas",
     "description": "Uvas, rojas, sin semillas, crudas"
   },
   {
     "externalId": "2652057",
-    "name": "Chile De Frijoles Negros, Frijoles Negros",
-    "description": "Frijoles, negros, crudos"
+    "name": "Judías verdes",
+    "description": "Judías, verdes, tiernas, crudas"
   },
   { "externalId": "1903929", "name": "Nectarinas en rodajas", "description": "Nectarinas, crudas" },
   {
     "externalId": "1889459",
-    "name": "Pez plateado",
+    "name": "Tilapia",
     "description": "Pescado, tilapia, criado en granja, crudo"
   },
   {
     "externalId": "2069211",
-    "name": "Salchicha De Pollo",
+    "name": "Salchicha de pavo para desayuno",
     "description": "Salchicha, pavo, desayuno, suave, cruda"
   },
   {
     "externalId": "2474515",
-    "name": "Tortillas de Plátano",
+    "name": "Plátano macho maduro",
     "description": "Plátanos, maduros, crudos"
   },
   {
     "externalId": "1897135",
-    "name": "Harina de Calabaza, Harina de Calabaza Orgánica",
-    "description": "Harina, espelta, integral, calabaza"
+    "name": "Harina integral de espelta",
+    "description": "Harina, espelta, integral"
   },
   {
     "externalId": "2402948",
@@ -930,7 +866,7 @@
   { "externalId": "2396424", "name": "Bisonte molido", "description": "Bisonte, molido, crudo" },
   {
     "externalId": "1759691",
-    "name": "Pimientos pepperoncini, Pimientos pepperoncini",
+    "name": "Pimiento amarillo",
     "description": "Pimientos morrones, amarillos, crudos"
   },
   {
@@ -945,11 +881,11 @@
   },
   {
     "externalId": "1915143",
-    "name": "Carne de langosta silvestre de Maine",
+    "name": "Cangrejo azul nadador",
     "description": "Crustáceos, cangrejo, natación azul, en trozos, pasteurizados, refrigerados"
   },
   { "externalId": "475535", "name": "Kiwi", "description": "Kiwi (kiwi), verde, pelado, crudo" },
-  { "externalId": "2671029", "name": "Pasta De Ajo, Ajo", "description": "Ajo, crudo" },
+  { "externalId": "2671029", "name": "Ajo", "description": "Ajo, crudo" },
   {
     "externalId": "578159",
     "name": "Cordero molido totalmente natural",
@@ -958,7 +894,7 @@
   { "externalId": "2089626", "name": "Queso", "description": "Queso, monterey jack, sólido" },
   {
     "externalId": "2640901",
-    "name": "Leche de soja natural",
+    "name": "Leche de soja sin azúcar",
     "description": "Leche de soja, sin azúcar, natural, estable en almacenamiento"
   },
   {
