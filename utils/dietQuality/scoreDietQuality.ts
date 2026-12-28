@@ -18,9 +18,6 @@ import type {
   DietQualityWeeklyComparison,
 } from './types';
 
-const TOP_OPPORTUNITY_MIN_LOSS = 0.5;
-const TOP_MISSING_FOODS_LIMIT = 3;
-
 function clamp01(value: number): number {
   return Math.min(1, Math.max(0, value));
 }
@@ -330,10 +327,11 @@ function isEntryMissingComponent(
 }
 
 function computeTopOpportunity(
-  components: readonly DietQualityComponentResult[]
+  components: readonly DietQualityComponentResult[],
+  rules: DietQualityRules
 ): DietQualityComponentId | null {
   let bestId: DietQualityComponentId | null = null;
-  let maxLoss = TOP_OPPORTUNITY_MIN_LOSS;
+  let maxLoss = rules.minOpportunityLossPoints;
 
   for (const component of components) {
     if (!component.known) {
@@ -352,7 +350,8 @@ function computeTopOpportunity(
 
 function computeTopMissingFoods(
   entries: readonly SanitizedDietEntry[],
-  missingComponents: readonly DietQualityComponentId[]
+  missingComponents: readonly DietQualityComponentId[],
+  rules: DietQualityRules
 ): DietQualityMissingFood[] {
   if (missingComponents.length === 0) {
     return [];
@@ -403,7 +402,7 @@ function computeTopMissingFoods(
 
   return [...groups.values()]
     .sort((a, b) => b.calories - a.calories)
-    .slice(0, TOP_MISSING_FOODS_LIMIT)
+    .slice(0, rules.topMissingFoodsLimit)
     .map((group) => ({
       foodId: group.foodId,
       foodName: group.foodName,
@@ -461,9 +460,9 @@ function scorePooledEntries(
     includesAiEstimates: aiEstimatedShare > 0 && aiEstimatedShare >= rules.aiEstimates.noticeShare,
     components,
     micros,
-    topOpportunity: computeTopOpportunity(components),
+    topOpportunity: computeTopOpportunity(components, rules),
     missingComponents,
-    topMissingFoods: computeTopMissingFoods(pooledEntries, missingComponents),
+    topMissingFoods: computeTopMissingFoods(pooledEntries, missingComponents, rules),
     lowMicroCallouts,
   };
 }

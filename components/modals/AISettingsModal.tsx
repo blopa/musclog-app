@@ -1,7 +1,7 @@
-import { Bot, ChevronDown, Settings2 } from 'lucide-react-native';
-import { ReactNode, useCallback, useEffect, useState } from 'react';
+import { Bot, Settings2 } from 'lucide-react-native';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
@@ -9,14 +9,15 @@ import { LegalLinksCard } from '@/components/cards/LegalLinksCard';
 import { AiProviderOrderSection } from '@/components/settings/AiProviderOrderSection';
 import { LocalLlmSettingsSection } from '@/components/settings/LocalLlmSettingsSection';
 import { OnDeviceAiSection } from '@/components/settings/OnDeviceAiSection';
+import {
+  OWN_KEY_PROVIDERS,
+  type OwnKeyProvider,
+  OwnKeyProviderSection,
+} from '@/components/settings/OwnKeyProviderSection';
 import { PremiumCard } from '@/components/settings/PremiumCard';
 import { SmartRoutingSection } from '@/components/settings/SmartRoutingSection';
-import { SkinBox } from '@/components/skin/SkinBox';
-import { Button } from '@/components/theme/Button';
-import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { IconBadge } from '@/components/theme/IconBadge';
 import { ListRow } from '@/components/theme/ListRow';
-import { SecretInput } from '@/components/theme/SecretInput';
 import { ToggleInput } from '@/components/theme/ToggleInput';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { useSnackbar } from '@/context/SnackbarContext';
@@ -30,7 +31,6 @@ import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { refreshAiModelList, useAiModelList } from '@/services/aiModelList';
 import { needsFreeTierConsent } from '@/utils/aiConsent';
-import { type AiKeyTestResult, testApiKey } from '@/utils/aiKeyTest';
 import { inBackground } from '@/utils/inBackground';
 import {
   effectiveUseMusclogGateway,
@@ -42,337 +42,12 @@ import { AiProviderConsentModal } from './AiProviderConsentModal';
 import { FullScreenModal } from './FullScreenModal';
 import { PremiumModal } from './PremiumModal';
 
-const AI_KEY_TEST_MESSAGE_KEYS = {
-  ok: 'errors.aiKeyTestOk',
-  rejected: 'errors.aiKeyTestRejected',
-  network: 'errors.aiKeyTestNetwork',
-} as const satisfies Record<AiKeyTestResult, string>;
-
-function ModelSelectorRow({
-  label,
-  value,
-  fallbackText,
-  onPress,
-}: {
-  label: string;
-  value: string;
-  fallbackText?: string;
-  onPress?: () => void;
-}) {
-  const theme = useTheme();
-  const content = (
-    <View className="flex-row items-center justify-between p-4">
-      <View className="min-w-0 flex-1">
-        <Text className="text-sm font-medium text-text-primary">{label}</Text>
-        <Text
-          className="text-xs text-accent-primary"
-          style={{
-            marginTop: theme.spacing.padding.xsHalf,
-          }}
-        >
-          {value || fallbackText}
-        </Text>
-      </View>
-      {onPress ? (
-        <View className="shrink-0 justify-center pl-2">
-          <ChevronIndicator
-            icon={ChevronDown}
-            size={theme.iconSize.lg}
-            color={theme.colors.text.tertiary}
-          />
-        </View>
-      ) : null}
-    </View>
-  );
-
-  if (!onPress) {
-    return content;
-  }
-
-  return (
-    <Pressable onPress={onPress} className="overflow-hidden active:bg-bg-tint">
-      {content}
-    </Pressable>
-  );
-}
-
-type AIIntegrationCardProps = {
-  sectionTitle: string;
-  sectionTitleColor: string;
-  toggleItems: {
-    key: string;
-    label: string;
-    value: boolean;
-    onValueChange: (value: boolean) => void;
-    icon?: ReactNode;
-    subtitle?: string;
-  }[];
-  enabled?: boolean;
-  apiKeyLabel: string;
-  apiKeyValue: string;
-  onApiKeyChange: (value: string) => void;
-  apiKeyPlaceholder: string;
-  apiKeyHelper?: string;
-  onSaveApiKey: () => void;
-  onTestKey?: () => Promise<AiKeyTestResult>;
-  hasUnsavedChanges?: boolean;
-  modelLabel: string;
-  modelValue: string;
-  onModelPress?: () => void;
-  modelFallbackText?: string;
-};
-
-function AIIntegrationCard({
-  sectionTitle,
-  sectionTitleColor,
-  toggleItems,
-  enabled = true,
-  apiKeyLabel,
-  apiKeyValue,
-  onApiKeyChange,
-  apiKeyPlaceholder,
-  apiKeyHelper,
-  onSaveApiKey,
-  onTestKey,
-  hasUnsavedChanges,
-  modelLabel,
-  modelValue,
-  onModelPress,
-  modelFallbackText,
-}: AIIntegrationCardProps) {
-  const theme = useTheme();
-  const { t } = useTranslation();
-  const [testResult, setTestResult] = useState<AiKeyTestResult | 'testing' | null>(null);
-
-  const handleTestKey = async () => {
-    if (!onTestKey) {
-      return;
-    }
-
-    setTestResult('testing');
-    setTestResult(await onTestKey());
-  };
-
-  return (
-    <View>
-      <Text className="mb-2 px-5 text-xs font-semibold" style={{ color: sectionTitleColor }}>
-        {sectionTitle}
-      </Text>
-
-      <ToggleInput items={toggleItems} />
-
-      {enabled ? (
-        <SkinBox
-          style={{
-            backgroundColor: theme.colors.background.card,
-            borderRadius: theme.borderRadius.lg,
-            borderWidth: theme.borderWidth.thin,
-            borderColor: theme.colors.border.light,
-            overflow: 'hidden',
-          }}
-        >
-          <View
-            style={{
-              padding: theme.spacing.padding.base,
-              borderBottomWidth: theme.borderWidth.thin,
-              borderBottomColor: theme.colors.border.light,
-            }}
-          >
-            <SecretInput
-              label={apiKeyLabel}
-              value={apiKeyValue}
-              onChangeText={onApiKeyChange}
-              placeholder={apiKeyPlaceholder}
-            />
-            {apiKeyHelper ? (
-              <Text
-                style={{
-                  fontSize: theme.typography.fontSize.xs,
-                  color: theme.colors.text.tertiary,
-                  marginTop: theme.spacing.padding.sm,
-                  marginLeft: theme.spacing.padding.xs,
-                }}
-              >
-                {apiKeyHelper}
-              </Text>
-            ) : null}
-
-            <View className="mb-2 mt-3">
-              <Button
-                label={
-                  hasUnsavedChanges ? t('settings.aiSettings.save') : t('settings.aiSettings.saved')
-                }
-                onPress={onSaveApiKey}
-                disabled={!hasUnsavedChanges}
-                size="sm"
-                width="full"
-                variant={hasUnsavedChanges ? 'accent' : 'outline'}
-              />
-            </View>
-            {onTestKey ? (
-              <View className="mb-2 gap-2">
-                <Button
-                  label={
-                    testResult === 'testing'
-                      ? t('settings.aiSettings.testingKey')
-                      : t('settings.aiSettings.testKey')
-                  }
-                  onPress={handleTestKey}
-                  disabled={testResult === 'testing' || !apiKeyValue.trim()}
-                  size="sm"
-                  width="full"
-                  variant="outline"
-                />
-                {testResult && testResult !== 'testing' ? (
-                  <Text
-                    className="text-xs font-medium"
-                    style={{
-                      color:
-                        testResult === 'ok'
-                          ? theme.colors.status.success
-                          : theme.colors.status.error,
-                    }}
-                    testID="ai-key-test-result"
-                  >
-                    {t(AI_KEY_TEST_MESSAGE_KEYS[testResult])}
-                  </Text>
-                ) : null}
-              </View>
-            ) : null}
-          </View>
-
-          <ModelSelectorRow
-            label={modelLabel}
-            value={modelValue}
-            fallbackText={modelFallbackText}
-            onPress={onModelPress}
-          />
-        </SkinBox>
-      ) : null}
-    </View>
-  );
-}
-
 type AISettingsModalProps = {
   visible: boolean;
   onClose: () => void;
 };
 
-type OwnKeyProvider = 'gemini' | 'openai' | 'claude';
-
-const OWN_KEY_PROVIDERS = {
-  gemini: {
-    sectionTitle: 'settings.aiSettings.googleGeminiIntegration',
-    apiKeyLabel: 'settings.aiSettings.googleGeminiApiKey',
-    apiKeyHelper: 'settings.aiSettings.apiKeyHelper',
-    toggleLabel: 'settings.aiSettings.enableGoogleGemini',
-    modelLabel: 'settings.aiSettings.geminiModel',
-    modelFallbackText: undefined,
-    menuTitle: 'settings.aiSettings.selectGeminiModel',
-    menuSubtitle: 'settings.aiSettings.selectGeminiModelSubtitle',
-    modelDescriptionPrefix: 'Google Gemini',
-    iconTint: 'info',
-    iconSize: 'lg',
-    saveKey: (key: string) => SettingsService.set(SETTINGS.googleGeminiApiKey, key),
-    selectModel: (model: string) => SettingsService.set(SETTINGS.googleGeminiModel, model),
-  },
-  openai: {
-    sectionTitle: 'settings.aiSettings.openAiIntegration',
-    apiKeyLabel: 'settings.aiSettings.openAiApiKey',
-    apiKeyHelper: undefined,
-    toggleLabel: 'settings.aiSettings.enableOpenAi',
-    modelLabel: 'settings.aiSettings.openAiModel',
-    modelFallbackText: 'settings.aiSettings.selectModel',
-    menuTitle: 'settings.aiSettings.selectOpenAiModel',
-    menuSubtitle: 'settings.aiSettings.selectOpenAiModelSubtitle',
-    modelDescriptionPrefix: 'OpenAI',
-    iconTint: 'indigo',
-    iconSize: 'md',
-    saveKey: (key: string) => SettingsService.set(SETTINGS.openAiApiKey, key),
-    selectModel: (model: string) => SettingsService.set(SETTINGS.openAiModel, model),
-  },
-  claude: {
-    sectionTitle: 'settings.aiSettings.claudeIntegration',
-    apiKeyLabel: 'settings.aiSettings.claudeApiKey',
-    apiKeyHelper: undefined,
-    toggleLabel: 'settings.aiSettings.enableClaude',
-    modelLabel: 'settings.aiSettings.claudeModel',
-    modelFallbackText: 'settings.aiSettings.selectModel',
-    menuTitle: 'settings.aiSettings.selectClaudeModel',
-    menuSubtitle: 'settings.aiSettings.selectClaudeModelSubtitle',
-    modelDescriptionPrefix: 'Anthropic',
-    iconTint: 'indigo',
-    iconSize: 'md',
-    saveKey: (key: string) => SettingsService.set(SETTINGS.claudeApiKey, key),
-    selectModel: (model: string) => SettingsService.set(SETTINGS.claudeModel, model),
-  },
-} as const;
-
 const OWN_KEY_PROVIDER_ORDER: readonly OwnKeyProvider[] = ['gemini', 'openai', 'claude'];
-
-function OwnKeyProviderCard({
-  provider,
-  enabled,
-  savedKey,
-  savedModel,
-  onToggle,
-  onSaveKey,
-  onOpenModelMenu,
-}: {
-  provider: OwnKeyProvider;
-  enabled: boolean;
-  savedKey: string;
-  savedModel: string;
-  onToggle: (value: boolean) => void;
-  onSaveKey: (provider: OwnKeyProvider, key: string) => void;
-  onOpenModelMenu: (provider: OwnKeyProvider) => void;
-}) {
-  const theme = useTheme();
-  const { t } = useTranslation();
-  const [localKey, setLocalKey] = useKeyedState<string>(() => savedKey, [savedKey]);
-  const config = OWN_KEY_PROVIDERS[provider];
-  const tint =
-    config.iconTint === 'info'
-      ? { background: theme.colors.tint.info10, foreground: theme.colors.status.info }
-      : { background: theme.colors.tint.indigo10, foreground: theme.colors.status.indigo };
-
-  return (
-    <AIIntegrationCard
-      sectionTitle={t(config.sectionTitle)}
-      sectionTitleColor={theme.colors.accent.primary}
-      toggleItems={[
-        {
-          key: `enable-${provider}`,
-          label: t(config.toggleLabel),
-          value: enabled,
-          onValueChange: onToggle,
-          icon: (
-            <IconBadge
-              icon={Bot}
-              color={tint.foreground}
-              backgroundColor={tint.background}
-              iconSize={config.iconSize === 'lg' ? theme.iconSize.lg : theme.iconSize.md}
-              tone={config.iconTint === 'info' ? 'cyan' : 'lilac'}
-            />
-          ),
-        },
-      ]}
-      enabled={enabled}
-      apiKeyLabel={t(config.apiKeyLabel)}
-      apiKeyValue={localKey}
-      onApiKeyChange={setLocalKey}
-      apiKeyPlaceholder={t('settings.aiSettings.apiKeyPlaceholder')}
-      apiKeyHelper={config.apiKeyHelper ? t(config.apiKeyHelper) : undefined}
-      onSaveApiKey={() => onSaveKey(provider, localKey)}
-      onTestKey={() => testApiKey(provider, localKey)}
-      hasUnsavedChanges={localKey !== savedKey}
-      modelLabel={t(config.modelLabel)}
-      modelValue={savedModel}
-      onModelPress={() => onOpenModelMenu(provider)}
-      modelFallbackText={config.modelFallbackText ? t(config.modelFallbackText) : undefined}
-    />
-  );
-}
 
 export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
   const theme = useTheme();
@@ -568,7 +243,7 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
         >
           <View className="gap-6">
             {OWN_KEY_PROVIDER_ORDER.map((provider) => (
-              <OwnKeyProviderCard
+              <OwnKeyProviderSection
                 key={provider}
                 provider={provider}
                 enabled={ownKeyEnabled[provider]}

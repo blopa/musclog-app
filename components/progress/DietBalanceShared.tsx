@@ -291,9 +291,8 @@ export function DietBalanceMissingFoodsList({
   topMissingFoods: DietQualityMissingFood[];
 }) {
   const { t } = useTranslation();
-  const topMissing = topMissingFoods.slice(0, 3);
 
-  if (missingComponents.length === 0 && topMissing.length === 0) {
+  if (missingComponents.length === 0 && topMissingFoods.length === 0) {
     return null;
   }
 
@@ -312,12 +311,12 @@ export function DietBalanceMissingFoodsList({
         </View>
       ) : null}
 
-      {topMissing.length > 0 ? (
+      {topMissingFoods.length > 0 ? (
         <View className="gap-1.5">
           <Text className="text-xs font-semibold text-text-primary">
             {t('dietBalance.insufficientCoverage.missingFoodsLabel')}
           </Text>
-          {topMissing.map((food, index) => (
+          {topMissingFoods.map((food, index) => (
             <View
               key={`${food.foodId ?? food.foodName}:${index}`}
               className="rounded-control bg-bg-tint px-2.5 py-1.5"

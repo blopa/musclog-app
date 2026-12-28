@@ -1,6 +1,5 @@
 import type Food from '@/database/models/Food';
 import type FoodPortion from '@/database/models/FoodPortion';
-import type NutritionLog from '@/database/models/NutritionLog';
 import { fetchMapByIds } from '@/database/queryByIds';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { NutritionService } from '@/database/services/NutritionService';
@@ -66,21 +65,8 @@ export class DietQualityService {
       NutritionGoalService.getCurrent(),
     ]);
 
-    const allWindowDayKeys = new Set<number>([...previousWindowDayKeys, ...currentWindowDayKeys]);
-    const windowLogs: { log: NutritionLog; dayKey: number }[] = [];
-    for (const log of logs) {
-      const dayKey = utcNormalizedDayKey(log.date, log.timezone);
-      if (allWindowDayKeys.has(dayKey)) {
-        windowLogs.push({ log, dayKey });
-      }
-    }
-
-    const uniqueFoodIds = [...new Set(windowLogs.map(({ log }) => log.foodId))];
-    const uniquePortionIds = [
-      ...new Set(
-        windowLogs.map(({ log }) => log.portionId).filter((id): id is string => Boolean(id))
-      ),
-    ];
+    const uniqueFoodIds = [...new Set(logs.map((log) => log.foodId))];
+    const uniquePortionIds = [...new Set(logs.flatMap((log) => log.portionId || []))];
     const [foodsById, portionsById] = await Promise.all([
       fetchMapByIds<Food>('foods', 'id', uniqueFoodIds),
       uniquePortionIds.length
@@ -89,14 +75,14 @@ export class DietQualityService {
     ]);
 
     const entries: DietQualityFoodEntry[] = await Promise.all(
-      windowLogs.map(async ({ log, dayKey }) => {
+      logs.map(async (log) => {
         const food = foodsById.get(log.foodId) ?? null;
         const portion = log.portionId ? (portionsById.get(log.portionId) ?? null) : null;
         const { calories, protein, carbs, fat, fiber, micros, fromSnapshotMicros } =
           await log.getNutrientsAndMicros(food, portion);
 
         return {
-          dayKey,
+          dayKey: utcNormalizedDayKey(log.date, log.timezone),
           foodId: log.foodId,
           foodName: food?.name,
           foodSource: food?.source ?? null,

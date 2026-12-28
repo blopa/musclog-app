@@ -325,7 +325,7 @@ export function platedDietSummaryRows({
     ];
   }
 
-  const foods = summary.topMissingFoods.slice(0, 3);
+  const foods = summary.topMissingFoods;
 
   return [
     shortfall,

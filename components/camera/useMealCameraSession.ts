@@ -327,7 +327,7 @@ export function useMealCameraSession({
   };
 
   const abandon = () => {
-    if (review) {
+    if (shownReview) {
       startOverReview();
     }
 

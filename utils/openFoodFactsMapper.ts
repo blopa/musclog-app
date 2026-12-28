@@ -117,12 +117,7 @@ export function parseOpenFoodFactsNutritionPer100g(
     fiber,
   });
 
-  const micros = definedMicros({
-    ...offMicros,
-    ...(sugar !== undefined ? { sugar } : {}),
-    ...(saturatedFat !== undefined ? { saturatedFat } : {}),
-    ...(sodium !== undefined ? { sodium } : {}),
-  });
+  const micros = definedMicros({ ...offMicros, sugar, saturatedFat, sodium });
 
   return {
     nutrition: {

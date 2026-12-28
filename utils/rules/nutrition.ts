@@ -65,6 +65,8 @@ const dietQualitySchema = z
     minMicrosTracked: z.number().int().min(3).max(12),
     microCapRatio: z.number().min(0.5).max(1.5),
     lowNutrientAlertShare: z.number().min(0.1).max(0.9),
+    minOpportunityLossPoints: z.number().min(0).max(5),
+    topMissingFoodsLimit: z.number().int().min(1).max(10),
     aiEstimates: z
       .strictObject({
         noticeShare: z.number().min(0).max(0.5),

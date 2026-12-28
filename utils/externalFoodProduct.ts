@@ -429,8 +429,7 @@ export function microsFromNutrition(n: Partial<ProductNutritionPer100g>): Micros
 export function reviewedMicrosFromNutrition(
   n: Partial<ProductNutritionPer100g>
 ): MicrosData | undefined {
-  const micros = microsFromNutrition(n);
-  return Object.keys(micros).length > 0 ? micros : undefined;
+  return definedMicros(microsFromNutrition(n));
 }
 
 export function parseCoreMacrosFromAlternateSource(state: ProductDetailsQueryData): {

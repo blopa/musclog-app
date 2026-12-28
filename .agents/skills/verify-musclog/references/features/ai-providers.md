@@ -19,6 +19,7 @@ sources:
   - components/settings/AiProviderOrderSection.tsx
   - components/settings/CustomHeadersInput.tsx
   - components/settings/LocalLlmSettingsSection.tsx
+  - components/settings/OwnKeyProviderSection.tsx
   - utils/customHeaders.ts
   - components/ai/ThinkingLevelPicker.tsx
   - components/ai/AiContextAndOcrControls.tsx
@@ -124,7 +125,7 @@ Two screens decide how every AI feature in Musclog answers: AI providers (which 
 
 ## Implementation references
 
-- Screens: `components/modals/AISettingsModal.tsx` (providers), `components/settings/LocalLlmSettingsSection.tsx` (local server card), `components/modals/AIBehaviorSettingsModal.tsx` (behavior), `components/modals/AiProviderConsentModal.tsx` (consent sheet), `components/settings/AiProviderOrderSection.tsx`, `components/ai/ThinkingLevelPicker.tsx`, `components/ai/AiContextAndOcrControls.tsx`.
+- Screens: `components/modals/AISettingsModal.tsx` (providers), `components/settings/OwnKeyProviderSection.tsx` (Gemini, OpenAI and Claude key cards), `components/settings/LocalLlmSettingsSection.tsx` (local server card), `components/modals/AIBehaviorSettingsModal.tsx` (behavior), `components/modals/AiProviderConsentModal.tsx` (consent sheet), `components/settings/AiProviderOrderSection.tsx`, `components/ai/ThinkingLevelPicker.tsx`, `components/ai/AiContextAndOcrControls.tsx`.
 - Consent: `hooks/useAiConsentGate.ts`, `utils/aiConsent.ts`.
 - Routing and requests: `services/AiService.ts` (`getAiConfig`, provider order), `services/GatewayService.ts` (free tier), `utils/aiProviderOrder.ts`, `utils/coachAI.ts` (every request funnel), `utils/claude.ts`.
 - Models and thinking: `utils/aiModelList.ts` (`resolveAiModel` and supported model lists), `services/aiModelList.ts` (`useAiModelList`, download/refresh), `utils/aiThinkingLevel.ts`.

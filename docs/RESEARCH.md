@@ -1543,7 +1543,7 @@ Each component requires at least `minCoverageShare` (70% of total eligible-day c
 - Coverage gates and renormalization: `minCoverageShare: 0.7`, `minMicrosTracked: 6`, `minJudgedPoints: 70`, `highCoveragePoints: 90` (`High coverage` vs `Partial coverage`), `aiEstimates` (from `noticeShare: 0.1` of the energy the card says it includes AI estimates; above `highCoverageMaxShare: 0.5` the badge says `Mostly AI estimates` instead of `High coverage`), and scaling `(earnedPoints / judgedPoints) * 100`.
 - Interpretation bands (`bands`): `strong: 80`, `solid: 60`, `moderate: 40`, `< 40` (`diversify`).
 - Week-over-week trend threshold: `meaningfulChangePoints: 5` (`|delta| < 5` reports `"Similar to last week"`).
-- Guidance thresholds: `lowNutrientAlertShare: 0.5` (flags tracked micronutrients averaging below 50% of DRI in `"Lower this week"`), `TOP_OPPORTUNITY_MIN_LOSS` (`0.5` pts in `utils/dietQuality/scoreDietQuality.ts`), and `TOP_MISSING_FOODS_LIMIT` (`3` highest-calorie foods missing unscored components).
+- Guidance thresholds: `lowNutrientAlertShare: 0.5` (flags tracked micronutrients averaging below 50% of DRI in `"Lower this week"`), `minOpportunityLossPoints: 0.5` (a component must lose more than this to be named as the opportunity), and `topMissingFoodsLimit: 3` (highest-calorie foods missing unscored components).
 - Reference-menu sanity checks in `utils/dietQuality/__tests__/referenceMenus.test.ts` verify that Mediterranean/DASH/whole-food vegan menus score ≥ 80, high-protein cut and bulk menus score 65–85, fast food scores < 50, and this rank order survives ±5-point pairwise weight perturbations.
 
 ### Reference targets & primary sources

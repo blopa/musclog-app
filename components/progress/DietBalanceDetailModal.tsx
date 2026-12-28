@@ -51,7 +51,6 @@ type Formatters = ReturnType<typeof useFormatAppNumber>;
 
 function formatComponentTargetLine(
   component: DietQualityComponentResult,
-  microsTotal: number,
   t: TFunction,
   fmt: Formatters,
   energy1000: string
@@ -72,8 +71,8 @@ function formatComponentTargetLine(
     case 'micros':
       return t('dietBalance.componentTargets.micros', {
         value: fmt.formatInteger(Math.round(component.value)),
-        tracked: fmt.formatInteger(component.microsTrackedCount ?? 0),
-        total: fmt.formatInteger(component.microsTotalCount ?? microsTotal),
+        tracked: fmt.formatInteger(component.microsTrackedCount),
+        total: fmt.formatInteger(component.microsTotalCount),
       });
     case 'saturatedFat':
       return t('dietBalance.componentTargets.saturatedFat', {
@@ -108,15 +107,14 @@ function formatComponentTargetLine(
 
 function formatComponentCoverageLine(
   component: DietQualityComponentResult,
-  microsTotal: number,
   t: TFunction,
   fmt: Formatters,
   minCoveragePercent: number
 ): string {
   return component.id === 'micros'
     ? t('dietBalance.componentMicrosCoverage', {
-        tracked: fmt.formatInteger(component.microsTrackedCount ?? 0),
-        total: fmt.formatInteger(component.microsTotalCount ?? microsTotal),
+        tracked: fmt.formatInteger(component.microsTrackedCount),
+        total: fmt.formatInteger(component.microsTotalCount),
         minPercent: fmt.formatInteger(minCoveragePercent),
       })
     : t('dietBalance.componentCoverage', {
@@ -345,20 +343,8 @@ export function DietBalanceDetailModal({
               key={component.id}
               component={component}
               compact={false}
-              targetLine={formatComponentTargetLine(
-                component,
-                current.micros.length,
-                t,
-                fmt,
-                energy1000
-              )}
-              coverageLine={formatComponentCoverageLine(
-                component,
-                current.micros.length,
-                t,
-                fmt,
-                minCoveragePercent
-              )}
+              targetLine={formatComponentTargetLine(component, t, fmt, energy1000)}
+              coverageLine={formatComponentCoverageLine(component, t, fmt, minCoveragePercent)}
             />
           ))}
         />

@@ -61,16 +61,17 @@ export type DietQualityMicroResult = {
 );
 
 export type DietQualityComponentResult = {
-  id: DietQualityComponentId;
   maxPoints: number;
   coverageShare: number;
-  proteinBasis?: 'grams_per_kg' | 'percent_energy';
-  microsTrackedCount?: number;
-  microsTotalCount?: number;
 } & (
   | { known: true; earnedPoints: number; value: number }
   | { known: false; earnedPoints: null; value: null }
-);
+) &
+  (
+    | { id: Exclude<DietQualityComponentId, 'micros' | 'protein'> }
+    | { id: 'micros'; microsTrackedCount: number; microsTotalCount: number }
+    | { id: 'protein'; proteinBasis: 'grams_per_kg' | 'percent_energy' }
+  );
 
 export type DietQualityMissingFood = {
   foodId?: string;

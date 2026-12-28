@@ -422,17 +422,17 @@ describe('a change of meal the routing asks for', () => {
     expect(hook.result.current.isSheetVisible).toBe(false);
   });
 
-  it('clears a dismissed review and its offer when abandoned', async () => {
+  it('keeps a dismissed review when a later photo is abandoned', async () => {
     const hook = await reviewing();
     act(() => hook.result.current.dismissReview());
-    expect(hook.result.current.draftOffer).not.toBeNull();
 
     act(() => hook.result.current.abandon());
+    expect(hook.result.current.draftOffer).not.toBeNull();
+    act(() => {
+      hook.result.current.resumeKept();
+    });
 
-    expect(hook.result.current.review).toBeNull();
-    expect(hook.result.current.draftOffer).toBeNull();
-    expect(mockDrafts.has('mealEstimate')).toBe(false);
-    expect(hook.result.current.resumeKept()).toBe(false);
+    expect(hook.result.current.review).toMatchObject(keptReview);
   });
 
   it('discards typed photos and hides the sheet when abandoned with input', async () => {

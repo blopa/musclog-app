@@ -209,6 +209,8 @@ describe('nutrition rules', () => {
       minMicrosTracked: 6,
       microCapRatio: 1,
       lowNutrientAlertShare: 0.5,
+      minOpportunityLossPoints: 0.5,
+      topMissingFoodsLimit: 3,
       aiEstimates: { noticeShare: 0.1, highCoverageMaxShare: 0.5 },
       weights: {
         fiber: 25,
