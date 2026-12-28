@@ -6,7 +6,7 @@
   },
   {
     "externalId": "2122593",
-    "name": "Kukurydza",
+    "name": "Kukurydza słodka",
     "description": "Kukurydza, słodkie, żółte i białe ziarna, świeże, surowe"
   },
   {
@@ -21,7 +21,7 @@
   },
   {
     "externalId": "2447532",
-    "name": "Lody bananowe na patyku, banan",
+    "name": "Przejrzały banan",
     "description": "Banany przejrzałe, surowe"
   },
   {
@@ -36,7 +36,7 @@
   },
   {
     "externalId": "2406586",
-    "name": "Sok pomarańczowy, pomarańcza",
+    "name": "Pomarańcza navel",
     "description": "Pomarańcze, surowe, pępki"
   },
   { "externalId": "2410361", "name": "Rzodkiewki", "description": "Rzodkiewki, czerwone, surowe" },
@@ -72,7 +72,7 @@
   },
   {
     "externalId": "2495161",
-    "name": "Sos Pieczarkowy Do Makaronu, Pieczarkowy",
+    "name": "Boczniak królewski",
     "description": "Grzyb, boczniak królewski"
   },
   {
@@ -85,24 +85,20 @@
     "name": "Surówka południowa z kapusty, papryki i cebuli",
     "description": "Kapusta zielona, surowa"
   },
-  {
-    "externalId": "2476441",
-    "name": "Łodygi i kawałki grzybów, Grzyb",
-    "description": "Grzyb, ostryga"
-  },
+  { "externalId": "2476441", "name": "Boczniak ostrygowaty", "description": "Grzyb, ostryga" },
   {
     "externalId": "1899988",
-    "name": "Mieszane orzechy",
+    "name": "Orzeszki piniowe",
     "description": "Orzechy, orzeszki piniowe, surowe"
   },
   {
     "externalId": "1633846",
-    "name": "Brokuły w pikantnym sosie serowym",
+    "name": "Sos marinara",
     "description": "Sos, makaron, spaghetti/marinara, gotowe do podania"
   },
   {
     "externalId": "1919968",
-    "name": "Ciecierzyca",
+    "name": "Groszek konserwowy",
     "description": "Groszek zielony, słodki, puszkowy, z dodatkiem sodu, z dodatkiem cukru, odsączony i opłukany"
   },
   {
@@ -110,20 +106,16 @@
     "name": "Filety z dzikiego dorsza z Alaski, Dziki dorsz z Alaski",
     "description": "Dorsz z Pacyfiku lub Alaski, mrożony, złowiony na wolności"
   },
-  {
-    "externalId": "2135417",
-    "name": "Sos Pieczarkowy Do Makaronu, Pieczarkowy",
-    "description": "Grzyb, lwia grzywa"
-  },
+  { "externalId": "2135417", "name": "Soplówka jeżowata", "description": "Grzyb, lwia grzywa" },
   { "externalId": "2064619", "name": "Szpinak", "description": "Szpinak, dojrzały" },
   {
     "externalId": "2192156",
-    "name": "Orzechy sosnowe",
+    "name": "Orzechy włoskie",
     "description": "Orzechy włoskie, włoskie, angielskie, połówki, surowe"
   },
   {
     "externalId": "2594852",
-    "name": "Wędzona ryba Nova Łosoś",
+    "name": "Łosoś czerwony",
     "description": "Ryby, łosoś, sockeye, dziko złowione, surowe"
   },
   { "externalId": "2120877", "name": "Sól", "description": "Sól stołowa jodowana" },
@@ -142,15 +134,15 @@
     "name": "Oryginalne mleko sojowe",
     "description": "Mleko sojowe, słodzone, zwykłe, chłodzone"
   },
-  { "externalId": "2083628", "name": "Sok z małży", "description": "Sok, suszone śliwki, trwały" },
+  { "externalId": "2083628", "name": "Sok śliwkowy", "description": "Sok, suszone śliwki, trwały" },
   {
     "externalId": "2423124",
-    "name": "Kurczak Chorizo, Kurczak",
+    "name": "Pałka z kurczaka ze skórą",
     "description": "Kurczak, podudzie, mięso i skóra, surowe"
   },
   {
     "externalId": "2433643",
-    "name": "Pomidory w kostkę bez dodatku soli w soku pomidorowym",
+    "name": "Sok pomidorowy",
     "description": "Sok pomidorowy z dodatkami, z koncentratu, trwały"
   },
   {
@@ -202,7 +194,7 @@
   { "externalId": "2062594", "name": "Orzeszki ziemne", "description": "Orzeszki ziemne, surowy" },
   {
     "externalId": "2467894",
-    "name": "Mieszane orzechy",
+    "name": "Migdały prażone solone",
     "description": "Orzechy, migdały prażone na sucho, z dodatkiem soli"
   },
   {
@@ -212,7 +204,7 @@
   },
   {
     "externalId": "2185701",
-    "name": "Jogurt beztłuszczowy",
+    "name": "Jogurt naturalny beztłuszczowy",
     "description": "Jogurt zwykły, odtłuszczony"
   },
   {
@@ -222,7 +214,7 @@
   },
   {
     "externalId": "2430401",
-    "name": "Rozdrobniona i doprawiona wieprzowina carnitas",
+    "name": "Kotlet wieprzowy, środkowy",
     "description": "Wieprzowina, kotlet, środek, surowy"
   },
   {
@@ -235,21 +227,17 @@
     "name": "Bulion Wołowy w Pudełku, Wołowina",
     "description": "Rosół wołowy, surowy"
   },
-  { "externalId": "2632582", "name": "Mąka do pieczenia", "description": "Mąka, ryż, kleisty" },
-  { "externalId": "2667706", "name": "Mąka jęczmienna", "description": "Mąka, ziemniak" },
+  { "externalId": "2632582", "name": "Mąka z ryżu kleistego", "description": "Mąka, ryż, kleisty" },
+  { "externalId": "2667706", "name": "Mąka ziemniaczana", "description": "Mąka, ziemniak" },
   {
     "externalId": "2404942",
     "name": "Pełnoziarnista mąka mielona Kamut, całe ziarno",
     "description": "Khorasan, ziarno, suszone, surowe"
   },
-  {
-    "externalId": "2397511",
-    "name": "Mąka z brązowego ryżu, mąka",
-    "description": "Mąka, jęczmień"
-  },
+  { "externalId": "2397511", "name": "Mąka jęczmienna", "description": "Mąka, jęczmień" },
   {
     "externalId": "2161852",
-    "name": "Olej słonecznikowy i olej z awokado",
+    "name": "Oliwa extra light",
     "description": "Olej, oliwka, ekstra lekkie"
   },
   { "externalId": "2596170", "name": "Klasyczny Hummus", "description": "Hummus, sklepowy" },
@@ -279,15 +267,15 @@
     "name": "Surówka Brokułowa, Brokuły",
     "description": "Brokuły, surowy"
   },
-  { "externalId": "2621263", "name": "Liście rzepy", "description": "Rzepa, surowy" },
+  { "externalId": "2621263", "name": "Rzepa", "description": "Rzepa, surowy" },
   {
     "externalId": "2576392",
-    "name": "Zupa z kiełbasą z indyka i jarmużem, Kiełbasa z indyka i jarmużem",
+    "name": "Jarmuż mrożony, gotowany",
     "description": "Jarmuż mrożony, gotowany, odsączony, bez soli"
   },
   {
     "externalId": "2596270",
-    "name": "Sok jabłkowy, jabłko",
+    "name": "Jabłko Honeycrisp",
     "description": "Jabłka, chrupiące, ze skórką, surowe"
   },
   { "externalId": "2431290", "name": "Soczewica", "description": "Soczewica, suszona" },
@@ -298,7 +286,7 @@
   },
   {
     "externalId": "2629570",
-    "name": "Pieczone Dojrzałe Plantany",
+    "name": "Zielony plantan",
     "description": "Plantany, niedojrzałe, surowe"
   },
   {
@@ -324,11 +312,7 @@
     "name": "Jajka",
     "description": "Jajko całe, surowe, mrożone, pasteryzowane"
   },
-  {
-    "externalId": "2387087",
-    "name": "Organiczna mieszanka wiosenna młodych sałat i zielonych warzyw",
-    "description": "Radicchio, surowy"
-  },
+  { "externalId": "2387087", "name": "Radicchio", "description": "Radicchio, surowy" },
   {
     "externalId": "2275517",
     "name": "Sok winogronowy, winogrono",
@@ -336,17 +320,17 @@
   },
   {
     "externalId": "2672968",
-    "name": "Smażona czarna fasola",
+    "name": "Fasola pinto z puszki",
     "description": "Fasola pinto z puszki, z dodatkiem sodu, odsączona i opłukana"
   },
   {
     "externalId": "2577482",
-    "name": "Hatch Chile z Chia i siemieniem lnianym, Hatch Chile",
+    "name": "Mielone siemię lniane",
     "description": "Siemię lniane, mielone"
   },
   {
     "externalId": "569064",
-    "name": "Sok",
+    "name": "Sok z wiśni kwaśnej",
     "description": "Sok cierpki wiśniowy z koncentratu, trwały"
   },
   {
@@ -356,7 +340,7 @@
   },
   {
     "externalId": "2158186",
-    "name": "Smażone szparagi",
+    "name": "Szparagi zielone",
     "description": "Szparagi, zielone, surowe"
   },
   {
@@ -369,24 +353,16 @@
     "name": "Królowa Oliwkowa",
     "description": "Oliwki zielone, Manzanilla, faszerowane pimiento"
   },
-  {
-    "externalId": "2487241",
-    "name": "Grzyby Marynowane Na Gorąco, Pieczarki",
-    "description": "Grzyby, pieczarki białe"
-  },
+  { "externalId": "2487241", "name": "Pieczarki", "description": "Grzyby, pieczarki białe" },
   {
     "externalId": "2056092",
     "name": "Wołowina",
     "description": "Wołowina, stek z polędwicy, surowy"
   },
-  {
-    "externalId": "1728651",
-    "name": "Sos Włoski Grzybowy, Pieczarkowy",
-    "description": "Grzyb, buczniak"
-  },
+  { "externalId": "1728651", "name": "Buczniak", "description": "Grzyb, buczniak" },
   {
     "externalId": "2375018",
-    "name": "Mieszanka papryki i cebuli",
+    "name": "Szczypiorek",
     "description": "Zielona cebula (szczypiorek), cebula i warzywa, usunięty korzeń, surowy"
   },
   {
@@ -395,34 +371,30 @@
     "description": "Homar, sam ogon, mrożony, złowiony na wolności"
   },
   { "externalId": "2502452", "name": "Maliny", "description": "Maliny, surowy" },
-  {
-    "externalId": "2567726",
-    "name": "Sos Czosnkowo-Cebulowy, Czosnek i Cebula",
-    "description": "Cebula czerwona, surowa"
-  },
+  { "externalId": "2567726", "name": "Cebula czerwona", "description": "Cebula czerwona, surowa" },
   {
     "externalId": "2253421",
-    "name": "Kubeczki z budyniem bananowym, banan",
+    "name": "Dojrzały banan",
     "description": "Banany dojrzałe i lekko dojrzałe, surowe"
   },
   {
     "externalId": "2180044",
-    "name": "Zupa z Czarnej Fasoli, Czarna Fasola",
+    "name": "Fasola Great Northern z puszki",
     "description": "Fasola wielka północna, konserwowa, z dodatkiem sodu, odsączona i opłukana"
   },
   {
     "externalId": "1891048",
-    "name": "Komosa sorgo i brązowy ryż",
+    "name": "Mąka z białego sorgo",
     "description": "Mąka z sorgo biała, perłowa, niewzbogacona, suszona, surowa"
   },
   {
     "externalId": "2679700",
-    "name": "Komosa sorgo i brązowy ryż",
+    "name": "Ziarno białego sorgo",
     "description": "Sorgo, pełnoziarniste, białe, suszone, surowe"
   },
   {
     "externalId": "2083070",
-    "name": "Lekki krem",
+    "name": "Śmietana kwaśna",
     "description": "Śmietanka, kwaśna, pełnotłusta"
   },
   { "externalId": "2010041", "name": "Sos", "description": "Sos, salsa, gotowe do podania" },
@@ -433,7 +405,7 @@
   },
   {
     "externalId": "2066269",
-    "name": "Przecier pomidorowy, pomidor",
+    "name": "Pomidory winogronowe",
     "description": "Pomidory winogronowe, surowe"
   },
   {
@@ -444,7 +416,7 @@
   { "externalId": "2063079", "name": "Masło Orzechowe", "description": "Masło orzechowe, kremowe" },
   {
     "externalId": "1943184",
-    "name": "Gefilte Ryba Z Marchewką",
+    "name": "Dorsz atlantycki",
     "description": "Ryby, dorsz, atlantycki, dziko złowiony, surowy"
   },
   { "externalId": "2016892", "name": "Ser", "description": "Ser, Cheddar" },
@@ -460,7 +432,7 @@
   },
   {
     "externalId": "2398274",
-    "name": "Marynowana fasola szparagowa Cool Beans",
+    "name": "Zielona fasolka z puszki",
     "description": "Fasola, snap, zielona, ​​z puszki, zwykłe opakowanie, odsączona substancja stała"
   },
   {
@@ -480,12 +452,12 @@
   },
   {
     "externalId": "2603491",
-    "name": "Ciecierzyca Orzo, Ciecierzyca",
+    "name": "Suszona ciecierzyca",
     "description": "Ciecierzyca (fasola garbanzo, gram bengalski), suszona"
   },
   {
     "externalId": "1900839",
-    "name": "Mieszane orzechy",
+    "name": "Migdały surowe",
     "description": "Orzechy, migdały całe, surowe"
   },
   {
@@ -495,19 +467,15 @@
   },
   {
     "externalId": "2676314",
-    "name": "Letnia Kiełbasa",
+    "name": "Kiełbasa włoska smażona",
     "description": "Kiełbasa włoska, wieprzowa, łagodna, gotowana, smażona na patelni"
   },
   {
     "externalId": "1938429",
-    "name": "Włoska kiełbasa",
+    "name": "Chorizo wieprzowe smażone",
     "description": "Kiełbasa, wieprzowina, chorizo, linka lub mielona, gotowana, smażona na patelni"
   },
-  {
-    "externalId": "2146840",
-    "name": "Sałata rzymska, szatkowana marchewka i czerwona kapusta",
-    "description": "Kapusta, bok choy, surowa"
-  },
+  { "externalId": "2146840", "name": "Pak choi", "description": "Kapusta, bok choy, surowa" },
   {
     "externalId": "1888254",
     "name": "Mandarynki",
@@ -520,7 +488,7 @@
   },
   {
     "externalId": "2042179",
-    "name": "Mieszane orzechy",
+    "name": "Orzechy brazylijskie",
     "description": "Orzechy brazylijskie, surowe"
   },
   {
@@ -556,7 +524,7 @@
   },
   {
     "externalId": "2661756",
-    "name": "Burgery Z Kurczaka, Kurczak",
+    "name": "Pierś z kurczaka ze skórą",
     "description": "Kurczak, pierś, mięso i skóra, surowe"
   },
   {
@@ -571,7 +539,7 @@
   },
   {
     "externalId": "2060308",
-    "name": "Papryka",
+    "name": "Papryka serrano",
     "description": "Papryka serrano, pozbawiona pestek, surowa"
   },
   {
@@ -587,14 +555,10 @@
   },
   {
     "externalId": "2422848",
-    "name": "Kiełbasa Wieprzowa Śniadaniowa, Wieprzowina Śniadaniowa",
+    "name": "Mielona wieprzowina",
     "description": "Wieprzowina mielona, surowa"
   },
-  {
-    "externalId": "2423541",
-    "name": "Woda jeżynowa wzbogacona esencją jeżynową, jeżyna",
-    "description": "Jeżyny, surowe"
-  },
+  { "externalId": "2423541", "name": "Jeżyny", "description": "Jeżyny, surowe" },
   {
     "externalId": "2641766",
     "name": "Niepeklowana szynka",
@@ -602,7 +566,7 @@
   },
   {
     "externalId": "2129494",
-    "name": "Superfood masło migdałowe z nasionami chia, konopi i goji",
+    "name": "Nasiona słonecznika",
     "description": "Nasiona, nasiona słonecznika, jądra, surowe"
   },
   {
@@ -627,7 +591,7 @@
   },
   {
     "externalId": "1133958",
-    "name": "Sok Wiśniowy, Wiśnia",
+    "name": "Czereśnie ciemne",
     "description": "Wiśnie, słodkie, ciemnoczerwone, surowe"
   },
   {
@@ -637,12 +601,12 @@
   },
   {
     "externalId": "2642169",
-    "name": "Śliwka czerwcowa z nektarem z owoców imbiru, Śliwka czerwcowa",
+    "name": "Śliwka czarna",
     "description": "Śliwka czarna, ze skórką, surowa"
   },
   {
     "externalId": "2455279",
-    "name": "Kiełbasa śniadaniowa",
+    "name": "Kiełbaski śniadaniowe wołowe",
     "description": "Kiełbasa, kiełbasa śniadaniowa, wołowa, wstępnie obgotowana, nieprzygotowana"
   },
   {
@@ -652,15 +616,11 @@
   },
   {
     "externalId": "2181695",
-    "name": "Burgery Z Kurczaka, Kurczak",
+    "name": "Udko z kurczaka bez kości i skóry",
     "description": "Kurczak, udo, bez kości, bez skóry, surowe"
   },
   { "externalId": "2430237", "name": "Jagody", "description": "Borówki, surowe" },
-  {
-    "externalId": "2430317",
-    "name": "100% olej sojowy. Olej roślinny",
-    "description": "Olej kokosowy"
-  },
+  { "externalId": "2430317", "name": "Olej kokosowy", "description": "Olej kokosowy" },
   {
     "externalId": "1925845",
     "name": "Organiczny sok grejpfrutowy o kolorze rubinowo-czerwonym",
@@ -668,11 +628,11 @@
   },
   {
     "externalId": "2637169",
-    "name": "Ziemniaki O'Brien Krojone Ziemniaki z Papryką i Cebulą, Ziemniaki O'Brien",
+    "name": "Ziemniaki złociste",
     "description": "Ziemniaki złote, bez skórki, surowe"
   },
   { "externalId": "1905344", "name": "Brukselka", "description": "Brukselka, surowa" },
-  { "externalId": "2665752", "name": "Czerwone Buraki", "description": "Buraki zielone, surowe" },
+  { "externalId": "2665752", "name": "Liście buraka", "description": "Buraki zielone, surowe" },
   {
     "externalId": "2507462",
     "name": "Przecier pomidorowy, pomidor",
@@ -717,12 +677,12 @@
   },
   {
     "externalId": "2384535",
-    "name": "Salwadorska Kapusta Kiszona, Salwadorska",
+    "name": "Kapusta pekińska",
     "description": "Kapusta pekińska, liść, pozbawiona łodyg, surowa"
   },
   {
     "externalId": "1960704",
-    "name": "Ciastko Pop, Ciastko",
+    "name": "Miękkie ciastko owsiane z rodzynkami",
     "description": "Ciasteczka owsiane, miękkie, z rodzynkami"
   },
   { "externalId": "2009472", "name": "Ser", "description": "Ser, queso fresco, solidny" },
@@ -753,11 +713,7 @@
     "description": "Orzechy, orzechy pekan, połówki, surowe"
   },
   { "externalId": "1548924", "name": "Brzoskwinie", "description": "Brzoskwinie, żółte, surowe" },
-  {
-    "externalId": "2460077",
-    "name": "Ostry sos truflowy z pomidorami i kolendrą, kolendrą z pomidorów",
-    "description": "Miechunki, łuskane, surowe"
-  },
+  { "externalId": "2460077", "name": "Miechunka", "description": "Miechunki, łuskane, surowe" },
   {
     "externalId": "2369392",
     "name": "Kawałki Arbuza, Arbuz",
@@ -765,10 +721,10 @@
   },
   {
     "externalId": "2604043",
-    "name": "Sok Marchewkowo-Ananasowy, Marchew; Ananas",
+    "name": "Mrożona marchew",
     "description": "Marchew, mrożona, nieprzygotowana"
   },
-  { "externalId": "2593092", "name": "Stek z ryby swai", "description": "Ryba, mintaj, surowa" },
+  { "externalId": "2593092", "name": "Mintaj", "description": "Ryba, mintaj, surowa" },
   {
     "externalId": "1917372",
     "name": "Sok pomarańczowy",
@@ -799,7 +755,7 @@
   { "externalId": "2403289", "name": "Różyczki Kalafiora", "description": "Kalafior, surowy" },
   {
     "externalId": "2274736",
-    "name": "Dynia Piżmowa, Piżmowa",
+    "name": "Dynia deserowa",
     "description": "Dynia, dynia pie, obrana, pozbawiona nasion, surowa"
   },
   {
@@ -809,22 +765,18 @@
   },
   {
     "externalId": "2159863",
-    "name": "Nektar Premium Gruszka, Gruszka",
+    "name": "Gruszka Anjou zielona",
     "description": "Gruszka, Anjou, zielona, ze skórką, surowa"
   },
   {
     "externalId": "2466144",
-    "name": "Wołowina",
+    "name": "Wołowina mielona 90% chuda",
     "description": "Wołowina mielona, 90% chudego mięsa / 10% tłuszczu, surowa"
   },
-  {
-    "externalId": "2466495",
-    "name": "Tłoczony na zimno sok warzywno-owocowy z selera, Seler",
-    "description": "Seler, surowy"
-  },
+  { "externalId": "2466495", "name": "Seler", "description": "Seler, surowy" },
   {
     "externalId": "2452675",
-    "name": "Szalotka królewska Czarny czosnek, czarny",
+    "name": "Szalotka",
     "description": "Szalotka, cebula, obrana, z usuniętym korzeniem, surowa"
   },
   {
@@ -843,11 +795,7 @@
     "name": "Mąka owsiana",
     "description": "Płatki owsiane pełnoziarniste, walcowane, staromodne"
   },
-  {
-    "externalId": "2640507",
-    "name": "Zupa z pomidorów i kopru włoskiego",
-    "description": "Koper włoski, bulwa, surowy"
-  },
+  { "externalId": "2640507", "name": "Koper włoski", "description": "Koper włoski, bulwa, surowy" },
   { "externalId": "2665288", "name": "Mąka Jaglana", "description": "Proso, całe ziarno" },
   {
     "externalId": "2545121",
@@ -867,39 +815,35 @@
   { "externalId": "2061880", "name": "Ser", "description": "Ser, szwajcarski" },
   {
     "externalId": "2484651",
-    "name": "Średnio ugotowane krewetki",
+    "name": "Surowe krewetki",
     "description": "Skorupiaki, krewetki, hodowlane, surowe"
   },
   {
     "externalId": "1983090",
-    "name": "Sorbatto winogronowe, winogrono",
+    "name": "Czerwone winogrona bezpestkowe",
     "description": "Winogrona czerwone, bezpestkowe, surowe"
   },
   {
     "externalId": "2652057",
-    "name": "Chili z czarnej fasoli, czarna fasola",
-    "description": "Fasola snapczasta, czarna, surowa"
+    "name": "Fasolka szparagowa zielona",
+    "description": "Fasola, szparagowa, zielona, surowa"
   },
   { "externalId": "1903929", "name": "Pokrojone nektarynki", "description": "Nektarynki, surowe" },
-  {
-    "externalId": "1889459",
-    "name": "Srebrna Rybka",
-    "description": "Ryba, tilapia, hodowlana, surowa"
-  },
+  { "externalId": "1889459", "name": "Tilapia", "description": "Ryba, tilapia, hodowlana, surowa" },
   {
     "externalId": "2069211",
-    "name": "Kiełbasa Z Kurczaka",
+    "name": "Kiełbaski śniadaniowe z indyka",
     "description": "Kiełbasa, indyk, linki śniadaniowe, łagodne, surowe"
   },
   {
     "externalId": "2474515",
-    "name": "Tortille z plantanów",
+    "name": "Dojrzały plantan",
     "description": "Plantany, dojrzałe, surowe"
   },
   {
     "externalId": "1897135",
-    "name": "Mąka Dyniowa, Ekologiczna Mąka Dyniowa",
-    "description": "Mąka orkiszowa, pełnoziarnista, dynia"
+    "name": "Mąka pełnoziarnista orkiszowa",
+    "description": "Mąka, orkiszowa, pełnoziarnista"
   },
   {
     "externalId": "2402948",
@@ -914,7 +858,7 @@
   { "externalId": "2396424", "name": "Zmielony Bizon", "description": "Bizon, mielony, surowy" },
   {
     "externalId": "1759691",
-    "name": "Papryka pepperoncini",
+    "name": "Papryka żółta",
     "description": "Papryka, dzwonek, żółta, surowa"
   },
   {
@@ -929,11 +873,11 @@
   },
   {
     "externalId": "1915143",
-    "name": "Dzikie mięso homara z Maine",
+    "name": "Krab pływak",
     "description": "Skorupiaki, krab pływak (blue swimming), kawałki mięsa, pasteryzowane, chłodzone"
   },
   { "externalId": "475535", "name": "Kiwi", "description": "Kiwi (kiwi), zielone, obrane, surowe" },
-  { "externalId": "2671029", "name": "Pasta Czosnkowa, Czosnek", "description": "Czosnek, surowy" },
+  { "externalId": "2671029", "name": "Czosnek", "description": "Czosnek, surowy" },
   {
     "externalId": "578159",
     "name": "Całkowicie naturalna mielona jagnięcina",
@@ -942,7 +886,7 @@
   { "externalId": "2089626", "name": "Ser", "description": "Ser, jack monterey, solidny" },
   {
     "externalId": "2640901",
-    "name": "Naturalne mleko sojowe",
+    "name": "Mleko sojowe niesłodzone",
     "description": "Mleko sojowe, niesłodzone, gładkie, trwałe"
   },
   {

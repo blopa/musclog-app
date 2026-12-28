@@ -23,6 +23,7 @@ import { FoodDensityBackfill } from '@/database/services/FoodDensityBackfill';
 import { FoodMicrosRepair } from '@/database/services/FoodMicrosRepair';
 import { FoodPortionService } from '@/database/services/FoodPortionService';
 import { FoodService } from '@/database/services/FoodService';
+import { FoundationFoodReplacement } from '@/database/services/FoundationFoodReplacement';
 import { ImportedActiveCaloriesPurge } from '@/database/services/ImportedActiveCaloriesPurge';
 import { LegacyExerciseCatalogueMigration } from '@/database/services/LegacyExerciseCatalogueMigration';
 import { LegacyWorkoutTemplateIdRepair } from '@/database/services/LegacyWorkoutTemplateIdRepair';
@@ -134,6 +135,10 @@ const BOOT_MIGRATIONS: BootMigration[] = [
     webOnly: true,
     runOnce: true,
     run: () => WorkoutSetStatusMigration.run(),
+  },
+  {
+    tag: 'FoundationFoodReplacement.run',
+    run: () => FoundationFoodReplacement.run(),
   },
   {
     tag: 'FoodDensityBackfill.run',

@@ -38,6 +38,19 @@ function cString(name) {
   return name.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
 }
 
+// These USDA rows had no usable numbers when the cartridge's food positions were frozen. The common
+// foods follow the USDA table in one index space, so adding one now would shift every common index
+// that save files and optical shares already store.
+const LEFT_OUT_WHEN_FROZEN = new Set([
+  '569064',
+  '2375018',
+  '2423541',
+  '2460077',
+  '2274736',
+  '2466144',
+  '2452675',
+]);
+
 const MAX_KCAL_PER_100G = 950;
 const MAX_GRAMS_PER_100G = 100;
 
@@ -55,6 +68,10 @@ function validFoodRow(food, nameField) {
   const carbs = numberFromField(food.carbs);
   const fiber = numberFromField(food.fiber);
   const reasons = [];
+
+  if (LEFT_OUT_WHEN_FROZEN.has(String(food.external_id))) {
+    reasons.push('left out of the frozen food list');
+  }
 
   if (typeof name !== 'string' || name.trim().length === 0) reasons.push('missing name');
   for (const [field, value] of [

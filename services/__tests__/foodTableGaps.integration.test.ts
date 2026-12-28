@@ -150,20 +150,19 @@ describe('the gaps of a food logged with on-device AI', () => {
     expect(food.micros?.potassium).toBeGreaterThan(0);
   });
 
-  it('follow the description of a built-in USDA food, whose name can be another food', async () => {
-    const walnuts = usdaFoundationFoods.find(({ name }) => name === 'Pine Nuts')!;
-    expect(walnuts.description).toContain('walnuts');
+  it('follow the description of a built-in USDA food, whose name can be a product name', async () => {
+    const oats = usdaFoundationFoods.find(({ name }) => name === 'Quick Oats')!;
     const { food } = await logAndSettle(
       await addFood({
-        name: walnuts.name,
-        externalId: walnuts.external_id,
-        calories: Number(walnuts.kcal),
+        name: oats.name,
+        externalId: oats.external_id,
+        calories: Number(oats.kcal),
       })
     );
 
     const inTable = (name: string) => findFoodInTable(name)?.microsPer100g.zinc;
-    expect(food.micros?.zinc).toBe(inTable(walnuts.description));
-    expect(food.micros?.zinc).not.toBe(inTable(walnuts.name));
+    expect(food.micros?.zinc).toBe(inTable(oats.description));
+    expect(food.micros?.zinc).not.toBe(inTable(oats.name));
   });
 
   it('are left alone when the calories say the table row is another food', async () => {

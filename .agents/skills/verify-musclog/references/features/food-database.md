@@ -62,6 +62,8 @@ sources:
   - scripts/generate-cnf-dataset.js
   - data/cnfNutrients.json
   - database/services/FoodMicrosRepair.ts
+  - database/services/FoundationFoodReplacement.ts
+  - database/services/foundationFoodRecords.ts
   - utils/foundationFoodSeed.ts
   - hooks/useFoods.ts
   - hooks/useUnifiedFoodSearch.ts
@@ -79,6 +81,7 @@ tests:
   - database/services/__tests__/FoodService.test.ts
   - database/services/__tests__/FoodDensityBackfill.integration.test.ts
   - database/services/__tests__/DuplicateFoodMerge.integration.test.ts
+  - database/services/__tests__/FoundationFoodReplacement.integration.test.ts
   - database/services/__tests__/CatalogueTranslationService.test.ts
   - utils/__tests__/foodDisplayQuality.test.ts
   - utils/__tests__/carbsConvention.test.ts
@@ -192,6 +195,8 @@ Every food you log comes from one of five places: a search in Open Food Facts, U
 - Intended: food carbs are stored as total carbs including fiber. Each source converts at ingestion; AI estimates and Musclog sources are treated as net and get fiber added; an AI label reading is judged from its printed energy, like Open Food Facts. See `utils/carbsConvention.ts`.
 - Intended: a food saved from an AI label scan is an AI food (not an Open Food Facts one), and it takes the printed barcode only when no other food has it, so an earlier barcode food keeps winning the lookup.
 - Intended: a foundation food's stored words may not be English. AI lists and meal matching read the English copy through `getEnglishFoundationFoodText`.
+- Intended: on launch, a built-in food seeded with a branded product's numbers becomes the generic food its description names. One the person logged, put in a meal, favourited or edited keeps its content, and the generic food is added beside it unless it is already there.
+- Intended: a generic built-in food keeps that product's id, so finding the online product by id skips it and saves the product as its own food.
 - Intended: "Translate foods" never runs by itself. It renames only untouched rows and rows whose text matches a built-in copy; your own wording is kept.
 - Intended: a remembered pick (`food_aliases`) is keyed by the normalized ingredient name, exact match only. "Fried rice" is not "rice". Deleting a food soft-deletes its picks.
 - Intended: the 10-name limit applies to adding by hand only. A pick made in an estimate review always saves, so a food can hold more than 10 names; removing is always allowed. The original wording is kept in `display_name` (migration v46).

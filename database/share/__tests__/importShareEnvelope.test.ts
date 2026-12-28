@@ -135,6 +135,53 @@ describe('importShareEnvelope', () => {
     expect(result.reused.filter((item) => item.table === 'foods')).toHaveLength(0);
   });
 
+  it('does not reuse a generic foundation food for a branded food with the same external id', async () => {
+    const { created } = wire({
+      foods: [
+        storedFood({
+          barcode: null,
+          external_id: 'external-1',
+          name: 'Generic corn',
+          protein: 1,
+          source: 'foundation',
+        }),
+      ],
+    });
+    const branded = envelope();
+    branded.records.foods[0].source = 'usda';
+
+    const result = await importShareEnvelope({ envelope: branded });
+
+    expect(created.foods).toHaveLength(1);
+    expect(result.reused.filter((item) => item.table === 'foods')).toHaveLength(0);
+  });
+
+  it('reuses a generic foundation food for an incoming generic food with the same external id', async () => {
+    const { created } = wire({
+      foods: [
+        storedFood({
+          barcode: null,
+          external_id: 'external-1',
+          name: 'Generic corn',
+          protein: 1,
+          source: 'foundation',
+        }),
+      ],
+    });
+    const generic = envelope();
+    generic.records.foods[0].source = 'foundation';
+    delete generic.records.foods[0].barcode;
+
+    const result = await importShareEnvelope({ envelope: generic });
+
+    expect(created.foods).toBeUndefined();
+    expect(result.reused).toContainEqual({
+      localId: 'local-food',
+      sourceId: 'sender-food',
+      table: 'foods',
+    });
+  });
+
   it('only looks for matches in the tables the kind spec marks for dedupe', async () => {
     const { created, queriedTables } = wire({ foods: [storedFood()] });
     const result = await importShareEnvelope({ envelope: envelope() });

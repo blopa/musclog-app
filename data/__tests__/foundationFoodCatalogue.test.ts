@@ -253,11 +253,11 @@ describe('getEnglishFoodTableName', () => {
     createdAt: 1000,
     updatedAt: 1000,
   });
-  const pineNuts = usdaFoundationFoods.find((row) => row.name === 'Pine Nuts')!;
+  const quickOats = usdaFoundationFoods.find((row) => row.name === 'Quick Oats')!;
   const pizza = commonFoundationFoods.find((row) => row.name === 'Pizza Margherita')!;
 
   it('uses the description of a USDA row, which says what the food is', () => {
-    expect(getEnglishFoodTableName(stored(pineNuts))).toBe('Nuts, walnuts, English, halves, raw');
+    expect(getEnglishFoodTableName(stored(quickOats))).toBe('Oats, whole grain, steel cut');
   });
 
   it('uses the name of a common foundation row', () => {
@@ -265,6 +265,6 @@ describe('getEnglishFoodTableName', () => {
   });
 
   it('uses the name of a food that is not a foundation food', () => {
-    expect(getEnglishFoodTableName(stored(pineNuts, 'user'))).toBe('Pine Nuts');
+    expect(getEnglishFoodTableName(stored(quickOats, 'user'))).toBe('Quick Oats');
   });
 });

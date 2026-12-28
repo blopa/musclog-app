@@ -11,14 +11,14 @@ import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
 
 const PRODUCT_SOURCES = ['openfood', 'usda', 'musclog'];
 
-const TABLES_WITH_FOOD_ID = [
+export const TABLES_WITH_FOOD_ID = [
   'nutrition_logs',
   'meal_foods',
   'saved_for_later_items',
   'food_aliases',
 ];
 
-type FoodReference = Model & { foodId?: string; updatedAt: number };
+export type FoodReference = Model & { foodId?: string; updatedAt: number };
 
 function productId(food: Food): string | undefined {
   const barcode = food.barcode?.trim();

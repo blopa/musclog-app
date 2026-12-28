@@ -6,7 +6,7 @@
   },
   {
     "externalId": "2122593",
-    "name": "Mısır",
+    "name": "Tatlı mısır",
     "description": "Mısır, tatlı, sarı ve beyaz taneler, taze, çiğ"
   },
   {
@@ -19,11 +19,7 @@
     "name": "Domates",
     "description": "Domates, konserve, kırmızı, olgun, doğranmış"
   },
-  {
-    "externalId": "2447532",
-    "name": "Muzlu Buz Pops, Muz",
-    "description": "Muz, olgunlaşmış, çiğ"
-  },
+  { "externalId": "2447532", "name": "Çok olgun muz", "description": "Muz, olgunlaşmış, çiğ" },
   {
     "externalId": "2448098",
     "name": "Vahşi Yakalanmış Derisiz, Kemiksiz Mahi Mahi Filetosu",
@@ -34,11 +30,7 @@
     "name": "Üzüm Suyu, Üzüm",
     "description": "Üzüm suyu, beyaz, C vitamini ilaveli, konsantreden, uzun raf ömrüne sahip"
   },
-  {
-    "externalId": "2406586",
-    "name": "Portakal Suyu, Portakal",
-    "description": "Portakal, çiğ, göbekli"
-  },
+  { "externalId": "2406586", "name": "Navel portakal", "description": "Portakal, çiğ, göbekli" },
   { "externalId": "2410361", "name": "Turp", "description": "Turp, kırmızı, çiğ" },
   {
     "externalId": "2445907",
@@ -68,7 +60,7 @@
   },
   {
     "externalId": "2495161",
-    "name": "Mantarlı Makarna Sosu, Mantarlı",
+    "name": "Kral istiridye mantarı",
     "description": "Mantar, kral istiridye"
   },
   {
@@ -81,24 +73,16 @@
     "name": "Kıyılmış Lahana, Biber ve Soğan Güney Lahana Salatası, Kıyılmış Lahana, Biber ve Soğan",
     "description": "Lahana, yeşil, çiğ"
   },
-  {
-    "externalId": "2476441",
-    "name": "Mantar Sapları ve Parçaları, Mantar",
-    "description": "Mantar, istiridye"
-  },
-  {
-    "externalId": "1899988",
-    "name": "Karışık Kuruyemiş",
-    "description": "Fındık, çam fıstığı, çiğ"
-  },
+  { "externalId": "2476441", "name": "İstiridye mantarı", "description": "Mantar, istiridye" },
+  { "externalId": "1899988", "name": "Çam fıstığı", "description": "Fındık, çam fıstığı, çiğ" },
   {
     "externalId": "1633846",
-    "name": "Soslu brokoli ve baharatlı peynir sosu",
+    "name": "Marinara makarna sosu",
     "description": "Sos, makarna, spagetti/marinara, servise hazır"
   },
   {
     "externalId": "1919968",
-    "name": "Nohut",
+    "name": "Konserve bezelye",
     "description": "Bezelye, yeşil, tatlı, konserve, sodyum ilaveli, şeker ilaveli, süzülmüş ve durulanmış"
   },
   {
@@ -106,20 +90,16 @@
     "name": "Yabani Alaska Morina Filetosu, Yabani Alaska Morina Balığı",
     "description": "Morina, Pasifik veya Alaska, dondurulmuş, vahşi yakalanmış"
   },
-  {
-    "externalId": "2135417",
-    "name": "Mantarlı Makarna Sosu, Mantarlı",
-    "description": "Mantar, aslan yelesi"
-  },
+  { "externalId": "2135417", "name": "Aslan yeleli mantar", "description": "Mantar, aslan yelesi" },
   { "externalId": "2064619", "name": "Ispanak", "description": "Ispanak, olgun" },
   {
     "externalId": "2192156",
-    "name": "Çam Fıstığı",
+    "name": "Ceviz",
     "description": "Fındık, ceviz, İngilizce, yarım, çiğ"
   },
   {
     "externalId": "2594852",
-    "name": "Füme Balık Nova Somon Balığı",
+    "name": "Sockeye somon",
     "description": "Balık, somon, somon balığı, vahşi yakalanmış, çiğ"
   },
   { "externalId": "2120877", "name": "Tuz", "description": "Tuz, sofra tuzu, iyotlu" },
@@ -140,17 +120,17 @@
   },
   {
     "externalId": "2083628",
-    "name": "Deniz tarağı suyu",
+    "name": "Erik suyu",
     "description": "Meyve suyu, kuru erik, rafa dayanıklı"
   },
   {
     "externalId": "2423124",
-    "name": "Tavuk Chorizo, Tavuk",
+    "name": "Derili tavuk baget",
     "description": "Tavuk, baget, et ve deri, çiğ"
   },
   {
     "externalId": "2433643",
-    "name": "Domates Suyuna Tuz Eklenmemiş Doğranmış Domates, Domates Suyuna Tuz Eklenmemiş",
+    "name": "Domates suyu",
     "description": "Domates suyu, ilave bileşenlerle, konsantreden, uzun raf ömrüne sahip"
   },
   {
@@ -198,7 +178,7 @@
   { "externalId": "2062594", "name": "Fıstık", "description": "Yer fıstığı, çiğ" },
   {
     "externalId": "2467894",
-    "name": "Karışık Kuruyemiş",
+    "name": "Tuzlu kavrulmuş badem",
     "description": "Fındık, badem, kuru kavrulmuş, tuz ilave edilmiş"
   },
   {
@@ -206,7 +186,7 @@
     "name": "Fırın ekmeği",
     "description": "Ekmek, tam buğday, ticari olarak hazırlanmış"
   },
-  { "externalId": "2185701", "name": "Yağsız yoğurt", "description": "Yoğurt, sade, yağsız" },
+  { "externalId": "2185701", "name": "Yağsız sade yoğurt", "description": "Yoğurt, sade, yağsız" },
   {
     "externalId": "2139087",
     "name": "Jambon",
@@ -214,7 +194,7 @@
   },
   {
     "externalId": "2430401",
-    "name": "Kıyılmış ve Baharatlı Domuz Karnitaları, Domuz Eti",
+    "name": "Domuz pirzola, orta kesim",
     "description": "Domuz eti, pirzola, ortadan kesilmiş, çiğ"
   },
   {
@@ -227,17 +207,17 @@
     "name": "Kutuda Et Suyu, Sığır Eti",
     "description": "Sığır eti suyu, çiğ"
   },
-  { "externalId": "2632582", "name": "Pişirme Unu", "description": "Un, pirinç, yapışkan" },
-  { "externalId": "2667706", "name": "Arpa Unu", "description": "Un, patates" },
+  { "externalId": "2632582", "name": "Yapışkan pirinç unu", "description": "Un, pirinç, yapışkan" },
+  { "externalId": "2667706", "name": "Patates unu", "description": "Un, patates" },
   {
     "externalId": "2404942",
     "name": "Tam Tahıl Taş Öğütülmüş Kamut Unu, Tam Tahıl",
     "description": "Horasan, tahıl, kuru, çiğ"
   },
-  { "externalId": "2397511", "name": "Kahverengi Pirinç Unu, Un", "description": "Un, arpa" },
+  { "externalId": "2397511", "name": "Arpa unu", "description": "Un, arpa" },
   {
     "externalId": "2161852",
-    "name": "Ayçiçek Yağı ve Avokado Yağı",
+    "name": "Ekstra hafif zeytinyağı",
     "description": "Yağ, zeytin, ekstra hafif"
   },
   { "externalId": "2596170", "name": "Klasik Humus", "description": "Humus, ticari" },
@@ -267,15 +247,15 @@
     "name": "Brokoli Lahana Salatası, Brokoli",
     "description": "Brokoli, çiğ"
   },
-  { "externalId": "2621263", "name": "Şalgam Yeşilleri", "description": "Şalgam, çiğ" },
+  { "externalId": "2621263", "name": "Şalgam", "description": "Şalgam, çiğ" },
   {
     "externalId": "2576392",
-    "name": "Hindi Sosis ve Kale Çorbası, Hindi Sosis ve Kale",
+    "name": "Dondurulmuş pişmiş kıvırcık lahana",
     "description": "Karalahana, dondurulmuş, pişirilmiş, haşlanmış, süzülmüş, tuzsuz"
   },
   {
     "externalId": "2596270",
-    "name": "Elma Suyu, Elma",
+    "name": "Honeycrisp elma",
     "description": "Elmalar, bal gevrek, kabuklu, çiğ"
   },
   { "externalId": "2431290", "name": "Mercimek", "description": "Mercimek, kuru" },
@@ -286,7 +266,7 @@
   },
   {
     "externalId": "2629570",
-    "name": "Fırında Olgun Plantainler",
+    "name": "Yeşil plantain",
     "description": "Plantainler, olgunlaşmamış, çiğ"
   },
   {
@@ -312,11 +292,7 @@
     "name": "Yumurtalar",
     "description": "Yumurta, bütün, çiğ, dondurulmuş, pastörize"
   },
-  {
-    "externalId": "2387087",
-    "name": "Organik bahar karışımı (bebek marul ve yeşillik)",
-    "description": "Radikyo, çiğ"
-  },
+  { "externalId": "2387087", "name": "Radikyo", "description": "Radikyo, çiğ" },
   {
     "externalId": "2275517",
     "name": "Üzüm Suyu, Üzüm",
@@ -324,17 +300,17 @@
   },
   {
     "externalId": "2672968",
-    "name": "Siyah Fasulye Kızartılmış Fasulye, Siyah Fasulye",
+    "name": "Konserve pinto fasulyesi",
     "description": "Fasulye, pinto, konserve, sodyum ilave edilmiş, süzülmüş ve durulanmış"
   },
   {
     "externalId": "2577482",
-    "name": "Chia ve Keten Tohumlu Hatch Şili, Hatch Şili",
+    "name": "Öğütülmüş keten tohumu",
     "description": "Keten tohumu, öğütülmüş"
   },
   {
     "externalId": "569064",
-    "name": "Meyve suyu",
+    "name": "Ekşi kiraz suyu",
     "description": "Meyve suyu, vişne, konsantreden, rafa dayanıklı"
   },
   {
@@ -342,35 +318,23 @@
     "name": "Bulgur & Kinoa Tahıl Karışımı",
     "description": "Bulgur, kuru, çiğ"
   },
-  {
-    "externalId": "2158186",
-    "name": "Kuşkonmaz Tavada Kızartma, Kuşkonmaz",
-    "description": "Kuşkonmaz, yeşil, çiğ"
-  },
+  { "externalId": "2158186", "name": "Yeşil kuşkonmaz", "description": "Kuşkonmaz, yeşil, çiğ" },
   { "externalId": "2633820", "name": "Kavun", "description": "Kavun, kavun, çiğ" },
   {
     "externalId": "2678631",
     "name": "Kraliçe Zeytin",
     "description": "Zeytin, yeşil, Manzanilla, biberle doldurulmuş"
   },
-  {
-    "externalId": "2487241",
-    "name": "Mantarlar Sıcak Turşu, Mantarlar",
-    "description": "Mantarlar, beyaz düğme"
-  },
+  { "externalId": "2487241", "name": "Beyaz mantar", "description": "Mantarlar, beyaz düğme" },
   {
     "externalId": "2056092",
     "name": "Sığır eti",
     "description": "Sığır eti, üst sığır filetosu biftek, çiğ"
   },
-  {
-    "externalId": "1728651",
-    "name": "Mantarlı İtalyan Sosu, Mantar",
-    "description": "Mantar, kayın"
-  },
+  { "externalId": "1728651", "name": "Kayın mantarı", "description": "Mantar, kayın" },
   {
     "externalId": "2375018",
-    "name": "Biber ve soğan karışımı",
+    "name": "Yeşil soğan",
     "description": "Yeşil soğan, (yeşil soğan), soğanı ve yeşillikleri, kökü alınmış, çiğ"
   },
   {
@@ -379,43 +343,31 @@
     "description": "Istakoz, yalnızca kuyruk, dondurulmuş, vahşi yakalanmış"
   },
   { "externalId": "2502452", "name": "Ahududu", "description": "Ahududu, çiğ" },
-  {
-    "externalId": "2567726",
-    "name": "Sarımsak ve Soğan Sosu, Sarımsak ve Soğan",
-    "description": "Soğan, kırmızı, çiğ"
-  },
-  {
-    "externalId": "2253421",
-    "name": "Muzlu Puding Bardakları, Muz",
-    "description": "Muz, olgun ve hafif olgun, çiğ"
-  },
+  { "externalId": "2567726", "name": "Kırmızı soğan", "description": "Soğan, kırmızı, çiğ" },
+  { "externalId": "2253421", "name": "Olgun muz", "description": "Muz, olgun ve hafif olgun, çiğ" },
   {
     "externalId": "2180044",
-    "name": "Siyah Fasulye Çorbası, Siyah Fasulye",
+    "name": "Konserve Great Northern fasulyesi",
     "description": "Fasulye, büyük kuzey, konserve, sodyum ilave edilmiş, süzülmüş ve durulanmış"
   },
   {
     "externalId": "1891048",
-    "name": "Sorgum Kinoa ve Kahverengi Pirinç",
+    "name": "Beyaz sorgum unu",
     "description": "Sorgum unu, beyaz, incili, zenginleştirilmemiş, kuru, ham"
   },
   {
     "externalId": "2679700",
-    "name": "Sorgum Kinoa ve Kahverengi Pirinç",
+    "name": "Beyaz sorgum tanesi",
     "description": "Sorgum, tam tahıllı, beyaz, kuru, çiğ"
   },
-  { "externalId": "2083070", "name": "Açık krem", "description": "Krema, ekşi, tam yağlı" },
+  { "externalId": "2083070", "name": "Ekşi krema", "description": "Krema, ekşi, tam yağlı" },
   { "externalId": "2010041", "name": "Sos", "description": "Sos, salsa, servise hazır" },
   {
     "externalId": "1909135",
     "name": "Süt",
     "description": "Süt, yağsız, sıvı, A vitamini ve D vitamini ilaveli (yağsız veya yağsız)"
   },
-  {
-    "externalId": "2066269",
-    "name": "Domates Püresi, Domates",
-    "description": "Domates, üzüm, çiğ"
-  },
+  { "externalId": "2066269", "name": "Üzüm domates", "description": "Domates, üzüm, çiğ" },
   {
     "externalId": "2063073",
     "name": "Kavrulmuş Badem Ezmesi",
@@ -424,7 +376,7 @@
   { "externalId": "2063079", "name": "Fıstık Ezmesi", "description": "Fıstık ezmesi, kremalı" },
   {
     "externalId": "1943184",
-    "name": "Havuçlu Gefilte Balık",
+    "name": "Atlantik morinası",
     "description": "Balık, morina, Atlantik, vahşi yakalanmış, çiğ"
   },
   { "externalId": "2016892", "name": "Peynir", "description": "Peynir, kaşar" },
@@ -440,7 +392,7 @@
   },
   {
     "externalId": "2398274",
-    "name": "Soğuk Fasulye Turşusu Yeşil Fasulye, Soğuk Fasulye",
+    "name": "Konserve taze fasulye",
     "description": "Fasulye, çıtır, yeşil, konserve, normal paket, süzülmüş katılar"
   },
   {
@@ -460,14 +412,10 @@
   },
   {
     "externalId": "2603491",
-    "name": "Nohut Orzo, Nohut",
+    "name": "Kuru nohut",
     "description": "Nohut, (garbanzo fasulyesi, bengal gramı), kuru"
   },
-  {
-    "externalId": "1900839",
-    "name": "Karışık Kuruyemiş",
-    "description": "Fındık, badem, bütün, çiğ"
-  },
+  { "externalId": "1900839", "name": "Çiğ badem", "description": "Fındık, badem, bütün, çiğ" },
   {
     "externalId": "2616830",
     "name": "Thumann'ın Frankfurters'ı, 3 Lbs",
@@ -475,19 +423,15 @@
   },
   {
     "externalId": "2676314",
-    "name": "Yaz Sosis",
+    "name": "Pişmiş İtalyan sosisi",
     "description": "Sosis, İtalyan, domuz eti, hafif, pişmiş, tavada kızartılmış"
   },
   {
     "externalId": "1938429",
-    "name": "İtalyan Sosis",
+    "name": "Pişmiş domuz chorizo",
     "description": "Sosis, domuz eti, chorizo, link veya öğütülmüş, pişmiş, tavada kızartılmış"
   },
-  {
-    "externalId": "2146840",
-    "name": "Marul, Rendelenmiş Havuç ve Kırmızı Lahana Salatası, Marul, Rendelenmiş Havuç ve Kırmızı Lahana",
-    "description": "Lahana, Çin lahanası, çiğ"
-  },
+  { "externalId": "2146840", "name": "Pak choy", "description": "Lahana, Çin lahanası, çiğ" },
   {
     "externalId": "1888254",
     "name": "Mandalina Portakalları",
@@ -496,7 +440,7 @@
   { "externalId": "2152206", "name": "Bartlett Armutları", "description": "Armut, çiğ, bartlett" },
   {
     "externalId": "2042179",
-    "name": "Karışık Kuruyemiş",
+    "name": "Brezilya fıstığı",
     "description": "Fındık, Brezilya fıstığı, çiğ"
   },
   {
@@ -532,7 +476,7 @@
   },
   {
     "externalId": "2661756",
-    "name": "Tavuk Burger, Tavuk",
+    "name": "Derili tavuk göğsü",
     "description": "Tavuk, göğüs, et ve deri, çiğ"
   },
   { "externalId": "2178032", "name": "Havuç Çubukları, Havuç", "description": "Bebek havuç, çiğ" },
@@ -541,7 +485,11 @@
     "name": "Kavrulmuş Karabuğday",
     "description": "Karabuğday, tam tahıl"
   },
-  { "externalId": "2060308", "name": "Biber", "description": "Biber, serrano, tohumlanmış, çiğ" },
+  {
+    "externalId": "2060308",
+    "name": "Serrano biberi",
+    "description": "Biber, serrano, tohumlanmış, çiğ"
+  },
   {
     "externalId": "2060309",
     "name": "Taze Sarı Kabak",
@@ -553,16 +501,8 @@
     "name": "Çırpılmış krem peynir, krema",
     "description": "Krem peynir, tam yağlı, blok"
   },
-  {
-    "externalId": "2422848",
-    "name": "Kahvaltı Domuz Sosis, Kahvaltı Domuz Sosis",
-    "description": "Domuz eti, öğütülmüş, çiğ"
-  },
-  {
-    "externalId": "2423541",
-    "name": "Böğürtlen Özü ile aşılanmış Böğürtlen Suyu, Böğürtlen",
-    "description": "Böğürtlen, çiğ"
-  },
+  { "externalId": "2422848", "name": "Domuz kıyması", "description": "Domuz eti, öğütülmüş, çiğ" },
+  { "externalId": "2423541", "name": "Böğürtlen", "description": "Böğürtlen, çiğ" },
   {
     "externalId": "2641766",
     "name": "Kürlenmemiş Jambon",
@@ -570,7 +510,7 @@
   },
   {
     "externalId": "2129494",
-    "name": "Chia Tohumları, Kenevir Tohumları ve Goji, Chia Tohumları, Kenevir Tohumları ve Goji ile Superfood Badem Ezmesi",
+    "name": "Ayçekirdeği",
     "description": "Tohumlar, ayçiçeği çekirdeği, çekirdek, ham"
   },
   {
@@ -591,30 +531,26 @@
   { "externalId": "2194474", "name": "Chia Tohumları", "description": "Chia tohumları, kuru, çiğ" },
   {
     "externalId": "1133958",
-    "name": "Vişne Suyu, Vişne",
+    "name": "Koyu renkli tatlı kiraz",
     "description": "Kirazlar, tatlı, koyu kırmızı, çiğ"
   },
   { "externalId": "576920", "name": "Patates", "description": "Patates, kırmızı, kabuksuz, çiğ" },
-  {
-    "externalId": "2642169",
-    "name": "Zencefil Meyve Nektarı ile Haziran Eriği, Haziran Eriği",
-    "description": "Erik, siyah, kabuklu, ham"
-  },
+  { "externalId": "2642169", "name": "Siyah erik", "description": "Erik, siyah, kabuklu, ham" },
   {
     "externalId": "2455279",
-    "name": "Kahvaltı Sosis",
+    "name": "Sığır kahvaltılık sosis",
     "description": "Sosis, kahvaltı sosisi, sığır eti, önceden pişirilmiş, hazırlıksız"
   },
   { "externalId": "2475934", "name": "Yunan Yoğurt", "description": "Yoğurt, Yunan, Sade, Yağsız" },
   {
     "externalId": "2181695",
-    "name": "Tavuk Burger, Tavuk",
+    "name": "Kemiksiz derisiz tavuk budu",
     "description": "Tavuk, but, kemiksiz, derisiz, çiğ"
   },
   { "externalId": "2430237", "name": "Yaban mersini", "description": "Yaban mersini, çiğ" },
   {
     "externalId": "2430317",
-    "name": "%100 Soya Yağı Bitkisel Yağ",
+    "name": "Hindistan cevizi yağı",
     "description": "Yağ, Hindistan cevizi"
   },
   {
@@ -624,11 +560,11 @@
   },
   {
     "externalId": "2637169",
-    "name": "Patates O'Brien Biber ve Soğan ile Doğranmış Patates, Patates O'Brien",
+    "name": "Altın patates",
     "description": "Patates, altın, kabuksuz, çiğ"
   },
   { "externalId": "1905344", "name": "Brüksel Lahanası", "description": "Brüksel lahanası, çiğ" },
-  { "externalId": "2665752", "name": "Kırmızı Pancar", "description": "Pancar yeşillikleri, çiğ" },
+  { "externalId": "2665752", "name": "Pancar yaprağı", "description": "Pancar yeşillikleri, çiğ" },
   {
     "externalId": "2507462",
     "name": "Domates Püresi, Domates",
@@ -673,12 +609,12 @@
   },
   {
     "externalId": "2384535",
-    "name": "Salvador Lahana Turşusu, Salvador",
+    "name": "Çin lahanası",
     "description": "Lahana, napa, yaprak, sapları alınmış, çiğ"
   },
   {
     "externalId": "1960704",
-    "name": "Kurabiye Pop, Kurabiye",
+    "name": "Yumuşak yulaflı kuru üzümlü kurabiye",
     "description": "Kurabiye, yulaf ezmeli, yumuşak, kuru üzümlü"
   },
   { "externalId": "2009472", "name": "Peynir", "description": "Peynir, queso fresk, katı" },
@@ -707,7 +643,7 @@
   { "externalId": "1548924", "name": "Şeftali", "description": "Şeftali, sarı, çiğ" },
   {
     "externalId": "2460077",
-    "name": "Tomatillo Kişniş Trüf Acı Sos, Tomatillo Kişniş",
+    "name": "Tomatillo",
     "description": "Tomatillos, kabuğu alınmış, çiğ"
   },
   {
@@ -717,10 +653,10 @@
   },
   {
     "externalId": "2604043",
-    "name": "Havuç Ananas Suyu, Havuç; Ananas",
+    "name": "Dondurulmuş havuç",
     "description": "Havuç, dondurulmuş, hazırlıksız"
   },
-  { "externalId": "2593092", "name": "Swai Balık Bifteği", "description": "Balık, pollock, çiğ" },
+  { "externalId": "2593092", "name": "Pollock balığı", "description": "Balık, pollock, çiğ" },
   {
     "externalId": "1917372",
     "name": "Portakal Suyu",
@@ -755,7 +691,7 @@
   { "externalId": "2403289", "name": "Karnabahar Çiçekleri", "description": "Karnabahar, çiğ" },
   {
     "externalId": "2274736",
-    "name": "Balkabağı, Balkabağı",
+    "name": "Turta kabağı",
     "description": "Kabak, turta balkabağı, soyulmuş, çekirdekleri çıkarılmış, çiğ"
   },
   {
@@ -765,22 +701,18 @@
   },
   {
     "externalId": "2159863",
-    "name": "Armut Premium Nektarı, Armut",
+    "name": "Yeşil Anjou armudu",
     "description": "Armut, Anjou, yeşil, kabuklu, çiğ"
   },
   {
     "externalId": "2466144",
-    "name": "Sığır eti",
+    "name": "Yağsız kıyma %90",
     "description": "Sığır eti, kıyma, %90 yağsız et / %10 yağ, çiğ"
   },
-  {
-    "externalId": "2466495",
-    "name": "Kereviz Soğuk Sıkım Sebze & Meyve Suyu, Kereviz",
-    "description": "Kereviz, çiğ"
-  },
+  { "externalId": "2466495", "name": "Kereviz", "description": "Kereviz, çiğ" },
   {
     "externalId": "2452675",
-    "name": "King Arpacık Siyah Sarımsak, Siyah",
+    "name": "Arpacık",
     "description": "Arpacık soğanı, soyulmuş, kökü alınmış, çiğ"
   },
   {
@@ -799,11 +731,7 @@
     "name": "Yulaf Unu",
     "description": "Yulaf, tam tahıllı, haddelenmiş, eski moda"
   },
-  {
-    "externalId": "2640507",
-    "name": "Domates Rezene Çorbası, Domates Rezene",
-    "description": "Rezene, soğan, çiğ"
-  },
+  { "externalId": "2640507", "name": "Rezene", "description": "Rezene, soğan, çiğ" },
   { "externalId": "2665288", "name": "Darı Unu", "description": "Darı, tam tahıl" },
   {
     "externalId": "2545121",
@@ -819,35 +747,31 @@
   { "externalId": "2061880", "name": "Peynir", "description": "Peynir, İsviçre" },
   {
     "externalId": "2484651",
-    "name": "Orta Pişmiş Karides",
+    "name": "Çiğ karides",
     "description": "Kabuklular, karides, çiftlikte yetiştirilen, çiğ"
   },
   {
     "externalId": "1983090",
-    "name": "Üzüm Sorbatto, Üzüm",
+    "name": "Çekirdeksiz kırmızı üzüm",
     "description": "Üzüm, kırmızı, çekirdeksiz, çiğ"
   },
-  {
-    "externalId": "2652057",
-    "name": "Siyah Fasulye Biber, Siyah Fasulye",
-    "description": "Fasulye, snap, siyah, çiğ"
-  },
+  { "externalId": "2652057", "name": "Taze fasulye", "description": "Fasulye, taze, yeşil, çiğ" },
   { "externalId": "1903929", "name": "Dilimlenmiş Nektarin", "description": "Nektarin, çiğ" },
   {
     "externalId": "1889459",
-    "name": "Gümüş Balık",
+    "name": "Tilapya",
     "description": "Balık, tilapia, çiftlikte yetiştirilen, çiğ"
   },
   {
     "externalId": "2069211",
-    "name": "Tavuk Sosis",
+    "name": "Hindi kahvaltılık sosis",
     "description": "Sosis, hindi, kahvaltı bağlantıları, hafif, çiğ"
   },
-  { "externalId": "2474515", "name": "Muz ekmeği", "description": "Plantain, olgun, çiğ" },
+  { "externalId": "2474515", "name": "Olgun plantain", "description": "Plantain, olgun, çiğ" },
   {
     "externalId": "1897135",
-    "name": "Kabak Unu, Organik Kabak Unu",
-    "description": "Un, kavuzlu buğday, tam tahıl, kabak"
+    "name": "Tam tahıllı spelt unu",
+    "description": "Un, spelt, tam tahıllı"
   },
   { "externalId": "2402948", "name": "Mango", "description": "Mango, Tommy Atkins, soyulmuş, çiğ" },
   {
@@ -858,7 +782,7 @@
   { "externalId": "2396424", "name": "Kıyma bizon", "description": "Bizon, kıyma, çiğ" },
   {
     "externalId": "1759691",
-    "name": "Pepperoncini Biberleri, Pepperoncini Biberleri",
+    "name": "Sarı dolmalık biber",
     "description": "Biber, çan, sarı, çiğ"
   },
   { "externalId": "2062044", "name": "Gurme Kayısı", "description": "Kayısı, kabuklu, çiğ" },
@@ -869,11 +793,11 @@
   },
   {
     "externalId": "1915143",
-    "name": "Vahşi Yakalanan Maine Istakoz Eti",
+    "name": "Mavi yüzücü yengeç",
     "description": "Kabuklular, yengeç, mavi yüzme, parça, pastörize, soğutulmuş"
   },
   { "externalId": "475535", "name": "Kivi", "description": "Kivi (kivi), yeşil, soyulmuş, çiğ" },
-  { "externalId": "2671029", "name": "Sarımsak Ezmesi, Sarımsak", "description": "Sarımsak, çiğ" },
+  { "externalId": "2671029", "name": "Sarımsak", "description": "Sarımsak, çiğ" },
   {
     "externalId": "578159",
     "name": "Tamamen Doğal Kıyma Kuzu",
@@ -882,7 +806,7 @@
   { "externalId": "2089626", "name": "Peynir", "description": "Peynir, monterey krikosu, katı" },
   {
     "externalId": "2640901",
-    "name": "Doğal Soya Fasulyesi Sütü",
+    "name": "Şekersiz soya sütü",
     "description": "Soya sütü, şekersiz, sade, rafa dayanıklı"
   },
   {

@@ -18,13 +18,15 @@ import { database } from '@/database/database-instance';
 import { markDbReady } from '@/database/dbReady';
 import { waitForWebDatabaseIdle } from '@/database/flushWebDatabase';
 import type { ChatMessageContext } from '@/database/models/ChatMessage';
-import Food from '@/database/models/Food';
-import FoodFoodPortion from '@/database/models/FoodFoodPortion';
 import Setting from '@/database/models/Setting';
 import { AppExerciseCatalogueService } from '@/database/services/AppExerciseCatalogueService';
 import { ChatService } from '@/database/services/ChatService';
 import { FoodPortionService } from '@/database/services/FoodPortionService';
 import { FoodService } from '@/database/services/FoodService';
+import {
+  foundationFoodPortion,
+  prepareFoundationFood,
+} from '@/database/services/foundationFoodRecords';
 import {
   type MigrationProgressInfo,
   type MigrationResult,
@@ -36,7 +38,6 @@ import { SettingsService } from '@/database/services/SettingsService';
 import i18n, { AVAILABLE_LANGUAGES, EN_US } from '@/lang/lang';
 import { persistInstallTheme } from '@/services/installTheme';
 import { getEncryptionKey } from '@/utils/encryption';
-import { foundationFoodDensity } from '@/utils/foodDensity';
 import { parseFoundationFoodSeed } from '@/utils/foundationFoodSeed';
 import { getDefaultUnits } from '@/utils/units';
 
@@ -82,17 +83,7 @@ async function seedUSDAFoundationFoods(): Promise<void> {
 
     console.log(`Seeding ${rows.length} foods from USDA foundation foods data`);
 
-    let portion100g = await FoodPortionService.get100gPortion();
-    if (!portion100g) {
-      console.log('100g portion not found, creating it...');
-      portion100g = await FoodPortionService.getOrCreatePortion(
-        i18n.t('food.portions.100g'),
-        100,
-        'scale',
-        'basic',
-        { kind: 'mass', scope: 'global' }
-      );
-    }
+    const portion100g = await foundationFoodPortion();
 
     const batchSize = 50;
     let createdCount = 0;
@@ -114,37 +105,7 @@ async function seedUSDAFoundationFoods(): Promise<void> {
 
           try {
             const seed = localizeFoundationFood(parseFoundationFoodSeed(row, 'usda'));
-
-            const food = await database.get<Food>('foods').create((food) => {
-              food.isAiGenerated = false;
-              food.name = seed.name;
-              food.description = seed.description;
-              food.brand = undefined;
-              food.barcode = seed.barcode;
-              food.externalId = externalId;
-
-              food.calories = seed.calories;
-              food.protein = seed.protein;
-              food.carbs = seed.carbs;
-              food.fat = seed.fat;
-              food.fiber = seed.fiber;
-
-              food.micros = seed.micros;
-              food.gramsPerMl = foundationFoodDensity(externalId);
-
-              food.isFavorite = false;
-              food.source = 'foundation';
-              food.createdAt = now;
-              food.updatedAt = now;
-            });
-
-            await database.get<FoodFoodPortion>('food_food_portions').create((ffp) => {
-              ffp.foodId = food.id;
-              ffp.foodPortionId = portion100g.id;
-              ffp.isDefault = true;
-              ffp.createdAt = now;
-              ffp.updatedAt = now;
-            });
+            await database.batch(...prepareFoundationFood(seed, portion100g.id, now));
 
             createdCount++;
             existingFoodsByExternalId.add(externalId);

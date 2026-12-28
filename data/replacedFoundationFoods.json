@@ -1,0 +1,4676 @@
+[
+  {
+    "row": {
+      "barcode": "4656700201",
+      "description": "Corn, sweet, yellow and white kernels, fresh, raw",
+      "external_id": "2122593",
+      "name": "Corn",
+      "kcal": "54.4",
+      "protein": "0.8",
+      "carbs": "12.8",
+      "fat": "0",
+      "fiber": "0.8",
+      "sugar": "0",
+      "sodium": "0.24",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "240"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Mais",
+        "description": "Mais, süße, gelbe und weiße Körner, frisch, roh"
+      },
+      "es-ES": {
+        "name": "Maíz",
+        "description": "Maíz, dulce, de granos amarillos y blancos, fresco, crudo"
+      },
+      "fr-FR": {
+        "name": "Maïs",
+        "description": "Maïs, grains sucrés, jaunes et blancs, frais, cru"
+      },
+      "it-IT": {
+        "name": "Mais",
+        "description": "Mais, chicchi dolci, gialli e bianchi, freschi, crudi"
+      },
+      "nl-NL": {
+        "name": "Maïs",
+        "description": "Maïs, zoete, gele en witte korrels, vers, rauw"
+      },
+      "pl-PL": {
+        "name": "Kukurydza",
+        "description": "Kukurydza, słodkie, żółte i białe ziarna, świeże, surowe"
+      },
+      "pt-BR": {
+        "name": "Milho",
+        "description": "Milho, grãos doces, amarelos e brancos, frescos, crus"
+      },
+      "ru-RU": {
+        "name": "Кукуруза",
+        "description": "Зёрна кукурузы сладкие, жёлтые и белые, свежие, сырые"
+      },
+      "tr-TR": {
+        "name": "Mısır",
+        "description": "Mısır, tatlı, sarı ve beyaz taneler, taze, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "7203671385",
+      "description": "Bananas, overripe, raw",
+      "external_id": "2447532",
+      "name": "Banana Ice Pops, Banana",
+      "kcal": "83.2",
+      "protein": "0",
+      "carbs": "20.8",
+      "fat": "0",
+      "fiber": "0",
+      "sugar": "0",
+      "sodium": "0",
+      "magnesium": "0",
+      "vitamin_c": "28.3",
+      "vitamin_d": "0",
+      "sodium_mg": "0"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Bananen-Eis am Stiel, Banane",
+        "description": "Bananen, überreif, roh"
+      },
+      "es-ES": {
+        "name": "Paletas De Plátano, Plátano",
+        "description": "Plátanos, demasiado maduros, crudos"
+      },
+      "fr-FR": {
+        "name": "Sucettes glacées à la banane, banane",
+        "description": "Bananes, trop mûres, crues"
+      },
+      "it-IT": {
+        "name": "Ghiaccioli alla banana, banana",
+        "description": "Banane, troppo mature, crude"
+      },
+      "nl-NL": {
+        "name": "Bananenijsjes, banaan",
+        "description": "Bananen, overrijp, rauw"
+      },
+      "pl-PL": {
+        "name": "Lody bananowe na patyku, banan",
+        "description": "Banany przejrzałe, surowe"
+      },
+      "pt-BR": {
+        "name": "Picolés de banana, banana",
+        "description": "Bananas, maduras demais, cruas"
+      },
+      "ru-RU": {
+        "name": "Банановое мороженое, Банан",
+        "description": "Бананы перезрелые, сырые"
+      },
+      "tr-TR": {
+        "name": "Muzlu Buz Pops, Muz",
+        "description": "Muz, olgunlaşmış, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "7789013034",
+      "description": "Oranges, raw, navels",
+      "external_id": "2406586",
+      "name": "Orange Juice, Orange",
+      "kcal": "50.12",
+      "protein": "0.83",
+      "carbs": "11.7",
+      "fat": "0",
+      "fiber": "0",
+      "sugar": "0",
+      "sodium": "0.006",
+      "magnesium": "0",
+      "vitamin_c": "30",
+      "vitamin_d": "0",
+      "sodium_mg": "6"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Orangensaft, Orange",
+        "description": "Orangen, roh, Navels"
+      },
+      "es-ES": {
+        "name": "Zumo De Naranja, Naranja",
+        "description": "Naranjas, crudas, variedad navel"
+      },
+      "fr-FR": {
+        "name": "Jus d'Orange, Orange",
+        "description": "Oranges, crues, nombrils"
+      },
+      "it-IT": {
+        "name": "Succo d'arancia, arancia",
+        "description": "Arance crude, navel"
+      },
+      "nl-NL": {
+        "name": "Sinaasappelsap, sinaasappel",
+        "description": "Sinaasappelen, rauw, navels"
+      },
+      "pl-PL": {
+        "name": "Sok pomarańczowy, pomarańcza",
+        "description": "Pomarańcze, surowe, pępki"
+      },
+      "pt-BR": {
+        "name": "Suco de Laranja, Laranja",
+        "description": "Laranjas, cruas, variedade navel"
+      },
+      "ru-RU": {
+        "name": "Апельсиновый Сок, Апельсин",
+        "description": "Апельсины сырые, пупки"
+      },
+      "tr-TR": {
+        "name": "Portakal Suyu, Portakal",
+        "description": "Portakal, çiğ, göbekli"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "15418012248",
+      "description": "Mushroom, king oyster",
+      "external_id": "2495161",
+      "name": "Mushroom Pasta Sauce, Mushroom",
+      "kcal": "48.03",
+      "protein": "1.57",
+      "carbs": "8.66",
+      "fat": "0.79",
+      "fiber": "2.4",
+      "sugar": "0",
+      "sodium": "0.346",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "346"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Pilz-Nudelsauce, Pilze",
+        "description": "Pilz, Kräuterseitling"
+      },
+      "es-ES": {
+        "name": "Salsa Para Pasta Con Champiñones, Champiñones",
+        "description": "Hongo, ostra real"
+      },
+      "fr-FR": {
+        "name": "Sauce pour pâtes aux champignons, champignons",
+        "description": "Champignon, huître royale"
+      },
+      "it-IT": {
+        "name": "Salsa Di Pasta Ai Funghi, Funghi",
+        "description": "Fungo, ostrica reale"
+      },
+      "nl-NL": {
+        "name": "Champignonpastasaus, Champignon",
+        "description": "Paddestoel, koningsoester"
+      },
+      "pl-PL": {
+        "name": "Sos Pieczarkowy Do Makaronu, Pieczarkowy",
+        "description": "Grzyb, boczniak królewski"
+      },
+      "pt-BR": {
+        "name": "Molho para Macarrão com Cogumelos, Cogumelos",
+        "description": "Cogumelo, ostra rei"
+      },
+      "ru-RU": {
+        "name": "Грибной соус для пасты, Грибной",
+        "description": "Гриб, королевская устрица"
+      },
+      "tr-TR": {
+        "name": "Mantarlı Makarna Sosu, Mantarlı",
+        "description": "Mantar, kral istiridye"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "18894921301",
+      "description": "Mushroom, oyster",
+      "external_id": "2476441",
+      "name": "Mushroom Stems & Pieces, Mushroom",
+      "kcal": "34.18",
+      "protein": "2.31",
+      "carbs": "5.38",
+      "fat": "0.38",
+      "fiber": "2.3",
+      "sugar": "0",
+      "sodium": "0.354",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "8",
+      "sodium_mg": "354"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Pilzstiele und -stücke, Pilz",
+        "description": "Pilze, Austern"
+      },
+      "es-ES": {
+        "name": "Tallos Y Trozos De Hongos, Hongos",
+        "description": "Hongo, ostra"
+      },
+      "fr-FR": {
+        "name": "Tiges et morceaux de champignons, Champignons",
+        "description": "Champignon, huître"
+      },
+      "it-IT": {
+        "name": "Gambi e pezzi di funghi, funghi",
+        "description": "Fungo, ostrica"
+      },
+      "nl-NL": {
+        "name": "Paddestoelstengels en -stukken, Paddestoel",
+        "description": "Paddestoel, oester"
+      },
+      "pl-PL": {
+        "name": "Łodygi i kawałki grzybów, Grzyb",
+        "description": "Grzyb, ostryga"
+      },
+      "pt-BR": {
+        "name": "Caules e pedaços de cogumelos, Cogumelo",
+        "description": "Cogumelo, ostra"
+      },
+      "ru-RU": {
+        "name": "Грибные ножки и кусочки, Гриб",
+        "description": "Гриб, устрица"
+      },
+      "tr-TR": {
+        "name": "Mantar Sapları ve Parçaları, Mantar",
+        "description": "Mantar, istiridye"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "19061092626",
+      "description": "Nuts, pine nuts, raw",
+      "external_id": "1899988",
+      "name": "Mixed Nuts",
+      "kcal": "686.8",
+      "protein": "16.7",
+      "carbs": "20",
+      "fat": "60",
+      "fiber": "6.7",
+      "sugar": "0",
+      "sodium": "0.367",
+      "magnesium": "0",
+      "vitamin_c": "4",
+      "vitamin_d": "0",
+      "sodium_mg": "367"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Gemischte Nüsse",
+        "description": "Nüsse, Pinienkerne, roh"
+      },
+      "es-ES": {
+        "name": "Nueces Mixtas",
+        "description": "Nueces, piñones, crudos"
+      },
+      "fr-FR": {
+        "name": "Noix mélangées",
+        "description": "Noix, pignons de pin, crus"
+      },
+      "it-IT": {
+        "name": "Noci miste",
+        "description": "Noci, pinoli, crudi"
+      },
+      "nl-NL": {
+        "name": "Gemengde noten",
+        "description": "Noten, pijnboompitten, rauw"
+      },
+      "pl-PL": {
+        "name": "Mieszane orzechy",
+        "description": "Orzechy, orzeszki piniowe, surowe"
+      },
+      "pt-BR": {
+        "name": "Nozes Mistas",
+        "description": "Nozes, pinhões, crus"
+      },
+      "ru-RU": {
+        "name": "Смешанные орехи",
+        "description": "Орехи, кедровые орехи, сырые"
+      },
+      "tr-TR": {
+        "name": "Karışık Kuruyemiş",
+        "description": "Fındık, çam fıstığı, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "20000129747",
+      "description": "Sauce, pasta, spaghetti/marinara, ready-to-serve",
+      "external_id": "1633846",
+      "name": "Sauced Broccoli & Zesty Cheese Sauce, Sauced",
+      "kcal": "53.15",
+      "protein": "1.83",
+      "carbs": "7.34",
+      "fat": "1.83",
+      "fiber": "1.8",
+      "sugar": "0",
+      "sodium": "0.404",
+      "magnesium": "0",
+      "vitamin_c": "15.6",
+      "vitamin_d": "0",
+      "sodium_mg": "404"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Soße aus Brokkoli und pikanter Käsesoße, mit Soße",
+        "description": "Soße, Nudeln, Spaghetti/Marinara, servierfertig"
+      },
+      "es-ES": {
+        "name": "Salsa de brócoli y queso picante, salteada",
+        "description": "Salsa, pasta, espagueti/marinara, lista para servir"
+      },
+      "fr-FR": {
+        "name": "Sauce au brocoli et au fromage piquant, en sauce",
+        "description": "Sauce, pâtes, spaghetti/marinara, prêtes à servir"
+      },
+      "it-IT": {
+        "name": "Salsa di broccoli e formaggio piccante, salsata",
+        "description": "Salse, pasta, spaghetti/marinara, pronti da servire"
+      },
+      "nl-NL": {
+        "name": "Gesausde Broccoli En Pittige Kaassaus, Gesausd",
+        "description": "Saus, pasta, spaghetti/marinara, klaar om te serveren"
+      },
+      "pl-PL": {
+        "name": "Brokuły w pikantnym sosie serowym",
+        "description": "Sos, makaron, spaghetti/marinara, gotowe do podania"
+      },
+      "pt-BR": {
+        "name": "Molho de brócolis e queijo picante, molho",
+        "description": "Molho, macarrão, espaguete/marinara, pronto para servir"
+      },
+      "ru-RU": {
+        "name": "Соус из брокколи и пикантного сыра, соус",
+        "description": "Соус, макароны, спагетти/маринара, готовые к употреблению"
+      },
+      "tr-TR": {
+        "name": "Soslu brokoli ve baharatlı peynir sosu",
+        "description": "Sos, makarna, spagetti/marinara, servise hazır"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "20871015569",
+      "description": "Peas, green, sweet, canned, sodium added, sugar added, drained and rinsed",
+      "external_id": "1919968",
+      "name": "Chick Peas",
+      "kcal": "84.74",
+      "protein": "4.62",
+      "carbs": "13.1",
+      "fat": "1.54",
+      "fiber": "4.6",
+      "sugar": "0",
+      "sodium": "0.18",
+      "magnesium": "0",
+      "vitamin_c": "3.7",
+      "vitamin_d": "0",
+      "sodium_mg": "180"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Kichererbsen",
+        "description": "Erbsen, grün, süß, aus der Dose, mit Natrium versetzt, mit Zucker versetzt, abgetropft und abgespült"
+      },
+      "es-ES": {
+        "name": "Garbanzos",
+        "description": "Guisantes, verdes, dulces, en lata, sodio añadido, azúcar añadido, escurridos y enjuagados"
+      },
+      "fr-FR": {
+        "name": "Pois chiches",
+        "description": "Pois, verts, sucrés, en conserve, sodium ajouté, sucre ajouté, égouttés et rincés"
+      },
+      "it-IT": {
+        "name": "Ceci",
+        "description": "Piselli verdi, dolci, in scatola, con aggiunta di sodio, zucchero aggiunto, scolati e sciacquati"
+      },
+      "nl-NL": {
+        "name": "Kikkererwten",
+        "description": "Erwten, groen, zoet, ingeblikt, natrium toegevoegd, suiker toegevoegd, uitgelekt en gespoeld"
+      },
+      "pl-PL": {
+        "name": "Ciecierzyca",
+        "description": "Groszek zielony, słodki, puszkowy, z dodatkiem sodu, z dodatkiem cukru, odsączony i opłukany"
+      },
+      "pt-BR": {
+        "name": "Grão de bico",
+        "description": "Ervilhas, verdes, doces, enlatadas, com adição de sódio, adição de açúcar, escorridas e enxaguadas"
+      },
+      "ru-RU": {
+        "name": "Нут",
+        "description": "Горошек зеленый, сладкий, консервированный, с добавлением натрия и сахара, слить воду и промыть."
+      },
+      "tr-TR": {
+        "name": "Nohut",
+        "description": "Bezelye, yeşil, tatlı, konserve, sodyum ilaveli, şeker ilaveli, süzülmüş ve durulanmış"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "21130250912",
+      "description": "Mushroom, lion's mane",
+      "external_id": "2135417",
+      "name": "Mushroom Pasta Sauce, Mushroom",
+      "kcal": "45.6",
+      "protein": "1.6",
+      "carbs": "8",
+      "fat": "0.8",
+      "fiber": "1.6",
+      "sugar": "0",
+      "sodium": "0.36",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "360"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Pilz-Nudelsauce, Pilze",
+        "description": "Pilz, Löwenmähne"
+      },
+      "es-ES": {
+        "name": "Salsa Para Pasta Con Champiñones, Champiñones",
+        "description": "Hongo, melena de león"
+      },
+      "fr-FR": {
+        "name": "Sauce pour pâtes aux champignons, champignons",
+        "description": "Champignon, crinière de lion"
+      },
+      "it-IT": {
+        "name": "Salsa Di Pasta Ai Funghi, Funghi",
+        "description": "Fungo, criniera di leone"
+      },
+      "nl-NL": {
+        "name": "Champignonpastasaus, Champignon",
+        "description": "Paddestoel, leeuwenmanen"
+      },
+      "pl-PL": {
+        "name": "Sos Pieczarkowy Do Makaronu, Pieczarkowy",
+        "description": "Grzyb, lwia grzywa"
+      },
+      "pt-BR": {
+        "name": "Molho para Macarrão com Cogumelos, Cogumelos",
+        "description": "Cogumelo, juba de leão"
+      },
+      "ru-RU": {
+        "name": "Грибной соус для пасты, Грибной",
+        "description": "Гриб, львиная грива"
+      },
+      "tr-TR": {
+        "name": "Mantarlı Makarna Sosu, Mantarlı",
+        "description": "Mantar, aslan yelesi"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "21333090124",
+      "description": "Nuts, walnuts, English, halves, raw",
+      "external_id": "2192156",
+      "name": "Pine Nuts",
+      "kcal": "736.5",
+      "protein": "15.2",
+      "carbs": "12.1",
+      "fat": "69.7",
+      "fiber": "3",
+      "sugar": "0",
+      "sodium": "0",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "0"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Pinienkerne",
+        "description": "Nüsse, Walnüsse, Englisch, Hälften, roh"
+      },
+      "es-ES": {
+        "name": "Piñones",
+        "description": "Nueces, nueces, inglesas, mitades, crudas"
+      },
+      "fr-FR": {
+        "name": "Pignons De Pin",
+        "description": "Noix, noix anglaises, moitiés, crues"
+      },
+      "it-IT": {
+        "name": "Pinoli",
+        "description": "Noci, noci inglesi, metà, crude"
+      },
+      "nl-NL": {
+        "name": "Pijnboompitten",
+        "description": "Noten, walnoten, Engels, gehalveerd, rauw"
+      },
+      "pl-PL": {
+        "name": "Orzechy sosnowe",
+        "description": "Orzechy włoskie, włoskie, angielskie, połówki, surowe"
+      },
+      "pt-BR": {
+        "name": "Pinhões",
+        "description": "Nozes, nozes, inglesas, metades, cruas"
+      },
+      "ru-RU": {
+        "name": "Кедровые орехи",
+        "description": "Орехи, грецкие, английские, половинки, сырые"
+      },
+      "tr-TR": {
+        "name": "Çam Fıstığı",
+        "description": "Fındık, ceviz, İngilizce, yarım, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "23384002088",
+      "description": "Fish, salmon, sockeye, wild caught, raw",
+      "external_id": "2594852",
+      "name": "Smoked Fish Nova Salmon Fish",
+      "kcal": "125.74",
+      "protein": "21.4",
+      "carbs": "0",
+      "fat": "4.46",
+      "fiber": "0",
+      "sugar": "0",
+      "sodium": "1.07",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "5",
+      "sodium_mg": "1070"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Geräucherter Fisch Nova Lachsfisch",
+        "description": "Fisch, Lachs, Rotlachs, Wildfang, roh"
+      },
+      "es-ES": {
+        "name": "Pescado Ahumado Nova Salmón Pescado",
+        "description": "Pescado, salmón, salmón rojo, capturado en estado silvestre, crudo"
+      },
+      "fr-FR": {
+        "name": "Poisson Fumé Nova Saumon Poisson",
+        "description": "Poisson, saumon, saumon rouge, pêché dans la nature, cru"
+      },
+      "it-IT": {
+        "name": "Pesce affumicato Salmone Nova",
+        "description": "Pesce, salmone, sockeye, pescato in natura, crudo"
+      },
+      "nl-NL": {
+        "name": "Gerookte vis Nova zalmvis",
+        "description": "Vis, zalm, sockeye, wild gevangen, rauw"
+      },
+      "pl-PL": {
+        "name": "Wędzona ryba Nova Łosoś",
+        "description": "Ryby, łosoś, sockeye, dziko złowione, surowe"
+      },
+      "pt-BR": {
+        "name": "Peixe Defumado Peixe Salmão Nova",
+        "description": "Peixe, salmão, sockeye, selvagem capturado, cru"
+      },
+      "ru-RU": {
+        "name": "Копченый лосось нова",
+        "description": "Рыба, лосось, нерка, выловленная в дикой природе, сырая"
+      },
+      "tr-TR": {
+        "name": "Füme Balık Nova Somon Balığı",
+        "description": "Balık, somon, somon balığı, vahşi yakalanmış, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "26662830588",
+      "description": "Juice, prune, shelf-stable",
+      "external_id": "2083628",
+      "name": "Clam Juice",
+      "kcal": "1.64",
+      "protein": "0.41",
+      "carbs": "0",
+      "fat": "0",
+      "fiber": "0",
+      "sugar": "0",
+      "sodium": "0.305",
+      "magnesium": "0",
+      "vitamin_c": "0.2",
+      "vitamin_d": "0",
+      "sodium_mg": "305"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Muschelsaft",
+        "description": "Saft, Pflaume, haltbar"
+      },
+      "es-ES": {
+        "name": "Jugo de almejas",
+        "description": "Jugo, ciruela pasa, no perecedero"
+      },
+      "fr-FR": {
+        "name": "Jus de palourde",
+        "description": "Jus de pruneau, de longue conservation"
+      },
+      "it-IT": {
+        "name": "Succo Di Vongole",
+        "description": "Succo, prugna, stabile alla conservazione"
+      },
+      "nl-NL": {
+        "name": "Schelpdiersap",
+        "description": "Sap, pruim, houdbaar"
+      },
+      "pl-PL": {
+        "name": "Sok z małży",
+        "description": "Sok, suszone śliwki, trwały"
+      },
+      "pt-BR": {
+        "name": "Suco de amêijoa",
+        "description": "Suco, ameixa, estável em armazenamento"
+      },
+      "ru-RU": {
+        "name": "Сок моллюсков",
+        "description": "Сок, чернослив, длительного хранения"
+      },
+      "tr-TR": {
+        "name": "Deniz tarağı suyu",
+        "description": "Meyve suyu, kuru erik, rafa dayanıklı"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "26913145539",
+      "description": "Chicken, drumstick, meat and skin, raw",
+      "external_id": "2423124",
+      "name": "Chicken Chorizo, Chicken",
+      "kcal": "116.12",
+      "protein": "18.7",
+      "carbs": "1.33",
+      "fat": "4",
+      "fiber": "0",
+      "sugar": "0",
+      "sodium": "0.84",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "840"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Hühnchen-Chorizo, Hühnchen",
+        "description": "Huhn, Keule, Fleisch und Haut, roh"
+      },
+      "es-ES": {
+        "name": "Chorizo De Pollo, Pollo",
+        "description": "Pollo, muslo, carne y piel, crudo"
+      },
+      "fr-FR": {
+        "name": "Chorizo De Poulet, Poulet",
+        "description": "Poulet, pilon, viande et peau, crus"
+      },
+      "it-IT": {
+        "name": "Chorizo di pollo, pollo",
+        "description": "Pollo, coscia, carne e pelle, crudi"
+      },
+      "nl-NL": {
+        "name": "Kip Chorizo, Kip",
+        "description": "Kip, kippenpoot, vlees en vel, rauw"
+      },
+      "pl-PL": {
+        "name": "Kurczak Chorizo, Kurczak",
+        "description": "Kurczak, podudzie, mięso i skóra, surowe"
+      },
+      "pt-BR": {
+        "name": "Chouriço de Frango, Frango",
+        "description": "Frango, coxinha, carne e pele crua"
+      },
+      "ru-RU": {
+        "name": "Куриный Чоризо, Курица",
+        "description": "Курица, голень, мясо и кожа, сырые"
+      },
+      "tr-TR": {
+        "name": "Tavuk Chorizo, Tavuk",
+        "description": "Tavuk, baget, et ve deri, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "27000380673",
+      "description": "Tomato juice, with added ingredients, from concentrate, shelf stable",
+      "external_id": "2433643",
+      "name": "No Salt Added Diced Tomatoes in Tomato Juice, No Salt Added in Tomato Juice",
+      "kcal": "21.2",
+      "protein": "0.88",
+      "carbs": "4.42",
+      "fat": "0",
+      "fiber": "1.8",
+      "sugar": "0",
+      "sodium": "0.013",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "13"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Tomatenwürfel im Tomatensaft ohne Salzzusatz, Tomatensaft ohne Salzzusatz",
+        "description": "Tomatensaft, mit Zusatz von Zutaten, aus Konzentrat, haltbar"
+      },
+      "es-ES": {
+        "name": "Tomates cortados en cubitos sin sal añadida en jugo de tomate, sin sal añadida en jugo de tomate",
+        "description": "Jugo de tomate, con ingredientes añadidos, a partir de concentrado, estable en almacenamiento"
+      },
+      "fr-FR": {
+        "name": "Tomates en dés sans sel ajouté dans le jus de tomate, sans sel ajouté dans le jus de tomate",
+        "description": "Jus de tomate, avec ingrédients ajoutés, à partir de concentré, de longue conservation"
+      },
+      "it-IT": {
+        "name": "Pomodori a cubetti senza sale aggiunto nel succo di pomodoro",
+        "description": "Succo di pomodoro, con aggiunta di ingredienti, da concentrato, stabile a scaffale"
+      },
+      "nl-NL": {
+        "name": "Geen zout toegevoegd. Tomatenblokjes in tomatensap, geen zout toegevoegd in tomatensap",
+        "description": "Tomatensap, met toegevoegde ingrediënten, uit concentraat, houdbaar"
+      },
+      "pl-PL": {
+        "name": "Pomidory w kostkę bez dodatku soli w soku pomidorowym",
+        "description": "Sok pomidorowy z dodatkami, z koncentratu, trwały"
+      },
+      "pt-BR": {
+        "name": "Tomates em cubos sem adição de sal no suco de tomate, sem adição de sal no suco de tomate",
+        "description": "Suco de tomate, com adição de ingredientes, proveniente de concentrado, estável em armazenamento"
+      },
+      "ru-RU": {
+        "name": "Нарезанные кубиками помидоры в томатном соке без соли, томатный сок без соли",
+        "description": "Сок томатный с добавками, из концентрата, длительного хранения."
+      },
+      "tr-TR": {
+        "name": "Domates Suyuna Tuz Eklenmemiş Doğranmış Domates, Domates Suyuna Tuz Eklenmemiş",
+        "description": "Domates suyu, ilave bileşenlerle, konsantreden, uzun raf ömrüne sahip"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "34952592160",
+      "description": "Nuts, almonds, dry roasted, with salt added",
+      "external_id": "2467894",
+      "name": "Mixed Nuts",
+      "kcal": "655.8",
+      "protein": "21.9",
+      "carbs": "15.6",
+      "fat": "56.2",
+      "fiber": "6.2",
+      "sugar": "0",
+      "sodium": "0.234",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "25",
+      "sodium_mg": "234"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Gemischte Nüsse",
+        "description": "Nüsse, Mandeln, trocken geröstet, mit Salz versetzt"
+      },
+      "es-ES": {
+        "name": "Nueces Mixtas",
+        "description": "Nueces, almendras, tostadas en seco y con sal añadida"
+      },
+      "fr-FR": {
+        "name": "Noix mélangées",
+        "description": "Noix, amandes, grillées à sec, avec sel ajouté"
+      },
+      "it-IT": {
+        "name": "Noci miste",
+        "description": "Noci, mandorle, tostate a secco, con aggiunta di sale"
+      },
+      "nl-NL": {
+        "name": "Gemengde noten",
+        "description": "Noten, amandelen, droog geroosterd, met zout toegevoegd"
+      },
+      "pl-PL": {
+        "name": "Mieszane orzechy",
+        "description": "Orzechy, migdały prażone na sucho, z dodatkiem soli"
+      },
+      "pt-BR": {
+        "name": "Nozes Mistas",
+        "description": "Nozes, amêndoas, torradas a seco, com adição de sal"
+      },
+      "ru-RU": {
+        "name": "Смешанные орехи",
+        "description": "Орехи, миндаль, обжаренные в сухом виде, с добавлением соли"
+      },
+      "tr-TR": {
+        "name": "Karışık Kuruyemiş",
+        "description": "Fındık, badem, kuru kavrulmuş, tuz ilave edilmiş"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "36632027238",
+      "description": "Yogurt, plain, nonfat",
+      "external_id": "2185701",
+      "name": "Nonfat Yogurt, Nonfat Yogurt",
+      "kcal": "44.72",
+      "protein": "2.94",
+      "carbs": "8.24",
+      "fat": "0",
+      "fiber": "0",
+      "sugar": "0",
+      "sodium": "0.044",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "35",
+      "sodium_mg": "44"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Fettfreier Joghurt, fettfreier Joghurt",
+        "description": "Joghurt, naturbelassen, fettfrei"
+      },
+      "es-ES": {
+        "name": "Yogur descremado, Yogur descremado",
+        "description": "Yogur, natural, sin grasa"
+      },
+      "fr-FR": {
+        "name": "Yaourt sans gras, yaourt sans gras",
+        "description": "Yaourt, nature, sans gras"
+      },
+      "it-IT": {
+        "name": "Yogurt magro",
+        "description": "Yogurt, semplice, senza grassi"
+      },
+      "nl-NL": {
+        "name": "Magere yoghurt, magere yoghurt",
+        "description": "Yoghurt, naturel, mager"
+      },
+      "pl-PL": {
+        "name": "Jogurt beztłuszczowy",
+        "description": "Jogurt zwykły, odtłuszczony"
+      },
+      "pt-BR": {
+        "name": "Iogurte Desnatado, Iogurte Desnatado",
+        "description": "Iogurte, simples, desnatado"
+      },
+      "ru-RU": {
+        "name": "Обезжиренный йогурт",
+        "description": "Йогурт обычный, обезжиренный"
+      },
+      "tr-TR": {
+        "name": "Yağsız yoğurt",
+        "description": "Yoğurt, sade, yağsız"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "37600814058",
+      "description": "Pork, chop, center cut, raw",
+      "external_id": "2430401",
+      "name": "Shredded & Seasoned Pork Carnitas, Pork",
+      "kcal": "153.08",
+      "protein": "24.5",
+      "carbs": "0",
+      "fat": "6.12",
+      "fiber": "0",
+      "sugar": "0",
+      "sodium": "0.612",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "612"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Geschreddertes und gewürztes Schweinefleisch-Carnitas, Schweinefleisch",
+        "description": "Schweinefleisch, Kotelett, Mittelschnitt, roh"
+      },
+      "es-ES": {
+        "name": "Carnitas De Cerdo Deshebradas Y Sazonadas, Cerdo",
+        "description": "Cerdo, chuleta, corte central, cruda"
+      },
+      "fr-FR": {
+        "name": "Carnitas de porc râpées et assaisonnées, porc",
+        "description": "Porc, côtelette, coupe centrale, cru"
+      },
+      "it-IT": {
+        "name": "Carnitas di maiale sfilacciate e condite, maiale",
+        "description": "Maiale, braciola, taglio centrale, crudo"
+      },
+      "nl-NL": {
+        "name": "Versnipperd en gekruid varkensvlees Carnitas, varkensvlees",
+        "description": "Varkensvlees, karbonade, in het midden gesneden, rauw"
+      },
+      "pl-PL": {
+        "name": "Rozdrobniona i doprawiona wieprzowina carnitas",
+        "description": "Wieprzowina, kotlet, środek, surowy"
+      },
+      "pt-BR": {
+        "name": "Carnitas de porco desfiado e temperado, carne de porco",
+        "description": "Carne de porco, costeleta, corte central, crua"
+      },
+      "ru-RU": {
+        "name": "Свинина карнитас",
+        "description": "Свинина, отбивная, центральная часть, сырая"
+      },
+      "tr-TR": {
+        "name": "Kıyılmış ve Baharatlı Domuz Karnitaları, Domuz Eti",
+        "description": "Domuz eti, pirzola, ortadan kesilmiş, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "39978014535",
+      "description": "Flour, rice, glutinous",
+      "external_id": "2632582",
+      "name": "Baking Flour",
+      "kcal": "346.04",
+      "protein": "5.41",
+      "carbs": "81.1",
+      "fat": "0",
+      "fiber": "2.7",
+      "sugar": "0",
+      "sodium": "0.027",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "27"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Backmehl",
+        "description": "Mehl, Reis, Klebreis"
+      },
+      "es-ES": {
+        "name": "Harina para hornear",
+        "description": "Harina, arroz, glutinoso"
+      },
+      "fr-FR": {
+        "name": "Farine à pâtisserie",
+        "description": "Farine, riz, gluant"
+      },
+      "it-IT": {
+        "name": "Farina da forno",
+        "description": "Farina, riso, glutinoso"
+      },
+      "nl-NL": {
+        "name": "Bakmeel",
+        "description": "Meel, rijst, kleverig"
+      },
+      "pl-PL": {
+        "name": "Mąka do pieczenia",
+        "description": "Mąka, ryż, kleisty"
+      },
+      "pt-BR": {
+        "name": "Farinha para assar",
+        "description": "Farinha, arroz, glutinoso"
+      },
+      "ru-RU": {
+        "name": "Мука для выпечки",
+        "description": "Мука рисовая клейкая"
+      },
+      "tr-TR": {
+        "name": "Pişirme Unu",
+        "description": "Un, pirinç, yapışkan"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "39978103017",
+      "description": "Flour, potato",
+      "external_id": "2667706",
+      "name": "Barley Flour",
+      "kcal": "375.03",
+      "protein": "10",
+      "carbs": "80",
+      "fat": "1.67",
+      "fiber": "10",
+      "sugar": "0",
+      "sodium": "0",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "0"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Gerstenmehl",
+        "description": "Mehl, Kartoffel"
+      },
+      "es-ES": {
+        "name": "Harina de cebada",
+        "description": "Harina, patata"
+      },
+      "fr-FR": {
+        "name": "Farine d'orge",
+        "description": "Farine, pomme de terre"
+      },
+      "it-IT": {
+        "name": "Farina d'Orzo",
+        "description": "Farina, patate"
+      },
+      "nl-NL": {
+        "name": "Gerstmeel",
+        "description": "Meel, aardappel"
+      },
+      "pl-PL": {
+        "name": "Mąka jęczmienna",
+        "description": "Mąka, ziemniak"
+      },
+      "pt-BR": {
+        "name": "Farinha de Cevada",
+        "description": "Farinha, batata"
+      },
+      "ru-RU": {
+        "name": "Ячменная мука",
+        "description": "Мука, картофель"
+      },
+      "tr-TR": {
+        "name": "Arpa Unu",
+        "description": "Un, patates"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "40232393655",
+      "description": "Flour, barley",
+      "external_id": "2397511",
+      "name": "Brown Rice Flour, Flour",
+      "kcal": "376.73",
+      "protein": "8.89",
+      "carbs": "77.8",
+      "fat": "3.33",
+      "fiber": "4.4",
+      "sugar": "0",
+      "sodium": "0",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "0"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Braunes Reismehl, Mehl",
+        "description": "Mehl, Gerste"
+      },
+      "es-ES": {
+        "name": "Harina De Arroz Integral, Harina",
+        "description": "Harina, cebada"
+      },
+      "fr-FR": {
+        "name": "Farine De Riz Brun, Farine",
+        "description": "Farine, orge"
+      },
+      "it-IT": {
+        "name": "Farina Di Riso Integrale, Farina",
+        "description": "Farina, orzo"
+      },
+      "nl-NL": {
+        "name": "Bruine rijstmeel, bloem",
+        "description": "Meel, gerst"
+      },
+      "pl-PL": {
+        "name": "Mąka z brązowego ryżu, mąka",
+        "description": "Mąka, jęczmień"
+      },
+      "pt-BR": {
+        "name": "Farinha de Arroz Integral, Farinha",
+        "description": "Farinha, cevada"
+      },
+      "ru-RU": {
+        "name": "Мука из коричневого риса, Мука",
+        "description": "Мука, ячневая"
+      },
+      "tr-TR": {
+        "name": "Kahverengi Pirinç Unu, Un",
+        "description": "Un, arpa"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "40232423130",
+      "description": "Oil, olive, extra light",
+      "external_id": "2161852",
+      "name": "Sunflower Oil & Avocado Oil",
+      "kcal": "900",
+      "protein": "0",
+      "carbs": "0",
+      "fat": "100",
+      "fiber": "0",
+      "sugar": "0",
+      "sodium": "0",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "0"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Sonnenblumenöl und Avocadoöl",
+        "description": "Öl, Olivenöl, extra leicht"
+      },
+      "es-ES": {
+        "name": "Aceite de girasol y aceite de aguacate",
+        "description": "Aceite, oliva, extra light"
+      },
+      "fr-FR": {
+        "name": "Huile de tournesol et huile d'avocat",
+        "description": "Huile, olive, extra légère"
+      },
+      "it-IT": {
+        "name": "Olio di girasole e olio di avocado",
+        "description": "Olio, oliva, extra leggero"
+      },
+      "nl-NL": {
+        "name": "Zonnebloemolie en avocado-olie",
+        "description": "Olie, olijf, extra licht"
+      },
+      "pl-PL": {
+        "name": "Olej słonecznikowy i olej z awokado",
+        "description": "Olej, oliwka, ekstra lekkie"
+      },
+      "pt-BR": {
+        "name": "Óleo de girassol e óleo de abacate",
+        "description": "Azeite, azeitona, extra light"
+      },
+      "ru-RU": {
+        "name": "Подсолнечное масло и масло авокадо",
+        "description": "Масло, оливковое, экстра светлое"
+      },
+      "tr-TR": {
+        "name": "Ayçiçek Yağı ve Avokado Yağı",
+        "description": "Yağ, zeytin, ekstra hafif"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "41220760695",
+      "description": "Turnips, raw",
+      "external_id": "2621263",
+      "name": "Turnip Greens",
+      "kcal": "32.96",
+      "protein": "1.18",
+      "carbs": "7.06",
+      "fat": "0",
+      "fiber": "3.5",
+      "sugar": "0",
+      "sodium": "0.041",
+      "magnesium": "0",
+      "vitamin_c": "60",
+      "vitamin_d": "0",
+      "sodium_mg": "41"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Rübengrün",
+        "description": "Rüben, roh"
+      },
+      "es-ES": {
+        "name": "Hojas de nabo",
+        "description": "Nabos, crudos"
+      },
+      "fr-FR": {
+        "name": "Feuilles de navet",
+        "description": "Navets, crus"
+      },
+      "it-IT": {
+        "name": "Cime di rapa",
+        "description": "Rape, crude"
+      },
+      "nl-NL": {
+        "name": "Raapgroenten",
+        "description": "Rapen, rauw"
+      },
+      "pl-PL": {
+        "name": "Liście rzepy",
+        "description": "Rzepa, surowy"
+      },
+      "pt-BR": {
+        "name": "Nabo Verde",
+        "description": "Nabos crus"
+      },
+      "ru-RU": {
+        "name": "Зелень репы",
+        "description": "Репа сырая"
+      },
+      "tr-TR": {
+        "name": "Şalgam Yeşilleri",
+        "description": "Şalgam, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "41220804641",
+      "description": "Kale, frozen, cooked, boiled, drained, without salt",
+      "external_id": "2576392",
+      "name": "Turkey Sausage & Kale Soup, Turkey Sausage & Kale",
+      "kcal": "43.38",
+      "protein": "2.64",
+      "carbs": "5.73",
+      "fat": "1.1",
+      "fiber": "1.1",
+      "sugar": "0",
+      "sodium": "0.359",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "359"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Putenwurst- und Grünkohlsuppe, Putenwurst- und Grünkohlsuppe",
+        "description": "Grünkohl, gefroren, gekocht, abgetropft, ohne Salz"
+      },
+      "es-ES": {
+        "name": "Sopa De Salchicha De Pavo Y Col Rizada, Salchicha De Pavo Y Col Rizada",
+        "description": "Kale, congelada, cocida, hervida, escurrida, sin sal"
+      },
+      "fr-FR": {
+        "name": "Soupe aux saucisses de dinde et au chou frisé, Saucisses de dinde et chou frisé",
+        "description": "Chou frisé, congelé, cuit, bouilli, égoutté, sans sel"
+      },
+      "it-IT": {
+        "name": "Zuppa di salsiccia di tacchino e cavolo riccio, Salsiccia di tacchino e cavolo riccio",
+        "description": "Cavolo riccio, congelato, cotto, bollito, scolato, senza sale"
+      },
+      "nl-NL": {
+        "name": "Kalkoenworst & Boerenkoolsoep, Kalkoenworst & Boerenkool",
+        "description": "Boerenkool, bevroren, gekookt, gekookt, uitgelekt, zonder zout"
+      },
+      "pl-PL": {
+        "name": "Zupa z kiełbasą z indyka i jarmużem, Kiełbasa z indyka i jarmużem",
+        "description": "Jarmuż mrożony, gotowany, odsączony, bez soli"
+      },
+      "pt-BR": {
+        "name": "Sopa de Salsicha de Peru e Couve, Salsicha de Peru e Couve",
+        "description": "Couve, congelada, cozida, fervida, escorrida, sem sal"
+      },
+      "ru-RU": {
+        "name": "Суп из индейки и капусты, Индейка и капуста",
+        "description": "Капуста замороженная, приготовленная, вареная, сушеная, без соли"
+      },
+      "tr-TR": {
+        "name": "Hindi Sosis ve Kale Çorbası, Hindi Sosis ve Kale",
+        "description": "Karalahana, dondurulmuş, pişirilmiş, haşlanmış, süzülmüş, tuzsuz"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "41244006427",
+      "description": "Apples, honeycrisp, with skin, raw",
+      "external_id": "2596270",
+      "name": "Apple Juice, Apple",
+      "kcal": "60.08",
+      "protein": "0.42",
+      "carbs": "14.6",
+      "fat": "0",
+      "fiber": "0",
+      "sugar": "0",
+      "sodium": "0",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "0"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Apfelsaft, Apfel",
+        "description": "Äpfel, honigknusprig, mit Schale, roh"
+      },
+      "es-ES": {
+        "name": "Jugo De Manzana, Manzana",
+        "description": "Manzanas, crujientes, con piel, crudas"
+      },
+      "fr-FR": {
+        "name": "Jus de pomme, pomme",
+        "description": "Pommes, Honeycrisp, avec la peau, crues"
+      },
+      "it-IT": {
+        "name": "Succo di mela, mela",
+        "description": "Mele, croccanti come il miele, con la buccia, crude"
+      },
+      "nl-NL": {
+        "name": "Appelsap, appel",
+        "description": "Appels, honingcrisp, met schil, rauw"
+      },
+      "pl-PL": {
+        "name": "Sok jabłkowy, jabłko",
+        "description": "Jabłka, chrupiące, ze skórką, surowe"
+      },
+      "pt-BR": {
+        "name": "Suco de maçã, maçã",
+        "description": "Maçãs, crocantes, com casca, cruas"
+      },
+      "ru-RU": {
+        "name": "Яблочный сок, Яблоко",
+        "description": "Яблоки медовые, с кожицей, сырые"
+      },
+      "tr-TR": {
+        "name": "Elma Suyu, Elma",
+        "description": "Elmalar, bal gevrek, kabuklu, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "41331091053",
+      "description": "Plantains, underripe, raw",
+      "external_id": "2629570",
+      "name": "Baked Ripe Plantains",
+      "kcal": "160.14",
+      "protein": "2.27",
+      "carbs": "35.2",
+      "fat": "1.14",
+      "fiber": "2.3",
+      "sugar": "0",
+      "sodium": "0",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "0"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Gebackene reife Kochbananen",
+        "description": "Kochbananen, unterreif, roh"
+      },
+      "es-ES": {
+        "name": "Plátanos Maduros Al Horno",
+        "description": "Plátanos, poco maduros, crudos"
+      },
+      "fr-FR": {
+        "name": "Plantains mûrs au four",
+        "description": "Plantains, pas mûrs, crus"
+      },
+      "it-IT": {
+        "name": "Platani maturi al forno",
+        "description": "Platani, acerbi, crudi"
+      },
+      "nl-NL": {
+        "name": "Gebakken Rijpe Plantains",
+        "description": "Plantains, onrijp, rauw"
+      },
+      "pl-PL": {
+        "name": "Pieczone Dojrzałe Plantany",
+        "description": "Plantany, niedojrzałe, surowe"
+      },
+      "pt-BR": {
+        "name": "Bananas Maduras Assadas",
+        "description": "Bananas, pouco maduras, cruas"
+      },
+      "ru-RU": {
+        "name": "Запеченные спелые бананы",
+        "description": "Платаны, недозрелые, сырые"
+      },
+      "tr-TR": {
+        "name": "Fırında Olgun Plantainler",
+        "description": "Plantainler, olgunlaşmamış, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "41512169472",
+      "description": "Radicchio, raw",
+      "external_id": "2387087",
+      "name": "Blend of Baby Lettuces & Greens Organic Spring Mix, Blend of Baby Lettuces & Greens",
+      "kcal": "25.36",
+      "protein": "1.41",
+      "carbs": "4.93",
+      "fat": "0",
+      "fiber": "1.4",
+      "sugar": "0",
+      "sodium": "0.113",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "113"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Mischung aus Babysalat und Gemüse. Bio-Frühlingsmischung, Mischung aus Babysalat und Gemüse",
+        "description": "Radicchio, roh"
+      },
+      "es-ES": {
+        "name": "Mezcla de lechugas tiernas y verduras Mezcla orgánica de primavera, Mezcla de lechugas tiernas y verduras",
+        "description": "Achicoria, cruda"
+      },
+      "fr-FR": {
+        "name": "Mélange printanier biologique de jeunes laitues et de légumes verts",
+        "description": "Radicchio, cru"
+      },
+      "it-IT": {
+        "name": "Mix primaverile biologico di lattughe e verdure fresche",
+        "description": "Radicchio, crudo"
+      },
+      "nl-NL": {
+        "name": "Mix van babysla en groente Biologische lentemix, mix van babysla en groente",
+        "description": "Radicchio, rauw"
+      },
+      "pl-PL": {
+        "name": "Organiczna mieszanka wiosenna młodych sałat i zielonych warzyw",
+        "description": "Radicchio, surowy"
+      },
+      "pt-BR": {
+        "name": "Mistura de Alfaces Baby e Verduras Mistura Orgânica de Primavera, Mistura de Alfaces Baby e Verduras",
+        "description": "Radicchio, cru"
+      },
+      "ru-RU": {
+        "name": "Органическая весенняя смесь",
+        "description": "Радиккио, сырой"
+      },
+      "tr-TR": {
+        "name": "Organik bahar karışımı (bebek marul ve yeşillik)",
+        "description": "Radikyo, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "42272005512",
+      "description": "Beans, pinto, canned, sodium added, drained and rinsed",
+      "external_id": "2672968",
+      "name": "Black Beans Refried Beans, Black Beans",
+      "kcal": "125.39",
+      "protein": "6.15",
+      "carbs": "20",
+      "fat": "2.31",
+      "fiber": "4.6",
+      "sugar": "0",
+      "sodium": "0.338",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "338"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Schwarze Bohnen Refried Beans, schwarze Bohnen",
+        "description": "Bohnen, Pinto, aus der Dose, mit Natrium versetzt, abgetropft und abgespült"
+      },
+      "es-ES": {
+        "name": "Frijoles Negros Frijoles Refritos, Frijoles Negros",
+        "description": "Frijoles pintos, enlatados, con sodio añadido, escurridos y enjuagados"
+      },
+      "fr-FR": {
+        "name": "Haricots Noirs Haricots Frits, Haricots Noirs",
+        "description": "Haricots pinto, en conserve, sodium ajouté, égouttés et rincés"
+      },
+      "it-IT": {
+        "name": "Fagioli Neri Fagioli Fritti, Fagioli Neri",
+        "description": "Fagioli borlotti, in scatola, aggiunti di sodio, scolati e sciacquati"
+      },
+      "nl-NL": {
+        "name": "Zwarte bonen Gebakken bonen, zwarte bonen",
+        "description": "Bonen, pinto, ingeblikt, natrium toegevoegd, uitgelekt en gespoeld"
+      },
+      "pl-PL": {
+        "name": "Smażona czarna fasola",
+        "description": "Fasola pinto z puszki, z dodatkiem sodu, odsączona i opłukana"
+      },
+      "pt-BR": {
+        "name": "Feijão Preto Feijão Refrito, Feijão Preto",
+        "description": "Feijão, pinto, enlatado, adição de sódio, escorrido e enxaguado"
+      },
+      "ru-RU": {
+        "name": "Жареная черная фасоль",
+        "description": "Фасоль пинто, консервированная, с добавлением натрия, слить воду и промыть."
+      },
+      "tr-TR": {
+        "name": "Siyah Fasulye Kızartılmış Fasulye, Siyah Fasulye",
+        "description": "Fasulye, pinto, konserve, sodyum ilave edilmiş, süzülmüş ve durulanmış"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "45255151213",
+      "description": "Flaxseed, ground",
+      "external_id": "2577482",
+      "name": "Hatch Chile with Chia & Flaxseed, Hatch Chile",
+      "kcal": "547.9",
+      "protein": "17.2",
+      "carbs": "34.5",
+      "fat": "37.9",
+      "fiber": "10.3",
+      "sugar": "0",
+      "sodium": "0.103",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "103"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Hatch Chile mit Chia und Leinsamen, Hatch Chile",
+        "description": "Leinsamen, gemahlen"
+      },
+      "es-ES": {
+        "name": "Hatch Chile con Chía y Linaza, Hatch Chile",
+        "description": "Semilla de lino, molida"
+      },
+      "fr-FR": {
+        "name": "Hatch Chile avec chia et graines de lin, Hatch Chile",
+        "description": "Graines de lin, moulues"
+      },
+      "it-IT": {
+        "name": "Hatch Chile con Chia e semi di lino, Hatch Chile",
+        "description": "Semi di lino, macinati"
+      },
+      "nl-NL": {
+        "name": "Hatch-chili met chia en lijnzaad, Hatch-chili",
+        "description": "Lijnzaad, gemalen"
+      },
+      "pl-PL": {
+        "name": "Hatch Chile z Chia i siemieniem lnianym, Hatch Chile",
+        "description": "Siemię lniane, mielone"
+      },
+      "pt-BR": {
+        "name": "Hatch Chile com Chia e Linhaça, Hatch Chile",
+        "description": "Linhaça, moída"
+      },
+      "ru-RU": {
+        "name": "Хэтч Чили с чиа и льняным семенем, Хэтч Чили",
+        "description": "Семя льна, молотое"
+      },
+      "tr-TR": {
+        "name": "Chia ve Keten Tohumlu Hatch Şili, Hatch Şili",
+        "description": "Keten tohumu, öğütülmüş"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "45635291553",
+      "description": "Juice, tart cherry, from concentrate, shelf-stable",
+      "external_id": "569064",
+      "name": "Juice",
+      "kcal": "0",
+      "protein": "0",
+      "carbs": "0",
+      "fat": "0",
+      "fiber": "0",
+      "sugar": "0",
+      "sodium": "0",
+      "magnesium": "0",
+      "vitamin_c": "24",
+      "vitamin_d": "0",
+      "sodium_mg": "0"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Saft",
+        "description": "Saft, Sauerkirsche, aus Konzentrat, haltbar"
+      },
+      "es-ES": {
+        "name": "Jugo",
+        "description": "Jugo, tarta de cerezas, a partir de concentrado, no perecedero"
+      },
+      "fr-FR": {
+        "name": "Jus",
+        "description": "Jus de cerise acidulée, à base de concentré, de longue conservation"
+      },
+      "it-IT": {
+        "name": "Succo",
+        "description": "Succo, amarena, da concentrato, stabile alla conservazione"
+      },
+      "nl-NL": {
+        "name": "Sap",
+        "description": "Sap, zure kers, uit concentraat, houdbaar"
+      },
+      "pl-PL": {
+        "name": "Sok",
+        "description": "Sok cierpki wiśniowy z koncentratu, trwały"
+      },
+      "pt-BR": {
+        "name": "Suco",
+        "description": "Suco de cereja azeda, concentrado, estável em armazenamento"
+      },
+      "ru-RU": {
+        "name": "Сок",
+        "description": "Сок терпкий вишневый из концентрата длительного хранения"
+      },
+      "tr-TR": {
+        "name": "Meyve suyu",
+        "description": "Meyve suyu, vişne, konsantreden, rafa dayanıklı"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "48800036027",
+      "description": "Asparagus, green, raw",
+      "external_id": "2158186",
+      "name": "Asparagus Stir Fry, Asparagus",
+      "kcal": "25",
+      "protein": "1.04",
+      "carbs": "5.21",
+      "fat": "0",
+      "fiber": "1",
+      "sugar": "0",
+      "sodium": "0.026",
+      "magnesium": "0",
+      "vitamin_c": "6.2",
+      "vitamin_d": "0",
+      "sodium_mg": "26"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Spargelpfanne, Spargel",
+        "description": "Spargel, grün, roh"
+      },
+      "es-ES": {
+        "name": "Salteado De Espárragos, Espárragos",
+        "description": "Espárragos, verdes, crudos"
+      },
+      "fr-FR": {
+        "name": "Sauté d'asperges, Asperges",
+        "description": "Asperges, vertes, crues"
+      },
+      "it-IT": {
+        "name": "Asparagi saltati in padella, asparagi",
+        "description": "Asparagi, verdi, crudi"
+      },
+      "nl-NL": {
+        "name": "Asperges Roerbak, Asperges",
+        "description": "Asperges, groen, rauw"
+      },
+      "pl-PL": {
+        "name": "Smażone szparagi",
+        "description": "Szparagi, zielone, surowe"
+      },
+      "pt-BR": {
+        "name": "Espargos salteados, espargos",
+        "description": "Espargos, verdes, crus"
+      },
+      "ru-RU": {
+        "name": "Жареная спаржа, Спаржа",
+        "description": "Спаржа, зеленая, сырая"
+      },
+      "tr-TR": {
+        "name": "Kuşkonmaz Tavada Kızartma, Kuşkonmaz",
+        "description": "Kuşkonmaz, yeşil, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "49646123001",
+      "description": "Mushrooms, white button",
+      "external_id": "2487241",
+      "name": "Mushrooms Hot Pickled, Mushrooms",
+      "kcal": "24.52",
+      "protein": "2.53",
+      "carbs": "3.6",
+      "fat": "0",
+      "fiber": "0",
+      "sugar": "0",
+      "sodium": "0.005",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "53",
+      "sodium_mg": "5"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Pilze, scharf eingelegt, Pilze",
+        "description": "Pilze, weißer Knopf"
+      },
+      "es-ES": {
+        "name": "Champiñones En Escabeche Caliente, Champiñones",
+        "description": "Champiñones, botón blanco"
+      },
+      "fr-FR": {
+        "name": "Champignons marinés à chaud, Champignons",
+        "description": "Champignons, bouton blanc"
+      },
+      "it-IT": {
+        "name": "Funghi In Salamoia, Funghi",
+        "description": "Funghi, pulsante bianco"
+      },
+      "nl-NL": {
+        "name": "Paddestoelen Heet Ingelegd, Paddestoelen",
+        "description": "Paddestoelen, witte knop"
+      },
+      "pl-PL": {
+        "name": "Grzyby Marynowane Na Gorąco, Pieczarki",
+        "description": "Grzyby, pieczarki białe"
+      },
+      "pt-BR": {
+        "name": "Cogumelos em Conserva Quente, Cogumelos",
+        "description": "Cogumelos, botão branco"
+      },
+      "ru-RU": {
+        "name": "Грибы маринованные острые",
+        "description": "Грибы, белая кнопка"
+      },
+      "tr-TR": {
+        "name": "Mantarlar Sıcak Turşu, Mantarlar",
+        "description": "Mantarlar, beyaz düğme"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "51000272485",
+      "description": "Mushroom, beech",
+      "external_id": "1728651",
+      "name": "Mushroom Italian Sauce, Mushroom",
+      "kcal": "44.61",
+      "protein": "1.67",
+      "carbs": "6.67",
+      "fat": "1.25",
+      "fiber": "1.7",
+      "sugar": "0",
+      "sodium": "0.4",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "400"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Italienische Pilzsoße, Pilze",
+        "description": "Pilz, Buche"
+      },
+      "es-ES": {
+        "name": "Salsa Italiana De Champiñones, Champiñones",
+        "description": "Seta, haya"
+      },
+      "fr-FR": {
+        "name": "Sauce italienne aux champignons, champignons",
+        "description": "Champignon, hêtre"
+      },
+      "it-IT": {
+        "name": "Salsa Italiana Di Funghi, Funghi",
+        "description": "Fungo, faggio"
+      },
+      "nl-NL": {
+        "name": "Italiaanse Champignonsaus, Champignon",
+        "description": "Paddestoel, beuk"
+      },
+      "pl-PL": {
+        "name": "Sos Włoski Grzybowy, Pieczarkowy",
+        "description": "Grzyb, buczniak"
+      },
+      "pt-BR": {
+        "name": "Molho Italiano de Cogumelos, Cogumelos",
+        "description": "Cogumelo, faia"
+      },
+      "ru-RU": {
+        "name": "Грибной итальянский соус, Грибы",
+        "description": "Гриб, бук"
+      },
+      "tr-TR": {
+        "name": "Mantarlı İtalyan Sosu, Mantar",
+        "description": "Mantar, kayın"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "51933376625",
+      "description": "Green onion, (scallion), bulb and greens, root removed, raw",
+      "external_id": "2375018",
+      "name": "Pepper & Onion Medley Red and Green Bell Peppers with Onions, Pepper & Onion Medley",
+      "kcal": "4.76",
+      "protein": "1.18",
+      "carbs": "0.01",
+      "fat": "0",
+      "fiber": "1.2",
+      "sugar": "0",
+      "sodium": "0.141",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "141"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Pfeffer-Zwiebel-Medley Rote und grüne Paprika mit Zwiebeln, Pfeffer-Zwiebel-Medley",
+        "description": "Frühlingszwiebel (Lauchzwiebel), Zwiebel und Grün, Wurzel entfernt, roh"
+      },
+      "es-ES": {
+        "name": "Mezcla de pimientos y cebollas Pimientos rojos y verdes con cebollas, mezcla de pimientos y cebollas",
+        "description": "Cebolla verde (cebolleta), bulbo y hojas verdes, sin raíz, cruda"
+      },
+      "fr-FR": {
+        "name": "Mélange de poivrons et d'oignons",
+        "description": "Oignon vert, bulbe et légumes verts, racine enlevée, cru"
+      },
+      "it-IT": {
+        "name": "Mix di peperoni e cipolle",
+        "description": "Cipolla verde, bulbo e verdure, radice rimossa, cruda"
+      },
+      "nl-NL": {
+        "name": "Paprika & Uienmix Rode en Groene Paprika's met Uien, Paprika & Uienmix",
+        "description": "Groene ui, (lente-ui), bol en groen, wortel verwijderd, rauw"
+      },
+      "pl-PL": {
+        "name": "Mieszanka papryki i cebuli",
+        "description": "Zielona cebula (szczypiorek), cebula i warzywa, usunięty korzeń, surowy"
+      },
+      "pt-BR": {
+        "name": "Medley de Pimenta e Cebola Pimentões Vermelhos e Verdes com Cebola, Medley de Pimenta e Cebola",
+        "description": "Cebola verde, (cebolinha), bulbo e verduras, raiz removida, crua"
+      },
+      "ru-RU": {
+        "name": "Смесь перца и лука Красный и зеленый болгарский перец с луком, смесь перца и лука",
+        "description": "Зеленый лук, луковица и зелень, корень удален, сырой"
+      },
+      "tr-TR": {
+        "name": "Biber ve soğan karışımı",
+        "description": "Yeşil soğan, (yeşil soğan), soğanı ve yeşillikleri, kökü alınmış, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "70506010445",
+      "description": "Onions, red, raw",
+      "external_id": "2567726",
+      "name": "Garlic & Onion Sauce, Garlic & Onion",
+      "kcal": "49.6",
+      "protein": "0.8",
+      "carbs": "8",
+      "fat": "1.6",
+      "fiber": "1.6",
+      "sugar": "0",
+      "sodium": "0.464",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "464"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Knoblauch-Zwiebel-Sauce, Knoblauch und Zwiebeln",
+        "description": "Zwiebeln, rot, roh"
+      },
+      "es-ES": {
+        "name": "Salsa De Ajo Y Cebolla, Ajo Y Cebolla",
+        "description": "Cebollas, rojas, crudas"
+      },
+      "fr-FR": {
+        "name": "Sauce à l'ail et à l'oignon, Ail et oignon",
+        "description": "Oignons, rouges, crus"
+      },
+      "it-IT": {
+        "name": "Salsa Aglio E Cipolla, Aglio E Cipolla",
+        "description": "Cipolle rosse, crude"
+      },
+      "nl-NL": {
+        "name": "Knoflook- en uiensaus, knoflook en uien",
+        "description": "Uien, rood, rauw"
+      },
+      "pl-PL": {
+        "name": "Sos Czosnkowo-Cebulowy, Czosnek i Cebula",
+        "description": "Cebula czerwona, surowa"
+      },
+      "pt-BR": {
+        "name": "Molho de Alho e Cebola, Alho e Cebola",
+        "description": "Cebola, vermelha, crua"
+      },
+      "ru-RU": {
+        "name": "Чесночно-луковый соус, Чеснок и лук",
+        "description": "Лук красный, сырой"
+      },
+      "tr-TR": {
+        "name": "Sarımsak ve Soğan Sosu, Sarımsak ve Soğan",
+        "description": "Soğan, kırmızı, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "70784402970",
+      "description": "Bananas, ripe and slightly ripe, raw",
+      "external_id": "2253421",
+      "name": "Banana Pudding Cups, Banana",
+      "kcal": "110.52",
+      "protein": "1.01",
+      "carbs": "23.2",
+      "fat": "1.52",
+      "fiber": "0",
+      "sugar": "0",
+      "sodium": "0.136",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "136"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Bananenpuddingbecher, Banane",
+        "description": "Bananen, reif und leicht reif, roh"
+      },
+      "es-ES": {
+        "name": "Tazas de pudín de plátano, plátano",
+        "description": "Plátanos, maduros y ligeramente maduros, crudos"
+      },
+      "fr-FR": {
+        "name": "Coupes de pudding à la banane, banane",
+        "description": "Bananes, mûres et légèrement mûres, crues"
+      },
+      "it-IT": {
+        "name": "Tazze Per Budino Alla Banana, Banana",
+        "description": "Banane, mature e leggermente mature, crude"
+      },
+      "nl-NL": {
+        "name": "Bananenpuddingbekers, Banaan",
+        "description": "Bananen, rijp en licht rijp, rauw"
+      },
+      "pl-PL": {
+        "name": "Kubeczki z budyniem bananowym, banan",
+        "description": "Banany dojrzałe i lekko dojrzałe, surowe"
+      },
+      "pt-BR": {
+        "name": "Copos de pudim de banana, banana",
+        "description": "Bananas, maduras e ligeiramente maduras, cruas"
+      },
+      "ru-RU": {
+        "name": "Чашки для бананового пудинга, банан",
+        "description": "Бананы спелые и слегка спелые, сырые"
+      },
+      "tr-TR": {
+        "name": "Muzlu Puding Bardakları, Muz",
+        "description": "Muz, olgun ve hafif olgun, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "71262295039",
+      "description": "Beans, great northern, canned, sodium added, drained and rinsed",
+      "external_id": "2180044",
+      "name": "Black Bean Soup, Black Bean",
+      "kcal": "108.13",
+      "protein": "6.1",
+      "carbs": "18.3",
+      "fat": "1.17",
+      "fiber": "4.2",
+      "sugar": "0",
+      "sodium": "0.197",
+      "magnesium": "0",
+      "vitamin_c": "4.2",
+      "vitamin_d": "0",
+      "sodium_mg": "197"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Schwarze Bohnensuppe, schwarze Bohnen",
+        "description": "Bohnen, Great Northern, aus der Dose, mit Natrium versetzt, abgetropft und abgespült"
+      },
+      "es-ES": {
+        "name": "Sopa De Frijoles Negros, Frijoles Negros",
+        "description": "Frijoles, gran norte, enlatados, con sodio añadido, escurridos y enjuagados"
+      },
+      "fr-FR": {
+        "name": "Soupe aux haricots noirs, haricots noirs",
+        "description": "Haricots, Great Northern, en conserve, sodium ajouté, égouttés et rincés"
+      },
+      "it-IT": {
+        "name": "Zuppa di fagioli neri, fagioli neri",
+        "description": "Fagioli, grandi del nord, in scatola, aggiunti di sodio, scolati e sciacquati"
+      },
+      "nl-NL": {
+        "name": "Zwarte Bonensoep, Zwarte Bonen",
+        "description": "Bonen, grote noordelijke, ingeblikt, natrium toegevoegd, uitgelekt en gespoeld"
+      },
+      "pl-PL": {
+        "name": "Zupa z Czarnej Fasoli, Czarna Fasola",
+        "description": "Fasola wielka północna, konserwowa, z dodatkiem sodu, odsączona i opłukana"
+      },
+      "pt-BR": {
+        "name": "Sopa de Feijão Preto, Feijão Preto",
+        "description": "Feijão, grande norte, enlatado, com adição de sódio, escorrido e enxaguado"
+      },
+      "ru-RU": {
+        "name": "Суп из черной фасоли, черная фасоль",
+        "description": "Фасоль большая северная, консервированная, с добавлением натрия, слить воду и промыть."
+      },
+      "tr-TR": {
+        "name": "Siyah Fasulye Çorbası, Siyah Fasulye",
+        "description": "Fasulye, büyük kuzey, konserve, sodyum ilave edilmiş, süzülmüş ve durulanmış"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "71518000752",
+      "description": "Sorghum flour, white, pearled, unenriched, dry, raw",
+      "external_id": "1891048",
+      "name": "Sorghum Quinoa & Brown Rice",
+      "kcal": "365.41",
+      "protein": "9.52",
+      "carbs": "73.8",
+      "fat": "3.57",
+      "fiber": "4.8",
+      "sugar": "0",
+      "sodium": "0.571",
+      "magnesium": "0",
+      "vitamin_c": "2.9",
+      "vitamin_d": "0",
+      "sodium_mg": "571"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Sorghum-Quinoa und brauner Reis",
+        "description": "Sorghummehl, weiß, perlförmig, nicht angereichert, trocken, roh"
+      },
+      "es-ES": {
+        "name": "Sorgo, Quinua y Arroz Integral",
+        "description": "Harina de sorgo, blanca, perlada, no enriquecida, seca, cruda"
+      },
+      "fr-FR": {
+        "name": "Sorgho, Quinoa et Riz Brun",
+        "description": "Farine de sorgho, blanche, perlée, non enrichie, sèche, crue"
+      },
+      "it-IT": {
+        "name": "Quinoa di sorgo e riso integrale",
+        "description": "Farina di sorgo, bianca, perlata, non arricchita, secca, cruda"
+      },
+      "nl-NL": {
+        "name": "Sorgho Quinoa & Bruine Rijst",
+        "description": "Sorghummeel, wit, gepareld, onverrijkt, droog, rauw"
+      },
+      "pl-PL": {
+        "name": "Komosa sorgo i brązowy ryż",
+        "description": "Mąka z sorgo biała, perłowa, niewzbogacona, suszona, surowa"
+      },
+      "pt-BR": {
+        "name": "Sorgo Quinoa e Arroz Integral",
+        "description": "Farinha de sorgo, branca, perolada, não enriquecida, seca, crua"
+      },
+      "ru-RU": {
+        "name": "Сорго, киноа и коричневый рис",
+        "description": "Мука сорго белая, перловая, необогащенная, сухая, сырая"
+      },
+      "tr-TR": {
+        "name": "Sorgum Kinoa ve Kahverengi Pirinç",
+        "description": "Sorgum unu, beyaz, incili, zenginleştirilmemiş, kuru, ham"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "71518000769",
+      "description": "Sorghum, whole grain, white, dry, raw",
+      "external_id": "2679700",
+      "name": "Sorghum Quinoa & Brown Rice",
+      "kcal": "376.12",
+      "protein": "9.52",
+      "carbs": "73.8",
+      "fat": "4.76",
+      "fiber": "2.4",
+      "sugar": "0",
+      "sodium": "0.595",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "595"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Sorghum-Quinoa und brauner Reis",
+        "description": "Sorghum, Vollkorn, weiß, trocken, roh"
+      },
+      "es-ES": {
+        "name": "Sorgo, Quinua y Arroz Integral",
+        "description": "Sorgo, grano entero, blanco, seco, crudo"
+      },
+      "fr-FR": {
+        "name": "Sorgho, Quinoa et Riz Brun",
+        "description": "Sorgho, grains entiers, blanc, sec, cru"
+      },
+      "it-IT": {
+        "name": "Quinoa di sorgo e riso integrale",
+        "description": "Sorgo, integrale, bianco, secco, crudo"
+      },
+      "nl-NL": {
+        "name": "Sorgho Quinoa & Bruine Rijst",
+        "description": "Sorghum, volkoren, wit, droog, rauw"
+      },
+      "pl-PL": {
+        "name": "Komosa sorgo i brązowy ryż",
+        "description": "Sorgo, pełnoziarniste, białe, suszone, surowe"
+      },
+      "pt-BR": {
+        "name": "Sorgo Quinoa e Arroz Integral",
+        "description": "Sorgo, grão integral, branco, seco, cru"
+      },
+      "ru-RU": {
+        "name": "Сорго, киноа и коричневый рис",
+        "description": "Сорго цельнозерновое, белое, сухое, сырое"
+      },
+      "tr-TR": {
+        "name": "Sorgum Kinoa ve Kahverengi Pirinç",
+        "description": "Sorgum, tam tahıllı, beyaz, kuru, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "71700209819",
+      "description": "Cream, sour, full fat",
+      "external_id": "2083070",
+      "name": "Light Cream, Light Cream",
+      "kcal": "220",
+      "protein": "3.33",
+      "carbs": "6.67",
+      "fat": "20",
+      "fiber": "0",
+      "sugar": "0",
+      "sodium": "0.067",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "67"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Leichte Sahne",
+        "description": "Sahne, sauer, vollfett"
+      },
+      "es-ES": {
+        "name": "Crema Ligera, Crema Ligera",
+        "description": "Crema, agria, entera"
+      },
+      "fr-FR": {
+        "name": "Crème Légère, Crème Légère",
+        "description": "Crème, aigre, entière"
+      },
+      "it-IT": {
+        "name": "Crema leggera, Crema leggera",
+        "description": "Crema, acida, piena di grassi"
+      },
+      "nl-NL": {
+        "name": "Lichte room",
+        "description": "Room, zuur, vol vet"
+      },
+      "pl-PL": {
+        "name": "Lekki krem",
+        "description": "Śmietanka, kwaśna, pełnotłusta"
+      },
+      "pt-BR": {
+        "name": "Creme Claro, Creme Leve",
+        "description": "Creme, azedo, cheio de gordura"
+      },
+      "ru-RU": {
+        "name": "Лёгкие сливки, лёгкие сливки",
+        "description": "Сливки, кислые, жирные"
+      },
+      "tr-TR": {
+        "name": "Açık krem",
+        "description": "Krema, ekşi, tam yağlı"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "72368426273",
+      "description": "Tomatoes, grape, raw",
+      "external_id": "2066269",
+      "name": "Tomato Puree, Tomato",
+      "kcal": "30.75",
+      "protein": "0.91",
+      "carbs": "5.45",
+      "fat": "0.59",
+      "fiber": "0.9",
+      "sugar": "0",
+      "sodium": "0.164",
+      "magnesium": "0",
+      "vitamin_c": "10.9",
+      "vitamin_d": "0",
+      "sodium_mg": "164"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Tomatenpüree, Tomate",
+        "description": "Tomaten, Trauben, roh"
+      },
+      "es-ES": {
+        "name": "Puré De Tomate, Tomate",
+        "description": "Tomates, uva, crudos."
+      },
+      "fr-FR": {
+        "name": "Purée de Tomate, Tomate",
+        "description": "Tomates, raisins, crues"
+      },
+      "it-IT": {
+        "name": "Passata Di Pomodoro, Pomodoro",
+        "description": "Pomodori, uva, crudi"
+      },
+      "nl-NL": {
+        "name": "Tomatenpuree, Tomaat",
+        "description": "Tomaten, druif, rauw"
+      },
+      "pl-PL": {
+        "name": "Przecier pomidorowy, pomidor",
+        "description": "Pomidory winogronowe, surowe"
+      },
+      "pt-BR": {
+        "name": "Purê de tomate, tomate",
+        "description": "Tomate, uva, cru"
+      },
+      "ru-RU": {
+        "name": "Томатное Пюре, Помидор",
+        "description": "Помидоры виноградные сырые"
+      },
+      "tr-TR": {
+        "name": "Domates Püresi, Domates",
+        "description": "Domates, üzüm, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "72700100779",
+      "description": "Fish, cod, Atlantic, wild caught, raw",
+      "external_id": "1943184",
+      "name": "Gefilte Fish with Carrots",
+      "kcal": "83.66",
+      "protein": "15.2",
+      "carbs": "0",
+      "fat": "2.54",
+      "fiber": "0",
+      "sugar": "0",
+      "sodium": "0.712",
+      "magnesium": "0",
+      "vitamin_c": "2",
+      "vitamin_d": "0",
+      "sodium_mg": "712"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Gefilte Fisch mit Karotten",
+        "description": "Fisch, Kabeljau, Atlantik, Wildfang, roh"
+      },
+      "es-ES": {
+        "name": "Pescado Gefilte Con Zanahorias",
+        "description": "Pescado, bacalao, Atlántico, salvaje, crudo"
+      },
+      "fr-FR": {
+        "name": "Poisson gefilte aux carottes",
+        "description": "Poisson, morue, atlantique, pêché dans la nature, cru"
+      },
+      "it-IT": {
+        "name": "Gefilte fish con carote",
+        "description": "Pesce, merluzzo, dell'Atlantico, pescato in natura, crudo"
+      },
+      "nl-NL": {
+        "name": "Gefilte Fish met Wortelen",
+        "description": "Vis, kabeljauw, Atlantische Oceaan, wild gevangen, rauw"
+      },
+      "pl-PL": {
+        "name": "Gefilte Ryba Z Marchewką",
+        "description": "Ryby, dorsz, atlantycki, dziko złowiony, surowy"
+      },
+      "pt-BR": {
+        "name": "Peixe Gefilte com Cenoura",
+        "description": "Peixe, bacalhau, Atlântico, selvagem, cru"
+      },
+      "ru-RU": {
+        "name": "Гефилте рыбный с морковью",
+        "description": "Рыба, треска, Атлантическая, выловленная в дикой природе, сырая"
+      },
+      "tr-TR": {
+        "name": "Havuçlu Gefilte Balık",
+        "description": "Balık, morina, Atlantik, vahşi yakalanmış, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "74329123412",
+      "description": "Beans, snap, green, canned, regular pack, drained solids",
+      "external_id": "2398274",
+      "name": "Cool Beans Pickled Green Beans, Cool Beans",
+      "kcal": "24",
+      "protein": "0",
+      "carbs": "6",
+      "fat": "0",
+      "fiber": "2",
+      "sugar": "0",
+      "sodium": "1.2",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "1200"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Cool Beans Eingelegte grüne Bohnen, Cool Beans",
+        "description": "Bohnen, grün, in Dosen, normale Packung, abgetropfte Feststoffe"
+      },
+      "es-ES": {
+        "name": "Frijoles Frescos Judías Verdes En Escabeche, Frijoles Frescos",
+        "description": "Frijoles, verdes, en lata, paquete regular, sólidos escurridos"
+      },
+      "fr-FR": {
+        "name": "Haricots verts marinés Cool Beans, haricots frais",
+        "description": "Haricots mange-tout, verts, en conserve, emballage régulier, solides égouttés"
+      },
+      "it-IT": {
+        "name": "Fagioli Freschi Fagiolini In Salamoia, Fagioli Freschi",
+        "description": "Fagioli, spezzati, verdi, in scatola, confezione normale, solidi sgocciolati"
+      },
+      "nl-NL": {
+        "name": "Cool Beans Ingelegde groene bonen, Cool Beans",
+        "description": "Bonen, snap, groen, ingeblikt, gewone verpakking, uitgelekte vaste stoffen"
+      },
+      "pl-PL": {
+        "name": "Marynowana fasola szparagowa Cool Beans",
+        "description": "Fasola, snap, zielona, ​​z puszki, zwykłe opakowanie, odsączona substancja stała"
+      },
+      "pt-BR": {
+        "name": "Feijão Fresco Feijão Verde em Conserva, Feijão Fresco",
+        "description": "Feijão instantâneo, verde, enlatado, pacote normal, sólido escorrido"
+      },
+      "ru-RU": {
+        "name": "Маринованная зеленая фасоль",
+        "description": "Фасоль зеленая, консервированная, обычная упаковка, без сухих веществ"
+      },
+      "tr-TR": {
+        "name": "Soğuk Fasulye Turşusu Yeşil Fasulye, Soğuk Fasulye",
+        "description": "Fasulye, çıtır, yeşil, konserve, normal paket, süzülmüş katılar"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "76808010794",
+      "description": "Chickpeas, (garbanzo beans, bengal gram), dry",
+      "external_id": "2603491",
+      "name": "Chickpea Orzo, Chickpea",
+      "kcal": "384.65",
+      "protein": "21.4",
+      "carbs": "60.7",
+      "fat": "6.25",
+      "fiber": "14.3",
+      "sugar": "0",
+      "sodium": "0",
+      "magnesium": "127",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "0"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Kichererbse Orzo, Kichererbse",
+        "description": "Kichererbsen (Kichererbsen, Bengal-Gramm), trocken"
+      },
+      "es-ES": {
+        "name": "Orzo De Garbanzo, Garbanzo",
+        "description": "Garbanzos (garbanzos, gramo de bengala), secos"
+      },
+      "fr-FR": {
+        "name": "Orzo aux pois chiches, pois chiches",
+        "description": "Pois chiches (haricots chiches, gramme de Bengale), secs"
+      },
+      "it-IT": {
+        "name": "Orzo di ceci, ceci",
+        "description": "Ceci, (ceci, grammo del Bengala), secchi"
+      },
+      "nl-NL": {
+        "name": "Kikkererwten Orzo, Kikkererwten",
+        "description": "Kikkererwten, (kekerbonen, Bengaalse gram), gedroogd"
+      },
+      "pl-PL": {
+        "name": "Ciecierzyca Orzo, Ciecierzyca",
+        "description": "Ciecierzyca (fasola garbanzo, gram bengalski), suszona"
+      },
+      "pt-BR": {
+        "name": "Grão de bico Orzo, grão de bico",
+        "description": "Grão de bico, (grão de bico, grama de bengala), seco"
+      },
+      "ru-RU": {
+        "name": "Орзо из нута",
+        "description": "Нут (фасоль гарбанзо, бенгальский грамм), сухой"
+      },
+      "tr-TR": {
+        "name": "Nohut Orzo, Nohut",
+        "description": "Nohut, (garbanzo fasulyesi, bengal gramı), kuru"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "77449503775",
+      "description": "Nuts, almonds, whole, raw",
+      "external_id": "1900839",
+      "name": "Mixed Nuts",
+      "kcal": "641.6",
+      "protein": "22.2",
+      "carbs": "19.4",
+      "fat": "52.8",
+      "fiber": "8.3",
+      "sugar": "0",
+      "sodium": "0.319",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "319"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Gemischte Nüsse",
+        "description": "Nüsse, Mandeln, ganz, roh"
+      },
+      "es-ES": {
+        "name": "Nueces Mixtas",
+        "description": "Nueces, almendras, enteras, crudas."
+      },
+      "fr-FR": {
+        "name": "Noix mélangées",
+        "description": "Noix, amandes, entières, crues"
+      },
+      "it-IT": {
+        "name": "Noci miste",
+        "description": "Noci, mandorle, intere, crude"
+      },
+      "nl-NL": {
+        "name": "Gemengde noten",
+        "description": "Noten, amandelen, heel, rauw"
+      },
+      "pl-PL": {
+        "name": "Mieszane orzechy",
+        "description": "Orzechy, migdały całe, surowe"
+      },
+      "pt-BR": {
+        "name": "Nozes Mistas",
+        "description": "Nozes, amêndoas, inteiras, cruas"
+      },
+      "ru-RU": {
+        "name": "Смешанные орехи",
+        "description": "Орехи, миндаль, цельные, сырые"
+      },
+      "tr-TR": {
+        "name": "Karışık Kuruyemiş",
+        "description": "Fındık, badem, bütün, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "77782003376",
+      "description": "Sausage, Italian, pork, mild, cooked, pan-fried",
+      "external_id": "2676314",
+      "name": "Summer Sausage",
+      "kcal": "319.96",
+      "protein": "17.9",
+      "carbs": "1.79",
+      "fat": "26.8",
+      "fiber": "0",
+      "sugar": "0",
+      "sodium": "1.21",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "1210"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Sommerwurst",
+        "description": "Wurst, italienisch, Schweinefleisch, mild, gegart, gebraten"
+      },
+      "es-ES": {
+        "name": "Salchicha De Verano",
+        "description": "Salchicha, italiana, cerdo, suave, cocida, frita"
+      },
+      "fr-FR": {
+        "name": "Saucisse d'été",
+        "description": "Saucisse, italienne, porc, douce, cuite, poêlée"
+      },
+      "it-IT": {
+        "name": "Salsiccia estiva",
+        "description": "Salsiccia, italiana, di maiale, dolce, cotta, in padella"
+      },
+      "nl-NL": {
+        "name": "Zomerse Worst",
+        "description": "Worst, Italiaans, varkensvlees, mild, gekookt, gebakken"
+      },
+      "pl-PL": {
+        "name": "Letnia Kiełbasa",
+        "description": "Kiełbasa włoska, wieprzowa, łagodna, gotowana, smażona na patelni"
+      },
+      "pt-BR": {
+        "name": "Salsicha de verão",
+        "description": "Salsicha, italiana, carne de porco, suave, cozida, frita na frigideira"
+      },
+      "ru-RU": {
+        "name": "Летняя колбаса",
+        "description": "Колбаса, итальянская, свиная, неострая, приготовленная, обжаренная на сковороде"
+      },
+      "tr-TR": {
+        "name": "Yaz Sosis",
+        "description": "Sosis, İtalyan, domuz eti, hafif, pişmiş, tavada kızartılmış"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "77782004113",
+      "description": "Sausage, pork, chorizo, link or ground, cooked, pan-fried",
+      "external_id": "1938429",
+      "name": "Italian Sausage",
+      "kcal": "346.32",
+      "protein": "18.1",
+      "carbs": "2.78",
+      "fat": "29.2",
+      "fiber": "0",
+      "sugar": "0",
+      "sodium": "0.681",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "681"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Italienische Wurst",
+        "description": "Wurst, Schweinefleisch, Chorizo, gehackt oder gemahlen, gekocht, in der Pfanne gebraten"
+      },
+      "es-ES": {
+        "name": "Salchicha Italiana",
+        "description": "Salchicha, cerdo, chorizo, enlace o molido, cocido, frito"
+      },
+      "fr-FR": {
+        "name": "Saucisse italienne",
+        "description": "Saucisse, porc, chorizo, lien ou haché, cuit, poêlé"
+      },
+      "it-IT": {
+        "name": "Salsiccia Italiana",
+        "description": "Salsiccia, carne di maiale, chorizo, link o macinata, cotta, saltata in padella"
+      },
+      "nl-NL": {
+        "name": "Italiaanse Worst",
+        "description": "Worst, varkensvlees, chorizo, link of gemalen, gekookt, gebakken"
+      },
+      "pl-PL": {
+        "name": "Włoska kiełbasa",
+        "description": "Kiełbasa, wieprzowina, chorizo, linka lub mielona, gotowana, smażona na patelni"
+      },
+      "pt-BR": {
+        "name": "Salsicha Italiana",
+        "description": "Salsicha, porco, chouriço, link ou moído, cozido, frito"
+      },
+      "ru-RU": {
+        "name": "Итальянская колбаса",
+        "description": "Колбаса, свинина, чоризо, звено или фарш, приготовленные, обжаренные на сковороде"
+      },
+      "tr-TR": {
+        "name": "İtalyan Sosis",
+        "description": "Sosis, domuz eti, chorizo, link veya öğütülmüş, pişmiş, tavada kızartılmış"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "77890271513",
+      "description": "Cabbage, bok choy, raw",
+      "external_id": "2146840",
+      "name": "Romaine Lettuce, Shredded Carrots & Red Cabbage Salad, Romaine Lettuce, Shredded Carrots & Red Cabbage",
+      "kcal": "18.84",
+      "protein": "1.18",
+      "carbs": "3.53",
+      "fat": "0",
+      "fiber": "2.4",
+      "sugar": "0",
+      "sodium": "0.018",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "18"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Salat aus Römersalat, geraspelten Karotten und Rotkohl, Salat aus Römersalat, geraspelten Karotten und Rotkohl",
+        "description": "Kohl, Pak Choi, roh"
+      },
+      "es-ES": {
+        "name": "Ensalada de lechuga romana, zanahorias ralladas y repollo rojo, lechuga romana, zanahorias ralladas y repollo rojo",
+        "description": "Repollo, bok choy, crudo"
+      },
+      "fr-FR": {
+        "name": "Salade de laitue romaine, carottes râpées et chou rouge",
+        "description": "Chou, bok choy, cru"
+      },
+      "it-IT": {
+        "name": "Insalata di lattuga romana, carote e cavolo rosso",
+        "description": "Cavolo, cavolo cinese, crudo"
+      },
+      "nl-NL": {
+        "name": "Romaine Sla, Geraspte Wortelen & Rode Kool Salade, Romaine Sla, Geraspte Wortelen & Rode Kool",
+        "description": "Kool, paksoi, rauw"
+      },
+      "pl-PL": {
+        "name": "Sałata rzymska, szatkowana marchewka i czerwona kapusta",
+        "description": "Kapusta, bok choy, surowa"
+      },
+      "pt-BR": {
+        "name": "Salada de alface romana, cenoura ralada e repolho roxo, alface romana, cenoura ralada e repolho roxo",
+        "description": "Repolho, bok choy, cru"
+      },
+      "ru-RU": {
+        "name": "Салат ромэн с тертой морковью и красной капустой",
+        "description": "Капуста, бок-чой, сырая"
+      },
+      "tr-TR": {
+        "name": "Marul, Rendelenmiş Havuç ve Kırmızı Lahana Salatası, Marul, Rendelenmiş Havuç ve Kırmızı Lahana",
+        "description": "Lahana, Çin lahanası, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "78264039081",
+      "description": "Nuts, brazilnuts, raw",
+      "external_id": "2042179",
+      "name": "Mixed Nuts",
+      "kcal": "656.7",
+      "protein": "14.3",
+      "carbs": "21.4",
+      "fat": "57.1",
+      "fiber": "7.1",
+      "sugar": "0",
+      "sodium": "0.307",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "307"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Gemischte Nüsse",
+        "description": "Nüsse, Paranüsse, roh"
+      },
+      "es-ES": {
+        "name": "Nueces Mixtas",
+        "description": "Nueces, nueces de Brasil, crudas"
+      },
+      "fr-FR": {
+        "name": "Noix mélangées",
+        "description": "Noix, noix du Brésil, crues"
+      },
+      "it-IT": {
+        "name": "Noci miste",
+        "description": "Noci, noci brasiliane, crude"
+      },
+      "nl-NL": {
+        "name": "Gemengde noten",
+        "description": "Noten, paranoten, rauw"
+      },
+      "pl-PL": {
+        "name": "Mieszane orzechy",
+        "description": "Orzechy brazylijskie, surowe"
+      },
+      "pt-BR": {
+        "name": "Nozes Mistas",
+        "description": "Nozes, castanhas-do-pará, cruas"
+      },
+      "ru-RU": {
+        "name": "Смешанные орехи",
+        "description": "Орехи, бразильские орехи, сырые"
+      },
+      "tr-TR": {
+        "name": "Karışık Kuruyemiş",
+        "description": "Fındık, Brezilya fıstığı, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "85239200810",
+      "description": "Chicken, breast, meat and skin, raw",
+      "external_id": "2661756",
+      "name": "Chicken Burgers, Chicken",
+      "kcal": "145.41",
+      "protein": "21.4",
+      "carbs": "0.89",
+      "fat": "6.25",
+      "fiber": "0",
+      "sugar": "0",
+      "sodium": "0.076",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "76"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Hähnchenburger, Hähnchen",
+        "description": "Huhn, Brust, Fleisch und Haut, roh"
+      },
+      "es-ES": {
+        "name": "Hamburguesas De Pollo, Pollo",
+        "description": "Pollo, pechuga, carne y piel, crudo"
+      },
+      "fr-FR": {
+        "name": "Burgers de poulet, poulet",
+        "description": "Poulet, poitrine, viande et peau, crus"
+      },
+      "it-IT": {
+        "name": "Hamburger di pollo, pollo",
+        "description": "Pollo, petto, carne e pelle, crudi"
+      },
+      "nl-NL": {
+        "name": "Kipburgers, Kip",
+        "description": "Kip, borst, vlees en vel, rauw"
+      },
+      "pl-PL": {
+        "name": "Burgery Z Kurczaka, Kurczak",
+        "description": "Kurczak, pierś, mięso i skóra, surowe"
+      },
+      "pt-BR": {
+        "name": "Hambúrgueres de Frango, Frango",
+        "description": "Frango, peito, carne e pele, cru"
+      },
+      "ru-RU": {
+        "name": "Куриные Бургеры, Курица",
+        "description": "Курица, грудка, мясо и кожа, сырые"
+      },
+      "tr-TR": {
+        "name": "Tavuk Burger, Tavuk",
+        "description": "Tavuk, göğüs, et ve deri, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "95829400490",
+      "description": "Peppers, serrano, seeded, raw",
+      "external_id": "2060308",
+      "name": "Peppers",
+      "kcal": "28.24",
+      "protein": "1.18",
+      "carbs": "5.88",
+      "fat": "0",
+      "fiber": "1.2",
+      "sugar": "0",
+      "sodium": "0",
+      "magnesium": "0",
+      "vitamin_c": "191",
+      "vitamin_d": "0",
+      "sodium_mg": "0"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Paprika",
+        "description": "Paprika, Serrano, entkernt, roh"
+      },
+      "es-ES": {
+        "name": "Pimientos",
+        "description": "Pimientos serranos, sin semillas, crudos"
+      },
+      "fr-FR": {
+        "name": "Poivrons",
+        "description": "Poivrons, serrano, épépinés, crus"
+      },
+      "it-IT": {
+        "name": "Peperoni",
+        "description": "Peperoni, serrano, senza semi, crudi"
+      },
+      "nl-NL": {
+        "name": "Paprika's",
+        "description": "Paprika's, serrano, zonder zaadjes, rauw"
+      },
+      "pl-PL": {
+        "name": "Papryka",
+        "description": "Papryka serrano, pozbawiona pestek, surowa"
+      },
+      "pt-BR": {
+        "name": "Pimentas",
+        "description": "Pimentão, serrano, sem sementes, cru"
+      },
+      "ru-RU": {
+        "name": "Перец",
+        "description": "Перец серрано, без семян, сырой"
+      },
+      "tr-TR": {
+        "name": "Biber",
+        "description": "Biber, serrano, tohumlanmış, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "99482508333",
+      "description": "Pork, ground, raw",
+      "external_id": "2422848",
+      "name": "Breakfast Pork Sausage, Breakfast Pork",
+      "kcal": "235.8",
+      "protein": "17.1",
+      "carbs": "0",
+      "fat": "18.6",
+      "fiber": "0",
+      "sugar": "0",
+      "sodium": "0.671",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "671"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Frühstücksschweinswurst, Frühstücksschweinefleisch",
+        "description": "Schweinefleisch, gemahlen, roh"
+      },
+      "es-ES": {
+        "name": "Salchicha De Cerdo Para El Desayuno, Cerdo Para El Desayuno",
+        "description": "Cerdo, molido, crudo"
+      },
+      "fr-FR": {
+        "name": "Saucisse de porc pour le petit-déjeuner, porc pour le petit-déjeuner",
+        "description": "Porc, haché, cru"
+      },
+      "it-IT": {
+        "name": "Salsiccia Di Maiale Per La Colazione, Maiale Per La Colazione",
+        "description": "Maiale, macinato, crudo"
+      },
+      "nl-NL": {
+        "name": "Ontbijtvarkensworst, Ontbijtvarkensvlees",
+        "description": "Varkensvlees, gemalen, rauw"
+      },
+      "pl-PL": {
+        "name": "Kiełbasa Wieprzowa Śniadaniowa, Wieprzowina Śniadaniowa",
+        "description": "Wieprzowina mielona, surowa"
+      },
+      "pt-BR": {
+        "name": "Salsicha de porco no café da manhã, carne de porco no café da manhã",
+        "description": "Carne de porco, moída, crua"
+      },
+      "ru-RU": {
+        "name": "Свиная колбаса на завтрак, Свинина на завтрак",
+        "description": "Свинина фарш сырая"
+      },
+      "tr-TR": {
+        "name": "Kahvaltı Domuz Sosis, Kahvaltı Domuz Sosis",
+        "description": "Domuz eti, öğütülmüş, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "184739002495",
+      "description": "Blackberries, raw",
+      "external_id": "2423541",
+      "name": "Blackberry Water Infused with Blackberry Essence, Blackberry",
+      "kcal": "0",
+      "protein": "0",
+      "carbs": "0",
+      "fat": "0",
+      "fiber": "0",
+      "sugar": "0",
+      "sodium": "0",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "0"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Brombeerwasser angereichert mit Brombeeressenz, Brombeere",
+        "description": "Brombeeren, roh"
+      },
+      "es-ES": {
+        "name": "Agua de mora infundida con esencia de mora, mora",
+        "description": "Moras, crudas"
+      },
+      "fr-FR": {
+        "name": "Eau de Mûre Infusée à l'Essence de Mûre, Mûre",
+        "description": "Mûres, crues"
+      },
+      "it-IT": {
+        "name": "Acqua di Mora infusa con Essenza di Mora, Mora",
+        "description": "More, crude"
+      },
+      "nl-NL": {
+        "name": "Blackberry-water doordrenkt met Blackberry-essentie, Blackberry",
+        "description": "Bramen, rauw"
+      },
+      "pl-PL": {
+        "name": "Woda jeżynowa wzbogacona esencją jeżynową, jeżyna",
+        "description": "Jeżyny, surowe"
+      },
+      "pt-BR": {
+        "name": "Água de Blackberry com Essência de Blackberry, Blackberry",
+        "description": "Amoras, cruas"
+      },
+      "ru-RU": {
+        "name": "Ежевичная вода, наполненная эссенцией ежевики, ежевики",
+        "description": "Ежевика, сырая"
+      },
+      "tr-TR": {
+        "name": "Böğürtlen Özü ile aşılanmış Böğürtlen Suyu, Böğürtlen",
+        "description": "Böğürtlen, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "603028000009",
+      "description": "Seeds, sunflower seed, kernel, raw",
+      "external_id": "2129494",
+      "name": "Superfood Almond Butter with Chia Seeds, Hemp Seeds, & Goji, Chia Seeds, Hemp Seeds, & Goji",
+      "kcal": "597.3",
+      "protein": "18.8",
+      "carbs": "25",
+      "fat": "46.9",
+      "fiber": "12.5",
+      "sugar": "0",
+      "sodium": "0.094",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "94"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Superfood-Mandelbutter mit Chia-Samen, Hanfsamen und Goji, Chia-Samen, Hanfsamen und Goji",
+        "description": "Samen, Sonnenblumenkerne, Kerne, roh"
+      },
+      "es-ES": {
+        "name": "Superalimento Mantequilla de Almendras con Semillas de Chía, Semillas de Cáñamo y Goji, Semillas de Chía, Semillas de Cáñamo y Goji",
+        "description": "Semillas, semillas de girasol, almendras, crudas"
+      },
+      "fr-FR": {
+        "name": "Beurre d'amande superalimentaire avec graines de chia, de chanvre et goji",
+        "description": "Graines, graines de tournesol, noyau, crues"
+      },
+      "it-IT": {
+        "name": "Burro di mandorle superfood con semi di chia, semi di canapa e Goji, semi di Chia, semi di canapa e Goji",
+        "description": "Semi, semi di girasole, nocciolo, crudi"
+      },
+      "nl-NL": {
+        "name": "Superfood Amandelboter met Chiazaden, Hennepzaden en Goji, Chiazaden, Hennepzaden en Goji",
+        "description": "Zaden, zonnebloempitten, pit, rauw"
+      },
+      "pl-PL": {
+        "name": "Superfood masło migdałowe z nasionami chia, konopi i goji",
+        "description": "Nasiona, nasiona słonecznika, jądra, surowe"
+      },
+      "pt-BR": {
+        "name": "Manteiga de amêndoa superalimento com sementes de chia, sementes de cânhamo e goji, sementes de chia, sementes de cânhamo e goji",
+        "description": "Sementes, semente de girassol, caroço, cruas"
+      },
+      "ru-RU": {
+        "name": "Миндальное масло с семенами чиа, конопли и годжи",
+        "description": "Семена, семя подсолнечника, ядро, сырое"
+      },
+      "tr-TR": {
+        "name": "Chia Tohumları, Kenevir Tohumları ve Goji, Chia Tohumları, Kenevir Tohumları ve Goji ile Superfood Badem Ezmesi",
+        "description": "Tohumlar, ayçiçeği çekirdeği, çekirdek, ham"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "627843083047",
+      "description": "Cherries, sweet, dark red, raw",
+      "external_id": "1133958",
+      "name": "Cherry Juice, Cherry",
+      "kcal": "64.96",
+      "protein": "0.24",
+      "carbs": "16",
+      "fat": "0",
+      "fiber": "0",
+      "sugar": "0",
+      "sodium": "0",
+      "magnesium": "0",
+      "vitamin_c": "1",
+      "vitamin_d": "0",
+      "sodium_mg": "0"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Kirschsaft, Kirsche",
+        "description": "Kirschen, süß, dunkelrot, roh"
+      },
+      "es-ES": {
+        "name": "Jugo De Cereza, Cereza",
+        "description": "Cerezas, dulces, de color rojo oscuro, crudas"
+      },
+      "fr-FR": {
+        "name": "Jus de Cerise, Cerise",
+        "description": "Cerises, sucrées, rouge foncé, crues"
+      },
+      "it-IT": {
+        "name": "Succo di ciliegia, ciliegia",
+        "description": "Ciliegie, dolci, rosso scuro, crude"
+      },
+      "nl-NL": {
+        "name": "Kersensap, kers",
+        "description": "Kersen, zoet, donkerrood, rauw"
+      },
+      "pl-PL": {
+        "name": "Sok Wiśniowy, Wiśnia",
+        "description": "Wiśnie, słodkie, ciemnoczerwone, surowe"
+      },
+      "pt-BR": {
+        "name": "Suco De Cereja, Cereja",
+        "description": "Cerejas, doces, vermelho escuro, cruas"
+      },
+      "ru-RU": {
+        "name": "Вишневый сок, Вишня",
+        "description": "Вишня сладкая, темно-красная, сырая"
+      },
+      "tr-TR": {
+        "name": "Vişne Suyu, Vişne",
+        "description": "Kirazlar, tatlı, koyu kırmızı, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "630887012768",
+      "description": "Plum, black, with skin, raw",
+      "external_id": "2642169",
+      "name": "June Plum with Ginger Fruit Nectar, June Plum",
+      "kcal": "55.2",
+      "protein": "0",
+      "carbs": "13.8",
+      "fat": "0",
+      "fiber": "0",
+      "sugar": "0",
+      "sodium": "0.014",
+      "magnesium": "0",
+      "vitamin_c": "36",
+      "vitamin_d": "0",
+      "sodium_mg": "14"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Junipflaume mit Ingwerfruchtnektar, Junipflaume",
+        "description": "Pflaume, schwarz, mit Schale, roh"
+      },
+      "es-ES": {
+        "name": "Ciruela de Junio con Néctar de Fruta de Jengibre, Ciruela de Junio",
+        "description": "Ciruela, negra, con piel, cruda"
+      },
+      "fr-FR": {
+        "name": "Prune de juin au nectar de fruit de gingembre, prune de juin",
+        "description": "Prune, noire, avec peau, crue"
+      },
+      "it-IT": {
+        "name": "Prugna di giugno con nettare di frutta allo zenzero, prugna di giugno",
+        "description": "Prugna, nera, con buccia, cruda"
+      },
+      "nl-NL": {
+        "name": "Juni-pruim met gemberfruitnectar, juni-pruim",
+        "description": "Pruim, zwart, met schil, rauw"
+      },
+      "pl-PL": {
+        "name": "Śliwka czerwcowa z nektarem z owoców imbiru, Śliwka czerwcowa",
+        "description": "Śliwka czarna, ze skórką, surowa"
+      },
+      "pt-BR": {
+        "name": "Ameixa de junho com néctar de gengibre, ameixa de junho",
+        "description": "Ameixa, preta, com casca, crua"
+      },
+      "ru-RU": {
+        "name": "Июньская слива с имбирным фруктовым нектаром, Июньская слива",
+        "description": "Слива черная, с кожицей, сырая"
+      },
+      "tr-TR": {
+        "name": "Zencefil Meyve Nektarı ile Haziran Eriği, Haziran Eriği",
+        "description": "Erik, siyah, kabuklu, ham"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "641227751018",
+      "description": "Sausage, breakfast sausage, beef, pre-cooked, unprepared",
+      "external_id": "2455279",
+      "name": "Breakfash Sausage",
+      "kcal": "322.94",
+      "protein": "14",
+      "carbs": "3.51",
+      "fat": "28.1",
+      "fiber": "0",
+      "sugar": "0",
+      "sodium": "0.719",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "719"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Frühstückswurst",
+        "description": "Wurst, Frühstückswurst, Rindfleisch, vorgegart, unzubereitet"
+      },
+      "es-ES": {
+        "name": "Salchicha De Desayuno",
+        "description": "Salchicha, salchicha de desayuno, ternera, precocinada, sin preparar"
+      },
+      "fr-FR": {
+        "name": "Saucisse du petit-déjeuner",
+        "description": "Saucisse, saucisse de petit-déjeuner, bœuf, précuite, non préparée"
+      },
+      "it-IT": {
+        "name": "Salsiccia per la colazione",
+        "description": "Salsiccia, salsiccia da colazione, carne di manzo, precotta, non preparata"
+      },
+      "nl-NL": {
+        "name": "Ontbijtworst",
+        "description": "Worst, ontbijtworst, rundvlees, voorgekookt, onbereid"
+      },
+      "pl-PL": {
+        "name": "Kiełbasa śniadaniowa",
+        "description": "Kiełbasa, kiełbasa śniadaniowa, wołowa, wstępnie obgotowana, nieprzygotowana"
+      },
+      "pt-BR": {
+        "name": "Salsicha de café da manhã",
+        "description": "Salsicha, salsicha de café da manhã, carne bovina, pré-cozida, não preparada"
+      },
+      "ru-RU": {
+        "name": "Завтрак с колбасой",
+        "description": "Колбаса, колбаса для завтрака, говядина, полуфабрикаты, неподготовленные"
+      },
+      "tr-TR": {
+        "name": "Kahvaltı Sosis",
+        "description": "Sosis, kahvaltı sosisi, sığır eti, önceden pişirilmiş, hazırlıksız"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "686443313008",
+      "description": "Chicken, thigh, boneless, skinless, raw",
+      "external_id": "2181695",
+      "name": "Chicken Burgers, Chicken",
+      "kcal": "147.56",
+      "protein": "18.8",
+      "carbs": "0",
+      "fat": "8.04",
+      "fiber": "0",
+      "sugar": "0",
+      "sodium": "0.304",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "304"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Hähnchenburger, Hähnchen",
+        "description": "Huhn, Oberschenkel, ohne Knochen, ohne Haut, roh"
+      },
+      "es-ES": {
+        "name": "Hamburguesas De Pollo, Pollo",
+        "description": "Pollo, muslo, deshuesado, sin piel, crudo"
+      },
+      "fr-FR": {
+        "name": "Burgers de poulet, poulet",
+        "description": "Poulet, cuisse, désossé, sans peau, cru"
+      },
+      "it-IT": {
+        "name": "Hamburger di pollo, pollo",
+        "description": "Pollo, coscia, disossato, senza pelle, crudo"
+      },
+      "nl-NL": {
+        "name": "Kipburgers, Kip",
+        "description": "Kip, dij, zonder bot, zonder vel, rauw"
+      },
+      "pl-PL": {
+        "name": "Burgery Z Kurczaka, Kurczak",
+        "description": "Kurczak, udo, bez kości, bez skóry, surowe"
+      },
+      "pt-BR": {
+        "name": "Hambúrgueres de Frango, Frango",
+        "description": "Frango, coxa, desossado, sem pele, cru"
+      },
+      "ru-RU": {
+        "name": "Куриные Бургеры, Курица",
+        "description": "Курица, бедра, без костей и кожи, сырые"
+      },
+      "tr-TR": {
+        "name": "Tavuk Burger, Tavuk",
+        "description": "Tavuk, but, kemiksiz, derisiz, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "688267071706",
+      "description": "Oil, coconut",
+      "external_id": "2430317",
+      "name": "100% Soybean Oil Vegetable Oil",
+      "kcal": "900",
+      "protein": "0",
+      "carbs": "0",
+      "fat": "100",
+      "fiber": "0",
+      "sugar": "0",
+      "sodium": "0",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "0"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "100 % Sojaöl, Pflanzenöl",
+        "description": "Öl, Kokosnuss"
+      },
+      "es-ES": {
+        "name": "100% Aceite de Soja Aceite Vegetal",
+        "description": "Aceite, coco"
+      },
+      "fr-FR": {
+        "name": "Huile végétale 100 % huile de soja",
+        "description": "Huile, noix de coco"
+      },
+      "it-IT": {
+        "name": "Olio vegetale di olio di soia al 100%.",
+        "description": "Olio, cocco"
+      },
+      "nl-NL": {
+        "name": "100% sojaolie, plantaardige olie",
+        "description": "Olie, kokosnoot"
+      },
+      "pl-PL": {
+        "name": "100% olej sojowy. Olej roślinny",
+        "description": "Olej kokosowy"
+      },
+      "pt-BR": {
+        "name": "Óleo Vegetal 100% Óleo de Soja",
+        "description": "Óleo, coco"
+      },
+      "ru-RU": {
+        "name": "100% соевое масло Растительное масло",
+        "description": "Масло, кокос."
+      },
+      "tr-TR": {
+        "name": "%100 Soya Yağı Bitkisel Yağ",
+        "description": "Yağ, Hindistan cevizi"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "708820306370",
+      "description": "Potatoes, gold, without skin, raw",
+      "external_id": "2637169",
+      "name": "Potatoes O'Brien Diced Potatoes with Peppers & Onions, Potatoes O'Brien",
+      "kcal": "71.56",
+      "protein": "1.19",
+      "carbs": "16.7",
+      "fat": "0",
+      "fiber": "2.4",
+      "sugar": "0",
+      "sodium": "0.03",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "30"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Kartoffeln O'Brien, gewürfelte Kartoffeln mit Paprika und Zwiebeln, Kartoffeln O'Brien",
+        "description": "Kartoffeln, Gold, ohne Schale, roh"
+      },
+      "es-ES": {
+        "name": "Patatas O'Brien Patatas cortadas en cubitos con pimientos y cebollas, Patatas O'Brien",
+        "description": "Patatas, doradas, sin piel, crudas"
+      },
+      "fr-FR": {
+        "name": "Pommes de terre O'Brien Pommes de terre en dés avec poivrons et oignons, Pommes de terre O'Brien",
+        "description": "Pommes de terre, dorées, sans peau, crues"
+      },
+      "it-IT": {
+        "name": "Patate O'Brien Patate a cubetti con peperoni e cipolle, Patate O'Brien",
+        "description": "Patate, dorate, senza pelle, crude"
+      },
+      "nl-NL": {
+        "name": "Potatoes O'Brien Aardappelblokjes met paprika en uien, Potatoes O'Brien",
+        "description": "Aardappelen, goud, zonder schil, rauw"
+      },
+      "pl-PL": {
+        "name": "Ziemniaki O'Brien Krojone Ziemniaki z Papryką i Cebulą, Ziemniaki O'Brien",
+        "description": "Ziemniaki złote, bez skórki, surowe"
+      },
+      "pt-BR": {
+        "name": "Batatas O'Brien Batatas em cubos com pimentão e cebola, Batatas O'Brien",
+        "description": "Batatas, douradas, sem casca, cruas"
+      },
+      "ru-RU": {
+        "name": "Картофель О'Брайен с перцем и луком",
+        "description": "Картофель золотой, без кожицы, сырой"
+      },
+      "tr-TR": {
+        "name": "Patates O'Brien Biber ve Soğan ile Doğranmış Patates, Patates O'Brien",
+        "description": "Patates, altın, kabuksuz, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "710069011021",
+      "description": "Beet greens, raw",
+      "external_id": "2665752",
+      "name": "Red Beets",
+      "kcal": "28.8",
+      "protein": "1.6",
+      "carbs": "5.6",
+      "fat": "0",
+      "fiber": "1.6",
+      "sugar": "0",
+      "sodium": "0",
+      "magnesium": "0",
+      "vitamin_c": "2.9",
+      "vitamin_d": "0",
+      "sodium_mg": "0"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Rote Bete",
+        "description": "Rübengrün, roh"
+      },
+      "es-ES": {
+        "name": "Remolacha Roja",
+        "description": "Hojas de remolacha, crudas"
+      },
+      "fr-FR": {
+        "name": "Betteraves rouges",
+        "description": "Feuilles de betterave, crues"
+      },
+      "it-IT": {
+        "name": "Barbabietole rosse",
+        "description": "Verdi di barbabietola, crudi"
+      },
+      "nl-NL": {
+        "name": "Rode Bieten",
+        "description": "Bietengroen, rauw"
+      },
+      "pl-PL": {
+        "name": "Czerwone Buraki",
+        "description": "Buraki zielone, surowe"
+      },
+      "pt-BR": {
+        "name": "Beterraba Vermelha",
+        "description": "Folhas de beterraba, cruas"
+      },
+      "ru-RU": {
+        "name": "Красная свекла",
+        "description": "Свекольная зелень, сырая"
+      },
+      "tr-TR": {
+        "name": "Kırmızı Pancar",
+        "description": "Pancar yeşillikleri, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "763441400449",
+      "description": "Cabbage, napa, leaf, destemmed, raw",
+      "external_id": "2384535",
+      "name": "Salvadorean Pickled Cabbage, Salvadorean",
+      "kcal": "3.08",
+      "protein": "0.77",
+      "carbs": "0",
+      "fat": "0",
+      "fiber": "0",
+      "sugar": "0",
+      "sodium": "0.392",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "392"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Salvadorianischer eingelegter Kohl, salvadorianisch",
+        "description": "Kohl, Chinakohl, Blatt, entrappt, roh"
+      },
+      "es-ES": {
+        "name": "Repollo En Escabeche Salvadoreño, Salvadoreño",
+        "description": "Repollo, napa, hoja, despalillado, crudo"
+      },
+      "fr-FR": {
+        "name": "Chou mariné salvadorien, salvadorien",
+        "description": "Chou, napa, feuille, égrappé, cru"
+      },
+      "it-IT": {
+        "name": "Cavolo marinato salvadoregno, salvadoregno",
+        "description": "Cavolo cappuccio, nappa, foglia, diraspato, crudo"
+      },
+      "nl-NL": {
+        "name": "Salvadoraanse zuurkool, Salvadoraans",
+        "description": "Kool, napa, blad, ontsteeld, rauw"
+      },
+      "pl-PL": {
+        "name": "Salwadorska Kapusta Kiszona, Salwadorska",
+        "description": "Kapusta pekińska, liść, pozbawiona łodyg, surowa"
+      },
+      "pt-BR": {
+        "name": "Repolho em conserva salvadorenho, salvadorenho",
+        "description": "Repolho, napa, folha, desengaçado, cru"
+      },
+      "ru-RU": {
+        "name": "Сальвадорская маринованная капуста, Сальвадорская",
+        "description": "Капуста, напа, лист, очищенный от кочерыж, сырой"
+      },
+      "tr-TR": {
+        "name": "Salvador Lahana Turşusu, Salvador",
+        "description": "Lahana, napa, yaprak, sapları alınmış, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "768395527082",
+      "description": "Cookies, oatmeal, soft, with raisins",
+      "external_id": "1960704",
+      "name": "Cookie Pop, Cookie",
+      "kcal": "431.94",
+      "protein": "4.26",
+      "carbs": "70.2",
+      "fat": "14.9",
+      "fiber": "0",
+      "sugar": "0",
+      "sodium": "0.085",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "85"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Cookie-Pop, Cookie",
+        "description": "Kekse, Haferflocken, weich, mit Rosinen"
+      },
+      "es-ES": {
+        "name": "Galleta Pop, Galleta",
+        "description": "Galletas de avena, suaves, con pasas"
+      },
+      "fr-FR": {
+        "name": "Cookie Pop, Biscuit",
+        "description": "Biscuits à l'avoine, moelleux, aux raisins secs"
+      },
+      "it-IT": {
+        "name": "Biscotto Pop, biscotto",
+        "description": "Biscotti di farina d'avena, morbidi, con uvetta"
+      },
+      "nl-NL": {
+        "name": "Koekjespop, koekje",
+        "description": "Koekjes, havermout, zacht, met rozijnen"
+      },
+      "pl-PL": {
+        "name": "Ciastko Pop, Ciastko",
+        "description": "Ciasteczka owsiane, miękkie, z rodzynkami"
+      },
+      "pt-BR": {
+        "name": "Biscoito pop, biscoito",
+        "description": "Biscoitos, aveia, macios, com passas"
+      },
+      "ru-RU": {
+        "name": "Куки Поп, Печенье",
+        "description": "Печенье овсяное, мягкое, с изюмом"
+      },
+      "tr-TR": {
+        "name": "Kurabiye Pop, Kurabiye",
+        "description": "Kurabiye, yulaf ezmeli, yumuşak, kuru üzümlü"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "810016360728",
+      "description": "Tomatillos, dehusked, raw",
+      "external_id": "2460077",
+      "name": "Tomatillo Cilantro Truffle Hot Sauce, Tomatillo Cilantro",
+      "kcal": "0",
+      "protein": "0",
+      "carbs": "0",
+      "fat": "0",
+      "fiber": "0",
+      "sugar": "0",
+      "sodium": "2.2",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "2200"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Tomatillo-Koriander-Trüffel-scharfe Soße, Tomatillo-Koriander",
+        "description": "Tomaten, geschält, roh"
+      },
+      "es-ES": {
+        "name": "Salsa Picante De Trufa De Tomatillo Cilantro, Tomatillo Cilantro",
+        "description": "Tomatillos, descascarillados, crudos"
+      },
+      "fr-FR": {
+        "name": "Sauce piquante aux truffes Tomatillo Coriandre, Tomatillo Coriandre",
+        "description": "Tomatilles, décortiquées, crues"
+      },
+      "it-IT": {
+        "name": "Salsa piccante al tartufo al coriandolo Tomatillo, coriandolo Tomatillo",
+        "description": "Tomatillos decorticati crudi"
+      },
+      "nl-NL": {
+        "name": "Tomatillo Cilantro Truffel Hete Saus, Tomatillo Cilantro",
+        "description": "Tomatillos, gepeld, rauw"
+      },
+      "pl-PL": {
+        "name": "Ostry sos truflowy z pomidorami i kolendrą, kolendrą z pomidorów",
+        "description": "Miechunki, łuskane, surowe"
+      },
+      "pt-BR": {
+        "name": "Molho picante de trufa de tomatillo coentro, tomatillo coentro",
+        "description": "Tomatillos, descascados, crus"
+      },
+      "ru-RU": {
+        "name": "Острый соус томатилло с кинзой и трюфелем, томатилло с кинзой",
+        "description": "Томатилло, очищенные от шелухи, сырые"
+      },
+      "tr-TR": {
+        "name": "Tomatillo Kişniş Trüf Acı Sos, Tomatillo Kişniş",
+        "description": "Tomatillos, kabuğu alınmış, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "810487003247",
+      "description": "Carrots, frozen, unprepared",
+      "external_id": "2604043",
+      "name": "Carrot Pineapple Juice, Carrot; Pineapple",
+      "kcal": "33.32",
+      "protein": "0.83",
+      "carbs": "7.5",
+      "fat": "0",
+      "fiber": "0",
+      "sugar": "0",
+      "sodium": "0.038",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "38"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Karotten-Ananas-Saft, Karotte; Ananas",
+        "description": "Karotten, gefroren, unvorbereitet"
+      },
+      "es-ES": {
+        "name": "Jugo De Zanahoria, Piña, Zanahoria; piña",
+        "description": "Zanahorias, congeladas, sin preparar"
+      },
+      "fr-FR": {
+        "name": "Jus de Carotte Ananas, Carotte ; Ananas",
+        "description": "Carottes, congelées, non préparées"
+      },
+      "it-IT": {
+        "name": "Succo Di Ananas Carota, Carota; Ananas",
+        "description": "Carote, congelate, non preparate"
+      },
+      "nl-NL": {
+        "name": "Wortel-ananassap, wortel; Ananas",
+        "description": "Wortelen, bevroren, onbereid"
+      },
+      "pl-PL": {
+        "name": "Sok Marchewkowo-Ananasowy, Marchew; Ananas",
+        "description": "Marchew, mrożona, nieprzygotowana"
+      },
+      "pt-BR": {
+        "name": "Suco de Cenoura e Abacaxi, Cenoura; Abacaxi",
+        "description": "Cenouras, congeladas, despreparadas"
+      },
+      "ru-RU": {
+        "name": "Морковно-ананасовый сок, морковь; Ананас",
+        "description": "Морковь, замороженная, неподготовленная"
+      },
+      "tr-TR": {
+        "name": "Havuç Ananas Suyu, Havuç; Ananas",
+        "description": "Havuç, dondurulmuş, hazırlıksız"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "810698548681",
+      "description": "Fish, pollock, raw",
+      "external_id": "2593092",
+      "name": "Swai Fish Steak",
+      "kcal": "62.51",
+      "protein": "11.6",
+      "carbs": "0",
+      "fat": "1.79",
+      "fiber": "0",
+      "sugar": "0",
+      "sodium": "0.464",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "464"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Swai-Fischsteak",
+        "description": "Fisch, Seelachs, roh"
+      },
+      "es-ES": {
+        "name": "Filete de pescado swai",
+        "description": "Pescado, abadejo, crudo"
+      },
+      "fr-FR": {
+        "name": "Steak de poisson Swai",
+        "description": "Poisson, goberge, cru"
+      },
+      "it-IT": {
+        "name": "Bistecca di pesce Swai",
+        "description": "Pesce, pollock, crudo"
+      },
+      "nl-NL": {
+        "name": "Swai vissteak",
+        "description": "Vis, koolvis, rauw"
+      },
+      "pl-PL": {
+        "name": "Stek z ryby swai",
+        "description": "Ryba, mintaj, surowa"
+      },
+      "pt-BR": {
+        "name": "Bife de Peixe Swai",
+        "description": "Peixe, escamudo, cru"
+      },
+      "ru-RU": {
+        "name": "Свайский рыбный стейк",
+        "description": "Рыба, минтай, сырая"
+      },
+      "tr-TR": {
+        "name": "Swai Balık Bifteği",
+        "description": "Balık, pollock, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "815867028407",
+      "description": "Squash, pie pumpkin, peeled, seeded, raw",
+      "external_id": "2274736",
+      "name": "Butternut Squash, Butternut",
+      "kcal": "3.52",
+      "protein": "0.88",
+      "carbs": "0",
+      "fat": "0",
+      "fiber": "2.2",
+      "sugar": "0",
+      "sodium": "0.004",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "4"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Butternusskürbis, Butternuss",
+        "description": "Kürbis, Kuchenkürbis, geschält, entkernt, roh"
+      },
+      "es-ES": {
+        "name": "Calabaza butternut",
+        "description": "Calabaza, calabaza para pastel, pelada, sin semillas, cruda"
+      },
+      "fr-FR": {
+        "name": "Courge Butternut, Butternut",
+        "description": "Courge, tarte à la citrouille, pelée, épépinée, crue"
+      },
+      "it-IT": {
+        "name": "Zucca Butternut, Butternut",
+        "description": "Zucca, torta di zucca, sbucciata, senza semi, cruda"
+      },
+      "nl-NL": {
+        "name": "Butternutpompoen, Butternut",
+        "description": "Pompoen, taartpompoen, geschild, zonder zaadjes, rauw"
+      },
+      "pl-PL": {
+        "name": "Dynia Piżmowa, Piżmowa",
+        "description": "Dynia, dynia pie, obrana, pozbawiona nasion, surowa"
+      },
+      "pt-BR": {
+        "name": "Abóbora Butternut, Abóbora Butternut",
+        "description": "Abóbora, torta de abóbora, descascada, sem sementes, crua"
+      },
+      "ru-RU": {
+        "name": "Тыква баттернат",
+        "description": "Тыква, тыква для пирога, очищенная, без семян, сырая"
+      },
+      "tr-TR": {
+        "name": "Balkabağı, Balkabağı",
+        "description": "Kabak, turta balkabağı, soyulmuş, çekirdekleri çıkarılmış, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "816143011069",
+      "description": "Pear, Anjou, green, with skin, raw",
+      "external_id": "2159863",
+      "name": "Pear Premium Nectar, Pear",
+      "kcal": "59.2",
+      "protein": "0",
+      "carbs": "14.8",
+      "fat": "0",
+      "fiber": "0.4",
+      "sugar": "0",
+      "sodium": "0.006",
+      "magnesium": "0",
+      "vitamin_c": "25.3",
+      "vitamin_d": "0",
+      "sodium_mg": "6"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Birnen-Premiumnektar, Birne",
+        "description": "Birne, Anjou, grün, mit Schale, roh"
+      },
+      "es-ES": {
+        "name": "Néctar Premium de Pera, Pera",
+        "description": "Pera Anjou, verde, con piel, cruda"
+      },
+      "fr-FR": {
+        "name": "Nectar Premium de Poire, Poire",
+        "description": "Poire d'Anjou, verte, avec peau, crue"
+      },
+      "it-IT": {
+        "name": "Nettare Premium Pera, Pera",
+        "description": "Pera, Anjou, verde, con buccia, cruda"
+      },
+      "nl-NL": {
+        "name": "Peer Premium Nectar, Peer",
+        "description": "Peer, Anjou, groen, met schil, rauw"
+      },
+      "pl-PL": {
+        "name": "Nektar Premium Gruszka, Gruszka",
+        "description": "Gruszka, Anjou, zielona, ze skórką, surowa"
+      },
+      "pt-BR": {
+        "name": "Néctar Premium de Pêra, Pêra",
+        "description": "Pêra, Anjou, verde, com casca, crua"
+      },
+      "ru-RU": {
+        "name": "Грушевый премиум-нектар",
+        "description": "Груша Анжуйская, зеленая, с кожицей, сырая"
+      },
+      "tr-TR": {
+        "name": "Armut Premium Nektarı, Armut",
+        "description": "Armut, Anjou, yeşil, kabuklu, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "816697023006",
+      "description": "Beef, ground, 90% lean meat / 10% fat, raw",
+      "external_id": "2466144",
+      "name": "Beef",
+      "kcal": "170.7",
+      "protein": "16.8",
+      "carbs": "0",
+      "fat": "11.5",
+      "fiber": "4.4",
+      "sugar": "0",
+      "sodium": "0.327",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "327"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Rindfleisch",
+        "description": "Rindfleisch, gemahlen, 90 % mageres Fleisch / 10 % Fett, roh"
+      },
+      "es-ES": {
+        "name": "Carne de res",
+        "description": "Carne de res, molida, 90% carne magra / 10% grasa, cruda"
+      },
+      "fr-FR": {
+        "name": "Bœuf",
+        "description": "Boeuf, haché, 90% viande maigre / 10% matière grasse, cru"
+      },
+      "it-IT": {
+        "name": "Manzo",
+        "description": "Manzo macinato, 90% carne magra / 10% grasso, crudo"
+      },
+      "nl-NL": {
+        "name": "Rundvlees",
+        "description": "Rundvlees, gemalen, 90% mager vlees / 10% vet, rauw"
+      },
+      "pl-PL": {
+        "name": "Wołowina",
+        "description": "Wołowina mielona, 90% chudego mięsa / 10% tłuszczu, surowa"
+      },
+      "pt-BR": {
+        "name": "Carne",
+        "description": "Carne moída, 90% carne magra / 10% gordura, crua"
+      },
+      "ru-RU": {
+        "name": "Говядина",
+        "description": "Говядина фарш, 90% постного мяса / 10% жира, сырой"
+      },
+      "tr-TR": {
+        "name": "Sığır eti",
+        "description": "Sığır eti, kıyma, %90 yağsız et / %10 yağ, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "818617022793",
+      "description": "Celery, raw",
+      "external_id": "2466495",
+      "name": "Celery Cold-Pressed Vegetable & Fruit Juice, Celery",
+      "kcal": "16.96",
+      "protein": "0.65",
+      "carbs": "3.23",
+      "fat": "0.16",
+      "fiber": "0",
+      "sugar": "0",
+      "sodium": "0.077",
+      "magnesium": "0",
+      "vitamin_c": "4.5",
+      "vitamin_d": "0",
+      "sodium_mg": "77"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Sellerie Kaltgepresster Gemüse- und Fruchtsaft, Sellerie",
+        "description": "Sellerie, roh"
+      },
+      "es-ES": {
+        "name": "Apio Jugo de frutas y verduras prensado en frío, Apio",
+        "description": "Apio, crudo"
+      },
+      "fr-FR": {
+        "name": "Céleri Jus de Légumes et de Fruits Pressés à Froid, Céleri",
+        "description": "Céleri, cru"
+      },
+      "it-IT": {
+        "name": "Succo di frutta e verdura spremuto a freddo di sedano, sedano",
+        "description": "Sedano, crudo"
+      },
+      "nl-NL": {
+        "name": "Selderij Koudgeperst groente- en vruchtensap, Selderij",
+        "description": "Selderij, rauw"
+      },
+      "pl-PL": {
+        "name": "Tłoczony na zimno sok warzywno-owocowy z selera, Seler",
+        "description": "Seler, surowy"
+      },
+      "pt-BR": {
+        "name": "Aipo, suco de frutas e vegetais prensados a frio, aipo",
+        "description": "Aipo cru"
+      },
+      "ru-RU": {
+        "name": "Сок сельдерея холодного отжима",
+        "description": "Сельдерей, сырой"
+      },
+      "tr-TR": {
+        "name": "Kereviz Soğuk Sıkım Sebze & Meyve Suyu, Kereviz",
+        "description": "Kereviz, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "818808018437",
+      "description": "Shallots, bulb, peeled, root removed, raw",
+      "external_id": "2452675",
+      "name": "King Shallot Black Garlic, Black",
+      "kcal": "0",
+      "protein": "0",
+      "carbs": "0",
+      "fat": "0",
+      "fiber": "0",
+      "sugar": "0",
+      "sodium": "9.29",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "9290"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Königsschalotte, schwarzer Knoblauch, schwarz",
+        "description": "Schalotten, Knolle, geschält, Wurzel entfernt, roh"
+      },
+      "es-ES": {
+        "name": "Chalote Rey Ajo Negro, Negro",
+        "description": "Chalotes, bulbo, pelados, sin raíz, crudos"
+      },
+      "fr-FR": {
+        "name": "Échalote royale Ail noir, noir",
+        "description": "Échalotes, bulbes, pelées, racines enlevées, crues"
+      },
+      "it-IT": {
+        "name": "Aglio nero di scalogno reale, nero",
+        "description": "Scalogno, bulbo, sbucciato, radice rimossa, crudo"
+      },
+      "nl-NL": {
+        "name": "Koningsjalot Zwarte Knoflook, Zwart",
+        "description": "Sjalotten, bol, geschild, wortel verwijderd, rauw"
+      },
+      "pl-PL": {
+        "name": "Szalotka królewska Czarny czosnek, czarny",
+        "description": "Szalotka, cebula, obrana, z usuniętym korzeniem, surowa"
+      },
+      "pt-BR": {
+        "name": "King Shallot Alho Preto, Preto",
+        "description": "Chalotas, bulbos, descascados, raiz removida, crus"
+      },
+      "ru-RU": {
+        "name": "Король Шалот Черный Чеснок, Черный",
+        "description": "Лук-шалот, луковица, очищенная, без корня, сырая"
+      },
+      "tr-TR": {
+        "name": "King Arpacık Siyah Sarımsak, Siyah",
+        "description": "Arpacık soğanı, soyulmuş, kökü alınmış, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "850160003225",
+      "description": "Fennel, bulb, raw",
+      "external_id": "2640507",
+      "name": "Tomato Fennel Soup, Tomato Fennel",
+      "kcal": "30.62",
+      "protein": "0.88",
+      "carbs": "5.29",
+      "fat": "0.66",
+      "fiber": "2.2",
+      "sugar": "0",
+      "sodium": "0.145",
+      "magnesium": "0",
+      "vitamin_c": "13.2",
+      "vitamin_d": "0",
+      "sodium_mg": "145"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Tomaten-Fenchel-Suppe, Tomaten-Fenchel",
+        "description": "Fenchel, Knolle, roh"
+      },
+      "es-ES": {
+        "name": "Sopa De Tomate Y Hinojo, Tomate Y Hinojo",
+        "description": "Hinojo, bulbo, crudo"
+      },
+      "fr-FR": {
+        "name": "Soupe Tomate Fenouil, Tomate Fenouil",
+        "description": "Fenouil, bulbe, cru"
+      },
+      "it-IT": {
+        "name": "Zuppa Di Finocchi Al Pomodoro, Finocchi Al Pomodoro",
+        "description": "Finocchio, bulbo, crudo"
+      },
+      "nl-NL": {
+        "name": "Tomatenvenkelsoep, Tomatenvenkel",
+        "description": "Venkel, bol, rauw"
+      },
+      "pl-PL": {
+        "name": "Zupa z pomidorów i kopru włoskiego",
+        "description": "Koper włoski, bulwa, surowy"
+      },
+      "pt-BR": {
+        "name": "Sopa de erva-doce com tomate, erva-doce com tomate",
+        "description": "Funcho, bulbo, cru"
+      },
+      "ru-RU": {
+        "name": "Томатный суп с фенхелем, томатный фенхель",
+        "description": "Фенхель, луковица, сырой"
+      },
+      "tr-TR": {
+        "name": "Domates Rezene Çorbası, Domates Rezene",
+        "description": "Rezene, soğan, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "854393003649",
+      "description": "Crustaceans, shrimp, farm raised, raw",
+      "external_id": "2484651",
+      "name": "Medium Cooked Shrimp",
+      "kcal": "72.41",
+      "protein": "16.1",
+      "carbs": "0",
+      "fat": "0.89",
+      "fiber": "0",
+      "sugar": "0",
+      "sodium": "0.429",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "29",
+      "sodium_mg": "429"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Mittelgekochte Garnelen",
+        "description": "Krebstiere, Garnelen, vom Bauernhof gezüchtet, roh"
+      },
+      "es-ES": {
+        "name": "Camarones Cocidos Medianos",
+        "description": "Crustáceos, camarones, criados en granjas, crudos"
+      },
+      "fr-FR": {
+        "name": "Crevettes moyennement cuites",
+        "description": "Crustacés, crevettes, d'élevage, crus"
+      },
+      "it-IT": {
+        "name": "Gamberetti Cotti Medi",
+        "description": "Crostacei, gamberi, allevati in fattoria, crudi"
+      },
+      "nl-NL": {
+        "name": "Medium gekookte garnalen",
+        "description": "Schaaldieren, garnalen, gekweekt, rauw"
+      },
+      "pl-PL": {
+        "name": "Średnio ugotowane krewetki",
+        "description": "Skorupiaki, krewetki, hodowlane, surowe"
+      },
+      "pt-BR": {
+        "name": "Camarão Médio Cozido",
+        "description": "Crustáceos, camarões, criados em fazendas, crus"
+      },
+      "ru-RU": {
+        "name": "Средне приготовленные креветки",
+        "description": "Ракообразные, креветки, выращенные на ферме, сырые"
+      },
+      "tr-TR": {
+        "name": "Orta Pişmiş Karides",
+        "description": "Kabuklular, karides, çiftlikte yetiştirilen, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "854631006036",
+      "description": "Grapes, red, seedless, raw",
+      "external_id": "1983090",
+      "name": "Grape Sorbatto, Grape",
+      "kcal": "91.79",
+      "protein": "0.63",
+      "carbs": "20.9",
+      "fat": "0.63",
+      "fiber": "1.3",
+      "sugar": "0",
+      "sodium": "0.633",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "633"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Traubensorbatto, Traube",
+        "description": "Trauben, rot, kernlos, roh"
+      },
+      "es-ES": {
+        "name": "Sorbatto De Uva, Uva",
+        "description": "Uvas, rojas, sin semillas, crudas"
+      },
+      "fr-FR": {
+        "name": "Raisin Sorbatto, Raisin",
+        "description": "Raisins, rouges, sans pépins, crus"
+      },
+      "it-IT": {
+        "name": "Sorbatto all'Uva, Uva",
+        "description": "Uva rossa, senza semi, cruda"
+      },
+      "nl-NL": {
+        "name": "Druivensorbatto, druif",
+        "description": "Druiven, rood, pitloos, rauw"
+      },
+      "pl-PL": {
+        "name": "Sorbatto winogronowe, winogrono",
+        "description": "Winogrona czerwone, bezpestkowe, surowe"
+      },
+      "pt-BR": {
+        "name": "Sorbatto de Uva, Uva",
+        "description": "Uvas, vermelhas, sem sementes, cruas"
+      },
+      "ru-RU": {
+        "name": "Виноградный сорбатто, Виноград",
+        "description": "Виноград красный, без косточек, сырой"
+      },
+      "tr-TR": {
+        "name": "Üzüm Sorbatto, Üzüm",
+        "description": "Üzüm, kırmızı, çekirdeksiz, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "855868002044",
+      "description": "Beans, snap, black, raw",
+      "external_id": "2652057",
+      "name": "Black Bean Chili, Black Bean",
+      "kcal": "35.46",
+      "protein": "1.76",
+      "carbs": "6.61",
+      "fat": "0.22",
+      "fiber": "1.3",
+      "sugar": "0",
+      "sodium": "0.148",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "148"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Schwarze Bohnen-Chili, schwarze Bohnen",
+        "description": "Bohnen, Bohnen, schwarz, roh"
+      },
+      "es-ES": {
+        "name": "Chile De Frijoles Negros, Frijoles Negros",
+        "description": "Frijoles, negros, crudos"
+      },
+      "fr-FR": {
+        "name": "Chili aux haricots noirs, haricots noirs",
+        "description": "Haricots mange-tout, noirs, crus"
+      },
+      "it-IT": {
+        "name": "Peperoncino Di Fagioli Neri, Fagioli Neri",
+        "description": "Fagioli, spezzati, neri, crudi"
+      },
+      "nl-NL": {
+        "name": "Zwarte bonen chili, zwarte bonen",
+        "description": "Bonen, snap, zwart, rauw"
+      },
+      "pl-PL": {
+        "name": "Chili z czarnej fasoli, czarna fasola",
+        "description": "Fasola snapczasta, czarna, surowa"
+      },
+      "pt-BR": {
+        "name": "Chili de feijão preto",
+        "description": "Feijão, snap, preto, cru"
+      },
+      "ru-RU": {
+        "name": "Чили из черной фасоли, черная фасоль",
+        "description": "Фасоль обжаренная, черная, сырая"
+      },
+      "tr-TR": {
+        "name": "Siyah Fasulye Biber, Siyah Fasulye",
+        "description": "Fasulye, snap, siyah, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "859033603869",
+      "description": "Fish, tilapia, farm raised, raw",
+      "external_id": "1889459",
+      "name": "Silver Fish",
+      "kcal": "85.48",
+      "protein": "18.4",
+      "carbs": "0",
+      "fat": "1.32",
+      "fiber": "0",
+      "sugar": "0",
+      "sodium": "0.07",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "70"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Silberner Fisch",
+        "description": "Fisch, Tilapia, vom Bauernhof gezüchtet, roh"
+      },
+      "es-ES": {
+        "name": "Pez plateado",
+        "description": "Pescado, tilapia, criado en granja, crudo"
+      },
+      "fr-FR": {
+        "name": "Poisson d'argent",
+        "description": "Poisson, tilapia, élevé à la ferme, cru"
+      },
+      "it-IT": {
+        "name": "Pesce d'argento",
+        "description": "Pesce, tilapia, allevato in fattoria, crudo"
+      },
+      "nl-NL": {
+        "name": "Zilveren vis",
+        "description": "Vis, tilapia, gekweekt, rauw"
+      },
+      "pl-PL": {
+        "name": "Srebrna Rybka",
+        "description": "Ryba, tilapia, hodowlana, surowa"
+      },
+      "pt-BR": {
+        "name": "Peixe Prateado",
+        "description": "Peixe, tilápia, criado em fazenda, cru"
+      },
+      "ru-RU": {
+        "name": "Тилапия",
+        "description": "Рыба, тилапия, выращенная на ферме, сырая"
+      },
+      "tr-TR": {
+        "name": "Gümüş Balık",
+        "description": "Balık, tilapia, çiftlikte yetiştirilen, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "859165002332",
+      "description": "Sausage, turkey, breakfast links, mild, raw",
+      "external_id": "2069211",
+      "name": "Chicken Sausage",
+      "kcal": "160.53",
+      "protein": "18.3",
+      "carbs": "2.82",
+      "fat": "8.45",
+      "fiber": "0",
+      "sugar": "0",
+      "sodium": "0.789",
+      "magnesium": "0",
+      "vitamin_c": "25.4",
+      "vitamin_d": "0",
+      "sodium_mg": "789"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Hühnerwurst",
+        "description": "Wurst, Truthahn, Frühstückslinks, mild, roh"
+      },
+      "es-ES": {
+        "name": "Salchicha De Pollo",
+        "description": "Salchicha, pavo, desayuno, suave, cruda"
+      },
+      "fr-FR": {
+        "name": "Saucisse de poulet",
+        "description": "Saucisse, dinde, petits déjeuners, doux, cru"
+      },
+      "it-IT": {
+        "name": "Salsiccia Di Pollo",
+        "description": "Salsiccia, tacchino, colazione, dolce, crudo"
+      },
+      "nl-NL": {
+        "name": "Kippenworst",
+        "description": "Worst, kalkoen, ontbijtlinks, mild, rauw"
+      },
+      "pl-PL": {
+        "name": "Kiełbasa Z Kurczaka",
+        "description": "Kiełbasa, indyk, linki śniadaniowe, łagodne, surowe"
+      },
+      "pt-BR": {
+        "name": "Salsicha de Frango",
+        "description": "Salsicha, peru, café da manhã, leve, cru"
+      },
+      "ru-RU": {
+        "name": "Куриная Колбаса",
+        "description": "Колбаса, индейка, звенья для завтрака, неострые, сырые"
+      },
+      "tr-TR": {
+        "name": "Tavuk Sosis",
+        "description": "Sosis, hindi, kahvaltı bağlantıları, hafif, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "860150001407",
+      "description": "Plantains, ripe, raw",
+      "external_id": "2474515",
+      "name": "Plantain Tortillas",
+      "kcal": "124.4",
+      "protein": "0",
+      "carbs": "31.1",
+      "fat": "0",
+      "fiber": "2.2",
+      "sugar": "0",
+      "sodium": "0.733",
+      "magnesium": "33",
+      "vitamin_c": "11.1",
+      "vitamin_d": "0",
+      "sodium_mg": "733"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Bananen-Tortillas",
+        "description": "Kochbananen, reif, roh"
+      },
+      "es-ES": {
+        "name": "Tortillas de Plátano",
+        "description": "Plátanos, maduros, crudos"
+      },
+      "fr-FR": {
+        "name": "Tortillas à la plantain",
+        "description": "Plantains, mûrs, crus"
+      },
+      "it-IT": {
+        "name": "Tortilla di platano",
+        "description": "Platani, maturi, crudi"
+      },
+      "nl-NL": {
+        "name": "Bakbanaantortilla's",
+        "description": "Bakbananen, rijp, rauw"
+      },
+      "pl-PL": {
+        "name": "Tortille z plantanów",
+        "description": "Plantany, dojrzałe, surowe"
+      },
+      "pt-BR": {
+        "name": "Tortilhas de banana-da-terra",
+        "description": "Banana-da-terra, madura, crua"
+      },
+      "ru-RU": {
+        "name": "Лепешки из платана",
+        "description": "Плантаны, спелые, сырые"
+      },
+      "tr-TR": {
+        "name": "Muz ekmeği",
+        "description": "Plantain, olgun, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "861420000151",
+      "description": "Flour, spelt, whole grain, pumpkin",
+      "external_id": "1897135",
+      "name": "Pumpkin Flour, Organic Pumpkin Flour",
+      "kcal": "374.93",
+      "protein": "14.3",
+      "carbs": "71.4",
+      "fat": "3.57",
+      "fiber": "14.3",
+      "sugar": "0",
+      "sodium": "0.025",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "25"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Kürbismehl, Bio-Kürbismehl",
+        "description": "Mehl, Dinkel, Vollkorn, Kürbis"
+      },
+      "es-ES": {
+        "name": "Harina de Calabaza, Harina de Calabaza Orgánica",
+        "description": "Harina, espelta, integral, calabaza"
+      },
+      "fr-FR": {
+        "name": "Farine de citrouille, farine de citrouille biologique",
+        "description": "Farine, épeautre, céréales complètes, potiron"
+      },
+      "it-IT": {
+        "name": "Farina Di Zucca, Farina Di Zucca Biologica",
+        "description": "Farina, farro, integrale, zucca"
+      },
+      "nl-NL": {
+        "name": "Pompoenmeel, Biologisch Pompoenmeel",
+        "description": "Meel, spelt, volkoren, pompoen"
+      },
+      "pl-PL": {
+        "name": "Mąka Dyniowa, Ekologiczna Mąka Dyniowa",
+        "description": "Mąka orkiszowa, pełnoziarnista, dynia"
+      },
+      "pt-BR": {
+        "name": "Farinha de Abóbora, Farinha de Abóbora Orgânica",
+        "description": "Farinha, espelta, grão integral, abóbora"
+      },
+      "ru-RU": {
+        "name": "Органическая тыквенная мука",
+        "description": "Мука полбяная, цельнозерновая, тыквенная"
+      },
+      "tr-TR": {
+        "name": "Kabak Unu, Organik Kabak Unu",
+        "description": "Un, kavuzlu buğday, tam tahıl, kabak"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "885616003955",
+      "description": "Peppers, bell, yellow, raw",
+      "external_id": "1759691",
+      "name": "Pepperoncini Peppers, Pepperoncini Peppers",
+      "kcal": "29.36",
+      "protein": "0.67",
+      "carbs": "6.67",
+      "fat": "0",
+      "fiber": "3.3",
+      "sugar": "0",
+      "sodium": "1.67",
+      "magnesium": "0",
+      "vitamin_c": "12",
+      "vitamin_d": "0",
+      "sodium_mg": "1670"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Pepperoncini-Paprika, Pepperoncini-Paprika",
+        "description": "Paprika, Paprika, gelb, roh"
+      },
+      "es-ES": {
+        "name": "Pimientos pepperoncini, Pimientos pepperoncini",
+        "description": "Pimientos morrones, amarillos, crudos"
+      },
+      "fr-FR": {
+        "name": "Piments Pepperoncini, Piments Pepperoncini",
+        "description": "Poivrons, cloches, jaunes, crus"
+      },
+      "it-IT": {
+        "name": "Peperoncini",
+        "description": "Peperoni, campana, gialli, crudi"
+      },
+      "nl-NL": {
+        "name": "Pepperoncini-paprika's, Pepperoncini-paprika's",
+        "description": "Paprika, bel, geel, rauw"
+      },
+      "pl-PL": {
+        "name": "Papryka pepperoncini",
+        "description": "Papryka, dzwonek, żółta, surowa"
+      },
+      "pt-BR": {
+        "name": "Pimentas Pepperoncini, Pimentas Pepperoncini",
+        "description": "Pimentão, sino, amarelo, cru"
+      },
+      "ru-RU": {
+        "name": "Перец пепперончини",
+        "description": "Перец болгарский, желтый, сырой"
+      },
+      "tr-TR": {
+        "name": "Pepperoncini Biberleri, Pepperoncini Biberleri",
+        "description": "Biber, çan, sarı, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "893216001028",
+      "description": "Crustaceans, crab, blue swimming, lump, pasteurized, refrigerated",
+      "external_id": "1915143",
+      "name": "Wild Caught Maine Lobster Meat",
+      "kcal": "85",
+      "protein": "19",
+      "carbs": "0",
+      "fat": "1",
+      "fiber": "0",
+      "sugar": "0",
+      "sodium": "0.296",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "296"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Wild gefangenes Hummerfleisch aus Maine",
+        "description": "Krebstiere, Krabben, Blauschwimmen, Stücke, pasteurisiert, gekühlt"
+      },
+      "es-ES": {
+        "name": "Carne de langosta silvestre de Maine",
+        "description": "Crustáceos, cangrejo, natación azul, en trozos, pasteurizados, refrigerados"
+      },
+      "fr-FR": {
+        "name": "Chair de homard sauvage du Maine",
+        "description": "Crustacés, crabe, nage bleue, en morceaux, pasteurisés, réfrigérés"
+      },
+      "it-IT": {
+        "name": "Carne di aragosta del Maine pescata selvatica",
+        "description": "Crostacei, granchio, nuoto blu, grumi, pastorizzati, refrigerati"
+      },
+      "nl-NL": {
+        "name": "Wild gevangen Maine-kreeftvlees",
+        "description": "Schaaldieren, krab, blauwzwemmen, brokjes, gepasteuriseerd, gekoeld"
+      },
+      "pl-PL": {
+        "name": "Dzikie mięso homara z Maine",
+        "description": "Skorupiaki, krab pływak (blue swimming), kawałki mięsa, pasteryzowane, chłodzone"
+      },
+      "pt-BR": {
+        "name": "Carne de lagosta do Maine capturada na natureza",
+        "description": "Crustáceos, caranguejo, natação azul, caroço, pasteurizado, refrigerado"
+      },
+      "ru-RU": {
+        "name": "Мясо лобстера, пойманного в дикой природе штата Мэн",
+        "description": "Ракообразные, крабовые, синие плавающие, кусковые, пастеризованные, охлажденные"
+      },
+      "tr-TR": {
+        "name": "Vahşi Yakalanan Maine Istakoz Eti",
+        "description": "Kabuklular, yengeç, mavi yüzme, parça, pastörize, soğutulmuş"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "893648001238",
+      "description": "Garlic, raw",
+      "external_id": "2671029",
+      "name": "Garlic Paste, Garlic",
+      "kcal": "142.96",
+      "protein": "7.14",
+      "carbs": "28.6",
+      "fat": "0",
+      "fiber": "0",
+      "sugar": "0",
+      "sodium": "0.714",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "714"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Knoblauchpaste, Knoblauch",
+        "description": "Knoblauch, roh"
+      },
+      "es-ES": {
+        "name": "Pasta De Ajo, Ajo",
+        "description": "Ajo, crudo"
+      },
+      "fr-FR": {
+        "name": "Pâte d'ail, Ail",
+        "description": "Ail, cru"
+      },
+      "it-IT": {
+        "name": "Pasta d'aglio, aglio",
+        "description": "Aglio, crudo"
+      },
+      "nl-NL": {
+        "name": "Knoflookpasta, Knoflook",
+        "description": "Knoflook, rauw"
+      },
+      "pl-PL": {
+        "name": "Pasta Czosnkowa, Czosnek",
+        "description": "Czosnek, surowy"
+      },
+      "pt-BR": {
+        "name": "Pasta de alho, alho",
+        "description": "Alho cru"
+      },
+      "ru-RU": {
+        "name": "Чесночная паста, Чеснок",
+        "description": "Чеснок, сырой"
+      },
+      "tr-TR": {
+        "name": "Sarımsak Ezmesi, Sarımsak",
+        "description": "Sarımsak, çiğ"
+      }
+    }
+  },
+  {
+    "row": {
+      "barcode": "8824808830650",
+      "description": "Soy milk, unsweetened, plain, shelf stable",
+      "external_id": "2640901",
+      "name": "Natural Soy Bean Milk",
+      "kcal": "56.28",
+      "protein": "3.16",
+      "carbs": "2.63",
+      "fat": "3.68",
+      "fiber": "0",
+      "sugar": "0",
+      "sodium": "0.074",
+      "magnesium": "0",
+      "vitamin_c": "0",
+      "vitamin_d": "0",
+      "sodium_mg": "74"
+    },
+    "copies": {
+      "de-DE": {
+        "name": "Natürliche Sojabohnenmilch",
+        "description": "Sojamilch, ungesüßt, naturbelassen, haltbar"
+      },
+      "es-ES": {
+        "name": "Leche de soja natural",
+        "description": "Leche de soja, sin azúcar, natural, estable en almacenamiento"
+      },
+      "fr-FR": {
+        "name": "Lait de soja naturel",
+        "description": "Lait de soja, non sucré, nature, de longue conservation"
+      },
+      "it-IT": {
+        "name": "Latte di soia naturale",
+        "description": "Latte di soia, non zuccherato, semplice, stabile alla conservazione"
+      },
+      "nl-NL": {
+        "name": "Natuurlijke sojabonenmelk",
+        "description": "Sojamelk, ongezoet, naturel, houdbaar"
+      },
+      "pl-PL": {
+        "name": "Naturalne mleko sojowe",
+        "description": "Mleko sojowe, niesłodzone, gładkie, trwałe"
+      },
+      "pt-BR": {
+        "name": "Leite de Soja Natural",
+        "description": "Leite de soja, sem açúcar, simples, estável em armazenamento"
+      },
+      "ru-RU": {
+        "name": "Натуральное соевое молоко",
+        "description": "Молоко соевое, несладкое, простое, длительного хранения."
+      },
+      "tr-TR": {
+        "name": "Doğal Soya Fasulyesi Sütü",
+        "description": "Soya sütü, şekersiz, sade, rafa dayanıklı"
+      }
+    }
+  }
+]

@@ -20,6 +20,7 @@ import {
   type FoodDisplayQuality,
 } from '@/utils/foodDisplayQuality';
 import { isPlausibleGramsPerMl } from '@/utils/foodVolume';
+import { hasCatalogueOnlyExternalId } from '@/utils/foundationFoodSeed';
 import { getMusclogQualityScores, type MusclogProduct } from '@/utils/musclogProduct';
 import { getProductName } from '@/utils/openFoodFactsMapper';
 
@@ -560,7 +561,7 @@ export class FoodService {
         .query(Q.where('deleted_at', Q.eq(null)), Q.where('external_id', externalId))
         .fetch();
 
-      return foods.length > 0 ? foods[0] : null;
+      return foods.find((food) => !hasCatalogueOnlyExternalId(food)) ?? null;
     } catch (error) {
       return null;
     }
