@@ -5,12 +5,6 @@ import { randomUUID } from 'expo-crypto';
 import { openDatabaseSync, type SQLiteDatabase } from 'expo-sqlite';
 
 import { ENCRYPTION_KEY } from '@/constants/database';
-import {
-  CALORIES_FOR_CARBS,
-  CALORIES_FOR_FAT,
-  CALORIES_FOR_FIBER,
-  CALORIES_FOR_PROTEIN,
-} from '@/constants/nutrition';
 import { commitPrepared } from '@/database/commitPrepared';
 import { database } from '@/database/database-instance';
 import { encryptNutritionLogSnapshot, encryptUserMetricFields } from '@/database/encryptionHelpers';
@@ -39,7 +33,6 @@ import i18n from '@/lang/lang';
 import { asBirthday } from '@/utils/ageGate';
 import { isProduction } from '@/utils/app';
 import { legacyConsumedDateTime, localDayStartFromUtcMs } from '@/utils/calendarDate';
-import { digestibleCarbs } from '@/utils/carbsConvention';
 import { decryptDatabaseValue } from '@/utils/encryption';
 import { handleError } from '@/utils/handleError';
 import { getCurrentTimezone } from '@/utils/timezone';
@@ -96,6 +89,24 @@ export interface MigrationResult {
   };
 }
 
+type EatenMacros = {
+  calories: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+  fiber: number;
+};
+
+const UNWEIGHED_GRAMS = 100;
+
+const macrosPer100g = (eaten: EatenMacros, grams: number): EatenMacros => ({
+  calories: (eaten.calories * 100) / grams,
+  protein: (eaten.protein * 100) / grams,
+  carbs: (eaten.carbs * 100) / grams,
+  fat: (eaten.fat * 100) / grams,
+  fiber: (eaten.fiber * 100) / grams,
+});
+
 const getOldEncryptionKey = async (): Promise<string | null> => {
   try {
     return await AsyncStorage.getItem(ENCRYPTION_KEY);
@@ -118,6 +129,7 @@ export class MigrationService {
   private workoutIdToTemplateId: Map<number, string> = new Map();
   private workoutEventIdToLogId: Map<number, string> = new Map();
   private unmatchedLogFoodIds: Map<string, string> = new Map();
+  private unweighedFoodIds: Set<string> = new Set();
   private foodIdMap: Map<number, string> = new Map();
 
   constructor(source?: MigrationSource) {
@@ -600,63 +612,66 @@ export class MigrationService {
     return migratedCount;
   }
 
-  private async findFoodByNutritionalProfile(
-    calories: number,
-    protein: number,
-    carbs: number,
-    fat: number
-  ): Promise<string | null> {
-    try {
-      if (calories <= 0) {
-        return null;
-      }
+  private async findFoodByName(name: string): Promise<string | undefined> {
+    if (!name) {
+      return undefined;
+    }
 
-      const allFoods = await database
+    try {
+      const [food] = await database
         .get<Food>('foods')
-        .query(Q.where('deleted_at', Q.eq(null)))
+        .query(Q.where('name', name), Q.where('deleted_at', Q.eq(null)))
         .fetch();
 
-      const logCalFromProtein = protein * CALORIES_FOR_PROTEIN;
-      const logCalFromCarbs = digestibleCarbs(carbs, 0) * CALORIES_FOR_CARBS;
-      const logCalFromFat = fat * CALORIES_FOR_FAT;
-      const logPctProtein = calories > 0 ? logCalFromProtein / calories : 0;
-      const logPctCarbs = calories > 0 ? logCalFromCarbs / calories : 0;
-      const logPctFat = calories > 0 ? logCalFromFat / calories : 0;
-
-      let bestMatch: Food | null = null;
-      let bestScore = Infinity;
-
-      for (const food of allFoods) {
-        if (food.calories <= 0) {
-          continue;
-        }
-
-        const foodCalFromProtein = food.protein * CALORIES_FOR_PROTEIN;
-        const foodCalFromCarbs =
-          digestibleCarbs(food.carbs, food.fiber) * CALORIES_FOR_CARBS +
-          food.fiber * CALORIES_FOR_FIBER;
-        const foodCalFromFat = food.fat * CALORIES_FOR_FAT;
-        const foodPctProtein = foodCalFromProtein / food.calories;
-        const foodPctCarbs = foodCalFromCarbs / food.calories;
-        const foodPctFat = foodCalFromFat / food.calories;
-
-        const score =
-          Math.abs(foodPctProtein - logPctProtein) +
-          Math.abs(foodPctCarbs - logPctCarbs) +
-          Math.abs(foodPctFat - logPctFat);
-
-        if (score < bestScore) {
-          bestScore = score;
-          bestMatch = food;
-        }
-      }
-
-      return bestMatch?.id || null;
+      return food?.id;
     } catch (error) {
-      console.error('Error finding food by nutritional profile:', error);
-      handleError(error, 'MigrationService.findFoodByNutritionalProfile');
-      return null;
+      handleError(error, 'MigrationService.findFoodByName', { showSnackbar: false });
+
+      return undefined;
     }
+  }
+
+  private async createFoodForEntry(
+    name: string,
+    eaten: EatenMacros,
+    grams: number,
+    createdAt: number
+  ): Promise<string> {
+    const nameKey = name.toLowerCase();
+    const cachedFoodId = this.unmatchedLogFoodIds.get(nameKey);
+    if (cachedFoodId) {
+      return cachedFoodId;
+    }
+
+    const per100g = macrosPer100g(eaten, grams || UNWEIGHED_GRAMS);
+    const food = await database.write(async () =>
+      database.get<Food>('foods').create((record) => {
+        record.isAiGenerated = false;
+        record.name = name || i18n.t('food.unknownFood');
+        record.brand = undefined;
+        record.barcode = undefined;
+        record.calories = per100g.calories;
+        record.protein = per100g.protein;
+        record.carbs = per100g.carbs;
+        record.fat = per100g.fat;
+        record.fiber = per100g.fiber;
+        record.isFavorite = false;
+        record.source = 'user';
+        record.imageUrl = undefined;
+        record.createdAt = createdAt;
+        record.updatedAt = createdAt;
+      })
+    );
+
+    if (grams === 0) {
+      this.unweighedFoodIds.add(food.id);
+    }
+
+    if (nameKey) {
+      this.unmatchedLogFoodIds.set(nameKey, food.id);
+    }
+
+    return food.id;
   }
 
   private async migrateNutritionLogs(
@@ -701,7 +716,7 @@ export class MigrationService {
         const grams = await this.readProtectedValue(oldLog.grams);
         const mealType = await this.readProtectedValue(oldLog.mealType);
 
-        const micros: Record<string, number> = {};
+        const microTotals: Record<string, number> = {};
 
         const microFields = [
           { field: 'alcohol', value: alcohol },
@@ -715,150 +730,61 @@ export class MigrationService {
 
         for (const { field, value } of microFields) {
           if (value !== null && value !== undefined && value !== '') {
-            micros[field] = parseFloat(value) || 0;
+            microTotals[field] = parseFloat(value) || 0;
           }
         }
 
-        let newFoodId = '';
+        const eaten: EatenMacros = {
+          calories: parseFloat(calories) || 0,
+          protein: parseFloat(protein) || 0,
+          carbs: parseFloat(carbohydrate) || 0,
+          fat: parseFloat(fat) || 0,
+          fiber: parseFloat(fiber) || 0,
+        };
+        const loggedGrams = Math.max(0, parseFloat(grams) || 0);
+        const foodName = name.trim();
+        const createdAt = this.convertTimestamp(oldLog.createdAt);
 
-        if (name) {
+        const newFoodId =
+          (await this.findFoodByName(foodName)) ??
+          (await this.createFoodForEntry(foodName, eaten, loggedGrams, createdAt));
+
+        let gramsConsumed = loggedGrams;
+
+        if (gramsConsumed === 0 && eaten.calories > 0 && !this.unweighedFoodIds.has(newFoodId)) {
           try {
-            const matchingFoods = await database
-              .get<Food>('foods')
-              .query(Q.where('name', name.trim()), Q.where('deleted_at', Q.eq(null)))
-              .fetch();
-
-            if (matchingFoods.length > 0) {
-              newFoodId = matchingFoods[0].id;
-            } else {
-              const caloriesNum = parseFloat(calories) || 0;
-              const proteinNum = parseFloat(protein) || 0;
-              const carbsNum = parseFloat(carbohydrate) || 0;
-              const fatNum = parseFloat(fat) || 0;
-
-              newFoodId =
-                (await this.findFoodByNutritionalProfile(
-                  caloriesNum,
-                  proteinNum,
-                  carbsNum,
-                  fatNum
-                )) || '';
+            const food = await database.get<Food>('foods').find(newFoodId);
+            if (food?.calories > 0) {
+              gramsConsumed = (eaten.calories * 100) / food.calories;
             }
-          } catch (error) {
-            const caloriesNum = parseFloat(calories) || 0;
-            const proteinNum = parseFloat(protein) || 0;
-            const carbsNum = parseFloat(carbohydrate) || 0;
-            const fatNum = parseFloat(fat) || 0;
-
-            newFoodId =
-              (await this.findFoodByNutritionalProfile(
-                caloriesNum,
-                proteinNum,
-                carbsNum,
-                fatNum
-              )) || '';
-          }
-        } else {
-          const caloriesNum = parseFloat(calories) || 0;
-          const proteinNum = parseFloat(protein) || 0;
-          const carbsNum = parseFloat(carbohydrate) || 0;
-          const fatNum = parseFloat(fat) || 0;
-
-          newFoodId =
-            (await this.findFoodByNutritionalProfile(caloriesNum, proteinNum, carbsNum, fatNum)) ||
-            '';
+          } catch {}
         }
 
-        if (!newFoodId && name?.trim()) {
-          const fallbackName = name.trim();
-          const cachedFoodId = this.unmatchedLogFoodIds.get(fallbackName.toLowerCase());
-          if (cachedFoodId) {
-            newFoodId = cachedFoodId;
-          } else {
-            const createdFood = await database.write(async () =>
-              database.get<Food>('foods').create((newFoodRecord) => {
-                newFoodRecord.isAiGenerated = false;
-                newFoodRecord.name = fallbackName;
-                newFoodRecord.brand = undefined;
-                newFoodRecord.barcode = undefined;
-                newFoodRecord.calories = parseFloat(calories) || 0;
-                newFoodRecord.protein = parseFloat(protein) || 0;
-                newFoodRecord.carbs = parseFloat(carbohydrate) || 0;
-                newFoodRecord.fat = parseFloat(fat) || 0;
-                newFoodRecord.fiber = parseFloat(fiber) || 0;
-                newFoodRecord.isFavorite = false;
-                newFoodRecord.source = 'user';
-                newFoodRecord.imageUrl = undefined;
-                const foodCreatedAt = this.convertTimestamp(oldLog.createdAt);
-                newFoodRecord.createdAt = foodCreatedAt;
-                newFoodRecord.updatedAt = foodCreatedAt;
-              })
-            );
-            newFoodId = createdFood.id;
-            this.unmatchedLogFoodIds.set(fallbackName.toLowerCase(), newFoodId);
-          }
-        }
-
-        if (!newFoodId) {
-          processedRows++;
-          reportProgress?.(processedRows, total);
-          continue;
-        }
-
-        let gramsConsumed = parseFloat(grams) || 0;
-
-        if (gramsConsumed === 0 && newFoodId) {
-          const loggedCalories = parseFloat(calories) || 0;
-          if (loggedCalories > 0) {
-            try {
-              const food = await database.get<Food>('foods').find(newFoodId);
-              if (food?.calories > 0) {
-                gramsConsumed = (loggedCalories * 100) / food.calories;
-              }
-            } catch {}
-          }
-        }
-
-        const useUnknownGramsConvention = gramsConsumed === 0;
-        const effectiveGrams = useUnknownGramsConvention ? 100 : gramsConsumed;
-
-        const caloriesPer100g =
-          effectiveGrams > 0 ? ((parseFloat(calories) || 0) * 100) / effectiveGrams : 0;
-        const proteinPer100g =
-          effectiveGrams > 0 ? ((parseFloat(protein) || 0) * 100) / effectiveGrams : 0;
-        const carbsPer100g =
-          effectiveGrams > 0 ? ((parseFloat(carbohydrate) || 0) * 100) / effectiveGrams : 0;
-        const fatPer100g = effectiveGrams > 0 ? ((parseFloat(fat) || 0) * 100) / effectiveGrams : 0;
-        const fiberPer100g =
-          effectiveGrams > 0 ? ((parseFloat(fiber) || 0) * 100) / effectiveGrams : 0;
+        const amount = gramsConsumed || UNWEIGHED_GRAMS;
+        const per100g = macrosPer100g(eaten, amount);
+        const microsPer100g = Object.fromEntries(
+          Object.entries(microTotals).map(([field, total]) => [field, (total * 100) / amount])
+        );
 
         const encrypted = await encryptNutritionLogSnapshot({
-          loggedFoodName: name || undefined,
-          loggedCalories: caloriesPer100g,
-          loggedProtein: proteinPer100g,
-          loggedCarbs: carbsPer100g,
-          loggedFat: fatPer100g,
-          loggedFiber: fiberPer100g,
-          loggedMicros: Object.keys(micros).length > 0 ? micros : undefined,
+          loggedFoodName: foodName || undefined,
+          loggedCalories: per100g.calories,
+          loggedProtein: per100g.protein,
+          loggedCarbs: per100g.carbs,
+          loggedFat: per100g.fat,
+          loggedFiber: per100g.fiber,
+          loggedMicros: Object.keys(microsPer100g).length > 0 ? microsPer100g : undefined,
         });
-
-        let amountToStore = 1;
-        if (gramsConsumed > 0) {
-          amountToStore = gramsConsumed;
-        } else if (useUnknownGramsConvention) {
-          amountToStore = 100;
-        }
 
         await database.write(async () => {
           await database.get<NutritionLog>('nutrition_logs').create((newLog) => {
-            const createdAt = this.convertTimestamp(oldLog.createdAt);
             const rawDate = new Date(this.convertTimestamp(oldLog.date));
             const consumed = legacyConsumedDateTime(rawDate, new Date(createdAt));
             newLog.foodId = newFoodId;
             newLog.date = consumed.timestamp;
             newLog.timezone = consumed.timezone;
             newLog.type = this.mapMealType(mealType, createdAt);
-            newLog.amount = amountToStore;
+            newLog.amount = amount;
             newLog.portionId = undefined;
             newLog.loggedFoodNameRaw = encrypted.loggedFoodName;
             newLog.loggedCaloriesRaw = encrypted.loggedCalories;
@@ -1926,6 +1852,7 @@ export class MigrationService {
       this.workoutIdToTemplateId.clear();
       this.workoutEventIdToLogId.clear();
       this.unmatchedLogFoodIds.clear();
+      this.unweighedFoodIds.clear();
       this.foodIdMap.clear();
 
       const report = (step: MigrationStepKey) => this.createProgressReporter(step, onProgress);

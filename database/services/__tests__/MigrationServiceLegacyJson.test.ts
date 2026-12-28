@@ -1,17 +1,10 @@
-import { DatabaseSync } from 'node:sqlite';
-
-import type { SQLiteDatabase } from 'expo-sqlite';
-
 import { MigrationService } from '@/database/services/MigrationService';
 import { loadWorkoutEnergyProfile } from '@/database/services/workoutEnergyProfile';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import { decryptDatabaseValue } from '@/utils/encryption';
-import {
-  legacyCreateTableSql,
-  legacyInsertSql,
-  type LegacyV1Dump,
-  planLegacyV1Tables,
-} from '@/utils/legacyV1Backup';
+import type { LegacyV1Dump } from '@/utils/legacyV1Backup';
+
+import { loadLegacyDump } from './loadLegacyDump';
 
 const mockCreated: { table: string; record: Record<string, unknown> }[] = [];
 const mockUpdated: Record<string, Record<string, unknown>> = {};
@@ -70,22 +63,6 @@ jest.mock('@/database/database-instance', () => ({
     write: async <T>(work: () => Promise<T>) => work(),
   },
 }));
-
-function loadLegacyDump(dump: LegacyV1Dump): SQLiteDatabase {
-  const sqlite = new DatabaseSync(':memory:');
-  for (const plan of planLegacyV1Tables(dump)) {
-    sqlite.exec(legacyCreateTableSql(plan));
-    const insert = sqlite.prepare(legacyInsertSql(plan));
-    for (const row of plan.rows) {
-      insert.run(...row);
-    }
-  }
-
-  return {
-    getAllAsync: async (sql: string, params: (string | number | null)[] = []) =>
-      sqlite.prepare(sql).all(...params),
-  } as unknown as SQLiteDatabase;
-}
 
 // A 1.x native export: `UserMetrics` values were decrypted and parseFloat'ed before
 // writing, so they are plain numbers (an unset one became NaN, i.e. null).
