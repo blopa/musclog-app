@@ -9,6 +9,7 @@ import {
   DIET_BALANCE_OPPORTUNITY_KEYS,
   getBandToneColor,
 } from '@/components/progress/dietBalanceCopy';
+import { ProgressBar } from '@/components/theme/ProgressBar';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
@@ -21,23 +22,6 @@ import type {
 } from '@/utils/dietQuality/types';
 import { nutritionRules } from '@/utils/rules/nutrition';
 import { isPlated } from '@/utils/skin';
-
-export function usePlatedOutline() {
-  const { skin } = useTheme();
-
-  if (!isPlated(skin)) {
-    return undefined;
-  }
-
-  const borderColor = skin.tones.dark.outline;
-
-  return {
-    color: borderColor,
-    thin: { borderWidth: 1, borderColor },
-    regular: { borderWidth: skin.outline.regular, borderColor },
-    divider: { borderTopWidth: skin.outline.regular, borderTopColor: borderColor },
-  };
-}
 
 export function useMinDayEnergyLabel(): string {
   const { formatEnergy, unitLabel } = useEnergyUnit();
@@ -57,10 +41,10 @@ export function DietBalanceBar({
   fillColor?: string;
 }) {
   const theme = useTheme();
-  const outline = usePlatedOutline();
+  const plated = isPlated(theme.skin);
 
   if (!known) {
-    return (
+    return plated ? null : (
       <View
         className={height === 'md' ? 'h-2 w-full rounded-full' : 'h-1.5 w-full rounded-full'}
         style={{
@@ -75,15 +59,16 @@ export function DietBalanceBar({
 
   const clampedPercent = Math.min(100, Math.max(0, fillPercent));
 
+  if (plated) {
+    return <ProgressBar percent={clampedPercent} size={height} fillColor={fillColor} />;
+  }
+
   return (
     <View
       className={
         height === 'md'
           ? 'h-2 w-full overflow-hidden rounded-full bg-bg-tint'
           : 'h-1.5 w-full overflow-hidden rounded-full bg-bg-tint'
-      }
-      style={
-        outline ? { ...outline.thin, backgroundColor: theme.colors.background.primary } : undefined
       }
     >
       <View
@@ -179,7 +164,6 @@ export function DietScorePills({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const outline = usePlatedOutline();
   const { formatInteger } = useFormatAppNumber();
   const bandColor = getBandToneColor(summary.band, theme);
   const pillClass = roomy
@@ -188,16 +172,13 @@ export function DietScorePills({
 
   return (
     <View className="flex-row flex-wrap items-center gap-1.5">
-      <View
-        className={pillClass}
-        style={{ borderWidth: 1, borderColor: outline?.color ?? bandColor }}
-      >
+      <View className={pillClass} style={{ borderWidth: 1, borderColor: bandColor }}>
         <Text className="text-xs font-semibold" style={{ color: bandColor }}>
           {t(DIET_BALANCE_BAND_KEYS[summary.band])}
         </Text>
       </View>
 
-      <View className={pillClass} style={outline?.thin}>
+      <View className={pillClass}>
         <Text className="text-xs font-medium text-text-secondary">
           {t(DIET_BALANCE_COVERAGE_KEYS[summary.coverageBadge], {
             judged: formatInteger(Math.round(summary.judgedPoints)),
@@ -227,14 +208,13 @@ export function DietOpportunityCallout({
   componentId: DietQualityComponentId | null;
 }) {
   const { t } = useTranslation();
-  const outline = usePlatedOutline();
 
   if (componentId === null) {
     return null;
   }
 
   return (
-    <View className="gap-0.5 rounded-control bg-bg-tint p-3" style={outline?.regular}>
+    <View className="gap-0.5 rounded-control bg-bg-tint p-3">
       <Text className="text-xs font-semibold text-text-primary">
         {t('dietBalance.opportunityPrefix')}
       </Text>
@@ -245,73 +225,62 @@ export function DietOpportunityCallout({
   );
 }
 
-export function DietInsufficientDaysCopy({
-  summary,
-  children,
-}: {
-  summary: DietQualityScoreSummary;
-  children?: ReactNode;
-}) {
+export function useDietShortfallCopy(summary: DietQualityScoreSummary) {
   const { t } = useTranslation();
   const { formatInteger } = useFormatAppNumber();
   const minEnergy = useMinDayEnergyLabel();
 
-  return (
-    <>
-      <Text className="text-base font-semibold text-text-primary">
-        {t('dietBalance.insufficientDays.title')}
-      </Text>
+  if (summary.status === 'insufficient_days') {
+    const required = formatInteger(summary.minEligibleDays);
 
-      {children}
+    return {
+      title: t('dietBalance.insufficientDays.title'),
+      progress: t('dietBalance.insufficientDays.progress', {
+        current: formatInteger(summary.eligibleDayCount),
+        required,
+        minEnergy,
+      }),
+      body: t('dietBalance.insufficientDays.body', { required, minEnergy }),
+    };
+  }
 
-      <Text className="text-xs font-medium text-text-secondary">
-        {t('dietBalance.insufficientDays.progress', {
-          current: formatInteger(summary.eligibleDayCount),
-          required: formatInteger(summary.minEligibleDays),
-          minEnergy,
-        })}
-      </Text>
-
-      <Text className="text-xs leading-relaxed text-text-secondary">
-        {t('dietBalance.insufficientDays.body', {
-          required: formatInteger(summary.minEligibleDays),
-          minEnergy,
-        })}
-      </Text>
-    </>
-  );
+  return {
+    title: t('dietBalance.insufficientCoverage.title'),
+    progress: t('dietBalance.insufficientCoverage.progress', {
+      judged: formatInteger(Math.round(summary.judgedPoints)),
+      required: formatInteger(nutritionRules.dietQuality.minJudgedPoints),
+    }),
+    body: t('dietBalance.insufficientCoverage.body'),
+  };
 }
 
-export function DietInsufficientCoverageCopy({
+export function DietShortfallCopy({
   summary,
   children,
 }: {
   summary: DietQualityScoreSummary;
   children?: ReactNode;
 }) {
-  const { t } = useTranslation();
-  const { formatInteger } = useFormatAppNumber();
+  const { title, progress, body } = useDietShortfallCopy(summary);
 
   return (
     <>
-      <Text className="text-base font-semibold text-text-primary">
-        {t('dietBalance.insufficientCoverage.title')}
-      </Text>
+      <Text className="text-base font-semibold text-text-primary">{title}</Text>
 
       {children}
 
-      <Text className="text-xs font-medium text-text-secondary">
-        {t('dietBalance.insufficientCoverage.progress', {
-          judged: formatInteger(Math.round(summary.judgedPoints)),
-          required: formatInteger(nutritionRules.dietQuality.minJudgedPoints),
-        })}
-      </Text>
-
-      <Text className="text-xs leading-relaxed text-text-secondary">
-        {t('dietBalance.insufficientCoverage.body')}
-      </Text>
+      <Text className="text-xs font-medium text-text-secondary">{progress}</Text>
+      <Text className="text-xs leading-relaxed text-text-secondary">{body}</Text>
     </>
   );
+}
+
+export function coveragePercentOf(summary: DietQualityScoreSummary): number {
+  const { minJudgedPoints } = nutritionRules.dietQuality;
+
+  return minJudgedPoints > 0
+    ? Math.min(100, Math.max(0, (summary.judgedPoints / minJudgedPoints) * 100))
+    : 0;
 }
 
 export function DietBalanceMissingFoodsList({
@@ -322,7 +291,6 @@ export function DietBalanceMissingFoodsList({
   topMissingFoods: DietQualityMissingFood[];
 }) {
   const { t } = useTranslation();
-  const outline = usePlatedOutline();
   const topMissing = topMissingFoods.slice(0, 3);
 
   if (missingComponents.length === 0 && topMissing.length === 0) {
@@ -353,7 +321,6 @@ export function DietBalanceMissingFoodsList({
             <View
               key={`${food.foodId ?? food.foodName}:${index}`}
               className="rounded-control bg-bg-tint px-2.5 py-1.5"
-              style={outline?.regular}
             >
               <Text className="text-xs font-medium text-text-primary">{food.foodName}</Text>
               <Text className="text-xs text-text-tertiary">

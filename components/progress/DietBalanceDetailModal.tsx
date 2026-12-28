@@ -1,4 +1,5 @@
 import type { TFunction } from 'i18next';
+import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -12,16 +13,22 @@ import {
   formatTrendText,
 } from '@/components/progress/dietBalanceCopy';
 import {
+  platedDietSummaryRows,
+  PlatedShortfallSticker,
+} from '@/components/progress/DietBalancePlated';
+import {
   DietAiEstimatesNote,
   DietBalanceBar,
   DietBalanceMissingFoodsList,
   DietComponentRow,
-  DietInsufficientCoverageCopy,
-  DietInsufficientDaysCopy,
   DietOpportunityCallout,
   DietScorePills,
   DietScoreReadout,
+  DietShortfallCopy,
+  useDietShortfallCopy,
 } from '@/components/progress/DietBalanceShared';
+import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
+import { PlatedList } from '@/components/skin/PlatedList';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useHidesIntake } from '@/hooks/useHidesIntake';
@@ -32,6 +39,7 @@ import type {
   DietQualityWeeklyComparison,
 } from '@/utils/dietQuality/types';
 import { nutritionRules } from '@/utils/rules/nutrition';
+import { isPlated, listCardTones } from '@/utils/skin';
 
 type DietBalanceDetailModalProps = {
   visible: boolean;
@@ -169,10 +177,80 @@ function MicroDetailRow({ micro }: { micro: DietQualityMicroResult }) {
   );
 }
 
+function DietSection({
+  title,
+  toneIndex,
+  rows,
+  flatClassName = 'gap-4 p-4',
+  flatRowsClassName,
+}: {
+  title: string;
+  toneIndex: number;
+  rows: ReactElement[];
+  flatClassName?: string;
+  flatRowsClassName?: string;
+}) {
+  const { skin } = useTheme();
+
+  if (isPlated(skin)) {
+    return (
+      <PlatedBandCard {...listCardTones(toneIndex)} title={title} ruled>
+        {rows.map((row) => (
+          <View key={row.key} className="gap-1.5 p-3">
+            {row}
+          </View>
+        ))}
+      </PlatedBandCard>
+    );
+  }
+
+  return (
+    <GenericCard variant="flat">
+      <View className={flatClassName}>
+        <Text className="text-base font-semibold text-text-primary">{title}</Text>
+        {flatRowsClassName ? <View className={flatRowsClassName}>{rows}</View> : rows}
+      </View>
+    </GenericCard>
+  );
+}
+
 function SummarySection({ comparison }: { comparison: DietQualityWeeklyComparison }) {
   const { t } = useTranslation();
+  const { skin } = useTheme();
   const { formatInteger } = useFormatAppNumber();
   const { current, trend } = comparison;
+  const shortfall = useDietShortfallCopy(current);
+  const scoredSummaryLine =
+    current.status === 'scored'
+      ? t('dietBalance.detail.scoredSummary', {
+          days: formatInteger(current.eligibleDayCount),
+          judged: formatInteger(Math.round(current.judgedPoints)),
+          total: formatInteger(Math.round(current.totalPossiblePoints)),
+        })
+      : null;
+
+  if (isPlated(skin)) {
+    const rows = platedDietSummaryRows({
+      summary: current,
+      trend,
+      placement: 'screen',
+      caption: scoredSummaryLine ?? '',
+      t,
+    });
+
+    return current.status === 'scored' ? (
+      <PlatedList plateTone={listCardTones(0).plateTone}>{rows}</PlatedList>
+    ) : (
+      <PlatedBandCard
+        {...listCardTones(0)}
+        title={shortfall.title}
+        leading={<PlatedShortfallSticker status={current.status} />}
+        ruled
+      >
+        {rows}
+      </PlatedBandCard>
+    );
+  }
 
   if (current.status === 'scored') {
     return (
@@ -191,13 +269,7 @@ function SummarySection({ comparison }: { comparison: DietQualityWeeklyCompariso
 
           <DietAiEstimatesNote summary={current} />
 
-          <Text className="text-xs text-text-secondary">
-            {t('dietBalance.detail.scoredSummary', {
-              days: formatInteger(current.eligibleDayCount),
-              judged: formatInteger(Math.round(current.judgedPoints)),
-              total: formatInteger(Math.round(current.totalPossiblePoints)),
-            })}
-          </Text>
+          <Text className="text-xs text-text-secondary">{scoredSummaryLine}</Text>
 
           <DietOpportunityCallout componentId={current.topOpportunity} />
         </View>
@@ -209,7 +281,7 @@ function SummarySection({ comparison }: { comparison: DietQualityWeeklyCompariso
     return (
       <GenericCard variant="flat">
         <View className="gap-2 p-4">
-          <DietInsufficientDaysCopy summary={current} />
+          <DietShortfallCopy summary={current} />
         </View>
       </GenericCard>
     );
@@ -218,7 +290,7 @@ function SummarySection({ comparison }: { comparison: DietQualityWeeklyCompariso
   return (
     <GenericCard variant="flat">
       <View className="gap-2.5 p-4">
-        <DietInsufficientCoverageCopy summary={current} />
+        <DietShortfallCopy summary={current} />
 
         <DietBalanceMissingFoodsList
           missingComponents={current.missingComponents}
@@ -265,47 +337,44 @@ export function DietBalanceDetailModal({
       <View className="gap-5 px-4 pb-8 pt-2">
         <SummarySection comparison={comparison} />
 
-        <GenericCard variant="flat">
-          <View className="gap-4 p-4">
-            <Text className="text-base font-semibold text-text-primary">
-              {t('dietBalance.componentsHeading')}
-            </Text>
-            {current.components.map((component) => (
-              <DietComponentRow
-                key={component.id}
-                component={component}
-                compact={false}
-                targetLine={formatComponentTargetLine(
-                  component,
-                  current.micros.length,
-                  t,
-                  fmt,
-                  energy1000
-                )}
-                coverageLine={formatComponentCoverageLine(
-                  component,
-                  current.micros.length,
-                  t,
-                  fmt,
-                  minCoveragePercent
-                )}
-              />
-            ))}
-          </View>
-        </GenericCard>
+        <DietSection
+          title={t('dietBalance.componentsHeading')}
+          toneIndex={1}
+          rows={current.components.map((component) => (
+            <DietComponentRow
+              key={component.id}
+              component={component}
+              compact={false}
+              targetLine={formatComponentTargetLine(
+                component,
+                current.micros.length,
+                t,
+                fmt,
+                energy1000
+              )}
+              coverageLine={formatComponentCoverageLine(
+                component,
+                current.micros.length,
+                t,
+                fmt,
+                minCoveragePercent
+              )}
+            />
+          ))}
+        />
 
         {current.lowMicroCallouts.length > 0 ? (
-          <GenericCard variant="flat">
-            <View className="gap-2 bg-bg-tint p-4">
-              <Text className="text-base font-semibold text-text-primary">
-                {t('dietBalance.detail.lowCalloutsHeading')}
-              </Text>
-              <Text className="text-xs leading-relaxed text-text-secondary">
+          <DietSection
+            title={t('dietBalance.detail.lowCalloutsHeading')}
+            toneIndex={2}
+            flatClassName="gap-2 bg-bg-tint p-4"
+            rows={[
+              <Text key="note" className="text-xs leading-relaxed text-text-secondary">
                 {t('dietBalance.detail.lowCalloutsNote', {
                   percent: formatInteger(lowAlertPercent),
                 })}
-              </Text>
-              <View className="gap-1.5 pt-1">
+              </Text>,
+              <View key="callouts" className="gap-1.5 pt-1">
                 {current.lowMicroCallouts.map((callout) => (
                   <Text key={callout.key} className="text-xs leading-relaxed text-text-primary">
                     {t('dietBalance.detail.lowCalloutRow', {
@@ -325,54 +394,52 @@ export function DietBalanceDetailModal({
                     })}
                   </Text>
                 ))}
-              </View>
-            </View>
-          </GenericCard>
+              </View>,
+            ]}
+          />
         ) : null}
 
-        <GenericCard variant="flat">
-          <View className="gap-3 p-4">
-            <Text className="text-base font-semibold text-text-primary">
-              {t('dietBalance.detail.microsHeading', {
-                tracked: formatInteger(trackedMicrosCount),
-                total: formatInteger(current.micros.length),
-              })}
-            </Text>
+        <DietSection
+          title={t('dietBalance.detail.microsHeading', {
+            tracked: formatInteger(trackedMicrosCount),
+            total: formatInteger(current.micros.length),
+          })}
+          toneIndex={3}
+          flatClassName="gap-3 p-4"
+          flatRowsClassName="gap-2.5"
+          rows={
+            trackedMicrosCount === 0
+              ? [
+                  <Text key="empty" className="text-xs leading-relaxed text-text-secondary">
+                    {t('dietBalance.detail.microsEmpty', {
+                      percent: formatInteger(minCoveragePercent),
+                    })}
+                  </Text>,
+                ]
+              : current.micros.map((micro) => <MicroDetailRow key={micro.key} micro={micro} />)
+          }
+        />
 
-            {trackedMicrosCount === 0 ? (
+        <DietSection
+          title={t('dietBalance.detail.howItWorksTitle')}
+          toneIndex={0}
+          flatClassName="gap-2 p-4"
+          rows={[
+            <View key="about" className="gap-2">
               <Text className="text-xs leading-relaxed text-text-secondary">
-                {t('dietBalance.detail.microsEmpty', {
-                  percent: formatInteger(minCoveragePercent),
-                })}
+                {t('dietBalance.detail.howItWorksBody')}
               </Text>
-            ) : (
-              <View className="gap-2.5">
-                {current.micros.map((micro) => (
-                  <MicroDetailRow key={micro.key} micro={micro} />
-                ))}
-              </View>
-            )}
-          </View>
-        </GenericCard>
-
-        <GenericCard variant="flat">
-          <View className="gap-2 p-4">
-            <Text className="text-base font-semibold text-text-primary">
-              {t('dietBalance.detail.howItWorksTitle')}
-            </Text>
-            <Text className="text-xs leading-relaxed text-text-secondary">
-              {t('dietBalance.detail.howItWorksBody')}
-            </Text>
-            {current.includesAiEstimates ? (
-              <Text className="text-xs leading-relaxed text-text-secondary">
-                {t('dietBalance.aiEstimates.share', {
-                  percent: formatInteger(Math.round(current.aiEstimatedShare * 100)),
-                })}
-              </Text>
-            ) : null}
-            <Text className="text-xs text-text-tertiary">{t('dietBalance.detail.hideHint')}</Text>
-          </View>
-        </GenericCard>
+              {current.includesAiEstimates ? (
+                <Text className="text-xs leading-relaxed text-text-secondary">
+                  {t('dietBalance.aiEstimates.share', {
+                    percent: formatInteger(Math.round(current.aiEstimatedShare * 100)),
+                  })}
+                </Text>
+              ) : null}
+              <Text className="text-xs text-text-tertiary">{t('dietBalance.detail.hideHint')}</Text>
+            </View>,
+          ]}
+        />
 
         <HealthDisclaimer />
       </View>

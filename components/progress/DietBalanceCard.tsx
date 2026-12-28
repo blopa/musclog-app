@@ -6,17 +6,17 @@ import { Text, View } from 'react-native';
 import { GenericCard } from '@/components/cards/GenericCard';
 import { formatTrendText } from '@/components/progress/dietBalanceCopy';
 import { DietBalanceDetailModal } from '@/components/progress/DietBalanceDetailModal';
+import { platedDietSummaryRows } from '@/components/progress/DietBalancePlated';
 import {
+  coveragePercentOf,
   DietAiEstimatesNote,
   DietBalanceBar,
   DietBalanceMissingFoodsList,
   DietComponentRow,
-  DietInsufficientCoverageCopy,
-  DietInsufficientDaysCopy,
   DietOpportunityCallout,
   DietScorePills,
   DietScoreReadout,
-  usePlatedOutline,
+  DietShortfallCopy,
 } from '@/components/progress/DietBalanceShared';
 import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
 import { SkinPressable } from '@/components/skin/SkinBox';
@@ -32,7 +32,6 @@ import type {
   DietQualityTrend,
   DietQualityWeeklyComparison,
 } from '@/utils/dietQuality/types';
-import { nutritionRules } from '@/utils/rules/nutrition';
 import { isPlated } from '@/utils/skin';
 
 function ScoredBody({
@@ -82,14 +81,13 @@ function ScoredBody({
 function InsufficientDaysBody({ summary }: { summary: DietQualityScoreSummary }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const outline = usePlatedOutline();
   const knownComponents = summary.components.filter((component) => component.known);
   const segmentCount = Math.max(1, summary.minEligibleDays);
 
   return (
     <View className="gap-3.5">
       <View className="gap-2">
-        <DietInsufficientDaysCopy summary={summary}>
+        <DietShortfallCopy summary={summary}>
           <View className="flex-row gap-1.5">
             {Array.from({ length: segmentCount }, (_, index) => (
               <View
@@ -100,19 +98,15 @@ function InsufficientDaysBody({ summary }: { summary: DietQualityScoreSummary })
                     index < summary.eligibleDayCount
                       ? theme.colors.accent.primary
                       : theme.colors.background.tint,
-                  ...outline?.thin,
                 }}
               />
             ))}
           </View>
-        </DietInsufficientDaysCopy>
+        </DietShortfallCopy>
       </View>
 
       {knownComponents.length > 0 ? (
-        <View
-          className={outline ? 'gap-2.5 pt-3' : 'gap-2.5 border-t border-border-light pt-3'}
-          style={outline?.divider}
-        >
+        <View className="gap-2.5 border-t border-border-light pt-3">
           <Text className="text-xs font-semibold text-text-primary">
             {t('dietBalance.insufficientDays.knownSoFar')}
           </Text>
@@ -128,22 +122,17 @@ function InsufficientDaysBody({ summary }: { summary: DietQualityScoreSummary })
 function InsufficientCoverageBody({ summary }: { summary: DietQualityScoreSummary }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const { minJudgedPoints } = nutritionRules.dietQuality;
-  const coveragePercent =
-    minJudgedPoints > 0
-      ? Math.min(100, Math.max(0, (summary.judgedPoints / minJudgedPoints) * 100))
-      : 0;
 
   return (
     <View className="gap-3.5">
       <View className="gap-2">
-        <DietInsufficientCoverageCopy summary={summary}>
+        <DietShortfallCopy summary={summary}>
           <DietBalanceBar
             height="md"
-            fillPercent={coveragePercent}
+            fillPercent={coveragePercentOf(summary)}
             fillColor={theme.colors.status.info}
           />
-        </DietInsufficientCoverageCopy>
+        </DietShortfallCopy>
       </View>
 
       <View className="gap-2.5">
@@ -208,24 +197,6 @@ export function DietBalanceCard() {
     </SkinPressable>
   );
 
-  const cardBody = (
-    <View className="gap-4 p-4">
-      {!plated ? (
-        <View className="flex-row flex-wrap items-center justify-between gap-2">
-          <View className="min-w-0 flex-1">
-            <Text className="text-lg font-semibold text-text-primary">
-              {t('dietBalance.title')}
-            </Text>
-            <Text className="text-xs text-text-tertiary">{t('dietBalance.lastSevenDays')}</Text>
-          </View>
-          {detailsButton}
-        </View>
-      ) : null}
-
-      <CardStateBody comparison={comparison} />
-    </View>
-  );
-
   return (
     <>
       <View style={{ marginBottom: 16 }}>
@@ -235,12 +206,34 @@ export function DietBalanceCard() {
             title={t('dietBalance.title')}
             subtitle={t('dietBalance.lastSevenDays')}
             trailing={detailsButton}
-            trailingStaysBeside
+            ruled
           >
-            {cardBody}
+            {platedDietSummaryRows({
+              summary: comparison.current,
+              trend: comparison.trend,
+              placement: 'card',
+              caption: t('dietBalance.daysCount', { count: comparison.current.eligibleDayCount }),
+              t,
+            })}
           </PlatedBandCard>
         ) : (
-          <GenericCard variant="flat">{cardBody}</GenericCard>
+          <GenericCard variant="flat">
+            <View className="gap-4 p-4">
+              <View className="flex-row flex-wrap items-center justify-between gap-2">
+                <View className="min-w-0 flex-1">
+                  <Text className="text-lg font-semibold text-text-primary">
+                    {t('dietBalance.title')}
+                  </Text>
+                  <Text className="text-xs text-text-tertiary">
+                    {t('dietBalance.lastSevenDays')}
+                  </Text>
+                </View>
+                {detailsButton}
+              </View>
+
+              <CardStateBody comparison={comparison} />
+            </View>
+          </GenericCard>
         )}
       </View>
 

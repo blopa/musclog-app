@@ -546,4 +546,62 @@ describe('DietBalanceCard', () => {
 
     expect(screen.queryByText('dietBalance.aiEstimates', { exact: false })).toBeNull();
   });
+
+  it('groups untracked components into one tag list under a plated skin', () => {
+    mockUseTheme.mockReturnValue(resolveTheme('kinetic-depth', { isPlated: true }));
+    mockUseDietQuality.mockReturnValue({
+      isLoading: false,
+      comparison: makeComparison({
+        status: 'insufficient_coverage',
+        score: null,
+        band: null,
+        coverageBadge: null,
+        judgedPoints: 35,
+        components: makeComponents(['micros', 'sodium', 'sugar']),
+        micros: makeMicros(12),
+        missingComponents: ['micros', 'sodium', 'sugar'],
+        topMissingFoods: [
+          {
+            foodId: 'food-1',
+            foodName: 'Homemade Soup',
+            calories: 480,
+            missingComponents: ['sugar'],
+          },
+        ],
+      }),
+    });
+
+    render(<DietBalanceCard />);
+
+    expect(screen.getAllByText('dietBalance.notTracked')).toHaveLength(1);
+    expect(screen.getByText('dietBalance.components.sodium')).toBeTruthy();
+    expect(screen.getByText('Homemade Soup')).toBeTruthy();
+    expect(screen.queryByText('dietBalance.insufficientCoverage.missingNutrientsLabel')).toBeNull();
+
+    fireEvent.click(screen.getByTestId('diet-balance-details-button'));
+
+    expect(screen.getAllByText('dietBalance.notTracked')).toHaveLength(4);
+    expect(screen.getAllByText('Homemade Soup')).toHaveLength(2);
+    expect(
+      screen.getAllByTestId('plated-band-card').map((card) => card.getAttribute('data-title'))
+    ).toEqual(expect.arrayContaining(['dietBalance.insufficientCoverage.title']));
+  });
+
+  it('names the band once in each plated view of a scored week', () => {
+    mockUseTheme.mockReturnValue(resolveTheme('kinetic-depth', { isPlated: true }));
+    mockUseDietQuality.mockReturnValue({ isLoading: false, comparison: makeComparison() });
+
+    render(<DietBalanceCard />);
+
+    expect(screen.getByText('81')).toBeTruthy();
+    expect(screen.getAllByText('dietBalance.bands.strong')).toHaveLength(1);
+    expect(screen.getByText('dietBalance.opportunities.fiber')).toBeTruthy();
+
+    fireEvent.click(screen.getByTestId('diet-balance-details-button'));
+
+    expect(screen.getAllByText('dietBalance.bands.strong')).toHaveLength(2);
+    expect(
+      screen.getByText('dietBalance.detail.scoredSummary:{"days":"5","judged":"90","total":"100"}')
+    ).toBeTruthy();
+  });
 });
