@@ -32,3 +32,37 @@ index ba2184d..2199cd4 100644
  
        OnActivityResult { _, event ->
          if (event.requestCode != CROP_REQUEST_CODE) {
+diff --git a/node_modules/@bsky.app/expo-image-crop-tool/ios/Cropper.swift b/node_modules/@bsky.app/expo-image-crop-tool/ios/Cropper.swift
+index e78db08..59c1155 100644
+--- a/node_modules/@bsky.app/expo-image-crop-tool/ios/Cropper.swift
++++ b/node_modules/@bsky.app/expo-image-crop-tool/ios/Cropper.swift
+@@ -142,19 +142,23 @@ class Cropper: NSObject, CropViewControllerDelegate {
+       res.height = Float(cropped.size.height)
+       res.size = data.count
+       res.mimeType = "image/\(self.options.format)"
+-      onCrop(res)
++      // UIKit counts the cropper as presented until this completion, so settle the promise here.
++      cropViewController.dismiss(animated: true) {
++        self.onCrop(res)
++      }
+     } catch {
+-      onError(CropperError.writeData)
++      cropViewController.dismiss(animated: true) {
++        self.onError(CropperError.writeData)
++      }
+     }
+-
+-    cropViewController.dismiss(animated: true)
+   }
+ 
+   public func cropViewControllerDidCancel(
+     _ cropViewController: Mantis.CropViewController, original: UIImage
+   ) {
+-    cropViewController.dismiss(animated: true)
+-    self.onError(CropperError.cancelled)
++    cropViewController.dismiss(animated: true) {
++      self.onError(CropperError.cancelled)
++    }
+   }
+ 
+   func open() throws {

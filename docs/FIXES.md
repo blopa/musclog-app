@@ -2140,6 +2140,20 @@ attributes), and a chain of four or more modals closing at once (the 1.5 s cap).
 screen still happens on a device after this, the next suspect is a dismissal that outlasts the
 settle time.
 
+### A modal asked for while the crop screen is still closing (2.22.8, iOS)
+
+`WORKOUT-NR` was one `ios-modal-not-presented` (`inside-another`, one other modal) from the food tab.
+The event cannot name the modal, so the cause below is a suspect and was not reproduced.
+
+`@bsky.app/expo-image-crop-tool` settled its promise before its full-screen controller was
+dismissed, and the detailed AI meal camera opens `MealPhotoDetailsModal` inside the camera modal as
+soon as the crop resolves. `patches/@bsky.app+expo-image-crop-tool+0.5.2.patch` now settles from the
+dismissal's completion, for a cancel too, because the multi-photo gallery flow asks for the next
+crop right after it. Pinned by `utils/__tests__/imageCropToolDismissPatch.test.ts`.
+
+To check on an iPhone: AI meal camera, detailed flow, take or pick a photo and crop it. The details
+sheet appears.
+
 ### Seeing these modal faults in production (Sentry)
 
 Two events, both reported only when something went wrong (a hold alone is the normal way a nested
