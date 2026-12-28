@@ -8,7 +8,6 @@ jest.mock('@/utils/widgetEvents', () => ({
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 const mockEstimate = jest.fn();
 jest.mock('@/utils/coachNutrients', () => ({
-  canEstimateNutrients: () => false,
   estimateNutrients: (...args: unknown[]) => mockEstimate(...args),
 }));
 jest.mock('@/services/AiService', () => ({

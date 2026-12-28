@@ -1,4 +1,5 @@
 import { Apple, CalendarDays, ChartPie, Lightbulb, type LucideIcon } from 'lucide-react-native';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -15,8 +16,17 @@ import {
   DietAiEstimatesNote,
   DietBalanceBar,
   DietComponentRow,
+  useDietScoredSummaryLine,
   useDietShortfallCopy,
 } from '@/components/progress/DietBalanceShared';
+import {
+  type DietShortfallSummary,
+  type DietSummaryBlock,
+  dietSummaryBlocks,
+  type DietSummaryPlacement,
+} from '@/components/progress/dietSummaryBlocks';
+import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
+import { PlatedList } from '@/components/skin/PlatedList';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { Sticker } from '@/components/skin/Sticker';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
@@ -31,16 +41,14 @@ import type {
   DietQualityScoreSummary,
   DietQualityTrend,
 } from '@/utils/dietQuality/types';
-import { listCardTone, tiltFor } from '@/utils/skin';
+import { listCardTone, listCardTones, tiltFor } from '@/utils/skin';
 
-type ShortfallSummary = Exclude<DietQualityScoreSummary, DietQualityScoredSummary>;
-
-const SHORTFALL_ICONS: Record<ShortfallSummary['status'], LucideIcon> = {
+const SHORTFALL_ICONS: Record<DietShortfallSummary['status'], LucideIcon> = {
   insufficient_days: CalendarDays,
   insufficient_coverage: ChartPie,
 };
 
-export function PlatedShortfallSticker({ status }: { status: ShortfallSummary['status'] }) {
+function PlatedShortfallSticker({ status }: { status: DietShortfallSummary['status'] }) {
   const theme = useTheme();
   const cramped = useIsCramped();
   const Icon = SHORTFALL_ICONS[status];
@@ -59,18 +67,23 @@ export function PlatedShortfallSticker({ status }: { status: ShortfallSummary['s
 function PlatedScoreRow({
   summary,
   trend,
-  caption,
+  placement,
 }: {
   summary: DietQualityScoredSummary;
   trend: DietQualityTrend | null;
-  caption: string;
+  placement: DietSummaryPlacement;
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const { tones } = usePlatedSkin();
   const displayFont = useDisplayFont();
   const { formatInteger } = useFormatAppNumber();
+  const detailLine = useDietScoredSummaryLine(summary);
   const { ink, inkSoft } = tones.primary;
+  const caption =
+    placement === 'card'
+      ? t('dietBalance.daysCount', { count: summary.eligibleDayCount })
+      : detailLine;
 
   return (
     <View className="flex-row flex-wrap items-center gap-3 p-3">
@@ -137,7 +150,13 @@ function PlatedDaySegments({ summary }: { summary: DietQualityScoreSummary }) {
   );
 }
 
-function PlatedShortfallRow({ summary, titled }: { summary: ShortfallSummary; titled: boolean }) {
+function PlatedShortfallRow({
+  summary,
+  titled,
+}: {
+  summary: DietShortfallSummary;
+  titled: boolean;
+}) {
   const displayFont = useDisplayFont();
   const { title, progress, body } = useDietShortfallCopy(summary);
 
@@ -197,17 +216,22 @@ function PlatedUntrackedTags({ components }: { components: DietQualityComponentR
 
 function PlatedComponentsRow({
   components,
-  label,
+  isKnownSoFar,
 }: {
   components: DietQualityComponentResult[];
-  label?: string;
+  isKnownSoFar: boolean;
 }) {
+  const { t } = useTranslation();
   const known = components.filter((component) => component.known);
   const untracked = components.filter((component) => !component.known);
 
   return (
     <View className="gap-3 p-3">
-      {label ? <Text className="text-xs font-semibold text-text-primary">{label}</Text> : null}
+      {isKnownSoFar ? (
+        <Text className="text-xs font-semibold text-text-primary">
+          {t('dietBalance.insufficientDays.knownSoFar')}
+        </Text>
+      ) : null}
       {known.map((component) => (
         <DietComponentRow key={component.id} component={component} />
       ))}
@@ -216,13 +240,14 @@ function PlatedComponentsRow({
   );
 }
 
-function PlatedSubheadingRow({ label }: { label: string }) {
+function PlatedMissingFoodsHeading() {
+  const { t } = useTranslation();
   const { fill, ink } = usePlatedSkin().tones.paper;
 
   return (
     <View className="px-3 py-2" style={{ backgroundColor: fill }}>
       <Text className="text-xs font-semibold" style={{ color: ink }}>
-        {label}
+        {t('dietBalance.insufficientCoverage.missingFoodsLabel')}
       </Text>
     </View>
   );
@@ -250,7 +275,8 @@ function PlatedMissingFoodRow({ food, index }: { food: DietQualityMissingFood; i
   );
 }
 
-function PlatedAdviceRow({ title, text }: { title?: string; text: string }) {
+function PlatedAdviceRow({ titleKey, textKey }: { titleKey?: string; textKey: string }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const cramped = useIsCramped();
   const displayFont = useDisplayFont();
@@ -266,83 +292,110 @@ function PlatedAdviceRow({ title, text }: { title?: string; text: string }) {
         </Sticker>
       )}
       <View className="min-w-0 flex-1 gap-0.5">
-        {title ? (
+        {titleKey ? (
           <Text className="pr-1 text-sm font-semibold" style={[{ color: ink }, displayFont]}>
-            {title}
+            {t(titleKey)}
           </Text>
         ) : null}
         <Text className="text-xs font-medium leading-relaxed" style={{ color: ink }}>
-          {text}
+          {t(textKey)}
         </Text>
       </View>
     </View>
   );
 }
 
-export function platedDietSummaryRows({
+function platedRows(
+  block: DietSummaryBlock,
+  trend: DietQualityTrend | null,
+  placement: DietSummaryPlacement
+) {
+  switch (block.kind) {
+    case 'score':
+      return (
+        <PlatedScoreRow key="score" summary={block.summary} trend={trend} placement={placement} />
+      );
+    case 'shortfall':
+      return (
+        <PlatedShortfallRow key="shortfall" summary={block.summary} titled={placement === 'card'} />
+      );
+    case 'components':
+      return (
+        <PlatedComponentsRow
+          key="components"
+          components={block.components}
+          isKnownSoFar={block.isKnownSoFar}
+        />
+      );
+    case 'opportunity':
+      return (
+        <PlatedAdviceRow
+          key="opportunity"
+          titleKey="dietBalance.opportunityPrefix"
+          textKey={DIET_BALANCE_OPPORTUNITY_KEYS[block.componentId]}
+        />
+      );
+    case 'missing':
+      return block.summary.topMissingFoods.length === 0
+        ? []
+        : [
+            <PlatedMissingFoodsHeading key="foods" />,
+            ...block.summary.topMissingFoods.map((food, index) => (
+              <PlatedMissingFoodRow
+                key={`${food.foodId ?? food.foodName}:${index}`}
+                food={food}
+                index={index}
+              />
+            )),
+          ];
+    case 'tip':
+      return <PlatedAdviceRow key="tip" textKey="dietBalance.insufficientCoverage.tip" />;
+  }
+}
+
+export function platedDietSummaryRows(
+  summary: DietQualityScoreSummary,
+  trend: DietQualityTrend | null,
+  placement: DietSummaryPlacement
+) {
+  return dietSummaryBlocks(summary, placement).flatMap((block) =>
+    platedRows(block, trend, placement)
+  );
+}
+
+function PlatedShortfallCard({
+  summary,
+  children,
+}: {
+  summary: DietShortfallSummary;
+  children: ReactNode;
+}) {
+  const { title } = useDietShortfallCopy(summary);
+
+  return (
+    <PlatedBandCard
+      {...listCardTones(0)}
+      title={title}
+      leading={<PlatedShortfallSticker status={summary.status} />}
+      ruled
+    >
+      {children}
+    </PlatedBandCard>
+  );
+}
+
+export function PlatedDietScreenSummary({
   summary,
   trend,
-  placement,
-  caption,
-  t,
 }: {
   summary: DietQualityScoreSummary;
   trend: DietQualityTrend | null;
-  placement: 'card' | 'screen';
-  caption: string;
-  t: ReturnType<typeof useTranslation>['t'];
 }) {
-  const onCard = placement === 'card';
+  const rows = platedDietSummaryRows(summary, trend, 'screen');
 
-  if (summary.status === 'scored') {
-    return [
-      <PlatedScoreRow key="score" summary={summary} trend={trend} caption={caption} />,
-      onCard ? <PlatedComponentsRow key="components" components={summary.components} /> : null,
-      summary.topOpportunity !== null ? (
-        <PlatedAdviceRow
-          key="opportunity"
-          title={t('dietBalance.opportunityPrefix')}
-          text={t(DIET_BALANCE_OPPORTUNITY_KEYS[summary.topOpportunity])}
-        />
-      ) : null,
-    ];
-  }
-
-  const shortfall = <PlatedShortfallRow key="shortfall" summary={summary} titled={onCard} />;
-
-  if (summary.status === 'insufficient_days') {
-    const known = summary.components.filter((component) => component.known);
-
-    return [
-      shortfall,
-      onCard && known.length > 0 ? (
-        <PlatedComponentsRow
-          key="components"
-          components={known}
-          label={t('dietBalance.insufficientDays.knownSoFar')}
-        />
-      ) : null,
-    ];
-  }
-
-  const foods = summary.topMissingFoods;
-
-  return [
-    shortfall,
-    onCard ? <PlatedComponentsRow key="components" components={summary.components} /> : null,
-    foods.length > 0 ? (
-      <PlatedSubheadingRow
-        key="foods"
-        label={t('dietBalance.insufficientCoverage.missingFoodsLabel')}
-      />
-    ) : null,
-    ...foods.map((food, index) => (
-      <PlatedMissingFoodRow
-        key={`${food.foodId ?? food.foodName}:${index}`}
-        food={food}
-        index={index}
-      />
-    )),
-    <PlatedAdviceRow key="tip" text={t('dietBalance.insufficientCoverage.tip')} />,
-  ];
+  return summary.status === 'scored' ? (
+    <PlatedList plateTone={listCardTones(0).plateTone}>{rows}</PlatedList>
+  ) : (
+    <PlatedShortfallCard summary={summary}>{rows}</PlatedShortfallCard>
+  );
 }

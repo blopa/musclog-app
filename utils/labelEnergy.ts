@@ -1,14 +1,15 @@
 import type { EnergyUnit } from '@/constants/settings';
+import { LABEL_LETTERS } from '@/utils/nutritionLabelText';
 
 import { displayToEnergyKcal, KJ_PER_KCAL, kjToKcal } from './energyUnit';
 
 type Figure = { value: number; unit?: EnergyUnit };
 
-const KJ_PRINTED = '(?:kj|kilojoules?|кдж)(?![a-zа-я])';
-const KCAL_PRINTED = '(?:kcal|kilocalories?|calories?|cal|ккал)(?![a-zа-я])';
+const KJ_PRINTED = `(?:kj|kilojoules?|кдж)(?![${LABEL_LETTERS}])`;
+const KCAL_PRINTED = `(?:kcal|kilocalories?|calories?|cal|ккал)(?![${LABEL_LETTERS}])`;
 const UNIT_AFTER = new RegExp(`^\\s*(?:(${KJ_PRINTED})|(${KCAL_PRINTED}))`);
 const UNIT_BEFORE = new RegExp(`(?:(${KJ_PRINTED})|(${KCAL_PRINTED}))[\\s):=]*$`);
-const NOT_ENERGY = /^\s*(?:g|mg|µg|mcg|ml|cl|l|oz|%|г|мг|мл)(?![a-zа-я])/;
+const NOT_ENERGY = new RegExp(`^\\s*(?:g|mg|µg|mcg|ml|cl|l|oz|%|г|мг|мл)(?![${LABEL_LETTERS}])`);
 const RATIO_TOLERANCE = 0.03;
 
 function unitOf([, kj]: RegExpExecArray): EnergyUnit {

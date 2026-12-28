@@ -19,11 +19,11 @@ import type {
   GeneratedMealRequest,
   MealGenerationSession,
 } from '@/hooks/useGenerateMealFromAi';
-import { usesFoodTable } from '@/hooks/useMealReview';
 import { type MealReviewEdit, useMealReviewFoods } from '@/hooks/useMealReviewFoods';
 import { useTheme } from '@/hooks/useTheme';
 import { rememberReviewPicks } from '@/services/reviewPicks';
 import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
+import { hasFoodTableRows } from '@/utils/foodTable/hasFoodTableRows';
 import type { MealEstimateProgressLine } from '@/utils/mealEstimateProgress';
 import { trackedMealTotals } from '@/utils/trackedMealTotals';
 
@@ -233,7 +233,7 @@ export function GeneratedMealModal({
             disabled={isBusy}
             onEdit={(index) => startEdit(index)}
           />
-          {usesFoodTable(foods) ? <FoodSourceCredit source="cnfTable" /> : null}
+          {hasFoodTableRows(foods) ? <FoodSourceCredit source="cnfTable" /> : null}
         </View>
 
         <RequestSummary request={request} />

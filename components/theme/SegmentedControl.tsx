@@ -327,7 +327,7 @@ function PlatedSegment({
       onValueChange={onValueChange}
       onPressIn={isSelected ? press.onPressIn : undefined}
       onPressOut={isSelected ? press.onPressOut : undefined}
-      className={`${segmentClass(variant, fitClass)}${isSelected ? '' : 'active:opacity-70'}`}
+      className={`${segmentClass(variant, fitClass)} ${isSelected ? '' : 'active:opacity-70'}`}
       style={{
         borderRadius: theme.borderRadius.inner,
         minHeight: theme.size[variant === 'pill' ? '8' : '10'],

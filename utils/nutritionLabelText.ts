@@ -3,7 +3,9 @@ import { nutritionRules } from '@/utils/rules/nutrition';
 
 export type LabelTextVerdict = 'label' | 'unsure' | 'notLabel';
 
-const LETTER = 'a-zа-я';
+export const LABEL_LETTERS = 'a-zа-я';
+export const toLabelNumber = (digits: string): number => Number(digits.replace(',', '.'));
+export const PER_100_AMOUNT = '100\\s*(?:g|ml|г|мл|6|9)';
 
 export function foldLabelText(text: string): string {
   return text
@@ -17,9 +19,9 @@ export function foldLabelText(text: string): string {
 
 function words(folded: string): string[] {
   return folded
-    .replace(new RegExp(`(\\d)([${LETTER}])`, 'g'), '$1 $2')
-    .replace(new RegExp(`([${LETTER}])(\\d)`, 'g'), '$1 $2')
-    .split(new RegExp(`[^${LETTER}0-9µ]+`))
+    .replace(new RegExp(`(\\d)([${LABEL_LETTERS}])`, 'g'), '$1 $2')
+    .replace(new RegExp(`([${LABEL_LETTERS}])(\\d)`, 'g'), '$1 $2')
+    .split(new RegExp(`[^${LABEL_LETTERS}0-9µ]+`))
     .filter(Boolean);
 }
 
@@ -32,11 +34,11 @@ const HEADERS = foldTerms(terms.headers);
 
 const alternation = (units: string[]) => units.map(foldLabelText).join('|');
 const amountPattern = (units: string[]) =>
-  new RegExp(`\\d\\s*(?:${alternation(units)})(?![${LETTER}])`, 'g');
+  new RegExp(`\\d\\s*(?:${alternation(units)})(?![${LABEL_LETTERS}])`, 'g');
 
 const AMOUNT = amountPattern([...terms.energyUnits, ...terms.massUnits]);
 const ENERGY_UNIT = new RegExp(
-  `(?<![${LETTER}])(?:${alternation(terms.energyUnits)})(?![${LETTER}])`
+  `(?<![${LABEL_LETTERS}])(?:${alternation(terms.energyUnits)})(?![${LABEL_LETTERS}])`
 );
 
 export function classifyLabelText(text: string): LabelTextVerdict {

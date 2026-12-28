@@ -7,9 +7,7 @@ jest.mock('@/utils/widgetEvents', () => ({
 }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 const mockEstimate = jest.fn();
-const mockCanEstimate = jest.fn(() => true);
 jest.mock('@/utils/coachNutrients', () => ({
-  canEstimateNutrients: () => mockCanEstimate(),
   estimateNutrients: (...args: unknown[]) => mockEstimate(...args),
 }));
 const mockGetConfig = jest.fn();
@@ -61,7 +59,6 @@ describe('the nutrients of a logged AI estimate', () => {
   beforeEach(() => {
     jest.useFakeTimers({ doNotFake: ['setImmediate', 'queueMicrotask', 'nextTick'] });
     jest.clearAllMocks();
-    mockCanEstimate.mockReturnValue(true);
     mockGetConfig.mockResolvedValue({ provider: 'openai', model: 'm' });
     mockEstimate.mockImplementation(async (_config, foods: unknown[]) => foods.map(() => estimate));
   });
@@ -130,7 +127,12 @@ describe('the nutrients of a logged AI estimate', () => {
     mockGetConfig.mockResolvedValueOnce(null);
     await logTrackedMeal({ ...meal(stew), date: day });
     await settle();
-    mockCanEstimate.mockReturnValue(false);
+    mockGetConfig.mockResolvedValueOnce({
+      provider: 'on-device',
+      model: 'm',
+      engine: 'gguf',
+      vision: true,
+    });
     await logTrackedMeal({ ...meal(stew), date: day });
     await settle();
 

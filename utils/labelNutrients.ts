@@ -19,12 +19,24 @@ export type LabelText = { text: string; rows: string };
 type Macros = { fat: number; carbs: number; protein: number; fiber: number };
 type Place = { table: LabelTable; column: number; block: number };
 type Option = { value: number; block?: number };
+const RANK_ORDER = [
+  'fromModel',
+  'notPer100g',
+  'offUnitColumn',
+  'mixedBlocks',
+  'column',
+  'layout',
+  'gap',
+] as const;
+
+type Rank = Record<(typeof RANK_ORDER)[number], number>;
+
 type Reading = {
   macros: Omit<Macros, 'fiber'> & { fiber?: number };
   energy: PrintedEnergy;
   grams: number;
   place: Place;
-  rank: number[];
+  rank: Rank;
 };
 
 const { energyToleranceShare, energyToleranceKcal } = nutritionRules.labelCheck;
@@ -91,15 +103,15 @@ function readingsIn(
           energy,
           grams,
           place: { table, column, block: blocks[0] ?? 0 },
-          rank: [
+          rank: {
             fromModel,
-            grams === 100 ? 0 : 1,
-            sameUnit.indexOf(energy) === column ? 0 : 1,
-            new Set(blocks).size > 1 ? 1 : 0,
+            notPer100g: grams === 100 ? 0 : 1,
+            offUnitColumn: sameUnit.indexOf(energy) === column ? 0 : 1,
+            mixedBlocks: new Set(blocks).size > 1 ? 1 : 0,
             column,
             layout,
             gap,
-          ],
+          },
         });
       }
     }
@@ -121,7 +133,7 @@ function readingsIn(
 }
 
 const byRank = (a: Reading, b: Reading) =>
-  a.rank.reduce((difference, rank, index) => difference || rank - b.rank[index], 0);
+  RANK_ORDER.reduce((difference, key) => difference || a.rank[key] - b.rank[key], 0);
 
 function readParts(
   { table, column, block }: Place,

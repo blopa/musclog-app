@@ -348,18 +348,8 @@ function parseMusclogNutritionPer100g(product: MusclogProduct): ProductNutrition
 function parseUSDANutritionPer100g(product: USDAFood): ProductNutritionPer100g {
   const nutrients = product.foodNutrients;
 
-  const pick = (...numbers: string[]): number | undefined => {
-    for (const num of numbers) {
-      const value = mapUSDANutritient(nutrients, num);
-      if (value != null) {
-        return value;
-      }
-    }
-
-    return undefined;
-  };
-
-  const macro = (...numbers: string[]) => toFiniteMacro(pick(...numbers) ?? 0);
+  const macro = (...numbers: string[]) =>
+    toFiniteMacro(mapUSDANutritient(nutrients, ...numbers) ?? 0);
 
   // USDA nutrient 1005 already includes fiber (= canonical total carbs).
   const carbs = macro('1005', '205');
@@ -424,12 +414,6 @@ export function microsFromNutrition(n: Partial<ProductNutritionPer100g>): Micros
       ([, value]) => statedNonNegativeNumber(value) !== undefined
     )
   );
-}
-
-export function reviewedMicrosFromNutrition(
-  n: Partial<ProductNutritionPer100g>
-): MicrosData | undefined {
-  return definedMicros(microsFromNutrition(n));
 }
 
 export function parseCoreMacrosFromAlternateSource(state: ProductDetailsQueryData): {

@@ -65,7 +65,7 @@ describe('providerPolicyFor', () => {
     }
   });
 
-  it('lets only the on-device engines read food names from the food table, and none estimates nutrients itself', () => {
+  it('lets only the on-device engines read food names from the food table', () => {
     const onDevice = [
       { provider: 'on-device', engine: 'gguf', textModel: true },
       { provider: 'on-device', engine: 'gguf' },
@@ -74,11 +74,27 @@ describe('providerPolicyFor', () => {
 
     for (const config of onDevice) {
       expect(providerPolicyFor(config).usesFoodTable).toBe(true);
-      expect(providerPolicyFor(config).cannotEstimateNutrients).toBe(true);
     }
 
     for (const provider of ['gemini', 'openai', 'claude', 'gateway', 'hosted', 'local'] as const) {
       expect(providerPolicyFor({ provider }).usesFoodTable).toBeFalsy();
+    }
+  });
+
+  it('corrects a printed label from its text on the on-device engines and a local server only', () => {
+    const corrects = [
+      { provider: 'on-device', engine: 'gguf', textModel: true },
+      { provider: 'on-device', engine: 'gguf' },
+      { provider: 'on-device', engine: 'apple' },
+      { provider: 'local' },
+    ] as const;
+
+    for (const config of corrects) {
+      expect(providerPolicyFor(config).correctsLabelFromText).toBe(true);
+    }
+
+    for (const provider of ['gemini', 'openai', 'claude', 'gateway', 'hosted'] as const) {
+      expect(providerPolicyFor({ provider }).correctsLabelFromText).toBeFalsy();
     }
   });
 

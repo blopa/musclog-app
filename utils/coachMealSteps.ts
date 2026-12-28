@@ -459,15 +459,13 @@ async function withKnownFoodNumbers(
     return ingredients;
   }
 
-  const unlinked = ingredients.filter((ingredient) => !ingredient.foodId);
-  const { rows } = await matchIngredientsToKnownFoods(
-    config,
-    unlinked,
-    unlinked.map(() => undefined)
-  );
-  const found = new Map(unlinked.map((ingredient, index) => [ingredient, rows[index]]));
+  const { rows } = await matchIngredientsToKnownFoods(config, ingredients, {
+    rememberedPicksApplied: true,
+  });
 
-  return ingredients.map((ingredient) => ({ ...ingredient, ...found.get(ingredient) }));
+  return ingredients.map((ingredient, index) =>
+    ingredient.foodId ? ingredient : { ...ingredient, ...rows[index] }
+  );
 }
 
 export async function refineTrackedMeals(
@@ -516,11 +514,9 @@ async function completeMealIngredients(
   const claimed = normalizedClaimed.filter((ingredient) => ingredient.foodId);
   const unconfirmed = claimedSource.filter((_, index) => !normalizedClaimed[index]?.foodId);
   const unclaimed = [...preferred.filter((ingredient) => !ingredient.foodId), ...unconfirmed];
-  const byName = await matchIngredientsToKnownFoods(
-    config,
-    unclaimed,
-    unclaimed.map(() => undefined)
-  );
+  const byName = await matchIngredientsToKnownFoods(config, unclaimed, {
+    rememberedPicksApplied: true,
+  });
   const matched = [...claimed, ...byName.matched];
   if (byName.unmatched.length === 0) {
     return { ingredients: matched, rechecked: false };

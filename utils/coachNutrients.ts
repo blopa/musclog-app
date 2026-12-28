@@ -21,9 +21,6 @@ import { providerPolicyFor } from './providerPolicy';
 
 const { foodsPerRequest, smallModelFoodsPerRequest } = nutritionRules.nutrientEstimates;
 
-export const canEstimateNutrients = (config: CoachAIConfig): boolean =>
-  !providerPolicyFor(config).cannotEstimateNutrients;
-
 async function askForNutrients(
   config: CoachAIConfig,
   foods: readonly FoodToEstimate[]
@@ -45,7 +42,7 @@ export async function estimateNutrients(
   config: CoachAIConfig,
   foods: readonly FoodToEstimate[]
 ): Promise<(MicrosData | undefined)[]> {
-  if (!canEstimateNutrients(config)) {
+  if (providerPolicyFor(config).usesFoodTable) {
     return foods.map(() => undefined);
   }
 

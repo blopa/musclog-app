@@ -481,7 +481,7 @@ export default function Calculator() {
                         type="button"
                         aria-pressed={active}
                         onClick={() => set({ fitnessGoal: goal })}
-                        className={`site-key site-solid rounded-control border p-3 text-left transition-colors${isLast ? 'col-span-2' : ''}`}
+                        className={`site-key site-solid rounded-control border p-3 text-left transition-colors ${isLast ? 'col-span-2' : ''}`}
                         style={{
                           backgroundColor: active ? brandBright(0.08) : INPUT_BG,
                           borderColor: active ? brandBright(0.4) : INPUT_BORDER,

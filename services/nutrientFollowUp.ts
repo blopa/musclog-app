@@ -3,7 +3,7 @@ import {
   type PendingFood,
 } from '@/database/services/EstimatedNutrientsService';
 import { AiService } from '@/services/AiService';
-import { canEstimateNutrients, estimateNutrients } from '@/utils/coachNutrients';
+import { estimateNutrients } from '@/utils/coachNutrients';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import { providerPolicyFor } from '@/utils/providerPolicy';
@@ -30,7 +30,7 @@ async function estimateAndSave(items: readonly LoggedFood[]): Promise<void> {
   }
 
   const foods: PendingFood[] = await EstimatedNutrientsService.findFoodsToEstimate(foodIds);
-  if (foods.length === 0 || !canEstimateNutrients(config)) {
+  if (foods.length === 0) {
     return;
   }
 

@@ -71,7 +71,6 @@ import {
 } from './prompts';
 import { prepareChatText, wrapUserContent } from './promptSanitizer';
 import { providerPolicyFor } from './providerPolicy';
-import { isCloudDialect } from './structuredDialect';
 
 const INSIGHTS_USER_MESSAGE = 'Based on the data above, provide your analysis and insights.';
 
@@ -474,9 +473,9 @@ async function readLabel(
   }
 
   return labelEstimateToProduct(
-    isCloudDialect(dialect)
-      ? estimate
-      : { ...estimate, ...readPrintedLabel(label, estimate, energyUnit) }
+    providerPolicyFor(config).correctsLabelFromText
+      ? { ...estimate, ...readPrintedLabel(label, estimate, energyUnit) }
+      : estimate
   );
 }
 

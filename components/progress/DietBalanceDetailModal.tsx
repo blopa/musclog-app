@@ -10,25 +10,11 @@ import {
   DIET_BALANCE_MICRO_KEYS,
   DIET_BALANCE_UNIT_KEYS,
   formatMicroAmount,
-  formatTrendText,
 } from '@/components/progress/dietBalanceCopy';
-import {
-  platedDietSummaryRows,
-  PlatedShortfallSticker,
-} from '@/components/progress/DietBalancePlated';
-import {
-  DietAiEstimatesNote,
-  DietBalanceBar,
-  DietBalanceMissingFoodsList,
-  DietComponentRow,
-  DietOpportunityCallout,
-  DietScorePills,
-  DietScoreReadout,
-  DietShortfallCopy,
-  useDietShortfallCopy,
-} from '@/components/progress/DietBalanceShared';
+import { DietSummaryFlat } from '@/components/progress/DietBalanceFlat';
+import { PlatedDietScreenSummary } from '@/components/progress/DietBalancePlated';
+import { DietBalanceBar, DietComponentRow } from '@/components/progress/DietBalanceShared';
 import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
-import { PlatedList } from '@/components/skin/PlatedList';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useHidesIntake } from '@/hooks/useHidesIntake';
@@ -213,92 +199,16 @@ function DietSection({
 }
 
 function SummarySection({ comparison }: { comparison: DietQualityWeeklyComparison }) {
-  const { t } = useTranslation();
   const { skin } = useTheme();
-  const { formatInteger } = useFormatAppNumber();
   const { current, trend } = comparison;
-  const shortfall = useDietShortfallCopy(current);
-  const scoredSummaryLine =
-    current.status === 'scored'
-      ? t('dietBalance.detail.scoredSummary', {
-          days: formatInteger(current.eligibleDayCount),
-          judged: formatInteger(Math.round(current.judgedPoints)),
-          total: formatInteger(Math.round(current.totalPossiblePoints)),
-        })
-      : null;
 
   if (isPlated(skin)) {
-    const rows = platedDietSummaryRows({
-      summary: current,
-      trend,
-      placement: 'screen',
-      caption: scoredSummaryLine ?? '',
-      t,
-    });
-
-    return current.status === 'scored' ? (
-      <PlatedList plateTone={listCardTones(0).plateTone}>{rows}</PlatedList>
-    ) : (
-      <PlatedBandCard
-        {...listCardTones(0)}
-        title={shortfall.title}
-        leading={<PlatedShortfallSticker status={current.status} />}
-        ruled
-      >
-        {rows}
-      </PlatedBandCard>
-    );
-  }
-
-  if (current.status === 'scored') {
-    return (
-      <GenericCard variant="flat">
-        <View className="gap-3 p-4">
-          <View className="flex-row flex-wrap items-center justify-between gap-3">
-            <DietScoreReadout score={current.score} />
-            <DietScorePills summary={current} roomy />
-          </View>
-
-          {trend !== null ? (
-            <Text className="text-xs font-medium text-text-secondary">
-              {formatTrendText(trend, t, formatInteger)}
-            </Text>
-          ) : null}
-
-          <DietAiEstimatesNote summary={current} />
-
-          <Text className="text-xs text-text-secondary">{scoredSummaryLine}</Text>
-
-          <DietOpportunityCallout componentId={current.topOpportunity} />
-        </View>
-      </GenericCard>
-    );
-  }
-
-  if (current.status === 'insufficient_days') {
-    return (
-      <GenericCard variant="flat">
-        <View className="gap-2 p-4">
-          <DietShortfallCopy summary={current} />
-        </View>
-      </GenericCard>
-    );
+    return <PlatedDietScreenSummary summary={current} trend={trend} />;
   }
 
   return (
     <GenericCard variant="flat">
-      <View className="gap-2.5 p-4">
-        <DietShortfallCopy summary={current} />
-
-        <DietBalanceMissingFoodsList
-          missingComponents={current.missingComponents}
-          topMissingFoods={current.topMissingFoods}
-        />
-
-        <Text className="text-xs leading-relaxed text-text-secondary">
-          {t('dietBalance.insufficientCoverage.tip')}
-        </Text>
-      </View>
+      <DietSummaryFlat summary={current} trend={trend} placement="screen" />
     </GenericCard>
   );
 }

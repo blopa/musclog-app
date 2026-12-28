@@ -225,6 +225,17 @@ export function DietOpportunityCallout({
   );
 }
 
+export function useDietScoredSummaryLine(summary: DietQualityScoredSummary): string {
+  const { t } = useTranslation();
+  const { formatInteger } = useFormatAppNumber();
+
+  return t('dietBalance.detail.scoredSummary', {
+    days: formatInteger(summary.eligibleDayCount),
+    judged: formatInteger(Math.round(summary.judgedPoints)),
+    total: formatInteger(Math.round(summary.totalPossiblePoints)),
+  });
+}
+
 export function useDietShortfallCopy(summary: DietQualityScoreSummary) {
   const { t } = useTranslation();
   const { formatInteger } = useFormatAppNumber();

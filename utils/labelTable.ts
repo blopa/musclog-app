@@ -1,6 +1,11 @@
 import terms from '@/data/nutritionLabelTerms.json';
 import { MILLIGRAMS_PER_GRAM } from '@/utils/nutrientUnits';
-import { foldLabelText } from '@/utils/nutritionLabelText';
+import {
+  foldLabelText,
+  LABEL_LETTERS,
+  PER_100_AMOUNT,
+  toLabelNumber,
+} from '@/utils/nutritionLabelText';
 
 export type LabelRow =
   | 'fat'
@@ -16,8 +21,6 @@ export type LabelRow =
   | 'other';
 
 export type LabelTable = Map<LabelRow, number[][]>;
-
-const LETTER = 'a-zа-я';
 
 const sodiumTerms = new Set(terms.rows.sodium);
 const ROW_TERMS: Record<LabelRow, string[]> = {
@@ -42,48 +45,58 @@ const ROW_BY_TERM = new Map(
 
 const escaped = (text: string) => text.replace(/[.]/g, '\\.');
 const TERM = new RegExp(
-  `(?<![${LETTER}])(?:${[...ROW_BY_TERM.keys()]
+  `(?<![${LABEL_LETTERS}])(?:${[...ROW_BY_TERM.keys()]
     .sort((a, b) => b.length - a.length)
     .map(escaped)
-    .join('|')})(?![${LETTER}])`,
+    .join('|')})(?![${LABEL_LETTERS}])`,
   'g'
 );
 
 const GROUPED_MILLIGRAMS = '[1-9]\\d{0,2}(?:[.,]\\d{3})+(?=\\s*(?:mg|мг))';
 const FIGURE = new RegExp(
-  `(?<![\\d%${LETTER}])(?<![${LETTER}]-)(${GROUPED_MILLIGRAMS}|\\d{1,3}(?:[.,]\\d+)?(?!\\d))(\\s*(?:%|[${LETTER}µ°]+))?`,
+  `(?<![\\d%${LABEL_LETTERS}])(?<![${LABEL_LETTERS}]-)(${GROUPED_MILLIGRAMS}|\\d{1,3}(?:[.,]\\d+)?(?!\\d))(\\s*(?:%|[${LABEL_LETTERS}µ°]+))?`,
   'g'
 );
 const GRAMS = /^(?:g|gr|г|гр)$/;
 const MILLIGRAMS = /^(?:mg|мг)$/;
 const UNIT_BESIDE_NAME = /\(\s*(mg|мг|g|г)\s*\)/;
-const UNIT_COLUMN = new RegExp(`(?<=[${LETTER})]\\s+)[g9](?=\\s+(?:<\\s*)?\\d)`, 'g');
+const UNIT_COLUMN = new RegExp(`(?<=[${LABEL_LETTERS})]\\s+)[g9](?=\\s+(?:<\\s*)?\\d)`, 'g');
 const MIN_UNIT_COLUMN_ROWS = 3;
 const MIN_HEADING_NAMES = 3;
 const MIN_NINES = 3;
 
 const REWRITES: [RegExp, string][] = [
   [
-    /(?:(?<![a-zа-я])(?:per|por|pour|pro|je|na|w|x|на|в)\s*|\/\s*)100\s*(?:g|ml|г|мл|6|9)(?![a-zа-я\d])/g,
+    new RegExp(
+      `(?:(?<![${LABEL_LETTERS}])(?:per|por|pour|pro|je|na|w|x|на|в)\\s*|\\/\\s*)${PER_100_AMOUNT}(?![${LABEL_LETTERS}\\d])`,
+      'g'
+    ),
     ' ',
   ],
-  [new RegExp(`(?<=[${LETTER}])!`, 'g'), 'i'],
+  [new RegExp(`(?<=[${LABEL_LETTERS}])!`, 'g'), 'i'],
   [/\(\s*[aq9]\s*\)/g, '(g)'],
-  [new RegExp(`(?<=\\d\\s*)[aq](?![${LETTER}])`, 'g'), 'g'],
-  [new RegExp(`(?<![${LETTER}\\d])[oо](?=[.,]\\d|\\s*(?:g|mg|г|мг)(?![${LETTER}]))`, 'g'), '0'],
+  [new RegExp(`(?<=\\d\\s*)[aq](?![${LABEL_LETTERS}])`, 'g'), 'g'],
+  [
+    new RegExp(
+      `(?<![${LABEL_LETTERS}\\d])[oо](?=[.,]\\d|\\s*(?:g|mg|г|мг)(?![${LABEL_LETTERS}]))`,
+      'g'
+    ),
+    '0',
+  ],
 ];
 
 type Figure = { digits: string; unit: string };
 type Amount = { grams: number; isMeasured: boolean; withoutNine?: number };
 type NamedAmounts = { row: LabelRow; amounts: Amount[] };
 
-const toNumber = (digits: string) => Number(digits.replace(',', '.'));
 const isMass = ({ unit }: Figure) => GRAMS.test(unit) || MILLIGRAMS.test(unit);
 
 function milligramsToGrams(digits: string): number {
   const isGrouped = /^[1-9]\d{0,2}([.,]\d{3})+$/.test(digits);
 
-  return (isGrouped ? Number(digits.replace(/[.,]/g, '')) : toNumber(digits)) / MILLIGRAMS_PER_GRAM;
+  return (
+    (isGrouped ? Number(digits.replace(/[.,]/g, '')) : toLabelNumber(digits)) / MILLIGRAMS_PER_GRAM
+  );
 }
 
 function amountsIn(segment: string): Amount[] {
@@ -99,7 +112,7 @@ function amountsIn(segment: string): Amount[] {
     if (isMass(figure)) {
       return [
         {
-          grams: MILLIGRAMS.test(unit) ? milligramsToGrams(digits) : toNumber(digits),
+          grams: MILLIGRAMS.test(unit) ? milligramsToGrams(digits) : toLabelNumber(digits),
           isMeasured: true,
         },
       ];
@@ -113,7 +126,7 @@ function amountsIn(segment: string): Amount[] {
     if (besideName) {
       return [
         {
-          grams: MILLIGRAMS.test(besideName) ? milligramsToGrams(digits) : toNumber(digits),
+          grams: MILLIGRAMS.test(besideName) ? milligramsToGrams(digits) : toLabelNumber(digits),
           isMeasured: true,
         },
       ];
@@ -121,9 +134,11 @@ function amountsIn(segment: string): Amount[] {
 
     return [
       {
-        grams: toNumber(digits),
+        grams: toLabelNumber(digits),
         isMeasured: false,
-        withoutNine: endsInNine ? toNumber(digits.slice(0, -1).replace(/[.,]$/, '')) : undefined,
+        withoutNine: endsInNine
+          ? toLabelNumber(digits.slice(0, -1).replace(/[.,]$/, ''))
+          : undefined,
       },
     ];
   });

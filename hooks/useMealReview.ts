@@ -10,6 +10,7 @@ import { storedMealCarbs } from '@/utils/carbsConvention';
 import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
 import { defaultMealType } from '@/utils/defaultMealType';
 import { sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
+import { hasFoodTableRows } from '@/utils/foodTable/hasFoodTableRows';
 import { mealNameFromFoods } from '@/utils/mealNameFromFoods';
 import type { MealType } from '@/utils/mealTypes';
 import { nutritionRules } from '@/utils/rules/nutrition';
@@ -34,9 +35,6 @@ const clampPortionGrams = (grams: number): number =>
         Math.max(nutritionRules.mealReview.minPortionGrams, grams)
       )
     : nutritionRules.mealReview.minPortionGrams;
-
-export const usesFoodTable = (foods: TrackMealIngredient[]): boolean =>
-  foods.some((food) => food.tableFoodCode !== undefined && !food.foodId && !food.mealId);
 
 export function useMealReview({
   ingredients,
@@ -98,7 +96,7 @@ export function useMealReview({
     rows,
     totals,
     hasDishCards,
-    usesFoodTable: usesFoodTable(foods),
+    hasFoodTableRows: hasFoodTableRows(foods),
     single,
     portionGrams,
     setPortionGrams: (grams: number) => onEdit({ portionGrams: clampPortionGrams(grams) }),

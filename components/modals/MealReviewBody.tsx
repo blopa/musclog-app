@@ -133,7 +133,7 @@ export function MealReviewBody({
               showTitle={!single}
             />
           )}
-          {review.usesFoodTable ? <FoodSourceCredit source="cnfTable" /> : null}
+          {review.hasFoodTableRows ? <FoodSourceCredit source="cnfTable" /> : null}
         </View>
 
         <DiaryLogFields

@@ -48,8 +48,8 @@ export type ProviderPolicy = {
   keepsPartialStructuredReply?: boolean;
   skipsMealFirstLook?: boolean;
   estimatesFoodsFromLabels?: boolean;
-  cannotEstimateNutrients?: boolean;
   usesFoodTable?: boolean;
+  correctsLabelFromText?: boolean;
   structuredFailureIsNoAnswer?: boolean;
   runsSamplesSequentially?: boolean;
   prepareImage?: (
@@ -140,11 +140,11 @@ const SMALL_MODEL_POLICY: ProviderPolicy = {
 };
 
 const ON_DEVICE_CAPABILITIES: ProviderPolicy = {
+  correctsLabelFromText: true,
   omitsFoundationFoods: true,
   skipsSavedItemRequests: true,
   skipsMealFirstLook: true,
   estimatesFoodsFromLabels: true,
-  cannotEstimateNutrients: true,
   usesFoodTable: true,
   structuredFailureIsNoAnswer: true,
   skipsChatReview: true,
@@ -176,6 +176,7 @@ const LOCAL_SERVER_POLICY: ProviderPolicy = {
   contextChars: 16000,
   chatSampling: { frequency_penalty: 0.4, presence_penalty: 0.4 },
   keepsPartialStructuredReply: true,
+  correctsLabelFromText: true,
 };
 
 /**

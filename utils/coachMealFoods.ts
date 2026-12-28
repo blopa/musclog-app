@@ -121,11 +121,13 @@ type FoodToMatch = { name: string; grams: number; englishName?: string };
 
 type FoodRow = TrackMealIngredient | null;
 
+type MatchOptions = { rememberedPicksApplied?: boolean };
+
 async function ownFoodRows(
   ingredients: readonly FoodToMatch[],
-  knownRemembered?: readonly (string | undefined)[]
+  { rememberedPicksApplied = false }: MatchOptions
 ): Promise<FoodRow[]> {
-  const remembered = knownRemembered ?? (await rememberedFoodIds(ingredients));
+  const remembered = rememberedPicksApplied ? [] : await rememberedFoodIds(ingredients);
 
   try {
     const entries = ingredients.map((ingredient, index) => ({
@@ -139,27 +141,24 @@ async function ownFoodRows(
     );
 
     const foodIds = await Promise.all(
-      // eslint-disable-next-line @typescript-eslint/await-thenable
       entries.map(
-        ({ lookupName, rememberedId }) => rememberedId ?? resolveFoodId(lookupName, candidates)
+        async ({ lookupName, rememberedId }) =>
+          rememberedId ?? resolveFoodId(lookupName, candidates)
       )
     );
-    const stubs = ingredients.flatMap(({ name, grams }, index): TrackMealIngredient[] => {
-      const foodId = foodIds[index];
+    const rows = await NutritionService.normalizeAiMealIngredients<TrackMealIngredient>(
+      ingredients.map(({ name, grams }, index) => ({
+        name,
+        grams,
+        foodId: foodIds[index],
+        kcal: 0,
+        protein: 0,
+        carbs: 0,
+        fat: 0,
+      }))
+    );
 
-      return foodId ? [{ name, grams, foodId, kcal: 0, protein: 0, carbs: 0, fat: 0 }] : [];
-    });
-    if (stubs.length === 0) {
-      return ingredients.map(() => null);
-    }
-
-    const numbered = (await NutritionService.normalizeAiMealIngredients(stubs)).values();
-
-    return foodIds.map((foodId): FoodRow => {
-      const row = foodId ? numbered.next().value : undefined;
-
-      return row?.foodId ? row : null;
-    });
+    return rows.map((row) => (row.foodId ? row : null));
   } catch (error) {
     reportAiError(error, 'coachAI.matchIngredientsToKnownFoods');
 
@@ -180,13 +179,13 @@ function withFoodTableRows(ingredients: readonly FoodToMatch[], rows: FoodRow[])
 export async function matchIngredientsToKnownFoods(
   config: CoachAIConfig,
   ingredients: readonly FoodToMatch[],
-  knownRemembered?: readonly (string | undefined)[]
+  options: MatchOptions = {}
 ): Promise<{
   rows: FoodRow[];
   matched: TrackMealIngredient[];
   unmatched: { name: string; grams: number }[];
 }> {
-  const ownRows = await ownFoodRows(ingredients, knownRemembered);
+  const ownRows = await ownFoodRows(ingredients, options);
   const rows = providerPolicyFor(config).usesFoodTable
     ? withFoodTableRows(ingredients, ownRows)
     : ownRows;

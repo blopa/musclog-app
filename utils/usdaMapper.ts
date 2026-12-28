@@ -145,18 +145,21 @@ export function usdaMicrosPer100g(nutrients: unknown): MicrosData {
 
 export function mapUSDANutritient(
   nutrients: USDANutrient[] | undefined,
-  nutrientNumber: string
+  ...nutrientNumbers: string[]
 ): number | undefined {
   if (!nutrients || !Array.isArray(nutrients)) {
     return undefined;
   }
 
-  const nutrient = nutrients.find((n) => {
-    const num = n.nutrientNumber || n.number || n.nutrient?.number;
-    return String(num) === nutrientNumber;
-  });
+  for (const nutrientNumber of nutrientNumbers) {
+    const nutrient = nutrients.find((row) => usdaNutrientNumber(row) === nutrientNumber);
+    const value = nutrient?.value ?? nutrient?.amount;
+    if (value != null) {
+      return value;
+    }
+  }
 
-  return nutrient ? (nutrient.value ?? nutrient.amount) : undefined;
+  return undefined;
 }
 
 export function mapUSDAFoodToUnified(
@@ -167,12 +170,12 @@ export function mapUSDAFoodToUnified(
   const brandedFood = food as USDAFoodWithServingFields;
   const nutrients = food.foodNutrients as USDANutrient[] | undefined;
 
-  const rawCalories = mapUSDANutritient(nutrients, '1008') ?? mapUSDANutritient(nutrients, '208');
-  const protein = mapUSDANutritient(nutrients, '1003') ?? mapUSDANutritient(nutrients, '203');
+  const rawCalories = mapUSDANutritient(nutrients, '1008', '208');
+  const protein = mapUSDANutritient(nutrients, '1003', '203');
   // USDA nutrient 1005 "Carbohydrate, by difference" already includes fiber (= canonical total).
-  const carbs = mapUSDANutritient(nutrients, '1005') ?? mapUSDANutritient(nutrients, '205');
-  const fat = mapUSDANutritient(nutrients, '1004') ?? mapUSDANutritient(nutrients, '204');
-  const fiber = mapUSDANutritient(nutrients, '1079') ?? mapUSDANutritient(nutrients, '291');
+  const carbs = mapUSDANutritient(nutrients, '1005', '205');
+  const fat = mapUSDANutritient(nutrients, '1004', '204');
+  const fiber = mapUSDANutritient(nutrients, '1079', '291');
 
   const roundedCalories = resolveRoundedPer100gCaloriesForDisplay({
     calories: rawCalories,
