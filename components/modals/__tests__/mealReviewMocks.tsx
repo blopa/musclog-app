@@ -41,7 +41,6 @@ jest.mock('@/components/modals/DraftIngredientDetailsModal', () => ({
   DraftIngredientDetailsModal: (props: {
     initial: { name: string; grams: number; sourceLabel: string };
     searchQuery?: string;
-    tableName?: string;
     onApply: (draft: unknown) => void;
     onClose: () => void;
     onRemove?: () => void;
@@ -53,7 +52,6 @@ jest.mock('@/components/modals/DraftIngredientDetailsModal', () => ({
         details:{props.initial.name}|{props.initial.grams}|{props.initial.sourceLabel}
       </span>
       <span>query:{props.searchQuery}</span>
-      <span>table:{props.tableName}</span>
       <button onClick={() => props.onApply({ ...props.initial })}>apply-same</button>
       <button onClick={() => props.onApply({ ...props.initial, grams: props.initial.grams + 10 })}>
         apply-more
@@ -181,15 +179,18 @@ jest.mock('@/components/cards/FoodNutritionSectionCard', () => ({
   FoodNutritionSectionCard: ({
     food,
     ingredients,
+    onEditPress,
   }: {
     food: { name: string; category: string; calories: number };
     ingredients?: unknown[];
+    onEditPress?: () => void;
   }) => (
     <div>
       <span>{food.name}</span>
       <span>{food.category}</span>
       <span data-testid="card-kcal">{Math.round(food.calories)}</span>
       <span>{ingredients ? ingredients.length : 'none'}</span>
+      {onEditPress ? <button onClick={onEditPress}>edit-food</button> : null}
     </div>
   ),
 }));

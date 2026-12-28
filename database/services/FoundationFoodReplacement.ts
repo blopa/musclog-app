@@ -2,21 +2,21 @@ import { Q } from '@nozbe/watermelondb';
 
 import { localizeFoundationFood } from '@/data/foundationFoodCatalogue';
 import replacedFoundationFoods from '@/data/replacedFoundationFoods.json';
-import usdaFoundationFoods from '@/data/usda_foundation_foods.json';
 import { database } from '@/database/database-instance';
+import { type FoodReference, TABLES_WITH_FOOD_ID } from '@/database/foodReferences';
 import type Food from '@/database/models/Food';
 import type { MicrosData } from '@/database/models/Food';
 import type FoodFoodPortion from '@/database/models/FoodFoodPortion';
 import type FoodPortion from '@/database/models/FoodPortion';
 import { chunked, fetchByIds, MAX_BATCH_OPERATIONS } from '@/database/queryByIds';
-import { type FoodReference, TABLES_WITH_FOOD_ID } from '@/database/services/DuplicateFoodMerge';
 import {
+  applyFoundationFoodSeed,
   foundationFoodPortion,
   prepareFoundationFood,
+  usdaRowsByExternalId,
 } from '@/database/services/foundationFoodRecords';
 import { EN_US } from '@/lang/lang';
 import { isUntouched } from '@/utils/bundledText';
-import { foundationFoodDensity } from '@/utils/foodDensity';
 import {
   type FoundationFoodSeed,
   type FoundationFoodSeedRow,
@@ -26,6 +26,13 @@ import {
 } from '@/utils/foundationFoodSeed';
 
 type ReplacedFood = (typeof replacedFoundationFoods)[number];
+
+type Outdated = {
+  food: Food;
+  externalId: string;
+  replaced: ReplacedFood;
+  generic: FoundationFoodSeedRow;
+};
 
 const MACROS = ['calories', 'protein', 'carbs', 'fat', 'fiber'] as const;
 
@@ -51,11 +58,7 @@ function languageOf(food: Food, replaced: ReplacedFood, fallback: string): strin
   return seededLocale(food, replaced) ?? byDescription ?? fallback;
 }
 
-function genericSeed(externalId: string, language: string): FoundationFoodSeed {
-  const row = (usdaFoundationFoods as FoundationFoodSeedRow[]).find(
-    (candidate) => candidate.external_id === externalId
-  )!;
-
+function genericSeed(row: FoundationFoodSeedRow, language: string): FoundationFoodSeed {
   return localizeFoundationFood(parseFoundationFoodSeed(row, 'usda'), language);
 }
 
@@ -83,7 +86,9 @@ function holdsSeedValues(food: Food, row: FoundationFoodSeedRow): boolean {
   );
 }
 
-async function findOutdated(): Promise<Food[]> {
+const GENERIC_ROWS = usdaRowsByExternalId();
+
+async function findOutdated(): Promise<Outdated[]> {
   const foods = await fetchByIds<Food>(
     'foods',
     'external_id',
@@ -92,15 +97,25 @@ async function findOutdated(): Promise<Food[]> {
     Q.where('deleted_at', Q.eq(null))
   );
 
-  return foods.filter((food) => food.barcode === REPLACED.get(food.externalId!)?.row.barcode);
+  return foods.flatMap((food) => {
+    const externalId = food.externalId ?? '';
+    const replaced = REPLACED.get(externalId);
+    const generic = GENERIC_ROWS.get(externalId);
+    if (!replaced || !generic || food.barcode !== replaced.row.barcode) {
+      return [];
+    }
+
+    return [{ food, externalId, replaced, generic }];
+  });
 }
 
 function oldestPerExternalId(sharing: Food[]): Set<string> {
   const oldest = new Map<string, Food>();
   for (const food of sharing) {
-    const current = oldest.get(food.externalId!);
+    const externalId = food.externalId ?? '';
+    const current = oldest.get(externalId);
     if (!current || food.createdAt < current.createdAt) {
-      oldest.set(food.externalId!, food);
+      oldest.set(externalId, food);
     }
   }
 
@@ -141,16 +156,7 @@ async function findUsedIds(foods: Food[]): Promise<Set<string>> {
 
 function prepareReplacement(food: Food, seed: FoundationFoodSeed): Food {
   return food.prepareUpdate((record) => {
-    record.name = seed.name;
-    record.description = seed.description;
-    record.barcode = undefined;
-    record.calories = seed.calories;
-    record.protein = seed.protein;
-    record.carbs = seed.carbs;
-    record.fat = seed.fat;
-    record.fiber = seed.fiber;
-    record.micros = seed.micros;
-    record.gramsPerMl = foundationFoodDensity(seed.externalId);
+    applyFoundationFoodSeed(record, seed);
     record.updatedAt = record.createdAt;
   });
 }
@@ -175,17 +181,17 @@ export class FoundationFoodReplacement {
     const portion = await foundationFoodPortion();
 
     return await database.write(async () => {
-      const foods = await findOutdated();
+      const outdated = await findOutdated();
+      const foods = outdated.map(({ food }) => food);
       const sharing = await fetchByIds<Food>(
         'foods',
         'external_id',
-        foods.map((food) => food.externalId!)
+        outdated.map(({ externalId }) => externalId)
       );
       const seededIds = oldestPerExternalId(sharing);
       const usedIds = await findUsedIds(foods);
       const seedLanguage =
-        foods.map((food) => seededLocale(food, REPLACED.get(food.externalId!)!)).find(Boolean) ??
-        EN_US;
+        outdated.map(({ food, replaced }) => seededLocale(food, replaced)).find(Boolean) ?? EN_US;
       const genericIds = new Set(
         sharing
           .filter((food) => !food.deletedAt && hasCatalogueOnlyExternalId(food))
@@ -193,9 +199,7 @@ export class FoundationFoodReplacement {
       );
       const keptLanguages = new Map<string, string>();
 
-      const updates = foods.map((food) => {
-        const externalId = food.externalId!;
-        const replaced = REPLACED.get(externalId)!;
+      const updates = outdated.map(({ food, externalId, replaced, generic }) => {
         const language = languageOf(food, replaced, seedLanguage);
         const pristine =
           (isUntouched(food) && seededIds.has(food.id)) ||
@@ -203,7 +207,7 @@ export class FoundationFoodReplacement {
 
         if (pristine && !usedIds.has(food.id)) {
           genericIds.add(externalId);
-          return prepareReplacement(food, genericSeed(externalId, language));
+          return prepareReplacement(food, genericSeed(generic, language));
         }
 
         keptLanguages.set(externalId, language);
@@ -213,9 +217,12 @@ export class FoundationFoodReplacement {
       const now = Date.now();
       const additions = [...keptLanguages]
         .filter(([externalId]) => !genericIds.has(externalId))
-        .flatMap(([externalId, language]) =>
-          prepareFoundationFood(genericSeed(externalId, language), portion.id, now)
-        );
+        .flatMap(([externalId, language]) => {
+          const generic = GENERIC_ROWS.get(externalId);
+          return generic
+            ? prepareFoundationFood(genericSeed(generic, language), portion.id, now)
+            : [];
+        });
 
       for (const chunk of chunked([...updates, ...additions], MAX_BATCH_OPERATIONS)) {
         await database.batch(...chunk);

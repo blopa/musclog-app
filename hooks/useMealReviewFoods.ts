@@ -8,7 +8,7 @@ import { type StoredFoodSummary, useStoredFoods } from '@/hooks/useStoredFoods';
 import { type MealPick, pickedRow } from '@/services/pickedRow';
 import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
 import { type FoodAmountValue, sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
-import { cnfFoodName, foodTableLanguage } from '@/utils/foodTable/cnfFoodNames';
+import { foodTableLanguage, foodTableName } from '@/utils/foodTable/cnfFoodNames';
 import { tableFoodCodeOf } from '@/utils/foodTable/hasFoodTableRows';
 import type { IngredientDraft } from '@/utils/ingredientDraft';
 import {
@@ -138,7 +138,7 @@ export function useMealReviewFoods({
           food,
           name: storedSummary?.name ?? food.name,
           source: sourceOf(food, storedSummary),
-          tableName: tableCode === undefined ? undefined : cnfFoodName(tableCode, language),
+          tableName: tableCode === undefined ? undefined : foodTableName(tableCode, language),
           record: storedSummary?.food,
         };
       }),

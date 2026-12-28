@@ -39,7 +39,7 @@ export function cnfFoodNames(language: FoodTableLanguage): FoodNames[] {
   }));
 }
 
-export function cnfFoodName(code: number, language: FoodTableLanguage): string | undefined {
+export function foodTableName(code: number, language: FoodTableLanguage): string | undefined {
   const file = FILES[language]();
   const listed = listedIn(file)[code];
 

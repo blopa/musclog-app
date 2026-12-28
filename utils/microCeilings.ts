@@ -2,8 +2,7 @@ import type { MicrosData } from '@/database/models/Food';
 import { type MicronutrientKey, microToGrams } from '@/utils/nutrientUnits';
 import { nutritionRules } from '@/utils/rules/nutrition';
 
-const CEILING_PER_100G: Readonly<Record<string, number>> =
-  nutritionRules.storedMicros.ceilingPer100g;
+const CEILING_PER_100G: Readonly<Record<string, number>> = nutritionRules.microCeilingPer100g;
 
 export function microCeilingGrams(key: string): number | undefined {
   return Object.hasOwn(CEILING_PER_100G, key)

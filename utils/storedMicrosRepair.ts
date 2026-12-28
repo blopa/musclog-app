@@ -1,43 +1,12 @@
+import { ONE_X_UNUSED_FOOD_MICROS } from '@/constants/oneXFoodMicros';
 import type { MicrosData } from '@/database/models/Food';
 import { microCeilingGrams } from '@/utils/microCeilings';
 import { type MicronutrientKey, microToGrams } from '@/utils/nutrientUnits';
 import { nutritionRules } from '@/utils/rules/nutrition';
 
-const { perServingFactor, legacyZeroMinKeys, impossibleMacrosAboveG } = nutritionRules.storedMicros;
+const { perServingFactor, legacyZeroMinKeys, impossibleMacrosAboveG } = nutritionRules.microRepair;
 
-const UNUSED_IN_1X: ReadonlySet<string> = new Set([
-  'zinc',
-  'vitaminK',
-  'vitaminC',
-  'vitaminB12',
-  'vitaminA',
-  'vitaminE',
-  'thiamin',
-  'selenium',
-  'vitaminB6',
-  'pantothenicAcid',
-  'niacin',
-  'calcium',
-  'iodine',
-  'molybdenum',
-  'vitaminD',
-  'manganese',
-  'magnesium',
-  'folicAcid',
-  'copper',
-  'iron',
-  'chromium',
-  'caffeine',
-  'cholesterol',
-  'phosphorus',
-  'chloride',
-  'folate',
-  'biotin',
-  'sodium',
-  'riboflavin',
-  'potassium',
-]);
-
+const UNUSED_IN_1X: ReadonlySet<string> = new Set<string>(ONE_X_UNUSED_FOOD_MICROS);
 export type StoredMicrosOwner = {
   typedByHand: boolean;
   isPerServing: boolean;

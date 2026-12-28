@@ -1,6 +1,7 @@
 jest.mock('@/widgets/resetWidgets', () => ({ resetWidgets: jest.fn(async () => {}) }));
 import '@/database/services/__tests__/cycleTestSetup';
 
+import { ONE_X_UNUSED_FOOD_MICROS } from '@/constants/oneXFoodMicros';
 import { database } from '@/database/database-instance';
 import { decryptJson, encryptJson, encryptNumber } from '@/database/encryptionHelpers';
 import type Food from '@/database/models/Food';
@@ -10,40 +11,8 @@ import { StoredMicrosRepair } from '@/database/services/StoredMicrosRepair';
 
 const CREATED_AT = 1_700_000_000_000;
 
-const UNUSED_IN_1X = [
-  'zinc',
-  'vitaminK',
-  'vitaminC',
-  'vitaminB12',
-  'vitaminA',
-  'vitaminE',
-  'thiamin',
-  'selenium',
-  'vitaminB6',
-  'pantothenicAcid',
-  'niacin',
-  'calcium',
-  'iodine',
-  'molybdenum',
-  'vitaminD',
-  'manganese',
-  'magnesium',
-  'folicAcid',
-  'copper',
-  'iron',
-  'chromium',
-  'caffeine',
-  'cholesterol',
-  'phosphorus',
-  'chloride',
-  'folate',
-  'biotin',
-  'sodium',
-  'riboflavin',
-  'potassium',
-];
-
-const upgradeZeros = (): MicrosData => Object.fromEntries(UNUSED_IN_1X.map((key) => [key, 0]));
+const upgradeZeros = (): MicrosData =>
+  Object.fromEntries(ONE_X_UNUSED_FOOD_MICROS.map((key) => [key, 0]));
 
 const createFood = (source: string, micros: MicrosData, nutritionBasis?: FoodNutritionBasis) =>
   database.write(() =>
@@ -92,12 +61,14 @@ beforeEach(async () => {
   await database.write(() => database.unsafeResetDatabase());
 });
 
+const runRepair = () => StoredMicrosRepair.run(Date.now() + 1000);
+
 describe('StoredMicrosRepair', () => {
   it('drops the zeros a 1.x upgrade stored for unknown values, in foods and their logs', async () => {
     const food = await createFood('user', { ...upgradeZeros(), sodium: 0.2 });
     const log = await createLog(food.id, { ...upgradeZeros(), sugar: 3 });
 
-    await expect(StoredMicrosRepair.run()).resolves.toBe(2);
+    await expect(runRepair()).resolves.toBe(2);
 
     expect(await foodMicros(food.id)).toEqual({ sodium: 0.2 });
     expect(await logMicros(log.id)).toEqual({ sugar: 3 });
@@ -107,7 +78,7 @@ describe('StoredMicrosRepair', () => {
     const oil = await createFood('usda', upgradeZeros());
     const typed = await createFood('user', { iron: 0, sodium: 0 });
 
-    await expect(StoredMicrosRepair.run()).resolves.toBe(0);
+    await expect(runRepair()).resolves.toBe(0);
 
     expect(await foodMicros(oil.id)).toEqual(upgradeZeros());
     expect(await foodMicros(typed.id)).toEqual({ iron: 0, sodium: 0 });
@@ -117,7 +88,7 @@ describe('StoredMicrosRepair', () => {
     const food = await createFood('user', { iron: 2.71, vitaminD: 5, sodium: 500, sugar: 12 });
     const log = await createLog(food.id, { vitaminC: 60 });
 
-    await StoredMicrosRepair.run();
+    await runRepair();
 
     expect(await foodMicros(food.id)).toEqual({
       iron: 0.00271,
@@ -131,7 +102,7 @@ describe('StoredMicrosRepair', () => {
   it('removes an impossible value that a provider sent', async () => {
     const food = await createFood('openfood', { zinc: 0.3205, iron: 0.004 });
 
-    await StoredMicrosRepair.run();
+    await runRepair();
 
     expect(await foodMicros(food.id)).toEqual({ iron: 0.004 });
   });
@@ -140,7 +111,7 @@ describe('StoredMicrosRepair', () => {
     const soup = await createFood('user', { sodium: 60 }, 'per_serving');
     const typed = await createFood('user', { sodium: 900 }, 'per_serving');
 
-    await StoredMicrosRepair.run();
+    await runRepair();
 
     expect((await foodMicros(soup.id)).sodium).toBe(60);
     expect((await foodMicros(typed.id)).sodium).toBeCloseTo(0.9, 10);
@@ -150,7 +121,7 @@ describe('StoredMicrosRepair', () => {
     const only = await createFood('user', { monoFat: 4 });
     const both = await createFood('user', { monoFat: 4, monounsaturatedFat: 7 });
 
-    await StoredMicrosRepair.run();
+    await runRepair();
 
     expect(await foodMicros(only.id)).toEqual({ monounsaturatedFat: 4 });
     expect(await foodMicros(both.id)).toEqual({ monounsaturatedFat: 7 });
@@ -160,7 +131,7 @@ describe('StoredMicrosRepair', () => {
     const food = await createFood('user', { sugar: 2 });
     const log = await createLog(food.id, { iron: 2.71 });
 
-    await expect(StoredMicrosRepair.run()).resolves.toBe(1);
+    await expect(runRepair()).resolves.toBe(1);
 
     expect(await logMicros(log.id)).toEqual({ iron: 0.00271 });
   });
@@ -168,7 +139,7 @@ describe('StoredMicrosRepair', () => {
   it('does not take a diary entry without a food for hand-typed', async () => {
     const log = await createLog('missing-food', { iron: 2.71, sugar: 3 });
 
-    await StoredMicrosRepair.run();
+    await runRepair();
 
     expect(await logMicros(log.id)).toEqual({ sugar: 3 });
   });
@@ -177,7 +148,7 @@ describe('StoredMicrosRepair', () => {
     const pizza = await createFood('openfood', { sugar: 4 });
     const log = await createLog(pizza.id, { sugar: 400, saturatedFat: 300 }, 2267);
 
-    await expect(StoredMicrosRepair.run()).resolves.toBe(0);
+    await expect(runRepair()).resolves.toBe(0);
 
     expect(await logMicros(log.id)).toEqual({ sugar: 400, saturatedFat: 300 });
   });
@@ -186,7 +157,7 @@ describe('StoredMicrosRepair', () => {
     const cereal = await createFood('openfood', { sugar: 4 });
     const log = await createLog(cereal.id, { zinc: 0.32, iron: 0.004 }, 84);
 
-    await StoredMicrosRepair.run();
+    await runRepair();
 
     expect(await logMicros(log.id)).toEqual({ iron: 0.004 });
   });
@@ -194,8 +165,8 @@ describe('StoredMicrosRepair', () => {
   it('does nothing the second time', async () => {
     await createFood('user', { ...upgradeZeros(), sugar: 2, iron: 0 });
 
-    await StoredMicrosRepair.run();
+    await runRepair();
 
-    await expect(StoredMicrosRepair.run()).resolves.toBe(0);
+    await expect(runRepair()).resolves.toBe(0);
   });
 });

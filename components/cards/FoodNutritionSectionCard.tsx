@@ -11,7 +11,7 @@ import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useTheme } from '@/hooks/useTheme';
 import { addOpacityToHex } from '@/theme';
-import { MILLIGRAMS_PER_GRAM, SALT_G_PER_SODIUM_G } from '@/utils/nutrientUnits';
+import { MICRO_DISPLAY_UNIT, microFromGrams, SALT_G_PER_SODIUM_G } from '@/utils/nutrientUnits';
 
 import { AdditionalNutritionCard } from './AdditionalNutritionCard';
 import { FoodInfoCard } from './FoodInfoCard';
@@ -140,33 +140,35 @@ export function FoodNutritionSectionCard({
       key: 'potassium',
       label: t('food.foodDetails.potassium'),
       value: nutritionalData.potassium,
-      unit: 'mg',
+      micro: 'potassium' as const,
     },
     {
       key: 'magnesium',
       label: t('food.foodDetails.magnesium'),
       value: nutritionalData.magnesium,
-      unit: 'mg',
+      micro: 'magnesium' as const,
     },
     {
       key: 'zinc',
       label: t('food.foodDetails.zinc'),
       value: nutritionalData.zinc,
-      unit: 'mg',
+      micro: 'zinc' as const,
       decimals: 2,
     },
-  ].flatMap(({ key, label, value = 0, unit = 'g', decimals = 1 }) => {
+  ].flatMap(({ key, label, value = 0, micro, decimals = 1 }) => {
     if (!(value > 0)) {
       return [];
     }
 
-    const scaled = value * scaleFactor * (unit === 'mg' ? MILLIGRAMS_PER_GRAM : 1);
+    const scaled = value * scaleFactor;
+    const shown = micro ? microFromGrams(micro, scaled) : scaled;
+    const unit = micro ? MICRO_DISPLAY_UNIT[micro] : 'g';
 
     return [
       {
         key,
         label,
-        value: `${intake.mask(formatRoundedDecimal(scaled, decimals))}${unit}`,
+        value: `${intake.mask(formatRoundedDecimal(shown, decimals))}${unit}`,
       },
     ];
   });

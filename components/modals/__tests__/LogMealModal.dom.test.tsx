@@ -175,12 +175,30 @@ describe('LogMealModal', () => {
     expect(screen.queryByText(/Grains, wheat flour/)).toBeNull();
   });
 
-  it('tells the row details which food table entry the row came from', () => {
+  it('gives the row details the food table entry as its source', () => {
     renderModal([{ ...milk, tableFoodCode: 61 }]);
 
     fireEvent.click(screen.getByTestId('meal-review-edit-0'));
 
-    expect(screen.getByText('table:Milk, fluid, partly skimmed, 2% M.F.')).toBeTruthy();
+    expect(screen.getByText('details:Milk|100|Milk, fluid, partly skimmed, 2% M.F.')).toBeTruthy();
+  });
+
+  it('drops the food table entry from the row once its food is replaced', async () => {
+    mockIngredientFromPickedFood.mockResolvedValue({
+      ok: true,
+      value: {
+        row: { name: 'Rice', kcal: 200, protein: 4, carbs: 40, fat: 1, grams: 100, foodId: 'p1' },
+      },
+    });
+    renderModal([{ ...milk, tableFoodCode: 61 }]);
+    expect(within(screen.getByTestId('meal-review-edit-0')).getByText(/Milk, fluid/)).toBeTruthy();
+
+    fireEvent.click(screen.getByTestId('meal-review-edit-0'));
+    fireEvent.click(screen.getByText('apply-replace'));
+
+    await waitFor(() =>
+      expect(within(screen.getByTestId('meal-review-edit-0')).queryByText(/Milk, fluid/)).toBeNull()
+    );
   });
 
   it('gives no food table credit for ordinary rows or a row with a stored food', async () => {

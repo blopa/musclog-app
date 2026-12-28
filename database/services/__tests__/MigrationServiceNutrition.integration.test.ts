@@ -8,7 +8,7 @@ import type Food from '@/database/models/Food';
 import type NutritionLog from '@/database/models/NutritionLog';
 import type Setting from '@/database/models/Setting';
 import { MigrationService } from '@/database/services/MigrationService';
-import { OneXDiaryRepair } from '@/database/services/OneXDiaryRepair';
+import { StoredMicrosRepair } from '@/database/services/StoredMicrosRepair';
 import { handleError } from '@/utils/handleError';
 
 import { loadLegacyDump } from './loadLegacyDump';
@@ -203,7 +203,7 @@ describe('MigrationService 1.x foods', () => {
   });
 });
 
-describe('OneXDiaryRepair after a 1.x upgrade', () => {
+describe('StoredMicrosRepair after a 1.x upgrade', () => {
   it('leaves the per 100 g diary the upgrade wrote alone', async () => {
     const entries = await migrate([
       { ...TOMATO, grams: 50, sugar: 7 },
@@ -218,7 +218,7 @@ describe('OneXDiaryRepair after a 1.x upgrade', () => {
       })
     );
 
-    await expect(OneXDiaryRepair.run()).resolves.toBe(0);
+    await expect(StoredMicrosRepair.run(Date.now() + 1000)).resolves.toBe(0);
 
     const logs = await database.get<NutritionLog>('nutrition_logs').query().fetch();
     const sugar = await Promise.all(

@@ -9,18 +9,12 @@ import {
   optionalSchemaProperty,
 } from './structuredDialect';
 
-const {
-  massToleranceShare: MASS_TOLERANCE_SHARE,
-  massSlackG: MASS_SLACK_G,
-  maxSodiumMgPerGram: MAX_SODIUM_MG_PER_GRAM,
-  maxPotassiumMgPerGram: MAX_POTASSIUM_MG_PER_GRAM,
-} = nutritionRules.mealPlausibility;
+const { massToleranceShare: MASS_TOLERANCE_SHARE, massSlackG: MASS_SLACK_G } =
+  nutritionRules.mealPlausibility;
 
 const { maxPer100g: MAX_PER_100G } = nutritionRules.nutrientEstimates;
 
 const GRAM_LIMITS_PER_100G: Record<string, number> = {
-  sodium: MAX_SODIUM_MG_PER_GRAM / 10,
-  potassium: MAX_POTASSIUM_MG_PER_GRAM / 10,
   calcium: MAX_PER_100G.calciumMg / MILLIGRAMS_PER_GRAM,
   iron: MAX_PER_100G.ironMg / MILLIGRAMS_PER_GRAM,
   magnesium: MAX_PER_100G.magnesiumMg / MILLIGRAMS_PER_GRAM,

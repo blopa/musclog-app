@@ -1,7 +1,7 @@
 import { readFileSync } from 'fs';
 import path from 'path';
 
-import { cnfFoodName, cnfFoodNames, foodTableLanguage } from '@/utils/foodTable/cnfFoodNames';
+import { cnfFoodNames, foodTableLanguage, foodTableName } from '@/utils/foodTable/cnfFoodNames';
 import { composeFoodName } from '@/utils/foodTable/composeFoodName';
 import { nutritionRules } from '@/utils/rules/nutrition';
 
@@ -18,17 +18,17 @@ type Language = keyof typeof nutritionRules.foodTable.words;
 const LANGUAGES = Object.keys(nutritionRules.foodTable.words) as Language[];
 const english = cnfFoodNames('en').map(({ code }) => code);
 
-describe('cnfFoodName', () => {
+describe('foodTableName', () => {
   it.each(LANGUAGES)('gives one food the name the whole list gives it: %s', (language) => {
     const foods = cnfFoodNames(language);
 
     for (const { code, names } of [foods[0], foods[Math.floor(foods.length / 2)]]) {
-      expect(cnfFoodName(code, language)).toBe(names[0]);
+      expect(foodTableName(code, language)).toBe(names[0]);
     }
   });
 
   it('has no name for a code the table does not list', () => {
-    expect(cnfFoodName(999999999, 'es')).toBeUndefined();
+    expect(foodTableName(999999999, 'es')).toBeUndefined();
   });
 
   it('has no name where the names are stubbed out, as on the web', () => {
@@ -36,11 +36,11 @@ describe('cnfFoodName', () => {
       jest.doMock('@/data/cnfFoodNamesEnUs.json', () => require('../../../cnf-food-table-stub.js'));
       jest.doMock('@/data/cnfFoodNamesEsEs.json', () => require('../../../cnf-food-table-stub.js'));
       const stubbed = require('@/utils/foodTable/cnfFoodNames') as {
-        cnfFoodName: typeof cnfFoodName;
+        foodTableName: typeof foodTableName;
       };
 
-      expect(stubbed.cnfFoodName(61, 'en')).toBeUndefined();
-      expect(stubbed.cnfFoodName(61, 'es')).toBeUndefined();
+      expect(stubbed.foodTableName(61, 'en')).toBeUndefined();
+      expect(stubbed.foodTableName(61, 'es')).toBeUndefined();
       jest.dontMock('@/data/cnfFoodNamesEnUs.json');
       jest.dontMock('@/data/cnfFoodNamesEsEs.json');
     });

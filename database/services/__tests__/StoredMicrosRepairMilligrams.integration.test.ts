@@ -7,7 +7,7 @@ import type Food from '@/database/models/Food';
 import type { MicrosData } from '@/database/models/Food';
 import type NutritionLog from '@/database/models/NutritionLog';
 import type SavedForLaterItem from '@/database/models/SavedForLaterItem';
-import { MilligramMicrosRepair } from '@/database/services/MilligramMicrosRepair';
+import { StoredMicrosRepair } from '@/database/services/StoredMicrosRepair';
 
 const CREATED_AT = 1_700_000_000_000;
 
@@ -66,9 +66,13 @@ const logMicros = async (id: string) =>
     (await database.get<NutritionLog>('nutrition_logs').find(id)).loggedMicrosRaw!
   )) as MicrosData;
 
-const runRepair = () => MilligramMicrosRepair.run(Date.now() + 1000);
+const runRepair = () => StoredMicrosRepair.run(Date.now() + 1000);
 
-describe('MilligramMicrosRepair', () => {
+beforeEach(async () => {
+  await database.write(() => database.unsafeResetDatabase());
+});
+
+describe('StoredMicrosRepair on minerals saved in milligrams', () => {
   it('divides the milligram values of an Open Food Facts food', async () => {
     const food = await createFood('openfood', { calcium: 140, potassium: 160, cholesterol: 12 });
 
@@ -111,15 +115,15 @@ describe('MilligramMicrosRepair', () => {
     expect((await foodMicros(large.id)).sodium).toBeCloseTo(0.1965, 10);
   });
 
-  it('leaves user, cnf and foundation foods alone', async () => {
+  it('reads milligrams only in foods from an imported source', async () => {
     const foods = await Promise.all(
-      ['user', 'cnf', 'foundation'].map((source) => createFood(source, { calcium: 140 }))
+      ['user', 'cnf', 'foundation'].map((source) => createFood(source, { sodium: 3 }))
     );
 
-    await runRepair();
+    await expect(runRepair()).resolves.toBe(0);
 
     for (const food of foods) {
-      expect(await foodMicros(food.id)).toEqual({ calcium: 140 });
+      expect(await foodMicros(food.id)).toEqual({ sodium: 3 });
     }
   });
 
@@ -127,10 +131,10 @@ describe('MilligramMicrosRepair', () => {
     const food = await createFood('musclog', { sodium: 38800 });
     const cutoff = Date.now() + 1000;
 
-    await expect(MilligramMicrosRepair.run(cutoff)).resolves.toBe(1);
+    await expect(StoredMicrosRepair.run(cutoff)).resolves.toBe(1);
     expect((await foodMicros(food.id)).sodium).toBeCloseTo(38.8, 10);
 
-    await expect(MilligramMicrosRepair.run(cutoff)).resolves.toBe(0);
+    await expect(StoredMicrosRepair.run(cutoff)).resolves.toBe(0);
     expect((await foodMicros(food.id)).sodium).toBeCloseTo(38.8, 10);
   });
 

@@ -1,16 +1,16 @@
 import { Q } from '@nozbe/watermelondb';
 
-import usdaFoundationFoods from '@/data/usda_foundation_foods.json';
 import { database } from '@/database/database-instance';
 import Food, { type MicrosData } from '@/database/models/Food';
 import { chunked, fetchByIds, MAX_BATCH_OPERATIONS } from '@/database/queryByIds';
+import { usdaRowsByExternalId } from '@/database/services/foundationFoodRecords';
 import { isUntouched } from '@/utils/bundledText';
 import {
   EXTERNAL_MICRO_SOURCES,
   isExternalMicroSource,
   UNSTATED_WHEN_ZERO_MICRO_KEYS,
 } from '@/utils/foodMicrosPolicy';
-import { type FoundationFoodSeedRow, repairUsdaSeedMicros } from '@/utils/foundationFoodSeed';
+import { repairUsdaSeedMicros } from '@/utils/foundationFoodSeed';
 
 function repairExternalMicros(stored: MicrosData): MicrosData | undefined {
   const zeros = UNSTATED_WHEN_ZERO_MICRO_KEYS.filter((key) => stored[key] === 0);
@@ -24,18 +24,6 @@ function repairExternalMicros(stored: MicrosData): MicrosData | undefined {
   }
 
   return micros;
-}
-
-function usdaRowsByExternalId(): Map<string, FoundationFoodSeedRow> {
-  const rows = new Map<string, FoundationFoodSeedRow>();
-  for (const row of usdaFoundationFoods as FoundationFoodSeedRow[]) {
-    const externalId = String(row.external_id ?? '');
-    if (externalId && !rows.has(externalId)) {
-      rows.set(externalId, row);
-    }
-  }
-
-  return rows;
 }
 
 export class FoodMicrosRepair {

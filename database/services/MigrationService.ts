@@ -5,6 +5,7 @@ import { randomUUID } from 'expo-crypto';
 import { openDatabaseSync, type SQLiteDatabase } from 'expo-sqlite';
 
 import { ENCRYPTION_KEY } from '@/constants/database';
+import { ONE_X_UNUSED_FOOD_MICROS } from '@/constants/oneXFoodMicros';
 import { commitPrepared } from '@/database/commitPrepared';
 import { database } from '@/database/database-instance';
 import { encryptNutritionLogSnapshot, encryptUserMetricFields } from '@/database/encryptionHelpers';
@@ -537,39 +538,7 @@ export class MigrationService {
       try {
         const micros: Record<string, number> = {};
 
-        const microFields = [
-          'zinc',
-          'vitaminK',
-          'vitaminC',
-          'vitaminB12',
-          'vitaminA',
-          'vitaminE',
-          'thiamin',
-          'selenium',
-          'vitaminB6',
-          'pantothenicAcid',
-          'niacin',
-          'calcium',
-          'iodine',
-          'molybdenum',
-          'vitaminD',
-          'manganese',
-          'magnesium',
-          'folicAcid',
-          'copper',
-          'iron',
-          'chromium',
-          'caffeine',
-          'cholesterol',
-          'phosphorus',
-          'chloride',
-          'folate',
-          'biotin',
-          'sodium',
-          'riboflavin',
-          'potassium',
-          'sugar',
-        ];
+        const microFields = [...ONE_X_UNUSED_FOOD_MICROS, 'sugar'];
 
         for (const field of microFields) {
           const amount = Number(oldFood[field]);

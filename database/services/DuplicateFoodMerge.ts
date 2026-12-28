@@ -1,8 +1,9 @@
-import { type Model, Q } from '@nozbe/watermelondb';
+import { Q } from '@nozbe/watermelondb';
 
 import { barcodeLookupCandidates } from '@/database/barcodeQuery';
 import { commitPrepared } from '@/database/commitPrepared';
 import { database } from '@/database/database-instance';
+import { type FoodReference, TABLES_WITH_FOOD_ID } from '@/database/foodReferences';
 import type Food from '@/database/models/Food';
 import type FoodFoodPortion from '@/database/models/FoodFoodPortion';
 import type FoodPortion from '@/database/models/FoodPortion';
@@ -10,15 +11,6 @@ import { prepareSoftDelete } from '@/database/prepareSoftDelete';
 import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
 
 const PRODUCT_SOURCES = ['openfood', 'usda', 'musclog'];
-
-export const TABLES_WITH_FOOD_ID = [
-  'nutrition_logs',
-  'meal_foods',
-  'saved_for_later_items',
-  'food_aliases',
-];
-
-export type FoodReference = Model & { foodId?: string; updatedAt: number };
 
 function productId(food: Food): string | undefined {
   const barcode = food.barcode?.trim();

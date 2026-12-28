@@ -1,7 +1,7 @@
 import type { MicrosData } from '@/database/models/Food';
 import { nutritionRules } from '@/utils/rules/nutrition';
 
-const { macroToleranceShare, macroSlackG } = nutritionRules.storedMicros.oneXDiary;
+const { macroToleranceShare, macroSlackG } = nutritionRules.microRepair.oneXDiary;
 
 const UNREAD_1X_KEY = 'polyunsaturatedFat';
 

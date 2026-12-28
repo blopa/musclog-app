@@ -5,7 +5,7 @@ import { database } from '@/database/database-instance';
 import { decryptJson, encryptJson, encryptNumber } from '@/database/encryptionHelpers';
 import type { MicrosData } from '@/database/models/Food';
 import type NutritionLog from '@/database/models/NutritionLog';
-import { OneXDiaryRepair } from '@/database/services/OneXDiaryRepair';
+import { StoredMicrosRepair } from '@/database/services/StoredMicrosRepair';
 
 const BIRTH = 1_760_000_000_000;
 const BEFORE_BIRTH = 1_700_000_000_000;
@@ -63,12 +63,14 @@ beforeEach(async () => {
   await database.write(() => database.unsafeResetDatabase());
 });
 
-describe('OneXDiaryRepair', () => {
+const runRepair = () => StoredMicrosRepair.run(Date.now() + 1000);
+
+describe('StoredMicrosRepair on 1.x diary totals', () => {
   it('converts an older 1.x diary entry to per 100 g', async () => {
     await createSettingsRow(BIRTH);
     const log = await createLog({ micros: { sugar: 20, saturatedFat: 9 } });
 
-    await expect(OneXDiaryRepair.run()).resolves.toBe(1);
+    await expect(runRepair()).resolves.toBe(1);
 
     const micros = await microsOf(await database.get<NutritionLog>('nutrition_logs').find(log.id));
     expect(micros.sugar).toBeCloseTo(20 / 3, 10);
@@ -83,7 +85,7 @@ describe('OneXDiaryRepair', () => {
     const withPortion = await createLog({ micros: totals, portionId: 'portion' });
     const perServing = await createLog({ micros: totals, snapshotBasis: 'per_serving' });
 
-    await OneXDiaryRepair.run();
+    await runRepair();
 
     const expected: [NutritionLog, MicrosData][] = [
       [afterBirth, totals],
@@ -101,15 +103,15 @@ describe('OneXDiaryRepair', () => {
   it('resolves 0 when no birth row exists', async () => {
     await createLog({ micros: { sugar: 20, saturatedFat: 9 } });
 
-    await expect(OneXDiaryRepair.run()).resolves.toBe(0);
+    await expect(runRepair()).resolves.toBe(0);
   });
 
   it('does nothing the second time', async () => {
     await createSettingsRow(BIRTH);
     await createLog({ micros: { sugar: 20, saturatedFat: 9 } });
 
-    await OneXDiaryRepair.run();
+    await runRepair();
 
-    await expect(OneXDiaryRepair.run()).resolves.toBe(0);
+    await expect(runRepair()).resolves.toBe(0);
   });
 });

@@ -49,7 +49,7 @@ export function MealRowEditorModal({
         ...draftFromTracked(
           target.row,
           target.name,
-          target.source ? t(SOURCE_LABELS[target.source].labelKey) : ''
+          target.tableName ?? (target.source ? t(SOURCE_LABELS[target.source].labelKey) : '')
         ),
         grams: target.grams,
       }}
@@ -58,7 +58,6 @@ export function MealRowEditorModal({
       onRemove={onRemove}
       onReplace={replaceWithFood}
       onReplaceMeal={target.canReplaceWithMeal ? replaceWithMeal : undefined}
-      tableName={target.tableName}
       gramsRange={GRAMS_RANGE}
       maxNameLength={FOOD_NAME_MAX}
       mealType={mealType}
