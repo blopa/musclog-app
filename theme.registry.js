@@ -6,7 +6,12 @@
  * Musclog's own: which themes are plated when the user has not chosen, and what a new
  * install looks like. Plain JavaScript, because Tailwind's Node process reads it too.
  */
-const { DEFAULT_THEME_BY_MODE, THEME_DEFINITIONS, THEME_IDS } = require('platework/theme/registry');
+// A relative path on purpose: the widget bundler replaces every package import with an empty module.
+const {
+  DEFAULT_THEME_BY_MODE,
+  THEME_DEFINITIONS,
+  THEME_IDS,
+} = require('./node_modules/platework/theme/registry');
 
 /** Default plated state when the user has not explicitly toggled `theme_plated`. */
 function defaultPlatedFor(themeId) {

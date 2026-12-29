@@ -4,7 +4,7 @@
  * The library ships the plated skins (`platework/theme/skin`). `flat`, the look
  * without outlines or plates, is Musclog's own.
  */
-const library = require('platework/theme/skin');
+const library = require('./node_modules/platework/theme/skin');
 
 const SKIN_IDS = Object.freeze(['flat', 'plated', 'memphis']);
 

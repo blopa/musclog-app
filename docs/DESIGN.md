@@ -7,8 +7,8 @@ describes how to use them.
 
 ## The `platework` package
 
-The palettes, tokens, skins and shared controls live in [`platework`](https://github.com/blopa/musclog-theme),
-a separate library that other apps can use. Musclog installs it from git, pinned to a commit in `package.json`.
+The palettes, tokens, skins and shared controls live in [`platework`](https://github.com/blopa/platework),
+a separate library that other apps can use. Musclog installs it from git, pinned to a release tag in `package.json`.
 
 - **The library draws the plated look only.** Files in `components/theme/`, `components/skin/` and a few hooks and
   utils re-export it, so screens keep importing from the app paths. Screen-level pieces (`ScreenHeader`, `Modal`,
@@ -18,10 +18,13 @@ a separate library that other apps can use. Musclog installs it from git, pinned
   the library as `overrides`, so they are drawn wherever the library draws that component.
 - **What the library cannot know goes in through `themeConfig.ts`:** translated labels, haptics, number formats and
   the font loader.
-- **To change a plated control or a palette,** edit `platework`, push it, then run
-  `npm install "platework@github:blopa/musclog-theme#<commit>"` here. To try it before pushing, with both
-  repositories side by side: `npm install --no-save --install-links ../musclog-theme`.
+- **To change a plated control or a palette,** edit `platework`, push and tag it, then run
+  `npm install "platework@github:blopa/platework#<tag>"` here. To try it before pushing, with both
+  repositories side by side: `npm install --no-save --install-links ../platework`.
 - The guard tests in `components/__tests__/` read the installed library's source too.
+- The root `theme.*.js` files require the library by relative path (`./node_modules/platework/…`). Expo's widget
+  layout bundler follows relative imports only and empties every package import, so a package name there breaks the
+  native widget builds (`npm run check-widget-bundles`).
 
 ## Theme status
 

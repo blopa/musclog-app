@@ -1,1 +1,1 @@
-module.exports = require('platework/theme/color');
+module.exports = require('./node_modules/platework/theme/color');
