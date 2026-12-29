@@ -365,13 +365,17 @@ jest.mock('@/components/aiOnboarding/PasteJsonSheet', () => ({
     visible: boolean;
     error?: string | null;
     onSubmit: (text: string) => void;
-  }) =>
-    visible ? (
-      <div data-testid="paste-sheet">
-        {error}
-        <button onClick={() => onSubmit(mockPastedText)}>Submit paste</button>
-      </div>
-    ) : null,
+  }) => (
+    <>
+      <span data-testid="paste-sheet-host" />
+      {visible ? (
+        <div data-testid="paste-sheet">
+          {error}
+          <button onClick={() => onSubmit(mockPastedText)}>Submit paste</button>
+        </div>
+      ) : null}
+    </>
+  ),
 }));
 jest.mock('@/components/modals/FullScreenModal', () => ({
   FullScreenModal: ({
@@ -380,18 +384,25 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
     children,
     footer,
     title,
+    modals,
+    scrollViewKey,
   }: {
     title: string;
     visible: boolean;
     onClose: () => void;
     children: React.ReactNode;
     footer?: React.ReactNode;
+    modals?: React.ReactNode;
+    scrollViewKey?: string;
   }) =>
     visible ? (
       <div>
         <button onClick={onClose}>Close {title}</button>
-        {children}
+        <div key={scrollViewKey} data-testid="modal-body">
+          {children}
+        </div>
         {footer}
+        {modals}
       </div>
     ) : null,
 }));
@@ -499,6 +510,37 @@ beforeEach(() => {
   }
   jest.mocked(resolveMealPlanIngredients).mockResolvedValue(resolved);
   jest.mocked(saveExternalMealPlan).mockResolvedValue(undefined);
+});
+
+it('opens each step on a fresh scroller and keeps the sheets mounted', async () => {
+  let finishCheck: ((plan: ResolvedMealPlan) => void) | undefined;
+  jest.mocked(resolveMealPlanIngredients).mockImplementationOnce(
+    () =>
+      new Promise<ResolvedMealPlan>((resolve) => {
+        finishCheck = resolve;
+      })
+  );
+  const view = render(<ExternalMealPlanModal visible onClose={jest.fn()} />);
+  const handoffBody = screen.getByTestId('modal-body');
+  const sheet = screen.getByTestId('paste-sheet-host');
+
+  view.rerender(
+    <ExternalMealPlanModal
+      visible
+      onClose={jest.fn()}
+      incoming={{ key: 1, text: JSON.stringify(payload) }}
+    />
+  );
+  const checkingBody = screen.getByTestId('modal-body');
+  expect(checkingBody).not.toBe(handoffBody);
+
+  await act(async () => finishCheck?.(resolved));
+  const reviewBody = screen.getByTestId('modal-body');
+  expect(reviewBody).not.toBe(checkingBody);
+
+  fireEvent.click(screen.getByRole('button', { name: 'food.externalMealPlan.tryAnother' }));
+  expect(screen.getByTestId('modal-body')).not.toBe(reviewBody);
+  expect(screen.getByTestId('paste-sheet-host')).toBe(sheet);
 });
 
 it('previews file fallback explicitly and writes only after the user saves', async () => {

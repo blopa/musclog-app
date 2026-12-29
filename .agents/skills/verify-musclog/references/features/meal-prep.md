@@ -58,7 +58,7 @@ tests:
 testIds: [meal-planning-entry, planned-meals-card, meal-prep-options, meal-prep-choose-recipe]
 tables: [meal_prep_records, foods, meals, meal_foods, nutrition_logs]
 related: [meals, food-diary, food-logging, food-database, nutrition-goals, sharing-and-transfer]
-runtime: []
+runtime: [web]
 ---
 
 # Meal Prep
@@ -79,7 +79,7 @@ Keep saved meals, cook plans, prepared batches, scheduled meals and actual diary
 - `cook-plan`: schedule a cook and generate a checklist across selected upcoming cook plans; confirm actual yield when the cook becomes a batch.
 - `planned-meal`: reserve batch servings or place a meal on selected dates; move, replace, skip, or explicitly log from the plan.
 - `meal-budgets`: allocate optional shares of date-specific daily nutrition goals without updating the goals or diary itself.
-- `external-meal-plan`: open the assistant instructions, then review the plan from a link, file, or pasted JSON.
+- `external-meal-plan`: open the assistant instructions, then review the plan from a link, file, or pasted JSON. The instructions, the checking wait and the review each open at their top.
 - `suggest-meal`: rank available prepared portions and saved meals on device for one open slot. Optional ingredient preferences and the selected meal budget guide ranking without changing the saved targets.
 - `draft-meal`: start an optional unsaved meal draft for one slot with a compatible AI provider. Review ingredient origins and amounts before deciding whether to save it.
 
@@ -141,4 +141,4 @@ On a short screen, open **Edit batch**. When the form overflows, tap the down ar
 
 - Source: Planner modal, entry points (`MealPlanningEntry`, `PlannedMealsCard`, `PlannedMealsModal`, `AddFoodModal`, `MyMealsModal`), tab/form components, diary-group guards, ledger, schema, and external import paths traced.
 - Tests: Batch and reservation state, diary changes, parse and source resolution, offline ranking, atomic draft saves, planner and importer UI, and budget preview updates. Physical-device links are not covered by automated tests.
-- Runtime: not exercised.
+- Runtime: web (dev server), 2026-12-29, the external meal plan import only: on the demo profile in Russian at 360×640, a plan file with one Open Food Facts ingredient (the lookup held, then answered 404) was imported after scrolling to the import button. The instructions, checking wait, review and the instructions reached through "Use another plan" each opened at their top, as did the review from pasted JSON. Opening the ingredient details and picking a start date kept the review's position, and Back on the changed review asked before discarding. The plan was not saved. Not exercised: the rest of Meal Prep, links, Android, iOS.
