@@ -6,6 +6,7 @@ export const MICROGRAMS_PER_GRAM = 1_000_000;
 export const SALT_G_PER_SODIUM_G = 2.5;
 export const IU_PER_MICROGRAM_VITAMIN_D = 40;
 export const VITAMIN_D_IU_PER_GRAM = IU_PER_MICROGRAM_VITAMIN_D * MICROGRAMS_PER_GRAM;
+export const amountPer100g = (amount: number, grams: number): number => (amount * 100) / grams;
 
 export const DIVISOR_BY_UNIT: Readonly<Record<string, number>> = {
   kilocalorie: 1,

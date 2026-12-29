@@ -1,4 +1,6 @@
 import { Paperclip } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { TextButton } from 'platework/src/components/TextButton';
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -10,8 +12,6 @@ import {
   type ChosenExercise,
   UnmatchedExercisesStep,
 } from '@/components/planReview/UnmatchedExercisesStep';
-import { Button } from '@/components/theme/Button';
-import { TextButton } from '@/components/theme/TextButton';
 import { WorkoutPlanDraftReview } from '@/components/workout/WorkoutPlanDraftReview';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { getAllLocaleExerciseNamesBySlug } from '@/data/exerciseCatalogue';
@@ -180,11 +180,6 @@ export function ExternalWorkoutPlanModal({
     const { template, options } = planToRawTemplate(resolved.plan, resolved.workouts);
     const prepareOptions = {
       ...options,
-      markSuggestedWeights:
-        resolved.plan.source !== 'musclog' ||
-        resolved.plan.workouts.some((workout) =>
-          workout.exercises.some((exercise) => exercise.weightKg !== undefined)
-        ),
       ...(createdIds.size > 0 ? { skipSuggestedWeightsFor: createdIds } : {}),
     };
     let plan: PreparedWorkoutPlan;

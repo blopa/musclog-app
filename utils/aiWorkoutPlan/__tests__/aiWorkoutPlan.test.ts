@@ -5,6 +5,7 @@ import {
   OPEN_LINK_BASE_URL,
   OPEN_LINK_SUGGESTED_MAX_CHARS,
 } from '@/utils/openLink';
+
 import {
   EXERCISE_CATALOGUE_URL,
   MAX_PLAN_BYTES,
@@ -396,7 +397,26 @@ describe('planToRawTemplate', () => {
         { exerciseId: 'fx-Barbell_Curl', day: 2, sets: 2, reps: 15 },
       ],
     });
-    expect(options).toEqual({});
+    expect(options).toEqual({ markSuggestedWeights: true });
+  });
+
+  it('marks suggested weights unless the file is a Musclog export without any weight', () => {
+    const { plan, workouts } = resolved();
+    const own = { ...plan, source: 'musclog' as const };
+
+    expect(planToRawTemplate(own, workouts).options.markSuggestedWeights).toBe(false);
+    expect(
+      planToRawTemplate(
+        {
+          ...own,
+          workouts: [
+            { exercises: [{ ...own.workouts[0].exercises[0], weightKg: 20 }] },
+            ...own.workouts.slice(1),
+          ],
+        },
+        workouts
+      ).options.markSuggestedWeights
+    ).toBe(true);
   });
 
   it('hands over the weight in the file and nothing when there is none', () => {
@@ -422,6 +442,7 @@ describe('planToRawTemplate', () => {
     expect(planToRawTemplate(plan, workouts).options).toEqual({
       cycleType: 'weekly',
       weekDays: [0, 2],
+      markSuggestedWeights: true,
     });
   });
 
@@ -429,7 +450,7 @@ describe('planToRawTemplate', () => {
     const { plan, workouts } = resolved({ weekdays: ['monday'] });
     const { template, options } = planToRawTemplate(plan, workouts);
 
-    expect(options).toEqual({});
+    expect(options).toEqual({ markSuggestedWeights: true });
     expect(new Set(template.exercises?.map((exercise) => exercise.day))).toEqual(new Set([1, 2]));
   });
 
@@ -439,6 +460,7 @@ describe('planToRawTemplate', () => {
     expect(planToRawTemplate(plan, workouts.slice(0, 1)).options).toEqual({
       cycleType: 'weekly',
       weekDays: [0],
+      markSuggestedWeights: true,
     });
   });
 

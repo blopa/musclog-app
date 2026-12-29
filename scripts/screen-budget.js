@@ -10,7 +10,6 @@ const ROUTES_THAT_ARE_NOT_SCREENS = {
   '/app/nutrition/checkin-list': 'redirect',
   '/app/open': 'redirect',
 };
-const UNOPENED_MODALS = [];
 const SHARED_FRAMES = ['FullScreenModal', 'SmartCameraShell'];
 const ONE_SCREEN_PER_FORM = ['EditFoodModal', 'MealPrepForms'];
 const SHEET_ONLY_FORMS = ['PortionForm'];
@@ -87,7 +86,7 @@ function findFullScreens(sources) {
 
   const fromSharedFrames = SHARED_FRAMES.flatMap(rendering)
     .map(({ file, source }) => ({ name: componentName(file), source }))
-    .filter(({ name }) => !SHARED_FRAMES.includes(name) && !UNOPENED_MODALS.includes(name))
+    .filter(({ name }) => !SHARED_FRAMES.includes(name))
     .flatMap(({ name, source }) =>
       ONE_SCREEN_PER_FORM.includes(name)
         ? formNames(source).map((form) => `${name}: ${form}`)
@@ -108,12 +107,6 @@ function findUnclassifiedModalFiles(sources) {
     );
 }
 
-function findOpenedUnopenedModals(sources) {
-  return UNOPENED_MODALS.filter((name) =>
-    sources.some(({ source }) => new RegExp(`(from |import\\()['"][^'"]*/${name}['"]`).test(source))
-  );
-}
-
 function countScreens(root) {
   const sources = readSources(root);
   const routes = findRoutes(sources);
@@ -124,7 +117,6 @@ function countScreens(root) {
     fullScreens,
     total: routes.length + fullScreens.length,
     unclassifiedModalFiles: findUnclassifiedModalFiles(sources),
-    openedUnopenedModals: findOpenedUnopenedModals(sources),
   };
 }
 

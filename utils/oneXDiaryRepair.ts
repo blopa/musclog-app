@@ -1,4 +1,5 @@
 import type { MicrosData } from '@/database/models/Food';
+import { amountPer100g } from '@/utils/nutrientUnits';
 import { nutritionRules } from '@/utils/rules/nutrition';
 
 const { macroToleranceShare, macroSlackG } = nutritionRules.microRepair.oneXDiary;
@@ -31,7 +32,7 @@ function renameUnreadKey(micros: MicrosData): MicrosData {
 
 function per100g(micros: MicrosData, grams: number): MicrosData {
   return Object.fromEntries(
-    Object.entries(micros).map(([key, total]) => [key, ((total ?? 0) * 100) / grams])
+    Object.entries(micros).map(([key, total]) => [key, amountPer100g(total ?? 0, grams)])
   );
 }
 

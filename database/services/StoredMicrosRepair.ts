@@ -28,16 +28,17 @@ const IMPORTED_SOURCES: ReadonlySet<string> = new Set(['openfood', 'usda', 'musc
 const TABLES_THE_UPGRADE_NEVER_BACKDATES = ['settings', 'food_portions', 'muscles'] as const;
 const ROWS_PER_UI_YIELD = 50;
 const HAS_MICROS = Q.where('logged_micros_json', Q.notEq(null));
+const EVERY_SODIUM_IS_IN_MG = 0;
 
 type Snapshot = NutritionLog | SavedForLaterItem;
 type Diary<Row extends Snapshot = Snapshot> = { row: Row; stored: MicrosData; micros: MicrosData };
 
-function foodSodiumLimit(food: Food): number | undefined {
-  if (food.source !== 'musclog') {
-    return undefined;
+function sodiumInMgAboveG(food: Food, knownToBeInMg: boolean): number | undefined {
+  if (knownToBeInMg) {
+    return EVERY_SODIUM_IS_IN_MG;
   }
 
-  return isUntouched(food) ? 0 : musclogSodiumAboveG;
+  return food.source === 'musclog' ? musclogSodiumAboveG : undefined;
 }
 
 function foodInGrams(food: Food, stored: MicrosData, cutoffMs: number): MicrosData {
@@ -45,29 +46,53 @@ function foodInGrams(food: Food, stored: MicrosData, cutoffMs: number): MicrosDa
     return stored;
   }
 
-  return repairMilligramsAsGrams(stored, foodSodiumLimit(food)) ?? stored;
+  const neverEdited = food.source === 'musclog' && isUntouched(food);
+
+  return repairMilligramsAsGrams(stored, sodiumInMgAboveG(food, neverEdited)) ?? stored;
 }
 
 function snapshotInGrams(
   { row, micros }: Diary,
   food: Food | undefined,
-  foodSodiumInMg: number | undefined,
+  foodSodiumThatWasInMg: number | undefined,
   cutoffMs: number
 ): MicrosData {
   if (!food || !IMPORTED_SOURCES.has(food.source ?? '') || row.updatedAt >= cutoffMs) {
     return micros;
   }
 
-  const copiedFromFood = micros.sodium !== undefined && micros.sodium === foodSodiumInMg;
-  const storedLimit = food.source === 'musclog' ? musclogSodiumAboveG : undefined;
+  const copiedFromFood = micros.sodium !== undefined && micros.sodium === foodSodiumThatWasInMg;
 
-  return repairMilligramsAsGrams(micros, copiedFromFood ? 0 : storedLimit) ?? micros;
+  return repairMilligramsAsGrams(micros, sodiumInMgAboveG(food, copiedFromFood)) ?? micros;
 }
 
 const ownerOf = (food: Food | undefined): StoredMicrosOwner => ({
   typedByHand: food !== undefined && (!food.source || food.source === 'user'),
   isPerServing: food?.nutritionBasis === 'per_serving',
 });
+
+function repairFoods(foods: Food[], cutoffMs: number) {
+  const read = foods.map((food) => {
+    const stored = food.micros ?? {};
+
+    return { food, stored, inGrams: foodInGrams(food, stored, cutoffMs) };
+  });
+
+  return {
+    sodiumThatWasInMg: new Map(
+      read.flatMap(({ food, stored, inGrams }) =>
+        stored.sodium !== undefined && inGrams.sodium !== stored.sodium
+          ? [[food.id, stored.sodium] as const]
+          : []
+      )
+    ),
+    repairs: read.flatMap(({ food, stored, inGrams }) => {
+      const micros = repairStoredMicros(inGrams, { ...ownerOf(food), macros: food }) ?? inGrams;
+
+      return micros === stored ? [] : [{ food, micros }];
+    }),
+  };
+}
 
 async function readDiary<Row extends Snapshot>(rows: Row[]): Promise<Diary<Row>[]> {
   const diary: Diary<Row>[] = [];
@@ -99,13 +124,13 @@ async function databaseBirth(): Promise<number | undefined> {
   return births.length > 0 ? Math.min(...births) : undefined;
 }
 
-async function convertOneXDiary(logs: Diary<NutritionLog>[]): Promise<void> {
+async function convertOneXDiary(logs: Diary<NutritionLog>[]): Promise<Diary<NutritionLog>[]> {
   const birth = await databaseBirth();
   if (birth === undefined) {
-    return;
+    return logs;
   }
 
-  const candidates: { diary: Diary; entry: OneXDiaryEntry }[] = [];
+  const candidates: { diary: Diary<NutritionLog>; entry: OneXDiaryEntry }[] = [];
   for (const diary of logs) {
     const { row, micros } = diary;
     if (
@@ -125,11 +150,10 @@ async function convertOneXDiary(logs: Diary<NutritionLog>[]): Promise<void> {
     candidates.push({ diary, entry: { micros, grams: row.amount, carbs, fat } });
   }
 
-  planOneXDiaryRepair(candidates.map(({ entry }) => entry)).forEach((micros, index) => {
-    if (micros) {
-      candidates[index].diary.micros = micros;
-    }
-  });
+  const planned = planOneXDiaryRepair(candidates.map(({ entry }) => entry));
+  const converted = new Map(candidates.map(({ diary }, index) => [diary, planned[index]]));
+
+  return logs.map((diary) => ({ ...diary, micros: converted.get(diary) ?? diary.micros }));
 }
 
 async function snapshotMacros(row: Snapshot): Promise<StoredMicrosOwner['macros']> {
@@ -157,18 +181,7 @@ export class StoredMicrosRepair {
     return await database.write(async () => {
       const foods = await database.get<Food>('foods').query().fetch();
       const foodsById = new Map(foods.map((food) => [food.id, food]));
-      const foodSodiumInMg = new Map<string, number>();
-      const foodRepairs = foods.flatMap((food) => {
-        const stored = food.micros ?? {};
-        const inGrams = foodInGrams(food, stored, cutoffMs);
-        if (stored.sodium !== undefined && inGrams.sodium !== stored.sodium) {
-          foodSodiumInMg.set(food.id, stored.sodium);
-        }
-
-        const micros = repairStoredMicros(inGrams, { ...ownerOf(food), macros: food }) ?? inGrams;
-
-        return micros === stored ? [] : [{ food, micros }];
-      });
+      const { repairs: foodRepairs, sodiumThatWasInMg } = repairFoods(foods, cutoffMs);
 
       const logs = await readDiary(
         await database.get<NutritionLog>('nutrition_logs').query(HAS_MICROS).fetch()
@@ -176,14 +189,18 @@ export class StoredMicrosRepair {
       const saved = await readDiary(
         await database.get<SavedForLaterItem>('saved_for_later_items').query(HAS_MICROS).fetch()
       );
-      const diary: Diary[] = [...logs, ...saved];
       const foodOf = ({ row }: Diary) => foodsById.get(row.foodId ?? '');
-      for (const item of diary) {
-        const food = foodOf(item);
-        item.micros = snapshotInGrams(item, food, foodSodiumInMg.get(food?.id ?? ''), cutoffMs);
-      }
+      const inGrams = <Row extends Snapshot>(diary: Diary<Row>): Diary<Row> => {
+        const food = foodOf(diary);
+        const foodSodium = sodiumThatWasInMg.get(food?.id ?? '');
 
-      await convertOneXDiary(logs);
+        return { ...diary, micros: snapshotInGrams(diary, food, foodSodium, cutoffMs) };
+      };
+
+      const diary: Diary[] = [
+        ...(await convertOneXDiary(logs.map(inGrams))),
+        ...saved.map(inGrams),
+      ];
 
       const diaryRepairs: { row: Snapshot; cipher: string }[] = [];
       for (const item of diary) {

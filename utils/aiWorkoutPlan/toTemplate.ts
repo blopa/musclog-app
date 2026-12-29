@@ -3,7 +3,20 @@ import type { RawWorkoutTemplate, RawWorkoutTemplateExercise } from '@/data/work
 import type { WorkoutPlanDraft } from './contract';
 import type { ResolvedWorkout } from './resolveExercises';
 
-export type PlanCreateOptions = { cycleType?: 'weekly'; weekDays?: number[] };
+export type PlanCreateOptions = {
+  cycleType?: 'weekly';
+  weekDays?: number[];
+  markSuggestedWeights: boolean;
+};
+
+function marksSuggestedWeights(plan: WorkoutPlanDraft): boolean {
+  return (
+    plan.source !== 'musclog' ||
+    plan.workouts.some((workout) =>
+      workout.exercises.some((exercise) => exercise.weightKg !== undefined)
+    )
+  );
+}
 
 export function planToRawTemplate(
   plan: WorkoutPlanDraft,
@@ -41,9 +54,11 @@ export function planToRawTemplate(
       ...(Object.keys(dayNames).length > 0 ? { dayNames } : {}),
       exercises,
     },
-    options:
-      workouts.length <= plan.weekDays.length
-        ? { cycleType: 'weekly', weekDays: plan.weekDays }
-        : {},
+    options: {
+      markSuggestedWeights: marksSuggestedWeights(plan),
+      ...(workouts.length <= plan.weekDays.length
+        ? { cycleType: 'weekly' as const, weekDays: plan.weekDays }
+        : {}),
+    },
   };
 }

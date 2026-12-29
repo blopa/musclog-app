@@ -19,8 +19,4 @@ describe('screen budget', () => {
   it('has every raw Modal classified as a screen or not in scripts/screen-budget.js', () => {
     expect(screens.unclassifiedModalFiles).toEqual([]);
   });
-
-  it('counts a modal again once something imports it: drop it from UNOPENED_MODALS', () => {
-    expect(screens.openedUnopenedModals).toEqual([]);
-  });
 });
