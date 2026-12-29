@@ -1,5 +1,6 @@
 import { Check, Globe, Monitor, Palette, SlidersHorizontal, X } from 'lucide-react-native';
 import { isPlated } from 'platework/src/theme/skin';
+import { changeThemeAnimated } from 'platework/src/transition/themeTransition';
 import {
   type ReactNode,
   type RefObject,
@@ -42,7 +43,6 @@ import {
   setMirroredThemePlated,
   setMirroredThemePreference,
 } from '@/utils/themeMirror';
-import { changeThemeAnimated } from '@/utils/themeTransition';
 
 const THEME_OPTIONS = ['system', ...THEME_IDS] as const satisfies readonly ThemeOption[];
 const LANGUAGE_LABELS: Record<string, { badge: string; label: string }> = {

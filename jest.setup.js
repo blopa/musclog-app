@@ -16,7 +16,7 @@ if (process.env.JEST_ENVIRONMENT !== 'jsdom') {
 
 // The transition host draws a Skia snapshot, and Skia ships ESM that Jest cannot load. Every suite
 // that reaches ThemeProvider or a themed Modal gets a pass-through instead.
-jest.mock('@/components/theme/ThemeTransitionHost', () => ({
+jest.mock('platework/src/transition/ThemeTransitionHost', () => ({
   ThemeTransitionHost: ({ children }) => children,
 }));
 // `platework` reads its theme from its own context. Point it at the app's hook, so a

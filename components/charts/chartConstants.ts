@@ -1,7 +1,7 @@
 import { isPlated } from 'platework/src/theme/skin';
+import { readableInk } from 'platework/theme/color';
 
 import type { Theme } from '@/theme';
-import { readableInk } from '@/theme.color';
 
 export function chartSkinStyle(theme: Theme) {
   const { skin, colors } = theme;

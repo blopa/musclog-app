@@ -1,8 +1,9 @@
 import { render } from '@testing-library/react';
+import { addOpacityToHex } from 'platework/theme/color';
 
 import { LineChart } from '@/components/charts/LineChart.web';
 import { useTheme } from '@/hooks/useTheme';
-import { addOpacityToHex, THEMES } from '@/theme';
+import { THEMES } from '@/theme';
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
 jest.mock('@/hooks/useFormatAppNumber', () => ({

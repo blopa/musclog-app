@@ -1,5 +1,6 @@
+import { mixHex } from 'platework/theme/color';
+
 import { ACTIVITY_HEATMAP_SOURCES, type ActivityHeatmapSource } from '@/constants/settings';
-import { mixHex } from '@/theme.color';
 import type { ActivityHeatmapDay } from '@/utils/activityHeatmap';
 import { ACTIVITY_LEVEL_OPACITY, buildActivityStrip } from '@/utils/activityHeatmap';
 import { ACTIVITY_SOURCES } from '@/utils/activityHeatmapData';

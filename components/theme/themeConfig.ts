@@ -1,11 +1,11 @@
 import type { FontErrorHandler, FontLoader, ThemeConfig } from 'platework/src/config/types';
+import { FLAT_OVERRIDES } from 'platework/src/flat/flatOverrides';
 import { isPlated, type Skin } from 'platework/src/theme/skin';
 import { formatAppDecimal, formatAppInteger } from 'platework/src/utils/formatAppNumber';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { chipRowScrollView } from '@/components/theme/chipRowScrollView';
-import { FLAT_OVERRIDES } from '@/components/theme/flat/flatOverrides';
 import { selectionHaptic, toggleHaptic } from '@/utils/feedbackHaptics';
 
 // Required at first use: `expo-font` needs the native module core and `handleError` the database,
@@ -27,6 +27,15 @@ const PLATED_OVERRIDES: ThemeConfig['overrides'] = {
   },
 };
 
+const FLAT_APP_OVERRIDES = Object.defineProperties(
+  {
+    get 'ChipScroller.ScrollView'() {
+      return chipRowScrollView();
+    },
+  },
+  Object.getOwnPropertyDescriptors(FLAT_OVERRIDES)
+) as ThemeConfig['overrides'];
+
 export function useAppThemeConfig(skin: Skin): ThemeConfig {
   const { t, i18n } = useTranslation();
   const locale = i18n?.resolvedLanguage ?? i18n?.language ?? 'en-US';
@@ -34,7 +43,7 @@ export function useAppThemeConfig(skin: Skin): ThemeConfig {
 
   return useMemo(
     () => ({
-      overrides: flat ? FLAT_OVERRIDES : PLATED_OVERRIDES,
+      overrides: flat ? FLAT_APP_OVERRIDES : PLATED_OVERRIDES,
       labels: {
         get add() {
           return t('common.a11y.add');

@@ -173,7 +173,7 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 - Metadata: `components/website/websiteMetadata.ts` (`metadataForPage`, canonical and `hreflang`).
 - Exercise search: `components/website/exerciseSearchParam.ts`.
 - Layout shell: `app/(website)/_layout.web.tsx` (language read from the address, forwarding of old addresses in development).
-- Plated and Retro skins on the website: `components/website/retroSkinCss.ts` (inlined by `app/+html.tsx`) styles the `site-*` classes; `data-skin` is set before paint by `utils/themePrepaint.ts` and then by `context/ThemeContext.tsx`. The background pattern (`SiteBackground`, coloured by per-theme CSS variables from `siteBackgroundCss`) and the Rubik heading face (a static `@font-face` from `utils/webDisplayFont.ts`, file in `public/fonts/`) are in the static HTML: `data-background` is set before paint the same way, and the pre-paint script preloads the font for skins that use it, so neither waits for the bundle. To prove it, block the `.bundle` request in the browser and reload: the pattern and the italic headings are still there.
+- Plated and Retro skins on the website: `components/website/retroSkinCss.ts` (inlined by `app/+html.tsx`) styles the `site-*` classes; `data-skin` is set before paint by the script `utils/themePrepaint.ts` configures, and then by `context/ThemeContext.tsx`. The background pattern (`SiteBackground`, coloured by per-theme CSS variables from `siteBackgroundCss`) and the Rubik heading face (a static `@font-face` from `utils/webDisplayFont.ts`, file in `public/fonts/`) are in the static HTML: `data-background` is set before paint the same way, and the pre-paint script preloads the font for skins that use it, so neither waits for the bundle. To prove it, block the `.bundle` request in the browser and reload: the pattern and the italic headings are still there.
 - Open bridge: `app/(website)/open.web.tsx`.
 
 ## Gotchas
@@ -193,7 +193,7 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 - Observed: the Home hero's "Open web demo" link goes to `/app`, but no app route file for the bare `/app` address was found; I could not confirm where it resolves. Check in a browser before relying on it.
 - Observed: the blog's language switch shows an English-only notice rather than changing the post language; this is by design, but the notice is transient.
 - Observed: `programRoutes.js` and `blogRoutes.js` are read by the SEO generator outside the bundle, so renaming a program slug or blog URL shape changes the sitemap and must be followed by `npm run web` to regenerate the SEO files.
-- Intended: the theme picker in `WebsitePreferences.tsx` goes through `changeThemeAnimated`, which adds a `theme-transitioning` class to `<html>` for about 400 ms so colours ease rather than snap (`utils/themeTransition.web.ts`).
+- Intended: the theme picker in `WebsitePreferences.tsx` goes through `changeThemeAnimated`, which adds a `theme-transitioning` class to `<html>` for about 400 ms so colours ease rather than snap (`platework/src/transition/themeTransition.web.ts`).
 
 ## Verification status
 

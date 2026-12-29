@@ -19,8 +19,6 @@ sources:
   - database/seeders/prod.ts
   - database/services/appearanceSettings.ts
   - components/theme/themeConfig.ts
-  - components/theme/flat/
-  - theme.skin.js
   - constants/loggyTheme.js
   - utils/feedbackHaptics.ts
   - components/skin/
@@ -32,10 +30,6 @@ sources:
   - modules/theme-app-icon/
   - utils/themeMirror.ts
   - utils/themePrepaint.ts
-  - utils/themeTransition.ts
-  - utils/themeTransition.web.ts
-  - components/theme/ThemeTransitionHost.tsx
-  - components/theme/ThemeTransitionHost.web.tsx
   - utils/installReferrerTheme.ts
   - public/get.html
   - utils/favicon.ts
@@ -75,7 +69,7 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 
 ## Availability
 
-- Theme, Loggy and language apply on Android, iOS and web. The palettes are defined once, one JSON file per theme in the `platework` package, and read through `theme.registry.js`. The package draws the plated controls; the flat ones are `components/theme/flat/`, used whenever the plated toggle is off.
+- Theme, Loggy and language apply on Android, iOS and web. The palettes are defined once, one JSON file per theme in the `platework` package, and read through `theme.registry.js`. The package draws both looks; `components/theme/themeConfig.ts` turns on its flat drawings (`platework/src/flat/`) whenever the plated toggle is off.
 - The launcher icon switch needs the native module `modules/theme-app-icon/`. Its index says it is `null` on web, in Jest, and in older builds; `services/themeAppIcon.ts` then returns without doing anything. Icons exist only in native builds made with the config plugin (`plugins/withThemeAppIcons.js`).
 - Reduced motion has no switch in the app. Animations follow the operating system setting (AGENTS.md: Reanimated honours it by default).
 - Large text has no switch either. The app follows the system text size and narrows cramped layouts (AGENTS.md: `isCrampedLayout`).
@@ -144,8 +138,8 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 - Language and units: `components/modals/BasicSettingsModal.tsx`; languages come from `lang/lang.ts` (`AVAILABLE_LANGUAGES`, `languageLabels`).
 - Palette catalogue: `theme.registry.js` (`THEME_DEFINITIONS`, `THEME_IDS`, `defaultPlatedFor`, `defaultBackgroundFor`, `skinIdOf`).
 - Theme resolution and provider: `theme.ts` (`resolveTheme`), `context/ThemeContext.tsx`.
-- Skin (shape, outlines, plates, decoration): `theme.skin.js`, `platework/src/theme/skin`, `components/skin/`; `useTheme().skin` resolves to `memphis` (`skinPalette: "memphis"`) or `plated` (`skinPalette: "theme"`) when plated is active, and `flat` when off, and the website draws its own version of it from a stylesheet (see [website](website.md)).
-- Browser tab icon: `utils/favicon.ts`, set before paint by `utils/themePrepaint.ts` and on change by `context/ThemeContext.tsx`; the images come from `npm run generate-theme-icon-backgrounds`.
+- Skin (shape, outlines, plates, decoration): `platework/theme/skin`, `platework/src/theme/skin`, `platework/src/skin/`; `useTheme().skin` resolves to `memphis` (`skinPalette: "memphis"`) or `plated` (`skinPalette: "theme"`) when plated is active, and `flat` when off, and the website draws its own version of it from a stylesheet (see [website](website.md)).
+- Browser tab icon: `utils/favicon.ts`, set before paint by the script `utils/themePrepaint.ts` configures, and on change by `context/ThemeContext.tsx`; the images come from `npm run generate-theme-icon-backgrounds`.
 - Launcher icon: `services/themeAppIcon.ts`, `constants/themeAppIcons.js`, `plugins/withThemeAppIcons.js`, `modules/theme-app-icon/`.
 - First paint on web and native mirror: `utils/themeMirror.ts`, `utils/themePrepaint.ts`, `utils/settingsMirror.ts`.
 
@@ -159,7 +153,7 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 - Intended: on iOS each change shows a system alert, so the code never switches to the icon already shown.
 - Observed: the theme picker writes the setting first, then switches the icon. A failed iOS icon switch is reported through the service's failure handler; the theme is not rolled back (`services/themeAppIcon.ts`, `VisualSettingsModal.tsx`).
 - Observed: web has no launcher icon, so a theme change there recolours the page and swaps the tab icon.
-- Observed: the crossfade needs a device run to see. Natively it takes a Skia snapshot (`makeImageFromView`) of the deepest `ThemeTransitionHost` only, the open full-screen modal or else the root screen (a screen under a full-screen modal is out of the window, and snapshotting it crashed iOS); a transparent modal is not wrapped, so nothing is drawn over it. Web uses a CSS class on `<html>` instead (`utils/themeTransition.web.ts`).
+- Observed: the crossfade needs a device run to see. Natively it takes a Skia snapshot (`makeImageFromView`) of the deepest `ThemeTransitionHost` (`platework/src/transition/`) only, the open full-screen modal or else the root screen (a screen under a full-screen modal is out of the window, and snapshotting it crashed iOS); a transparent modal is not wrapped, so nothing is drawn over it. Web uses a CSS class on `<html>` instead (`platework/src/transition/themeTransition.web.ts`).
 - Intended: the Android ripple comes only from `usePressRipple` (`docs/DESIGN.md` → Press feedback on Android); its 130 ms press delay holds back the pressed fade too, and a rounded control must carry `overflow-hidden` or the ripple is square (`components/__tests__/pressRippleCoverage.test.ts` pins both lists).
 
 ## Verification status

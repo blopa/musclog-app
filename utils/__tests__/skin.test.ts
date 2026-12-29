@@ -1,9 +1,5 @@
 import { isPlated, plateOffsetFor, resolveSkin } from 'platework/src/theme/skin';
-
-import { THEME_IDS } from '@/constants/settings';
-import { resolveTheme, THEMES } from '@/theme';
-import { contrastRatio } from '@/theme.color';
-import { skinIdOf, THEME_DEFINITIONS } from '@/theme.registry';
+import { contrastRatio } from 'platework/theme/color';
 import {
   createBackgroundPalette,
   createPaletteTones,
@@ -11,8 +7,12 @@ import {
   MEMPHIS_SKIN,
   MEMPHIS_SWATCHES,
   PLATED_SKIN,
-  SKIN_IDS,
-} from '@/theme.skin';
+  SKINS,
+} from 'platework/theme/skin';
+
+import { THEME_IDS } from '@/constants/settings';
+import { resolveTheme, THEMES } from '@/theme';
+import { skinIdOf, THEME_DEFINITIONS } from '@/theme.registry';
 
 const MEMPHIS_THEMES = THEME_IDS.filter((themeId) => skinIdOf(themeId) === 'memphis');
 const FLAT_THEMES = THEME_IDS.filter((themeId) => skinIdOf(themeId) === 'flat');
@@ -21,8 +21,8 @@ const PLATED_THEMES = THEME_IDS.filter((themeId) => isPlated(THEMES[themeId].ski
 describe('theme skins', () => {
   it('gives every theme a known skin, defaults non-Retro themes to flat, and keeps both Retro themes on memphis', () => {
     for (const themeId of THEME_IDS) {
-      expect(SKIN_IDS).toContain(skinIdOf(themeId));
-      expect(SKIN_IDS).toContain(skinIdOf(themeId, true));
+      expect(Object.keys(SKINS)).toContain(skinIdOf(themeId));
+      expect(Object.keys(SKINS)).toContain(skinIdOf(themeId, true));
     }
 
     expect(MEMPHIS_THEMES).toEqual(['kinetic-retro', 'kinetic-retro-light']);

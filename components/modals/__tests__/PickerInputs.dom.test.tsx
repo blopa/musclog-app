@@ -12,7 +12,7 @@ jest.mock('@/hooks/useDateFnsLocale', () => ({ useDateFnsLocale: () => mockDateF
 jest.mock('platework/src/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
 jest.mock('@/hooks/useTheme', () => ({
   useTheme: () => ({
-    skin: require('@/theme.skin').FLAT_SKIN,
+    skin: require('platework/theme/skin').FLAT_SKIN,
     iconSize: { xs: 16, sm: 20, md: 24 },
     colors: {
       accent: { primary: 'green' },

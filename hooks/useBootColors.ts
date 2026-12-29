@@ -1,8 +1,8 @@
+import { darkColors, lightColors, themeColorSetsById } from 'platework/theme/tokens';
 import { useSyncExternalStore } from 'react';
 import { Platform, useColorScheme } from 'react-native';
 
 import { NEW_INSTALL_LOOK } from '@/theme.registry';
-import { darkColors, lightColors, themeColorSetsById } from '@/theme.tokens';
 import {
   getServerSettingsMirror,
   getSettingsMirror,

@@ -33,6 +33,7 @@ import { OptionsMultiSelector } from 'platework/src/components/OptionsMultiSelec
 import { PickerButton } from 'platework/src/components/PickerButton';
 import { SettingsCard } from 'platework/src/components/SettingsCard';
 import { ToggleInput } from 'platework/src/components/ToggleInput';
+import { changeThemeAnimated } from 'platework/src/transition/themeTransition';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Text, View } from 'react-native';
@@ -88,7 +89,6 @@ import {
   selectedMacrosToBinary,
 } from '@/utils/nutritionDisplay';
 import { speechCanBeSetUp } from '@/utils/speechAvailability';
-import { changeThemeAnimated } from '@/utils/themeTransition';
 
 import { FullScreenModal } from './FullScreenModal';
 import { ThemePickerModal } from './ThemePickerModal';

@@ -1,8 +1,8 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
+import { addOpacityToHex } from 'platework/theme/color';
 
 import { THEMES } from '@/theme';
-import { addOpacityToHex } from '@/theme.tokens';
 
 const library = join(__dirname, '..', '..', 'node_modules', 'platework', 'src', 'components');
 const source = readFileSync(join(library, 'ChipScroller.tsx'), 'utf8');

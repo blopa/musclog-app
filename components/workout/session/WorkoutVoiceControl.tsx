@@ -4,6 +4,7 @@ import { SkinSurface } from 'platework/src/skin/SkinSurface';
 import { usePressTravel } from 'platework/src/skin/usePressTravel';
 import { MAX_CHROME_FONT_SCALE } from 'platework/src/theme/fontScale';
 import { isPlated } from 'platework/src/theme/skin';
+import { addOpacityToHex } from 'platework/theme/color';
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -26,7 +27,6 @@ import { useSettings } from '@/hooks/useSettings';
 import { useSpeechAvailability } from '@/hooks/useSpeechAvailability';
 import { useTheme } from '@/hooks/useTheme';
 import { openSpeechSetup } from '@/services/speech/speechSetupPrompt';
-import { addOpacityToHex } from '@/theme';
 import {
   type CenterEffect,
   type CenterEvent,

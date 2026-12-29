@@ -50,7 +50,7 @@ jest.mock('@/utils/themeMirror', () => ({
   setMirroredThemePlated: jest.fn(),
   setMirroredThemePreference: jest.fn(),
 }));
-jest.mock('@/utils/themeTransition', () => ({
+jest.mock('platework/src/transition/themeTransition', () => ({
   changeThemeAnimated: (apply: () => Promise<void>) => apply(),
 }));
 

@@ -1,9 +1,9 @@
 import fs from 'fs';
 import path from 'path';
+import { MEMPHIS_SWATCHES, MEMPHIS_TONES } from 'platework/theme/skin';
+import { darkCssVariables, lightCssVariables } from 'platework/theme/tokens';
 
 import { retroSkinCss } from '@/components/website/retroSkinCss';
-import { MEMPHIS_SWATCHES, MEMPHIS_TONES } from '@/theme.skin';
-import { darkCssVariables, lightCssVariables } from '@/theme.tokens';
 
 const css = retroSkinCss();
 

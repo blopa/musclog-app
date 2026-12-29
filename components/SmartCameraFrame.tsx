@@ -1,4 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
+import { addOpacityToHex } from 'platework/theme/color';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -18,7 +19,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { useTheme } from '@/hooks/useTheme';
-import { addOpacityToHex, type Theme } from '@/theme';
+import { type Theme } from '@/theme';
 
 export const SMALL_SCREEN_HEIGHT = 700;
 

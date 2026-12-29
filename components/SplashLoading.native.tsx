@@ -1,4 +1,5 @@
 import { DECORATIVE_SVG_PROPS } from 'platework/src/utils/decorativeSvgProps';
+import { darkColors } from 'platework/theme/tokens';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
@@ -9,7 +10,6 @@ import { useLoggyClock } from '@/components/loggy/useLoggyClock';
 import { LOGGY_CLASSIC } from '@/constants/loggyTheme';
 import { SPLASH_FADE_MS } from '@/constants/splash';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
-import { darkColors } from '@/theme.tokens';
 
 const SPLASH_SIZE = 240;
 const SPLASH_BACKGROUND = '#0a0a0a';

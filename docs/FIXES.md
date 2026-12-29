@@ -1226,7 +1226,7 @@ Two separate faults.
 ### Fix
 
 On web `ThemeProvider` puts nothing inline (the palette lives on `:root` only) and skips its
-hydration render (`useIsHydrated`), so the pre-paint script (`utils/themePrepaint.ts`) is the only
+hydration render (`useIsHydrated`), so the pre-paint script (configured by `utils/themePrepaint.ts`) is the only
 thing that colours a static page before hydration. That script now also paints the OS default when
 storage throws, and follows the OS scheme for a `system` preference. On the website the mirror
 outranks the settings row (`<ThemeProvider preferMirror>` in `WebsiteProviders`), because every
@@ -1426,7 +1426,7 @@ the dark-theme fallback written beside each one was what every theme got.
 
 The row reads `theme.colors.text.primary|secondary|tertiary` and `theme.colors.background.ink5`,
 like the rest of the file and the native `WorkoutSummaryStatRow`. All three inks are at least 4.5:1
-on the card in every theme (`npm run check-palette` already audits that ground). Pinned by
+on the card in every theme (the library's palette audit already covers that ground). Pinned by
 `components/__tests__/webThemeInk.test.ts`, which also fails on any `var(--text-…)` in
 `components/`, `app/`, `hooks/` or `utils/`. A hand-written `var(--name, fallback)` in a web
 component is the same bug waiting: use a theme token.
@@ -2281,7 +2281,7 @@ a downgrade below 0.2.7 fails the suite rather than silently reintroducing the c
 
 ## Invisible alpha-tinted backgrounds
 
-`theme.tokens.js` gives JavaScript tinted colours such as `tint.primary10` and
+`platework/theme/tokens` gives JavaScript tinted colours such as `tint.primary10` and
 `tint.warning10`, but the Tailwind palette only contains the base colours. A class spelled
 `bg-accent-primary10` compiles to nothing: no build error, no type error, a transparent
 background. About thirty such classes shipped (done set rows, guidance badges, the ready Weekly
@@ -3103,9 +3103,9 @@ The tags settled the open question: see the next entry.
 
 **Root cause:** `changeThemeAnimated` snapshotted every mounted `ThemeTransitionHost`: the root one and one per open non-transparent `Modal`. Those modals are presented `fullScreen`, so UIKit takes the view of the screen under them out of the window. `makeImageFromView` renders with `afterScreenUpdates:YES`, and for a view that has no window UIKit moves it into a temporary window, which re-parents the root `RNSNavigationController`'s view and trips UIKit's hierarchy check. Picking a theme in Visual settings, or turning on the theme preview of the What's new tour, both full-screen modals, is how a person got there. It shipped with the crossfade (`improve transitions`, 2026-12-08). Not reproduced on a device (needs an iPhone); the cause is read from the stack and from the UIKit and Skia sources.
 
-**Fix:** only the deepest host is snapshotted (`hostOnScreen`, `utils/themeTransition.ts`): each host reads its depth from a context (`ThemeTransitionHost.tsx`), so the open modal wins over the root whatever order their effects ran in, and the newest wins a tie. Revealing still goes to every host. A new surface that paints its own window still mounts a `ThemeTransitionHost`; it must not be snapshotted while something presented covers it.
+**Fix:** only the deepest host is snapshotted (`hostOnScreen`, `platework/src/transition/themeTransition.ts`): each host reads its depth from a context (`ThemeTransitionHost.tsx`), so the open modal wins over the root whatever order their effects ran in, and the newest wins a tie. Revealing still goes to every host. A new surface that paints its own window still mounts a `ThemeTransitionHost`; it must not be snapshotted while something presented covers it.
 
-**Guard:** `utils/__tests__/themeTransition.test.ts` (deepest host only, newest on a tie) and `components/theme/__tests__/ThemeTransitionHost.dom.test.tsx` (the real host: a modal mounted together with, or after, the screen is the only thing screenshotted, and the screen again once it closes).
+**Guard:** in `platework`, `__tests__/transition/themeTransition.test.ts` (deepest host only, newest on a tie) and `__tests__/transition/ThemeTransitionHost.dom.test.tsx` (the real host: a modal mounted together with, or after, the screen is the only thing screenshotted, and the screen again once it closes).
 
 ## A refused speech language download was reported as a crash-level error (2.21.6)
 

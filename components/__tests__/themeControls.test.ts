@@ -39,7 +39,7 @@ describe('dashed add buttons', () => {
 });
 
 const LIBRARY = 'node_modules/platework/src/components';
-const FLAT = 'components/theme/flat';
+const FLAT = 'node_modules/platework/src/flat';
 
 describe('NumericTextField', () => {
   const source = code(`${LIBRARY}/NumericTextField.tsx`);

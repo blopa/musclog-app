@@ -83,19 +83,14 @@ const BANNED_MEMBERS = [
     module: 'react-native',
     names: ['Switch'],
     message: 'Use Switch from platework/src/components/Switch, which follows the theme skin.',
-    allow: ['components/theme/flat/FlatSwitch.tsx'],
+    allow: [],
   },
   {
     module: 'lucide-react-native',
     names: ['ArrowLeft'],
     message:
       'A back button is platework/src/components/BackButton, so every one follows the theme.',
-    allow: [
-      'components/theme/flat/FlatBackButton.tsx',
-      'components/website/**',
-      'app/(website)/**',
-      'app/app/test/**',
-    ],
+    allow: ['components/website/**', 'app/(website)/**', 'app/app/test/**'],
   },
   {
     module: 'lucide-react-native',

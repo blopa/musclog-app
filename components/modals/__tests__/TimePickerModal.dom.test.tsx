@@ -21,11 +21,10 @@ jest.mock('react-native', () => {
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-jest.mock('@/theme', () => ({ addOpacityToHex: (color: string) => color }));
 jest.mock('platework/src/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
 jest.mock('@/hooks/useTheme', () => ({
   useTheme: () => ({
-    skin: require('@/theme.skin').FLAT_SKIN,
+    skin: require('platework/theme/skin').FLAT_SKIN,
     borderRadius: { tag: 4 },
     typography: { fontSize: { xxs: 10, sm: 14, '2xl': 24, '8xl': 96 } },
     colors: {

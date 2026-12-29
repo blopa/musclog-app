@@ -3,8 +3,8 @@
 See [Design system](DESIGN.md) for the broader design system.
 
 A theme is a palette plus a **skin**: the numbers for shape, outline, offset plate, cut, decoration, display
-type and press motion. `platework` defines the two plated skins (`PLATED_SKIN`, `MEMPHIS_SKIN`) and draws them; `theme.skin.js` adds
-`FLAT_SKIN`, whose drawings are in `components/theme/flat/` (see [The `platework` package](DESIGN.md#the-platework-package)); `isPlated` and `hasBackground` are independent user toggles (`theme_plated` and `theme_background`,
+type and press motion. `platework` defines the skins (`FLAT_SKIN`, `PLATED_SKIN`, `MEMPHIS_SKIN`) and draws them, the flat ones from
+`src/flat/` (see [The `platework` package](DESIGN.md#the-platework-package)); `isPlated` and `hasBackground` are independent user toggles (`theme_plated` and `theme_background`,
 available inside the theme picker and in the website theme popover) rather than theme JSON flags.
 When a toggle is unset (`null`), `defaultPlatedFor` and `defaultBackgroundFor` in `theme.registry.js` default both to
 `true` for `skinPalette: 'memphis'` (`kinetic-retro`, `kinetic-retro-light`) and `false` for `skinPalette: 'theme'` (the
@@ -39,11 +39,11 @@ For System, the native picker previews both palettes in `DEFAULT_THEME_BY_MODE` 
   component drawn under both writes its flat colour in the other arm; a component drawn only when plated calls
   `usePlatedSkin()` (on a flat skin it returns stand-in tones with every size zero) and needs no fallback.
 - **A skin's colours are its own.** For `memphis`, `MEMPHIS_SWATCHES` (the twelve Memphi colours) and `MEMPHIS_TONES` (a
-  fill, its ink, a softer ink and the plate behind it) live in `theme.skin.js`; ink is black on every swatch except purple,
+  fill, its ink, a softer ink and the plate behind it) live in `platework/theme/skin`; ink is black on every swatch except purple,
   which takes white. For `plated`, `createPaletteTones` derives the same tone slots from the theme's neutral surfaces and
   brand ramp, and `createBackgroundPalette` populates `skin.background` for both palettes. Components receive a tone and
   never write a hex (the guard fails on one under `components/skin/`). Bright surfaces carry their own ink: the Daily
-  Summary card reads `colorfulCard.ink`, which equals the text ink on the flat themes, and `theme.audit.js` checks it.
+  Summary card reads `colorfulCard.ink`, which equals the text ink on the flat themes, and `platework/theme/audit` checks it.
 - **The plate is a layer, never a shadow.** A sibling `View` or a path in the slab's SVG, offset down and right, with the
   wrapper padded by the offset so a press (the face moving by `pressTravel` times the offset) never moves the layout.
   No `shadowColor`, `boxShadow` or `elevation`, so the halo rule stands and Android 8 draws the same thing. Reduced

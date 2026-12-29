@@ -1,9 +1,9 @@
 import { render } from '@testing-library/react';
+import { contrastRatio } from 'platework/theme/color';
 
 import { MacroSplitBar } from '@/components/onboarding/MacroResults';
 import { useTheme } from '@/hooks/useTheme';
 import { resolveTheme } from '@/theme';
-import { contrastRatio } from '@/theme.color';
 import { THEME_IDS } from '@/theme.registry';
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));

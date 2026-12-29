@@ -61,7 +61,7 @@ function sourceFiles(dir: string, out: string[] = []): string[] {
         'components/website',
         'components/skin',
         // Drawn on flat themes only: plated ones never reach these files.
-        'components/theme/flat',
+        'node_modules/platework/src/flat',
         'node_modules/platework/src/skin',
       ].includes(rel)
     ) {

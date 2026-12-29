@@ -1,4 +1,5 @@
-import { SKINS } from '@/theme.skin';
+import { SKINS } from 'platework/theme/skin';
+
 import { withExpoBaseUrl } from '@/utils/withExpoBaseUrl';
 
 export const WEB_DISPLAY_FONT_PATHS: Record<string, string> = {

@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { changeThemeAnimated } from 'platework/src/transition/themeTransition';
 import { useRef, useState } from 'react';
 
 import type { ThemeId, ThemeOption } from '@/constants/settings';
@@ -7,7 +8,6 @@ import { useThemeContext } from '@/context/ThemeContext';
 import { SettingsService } from '@/database/services/SettingsService';
 import { handleError } from '@/utils/handleError';
 import { normalizeThemeOption } from '@/utils/themeSelection';
-import { changeThemeAnimated } from '@/utils/themeTransition';
 
 async function themeBeforePreview(themeId: ThemeId): Promise<ThemeOption> {
   const previous = normalizeThemeOption(await AsyncStorage.getItem(WHATS_NEW_PREVIOUS_THEME_KEY));

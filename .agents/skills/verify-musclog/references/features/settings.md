@@ -12,7 +12,6 @@ sources:
   - components/modals/ManageSupplementsModal.tsx
   - components/modals/ThirdPartyNoticesModal.tsx
   - app/app/(tabs)/settings.tsx
-  - components/theme/flat/FlatSettingsCard.tsx
   - components/cards/HelpAndFeedbackCard.tsx
   - components/cards/WhatsNewCard.tsx
   - components/cards/LegalLinksCard.tsx
@@ -99,7 +98,7 @@ Settings is the Settings tab: a single scrolling list of groups, each row openin
 ## Implementation references
 
 - Hub: `app/app/(tabs)/settings.tsx` (rows, modal state, `openAi` parameter).
-- Row component: `SettingsCard` in the `platework` package; its flat drawing is `components/theme/flat/FlatSettingsCard.tsx`.
+- Row component: `SettingsCard` in the `platework` package; its flat drawing is `platework/src/flat/FlatSettingsCard.tsx`.
 - Stored settings: `constants/settingDefinitions.ts` (`SETTINGS` definitions with key, default, parse and serialize), read and written through `SettingsService`.
 - First-frame values: `utils/settingsMirror.ts`.
 - Modals: `components/modals/BasicSettingsModal.tsx`, `components/modals/VisualSettingsModal.tsx`, `AdvancedSettingsModal.tsx`, `DataSettingsModal.tsx`, `WorkoutSettingsModal.tsx`.

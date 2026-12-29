@@ -54,8 +54,8 @@ const GRADIENT_CTA_CEILING = 73;
 const total = (hits: { count: number }[]) => hits.reduce((sum, hit) => sum + hit.count, 0);
 
 const BUTTON_FACES = [
-  'components/theme/flat/FlatButton.tsx',
-  'components/theme/flat/FlatButton.web.tsx',
+  `${LIBRARY}/flat/FlatButton.tsx`,
+  `${LIBRARY}/flat/FlatButton.web.tsx`,
   `${LIBRARY}/components/SkinButton.tsx`,
 ];
 
@@ -107,7 +107,7 @@ describe('Phase 1: buttons and shape', () => {
 
   it('draws ActionButton on the control radius', () => {
     const source = stripComments(
-      readFileSync(join(root, 'components/theme/flat/FlatActionButton.tsx'), 'utf8')
+      readFileSync(join(root, `${LIBRARY}/flat/FlatActionButton.tsx`), 'utf8')
     );
     expect(source).toMatch(/\brounded-control\b/);
   });
@@ -123,7 +123,7 @@ const LINEAR_GRADIENT_ALLOWLIST = [
   'components/modals/SmartCameraShell.tsx',
   'components/nutrition/FoodQuickActions.tsx',
   'components/modals/ViewExerciseModal.tsx',
-  'components/theme/flat/FlatSlider.tsx',
+  `${LIBRARY}/flat/FlatSlider.tsx`,
   'components/workout/session/ExerciseHeader.tsx',
   'components/workout/session/GuidedExerciseView.tsx',
 ];
@@ -190,7 +190,7 @@ describe('Phase 3: rows, menus and settings', () => {
 
   it.each([
     `${LIBRARY}/components/SettingsCard.tsx`,
-    'components/theme/flat/FlatSettingsCard.tsx',
+    `${LIBRARY}/flat/FlatSettingsCard.tsx`,
     'components/ManagementItem.tsx',
     'components/TrackingMethodButton.tsx',
     'components/BottomPopUpMenu.tsx',
@@ -237,7 +237,7 @@ describe('Phase 4: labels and microtext', () => {
 
   it.each([
     `${LIBRARY}/components/SectionLabel.tsx`,
-    'components/theme/flat/FlatSectionLabel.tsx',
+    `${LIBRARY}/flat/FlatSectionLabel.tsx`,
     `${LIBRARY}/components/StatStrip.tsx`,
   ])('%s sets its label in sentence case without tracking', (path) => {
     const source = stripComments(readFileSync(join(root, path), 'utf8'));
@@ -295,7 +295,7 @@ function localeStrings(locale: string): [string, string][] {
 const LOCALES = ['en-us', 'es-es', 'nl-nl', 'pt-br', 'ru-ru'];
 
 describe('Phase 5: Home and the hero surfaces', () => {
-  it.each([`${LIBRARY}/components/ActionButton.tsx`, 'components/theme/flat/FlatActionButton.tsx'])(
+  it.each([`${LIBRARY}/components/ActionButton.tsx`, `${LIBRARY}/flat/FlatActionButton.tsx`])(
     '%s draws the home action tile without a watermark or a tinted icon circle',
     (path) => {
       const source = stripComments(readFileSync(join(root, path), 'utf8'));

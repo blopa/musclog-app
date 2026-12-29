@@ -1,8 +1,9 @@
+import { changeThemeAnimated } from 'platework/src/transition/themeTransition';
+
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
 import { NutritionNotificationService } from '@/services/NutritionNotificationService';
 import { setTrackingFocus } from '@/services/trackingFocus';
-import { changeThemeAnimated } from '@/utils/themeTransition';
 
 import { WHATS_NEW_SETTING_IO, writeWhatsNewSetting } from '../whatsNew/settingIO';
 
@@ -24,7 +25,7 @@ jest.mock('@/services/NutritionNotificationService', () => ({
 jest.mock('@/services/trackingFocus', () => ({
   setTrackingFocus: jest.fn(async () => undefined),
 }));
-jest.mock('@/utils/themeTransition', () => ({
+jest.mock('platework/src/transition/themeTransition', () => ({
   changeThemeAnimated: jest.fn((fn: () => Promise<void>) => fn()),
 }));
 beforeEach(() => jest.clearAllMocks());

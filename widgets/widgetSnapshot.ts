@@ -8,10 +8,10 @@ import { energyToDisplay } from '@/utils/energyUnit';
 
 // eslint-disable-next-line no-relative-import-paths/no-relative-import-paths -- Expo's initial-layout registry stubs project aliases.
 import { WIDGET_ACTIONS, widgetActionUrl } from '../constants/widgetDeepLinks';
+// eslint-disable-next-line no-relative-import-paths/no-relative-import-paths -- Must resolve in the isolated initial-layout registry.
+import { themeColorsById } from '../node_modules/platework/theme/tokens';
 // eslint-disable-next-line no-relative-import-paths/no-relative-import-paths -- Expo's initial-layout registry stubs project aliases.
 import { DEFAULT_THEME_BY_MODE } from '../theme.registry';
-// eslint-disable-next-line no-relative-import-paths/no-relative-import-paths -- Must resolve in the isolated initial-layout registry.
-import { themeColorsById } from '../theme.tokens';
 
 export type WidgetPalette = {
   background: string;

@@ -1,9 +1,9 @@
 import { CardVariant, resolveCardSurface } from 'platework/src/components/cardSurface';
 import { sheetSurfaceColor } from 'platework/src/components/sheetSurfaceColor';
+import { contrast } from 'platework/theme/audit';
 
 import { THEME_IDS } from '@/constants/settings';
 import { THEMES } from '@/theme';
-import { contrast } from '@/theme.audit';
 
 const MIN_SEAM = 1.09;
 

@@ -1,3 +1,4 @@
+import { addOpacityToHex } from 'platework/theme/color';
 import type { MouseEvent } from 'react';
 import { useEffect, useId, useState } from 'react';
 import type { ViewProps } from 'react-native';
@@ -7,7 +8,6 @@ import { VictoryArea, VictoryAxis, VictoryChart, VictoryLine, VictoryScatter } f
 import { useChartTooltip } from '@/context/ChartTooltipContext';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
-import { addOpacityToHex } from '@/theme';
 import {
   getXAxisLabelEdgeMargin,
   X_AXIS_LABEL_EDGE_MARGIN_WEB,

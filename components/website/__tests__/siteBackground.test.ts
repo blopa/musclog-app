@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { SKINS } from 'platework/theme/skin';
 
 import {
   siteBackgroundCss,
@@ -8,7 +9,6 @@ import {
 } from '@/components/website/siteBackground';
 import { THEMES } from '@/theme';
 import { defaultBackgroundFor, THEME_IDS } from '@/theme.registry';
-import { SKINS } from '@/theme.skin';
 import {
   WEB_DISPLAY_FONT_PATHS,
   webDisplayFontCss,

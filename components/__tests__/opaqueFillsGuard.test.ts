@@ -1,7 +1,6 @@
 import { readdirSync, readFileSync, statSync } from 'fs';
 import { join, relative } from 'path';
-
-import { themeColorsById } from '@/theme.tokens';
+import { themeColorsById } from 'platework/theme/tokens';
 
 const root = join(__dirname, '..', '..');
 
@@ -17,14 +16,17 @@ const THIN_LINES: Record<string, [number, string]> = {
   'components/workoutImport/ImportOutcomeViews.tsx': [1, 'a bar track'],
 };
 const INK_WASHES: Record<string, [number, string]> = {
-  'components/theme/flat/FlatButton.tsx': [1, PRESS],
-  'components/theme/flat/FlatListAddButton.tsx': [1, PRESS],
+  'node_modules/platework/src/flat/FlatButton.tsx': [1, PRESS],
+  'node_modules/platework/src/flat/FlatListAddButton.tsx': [1, PRESS],
 };
 
 const INLINE_ALPHA_FILL = /backgroundColor\b[^,;}]*?addOpacityToHex\(/g;
 const ALPHA_FILLS: Record<string, [number, string]> = {
   'components/cards/FoodSearchItemCard.tsx': [1, 'grade colour comes from data, on an opaque card'],
-  'components/theme/flat/FlatNavBarCenterButton.tsx': [1, 'round button floating over the screen'],
+  'node_modules/platework/src/flat/FlatNavBarCenterButton.tsx': [
+    1,
+    'round button floating over the screen',
+  ],
   'components/workout/session/WorkoutVoiceControl.tsx': [
     1,
     'round button floating over the screen',

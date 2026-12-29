@@ -120,7 +120,7 @@ describe('the "more below" scroll cue', () => {
     expect(hook).toContain('bottom: Math.min(slop, look.bottom)');
   });
 
-  it.each([`${LIBRARY}/components/ScrollCueKey.tsx`, 'components/theme/flat/FlatScrollCueKey.tsx'])(
+  it.each([`${LIBRARY}/components/ScrollCueKey.tsx`, `${LIBRARY}/flat/FlatScrollCueKey.tsx`])(
     'names the chevron for assistive technology in %s',
     (path) => {
       expect(read(path)).toContain('accessibilityLabel={labels.scrollDown}');

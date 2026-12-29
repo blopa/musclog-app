@@ -8,6 +8,7 @@ import { PlatedOptionTile } from 'platework/src/skin/PlatedOptionRow';
 import { PlatedResultRow } from 'platework/src/skin/PlatedResultRow';
 import { SkinBox } from 'platework/src/skin/SkinBox';
 import { isPlated } from 'platework/src/theme/skin';
+import { addOpacityToHex } from 'platework/theme/color';
 import { useTranslation } from 'react-i18next';
 import { Image, ImageSourcePropType, Pressable, Text, View } from 'react-native';
 
@@ -17,7 +18,6 @@ import { useImageFailed } from '@/hooks/useImageFailed';
 import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useTheme } from '@/hooks/useTheme';
 import { type UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
-import { addOpacityToHex } from '@/theme';
 import { foodOriginLabelKey } from '@/utils/foodOriginLabel';
 
 export type FoodSearchItem = UnifiedFoodResult & {

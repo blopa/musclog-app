@@ -9,6 +9,7 @@ import { useIsCramped } from 'platework/src/hooks/useIsCramped';
 import { PlatedBandCard } from 'platework/src/skin/PlatedBandCard';
 import { Sticker } from 'platework/src/skin/Sticker';
 import { isPlated, type ToneName } from 'platework/src/theme/skin';
+import { addOpacityToHex } from 'platework/theme/color';
 import type { ComponentProps, ReactNode } from 'react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -21,7 +22,6 @@ import {
   type WorkoutTemplateDifficulty,
 } from '@/data/workoutTemplates';
 import { useTheme } from '@/hooks/useTheme';
-import { addOpacityToHex } from '@/theme';
 
 import { FullScreenModal } from './FullScreenModal';
 

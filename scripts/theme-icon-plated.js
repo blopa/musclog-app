@@ -5,7 +5,7 @@ const fontkit = require('fontkit');
 const sharp = require('sharp');
 
 const { THEME_DEFINITIONS } = require('../theme.registry');
-const { createPaletteTones } = require('../theme.skin');
+const { createPaletteTones } = require('platework/theme/skin');
 
 const CANVAS = 1024;
 const CENTRE = CANVAS / 2;

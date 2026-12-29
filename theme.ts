@@ -1,5 +1,6 @@
 import { createThemeObject } from 'platework/src/theme/createTheme';
 import { resolveSkin } from 'platework/src/theme/skin';
+import { themeColorsById } from 'platework/theme/tokens';
 import { Appearance } from 'react-native';
 
 import { SETTINGS } from './constants/settingDefinitions';
@@ -11,10 +12,7 @@ import {
   defaultPlatedFor,
   THEME_DEFINITIONS,
 } from './theme.registry';
-import { themeColorsById } from './theme.tokens';
 import { resolveThemeId } from './utils/themeSelection';
-
-export { addOpacityToHex } from './theme.tokens';
 
 export type Theme = ReturnType<typeof createThemeObject>;
 

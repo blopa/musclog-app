@@ -2,7 +2,7 @@
 
 The app uses a high-contrast performance aesthetic built from near-neutral surfaces, vivid actions,
 restrained supporting color, and dense data displays. `theme.registry.js` is the theme catalogue;
-`theme.tokens.js` and `theme.ts` derive the two runtime representations from it. This document
+`platework/theme/tokens` and `theme.ts` derive the two runtime representations from it. This document
 describes how to use them.
 
 ## The `platework` package
@@ -32,23 +32,28 @@ a separate library that other apps can use. Musclog installs it from git, pinned
   | `EmptyStateCard`        | `EmptyStateCard`                           | Loggy in place of the icon                                                 |
   | `QuickSetupProgressBar` | `StepProgressBar`                          | the translated step label                                                  |
 
-- **The flat look is Musclog's own.** `components/theme/flat/` holds one drawing per component, or per part of one
-  (`'TextInput.Box'`), registered by name in `flat/flatOverrides.ts`, which does not compile while a replaceable
-  part of the library has no flat drawing. While the skin is flat, `themeConfig.ts` passes them to
-  the library as `overrides`, so they are drawn wherever the library draws that component. One override holds in
-  both looks: `ChipScroller` scrolls with gesture-handler's `ScrollView`, except on iOS
-  (`components/theme/chipRowScrollView.ts`).
+- **The library holds the flat look and the app turns it on.** `platework/src/flat/` holds one drawing per
+  component, or per part of one (`'TextInput.Box'`), registered by name in `flat/flatOverrides.ts`, which does not
+  compile while a replaceable part of the library has no flat drawing. While the skin is flat, `themeConfig.ts`
+  passes them to the library as `overrides`, so they are drawn wherever the library draws that component. One
+  override is the app's and holds in both looks: `ChipScroller` scrolls with gesture-handler's `ScrollView`, except
+  on iOS (`components/theme/chipRowScrollView.ts`).
+- **Picker faces, the theme crossfade and web theming are the library's too.** `TimePicker` and `HeightPicker` are
+  the faces inside `TimePickerModal` and `HeightPickerModal`; the app keeps the sheet, its footer and the draft.
+  `platework/src/transition/` crossfades a theme change. `platework/src/web/` paints the document, mirrors the
+  choice in `localStorage` and builds the pre-paint script, which `utils/themeMirror.ts` and
+  `utils/themePrepaint.ts` only configure.
 - **What the library cannot know goes in through `themeConfig.ts`:** translated labels, haptics, number formats, the
   font loader and where a font that fails to load is reported.
-- **A test lives with the drawing it checks.** What the library does by itself, the plated look included, is tested in
-  `platework` (`__tests__/`, run by its own CI). The tests here cover the flat look and what the app passes in.
+- **A test lives with the drawing it checks.** What the library does by itself, both looks included, is tested in
+  `platework` (`__tests__/`, run by its own CI). The tests here cover what the app passes in.
 - **To change a plated control or a palette,** edit `platework`, push and tag it, then run
   `npm install "platework@github:blopa/platework#<tag>"` here. To try it before pushing, with both
   repositories side by side: `npm install --no-save --install-links ../platework`.
 - The guard tests in `components/__tests__/` read the installed library's source too.
-- The root `theme.*.js` files require the library by relative path (`./node_modules/platework/…`). Expo's widget
-  layout bundler follows relative imports only and empties every package import, so a package name there breaks the
-  native widget builds (`npm run check-widget-bundles`).
+- `theme.registry.js` and `widgets/widgetSnapshot.ts` reach the library by relative path (`node_modules/platework/…`).
+  Expo's widget layout bundler follows relative imports only and empties every package import, so a package name
+  there breaks the native widget builds (`npm run check-widget-bundles`).
 
 ## Theme status
 
@@ -131,7 +136,7 @@ Its three tokens are `colorfulCard.background` (the card surface with the brand 
 mode's `cardWash`: faint on dark, none on light, where a wash turns muddy), `colorfulCard.track`
 (the unfilled part of its progress bars) and `colorfulCard.panel` (the inset behind the weekly
 averages). The component must not derive any of this from `themeMode`.
-`utils/__tests__/dailySummaryCardTheme.test.ts` and `theme.audit.js` hold the fill to its brand hue
+`utils/__tests__/dailySummaryCardTheme.test.ts` and `platework/theme/audit` hold the fill to its brand hue
 and both inks to AA on it.
 
 ### Role tokens
@@ -205,10 +210,10 @@ Shock. So the tree reads `status.brandBright`, `text.tertiary`, `background.scri
 one exception is `avatar.*` / `avatarBg.*`, which are keyed by the persisted `AvatarColor` enum
 rather than by palette role.
 
-The rules live in `theme.audit.js`, once. It fails if a hue-named token swings more than 40 degrees
+The rules live in `platework/theme/audit`, once. It fails if a hue-named token swings more than 40 degrees
 of hue between themes — exactly how `status.emerald` went wrong — and it enforces the color rules
-below. `npm run check-palette` prints the report and
-`utils/__tests__/themeSelection.test.ts` asserts the same function in CI, so the report and the gate
+below. In the `platework` repository, `npm run check-palette` prints the report and its
+`__tests__/themeAudit.test.ts` asserts the same functions in CI, so the report and the gate
 cannot drift apart.
 
 ### Text contrast
@@ -922,7 +927,7 @@ see Haptics below) instead. A snackbar is shown only for one of three reasons:
   every copy themselves).
 
 The snackbar is one inverted surface in every theme (`theme.snackbar`, ink on the opposite of the
-page, its action colour checked by `npm run check-palette`), with an icon only for an error. There
+page, its action colour checked by the library's palette audit), with an icon only for an error. There
 is one at a time: a new message replaces the old one. A timed message has no button unless it has
 an action; only a snackbar that stays until dismissed gets OK. Timing is `snackbarDurationMs`
 (`utils/snackbarTiming.ts`): 4 s, 7 s for an error, at least 8 s with an action, raised to the

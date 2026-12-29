@@ -1,9 +1,9 @@
 import { PlatedChip } from 'platework/src/skin/PlatedChip';
 import { isPlated, type ToneName } from 'platework/src/theme/skin';
+import { addOpacityToHex } from 'platework/theme/color';
 import { Text, View } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
-import { addOpacityToHex } from '@/theme.color';
 
 export type ExerciseFact = { caption: string; value: string; tone: ToneName };
 

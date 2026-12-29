@@ -1,6 +1,6 @@
 import chroma from 'chroma-js';
+import { contrast, MIN_SEAM } from 'platework/theme/audit';
 
-import { contrast, MIN_SEAM } from '@/theme.audit';
 import { THEMES } from '@/theme';
 import { THEME_DEFINITIONS, THEME_IDS } from '@/theme.registry';
 
