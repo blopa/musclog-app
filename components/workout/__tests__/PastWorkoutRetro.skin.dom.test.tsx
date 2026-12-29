@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { PlatedBandCard } from 'platework/src/skin/PlatedBandCard';
 import type { ReactNode } from 'react';
 
-import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
 import { CardioSummaryCard } from '@/components/workout/CardioSummaryCard';
 import { PlatedWorkoutSummary } from '@/components/workout/PlatedWorkoutSummary';
 import { VolumeTrendCard } from '@/components/workout/VolumeTrendCard';

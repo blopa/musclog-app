@@ -25,7 +25,10 @@ jest.mock('platework/src/hooks/useTheme', () => ({
   useTheme: () => require('@/hooks/useTheme').useTheme(),
 }));
 jest.mock('platework/src/config/useThemeConfig', () => ({
-  useThemeConfig: () => require('@/components/theme/themeConfig').useAppThemeConfig(),
+  useThemeConfig: () =>
+    require('@/components/theme/themeConfig').useAppThemeConfig(
+      require('@/hooks/useTheme').useTheme().skin
+    ),
 }));
 
 jest.mock('@react-native-async-storage/async-storage', () =>

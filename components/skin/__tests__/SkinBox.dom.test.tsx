@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { SkinBox, SkinPressable, useSkinInk } from 'platework/src/skin/SkinBox';
 import { Pressable, Text } from 'react-native';
 
-import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

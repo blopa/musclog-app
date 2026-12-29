@@ -1,4 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Button } from 'platework/src/components/Button';
+import { TextButton } from 'platework/src/components/TextButton';
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, View } from 'react-native';
@@ -14,8 +16,6 @@ import { AiChoiceCard } from '@/components/onboarding/AiChoiceCard';
 import { AiChoiceFixtureContext } from '@/components/onboarding/aiChoiceFixture';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
 import { ScreenLayout } from '@/components/ScreenLayout';
-import { Button } from '@/components/theme/Button';
-import { TextButton } from '@/components/theme/TextButton';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useAiConsentGate } from '@/hooks/useAiConsentGate';

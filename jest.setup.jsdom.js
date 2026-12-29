@@ -28,7 +28,10 @@ jest.mock('platework/src/hooks/useTheme', () => ({
   useTheme: () => require('@/hooks/useTheme').useTheme(),
 }));
 jest.mock('platework/src/config/useThemeConfig', () => ({
-  useThemeConfig: () => require('@/components/theme/themeConfig').useAppThemeConfig(),
+  useThemeConfig: () =>
+    require('@/components/theme/themeConfig').useAppThemeConfig(
+      require('@/hooks/useTheme').useTheme().skin
+    ),
 }));
 
 // `expo-font` needs the Expo native module core, which jsdom lacks, and every modal reaches it
@@ -71,49 +74,6 @@ jest.mock('react-native-gesture-handler', () => {
     GestureDetector: ({ children }) => children,
     GestureHandlerRootView: View,
     ScrollView,
-  };
-});
-
-// `react-native-reanimated` and `react-native-worklets` ship ESM and need a native runtime. Every
-// sheet imports them, so these stand in for all suites; a suite with its own `jest.mock` overrides it.
-jest.mock('react-native-worklets', () => ({
-  scheduleOnRN: (callback, ...args) => callback(...args),
-}));
-
-jest.mock('react-native-reanimated', () => {
-  const React = require('react');
-  const { Text, View } = require('react-native');
-  const identity = (value) => value;
-
-  return {
-    __esModule: true,
-    default: { Text, View },
-    cancelAnimation: () => {},
-    Easing: { ease: identity, inOut: identity },
-    interpolateColor: (value, input, output) => output[0],
-    LayoutAnimationConfig: ({ children }) => children,
-    ReduceMotion: { Always: 'always', Never: 'never', System: 'system' },
-    useSharedValue: (initial) => {
-      const [shared] = React.useState(() => ({
-        value: initial,
-        get() {
-          return this.value;
-        },
-        set(next) {
-          this.value = next;
-        },
-      }));
-
-      return shared;
-    },
-    useAnimatedStyle: () => ({}),
-    useReducedMotion: () => false,
-    FadeIn: { duration: () => undefined },
-    FadeOut: { duration: () => undefined },
-    withDelay: (_delay, animation) => animation,
-    withRepeat: identity,
-    withSpring: identity,
-    withTiming: identity,
   };
 });
 

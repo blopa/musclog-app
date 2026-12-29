@@ -1,5 +1,5 @@
-import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
-import { labelsFitEvenly, WORD_GLYPH_RATIO } from '@/utils/fitText';
+import { useMeasuredWidth } from 'platework/src/hooks/useMeasuredWidth';
+import { labelsFitEvenly, WORD_GLYPH_RATIO } from 'platework/src/utils/fitText';
 
 type OptionColumnsOptions = {
   fontSize: number;

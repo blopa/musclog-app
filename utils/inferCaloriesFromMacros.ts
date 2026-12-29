@@ -1,3 +1,5 @@
+import { roundToDecimalPlaces } from 'platework/src/utils/roundDecimal';
+
 import {
   CALORIES_FOR_ALCOHOL,
   CALORIES_FOR_CARBS,
@@ -7,7 +9,6 @@ import {
 } from '@/constants/nutrition';
 
 import { digestibleCarbs } from './carbsConvention';
-import { roundToDecimalPlaces } from './roundDecimal';
 
 export function toFiniteMacro(value: unknown): number {
   const n = typeof value === 'number' ? value : Number(value);

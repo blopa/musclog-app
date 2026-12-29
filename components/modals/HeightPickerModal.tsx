@@ -1,3 +1,6 @@
+import { Button } from 'platework/src/components/Button';
+import { useKeyedState } from 'platework/src/hooks/useKeyedState';
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ScrollViewInstance } from 'react-native';
@@ -10,9 +13,6 @@ import {
   View,
 } from 'react-native';
 
-import { SkinBox } from '@/components/skin/SkinBox';
-import { Button } from '@/components/theme/Button';
-import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
 
 import { FullScreenModal } from './FullScreenModal';

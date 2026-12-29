@@ -1,10 +1,10 @@
+import { Button } from 'platework/src/components/Button';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { MenuButton } from 'platework/src/components/MenuButton';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { GenericCard } from '@/components/cards/GenericCard';
 import { StatStrip } from '@/components/StatStrip';
-import { Button } from '@/components/theme/Button';
-import { MenuButton } from '@/components/theme/MenuButton';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useIntakeMask } from '@/hooks/useIntakeMask';

@@ -10,11 +10,12 @@ describes how to use them.
 The palettes, tokens, skins and shared controls live in [`platework`](https://github.com/blopa/platework),
 a separate library that other apps can use. Musclog installs it from git, pinned to a release tag in `package.json`.
 
-- **The library draws the plated look only.** Files in `components/theme/`, `components/skin/` and a few hooks and
-  utils re-export it, so screens keep importing from the app paths. Screen-level pieces (`ScreenHeader`, `Modal`,
+- **The library draws the plated look only.** Import its controls, skin pieces and helpers from
+  `platework/src/…` itself; no app file only re-exports them. Screen-level pieces (`ScreenHeader`, `Modal`,
   `IconPicker`, `EmptyStateCard`) stay here.
 - **The flat look is Musclog's own.** `components/theme/flat/` holds one drawing per component, or per part of one
-  (`'TextInput.Box'`), registered by name in `flat/index.ts`. While the skin is flat, `themeConfig.ts` passes them to
+  (`'TextInput.Box'`), registered by name in `flat/flatOverrides.ts`, which does not compile while a replaceable
+  part of the library has no flat drawing. While the skin is flat, `themeConfig.ts` passes them to
   the library as `overrides`, so they are drawn wherever the library draws that component.
 - **What the library cannot know goes in through `themeConfig.ts`:** translated labels, haptics, number formats and
   the font loader.
@@ -328,7 +329,7 @@ or in Spanish):
 - A tab label is one line (`numberOfLines={1}`) and written to fit a fifth of the bar: es-ES says
   "Entrenos", not "Entrenamientos", which ran under the neighbouring tab and the camera button.
 - A home tile (`ActionButton`) and a stat card figure (`StatCard`) shrink their longest word to the
-  width they measured, through `utils/fitText.ts`, because react-native-web ignores
+  width they measured, through `platework/src/utils/fitText`, because react-native-web ignores
   `adjustsFontSizeToFit`. A tile drops its icon (decorative; the label names the action) before the
   label would fall under 13pt, and no label goes under 10pt; native text is sized against the OS
   font scale.
@@ -358,7 +359,7 @@ or in Spanish):
   `QUICK_ACTION_MIN_WIDTH` (150pt) multiplied by the font scale, and stack full width otherwise, so
   a label never breaks mid-word in a half-width button.
 
-- Fitting internals: `layoutToggleRow`, `layoutIconRow` and `layoutActionLabel` (`utils/fitText.ts`) are
+- Fitting internals: `layoutToggleRow`, `layoutIconRow` and `layoutActionLabel` (`platework/src/utils/fitText`) are
   three rung lists over one picker (`pickRung`: the first layout whose room holds the longest word, the
   last one shrinking the type), and `insetWidth` takes a box's own padding off its measured width.
   `OptionsSelector` drops its icon-glyph tile when cramped; a photo stays.
@@ -426,7 +427,7 @@ new save or estimate function joins the list, or the test cannot see it.
   demotes the second to `accent`), but it is drawn flat like `accent`: every button is flat, so
   hierarchy comes from fill versus outline, not from a gradient. Buttons carry no shadow or glow,
   and their labels are never letter-spaced (tracking made "Scan Barcode" wrap).
-- Sizes are fixed heights from one table, `components/theme/buttonMetrics.ts`, which `Button.tsx`
+- Sizes are fixed heights from one table, `platework/src/components/buttonMetrics`, which `Button.tsx`
   and `Button.web.tsx` both read (they used to carry two copies that had drifted): `xs` 36 (dense
   rows only), `sm` 44, `md` 48, `lg` 52, `xl` 56, all semibold on the control radius. Outline
   and secondary buttons draw a 1pt border. The web button's label is a react-native-web
@@ -573,7 +574,7 @@ Choose by what is being created, not by which screen you are on. Take the first 
 
 - ⋮ holds edit, duplicate, share and delete. It is never the only way to create
   (`createOnlyMenuGuard.test.ts` fails on a bottom-sheet menu whose items only create). A header
-  "+ New {thing}" is `HeaderCreateButton` (`components/theme/HeaderCreateButton.tsx`: a plus icon and a
+  "+ New {thing}" is `HeaderCreateButton` (`platework/src/components/HeaderCreateButton`: a plus icon and a
   visible label in the accent text style, never an icon alone and never a filled button, so the
   action does not compete with the content), passed as the screen's or modal's `headerRight` or
   `ScreenHeader` `actions`. Every header create action uses it, Create food included.
@@ -583,7 +584,7 @@ Choose by what is being created, not by which screen you are on. Take the first 
   button.
 - A form saves from a sticky footer, with a verb and a noun ("Save note", "Save meal"); a label that
   names a logging action ("Track food", "Track meal", "Save entry") keeps it, and the save button
-  carries no icon. A full-screen form passes `FormFooter` (`components/theme/FormFooter.tsx`: one
+  carries no icon. A full-screen form passes `FormFooter` (`platework/src/components/FormFooter`: one
   full-width `gradientCta` button with `loading` and `disabled`) as its `footer`; a sheet pins its
   Cancel and Save row in the sheet's `footer`. A form without a draft asks before
   discarding changes: take `useDiscardGuard({ visible, isDirty, onDiscard })` (`hooks/useDiscardGuard.ts`),
@@ -657,8 +658,8 @@ Avoid stacking several unrelated dashboards into one surface. Rows inside a card
 `border-border-default` divider and their own vertical padding, not outlined boxes inside an outlined
 box.
 
-`components/cards/GenericCard.tsx` has exactly two surface styles, plus one documented brand
-exception — see `components/cards/cardSurface.ts` for the resolver and
+`platework/src/components/GenericCard` has exactly two surface styles, plus one documented brand
+exception — see `platework/src/components/cardSurface` for the resolver and
 `components/cards/__tests__/cardSurface.test.ts` for the contract it's held to:
 
 - **`flat`** (default) — `background.card` + an `ink/5` hairline, no shadow. Use for almost every
@@ -837,7 +838,7 @@ domain is only soft-hidden (always reachable from the account menu, with all his
 - A dashed outline means "add another item to this list": the button at the end of any list the
   user appends to (meals in the food diary, exercises, sets, ingredients, portions, gyms, plates,
   past periods), whether the list is empty or full. Use `ListAddButton`
-  (`components/theme/ListAddButton.tsx`), the only dashed style: it draws its own plus, so pass a
+  (`platework/src/components/ListAddButton`), the only dashed style: it draws its own plus, so pass a
   label and a handler and no icon. There is no dashed `Button` variant and no `DashedButton`
   (`themeControls.test.ts` fails on either); do not swap it for a `TextButton` once the list has
   entries.
@@ -877,7 +878,7 @@ domain is only soft-hidden (always reachable from the account menu, with all his
 - Error text should explain how to recover, not just state that input is invalid.
 - **A form's validation error sits under its field, never in a snackbar.** `TextInput` takes
   `error` (red outline plus the message below); anything that is not a text field (a picker, a list
-  of ingredients, a sheet's main action) puts `FieldError` (`components/theme/FieldError.tsx`)
+  of ingredients, a sheet's main action) puts `FieldError` (`platework/src/components/FieldError`)
   under it. The error clears as soon as the person edits that field, and it resets with the modal
   (`useSubModalState`), so a reopened form never starts red.
 
@@ -953,8 +954,8 @@ home → "Haptic feedback" is off (`SETTINGS.hapticFeedback`, on by default, pus
 A pressed flat control shows the Material ripple on Android, on top of its existing pressed fade (the
 fade stays, so feedback never depends on the ripple alone). iOS and web are unchanged.
 
-- **One source.** `usePressRipple(surface)` (`hooks/usePressRipple.ts` over the pure
-  `utils/pressRipple.ts`) returns `android_ripple` and `unstable_pressDelay` on Android and nothing
+- **One source.** `usePressRipple(surface)` (`platework/src/hooks/usePressRipple` over the pure
+  `platework/src/utils/pressRipple`) returns `android_ripple` and `unstable_pressDelay` on Android and nothing
   elsewhere; spread it onto the `Pressable`, never write `android_ripple` by hand. The colour is ink at
   10% (`neutral`) or white at 20% (`media`, a control over a photo or scrim).
 - **A rounded control clips itself.** `pressRippleProps` sets `foreground: true` alongside
@@ -984,7 +985,7 @@ fade stays, so feedback never depends on the ripple alone). iOS and web are unch
 
 ### Loading placeholders
 
-- **Hand the skeleton to the data with `SkeletonCrossfade`** (`components/theme/SkeletonCrossfade.tsx`), never `isLoading ? skeleton : null` next to data that mounts at opacity 0. While loading only the skeleton is mounted; when loading ends the data mounts under it at full opacity and the skeleton fades out as an overlay over `SKELETON_CROSSFADE_MS`, so there is no frame with neither. If loading comes back, the skeleton returns at once. The food diary is the first user; moving the other skeleton gates over is open work.
+- **Hand the skeleton to the data with `SkeletonCrossfade`** (`platework/src/components/SkeletonCrossfade`), never `isLoading ? skeleton : null` next to data that mounts at opacity 0. While loading only the skeleton is mounted; when loading ends the data mounts under it at full opacity and the skeleton fades out as an overlay over `SKELETON_CROSSFADE_MS`, so there is no frame with neither. If loading comes back, the skeleton returns at once. The food diary is the first user; moving the other skeleton gates over is open work.
 - **Never take an animated style off a view that stays mounted.** Reanimated 4 does not revert a detached animated style and copies values captured mid-animation back into React state, so a view whose `useAnimatedStyle` is dropped while it animates keeps that opacity for good. `SkeletonCrossfade` therefore animates only the skeleton overlay, which carries its animated style from mount until it unmounts, and leaves the data in a plain `View`. A fade that has to end by removing its style is a fade on a view that unmounts afterwards (`SkeletonCrossfade.dom.test.tsx` fails on any `Animated.View` that loses its animated style while mounted).
 - **"Loading" is derived in render from what the screen waits for, not set by an effect.** A result is stored with the input it was computed for (`useResolvedDiaryLogs` keeps `settled.source` and compares it with `logs`), so a render with new input reports itself as loading. A flag set from an effect after the data arrives is committed one render late, and that render paints. `local/no-set-state-in-effect-wrapper` reports an async helper that sets state before its first `await`.
 - A placeholder is built from the loaded components (`FoodDiarySkeleton`), so its size and place match what replaces it.

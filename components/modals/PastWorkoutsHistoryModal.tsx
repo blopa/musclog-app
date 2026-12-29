@@ -1,15 +1,15 @@
 import { Search, SlidersHorizontal, Trophy } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { SkeletonLoader } from 'platework/src/components/SkeletonLoader';
+import { TextInput } from 'platework/src/components/TextInput';
+import { PlatedSectionHeading } from 'platework/src/skin/PlatedSectionHeading';
+import { SkinBox, SkinPressable } from 'platework/src/skin/SkinBox';
 import { memo, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, SectionList, Text, View } from 'react-native';
 
-import { GenericCard } from '@/components/cards/GenericCard';
 import { LoadableContent } from '@/components/LoadableContent';
-import { PlatedSectionHeading } from '@/components/skin/PlatedSectionHeading';
-import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
-import { Button } from '@/components/theme/Button';
-import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
-import { TextInput } from '@/components/theme/TextInput';
 import {
   PlatedHistoryCard,
   PlatedHistoryCardSkeleton,

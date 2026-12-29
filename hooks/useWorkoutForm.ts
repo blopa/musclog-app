@@ -1,9 +1,9 @@
 import { Q } from '@nozbe/watermelondb';
 import { randomUUID } from 'expo-crypto';
+import type { SelectorOption } from 'platework/src/components/OptionsMultiSelector/utils';
 import { type SetStateAction, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { SelectorOption } from '@/components/theme/OptionsMultiSelector/utils';
 import type { WorkoutType } from '@/constants/workoutTypes';
 import { DEFAULT_WORKOUT_TYPE, isWorkoutType } from '@/constants/workoutTypes';
 import { ConfettiActivity } from '@/context/ConfettiInteractionsContext';

@@ -1,5 +1,15 @@
 import { useRouter } from 'expo-router';
 import { Check, User, Users } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { SegmentedControl } from 'platework/src/components/SegmentedControl';
+import { TextInput } from 'platework/src/components/TextInput';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import {
+  PlatedOptionCard,
+  PlatedOptionIndicator,
+  PlatedOptionTile,
+} from 'platework/src/skin/PlatedOptionRow';
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
@@ -7,18 +17,8 @@ import { Pressable, Text, View } from 'react-native';
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { QuestionLabel } from '@/components/onboarding/QuestionLabel';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
-import {
-  PlatedOptionCard,
-  PlatedOptionIndicator,
-  PlatedOptionTile,
-} from '@/components/skin/PlatedOptionRow';
-import { SkinBox } from '@/components/skin/SkinBox';
-import { Button } from '@/components/theme/Button';
-import { SegmentedControl } from '@/components/theme/SegmentedControl';
-import { TextInput } from '@/components/theme/TextInput';
 import { type Gender } from '@/database/models/User';
 import { SettingsService } from '@/database/services/SettingsService';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { handleError } from '@/utils/handleError';

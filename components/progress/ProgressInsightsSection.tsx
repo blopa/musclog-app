@@ -1,10 +1,10 @@
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { FlexRules } from 'platework/src/skin/FlexRules';
+import { PlatedSectionHeading } from 'platework/src/skin/PlatedSectionHeading';
+import { PlatedStatTile } from 'platework/src/skin/PlatedStatTile';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { GenericCard } from '@/components/cards/GenericCard';
-import { FlexRules } from '@/components/skin/FlexRules';
-import { PlatedSectionHeading } from '@/components/skin/PlatedSectionHeading';
-import { PlatedStatTile } from '@/components/skin/PlatedStatTile';
 import { ProgressInsights } from '@/database/services/ProgressService';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';

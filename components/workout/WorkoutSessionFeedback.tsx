@@ -1,8 +1,8 @@
+import { Button } from 'platework/src/components/Button';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { SessionFeedbackModal } from '@/components/modals/SessionFeedbackModal';
-import { Button } from '@/components/theme/Button';
 import { useWorkoutFeedback } from '@/hooks/useWorkoutFeedback';
 
 export function WorkoutSessionFeedback({

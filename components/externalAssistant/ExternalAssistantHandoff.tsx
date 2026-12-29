@@ -1,11 +1,11 @@
 import { ClipboardPaste, Copy, FileUp, Share2 } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { getButtonMetrics } from 'platework/src/components/buttonMetrics';
+import { SectionLabel } from 'platework/src/components/SectionLabel';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { Button } from '@/components/theme/Button';
-import { getButtonMetrics } from '@/components/theme/buttonMetrics';
-import { SectionLabel } from '@/components/theme/SectionLabel';
 import type {
   ExternalHandoffCopy,
   useExternalAssistantImport,

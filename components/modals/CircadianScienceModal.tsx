@@ -1,8 +1,8 @@
+import { SkinBox, useSkinInk } from 'platework/src/skin/SkinBox';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, View } from 'react-native';
 
 import { CalculationSourcesLink } from '@/components/health/CalculationSourcesLink';
-import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { BLOCK_FRACTIONS, type BlockKey } from '@/constants/circadian';
 import { useCircadianBurn } from '@/hooks/useCircadianBurn';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';

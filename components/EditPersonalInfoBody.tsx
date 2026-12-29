@@ -1,5 +1,9 @@
 import { subYears } from 'date-fns';
 import { Mail, User } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { SegmentedControl } from 'platework/src/components/SegmentedControl';
+import { TextInput } from 'platework/src/components/TextInput';
+import { ToggleInput } from 'platework/src/components/ToggleInput';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -22,10 +26,6 @@ import { AvatarSelector } from './AvatarSelector';
 import { BirthdayNotes } from './BirthdayNotes';
 import { DatePickerInput } from './modals/DatePickerInput';
 import { DatePickerModal } from './modals/DatePickerModal';
-import { Button } from './theme/Button';
-import { SegmentedControl } from './theme/SegmentedControl';
-import { TextInput } from './theme/TextInput';
-import { ToggleInput } from './theme/ToggleInput';
 
 type EditPersonalInfoBodyProps = {
   initialData?: PersonalInfo;

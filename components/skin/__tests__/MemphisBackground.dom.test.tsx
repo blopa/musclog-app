@@ -1,8 +1,8 @@
 import { render } from '@testing-library/react';
+import { MEMPHIS_ART } from 'platework/src/skin/memphisArt';
+import { MemphisBackground } from 'platework/src/skin/MemphisBackground';
 import type { ReactNode } from 'react';
 
-import { MemphisBackground } from '@/components/skin/MemphisBackground';
-import { MEMPHIS_ART } from '@/components/skin/memphisArt';
 import { useTheme, useThemeMode } from '@/hooks/useTheme';
 import { resolveTheme, THEMES } from '@/theme';
 

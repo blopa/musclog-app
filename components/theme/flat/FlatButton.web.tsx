@@ -6,10 +6,9 @@ import {
   getButtonInk,
   getButtonMetrics,
 } from 'platework/src/components/buttonMetrics';
+import { useTheme } from 'platework/src/hooks/useTheme';
 import { type CSSProperties, isValidElement, type ReactNode } from 'react';
 import { type StyleProp, StyleSheet, Text, type ViewStyle } from 'react-native';
-
-import { useTheme } from '@/hooks/useTheme';
 
 function getWidthStyle(width: ButtonWidth): CSSProperties {
   // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check

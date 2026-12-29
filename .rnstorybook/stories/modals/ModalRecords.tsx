@@ -1,8 +1,8 @@
 import { type Model } from '@nozbe/watermelondb';
+import { ProgressIndicator } from 'platework/src/components/ProgressIndicator';
 import { type ReactNode, useEffect, useState } from 'react';
 import { Text } from 'react-native';
 
-import { ProgressIndicator } from '@/components/theme/ProgressIndicator';
 import { database } from '@/database/database-instance';
 
 // Used only with the catalogue's in-memory adapter and seeded record IDs.

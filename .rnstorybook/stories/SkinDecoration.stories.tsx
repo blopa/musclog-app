@@ -1,11 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-native';
+import { Halftone } from 'platework/src/skin/decor/Halftone';
+import { Sparks } from 'platework/src/skin/decor/Sparks';
+import { Squiggle } from 'platework/src/skin/decor/Squiggle';
+import { Stairs } from 'platework/src/skin/decor/Stairs';
+import { Triangle } from 'platework/src/skin/decor/Triangle';
 import { View } from 'react-native';
-
-import { Halftone } from '@/components/skin/decor/Halftone';
-import { Sparks } from '@/components/skin/decor/Sparks';
-import { Squiggle } from '@/components/skin/decor/Squiggle';
-import { Stairs } from '@/components/skin/decor/Stairs';
-import { Triangle } from '@/components/skin/decor/Triangle';
 
 const meta = { title: 'Skin/Decorative shapes' } satisfies Meta;
 export default meta;

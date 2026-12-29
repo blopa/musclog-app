@@ -1,13 +1,13 @@
 import { LucideIcon, X } from 'lucide-react-native';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { useIsCramped } from 'platework/src/hooks/useIsCramped';
+import { SkinSurface } from 'platework/src/skin/SkinSurface';
+import { Sticker } from 'platework/src/skin/Sticker';
+import { usePressTravel } from 'platework/src/skin/usePressTravel';
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, type TextStyle, View } from 'react-native';
 
-import { SkinSurface } from '@/components/skin/SkinSurface';
-import { Sticker } from '@/components/skin/Sticker';
-import { usePressTravel } from '@/components/skin/usePressTravel';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
-import { useIsCramped } from '@/hooks/useIsCramped';
 import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
 import type { Theme } from '@/theme';

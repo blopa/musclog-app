@@ -1,7 +1,6 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
-
-import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
+import { MAX_CHROME_FONT_SCALE } from 'platework/src/theme/fontScale';
 
 const root = join(__dirname, '..', '..');
 const source = (...segments: string[]) => readFileSync(join(root, ...segments), 'utf8');

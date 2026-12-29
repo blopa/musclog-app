@@ -32,10 +32,10 @@ jest.mock('@/hooks/useTheme', () => ({
 jest.mock('@/hooks/useFormatAppNumber', () => ({
   useFormatAppNumber: () => ({ formatInteger: (value: number) => String(value) }),
 }));
-jest.mock('@/hooks/useMeasuredWidth', () => ({
+jest.mock('platework/src/hooks/useMeasuredWidth', () => ({
   useMeasuredWidth: () => ({ width: PHONE_360_ROW_WIDTH, fontScale: 1, onLayout: jest.fn() }),
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({ label, width }: { label: string; width: string }) => (
     <button data-width={width}>{label}</button>
   ),

@@ -1,10 +1,10 @@
 import { Info } from 'lucide-react-native';
+import { MenuButton } from 'platework/src/components/MenuButton';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
-import { MenuButton } from '@/components/theme/MenuButton';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
 import { useWeightOutlook } from '@/hooks/useWeightOutlook';

@@ -1,5 +1,12 @@
 import { useRouter } from 'expo-router';
 import { Check } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import {
+  PlatedOptionCard,
+  PlatedOptionIndicator,
+  PlatedOptionTile,
+} from 'platework/src/skin/PlatedOptionRow';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
@@ -9,14 +16,7 @@ import { FITNESS_OPTIONS, WEIGHT_OPTIONS } from '@/components/onboarding/onboard
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { QuestionLabel } from '@/components/onboarding/QuestionLabel';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
-import {
-  PlatedOptionCard,
-  PlatedOptionIndicator,
-  PlatedOptionTile,
-} from '@/components/skin/PlatedOptionRow';
-import { Button } from '@/components/theme/Button';
 import { type FitnessGoal, type WeightGoal } from '@/database/models/User';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useOptionColumns } from '@/hooks/useOptionColumns';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';

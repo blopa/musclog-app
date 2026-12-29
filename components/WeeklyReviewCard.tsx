@@ -1,12 +1,12 @@
 import { useRouter } from 'expo-router';
 import { CalendarCheck, CalendarClock, ChevronRight } from 'lucide-react-native';
+import { ChevronIndicator } from 'platework/src/components/ChevronIndicator';
+import { SkinPressable } from 'platework/src/skin/SkinBox';
+import { SkinSurface } from 'platework/src/skin/SkinSurface';
+import { Sticker } from 'platework/src/skin/Sticker';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
-import { SkinPressable } from '@/components/skin/SkinBox';
-import { SkinSurface } from '@/components/skin/SkinSurface';
-import { Sticker } from '@/components/skin/Sticker';
-import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { WEEKLY_REVIEW_ROUTE } from '@/constants/weeklyReviewRoute';
 import { useTheme } from '@/hooks/useTheme';
 import { useWeeklyReviewStatus } from '@/hooks/useWeeklyReviewStatus';

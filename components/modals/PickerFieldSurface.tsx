@@ -1,9 +1,9 @@
 import { Pencil, X } from 'lucide-react-native';
+import { SkinBox } from 'platework/src/skin/SkinBox';
+import { Sticker } from 'platework/src/skin/Sticker';
 import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { SkinBox } from '@/components/skin/SkinBox';
-import { Sticker } from '@/components/skin/Sticker';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 

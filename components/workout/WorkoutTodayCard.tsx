@@ -1,15 +1,15 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { CheckCircle2, Dumbbell, Play, Plus, TrendingUp, Warehouse } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { ListRow } from 'platework/src/components/ListRow';
+import { TextButton } from 'platework/src/components/TextButton';
+import { SkinBox, useSkinInk } from 'platework/src/skin/SkinBox';
+import { SkinSurface } from 'platework/src/skin/SkinSurface';
+import { Sticker } from 'platework/src/skin/Sticker';
 import { type ReactNode, useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
-import { SkinSurface } from '@/components/skin/SkinSurface';
-import { Sticker } from '@/components/skin/Sticker';
-import { Button } from '@/components/theme/Button';
-import { ListRow } from '@/components/theme/ListRow';
-import { TextButton } from '@/components/theme/TextButton';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import type WorkoutLog from '@/database/models/WorkoutLog';
 import {

@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
+import { SectionLabel } from 'platework/src/components/SectionLabel';
 import type { ReactNode } from 'react';
 
-import { SectionLabel } from '@/components/theme/SectionLabel';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

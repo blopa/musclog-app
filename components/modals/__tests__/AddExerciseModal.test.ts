@@ -1,8 +1,9 @@
+import { parseLocalizedDecimalString } from 'platework/src/utils/localizedDecimalInput';
+
 import {
   formatAddExerciseWeight,
   parseAddExerciseRestTime,
 } from '@/components/modals/AddExerciseModal';
-import { parseLocalizedDecimalString } from '@/utils/localizedDecimalInput';
 
 jest.mock('@/components/BottomPopUpMenu', () => ({ BottomPopUpMenu: () => null }));
 jest.mock('@/components/cards/SelectedExerciseCard', () => ({ SelectedExerciseCard: () => null }));

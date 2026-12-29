@@ -1,10 +1,10 @@
+import { Button } from 'platework/src/components/Button';
+import { TextButton } from 'platework/src/components/TextButton';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Text, View } from 'react-native';
 
 import { CenteredModal } from '@/components/modals/CenteredModal';
-import { Button } from '@/components/theme/Button';
-import { TextButton } from '@/components/theme/TextButton';
 import type { LocalModelManifest } from '@/constants/localModels';
 import { useStorageSizeFormatter } from '@/hooks/useStorageSizeFormatter';
 import { useTheme } from '@/hooks/useTheme';

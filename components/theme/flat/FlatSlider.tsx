@@ -1,10 +1,9 @@
 import SliderComponent from '@react-native-community/slider';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { SliderProps } from 'platework/src/components/Slider';
+import { useTheme } from 'platework/src/hooks/useTheme';
 import { useState } from 'react';
 import { View } from 'react-native';
-
-import { useTheme } from '@/hooks/useTheme';
 
 export function FlatSlider({
   value,

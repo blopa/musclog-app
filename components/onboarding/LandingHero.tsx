@@ -1,12 +1,12 @@
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { DecorLayer } from 'platework/src/skin/DecorLayer';
+import type { DecorPlacement } from 'platework/src/skin/decorTypes';
+import { SkinSurface } from 'platework/src/skin/SkinSurface';
+import { StickerText } from 'platework/src/skin/StickerText';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { LoggyPose } from '@/components/LoggyPose';
-import { DecorLayer } from '@/components/skin/DecorLayer';
-import type { DecorPlacement } from '@/components/skin/decorTypes';
-import { SkinSurface } from '@/components/skin/SkinSurface';
-import { StickerText } from '@/components/skin/StickerText';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 

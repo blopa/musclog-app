@@ -1,10 +1,10 @@
 import { ChevronDown, ChevronUp, Minus, Plus } from 'lucide-react-native';
+import { ChevronIndicator } from 'platework/src/components/ChevronIndicator';
+import { SkinBox, SkinPressable } from 'platework/src/skin/SkinBox';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
-import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
-import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { useTheme } from '@/hooks/useTheme';
 import { OPTICAL_MAX_DISPLAY_FPS } from '@/utils/optical/bench';
 import { OPTICAL_PRESETS, type OpticalPresetId } from '@/utils/optical/presets';

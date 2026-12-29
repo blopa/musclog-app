@@ -1,4 +1,4 @@
-import { CRAMPED_EFFECTIVE_WIDTH, isCrampedLayout } from '@/utils/crampedLayout';
+import { CRAMPED_EFFECTIVE_WIDTH, isCrampedLayout } from 'platework/src/utils/crampedLayout';
 
 describe('isCrampedLayout', () => {
   it('is false for the phones the app is designed for at the default text size', () => {

@@ -1,13 +1,14 @@
+import {
+  getDecimalSeparator,
+  parseLocalizedDecimalString,
+  parseStrictLocalizedNumber,
+} from 'platework/src/utils/localizedDecimalInput';
+
 import type { Units } from '@/constants/settings';
 import type { EnrichedWorkoutLogSet } from '@/database/services/WorkoutService';
 import type { SessionSetValues } from '@/database/services/WorkoutSessionService';
 import type { SessionDraft } from '@/hooks/useWorkoutSessionController';
 import { displayWeightKgNumeric } from '@/utils/formatDisplayWeight';
-import {
-  getDecimalSeparator,
-  parseLocalizedDecimalString,
-  parseStrictLocalizedNumber,
-} from '@/utils/localizedDecimalInput';
 import { RPE_AT_FAILURE } from '@/utils/setEffort';
 import { displayToKg } from '@/utils/unitConversion';
 import { isPerformedWorkoutSet } from '@/utils/workoutSetCompletion';

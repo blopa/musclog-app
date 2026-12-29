@@ -1,7 +1,6 @@
+import { useTheme } from 'platework/src/hooks/useTheme';
 import type { StickerProps } from 'platework/src/skin/Sticker';
 import { View } from 'react-native';
-
-import { useTheme } from '@/hooks/useTheme';
 
 const DEFAULT_SIZE = 40;
 

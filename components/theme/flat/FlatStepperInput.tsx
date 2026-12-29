@@ -3,10 +3,9 @@ import type {
   StepperInputStepKeyProps,
   StepperInputValueSlotProps,
 } from 'platework/src/components/StepperInput';
+import { useTheme } from 'platework/src/hooks/useTheme';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
-
-import { useTheme } from '@/hooks/useTheme';
 
 export function FlatStepperInputStepKey({
   kind,

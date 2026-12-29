@@ -8,26 +8,25 @@ import {
   Scale,
   Trash2,
 } from 'lucide-react-native';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { MenuButton } from 'platework/src/components/MenuButton';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { useKeyedState } from 'platework/src/hooks/useKeyedState';
+import { PlatedStatTile } from 'platework/src/skin/PlatedStatTile';
+import { SkinBox, useSkinInk } from 'platework/src/skin/SkinBox';
 import { useTranslation } from 'react-i18next';
 import { Text, useWindowDimensions, View } from 'react-native';
 
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
 import { EatingPhaseBadge } from '@/components/EatingPhaseBadge';
-import { PlatedStatTile } from '@/components/skin/PlatedStatTile';
-import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
-import { MenuButton } from '@/components/theme/MenuButton';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
-import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { type EatingPhaseUI } from '@/types/EatingPhaseUI';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { isPlated, MACRO_TONES } from '@/utils/skin';
 import { getWeightUnitI18nKey } from '@/utils/units';
-
-import { GenericCard } from './GenericCard';
 
 interface CurrentGoal {
   phase: EatingPhaseUI;

@@ -3,9 +3,8 @@ import type {
   NewNumericalInputBoxProps,
   NewNumericalInputStepButtonProps,
 } from 'platework/src/components/NewNumericalInput';
+import { useTheme } from 'platework/src/hooks/useTheme';
 import { Pressable, View } from 'react-native';
-
-import { useTheme } from '@/hooks/useTheme';
 
 export function FlatNewNumericalInputStepButton({
   direction,

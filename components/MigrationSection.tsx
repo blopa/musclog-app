@@ -1,8 +1,8 @@
 import { Database, Download } from 'lucide-react-native';
+import { SkinBox, SkinPressable, useSkinInk } from 'platework/src/skin/SkinBox';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { useOldDatabaseMigration } from '@/hooks/useOldDatabaseMigration';
 import { useTheme } from '@/hooks/useTheme';
 

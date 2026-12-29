@@ -1,3 +1,5 @@
+import { Button } from 'platework/src/components/Button';
+import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -7,10 +9,8 @@ import {
   AiOcrAndFoundationToggles,
 } from '@/components/ai/AiContextAndOcrControls';
 import { ThinkingLevelPicker } from '@/components/ai/ThinkingLevelPicker';
-import { Button } from '@/components/theme/Button';
 import { type NutritionLogHistoryDays, type WorkoutHistoryDays } from '@/constants/settings';
 import { SettingsService } from '@/database/services/SettingsService';
-import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
 import type { ThinkingLevel } from '@/utils/aiThinkingLevel';
 import { handleError } from '@/utils/handleError';

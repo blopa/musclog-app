@@ -1,4 +1,5 @@
 import { randomUUID } from 'expo-crypto';
+import { roundToDecimalPlaces } from 'platework/src/utils/roundDecimal';
 
 import type { MealType } from '@/database/models/NutritionLog';
 import {
@@ -11,7 +12,6 @@ import { rememberReviewPicks, type ReviewedFoods } from '@/services/reviewPicks'
 import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
 import { sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
 import { groupDishes } from '@/utils/mealReviewDishes';
-import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 
 type DiaryRow = TrackedLogFood & Pick<TrackMealIngredient, 'mealId' | 'item'>;
 

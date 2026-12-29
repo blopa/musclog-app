@@ -1,11 +1,11 @@
 import { ChevronRight } from 'lucide-react-native';
+import { ChevronIndicator } from 'platework/src/components/ChevronIndicator';
+import { TextButton } from 'platework/src/components/TextButton';
+import { SkinBox, useSkinInk } from 'platework/src/skin/SkinBox';
+import { SkinSurface } from 'platework/src/skin/SkinSurface';
 import { Trans, useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
-import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
-import { SkinSurface } from '@/components/skin/SkinSurface';
-import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
-import { TextButton } from '@/components/theme/TextButton';
 import { useAdjustmentMessage } from '@/components/workout/useAdjustmentMessage';
 import type { Units } from '@/constants/settings';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';

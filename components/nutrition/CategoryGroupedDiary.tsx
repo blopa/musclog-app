@@ -1,11 +1,11 @@
 import { Plus } from 'lucide-react-native';
+import { Chip } from 'platework/src/components/Chip';
+import { MenuButton } from 'platework/src/components/MenuButton';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { ChipScroller } from '@/components/ChipScroller';
 import { MealSection } from '@/components/MealSection';
-import { Chip } from '@/components/theme/Chip';
-import { MenuButton } from '@/components/theme/MenuButton';
 import type { MealType } from '@/database/models/NutritionLog';
 import { useTheme } from '@/hooks/useTheme';
 

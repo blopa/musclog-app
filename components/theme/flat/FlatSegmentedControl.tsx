@@ -10,10 +10,9 @@ import {
   usePillFit,
   useRadioGroupKeys,
 } from 'platework/src/components/SegmentedControl';
+import { usePressRipple } from 'platework/src/hooks/usePressRipple';
+import { useTheme } from 'platework/src/hooks/useTheme';
 import { View } from 'react-native';
-
-import { usePressRipple } from '@/hooks/usePressRipple';
-import { useTheme } from '@/hooks/useTheme';
 
 function trackClass(variant: SegmentedControlVariant, fullWidth: boolean): string {
   switch (variant) {

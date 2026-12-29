@@ -1,6 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
-
-import { usePressTravel } from '@/components/skin/usePressTravel';
+import { usePressTravel } from 'platework/src/skin/usePressTravel';
 
 describe('usePressTravel', () => {
   it('moves the progress to 1 on press in and back to 0 on press out', () => {

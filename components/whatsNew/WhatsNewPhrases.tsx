@@ -1,11 +1,11 @@
+import { Chip } from 'platework/src/components/Chip';
+import { useIsCramped } from 'platework/src/hooks/useIsCramped';
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { LoggyPose, useLoggyVisible } from '@/components/LoggyPose';
-import { SkinBox } from '@/components/skin/SkinBox';
-import { Chip } from '@/components/theme/Chip';
-import { useIsCramped } from '@/hooks/useIsCramped';
 import type { WhatsNewBlock } from '@/utils/whatsNew/schema';
 
 import { WhatsNewIconBadge } from './WhatsNewIconBadge';

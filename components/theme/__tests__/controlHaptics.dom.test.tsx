@@ -1,12 +1,12 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { CheckRadioBox } from 'platework/src/components/CheckRadioBox';
+import { Chip } from 'platework/src/components/Chip';
+import NewNumericalInput from 'platework/src/components/NewNumericalInput';
+import { SegmentedControl } from 'platework/src/components/SegmentedControl';
+import { StepperInlineInput } from 'platework/src/components/StepperInlineInput';
+import { StepperInput } from 'platework/src/components/StepperInput';
+import { Switch } from 'platework/src/components/Switch';
 
-import { CheckRadioBox } from '@/components/theme/CheckRadioBox';
-import { Chip } from '@/components/theme/Chip';
-import NewNumericalInput from '@/components/theme/NewNumericalInput';
-import { SegmentedControl } from '@/components/theme/SegmentedControl';
-import { StepperInlineInput } from '@/components/theme/StepperInlineInput';
-import { StepperInput } from '@/components/theme/StepperInput';
-import { Switch } from '@/components/theme/Switch';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 import { selectionHaptic, toggleHaptic } from '@/utils/feedbackHaptics';

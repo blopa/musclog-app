@@ -1,11 +1,11 @@
 import { AlignLeft, Cookie, Heart, ImagePlus, Pencil, Trash2 } from 'lucide-react-native';
+import { TextInput } from 'platework/src/components/TextInput';
+import { ToggleInput } from 'platework/src/components/ToggleInput';
+import { SkinPressable } from 'platework/src/skin/SkinBox';
 import { useTranslation } from 'react-i18next';
 import { Image, Text, View } from 'react-native';
 
 import { BarcodeInput } from '@/components/BarcodeInput';
-import { SkinPressable } from '@/components/skin/SkinBox';
-import { TextInput } from '@/components/theme/TextInput';
-import { ToggleInput } from '@/components/theme/ToggleInput';
 import { useTheme } from '@/hooks/useTheme';
 import type { FoodEditFields } from '@/utils/foodEditForm';
 import type { FoodFormSetter } from '@/utils/foodFormFields';

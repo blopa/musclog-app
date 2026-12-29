@@ -1,14 +1,14 @@
 import { ChevronLeft, ChevronRight, Monitor } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { IconButton } from 'platework/src/components/IconButton';
+import { ToggleInput } from 'platework/src/components/ToggleInput';
+import { SkinPressable } from 'platework/src/skin/SkinBox';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, Text, useColorScheme, View } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import type { KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
 
-import { SkinPressable } from '@/components/skin/SkinBox';
-import { Button } from '@/components/theme/Button';
-import { IconButton } from '@/components/theme/IconButton';
-import { ToggleInput } from '@/components/theme/ToggleInput';
 import { THEME_IDS, type ThemeOption } from '@/constants/settings';
 import type { AppearanceSettings } from '@/database/services/appearanceSettings';
 import { useTheme } from '@/hooks/useTheme';

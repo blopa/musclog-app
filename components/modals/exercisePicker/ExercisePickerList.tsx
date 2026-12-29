@@ -1,4 +1,5 @@
 import { Search } from 'lucide-react-native';
+import { TextInput } from 'platework/src/components/TextInput';
 import { type ReactNode, useCallback } from 'react';
 import { ActivityIndicator, FlatList, type ListRenderItem, Text, View } from 'react-native';
 
@@ -6,7 +7,6 @@ import type { FullScreenScroller } from '@/components/modals/FullScreenModal';
 import { renderKeyboardAwareListScroll } from '@/components/modals/keyboardAwareListScroll';
 import { OptionsSelectorItem } from '@/components/OptionsSelector';
 import { ScrollableChipRow } from '@/components/ScrollableChipRow';
-import { TextInput } from '@/components/theme/TextInput';
 import { CreateExerciseButton } from '@/components/workout/CreateExerciseButton';
 import { useTheme } from '@/hooks/useTheme';
 import { inBackground } from '@/utils/inBackground';

@@ -1,11 +1,11 @@
+import { Button } from 'platework/src/components/Button';
+import { TextButton } from 'platework/src/components/TextButton';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
-import { Button } from '@/components/theme/Button';
-import { TextButton } from '@/components/theme/TextButton';
 import {
   ImportFailedView,
   ImportSavingView,

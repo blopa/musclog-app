@@ -1,6 +1,6 @@
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
 import { type StyleProp, Text, type TextStyle, View } from 'react-native';
 
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 

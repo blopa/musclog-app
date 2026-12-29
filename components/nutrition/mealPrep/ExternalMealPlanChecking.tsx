@@ -1,9 +1,9 @@
+import { ProgressBar } from 'platework/src/components/ProgressBar';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, useWindowDimensions, View } from 'react-native';
 
 import { LoggyPose } from '@/components/LoggyPose';
 import { StatStrip, type StatStripItem } from '@/components/StatStrip';
-import { ProgressBar } from '@/components/theme/ProgressBar';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import type { MealPlanCheckProgress } from '@/services/mealPlanIngredientResolution';

@@ -1,8 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { Chip, type ChipIdleStyle } from 'platework/src/components/Chip';
+import { PlateSlot } from 'platework/src/skin/SkinSurface';
 import { View } from 'react-native';
 
-import { PlateSlot } from '@/components/skin/SkinSurface';
-import { Chip, type ChipIdleStyle } from '@/components/theme/Chip';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

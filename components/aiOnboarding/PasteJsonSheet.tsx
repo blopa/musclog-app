@@ -1,10 +1,10 @@
 import * as Clipboard from 'expo-clipboard';
+import { Button } from 'platework/src/components/Button';
+import { TextInput } from 'platework/src/components/TextInput';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
-import { Button } from '@/components/theme/Button';
-import { TextInput } from '@/components/theme/TextInput';
 import { useTheme } from '@/hooks/useTheme';
 
 type PasteJsonSheetProps = {

@@ -1,4 +1,5 @@
 import MaterialIcons from '@react-native-vector-icons/material-icons/static';
+import { GenericCard } from 'platework/src/components/GenericCard';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
@@ -7,8 +8,6 @@ import {
   getExerciseTypeTranslationKey,
   getMuscleGroupTranslationKey,
 } from '@/utils/exerciseTranslation';
-
-import { GenericCard } from './GenericCard';
 
 type SelectedExerciseCardProps = {
   exerciseName: string;

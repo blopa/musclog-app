@@ -1,20 +1,20 @@
 import type { Meta, StoryObj } from '@storybook/react-native';
 import { AlertCircle, Dumbbell, Utensils, WifiOff } from 'lucide-react-native';
+import { AnimatedContent } from 'platework/src/components/AnimatedContent';
+import { Button } from 'platework/src/components/Button';
+import { ErrorStateCard } from 'platework/src/components/ErrorStateCard';
+import { PageIndicators } from 'platework/src/components/PageIndicators';
+import { QuoteCallout } from 'platework/src/components/QuoteCallout';
+import { SkeletonControl } from 'platework/src/components/SkeletonControl';
+import { SkeletonCrossfade } from 'platework/src/components/SkeletonCrossfade';
+import { SkeletonLoader } from 'platework/src/components/SkeletonLoader';
+import { SkinTag } from 'platework/src/components/SkinTag';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { fn } from 'storybook/test';
 
-import { AnimatedContent } from '@/components/theme/AnimatedContent';
-import { Button } from '@/components/theme/Button';
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
-import { ErrorStateCard } from '@/components/theme/ErrorStateCard';
 import { MacrosPizzaChart } from '@/components/theme/MacrosPizzaChart';
-import { PageIndicators } from '@/components/theme/PageIndicators';
-import { QuoteCallout } from '@/components/theme/QuoteCallout';
-import { SkeletonControl } from '@/components/theme/SkeletonControl';
-import { SkeletonCrossfade } from '@/components/theme/SkeletonCrossfade';
-import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
-import { SkinTag } from '@/components/theme/SkinTag';
 
 const meta = { title: 'Theme/Feedback and loading' } satisfies Meta;
 export default meta;

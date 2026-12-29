@@ -1,9 +1,9 @@
 import { Dumbbell, Weight } from 'lucide-react-native';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { PlatedChip } from 'platework/src/skin/PlatedChip';
+import { SkinSurface } from 'platework/src/skin/SkinSurface';
 import { Text, View } from 'react-native';
 
-import { PlatedChip } from '@/components/skin/PlatedChip';
-import { SkinSurface } from '@/components/skin/SkinSurface';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
 

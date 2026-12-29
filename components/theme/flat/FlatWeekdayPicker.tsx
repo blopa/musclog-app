@@ -1,7 +1,6 @@
 import type { WeekdayPickerProps } from 'platework/src/components/WeekdayPicker';
+import { useTheme } from 'platework/src/hooks/useTheme';
 import { Pressable, Text, View } from 'react-native';
-
-import { useTheme } from '@/hooks/useTheme';
 
 export function FlatWeekdayPicker({
   days,

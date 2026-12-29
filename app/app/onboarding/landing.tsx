@@ -10,6 +10,11 @@ import {
   ScanLine,
   Utensils,
 } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { ChevronIndicator } from 'platework/src/components/ChevronIndicator';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { PlatedKey } from 'platework/src/skin/PlatedKey';
+import { PlatedOptionCard, PlatedOptionTile } from 'platework/src/skin/PlatedOptionRow';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -31,10 +36,6 @@ import { RestoreConfirmationModal } from '@/components/modals/RestoreConfirmatio
 import { LandingHero } from '@/components/onboarding/LandingHero';
 import { LandingSetupFailed } from '@/components/onboarding/LandingSetupFailed';
 import { ScreenLayout } from '@/components/ScreenLayout';
-import { PlatedKey } from '@/components/skin/PlatedKey';
-import { PlatedOptionCard, PlatedOptionTile } from '@/components/skin/PlatedOptionRow';
-import { Button } from '@/components/theme/Button';
-import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { CURRENT_ONBOARDING_VERSION } from '@/constants/misc';
 import { type TrackingFocus } from '@/constants/trackingFocus';
 import { useConfettiInteractions } from '@/context/ConfettiInteractionsContext';
@@ -43,7 +44,6 @@ import { seedDevData } from '@/database/seeders/dev';
 import { seedProductionData } from '@/database/seeders/prod';
 import SettingsService from '@/database/services/SettingsService';
 import { verifyDatabaseTables } from '@/database/verify';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useScrollFade } from '@/hooks/useScrollFade';

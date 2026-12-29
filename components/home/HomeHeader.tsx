@@ -1,14 +1,14 @@
 import { useRouter } from 'expo-router';
+import { AnimatedContent } from 'platework/src/components/AnimatedContent';
+import { SkeletonLoader } from 'platework/src/components/SkeletonLoader';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { Sticker } from 'platework/src/skin/Sticker';
 import { createElement, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { useCoach } from '@/components/CoachContext';
 import { UserMenuModal } from '@/components/modals/UserMenuModal';
-import { Sticker } from '@/components/skin/Sticker';
-import { AnimatedContent } from '@/components/theme/AnimatedContent';
-import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useDisplayName } from '@/hooks/useDisplayName';
 import { useTheme } from '@/hooks/useTheme';
 import { useUser } from '@/hooks/useUser';

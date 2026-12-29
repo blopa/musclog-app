@@ -1,4 +1,7 @@
 import { type LucideIcon, Minus, Plus } from 'lucide-react-native';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { PlatedKey } from 'platework/src/skin/PlatedKey';
+import { SkinSurface } from 'platework/src/skin/SkinSurface';
 import type { ReactNode, Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -10,9 +13,6 @@ import {
   View,
 } from 'react-native';
 
-import { PlatedKey } from '@/components/skin/PlatedKey';
-import { SkinSurface } from '@/components/skin/SkinSurface';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated, type ToneName } from '@/utils/skin';

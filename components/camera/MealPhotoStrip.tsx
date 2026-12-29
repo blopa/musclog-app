@@ -1,9 +1,9 @@
 import { Plus, X } from 'lucide-react-native';
+import { IconButton } from 'platework/src/components/IconButton';
+import { SkinPressable } from 'platework/src/skin/SkinBox';
 import { useTranslation } from 'react-i18next';
 import { Image, ScrollView, Text, View } from 'react-native';
 
-import { SkinPressable } from '@/components/skin/SkinBox';
-import { IconButton } from '@/components/theme/IconButton';
 import { ZoomableThumbnail } from '@/components/ZoomableThumbnail';
 import { useTheme } from '@/hooks/useTheme';
 

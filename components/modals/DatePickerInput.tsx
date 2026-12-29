@@ -1,12 +1,12 @@
 import { format, isSameDay, isToday, isYesterday } from 'date-fns';
 import { Calendar, Pencil } from 'lucide-react-native';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { Sticker } from 'platework/src/skin/Sticker';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { PickerFieldSurface } from '@/components/modals/PickerFieldSurface';
-import { Sticker } from '@/components/skin/Sticker';
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 

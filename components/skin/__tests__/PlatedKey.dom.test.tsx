@@ -1,8 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { PlatedKey } from 'platework/src/skin/PlatedKey';
 import type { ReactNode } from 'react';
 import { Text } from 'react-native';
 
-import { PlatedKey } from '@/components/skin/PlatedKey';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
+import { IconBadge } from 'platework/src/components/IconBadge';
 import type { ReactNode } from 'react';
 
-import { IconBadge } from '@/components/theme/IconBadge';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

@@ -1,7 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
+import { useMeasuredWidth } from 'platework/src/hooks/useMeasuredWidth';
 import type { LayoutChangeEvent } from 'react-native';
-
-import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 
 function layout(width: number): LayoutChangeEvent {
   return { nativeEvent: { layout: { x: 0, y: 0, width, height: 24 } } } as LayoutChangeEvent;

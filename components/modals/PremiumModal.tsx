@@ -1,3 +1,7 @@
+import { Button } from 'platework/src/components/Button';
+import { TextButton } from 'platework/src/components/TextButton';
+import { ToggleInput } from 'platework/src/components/ToggleInput';
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import { type ReactNode, useEffect, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Linking, Platform, Text, View } from 'react-native';
@@ -15,10 +19,6 @@ import {
   PremiumPaywallHero,
 } from '@/components/premium/PremiumPaywall';
 import { formatRenewalDate, PremiumUsageBar } from '@/components/premium/PremiumUsageBar';
-import { SkinBox } from '@/components/skin/SkinBox';
-import { Button } from '@/components/theme/Button';
-import { TextButton } from '@/components/theme/TextButton';
-import { ToggleInput } from '@/components/theme/ToggleInput';
 import { AI_GATEWAY_LINKS } from '@/constants/aiGatewayLinks';
 import { useCloudAiBlockedForAge } from '@/hooks/useCloudAiAge';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';

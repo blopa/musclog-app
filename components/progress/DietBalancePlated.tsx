@@ -1,4 +1,10 @@
 import { Apple, CalendarDays, ChartPie, Lightbulb, type LucideIcon } from 'lucide-react-native';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { useIsCramped } from 'platework/src/hooks/useIsCramped';
+import { PlatedBandCard } from 'platework/src/skin/PlatedBandCard';
+import { PlatedList } from 'platework/src/skin/PlatedList';
+import { SkinSurface } from 'platework/src/skin/SkinSurface';
+import { Sticker } from 'platework/src/skin/Sticker';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -25,13 +31,7 @@ import {
   dietSummaryBlocks,
   type DietSummaryPlacement,
 } from '@/components/progress/dietSummaryBlocks';
-import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
-import { PlatedList } from '@/components/skin/PlatedList';
-import { SkinSurface } from '@/components/skin/SkinSurface';
-import { Sticker } from '@/components/skin/Sticker';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
-import { useIsCramped } from '@/hooks/useIsCramped';
 import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
 import type {

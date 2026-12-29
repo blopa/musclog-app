@@ -1,11 +1,11 @@
 import { Dumbbell, History, Share2, Weight } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { IconButton } from 'platework/src/components/IconButton';
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { SkinBox } from '@/components/skin/SkinBox';
-import { Button } from '@/components/theme/Button';
-import { IconButton } from '@/components/theme/IconButton';
 import { PlatedSessionHero } from '@/components/workout/PlatedSessionHero';
 import { WorkoutRecommendationList } from '@/components/workout/WorkoutRecommendationList';
 import { ExerciseData, ExerciseItem } from '@/components/WorkoutHistoryExerciseItem';

@@ -1,19 +1,19 @@
 import { Database, Dumbbell, Flame, Heart, Lock, Trophy, Upload, Zap } from 'lucide-react-native';
+import { ListGroup } from 'platework/src/components/ListGroup';
+import { ToggleInput } from 'platework/src/components/ToggleInput';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { DecorLayer } from 'platework/src/skin/DecorLayer';
+import type { DecorPlacement } from 'platework/src/skin/decorTypes';
+import { SkinSurface } from 'platework/src/skin/SkinSurface';
+import { Sticker } from 'platework/src/skin/Sticker';
+import { StickerText } from 'platework/src/skin/StickerText';
+import { usePressTravel } from 'platework/src/skin/usePressTravel';
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { SettingsCard } from '@/components/cards/SettingsCard';
-import { DecorLayer } from '@/components/skin/DecorLayer';
-import type { DecorPlacement } from '@/components/skin/decorTypes';
-import { SkinSurface } from '@/components/skin/SkinSurface';
-import { Sticker } from '@/components/skin/Sticker';
-import { StickerText } from '@/components/skin/StickerText';
-import { usePressTravel } from '@/components/skin/usePressTravel';
-import { ListGroup } from '@/components/theme/ListGroup';
-import { ToggleInput } from '@/components/theme/ToggleInput';
 import { ThemeScope } from '@/context/ThemeContext';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
 import type { ToneName } from '@/utils/skin';

@@ -1,10 +1,10 @@
+import { FormFooter } from 'platework/src/components/FormFooter';
+import { ListAddButton } from 'platework/src/components/ListAddButton';
+import { OptionsMultiSelector } from 'platework/src/components/OptionsMultiSelector/OptionsMultiSelector';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { FormFooter } from '@/components/theme/FormFooter';
-import { ListAddButton } from '@/components/theme/ListAddButton';
-import { OptionsMultiSelector } from '@/components/theme/OptionsMultiSelector/OptionsMultiSelector';
 import type WorkoutPlan from '@/database/models/WorkoutPlan';
 import { useTheme } from '@/hooks/useTheme';
 import { getWorkoutIcon } from '@/utils/workoutIconUtils';

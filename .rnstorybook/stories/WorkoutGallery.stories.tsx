@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-native';
 import { Dumbbell } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
 import { type ReactNode, useState } from 'react';
 import { Platform, Text, View } from 'react-native';
 import { action } from 'storybook/actions';
 
-import { Button } from '@/components/theme/Button';
 import { BodyweightRepCeilingPicker as RepPicker } from '@/components/workout/BodyweightRepCeilingPicker';
 import { CardioSummaryCard as Cardio } from '@/components/workout/CardioSummaryCard';
 import { CreateExerciseButton as CreateExercise } from '@/components/workout/CreateExerciseButton';

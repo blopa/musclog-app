@@ -1,4 +1,8 @@
 import { Apple, ChevronRight, Dumbbell, Heart, Languages, Ruler, Scale } from 'lucide-react-native';
+import { ChevronIndicator } from 'platework/src/components/ChevronIndicator';
+import { ListGroup } from 'platework/src/components/ListGroup';
+import { SegmentedControl } from 'platework/src/components/SegmentedControl';
+import { ToggleInput } from 'platework/src/components/ToggleInput';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Text, View } from 'react-native';
@@ -7,10 +11,6 @@ import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPo
 import { SettingsCard } from '@/components/cards/SettingsCard';
 import { CnfDatasetControls } from '@/components/settings/CnfDatasetControls';
 import { HealthSyncPanel } from '@/components/settings/HealthSyncPanel';
-import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
-import { ListGroup } from '@/components/theme/ListGroup';
-import { SegmentedControl } from '@/components/theme/SegmentedControl';
-import { ToggleInput } from '@/components/theme/ToggleInput';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import {
   DEFAULT_FOOD_SEARCH_SOURCE,

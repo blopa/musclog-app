@@ -1,7 +1,7 @@
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { PlatedList } from 'platework/src/skin/PlatedList';
 import { ActivityIndicator, type StyleProp, Text, type TextStyle, View } from 'react-native';
 
-import { PlatedList } from '@/components/skin/PlatedList';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 

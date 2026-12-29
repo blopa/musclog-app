@@ -1,5 +1,8 @@
 import MaterialIcons from '@react-native-vector-icons/material-icons/static';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { AnimatedContent } from 'platework/src/components/AnimatedContent';
+import { ListGroup } from 'platework/src/components/ListGroup';
+import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { type ComponentProps, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
@@ -20,13 +23,10 @@ import { SpeechRecognitionSettingsModal } from '@/components/modals/SpeechRecogn
 import { VisualSettingsModal } from '@/components/modals/VisualSettingsModal';
 import { WorkoutSettingsModal } from '@/components/modals/WorkoutSettingsModal';
 import { ScreenLayout } from '@/components/ScreenLayout';
-import { AnimatedContent } from '@/components/theme/AnimatedContent';
-import { ListGroup } from '@/components/theme/ListGroup';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { COMEBACK_ROUTE } from '@/constants/comebackRoute';
 import { DEVICES_ROUTE } from '@/constants/devicesRoute';
 import { YEAR_IN_REVIEW_ROUTE } from '@/constants/yearInReviewRoute';
-import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSavedDevices } from '@/hooks/useSavedDevices';
 import { useTheme } from '@/hooks/useTheme';
 import { areSensorsSupportedHere } from '@/services/devices/transport';

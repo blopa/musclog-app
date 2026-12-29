@@ -1,16 +1,16 @@
 import { useRouter } from 'expo-router';
+import { Button } from 'platework/src/components/Button';
+import { ListRow } from 'platework/src/components/ListRow';
+import { TextButton } from 'platework/src/components/TextButton';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { PlatedBandCard } from 'platework/src/skin/PlatedBandCard';
+import { SkinBox } from 'platework/src/skin/SkinBox';
+import { SkinSurface } from 'platework/src/skin/SkinSurface';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
-import { SkinBox } from '@/components/skin/SkinBox';
-import { SkinSurface } from '@/components/skin/SkinSurface';
-import { Button } from '@/components/theme/Button';
-import { ListRow } from '@/components/theme/ListRow';
-import { TextButton } from '@/components/theme/TextButton';
 import { COMEBACK_ROUTE } from '@/constants/comebackRoute';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
 import {
   BARRIER_COPING_KEYS,

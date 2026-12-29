@@ -1,4 +1,8 @@
-import { PRESS_RIPPLE_DELAY_MS, pressDelayProps, pressRippleProps } from '@/utils/pressRipple';
+import {
+  PRESS_RIPPLE_DELAY_MS,
+  pressDelayProps,
+  pressRippleProps,
+} from 'platework/src/utils/pressRipple';
 
 describe('pressRippleProps', () => {
   it('returns the Material ripple on Android with the given colour', () => {

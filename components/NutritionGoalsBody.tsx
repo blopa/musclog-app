@@ -12,6 +12,11 @@ import {
   TrendingUp,
   Wheat,
 } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { SegmentedControl } from 'platework/src/components/SegmentedControl';
+import { StepperInlineInput } from 'platework/src/components/StepperInlineInput';
+import { useKeyedState } from 'platework/src/hooks/useKeyedState';
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TextInputInstance } from 'react-native';
@@ -19,7 +24,6 @@ import { Text, useWindowDimensions, View } from 'react-native';
 
 import { chartSkinStyle } from '@/components/charts/chartConstants';
 import { CalculationSourcesLink } from '@/components/health/CalculationSourcesLink';
-import { SkinBox } from '@/components/skin/SkinBox';
 import {
   CALORIES_FOR_CARBS,
   CALORIES_FOR_FAT,
@@ -30,7 +34,6 @@ import { type EatingPhase } from '@/database/models';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
-import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { useUser } from '@/hooks/useUser';
@@ -76,10 +79,7 @@ import {
   macroLimitsFor,
   type MacroPlan,
 } from './nutritionGoalsMacroDraft';
-import { Button } from './theme/Button';
 import { MacrosPizzaChart } from './theme/MacrosPizzaChart';
-import { SegmentedControl } from './theme/SegmentedControl';
-import { StepperInlineInput } from './theme/StepperInlineInput';
 
 const CALORIES_STEP = 12;
 const DEFAULT_TARGET_WEIGHT_KG = 75;

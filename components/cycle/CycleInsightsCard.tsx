@@ -1,11 +1,11 @@
 import { Lightbulb } from 'lucide-react-native';
+import { TextButton } from 'platework/src/components/TextButton';
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
-import { SkinBox } from '@/components/skin/SkinBox';
-import { TextButton } from '@/components/theme/TextButton';
 import { type InsightSessions, useCycleInsights } from '@/hooks/useCycleInsights';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';

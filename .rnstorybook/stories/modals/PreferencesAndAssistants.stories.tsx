@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-native';
+import { TextInput } from 'platework/src/components/TextInput';
 import { type ComponentProps, useState } from 'react';
 import { Text, View } from 'react-native';
 import { action } from 'storybook/actions';
@@ -29,7 +30,6 @@ import { CycleSettingsModal as CycleSettingsComponent } from '@/components/modal
 import { DataSettingsModal as DataSettingsComponent } from '@/components/modals/DataSettingsModal';
 import { EditFitnessDetailsModal as EditFitnessDetailsComponent } from '@/components/modals/EditFitnessDetailsModal';
 import { EditPersonalInfoModal as EditPersonalInfoComponent } from '@/components/modals/EditPersonalInfoModal';
-import { TextInput } from '@/components/theme/TextInput';
 
 import { finishModal, modalStory } from './ModalStoryHost';
 

@@ -1,8 +1,8 @@
 import { ArrowRight } from 'lucide-react-native';
+import { SkinBox, SkinPressable } from 'platework/src/skin/SkinBox';
 import { useTranslation } from 'react-i18next';
 import { Image, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 
-import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
 import { useCoachPersona } from '@/context/CoachPersonaContext';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';

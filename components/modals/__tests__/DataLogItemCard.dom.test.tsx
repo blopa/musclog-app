@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { useIsCramped } from 'platework/src/hooks/useIsCramped';
 
 import { DataLogItemCard, DataLogItemCardSkeleton } from '@/components/modals/DataLogItemCard';
-import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

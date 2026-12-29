@@ -1,9 +1,9 @@
+import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { useEffect, useState } from 'react';
 
 import { type MealType } from '@/database/models';
 import NutritionLog from '@/database/models/NutritionLog';
 import { NutritionService } from '@/database/services/NutritionService';
-import { useKeyedState } from '@/hooks/useKeyedState';
 import {
   localCalendarDayDate,
   localCalendarDayDateFromDayKeyMs,

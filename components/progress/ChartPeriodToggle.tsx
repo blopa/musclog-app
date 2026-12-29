@@ -1,7 +1,7 @@
+import { SkinPressable } from 'platework/src/skin/SkinBox';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { SkinPressable } from '@/components/skin/SkinBox';
 import { TimeAggregation } from '@/database/services/ProgressService';
 
 interface ChartPeriodToggleProps<T extends string> {

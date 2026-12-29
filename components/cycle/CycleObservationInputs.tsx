@@ -1,9 +1,9 @@
+import { Chip } from 'platework/src/components/Chip';
+import { TextInput } from 'platework/src/components/TextInput';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { ChipScroller } from '@/components/ChipScroller';
-import { Chip } from '@/components/theme/Chip';
-import { TextInput } from '@/components/theme/TextInput';
 import { useSettings } from '@/hooks/useSettings';
 import type { ObservationDraft } from '@/utils/cycle/observationDraft';
 import { OBSERVATION_FIELD_LABEL_KEYS } from '@/utils/cycle/preferences';

@@ -1,4 +1,4 @@
-import { skinBoxVariables, splitSkinClasses, splitSkinStyle } from '@/utils/skinBox';
+import { skinBoxVariables, splitSkinClasses, splitSkinStyle } from 'platework/src/theme/skinBox';
 
 describe('splitSkinClasses', () => {
   it('sends margins, self alignment, flex-1 and relative widths to the outer box', () => {

@@ -1,8 +1,8 @@
 import { Check, CheckCircle2, Circle, Minus } from 'lucide-react-native';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { PlatedOptionCard, PlatedOptionIndicator } from 'platework/src/skin/PlatedOptionRow';
 import { Pressable, Text, View } from 'react-native';
 
-import { PlatedOptionCard, PlatedOptionIndicator } from '@/components/skin/PlatedOptionRow';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 

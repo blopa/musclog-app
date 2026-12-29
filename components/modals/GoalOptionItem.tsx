@@ -1,9 +1,9 @@
 import { ChevronRight } from 'lucide-react-native';
+import { ChevronIndicator } from 'platework/src/components/ChevronIndicator';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { PlatedOptionCard, PlatedOptionTile } from 'platework/src/skin/PlatedOptionRow';
 import { Pressable, Text, View } from 'react-native';
 
-import { PlatedOptionCard, PlatedOptionTile } from '@/components/skin/PlatedOptionRow';
-import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 

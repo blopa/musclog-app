@@ -1,9 +1,9 @@
+import { Button } from 'platework/src/components/Button';
+import { TextButton } from 'platework/src/components/TextButton';
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { SkinBox } from '@/components/skin/SkinBox';
-import { Button } from '@/components/theme/Button';
-import { TextButton } from '@/components/theme/TextButton';
 import type { SetupNudgeTrigger } from '@/utils/setupNudge';
 
 const COPY: Record<SetupNudgeTrigger, { titleKey: string; messageKey: string }> = {

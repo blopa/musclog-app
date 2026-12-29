@@ -1,8 +1,8 @@
 import { FileText, type LucideIcon, ScanBarcode, Sparkles } from 'lucide-react-native';
+import { SkinSurface } from 'platework/src/skin/SkinSurface';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
-import { SkinSurface } from '@/components/skin/SkinSurface';
 import type { CameraMode } from '@/constants/camera';
 import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';

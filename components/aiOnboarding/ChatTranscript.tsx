@@ -1,8 +1,8 @@
+import { SkinBox, useSkinInk } from 'platework/src/skin/SkinBox';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, ScrollView, type ScrollViewInstance, Text, View } from 'react-native';
 
-import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { useTheme } from '@/hooks/useTheme';
 import type { ChatMessage } from '@/utils/aiOnboarding/chatState';
 

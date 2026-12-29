@@ -1,5 +1,6 @@
 import classNames from 'classnames';
 import type { TextInputBoxProps, TextInputLabelProps } from 'platework/src/components/TextInput';
+import { useTheme } from 'platework/src/hooks/useTheme';
 import { useEffect } from 'react';
 import { Platform, Text, View } from 'react-native';
 import Animated, {
@@ -8,8 +9,6 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-
-import { useTheme } from '@/hooks/useTheme';
 
 const ANIMATION_DURATION = 100;
 

@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ChevronRight } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, View } from 'react-native';
@@ -8,7 +9,6 @@ import { ActivityIndicator, Text, View } from 'react-native';
 import { NutritionGoals, NutritionGoalsBody } from '@/components/NutritionGoalsBody';
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { ScreenLayout } from '@/components/ScreenLayout';
-import { Button } from '@/components/theme/Button';
 import { TEMP_NUTRITION_PLAN } from '@/constants/misc';
 import { WEEKLY_REVIEW_ROUTE } from '@/constants/weeklyReviewRoute';
 import { EatingPhase } from '@/database/models';

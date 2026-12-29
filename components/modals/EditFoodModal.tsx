@@ -1,3 +1,8 @@
+import { FormFooter } from 'platework/src/components/FormFooter';
+import {
+  getDecimalSeparator,
+  parseStrictLocalizedNumber,
+} from 'platework/src/utils/localizedDecimalInput';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -5,7 +10,6 @@ import { Text, View } from 'react-native';
 import { FoodIdentityFields, FoodNameField } from '@/components/nutrition/FoodIdentityFields';
 import { FoodNutritionFields } from '@/components/nutrition/FoodNutritionFields';
 import { NamesYouUse } from '@/components/nutrition/NamesYouUse';
-import { FormFooter } from '@/components/theme/FormFooter';
 import type Food from '@/database/models/Food';
 import { FoodService } from '@/database/services/FoodService';
 import { useDiscardGuard } from '@/hooks/useDiscardGuard';
@@ -25,7 +29,6 @@ import {
   foodEditUpdates,
 } from '@/utils/foodEditForm';
 import { handleError } from '@/utils/handleError';
-import { getDecimalSeparator, parseStrictLocalizedNumber } from '@/utils/localizedDecimalInput';
 import { isPlausibleMealPlanNutrition, mealPlanNutritionSchema } from '@/utils/mealPlanContract';
 
 import { DiscardChangesModal } from './DiscardChangesModal';

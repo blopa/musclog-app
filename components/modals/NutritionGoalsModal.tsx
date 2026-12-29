@@ -1,4 +1,6 @@
 import { ChevronRight } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -6,8 +8,6 @@ import {
   NutritionGoalsBody,
   type NutritionGoalsInitialValues,
 } from '@/components/NutritionGoalsBody';
-import { Button } from '@/components/theme/Button';
-import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { isDynamicNutritionGoalValid } from '@/utils/nutritionGoalHelpers';
 

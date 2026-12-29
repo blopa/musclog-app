@@ -1,6 +1,6 @@
 import { fireEvent, render } from '@testing-library/react';
+import { CheckRadioBox } from 'platework/src/components/CheckRadioBox';
 
-import { CheckRadioBox } from '@/components/theme/CheckRadioBox';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

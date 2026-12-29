@@ -4,8 +4,8 @@
 
 import { render, screen } from '@testing-library/react';
 import { Share2 } from 'lucide-react-native';
+import { IconButton } from 'platework/src/components/IconButton';
 
-import { IconButton } from '@/components/theme/IconButton';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

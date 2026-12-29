@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
+import { ListGroup } from 'platework/src/components/ListGroup';
 import type { ReactNode } from 'react';
 
-import { ListGroup } from '@/components/theme/ListGroup';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

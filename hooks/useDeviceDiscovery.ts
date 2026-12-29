@@ -1,6 +1,6 @@
+import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { useEffect, useEffectEvent } from 'react';
 
-import { useKeyedState } from '@/hooks/useKeyedState';
 import { radioArbiter } from '@/services/devices/radioArbiter';
 import { getSensorTransport } from '@/services/devices/transport';
 import type { DeviceErrorCode } from '@/utils/devices/deviceErrors';

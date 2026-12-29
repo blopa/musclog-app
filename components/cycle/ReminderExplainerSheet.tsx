@@ -1,9 +1,9 @@
 import { Info } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
-import { Button } from '@/components/theme/Button';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useMenstrualCycle } from '@/hooks/useMenstrualCycle';
 import { useTheme } from '@/hooks/useTheme';

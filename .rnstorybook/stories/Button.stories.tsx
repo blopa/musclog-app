@@ -1,9 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-native';
 import { Plus } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
 import { View } from 'react-native';
 import { fn } from 'storybook/test';
-
-import { Button } from '@/components/theme/Button';
 
 const meta = {
   title: 'Theme/Button',

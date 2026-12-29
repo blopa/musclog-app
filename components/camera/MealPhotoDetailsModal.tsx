@@ -1,3 +1,8 @@
+import { Button } from 'platework/src/components/Button';
+import { Chip } from 'platework/src/components/Chip';
+import { TextButton } from 'platework/src/components/TextButton';
+import { TextInput } from 'platework/src/components/TextInput';
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -7,11 +12,6 @@ import { MealPhotoStrip } from '@/components/camera/MealPhotoStrip';
 import { ChipScroller } from '@/components/ChipScroller';
 import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
-import { SkinBox } from '@/components/skin/SkinBox';
-import { Button } from '@/components/theme/Button';
-import { Chip } from '@/components/theme/Chip';
-import { TextButton } from '@/components/theme/TextButton';
-import { TextInput } from '@/components/theme/TextInput';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import {

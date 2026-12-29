@@ -1,10 +1,10 @@
 import { Calculator, ClipboardList, Dumbbell, Pencil, Undo2, Warehouse } from 'lucide-react-native';
+import { ListRow } from 'platework/src/components/ListRow';
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
-import { SkinBox } from '@/components/skin/SkinBox';
-import { ListRow } from '@/components/theme/ListRow';
 import { useAdjustmentMessage } from '@/components/workout/useAdjustmentMessage';
 import type { Units } from '@/constants/settings';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';

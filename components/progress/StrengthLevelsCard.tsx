@@ -1,8 +1,8 @@
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { PlatedBandCard } from 'platework/src/skin/PlatedBandCard';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { GenericCard } from '@/components/cards/GenericCard';
-import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
 import {
   StrengthHowItWorks,
   StrengthLevelSummary,

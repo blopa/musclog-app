@@ -1,5 +1,9 @@
 import { useRouter } from 'expo-router';
 import { Activity, Ban } from 'lucide-react-native';
+import { ListAddButton } from 'platework/src/components/ListAddButton';
+import { ListGroup } from 'platework/src/components/ListGroup';
+import { SectionLabel } from 'platework/src/components/SectionLabel';
+import { ToggleInput } from 'platework/src/components/ToggleInput';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, ScrollView, View } from 'react-native';
 
@@ -8,11 +12,7 @@ import { DeviceRow } from '@/components/devices/DeviceRow';
 import { SetupMessage } from '@/components/devices/SetupMessage';
 import { ScreenLayout } from '@/components/ScreenLayout';
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
-import { ListAddButton } from '@/components/theme/ListAddButton';
-import { ListGroup } from '@/components/theme/ListGroup';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
-import { SectionLabel } from '@/components/theme/SectionLabel';
-import { ToggleInput } from '@/components/theme/ToggleInput';
 import { DEVICE_ADD_ROUTE, deviceDetailRoute } from '@/constants/devicesRoute';
 import { useBluetoothSupport } from '@/hooks/useBluetoothSupport';
 import { useDebouncedSettings } from '@/hooks/useDebouncedSettings';

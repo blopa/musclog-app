@@ -1,16 +1,16 @@
 // System, settings, and general-purpose card examples rendered in isolation.
 import type { Meta, StoryObj } from '@storybook/react-native';
 import { Bell, Sparkles, Trophy } from 'lucide-react-native';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { ListGroup } from 'platework/src/components/ListGroup';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { fn } from 'storybook/test';
 
-import { GenericCard } from '@/components/cards/GenericCard';
 import { InfoCard } from '@/components/cards/InfoCard';
 import { LegalLinksCard } from '@/components/cards/LegalLinksCard';
 import { MoodSelectorCard } from '@/components/cards/MoodSelectorCard';
 import { SettingsCard } from '@/components/cards/SettingsCard';
-import { ListGroup } from '@/components/theme/ListGroup';
 import { useTheme } from '@/hooks/useTheme';
 
 const meta = { title: 'Cards/System' } satisfies Meta;

@@ -1,7 +1,7 @@
+import { CheckRadioBox } from 'platework/src/components/CheckRadioBox';
 import { useTranslation } from 'react-i18next';
 
 import type { SmartRoutingAddOn } from '@/components/localModels/useSmartRoutingAddOn';
-import { CheckRadioBox } from '@/components/theme/CheckRadioBox';
 import { useStorageSizeFormatter } from '@/hooks/useStorageSizeFormatter';
 
 export function SmartRoutingCheckbox({ addOn }: { addOn: SmartRoutingAddOn }) {

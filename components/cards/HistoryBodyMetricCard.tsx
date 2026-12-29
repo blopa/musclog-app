@@ -1,15 +1,14 @@
 import { TrendingDown, TrendingUp } from 'lucide-react-native';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { SkinTag } from 'platework/src/components/SkinTag';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { SkinBox, useSkinInk } from 'platework/src/skin/SkinBox';
+import { Sticker } from 'platework/src/skin/Sticker';
 import { ComponentType } from 'react';
 import { Text, View } from 'react-native';
 
-import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
-import { Sticker } from '@/components/skin/Sticker';
-import { SkinTag } from '@/components/theme/SkinTag';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated, tiltFor, type ToneName } from '@/utils/skin';
-
-import { GenericCard } from './GenericCard';
 
 export type HistoryEntry = {
   id: string;

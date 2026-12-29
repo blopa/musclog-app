@@ -1,4 +1,5 @@
 import { Images, Info } from 'lucide-react-native';
+import { SkinBox, SkinPressable } from 'platework/src/skin/SkinBox';
 import { useState } from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
 import type { BubbleProps } from 'react-native-gifted-chat';
@@ -8,7 +9,6 @@ import { ChatWorkoutCard } from '@/components/cards/ChatWorkoutCard';
 import { ChatWorkoutCompletedCard } from '@/components/cards/ChatWorkoutCompletedCard';
 import { ChatMealPlanCarousel } from '@/components/chat/ChatMealPlanCarousel';
 import { ChatPlanStatus } from '@/components/chat/ChatPlanStatus';
-import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
 import { ZoomableThumbnail } from '@/components/ZoomableThumbnail';
 import type { ExtendedIMessage } from '@/hooks/useChatMessages';
 import type { Theme } from '@/theme';

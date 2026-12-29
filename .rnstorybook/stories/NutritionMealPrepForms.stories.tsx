@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-native';
+import { Button } from 'platework/src/components/Button';
 import { useState } from 'react';
 
 import { sampleDate, sampleDateIso, sampleMeal } from '@/.rnstorybook/fixtures/cardNutritionData';
@@ -18,7 +19,6 @@ import {
   ShoppingItemForm,
 } from '@/components/nutrition/mealPrep/MealPrepForms';
 import { MealPrepSuggestions } from '@/components/nutrition/mealPrep/MealPrepSuggestions';
-import { Button } from '@/components/theme/Button';
 
 const meta = { title: 'Nutrition/Meal preparation forms' } satisfies Meta;
 export default meta;

@@ -1,11 +1,11 @@
 import { Share2 } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { ToggleInput } from 'platework/src/components/ToggleInput';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
-import { Button } from '@/components/theme/Button';
-import { ToggleInput } from '@/components/theme/ToggleInput';
 import { YearShareCard } from '@/components/yearInReview/YearShareCard';
 import type { Units } from '@/constants/settings';
 import { useChartCapture } from '@/hooks/useChartCapture';

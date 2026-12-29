@@ -1,13 +1,13 @@
 import { ChevronDown, ChevronUp, Timer } from 'lucide-react-native';
+import { ChevronIndicator } from 'platework/src/components/ChevronIndicator';
+import { Chip } from 'platework/src/components/Chip';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { SkinSurface } from 'platework/src/skin/SkinSurface';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
-import { SkinSurface } from '@/components/skin/SkinSurface';
-import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
-import { Chip } from '@/components/theme/Chip';
 import { RestGame, useRestGameAvailable } from '@/components/workout/session/RestGame';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';

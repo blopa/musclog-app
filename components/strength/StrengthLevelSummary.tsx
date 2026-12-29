@@ -1,12 +1,12 @@
 import { ChevronDown, ChevronUp } from 'lucide-react-native';
+import { SkinTag } from 'platework/src/components/SkinTag';
+import { TextButton } from 'platework/src/components/TextButton';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Text, View } from 'react-native';
 
 import { StatStrip, type StatStripItem } from '@/components/StatStrip';
-import { SkinTag } from '@/components/theme/SkinTag';
-import { TextButton } from '@/components/theme/TextButton';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';

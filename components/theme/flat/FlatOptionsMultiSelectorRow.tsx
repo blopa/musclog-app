@@ -1,9 +1,8 @@
 import { Check, StickyNote } from 'lucide-react-native';
 import type { OptionsMultiSelectorRowProps } from 'platework/src/components/OptionsMultiSelector/OptionsMultiSelector';
+import { useTheme } from 'platework/src/hooks/useTheme';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
-
-import { useTheme } from '@/hooks/useTheme';
 
 export function FlatOptionsMultiSelectorRow({
   option,

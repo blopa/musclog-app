@@ -1,12 +1,13 @@
 import { AlertCircle } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { useIsCramped } from 'platework/src/hooks/useIsCramped';
+import { SkinBox, useSkinInk } from 'platework/src/skin/SkinBox';
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, View } from 'react-native';
 
-import { GenericCard } from '@/components/cards/GenericCard';
 import { BarChart, type BarChartDataPoint } from '@/components/charts/BarChart';
-import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
-import { Button } from '@/components/theme/Button';
 import { ConfettiActivity } from '@/context/ConfettiInteractionsContext';
 import { EatingPhase } from '@/database/models';
 import type NutritionCheckin from '@/database/models/NutritionCheckin';
@@ -20,7 +21,6 @@ import { useDefaultNutritionGoals } from '@/hooks/useDefaultNutritionGoals';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useIntakeMask } from '@/hooks/useIntakeMask';
-import { useIsCramped } from '@/hooks/useIsCramped';
 import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useNutritionGoalForDate } from '@/hooks/useNutritionGoalForDate';

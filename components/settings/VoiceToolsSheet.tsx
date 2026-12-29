@@ -1,11 +1,11 @@
+import { TextButton } from 'platework/src/components/TextButton';
+import { SkinPressable } from 'platework/src/skin/SkinBox';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { useHasCamera } from '@/components/CameraView';
-import { SkinPressable } from '@/components/skin/SkinBox';
-import { TextButton } from '@/components/theme/TextButton';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useTheme } from '@/hooks/useTheme';

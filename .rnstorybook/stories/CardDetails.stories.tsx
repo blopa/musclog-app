@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-native';
+import { Button } from 'platework/src/components/Button';
+import { SkinCard } from 'platework/src/components/SkinCard';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { fn } from 'storybook/test';
@@ -21,8 +23,6 @@ import { MealGroupCard } from '@/components/cards/MealGroupCard';
 import { NoteCard } from '@/components/cards/NoteCard';
 import { NoteRow } from '@/components/cards/NoteRow';
 import { NutritionQualityData } from '@/components/cards/NutritionQualityData';
-import { SkinCard } from '@/components/cards/SkinCard';
-import { Button } from '@/components/theme/Button';
 import { INTAKE_BLUR } from '@/utils/blurFilter';
 
 const meta = { title: 'Cards/Details and variants' } satisfies Meta;

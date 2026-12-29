@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
+import { TextButton } from 'platework/src/components/TextButton';
 import { useTranslation } from 'react-i18next';
 
-import { TextButton } from '@/components/theme/TextButton';
 import { useSettings } from '@/hooks/useSettings';
 import {
   onboardingScreens,

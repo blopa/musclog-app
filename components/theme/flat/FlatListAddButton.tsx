@@ -1,11 +1,10 @@
 import { Plus } from 'lucide-react-native';
 import { getButtonMetrics } from 'platework/src/components/buttonMetrics';
 import type { ListAddButtonProps } from 'platework/src/components/ListAddButton';
+import { useTheme } from 'platework/src/hooks/useTheme';
+import { MAX_CHROME_FONT_SCALE } from 'platework/src/theme/fontScale';
 import { useState } from 'react';
 import { Pressable, Text } from 'react-native';
-
-import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
-import { useTheme } from '@/hooks/useTheme';
 
 export function FlatListAddButton({
   label,

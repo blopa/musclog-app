@@ -1,11 +1,11 @@
 import { ChevronDown, type LucideIcon } from 'lucide-react-native';
+import { SkinSurface } from 'platework/src/skin/SkinSurface';
+import { MAX_CHROME_FONT_SCALE } from 'platework/src/theme/fontScale';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
-import { SkinSurface } from '@/components/skin/SkinSurface';
-import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated, type ToneName } from '@/utils/skin';
 

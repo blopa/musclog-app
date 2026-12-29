@@ -1,10 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, X } from 'lucide-react-native';
+import { ChevronIndicator } from 'platework/src/components/ChevronIndicator';
+import { IconButton } from 'platework/src/components/IconButton';
+import { TextButton } from 'platework/src/components/TextButton';
 import { Pressable, Text } from 'react-native';
 
-import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
-import { IconButton } from '@/components/theme/IconButton';
-import { TextButton } from '@/components/theme/TextButton';
 import { useTheme } from '@/hooks/useTheme';
 import { resolveTheme } from '@/theme';
 

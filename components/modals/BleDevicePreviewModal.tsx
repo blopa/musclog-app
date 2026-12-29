@@ -1,10 +1,10 @@
+import { SegmentedControl } from 'platework/src/components/SegmentedControl';
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 import { CartesianChart, Line } from 'victory-native';
 
-import { SkinBox } from '@/components/skin/SkinBox';
-import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';

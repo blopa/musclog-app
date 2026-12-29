@@ -1,9 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MoreHorizontal, MoreVertical, Share2, X } from 'lucide-react-native';
+import { HeaderMenuButton } from 'platework/src/components/HeaderMenuButton';
+import { IconButton } from 'platework/src/components/IconButton';
+import { MenuButton } from 'platework/src/components/MenuButton';
 
-import { HeaderMenuButton } from '@/components/theme/HeaderMenuButton';
-import { IconButton } from '@/components/theme/IconButton';
-import { MenuButton } from '@/components/theme/MenuButton';
 import { useTheme } from '@/hooks/useTheme';
 import { resolveTheme } from '@/theme';
 

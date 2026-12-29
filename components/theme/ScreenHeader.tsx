@@ -1,16 +1,16 @@
 import { useRouter } from 'expo-router';
+import { BackButton } from 'platework/src/components/BackButton';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { MAX_CHROME_FONT_SCALE } from 'platework/src/theme/fontScale';
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
-import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
 import type { AppLockArea, NavItemKey } from '@/constants/settings';
 import { useAppLock } from '@/context/AppLockContext';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useNavigationItems } from '@/hooks/useNavigationItems';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 
-import { BackButton } from './BackButton';
 import { navigateBack, resolveScreenHeaderForm } from './screenHeaderForm';
 
 type ScreenHeaderProps = {

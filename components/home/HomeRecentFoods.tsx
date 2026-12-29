@@ -1,11 +1,11 @@
+import { AnimatedContent } from 'platework/src/components/AnimatedContent';
+import { ListAddButton } from 'platework/src/components/ListAddButton';
+import { SkeletonLoader } from 'platework/src/components/SkeletonLoader';
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { FoodItemCard } from '@/components/cards/FoodItemCard';
-import { SkinBox } from '@/components/skin/SkinBox';
-import { AnimatedContent } from '@/components/theme/AnimatedContent';
-import { ListAddButton } from '@/components/theme/ListAddButton';
-import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { WorkoutFoodEmptyState } from '@/components/WorkoutFoodEmptyState';
 import type { UseNutritionLogsResultRecentLogs } from '@/hooks/useNutritionLogs';
 import { useTheme } from '@/hooks/useTheme';

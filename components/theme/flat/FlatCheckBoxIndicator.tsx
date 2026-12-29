@@ -1,8 +1,7 @@
 import { Check } from 'lucide-react-native';
 import type { CheckBoxIndicatorProps } from 'platework/src/components/CheckRadioBox';
+import { useTheme } from 'platework/src/hooks/useTheme';
 import { View } from 'react-native';
-
-import { useTheme } from '@/hooks/useTheme';
 
 export function FlatCheckBoxIndicator({
   checked,

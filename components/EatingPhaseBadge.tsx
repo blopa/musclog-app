@@ -1,9 +1,9 @@
+import { SkinTag } from 'platework/src/components/SkinTag';
+import { type SkinBoxTone } from 'platework/src/theme/skinBox';
 import { useTranslation } from 'react-i18next';
 
-import { SkinTag } from '@/components/theme/SkinTag';
 import { useTheme } from '@/hooks/useTheme';
 import { type EatingPhaseUI } from '@/types/EatingPhaseUI';
-import { type SkinBoxTone } from '@/utils/skinBox';
 
 function getPhaseTone(phase: EatingPhaseUI): SkinBoxTone {
   switch (phase) {

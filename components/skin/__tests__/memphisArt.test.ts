@@ -1,4 +1,4 @@
-import { MEMPHIS_ART, type MemphisSurface } from '@/components/skin/memphisArt';
+import { MEMPHIS_ART, type MemphisSurface } from 'platework/src/skin/memphisArt';
 
 const SURFACES: MemphisSurface[] = ['screen', 'modal', 'sheet'];
 const DRAWS = [0, 1 / 4, 1 / 2, 3 / 4].flatMap((first) =>
@@ -8,9 +8,9 @@ const DRAWS = [0, 1 / 4, 1 / 2, 3 / 4].flatMap((first) =>
 function launchArtFor(draws: number[]) {
   const spy = jest.spyOn(Math, 'random');
   draws.forEach((value) => spy.mockReturnValueOnce(value));
-  let art!: typeof import('@/components/skin/memphisArt').LAUNCH_ART;
+  let art!: typeof import('platework/src/skin/memphisArt').LAUNCH_ART;
   jest.isolateModules(() => {
-    art = require('@/components/skin/memphisArt').LAUNCH_ART;
+    art = require('platework/src/skin/memphisArt').LAUNCH_ART;
   });
   spy.mockRestore();
   return art;

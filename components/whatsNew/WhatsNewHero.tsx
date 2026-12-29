@@ -1,9 +1,9 @@
 import { Heart } from 'lucide-react-native';
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import { useTranslation } from 'react-i18next';
 import { useWindowDimensions, View } from 'react-native';
 
 import { LoggyPose, useLoggyVisible } from '@/components/LoggyPose';
-import { SkinBox } from '@/components/skin/SkinBox';
 import { useTheme } from '@/hooks/useTheme';
 import type { WhatsNewHeroCopy } from '@/utils/whatsNew/schema';
 

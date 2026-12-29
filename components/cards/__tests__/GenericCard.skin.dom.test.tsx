@@ -1,8 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { type CardVariant, GenericCard } from 'platework/src/components/GenericCard';
+import { useSurfaceColor } from 'platework/src/context/SurfaceColorContext';
 import { Text } from 'react-native';
 
-import { GenericCard, type CardVariant } from '@/components/cards/GenericCard';
-import { useSurfaceColor } from '@/context/SurfaceColorContext';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

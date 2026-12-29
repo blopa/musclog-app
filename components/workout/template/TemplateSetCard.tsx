@@ -1,21 +1,23 @@
 import { Dumbbell, Flame, Repeat2, Trash2 } from 'lucide-react-native';
+import { Chip } from 'platework/src/components/Chip';
+import { IconButton } from 'platework/src/components/IconButton';
+import { NumericTextField } from 'platework/src/components/NumericTextField';
+import { useIsCramped } from 'platework/src/hooks/useIsCramped';
+import { PlatedBandCard } from 'platework/src/skin/PlatedBandCard';
+import { SkinBox } from 'platework/src/skin/SkinBox';
+import { Sticker } from 'platework/src/skin/Sticker';
+import {
+  getDecimalSeparator,
+  parseStrictLocalizedNumber,
+} from 'platework/src/utils/localizedDecimalInput';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
-import { SkinBox } from '@/components/skin/SkinBox';
-import { Sticker } from '@/components/skin/Sticker';
-import { Chip } from '@/components/theme/Chip';
-import { IconButton } from '@/components/theme/IconButton';
-import { NumericTextField } from '@/components/theme/NumericTextField';
 import type { Units } from '@/constants/settings';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
-import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { useTheme } from '@/hooks/useTheme';
-import { getDecimalSeparator, parseStrictLocalizedNumber } from '@/utils/localizedDecimalInput';
 import { trainingRules } from '@/utils/rules/training';
-import { layoutSetCardHeader } from '@/utils/setCardHeader';
 import { isPlated, listCardTones, tiltFor } from '@/utils/skin';
 import { displayToKg, kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnit } from '@/utils/units';
@@ -28,8 +30,6 @@ export const SET_TYPE_KEYS = {
 } as const;
 
 export const SET_TYPE_ICONS = { normal: Dumbbell, warmup: Flame, drop_set: Repeat2 } as const;
-
-const STICKER_SIZE = 36;
 
 function SetNumberField({
   label,
@@ -108,7 +108,7 @@ export function TemplateSetCard({
   const theme = useTheme();
   const { t } = useTranslation();
   const { formatInteger } = useFormatAppNumber();
-  const { width: cardWidth, fontScale, onLayout } = useMeasuredWidth();
+  const cramped = useIsCramped();
   const setType = set.setType === 'warmup' || set.setType === 'drop_set' ? set.setType : 'normal';
   const name = t('createWorkout.editExercise.setNumber', { number: formatInteger(number) });
   const fieldLabel = (caption: string) => t('common.joinDot', { first: name, second: caption });
@@ -158,59 +158,40 @@ export function TemplateSetCard({
   if (isPlated(theme.skin)) {
     const index = number - 1;
     const TypeIcon = SET_TYPE_ICONS[setType];
-    const { skin, spacing, typography } = theme;
-    const { controlsBeside, showSticker } = layoutSetCardHeader({
-      title: name,
-      typeLabels: Object.values(SET_TYPE_KEYS).map((key) => t(key)),
-      cardWidth,
-      fontScale,
-      titleSize: typography.fontSize.base,
-      labelSize: typography.fontSize.sm,
-      chromeWidth:
-        skin.plateOffset.md +
-        skin.plateOffset.sm +
-        4 * skin.outline.regular +
-        4 * spacing.padding.md +
-        3 * spacing.gap.sm +
-        theme.size['12'],
-      stickerWidth: STICKER_SIZE + skin.plateOffset.sm + spacing.gap.sm,
-    });
 
     return (
-      <View onLayout={onLayout}>
-        <PlatedBandCard
-          {...listCardTones(index)}
-          leading={
-            showSticker ? (
-              <Sticker size={STICKER_SIZE} tilt={tiltFor(index)} tone="paper">
-                {(ink) => <TypeIcon color={ink} size={theme.iconSize.md} />}
-              </Sticker>
-            ) : null
-          }
-          title={name}
-          trailing={
-            <View className="flex-row items-center gap-2">
-              <Chip
-                label={t(SET_TYPE_KEYS[setType])}
-                onPress={onPressType}
-                platedTone="paper"
-                role="button"
-              />
-              <IconButton
-                accessibilityLabel={removeLabel}
-                disabled={!canRemove}
-                icon={Trash2}
-                onPress={onRemove}
-                size="lg"
-                variant="media"
-              />
-            </View>
-          }
-          trailingStaysBeside={controlsBeside}
-        >
-          <View className="p-3">{fields}</View>
-        </PlatedBandCard>
-      </View>
+      <PlatedBandCard
+        {...listCardTones(index)}
+        leading={
+          cramped ? null : (
+            <Sticker size={36} tilt={tiltFor(index)} tone="paper">
+              {(ink) => <TypeIcon color={ink} size={theme.iconSize.md} />}
+            </Sticker>
+          )
+        }
+        title={name}
+        trailing={
+          <View className="flex-row items-center gap-2">
+            <Chip
+              label={t(SET_TYPE_KEYS[setType])}
+              onPress={onPressType}
+              platedTone="paper"
+              role="button"
+            />
+            <IconButton
+              accessibilityLabel={removeLabel}
+              disabled={!canRemove}
+              icon={Trash2}
+              onPress={onRemove}
+              size="lg"
+              variant="media"
+            />
+          </View>
+        }
+        trailingWraps="whenNeeded"
+      >
+        <View className="p-3">{fields}</View>
+      </PlatedBandCard>
     );
   }
 

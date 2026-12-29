@@ -1,10 +1,10 @@
 import { Check } from 'lucide-react-native';
 import type { ChipProps } from 'platework/src/components/Chip';
+import { usePressRipple } from 'platework/src/hooks/usePressRipple';
+import { useTheme } from 'platework/src/hooks/useTheme';
 import { Pressable, Text } from 'react-native';
 
 import { choiceProps } from '@/components/theme/choiceProps';
-import { usePressRipple } from '@/hooks/usePressRipple';
-import { useTheme } from '@/hooks/useTheme';
 
 export function FlatChip({
   label,

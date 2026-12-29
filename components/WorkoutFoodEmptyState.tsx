@@ -1,12 +1,12 @@
 import type { TFunction } from 'i18next';
 import { Dumbbell, Utensils } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { Sticker } from 'platework/src/skin/Sticker';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { GenericCard } from '@/components/cards/GenericCard';
-import { Sticker } from '@/components/skin/Sticker';
-import { Button } from '@/components/theme/Button';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 

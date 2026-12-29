@@ -1,9 +1,8 @@
 import { ArrowRight, CheckCircle, X } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
 import { ReactNode, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-
-import { Button } from '@/components/theme/Button';
 
 type ButtonVariant =
   'accent' | 'discard' | 'outline' | 'secondary' | 'secondaryGradient' | 'gradientCta';

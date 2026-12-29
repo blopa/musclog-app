@@ -1,12 +1,12 @@
+import { Button } from 'platework/src/components/Button';
+import { SurfaceColorProvider } from 'platework/src/context/SurfaceColorContext';
+import { SkinBox, useSkinInk } from 'platework/src/skin/SkinBox';
 import { type ReactNode, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 
 import { DialogSurface } from '@/components/modals/DialogSurface';
-import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
-import { Button } from '@/components/theme/Button';
 import { Modal } from '@/components/theme/Modal';
-import { SurfaceColorProvider } from '@/context/SurfaceColorContext';
 import { useScrollFade } from '@/hooks/useScrollFade';
 import { useTheme } from '@/hooks/useTheme';
 import { warningHaptic } from '@/utils/feedbackHaptics';

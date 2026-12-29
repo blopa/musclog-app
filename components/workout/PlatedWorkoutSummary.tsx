@@ -1,12 +1,12 @@
 import { Pencil } from 'lucide-react-native';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import type { DecorPlacement } from 'platework/src/skin/decorTypes';
+import { PlatedKey } from 'platework/src/skin/PlatedKey';
+import { PlatedStatTile } from 'platework/src/skin/PlatedStatTile';
+import { SkinSurface } from 'platework/src/skin/SkinSurface';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
-import type { DecorPlacement } from '@/components/skin/decorTypes';
-import { PlatedKey } from '@/components/skin/PlatedKey';
-import { PlatedStatTile } from '@/components/skin/PlatedStatTile';
-import { SkinSurface } from '@/components/skin/SkinSurface';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
 

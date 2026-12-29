@@ -1,3 +1,7 @@
+import { Button } from 'platework/src/components/Button';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { SkinBox, SkinPressable, useSkinInk } from 'platework/src/skin/SkinBox';
+import { fitFontSize } from 'platework/src/utils/fitText';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ScrollViewInstance } from 'react-native';
@@ -11,12 +15,8 @@ import {
   View,
 } from 'react-native';
 
-import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
-import { Button } from '@/components/theme/Button';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
 import { addOpacityToHex } from '@/theme';
-import { fitFontSize } from '@/utils/fitText';
 import { isPlated } from '@/utils/skin';
 
 import { FullScreenModal } from './FullScreenModal';

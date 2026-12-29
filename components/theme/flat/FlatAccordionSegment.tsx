@@ -1,8 +1,7 @@
 import type { AccordionSegmentProps } from 'platework/src/components/Accordion';
-
-import { SkinSurface } from '@/components/skin/SkinSurface';
-import { SurfaceColorProvider } from '@/context/SurfaceColorContext';
-import { useTheme } from '@/hooks/useTheme';
+import { SurfaceColorProvider } from 'platework/src/context/SurfaceColorContext';
+import { useTheme } from 'platework/src/hooks/useTheme';
+import { SkinSurface } from 'platework/src/skin/SkinSurface';
 
 export function FlatAccordionSegment({
   isFirst,

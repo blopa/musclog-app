@@ -1,12 +1,12 @@
+import { useMeasuredWidth } from 'platework/src/hooks/useMeasuredWidth';
+import { PlatedStatTile } from 'platework/src/skin/PlatedStatTile';
+import { SkinReadout } from 'platework/src/skin/SkinReadout';
+import { fitLineFontSize, lineHeightFor, WORD_GLYPH_RATIO } from 'platework/src/utils/fitText';
 import { useTranslation } from 'react-i18next';
 import { Text, useWindowDimensions, View } from 'react-native';
 
-import { PlatedStatTile } from '@/components/skin/PlatedStatTile';
-import { SkinReadout } from '@/components/skin/SkinReadout';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
-import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { useTheme } from '@/hooks/useTheme';
-import { fitLineFontSize, lineHeightFor, WORD_GLYPH_RATIO } from '@/utils/fitText';
 import type { MealNutrients } from '@/utils/recipeGraph';
 import { isPlated, MACRO_TONES } from '@/utils/skin';
 

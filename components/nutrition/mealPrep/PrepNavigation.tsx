@@ -1,10 +1,10 @@
 import { Box, CalendarDays, CookingPot, ShoppingBasket } from 'lucide-react-native';
+import { SkinSurface } from 'platework/src/skin/SkinSurface';
+import { usePressTravel } from 'platework/src/skin/usePressTravel';
 import { Pressable, Text, View } from 'react-native';
 
 import type { PrepTab } from '@/components/nutrition/mealPrep/MealPrepForms';
 import { usePrepFormat } from '@/components/nutrition/mealPrep/mealPrepUi';
-import { SkinSurface } from '@/components/skin/SkinSurface';
-import { usePressTravel } from '@/components/skin/usePressTravel';
 import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';

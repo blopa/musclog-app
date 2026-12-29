@@ -1,4 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
+import { useSurfaceColor } from 'platework/src/context/SurfaceColorContext';
 import { Children, isValidElement, type ReactNode, useEffect, useRef, useState } from 'react';
 import {
   Platform,
@@ -10,7 +11,6 @@ import {
 import { ScrollView as GHScrollView } from 'react-native-gesture-handler';
 
 import { hidesContentToTheRight } from '@/components/workout/session/scrollOverflow';
-import { useSurfaceColor } from '@/context/SurfaceColorContext';
 import { useTheme } from '@/hooks/useTheme';
 import { addOpacityToHex } from '@/theme';
 

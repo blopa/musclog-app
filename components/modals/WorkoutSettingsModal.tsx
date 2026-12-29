@@ -1,16 +1,16 @@
 import { Dumbbell } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { ListAddButton } from 'platework/src/components/ListAddButton';
+import { SegmentedControl } from 'platework/src/components/SegmentedControl';
+import { StepperInput } from 'platework/src/components/StepperInput';
+import { TextButton } from 'platework/src/components/TextButton';
+import { ToggleInput } from 'platework/src/components/ToggleInput';
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { GenericCard } from '@/components/cards/GenericCard';
-import { SkinBox } from '@/components/skin/SkinBox';
-import { Button } from '@/components/theme/Button';
-import { ListAddButton } from '@/components/theme/ListAddButton';
-import { SegmentedControl } from '@/components/theme/SegmentedControl';
-import { StepperInput } from '@/components/theme/StepperInput';
-import { TextButton } from '@/components/theme/TextButton';
-import { ToggleInput } from '@/components/theme/ToggleInput';
 import { RESTRICTION_KIND_LABEL_KEYS } from '@/components/workout/restrictionLabelKeys';
 import {
   DEFAULT_REST_SECONDS,

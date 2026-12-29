@@ -1,3 +1,7 @@
+import { Button } from 'platework/src/components/Button';
+import { Chip } from 'platework/src/components/Chip';
+import { TextButton } from 'platework/src/components/TextButton';
+import { TextInput } from 'platework/src/components/TextInput';
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -11,10 +15,6 @@ import { BodyMeasureInput } from '@/components/BodyMeasureInput';
 import { ChipScroller } from '@/components/ChipScroller';
 import { DatePickerInput } from '@/components/modals/DatePickerInput';
 import { DatePickerModal } from '@/components/modals/DatePickerModal';
-import { Button } from '@/components/theme/Button';
-import { Chip } from '@/components/theme/Chip';
-import { TextButton } from '@/components/theme/TextButton';
-import { TextInput } from '@/components/theme/TextInput';
 import type { Units } from '@/constants/settings';
 import { useTheme } from '@/hooks/useTheme';
 import { birthdayPickerDate } from '@/utils/ageGate';

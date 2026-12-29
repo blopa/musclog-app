@@ -1,4 +1,5 @@
 import { colorScheme, vars } from 'nativewind';
+import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { ThemeContextProvider } from 'platework/src/provider/ThemeContextProvider';
 import {
   createContext,
@@ -14,7 +15,6 @@ import { useAppThemeConfig } from '@/components/theme/themeConfig';
 import { ThemeTransitionHost } from '@/components/theme/ThemeTransitionHost';
 import type { ThemeId, ThemeOption } from '@/constants/settings';
 import { useIsHydrated } from '@/hooks/useIsHydrated';
-import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
 import { resolveTheme, type Theme } from '@/theme';
 import { defaultBackgroundFor, defaultPlatedFor, skinIdOf } from '@/theme.registry';
@@ -70,10 +70,9 @@ function valueForTheme(
   };
 }
 
-/** Passes the theme on to `platework`'s components. */
 function LibraryTheme({ children }: { children: ReactNode }) {
   const { theme } = useThemeContext();
-  const config = useAppThemeConfig();
+  const config = useAppThemeConfig(theme.skin);
 
   return (
     <ThemeContextProvider theme={theme} config={config}>

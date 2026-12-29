@@ -1,8 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { Dumbbell } from 'lucide-react-native';
+import { useIsCramped } from 'platework/src/hooks/useIsCramped';
 
 import { NewWorkoutCard } from '@/components/cards/NewWorkoutCard';
-import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

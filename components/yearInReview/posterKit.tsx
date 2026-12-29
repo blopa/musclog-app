@@ -1,3 +1,5 @@
+import { MAX_CHROME_FONT_SCALE } from 'platework/src/theme/fontScale';
+import { fitFontSize } from 'platework/src/utils/fitText';
 import { createContext, type ReactNode, useContext, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View, type ViewStyle } from 'react-native';
@@ -5,10 +7,8 @@ import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 
 import { LoggyPose, type LoggyPoseName, useLoggyVisible } from '@/components/LoggyPose';
 import { YEAR_STORY_ART } from '@/components/yearInReview/yearStoryArt';
-import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
 import { POSTER_GROUNDS, type PosterGround } from '@/constants/loggyPalette';
 import type { Units } from '@/constants/settings';
-import { fitFontSize } from '@/utils/fitText';
 import { getWeightUnitI18nKey } from '@/utils/units';
 import type { YearStoryCard } from '@/utils/yearInReview/storyCards';
 import { POSTER_FIGURE_GLYPH_RATIO, storyScale } from '@/utils/yearInReview/storyLayout';

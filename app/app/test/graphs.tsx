@@ -1,5 +1,7 @@
 import { subDays } from 'date-fns';
 import { Dumbbell, Utensils } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { SurfaceColorProvider } from 'platework/src/context/SurfaceColorContext';
 import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -21,9 +23,7 @@ import {
   StackedBarLineChart,
   StackedBarLineChartDatum,
 } from '@/components/charts/StackedBarLineChart';
-import { Button } from '@/components/theme/Button';
 import { MacrosPizzaChart } from '@/components/theme/MacrosPizzaChart';
-import { SurfaceColorProvider } from '@/context/SurfaceColorContext';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import type { ActivityHeatmapDay } from '@/utils/activityHeatmap';

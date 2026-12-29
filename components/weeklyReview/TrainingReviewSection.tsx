@@ -8,16 +8,16 @@ import {
   Target,
   Trophy,
 } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { ListRow } from 'platework/src/components/ListRow';
+import { TextButton } from 'platework/src/components/TextButton';
+import { SkinBox } from 'platework/src/skin/SkinBox';
+import { Sticker } from 'platework/src/skin/Sticker';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { SkinBox } from '@/components/skin/SkinBox';
-import { Sticker } from '@/components/skin/Sticker';
 import { StatStrip } from '@/components/StatStrip';
-import { Button } from '@/components/theme/Button';
-import { ListRow } from '@/components/theme/ListRow';
-import { TextButton } from '@/components/theme/TextButton';
 import { WorkoutRecommendationList } from '@/components/workout/WorkoutRecommendationList';
 import type { WeeklyReviewService } from '@/database/services/WeeklyReviewService';
 import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';

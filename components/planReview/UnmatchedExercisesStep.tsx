@@ -1,13 +1,13 @@
 import { AlertCircle, Check } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { TextButton } from 'platework/src/components/TextButton';
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import CreateExerciseModal from '@/components/modals/CreateExerciseModal';
 import ExercisesModal from '@/components/modals/ExercisesModal';
-import { SkinBox } from '@/components/skin/SkinBox';
-import { Button } from '@/components/theme/Button';
-import { TextButton } from '@/components/theme/TextButton';
 import { useTheme } from '@/hooks/useTheme';
 import { readableExerciseName } from '@/utils/aiWorkoutPlan/resolveExercises';
 

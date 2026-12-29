@@ -1,9 +1,9 @@
 import { render } from '@testing-library/react';
+import { ListRow } from 'platework/src/components/ListRow';
+import { useIsCramped } from 'platework/src/hooks/useIsCramped';
 import { createElement } from 'react';
 import { Platform } from 'react-native';
 
-import { ListRow } from '@/components/theme/ListRow';
-import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

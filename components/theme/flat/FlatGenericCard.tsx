@@ -1,9 +1,8 @@
 import { resolveCardSurface } from 'platework/src/components/cardSurface';
 import type { GenericCardProps } from 'platework/src/components/GenericCard';
+import { SurfaceColorProvider } from 'platework/src/context/SurfaceColorContext';
+import { useTheme } from 'platework/src/hooks/useTheme';
 import { Pressable, View, type ViewStyle } from 'react-native';
-
-import { SurfaceColorProvider } from '@/context/SurfaceColorContext';
-import { useTheme } from '@/hooks/useTheme';
 
 const LONG_PRESS_DELAY_MS = 350;
 

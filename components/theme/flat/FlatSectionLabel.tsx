@@ -3,9 +3,8 @@ import {
   type SectionLabelProps,
   SectionLabelText,
 } from 'platework/src/components/SectionLabel';
+import { useTheme } from 'platework/src/hooks/useTheme';
 import { View } from 'react-native';
-
-import { useTheme } from '@/hooks/useTheme';
 
 export function FlatSectionLabel({
   children,

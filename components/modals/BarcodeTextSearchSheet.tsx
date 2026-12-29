@@ -1,10 +1,10 @@
 import { ScanBarcode, Search } from 'lucide-react-native';
+import { FieldSurface } from 'platework/src/skin/FieldSurface';
+import { SkinPressable, useSkinInk } from 'platework/src/skin/SkinBox';
 import { useTranslation } from 'react-i18next';
 import { Text, TextInput as RNTextInput, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
-import { FieldSurface } from '@/components/skin/FieldSurface';
-import { SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 

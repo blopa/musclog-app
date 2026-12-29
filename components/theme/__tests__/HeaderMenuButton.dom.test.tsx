@@ -3,9 +3,9 @@
  */
 
 import { fireEvent, render, screen } from '@testing-library/react';
+import { HeaderMenuButton } from 'platework/src/components/HeaderMenuButton';
 import type { ReactNode } from 'react';
 
-import { HeaderMenuButton } from '@/components/theme/HeaderMenuButton';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

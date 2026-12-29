@@ -8,12 +8,11 @@ import {
   getButtonInk,
   getButtonMetrics,
 } from 'platework/src/components/buttonMetrics';
+import { usePressRipple } from 'platework/src/hooks/usePressRipple';
+import { useTheme } from 'platework/src/hooks/useTheme';
+import { MAX_CHROME_FONT_SCALE } from 'platework/src/theme/fontScale';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, type TextStyle, View, type ViewStyle } from 'react-native';
-
-import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
-import { usePressRipple } from '@/hooks/usePressRipple';
-import { useTheme } from '@/hooks/useTheme';
 
 export function FlatButton({
   label,

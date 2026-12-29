@@ -1,7 +1,7 @@
 import { fireEvent, render } from '@testing-library/react';
+import { TextInput } from 'platework/src/components/TextInput';
 import type { ReactNode } from 'react';
 
-import { TextInput } from '@/components/theme/TextInput';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

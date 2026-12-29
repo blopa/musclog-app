@@ -1,10 +1,10 @@
 import { Hourglass } from 'lucide-react-native';
+import { Chip } from 'platework/src/components/Chip';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { SkinSurface } from 'platework/src/skin/SkinSurface';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { SkinSurface } from '@/components/skin/SkinSurface';
-import { Chip } from '@/components/theme/Chip';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 

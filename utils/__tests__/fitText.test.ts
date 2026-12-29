@@ -10,7 +10,7 @@ import {
   layoutToggleRow,
   lineHeightFor,
   longestWord,
-} from '@/utils/fitText';
+} from 'platework/src/utils/fitText';
 
 describe('lineHeightFor', () => {
   it('keeps the line box taller than the glyphs at the size actually drawn', () => {

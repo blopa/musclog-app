@@ -1,7 +1,7 @@
 import { Check } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@/components/theme/Button';
 import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useMealReview } from '@/hooks/useMealReview';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';

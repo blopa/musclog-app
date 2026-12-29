@@ -1,11 +1,11 @@
 import { render, screen } from '@testing-library/react';
 import { Scale } from 'lucide-react-native';
+import { SKIN_BOX_TONES } from 'platework/src/theme/skinBox';
 import type { ReactNode } from 'react';
 
 import { HistoryBodyMetricCard, type HistoryEntry } from '@/components/cards/HistoryBodyMetricCard';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
-import { SKIN_BOX_TONES } from '@/utils/skinBox';
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
 jest.mock('platework/src/hooks/useDisplayFont', () => ({

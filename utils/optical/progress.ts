@@ -9,7 +9,7 @@
  * transfer and then teleports, which reads as a bug. Blocks belong on a secondary line only.
  *
  * `formatDuration` is for diagnostics. User-facing durations go through the app's Intl helpers
- * (`utils/formatAppNumber.ts` / `hooks/useFormatAppNumber.ts`) per AGENTS.md.
+ * (`platework/src/utils/formatAppNumber` / `hooks/useFormatAppNumber.ts`) per AGENTS.md.
  */
 
 export function expectedFountainOverhead(sourceBlocks: number): number {

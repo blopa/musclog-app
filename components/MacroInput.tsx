@@ -1,8 +1,8 @@
+import { FieldSurface } from 'platework/src/skin/FieldSurface';
 import { ReactNode, useRef, useState } from 'react';
 import type { TextInputInstance } from 'react-native';
 import { Platform, Text, TextInput as RNTextInput, View } from 'react-native';
 
-import { FieldSurface } from '@/components/skin/FieldSurface';
 import { useTheme } from '@/hooks/useTheme';
 import type { Theme } from '@/theme';
 import { isPlated } from '@/utils/skin';

@@ -1,8 +1,8 @@
+import { Chip } from 'platework/src/components/Chip';
 import { useTranslation } from 'react-i18next';
 import { ScrollView } from 'react-native';
 
 import { choiceLabel, FIELD_CHOICES } from '@/components/aiOnboarding/fieldChoices';
-import { Chip } from '@/components/theme/Chip';
 import type { FieldKey } from '@/utils/aiOnboarding/contract';
 
 type QuickReplyChipsProps = {

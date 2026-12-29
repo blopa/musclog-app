@@ -1,14 +1,14 @@
 import { ChevronRight } from 'lucide-react-native';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { PlatedBandCard } from 'platework/src/skin/PlatedBandCard';
+import { SkinPressable } from 'platework/src/skin/SkinBox';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { GenericCard } from '@/components/cards/GenericCard';
 import { DietBalanceDetailModal } from '@/components/progress/DietBalanceDetailModal';
 import { DietSummaryFlat } from '@/components/progress/DietBalanceFlat';
 import { platedDietSummaryRows } from '@/components/progress/DietBalancePlated';
-import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
-import { SkinPressable } from '@/components/skin/SkinBox';
 import { tracksNutrition } from '@/constants/trackingFocus';
 import { useDietQuality } from '@/hooks/useDietQuality';
 import { useHidesIntake } from '@/hooks/useHidesIntake';

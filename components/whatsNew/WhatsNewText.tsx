@@ -1,8 +1,7 @@
+import { useMeasuredWidth } from 'platework/src/hooks/useMeasuredWidth';
+import { fitLabelFontSize, lineHeightFor } from 'platework/src/utils/fitText';
 import type { ComponentProps } from 'react';
 import { Text } from 'react-native';
-
-import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
-import { fitLabelFontSize, lineHeightFor } from '@/utils/fitText';
 
 type Props = Omit<ComponentProps<typeof Text>, 'children' | 'style'> & {
   children: string;

@@ -1,6 +1,6 @@
-import { nutritionRules } from '@/utils/rules/nutrition';
+import { roundToDecimalPlaces } from 'platework/src/utils/roundDecimal';
 
-import { roundToDecimalPlaces } from './roundDecimal';
+import { nutritionRules } from '@/utils/rules/nutrition';
 
 export type MacroProblem =
   | 'invalidValue'

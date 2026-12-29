@@ -1,15 +1,14 @@
 import { History, Plus } from 'lucide-react-native';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { SkinPressable, useSkinInk } from 'platework/src/skin/SkinBox';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useTheme } from '@/hooks/useTheme';
 import type { YesterdayMealData } from '@/hooks/useYesterdayMealData';
-
-import { GenericCard } from './GenericCard';
 
 type SameAsYesterdayCardProps = {
   yesterdayMealData: YesterdayMealData;

@@ -1,7 +1,7 @@
+import { SkinBox, useSkinInk } from 'platework/src/skin/SkinBox';
 import type { ReactNode } from 'react';
 import { Text } from 'react-native';
 
-import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { useTheme } from '@/hooks/useTheme';
 
 interface OpticalCameraHintCardProps {

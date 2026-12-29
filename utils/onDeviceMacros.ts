@@ -1,7 +1,7 @@
+import { roundToDecimalPlaces } from 'platework/src/utils/roundDecimal';
 import { median } from 'simple-statistics';
 
 import { clampNonNegative, macroEnergyKcal } from './mealPlausibility';
-import { roundToDecimalPlaces } from './roundDecimal';
 
 export type OnDeviceMacroIngredient = {
   name: string;

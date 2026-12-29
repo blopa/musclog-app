@@ -1,18 +1,18 @@
 import { useRouter } from 'expo-router';
 import { Check, CircleOff, Waves } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import {
+  PlatedOptionCard,
+  PlatedOptionIndicator,
+  PlatedOptionTile,
+} from 'platework/src/skin/PlatedOptionRow';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
-import {
-  PlatedOptionCard,
-  PlatedOptionIndicator,
-  PlatedOptionTile,
-} from '@/components/skin/PlatedOptionRow';
-import { Button } from '@/components/theme/Button';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { CYCLE_TRACKING_CHOICES, type CycleTrackingMode } from '@/utils/cycle/trackingMode';

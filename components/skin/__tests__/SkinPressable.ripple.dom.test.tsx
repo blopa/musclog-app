@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
+import { SkinPressable } from 'platework/src/skin/SkinBox';
 
-import { SkinPressable } from '@/components/skin/SkinBox';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

@@ -1,6 +1,7 @@
+import { formatAppInteger } from 'platework/src/utils/formatAppNumber';
+
 import type { AppLockScope } from '@/constants/settings';
 import { isAreaLockProtected } from '@/utils/appLockState';
-import { formatAppInteger } from '@/utils/formatAppNumber';
 
 // eslint-disable-next-line no-relative-import-paths/no-relative-import-paths -- Expo's initial-layout registry stubs project aliases.
 import { WIDGET_ACTIONS, widgetActionUrl } from '../constants/widgetDeepLinks';

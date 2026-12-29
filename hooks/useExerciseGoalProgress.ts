@@ -1,4 +1,5 @@
 import { Q } from '@nozbe/watermelondb';
+import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { database } from '@/database';
@@ -8,7 +9,6 @@ import { ExerciseGoalService } from '@/database/services/ExerciseGoalService';
 import type { ProgressiveOverloadDataPoint } from '@/database/services/WorkoutAnalytics';
 import { WorkoutAnalytics } from '@/database/services/WorkoutAnalytics';
 import { WorkoutService } from '@/database/services/WorkoutService';
-import { useKeyedState } from '@/hooks/useKeyedState';
 import type { ProjectionResult } from '@/utils/exerciseGoalProjection';
 
 interface UseExerciseGoalProgressResult {

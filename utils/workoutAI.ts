@@ -1,3 +1,5 @@
+import { roundToDecimalPlaces } from 'platework/src/utils/roundDecimal';
+
 import type { RawWorkoutTemplate } from '@/data/workoutTemplates';
 import type Exercise from '@/database/models/Exercise';
 import { ExerciseService } from '@/database/services/ExerciseService';
@@ -17,7 +19,6 @@ import i18n from '@/lang/lang';
 
 import type { GenerateWorkoutPlanResponse } from './coachAI';
 import { isExerciseSuggestible, rankSubstitutes } from './exerciseSubstitution';
-import { roundToDecimalPlaces } from './roundDecimal';
 import { trainingRules } from './rules/training';
 import { kgToDisplay } from './unitConversion';
 import { isBodyweightExercise, repeatSet } from './workout';

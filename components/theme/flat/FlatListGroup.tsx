@@ -1,9 +1,8 @@
 import { ListGroupContext, type ListGroupProps } from 'platework/src/components/ListGroup';
+import { SectionLabel } from 'platework/src/components/SectionLabel';
+import { useTheme } from 'platework/src/hooks/useTheme';
 import { Children, Fragment, isValidElement } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-
-import { SectionLabel } from '@/components/theme/SectionLabel';
-import { useTheme } from '@/hooks/useTheme';
 
 export function FlatListGroup({
   title,

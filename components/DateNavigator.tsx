@@ -1,9 +1,9 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react-native';
+import { IconButton } from 'platework/src/components/IconButton';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
-import { IconButton } from '@/components/theme/IconButton';
 import { useTheme } from '@/hooks/useTheme';
 import { localCalendarDayDate, localCalendarDayPlusDays } from '@/utils/calendarDate';
 import { inBackground } from '@/utils/inBackground';

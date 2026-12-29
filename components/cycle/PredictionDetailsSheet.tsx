@@ -1,10 +1,10 @@
+import { Switch } from 'platework/src/components/Switch';
+import { TextButton } from 'platework/src/components/TextButton';
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
-import { SkinBox } from '@/components/skin/SkinBox';
-import { Switch } from '@/components/theme/Switch';
-import { TextButton } from '@/components/theme/TextButton';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useMenstrualCycle } from '@/hooks/useMenstrualCycle';
 import { evaluatePredictions } from '@/utils/cycle/historyAnalysis';

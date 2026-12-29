@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-native';
+import { Button } from 'platework/src/components/Button';
 import { useState } from 'react';
 import { fn } from 'storybook/test';
 
@@ -7,7 +8,6 @@ import { FavoriteMealShortcuts } from '@/components/nutrition/FavoriteMealShortc
 import { MealPhotoAttachments } from '@/components/nutrition/MealPhotoAttachments';
 import { NamesYouUse } from '@/components/nutrition/NamesYouUse';
 import { NamesYouUseSheet } from '@/components/nutrition/NamesYouUseSheet';
-import { Button } from '@/components/theme/Button';
 import { useFoodAliases } from '@/hooks/useFoodAliases';
 
 export default { title: 'Nutrition/Live previews' } satisfies Meta;

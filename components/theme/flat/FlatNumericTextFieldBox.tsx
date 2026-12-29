@@ -1,7 +1,6 @@
 import type { NumericTextFieldBoxProps } from 'platework/src/components/NumericTextField';
+import { useTheme } from 'platework/src/hooks/useTheme';
 import { View } from 'react-native';
-
-import { useTheme } from '@/hooks/useTheme';
 
 export function FlatNumericTextFieldBox({
   size,

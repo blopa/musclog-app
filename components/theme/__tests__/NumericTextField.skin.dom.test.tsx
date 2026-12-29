@@ -1,7 +1,7 @@
 import { fireEvent, render } from '@testing-library/react';
+import { NumericTextField } from 'platework/src/components/NumericTextField';
 import type { ReactNode } from 'react';
 
-import { NumericTextField } from '@/components/theme/NumericTextField';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

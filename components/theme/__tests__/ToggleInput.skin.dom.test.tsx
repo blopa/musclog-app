@@ -1,7 +1,7 @@
 import { fireEvent, render } from '@testing-library/react';
+import { ToggleInput } from 'platework/src/components/ToggleInput';
 import type { ReactNode } from 'react';
 
-import { ToggleInput } from '@/components/theme/ToggleInput';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

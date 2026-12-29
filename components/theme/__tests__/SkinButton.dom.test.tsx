@@ -1,11 +1,11 @@
 import 'react-native-css-interop/dist/runtime/components';
 
 import { fireEvent, render } from '@testing-library/react';
+import { Button } from 'platework/src/components/Button';
+import { getButtonSkinLook } from 'platework/src/components/buttonMetrics';
 import type { ReactNode } from 'react';
 import { Platform, View } from 'react-native';
 
-import { Button } from '@/components/theme/Button';
-import { getButtonSkinLook } from '@/components/theme/buttonMetrics';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

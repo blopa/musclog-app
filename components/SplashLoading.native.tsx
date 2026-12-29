@@ -1,9 +1,9 @@
+import { DECORATIVE_SVG_PROPS } from 'platework/src/utils/decorativeSvgProps';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { BootProgressBar } from '@/components/BootProgressBar';
-import { DECORATIVE_SVG_PROPS } from '@/components/decorativeSvgProps';
 import { LoggyFlexAnimated } from '@/components/loggy/animated/LoggyFlexAnimated';
 import { useLoggyClock } from '@/components/loggy/useLoggyClock';
 import { LOGGY_CLASSIC } from '@/constants/loggyTheme';

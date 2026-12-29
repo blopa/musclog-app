@@ -1,10 +1,10 @@
+import { Button } from 'platework/src/components/Button';
+import { ToggleInput, type ToggleItem } from 'platework/src/components/ToggleInput';
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { SkinBox } from '@/components/skin/SkinBox';
-import { Button } from '@/components/theme/Button';
-import { ToggleInput, type ToggleItem } from '@/components/theme/ToggleInput';
 import { useTheme } from '@/hooks/useTheme';
 
 type ProviderCardProps = {

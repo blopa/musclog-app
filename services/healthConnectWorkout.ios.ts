@@ -6,12 +6,12 @@ import {
   WorkoutTypeIdentifier,
 } from '@kingstinct/react-native-healthkit';
 import type { ObjectTypeIdentifier } from '@kingstinct/react-native-healthkit/types';
+import { formatAppDecimal, formatAppInteger } from 'platework/src/utils/formatAppNumber';
 
 import type { Units } from '@/constants/settings';
 import { SettingsService } from '@/database/services/SettingsService';
 import i18n from '@/lang/lang';
 import { formatEnergyWithUnitLabel } from '@/utils/energyLabel';
-import { formatAppDecimal, formatAppInteger } from '@/utils/formatAppNumber';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { handleError } from '@/utils/handleError';
 import { resolveHealthActivity, workoutTotals } from '@/utils/healthWorkoutActivity';

@@ -1,12 +1,12 @@
 import { SkipForward, Trash2 } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { NumericTextField } from 'platework/src/components/NumericTextField';
+import { TextInput } from 'platework/src/components/TextInput';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
-import { Button } from '@/components/theme/Button';
-import { NumericTextField } from '@/components/theme/NumericTextField';
-import { TextInput } from '@/components/theme/TextInput';
 import type { SessionDraft } from '@/hooks/useWorkoutSessionController';
 import { handleError } from '@/utils/handleError';
 import { MAX_NOTE_LENGTH, normalizeNote } from '@/utils/noteText';

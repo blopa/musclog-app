@@ -1,3 +1,5 @@
+import type { DecorPlacement } from 'platework/src/skin/decorTypes';
+import { SkinSurface } from 'platework/src/skin/SkinSurface';
 import type { ReactNode } from 'react';
 import {
   type GestureResponderEvent,
@@ -7,8 +9,6 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import type { DecorPlacement } from '@/components/skin/decorTypes';
-import { SkinSurface } from '@/components/skin/SkinSurface';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 

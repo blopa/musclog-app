@@ -2,6 +2,7 @@ import { subMonths } from 'date-fns';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import type { TFunction } from 'i18next';
+import { formatAppDecimal, formatAppInteger } from 'platework/src/utils/formatAppNumber';
 import { Platform } from 'react-native';
 
 import { contraceptionTitleKey, lifeStageTitleKey } from '@/components/cycle/ContextFields';
@@ -22,7 +23,6 @@ import type {
   CyclePeriodDto,
 } from '@/utils/cycle/types';
 import { shareTextFile } from '@/utils/file';
-import { formatAppDecimal, formatAppInteger } from '@/utils/formatAppNumber';
 import { printHtmlDocument } from '@/utils/printHtmlDocument';
 import { timestampSlug } from '@/utils/timestampSlug';
 

@@ -1,9 +1,9 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Button } from 'platework/src/components/Button';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { ScreenLayout } from '@/components/ScreenLayout';
-import { Button } from '@/components/theme/Button';
 import { seedProgressionFlow } from '@/database/seeders/progressionFlow';
 
 export default function ProgressionFlowFixtureScreen() {

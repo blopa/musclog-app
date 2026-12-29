@@ -1,9 +1,9 @@
+import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type Meal from '@/database/models/Meal';
 import { resolveMeals } from '@/database/services/mealResolution';
-import { useKeyedState } from '@/hooks/useKeyedState';
 import { handleError } from '@/utils/handleError';
 import {
   type Ingredient,

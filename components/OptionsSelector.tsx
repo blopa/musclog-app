@@ -1,13 +1,13 @@
 import { Check, LucideIcon } from 'lucide-react-native';
-import { ComponentType, memo, ReactElement, useCallback, useMemo } from 'react';
-import { Image, Pressable, Text, View } from 'react-native';
-
+import { useIsCramped } from 'platework/src/hooks/useIsCramped';
 import {
   PlatedOptionCard,
   PlatedOptionIndicator,
   PlatedOptionTile,
-} from '@/components/skin/PlatedOptionRow';
-import { useIsCramped } from '@/hooks/useIsCramped';
+} from 'platework/src/skin/PlatedOptionRow';
+import { ComponentType, memo, ReactElement, useCallback, useMemo } from 'react';
+import { Image, Pressable, Text, View } from 'react-native';
+
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 

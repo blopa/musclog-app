@@ -1,4 +1,5 @@
 import { Repeat } from 'lucide-react-native';
+import { TextButton } from 'platework/src/components/TextButton';
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -8,7 +9,6 @@ import { FoodNutritionSectionCard } from '@/components/cards/FoodNutritionSectio
 import { FoodSourceCredit } from '@/components/FoodSourceCredit';
 import { DiaryLogFields } from '@/components/nutrition/DiaryLogFields';
 import { FoodAmountInput } from '@/components/nutrition/FoodAmountInput';
-import { TextButton } from '@/components/theme/TextButton';
 import type { MealReviewController } from '@/hooks/useMealReview';
 import { dishGrams } from '@/utils/mealReviewDishes';
 

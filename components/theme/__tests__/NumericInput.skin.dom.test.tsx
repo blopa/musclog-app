@@ -1,6 +1,6 @@
 import { fireEvent, render } from '@testing-library/react';
+import { NumericInput } from 'platework/src/components/NumericInput';
 
-import { NumericInput } from '@/components/theme/NumericInput';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

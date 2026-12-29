@@ -1,3 +1,4 @@
+import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { useCallback, useMemo } from 'react';
 
 import i18n from '@/lang/lang';
@@ -7,7 +8,6 @@ import type { CnfSourceStatus } from '@/utils/cnf/cnfStatus';
 import type { CnfProduct } from '@/utils/cnf/cnfTypes';
 
 import { useCnfCatalogue } from './useCnfCatalogue';
-import { useKeyedState } from './useKeyedState';
 
 const MIN_TERM_LENGTH = 2;
 

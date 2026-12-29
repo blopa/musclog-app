@@ -1,9 +1,9 @@
+import { Button } from 'platework/src/components/Button';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { OpticalCameraHintCard } from '@/components/optical/OpticalCameraHintCard';
-import { Button } from '@/components/theme/Button';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 
 import { OpticalReceiveModal } from './OpticalReceiveModal';

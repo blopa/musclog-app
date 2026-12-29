@@ -1,6 +1,7 @@
 import type { Locale } from 'date-fns';
 import type { TFunction } from 'i18next';
 import type { LucideIcon } from 'lucide-react-native';
+import { formatAppDecimal, formatAppInteger } from 'platework/src/utils/formatAppNumber';
 import type { ComponentType } from 'react';
 
 import type { Units } from '@/constants/settings';
@@ -17,7 +18,6 @@ import {
 import { type Theme } from '@/theme';
 
 import { isCardioActivity } from './cardioEnergy';
-import { formatAppDecimal, formatAppInteger } from './formatAppNumber';
 import { displayWeightKgNumeric } from './formatDisplayWeight';
 import { getWeightUnitI18nKey } from './units';
 import { buildVolumeTrend, EMPTY_VOLUME_TREND, type VolumeTrend } from './volumeTrend';

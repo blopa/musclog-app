@@ -1,4 +1,6 @@
 import { useRouter } from 'expo-router';
+import { Button } from 'platework/src/components/Button';
+import { StepperInlineInput } from 'platework/src/components/StepperInlineInput';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
@@ -10,8 +12,6 @@ import { DatePickerModal } from '@/components/modals/DatePickerModal';
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { QuestionLabel } from '@/components/onboarding/QuestionLabel';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
-import { Button } from '@/components/theme/Button';
-import { StepperInlineInput } from '@/components/theme/StepperInlineInput';
 import type { Units } from '@/constants/settings';
 import { SettingsService } from '@/database/services/SettingsService';
 import { getHealthBodyMetricsPrefill } from '@/hooks/useHealthBodyMetricsPrefill';

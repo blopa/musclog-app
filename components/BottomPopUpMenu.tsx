@@ -1,10 +1,10 @@
 import { ChevronRight } from 'lucide-react-native';
+import { ChevronIndicator } from 'platework/src/components/ChevronIndicator';
+import { ListGroup } from 'platework/src/components/ListGroup';
+import { ListRow } from 'platework/src/components/ListRow';
 import { ComponentType, ReactNode } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 
-import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
-import { ListGroup } from '@/components/theme/ListGroup';
-import { ListRow } from '@/components/theme/ListRow';
 import { useTheme } from '@/hooks/useTheme';
 
 import { BottomPopUp } from './BottomPopUp';

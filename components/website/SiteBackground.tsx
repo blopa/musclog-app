@@ -5,7 +5,8 @@ import {
   MEMPHIS_GRAIN,
   MEMPHIS_TILE_SIZE,
   MEMPHIS_WRAPPED_COLUMNS,
-} from '@/components/skin/memphisArt';
+} from 'platework/src/skin/memphisArt';
+
 import { SITE_BACKGROUND_CLASS, siteBackgroundStroke } from '@/components/website/siteBackground';
 
 const GRAIN_ID = 'memphis-pattern-grain';

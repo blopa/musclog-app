@@ -1,4 +1,4 @@
-import { buildSlab, type SlabPoint, type SlabSpec } from '@/utils/slabPath';
+import { buildSlab, type SlabPoint, type SlabSpec } from 'platework/src/theme/slabPath';
 
 const SEEDS = Array.from({ length: 40 }, (_, index) => `seed-${index}`);
 

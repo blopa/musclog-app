@@ -14,15 +14,15 @@ import {
   ScanLine,
   Wheat,
 } from 'lucide-react-native';
+import { IconBadge } from 'platework/src/components/IconBadge';
+import { ListGroup } from 'platework/src/components/ListGroup';
+import { SectionLabel } from 'platework/src/components/SectionLabel';
+import { ToggleInput } from 'platework/src/components/ToggleInput';
 import { type ComponentType, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { SettingsCard } from '@/components/cards/SettingsCard';
-import { IconBadge } from '@/components/theme/IconBadge';
-import { ListGroup } from '@/components/theme/ListGroup';
-import { SectionLabel } from '@/components/theme/SectionLabel';
-import { ToggleInput } from '@/components/theme/ToggleInput';
 import { useDebouncedSettings } from '@/hooks/useDebouncedSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { inBackground } from '@/utils/inBackground';

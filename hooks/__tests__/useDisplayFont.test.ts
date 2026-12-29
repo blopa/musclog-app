@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
 
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

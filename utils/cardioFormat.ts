@@ -1,6 +1,7 @@
+import { formatAppDecimal, formatAppInteger } from 'platework/src/utils/formatAppNumber';
+
 import type { Units } from '@/constants/settings';
 
-import { formatAppDecimal, formatAppInteger } from './formatAppNumber';
 import {
   getDistanceUnitLabel,
   metersToDisplayDistance,

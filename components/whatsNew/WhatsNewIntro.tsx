@@ -1,9 +1,9 @@
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { LoggyPose, type LoggyPoseName } from '@/components/LoggyPose';
-import { SkinBox } from '@/components/skin/SkinBox';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { pageHeadlineDetailKeys, pageHeadlineKey, type WhatsNewFlow } from '@/utils/whatsNew/flow';

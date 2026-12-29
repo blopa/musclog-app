@@ -1,7 +1,7 @@
 import { fireEvent, render } from '@testing-library/react';
+import { PickerButton } from 'platework/src/components/PickerButton';
 import { Text } from 'react-native';
 
-import { PickerButton } from '@/components/theme/PickerButton';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

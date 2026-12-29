@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-native';
 import { CalendarDays, CheckCircle, Dumbbell, Plus } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { action } from 'storybook/actions';
@@ -17,7 +18,6 @@ import { ThemePickerPreview } from '@/components/modals/ThemePickerPreview';
 import { ThirdPartyNoticesModal } from '@/components/modals/ThirdPartyNoticesModal';
 import { TimePickerInput } from '@/components/modals/TimePickerInput';
 import { TimePickerModal } from '@/components/modals/TimePickerModal';
-import { Button } from '@/components/theme/Button';
 import { useTheme } from '@/hooks/useTheme';
 
 import { DAY, finishModal, finishModalAsync, modalStory } from './ModalStoryHost';

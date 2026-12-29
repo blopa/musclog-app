@@ -1,10 +1,10 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Meta, StoryObj } from '@storybook/react-native';
+import { Button } from 'platework/src/components/Button';
 import { type ReactNode, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { action } from 'storybook/actions';
 
-import { Button } from '@/components/theme/Button';
 import {
   ExerciseActionChips as ActionChips,
   ExerciseThumbnail as Thumbnail,

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { BackButton } from 'platework/src/components/BackButton';
 
-import { BackButton } from '@/components/theme/BackButton';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

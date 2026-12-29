@@ -1,10 +1,10 @@
+import { Button } from 'platework/src/components/Button';
+import { NumericTextField } from 'platework/src/components/NumericTextField';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
-import { Button } from '@/components/theme/Button';
-import { NumericTextField } from '@/components/theme/NumericTextField';
 import type { Units } from '@/constants/settings';
 import type { SessionSetValues } from '@/database/services/WorkoutSessionService';
 import type { SessionDraft } from '@/hooks/useWorkoutSessionController';

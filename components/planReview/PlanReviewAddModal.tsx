@@ -1,3 +1,5 @@
+import { FormFooter } from 'platework/src/components/FormFooter';
+import { TextInput } from 'platework/src/components/TextInput';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -6,8 +8,6 @@ import { DiscardChangesModal } from '@/components/modals/DiscardChangesModal';
 import { exercisePickerModalProps } from '@/components/modals/exercisePicker/exercisePickerModalProps';
 import { useExercisePicker } from '@/components/modals/exercisePicker/useExercisePicker';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
-import { FormFooter } from '@/components/theme/FormFooter';
-import { TextInput } from '@/components/theme/TextInput';
 import { database } from '@/database/database-instance';
 import type Exercise from '@/database/models/Exercise';
 import { useDiscardGuard } from '@/hooks/useDiscardGuard';

@@ -1,7 +1,9 @@
 import { act, render } from '@testing-library/react';
+import {
+  SKELETON_CROSSFADE_MS,
+  SkeletonCrossfade,
+} from 'platework/src/components/SkeletonCrossfade';
 import { useEffect } from 'react';
-
-import { SKELETON_CROSSFADE_MS, SkeletonCrossfade } from '@/components/theme/SkeletonCrossfade';
 
 const mockDetachedAnimatedStyles: string[] = [];
 

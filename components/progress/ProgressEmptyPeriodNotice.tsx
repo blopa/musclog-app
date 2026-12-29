@@ -1,8 +1,8 @@
+import { Button } from 'platework/src/components/Button';
+import { GenericCard } from 'platework/src/components/GenericCard';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { GenericCard } from '@/components/cards/GenericCard';
-import { Button } from '@/components/theme/Button';
 import type { EmptyProgressSection } from '@/utils/progressEmptyPeriod';
 
 type ProgressEmptyPeriodNoticeProps = {

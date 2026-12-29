@@ -1,10 +1,10 @@
 import { Check } from 'lucide-react-native';
+import { PlatedOptionIndicator } from 'platework/src/skin/PlatedOptionRow';
+import { SkinBox } from 'platework/src/skin/SkinBox';
+import { SkinSurface } from 'platework/src/skin/SkinSurface';
 import type { ReactNode } from 'react';
 import { type AccessibilityRole, Pressable, View } from 'react-native';
 
-import { PlatedOptionIndicator } from '@/components/skin/PlatedOptionRow';
-import { SkinBox } from '@/components/skin/SkinBox';
-import { SkinSurface } from '@/components/skin/SkinSurface';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 

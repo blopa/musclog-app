@@ -4,9 +4,8 @@ import {
   type StepperInlineInputBoxProps,
   type StepperInlineInputStepButtonProps,
 } from 'platework/src/components/StepperInlineInput';
+import { useTheme } from 'platework/src/hooks/useTheme';
 import { Pressable, View } from 'react-native';
-
-import { useTheme } from '@/hooks/useTheme';
 
 export function FlatStepperInlineInputStepButton({
   direction,

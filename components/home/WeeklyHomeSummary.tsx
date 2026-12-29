@@ -1,8 +1,8 @@
+import { AnimatedContent } from 'platework/src/components/AnimatedContent';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { WeeklyStreakCard } from '@/components/cards/WeeklyStreakCard';
-import { AnimatedContent } from '@/components/theme/AnimatedContent';
 import { ComebackProgressService } from '@/database/services/ComebackProgressService';
 import { useComebackState } from '@/hooks/useComebackState';
 import { useMacroStreak } from '@/hooks/useMacroStreak';

@@ -3,10 +3,9 @@ import {
   type IconButtonProps,
   type IconButtonVariant,
 } from 'platework/src/components/IconButton';
+import { usePressRipple } from 'platework/src/hooks/usePressRipple';
+import { useTheme } from 'platework/src/hooks/useTheme';
 import { Pressable } from 'react-native';
-
-import { usePressRipple } from '@/hooks/usePressRipple';
-import { useTheme } from '@/hooks/useTheme';
 
 const SURFACE: Record<IconButtonVariant, string> = {
   filled: 'rounded-control bg-bg-tint',

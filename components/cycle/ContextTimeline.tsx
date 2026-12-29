@@ -1,7 +1,7 @@
+import { SkinPressable } from 'platework/src/skin/SkinBox';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { SkinPressable } from '@/components/skin/SkinBox';
 import type { CycleContextDto } from '@/utils/cycle/types';
 
 import { contraceptionTitleKey, lifeStageTitleKey } from './ContextFields';

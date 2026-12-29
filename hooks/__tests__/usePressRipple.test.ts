@@ -1,7 +1,7 @@
 import { renderHook } from '@testing-library/react';
+import { usePressRipple } from 'platework/src/hooks/usePressRipple';
 import { Platform } from 'react-native';
 
-import { usePressRipple } from '@/hooks/usePressRipple';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

@@ -1,12 +1,14 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import MaterialIcons from '@react-native-vector-icons/material-icons/static';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { Button } from 'platework/src/components/Button';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { roundToDecimalPlaces } from 'platework/src/utils/roundDecimal';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ScrollViewInstance } from 'react-native';
 import { ActivityIndicator, Platform, Text, View } from 'react-native';
 
-import { GenericCard } from '@/components/cards/GenericCard';
 import { LineChart } from '@/components/charts/LineChart';
 import { CalculationSourcesLink } from '@/components/health/CalculationSourcesLink';
 import { HealthDisclaimer } from '@/components/HealthDisclaimer';
@@ -17,7 +19,6 @@ import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScro
 import { QuickResultsMeta } from '@/components/onboarding/QuickResultsMeta';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
 import { ScreenLayout } from '@/components/ScreenLayout';
-import { Button } from '@/components/theme/Button';
 import { TEMP_NUTRITION_PLAN, TRAINING_SETUP_DATA } from '@/constants/misc';
 import {
   CALORIES_FOR_CARBS,
@@ -44,7 +45,6 @@ import {
   toHref,
 } from '@/utils/onboardingRoutes';
 import { parseTrainingSetup } from '@/utils/onboardingTraining';
-import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 import { trainingRules } from '@/utils/rules/training';
 import { showSnackbar } from '@/utils/snackbarService';
 import { kgToDisplay } from '@/utils/unitConversion';

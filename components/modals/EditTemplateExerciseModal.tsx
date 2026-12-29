@@ -1,12 +1,12 @@
 import { Repeat, Trash2 } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { FormFooter } from 'platework/src/components/FormFooter';
+import { ListAddButton } from 'platework/src/components/ListAddButton';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
-import { Button } from '@/components/theme/Button';
-import { FormFooter } from '@/components/theme/FormFooter';
-import { ListAddButton } from '@/components/theme/ListAddButton';
 import {
   ProgressionRuleRow,
   ProgressionRuleSheet,

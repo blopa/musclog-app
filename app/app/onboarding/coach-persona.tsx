@@ -1,4 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Button } from 'platework/src/components/Button';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -6,7 +7,6 @@ import { CoachPersonaPicker } from '@/components/coach/CoachPersonaPicker';
 import { MaybeLaterButton } from '@/components/MaybeLaterButton';
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
-import { Button } from '@/components/theme/Button';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { onboardingTotalFromParam, routeAfter, toHref } from '@/utils/onboardingRoutes';

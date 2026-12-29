@@ -1,4 +1,7 @@
 import { CheckCircle2, CircleOff, Pill } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -10,9 +13,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { Button } from '@/components/theme/Button';
 import { UserMetricService } from '@/database/services/UserMetricService';
-import { useKeyedState } from '@/hooks/useKeyedState';
 import { usePendingSupplements } from '@/hooks/usePendingSupplements';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
@@ -21,8 +22,6 @@ import { localDayStartMs } from '@/utils/calendarDate';
 import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { showSnackbar } from '@/utils/snackbarService';
 import { getCurrentTimezone } from '@/utils/timezone';
-
-import { GenericCard } from './GenericCard';
 
 type HomeSupplementPromptProps = {
   blockedByHigherPriorityPrompt?: boolean;

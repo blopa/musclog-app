@@ -2,22 +2,24 @@ import { Q } from '@nozbe/watermelondb';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { Copy, Pencil, Share2, Trash2, Video, Zap } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { HeaderMenuButton } from 'platework/src/components/HeaderMenuButton';
+import { ListGroup } from 'platework/src/components/ListGroup';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Image, Linking, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { BottomPopUpMenu, BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
-import { GenericCard } from '@/components/cards/GenericCard';
 import { SettingsCard } from '@/components/cards/SettingsCard';
 import { LineChart, type LineChartDataPoint } from '@/components/charts/LineChart';
 import {
   StrengthHowItWorks,
   StrengthLevelSummary,
 } from '@/components/strength/StrengthLevelSummary';
-import { Button } from '@/components/theme/Button';
-import { HeaderMenuButton } from '@/components/theme/HeaderMenuButton';
-import { ListGroup } from '@/components/theme/ListGroup';
 import { ExerciseAliasesSection } from '@/components/workout/ExerciseAliasesSection';
 import { ExerciseRestrictionSection } from '@/components/workout/ExerciseRestrictionSection';
 import { ExerciseUserSettingsSection } from '@/components/workout/ExerciseUserSettingsSection';
@@ -29,10 +31,8 @@ import WorkoutTemplate from '@/database/models/WorkoutTemplate';
 import WorkoutTemplateExercise from '@/database/models/WorkoutTemplateExercise';
 import { ExerciseService } from '@/database/services/ExerciseService';
 import { WorkoutAnalytics } from '@/database/services/WorkoutAnalytics';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useExerciseImageSource } from '@/hooks/useExerciseImageSource';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
-import { useKeyedState } from '@/hooks/useKeyedState';
 import { useNativeShareText } from '@/hooks/useNativeShareText';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSettings } from '@/hooks/useSettings';

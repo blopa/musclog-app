@@ -1,7 +1,7 @@
+import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { useEffect } from 'react';
 
 import type { AiProviderKind } from '@/constants/ai';
-import { useKeyedState } from '@/hooks/useKeyedState';
 import { AiService } from '@/services/AiService';
 import { handleError } from '@/utils/handleError';
 import { MAX_MEAL_PHOTOS, photoLimit } from '@/utils/mealPhotoDraft';

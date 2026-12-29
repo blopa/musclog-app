@@ -1,13 +1,12 @@
-import { useCallback, useMemo } from 'react';
-import { useTranslation } from 'react-i18next';
-
 import {
   formatAppDecimal,
   formatAppGroupedInteger,
   formatAppInteger,
   formatAppNumber,
   formatAppRoundedDecimal,
-} from '@/utils/formatAppNumber';
+} from 'platework/src/utils/formatAppNumber';
+import { useCallback, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 
 export function useFormatAppNumber() {
   const { i18n } = useTranslation();

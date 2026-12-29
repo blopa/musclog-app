@@ -203,7 +203,7 @@ could not help: the file was discovered late, not slow.
 **Fix:** `+html.tsx` declares the display font with a static `@font-face` (`utils/webDisplayFont.ts`,
 file in `public/fonts/`, byte-identical to the native copy in `assets/fonts/`), and the pre-paint script
 preloads it for skins that have a display font. `useDisplayFont` waits for a face the page already
-declares (`utils/declaredFontFace.web.ts`) instead of injecting a second one, since expo-font only
+declares (`platework/src/utils/declaredFontFace.web`) instead of injecting a second one, since expo-font only
 recognises faces it injected itself. The website draws `SiteBackground`, plain SVG coloured by per-theme
 CSS variables (`siteBackgroundCss`), shown by the `data-background` attribute the pre-paint script sets
 from the mirror (and `ThemeProvider` keeps in step), so both are on the first paint with JavaScript
@@ -458,7 +458,7 @@ box that has no set height to all the room available as soon as one child has `f
 not, so the web build, the skin tests and the screenshots all looked right. The plate is built from
 `flexGrow` layers.
 
-`FlexRules` (`components/skin/FlexRules.tsx`, React Native's `experimental_LayoutConformance`) gives
+`FlexRules` (`platework/src/skin/FlexRules`, React Native's `experimental_LayoutConformance`) gives
 the plate's own layers browser rules and leaves whatever holds content on the usual ones, so content
 lays out as it does in the flat theme. A surface its parent bounds (`constrainContent`, the bottom
 sheets) keeps the usual rules throughout, because its body fills it.
@@ -1313,7 +1313,7 @@ Spanish and Russian.
   complete" screens centred their content in a box that could not scroll at all.
 - **A `fontScale` check never fires on web.** Large text on web (and in the audit's emulation) is a
   narrower viewport, not a bigger `fontScale`, so rules written as "above 1.15×, drop the icon"
-  fixed nothing there. `isCrampedLayout` (`utils/crampedLayout.ts`) divides the window width by the
+  fixed nothing there. `isCrampedLayout` (`platework/src/utils/crampedLayout`) divides the window width by the
   text scale, so both arrive at the same answer.
 - Several components assumed room they did not have: a `minWidth: 320` on the web area chart (the
   chart, its last x label and its legend ran 40px past the card), 200px-wide body figures side by
@@ -1328,7 +1328,7 @@ Spanish and Russian.
 `min-width: min-content`, an auto-width button no longer shrinks (`flex-shrink: 0`,
 `max-width: 100%`) and rows of them wrap. Text-plus-control rows take `min-w-0 flex-1` and
 `shrink-0`. Pinned blocks scroll or the body reserves their height. Where wrapping is not enough
-the answer is measured through `utils/fitText.ts` (`fitLineFontSize`, `labelsFitEvenly`): the
+the answer is measured through `platework/src/utils/fitText` (`fitLineFontSize`, `labelsFitEvenly`): the
 stepper value fits its slot, a full-width pill splits evenly only while every label fits and
 otherwise wraps, `useOptionColumns` gives the goal cards one column or two, `bodyFigureScale` fits
 the front and back figures. Decoration beside a label (icon tiles, chevrons, sheet header icons,
@@ -1767,7 +1767,7 @@ emptied field from a typed zero. The writer's own validation only rejects NaN an
 ### Fix
 
 `setDraftProblem` (`components/workout/session/setDraft.ts`) checks a set's inputs before it is
-completed, with `parseStrictLocalizedNumber` (`utils/localizedDecimalInput.ts`), which accepts a
+completed, with `parseStrictLocalizedNumber` (`platework/src/utils/localizedDecimalInput`), which accepts a
 number only as the locale writes it. A failure names the field in a snackbar and outlines it
 (`NumericTextField`'s `invalid`) until the user edits it. Zero reps is refused as well: a set that
 was not done is skipped. The Weekly Review targets editor had the same lenient read and now uses

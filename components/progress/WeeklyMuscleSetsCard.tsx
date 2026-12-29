@@ -1,11 +1,11 @@
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { PlatedBandCard } from 'platework/src/skin/PlatedBandCard';
+import { SkinReadout } from 'platework/src/skin/SkinReadout';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View, type ViewStyle } from 'react-native';
 
-import { GenericCard } from '@/components/cards/GenericCard';
 import { MUSCLE_LABEL_KEYS } from '@/components/progress/muscleLoadCopy';
-import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
-import { SkinReadout } from '@/components/skin/SkinReadout';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import type { Theme } from '@/theme';

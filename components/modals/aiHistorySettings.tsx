@@ -1,13 +1,13 @@
 import type { TFunction } from 'i18next';
 import { CalendarRange, Dumbbell } from 'lucide-react-native';
+import { PickerButton } from 'platework/src/components/PickerButton';
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import type { ComponentType } from 'react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text } from 'react-native';
 
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
-import { SkinBox } from '@/components/skin/SkinBox';
-import { PickerButton } from '@/components/theme/PickerButton';
 import type { NutritionLogHistoryDays, WorkoutHistoryDays } from '@/constants/settings';
 import { useTheme } from '@/hooks/useTheme';
 

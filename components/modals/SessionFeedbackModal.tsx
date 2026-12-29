@@ -1,14 +1,14 @@
 import { ArrowRight, ThumbsUp } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { Slider } from 'platework/src/components/Slider';
+import { TextInput } from 'platework/src/components/TextInput';
+import { Sticker } from 'platework/src/skin/Sticker';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
-import { Sticker } from '@/components/skin/Sticker';
-import { Button } from '@/components/theme/Button';
-import { Slider } from '@/components/theme/Slider';
-import { TextInput } from '@/components/theme/TextInput';
 import { useTheme } from '@/hooks/useTheme';
 import { MAX_NOTE_LENGTH } from '@/utils/noteText';
 

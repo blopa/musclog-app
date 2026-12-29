@@ -1,8 +1,8 @@
+import { TextButton } from 'platework/src/components/TextButton';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { CalculationSourcesSheet } from '@/components/health/CalculationSourcesSheet';
-import { TextButton } from '@/components/theme/TextButton';
 
 export function CalculationSourcesLink({ align = 'start' }: { align?: 'start' | 'center' }) {
   const { t } = useTranslation();

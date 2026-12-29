@@ -11,6 +11,8 @@ import {
   Trophy,
   Zap,
 } from 'lucide-react-native';
+import { PickerButton } from 'platework/src/components/PickerButton';
+import { SegmentedControl } from 'platework/src/components/SegmentedControl';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -20,8 +22,6 @@ import { useTheme } from '@/hooks/useTheme';
 
 import { BottomPopUpMenu } from './BottomPopUpMenu';
 import { OptionsSelector } from './OptionsSelector';
-import { PickerButton } from './theme/PickerButton';
-import { SegmentedControl } from './theme/SegmentedControl';
 
 export type FitnessGoals = {
   weightGoal: WeightGoal;

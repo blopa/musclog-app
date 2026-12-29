@@ -1,7 +1,6 @@
 import { AnimatedFill, type ProgressBarProps } from 'platework/src/components/ProgressBar';
+import { useTheme } from 'platework/src/hooks/useTheme';
 import { View } from 'react-native';
-
-import { useTheme } from '@/hooks/useTheme';
 
 export function FlatProgressBar({
   percent,

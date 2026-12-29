@@ -1,5 +1,6 @@
+import { Chip } from 'platework/src/components/Chip';
+
 import { ChipScroller } from '@/components/ChipScroller';
-import { Chip } from '@/components/theme/Chip';
 import type { AmountUnitChoice } from '@/utils/foodAmountEntry';
 
 export function UnitChipRow({

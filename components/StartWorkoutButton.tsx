@@ -1,7 +1,6 @@
 import { ArrowRight, Play } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
 import { useTranslation } from 'react-i18next';
-
-import { Button } from './theme/Button';
 
 type StartWorkoutButtonProps = {
   variant?: 'primary' | 'secondary';

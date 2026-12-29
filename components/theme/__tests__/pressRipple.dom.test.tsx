@@ -1,11 +1,11 @@
-import { createElement, Fragment } from 'react';
 import { render } from '@testing-library/react';
+import { Chip } from 'platework/src/components/Chip';
+import { IconButton } from 'platework/src/components/IconButton';
+import { SegmentedControl } from 'platework/src/components/SegmentedControl';
+import { createElement, Fragment } from 'react';
 import { Platform } from 'react-native';
 
-import { Chip } from '@/components/theme/Chip';
-import { IconButton } from '@/components/theme/IconButton';
 import { IconPicker } from '@/components/theme/IconPicker';
-import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

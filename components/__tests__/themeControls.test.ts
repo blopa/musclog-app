@@ -212,7 +212,7 @@ describe('theme controls', () => {
     const source = code(path);
     expect(source).not.toContain('<Pressable');
     expect(source).not.toMatch(RAW_TEXT_INPUT);
-    expect(source).toContain("from '@/components/theme/");
+    expect(source).toMatch(/from '(@\/components\/theme\/|platework\/src\/)/);
   });
 
   it.each([
@@ -245,7 +245,7 @@ describe('form save footers', () => {
 
   it.each(FOOTER_FORMS)('%s saves from FormFooter with no icon', (path) => {
     const source = code(path);
-    expect(source).toContain("from '@/components/theme/FormFooter'");
+    expect(source).toContain("from 'platework/src/components/FormFooter'");
     expect(source).not.toMatch(/icon=\{(Check|CheckCircle2?|Save)\}/);
   });
 });

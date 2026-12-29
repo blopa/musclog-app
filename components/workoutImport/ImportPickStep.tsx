@@ -1,9 +1,9 @@
+import { ListGroup } from 'platework/src/components/ListGroup';
+import { ListRow } from 'platework/src/components/ListRow';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { LoggyPose } from '@/components/LoggyPose';
-import { ListGroup } from '@/components/theme/ListGroup';
-import { ListRow } from '@/components/theme/ListRow';
 import type { ImportBatch } from '@/database/services/WorkoutImportService';
 import { importSourceLabel } from '@/utils/workoutImport/importFlow';
 

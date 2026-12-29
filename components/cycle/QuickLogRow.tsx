@@ -1,8 +1,8 @@
+import { Chip } from 'platework/src/components/Chip';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { ChipScroller } from '@/components/ChipScroller';
-import { Chip } from '@/components/theme/Chip';
 import { BLEEDING_LABEL_KEYS, SEVERITY_LABEL_KEYS } from '@/constants/cycle';
 import { useMenstrualCycle } from '@/hooks/useMenstrualCycle';
 import { useSettings } from '@/hooks/useSettings';

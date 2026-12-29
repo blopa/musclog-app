@@ -1,11 +1,11 @@
 import { Utensils } from 'lucide-react-native';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { IconBadge } from 'platework/src/components/IconBadge';
+import { SectionLabel } from 'platework/src/components/SectionLabel';
+import { PlatedBandCard } from 'platework/src/skin/PlatedBandCard';
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
-import { GenericCard } from '@/components/cards/GenericCard';
-import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
-import { IconBadge } from '@/components/theme/IconBadge';
-import { SectionLabel } from '@/components/theme/SectionLabel';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated, listCardTones } from '@/utils/skin';
 

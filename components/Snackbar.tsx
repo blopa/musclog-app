@@ -1,4 +1,6 @@
 import { AlertCircle } from 'lucide-react-native';
+import { SkinSurface } from 'platework/src/skin/SkinSurface';
+import { DECORATIVE_SVG_PROPS } from 'platework/src/utils/decorativeSvgProps';
 import { useState } from 'react';
 import { PanResponder, Pressable, Text, View } from 'react-native';
 import Animated, {
@@ -9,8 +11,6 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { DECORATIVE_SVG_PROPS } from '@/components/decorativeSvgProps';
-import { SkinSurface } from '@/components/skin/SkinSurface';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 import type { SnackbarOptions } from '@/utils/snackbarService';

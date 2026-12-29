@@ -1,8 +1,8 @@
+import { ToggleInput } from 'platework/src/components/ToggleInput';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { LOCK_AREA_COPY } from '@/components/lock/lockAreas';
-import { ToggleInput } from '@/components/theme/ToggleInput';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { APP_LOCK_SCOPES, type AppLockScope } from '@/constants/settings';
 import { useAppLock } from '@/context/AppLockContext';

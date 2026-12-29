@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
+import { ProgressBar } from 'platework/src/components/ProgressBar';
 
-import { ProgressBar } from '@/components/theme/ProgressBar';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

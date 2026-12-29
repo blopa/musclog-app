@@ -1,17 +1,17 @@
 import { Dumbbell, Search, WifiOff } from 'lucide-react-native';
+import { Accordion } from 'platework/src/components/Accordion';
+import { AnimatedContent } from 'platework/src/components/AnimatedContent';
+import { ErrorStateCard } from 'platework/src/components/ErrorStateCard';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { ListAddButton } from 'platework/src/components/ListAddButton';
+import { MenuButton } from 'platework/src/components/MenuButton';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { GenericCard } from '@/components/cards/GenericCard';
 import { WorkoutCard } from '@/components/cards/WorkoutCard';
-import { Accordion } from '@/components/theme/Accordion';
-import { AnimatedContent } from '@/components/theme/AnimatedContent';
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
-import { ErrorStateCard } from '@/components/theme/ErrorStateCard';
-import { ListAddButton } from '@/components/theme/ListAddButton';
-import { MenuButton } from '@/components/theme/MenuButton';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
 import type { WorkoutTemplateWithMetadata } from '@/hooks/useWorkoutTemplates';
 import {

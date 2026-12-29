@@ -1,19 +1,19 @@
 import { ChevronRight } from 'lucide-react-native';
+import { ListGroupContext } from 'platework/src/components/ListGroup';
+import { useIsCramped } from 'platework/src/hooks/useIsCramped';
+import { useMeasuredWidth } from 'platework/src/hooks/useMeasuredWidth';
+import { usePressRipple } from 'platework/src/hooks/usePressRipple';
+import { SkinSurface } from 'platework/src/skin/SkinSurface';
+import { Sticker } from 'platework/src/skin/Sticker';
+import { usePressTravel } from 'platework/src/skin/usePressTravel';
+import { insetWidth, layoutIconRow } from 'platework/src/utils/fitText';
+import type { PressRippleProps } from 'platework/src/utils/pressRipple';
 import { cloneElement, isValidElement, type ReactElement, type ReactNode, useContext } from 'react';
 import { Pressable, type PressableProps, Text, View } from 'react-native';
 
-import { SkinSurface } from '@/components/skin/SkinSurface';
-import { Sticker } from '@/components/skin/Sticker';
-import { usePressTravel } from '@/components/skin/usePressTravel';
-import { ListGroupContext } from '@/components/theme/ListGroup';
-import { useIsCramped } from '@/hooks/useIsCramped';
-import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { usePlatedSkin } from '@/hooks/usePlatedSkin';
-import { usePressRipple } from '@/hooks/usePressRipple';
 import { useTheme } from '@/hooks/useTheme';
 import type { Theme } from '@/theme';
-import { insetWidth, layoutIconRow } from '@/utils/fitText';
-import type { PressRippleProps } from '@/utils/pressRipple';
 import { isPlated, tiltFor, type ToneName } from '@/utils/skin';
 
 const MIN_TITLE_SIZE = 14;

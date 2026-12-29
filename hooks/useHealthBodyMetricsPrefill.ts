@@ -1,3 +1,5 @@
+import { roundToDecimalPlaces } from 'platework/src/utils/roundDecimal';
+
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { fetchHealthProfile } from '@/services/healthBodyMetricsPrefill';
 import { healthConnectService } from '@/services/healthConnect';
@@ -7,7 +9,6 @@ import {
   toDisplayPrefill,
   usableHealthProfile,
 } from '@/utils/healthProfilePrefill';
-import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 import {
   cmToDisplay,
   kgToDisplay,

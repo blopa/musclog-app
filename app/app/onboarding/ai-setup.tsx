@@ -1,13 +1,13 @@
 import { Bot, ExternalLink } from 'lucide-react-native';
+import { ListGroup } from 'platework/src/components/ListGroup';
+import { ListRow } from 'platework/src/components/ListRow';
+import { TextButton } from 'platework/src/components/TextButton';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, View } from 'react-native';
 
 import { ResumeDraftCard } from '@/components/aiOnboarding/ResumeDraftCard';
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
-import { ListGroup } from '@/components/theme/ListGroup';
-import { ListRow } from '@/components/theme/ListRow';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
-import { TextButton } from '@/components/theme/TextButton';
 import { useAiSetupSession } from '@/hooks/useAiSetupSession';
 import { useTheme } from '@/hooks/useTheme';
 

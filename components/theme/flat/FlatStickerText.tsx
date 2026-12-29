@@ -1,8 +1,7 @@
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { useTheme } from 'platework/src/hooks/useTheme';
 import { stickerTextBase, type StickerTextProps } from 'platework/src/skin/StickerText';
 import { Text } from 'react-native';
-
-import { useDisplayFont } from '@/hooks/useDisplayFont';
-import { useTheme } from '@/hooks/useTheme';
 
 export function FlatStickerText({ children, size, className, style }: StickerTextProps) {
   const theme = useTheme();

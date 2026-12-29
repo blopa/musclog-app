@@ -1,6 +1,6 @@
+import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { useCallback, useRef } from 'react';
 
-import { useKeyedState } from '@/hooks/useKeyedState';
 import { handleError } from '@/utils/handleError';
 
 export type AppendedPage<Item> = {

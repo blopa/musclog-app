@@ -1,12 +1,11 @@
 import { Check, CheckCircle2, ChevronRight, Circle } from 'lucide-react-native';
+import { ChevronIndicator } from 'platework/src/components/ChevronIndicator';
+import { ListGroupContext } from 'platework/src/components/ListGroup';
 import type { ListRowProps } from 'platework/src/components/ListRow';
+import { usePressRipple } from 'platework/src/hooks/usePressRipple';
+import { useTheme } from 'platework/src/hooks/useTheme';
 import { type ReactNode, useContext } from 'react';
 import { Pressable, Text, View } from 'react-native';
-
-import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
-import { ListGroupContext } from '@/components/theme/ListGroup';
-import { usePressRipple } from '@/hooks/usePressRipple';
-import { useTheme } from '@/hooks/useTheme';
 
 export function FlatListRow({
   title,

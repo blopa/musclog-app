@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-native';
+import { Button } from 'platework/src/components/Button';
 import { type ReactNode, useState } from 'react';
 import { fn } from 'storybook/test';
 
@@ -36,7 +37,6 @@ import { PredictionCard as Prediction } from '@/components/cycle/PredictionCard'
 import { PredictionDetailsSheet as PredictionDetails } from '@/components/cycle/PredictionDetailsSheet';
 import { QuickLogRow as QuickLog } from '@/components/cycle/QuickLogRow';
 import { ReminderExplainerSheet as ReminderExplainer } from '@/components/cycle/ReminderExplainerSheet';
-import { Button } from '@/components/theme/Button';
 import { addCalendarDays } from '@/utils/cycle/dates';
 import type { ObservationDraft } from '@/utils/cycle/observationDraft';
 import type { EndChoice } from '@/utils/cycle/periodEnd';

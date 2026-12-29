@@ -1,6 +1,6 @@
 import { fireEvent, render } from '@testing-library/react';
+import { Slider } from 'platework/src/components/Slider';
 
-import { Slider } from '@/components/theme/Slider';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

@@ -1,13 +1,13 @@
 import { LucideIcon } from 'lucide-react-native';
+import { useMeasuredWidth } from 'platework/src/hooks/useMeasuredWidth';
+import { SkinSurface } from 'platework/src/skin/SkinSurface';
+import { Sticker } from 'platework/src/skin/Sticker';
+import { usePressTravel } from 'platework/src/skin/usePressTravel';
+import { insetWidth, layoutActionLabel } from 'platework/src/utils/fitText';
 import { Pressable, Text } from 'react-native';
 
-import { SkinSurface } from '@/components/skin/SkinSurface';
-import { Sticker } from '@/components/skin/Sticker';
-import { usePressTravel } from '@/components/skin/usePressTravel';
-import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
-import { insetWidth, layoutActionLabel } from '@/utils/fitText';
 import { isPlated, type ToneName } from '@/utils/skin';
 
 export type ActionButtonTone = 'accent' | 'muted';

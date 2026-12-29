@@ -1,3 +1,5 @@
+import { ListAddButton } from 'platework/src/components/ListAddButton';
+import { useSkeletonMask } from 'platework/src/components/SkeletonLoader';
 import { memo, ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -6,9 +8,6 @@ import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useTheme } from '@/hooks/useTheme';
-
-import { ListAddButton } from './theme/ListAddButton';
-import { useSkeletonMask } from './theme/SkeletonLoader';
 
 type MealSectionProps = {
   title: string;

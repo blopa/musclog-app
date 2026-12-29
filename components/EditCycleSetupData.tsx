@@ -1,11 +1,13 @@
 import { subWeeks } from 'date-fns';
+import { Chip } from 'platework/src/components/Chip';
+import { NumericInput } from 'platework/src/components/NumericInput';
+import { SkinPressable } from 'platework/src/skin/SkinBox';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, TouchableOpacity, View } from 'react-native';
 
 import { ContextFields } from '@/components/cycle/ContextFields';
 import { CycleGoals } from '@/components/cycle/CycleGoals';
-import { SkinPressable } from '@/components/skin/SkinBox';
 import { useTheme } from '@/hooks/useTheme';
 import { getLocalCalendarYear, localCalendarDayDate } from '@/utils/calendarDate';
 import {
@@ -17,8 +19,6 @@ import type { ContraceptionMethod, CycleGoal, CycleLifeStage } from '@/utils/cyc
 
 import { DatePickerInput } from './modals/DatePickerInput';
 import { DatePickerModal } from './modals/DatePickerModal';
-import { Chip } from './theme/Chip';
-import { NumericInput } from './theme/NumericInput';
 
 export type CycleSetupData = {
   lastPeriodStartDate: Date | null;

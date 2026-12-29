@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-native';
+import { Button } from 'platework/src/components/Button';
+import { HeaderMenuButton } from 'platework/src/components/HeaderMenuButton';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Animated, { FadeOut } from 'react-native-reanimated';
 import { fn } from 'storybook/test';
 
-import { Button } from '@/components/theme/Button';
-import { HeaderMenuButton } from '@/components/theme/HeaderMenuButton';
 import { Modal } from '@/components/theme/Modal';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { SkipExitingOnClose } from '@/components/theme/SkipExitingOnClose';

@@ -1,4 +1,6 @@
 import { useRouter } from 'expo-router';
+import { Chip } from 'platework/src/components/Chip';
+import { TextButton } from 'platework/src/components/TextButton';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -10,8 +12,6 @@ import {
   OPTIONAL_FIELDS,
 } from '@/components/aiOnboarding/fieldChoices';
 import { ReviewScaffold, useReviewApply } from '@/components/aiOnboarding/ReviewScaffold';
-import { Chip } from '@/components/theme/Chip';
-import { TextButton } from '@/components/theme/TextButton';
 import { COMEBACK_ROUTE } from '@/constants/comebackRoute';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { isDraftLoaded, type LoadedAiDraftApi } from '@/hooks/useAiOnboardingDraft';

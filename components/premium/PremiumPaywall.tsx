@@ -6,10 +6,10 @@ import {
   ShieldCheck,
   Smartphone,
 } from 'lucide-react-native';
+import { SkinBox, useSkinInk } from 'platework/src/skin/SkinBox';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { useTheme } from '@/hooks/useTheme';
 
 export const PREMIUM_BENEFITS: readonly {

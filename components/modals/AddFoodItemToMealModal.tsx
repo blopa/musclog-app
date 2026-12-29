@@ -1,4 +1,7 @@
 import { Globe, PlusCircle, ScanBarcode } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { SegmentedControl } from 'platework/src/components/SegmentedControl';
+import { TextInput } from 'platework/src/components/TextInput';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, View } from 'react-native';
@@ -19,9 +22,6 @@ import {
   type RecipeOption,
   RecipeResultCard,
 } from '@/components/nutrition/mealPicker/RecipeResultCard';
-import { Button } from '@/components/theme/Button';
-import { SegmentedControl } from '@/components/theme/SegmentedControl';
-import { TextInput } from '@/components/theme/TextInput';
 import { useSnackbar } from '@/context/SnackbarContext';
 import type Food from '@/database/models/Food';
 import type Meal from '@/database/models/Meal';

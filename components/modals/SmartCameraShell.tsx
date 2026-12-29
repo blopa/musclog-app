@@ -1,5 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { Images, type LucideIcon, ScanBarcode, ScanLine, Sparkles } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
 import { type ReactNode, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StatusBar, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
@@ -9,7 +10,6 @@ import { CameraProcessingIndicator } from '@/components/CameraProcessingIndicato
 import type { PermissionResponse } from '@/components/CameraView';
 import { SmartCameraBottomActions, SmartCameraTopActions } from '@/components/SmartCameraActions';
 import { SMALL_SCREEN_HEIGHT, SmartCameraFrame } from '@/components/SmartCameraFrame';
-import { Button } from '@/components/theme/Button';
 import type { CameraSelection } from '@/constants/camera';
 import { useTheme } from '@/hooks/useTheme';
 import { type MealEstimateProgressLine } from '@/utils/mealEstimateProgress';

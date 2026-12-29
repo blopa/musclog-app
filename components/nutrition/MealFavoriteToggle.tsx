@@ -1,7 +1,7 @@
 import { Bookmark } from 'lucide-react-native';
+import { ToggleInput } from 'platework/src/components/ToggleInput';
 import { useTranslation } from 'react-i18next';
 
-import { ToggleInput } from '@/components/theme/ToggleInput';
 import { useTheme } from '@/hooks/useTheme';
 
 type MealFavoriteToggleProps = {

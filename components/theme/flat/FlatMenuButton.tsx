@@ -1,9 +1,8 @@
 import classNames from 'classnames';
 import { MoreVertical } from 'lucide-react-native';
 import { getMenuButtonSizeConfig, type MenuButtonProps } from 'platework/src/components/MenuButton';
+import { useTheme } from 'platework/src/hooks/useTheme';
 import { Pressable } from 'react-native';
-
-import { useTheme } from '@/hooks/useTheme';
 
 export function FlatMenuButton({
   onPress,

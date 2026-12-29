@@ -1,3 +1,4 @@
+import { useIsCramped } from 'platework/src/hooks/useIsCramped';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -12,7 +13,6 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { LOGGY_POSES } from '@/components/loggy/animated/loggyPoses';
 import { LoggyPose } from '@/components/LoggyPose';
-import { useIsCramped } from '@/hooks/useIsCramped';
 import { useRestGameHighscore } from '@/hooks/useRestGameHighscore';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';

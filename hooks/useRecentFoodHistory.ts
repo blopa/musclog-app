@@ -1,10 +1,10 @@
+import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { useCallback, useMemo } from 'react';
 
 import type { MealType } from '@/database/models/NutritionLog';
 import { NutritionService, type RecentFood } from '@/database/services/NutritionService';
 import { type AppendedPage, useAppendedPages } from '@/hooks/useAppendedPages';
 import { useKeyedAsync } from '@/hooks/useKeyedAsync';
-import { useKeyedState } from '@/hooks/useKeyedState';
 
 const PAGE_SIZE = 50;
 

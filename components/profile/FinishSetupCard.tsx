@@ -1,9 +1,8 @@
+import { Button } from 'platework/src/components/Button';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
-
-import { GenericCard } from '@/components/cards/GenericCard';
-import { Button } from '@/components/theme/Button';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 
 type FinishSetupCardProps = {
   onPress: () => void;

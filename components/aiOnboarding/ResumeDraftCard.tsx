@@ -1,8 +1,8 @@
+import { Button } from 'platework/src/components/Button';
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { SkinBox } from '@/components/skin/SkinBox';
-import { Button } from '@/components/theme/Button';
 import { useTheme } from '@/hooks/useTheme';
 
 type ResumeDraftCardProps = {

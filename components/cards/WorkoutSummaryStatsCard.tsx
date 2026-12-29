@@ -1,3 +1,4 @@
+import { GenericCard } from 'platework/src/components/GenericCard';
 import { useTranslation } from 'react-i18next';
 import { StyleProp, Text, View, ViewStyle } from 'react-native';
 
@@ -7,8 +8,6 @@ import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 import { splitDurationLabel } from '@/utils/workout';
-
-import { GenericCard } from './GenericCard';
 
 type WorkoutSummaryStatsCardProps = {
   totalTime: string;

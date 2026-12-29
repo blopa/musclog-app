@@ -1,6 +1,6 @@
+import { PlatedChip } from 'platework/src/skin/PlatedChip';
 import { Text, View } from 'react-native';
 
-import { PlatedChip } from '@/components/skin/PlatedChip';
 import { useTheme } from '@/hooks/useTheme';
 import { addOpacityToHex } from '@/theme.color';
 import { isPlated, type ToneName } from '@/utils/skin';

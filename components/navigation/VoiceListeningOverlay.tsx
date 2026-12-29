@@ -1,4 +1,7 @@
 import { ChevronUp, Lock, Trash2 } from 'lucide-react-native';
+import { IconButton } from 'platework/src/components/IconButton';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { SkinSurface } from 'platework/src/skin/SkinSurface';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, View } from 'react-native';
 
@@ -8,10 +11,7 @@ import {
   SwipeDownToCancelHint,
 } from '@/components/navigation/NavOverlayFrame';
 import { VoiceWaveform } from '@/components/navigation/VoiceWaveform';
-import { SkinSurface } from '@/components/skin/SkinSurface';
-import { IconButton } from '@/components/theme/IconButton';
 import { useAppSafeAreaInsets } from '@/hooks/useAppSafeAreaInsets';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import type { HoldToTranscribePhase } from '@/hooks/useHoldToTranscribe';
 import { useTheme } from '@/hooks/useTheme';
 import type { CenterDrag } from '@/utils/centerButtonGesture';

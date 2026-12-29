@@ -1,9 +1,8 @@
 import { Box, Check } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { ProgressBar } from 'platework/src/components/ProgressBar';
+import { SectionLabel } from 'platework/src/components/SectionLabel';
 import { View } from 'react-native';
-
-import { Button } from '@/components/theme/Button';
-import { ProgressBar } from '@/components/theme/ProgressBar';
-import { SectionLabel } from '@/components/theme/SectionLabel';
 
 import { type PrepBatch, PrepEmpty, PrepItemCard, PrepNote, usePrepFormat } from './mealPrepUi';
 

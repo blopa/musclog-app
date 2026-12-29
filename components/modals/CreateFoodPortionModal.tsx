@@ -1,11 +1,11 @@
+import { Button } from 'platework/src/components/Button';
+import { StepperInput } from 'platework/src/components/StepperInput';
+import { TextInput } from 'platework/src/components/TextInput';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { AvatarSelector } from '@/components/AvatarSelector';
-import { Button } from '@/components/theme/Button';
-import { StepperInput } from '@/components/theme/StepperInput';
-import { TextInput } from '@/components/theme/TextInput';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import { AvatarIcon } from '@/types/AvatarIcon';
 import { getAvatarIcon } from '@/utils/avatarUtils';

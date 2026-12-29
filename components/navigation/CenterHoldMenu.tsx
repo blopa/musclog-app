@@ -1,4 +1,7 @@
 import { ChevronUp, Mic } from 'lucide-react-native';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { SkinSurface } from 'platework/src/skin/SkinSurface';
+import { MAX_CHROME_FONT_SCALE } from 'platework/src/theme/fontScale';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -7,10 +10,7 @@ import {
   OverlayHint,
   SwipeDownToCancelHint,
 } from '@/components/navigation/NavOverlayFrame';
-import { SkinSurface } from '@/components/skin/SkinSurface';
-import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
 import { useAppSafeAreaInsets } from '@/hooks/useAppSafeAreaInsets';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
 import type { CenterDrag } from '@/utils/centerButtonGesture';
 import { isPlated } from '@/utils/skin';

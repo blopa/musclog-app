@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { SegmentedControl } from 'platework/src/components/SegmentedControl';
 
-import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

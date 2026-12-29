@@ -1,12 +1,12 @@
 import { FileText } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { Chip } from 'platework/src/components/Chip';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { ChipScroller } from '@/components/ChipScroller';
-import { Button } from '@/components/theme/Button';
-import { Chip } from '@/components/theme/Chip';
 import { useMenstrualCycle } from '@/hooks/useMenstrualCycle';
 import { useTheme } from '@/hooks/useTheme';
 import { shareAppointmentSummary, type SummaryRangeMonths } from '@/services/cycleExport';

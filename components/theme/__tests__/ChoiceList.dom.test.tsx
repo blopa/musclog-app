@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { Pencil } from 'lucide-react-native';
+import { ChoiceList } from 'platework/src/components/ChoiceList';
 
-import { ChoiceList } from '@/components/theme/ChoiceList';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

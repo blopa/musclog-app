@@ -1,6 +1,7 @@
 import { Q } from '@nozbe/watermelondb';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ChevronRight, Database, Plus, RefreshCw, Trash2 } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, Text, TextInput, View } from 'react-native';
@@ -9,7 +10,6 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { MigrationSection } from '@/components/MigrationSection';
 import { NavigationMenu } from '@/components/NavigationMenu';
 import { ScreenLayout } from '@/components/ScreenLayout';
-import { Button } from '@/components/theme/Button';
 import { WhatsNewDebugSection } from '@/components/whatsNew/WhatsNewDebugSection';
 import { CONVERSATION_CONTEXTS, type ConversationContext } from '@/constants/chat';
 import { ENCRYPTION_KEY } from '@/constants/database';

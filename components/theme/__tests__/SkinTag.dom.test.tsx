@@ -3,9 +3,9 @@
  */
 
 import { render, screen } from '@testing-library/react';
+import { SkinTag } from 'platework/src/components/SkinTag';
 import type { ReactNode } from 'react';
 
-import { SkinTag } from '@/components/theme/SkinTag';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

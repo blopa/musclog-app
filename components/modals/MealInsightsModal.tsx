@@ -1,9 +1,9 @@
+import { Button } from 'platework/src/components/Button';
+import { FieldSurface } from 'platework/src/skin/FieldSurface';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, TextInput, View } from 'react-native';
 
-import { FieldSurface } from '@/components/skin/FieldSurface';
-import { Button } from '@/components/theme/Button';
 import type { MealType } from '@/database/models/NutritionLog';
 import { useTheme } from '@/hooks/useTheme';
 import { mealLabelKey } from '@/utils/mealTypes';

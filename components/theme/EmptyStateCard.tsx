@@ -1,11 +1,10 @@
 import { LucideIcon } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { GenericCard } from 'platework/src/components/GenericCard';
 import { Text, View } from 'react-native';
 
-import { GenericCard } from '@/components/cards/GenericCard';
 import { LoggyPose, type LoggyPoseName, useLoggyVisible } from '@/components/LoggyPose';
 import { useTheme } from '@/hooks/useTheme';
-
-import { Button } from './Button';
 
 const EMPTY_POSE_HEIGHT = 168;
 

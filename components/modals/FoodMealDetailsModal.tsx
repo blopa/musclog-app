@@ -1,4 +1,5 @@
 import { Pencil } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
@@ -6,7 +7,6 @@ import { FoodNutritionSectionCard } from '@/components/cards/FoodNutritionSectio
 import { FoodLogSummaryCard } from '@/components/nutrition/FoodLogSummaryCard';
 import type { ResolvedLogEntry } from '@/components/nutrition/foodTypes';
 import { getMealTypeLabel } from '@/components/nutrition/mealTypeOptions';
-import { Button } from '@/components/theme/Button';
 import type { MicrosData } from '@/database/models/Food';
 import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';

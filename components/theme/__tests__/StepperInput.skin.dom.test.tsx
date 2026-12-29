@@ -1,6 +1,6 @@
 import { fireEvent, render } from '@testing-library/react';
+import { StepperInput } from 'platework/src/components/StepperInput';
 
-import { StepperInput } from '@/components/theme/StepperInput';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

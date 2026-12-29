@@ -1,12 +1,12 @@
 import { Plus, X } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { IconButton } from 'platework/src/components/IconButton';
+import { TextInput } from 'platework/src/components/TextInput';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { GenericCard } from '@/components/cards/GenericCard';
-import { Button } from '@/components/theme/Button';
-import { IconButton } from '@/components/theme/IconButton';
-import { TextInput } from '@/components/theme/TextInput';
 import { useSnackbar } from '@/context/SnackbarContext';
 import {
   type AddAliasResult,

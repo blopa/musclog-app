@@ -1,10 +1,12 @@
+import { roundToDecimalPlaces } from 'platework/src/utils/roundDecimal';
+
 import type { MicrosData } from '@/database/models/Food';
 import type { FoodLogIngredient } from '@/utils/aiFoodLog/logPlan';
 import { digestibleCarbs, storedMealCarbs } from '@/utils/carbsConvention';
 import type { VolumeEntry } from '@/utils/foodVolume';
 import { inferCaloriesFromMacrosPer100g } from '@/utils/inferCaloriesFromMacros';
 import type { MealPlanNutritionPer100g } from '@/utils/mealPlanContract';
-import { roundToDecimalPlaces } from '@/utils/roundDecimal';
+import { amountPer100g } from '@/utils/nutrientUnits';
 
 export type IngredientDraft<Origin> = {
   volume?: VolumeEntry;
@@ -32,7 +34,7 @@ export function portionNutrition(
 }
 
 export function foodLogBasis(ingredient: FoodLogIngredient): MealPlanNutritionPer100g {
-  const scale = (value: number) => (value / ingredient.grams) * 100;
+  const scale = (value: number) => amountPer100g(value, ingredient.grams);
   return {
     calories: scale(ingredient.kcal),
     protein: scale(ingredient.protein),

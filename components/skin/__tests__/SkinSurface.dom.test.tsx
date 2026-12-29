@@ -1,9 +1,9 @@
 import { render, waitFor } from '@testing-library/react';
+import { DecorLayer } from 'platework/src/skin/DecorLayer';
+import { SkinSurface } from 'platework/src/skin/SkinSurface';
 import type { ReactNode } from 'react';
 import { Text } from 'react-native';
 
-import { DecorLayer } from '@/components/skin/DecorLayer';
-import { SkinSurface } from '@/components/skin/SkinSurface';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

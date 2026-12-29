@@ -1,9 +1,9 @@
+import { SegmentedControl } from 'platework/src/components/SegmentedControl';
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { LoggyPose } from '@/components/LoggyPose';
-import { SkinBox } from '@/components/skin/SkinBox';
-import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import type { Units } from '@/constants/settings';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { kgToDisplay } from '@/utils/unitConversion';

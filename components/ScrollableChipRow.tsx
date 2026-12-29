@@ -1,7 +1,7 @@
+import { Chip, type ChipIdleStyle } from 'platework/src/components/Chip';
 import { View } from 'react-native';
 
 import { ChipScroller } from '@/components/ChipScroller';
-import { Chip, type ChipIdleStyle } from '@/components/theme/Chip';
 import { useTheme } from '@/hooks/useTheme';
 
 type ChipRowOption<Id extends string> = {

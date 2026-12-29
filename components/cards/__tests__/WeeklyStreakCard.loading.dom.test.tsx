@@ -1,8 +1,8 @@
 import { render } from '@testing-library/react';
+import { useIsCramped } from 'platework/src/hooks/useIsCramped';
 import type { ReactNode } from 'react';
 
 import { WeeklyStreakCard } from '@/components/cards/WeeklyStreakCard';
-import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

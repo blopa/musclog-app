@@ -1,6 +1,6 @@
 import { fireEvent, render } from '@testing-library/react';
+import { WeekdayPicker } from 'platework/src/components/WeekdayPicker';
 
-import { WeekdayPicker } from '@/components/theme/WeekdayPicker';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

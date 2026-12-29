@@ -12,6 +12,9 @@ import {
   Trash2,
   Utensils,
 } from 'lucide-react-native';
+import { HeaderCreateButton } from 'platework/src/components/HeaderCreateButton';
+import { ListAddButton } from 'platework/src/components/ListAddButton';
+import { TextInput } from 'platework/src/components/TextInput';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, FlatList, Text, View } from 'react-native';
@@ -24,9 +27,6 @@ import { MealPhotoAttachments } from '@/components/nutrition/MealPhotoAttachment
 import { MealPlanningEntry } from '@/components/nutrition/mealPrep/MealPlanningEntry';
 import { ScrollableChipRow } from '@/components/ScrollableChipRow';
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
-import { HeaderCreateButton } from '@/components/theme/HeaderCreateButton';
-import { ListAddButton } from '@/components/theme/ListAddButton';
-import { TextInput } from '@/components/theme/TextInput';
 import { ConfettiActivity } from '@/context/ConfettiInteractionsContext';
 import { useSnackbar } from '@/context/SnackbarContext';
 import type { MealType } from '@/database/models';

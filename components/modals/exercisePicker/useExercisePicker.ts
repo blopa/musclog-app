@@ -1,4 +1,5 @@
 import { Dumbbell, User } from 'lucide-react-native';
+import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -7,7 +8,6 @@ import { describeExerciseRow } from '@/components/workout/describeExerciseRow';
 import { useCreatableExercises } from '@/hooks/useCreatableExercises';
 import { useExerciseRestrictions } from '@/hooks/useExerciseRestrictions';
 import { useExercises } from '@/hooks/useExercises';
-import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
 import {
   getExerciseTypeTranslationKey,

@@ -1,7 +1,6 @@
 import { render, screen } from '@testing-library/react';
-
-import { GenericCard } from '@/components/cards/GenericCard';
-import { useSurfaceColor } from '@/context/SurfaceColorContext';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { useSurfaceColor } from 'platework/src/context/SurfaceColorContext';
 
 const mockTheme = () => require('@/theme').THEMES['kinetic-depth'];
 

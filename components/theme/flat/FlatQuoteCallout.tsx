@@ -1,8 +1,7 @@
 import { Quote } from 'lucide-react-native';
 import type { QuoteCalloutProps } from 'platework/src/components/QuoteCallout';
+import { useTheme } from 'platework/src/hooks/useTheme';
 import { Text, View } from 'react-native';
-
-import { useTheme } from '@/hooks/useTheme';
 
 export function FlatQuoteCallout({ text, className, style }: QuoteCalloutProps) {
   const theme = useTheme();

@@ -3,7 +3,7 @@ import {
   formatAppGroupedInteger,
   formatAppInteger,
   formatAppRoundedDecimal,
-} from '@/utils/formatAppNumber';
+} from 'platework/src/utils/formatAppNumber';
 
 describe('formatAppNumber', () => {
   it('formats integers without thousands separators', () => {

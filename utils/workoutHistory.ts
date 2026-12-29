@@ -1,6 +1,7 @@
 import { Q } from '@nozbe/watermelondb';
 import { format } from 'date-fns';
 import { Activity, Dumbbell, Square } from 'lucide-react-native';
+import { formatAppDecimal, formatAppInteger } from 'platework/src/utils/formatAppNumber';
 
 import { ENERGY_UNIT_LABEL_KEYS, type EnergyUnit, type Units } from '@/constants/settings';
 import { database } from '@/database';
@@ -18,7 +19,6 @@ import { isCardioActivity } from './cardioEnergy';
 import { formatDistance, formatPace } from './cardioFormat';
 import { getDateFnsLocale } from './dateFnsLocale';
 import { formatEnergyAmount } from './energyUnit';
-import { formatAppDecimal, formatAppInteger } from './formatAppNumber';
 import { type HistoryPeriod, historyPeriodRange } from './historyPeriod';
 import type { Translate } from './translate';
 import { kgToDisplay } from './unitConversion';

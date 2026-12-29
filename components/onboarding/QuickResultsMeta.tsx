@@ -1,11 +1,11 @@
+import { ListRow } from 'platework/src/components/ListRow';
+import { TextButton } from 'platework/src/components/TextButton';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { healthPlatformKey } from '@/components/onboarding/HealthPrefillCard';
-import { ListRow } from '@/components/theme/ListRow';
-import { TextButton } from '@/components/theme/TextButton';
 import type { Units } from '@/constants/settings';
 import type { Gender } from '@/database/models/User';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';

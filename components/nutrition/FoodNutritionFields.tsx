@@ -7,19 +7,22 @@ import {
   FlaskConical,
   Leaf,
 } from 'lucide-react-native';
+import { ChevronIndicator } from 'platework/src/components/ChevronIndicator';
+import {
+  getDecimalSeparator,
+  sanitizeLocalizedDecimalInput,
+} from 'platework/src/utils/localizedDecimalInput';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { MacroInput } from '@/components/MacroInput';
 import { foodMicronutrientRows } from '@/components/nutrition/foodMicronutrientRows';
-import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { type FoodEditFields, MICRO_FIELD_DECIMALS } from '@/utils/foodEditForm';
 import type { FoodFormSetter } from '@/utils/foodFormFields';
-import { getDecimalSeparator, sanitizeLocalizedDecimalInput } from '@/utils/localizedDecimalInput';
 
 type NumericField = 'calories' | 'protein' | 'carbs' | 'fat' | 'fiber';
 

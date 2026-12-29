@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 
-import { loadDeclaredFontFace } from '@/utils/declaredFontFace.web';
+import { loadDeclaredFontFace } from 'platework/src/utils/declaredFontFace.web';
 
 function setFonts(fonts: unknown) {
   Object.defineProperty(document, 'fonts', { configurable: true, value: fonts });

@@ -1,9 +1,9 @@
-import { Star } from 'lucide-react-native';
 import { fireEvent, render } from '@testing-library/react';
+import { Star } from 'lucide-react-native';
+import { ListRow } from 'platework/src/components/ListRow';
+import { useIsCramped } from 'platework/src/hooks/useIsCramped';
 import type { ReactNode } from 'react';
 
-import { ListRow } from '@/components/theme/ListRow';
-import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

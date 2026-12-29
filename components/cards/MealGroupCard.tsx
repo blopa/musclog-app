@@ -1,10 +1,11 @@
 import { Droplet, Flame, Wheat, Zap } from 'lucide-react-native';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { MenuButton } from 'platework/src/components/MenuButton';
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Image, Text, View } from 'react-native';
 
 import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
-import { MenuButton } from '@/components/theme/MenuButton';
 import { ZoomableThumbnail } from '@/components/ZoomableThumbnail';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useImageFailed } from '@/hooks/useImageFailed';
@@ -12,7 +13,6 @@ import { useTheme } from '@/hooks/useTheme';
 import { ENERGY_TONE, MACRO_TONES } from '@/utils/skin';
 
 import { CardSelectionCheck } from './CardSelectionCheck';
-import { GenericCard } from './GenericCard';
 import { MacroItem, MacroRow } from './MacroItem';
 
 type MealGroupCardProps = {

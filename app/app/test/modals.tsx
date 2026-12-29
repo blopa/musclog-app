@@ -1,3 +1,4 @@
+import { Button } from 'platework/src/components/Button';
 import { useReducer, useState } from 'react';
 import { Image, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -110,7 +111,6 @@ import { type PrepReservation, TODAY } from '@/components/nutrition/mealPrep/mea
 import { PlanReviewAddModal } from '@/components/planReview/PlanReviewAddModal';
 import { PREMIUM_FIXTURE_STATES } from '@/components/premium/premiumFixtureStates';
 import { SUPPORTER_FIXTURE_STATES } from '@/components/supporter/supporterFixtureStates';
-import { Button } from '@/components/theme/Button';
 import { ZoomableThumbnail } from '@/components/ZoomableThumbnail';
 import { useSmartCamera } from '@/context/SmartCameraContext';
 import Exercise from '@/database/models/Exercise';

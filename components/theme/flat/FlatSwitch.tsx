@@ -1,7 +1,6 @@
 import type { SwitchProps } from 'platework/src/components/Switch';
+import { useTheme } from 'platework/src/hooks/useTheme';
 import { Switch as NativeSwitch } from 'react-native';
-
-import { useTheme } from '@/hooks/useTheme';
 
 export function FlatSwitch({
   value,

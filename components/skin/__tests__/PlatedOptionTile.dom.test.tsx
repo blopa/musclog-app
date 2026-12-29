@@ -3,9 +3,9 @@
  */
 
 import { render, waitFor } from '@testing-library/react';
+import { PlatedOptionTile } from 'platework/src/skin/PlatedOptionRow';
 import type { ReactNode } from 'react';
 
-import { PlatedOptionTile } from '@/components/skin/PlatedOptionRow';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

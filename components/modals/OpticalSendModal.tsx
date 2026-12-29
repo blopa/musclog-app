@@ -1,13 +1,13 @@
+import { Button } from 'platework/src/components/Button';
+import { ProgressIndicator } from 'platework/src/components/ProgressIndicator';
+import { ToggleInput } from 'platework/src/components/ToggleInput';
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, useWindowDimensions, View } from 'react-native';
 
 import { OpticalQrCanvas } from '@/components/optical/OpticalQrCanvas';
 import { OpticalQualityControls } from '@/components/optical/OpticalQualityControls';
-import { SkinBox } from '@/components/skin/SkinBox';
-import { Button } from '@/components/theme/Button';
-import { ProgressIndicator } from '@/components/theme/ProgressIndicator';
-import { ToggleInput } from '@/components/theme/ToggleInput';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { type OpticalSenderPayload, useOpticalSender } from '@/hooks/useOpticalSender';
 import { useTheme } from '@/hooks/useTheme';

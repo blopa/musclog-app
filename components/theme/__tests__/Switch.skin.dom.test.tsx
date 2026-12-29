@@ -1,7 +1,7 @@
 import { fireEvent, render } from '@testing-library/react';
+import { Switch } from 'platework/src/components/Switch';
 import type { ReactNode } from 'react';
 
-import { Switch } from '@/components/theme/Switch';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

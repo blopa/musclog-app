@@ -1,8 +1,8 @@
 import type { TFunction } from 'i18next';
+import { parseStrictLocalizedNumber } from 'platework/src/utils/localizedDecimalInput';
+import { roundToDecimalPlaces } from 'platework/src/utils/roundDecimal';
 
 import type { Units } from '@/constants/settings';
-import { parseStrictLocalizedNumber } from '@/utils/localizedDecimalInput';
-import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 import { nutritionRules } from '@/utils/rules/nutrition';
 import { cmToDisplay, displayToCm, displayToKg, kgToDisplay } from '@/utils/unitConversion';
 

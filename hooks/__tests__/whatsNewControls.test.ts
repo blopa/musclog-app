@@ -1,8 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { ToggleInput } from 'platework/src/components/ToggleInput';
 import { createElement } from 'react';
 
 import { OptionsSelector } from '@/components/OptionsSelector';
-import { ToggleInput } from '@/components/theme/ToggleInput';
 import { WeekdayChoiceChips } from '@/components/WeekdayChoiceChips';
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));

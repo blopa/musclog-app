@@ -1,6 +1,6 @@
 import { fireEvent, render } from '@testing-library/react';
+import { Accordion } from 'platework/src/components/Accordion';
 
-import { Accordion } from '@/components/theme/Accordion';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

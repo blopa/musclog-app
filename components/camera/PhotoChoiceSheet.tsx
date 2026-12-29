@@ -7,11 +7,11 @@ import {
   Search,
   Sparkles,
 } from 'lucide-react-native';
+import { TextButton } from 'platework/src/components/TextButton';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
-import { TextButton } from '@/components/theme/TextButton';
 import { useTheme } from '@/hooks/useTheme';
 import type { PhotoChoiceReason } from '@/utils/photoRouting';
 

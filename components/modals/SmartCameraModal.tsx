@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useWindowDimensions } from 'react-native';
@@ -43,7 +44,6 @@ import {
 } from '@/hooks/useCameraCaptureFlow';
 import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
-import { useKeyedState } from '@/hooks/useKeyedState';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import type { TrackedMeal } from '@/services/trackedMealLogging';

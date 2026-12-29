@@ -1,4 +1,6 @@
 import { CheckCircle2, CircleOff, Droplets } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { GenericCard } from 'platework/src/components/GenericCard';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -10,7 +12,6 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { Button } from '@/components/theme/Button';
 import { SettingsService } from '@/database/services/SettingsService';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { useClock } from '@/hooks/useClock';
@@ -21,8 +22,6 @@ import { localDayStartMs } from '@/utils/calendarDate';
 import { getProposedDailyWaterIntake } from '@/utils/nutritionCalculator';
 import { showSnackbar } from '@/utils/snackbarService';
 import { getCurrentTimezone } from '@/utils/timezone';
-
-import { GenericCard } from './GenericCard';
 
 const CLOCK_TICK_MS = 60_000;
 

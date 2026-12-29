@@ -1,14 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-native';
+import { Chip } from 'platework/src/components/Chip';
+import { SectionLabel } from 'platework/src/components/SectionLabel';
+import { SegmentedControl } from 'platework/src/components/SegmentedControl';
+import { StepperInput } from 'platework/src/components/StepperInput';
+import { Switch } from 'platework/src/components/Switch';
+import { TextInput } from 'platework/src/components/TextInput';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { fn } from 'storybook/test';
-
-import { Chip } from '@/components/theme/Chip';
-import { SectionLabel } from '@/components/theme/SectionLabel';
-import { SegmentedControl } from '@/components/theme/SegmentedControl';
-import { StepperInput } from '@/components/theme/StepperInput';
-import { Switch } from '@/components/theme/Switch';
-import { TextInput } from '@/components/theme/TextInput';
 
 function FormExample({
   invalid = false,

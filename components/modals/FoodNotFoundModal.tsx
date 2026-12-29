@@ -1,15 +1,15 @@
 import type { LucideIcon } from 'lucide-react-native';
 import { AlertTriangle, Camera, ChevronRight, Plus, RefreshCw, Search } from 'lucide-react-native';
+import { ChevronIndicator } from 'platework/src/components/ChevronIndicator';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { useIsCramped } from 'platework/src/hooks/useIsCramped';
+import { PlatedOptionCard, PlatedOptionTile } from 'platework/src/skin/PlatedOptionRow';
+import { Sticker } from 'platework/src/skin/Sticker';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
-import { PlatedOptionCard, PlatedOptionTile } from '@/components/skin/PlatedOptionRow';
-import { Sticker } from '@/components/skin/Sticker';
-import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import type { MissingProduct } from '@/hooks/useBarcodeLookup';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
-import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 

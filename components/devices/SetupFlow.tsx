@@ -1,5 +1,8 @@
 import { useIsFocused, useRouter } from 'expo-router';
 import { Ban, Bluetooth, BluetoothOff, CircleAlert, CircleCheck, Lock } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { TextButton } from 'platework/src/components/TextButton';
+import { TextInput } from 'platework/src/components/TextInput';
 import { useCallback, useEffect, useReducer, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Linking, Platform, Text, View } from 'react-native';
@@ -14,9 +17,6 @@ import { SetupMessage } from '@/components/devices/SetupMessage';
 import { SetupPrepare } from '@/components/devices/SetupPrepare';
 import { SetupResults, TroubleshootingTips } from '@/components/devices/SetupResults';
 import { TiltCheck } from '@/components/devices/TiltCheck';
-import { Button } from '@/components/theme/Button';
-import { TextButton } from '@/components/theme/TextButton';
-import { TextInput } from '@/components/theme/TextInput';
 import type BleDevice from '@/database/models/BleDevice';
 import { BleDeviceService } from '@/database/services/BleDeviceService';
 import { canStartScan, useDeviceDiscovery } from '@/hooks/useDeviceDiscovery';

@@ -4,10 +4,9 @@ import {
   ToggleRow,
   type ToggleRowMetrics,
 } from 'platework/src/components/ToggleInput';
+import { useTheme } from 'platework/src/hooks/useTheme';
 import { Fragment } from 'react';
 import { View } from 'react-native';
-
-import { useTheme } from '@/hooks/useTheme';
 
 export function FlatToggleInput({ items, header, style }: ToggleInputProps) {
   const theme = useTheme();

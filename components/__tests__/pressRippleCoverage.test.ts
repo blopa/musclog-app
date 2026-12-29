@@ -1,7 +1,6 @@
 import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
-
-import { pressRippleProps } from '@/utils/pressRipple';
+import { pressRippleProps } from 'platework/src/utils/pressRipple';
 
 const ROOT = join(__dirname, '..', '..');
 

@@ -1,4 +1,7 @@
 import { CalendarCheck } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { TextButton } from 'platework/src/components/TextButton';
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -8,9 +11,6 @@ import { PasteJsonSheet } from '@/components/aiOnboarding/PasteJsonSheet';
 import { ExternalAssistantHandoff } from '@/components/externalAssistant/ExternalAssistantHandoff';
 import { ExternalMealPlanChecking } from '@/components/nutrition/mealPrep/ExternalMealPlanChecking';
 import { ExternalMealPlanReview } from '@/components/nutrition/mealPrep/ExternalMealPlanReview';
-import { SkinBox } from '@/components/skin/SkinBox';
-import { Button } from '@/components/theme/Button';
-import { TextButton } from '@/components/theme/TextButton';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import {

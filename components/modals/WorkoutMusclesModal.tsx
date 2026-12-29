@@ -1,11 +1,11 @@
 import { Download, Share2 } from 'lucide-react-native';
+import { IconButton } from 'platework/src/components/IconButton';
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Dimensions, Platform, Text, View } from 'react-native';
 
 import { LineChart, type LineChartDataPoint } from '@/components/charts/LineChart';
-import { SkinBox } from '@/components/skin/SkinBox';
-import { IconButton } from '@/components/theme/IconButton';
 import { VolumeTrendCard } from '@/components/workout/VolumeTrendCard';
 import { WorkoutMusclesDetails } from '@/components/WorkoutMusclesDetails';
 import { useChartCapture } from '@/hooks/useChartCapture';

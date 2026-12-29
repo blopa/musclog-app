@@ -1,6 +1,5 @@
 import { CookingPot } from 'lucide-react-native';
-
-import { ListRow } from '@/components/theme/ListRow';
+import { ListRow } from 'platework/src/components/ListRow';
 
 import { type PrepState, TODAY, useMealPrepState, usePrepFormat } from './mealPrepUi';
 

@@ -1,3 +1,5 @@
+import { roundToDecimalPlaces } from 'platework/src/utils/roundDecimal';
+
 import type Meal from '@/database/models/Meal';
 import { FoodService } from '@/database/services/FoodService';
 import { MealService } from '@/database/services/MealService';
@@ -5,7 +7,6 @@ import { estimateNutrientsLater } from '@/services/nutrientFollowUp';
 import { aiIngredientMacrosPer100g } from '@/utils/carbsConvention';
 import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
 import { copyImageToDocumentDirectory, deleteFoodImage } from '@/utils/file';
-import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 
 async function mealFoodItem(ingredient: TrackMealIngredient) {
   if (ingredient.foodId) {

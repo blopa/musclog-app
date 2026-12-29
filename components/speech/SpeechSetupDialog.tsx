@@ -1,3 +1,4 @@
+import { Button } from 'platework/src/components/Button';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -5,7 +6,6 @@ import { Text, View } from 'react-native';
 import { LocalModelCard } from '@/components/localModels/LocalModelCard';
 import { CenteredModal } from '@/components/modals/CenteredModal';
 import { SpeechRecognitionSettingsModal } from '@/components/modals/SpeechRecognitionSettingsModal';
-import { Button } from '@/components/theme/Button';
 import { SPEECH_MODELS, type SpeechModelId } from '@/constants/speechModels';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { useSpeechAvailability } from '@/hooks/useSpeechAvailability';

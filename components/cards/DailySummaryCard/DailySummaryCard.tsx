@@ -1,19 +1,19 @@
 import i18n from 'i18next';
 import { AlertCircle, CheckCircle2 } from 'lucide-react-native';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { MenuButton } from 'platework/src/components/MenuButton';
+import { SKELETON_HIDDEN_PROPS, useSkeletonMask } from 'platework/src/components/SkeletonLoader';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { isCrampedLayout } from 'platework/src/utils/crampedLayout';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
 
-import { GenericCard } from '@/components/cards/GenericCard';
 import { StatStrip } from '@/components/StatStrip';
-import { MenuButton } from '@/components/theme/MenuButton';
-import { SKELETON_HIDDEN_PROPS, useSkeletonMask } from '@/components/theme/SkeletonLoader';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useTheme } from '@/hooks/useTheme';
-import { isCrampedLayout } from '@/utils/crampedLayout';
 import { isPlated, MACRO_TONES } from '@/utils/skin';
 
 import { SummaryHeadline } from './SummaryHeadline';

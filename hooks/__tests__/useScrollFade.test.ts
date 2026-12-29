@@ -2,9 +2,9 @@
  * @jest-environment jsdom
  */
 import { act, renderHook } from '@testing-library/react';
+import { SurfaceColorProvider } from 'platework/src/context/SurfaceColorContext';
 import { createElement, type ReactNode } from 'react';
 
-import { SurfaceColorProvider } from '@/context/SurfaceColorContext';
 import { useScrollFade } from '@/hooks/useScrollFade';
 
 jest.mock('expo-linear-gradient', () => ({

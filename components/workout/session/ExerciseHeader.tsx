@@ -1,11 +1,11 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { Flame, NotebookPen, Repeat } from 'lucide-react-native';
+import { Chip } from 'platework/src/components/Chip';
+import { useSurfaceColor } from 'platework/src/context/SurfaceColorContext';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Image, ScrollView, View } from 'react-native';
 
-import { Chip } from '@/components/theme/Chip';
-import { useSurfaceColor } from '@/context/SurfaceColorContext';
 import type Exercise from '@/database/models/Exercise';
 import { useExerciseImageSource } from '@/hooks/useExerciseImageSource';
 import { useTheme } from '@/hooks/useTheme';

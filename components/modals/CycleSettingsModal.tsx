@@ -1,4 +1,7 @@
 import { useRouter } from 'expo-router';
+import { Button } from 'platework/src/components/Button';
+import { TextButton } from 'platework/src/components/TextButton';
+import { ToggleInput } from 'platework/src/components/ToggleInput';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -14,9 +17,6 @@ import { AppLockSettings } from '@/components/lock/AppLockSettings';
 import { AreaLockGate } from '@/components/lock/AreaLockGate';
 import { CyclePortabilityModal } from '@/components/modals/CyclePortabilityModal';
 import { DataSettingsModal } from '@/components/modals/DataSettingsModal';
-import { Button } from '@/components/theme/Button';
-import { TextButton } from '@/components/theme/TextButton';
-import { ToggleInput } from '@/components/theme/ToggleInput';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { deleteBackup, getStoredBackups } from '@/database/preMigrationBackup';
 import { SettingsService } from '@/database/services/SettingsService';

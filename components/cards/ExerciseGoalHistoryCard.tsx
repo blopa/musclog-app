@@ -1,4 +1,5 @@
 import { History } from 'lucide-react-native';
+import { GenericCard } from 'platework/src/components/GenericCard';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -8,8 +9,6 @@ import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { getWeightUnitI18nKey } from '@/utils/units';
-
-import { GenericCard } from './GenericCard';
 
 interface ExerciseGoalHistoryCardProps {
   goal: ExerciseGoal;

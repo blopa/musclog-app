@@ -1,9 +1,10 @@
 import { Lock } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { GenericCard } from 'platework/src/components/GenericCard';
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { GenericCard } from '@/components/cards/GenericCard';
 import { HomeMoodPrompt } from '@/components/cards/HomeMoodPrompt';
 import { HomeSupplementPrompt } from '@/components/cards/HomeSupplementPrompt';
 import { HomeWaterPrompt } from '@/components/cards/HomeWaterPrompt';
@@ -21,7 +22,6 @@ import { WeeklyHomeSummary } from '@/components/home/WeeklyHomeSummary';
 import { YearInReviewCard } from '@/components/home/YearInReviewCard';
 import { LOCK_AREA_COPY } from '@/components/lock/lockAreas';
 import ShowMoreButton from '@/components/ShowMoreButton';
-import { Button } from '@/components/theme/Button';
 import { WeeklyReviewCard } from '@/components/WeeklyReviewCard';
 import { useWorkoutTodayActions } from '@/components/workout/useWorkoutTodayActions';
 import { WorkoutTodayCard } from '@/components/workout/WorkoutTodayCard';

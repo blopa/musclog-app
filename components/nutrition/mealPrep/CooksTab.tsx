@@ -1,7 +1,6 @@
 import { Check, CookingPot } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
 import { View } from 'react-native';
-
-import { Button } from '@/components/theme/Button';
 
 import { type PrepCook, PrepEmpty, PrepItemCard, PrepNote, usePrepFormat } from './mealPrepUi';
 

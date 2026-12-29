@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
+import { PlatedChip } from 'platework/src/skin/PlatedChip';
 import type { ReactNode } from 'react';
 
-import { PlatedChip } from '@/components/skin/PlatedChip';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

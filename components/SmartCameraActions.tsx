@@ -1,11 +1,11 @@
 import { Images, Lightbulb, LightbulbOff, Search, X } from 'lucide-react-native';
+import { PlatedKey } from 'platework/src/skin/PlatedKey';
+import { SkinSurface } from 'platework/src/skin/SkinSurface';
+import { usePressTravel } from 'platework/src/skin/usePressTravel';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
-import { PlatedKey } from '@/components/skin/PlatedKey';
-import { SkinSurface } from '@/components/skin/SkinSurface';
-import { usePressTravel } from '@/components/skin/usePressTravel';
 import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated, type ToneName } from '@/utils/skin';

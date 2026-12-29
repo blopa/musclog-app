@@ -1,11 +1,11 @@
 import { ChevronRight, Dumbbell } from 'lucide-react-native';
+import { ChevronIndicator } from 'platework/src/components/ChevronIndicator';
+import { ListAddButton } from 'platework/src/components/ListAddButton';
+import { PlatedBandCard } from 'platework/src/skin/PlatedBandCard';
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
-import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
-import { SkinBox } from '@/components/skin/SkinBox';
-import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
-import { ListAddButton } from '@/components/theme/ListAddButton';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import type { ReviewExercise, ReviewWorkout } from '@/utils/planReview/model';

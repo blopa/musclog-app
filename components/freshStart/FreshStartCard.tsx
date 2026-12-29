@@ -1,5 +1,8 @@
 import { differenceInCalendarDays } from 'date-fns';
 import { Dumbbell, Pencil, Utensils, X } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { IconButton } from 'platework/src/components/IconButton';
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -10,9 +13,6 @@ import {
 } from '@/components/charts/ActivityHeatmapStrip';
 import { FreshStartSheet } from '@/components/freshStart/FreshStartSheet';
 import { StruckText } from '@/components/freshStart/StruckText';
-import { SkinBox } from '@/components/skin/SkinBox';
-import { Button } from '@/components/theme/Button';
-import { IconButton } from '@/components/theme/IconButton';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import type { UseFreshStartResult } from '@/hooks/useFreshStart';
 import { useLocalToday } from '@/hooks/useLocalToday';

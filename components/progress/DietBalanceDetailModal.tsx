@@ -1,9 +1,10 @@
 import type { TFunction } from 'i18next';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { PlatedBandCard } from 'platework/src/skin/PlatedBandCard';
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { GenericCard } from '@/components/cards/GenericCard';
 import { HealthDisclaimer } from '@/components/HealthDisclaimer';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
 import {
@@ -14,7 +15,6 @@ import {
 import { DietSummaryFlat } from '@/components/progress/DietBalanceFlat';
 import { PlatedDietScreenSummary } from '@/components/progress/DietBalancePlated';
 import { DietBalanceBar, DietComponentRow } from '@/components/progress/DietBalanceShared';
-import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useHidesIntake } from '@/hooks/useHidesIntake';

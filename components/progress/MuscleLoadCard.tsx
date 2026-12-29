@@ -1,11 +1,11 @@
 import { format } from 'date-fns';
+import { GenericCard } from 'platework/src/components/GenericCard';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import BodyHighlighter from '@/components/BodyHighlighter';
 import { BottomPopUp } from '@/components/BottomPopUp';
-import { GenericCard } from '@/components/cards/GenericCard';
 import { MUSCLE_LABEL_KEYS } from '@/components/progress/muscleLoadCopy';
 import type { MuscleLoadSetDetail } from '@/database/repositories/MuscleLoadRepository';
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';

@@ -1,8 +1,8 @@
+import { TextInput } from 'platework/src/components/TextInput';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 import { useKeyboardState } from 'react-native-keyboard-controller';
 
-import { TextInput } from '@/components/theme/TextInput';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { authenticateForDangerousAction } from '@/utils/dangerousActionAuth';

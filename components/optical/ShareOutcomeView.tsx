@@ -1,8 +1,8 @@
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
 import type { ReactNode } from 'react';
 import { Text, useWindowDimensions, View } from 'react-native';
 
 import { LoggyPose, type LoggyPoseName } from '@/components/LoggyPose';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 

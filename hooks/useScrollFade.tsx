@@ -1,14 +1,14 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { ChevronDown } from 'lucide-react-native';
+import { useSurfaceColor } from 'platework/src/context/SurfaceColorContext';
+import { SkinSurface } from 'platework/src/skin/SkinSurface';
+import { usePressTravel } from 'platework/src/skin/usePressTravel';
 import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ScrollViewInstance, ViewStyle } from 'react-native';
 import { TouchableOpacity, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { SkinSurface } from '@/components/skin/SkinSurface';
-import { usePressTravel } from '@/components/skin/usePressTravel';
-import { useSurfaceColor } from '@/context/SurfaceColorContext';
 import { addOpacityToHex } from '@/theme';
 import { isPlated } from '@/utils/skin';
 

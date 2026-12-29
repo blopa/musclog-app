@@ -1,3 +1,6 @@
+import { parseLocalizedDecimalString } from 'platework/src/utils/localizedDecimalInput';
+import { roundToDecimalPlaces } from 'platework/src/utils/roundDecimal';
+
 import type { MicronutrientFormStrings } from '@/components/MicronutrientsExpandableSection';
 import { MICRONUTRIENT_FORM_KEYS } from '@/constants/micronutrientFormKeys';
 import type { EnergyUnit } from '@/constants/settings';
@@ -9,9 +12,7 @@ import {
   totalCarbsFromSource,
 } from '@/utils/carbsConvention';
 import { energyKcalAfterEdit, energyToDisplay } from '@/utils/energyUnit';
-import { parseLocalizedDecimalString } from '@/utils/localizedDecimalInput';
 import { microFromGrams, type MicronutrientKey, microToGrams } from '@/utils/nutrientUnits';
-import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 
 export const MICRO_FIELD_DECIMALS = 3;
 

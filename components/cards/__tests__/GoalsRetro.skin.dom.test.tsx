@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import { SKIN_BOX_TONES } from 'platework/src/theme/skinBox';
 import type { ReactNode } from 'react';
 
 import { CurrentExerciseGoalCard } from '@/components/cards/CurrentExerciseGoalCard';
@@ -10,7 +11,6 @@ import { useExerciseGoalProgress } from '@/hooks/useExerciseGoalProgress';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 import { MACRO_TONES } from '@/utils/skin';
-import { SKIN_BOX_TONES } from '@/utils/skinBox';
 
 jest.mock('@/lang/lang', () => ({
   __esModule: true,

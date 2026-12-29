@@ -1,7 +1,7 @@
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
 
 export function WorkoutSummaryHeader() {

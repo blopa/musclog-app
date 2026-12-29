@@ -1,6 +1,6 @@
-import type { EnergyUnit } from '@/constants/settings';
+import { formatAppInteger } from 'platework/src/utils/formatAppNumber';
 
-import { formatAppInteger } from './formatAppNumber';
+import type { EnergyUnit } from '@/constants/settings';
 
 export const KJ_PER_KCAL = 4.184;
 

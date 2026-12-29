@@ -1,16 +1,16 @@
 import { Plus } from 'lucide-react-native';
-import { useTranslation } from 'react-i18next';
-import { Image, ImageSourcePropType, Pressable, Text, View } from 'react-native';
-
-import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
-import { PlatedOptionTile } from '@/components/skin/PlatedOptionRow';
-import { PlatedResultRow } from '@/components/skin/PlatedResultRow';
-import { SkinBox } from '@/components/skin/SkinBox';
 import {
   SKELETON_HIDDEN_PROPS,
   SkeletonLoader,
   useSkeletonMask,
-} from '@/components/theme/SkeletonLoader';
+} from 'platework/src/components/SkeletonLoader';
+import { PlatedOptionTile } from 'platework/src/skin/PlatedOptionRow';
+import { PlatedResultRow } from 'platework/src/skin/PlatedResultRow';
+import { SkinBox } from 'platework/src/skin/SkinBox';
+import { useTranslation } from 'react-i18next';
+import { Image, ImageSourcePropType, Pressable, Text, View } from 'react-native';
+
+import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useImageFailed } from '@/hooks/useImageFailed';
 import { useIntakeMask } from '@/hooks/useIntakeMask';

@@ -12,6 +12,9 @@ import {
   Target,
   Trash2,
 } from 'lucide-react-native';
+import { HeaderMenuButton } from 'platework/src/components/HeaderMenuButton';
+import { TextInput } from 'platework/src/components/TextInput';
+import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -35,9 +38,7 @@ import { WorkoutPlanReviewModal } from '@/components/modals/WorkoutPlanReviewMod
 import { WorkoutShareSheet, type WorkoutShareTarget } from '@/components/modals/WorkoutShareSheet';
 import { ScreenLayout } from '@/components/ScreenLayout';
 import { ScrollableChipRow } from '@/components/ScrollableChipRow';
-import { HeaderMenuButton } from '@/components/theme/HeaderMenuButton';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
-import { TextInput } from '@/components/theme/TextInput';
 import { WeeklyReviewCard } from '@/components/WeeklyReviewCard';
 import { usePlanAssignment } from '@/components/workout/usePlanAssignment';
 import { useWorkoutTodayActions } from '@/components/workout/useWorkoutTodayActions';
@@ -52,7 +53,6 @@ import type { RawWorkoutTemplate } from '@/data/workoutTemplates';
 import { WorkoutPlanService } from '@/database/services/WorkoutPlanService';
 import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
 import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
-import { useKeyedState } from '@/hooks/useKeyedState';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useIncomingOpenLink } from '@/hooks/useOpenLinkHandler';
 import { useSettings } from '@/hooks/useSettings';

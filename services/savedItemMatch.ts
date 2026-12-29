@@ -1,3 +1,5 @@
+import { roundToDecimalPlaces } from 'platework/src/utils/roundDecimal';
+
 import { getEnglishFoundationFoodText } from '@/data/foundationFoodCatalogue';
 import type Food from '@/database/models/Food';
 import type Meal from '@/database/models/Meal';
@@ -18,7 +20,6 @@ import {
   wordSpellings,
 } from '@/utils/mealItems';
 import { computeMealScaleFactor, defaultMealPortion } from '@/utils/mealPortion';
-import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 
 export type SavedLibrary = { meals: readonly Meal[]; favoriteFoods: readonly Food[] };
 

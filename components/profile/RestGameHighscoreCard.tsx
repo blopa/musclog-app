@@ -1,8 +1,8 @@
 import { Trophy } from 'lucide-react-native';
+import { GenericCard } from 'platework/src/components/GenericCard';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { GenericCard } from '@/components/cards/GenericCard';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useRestGameHighscore } from '@/hooks/useRestGameHighscore';
 import { useSettings } from '@/hooks/useSettings';

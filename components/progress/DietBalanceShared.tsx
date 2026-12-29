@@ -1,3 +1,4 @@
+import { ProgressBar } from 'platework/src/components/ProgressBar';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -9,7 +10,6 @@ import {
   DIET_BALANCE_OPPORTUNITY_KEYS,
   getBandToneColor,
 } from '@/components/progress/dietBalanceCopy';
-import { ProgressBar } from '@/components/theme/ProgressBar';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';

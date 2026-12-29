@@ -1,8 +1,7 @@
+import { Button } from 'platework/src/components/Button';
+import { ProgressIndicator } from 'platework/src/components/ProgressIndicator';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-
-import { Button } from '@/components/theme/Button';
-import { ProgressIndicator } from '@/components/theme/ProgressIndicator';
 
 interface ShareImportPanelProps {
   actions: ReactNode;

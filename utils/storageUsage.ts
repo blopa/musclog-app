@@ -1,4 +1,4 @@
-import { formatAppRoundedDecimal } from './formatAppNumber';
+import { formatAppRoundedDecimal } from 'platework/src/utils/formatAppNumber';
 
 export const STORAGE_CATEGORY_IDS = [
   'database',

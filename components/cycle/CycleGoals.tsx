@@ -1,7 +1,7 @@
+import { Chip } from 'platework/src/components/Chip';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { Chip } from '@/components/theme/Chip';
 import { CYCLE_GOALS, toggleChoice } from '@/utils/cycle/preferences';
 import type { CycleGoal } from '@/utils/cycle/types';
 

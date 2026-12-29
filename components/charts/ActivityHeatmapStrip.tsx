@@ -1,11 +1,11 @@
 import type { LucideIcon } from 'lucide-react-native';
+import { FlexRules } from 'platework/src/skin/FlexRules';
+import { SkinReadout } from 'platework/src/skin/SkinReadout';
+import { MAX_CHROME_FONT_SCALE } from 'platework/src/theme/fontScale';
 import { type ReactNode, useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, Text, View } from 'react-native';
 
-import { FlexRules } from '@/components/skin/FlexRules';
-import { SkinReadout } from '@/components/skin/SkinReadout';
-import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
 import { useChartTooltip } from '@/context/ChartTooltipContext';
 import { useTheme } from '@/hooks/useTheme';
 import { mixHex } from '@/theme.color';

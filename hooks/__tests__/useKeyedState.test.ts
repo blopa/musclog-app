@@ -3,9 +3,8 @@
  */
 
 import { act, fireEvent, render, renderHook, screen } from '@testing-library/react';
+import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { createElement, startTransition, useState } from 'react';
-
-import { useKeyedState } from '@/hooks/useKeyedState';
 
 async function settle() {
   await act(async () => {

@@ -1,11 +1,11 @@
 import * as Sharing from 'expo-sharing';
+import { Button } from 'platework/src/components/Button';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, ScrollView, Text, View } from 'react-native';
 
-import { GenericCard } from '@/components/cards/GenericCard';
-import { SkinBox } from '@/components/skin/SkinBox';
-import { Button } from '@/components/theme/Button';
 import type { StoredBleWorkoutFile } from '@/utils/bleWorkoutDataStorage';
 import {
   cleanupStaleBleWorkoutTrackingFiles,

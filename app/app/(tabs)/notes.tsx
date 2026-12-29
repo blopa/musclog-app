@@ -8,6 +8,9 @@ import {
   Trash2,
   UtensilsCrossed,
 } from 'lucide-react-native';
+import { AnimatedContent } from 'platework/src/components/AnimatedContent';
+import { Button } from 'platework/src/components/Button';
+import { HeaderCreateButton } from 'platework/src/components/HeaderCreateButton';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -20,10 +23,7 @@ import { useCoach } from '@/components/CoachContext';
 import { GenericEditModal } from '@/components/modals/GenericEditModal';
 import type { EditFieldConfig, EditFormValues } from '@/components/modals/GenericEditModal/types';
 import { ScreenLayout } from '@/components/ScreenLayout';
-import { AnimatedContent } from '@/components/theme/AnimatedContent';
-import { Button } from '@/components/theme/Button';
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
-import { HeaderCreateButton } from '@/components/theme/HeaderCreateButton';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { TRACK_MEAL } from '@/constants/chat';
 import type Note from '@/database/models/Note';

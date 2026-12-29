@@ -1,8 +1,8 @@
 import { Pin, StickyNote } from 'lucide-react-native';
+import { SkinPressable } from 'platework/src/skin/SkinBox';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { SkinPressable } from '@/components/skin/SkinBox';
 import { useTheme } from '@/hooks/useTheme';
 
 export type SessionNote = { kind: 'pinned' | 'session'; text: string };

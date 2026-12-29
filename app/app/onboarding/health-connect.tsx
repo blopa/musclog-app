@@ -1,5 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Dumbbell, Moon, RefreshCw, Scale, UtensilsCrossed } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { SkinBox, useSkinInk } from 'platework/src/skin/SkinBox';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Platform, ScrollView, Text, View } from 'react-native';
@@ -8,8 +10,6 @@ import { HealthCategoryCard } from '@/components/cards/HealthCategoryCard';
 import { MaybeLaterButton } from '@/components/MaybeLaterButton';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
 import { ScreenLayout } from '@/components/ScreenLayout';
-import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
-import { Button } from '@/components/theme/Button';
 import { useHealthConnectPermissions } from '@/hooks/useHealthConnectPermissions';
 import { useScrollFade } from '@/hooks/useScrollFade';
 import { useSyncTracking } from '@/hooks/useSyncTracking';

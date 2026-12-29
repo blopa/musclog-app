@@ -1,3 +1,4 @@
+import { MAX_CHROME_FONT_SCALE } from 'platework/src/theme/fontScale';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -29,7 +30,6 @@ import {
   TrainingTimePoster,
   VolumePoster,
 } from '@/components/yearInReview/trainingPosters';
-import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { kgToDisplay } from '@/utils/unitConversion';
 import { macroMassInUnits } from '@/utils/yearInReview/foodFigures';

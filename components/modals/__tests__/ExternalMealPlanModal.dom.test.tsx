@@ -1,15 +1,15 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import * as Clipboard from 'expo-clipboard';
+import { useIsCramped } from 'platework/src/hooks/useIsCramped';
 
-import type Food from '@/database/models/Food';
 import { ExternalMealPlanModal } from '@/components/modals/ExternalMealPlanModal';
+import type Food from '@/database/models/Food';
 import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
 import {
   type ResolvedMealPlan,
   resolveMealPlanIngredients,
 } from '@/services/mealPlanIngredientResolution';
 import { saveExternalMealPlan } from '@/services/saveExternalMealPlan';
-import { useIsCramped } from '@/hooks/useIsCramped';
 import { pickTextFile } from '@/utils/pickTextFile';
 
 jest.mock('lucide-react-native', () => ({

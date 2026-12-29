@@ -1,6 +1,6 @@
+import { DECORATIVE_SVG_PROPS } from 'platework/src/utils/decorativeSvgProps';
 import Svg from 'react-native-svg';
 
-import { DECORATIVE_SVG_PROPS } from '@/components/decorativeSvgProps';
 import { STICKER_ART, type StickerName } from '@/components/nutrition/mealMacroStickers';
 import { type DominantMacro, dominantMacro, type MacroGrams } from '@/utils/dominantMacro';
 import { macroIconVariant } from '@/utils/macroIconVariant';

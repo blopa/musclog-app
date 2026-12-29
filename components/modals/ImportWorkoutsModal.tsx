@@ -1,11 +1,11 @@
+import { FieldSurface } from 'platework/src/skin/FieldSurface';
+import { SkinBox, SkinPressable, useSkinInk } from 'platework/src/skin/SkinBox';
 import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, TextInput, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
-import { FieldSurface } from '@/components/skin/FieldSurface';
-import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { ExerciseService } from '@/database/services/ExerciseService';
 import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';

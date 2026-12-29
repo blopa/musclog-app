@@ -1,11 +1,11 @@
+import { FlexRules } from 'platework/src/skin/FlexRules';
+import { PlatedStatTile } from 'platework/src/skin/PlatedStatTile';
+import { SkinBox } from 'platework/src/skin/SkinBox';
+import { PlateSlot } from 'platework/src/skin/SkinSurface';
+import { MAX_CHROME_FONT_SCALE } from 'platework/src/theme/fontScale';
 import type { ComponentType } from 'react';
 import { Pressable, type StyleProp, Text, type TextStyle, View } from 'react-native';
 
-import { FlexRules } from '@/components/skin/FlexRules';
-import { PlatedStatTile } from '@/components/skin/PlatedStatTile';
-import { SkinBox } from '@/components/skin/SkinBox';
-import { PlateSlot } from '@/components/skin/SkinSurface';
-import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated, type ToneName } from '@/utils/skin';
 

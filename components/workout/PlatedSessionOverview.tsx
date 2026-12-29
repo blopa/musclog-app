@@ -1,13 +1,13 @@
 import { CheckCircle, ChevronRight, Clock, Dumbbell, Tag } from 'lucide-react-native';
+import { ChevronIndicator } from 'platework/src/components/ChevronIndicator';
+import { SkinTag } from 'platework/src/components/SkinTag';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { PlatedChip } from 'platework/src/skin/PlatedChip';
+import { PlatedOptionCard, PlatedOptionTile } from 'platework/src/skin/PlatedOptionRow';
+import { SkinSurface } from 'platework/src/skin/SkinSurface';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { PlatedChip } from '@/components/skin/PlatedChip';
-import { PlatedOptionCard, PlatedOptionTile } from '@/components/skin/PlatedOptionRow';
-import { SkinSurface } from '@/components/skin/SkinSurface';
-import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
-import { SkinTag } from '@/components/theme/SkinTag';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
 

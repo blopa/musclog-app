@@ -1,8 +1,7 @@
 import { ChevronDown } from 'lucide-react-native';
 import type { PickerButtonProps } from 'platework/src/components/PickerButton';
+import { useTheme } from 'platework/src/hooks/useTheme';
 import { Pressable, Text, View } from 'react-native';
-
-import { useTheme } from '@/hooks/useTheme';
 
 export function FlatPickerButton({
   label,

@@ -1,4 +1,6 @@
 import type { LucideIcon } from 'lucide-react-native';
+import { SkinSurface } from 'platework/src/skin/SkinSurface';
+import { usePressTravel } from 'platework/src/skin/usePressTravel';
 import {
   type AccessibilityActionEvent,
   type AccessibilityActionInfo,
@@ -10,8 +12,6 @@ import {
   View,
 } from 'react-native';
 
-import { SkinSurface } from '@/components/skin/SkinSurface';
-import { usePressTravel } from '@/components/skin/usePressTravel';
 import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
 import { addOpacityToHex } from '@/theme';

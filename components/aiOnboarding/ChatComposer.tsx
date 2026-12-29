@@ -1,10 +1,10 @@
 import { SendHorizontal, Square } from 'lucide-react-native';
+import { IconButton } from 'platework/src/components/IconButton';
+import { TextInput } from 'platework/src/components/TextInput';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { KeyboardStickyView } from 'react-native-keyboard-controller';
 
-import { IconButton } from '@/components/theme/IconButton';
-import { TextInput } from '@/components/theme/TextInput';
 import { useTheme } from '@/hooks/useTheme';
 
 type ChatComposerProps = {

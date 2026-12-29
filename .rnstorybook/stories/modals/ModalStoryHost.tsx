@@ -1,8 +1,7 @@
+import { Button } from 'platework/src/components/Button';
 import { type ReactNode, useState } from 'react';
 import { View } from 'react-native';
 import { action } from 'storybook/actions';
-
-import { Button } from '@/components/theme/Button';
 
 type ModalRenderer = (close: () => void) => ReactNode;
 

@@ -1,3 +1,6 @@
+import { Button } from 'platework/src/components/Button';
+import { ProgressIndicator } from 'platework/src/components/ProgressIndicator';
+import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -5,8 +8,6 @@ import { View } from 'react-native';
 import { LOGGY_FAILURE_POSE } from '@/components/LoggyPose';
 import { ShareImportPanel } from '@/components/optical/ShareImportPanel';
 import { ShareOutcomeView } from '@/components/optical/ShareOutcomeView';
-import { Button } from '@/components/theme/Button';
-import { ProgressIndicator } from '@/components/theme/ProgressIndicator';
 import { localizeFoundationFood } from '@/data/foundationFoodCatalogue';
 import {
   importShareEnvelope,
@@ -14,7 +15,6 @@ import {
   type ShareImportResult,
 } from '@/database/share/importShareEnvelope';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
-import { useKeyedState } from '@/hooks/useKeyedState';
 import type { IncomingOpenLink } from '@/hooks/useOpenLinkHandler';
 import { useShareEdit } from '@/hooks/useShareEdit';
 import { handleError } from '@/utils/handleError';

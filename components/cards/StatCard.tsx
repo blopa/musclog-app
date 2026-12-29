@@ -1,16 +1,20 @@
 import { Plus, TrendingUp } from 'lucide-react-native';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { SkeletonLoader } from 'platework/src/components/SkeletonLoader';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { useMeasuredWidth } from 'platework/src/hooks/useMeasuredWidth';
+import { Sticker } from 'platework/src/skin/Sticker';
+import {
+  fitLineFontSize,
+  insetWidth,
+  layoutIconRow,
+  WORD_GLYPH_RATIO,
+} from 'platework/src/utils/fitText';
 import { ComponentType } from 'react';
 import { Text, View } from 'react-native';
 
-import { Sticker } from '@/components/skin/Sticker';
-import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
-import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { useTheme } from '@/hooks/useTheme';
-import { fitLineFontSize, insetWidth, layoutIconRow, WORD_GLYPH_RATIO } from '@/utils/fitText';
 import { isPlated, type ToneName } from '@/utils/skin';
-
-import { GenericCard } from './GenericCard';
 
 const VALUE_MAX_SIZE = 20;
 const VALUE_MIN_SIZE = 14;

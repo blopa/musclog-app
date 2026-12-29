@@ -13,12 +13,12 @@ import {
   Thermometer,
   Zap,
 } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { ChoiceRow } from 'platework/src/components/ChoiceRow';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { Button } from '@/components/theme/Button';
-import { ChoiceRow } from '@/components/theme/ChoiceRow';
 import {
   BarrierAdvice,
   BarrierTitle,

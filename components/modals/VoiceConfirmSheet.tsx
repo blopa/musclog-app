@@ -1,3 +1,4 @@
+import { Button } from 'platework/src/components/Button';
 import { type ReactNode, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -5,7 +6,6 @@ import { View } from 'react-native';
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { CONFIRM_TITLE_KEYS } from '@/components/modals/voiceConfirmTitles';
 import { VoiceDayField } from '@/components/modals/VoiceDayField';
-import { Button } from '@/components/theme/Button';
 import { localDayStartMs } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
 import { showSnackbar } from '@/utils/snackbarService';
