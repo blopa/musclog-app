@@ -4,13 +4,17 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { Button } from '@/components/theme/Button';
+import { getButtonMetrics } from '@/components/theme/buttonMetrics';
 import { SectionLabel } from '@/components/theme/SectionLabel';
 import type {
   ExternalHandoffCopy,
   useExternalAssistantImport,
 } from '@/hooks/useExternalAssistantImport';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useOptionColumns } from '@/hooks/useOptionColumns';
 import { useTheme } from '@/hooks/useTheme';
+
+const DISPLAY_GLYPH_RATIO = 0.66;
 
 type ExternalAssistantHandoffProps = {
   copy: ExternalHandoffCopy;
@@ -29,6 +33,15 @@ export function ExternalAssistantHandoff({
   const { t } = useTranslation();
   const { formatInteger } = useFormatAppNumber();
   const { fontSize } = theme.typography;
+  const button = getButtonMetrics(theme).sm;
+  const buttonRowGap = theme.spacing.gap.md;
+  const { columns, onGridLayout } = useOptionColumns([t(copy.copy), t(copy.share)], {
+    fontSize: button.fontSize,
+    chrome: 2 * (button.paddingHorizontal + button.iconSize + button.gap) + button.gap,
+    gap: buttonRowGap,
+    glyphWidthRatio: DISPLAY_GLYPH_RATIO,
+  });
+  const buttonWidth = columns === 2 ? 'flex-1' : 'full';
 
   return (
     <View className="gap-6 px-4 pb-12 pt-4">
@@ -63,13 +76,17 @@ export function ExternalAssistantHandoff({
           width="full"
           onPress={() => handoff.open('claude')}
         />
-        <View className="flex-row flex-wrap gap-3">
+        <View
+          onLayout={onGridLayout}
+          className={columns === 2 ? 'flex-row' : 'flex-col'}
+          style={{ gap: buttonRowGap }}
+        >
           <Button
             label={t(copy.copy)}
             icon={Copy}
             variant="outline"
             size="sm"
-            width="flex-1"
+            width={buttonWidth}
             onPress={handoff.copyOnly}
           />
           <Button
@@ -77,7 +94,7 @@ export function ExternalAssistantHandoff({
             icon={Share2}
             variant="outline"
             size="sm"
-            width="flex-1"
+            width={buttonWidth}
             onPress={handoff.share}
           />
         </View>
