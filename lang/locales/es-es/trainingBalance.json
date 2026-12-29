@@ -34,6 +34,7 @@
     "spreadDetail": "Lo uniformes que son tus series entre los grupos musculares que cuentas",
     "setsDetail": "Cada grupo muscular con unas {{target}} series por semana, en las semanas en que lo entrenas",
     "liftsDetail": "Ejercicios repetidos en su nivel reciente o cerca de él: {{holding}} de {{compared}}",
+    "liftsDetailCut": "Ejercicios repetidos en su nivel reciente o cerca de él: {{holding}} de {{compared}}. En estas semanas tu objetivo era perder peso, así que una pequeña bajada cuesta menos.",
     "liftsUnknown": "Esto cuenta cuando repitas algunos ejercicios en las próximas semanas.",
     "activityDetail": "Unos {{minutes}} minutos activos a la semana. Un minuto de carrera cuenta doble.",
     "covered": "Bien cubiertos: {{muscles}}",
@@ -76,6 +77,7 @@
       "musclesHint_other": "Desactiva los que dejes fuera a propósito. Se mantienen activos al menos {{count}}.",
       "howItWorksTitle": "Cómo se calcula",
       "howItWorks": "Hasta {{spreadPoints}} puntos vienen de lo uniformes que son tus series entre los grupos musculares, {{setsPoints}} de que cada grupo reciba unas {{setTarget}} series a la semana, y {{liftsPoints}} de los ejercicios repetidos que mantienen su fuerza. Hasta que los ejercicios puedan compararse, las otras dos partes se escalan a 100. Las carreras y caminatas pueden sumar hasta {{bonusPoints}} puntos extra.",
+      "howItWorksProfile": "La referencia de series sigue la experiencia de levantamiento de tu perfil: unas {{beginner}} por semana para principiantes, {{intermediate}} para nivel intermedio y {{advanced}} para nivel avanzado. Con un objetivo de pérdida de peso, un ejercicio puede bajar un {{cutDip}} % en lugar de un {{dip}} % antes de costar puntos.",
       "howItWorksWeeks": "Solo cuentan las semanas en las que entrenaste, así que una semana libre no baja tu puntuación de entrenamiento de fuerza. Las semanas más ligeras y las semanas de retorno quedan fuera.",
       "howItWorksOwnMarks": "Estas marcas son decisiones propias de Musclog, no un estándar médico o científico. Se calcula en tu dispositivo, sin IA.",
       "hideHint": "Puedes ocultar el equilibrio de entrenamiento en cualquier momento en Ajustes → Preferencias de seguimiento."

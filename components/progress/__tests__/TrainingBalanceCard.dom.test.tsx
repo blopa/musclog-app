@@ -215,7 +215,8 @@ function makeScored(overrides: Partial<TrainingBalanceScored> = {}): TrainingBal
     band: 'solid',
     spreadPoints: 30,
     setsPoints: 25,
-    lifts: { known: true, compared: 4, holding: 3, points: 12 },
+    weeklySetsTarget: 6,
+    lifts: { known: true, compared: 4, holding: 3, points: 12, easedForCut: false },
     bonusPoints: 5,
     sessions: 9,
     trainedWeeks: 6,
@@ -345,7 +346,25 @@ describe('TrainingBalanceCard', () => {
         screen.getByText(
           `trainingBalance.suggestions.missing:${JSON.stringify({
             muscle: 'muscleLoad.muscles.chest',
-            target: String(trainingRules.trainingBalance.sets.fullWeeklySets),
+            target: '6',
+          })}`
+        )
+      ).toBeTruthy();
+    });
+
+    it("names the person's own weekly set mark in a sets suggestion", () => {
+      const { advanced } = trainingRules.trainingBalance.sets.fullWeeklySets;
+      setSummary(
+        makeScored({ weeklySetsTarget: advanced, suggestion: { kind: 'sets', group: 'chest' } })
+      );
+
+      render(<TrainingBalanceCard />);
+
+      expect(
+        screen.getByText(
+          `trainingBalance.suggestions.sets:${JSON.stringify({
+            muscle: 'muscleLoad.muscles.chest',
+            target: String(advanced),
           })}`
         )
       ).toBeTruthy();
@@ -402,6 +421,7 @@ describe('TrainingBalanceCard', () => {
       status: 'building',
       sessions: 2,
       trainedWeeks: 1,
+      weeklySetsTarget: 4,
       groups: makeGroups().map((entry) => ({
         ...entry,
         totalSets: entry.group === 'chest' || entry.group === 'biceps' ? 4 : 0,
@@ -551,6 +571,61 @@ describe('TrainingBalanceCard', () => {
   });
 
   describe('details modal', () => {
+    function openDetails(summary: TrainingBalanceSummary) {
+      setSummary(summary);
+      render(<TrainingBalanceCard />);
+      fireEvent.click(screen.getByTestId('training-balance-details-button'));
+
+      return within(screen.getByTestId('training-balance-detail-modal'));
+    }
+
+    it.each([
+      [true, 'trainingBalance.liftsDetailCut', 'trainingBalance.liftsDetail'],
+      [false, 'trainingBalance.liftsDetail', 'trainingBalance.liftsDetailCut'],
+    ])('describes the lifts with easedForCut %s', (easedForCut, shown, absent) => {
+      const modal = openDetails(
+        makeScored({
+          lifts: { known: true, compared: 4, holding: 3, points: 12, easedForCut },
+        })
+      );
+
+      expect(
+        modal.getByText(`${shown}:${JSON.stringify({ holding: '3', compared: '4' })}`)
+      ).toBeTruthy();
+      expect(modal.queryByText((text) => text.startsWith(`${absent}:`))).toBeNull();
+    });
+
+    it("explains the person's own set mark and the marks for every experience level", () => {
+      const rules = trainingRules.trainingBalance;
+      const { beginner, intermediate, advanced } = rules.sets.fullWeeklySets;
+      const modal = openDetails(makeScored({ weeklySetsTarget: advanced }));
+
+      expect(
+        modal.getByText(
+          `trainingBalance.detail.howItWorks:${JSON.stringify({
+            spreadPoints: String(rules.spread.points),
+            setsPoints: String(rules.sets.points),
+            setTarget: String(advanced),
+            liftsPoints: String(rules.lifts.points),
+            bonusPoints: String(rules.activity.bonusPoints),
+          })}`
+        )
+      ).toBeTruthy();
+      expect(
+        modal.getByText(
+          `trainingBalance.detail.howItWorksProfile:${JSON.stringify({
+            beginner: String(beginner),
+            intermediate: String(intermediate),
+            advanced: String(advanced),
+            dip: String(Math.round((1 - rules.lifts.fullRatio) * 100)),
+            cutDip: String(
+              Math.round((1 - rules.lifts.fullRatio + rules.lifts.cutAllowance) * 100)
+            ),
+          })}`
+        )
+      ).toBeTruthy();
+    });
+
     it('opens the modal with a chip per muscle group and excluded groups unchecked', () => {
       setSummary(makeScored(), ['back', 'calves']);
 

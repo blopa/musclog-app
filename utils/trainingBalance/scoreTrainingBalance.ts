@@ -9,6 +9,7 @@ import { compareLifts } from '@/utils/trainingBalance/liftProgress';
 import { TRAINING_BALANCE_GROUP_SLUGS } from '@/utils/trainingBalance/muscleGroups';
 import { splitTrainedWeeks } from '@/utils/trainingBalance/trainedWeeks';
 import {
+  type TimeWindow,
   TRAINING_BALANCE_GROUPS,
   type TrainingBalanceBand,
   type TrainingBalanceGroup,
@@ -38,9 +39,10 @@ function setsByGroup(week: readonly TrainingBalanceSet[]): Map<TrainingBalanceGr
 
 function groupResults(
   weeks: readonly (readonly TrainingBalanceSet[])[],
-  excluded: readonly TrainingBalanceGroup[]
+  excluded: readonly TrainingBalanceGroup[],
+  weeklySetsTarget: number
 ): TrainingBalanceGroupResult[] {
-  const { spread, sets } = trainingRules.trainingBalance;
+  const { spread } = trainingRules.trainingBalance;
   const perWeek = weeks.map(setsByGroup);
   const totals = TRAINING_BALANCE_GROUPS.filter((group) => !excluded.includes(group)).map(
     (group) => {
@@ -56,7 +58,7 @@ function groupResults(
   return totals.map((entry) => ({
     ...entry,
     spreadCredit: fullSets > 0 ? Math.min(1, entry.totalSets / fullSets) : 0,
-    setsCredit: Math.min(1, entry.weeklySets / sets.fullWeeklySets),
+    setsCredit: Math.min(1, entry.weeklySets / weeklySetsTarget),
   }));
 }
 
@@ -124,12 +126,16 @@ function suggestionFor(
   return biggest?.suggestion ?? null;
 }
 
+function isInside(windows: readonly TimeWindow[], at: number): boolean {
+  return windows.some((window) => at >= window.from && at < window.until);
+}
+
 function sessionCount(sets: readonly { sessionId: string }[]): number {
   return new Set(sets.map((set) => set.sessionId)).size;
 }
 
 export function scoreTrainingBalance(input: TrainingBalanceInput): TrainingBalanceSummary {
-  const { now, excludedWindows, excludedGroups } = input;
+  const { now, excludedWindows, excludedGroups, experience, cutWindows } = input;
   const { spread, sets: setRules, minSessions, minTrainedWeeks } = trainingRules.trainingBalance;
 
   if (input.easingBackIn) {
@@ -146,12 +152,7 @@ export function scoreTrainingBalance(input: TrainingBalanceInput): TrainingBalan
     return { status: 'hidden' };
   }
 
-  const counted = training.filter(
-    (set) =>
-      !excludedWindows.some(
-        (window) => set.startedAt >= window.from && set.startedAt < window.until
-      )
-  );
+  const counted = training.filter((set) => !isInside(excludedWindows, set.startedAt));
   const { current, baseline } = splitTrainedWeeks(counted, now);
   const currentSets = current.flat();
   const sessions = sessionCount(currentSets);
@@ -166,13 +167,18 @@ export function scoreTrainingBalance(input: TrainingBalanceInput): TrainingBalan
     return activity ? { status: 'activity', activity } : { status: 'hidden' };
   }
 
-  const groups = groupResults(current, excludedGroups);
+  const weeklySetsTarget = setRules.fullWeeklySets[experience];
+  const groups = groupResults(current, excludedGroups, weeklySetsTarget);
 
   if (!scored) {
-    return { status: 'building', sessions, trainedWeeks, groups, activity };
+    return { status: 'building', sessions, trainedWeeks, weeklySetsTarget, groups, activity };
   }
 
-  const lifts = compareLifts(currentSets, baseline.flat());
+  const lifts = compareLifts(
+    currentSets,
+    baseline.flat(),
+    currentSets.some((set) => isInside(cutWindows, set.startedAt))
+  );
   const spreadPoints = mean(groups.map((group) => group.spreadCredit)) * spread.points;
   const setsPoints = mean(groups.map((group) => group.setsCredit)) * setRules.points;
   const earned = spreadPoints + setsPoints + (lifts.known ? lifts.points : 0);
@@ -190,6 +196,7 @@ export function scoreTrainingBalance(input: TrainingBalanceInput): TrainingBalan
     band: bandFor(score),
     spreadPoints,
     setsPoints,
+    weeklySetsTarget,
     lifts,
     bonusPoints,
     sessions,

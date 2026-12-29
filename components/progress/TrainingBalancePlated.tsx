@@ -68,7 +68,7 @@ function DetailsRow({
 
 function SuggestionRow({ summary }: { summary: TrainingBalanceScored }) {
   const { t } = useTranslation();
-  const suggestion = useSuggestionText(summary.suggestion);
+  const suggestion = useSuggestionText(summary);
 
   return (
     <PlatedBalanceAdviceRow title={t('trainingBalance.suggestionTitle')} text={suggestion ?? ''} />

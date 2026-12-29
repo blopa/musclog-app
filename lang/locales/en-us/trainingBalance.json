@@ -34,6 +34,7 @@
     "spreadDetail": "How evenly your sets are spread across the muscle groups you count",
     "setsDetail": "Each muscle group at about {{target}} sets a week, in the weeks you train it",
     "liftsDetail": "Repeated lifts at or near their recent level: {{holding}} of {{compared}}",
+    "liftsDetailCut": "Repeated lifts at or near their recent level: {{holding}} of {{compared}}. You had a weight loss goal in these weeks, so a small dip costs less.",
     "liftsUnknown": "This counts once you repeat a few lifts over the next weeks.",
     "activityDetail": "About {{minutes}} active minutes a week. A running minute counts as two.",
     "covered": "Well covered: {{muscles}}",
@@ -76,6 +77,7 @@
       "musclesHint_other": "Turn off any you leave out on purpose. At least {{count}} stay on.",
       "howItWorksTitle": "How it's worked out",
       "howItWorks": "Up to {{spreadPoints}} points come from how evenly your sets are spread across muscle groups, {{setsPoints}} from each group getting about {{setTarget}} sets a week, and {{liftsPoints}} from the lifts you repeat holding up. Until lifts can be compared, the other two parts are scaled to 100. Runs and walks can add up to {{bonusPoints}} points on top.",
+      "howItWorksProfile": "The sets mark follows the lifting experience in your profile: about {{beginner}} a week for beginners, {{intermediate}} for intermediate and {{advanced}} for advanced lifters. With a weight loss goal, a lift can dip {{cutDip}}% instead of {{dip}}% before it costs points.",
       "howItWorksWeeks": "Only weeks you trained count, so a week off does not lower your lifting score. Lighter weeks and comeback weeks are left out.",
       "howItWorksOwnMarks": "These marks are Musclog's own choices, not a medical or scientific standard. It is worked out on your device with no AI.",
       "hideHint": "You can hide Training Balance anytime in Settings → Tracking preferences."

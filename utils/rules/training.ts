@@ -163,12 +163,21 @@ const trainingRulesSchema = z.strictObject({
       }),
       sets: z.strictObject({
         points: z.number().int().min(0).max(100),
-        fullWeeklySets: z.number().gt(0).max(20),
+        fullWeeklySets: z
+          .strictObject({
+            beginner: z.number().gt(0).max(20),
+            intermediate: z.number().gt(0).max(20),
+            advanced: z.number().gt(0).max(20),
+          })
+          .refine((marks) => ascending([marks.beginner, marks.intermediate, marks.advanced]), {
+            message: 'training balance weekly sets must increase with experience',
+          }),
       }),
       lifts: z.strictObject({
         points: z.number().int().min(0).max(100),
         fullRatio: z.number().gt(0).max(1),
         zeroRatio: z.number().gt(0).lt(1),
+        cutAllowance: z.number().min(0).max(0.2),
         minComparable: z.number().int().min(1).max(10),
         maxReps: z.number().int().min(1).max(30),
       }),
@@ -192,6 +201,9 @@ const trainingRulesSchema = z.strictObject({
     })
     .refine((v) => v.lifts.zeroRatio < v.lifts.fullRatio, {
       message: 'the zero lift ratio must be below the full one',
+    })
+    .refine((v) => v.lifts.cutAllowance < v.lifts.zeroRatio, {
+      message: 'the cut allowance must stay below the zero lift ratio',
     })
     .refine((v) => v.minTrainedWeeks <= v.windowWeeks && v.windowWeeks <= v.maxLookbackWeeks, {
       message: 'training balance weeks must satisfy minTrained <= window <= lookback',

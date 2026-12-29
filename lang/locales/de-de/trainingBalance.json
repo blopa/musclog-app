@@ -34,6 +34,7 @@
     "spreadDetail": "Wie gleichmäßig deine Sätze auf die Muskelgruppen verteilt sind, die gezählt werden",
     "setsDetail": "Jede Muskelgruppe bei etwa {{target}} Sätzen pro Woche, in den Wochen, in denen du sie trainierst",
     "liftsDetail": "Wiederholte Übungen auf oder nahe ihrem letzten Niveau: {{holding}} von {{compared}}",
+    "liftsDetailCut": "Wiederholte Übungen auf oder nahe ihrem letzten Niveau: {{holding}} von {{compared}}. In diesen Wochen wolltest du abnehmen, daher kostet ein kleiner Rückgang weniger.",
     "liftsUnknown": "Das wird gezählt, sobald du in den nächsten Wochen einige Übungen wiederholst.",
     "activityDetail": "Etwa {{minutes}} aktive Minuten pro Woche. Eine Laufminute zählt doppelt.",
     "covered": "Gut abgedeckt: {{muscles}}",
@@ -76,6 +77,7 @@
       "musclesHint_other": "Schalte aus, was du absichtlich weglässt. Mindestens {{count}} bleiben aktiv.",
       "howItWorksTitle": "So wird es berechnet",
       "howItWorks": "Bis zu {{spreadPoints}} Punkte kommen aus der Verteilung deiner Sätze auf die Muskelgruppen, {{setsPoints}} daraus, dass jede Gruppe etwa {{setTarget}} Sätze pro Woche bekommt, und {{liftsPoints}} aus den Übungen, deren Kraft gehalten wird. Bis Übungen verglichen werden können, werden die anderen beiden Teile auf 100 skaliert. Laufen und Gehen können obendrauf bis zu {{bonusPoints}} Punkte bringen.",
+      "howItWorksProfile": "Der Richtwert für Sätze folgt der Trainingserfahrung in deinem Profil: etwa {{beginner}} pro Woche für Anfänger, {{intermediate}} für Fortgeschrittene und {{advanced}} für Profis. Beim Ziel Gewichtsabnahme darf eine Übung um {{cutDip}} % statt {{dip}} % nachlassen, bevor es Punkte kostet.",
       "howItWorksWeeks": "Nur Wochen mit Training zählen, daher senkt eine Pause deine Bewertung fürs Krafttraining nicht. Leichtere Wochen und Comeback-Wochen bleiben außen vor.",
       "howItWorksOwnMarks": "Diese Maßstäbe sind Musclogs eigene Festlegungen, kein medizinischer oder wissenschaftlicher Standard. Die Berechnung läuft auf deinem Gerät ohne KI.",
       "hideHint": "Du kannst die Trainingsbalance jederzeit unter Einstellungen → Tracking-Einstellungen ausblenden."

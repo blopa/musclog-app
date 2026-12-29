@@ -34,6 +34,7 @@
     "spreadDetail": "Jak równomiernie serie rozkładają się na liczone grupy mięśni",
     "setsDetail": "Każda grupa mięśni z około {{target}} seriami tygodniowo, w tygodniach, w których ją trenujesz",
     "liftsDetail": "Powtarzane ćwiczenia na poziomie zbliżonym do ostatniego: {{holding}} z {{compared}}",
+    "liftsDetailCut": "Powtarzane ćwiczenia na poziomie zbliżonym do ostatniego: {{holding}} z {{compared}}. W tych tygodniach Twoim celem była redukcja masy, więc mały spadek kosztuje mniej.",
     "liftsUnknown": "To zacznie się liczyć, gdy w kolejnych tygodniach powtórzysz kilka ćwiczeń.",
     "activityDetail": "Około {{minutes}} aktywnych minut w tygodniu. Minuta biegu liczy się podwójnie.",
     "covered": "Dobrze pokryte: {{muscles}}",
@@ -76,6 +77,7 @@
       "musclesHint_other": "Wyłącz te, które celowo pomijasz. Co najmniej {{count}} pozostaje włączonych.",
       "howItWorksTitle": "Jak to jest liczone",
       "howItWorks": "Do {{spreadPoints}} punktów daje równomierność rozkładu serii między grupy mięśni, {{setsPoints}} to, że każda grupa dostaje około {{setTarget}} serii w tygodniu, a {{liftsPoints}} powtarzane ćwiczenia, które utrzymują siłę. Dopóki ćwiczenia nie mogą być porównane, pozostałe dwie części są przeskalowane do 100. Biegi i spacery mogą dodać ponad to do {{bonusPoints}} punktów.",
+      "howItWorksProfile": "Próg serii zależy od doświadczenia treningowego w Twoim profilu: około {{beginner}} tygodniowo na poziomie początkującym, {{intermediate}} na średniozaawansowanym i {{advanced}} na zaawansowanym. Przy celu redukcji masy ćwiczenie może spaść o {{cutDip}}% zamiast {{dip}}%, zanim odejmie to punkty.",
       "howItWorksWeeks": "Liczą się tylko tygodnie, w których trenowałeś, więc tydzień przerwy nie obniża wyniku za trening siłowy. Lżejsze tygodnie i tygodnie powrotu są pomijane.",
       "howItWorksOwnMarks": "Te progi to wybory Musclog, a nie norma medyczna ani naukowa. Obliczenia odbywają się na urządzeniu, bez AI.",
       "hideHint": "Równowagę treningową możesz ukryć w dowolnym momencie w: Ustawienia → Preferencje śledzenia."

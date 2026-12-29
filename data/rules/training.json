@@ -137,12 +137,13 @@
     },
     "sets": {
       "points": 25,
-      "fullWeeklySets": 4
+      "fullWeeklySets": { "beginner": 4, "intermediate": 6, "advanced": 8 }
     },
     "lifts": {
       "points": 25,
       "fullRatio": 0.95,
       "zeroRatio": 0.8,
+      "cutAllowance": 0.05,
       "minComparable": 2,
       "maxReps": 15
     },

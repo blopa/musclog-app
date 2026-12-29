@@ -43,17 +43,19 @@ function liftRatio(
   return now !== null && before !== null ? now / before : null;
 }
 
-function creditFor(ratio: number): number {
+function creditFor(ratio: number, allowance: number): number {
   const { fullRatio, zeroRatio } = trainingRules.trainingBalance.lifts;
 
-  return Math.min(1, Math.max(0, (ratio - zeroRatio) / (fullRatio - zeroRatio)));
+  return Math.min(1, Math.max(0, (ratio + allowance - zeroRatio) / (fullRatio - zeroRatio)));
 }
 
 export function compareLifts(
   current: readonly TrainingBalanceSet[],
-  baseline: readonly TrainingBalanceSet[]
+  baseline: readonly TrainingBalanceSet[],
+  easedForCut: boolean
 ): TrainingBalanceLifts {
-  const { points, minComparable } = trainingRules.trainingBalance.lifts;
+  const { points, minComparable, cutAllowance } = trainingRules.trainingBalance.lifts;
+  const allowance = easedForCut ? cutAllowance : 0;
   const earlier = byExercise(baseline);
   const credits: number[] = [];
 
@@ -65,7 +67,7 @@ export function compareLifts(
 
     const ratio = liftRatio(sets, previous);
     if (ratio !== null) {
-      credits.push(creditFor(ratio));
+      credits.push(creditFor(ratio, allowance));
     }
   }
 
@@ -80,5 +82,6 @@ export function compareLifts(
     compared: credits.length,
     holding: credits.filter((credit) => credit >= 1).length,
     points: (total / credits.length) * points,
+    easedForCut,
   };
 }

@@ -14,7 +14,13 @@ import { comebackEffect } from '@/utils/trainingBalance/comebackWindow';
 import { scoreTrainingBalance } from '@/utils/trainingBalance/scoreTrainingBalance';
 import type { TrainingBalanceGroup, TrainingBalanceSummary } from '@/utils/trainingBalance/types';
 
-const TRAINING_BALANCE_TABLES = ['workout_logs', 'workout_log_sets', 'weekly_reviews'] as const;
+const TRAINING_BALANCE_TABLES = [
+  'workout_logs',
+  'workout_log_sets',
+  'weekly_reviews',
+  'nutrition_goals',
+  'users',
+] as const;
 
 const RELOAD_DEBOUNCE_MS = 300;
 
@@ -63,6 +69,8 @@ export function useTrainingBalance({
       excludedWindows: window ? [...data.lighterWindows, window] : data.lighterWindows,
       easingBackIn,
       excludedGroups,
+      experience: data.experience,
+      cutWindows: data.cutWindows,
       now: data.now,
     });
   }, [enabled, isLoading, data, comeback, excludedGroups]);

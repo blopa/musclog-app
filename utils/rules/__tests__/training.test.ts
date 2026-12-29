@@ -357,8 +357,15 @@ describe('trainingBalance rules', () => {
       minTrainedWeeks: 2,
       minIncludedGroups: 3,
       spread: { points: 50, fullShareOfAverage: 0.5 },
-      sets: { points: 25, fullWeeklySets: 4 },
-      lifts: { points: 25, fullRatio: 0.95, zeroRatio: 0.8, minComparable: 2, maxReps: 15 },
+      sets: { points: 25, fullWeeklySets: { beginner: 4, intermediate: 6, advanced: 8 } },
+      lifts: {
+        points: 25,
+        fullRatio: 0.95,
+        zeroRatio: 0.8,
+        cutAllowance: 0.05,
+        minComparable: 2,
+        maxReps: 15,
+      },
       activity: { bonusPoints: 10, weeklyMinutes: 150, runMinuteWeight: 2 },
       bands: { strong: 80, solid: 60, moderate: 40 },
     });
@@ -367,6 +374,19 @@ describe('trainingBalance rules', () => {
   it('refuses parts that do not add up to 100', () => {
     const raw = clone();
     raw.trainingBalance.spread.points = 60;
+    expect(() => parseTrainingRules(raw)).toThrow();
+  });
+
+  it('refuses weekly sets that do not rise with experience', () => {
+    const raw = clone();
+    raw.trainingBalance.sets.fullWeeklySets.advanced = 5;
+    expect(() => parseTrainingRules(raw)).toThrow();
+  });
+
+  it('refuses a cut allowance as large as the zero lift ratio', () => {
+    const raw = clone();
+    raw.trainingBalance.lifts.zeroRatio = 0.1;
+    raw.trainingBalance.lifts.cutAllowance = 0.1;
     expect(() => parseTrainingRules(raw)).toThrow();
   });
 

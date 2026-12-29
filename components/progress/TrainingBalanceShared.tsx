@@ -15,7 +15,6 @@ import type {
   TrainingBalanceGroup,
   TrainingBalanceGroupResult,
   TrainingBalanceScored,
-  TrainingBalanceSuggestion,
 } from '@/utils/trainingBalance/types';
 
 const percentOf = (value: number, max: number) => (max > 0 ? (value / max) * 100 : 0);
@@ -41,9 +40,10 @@ export function useCoveredText(groups: readonly TrainingBalanceGroupResult[]): s
     : t('trainingBalance.covered', { muscles: listGroups(covered) });
 }
 
-export function useSuggestionText(suggestion: TrainingBalanceSuggestion | null): string | null {
+export function useSuggestionText(summary: TrainingBalanceScored): string | null {
   const { t } = useTranslation();
   const { formatInteger } = useFormatAppNumber();
+  const { suggestion } = summary;
 
   if (!suggestion) {
     return null;
@@ -55,7 +55,7 @@ export function useSuggestionText(suggestion: TrainingBalanceSuggestion | null):
 
   const options = {
     muscle: t(TRAINING_BALANCE_GROUP_KEYS[suggestion.group]),
-    target: formatInteger(trainingRules.trainingBalance.sets.fullWeeklySets),
+    target: formatInteger(summary.weeklySetsTarget),
   };
 
   switch (suggestion.kind) {
@@ -84,12 +84,20 @@ export function TrainingPartRows({
       earned: formatInteger(Math.round(earned)),
       max: formatInteger(max),
     });
-  const liftsLine = lifts.known
-    ? t('trainingBalance.liftsDetail', {
-        holding: formatInteger(lifts.holding),
-        compared: formatInteger(lifts.compared),
-      })
-    : t('trainingBalance.liftsUnknown');
+  const liftsText = () => {
+    if (!lifts.known) {
+      return t('trainingBalance.liftsUnknown');
+    }
+
+    const options = {
+      holding: formatInteger(lifts.holding),
+      compared: formatInteger(lifts.compared),
+    };
+
+    return lifts.easedForCut
+      ? t('trainingBalance.liftsDetailCut', options)
+      : t('trainingBalance.liftsDetail', options);
+  };
 
   return (
     <>
@@ -109,7 +117,7 @@ export function TrainingPartRows({
           compact
             ? null
             : t('trainingBalance.setsDetail', {
-                target: formatInteger(rules.sets.fullWeeklySets),
+                target: formatInteger(summary.weeklySetsTarget),
               })
         }
       />
@@ -123,7 +131,7 @@ export function TrainingPartRows({
             : t('trainingBalance.notKnownYet')
         }
         fillPercent={lifts.known ? percentOf(lifts.points, rules.lifts.points) : 0}
-        coverageLine={compact ? null : liftsLine}
+        coverageLine={compact ? null : liftsText()}
       />
       {activity ? (
         <BalanceRow

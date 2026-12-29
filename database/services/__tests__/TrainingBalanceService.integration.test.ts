@@ -1,4 +1,6 @@
 import type Exercise from '@/database/models/Exercise';
+import type NutritionGoal from '@/database/models/NutritionGoal';
+import type User from '@/database/models/User';
 import type WorkoutLog from '@/database/models/WorkoutLog';
 import type WorkoutLogExercise from '@/database/models/WorkoutLogExercise';
 import type WorkoutLogSet from '@/database/models/WorkoutLogSet';
@@ -94,6 +96,31 @@ async function addStrengthSession(startedAt: number, exerciseId: string): Promis
   });
 }
 
+async function addUser(liftingExperience: string): Promise<void> {
+  await database.write(async () => {
+    await database.get<User>('users').create((record) => {
+      Object.assign(record._raw, {
+        lifting_experience: liftingExperience,
+        sync_id: 'user-1',
+        deleted_at: null,
+      });
+    });
+  });
+}
+
+async function addCutGoal(createdAt: number, deletedAt: number | null = null): Promise<void> {
+  await database.write(async () => {
+    await database.get<NutritionGoal>('nutrition_goals').create((record) => {
+      Object.assign(record._raw, {
+        eating_phase: 'cut',
+        created_at: createdAt,
+        effective_until: null,
+        deleted_at: deletedAt,
+      });
+    });
+  });
+}
+
 beforeEach(async () => {
   await database.write(async () => {
     await database.unsafeResetDatabase();
@@ -156,5 +183,37 @@ describe('TrainingBalanceService.fetchData', () => {
     expect(spy).toHaveBeenCalledTimes(1);
     expect(data.lighterWindows).toEqual(windows);
     expect(data.now).toBe(NOW);
+  });
+
+  it('assumes a beginner who is not cutting when nothing is stored', async () => {
+    const data = await TrainingBalanceService.fetchData(NOW);
+
+    expect(data.experience).toBe('beginner');
+    expect(data.cutWindows).toEqual([]);
+  });
+
+  it('returns the lifting experience of the stored user', async () => {
+    await addUser('advanced');
+
+    const data = await TrainingBalanceService.fetchData(NOW);
+
+    expect(data.experience).toBe('advanced');
+  });
+
+  it('opens a cut window when a cut goal was created', async () => {
+    const createdAt = NOW - 10 * DAY;
+    await addCutGoal(createdAt);
+
+    const data = await TrainingBalanceService.fetchData(NOW);
+
+    expect(data.cutWindows).toEqual([{ from: createdAt, until: NOW + 1 }]);
+  });
+
+  it('gives no cut window for a deleted goal', async () => {
+    await addCutGoal(NOW - 10 * DAY, NOW - DAY);
+
+    const data = await TrainingBalanceService.fetchData(NOW);
+
+    expect(data.cutWindows).toEqual([]);
   });
 });

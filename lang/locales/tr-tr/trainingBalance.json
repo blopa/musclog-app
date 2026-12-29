@@ -34,6 +34,7 @@
     "spreadDetail": "Setlerinin saydığın kas gruplarına ne kadar dengeli dağıldığı",
     "setsDetail": "Her kas grubu, çalıştırdığın haftalarda haftada yaklaşık {{target}} set alıyor",
     "liftsDetail": "Tekrar ettiğin hareketler son seviyesinde ya da yakınında: {{holding}} / {{compared}}",
+    "liftsDetailCut": "Tekrar ettiğin hareketler son seviyesinde ya da yakınında: {{holding}} / {{compared}}. Bu haftalarda hedefin kilo kaybıydı, bu yüzden küçük bir düşüş daha az puan götürür.",
     "liftsUnknown": "Önümüzdeki haftalarda birkaç hareketi tekrar ettiğinde bu hesaba katılır.",
     "activityDetail": "Haftada yaklaşık {{minutes}} aktif dakika. Koşu dakikası ikiye sayılır.",
     "covered": "İyi karşılanan: {{muscles}}",
@@ -76,6 +77,7 @@
       "musclesHint_other": "Bilerek dışarıda bıraktıklarını kapat. En az {{count}} açık kalır.",
       "howItWorksTitle": "Nasıl hesaplanıyor",
       "howItWorks": "En fazla {{spreadPoints}} puan setlerinin kas grupları arasında ne kadar dengeli dağıldığından gelir, {{setsPoints}} puan her grubun haftada yaklaşık {{setTarget}} set almasından, {{liftsPoints}} puan ise koruduğun tekrarlı hareketlerden gelir. Hareketler karşılaştırılabilir hale gelene kadar diğer iki bölüm 100'e ölçeklenir. Koşu ve yürüyüş üstüne en fazla {{bonusPoints}} puan ekleyebilir.",
+      "howItWorksProfile": "Set ölçütü profilindeki ağırlık antrenmanı deneyimine göre belirlenir: haftada yaklaşık başlangıç seviyesi için {{beginner}}, orta seviye için {{intermediate}}, ileri seviye için {{advanced}} set. Kilo kaybı hedefin varsa bir hareket, puan kaybettirmeden önce %{{dip}} yerine %{{cutDip}} düşebilir.",
       "howItWorksWeeks": "Yalnızca antrenman yaptığın haftalar sayılır; bu yüzden ara vermek ağırlık antrenmanı puanını düşürmez. Hafif haftalar ve geri dönüş haftaları hesaba katılmaz.",
       "howItWorksOwnMarks": "Bu eşikler Musclog'un kendi seçimleri, tıbbi ya da bilimsel bir standart değil. Hesaplama cihazında, yapay zekâ olmadan yapılır.",
       "hideHint": "Antrenman dengesini istediğin zaman Ayarlar → Takip tercihleri bölümünden gizleyebilirsin."

@@ -31,7 +31,7 @@ function Scored({ summary, withParts }: { summary: TrainingBalanceScored; withPa
   const theme = useTheme();
   const { formatInteger } = useFormatAppNumber();
   const covered = useCoveredText(summary.groups);
-  const suggestion = useSuggestionText(summary.suggestion);
+  const suggestion = useSuggestionText(summary);
 
   return (
     <View className="gap-4">

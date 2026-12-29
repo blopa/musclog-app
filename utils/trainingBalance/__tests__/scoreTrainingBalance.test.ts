@@ -1,4 +1,5 @@
 import programs from '@/data/workoutTemplatesData.json';
+import type { LiftingExperience } from '@/database/models/User';
 import { trainingRules } from '@/utils/rules/training';
 import { parseExcludedGroups, serializeExcludedGroups } from '@/utils/trainingBalance/muscleGroups';
 import { scoreTrainingBalance } from '@/utils/trainingBalance/scoreTrainingBalance';
@@ -16,6 +17,8 @@ const base: Omit<TrainingBalanceInput, 'sets'> = {
   excludedWindows: [],
   easingBackIn: false,
   excludedGroups: [],
+  experience: 'beginner',
+  cutWindows: [],
   now: NOW,
 };
 
@@ -56,12 +59,12 @@ function walk(days: number, minutes: number): TrainingBalanceCardioEntry {
 describe('scoreTrainingBalance with the bundled programs', () => {
   it.each(
     programs
-      .map((program) => program.__title)
-      .filter((title) => !INCOMPLETE_PROGRAMS.includes(title))
-  )('gives %s a near-full score', (title) => {
-    expect(scored({ sets: weeks(programEntries(title), fourWeeks) }).score).toBeGreaterThanOrEqual(
-      90
-    );
+      .filter((program) => !INCOMPLETE_PROGRAMS.includes(program.__title))
+      .map((program) => [program.__title, program.difficulty as LiftingExperience] as const)
+  )('gives %s a near-full score at its own %s difficulty', (title, experience) => {
+    const result = scored({ sets: weeks(programEntries(title), fourWeeks), experience });
+
+    expect(result.score).toBeGreaterThanOrEqual(90);
   });
 
   it('never reaches the solid band on chest and arms alone', () => {
@@ -117,6 +120,48 @@ describe('scoreTrainingBalance with the bundled programs', () => {
 
   it('suggests nothing once the lifting score reaches 100', () => {
     expect(scored({ sets: weeks(split, eightWeeks) }).suggestion).toBeNull();
+  });
+});
+
+describe('experience', () => {
+  const levels: LiftingExperience[] = ['beginner', 'intermediate', 'advanced'];
+  const { fullWeeklySets } = trainingRules.trainingBalance.sets;
+  const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
+  const singleSets = fullBody.map((entry) => ({ ...entry, sets: 1 }));
+
+  it('asks more sets of a scored week as it rises, without moving the spread', () => {
+    const results = levels.map((experience) =>
+      scored({ sets: weeks(singleSets, fourWeeks), experience })
+    );
+
+    expect(results.map((result) => result.weeklySetsTarget)).toEqual(
+      levels.map((level) => fullWeeklySets[level])
+    );
+    expect(results[1].setsPoints).toBeLessThan(results[0].setsPoints);
+    expect(results[2].setsPoints).toBeLessThan(results[1].setsPoints);
+    expect(results[1].spreadPoints).toBe(results[0].spreadPoints);
+    expect(results[2].spreadPoints).toBe(results[0].spreadPoints);
+  });
+
+  it('asks more sets of a building week as it rises, without moving the spread', () => {
+    const results = levels.map((experience) => {
+      const result = score({ sets: week(singleSets, 0), experience });
+      if (result.status !== 'building') {
+        throw new Error(`expected building, got ${result.status}`);
+      }
+
+      return result;
+    });
+    const setsCredit = results.map((result) => mean(result.groups.map((g) => g.setsCredit)));
+    const spreadCredits = results.map((result) => result.groups.map((g) => g.spreadCredit));
+
+    expect(results.map((result) => result.weeklySetsTarget)).toEqual(
+      levels.map((level) => fullWeeklySets[level])
+    );
+    expect(setsCredit[1]).toBeLessThan(setsCredit[0]);
+    expect(setsCredit[2]).toBeLessThan(setsCredit[1]);
+    expect(spreadCredits[1]).toEqual(spreadCredits[0]);
+    expect(spreadCredits[2]).toEqual(spreadCredits[0]);
   });
 });
 
@@ -187,6 +232,59 @@ describe('lifts', () => {
     expect(lifts(80).points).toBeCloseTo(0);
   });
 
+  describe('during a cut', () => {
+    const loaded = (kg: number, back: readonly number[]) =>
+      lighter(kg, back).filter((set) => set.equipmentType !== 'bodyweight');
+    const overScoredWeeks = [{ from: daysAgo(27, 0), until: NOW + 1 }];
+
+    const compare = (kg: number, cutWindows: TrainingBalanceInput['cutWindows'] = []) => {
+      const sets = [...loaded(kg, fourWeeks), ...loaded(100, [4, 5, 6, 7])];
+      const result = scored({ sets, cutWindows });
+      if (!result.lifts.known) {
+        throw new Error('expected comparable lifts');
+      }
+
+      return { ...result.lifts, score: result.score };
+    };
+
+    it('keeps full credit for a drop to ninety percent', () => {
+      const eased = compare(90, overScoredWeeks);
+
+      expect(eased.easedForCut).toBe(true);
+      expect(eased.holding).toBe(eased.compared);
+      expect(eased.points).toBeCloseTo(trainingRules.trainingBalance.lifts.points);
+      expect(compare(90).holding).toBe(0);
+    });
+
+    it('still gives nothing for a drop to seventy-five percent', () => {
+      const eased = compare(75, overScoredWeeks);
+
+      expect(eased.points).toBeCloseTo(0);
+      expect(eased.holding).toBe(0);
+    });
+
+    it('does not change lifts that already had full credit', () => {
+      const eased = compare(96, overScoredWeeks);
+      const plain = compare(96);
+
+      expect(plain.easedForCut).toBe(false);
+      expect(eased.points).toBe(plain.points);
+      expect(eased.score).toBe(plain.score);
+    });
+
+    it('ignores a cut that only covers the baseline weeks', () => {
+      const before = [{ from: daysAgo(60, 0), until: daysAgo(27, 0) }];
+
+      expect(compare(90, before)).toEqual(compare(90));
+    });
+
+    it('still eases after a cut that ended inside the scored weeks', () => {
+      const ended = [{ from: daysAgo(60, 0), until: daysAgo(20, 0) }];
+
+      expect(compare(90, ended)).toEqual(compare(90, overScoredWeeks));
+    });
+  });
+
   it('compare unloaded bodyweight lifts by reps and skip loaded ones', () => {
     const entries = [
       { exerciseSlug: 'Pullups', day: 1, sets: 3, reps: 8 },
@@ -203,7 +301,13 @@ describe('lifts', () => {
     const current = fourWeeks.flatMap((back) => at(back, 5, 0));
 
     const result = scored({ sets: [...current, ...earlier] }).lifts;
-    expect(result).toEqual({ known: true, compared: 2, holding: 0, points: 0 });
+    expect(result).toEqual({
+      known: true,
+      compared: 2,
+      holding: 0,
+      points: 0,
+      easedForCut: false,
+    });
 
     const weighted = fourWeeks.flatMap((back) => at(back, 5, 10));
     expect(scored({ sets: [...weighted, ...earlier] }).lifts).toEqual({ known: false });

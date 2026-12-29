@@ -203,9 +203,20 @@ export function TrainingBalanceDetailModal({
                 {t('trainingBalance.detail.howItWorks', {
                   spreadPoints: formatInteger(rules.spread.points),
                   setsPoints: formatInteger(rules.sets.points),
-                  setTarget: formatInteger(rules.sets.fullWeeklySets),
+                  setTarget: formatInteger(summary.weeklySetsTarget),
                   liftsPoints: formatInteger(rules.lifts.points),
                   bonusPoints: formatInteger(rules.activity.bonusPoints),
+                })}
+              </Text>
+              <Text className="text-xs leading-relaxed text-text-secondary">
+                {t('trainingBalance.detail.howItWorksProfile', {
+                  beginner: formatInteger(rules.sets.fullWeeklySets.beginner),
+                  intermediate: formatInteger(rules.sets.fullWeeklySets.intermediate),
+                  advanced: formatInteger(rules.sets.fullWeeklySets.advanced),
+                  dip: formatInteger(Math.round((1 - rules.lifts.fullRatio) * 100)),
+                  cutDip: formatInteger(
+                    Math.round((1 - rules.lifts.fullRatio + rules.lifts.cutAllowance) * 100)
+                  ),
                 })}
               </Text>
               <Text className="text-xs leading-relaxed text-text-secondary">

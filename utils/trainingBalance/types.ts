@@ -1,3 +1,4 @@
+import type { LiftingExperience } from '@/database/models/User';
 import type { CardioActivity } from '@/utils/cardioEnergy';
 import type { MuscleLoadSet } from '@/utils/muscleLoad';
 
@@ -43,6 +44,8 @@ export type TrainingBalanceInput = {
   excludedWindows: readonly TimeWindow[];
   easingBackIn: boolean;
   excludedGroups: readonly TrainingBalanceGroup[];
+  experience: LiftingExperience;
+  cutWindows: readonly TimeWindow[];
   now: number;
 };
 
@@ -63,7 +66,8 @@ export type TrainingBalanceGroupResult = {
 };
 
 export type TrainingBalanceLifts =
-  { known: true; compared: number; holding: number; points: number } | { known: false };
+  | { known: true; compared: number; holding: number; points: number; easedForCut: boolean }
+  | { known: false };
 
 export type TrainingBalanceSuggestion =
   { kind: 'missing' | 'less' | 'sets'; group: TrainingBalanceGroup } | { kind: 'lifts' };
@@ -74,6 +78,7 @@ export type TrainingBalanceScored = {
   band: TrainingBalanceBand;
   spreadPoints: number;
   setsPoints: number;
+  weeklySetsTarget: number;
   lifts: TrainingBalanceLifts;
   bonusPoints: number;
   sessions: number;
@@ -91,6 +96,7 @@ export type TrainingBalanceSummary =
       status: 'building';
       sessions: number;
       trainedWeeks: number;
+      weeklySetsTarget: number;
       groups: TrainingBalanceGroupResult[];
       activity: TrainingBalanceActivity | null;
     }
