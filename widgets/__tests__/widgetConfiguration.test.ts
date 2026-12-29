@@ -14,6 +14,7 @@ it('configures both platforms, previews, identities, and existing compact Androi
   expect(config.groupIdentifier).toBe(`group.${app.ios.bundleIdentifier}`);
   expect(config.widgets.map((widget: { name: string }) => widget.name)).toEqual([
     'Nutrition',
+    'NutritionCompact',
     'SmartCamera',
     'LogFood',
     'ActivityHeatmap',
@@ -27,18 +28,18 @@ it('configures both platforms, previews, identities, and existing compact Androi
   expect(pluginNames.indexOf('./plugins/withWidgetUpdatePeriod')).toBeLessThan(
     pluginNames.indexOf('expo-widgets')
   );
-  expect(config.widgets[5].android).toMatchObject({ targetCellWidth: 2, targetCellHeight: 1 });
-  expect(config.widgets[5].ios.supportedFamilies).toEqual(['systemSmall', 'systemMedium']);
+  expect(config.widgets[6].android).toMatchObject({ targetCellWidth: 2, targetCellHeight: 1 });
+  expect(config.widgets[6].ios.supportedFamilies).toEqual(['systemSmall', 'systemMedium']);
   expect(config.widgets[0].android).toMatchObject({
     minWidth: 250,
     minHeight: 40,
     targetCellWidth: 4,
     targetCellHeight: 1,
   });
-  expect(config.widgets[1].android).toMatchObject({ targetCellWidth: 1, targetCellHeight: 1 });
   expect(config.widgets[2].android).toMatchObject({ targetCellWidth: 1, targetCellHeight: 1 });
-  expect(config.widgets[2].ios.supportedFamilies).toEqual(['systemSmall']);
-  expect(config.widgets[3].android).toMatchObject({
+  expect(config.widgets[3].android).toMatchObject({ targetCellWidth: 1, targetCellHeight: 1 });
+  expect(config.widgets[3].ios.supportedFamilies).toEqual(['systemSmall']);
+  expect(config.widgets[4].android).toMatchObject({
     minWidth: 110,
     minHeight: 40,
     targetCellWidth: 2,
@@ -52,11 +53,19 @@ it('configures both platforms, previews, identities, and existing compact Androi
   expect(activityInfo).toContain('android:minHeight="40dp"');
   expect(activityInfo).toContain('android:targetCellWidth="2"');
   expect(activityInfo).toContain('android:targetCellHeight="1"');
-  expect(config.widgets[4].android).toMatchObject({ targetCellWidth: 2, targetCellHeight: 1 });
+  expect(config.widgets[5].android).toMatchObject({ targetCellWidth: 2, targetCellHeight: 1 });
   expect(config.widgets[0].ios.supportedFamilies).toEqual(['systemSmall', 'systemMedium']);
+  expect(config.widgets[2].ios.supportedFamilies).toEqual(['systemSmall']);
+  expect(config.widgets[4].ios.supportedFamilies).toEqual(['systemSmall', 'systemMedium']);
+  expect(config.widgets[5].ios.supportedFamilies).toEqual(['systemSmall']);
+  expect(config.widgets[1]).toMatchObject({ name: 'NutritionCompact' });
+  expect(config.widgets[1].android).toMatchObject({
+    minWidth: 110,
+    minHeight: 40,
+    targetCellWidth: 2,
+    targetCellHeight: 1,
+  });
   expect(config.widgets[1].ios.supportedFamilies).toEqual(['systemSmall']);
-  expect(config.widgets[3].ios.supportedFamilies).toEqual(['systemSmall', 'systemMedium']);
-  expect(config.widgets[4].ios.supportedFamilies).toEqual(['systemSmall']);
   for (const widget of config.widgets) {
     expect(readFileSync(join(root, widget.ios.initialLayout), 'utf8')).toContain("'widget'");
     const android = readFileSync(join(root, widget.android.initialLayout), 'utf8');

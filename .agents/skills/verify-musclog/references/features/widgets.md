@@ -1,7 +1,7 @@
 ---
 id: widgets
 title: Home screen widgets
-summary: Six Android and iOS home screen widgets show nutrition, a camera or food log shortcut, an activity heatmap, the cycle day and the balance scores.
+summary: Seven home screen widgets for nutrition in two widths, camera and food log shortcuts, an activity heatmap, the cycle day and the balance scores.
 area: integrations
 platforms: [android, ios]
 status: shipped
@@ -30,20 +30,21 @@ runtime: []
 
 ## Overview
 
-A widget puts a piece of Musclog on the home screen so a person can see or open it without launching the app first. Six are built: Nutrition Progress (today's calories and macros), Smart Camera (a one-tap shortcut to the camera), Log Food (a one-tap shortcut to the food diary's add-food sheet), Activity Heatmap (the last 30 days of workouts and food logging), Cycle (the current cycle day, private by default) and Balance Scores (the training and diet balance scores). They are read-only: none of them writes to the database, and none offers a logging button.
+A widget puts a piece of Musclog on the home screen so a person can see or open it without launching the app first. Seven are built: Nutrition Progress (today's calories and macros), Nutrition Compact (the same figures in half the width), Smart Camera (a one-tap shortcut to the camera), Log Food (a one-tap shortcut to the food diary's add-food sheet), Activity Heatmap (the last 30 days of workouts and food logging), Cycle (the current cycle day, private by default) and Balance Scores (the training and diet balance scores). They are read-only: none of them writes to the database, and none offers a logging button.
 
 ## Availability
 
 - Platforms: Android and iOS only. The widget modules are native (`expo-widgets`); `widgets/WidgetSync.web.tsx` and `widgets/resetWidgets.web.ts` are empty stubs, so there is no web equivalent.
 - The iOS widget extension needs a Mac build to regenerate; the Android half is committed. Adding a widget or changing one needs `npm run prebuild`.
 - Android keeps the widget provider enabled (`enableAndroid: true` in the `app.json` plugin entry). Placements added before a migration must be re-added.
-- App lock: the Cycle widget hides its day while a cycle or whole-app lock is on, and shows a "Musclog / Tap to open" shortcut instead. The Nutrition and Activity widgets ignore app locks (they show totals and day shading, not encrypted records).
+- App lock: the Cycle widget hides its day while a cycle or whole-app lock is on, and shows a "Musclog / Tap to open" shortcut instead. The two Nutrition widgets and the Activity widget ignore app locks (they show totals and day shading, not encrypted records).
 - App lock and Balance Scores: a whole-app or progress lock hides both scores, a workout lock hides training and a nutrition lock hides diet. A locked score is never computed. With nothing to show the widget reads "Musclog / Tap to open".
 - No subscription, permission or flag is needed.
 
 ## Sub-features
 
 - `nutrition-widget`: "Nutrition Progress". Android 4×1; iOS small and medium. Shows calories against the goal as a ring and macro figures. States: `ready` or `stale` (stale shows "Open Musclog to refresh").
+- `nutrition-compact-widget`: "Nutrition Compact". Android 2×1; iOS small. The same day's figures as Nutrition Progress in half the width. Android puts the date over a smaller calorie ring beside three macro bars, each marked in the macro's colour with the short name the Home summary card uses (P, C, F in English; Б, У, Ж in Russian; P, KH, F in German); iOS puts the three macros in a row under the ring. Same `ready` and `stale` states, same tap target, same intuitive eating dashes. Needs `npm run prebuild`.
 - `smart-camera-widget`: "Smart Camera". Android 1×1; iOS small. An app-icon tile (barcode viewfinder over "Musclog") in the theme's colours, with cut corners, an outline, an offset plate and white shadowed lettering on a plated skin (Android; iOS keeps WidgetKit's rounded shape), that opens the camera (accessibility label "Smart camera"). It opens Auto when All-in-one camera is on, otherwise barcode scan.
 - `log-food-widget`: "Log Food". Android 1×1; iOS small. The same tile as Smart Camera: on Android an apple with a plus over "Musclog" (flat and plated), on iOS a fork and knife over "Musclog"; its accessibility label is "Log food". A shortcut that opens the food diary on today with the "What did you eat?" sheet already open. It shows no data and logs nothing itself. The diary stays behind its own lock. Not yet verified on a device. Needs `npm run prebuild`.
 - `activity-heatmap-widget`: "Activity Heatmap". Android 2×1; iOS small and medium. Shows workouts and nutrition for the last 30 days, shaded by level. Wrapped grids read top-to-bottom within each column, oldest first; the number of grid rows varies by platform.
@@ -52,9 +53,9 @@ A widget puts a piece of Musclog on the home screen so a person can see or open 
 
 ## User navigation
 
-- Add a widget on Android: long press an empty part of the home screen, open the widgets picker, find "Musclog" and drag the widget onto the screen. The displayed names are the `displayName` values in `app.json`: "Nutrition Progress", "Smart Camera", "Log Food", "Activity Heatmap", "Cycle", "Balance Scores".
+- Add a widget on Android: long press an empty part of the home screen, open the widgets picker, find "Musclog" and drag the widget onto the screen. The displayed names are the `displayName` values in `app.json`: "Nutrition Progress", "Nutrition Compact", "Smart Camera", "Log Food", "Activity Heatmap", "Cycle", "Balance Scores".
 - Add a widget on iOS: long press the home screen, tap the add control, search "Musclog", pick a widget and a size, then tap Add Widget. Sizes are those listed in Availability.
-- Tap a widget: each one is a link. Nutrition opens `com.werules.logger://?action=open-nutrition`; Smart Camera opens `open-camera`; Activity Heatmap opens `open-home`; Cycle opens `open-cycle`; Balance Scores opens `open-progress` (`/app/progress`). Log Food opens `open-add-food` (`/app/nutrition/food?open=addFood&openKey=…`). `app/+native-intent.tsx` validates the action and routes it. Smart Camera lands on `/app/camera`, which opens the camera and returns to Home when it closes.
+- Tap a widget: each one is a link. Both Nutrition widgets open `com.werules.logger://?action=open-nutrition`; Smart Camera opens `open-camera`; Activity Heatmap opens `open-home`; Cycle opens `open-cycle`; Balance Scores opens `open-progress` (`/app/progress`). Log Food opens `open-add-food` (`/app/nutrition/food?open=addFood&openKey=…`). `app/+native-intent.tsx` validates the action and routes it. Smart Camera lands on `/app/camera`, which opens the camera and returns to Home when it closes.
 - Remove a widget: long press it and remove it in the launcher's own menu. Musclog has no in-app widget list.
 
 ## User journeys
@@ -89,7 +90,7 @@ A widget puts a piece of Musclog on the home screen so a person can see or open 
 
 ## Implementation references
 
-- Widgets: `widgets/NutritionWidget.tsx` and `widgets/NutritionWidget.android.tsx`, `widgets/SmartCameraWidget.tsx` and `.android.tsx`, `widgets/LogFoodWidget.tsx` and `.android.tsx` (both Android shortcut tiles draw `widgets/AndroidShortcutTile.tsx`), `widgets/ActivityHeatmapWidget.tsx` and `.android.tsx`, `widgets/CycleWidget.tsx` and `.android.tsx`, `widgets/BalanceScoresWidget.tsx` and `.android.tsx`.
+- Widgets: `widgets/NutritionWidget.tsx` and `widgets/NutritionWidget.android.tsx`, `widgets/NutritionCompactWidget.tsx` and `.android.tsx`, `widgets/SmartCameraWidget.tsx` and `.android.tsx`, `widgets/LogFoodWidget.tsx` and `.android.tsx` (both Android shortcut tiles draw `widgets/AndroidShortcutTile.tsx`), `widgets/ActivityHeatmapWidget.tsx` and `.android.tsx`, `widgets/CycleWidget.tsx` and `.android.tsx`, `widgets/BalanceScoresWidget.tsx` and `.android.tsx`.
 - Snapshots (pure): `widgets/widgetSnapshot.ts` (nutrition and camera URLs), `widgets/activityWidgetSnapshot.ts`, `widgets/cycleWidgetSnapshot.ts`, `widgets/balanceWidgetSnapshot.ts` (reading copy shared with the Home card: `components/progress/balance/balanceReadings.ts`).
 - Data loaders: `widgets/activityWidgetData.ts`, `widgets/cycleWidgetData.ts`, `widgets/balanceWidgetData.ts`, `widgets/absoluteFileUri.ts`, `widgets/cameraArtwork.ts`, and both shortcut tiles' generated images: `assets/camera-widget-layers/` and `assets/log-food-widget.png` (`scripts/generate-camera-widget-art.js`).
 - Sync: `widgets/WidgetSync.tsx` (owns readiness, subscriptions, refresh and palette snapshots), `widgets/widgetRefreshQueue.ts`, `widgets/resetWidgets.ts`.
@@ -98,7 +99,7 @@ A widget puts a piece of Musclog on the home screen so a person can see or open 
 
 ## Gotchas
 
-- Intended: in intuitive eating mode the Nutrition widget keeps its date and labels and shows a dash for calories and each macro, with empty progress.
+- Intended: in intuitive eating mode both Nutrition widgets keep the date and labels and show a dash for calories and each macro, with empty progress.
 - Intended: widget snapshots never contain `null`. An iOS App Group `UserDefaults` write with a null value throws and crashes boot (`docs/FIXES.md`); use `''`, `0` or a boolean.
 - Intended: the Cycle widget ignores the cycle notification privacy setting (someone who adds the widget asked to see the day) but still hides it behind any lock.
 - Intended: the Cycle widget has no logging buttons; a home screen tap must not write encrypted cycle data past a lock.
@@ -109,4 +110,4 @@ A widget puts a piece of Musclog on the home screen so a person can see or open 
 
 - Source: inspected the widget pairs, the snapshot and data modules, the sync module, `app.json`'s widget configuration and the deep-link handling.
 - Tests: `widgets/__tests__/` covers snapshots, data loaders, the refresh queue, configuration and the Android layout size; `npm run check-widget-bundles` checks the flat and Plated layouts in both isolated Expo widget runtimes. `plugins/__tests__/withWidgetProgressRing.test.ts` pins the ring override and `plugins/__tests__/withWidgetUpdatePeriod.test.ts` the redraw period.
-- Runtime: not exercised.
+- Runtime: on an Android emulator, Nutrition Progress and Nutrition Compact were placed and seen with logged food. Tapping them, the other five widgets and iOS were not exercised.

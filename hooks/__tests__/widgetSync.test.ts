@@ -7,6 +7,7 @@ import ActivityHeatmapWidget from '@/widgets/ActivityHeatmapWidget';
 import BalanceScoresWidget from '@/widgets/BalanceScoresWidget';
 import CycleWidget from '@/widgets/CycleWidget';
 import LogFoodWidget from '@/widgets/LogFoodWidget';
+import NutritionCompactWidget from '@/widgets/NutritionCompactWidget';
 import NutritionWidget from '@/widgets/NutritionWidget';
 import { WidgetSync } from '@/widgets/WidgetSync';
 
@@ -72,6 +73,10 @@ jest.mock('@/widgets/NutritionWidget', () => ({
   __esModule: true,
   default: { updateTimeline: jest.fn(), updateSnapshot: jest.fn() },
 }));
+jest.mock('@/widgets/NutritionCompactWidget', () => ({
+  __esModule: true,
+  default: { updateTimeline: jest.fn(), updateSnapshot: jest.fn() },
+}));
 jest.mock('@/widgets/ActivityHeatmapWidget', () => ({
   __esModule: true,
   default: { updateTimeline: jest.fn(), updateSnapshot: jest.fn() },
@@ -128,6 +133,8 @@ it('waits for settings and publishes resolved targets with a midnight expiration
   rerender();
   await waitFor(() => expect(NutritionWidget.updateTimeline).toHaveBeenCalledTimes(1));
   const entries = (NutritionWidget.updateTimeline as jest.Mock).mock.calls[0][0];
+  expect(NutritionCompactWidget.updateTimeline).toHaveBeenCalledTimes(1);
+  expect((NutritionCompactWidget.updateTimeline as jest.Mock).mock.calls[0][0]).toEqual(entries);
   expect(entries[0].props.calorieTarget).toContain('2000');
   expect(entries[1].date.getHours()).toBe(0);
   expect(entries[0].props.state).toBe('ready');

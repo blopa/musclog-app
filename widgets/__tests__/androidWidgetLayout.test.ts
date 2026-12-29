@@ -129,6 +129,7 @@ function loadLayout(file: string): (props: object, environment?: Environment) =>
 
 const layouts = {
   Nutrition: () => loadLayout('../NutritionWidget.android'),
+  NutritionCompact: () => loadLayout('../NutritionCompactWidget.android'),
   SmartCamera: () => loadLayout('../SmartCameraWidget.android'),
   LogFood: () => loadLayout('../LogFoodWidget.android'),
   Cycle: () => loadLayout('../CycleWidget.android'),
@@ -143,9 +144,9 @@ const nutrition = {
   calorieProgress: 0.52,
   state: 'ready',
   macros: [
-    { label: 'Protein', value: '132 g', progress: 0.7, color: palette.protein },
-    { label: 'Carbs', value: '99 g', progress: 0.3, color: palette.carbs },
-    { label: 'Fat', value: '34 g', progress: 0.4, color: palette.fat },
+    { label: 'Protein', shortLabel: 'P', value: '132 g', progress: 0.7, color: palette.protein },
+    { label: 'Carbs', shortLabel: 'C', value: '99 g', progress: 0.3, color: palette.carbs },
+    { label: 'Fat', shortLabel: 'F', value: '34 g', progress: 0.4, color: palette.fat },
   ],
 };
 const activity = buildActivityWidgetSnapshot({
@@ -160,6 +161,8 @@ const activity = buildActivityWidgetSnapshot({
 const cases: [string, keyof typeof layouts, object][] = [
   ['nutrition with data', 'Nutrition', nutrition],
   ['nutrition without data', 'Nutrition', INITIAL_NUTRITION_SNAPSHOT],
+  ['compact nutrition with data', 'NutritionCompact', nutrition],
+  ['compact nutrition without data', 'NutritionCompact', INITIAL_NUTRITION_SNAPSHOT],
   ['camera with artwork', 'SmartCamera', { ...INITIAL_CAMERA_SNAPSHOT, imageUri: 'file:///a.png' }],
   ['camera without artwork', 'SmartCamera', INITIAL_CAMERA_SNAPSHOT],
   ['log food', 'LogFood', INITIAL_LOG_FOOD_SNAPSHOT],
@@ -479,6 +482,26 @@ describe('Android widget layouts', () => {
       color: palette.accent,
       trackColor: palette.track,
     });
+  });
+});
+
+function renderedText(node: Node, out: string[] = []): string[] {
+  if (node.name === 'Text') {
+    out.push(String(node.props.text ?? ''));
+  }
+  node.children.forEach((child) => renderedText(child, out));
+  return out;
+}
+
+describe('Android compact nutrition layout', () => {
+  it('shows each macro value and its short name at half width without the full label', () => {
+    const root = layouts.NutritionCompact()(nutrition, { widgetWidthDp: 146, widgetHeightDp: 96 });
+    const text = renderedText(root);
+
+    for (const value of ['132 g', '99 g', '34 g', 'P', 'C', 'F']) {
+      expect(text).toContain(value);
+    }
+    expect(text).not.toContain('Protein');
   });
 });
 

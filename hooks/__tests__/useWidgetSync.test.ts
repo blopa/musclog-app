@@ -96,6 +96,10 @@ jest.mock('@/widgets/NutritionWidget', () => ({
     updateTimeline: (...args: unknown[]) => mockNutritionTimeline(...args),
   },
 }));
+jest.mock('@/widgets/NutritionCompactWidget', () => ({
+  __esModule: true,
+  default: { updateSnapshot: jest.fn(), updateTimeline: jest.fn() },
+}));
 jest.mock('@/widgets/SmartCameraWidget', () => ({
   __esModule: true,
   default: { updateSnapshot: (...args: unknown[]) => mockCameraSnapshot(...args) },

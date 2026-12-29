@@ -20,6 +20,7 @@
 		93CE29BC8197AA455EA26BD1 /* libPods-ExpoWidgetsTarget.a in Frameworks */ = {isa = PBXBuildFile; fileRef = C8510CB5ADC674ED55989916 /* libPods-ExpoWidgetsTarget.a */; };
 		A56394D6503F458F83F4F6C0 /* ActivityHeatmap.swift in Sources */ = {isa = PBXBuildFile; fileRef = A51CF75AEE3F4A2FA1364676 /* ActivityHeatmap.swift */; };
 		AF46FCEEE5234AAA85E1F2A7 /* Nutrition.swift in Sources */ = {isa = PBXBuildFile; fileRef = 994267FF8A0245699251EEAF /* Nutrition.swift */; };
+		F09A050872F4469C90E096DA /* NutritionCompact.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82E5F95B7A794F549A1C832B /* NutritionCompact.swift */; };
 		BB2F792D24A3F905000567C9 /* Expo.plist in Resources */ = {isa = PBXBuildFile; fileRef = BB2F792C24A3F905000567C9 /* Expo.plist */; };
 		BBD6615C3659533479943EE4 /* libPods-MusclogLiftLogRepeat.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 5D121BFDE7F96C960C0C13EC /* libPods-MusclogLiftLogRepeat.a */; };
 		C0B1166D00624A4988468399 /* ExpoWidgetsTarget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = FCD6FDDC1C864E35A8FAB28E /* ExpoWidgetsTarget.appex */; };
@@ -63,6 +64,7 @@
 		73E17E6FF8A04801A473AD39 /* index.swift */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = sourcecode.swift; name = index.swift; path = index.swift; sourceTree = "<group>"; };
 		90B8DD76150A2DC081BE79CC /* Pods-MusclogLiftLogRepeat.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-MusclogLiftLogRepeat.debug.xcconfig"; path = "Target Support Files/Pods-MusclogLiftLogRepeat/Pods-MusclogLiftLogRepeat.debug.xcconfig"; sourceTree = "<group>"; };
 		994267FF8A0245699251EEAF /* Nutrition.swift */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = sourcecode.swift; name = Nutrition.swift; path = Nutrition.swift; sourceTree = "<group>"; };
+		82E5F95B7A794F549A1C832B /* NutritionCompact.swift */ = {isa = PBXFileReference; name = "NutritionCompact.swift"; path = "NutritionCompact.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
 		9F049F587B3051AD2BBCDFFB /* Pods-ExpoWidgetsTarget.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ExpoWidgetsTarget.release.xcconfig"; path = "Target Support Files/Pods-ExpoWidgetsTarget/Pods-ExpoWidgetsTarget.release.xcconfig"; sourceTree = "<group>"; };
 		A21BF652E8A545A89F150C76 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = PrivacyInfo.xcprivacy; path = MusclogLiftLogRepeat/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		A51CF75AEE3F4A2FA1364676 /* ActivityHeatmap.swift */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = sourcecode.swift; name = ActivityHeatmap.swift; path = ActivityHeatmap.swift; sourceTree = "<group>"; };
@@ -214,6 +216,7 @@
 				EA29007B38BE4BC49967C1EF /* ExpoWidgetsLayoutRegistry.config.json */,
 				73E17E6FF8A04801A473AD39 /* index.swift */,
 				994267FF8A0245699251EEAF /* Nutrition.swift */,
+				82E5F95B7A794F549A1C832B /* NutritionCompact.swift */,
 				C077CC90C203455B96DC529C /* SmartCamera.swift */,
 				FA10FE626BDF4510A411B6A7 /* LogFood.swift */,
 				A51CF75AEE3F4A2FA1364676 /* ActivityHeatmap.swift */,
@@ -642,6 +645,7 @@
 			files = (
 				4E3A467284554677992B83AF /* index.swift in Sources */,
 				AF46FCEEE5234AAA85E1F2A7 /* Nutrition.swift in Sources */,
+				F09A050872F4469C90E096DA /* NutritionCompact.swift in Sources */,
 				936A472E186E49B9AE5C544D /* SmartCamera.swift in Sources */,
 				1634E3BF1EC243A4855A45D9 /* LogFood.swift in Sources */,
 				A56394D6503F458F83F4F6C0 /* ActivityHeatmap.swift in Sources */,

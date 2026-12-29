@@ -128,6 +128,23 @@
               }
             },
             {
+              "name": "NutritionCompact",
+              "displayName": "Nutrition Compact",
+              "description": "Shows daily calories and macros in half the width",
+              "ios": {
+                "supportedFamilies": ["systemSmall"],
+                "initialLayout": "widgets/NutritionCompactWidget.tsx"
+              },
+              "android": {
+                "minWidth": 110,
+                "minHeight": 40,
+                "targetCellWidth": 2,
+                "targetCellHeight": 1,
+                "resizeMode": "none",
+                "initialLayout": "widgets/NutritionCompactWidget.android.tsx"
+              }
+            },
+            {
               "name": "SmartCamera",
               "displayName": "Smart Camera",
               "description": "Open Smart Camera",

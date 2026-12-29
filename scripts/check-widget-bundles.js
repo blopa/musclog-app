@@ -33,6 +33,7 @@ try {
       'Cycle',
       'LogFood',
       'Nutrition',
+      'NutritionCompact',
       'SmartCamera',
     ]);
     const context = vm.createContext({ console });
@@ -87,7 +88,9 @@ try {
         calories: '987',
         calorieTarget: '/ 2000 kcal',
         calorieProgress: 0.49,
-        macros: [{ label: 'Protein', value: '42 g', progress: 0.5, color: '#abcdef' }],
+        macros: [
+          { label: 'Protein', shortLabel: 'P', value: '42 g', progress: 0.5, color: '#abcdef' },
+        ],
         imageUri: 'file:///shared/camera.png',
         // The Cycle widget draws its figure only in the `day` state.
         state: name === 'Cycle' ? 'day' : 'ready',
@@ -116,6 +119,7 @@ try {
       const rendered = JSON.stringify(render(populated));
       const expected = {
         Nutrition: '987',
+        NutritionCompact: '987',
         SmartCamera: platform === 'ios' ? 'barcode.viewfinder' : 'camera.png',
         Cycle: '12',
         LogFood: 'Log food',
@@ -123,10 +127,12 @@ try {
         BalanceScores: '87',
       }[name];
       assert.ok(rendered.includes(expected), `${platform}/${name} renders its populated data`);
-      if (name === 'Nutrition') {
+      if (name === 'Nutrition' || name === 'NutritionCompact') {
         // iOS intentionally uses the small widget for the ring alone.
         const withMacros =
-          platform === 'ios' ? JSON.stringify(render(populated, 'systemMedium')) : rendered;
+          platform === 'ios' && name === 'Nutrition'
+            ? JSON.stringify(render(populated, 'systemMedium'))
+            : rendered;
         assert.ok(withMacros.includes('42 g'));
         assert.ok(withMacros.includes('#abcdef'));
         assert.ok(

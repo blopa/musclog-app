@@ -99,6 +99,14 @@
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/nutrition_info"/>
       <meta-data android:name="expo.modules.widgets.NAME" android:value="Nutrition"/>
     </receiver>
+    <receiver android:name=".NutritionCompactProvider" android:exported="true" android:label="@string/nutrition_compact_display_name">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+        <action android:name="expo.modules.widgets.ACTION_WIDGET_INTERACTION"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/nutrition_compact_info"/>
+      <meta-data android:name="expo.modules.widgets.NAME" android:value="NutritionCompact"/>
+    </receiver>
     <receiver android:name=".SmartCameraProvider" android:exported="true" android:label="@string/smart_camera_display_name">
       <intent-filter>
         <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>

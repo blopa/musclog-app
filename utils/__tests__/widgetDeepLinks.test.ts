@@ -123,6 +123,7 @@ it('routes every registered widget action from constants/widgetDeepLinks', async
     );
     expect(routes).toEqual([
       '/app/nutrition/food',
+      '/app/nutrition/food',
       '/app/camera',
       '/app/cycle',
       '/app',

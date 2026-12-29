@@ -2,6 +2,7 @@
 <resources>
   <string-array name="expo_widgets_names">
     <item>Nutrition</item>
+    <item>NutritionCompact</item>
     <item>SmartCamera</item>
     <item>LogFood</item>
     <item>ActivityHeatmap</item>
@@ -10,6 +11,8 @@
   </string-array>
   <string name="nutrition_display_name">Nutrition Progress</string>
   <string name="nutrition_description">Shows daily nutrition progress</string>
+  <string name="nutrition_compact_display_name">Nutrition Compact</string>
+  <string name="nutrition_compact_description">Shows daily calories and macros in half the width</string>
   <string name="smart_camera_display_name">Smart Camera</string>
   <string name="smart_camera_description">Open Smart Camera</string>
   <string name="log_food_display_name">Log Food</string>

@@ -8,6 +8,7 @@ import { INITIAL_BALANCE_SNAPSHOT } from '../balanceWidgetSnapshot';
 import CycleWidget from '../CycleWidget';
 import { INITIAL_CYCLE_SNAPSHOT } from '../cycleWidgetSnapshot';
 import LogFoodWidget from '../LogFoodWidget';
+import NutritionCompactWidget from '../NutritionCompactWidget';
 import NutritionWidget from '../NutritionWidget';
 import { resetWidgets } from '../resetWidgets';
 import SmartCameraWidget from '../SmartCameraWidget';
@@ -26,6 +27,10 @@ jest.mock('../CycleWidget', () => ({
   default: { updateSnapshot: jest.fn() },
 }));
 jest.mock('../NutritionWidget', () => ({
+  __esModule: true,
+  default: { updateSnapshot: jest.fn() },
+}));
+jest.mock('../NutritionCompactWidget', () => ({
   __esModule: true,
   default: { updateSnapshot: jest.fn() },
 }));
@@ -51,6 +56,7 @@ it('invalidates pending refreshes before clearing every persisted widget snapsho
   await resetWidgets();
   expect(reset).toHaveBeenCalledTimes(1);
   expect(NutritionWidget.updateSnapshot).toHaveBeenCalledWith(INITIAL_NUTRITION_SNAPSHOT);
+  expect(NutritionCompactWidget.updateSnapshot).toHaveBeenCalledWith(INITIAL_NUTRITION_SNAPSHOT);
   expect(SmartCameraWidget.updateSnapshot).toHaveBeenCalledWith(INITIAL_CAMERA_SNAPSHOT);
   expect(LogFoodWidget.updateSnapshot).toHaveBeenCalledWith(INITIAL_LOG_FOOD_SNAPSHOT);
   expect(CycleWidget.updateSnapshot).toHaveBeenCalledWith(INITIAL_CYCLE_SNAPSHOT);

@@ -20,6 +20,11 @@ export async function resetWidgets(): Promise<void> {
       widget.updateSnapshot(INITIAL_NUTRITION_SNAPSHOT);
     },
     () => {
+      const widget = // eslint-disable-next-line @typescript-eslint/no-require-imports
+        (require('./NutritionCompactWidget') as typeof import('./NutritionCompactWidget')).default;
+      widget.updateSnapshot(INITIAL_NUTRITION_SNAPSHOT);
+    },
+    () => {
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       const widget = (require('./SmartCameraWidget') as typeof import('./SmartCameraWidget'))
         .default;

@@ -38,6 +38,7 @@ import {
   expiredCycleWidgetSnapshot,
 } from './cycleWidgetSnapshot';
 import LogFoodWidget from './LogFoodWidget';
+import NutritionCompactWidget from './NutritionCompactWidget';
 import NutritionWidget from './NutritionWidget';
 import { pruneScoreStickers, withScoreStickers } from './scoreStickers';
 import SmartCameraWidget from './SmartCameraWidget';
@@ -170,7 +171,10 @@ export function WidgetSync() {
           }),
         };
       },
-      ({ date, snapshot }) => publishDaily(NutritionWidget, date, snapshot, expiredWidgetSnapshot),
+      ({ date, snapshot }) => {
+        publishDaily(NutritionWidget, date, snapshot, expiredWidgetSnapshot);
+        publishDaily(NutritionCompactWidget, date, snapshot, expiredWidgetSnapshot);
+      },
       reportRefreshError
     );
 

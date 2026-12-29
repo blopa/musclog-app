@@ -77,7 +77,13 @@ export type NutritionWidgetSnapshot = {
   calories: string;
   calorieTarget: string;
   calorieProgress: number;
-  macros: { label: string; value: string; progress: number; color: string }[];
+  macros: {
+    label: string;
+    shortLabel: string;
+    value: string;
+    progress: number;
+    color: string;
+  }[];
   palette: WidgetPalette;
   refreshMessage: string;
   url: string;
@@ -257,11 +263,24 @@ export function buildNutritionWidgetSnapshot({
     {
       key: 'protein',
       label: 'nutrition.macros.protein',
+      shortLabel: 'dailySummaryCard.proteinShort',
       value: nutrients.protein,
       target: goal?.protein,
     },
-    { key: 'carbs', label: 'nutrition.carbs', value: carbs, target: goal?.carbs },
-    { key: 'fat', label: 'nutrition.fat', value: nutrients.fat, target: goal?.fats },
+    {
+      key: 'carbs',
+      label: 'nutrition.carbs',
+      shortLabel: 'dailySummaryCard.carbsShort',
+      value: carbs,
+      target: goal?.carbs,
+    },
+    {
+      key: 'fat',
+      label: 'nutrition.fat',
+      shortLabel: 'dailySummaryCard.fatsShort',
+      value: nutrients.fat,
+      target: goal?.fats,
+    },
   ] as const;
 
   const snapshot: NutritionWidgetSnapshot = {
@@ -278,8 +297,9 @@ export function buildNutritionWidgetSnapshot({
         )} ${unitLabel}`
       : unitLabel,
     calorieProgress: widgetProgress(nutrients.calories, goal?.totalCalories ?? 0),
-    macros: macros.map(({ key, label, value, target }) => ({
+    macros: macros.map(({ key, label, shortLabel, value, target }) => ({
       label: translate(label),
+      shortLabel: translate(shortLabel),
       value: `${formatAppInteger(locale, Math.round(nonNegative(value)))} g`,
       progress: widgetProgress(value, target ?? 0),
       color: palette[key],
