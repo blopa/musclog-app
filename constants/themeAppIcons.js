@@ -1,24 +1,21 @@
 'use strict';
 
 const {
-  DEFAULT_THEME_BY_MODE,
   defaultPlatedFor,
+  NEW_INSTALL_LOOK,
   THEME_DEFINITIONS,
   THEME_IDS,
 } = require('../theme.registry');
 
-const DEFAULT_APP_ICON_THEME = DEFAULT_THEME_BY_MODE.dark;
-
-const ALTERNATE_APP_ICON_THEME_IDS = Object.freeze(
-  THEME_IDS.filter((themeId) => themeId !== DEFAULT_APP_ICON_THEME)
-);
+const DEFAULT_APP_ICON_THEME = NEW_INSTALL_LOOK.themeId;
+const DEFAULT_APP_ICON_PLATED = NEW_INSTALL_LOOK.isPlated;
 
 const SUPPORTER_ICON_SUFFIX = 'Supporter';
 const PLATED_ICON_SUFFIX = 'Plated';
 const FLAT_ICON_SUFFIX = 'Flat';
 
 function isDefaultAppIcon(themeId, { badged = false, plated = defaultPlatedFor(themeId) } = {}) {
-  return !badged && !plated && themeId === DEFAULT_APP_ICON_THEME;
+  return !badged && plated === DEFAULT_APP_ICON_PLATED && themeId === DEFAULT_APP_ICON_THEME;
 }
 
 function styleSuffix(themeId, plated) {
@@ -33,9 +30,7 @@ function styleSuffix(themeId, plated) {
 const APP_ICON_VARIANTS = Object.freeze(
   THEME_IDS.flatMap((themeId) =>
     [false, true].flatMap((plated) =>
-      [false, true]
-        .filter((badged) => !isDefaultAppIcon(themeId, { badged, plated }))
-        .map((badged) => Object.freeze({ themeId, plated, badged }))
+      [false, true].map((badged) => Object.freeze({ themeId, plated, badged }))
     )
   )
 );
@@ -74,8 +69,9 @@ function themeIconBackgroundColor(themeId) {
  * @param {{ badged?: boolean; plated?: boolean | null }} [options]
  */
 function appIconNameForPreference(preference, { badged = false, plated = null } = {}) {
-  const themeId = THEME_IDS.includes(preference) ? preference : DEFAULT_APP_ICON_THEME;
-  const effectivePlated = plated ?? defaultPlatedFor(themeId);
+  const isTheme = THEME_IDS.includes(preference);
+  const themeId = isTheme ? preference : DEFAULT_APP_ICON_THEME;
+  const effectivePlated = isTheme ? (plated ?? defaultPlatedFor(themeId)) : DEFAULT_APP_ICON_PLATED;
 
   if (isDefaultAppIcon(themeId, { badged, plated: effectivePlated })) {
     return null;
@@ -85,8 +81,8 @@ function appIconNameForPreference(preference, { badged = false, plated = null } 
 }
 
 module.exports = {
-  ALTERNATE_APP_ICON_THEME_IDS,
   APP_ICON_VARIANTS,
+  DEFAULT_APP_ICON_PLATED,
   DEFAULT_APP_ICON_THEME,
   appIconName,
   appIconNameForPreference,

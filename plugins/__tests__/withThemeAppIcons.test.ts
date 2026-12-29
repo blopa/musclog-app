@@ -143,14 +143,15 @@ describe('withThemeAppIcons', () => {
     expect(() => applyLauncherAliases({ activity: [] })).toThrow('.MainActivity');
   });
 
-  it('declares one launcher alias per variant: each other theme, then every theme badged', () => {
+  it('declares one launcher alias per variant beside the default one', () => {
     const aliases = applyLauncherAliases(manifestApplication())['activity-alias']!;
     const names = aliases.map((alias) => alias.$['android:name']);
 
     expect(names).toContain('.LauncherIconKineticDepthSupporter');
     expect(names).toContain('.LauncherIconKineticLightSupporter');
     expect(names).toContain('.LauncherIconKineticLight');
-    expect(names).not.toContain('.LauncherIconKineticDepth');
+    expect(names).toContain('.LauncherIconKineticDepth');
+    expect(names).toContain('.LauncherIconKineticScopePlated');
     expect(aliases.filter((alias) => alias.$['android:enabled'] === 'true')).toHaveLength(1);
   });
 

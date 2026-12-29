@@ -5,12 +5,14 @@ const { Buffer } = require('node:buffer');
 const path = require('node:path');
 const sharp = require('sharp');
 
+const { themeIconBackgroundColor, themeIconFileName } = require('../constants/themeAppIcons');
 const {
-  DEFAULT_APP_ICON_THEME,
-  themeIconBackgroundColor,
-  themeIconFileName,
-} = require('../constants/themeAppIcons');
-const { NEW_INSTALL_LOOK, skinIdOf, THEME_DEFINITIONS, THEME_IDS } = require('../theme.registry');
+  DEFAULT_THEME_BY_MODE,
+  NEW_INSTALL_LOOK,
+  skinIdOf,
+  THEME_DEFINITIONS,
+  THEME_IDS,
+} = require('../theme.registry');
 const { renderMemphisIcon } = require('./theme-icon-memphis');
 const { renderPlatedIcon } = require('./theme-icon-plated');
 
@@ -45,11 +47,9 @@ const PALETTE_THEME_ID_OVERRIDES = {
   'kinetic-light': 'kinetic-depth',
 };
 
-async function renderGooglePlayIcon() {
+async function renderStandaloneIcon() {
   if (skinIdOf(NEW_INSTALL_LOOK.themeId, NEW_INSTALL_LOOK.isPlated) !== 'plated') {
-    throw new Error(
-      'Google Play icon export requires the new install look to use the plated skin.'
-    );
+    throw new Error('The standalone icon requires the new install look to use the plated skin.');
   }
 
   return renderPlatedIcon({
@@ -186,7 +186,7 @@ function shadeColor(hex, share) {
 }
 
 function iosBackdropColors(themeId, { plated = false } = {}) {
-  if (themeId !== DEFAULT_APP_ICON_THEME || plated) {
+  if (themeId !== DEFAULT_THEME_BY_MODE.dark || plated) {
     const surface = themeIconBackgroundColor(themeId);
 
     return { top: surface, bottom: surface };
@@ -321,13 +321,6 @@ async function generateThemeIconBackgrounds(options = {}) {
         const { adaptive, opaque } = await drawBySkin[skinIdOf(themeId, plated)](themeId, badged);
         await writeFile(outputPath, adaptive);
 
-        if (!badged && !plated && themeId === DEFAULT_APP_ICON_THEME) {
-          await sharp(adaptive)
-            .resize(SPLASH_LOADING_SIZE, SPLASH_LOADING_SIZE)
-            .webp({ quality: SPLASH_LOADING_QUALITY })
-            .toFile(path.join(outputDirectory, SPLASH_LOADING_FILE_NAME));
-        }
-
         await sharp(backdropSvg(iosBackdropColors(themeId, { plated }), info.width, info.height))
           .composite([{ input: opaque }])
           .removeAlpha()
@@ -337,6 +330,11 @@ async function generateThemeIconBackgrounds(options = {}) {
       }
     }
   }
+
+  await sharp(await renderStandaloneIcon())
+    .resize(SPLASH_LOADING_SIZE, SPLASH_LOADING_SIZE)
+    .webp({ quality: SPLASH_LOADING_QUALITY })
+    .toFile(path.join(outputDirectory, SPLASH_LOADING_FILE_NAME));
 
   logger.log(
     `Generated ${generated.length} theme icon backgrounds (plain and supporter) in ${outputDirectory} (opaque copies in ${opaqueDirectory}).`
@@ -353,7 +351,7 @@ if (require.main === module) {
         faviconDirectory: path.join(repositoryRoot, 'public', 'images', 'favicons'),
         defaultFaviconPath: path.join(repositoryRoot, 'assets', 'favicon.png'),
       });
-      const iconBuffer = await renderGooglePlayIcon();
+      const iconBuffer = await renderStandaloneIcon();
       const iconPath = path.join(
         repositoryRoot,
         'android',
@@ -376,7 +374,7 @@ module.exports = {
   BADGE_PLACEMENT,
   generateFavicons,
   generateThemeIconBackgrounds,
-  renderGooglePlayIcon,
+  renderStandaloneIcon,
   interpolateColor,
   iosBackdropColors,
   recolorPixels,
