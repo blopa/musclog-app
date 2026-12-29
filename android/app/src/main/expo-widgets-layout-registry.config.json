@@ -19,6 +19,10 @@
     {
       "name": "Cycle",
       "initialLayout": "widgets/CycleWidget.android.tsx"
+    },
+    {
+      "name": "BalanceScores",
+      "initialLayout": "widgets/BalanceScoresWidget.android.tsx"
     }
   ]
 }

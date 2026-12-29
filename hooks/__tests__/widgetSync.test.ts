@@ -4,6 +4,7 @@ import { AppState } from 'react-native';
 import { NutritionService } from '@/database/services/NutritionService';
 import { widgetEvents } from '@/utils/widgetEvents';
 import ActivityHeatmapWidget from '@/widgets/ActivityHeatmapWidget';
+import BalanceScoresWidget from '@/widgets/BalanceScoresWidget';
 import CycleWidget from '@/widgets/CycleWidget';
 import LogFoodWidget from '@/widgets/LogFoodWidget';
 import NutritionWidget from '@/widgets/NutritionWidget';
@@ -81,6 +82,20 @@ jest.mock('@/widgets/activityWidgetData', () => ({
     nutrition: [],
   })),
   subscribeToActivityChanges: jest.fn(() => jest.fn()),
+}));
+jest.mock('@/widgets/BalanceScoresWidget', () => ({
+  __esModule: true,
+  default: { updateTimeline: jest.fn(), updateSnapshot: jest.fn() },
+}));
+jest.mock('@/widgets/balanceWidgetData', () => ({
+  loadBalanceWidgetEntries: jest.fn(async () => [
+    {
+      source: 'training',
+      reading: { kind: 'score', score: 87, bandKey: 'trainingBalance.bands.strong' },
+      expiresAt: Date.now() + 86_400_000,
+    },
+  ]),
+  subscribeToBalanceChanges: jest.fn(() => jest.fn()),
 }));
 jest.mock('@/widgets/CycleWidget', () => ({
   __esModule: true,
@@ -227,6 +242,48 @@ describe('activity heatmap widget', () => {
     act(() => notify());
     await waitFor(() => expect(ActivityHeatmapWidget.updateTimeline).toHaveBeenCalledTimes(2));
     expect(loadActivityWidgetDays).toHaveBeenCalledTimes(2);
+    unmount();
+    expect(unsubscribe).toHaveBeenCalled();
+  });
+});
+
+describe('balance scores widget', () => {
+  const { loadBalanceWidgetEntries, subscribeToBalanceChanges } = jest.requireMock(
+    '@/widgets/balanceWidgetData'
+  );
+  const published = () => (BalanceScoresWidget.updateTimeline as jest.Mock).mock.calls;
+
+  it('publishes the score, then the refresh prompt when it expires', async () => {
+    const { unmount } = renderHook(() => WidgetSync());
+    await waitFor(() => expect(BalanceScoresWidget.updateTimeline).toHaveBeenCalledTimes(1));
+    const [now, expired] = published()[0][0];
+
+    expect(now.props.state).toBe('ready');
+    expect(now.props.rows[0].score).toBe('87');
+    expect(now.props.palette.background).toBe('#001122');
+    expect(expired.props.state).toBe('stale');
+    expect(expired.props.rows).toEqual([]);
+    expect(expired.date.getTime()).toBe(now.props.rows[0].expiresAt);
+    unmount();
+  });
+
+  it('refreshes after a change, never keeps old values on failure, and stops listening', async () => {
+    const unsubscribe = jest.fn();
+    let notify: () => void = () => {};
+    (subscribeToBalanceChanges as jest.Mock).mockImplementationOnce((listener: () => void) => {
+      notify = listener;
+      return unsubscribe;
+    });
+    const { unmount } = renderHook(() => WidgetSync());
+    await waitFor(() => expect(BalanceScoresWidget.updateTimeline).toHaveBeenCalledTimes(1));
+    (loadBalanceWidgetEntries as jest.Mock).mockRejectedValueOnce(new Error('unreadable'));
+    act(() => notify());
+    await waitFor(() => expect(BalanceScoresWidget.updateTimeline).toHaveBeenCalledTimes(2));
+    const [{ props }] = published()[1][0];
+
+    expect(props.state).toBe('private');
+    expect(props.rows).toEqual([]);
+    expect(props.message).toBe('widgets.balance.tapToOpen');
     unmount();
     expect(unsubscribe).toHaveBeenCalled();
   });

@@ -103,6 +103,7 @@
       ],
       "./plugins/withWidgetDeepLinks",
       "./plugins/withWidgetProgressRing",
+      "./plugins/withWidgetUpdatePeriod",
       [
         "expo-widgets",
         {
@@ -192,6 +193,23 @@
                 "targetCellHeight": 1,
                 "resizeMode": "none",
                 "initialLayout": "widgets/CycleWidget.android.tsx"
+              }
+            },
+            {
+              "name": "BalanceScores",
+              "displayName": "Balance Scores",
+              "description": "Shows your training and diet balance scores",
+              "ios": {
+                "supportedFamilies": ["systemSmall", "systemMedium"],
+                "initialLayout": "widgets/BalanceScoresWidget.tsx"
+              },
+              "android": {
+                "minWidth": 110,
+                "minHeight": 40,
+                "targetCellWidth": 2,
+                "targetCellHeight": 1,
+                "resizeMode": "none",
+                "initialLayout": "widgets/BalanceScoresWidget.android.tsx"
               }
             }
           ],

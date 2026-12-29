@@ -1,24 +1,28 @@
 ---
 id: widgets
 title: Home screen widgets
-summary: Five Android and iOS home screen widgets show today's nutrition, a camera shortcut, a food log shortcut, a 30-day activity heatmap and the cycle day.
+summary: Six Android and iOS home screen widgets show nutrition, a camera or food log shortcut, an activity heatmap, the cycle day and the balance scores.
 area: integrations
 platforms: [android, ios]
 status: shipped
-keywords: [widget, home screen, launcher, nutrition widget, log food widget, cycle widget, heatmap, shortcut]
+keywords: [widget, home screen, launcher, nutrition widget, log food widget, cycle widget, heatmap, balance score widget, shortcut]
 gates: [cycle lock, app lock]
 sources:
   - widgets/
   - plugins/withWidgetDeepLinks.js
   - plugins/withWidgetProgressRing.js
+  - plugins/withWidgetUpdatePeriod.js
+  - constants/widgetDeepLinks.js
+  - constants/widgetDeepLinks.d.ts
   - app/+native-intent.tsx
 tests:
   - widgets/__tests__/
   - plugins/__tests__/withWidgetProgressRing.test.ts
+  - plugins/__tests__/withWidgetUpdatePeriod.test.ts
 testIds: []
-settings: [theme_plated]
-tables: [nutrition_logs, workout_logs, menstrual_cycles, cycle_periods]
-related: [cycle-tracking, home, food-diary, smart-camera, app-lock, health-integrations]
+settings: [theme_plated, show_training_balance, show_diet_balance, training_balance_excluded_groups, tracking_focus, intuitive_eating_mode, app_lock_mode]
+tables: [nutrition_logs, workout_logs, menstrual_cycles, cycle_periods, workout_log_sets, weekly_reviews, nutrition_goals, users, foods, food_portions, user_metrics, settings]
+related: [cycle-tracking, home, food-diary, smart-camera, app-lock, health-integrations, progress-analytics]
 runtime: []
 ---
 
@@ -26,7 +30,7 @@ runtime: []
 
 ## Overview
 
-A widget puts a piece of Musclog on the home screen so a person can see or open it without launching the app first. Five are built: Nutrition Progress (today's calories and macros), Smart Camera (a one-tap shortcut to the camera), Log Food (a one-tap shortcut to the food diary's add-food sheet), Activity Heatmap (the last 30 days of workouts and food logging) and Cycle (the current cycle day, private by default). They are read-only: none of them writes to the database, and none offers a logging button.
+A widget puts a piece of Musclog on the home screen so a person can see or open it without launching the app first. Six are built: Nutrition Progress (today's calories and macros), Smart Camera (a one-tap shortcut to the camera), Log Food (a one-tap shortcut to the food diary's add-food sheet), Activity Heatmap (the last 30 days of workouts and food logging), Cycle (the current cycle day, private by default) and Balance Scores (the training and diet balance scores). They are read-only: none of them writes to the database, and none offers a logging button.
 
 ## Availability
 
@@ -34,6 +38,7 @@ A widget puts a piece of Musclog on the home screen so a person can see or open 
 - The iOS widget extension needs a Mac build to regenerate; the Android half is committed. Adding a widget or changing one needs `npm run prebuild`.
 - Android keeps the widget provider enabled (`enableAndroid: true` in the `app.json` plugin entry). Placements added before a migration must be re-added.
 - App lock: the Cycle widget hides its day while a cycle or whole-app lock is on, and shows a "Musclog / Tap to open" shortcut instead. The Nutrition and Activity widgets ignore app locks (they show totals and day shading, not encrypted records).
+- App lock and Balance Scores: a whole-app or progress lock hides both scores, a workout lock hides training and a nutrition lock hides diet. A locked score is never computed. With nothing to show the widget reads "Musclog / Tap to open".
 - No subscription, permission or flag is needed.
 
 ## Sub-features
@@ -43,12 +48,13 @@ A widget puts a piece of Musclog on the home screen so a person can see or open 
 - `log-food-widget`: "Log Food". Android 1×1; iOS small. The same tile as Smart Camera: on Android an apple with a plus over "Musclog" (flat and plated), on iOS a fork and knife over "Musclog"; its accessibility label is "Log food". A shortcut that opens the food diary on today with the "What did you eat?" sheet already open. It shows no data and logs nothing itself. The diary stays behind its own lock. Not yet verified on a device. Needs `npm run prebuild`.
 - `activity-heatmap-widget`: "Activity Heatmap". Android 2×1; iOS small and medium. Shows workouts and nutrition for the last 30 days, shaded by level. Wrapped grids read top-to-bottom within each column, oldest first; the number of grid rows varies by platform.
 - `cycle-widget`: "Cycle". Android 2×1; iOS small. Shows "Day" and the cycle day, or the private shortcut while locked. Always opens the cycle screen.
+- `balance-scores-widget`: "Balance Scores". Android 2×1; iOS small and medium. The Home balance card on the home screen: training and diet side by side, each a name over a number on a sticker with its band under it (stickers tilt on iOS; Android's widget toolkit cannot rotate them). A score that is not ready shows a short note ("Taking shape", "Log more days", …), never 0. A score is shown only where its Progress card would be (the two "show" settings, tracking focus, intuitive eating for diet). Old values expire to "Open Musclog to refresh": diet at local midnight four days after it was computed, training 28 days after the last session (during a comeback, 28 days after it was computed). Android is redrawn about every six hours so it can drop an old value. Opens Progress. Not yet verified on a device. Needs `npm run prebuild`.
 
 ## User navigation
 
-- Add a widget on Android: long press an empty part of the home screen, open the widgets picker, find "Musclog" and drag the widget onto the screen. The displayed names are the `displayName` values in `app.json`: "Nutrition Progress", "Smart Camera", "Log Food", "Activity Heatmap", "Cycle".
+- Add a widget on Android: long press an empty part of the home screen, open the widgets picker, find "Musclog" and drag the widget onto the screen. The displayed names are the `displayName` values in `app.json`: "Nutrition Progress", "Smart Camera", "Log Food", "Activity Heatmap", "Cycle", "Balance Scores".
 - Add a widget on iOS: long press the home screen, tap the add control, search "Musclog", pick a widget and a size, then tap Add Widget. Sizes are those listed in Availability.
-- Tap a widget: each one is a link. Nutrition opens `com.werules.logger://?action=open-nutrition`; Smart Camera opens `open-camera`; Activity Heatmap opens `open-home`; Cycle opens `open-cycle`. Log Food opens `open-add-food` (`/app/nutrition/food?open=addFood&openKey=…`). `app/+native-intent.tsx` validates the action and routes it. Smart Camera lands on `/app/camera`, which opens the camera and returns to Home when it closes.
+- Tap a widget: each one is a link. Nutrition opens `com.werules.logger://?action=open-nutrition`; Smart Camera opens `open-camera`; Activity Heatmap opens `open-home`; Cycle opens `open-cycle`; Balance Scores opens `open-progress` (`/app/progress`). Log Food opens `open-add-food` (`/app/nutrition/food?open=addFood&openKey=…`). `app/+native-intent.tsx` validates the action and routes it. Smart Camera lands on `/app/camera`, which opens the camera and returns to Home when it closes.
 - Remove a widget: long press it and remove it in the launcher's own menu. Musclog has no in-app widget list.
 
 ## User journeys
@@ -61,11 +67,12 @@ A widget puts a piece of Musclog on the home screen so a person can see or open 
 6. Cycle, locked. Turn on a cycle lock in App lock settings. The widget switches to "Musclog / Tap to open". The day is never published while locked.
 7. Midnight. The Cycle day and the heatmap roll over at midnight without the app open (iOS timeline expiry).
 8. Removing data. Clearing app data or restoring a backup clears the widget snapshots before the new data loads.
-9. Turn on Plated in the app, in Retro or any other palette. After the next refresh, the launcher still owns the outer shape. The widgets use plain backgrounds without outer outlines or offset plates. With Plated on, the heatmap has color badges, inset lane frames and raised cells, and the calorie and cycle numbers are italic. The Android camera and food log tiles get cut corners, an offset plate and white shadowed lettering. On Android the ready Plated heatmap shows the wallpaper outside its inset lanes, and the grid expands to the width Glance reports. Flat and refresh states keep a solid background.
+9. Balance Scores. With training and food logged, the widget shows the two scores and their bands. Tap it: Progress opens. Lock progress: the widget reads "Tap to open".
+10. Turn on Plated in the app, in Retro or any other palette. After the next refresh, the launcher still owns the outer shape. The widgets use plain backgrounds without outer outlines or offset plates. With Plated on, the heatmap has color badges, inset lane frames and raised cells, and the calorie and cycle numbers are italic. The Android camera and food log tiles get cut corners, an offset plate and white shadowed lettering. On Android the ready Plated heatmap shows the wallpaper outside its inset lanes, and the grid expands to the width Glance reports. Flat and refresh states keep a solid background.
 
 ## Programmatic interaction
 
-- No routes; widgets are launcher surfaces. The app routes are `/app` (Home), `/app/cycle` and the nutrition screen reached from `app/+native-intent.tsx`.
+- No routes; widgets are launcher surfaces. The app routes are `/app` (Home), `/app/cycle`, `/app/progress` and the nutrition screen reached from `app/+native-intent.tsx`.
 - No `testID`s exist for widgets. Strings come from `lang/locales/en-us/widgets.json`: "Open Musclog to refresh", "Smart camera", "Day", "Tap to open".
 - Testing a home screen widget requires a real launcher. Android emulators with a launcher and an iOS device or simulator with a widget gallery are the only places the widget renders. This pass did not run any.
 - Snapshots are plain JSON in the widget storage. Layouts branch on a `state` field, never an empty string. Plated snapshots include serializable skin tokens; older snapshots without them stay flat until the next refresh.
@@ -76,16 +83,17 @@ A widget puts a piece of Musclog on the home screen so a person can see or open 
 - Ordering: in wrapped layouts, consecutive dates run down each column before moving right; the oldest day is at the top-left.
 - Needs hardware: place each widget on Android and iOS at its minimum size. Switch between Retro Dark, Retro Light and Scope with Plated on and off, check that figures and heatmap cells still fit, and tap each widget to confirm it opens the right screen. The launcher can still round or tint the outside of a widget.
 - Lock behaviour: with a cycle lock on, the Cycle widget shows no day number; with it off, the day appears within one refresh.
+- Balance Scores: compare each number and band with the Progress card. At the smallest size, check long translations (Spanish, Italian, Russian) for cut or broken words.
 - Database: no widget writes to any table. Changing a nutrition log or a workout updates the widget on the next refresh.
 - Platform difference: iOS widgets refresh on a timeline; Android refreshes when the app writes to the watched tables.
 
 ## Implementation references
 
-- Widgets: `widgets/NutritionWidget.tsx` and `widgets/NutritionWidget.android.tsx`, `widgets/SmartCameraWidget.tsx` and `.android.tsx`, `widgets/LogFoodWidget.tsx` and `.android.tsx` (both Android shortcut tiles draw `widgets/AndroidShortcutTile.tsx`), `widgets/ActivityHeatmapWidget.tsx` and `.android.tsx`, `widgets/CycleWidget.tsx` and `.android.tsx`.
-- Snapshots (pure): `widgets/widgetSnapshot.ts` (nutrition and camera URLs), `widgets/activityWidgetSnapshot.ts`, `widgets/cycleWidgetSnapshot.ts`.
-- Data loaders: `widgets/activityWidgetData.ts`, `widgets/cycleWidgetData.ts`, `widgets/absoluteFileUri.ts`, `widgets/cameraArtwork.ts`, and both shortcut tiles' generated images: `assets/camera-widget-layers/` and `assets/log-food-widget.png` (`scripts/generate-camera-widget-art.js`).
+- Widgets: `widgets/NutritionWidget.tsx` and `widgets/NutritionWidget.android.tsx`, `widgets/SmartCameraWidget.tsx` and `.android.tsx`, `widgets/LogFoodWidget.tsx` and `.android.tsx` (both Android shortcut tiles draw `widgets/AndroidShortcutTile.tsx`), `widgets/ActivityHeatmapWidget.tsx` and `.android.tsx`, `widgets/CycleWidget.tsx` and `.android.tsx`, `widgets/BalanceScoresWidget.tsx` and `.android.tsx`.
+- Snapshots (pure): `widgets/widgetSnapshot.ts` (nutrition and camera URLs), `widgets/activityWidgetSnapshot.ts`, `widgets/cycleWidgetSnapshot.ts`, `widgets/balanceWidgetSnapshot.ts` (reading copy shared with the Home card: `components/progress/balance/balanceReadings.ts`).
+- Data loaders: `widgets/activityWidgetData.ts`, `widgets/cycleWidgetData.ts`, `widgets/balanceWidgetData.ts`, `widgets/absoluteFileUri.ts`, `widgets/cameraArtwork.ts`, and both shortcut tiles' generated images: `assets/camera-widget-layers/` and `assets/log-food-widget.png` (`scripts/generate-camera-widget-art.js`).
 - Sync: `widgets/WidgetSync.tsx` (owns readiness, subscriptions, refresh and palette snapshots), `widgets/widgetRefreshQueue.ts`, `widgets/resetWidgets.ts`.
-- Config: `app.json` (the `expo-widgets` plugin entry lists every widget and its sizes), `plugins/withWidgetDeepLinks.js` (shortcut taps after process death), `plugins/withWidgetProgressRing.js` (Android ring size).
+- Config: `app.json` (the `expo-widgets` plugin entry lists every widget and its sizes), `plugins/withWidgetDeepLinks.js` (shortcut taps after process death), `plugins/withWidgetProgressRing.js` (Android ring size), `plugins/withWidgetUpdatePeriod.js` (six-hourly Android redraw of Balance Scores).
 - Deep links: `app/+native-intent.tsx`.
 
 ## Gotchas
@@ -99,6 +107,6 @@ A widget puts a piece of Musclog on the home screen so a person can see or open 
 
 ## Verification status
 
-- Source: inspected the four widget pairs, the snapshot and data modules, the sync module, `app.json`'s widget configuration and the deep-link handling.
-- Tests: `widgets/__tests__/` covers snapshots, data loaders, the refresh queue, configuration and the Android layout size; `npm run check-widget-bundles` checks the flat and Plated layouts in both isolated Expo widget runtimes. `plugins/__tests__/withWidgetProgressRing.test.ts` pins the ring override.
+- Source: inspected the widget pairs, the snapshot and data modules, the sync module, `app.json`'s widget configuration and the deep-link handling.
+- Tests: `widgets/__tests__/` covers snapshots, data loaders, the refresh queue, configuration and the Android layout size; `npm run check-widget-bundles` checks the flat and Plated layouts in both isolated Expo widget runtimes. `plugins/__tests__/withWidgetProgressRing.test.ts` pins the ring override and `plugins/__tests__/withWidgetUpdatePeriod.test.ts` the redraw period.
 - Runtime: not exercised.

@@ -5,10 +5,14 @@ import { Fragment, type ReactElement, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { HomeScoreTile } from '@/components/home/HomeScoreTile';
-import { DIET_BALANCE_BAND_KEYS } from '@/components/progress/dietBalanceCopy';
+import { type HomeScoreReading, HomeScoreTile } from '@/components/home/HomeScoreTile';
+import {
+  BALANCE_SCORE_COPY,
+  type BalanceReading,
+  dietBalanceReading,
+  trainingBalanceReading,
+} from '@/components/progress/balance/balanceReadings';
 import { DietBalanceDetailModal } from '@/components/progress/DietBalanceDetailModal';
-import { TRAINING_BALANCE_BAND_KEYS } from '@/components/progress/trainingBalanceCopy';
 import { TrainingBalanceDetailModal } from '@/components/progress/TrainingBalanceDetailModal';
 import { BALANCE_SCORE_SOURCES, type BalanceScoreSource } from '@/constants/settings';
 import { useAppLock } from '@/context/AppLockContext';
@@ -19,33 +23,26 @@ import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { useTrainingBalance } from '@/hooks/useTrainingBalance';
 import { shownBalanceScores, unlockedBalanceScores } from '@/utils/balanceScores';
-import type {
-  DietQualityScoreSummary,
-  DietQualityWeeklyComparison,
-} from '@/utils/dietQuality/types';
+import type { DietQualityWeeklyComparison } from '@/utils/dietQuality/types';
 import type { TrainingBalanceGroup, TrainingBalanceSummary } from '@/utils/trainingBalance/types';
 
 type ShownTraining = Exclude<TrainingBalanceSummary, { status: 'hidden' }>;
 
-function useTrainingReading(summary: ShownTraining) {
+function useTileProps(source: BalanceScoreSource, reading: BalanceReading) {
   const { t } = useTranslation();
   const { formatInteger } = useFormatAppNumber();
+  const { labelKey, titleKey, outOfKey, tilt } = BALANCE_SCORE_COPY[source];
+  const shown: HomeScoreReading =
+    reading.kind === 'score'
+      ? {
+          kind: 'score',
+          score: reading.score,
+          outOfLabel: t(outOfKey, { max: formatInteger(100) }),
+          bandLabel: t(reading.bandKey),
+        }
+      : { kind: 'state', label: t(reading.noteKey) };
 
-  switch (summary.status) {
-    case 'scored':
-      return {
-        kind: 'score',
-        score: summary.score,
-        outOfLabel: t('trainingBalance.outOf100', { max: formatInteger(100) }),
-        bandLabel: t(TRAINING_BALANCE_BAND_KEYS[summary.band]),
-      } as const;
-    case 'building':
-      return { kind: 'state', label: t('widgets.balance.takingShape') } as const;
-    case 'activity':
-      return { kind: 'state', label: t('widgets.balance.cardioOnly') } as const;
-    case 'easing':
-      return { kind: 'state', label: t('widgets.balance.easingBack') } as const;
-  }
+  return { label: t(labelKey), title: t(titleKey), tilt, reading: shown };
 }
 
 function HomeTrainingScore({
@@ -55,18 +52,14 @@ function HomeTrainingScore({
   summary: ShownTraining;
   excludedGroups: readonly TrainingBalanceGroup[];
 }) {
-  const { t } = useTranslation();
   const [detailsOpen, setDetailsOpen] = useState(false);
-  const reading = useTrainingReading(summary);
+  const tileProps = useTileProps('training', trainingBalanceReading(summary));
   const detailed = summary.status === 'scored' || summary.status === 'building';
 
   return (
     <View>
       <HomeScoreTile
-        label={t('widgets.balance.training')}
-        title={t('trainingBalance.title')}
-        reading={reading}
-        tilt={-8}
+        {...tileProps}
         onPress={detailed ? () => setDetailsOpen(true) : undefined}
         testID="home-training-balance-score"
       />
@@ -82,37 +75,14 @@ function HomeTrainingScore({
   );
 }
 
-function useDietReading(summary: DietQualityScoreSummary) {
-  const { t } = useTranslation();
-  const { formatInteger } = useFormatAppNumber();
-
-  switch (summary.status) {
-    case 'scored':
-      return {
-        kind: 'score',
-        score: summary.score,
-        outOfLabel: t('dietBalance.outOf100', { max: formatInteger(100) }),
-        bandLabel: t(DIET_BALANCE_BAND_KEYS[summary.band]),
-      } as const;
-    case 'insufficient_days':
-      return { kind: 'state', label: t('widgets.balance.moreDays') } as const;
-    case 'insufficient_coverage':
-      return { kind: 'state', label: t('widgets.balance.missingData') } as const;
-  }
-}
-
 function HomeDietScore({ comparison }: { comparison: DietQualityWeeklyComparison }) {
-  const { t } = useTranslation();
   const [detailsOpen, setDetailsOpen] = useState(false);
-  const reading = useDietReading(comparison.current);
+  const tileProps = useTileProps('diet', dietBalanceReading(comparison.current));
 
   return (
     <View>
       <HomeScoreTile
-        label={t('widgets.balance.diet')}
-        title={t('dietBalance.title')}
-        reading={reading}
-        tilt={-12}
+        {...tileProps}
         onPress={() => setDetailsOpen(true)}
         testID="home-diet-balance-score"
       />

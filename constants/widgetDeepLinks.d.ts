@@ -6,6 +6,7 @@ export declare const WIDGET_ACTIONS: {
   readonly Cycle: 'open-cycle';
   readonly ActivityHeatmap: 'open-home';
   readonly LogFood: 'open-add-food';
+  readonly BalanceScores: 'open-progress';
 };
 
 export type WidgetName = keyof typeof WIDGET_ACTIONS;

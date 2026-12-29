@@ -21,6 +21,14 @@ import {
   buildActivityWidgetSnapshot,
   expiredActivityWidgetSnapshot,
 } from './activityWidgetSnapshot';
+import BalanceScoresWidget from './BalanceScoresWidget';
+import { loadBalanceWidgetEntries, subscribeToBalanceChanges } from './balanceWidgetData';
+import {
+  type BalanceWidgetEntry,
+  type BalanceWidgetSnapshot,
+  balanceWidgetTimeline,
+  buildBalanceWidgetSnapshot,
+} from './balanceWidgetSnapshot';
 import { copyShortcutArtwork, type ShortcutArtwork } from './cameraArtwork';
 import CycleWidget from './CycleWidget';
 import { loadCycleWidgetInputs, subscribeToCycleChanges } from './cycleWidgetData';
@@ -53,6 +61,23 @@ async function readCycleInputs(): Promise<CycleWidgetInputs> {
   } catch (error) {
     handleError(error, 'widgets.cycle', { showSnackbar: false });
     return UNREADABLE_CYCLE_INPUTS;
+  }
+}
+
+async function readBalanceEntries(date: Date): Promise<BalanceWidgetEntry[]> {
+  try {
+    return await loadBalanceWidgetEntries(date);
+  } catch (error) {
+    handleError(error, 'widgets.balance', { showSnackbar: false });
+    return [];
+  }
+}
+
+function publishBalance(date: Date, snapshot: BalanceWidgetSnapshot) {
+  if (Platform.OS === 'ios') {
+    BalanceScoresWidget.updateTimeline(balanceWidgetTimeline(snapshot, date));
+  } else {
+    BalanceScoresWidget.updateSnapshot(snapshot);
   }
 }
 
@@ -179,7 +204,25 @@ export function WidgetSync() {
       reportRefreshError
     );
 
-    const queues = [nutritionQueue, cycleQueue, activityQueue];
+    const balanceQueue = createWidgetRefreshQueue(
+      async () => {
+        await waitForDbReady();
+        const date = new Date();
+        return {
+          date,
+          snapshot: buildBalanceWidgetSnapshot({
+            entries: await readBalanceEntries(date),
+            palette,
+            locale,
+            translate: t,
+          }),
+        };
+      },
+      ({ date, snapshot }) => publishBalance(date, snapshot),
+      reportRefreshError
+    );
+
+    const queues = [nutritionQueue, cycleQueue, activityQueue, balanceQueue];
     const refresh = () => {
       queues.forEach((queue) => void queue.refresh());
     };
@@ -197,6 +240,9 @@ export function WidgetSync() {
     const unsubscribeActivity = subscribeToActivityChanges(() => {
       void activityQueue.refresh();
     });
+    const unsubscribeBalance = subscribeToBalanceChanges(() => {
+      void balanceQueue.refresh();
+    });
     const unsubscribeReset = widgetEvents.onReset(() => queues.forEach((queue) => queue.reset()));
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') {
@@ -210,6 +256,7 @@ export function WidgetSync() {
       unsubscribe();
       unsubscribeCycle();
       unsubscribeActivity();
+      unsubscribeBalance();
       unsubscribeReset();
       subscription.remove();
     };

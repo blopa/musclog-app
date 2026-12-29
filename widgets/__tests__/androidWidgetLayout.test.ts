@@ -1,9 +1,11 @@
 import { buildActivityWidgetSnapshot, INITIAL_ACTIVITY_SNAPSHOT } from '../activityWidgetSnapshot';
+import { INITIAL_BALANCE_SNAPSHOT } from '../balanceWidgetSnapshot';
 import { INITIAL_CYCLE_SNAPSHOT } from '../cycleWidgetSnapshot';
 import {
   INITIAL_CAMERA_SNAPSHOT,
   INITIAL_LOG_FOOD_SNAPSHOT,
   INITIAL_NUTRITION_SNAPSHOT,
+  INITIAL_WIDGET_PALETTE,
 } from '../widgetSnapshot';
 
 type Node = { name: string; props: Record<string, unknown>; children: Node[] };
@@ -48,7 +50,14 @@ jest.mock('@expo/ui/jetpack-compose', () => {
     (name: string) =>
     ({ children, ...props }: { children?: unknown } & Record<string, unknown>): Node => ({
       name,
-      props,
+      props: {
+        ...props,
+        text: ([] as unknown[])
+          .concat(children ?? [])
+          .flat(Infinity)
+          .filter((child) => typeof child === 'string' || typeof child === 'number')
+          .join(''),
+      },
       children: ([] as unknown[])
         .concat(children ?? [])
         .flat(Infinity)
@@ -434,5 +443,206 @@ describe('Android widget layouts', () => {
       color: palette.accent,
       trackColor: palette.track,
     });
+  });
+});
+
+describe('Android balance scores layout', () => {
+  const balancePalette = INITIAL_WIDGET_PALETTE;
+  const balanceRetro = {
+    outline: '#101112',
+    plate: '#212223',
+    offset: 4,
+    scoreTiles: {
+      scoreOutline: '#5a5b5c',
+      scorePlate: '#6a6b6c',
+      noteOutline: '#7a7b7c',
+      notePlate: '#8a8b8c',
+      outlineWidth: 2,
+      plateOffset: 4,
+    },
+  };
+  const future = Date.now() + 86_400_000;
+  const past = Date.now() - 86_400_000;
+  const scoreRow = (key: 'training' | 'diet', score: string, expiresAt: number) => ({
+    key,
+    kind: 'score' as const,
+    label: key === 'training' ? 'Training' : 'Diet',
+    score,
+    caption: 'Strong',
+    accessibilityLabel: `${key}: ${score}`,
+    tilt: 0,
+    expiresAt,
+  });
+  const noteRow = {
+    key: 'diet' as const,
+    kind: 'note' as const,
+    label: 'Diet',
+    score: '',
+    caption: 'Log food to see',
+    accessibilityLabel: 'Diet: Log food to see',
+    tilt: 0,
+    expiresAt: future,
+  };
+  const ready = {
+    ...INITIAL_BALANCE_SNAPSHOT,
+    state: 'ready' as const,
+    title: 'Musclog',
+    message: '',
+    palette: balancePalette,
+    rows: [scoreRow('training', '87', future), scoreRow('diet', '74', future)],
+  };
+  const render = (props: object, widthDp = 146) =>
+    loadLayout('../BalanceScoresWidget.android')(props, { widgetWidthDp: widthDp });
+  const texts = (node: Node) => {
+    const found: string[] = [];
+    walk(node, (child) => {
+      if (typeof child.props.text === 'string' && child.props.text !== '') {
+        found.push(child.props.text);
+      }
+    });
+    return found;
+  };
+  const findAll = (node: Node, name: string) => {
+    const found: Node[] = [];
+    walk(node, (child) => {
+      if (child.name === name) {
+        found.push(child);
+      }
+    });
+    return found;
+  };
+
+  it.each([
+    ['ready flat', ready],
+    ['ready with a note row', { ...ready, rows: [scoreRow('training', '87', future), noteRow] }],
+    ['private', { ...INITIAL_BALANCE_SNAPSHOT, state: 'private' as const, message: 'Tap to open' }],
+    ['stale', INITIAL_BALANCE_SNAPSHOT],
+    [
+      'all rows expired',
+      { ...ready, rows: [scoreRow('training', '87', past), scoreRow('diet', '74', past)] },
+    ],
+    [
+      'one row expired',
+      { ...ready, rows: [scoreRow('training', '87', past), scoreRow('diet', '74', future)] },
+    ],
+  ])('%s uses only supported views and modifiers', (_label, props) => {
+    const root = render(props);
+
+    expect(root.name).toBe('Button');
+    expect(root.props.modifiers).toEqual([{ $type: 'fillMaxSize' }]);
+    walk(root, (node) => {
+      expect(SUPPORTED_VIEWS.has(node.name)).toBe(true);
+      ((node.props.modifiers ?? []) as { $type: string }[]).forEach((modifier) =>
+        expect(SUPPORTED_MODIFIERS.has(modifier.$type)).toBe(true)
+      );
+      expect(node.children.length).toBeLessThanOrEqual(MAX_CHILDREN);
+    });
+  });
+
+  it('draws both scores with their labels in two columns around a divider', () => {
+    const root = render(ready);
+    const found = texts(root);
+
+    expect(found).toEqual(expect.arrayContaining(['Training', '87', 'Diet', '74']));
+    expect(findAll(root, 'Column')).toHaveLength(2);
+    const dividers = findAll(root, 'Box').filter((box) =>
+      JSON.stringify(box.props.modifiers ?? []).includes(balancePalette.scoreTiles!.divider)
+    );
+    expect(dividers).toHaveLength(1);
+  });
+
+  it('paints the plated score tiles from the retro outline and plate', () => {
+    const root = render({ ...ready, palette: { ...balancePalette, retro: balanceRetro } });
+    const colors = JSON.stringify(root);
+
+    expect(colors).toContain(balanceRetro.scoreTiles.scoreOutline);
+    expect(colors).toContain(balanceRetro.scoreTiles.scorePlate);
+    expect(render(ready)).not.toEqual(root);
+  });
+
+  it('shows a note in place of a score without a number', () => {
+    const found = texts(render({ ...ready, rows: [scoreRow('training', '87', future), noteRow] }));
+
+    expect(found).toContain('Log food to see');
+    expect(found).not.toContain('74');
+  });
+
+  it('shows the message for a private or stale widget and no scores', () => {
+    const privateTexts = texts(
+      render({ ...INITIAL_BALANCE_SNAPSHOT, state: 'private', message: 'Tap to open' })
+    );
+    const staleTexts = texts(render(INITIAL_BALANCE_SNAPSHOT));
+
+    expect(privateTexts).toContain('Tap to open');
+    expect(staleTexts).toContain(INITIAL_BALANCE_SNAPSHOT.message);
+    expect(staleTexts).not.toContain('87');
+  });
+
+  it('replaces every score with the refresh prompt once all rows have expired', () => {
+    const found = texts(
+      render({
+        ...ready,
+        refreshMessage: 'Open Musclog to refresh',
+        rows: [scoreRow('training', '87', past), scoreRow('diet', '74', past)],
+      })
+    );
+
+    expect(found).toContain('Open Musclog to refresh');
+    expect(found).not.toContain('87');
+    expect(found).not.toContain('74');
+  });
+
+  it('keeps the live score when only one row has expired', () => {
+    const found = texts(
+      render({
+        ...ready,
+        refreshMessage: 'Open Musclog to refresh',
+        rows: [scoreRow('training', '87', past), scoreRow('diet', '74', future)],
+      })
+    );
+
+    expect(found).toContain('74');
+    expect(found).toContain('Open Musclog to refresh');
+    expect(found).not.toContain('87');
+  });
+
+  it('fits two columns and the divider in a 146dp widget', () => {
+    const columns = findAll(render(ready, 146), 'Column');
+    const widths = columns.map((column) =>
+      (column.props.modifiers as { $type: string; width?: number }[]).find(
+        (modifier) => modifier.$type === 'width'
+      )
+    );
+
+    expect(widths.every((width) => width !== undefined)).toBe(true);
+    const total = widths.reduce((sum, width) => sum + (width?.width ?? 0), 0) + 1;
+    expect(total).toBeLessThanOrEqual(146);
+  });
+
+  it('fits one column with three caption lines in a one-cell height', () => {
+    const root = render({
+      ...ready,
+      rows: [
+        { ...scoreRow('training', '87', future), caption: 'Strong and steady training' },
+        scoreRow('diet', '74', future),
+      ],
+    });
+    const [column] = findAll(root, 'Column');
+    const caption = findAll(column, 'Text').find((text) => text.props.maxLines === 3);
+    const label = findAll(column, 'Text').find((text) => text.props.maxLines === 1);
+    const face = findAll(column, 'Box').find((box) =>
+      (box.props.modifiers as { $type: string; height?: number }[]).some(
+        (modifier) => modifier.$type === 'size' && modifier.height === 28
+      )
+    );
+    const captionSize = (caption?.props.style as { fontSize: number }).fontSize;
+    const labelSize = (label?.props.style as { fontSize: number }).fontSize;
+    const LINE_HEIGHT = 1.2;
+    const SPACING_DP = 10;
+    const used = 3 * captionSize * LINE_HEIGHT + labelSize * LINE_HEIGHT + 28 + SPACING_DP;
+
+    expect(caption).toBeDefined();
+    expect(face).toBeDefined();
+    expect(used).toBeLessThanOrEqual(ACTIVITY_MIN_HEIGHT_DP);
   });
 });

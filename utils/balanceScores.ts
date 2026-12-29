@@ -10,6 +10,11 @@ export const BALANCE_SCORE_LOCK_AREAS: Record<BalanceScoreSource, readonly AppLo
   diet: ['nutrition', 'progress'],
 };
 
+export const BALANCE_SCORE_TABLES: Record<BalanceScoreSource, readonly string[]> = {
+  training: ['workout_logs', 'workout_log_sets', 'weekly_reviews', 'nutrition_goals', 'users'],
+  diet: ['nutrition_logs', 'foods', 'food_portions', 'user_metrics', 'users', 'nutrition_goals'],
+};
+
 export type BalanceScoreVisibility = {
   showTrainingBalance: boolean;
   showDietBalance: boolean;

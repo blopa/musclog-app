@@ -8,6 +8,7 @@ const WIDGET_ACTIONS = Object.freeze({
   Cycle: 'open-cycle',
   ActivityHeatmap: 'open-home',
   LogFood: 'open-add-food',
+  BalanceScores: 'open-progress',
 });
 
 function widgetActionUrl(action) {

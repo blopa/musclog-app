@@ -18,7 +18,17 @@ it('configures both platforms, previews, identities, and existing compact Androi
     'LogFood',
     'ActivityHeatmap',
     'Cycle',
+    'BalanceScores',
   ]);
+  const pluginNames = app.plugins.map((plugin: unknown) =>
+    Array.isArray(plugin) ? plugin[0] : plugin
+  );
+  expect(pluginNames.indexOf('./plugins/withWidgetUpdatePeriod')).toBeGreaterThanOrEqual(0);
+  expect(pluginNames.indexOf('./plugins/withWidgetUpdatePeriod')).toBeLessThan(
+    pluginNames.indexOf('expo-widgets')
+  );
+  expect(config.widgets[5].android).toMatchObject({ targetCellWidth: 2, targetCellHeight: 1 });
+  expect(config.widgets[5].ios.supportedFamilies).toEqual(['systemSmall', 'systemMedium']);
   expect(config.widgets[0].android).toMatchObject({
     minWidth: 250,
     minHeight: 40,

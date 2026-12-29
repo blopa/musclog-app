@@ -6,6 +6,7 @@
     <item>LogFood</item>
     <item>ActivityHeatmap</item>
     <item>Cycle</item>
+    <item>BalanceScores</item>
   </string-array>
   <string name="nutrition_display_name">Nutrition Progress</string>
   <string name="nutrition_description">Shows daily nutrition progress</string>
@@ -17,4 +18,6 @@
   <string name="activity_heatmap_description">Shows your last 30 days of workouts and food logging</string>
   <string name="cycle_display_name">Cycle</string>
   <string name="cycle_description">Shows your cycle day. Private by default.</string>
+  <string name="balance_scores_display_name">Balance Scores</string>
+  <string name="balance_scores_description">Shows your training and diet balance scores</string>
 </resources>

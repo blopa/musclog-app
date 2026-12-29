@@ -16,6 +16,7 @@ struct ExportWidgets0: WidgetBundle {
 struct ExportWidgets1: WidgetBundle {
   var body: some Widget {
     Cycle()
+    BalanceScores()
     WidgetLiveActivity()
   }
 }

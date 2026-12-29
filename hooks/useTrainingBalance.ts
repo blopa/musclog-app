@@ -7,20 +7,13 @@ import { useComebackState } from '@/hooks/useComebackState';
 import { useLocalToday } from '@/hooks/useLocalToday';
 import { useObservedSetting } from '@/hooks/useObservedSetting';
 import { useTableQuery } from '@/hooks/useTableQuery';
+import { BALANCE_SCORE_TABLES } from '@/utils/balanceScores';
 import { summarizeTrainingBalance } from '@/utils/trainingBalance/summarizeTrainingBalance';
 import type {
   TrainingBalanceData,
   TrainingBalanceGroup,
   TrainingBalanceSummary,
 } from '@/utils/trainingBalance/types';
-
-const TRAINING_BALANCE_TABLES = [
-  'workout_logs',
-  'workout_log_sets',
-  'weekly_reviews',
-  'nutrition_goals',
-  'users',
-] as const;
 
 const RELOAD_DEBOUNCE_MS = 300;
 
@@ -45,7 +38,7 @@ export function useTrainingBalance({
     'useTrainingBalance.excludedGroups'
   );
   const { data, isLoading: dataLoading } = useTableQuery<TrainingBalanceData | null>({
-    tables: TRAINING_BALANCE_TABLES,
+    tables: BALANCE_SCORE_TABLES.training,
     load: readData,
     empty: null,
     key: String(today),

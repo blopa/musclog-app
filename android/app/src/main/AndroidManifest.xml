@@ -131,6 +131,14 @@
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/cycle_info"/>
       <meta-data android:name="expo.modules.widgets.NAME" android:value="Cycle"/>
     </receiver>
+    <receiver android:name=".BalanceScoresProvider" android:exported="true" android:label="@string/balance_scores_display_name">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+        <action android:name="expo.modules.widgets.ACTION_WIDGET_INTERACTION"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/balance_scores_info"/>
+      <meta-data android:name="expo.modules.widgets.NAME" android:value="BalanceScores"/>
+    </receiver>
     <activity-alias android:name="ViewPermissionUsageActivity" android:exported="true" android:targetActivity=".MainActivity" android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
       <intent-filter>
         <action android:name="android.intent.action.VIEW_PERMISSION_USAGE"/>

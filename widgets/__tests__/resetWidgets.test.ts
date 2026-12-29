@@ -3,6 +3,8 @@ import { handleError } from '@/utils/handleError';
 
 import ActivityHeatmapWidget from '../ActivityHeatmapWidget';
 import { INITIAL_ACTIVITY_SNAPSHOT } from '../activityWidgetSnapshot';
+import BalanceScoresWidget from '../BalanceScoresWidget';
+import { INITIAL_BALANCE_SNAPSHOT } from '../balanceWidgetSnapshot';
 import CycleWidget from '../CycleWidget';
 import { INITIAL_CYCLE_SNAPSHOT } from '../cycleWidgetSnapshot';
 import LogFoodWidget from '../LogFoodWidget';
@@ -35,6 +37,10 @@ jest.mock('../SmartCameraWidget', () => ({
   __esModule: true,
   default: { updateSnapshot: jest.fn() },
 }));
+jest.mock('../BalanceScoresWidget', () => ({
+  __esModule: true,
+  default: { updateSnapshot: jest.fn() },
+}));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 
 beforeEach(() => jest.clearAllMocks());
@@ -49,6 +55,7 @@ it('invalidates pending refreshes before clearing every persisted widget snapsho
   expect(LogFoodWidget.updateSnapshot).toHaveBeenCalledWith(INITIAL_LOG_FOOD_SNAPSHOT);
   expect(CycleWidget.updateSnapshot).toHaveBeenCalledWith(INITIAL_CYCLE_SNAPSHOT);
   expect(ActivityHeatmapWidget.updateSnapshot).toHaveBeenCalledWith(INITIAL_ACTIVITY_SNAPSHOT);
+  expect(BalanceScoresWidget.updateSnapshot).toHaveBeenCalledWith(INITIAL_BALANCE_SNAPSHOT);
   expect(reset.mock.invocationCallOrder[0]).toBeLessThan(
     (NutritionWidget.updateSnapshot as jest.Mock).mock.invocationCallOrder[0]
   );

@@ -28,6 +28,7 @@ const SETTING_READ_ALLOWED = new Set([
   'services/periodPromptData.ts',
   'utils/prompts.ts',
   'utils/whatsNew/context.ts',
+  'widgets/balanceWidgetData.ts',
 ]);
 
 const UNMASKED_ALLOWED: Record<string, string> = {

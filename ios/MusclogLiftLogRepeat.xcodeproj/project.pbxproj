@@ -10,6 +10,7 @@
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		1DC4DB6DCAC34BF6999D3F2D /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A21BF652E8A545A89F150C76 /* PrivacyInfo.xcprivacy */; };
 		3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */; };
+		460825CC696C4CF3B81D8CEE /* BalanceScores.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54D077AF9A854923AB4BFA73 /* BalanceScores.swift */; };
 		4E3A467284554677992B83AF /* index.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73E17E6FF8A04801A473AD39 /* index.swift */; };
 		59DDF9D99E3811E9B8CE99C9 /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71FB6F605077DEB7C8F658AD /* ExpoModulesProvider.swift */; };
 		865539BBB7134E76B9B7B61D /* Cycle.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA165607AD2441EFA9C29AEB /* Cycle.swift */; };
@@ -56,6 +57,7 @@
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = MusclogLiftLogRepeat/Info.plist; sourceTree = "<group>"; };
 		1B585FDD3C794B339CE20C75 /* Info.plist */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = text.plist.xml; name = Info.plist; path = Info.plist; sourceTree = "<group>"; };
 		2A98C94C73D5288EEB045FF9 /* Pods-MusclogLiftLogRepeat.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-MusclogLiftLogRepeat.release.xcconfig"; path = "Target Support Files/Pods-MusclogLiftLogRepeat/Pods-MusclogLiftLogRepeat.release.xcconfig"; sourceTree = "<group>"; };
+		54D077AF9A854923AB4BFA73 /* BalanceScores.swift */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = sourcecode.swift; name = BalanceScores.swift; path = BalanceScores.swift; sourceTree = "<group>"; };
 		5D121BFDE7F96C960C0C13EC /* libPods-MusclogLiftLogRepeat.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-MusclogLiftLogRepeat.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		71FB6F605077DEB7C8F658AD /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-MusclogLiftLogRepeat/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
 		73E17E6FF8A04801A473AD39 /* index.swift */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = sourcecode.swift; name = index.swift; path = index.swift; sourceTree = "<group>"; };
@@ -216,6 +218,7 @@
 				FA10FE626BDF4510A411B6A7 /* LogFood.swift */,
 				A51CF75AEE3F4A2FA1364676 /* ActivityHeatmap.swift */,
 				FA165607AD2441EFA9C29AEB /* Cycle.swift */,
+				54D077AF9A854923AB4BFA73 /* BalanceScores.swift */,
 			);
 			name = ExpoWidgetsTarget;
 			path = ExpoWidgetsTarget;
@@ -643,6 +646,7 @@
 				1634E3BF1EC243A4855A45D9 /* LogFood.swift in Sources */,
 				A56394D6503F458F83F4F6C0 /* ActivityHeatmap.swift in Sources */,
 				865539BBB7134E76B9B7B61D /* Cycle.swift in Sources */,
+				460825CC696C4CF3B81D8CEE /* BalanceScores.swift in Sources */,
 				8F35B0082D5FAD32EA471B63 /* ExpoModulesProvider.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

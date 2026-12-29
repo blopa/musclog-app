@@ -3,16 +3,8 @@ import { useIsFocused } from 'expo-router';
 import { DietQualityService } from '@/database/services/DietQualityService';
 import { useLocalToday } from '@/hooks/useLocalToday';
 import { useTableQuery } from '@/hooks/useTableQuery';
+import { BALANCE_SCORE_TABLES } from '@/utils/balanceScores';
 import type { DietQualityWeeklyComparison } from '@/utils/dietQuality/types';
-
-const DIET_QUALITY_TABLES = [
-  'nutrition_logs',
-  'foods',
-  'food_portions',
-  'user_metrics',
-  'users',
-  'nutrition_goals',
-] as const;
 
 const RELOAD_DEBOUNCE_MS = 300;
 
@@ -35,7 +27,7 @@ export function useDietQuality({
   const isFocused = useIsFocused();
   const today = useLocalToday();
   const { data, isLoading } = useTableQuery<DietQualityWeeklyComparison | null>({
-    tables: DIET_QUALITY_TABLES,
+    tables: BALANCE_SCORE_TABLES.diet,
     load: readComparison,
     empty: null,
     key: String(today),

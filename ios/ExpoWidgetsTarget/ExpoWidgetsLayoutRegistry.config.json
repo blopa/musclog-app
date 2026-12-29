@@ -19,6 +19,10 @@
     {
       "name": "Cycle",
       "initialLayout": "widgets/CycleWidget.tsx"
+    },
+    {
+      "name": "BalanceScores",
+      "initialLayout": "widgets/BalanceScoresWidget.tsx"
     }
   ]
 }

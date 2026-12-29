@@ -29,6 +29,7 @@ try {
     const registry = JSON.parse(fs.readFileSync(registryPath, 'utf8')).widgets;
     assert.deepEqual(Object.keys(registry).sort(), [
       'ActivityHeatmap',
+      'BalanceScores',
       'Cycle',
       'LogFood',
       'Nutrition',
@@ -58,7 +59,29 @@ try {
         );
       }
 
-      const populated = {
+      const balanceRows = [
+        {
+          key: 'training',
+          kind: 'score',
+          label: 'Training',
+          score: '87',
+          caption: 'Strong',
+          accessibilityLabel: 'Training: 87 out of 100, Strong',
+          tilt: 0,
+          expiresAt: 4102444800000,
+        },
+        {
+          key: 'diet',
+          kind: 'note',
+          label: 'Diet',
+          score: '',
+          caption: 'Log food to see',
+          accessibilityLabel: 'Diet: Log food to see',
+          tilt: 0,
+          expiresAt: 4102444800000,
+        },
+      ];
+      const populatedBase = {
         ...widget.initialProps,
         message: '',
         calories: '987',
@@ -86,6 +109,10 @@ try {
         ],
         levelColors: ['#000000', '#111111', '#222222', '#333333', '#abcdef'],
       };
+      const populated =
+        name === 'BalanceScores'
+          ? { ...populatedBase, state: 'ready', title: 'Musclog', message: '', rows: balanceRows }
+          : populatedBase;
       const rendered = JSON.stringify(render(populated));
       const expected = {
         Nutrition: '987',
@@ -93,6 +120,7 @@ try {
         Cycle: '12',
         LogFood: 'Log food',
         ActivityHeatmap: '#abcdef',
+        BalanceScores: '87',
       }[name];
       assert.ok(rendered.includes(expected), `${platform}/${name} renders its populated data`);
       if (name === 'Nutrition') {
@@ -246,6 +274,26 @@ try {
         for (const color of [fill, outline, plate, '#ffffff']) {
           assert.ok(platedJson.includes(color), `${platform}/${name} draws ${color} when plated`);
         }
+      }
+
+      if (name === 'BalanceScores') {
+        const scoreTiles = {
+          scoreOutline: '#5a5b5c',
+          scorePlate: '#6a6b6c',
+          noteOutline: '#7a7b7c',
+          notePlate: '#8a8b8c',
+          outlineWidth: 2,
+          plateOffset: 4,
+        };
+        const platedBalance = JSON.stringify(
+          render({
+            ...populated,
+            palette: { ...populated.palette, retro: { ...retro, scoreTiles } },
+          })
+        );
+        assert.ok(platedBalance.includes(scoreTiles.scoreOutline));
+        assert.ok(platedBalance.includes(scoreTiles.notePlate));
+        assert.ok(platedBalance.includes('Log food to see'));
       }
 
       if (platform === 'ios' && name === 'Nutrition') {

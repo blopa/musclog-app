@@ -79,15 +79,19 @@ it('asks for the add sheet with a new key on every tap', async () => {
   }
 });
 
-it.each(['open-nutrition', 'open-camera', 'open-cycle', 'open-home', 'open-add-food'])(
-  'keeps %s inert before onboarding completes',
-  async (action) => {
-    (isOnboardingCompleted as jest.Mock).mockResolvedValue(false);
-    await expect(
-      redirectSystemPath({ path: `/?action=${action}`, initial: true })
-    ).resolves.toBeNull();
-  }
-);
+it.each([
+  'open-nutrition',
+  'open-camera',
+  'open-cycle',
+  'open-home',
+  'open-add-food',
+  'open-progress',
+])('keeps %s inert before onboarding completes', async (action) => {
+  (isOnboardingCompleted as jest.Mock).mockResolvedValue(false);
+  await expect(
+    redirectSystemPath({ path: `/?action=${action}`, initial: true })
+  ).resolves.toBeNull();
+});
 
 it('leaves an ordinary app route intact', async () => {
   const path = '/app/progress';
@@ -123,6 +127,7 @@ it('routes every registered widget action from constants/widgetDeepLinks', async
       '/app/cycle',
       '/app',
       '/app/nutrition/food?open=addFood&openKey=1767225600000',
+      '/app/progress',
     ]);
   } finally {
     now.mockRestore();

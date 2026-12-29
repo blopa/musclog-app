@@ -24,8 +24,24 @@ export type WidgetPalette = {
   track: string;
   // Optional so stored snapshots from older builds still render. Only plated skins set the edges.
   camera?: { fill: string; ink: string; outline?: string; plate?: string };
+  scoreTiles?: {
+    scoreFill: string;
+    scoreInk: string;
+    noteFill: string;
+    noteInk: string;
+    divider: string;
+    dividerWidth: number;
+  };
   // Optional so stored snapshots from older builds still render as flat widgets.
   retro?: {
+    scoreTiles?: {
+      scoreOutline: string;
+      scorePlate: string;
+      noteOutline: string;
+      notePlate: string;
+      outlineWidth: number;
+      plateOffset: number;
+    };
     activity: {
       activeFill: string;
       emptyFill: string;
@@ -115,9 +131,35 @@ export function widgetPalette(
     camera: plated
       ? { fill: plated.fill, ink: plated.ink, outline: plated.outline, plate: plated.plate }
       : { fill: colors.accent.primary, ink: colors.text.onAccent },
+    scoreTiles:
+      skin && isPlated(skin)
+        ? {
+            scoreFill: skin.tones.primary.fill,
+            scoreInk: skin.tones.primary.ink,
+            noteFill: skin.tones.dark.fill,
+            noteInk: colors.text.secondary,
+            divider: skin.tones.dark.outline,
+            dividerWidth: skin.outline.regular,
+          }
+        : {
+            scoreFill: colors.accent.primary,
+            scoreInk: colors.text.onAccent,
+            noteFill: colors.background.tint,
+            noteInk: colors.text.secondary,
+            divider: widgetTrackColor(colors.text.primary),
+            dividerWidth: 1,
+          },
     ...(skin &&
       isPlated(skin) && {
         retro: {
+          scoreTiles: {
+            scoreOutline: skin.tones.primary.outline,
+            scorePlate: skin.tones.primary.plate,
+            noteOutline: skin.tones.dark.outline,
+            notePlate: skin.tones.dark.plate,
+            outlineWidth: skin.outline.regular,
+            plateOffset: skin.plateOffset.sm,
+          },
           activity: {
             activeFill: skin.tones.primary.fill,
             emptyFill: colors.background.cardElevated,

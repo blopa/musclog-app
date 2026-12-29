@@ -2,6 +2,7 @@ import { handleError } from '@/utils/handleError';
 import { widgetEvents } from '@/utils/widgetEvents';
 
 import { INITIAL_ACTIVITY_SNAPSHOT } from './activityWidgetSnapshot';
+import { INITIAL_BALANCE_SNAPSHOT } from './balanceWidgetSnapshot';
 import { INITIAL_CYCLE_SNAPSHOT } from './cycleWidgetSnapshot';
 import {
   INITIAL_CAMERA_SNAPSHOT,
@@ -38,6 +39,11 @@ export async function resetWidgets(): Promise<void> {
       const widget = // eslint-disable-next-line @typescript-eslint/no-require-imports
         (require('./ActivityHeatmapWidget') as typeof import('./ActivityHeatmapWidget')).default;
       widget.updateSnapshot(INITIAL_ACTIVITY_SNAPSHOT);
+    },
+    () => {
+      const widget = // eslint-disable-next-line @typescript-eslint/no-require-imports
+        (require('./BalanceScoresWidget') as typeof import('./BalanceScoresWidget')).default;
+      widget.updateSnapshot(INITIAL_BALANCE_SNAPSHOT);
     },
   ];
   for (const reset of clear) {

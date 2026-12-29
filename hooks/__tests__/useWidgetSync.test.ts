@@ -70,6 +70,14 @@ jest.mock('@/widgets/ActivityHeatmapWidget', () => ({
     updateTimeline: (...args: unknown[]) => mockActivityTimeline(...args),
   },
 }));
+jest.mock('@/widgets/BalanceScoresWidget', () => ({
+  __esModule: true,
+  default: { updateSnapshot: jest.fn(), updateTimeline: jest.fn() },
+}));
+jest.mock('@/widgets/balanceWidgetData', () => ({
+  loadBalanceWidgetEntries: async () => [],
+  subscribeToBalanceChanges: () => jest.fn(),
+}));
 jest.mock('@/widgets/cycleWidgetData', () => ({
   loadCycleWidgetInputs: () => mockReadCycleInputs(),
   subscribeToCycleChanges: () => jest.fn(),
