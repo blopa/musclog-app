@@ -1,8 +1,8 @@
 import { fireEvent, render } from '@testing-library/react';
 import type { LucideIcon } from 'lucide-react-native';
+import { ActionButton } from 'platework/src/components/ActionButton';
 import type { ReactNode } from 'react';
 
-import { ActionButton } from '@/components/ActionButton';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

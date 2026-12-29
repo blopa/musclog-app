@@ -7,6 +7,7 @@ import { Switch } from 'platework/src/components/Switch';
 import { TextButton } from 'platework/src/components/TextButton';
 import { PlatedList } from 'platework/src/skin/PlatedList';
 import { SkinBox, useSkinInk } from 'platework/src/skin/SkinBox';
+import { isPlated } from 'platework/src/theme/skin';
 import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Text, View } from 'react-native';
@@ -49,7 +50,6 @@ import {
 import { addCalendarDays } from '@/utils/cycle/dates';
 import type { CycleReminderPreferences, PillSchedule } from '@/utils/cycle/types';
 import { handleError } from '@/utils/handleError';
-import { isPlated } from '@/utils/skin';
 
 const STYLE_LABEL_KEYS: Record<CycleNotificationStyle, string> = {
   discreet: 'cycle.reminders.style.private',

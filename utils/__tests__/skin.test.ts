@@ -1,3 +1,5 @@
+import { isPlated, plateOffsetFor, resolveSkin } from 'platework/src/theme/skin';
+
 import { THEME_IDS } from '@/constants/settings';
 import { resolveTheme, THEMES } from '@/theme';
 import { contrastRatio } from '@/theme.color';
@@ -11,7 +13,6 @@ import {
   PLATED_SKIN,
   SKIN_IDS,
 } from '@/theme.skin';
-import { isPlated, plateOffsetFor, resolveSkin } from '@/utils/skin';
 
 const MEMPHIS_THEMES = THEME_IDS.filter((themeId) => skinIdOf(themeId) === 'memphis');
 const FLAT_THEMES = THEME_IDS.filter((themeId) => skinIdOf(themeId) === 'flat');

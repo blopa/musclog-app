@@ -16,6 +16,7 @@ import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
 import { useScrollFade } from 'platework/src/hooks/useScrollFade';
 import { PlatedKey } from 'platework/src/skin/PlatedKey';
 import { PlatedOptionCard, PlatedOptionTile } from 'platework/src/skin/PlatedOptionRow';
+import { isPlated, type ToneName } from 'platework/src/theme/skin';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -61,7 +62,6 @@ import {
 import { handleError } from '@/utils/handleError';
 import { onboardingRoute, onboardingScreens, toHref } from '@/utils/onboardingRoutes';
 import { setOnboardingCompleted } from '@/utils/onboardingService';
-import { isPlated, type ToneName } from '@/utils/skin';
 import { websitePageUrl } from '@/utils/websiteUrl';
 
 const LANDING_POSE_MAX_HEIGHT = 152;

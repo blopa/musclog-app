@@ -1,10 +1,10 @@
+import { isPlated } from 'platework/src/theme/skin';
 import { formatAppInteger } from 'platework/src/utils/formatAppNumber';
 
 import { ENERGY_UNIT_LABEL_KEYS, type EnergyUnit } from '@/constants/settings';
 import type { Theme } from '@/theme';
 import { digestibleCarbs } from '@/utils/carbsConvention';
 import { energyToDisplay } from '@/utils/energyUnit';
-import { isPlated } from '@/utils/skin';
 
 // eslint-disable-next-line no-relative-import-paths/no-relative-import-paths -- Expo's initial-layout registry stubs project aliases.
 import { WIDGET_ACTIONS, widgetActionUrl } from '../constants/widgetDeepLinks';

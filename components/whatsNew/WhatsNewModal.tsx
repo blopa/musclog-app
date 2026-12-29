@@ -4,6 +4,7 @@ import { IconButton } from 'platework/src/components/IconButton';
 import { PageIndicators } from 'platework/src/components/PageIndicators';
 import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { useScrollFade } from 'platework/src/hooks/useScrollFade';
+import { isPlated } from 'platework/src/theme/skin';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AccessibilityInfo, Platform, ScrollView, Text, View } from 'react-native';
@@ -22,7 +23,6 @@ import { useThemePreview } from '@/hooks/useThemePreview';
 import { useWhatsNewChoiceValues } from '@/hooks/useWhatsNewChoiceValues';
 import { syncAppIconWithTheme } from '@/services/themeAppIcon';
 import { inBackground } from '@/utils/inBackground';
-import { isPlated } from '@/utils/skin';
 import {
   WHATS_NEW_ACTION_CATALOG,
   type WhatsNewAction,

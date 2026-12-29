@@ -18,6 +18,7 @@ import { TextButton } from 'platework/src/components/TextButton';
 import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
 import { SkinBox } from 'platework/src/skin/SkinBox';
 import { SkinSurface } from 'platework/src/skin/SkinSurface';
+import { isPlated } from 'platework/src/theme/skin';
 import { useTranslation } from 'react-i18next';
 import { ImageBackground, Text, View } from 'react-native';
 
@@ -30,7 +31,6 @@ import type { SessionDraft } from '@/hooks/useWorkoutSessionController';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import type { GuidanceState } from '@/utils/progressionProjection';
 import { adjustedFields } from '@/utils/setAdjustment';
-import { isPlated } from '@/utils/skin';
 import { getWeightUnitI18nKey } from '@/utils/units';
 import { isPerformedWorkoutSet } from '@/utils/workoutSetCompletion';
 

@@ -66,8 +66,8 @@ jest.mock('@/components/ScreenLayout', () => ({
 }));
 jest.mock('@/components/QuickSetupProgressBar', () => ({ QuickSetupProgressBar: () => null }));
 jest.mock('@/components/ai/AiOutputNotice', () => ({ AiOutputNotice: () => null }));
-jest.mock('@/components/BottomButtonWrapper', () => ({
-  BottomButtonWrapper: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+jest.mock('platework/src/components/PinnedFooter', () => ({
+  PinnedFooter: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 jest.mock('@/components/modals/AISettingsModal', () => ({ AISettingsModal: () => null }));
 jest.mock('@/components/modals/PremiumModal', () => ({ PremiumModal: () => null }));

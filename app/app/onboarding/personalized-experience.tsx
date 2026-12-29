@@ -18,6 +18,7 @@ import {
   PlatedOptionIndicator,
   PlatedOptionTile,
 } from 'platework/src/skin/PlatedOptionRow';
+import { isPlated } from 'platework/src/theme/skin';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
@@ -34,7 +35,6 @@ import { inBackground } from '@/utils/inBackground';
 import { mergePersonalizedSetup, readPersonalizedSetup } from '@/utils/onboardingDraft';
 import { onboardingProgress, routeAfter, toHref } from '@/utils/onboardingRoutes';
 import { setCurrentOnboardingStep } from '@/utils/onboardingService';
-import { isPlated } from '@/utils/skin';
 
 type ChoiceOption = { labelKey: string; descKey: string; icon: LucideIcon };
 

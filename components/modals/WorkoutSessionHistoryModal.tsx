@@ -2,6 +2,7 @@ import { Dumbbell, History, Share2, Weight } from 'lucide-react-native';
 import { Button } from 'platework/src/components/Button';
 import { IconButton } from 'platework/src/components/IconButton';
 import { SkinBox } from 'platework/src/skin/SkinBox';
+import { isPlated } from 'platework/src/theme/skin';
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -30,7 +31,6 @@ import { useTheme } from '@/hooks/useTheme';
 import type { EnrichedWorkoutTemplateSet } from '@/hooks/useWorkoutTemplateDetails';
 import { displayWeightKgNumeric, formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { WORKOUT_TIME_BUDGETS } from '@/utils/shortSession';
-import { isPlated } from '@/utils/skin';
 import { showSnackbar } from '@/utils/snackbarService';
 import { getWeightUnitI18nKey } from '@/utils/units';
 import {

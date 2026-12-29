@@ -4,11 +4,11 @@ import { SkinTag } from 'platework/src/components/SkinTag';
 import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
 import { SkinBox, useSkinInk } from 'platework/src/skin/SkinBox';
 import { Sticker } from 'platework/src/skin/Sticker';
+import { isPlated, tiltFor, type ToneName } from 'platework/src/theme/skin';
 import { ComponentType } from 'react';
 import { Text, View } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated, tiltFor, type ToneName } from '@/utils/skin';
 
 export type HistoryEntry = {
   id: string;

@@ -8,6 +8,7 @@ import { SegmentedControl } from 'platework/src/components/SegmentedControl';
 import { SkeletonLoader } from 'platework/src/components/SkeletonLoader';
 import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
 import { SkinPressable, useSkinInk } from 'platework/src/skin/SkinBox';
+import { isPlated } from 'platework/src/theme/skin';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, FlatList, Pressable, Text, View } from 'react-native';
@@ -38,7 +39,6 @@ import {
 } from '@/utils/historyPeriod';
 import { inBackground } from '@/utils/inBackground';
 import { oldestFirst } from '@/utils/oldestFirst';
-import { isPlated } from '@/utils/skin';
 import { kgToDisplay, storedHeightToCm, storedWeightToKg } from '@/utils/unitConversion';
 
 import AddUserMetricEntryModal from './AddUserMetricEntryModal';

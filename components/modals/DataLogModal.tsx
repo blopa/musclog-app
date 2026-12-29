@@ -5,6 +5,7 @@ import { Button } from 'platework/src/components/Button';
 import { HeaderCreateButton } from 'platework/src/components/HeaderCreateButton';
 import { SkeletonLoader } from 'platework/src/components/SkeletonLoader';
 import { TextInput } from 'platework/src/components/TextInput';
+import { isPlated } from 'platework/src/theme/skin';
 import { type ComponentProps, type ComponentType, type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -33,7 +34,6 @@ import type { WorkoutTemplateDataDisplayItem } from '@/hooks/useWorkoutTemplateD
 import { type DataLogFilterState, EMPTY_FILTERS, isFiltered } from '@/utils/dataLogFilters';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
-import { isPlated } from '@/utils/skin';
 
 import { ConfirmationModal } from './ConfirmationModal';
 import CreateCustomFoodModal from './CreateCustomFoodModal';

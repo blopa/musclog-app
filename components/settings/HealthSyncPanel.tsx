@@ -2,11 +2,11 @@ import { formatDistanceToNow } from 'date-fns';
 import { Layers, RefreshCw, ShieldCheck, TriangleAlert } from 'lucide-react-native';
 import { Button } from 'platework/src/components/Button';
 import { ListGroup } from 'platework/src/components/ListGroup';
+import { SettingsCard } from 'platework/src/components/SettingsCard';
 import { type ReactNode, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Platform, Text, View } from 'react-native';
 
-import { SettingsCard } from '@/components/cards/SettingsCard';
 import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
 import { useClock } from '@/hooks/useClock';
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';

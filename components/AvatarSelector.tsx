@@ -1,6 +1,7 @@
 import { Check, type LucideIcon } from 'lucide-react-native';
 import { SkinBox } from 'platework/src/skin/SkinBox';
 import { Sticker } from 'platework/src/skin/Sticker';
+import { isPlated } from 'platework/src/theme/skin';
 import { createElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, Text, View } from 'react-native';
@@ -14,7 +15,6 @@ import {
   getAvatarStickerTone,
 } from '@/utils/avatarColorUtils';
 import { getAvatarIcon } from '@/utils/avatarUtils';
-import { isPlated } from '@/utils/skin';
 
 interface AvatarSelectorProps {
   selectedAvatar: AvatarIcon;

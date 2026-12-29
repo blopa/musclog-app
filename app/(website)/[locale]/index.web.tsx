@@ -3,6 +3,7 @@ import { ArrowRight, Code2, Download, X } from 'lucide-react-native';
 import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { DecorLayer } from 'platework/src/skin/DecorLayer';
 import type { DecorPlacement } from 'platework/src/skin/decorTypes';
+import { isPlated } from 'platework/src/theme/skin';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -27,7 +28,6 @@ import { THEME_IDS, type ThemeId } from '@/constants/settings';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useTheme, useThemeId } from '@/hooks/useTheme';
 import { NEW_INSTALL_LOOK, THEME_DEFINITIONS } from '@/theme.registry';
-import { isPlated } from '@/utils/skin';
 import { trackDemoStart } from '@/utils/websiteAnalytics';
 import { withExpoBaseUrl } from '@/utils/withExpoBaseUrl';
 

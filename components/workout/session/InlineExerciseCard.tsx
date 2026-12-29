@@ -3,6 +3,7 @@ import { SurfaceColorProvider } from 'platework/src/context/SurfaceColorContext'
 import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
 import { SkinBox } from 'platework/src/skin/SkinBox';
 import { SkinSurface } from 'platework/src/skin/SkinSurface';
+import { isPlated } from 'platework/src/theme/skin';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -12,7 +13,6 @@ import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import type { SessionDraft } from '@/hooks/useWorkoutSessionController';
 import type { GuidanceState } from '@/utils/progressionProjection';
-import { isPlated } from '@/utils/skin';
 import { getWeightUnitI18nKey } from '@/utils/units';
 
 import {

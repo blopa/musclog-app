@@ -1,10 +1,10 @@
 import { fireEvent, render } from '@testing-library/react';
 import { Star } from 'lucide-react-native';
 import { ListGroup } from 'platework/src/components/ListGroup';
+import { SettingsCard } from 'platework/src/components/SettingsCard';
 import { useIsCramped } from 'platework/src/hooks/useIsCramped';
 import type { ReactNode } from 'react';
 
-import { SettingsCard } from '@/components/cards/SettingsCard';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

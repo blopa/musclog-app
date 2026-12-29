@@ -102,7 +102,7 @@ jest.mock('@/hooks/useFoodMass', () => ({
   }),
 }));
 jest.mock('platework/src/components/ChevronIndicator', () => ({ ChevronIndicator: () => null }));
-jest.mock('@/components/cards/InfoCard', () => ({
+jest.mock('platework/src/components/InfoCard', () => ({
   InfoCard: ({ label }: { label: string }) => <div>{label}</div>,
 }));
 jest.mock('@/components/cards/FoodNutritionSectionCard', () => ({

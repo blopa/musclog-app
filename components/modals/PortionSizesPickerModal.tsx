@@ -5,6 +5,7 @@ import type { SelectorOption } from 'platework/src/components/OptionsMultiSelect
 import { ScrollableChipRow } from 'platework/src/components/ScrollableChipRow';
 import { TextInput } from 'platework/src/components/TextInput';
 import { useKeyedState } from 'platework/src/hooks/useKeyedState';
+import { isPlated } from 'platework/src/theme/skin';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
@@ -18,7 +19,6 @@ import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { getFoodPortionIconComponent } from '@/utils/foodPortionIcons';
 import { handleError } from '@/utils/handleError';
-import { isPlated } from '@/utils/skin';
 
 import { CreateFoodPortionModal } from './CreateFoodPortionModal';
 import { FullScreenModal } from './FullScreenModal';

@@ -3,6 +3,7 @@ import { ChevronIndicator } from 'platework/src/components/ChevronIndicator';
 import { Chip } from 'platework/src/components/Chip';
 import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
 import { SkinSurface } from 'platework/src/skin/SkinSurface';
+import { isPlated } from 'platework/src/theme/skin';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
@@ -13,7 +14,6 @@ import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { hapticBeat, restPhase } from '@/utils/restTimer';
 import { playRestBeat } from '@/utils/restTimerHaptics';
-import { isPlated } from '@/utils/skin';
 
 export function useClockFormat() {
   const { formatInteger } = useFormatAppNumber();

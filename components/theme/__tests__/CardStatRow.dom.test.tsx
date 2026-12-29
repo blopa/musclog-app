@@ -3,8 +3,8 @@
  */
 
 import { render, screen } from '@testing-library/react';
+import { CardStatRow } from 'platework/src/components/CardStatRow';
 
-import { CardStatRow } from '@/components/cards/CardStatRow';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

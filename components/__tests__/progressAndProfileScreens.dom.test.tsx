@@ -97,8 +97,8 @@ jest.mock('@/utils/fitnessProfilePersistence', () => ({
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 jest.mock('@/utils/inBackground', () => ({ inBackground: jest.fn() }));
 jest.mock('@/utils/progressEmptyPeriod', () => ({ emptyProgressSections: () => [] }));
-jest.mock('@/utils/skin', () => ({
-  ...jest.requireActual('@/utils/skin'),
+jest.mock('platework/src/theme/skin', () => ({
+  ...jest.requireActual('platework/src/theme/skin'),
   listCardTone: () => 'neutral',
 }));
 
@@ -198,7 +198,7 @@ jest.mock('@/components/charts/LineChart', () => ({ LineChart: () => null }));
 jest.mock('platework/src/components/GenericCard', () => ({
   GenericCard: ({ children }: any) => <div>{children}</div>,
 }));
-jest.mock('@/components/cards/StatCard', () => ({
+jest.mock('platework/src/components/StatCard', () => ({
   StatCard: ({ title, action }: any) => (
     <div data-testid={`stat-${title}`}>
       {action ? <button onClick={action.onPress}>{action.label}</button> : null}

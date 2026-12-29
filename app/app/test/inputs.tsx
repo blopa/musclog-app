@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { Calendar, Clock, Search, User } from 'lucide-react-native';
 import { Accordion } from 'platework/src/components/Accordion';
 import { BackButton } from 'platework/src/components/BackButton';
+import { BigNumberInput } from 'platework/src/components/BigNumberInput';
 import { CheckRadioBox } from 'platework/src/components/CheckRadioBox';
 import NewNumericalInput from 'platework/src/components/NewNumericalInput';
 import { NumericInput } from 'platework/src/components/NumericInput';
@@ -19,7 +20,6 @@ import { Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { MacroInput } from '@/components/MacroInput';
 import { IconPicker } from '@/components/theme/IconPicker';
 import { navigateBack } from '@/components/theme/screenHeaderForm';
 import { useTheme } from '@/hooks/useTheme';
@@ -324,9 +324,9 @@ export default function InputsTestScreen() {
           />
         </TestSection>
 
-        <TestSection title="Macro Inputs" subtitle="Testing MacroInput component">
+        <TestSection title="Macro Inputs" subtitle="Testing BigNumberInput component">
           <View className="flex-row gap-4">
-            <MacroInput
+            <BigNumberInput
               label="Protein"
               value={weight}
               onChange={setWeight}
@@ -334,7 +334,7 @@ export default function InputsTestScreen() {
               variant="success"
               size="half"
             />
-            <MacroInput
+            <BigNumberInput
               label="Carbs"
               value={reps}
               onChange={setReps}
@@ -344,7 +344,7 @@ export default function InputsTestScreen() {
             />
           </View>
           <View className="h-4" />
-          <MacroInput
+          <BigNumberInput
             label="Fats"
             value={name}
             onChange={setName}

@@ -6,6 +6,7 @@ import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
 import { useIsCramped } from 'platework/src/hooks/useIsCramped';
 import { useMeasuredWidth } from 'platework/src/hooks/useMeasuredWidth';
 import { SkinReadout } from 'platework/src/skin/SkinReadout';
+import { isPlated } from 'platework/src/theme/skin';
 import { fitLabelFontSize, lineHeightFor } from 'platework/src/utils/fitText';
 import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -13,7 +14,6 @@ import { Text, View } from 'react-native';
 
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
 
 type WeeklyStreakCardProps = {
   workoutsThisWeek: number;

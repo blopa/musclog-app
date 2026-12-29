@@ -5,6 +5,7 @@ const root = join(__dirname, '..', '..');
 const read = (path: string) => readFileSync(join(root, path), 'utf8');
 const LIBRARY = 'node_modules/platework/src';
 const CUE_HOOK = `${LIBRARY}/hooks/useScrollFade.tsx`;
+const FOOTER = `${LIBRARY}/components/PinnedFooter.tsx`;
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(join(root, dir)).flatMap((name) => {
@@ -138,7 +139,7 @@ describe('the "more below" scroll cue', () => {
     expect(scrollCueBottom(150)).toBe(150 - BOTTOM_BUTTON_TOP_FADE);
     expect(scrollCueBottom(10)).toBe(0);
     expect(BOTTOM_BUTTON_TOP_FADE).toBe(24);
-    expect(read('components/BottomButtonWrapper.tsx')).toContain('className="px-6 pb-6 pt-6"');
+    expect(read(FOOTER)).toContain('className="px-6 pb-6 pt-6"');
     expect(read('components/modals/FullScreenModal.tsx')).toContain(
       'topAccessoryOverlap={BOTTOM_BUTTON_TOP_FADE}'
     );
@@ -152,7 +153,7 @@ describe('the "more below" scroll cue', () => {
     const fill = modal.indexOf('{showsScrollCue && FadeIndicator && footer ? (');
 
     expect(fill).toBeGreaterThan(-1);
-    expect(fill).toBeLessThan(modal.indexOf('<BottomButtonWrapper'));
+    expect(fill).toBeLessThan(modal.indexOf('<PinnedFooter'));
     expect(modal).toMatch(
       /FadeIndicator && footer \? \([^<]*<ScrollCueFadeIn[^>]*pointerEvents="none"[^>]*bottom: 0, height: scrollCueBottom\(footerHeight\), backgroundColor: theme\.colors\.background\.primary/
     );
@@ -161,7 +162,7 @@ describe('the "more below" scroll cue', () => {
   it('never fades with a Reanimated layout animation, which drew the cue over the footer button on Android', () => {
     const cueFiles = [
       CUE_HOOK,
-      'components/BottomButtonWrapper.tsx',
+      FOOTER,
       ...[...sourceFiles('components'), ...sourceFiles('app')].filter((file) =>
         /\{FadeIndicator\}|topAccessory=/.test(read(file))
       ),
@@ -175,14 +176,14 @@ describe('the "more below" scroll cue', () => {
   });
 
   it('keeps the footer accessory inside its parent bounds on Android', () => {
-    const wrapper = read('components/BottomButtonWrapper.tsx');
+    const wrapper = read(FOOTER);
     expect(wrapper).toContain('height: Math.max(0, topAccessoryHeight - topAccessoryOverlap)');
     expect(wrapper).toContain('top: 0');
     expect(wrapper).not.toContain('top: topAccessoryOverlap - topAccessoryHeight');
   });
 
   it('measures only the footer body in onLayout, excluding the top accessory spacer', () => {
-    const wrapper = read('components/BottomButtonWrapper.tsx');
+    const wrapper = read(FOOTER);
     const spacerIndex = wrapper.indexOf(
       'height: Math.max(0, topAccessoryHeight - topAccessoryOverlap)'
     );

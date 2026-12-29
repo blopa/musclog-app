@@ -3,6 +3,7 @@ import { SkinTag } from 'platework/src/components/SkinTag';
 import { StatStrip, type StatStripItem } from 'platework/src/components/StatStrip';
 import { TextButton } from 'platework/src/components/TextButton';
 import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { isPlated } from 'platework/src/theme/skin';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Text, View } from 'react-native';
@@ -10,7 +11,6 @@ import { Linking, Text, View } from 'react-native';
 import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
 import { STRENGTH_LEVELS, type StrengthGrade, type StrengthLevel } from '@/utils/strengthLevel';
 import {
   nextLevelDisplay,

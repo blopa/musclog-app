@@ -3,11 +3,11 @@ import { StatStrip } from 'platework/src/components/StatStrip';
 import { useMeasuredWidth } from 'platework/src/hooks/useMeasuredWidth';
 import { PlatedStatTile } from 'platework/src/skin/PlatedStatTile';
 import { Sticker } from 'platework/src/skin/Sticker';
+import { isPlated } from 'platework/src/theme/skin';
 import { Text } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
 import { resolveTheme, THEMES } from '@/theme';
-import { isPlated } from '@/utils/skin';
 
 jest.mock('platework/src/hooks/useMeasuredWidth', () => ({ useMeasuredWidth: jest.fn() }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));

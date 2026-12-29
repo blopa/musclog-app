@@ -301,8 +301,8 @@ jest.mock('platework/src/components/OptionsSelector', () => ({
 jest.mock('platework/src/components/GenericCard', () => ({
   GenericCard: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
-jest.mock('@/components/modals/PickerFieldSurface', () => ({
-  PickerFieldSurface: ({
+jest.mock('platework/src/components/PickerField', () => ({
+  PickerField: ({
     onPress,
     disabled,
     children,

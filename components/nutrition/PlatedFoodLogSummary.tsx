@@ -1,12 +1,12 @@
 import { LucideScale, Utensils } from 'lucide-react-native';
 import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { usePlatedSkin } from 'platework/src/hooks/usePlatedSkin';
 import { PlatedStatTile } from 'platework/src/skin/PlatedStatTile';
 import { SkinSurface } from 'platework/src/skin/SkinSurface';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { FoodLogDateTime } from '@/components/nutrition/FoodLogDateTime';
-import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
 
 type PlatedFoodLogSummaryProps = {

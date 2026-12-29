@@ -1,10 +1,12 @@
 import { Apple, CalendarDays, ChartPie, Lightbulb, type LucideIcon } from 'lucide-react-native';
 import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
 import { useIsCramped } from 'platework/src/hooks/useIsCramped';
+import { usePlatedSkin } from 'platework/src/hooks/usePlatedSkin';
 import { PlatedBandCard } from 'platework/src/skin/PlatedBandCard';
 import { PlatedList } from 'platework/src/skin/PlatedList';
 import { SkinSurface } from 'platework/src/skin/SkinSurface';
 import { Sticker } from 'platework/src/skin/Sticker';
+import { listCardTone, listCardTones, tiltFor } from 'platework/src/theme/skin';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -32,7 +34,6 @@ import {
   type DietSummaryPlacement,
 } from '@/components/progress/dietSummaryBlocks';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
-import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
 import type {
   DietQualityComponentResult,
@@ -41,7 +42,6 @@ import type {
   DietQualityScoreSummary,
   DietQualityTrend,
 } from '@/utils/dietQuality/types';
-import { listCardTone, listCardTones, tiltFor } from '@/utils/skin';
 
 const SHORTFALL_ICONS: Record<DietShortfallSummary['status'], LucideIcon> = {
   insufficient_days: CalendarDays,

@@ -106,13 +106,14 @@ describe('Phase 1: buttons and shape', () => {
   });
 
   it('draws ActionButton on the control radius', () => {
-    const source = stripComments(readFileSync(join(root, 'components/ActionButton.tsx'), 'utf8'));
+    const source = stripComments(
+      readFileSync(join(root, 'components/theme/flat/FlatActionButton.tsx'), 'utf8')
+    );
     expect(source).toMatch(/\brounded-control\b/);
   });
 });
 
 const LINEAR_GRADIENT_ALLOWLIST = [
-  'components/BottomButtonWrapper.tsx',
   'components/SmartCameraFrame.tsx',
   'components/charts/ActivityHeatmap.tsx',
   'components/cards/ChatWorkoutCard.tsx',
@@ -179,14 +180,21 @@ describe('Phase 3: rows, menus and settings', () => {
   it('does not wrap the menu list in a second padding (BottomPopUp already pads its content)', () => {
     const menu = stripComments(readFileSync(join(root, 'components/BottomPopUpMenu.tsx'), 'utf8'));
     expect(menu).not.toMatch(/className="p-6"/);
-    expect(menu).toMatch(/<ListGroup flush>/);
+    expect(menu).toMatch(/<MenuList\b/);
+    const list = stripComments(
+      readFileSync(join(root, LIBRARY, 'components/MenuList.tsx'), 'utf8')
+    );
+    expect(list).not.toMatch(/className="p-6"/);
+    expect(list).toMatch(/<ListGroup flush>/);
   });
 
   it.each([
-    'components/cards/SettingsCard.tsx',
+    `${LIBRARY}/components/SettingsCard.tsx`,
+    'components/theme/flat/FlatSettingsCard.tsx',
     'components/ManagementItem.tsx',
     'components/TrackingMethodButton.tsx',
     'components/BottomPopUpMenu.tsx',
+    `${LIBRARY}/components/MenuList.tsx`,
   ])('%s draws no tinted icon container', (path) => {
     const source = stripComments(readFileSync(join(root, path), 'utf8'));
     expect(source).not.toMatch(/iconDarker|iconDark\b|secondaryDark|LinearGradient/);
@@ -287,11 +295,14 @@ function localeStrings(locale: string): [string, string][] {
 const LOCALES = ['en-us', 'es-es', 'nl-nl', 'pt-br', 'ru-ru'];
 
 describe('Phase 5: Home and the hero surfaces', () => {
-  it('draws the home action tile without a watermark or a tinted icon circle', () => {
-    const source = stripComments(readFileSync(join(root, 'components/ActionButton.tsx'), 'utf8'));
-    expect(source).not.toMatch(/\babsolute\b|position:\s*['"]absolute['"]/);
-    expect(source).not.toMatch(/iconSize\.background|iconBgColor|rounded-full/);
-  });
+  it.each([`${LIBRARY}/components/ActionButton.tsx`, 'components/theme/flat/FlatActionButton.tsx'])(
+    '%s draws the home action tile without a watermark or a tinted icon circle',
+    (path) => {
+      const source = stripComments(readFileSync(join(root, path), 'utf8'));
+      expect(source).not.toMatch(/\babsolute\b|position:\s*['"]absolute['"]/);
+      expect(source).not.toMatch(/iconSize\.background|iconBgColor|rounded-full/);
+    }
+  );
 
   it('opens Home on the date, not a greeting or the version string', () => {
     for (const file of [
@@ -364,7 +375,7 @@ describe('Phase 6: empty states, illustrations and decorative motion', () => {
 
   it('draws the empty state icon plainly with a secondary button by default', () => {
     const source = stripComments(
-      readFileSync(join(root, 'components/theme/EmptyStateCard.tsx'), 'utf8')
+      readFileSync(join(root, LIBRARY, 'components/EmptyStateCard.tsx'), 'utf8')
     );
     expect(source).not.toMatch(/\bh-40\b|\bw-40\b|tint\.primary10/);
     expect(source).toMatch(/buttonVariant = 'secondary'/);

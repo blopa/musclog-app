@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 
-import { ExerciseFactChips, type ExerciseFact } from '@/components/modals/ExerciseFactChips';
+import { type ExerciseFact, ExerciseFactChips } from '@/components/modals/ExerciseFactChips';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 
@@ -11,7 +11,7 @@ jest.mock('@/lang/lang', () => ({
 }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
 jest.mock('platework/src/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
-jest.mock('@/hooks/usePlatedSkin', () => ({
+jest.mock('platework/src/hooks/usePlatedSkin', () => ({
   usePlatedSkin: () => ({
     tones: new Proxy(
       {},

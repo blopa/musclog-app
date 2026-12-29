@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-native';
 import { Button } from 'platework/src/components/Button';
+import { CardStatRow } from 'platework/src/components/CardStatRow';
 import { SkinCard } from 'platework/src/components/SkinCard';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
@@ -12,7 +13,6 @@ import {
 } from '@/.rnstorybook/fixtures/cardNutritionData';
 import { AdditionalNutritionCard } from '@/components/cards/AdditionalNutritionCard';
 import { CardSelectionCheck } from '@/components/cards/CardSelectionCheck';
-import { CardStatRow } from '@/components/cards/CardStatRow';
 import { DailyIntakeCard } from '@/components/cards/DailySummaryCard/DailyIntakeCard';
 import { DailySummaryCardSkeleton } from '@/components/cards/DailySummaryCard/DailySummaryCardSkeleton';
 import { SummaryHeadline } from '@/components/cards/DailySummaryCard/SummaryHeadline';
@@ -69,7 +69,7 @@ export const CardStats: Story = {
     return (
       <View className="gap-5">
         <CardStatRow stats={stats} />
-        <CardStatRow stats={stats} compact blurStyle={INTAKE_BLUR} />
+        <CardStatRow stats={stats} compact valueStyle={INTAKE_BLUR} />
       </View>
     );
   },

@@ -1,5 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Button } from 'platework/src/components/Button';
+import { RadioCard } from 'platework/src/components/RadioCard';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -9,7 +10,6 @@ import { LocalModelCard } from '@/components/localModels/LocalModelCard';
 import { SmartRoutingCheckbox } from '@/components/localModels/SmartRoutingCheckbox';
 import { useLocalModelSpace } from '@/components/localModels/useLocalModelSpace';
 import { useSmartRoutingAddOn } from '@/components/localModels/useSmartRoutingAddOn';
-import { AiChoiceCard } from '@/components/onboarding/AiChoiceCard';
 import { OnboardingChoiceScaffold } from '@/components/onboarding/OnboardingChoiceScaffold';
 import { useOnDeviceStatus } from '@/hooks/useOnDeviceStatus';
 import { useSettings } from '@/hooks/useSettings';
@@ -117,7 +117,7 @@ export default function OnDeviceAiOptionsScreen() {
     >
       {offersApple ? (
         <View className="gap-2">
-          <AiChoiceCard
+          <RadioCard
             testID="on-device-ai-apple"
             title={t('onDeviceAi.onboarding.options.apple.title')}
             selected={selected === 'apple'}
@@ -145,7 +145,7 @@ export default function OnDeviceAiOptionsScreen() {
 
       {offersModel ? (
         <View className="gap-2">
-          <AiChoiceCard
+          <RadioCard
             testID="on-device-ai-model"
             index={1}
             title={t('onDeviceAi.onboarding.options.model.title')}
@@ -179,7 +179,7 @@ export default function OnDeviceAiOptionsScreen() {
         </View>
       ) : null}
 
-      <AiChoiceCard
+      <RadioCard
         testID="on-device-ai-later"
         index={2}
         title={t('onDeviceAi.onboarding.options.later.title')}

@@ -17,16 +17,16 @@ import {
 import { IconBadge } from 'platework/src/components/IconBadge';
 import { ListGroup } from 'platework/src/components/ListGroup';
 import { SectionLabel } from 'platework/src/components/SectionLabel';
+import { SettingsCard } from 'platework/src/components/SettingsCard';
 import { ToggleInput } from 'platework/src/components/ToggleInput';
+import type { ToneName } from 'platework/src/theme/skin';
 import { type ComponentType, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { SettingsCard } from '@/components/cards/SettingsCard';
 import { useDebouncedSettings } from '@/hooks/useDebouncedSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { inBackground } from '@/utils/inBackground';
-import type { ToneName } from '@/utils/skin';
 
 import { ConfirmationModal } from './ConfirmationModal';
 import { FullScreenModal } from './FullScreenModal';

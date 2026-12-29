@@ -32,8 +32,8 @@ jest.mock('platework/src/hooks/useScrollFade', () => ({
 jest.mock('@/components/SwipeToReturnWrapper', () => ({
   SwipeToReturnWrapper: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));
-jest.mock('@/components/BottomButtonWrapper', () => ({
-  BottomButtonWrapper: ({ children }: { children: ReactNode }) => <>{children}</>,
+jest.mock('platework/src/components/PinnedFooter', () => ({
+  PinnedFooter: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));
 jest.mock('@/components/ConfettiOverlay', () => () => null);
 jest.mock('platework/src/skin/MemphisBackground', () => ({

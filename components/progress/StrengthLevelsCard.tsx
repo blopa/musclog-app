@@ -1,5 +1,6 @@
 import { GenericCard } from 'platework/src/components/GenericCard';
 import { PlatedBandCard } from 'platework/src/skin/PlatedBandCard';
+import { isPlated } from 'platework/src/theme/skin';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -11,7 +12,6 @@ import { useAppLock } from '@/context/AppLockContext';
 import type { ExerciseStrengthGrade } from '@/database/repositories/StrengthLevelRepository';
 import { useStrengthLevels } from '@/hooks/useStrengthLevels';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
 import { STRENGTH_GRADED_EXERCISE_IDS } from '@/utils/strengthGradedLifts';
 import { STRENGTH_LEVELS } from '@/utils/strengthLevel';
 

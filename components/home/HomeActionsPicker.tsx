@@ -5,6 +5,7 @@ import {
   PlatedOptionIndicator,
   PlatedOptionTile,
 } from 'platework/src/skin/PlatedOptionRow';
+import { isPlated } from 'platework/src/theme/skin';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 import Animated, { LinearTransition } from 'react-native-reanimated';
@@ -21,7 +22,6 @@ import {
   toggleHomeAction,
 } from '@/constants/homeActions';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
 
 type HomeActionsPickerProps = {
   selected: readonly HomeActionKey[];

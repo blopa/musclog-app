@@ -6,6 +6,7 @@ import { SkinTag } from 'platework/src/components/SkinTag';
 import { TextInput } from 'platework/src/components/TextInput';
 import { PlatedOptionCard, PlatedOptionTile } from 'platework/src/skin/PlatedOptionRow';
 import { SkinBox } from 'platework/src/skin/SkinBox';
+import { isPlated } from 'platework/src/theme/skin';
 import { ComponentType, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, Image, type ListRenderItem, Pressable, Text, View } from 'react-native';
@@ -17,7 +18,6 @@ import { useExercises } from '@/hooks/useExercises';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { FALLBACK_EXERCISE_IMAGE } from '@/utils/exerciseImage';
-import { isPlated } from '@/utils/skin';
 
 import CreateExerciseModal from './CreateExerciseModal';
 import { buildExerciseGroupRows, type ExerciseGroupRow } from './exerciseGroupRows';

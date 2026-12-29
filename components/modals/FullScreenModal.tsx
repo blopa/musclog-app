@@ -1,5 +1,6 @@
 import { ModalFooter } from 'platework/src/components/ModalFooter';
 import { ModalHeader } from 'platework/src/components/ModalHeader';
+import { PinnedFooter } from 'platework/src/components/PinnedFooter';
 import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import {
   ScrollCueFadeIn,
@@ -21,7 +22,6 @@ import {
 } from 'react-native-keyboard-controller';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { BottomButtonWrapper } from '@/components/BottomButtonWrapper';
 import ConfettiOverlay from '@/components/ConfettiOverlay';
 import {
   BOTTOM_BUTTON_TOP_FADE,
@@ -220,14 +220,14 @@ export function FullScreenModal({
             ) : null}
 
             {footer ? (
-              <BottomButtonWrapper
+              <PinnedFooter
                 onHeightChange={setFooterHeight}
                 topAccessory={showsScrollCue ? FadeIndicator : null}
                 topAccessoryOverlap={BOTTOM_BUTTON_TOP_FADE}
                 topAccessoryHeight={showsScrollCue ? SCROLL_CUE_MAX_HEIGHT : 0}
               >
                 <ModalFooter>{footer}</ModalFooter>
-              </BottomButtonWrapper>
+              </PinnedFooter>
             ) : null}
 
             {showsScrollCue && !footer ? (

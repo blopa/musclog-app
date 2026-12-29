@@ -2,6 +2,7 @@ import { GenericCard } from 'platework/src/components/GenericCard';
 import { FlexRules } from 'platework/src/skin/FlexRules';
 import { PlatedSectionHeading } from 'platework/src/skin/PlatedSectionHeading';
 import { PlatedStatTile } from 'platework/src/skin/PlatedStatTile';
+import { isPlated } from 'platework/src/theme/skin';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -10,7 +11,6 @@ import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useHidesIntake } from '@/hooks/useHidesIntake';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
 
 import {
   buildProgressInsightGroups,

@@ -2,6 +2,7 @@ import { ChevronUp, Lock, Trash2 } from 'lucide-react-native';
 import { IconButton } from 'platework/src/components/IconButton';
 import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
 import { SkinSurface } from 'platework/src/skin/SkinSurface';
+import { isPlated } from 'platework/src/theme/skin';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, View } from 'react-native';
 
@@ -15,7 +16,6 @@ import { useAppSafeAreaInsets } from '@/hooks/useAppSafeAreaInsets';
 import type { HoldToTranscribePhase } from '@/hooks/useHoldToTranscribe';
 import { useTheme } from '@/hooks/useTheme';
 import type { CenterDrag } from '@/utils/centerButtonGesture';
-import { isPlated } from '@/utils/skin';
 import { voiceCaption, type VoiceCaptionSize, voiceCaptionSize } from '@/utils/voiceInput';
 import type { VoiceLevelMeter } from '@/utils/voiceLevel';
 

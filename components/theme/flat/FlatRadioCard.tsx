@@ -1,29 +1,14 @@
-import { Check, CheckCircle2, Circle, Minus } from 'lucide-react-native';
-import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
-import { PlatedOptionCard, PlatedOptionIndicator } from 'platework/src/skin/PlatedOptionRow';
+import { CheckCircle2, Circle } from 'lucide-react-native';
+import {
+  radioCardAccessibility,
+  radioCardPointIcon,
+  type RadioCardProps,
+} from 'platework/src/components/RadioCard';
 import { Pressable, Text, View } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
 
-export type AiChoicePoint = {
-  text: string;
-  kind: 'plus' | 'minus';
-};
-
-type AiChoiceCardProps = {
-  title: string;
-  badge?: string;
-  price?: string;
-  points: readonly AiChoicePoint[];
-  selected: boolean;
-  onPress: () => void;
-  disabled?: boolean;
-  testID?: string;
-  index?: number;
-};
-
-export function AiChoiceCard({
+export function FlatRadioCard({
   title,
   badge,
   price,
@@ -32,79 +17,15 @@ export function AiChoiceCard({
   onPress,
   disabled,
   testID,
-  index = 0,
-}: AiChoiceCardProps) {
+}: RadioCardProps) {
   const theme = useTheme();
-  const displayFont = useDisplayFont();
   const RadioIcon = selected ? CheckCircle2 : Circle;
-
-  if (isPlated(theme.skin)) {
-    return (
-      <PlatedOptionCard
-        index={index}
-        selected={selected}
-        still={disabled}
-        disabled={disabled}
-        accessibilityRole="radio"
-        accessibilityLabel={[title, price].filter(Boolean).join(', ')}
-        accessibilityState={{ checked: selected, disabled }}
-        aria-checked={selected}
-        aria-disabled={disabled}
-        testID={testID}
-        onPress={onPress}
-      >
-        {({ ink, inkSoft }) => (
-          <>
-            <View className="min-w-0 flex-1 gap-2">
-              <View className="flex-row flex-wrap items-center gap-x-2 gap-y-1">
-                <Text className="text-lg font-bold" style={[displayFont, { color: ink }]}>
-                  {title}
-                </Text>
-                {badge ? (
-                  <Text className="text-xs font-semibold" style={{ color: ink }}>
-                    {badge}
-                  </Text>
-                ) : null}
-              </View>
-              {price ? (
-                <Text className="text-sm font-semibold tabular-nums" style={{ color: ink }}>
-                  {price}
-                </Text>
-              ) : null}
-              {points.map((point) => {
-                const PointIcon = point.kind === 'plus' ? Check : Minus;
-
-                return (
-                  <View key={point.text} className="flex-row items-start gap-2">
-                    <View className="shrink-0 pt-0.5">
-                      <PointIcon size={16} color={inkSoft} />
-                    </View>
-                    <Text className="min-w-0 flex-1 text-sm" style={{ color: inkSoft }}>
-                      {point.text}
-                    </Text>
-                  </View>
-                );
-              })}
-            </View>
-            <View className="shrink-0">
-              <PlatedOptionIndicator selected={selected} round />
-            </View>
-          </>
-        )}
-      </PlatedOptionCard>
-    );
-  }
 
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
-      accessibilityRole="radio"
-      accessibilityLabel={[title, price].filter(Boolean).join(', ')}
-      accessibilityState={{ checked: selected, disabled }}
-      // react-native-web does not map accessibilityState to aria-checked; web needs both.
-      aria-checked={selected}
-      aria-disabled={disabled}
+      {...radioCardAccessibility({ title, price, selected, disabled })}
       testID={testID}
     >
       {({ pressed }) => (
@@ -167,7 +88,7 @@ export function AiChoiceCard({
           </View>
           <View className="gap-2">
             {points.map((point) => {
-              const PointIcon = point.kind === 'plus' ? Check : Minus;
+              const PointIcon = radioCardPointIcon(point.kind);
 
               return (
                 <View key={point.text} className="flex-row items-start gap-2">

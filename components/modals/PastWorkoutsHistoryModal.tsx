@@ -5,6 +5,7 @@ import { SkeletonLoader } from 'platework/src/components/SkeletonLoader';
 import { TextInput } from 'platework/src/components/TextInput';
 import { PlatedSectionHeading } from 'platework/src/skin/PlatedSectionHeading';
 import { SkinBox, SkinPressable } from 'platework/src/skin/SkinBox';
+import { isPlated } from 'platework/src/theme/skin';
 import { memo, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, SectionList, Text, View } from 'react-native';
@@ -19,7 +20,6 @@ import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisi
 import { useTheme } from '@/hooks/useTheme';
 import { useWorkoutHistory } from '@/hooks/useWorkoutHistory';
 import { inBackground } from '@/utils/inBackground';
-import { isPlated } from '@/utils/skin';
 import { type WorkoutHistoryItem } from '@/utils/workoutHistory';
 
 import CreateWorkoutModal from './CreateWorkoutModal';

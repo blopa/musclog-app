@@ -3,13 +3,13 @@ import { GenericCard } from 'platework/src/components/GenericCard';
 import { Slider } from 'platework/src/components/Slider';
 import { useMeasuredWidth } from 'platework/src/hooks/useMeasuredWidth';
 import { SkinPressable } from 'platework/src/skin/SkinBox';
+import { isPlated } from 'platework/src/theme/skin';
 import { isCrampedLayout } from 'platework/src/utils/crampedLayout';
 import { fitLineFontSize, lineHeightFor } from 'platework/src/utils/fitText';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
 
 type MoodSelectorCardProps = {
   disabled?: boolean;

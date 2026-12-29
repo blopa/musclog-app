@@ -3,9 +3,9 @@
  */
 
 import { fireEvent, render, screen } from '@testing-library/react';
+import { SelectableCard } from 'platework/src/components/SelectableCard';
 import type { ReactNode } from 'react';
 
-import { SelectableResultCard } from '@/components/nutrition/mealPicker/SelectableResultCard';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 
@@ -39,14 +39,14 @@ const mockedTheme = jest.mocked(useTheme);
 describe.each([
   ['flat', THEMES['kinetic-depth']],
   ['plated', THEMES['kinetic-retro']],
-])('SelectableResultCard on the %s skin', (_name, theme) => {
+])('SelectableCard on the %s skin', (_name, theme) => {
   beforeEach(() => {
     mockedTheme.mockReturnValue(theme);
   });
 
   const renderCard = (isSelected: boolean, onToggle = jest.fn()) =>
     render(
-      <SelectableResultCard
+      <SelectableCard
         isSelected={isSelected}
         onToggle={onToggle}
         accessibilityRole="checkbox"
@@ -54,7 +54,7 @@ describe.each([
         expanded={<span>amount-editor</span>}
       >
         <span>oats-row</span>
-      </SelectableResultCard>
+      </SelectableCard>
     );
 
   it('toggles from the row and hides the extra section until selected', () => {

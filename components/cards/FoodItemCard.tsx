@@ -15,11 +15,11 @@ import { Image, ImageSourcePropType, Text, View } from 'react-native';
 
 import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
 import { ZoomableThumbnail } from '@/components/ZoomableThumbnail';
+import { ENERGY_TONE, MACRO_TONES } from '@/constants/macroTones';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
-import { ENERGY_TONE, MACRO_TONES } from '@/utils/skin';
 import { getMassUnitLabel, gramsToDisplay } from '@/utils/unitConversion';
 
 import { CardSelectionCheck } from './CardSelectionCheck';

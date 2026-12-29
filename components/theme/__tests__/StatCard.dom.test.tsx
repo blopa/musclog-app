@@ -1,8 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { Activity } from 'lucide-react-native';
+import { StatCard } from 'platework/src/components/StatCard';
 import { Text } from 'react-native';
-
-import { StatCard } from '@/components/cards/StatCard';
 
 const mockTheme = { current: require('@/theme').THEMES['kinetic-scope'] };
 

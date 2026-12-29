@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react-native';
 import { FlexRules } from 'platework/src/skin/FlexRules';
 import { SkinReadout } from 'platework/src/skin/SkinReadout';
 import { MAX_CHROME_FONT_SCALE } from 'platework/src/theme/fontScale';
+import { isPlated } from 'platework/src/theme/skin';
 import { type ReactNode, useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, Text, View } from 'react-native';
@@ -15,7 +16,6 @@ import {
   type ActivityHeatmapLevel,
   buildActivityStrip,
 } from '@/utils/activityHeatmap';
-import { isPlated } from '@/utils/skin';
 
 const CELL_HEIGHT = 20;
 const CELL_GAP = 2;

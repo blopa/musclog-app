@@ -4,6 +4,7 @@ import { ChevronIndicator } from 'platework/src/components/ChevronIndicator';
 import { usePressRipple } from 'platework/src/hooks/usePressRipple';
 import { FieldSurface } from 'platework/src/skin/FieldSurface';
 import { SkinSurface } from 'platework/src/skin/SkinSurface';
+import { isPlated } from 'platework/src/theme/skin';
 import type { ComponentProps } from 'react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -11,7 +12,6 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
 
 const FOOD_ICONS: ComponentProps<typeof MaterialIcons>['name'][] = [
   'restaurant',

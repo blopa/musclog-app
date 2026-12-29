@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next';
 import { GenericCard } from 'platework/src/components/GenericCard';
 import { PlatedBandCard } from 'platework/src/skin/PlatedBandCard';
+import { isPlated, listCardTones } from 'platework/src/theme/skin';
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -25,7 +26,6 @@ import type {
   DietQualityWeeklyComparison,
 } from '@/utils/dietQuality/types';
 import { nutritionRules } from '@/utils/rules/nutrition';
-import { isPlated, listCardTones } from '@/utils/skin';
 
 type DietBalanceDetailModalProps = {
   visible: boolean;

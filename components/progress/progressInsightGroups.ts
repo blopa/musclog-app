@@ -1,8 +1,8 @@
 import type { TFunction } from 'i18next';
+import { listCardTone, type ToneName } from 'platework/src/theme/skin';
 import { SKIN_BOX_TONES } from 'platework/src/theme/skinBox';
 
 import type { ProgressInsights } from '@/database/services/ProgressService';
-import { listCardTone, type ToneName } from '@/utils/skin';
 
 export type InsightEmphasis = 'accent' | 'plain' | 'good' | 'bad';
 

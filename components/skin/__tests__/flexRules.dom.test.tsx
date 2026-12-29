@@ -8,6 +8,7 @@ import { PlatedOptionCard } from 'platework/src/skin/PlatedOptionRow';
 import { PlatedStatTile } from 'platework/src/skin/PlatedStatTile';
 import { SkinBox, SkinPressable } from 'platework/src/skin/SkinBox';
 import { SkinSurface } from 'platework/src/skin/SkinSurface';
+import { isPlated } from 'platework/src/theme/skin';
 import type { ReactNode } from 'react';
 import { Text } from 'react-native';
 
@@ -15,7 +16,6 @@ import { ActivityHeatmapStrip } from '@/components/charts/ActivityHeatmapStrip';
 import { ChartTooltipProvider } from '@/context/ChartTooltipContext';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
-import { isPlated } from '@/utils/skin';
 
 jest.mock('@/lang/lang', () => ({
   __esModule: true,

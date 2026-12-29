@@ -119,7 +119,7 @@ jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 jest.mock('@/utils/inBackground', () => ({ inBackground: jest.fn() }));
 
 jest.mock('@/components/cards/LegalLinksCard', () => ({ LegalLinksCard: () => null }));
-jest.mock('@/components/cards/SettingsCard', () => ({
+jest.mock('platework/src/components/SettingsCard', () => ({
   SettingsCard: ({ title, onPress }: { title: string; onPress?: () => void }) => (
     <button type="button" onClick={onPress}>
       {title}

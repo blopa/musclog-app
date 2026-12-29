@@ -1,11 +1,11 @@
 import { Calculator, ListChecks, PenLine } from 'lucide-react-native';
+import { OptionCard } from 'platework/src/components/OptionCard';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
 
 import { FullScreenModal } from './FullScreenModal';
-import { GoalOptionItem } from './GoalOptionItem';
 
 type GoalCreationMethodModalProps = {
   visible: boolean;
@@ -48,7 +48,7 @@ export function GoalCreationMethodModal({
 
         {needsBodyData ? null : (
           <>
-            <GoalOptionItem
+            <OptionCard
               icon={<ListChecks size={theme.iconSize.md} color={theme.colors.accent.primary} />}
               title={t('goalsManagement.goalCreationMethod.guidedTitle')}
               description={t('goalsManagement.goalCreationMethod.guidedDescription')}
@@ -56,7 +56,7 @@ export function GoalCreationMethodModal({
               isRecommended={true}
             />
 
-            <GoalOptionItem
+            <OptionCard
               icon={<Calculator size={theme.iconSize.md} color={theme.colors.text.secondary} />}
               title={t('goalsManagement.goalCreationMethod.autoCalculateTitle')}
               description={t('goalsManagement.goalCreationMethod.autoCalculateDescription')}
@@ -66,7 +66,7 @@ export function GoalCreationMethodModal({
           </>
         )}
 
-        <GoalOptionItem
+        <OptionCard
           icon={<PenLine size={theme.iconSize.md} color={theme.colors.text.secondary} />}
           title={t('goalsManagement.goalCreationMethod.manualTitle')}
           description={t('goalsManagement.goalCreationMethod.manualDescription')}

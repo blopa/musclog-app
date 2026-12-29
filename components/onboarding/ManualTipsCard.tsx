@@ -1,12 +1,12 @@
 import MaterialIcons from '@react-native-vector-icons/material-icons/static';
 import { Lightbulb } from 'lucide-react-native';
 import { GenericCard } from 'platework/src/components/GenericCard';
+import { InfoCard } from 'platework/src/components/InfoCard';
+import { isPlated } from 'platework/src/theme/skin';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { InfoCard } from '@/components/cards/InfoCard';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
 
 export function ManualTipsCard() {
   const theme = useTheme();

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { BigNumberInput } from 'platework/src/components/BigNumberInput';
 import { Text } from 'react-native';
 
-import { MacroInput } from '@/components/MacroInput';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 
@@ -25,11 +25,16 @@ const useThemeMock = useTheme as jest.Mock;
 
 function renderInput(onChange = jest.fn()) {
   return render(
-    <MacroInput label="Protein" value="12" onChange={onChange} topRightElement={<Text>g</Text>} />
+    <BigNumberInput
+      label="Protein"
+      value="12"
+      onChange={onChange}
+      topRightElement={<Text>g</Text>}
+    />
   );
 }
 
-describe('MacroInput skin', () => {
+describe('BigNumberInput skin', () => {
   it('keeps the flat box with no svg on the flat skin', () => {
     useThemeMock.mockReturnValue(THEMES['kinetic-depth']);
     const { container } = renderInput();

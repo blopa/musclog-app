@@ -6,6 +6,7 @@ import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
 import { PlatedBandCard } from 'platework/src/skin/PlatedBandCard';
 import { SkinBox } from 'platework/src/skin/SkinBox';
 import { SkinSurface } from 'platework/src/skin/SkinSurface';
+import { isPlated } from 'platework/src/theme/skin';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -17,7 +18,6 @@ import {
   BARRIER_LABEL_KEYS,
   type CopingBarrier,
 } from '@/utils/comeback/comebackCopy';
-import { isPlated } from '@/utils/skin';
 
 const CARD_TEST_ID = 'adaptive-comeback-review';
 

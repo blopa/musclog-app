@@ -6,6 +6,7 @@ import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
 import { useIsCramped } from 'platework/src/hooks/useIsCramped';
 import { PlatedBandCard } from 'platework/src/skin/PlatedBandCard';
 import { PlatedList } from 'platework/src/skin/PlatedList';
+import { isPlated, listCardTone, listCardTones } from 'platework/src/theme/skin';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -26,7 +27,6 @@ import {
 } from '@/services/saveExternalMealPlan';
 import { formatLocalCalendarMonthDayShortIntl } from '@/utils/calendarDate';
 import { mealLabelKey } from '@/utils/mealTypes';
-import { isPlated, listCardTone, listCardTones } from '@/utils/skin';
 
 import { MealPrepMacroTiles } from './MealPrepMacroTiles';
 

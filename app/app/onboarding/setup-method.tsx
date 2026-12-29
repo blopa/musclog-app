@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Bot, type LucideIcon, Settings2, Zap } from 'lucide-react-native';
 import { Button } from 'platework/src/components/Button';
 import { useIsCramped } from 'platework/src/hooks/useIsCramped';
+import { isPlated } from 'platework/src/theme/skin';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -17,7 +18,6 @@ import {
   onboardingStepCount,
   toHref,
 } from '@/utils/onboardingRoutes';
-import { isPlated } from '@/utils/skin';
 
 const PERSONALIZED_NOTE_KEYS = {
   both: 'onboarding.setupMethod.personalizedNote.both',

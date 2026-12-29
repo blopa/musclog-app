@@ -1,4 +1,5 @@
 import { Dumbbell, Flame, Trophy, Zap } from 'lucide-react-native';
+import { FittedText } from 'platework/src/components/FittedText';
 import { ToggleInput } from 'platework/src/components/ToggleInput';
 import { useMeasuredWidth } from 'platework/src/hooks/useMeasuredWidth';
 import type { DecorPlacement } from 'platework/src/skin/decorTypes';
@@ -14,8 +15,6 @@ import { ThemeScope } from '@/context/ThemeContext';
 import { useTheme } from '@/hooks/useTheme';
 import type { useThemePreview } from '@/hooks/useThemePreview';
 import type { WhatsNewBlock } from '@/utils/whatsNew/schema';
-
-import { WhatsNewText } from './WhatsNewText';
 
 type ThemeBlock = Extract<WhatsNewBlock, { type: 'theme' }>;
 
@@ -125,13 +124,13 @@ export function WhatsNewThemePreview({
           },
         ]}
       />
-      <WhatsNewText
+      <FittedText
         size={18}
         minSize={16}
         className="text-center text-lg leading-7 text-text-secondary"
       >
         {t(block.descriptionKey)}
-      </WhatsNewText>
+      </FittedText>
     </View>
   );
 }

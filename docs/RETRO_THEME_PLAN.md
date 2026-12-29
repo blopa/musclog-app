@@ -67,7 +67,7 @@ layer.**
 - The theme pipeline is `theme.registry.js` (merges each theme file's palette) → `theme.tokens.js` (semantic tree, CSS variables) →
   `theme.ts` (`createTheme`, `THEMES`) → `ThemeContext` → `useTheme`. Nothing in it describes geometry.
 - The shared seams carry the volume: `GenericCard` (80 importers), `Button` and `Button.web` (240), `TextInput` (79),
-  `Chip` (48), `ScrollableChipRow`, `ActionButton`, `NavigationMenu` and `CenterNavButton`, `BottomPopUp` and the four dialog
+  `Chip` (48), `ScrollableChipRow`, `ActionButton`, `NavigationMenu` and `NavBarCenterButton`, `BottomPopUp` and the four dialog
   components, `ScreenHeader`, about 24 chart files with `.web` twins.
 - Hand-rolled surfaces exist and must be found in the sweep: 216 `rounded-card`, 391 `rounded-control`, 144
   `bg-bg-card`, 195 files with a raw `Pressable` or `TouchableOpacity`, only 3 `StyleSheet.create`.
@@ -135,7 +135,7 @@ The tokens, theme files, plated skins and `components/skin/` have since moved to
 | Theme files                    | `isPlated` and `hasBackground` on the Retro theme files; `theme.registry.js` `skinIdOf(themeId)`              |
 | `theme.tokens.js`              | `colorfulCard.ink` and `inkSecondary`                                                                         |
 | `theme.audit.js`               | The summary card checked in its own ink                                                                       |
-| `utils/skin.ts`                | `Skin` type, `resolveSkin`, `isPlated`, `plateOffsetFor`; `Theme.skin` in `theme.ts`                          |
+| `platework/src/theme/skin`     | `Skin` type, `resolveSkin`, `isPlated`, `plateOffsetFor`; `Theme.skin` in `theme.ts`                          |
 | `utils/__tests__/skin.test.ts` | The seven existing themes keep an all-zero skin; Retro's numbers; AA ink on every tone                        |
 
 | Skin number                    | flat | memphis          | Meaning                                                 |
@@ -169,7 +169,7 @@ The tokens, theme files, plated skins and `components/skin/` have since moved to
 | Chips, tabs, segments | `Chip`, `ScrollableChipRow`, `SegmentedControl`                                  | P3    |
 | Inputs and toggles    | `TextInput`, `NumericTextField`, `ToggleInput`                                   | P3    |
 | Rows and headers      | `ListRow`, `ScreenHeader`, `SectionLabel`                                        | P3    |
-| Bottom bar            | `NavigationMenu`, `CenterNavButton` (the camera becomes a coin)                  | P3    |
+| Bottom bar            | `NavigationMenu`, `NavBarCenterButton` (the camera becomes a coin)               | P3    |
 | Cards                 | `GenericCard`, `cardSurface.ts`                                                  | P4    |
 | Sheets and dialogs    | `BottomPopUp`, `CenteredModal`, `FullScreenModal`, `ConfirmationModal`, snackbar | P4    |
 | Hero surfaces         | Daily Summary, Weekly Review card, Today card, `ActionButton` and Home tiles     | P5    |
@@ -187,7 +187,7 @@ Screens do not change; only the shared components do, plus decoration presets on
 
 ### P1 Tokens, palette and rules
 
-- [x] `theme.color.js`, `theme.skin.js`, `skinIdOf`, `utils/skin.ts`, `Theme.skin`.
+- [x] `theme.color.js`, `theme.skin.js`, `skinIdOf`, `platework/src/theme/skin`, `Theme.skin`.
 - [x] The dark Retro palette; the summary card's ink tokens and audit; Loggy's greens; `npm run check-palette` passes.
 - [x] `utils/__tests__/skin.test.ts`.
 - [ ] `AGENTS.md`, `docs/DESIGN.md`, `docs/DESIGN_SKINS.md` and `README.md` for the skin rule and the dark Retro.

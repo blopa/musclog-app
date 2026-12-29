@@ -1,12 +1,12 @@
 import { FileText, type LucideIcon, ScanBarcode, Sparkles } from 'lucide-react-native';
+import { usePlatedSkin } from 'platework/src/hooks/usePlatedSkin';
 import { SkinSurface } from 'platework/src/skin/SkinSurface';
+import { isPlated } from 'platework/src/theme/skin';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import type { CameraMode } from '@/constants/camera';
-import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
 
 type ModePickerTabProps = {
   mode: CameraMode;

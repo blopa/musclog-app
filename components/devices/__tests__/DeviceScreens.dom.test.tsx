@@ -1,14 +1,14 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
-import DevicesScreen from '@/app/app/devices/index';
-import AddDeviceScreen from '@/app/app/devices/add';
 import DeviceScreen from '@/app/app/devices/[id]';
+import AddDeviceScreen from '@/app/app/devices/add';
+import DevicesScreen from '@/app/app/devices/index';
 import { DEVICE_ADD_ROUTE, deviceDetailRoute } from '@/constants/devicesRoute';
 import { BleDeviceService } from '@/database/services/BleDeviceService';
-import { connectSensor } from '@/services/devices/sensorActions';
 import { useBluetoothSupport } from '@/hooks/useBluetoothSupport';
-import { useIsWorkoutUsingSensor, useSensorLink } from '@/hooks/useSensorLink';
 import { useSavedDevices } from '@/hooks/useSavedDevices';
+import { useIsWorkoutUsingSensor, useSensorLink } from '@/hooks/useSensorLink';
+import { connectSensor } from '@/services/devices/sensorActions';
 
 const mockRouter = { push: jest.fn(), back: jest.fn(), replace: jest.fn() };
 
@@ -18,7 +18,7 @@ jest.mock('react-i18next', () => {
 });
 jest.mock('@/hooks/useTheme', () => {
   const theme = {
-    skin: require('@/utils/skin').resolveSkin(
+    skin: require('platework/src/theme/skin').resolveSkin(
       { isPlated: false, hasBackground: false, backgroundStrength: 0 },
       { card: '', ink: '', inkSecondary: '' }
     ),

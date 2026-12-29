@@ -4,6 +4,7 @@ import { MenuButton } from 'platework/src/components/MenuButton';
 import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
 import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { Sticker } from 'platework/src/skin/Sticker';
+import { isPlated, tiltFor } from 'platework/src/theme/skin';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -15,7 +16,6 @@ import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { type EatingPhaseUI } from '@/types/EatingPhaseUI';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
-import { isPlated, tiltFor } from '@/utils/skin';
 import { getWeightUnitI18nKey } from '@/utils/units';
 
 interface GoalHistoryItem {

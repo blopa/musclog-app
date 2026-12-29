@@ -2,13 +2,13 @@ import { CheckCircle, ChevronRight, Clock, Dumbbell, Tag } from 'lucide-react-na
 import { ChevronIndicator } from 'platework/src/components/ChevronIndicator';
 import { SkinTag } from 'platework/src/components/SkinTag';
 import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { usePlatedSkin } from 'platework/src/hooks/usePlatedSkin';
 import { PlatedChip } from 'platework/src/skin/PlatedChip';
 import { PlatedOptionCard, PlatedOptionTile } from 'platework/src/skin/PlatedOptionRow';
 import { SkinSurface } from 'platework/src/skin/SkinSurface';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
 
 const FALLBACK_EXERCISE_IMAGE = require('../../assets/exercise-fallback.webp');

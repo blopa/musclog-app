@@ -4,12 +4,12 @@ import { IconButton } from 'platework/src/components/IconButton';
 import { ProgressBar } from 'platework/src/components/ProgressBar';
 import { SegmentedControl } from 'platework/src/components/SegmentedControl';
 import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { isPlated } from 'platework/src/theme/skin';
 import { Trans, useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
 
 export type SessionView = 'inline' | 'guided';
 

@@ -24,7 +24,7 @@ const INK_WASHES: Record<string, [number, string]> = {
 const INLINE_ALPHA_FILL = /backgroundColor\b[^,;}]*?addOpacityToHex\(/g;
 const ALPHA_FILLS: Record<string, [number, string]> = {
   'components/cards/FoodSearchItemCard.tsx': [1, 'grade colour comes from data, on an opaque card'],
-  'components/navigation/CenterNavButton.tsx': [1, 'round button floating over the screen'],
+  'components/theme/flat/FlatNavBarCenterButton.tsx': [1, 'round button floating over the screen'],
   'components/workout/session/WorkoutVoiceControl.tsx': [
     1,
     'round button floating over the screen',

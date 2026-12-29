@@ -2,12 +2,12 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 
 import { SetupFlow } from '@/components/devices/SetupFlow';
 import { BleDeviceService } from '@/database/services/BleDeviceService';
+import { sensorLink } from '@/services/devices/sensorLink';
 import {
+  createSimulatedTransport,
   SIMULATED_SENSOR_ID,
   type SimulationScenario,
-  createSimulatedTransport,
 } from '@/services/devices/simulatedTransport';
-import { sensorLink } from '@/services/devices/sensorLink';
 import { setSensorTransport } from '@/services/devices/transport';
 
 jest.mock('react-i18next', () => {
@@ -16,7 +16,7 @@ jest.mock('react-i18next', () => {
 });
 jest.mock('@/hooks/useTheme', () => {
   const theme = {
-    skin: require('@/utils/skin').resolveSkin(
+    skin: require('platework/src/theme/skin').resolveSkin(
       { isPlated: false, hasBackground: false, backgroundStrength: 0 },
       { card: '', ink: '', inkSecondary: '' }
     ),

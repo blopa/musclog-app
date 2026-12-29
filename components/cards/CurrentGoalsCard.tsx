@@ -14,18 +14,19 @@ import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
 import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { PlatedStatTile } from 'platework/src/skin/PlatedStatTile';
 import { SkinBox, useSkinInk } from 'platework/src/skin/SkinBox';
+import { isPlated } from 'platework/src/theme/skin';
 import { useTranslation } from 'react-i18next';
 import { Text, useWindowDimensions, View } from 'react-native';
 
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
 import { EatingPhaseBadge } from '@/components/EatingPhaseBadge';
+import { MACRO_TONES } from '@/constants/macroTones';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { type EatingPhaseUI } from '@/types/EatingPhaseUI';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
-import { isPlated, MACRO_TONES } from '@/utils/skin';
 import { getWeightUnitI18nKey } from '@/utils/units';
 
 interface CurrentGoal {

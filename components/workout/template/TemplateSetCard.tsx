@@ -6,6 +6,7 @@ import { useIsCramped } from 'platework/src/hooks/useIsCramped';
 import { PlatedBandCard } from 'platework/src/skin/PlatedBandCard';
 import { SkinBox } from 'platework/src/skin/SkinBox';
 import { Sticker } from 'platework/src/skin/Sticker';
+import { isPlated, listCardTones, tiltFor } from 'platework/src/theme/skin';
 import {
   getDecimalSeparator,
   parseStrictLocalizedNumber,
@@ -18,7 +19,6 @@ import type { Units } from '@/constants/settings';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { trainingRules } from '@/utils/rules/training';
-import { isPlated, listCardTones, tiltFor } from '@/utils/skin';
 import { displayToKg, kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnit } from '@/utils/units';
 import type { TemplateSetDetail } from '@/utils/workout';

@@ -1,4 +1,5 @@
 import { createInstance } from 'i18next';
+import { isPlated } from 'platework/src/theme/skin';
 import { type ReactNode, useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react';
 import { I18nextProvider } from 'react-i18next';
 import { action } from 'storybook/actions';
@@ -10,7 +11,6 @@ import { websiteLoggyCss } from '@/components/website/websiteLoggyAssets';
 import { ThemeScope } from '@/context/ThemeContext';
 import { useTheme, useThemeId, useThemeMode } from '@/hooks/useTheme';
 import { themeCssVariables } from '@/theme.tokens';
-import { isPlated } from '@/utils/skin';
 import { resolveThemeId } from '@/utils/themeSelection';
 import { webDisplayFontCss } from '@/utils/webDisplayFont';
 

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-native';
 import { Dumbbell } from 'lucide-react-native';
 import { Button } from 'platework/src/components/Button';
+import { isPlated } from 'platework/src/theme/skin';
 import { type ReactNode, useState } from 'react';
 import { Platform, Text, View } from 'react-native';
 import { action } from 'storybook/actions';
@@ -47,7 +48,6 @@ import type { TemplateRecommendation } from '@/database/services/WorkoutProgress
 import { useTheme } from '@/hooks/useTheme';
 import type { WorkoutTemplateWithMetadata } from '@/hooks/useWorkoutTemplates';
 import { defaultProgressionRule, type ProgressionRule } from '@/utils/progressionRuleSchema';
-import { isPlated } from '@/utils/skin';
 import type { WeightUnitOverride } from '@/utils/unitConversion';
 import type { WorkoutHistoryItem } from '@/utils/workoutHistory';
 import type { PlanMembershipSummary, WorkoutPlanSummary } from '@/utils/workoutPlanGrouping';

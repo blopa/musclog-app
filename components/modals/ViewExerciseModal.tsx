@@ -6,6 +6,7 @@ import { Button } from 'platework/src/components/Button';
 import { GenericCard } from 'platework/src/components/GenericCard';
 import { HeaderMenuButton } from 'platework/src/components/HeaderMenuButton';
 import { ListGroup } from 'platework/src/components/ListGroup';
+import { SettingsCard } from 'platework/src/components/SettingsCard';
 import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
 import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -14,7 +15,6 @@ import { Image, Linking, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { BottomPopUpMenu, BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
-import { SettingsCard } from '@/components/cards/SettingsCard';
 import { LineChart, type LineChartDataPoint } from '@/components/charts/LineChart';
 import {
   StrengthHowItWorks,

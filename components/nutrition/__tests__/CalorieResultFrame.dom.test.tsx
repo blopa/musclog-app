@@ -1,10 +1,10 @@
 import { render, screen } from '@testing-library/react';
+import { isPlated } from 'platework/src/theme/skin';
 import { Text } from 'react-native';
 
 import { CalorieResultFrame } from '@/components/nutrition/CalorieResultFrame';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
-import { isPlated } from '@/utils/skin';
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
 jest.mock('@react-native-vector-icons/material-icons/static', () => 'span');

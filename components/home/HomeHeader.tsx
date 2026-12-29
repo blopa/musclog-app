@@ -3,6 +3,7 @@ import { AnimatedContent } from 'platework/src/components/AnimatedContent';
 import { SkeletonLoader } from 'platework/src/components/SkeletonLoader';
 import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
 import { Sticker } from 'platework/src/skin/Sticker';
+import { isPlated } from 'platework/src/theme/skin';
 import { createElement, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
@@ -16,7 +17,6 @@ import { isProduction } from '@/utils/app';
 import { getAvatarStickerTone } from '@/utils/avatarColorUtils';
 import { getAvatarDisplayProps } from '@/utils/avatarUtils';
 import { selectionHaptic } from '@/utils/feedbackHaptics';
-import { isPlated } from '@/utils/skin';
 
 export function HomeHeader({ today }: { today: Date }) {
   const theme = useTheme();

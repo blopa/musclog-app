@@ -1,8 +1,8 @@
 import { BookOpen } from 'lucide-react-native';
+import { SelectableCard } from 'platework/src/components/SelectableCard';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { SelectableResultCard } from '@/components/nutrition/mealPicker/SelectableResultCard';
 import { RecipeAmountInput } from '@/components/nutrition/RecipeAmountInput';
 import type Meal from '@/database/models/Meal';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
@@ -40,7 +40,7 @@ export function RecipeResultCard({
   const calories = formatRoundedDecimal(toDisplay(option.calories * scale), 2);
 
   return (
-    <SelectableResultCard
+    <SelectableCard
       isSelected={isSelected}
       onToggle={onToggle}
       testID={`recipe-card-${option.meal.id}`}
@@ -82,6 +82,6 @@ export function RecipeResultCard({
           })}
         </Text>
       </View>
-    </SelectableResultCard>
+    </SelectableCard>
   );
 }

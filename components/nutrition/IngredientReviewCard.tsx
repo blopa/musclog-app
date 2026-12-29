@@ -3,11 +3,11 @@ import { GenericCard } from 'platework/src/components/GenericCard';
 import { IconBadge } from 'platework/src/components/IconBadge';
 import { SectionLabel } from 'platework/src/components/SectionLabel';
 import { PlatedBandCard } from 'platework/src/skin/PlatedBandCard';
+import { isPlated, listCardTones } from 'platework/src/theme/skin';
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated, listCardTones } from '@/utils/skin';
 
 type IngredientReviewCardProps = {
   title?: string;

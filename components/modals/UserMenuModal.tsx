@@ -5,6 +5,7 @@ import { ListRow } from 'platework/src/components/ListRow';
 import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
 import { SkinPressable } from 'platework/src/skin/SkinBox';
 import { Sticker, StickerPhoto } from 'platework/src/skin/Sticker';
+import { isPlated } from 'platework/src/theme/skin';
 import { createElement, useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -29,7 +30,6 @@ import { AvatarIcon } from '@/types/AvatarIcon';
 import { getAvatarStickerTone } from '@/utils/avatarColorUtils';
 import { getAvatarDisplayProps } from '@/utils/avatarUtils';
 import { selectionHaptic } from '@/utils/feedbackHaptics';
-import { isPlated } from '@/utils/skin';
 import { useWebModalLayerStyle } from '@/utils/webPhoneFrame';
 
 type UserMenuModalProps = {

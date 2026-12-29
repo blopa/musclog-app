@@ -3,11 +3,11 @@ import { Pencil } from 'lucide-react-native';
 import { FieldError } from 'platework/src/components/FieldError';
 import { FieldSurface } from 'platework/src/skin/FieldSurface';
 import { SkinBox } from 'platework/src/skin/SkinBox';
+import { isPlated } from 'platework/src/theme/skin';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
 
 export type HeightPickerInputProps = {
   totalInches: number;

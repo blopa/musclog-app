@@ -8,6 +8,7 @@ import {
   PlatedOptionIndicator,
   PlatedOptionTile,
 } from 'platework/src/skin/PlatedOptionRow';
+import { isPlated } from 'platework/src/theme/skin';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
@@ -23,7 +24,6 @@ import { useTheme } from '@/hooks/useTheme';
 import { mergeQuickSetupData } from '@/services/quickSetup';
 import { handleError } from '@/utils/handleError';
 import { onboardingProgress, routeAfter, toHref } from '@/utils/onboardingRoutes';
-import { isPlated } from '@/utils/skin';
 
 const PLATED_OPTION_CHROME = 136;
 

@@ -1,4 +1,5 @@
 import { ProgressBar } from 'platework/src/components/ProgressBar';
+import { isPlated } from 'platework/src/theme/skin';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -21,7 +22,6 @@ import type {
   DietQualityScoreSummary,
 } from '@/utils/dietQuality/types';
 import { nutritionRules } from '@/utils/rules/nutrition';
-import { isPlated } from '@/utils/skin';
 
 export function useMinDayEnergyLabel(): string {
   const { formatEnergyWithUnit } = useEnergyUnit();

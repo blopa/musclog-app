@@ -160,8 +160,8 @@ jest.mock('@/components/BarcodeInput', () => ({
   ),
 }));
 jest.mock('platework/src/components/ScrollableChipRow', () => ({ ScrollableChipRow: () => null }));
-jest.mock('@/components/MacroInput', () => ({
-  MacroInput: ({
+jest.mock('platework/src/components/BigNumberInput', () => ({
+  BigNumberInput: ({
     label,
     value,
     onChange,

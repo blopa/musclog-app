@@ -1,133 +1,17 @@
 import { Button } from 'platework/src/components/Button';
+import { WheelPicker } from 'platework/src/components/WheelPicker';
 import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { SkinBox } from 'platework/src/skin/SkinBox';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ScrollViewInstance } from 'react-native';
-import {
-  NativeScrollEvent,
-  NativeSyntheticEvent,
-  Pressable,
-  ScrollView,
-  Text,
-  View,
-} from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
 
 import { FullScreenModal } from './FullScreenModal';
 
-const ITEM_HEIGHT = 64;
-const PICKER_HEIGHT = ITEM_HEIGHT * 3;
-
 const FEET_ITEMS = Array.from({ length: 8 }, (_, i) => String(i + 1));
 const INCHES_ITEMS = Array.from({ length: 12 }, (_, i) => String(i).padStart(2, '0'));
-
-type ScrollPickerProps = {
-  highlightBgColor: string;
-  initialIndex: number;
-  items: string[];
-  onSelect: (index: number) => void;
-  textMutedColor: string;
-  textPrimaryColor: string;
-  suffix?: string;
-};
-
-function ScrollPicker({
-  items,
-  initialIndex,
-  onSelect,
-  textPrimaryColor,
-  textMutedColor,
-  highlightBgColor,
-  suffix,
-}: ScrollPickerProps) {
-  const scrollRef = useRef<ScrollViewInstance>(null);
-  const [displayIndex, setDisplayIndex] = useState(initialIndex);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      scrollRef.current?.scrollTo({ y: initialIndex * ITEM_HEIGHT, animated: false });
-      setDisplayIndex(initialIndex);
-    }, 50);
-    return () => clearTimeout(timer);
-  }, [initialIndex]);
-
-  const handleScrollEnd = useCallback(
-    (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-      const offsetY = e.nativeEvent.contentOffset.y;
-      const index = Math.round(offsetY / ITEM_HEIGHT);
-      const clamped = Math.max(0, Math.min(index, items.length - 1));
-      setDisplayIndex(clamped);
-      onSelect(clamped);
-    },
-    [items.length, onSelect]
-  );
-
-  return (
-    <View style={{ flex: 1, height: PICKER_HEIGHT, overflow: 'hidden', position: 'relative' }}>
-      <View
-        pointerEvents="none"
-        style={{
-          backgroundColor: highlightBgColor,
-          borderRadius: 12,
-          bottom: ITEM_HEIGHT,
-          left: 0,
-          position: 'absolute',
-          right: 0,
-          top: ITEM_HEIGHT,
-          zIndex: 0,
-        }}
-      />
-      <ScrollView
-        ref={scrollRef}
-        contentContainerStyle={{ paddingVertical: ITEM_HEIGHT }}
-        decelerationRate="fast"
-        onMomentumScrollEnd={handleScrollEnd}
-        onScrollEndDrag={handleScrollEnd}
-        scrollEventThrottle={16}
-        showsVerticalScrollIndicator={false}
-        snapToInterval={ITEM_HEIGHT}
-      >
-        {items.map((item, index) => {
-          const isSelected = index === displayIndex;
-          const distance = Math.abs(index - displayIndex);
-          let opacity = 0.15;
-
-          if (distance === 0) {
-            opacity = 1;
-          } else if (distance === 1) {
-            opacity = 0.4;
-          }
-
-          return (
-            <Pressable
-              key={item}
-              onPress={() => {
-                scrollRef.current?.scrollTo({ y: index * ITEM_HEIGHT, animated: true });
-                setDisplayIndex(index);
-                onSelect(index);
-              }}
-              style={{ alignItems: 'center', height: ITEM_HEIGHT, justifyContent: 'center' }}
-            >
-              <Text
-                style={{
-                  color: isSelected ? textPrimaryColor : textMutedColor,
-                  fontSize: 30,
-                  fontWeight: '600',
-                  opacity,
-                }}
-              >
-                {item}
-                {suffix ? <Text style={{ fontSize: 16, fontWeight: '400' }}>{suffix}</Text> : null}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
-    </View>
-  );
-}
 
 function totalInchesToPickerIndices(totalInches: number): {
   feetIndex: number;
@@ -192,7 +76,6 @@ export function HeightPickerModal({
   }, [feetIndex, inchesIndex, onHeightSelect, onClose]);
 
   const cardBg = theme.colors.background.card;
-  const highlightBg = theme.colors.background.ink12;
   const textPrimary = theme.colors.text.primary;
   const textMuted = theme.colors.text.secondary;
 
@@ -318,25 +201,19 @@ export function HeightPickerModal({
           </View>
 
           <View className="flex-row items-center px-4 pb-2">
-            <ScrollPicker
+            <WheelPicker
               key={`feet-${pickerKey}`}
-              highlightBgColor={highlightBg}
-              initialIndex={feetIndex}
+              selectedIndex={feetIndex}
               items={FEET_ITEMS}
               onSelect={setFeetIndex}
-              textMutedColor={textMuted}
-              textPrimaryColor={textPrimary}
               suffix=" ft"
             />
             <View style={{ width: 24 }} />
-            <ScrollPicker
+            <WheelPicker
               key={`inches-${pickerKey}`}
-              highlightBgColor={highlightBg}
-              initialIndex={inchesIndex}
+              selectedIndex={inchesIndex}
               items={INCHES_ITEMS}
               onSelect={setInchesIndex}
-              textMutedColor={textMuted}
-              textPrimaryColor={textPrimary}
               suffix=" in"
             />
           </View>

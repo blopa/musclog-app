@@ -3,6 +3,7 @@ import { Button } from 'platework/src/components/Button';
 import { GenericCard } from 'platework/src/components/GenericCard';
 import { useIsCramped } from 'platework/src/hooks/useIsCramped';
 import { SkinBox, useSkinInk } from 'platework/src/skin/SkinBox';
+import { isPlated } from 'platework/src/theme/skin';
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, View } from 'react-native';
@@ -33,7 +34,6 @@ import {
   isDynamicNutritionGoalValid,
   normalizeNutritionGoalTargetWeight,
 } from '@/utils/nutritionGoalHelpers';
-import { isPlated } from '@/utils/skin';
 import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
 

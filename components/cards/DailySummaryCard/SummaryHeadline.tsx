@@ -1,9 +1,9 @@
 import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { isPlated } from 'platework/src/theme/skin';
 import type { ReactElement, ReactNode } from 'react';
 import { type StyleProp, Text, type TextStyle, View } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
 
 type SummaryHeadlineProps = {
   value: string;

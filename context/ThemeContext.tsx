@@ -1,6 +1,7 @@
 import { colorScheme, vars } from 'nativewind';
 import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { ThemeContextProvider } from 'platework/src/provider/ThemeContextProvider';
+import type { SkinId } from 'platework/src/theme/skin';
 import {
   createContext,
   type ReactNode,
@@ -20,7 +21,6 @@ import { resolveTheme, type Theme } from '@/theme';
 import { defaultBackgroundFor, defaultPlatedFor, skinIdOf } from '@/theme.registry';
 import { themeCssVariables, themeNativeCssVariables } from '@/theme.tokens';
 import { faviconHref, showFavicon } from '@/utils/favicon';
-import type { SkinId } from '@/utils/skin';
 import {
   getServerThemeMirror,
   getThemeMirror,

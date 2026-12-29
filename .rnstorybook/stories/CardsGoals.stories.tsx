@@ -1,6 +1,7 @@
 // Goal, streak, and metric card examples rendered in isolation.
 import type { Meta, StoryObj } from '@storybook/react-native';
 import { Activity, Heart, Moon, Scale, UtensilsCrossed, Zap } from 'lucide-react-native';
+import { StatCard } from 'platework/src/components/StatCard';
 import { View } from 'react-native';
 import { fn } from 'storybook/test';
 
@@ -8,7 +9,6 @@ import { CurrentGoalsCard } from '@/components/cards/CurrentGoalsCard';
 import { GoalHistoryCard } from '@/components/cards/GoalHistoryCard';
 import { HealthCategoryCard } from '@/components/cards/HealthCategoryCard';
 import { HistoryBodyMetricCard } from '@/components/cards/HistoryBodyMetricCard';
-import { StatCard } from '@/components/cards/StatCard';
 import { WeeklyStreakCard } from '@/components/cards/WeeklyStreakCard';
 import { useTheme } from '@/hooks/useTheme';
 

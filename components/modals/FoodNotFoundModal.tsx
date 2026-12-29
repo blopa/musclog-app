@@ -5,13 +5,13 @@ import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
 import { useIsCramped } from 'platework/src/hooks/useIsCramped';
 import { PlatedOptionCard, PlatedOptionTile } from 'platework/src/skin/PlatedOptionRow';
 import { Sticker } from 'platework/src/skin/Sticker';
+import { isPlated } from 'platework/src/theme/skin';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
 import type { MissingProduct } from '@/hooks/useBarcodeLookup';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
 
 type FoodNotFoundModalProps = MissingProduct & {
   onRetry?: () => void;

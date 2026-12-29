@@ -3,13 +3,13 @@ import { ChevronIndicator } from 'platework/src/components/ChevronIndicator';
 import { ListAddButton } from 'platework/src/components/ListAddButton';
 import { PlatedBandCard } from 'platework/src/skin/PlatedBandCard';
 import { SkinBox } from 'platework/src/skin/SkinBox';
+import { isPlated, listCardTones } from 'platework/src/theme/skin';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import type { ReviewExercise, ReviewWorkout } from '@/utils/planReview/model';
-import { isPlated, listCardTones } from '@/utils/skin';
 
 type PlanReviewWorkoutCardProps = {
   workout: ReviewWorkout;

@@ -4,11 +4,11 @@ import { GenericCard } from 'platework/src/components/GenericCard';
 import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
 import { useIsCramped } from 'platework/src/hooks/useIsCramped';
 import { Sticker } from 'platework/src/skin/Sticker';
+import { type ToneName } from 'platework/src/theme/skin';
 import { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
-import { type ToneName } from '@/utils/skin';
 
 type NewWorkoutCardProps = {
   icon: ReactNode | ((color: string) => ReactNode);

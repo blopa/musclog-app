@@ -1,4 +1,5 @@
 import { Heart } from 'lucide-react-native';
+import { FittedText } from 'platework/src/components/FittedText';
 import { SkinBox } from 'platework/src/skin/SkinBox';
 import { useTranslation } from 'react-i18next';
 import { useWindowDimensions, View } from 'react-native';
@@ -9,7 +10,6 @@ import type { WhatsNewHeroCopy } from '@/utils/whatsNew/schema';
 
 import { WhatsNewIconBadge } from './WhatsNewIconBadge';
 import { whatsNewIcons } from './whatsNewIcons';
-import { WhatsNewText } from './WhatsNewText';
 
 const COMPACT_POSE_HEIGHT = 144;
 const BANNER_POSE_HEIGHT_SHARE = 0.21;
@@ -42,7 +42,7 @@ export function WhatsNewHero({
         ) : (
           <WhatsNewIconBadge icon={copy.icon ? whatsNewIcons[copy.icon] : Heart} />
         )}
-        <WhatsNewText
+        <FittedText
           accessibilityRole="header"
           size={compact ? 36 : 40}
           minSize={compact ? 28 : 30}
@@ -50,15 +50,15 @@ export function WhatsNewHero({
           className="self-stretch text-center text-4xl font-bold text-text-primary"
         >
           {t(copy.titleKey)}
-        </WhatsNewText>
+        </FittedText>
         {copy.descriptionKey ? (
-          <WhatsNewText
+          <FittedText
             size={16}
             minSize={14}
             className="self-stretch text-center text-base leading-6 text-text-secondary"
           >
             {t(copy.descriptionKey)}
-          </WhatsNewText>
+          </FittedText>
         ) : null}
       </View>
       {copy.items?.length ? (
@@ -82,13 +82,13 @@ export function WhatsNewHero({
                 >
                   <Icon size={theme.iconSize.sm} color={theme.colors.text.onAccent} />
                 </View>
-                <WhatsNewText
+                <FittedText
                   size={16}
                   minSize={14}
                   className="min-w-0 flex-1 text-base font-semibold text-text-primary"
                 >
                   {t(item.labelKey)}
-                </WhatsNewText>
+                </FittedText>
               </SkinBox>
             );
           })}

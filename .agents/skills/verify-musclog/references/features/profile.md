@@ -11,7 +11,6 @@ routes:
 sources:
   - app/app/(tabs)/profile.tsx
   - hooks/useNeedsSetup.ts
-  - components/cards/StatCard.tsx
   - components/profile/RestGameHighscoreCard.tsx
   - components/profile/ProfileIdentityHeader.tsx
   - components/profile/FinishSetupCard.tsx
@@ -35,7 +34,7 @@ sources:
   - database/models/User.ts
 tests:
   - components/__tests__/editPersonalInfoHandedness.dom.test.tsx
-  - components/cards/__tests__/StatCard.dom.test.tsx
+  - components/theme/__tests__/StatCard.dom.test.tsx
   - components/profile/__tests__/RestGameHighscoreCard.dom.test.tsx
   - utils/__tests__/fitnessProfilePersistence.test.ts
   - components/modals/__tests__/EditFitnessDetailsModal.dom.test.tsx

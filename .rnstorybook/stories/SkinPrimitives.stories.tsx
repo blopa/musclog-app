@@ -10,6 +10,7 @@ import {
   Zap,
 } from 'lucide-react-native';
 import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { usePlatedSkin } from 'platework/src/hooks/usePlatedSkin';
 import { DecorLayer } from 'platework/src/skin/DecorLayer';
 import type { DecorPlacement } from 'platework/src/skin/decorTypes';
 import { FieldSurface } from 'platework/src/skin/FieldSurface';
@@ -33,16 +34,15 @@ import { SkinSurface } from 'platework/src/skin/SkinSurface';
 import { Sticker, StickerPhoto } from 'platework/src/skin/Sticker';
 import { StickerText } from 'platework/src/skin/StickerText';
 import { usePressTravel } from 'platework/src/skin/usePressTravel';
+import type { ToneName } from 'platework/src/theme/skin';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { fn } from 'storybook/test';
 
 import { ThemeScope } from '@/context/ThemeContext';
-import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme, useThemeId } from '@/hooks/useTheme';
 import { INTAKE_BLUR } from '@/utils/blurFilter';
-import type { ToneName } from '@/utils/skin';
 
 const meta = { title: 'Skin/Primitives and surfaces' } satisfies Meta;
 export default meta;

@@ -3,6 +3,7 @@ import { Button } from 'platework/src/components/Button';
 import { GenericCard } from 'platework/src/components/GenericCard';
 import { IconBadge } from 'platework/src/components/IconBadge';
 import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { isPlated } from 'platework/src/theme/skin';
 import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
@@ -12,7 +13,6 @@ import {
   usePrepFormat,
 } from '@/components/nutrition/mealPrep/mealPrepUi';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
 
 type PlannedMealsModalProps = {
   visible: boolean;

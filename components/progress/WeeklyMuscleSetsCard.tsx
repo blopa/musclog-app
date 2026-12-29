@@ -1,6 +1,7 @@
 import { GenericCard } from 'platework/src/components/GenericCard';
 import { PlatedBandCard } from 'platework/src/skin/PlatedBandCard';
 import { SkinReadout } from 'platework/src/skin/SkinReadout';
+import { isPlated } from 'platework/src/theme/skin';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View, type ViewStyle } from 'react-native';
@@ -16,7 +17,6 @@ import {
   quadHamstringComparison,
   WEEKLY_SETS_RANGE,
 } from '@/utils/muscleLoad';
-import { isPlated } from '@/utils/skin';
 
 interface WeeklyMuscleSetsCardProps {
   load: ReadonlyMap<MuscleSlug, MuscleLoadEntry>;

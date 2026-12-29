@@ -1,4 +1,5 @@
 import type { FontErrorHandler, FontLoader, ThemeConfig } from 'platework/src/config/types';
+import { isPlated, type Skin } from 'platework/src/theme/skin';
 import { formatAppDecimal, formatAppInteger } from 'platework/src/utils/formatAppNumber';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -6,7 +7,6 @@ import { useTranslation } from 'react-i18next';
 import { chipRowScrollView } from '@/components/theme/chipRowScrollView';
 import { FLAT_OVERRIDES } from '@/components/theme/flat/flatOverrides';
 import { selectionHaptic, toggleHaptic } from '@/utils/feedbackHaptics';
-import { isPlated, type Skin } from '@/utils/skin';
 
 // Required at first use: `expo-font` needs the native module core and `handleError` the database,
 // which nothing that only reads a colour should have to load.
@@ -59,6 +59,9 @@ export function useAppThemeConfig(skin: Skin): ThemeConfig {
         },
         get deleteItems() {
           return t('optionsSelector.deleteExercises');
+        },
+        get dismiss() {
+          return t('common.a11y.dismiss');
         },
         get done() {
           return t('optionsSelector.done');

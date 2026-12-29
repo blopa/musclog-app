@@ -1,30 +1,21 @@
 import { Button } from 'platework/src/components/Button';
+import { WheelPicker } from 'platework/src/components/WheelPicker';
 import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
 import { SkinBox, SkinPressable, useSkinInk } from 'platework/src/skin/SkinBox';
+import { isPlated } from 'platework/src/theme/skin';
 import { fitFontSize } from 'platework/src/utils/fitText';
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ScrollViewInstance } from 'react-native';
-import {
-  NativeScrollEvent,
-  NativeSyntheticEvent,
-  Pressable,
-  ScrollView,
-  Text,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
 import { addOpacityToHex } from '@/theme';
-import { isPlated } from '@/utils/skin';
 
 import { FullScreenModal } from './FullScreenModal';
 
 const ITEM_HEIGHT = 52;
 const VISIBLE_ITEMS = 5;
-const PICKER_VIEW_HEIGHT = VISIBLE_ITEMS * ITEM_HEIGHT;
-const PADDING_TOP = Math.floor((VISIBLE_ITEMS - 1) / 2) * ITEM_HEIGHT;
+const WHEEL_WIDTH = 80;
 const CLOCK_SIDE_PADDING = 20;
 const CLOCK_PERIOD_LABEL_ROOM = 56;
 
@@ -35,22 +26,6 @@ type TimePickerModalProps = {
   title: string;
   onTimeSelect: (time: Date) => void;
 };
-
-function getOpacityForDistance(distance: number): number {
-  if (distance === 0) {
-    return 1;
-  }
-
-  if (distance === 1) {
-    return 0.55;
-  }
-
-  if (distance === 2) {
-    return 0.3;
-  }
-
-  return 0.15;
-}
 
 export function TimePickerModal({
   visible,
@@ -66,8 +41,6 @@ export function TimePickerModal({
   const primaryInk = useSkinInk('primary');
   const { t } = useTranslation();
   const { width: windowWidth } = useWindowDimensions();
-  const hoursScrollRef = useRef<ScrollViewInstance>(null);
-  const minutesScrollRef = useRef<ScrollViewInstance>(null);
 
   const h24 = selectedTime.getHours();
   const isPm = h24 >= 12;
@@ -84,84 +57,7 @@ export function TimePickerModal({
     []
   );
 
-  const scrollToHour = useCallback((index: number, animated = true) => {
-    const y = Math.max(
-      0,
-      PADDING_TOP + index * ITEM_HEIGHT - (PICKER_VIEW_HEIGHT - ITEM_HEIGHT) / 2
-    );
-    hoursScrollRef.current?.scrollTo({ y, animated });
-  }, []);
-
-  const scrollToMinute = useCallback((index: number, animated = true) => {
-    const y = Math.max(
-      0,
-      PADDING_TOP + index * ITEM_HEIGHT - (PICKER_VIEW_HEIGHT - ITEM_HEIGHT) / 2
-    );
-    minutesScrollRef.current?.scrollTo({ y, animated });
-  }, []);
-
-  const getCenteredIndex = useCallback((contentOffsetY: number) => {
-    const centerY = contentOffsetY + PICKER_VIEW_HEIGHT / 2;
-    return Math.round((centerY - PADDING_TOP - ITEM_HEIGHT / 2) / ITEM_HEIGHT);
-  }, []);
-
-  const handleHoursScroll = useCallback(
-    (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-      const index = Math.max(0, Math.min(11, getCenteredIndex(e.nativeEvent.contentOffset.y)));
-      const newHour12 = index + 1;
-      const newHour24 = (newHour12 % 12) + (isPm ? 12 : 0);
-      const newTime = new Date(selectedTime);
-      if (newTime.getHours() !== newHour24) {
-        newTime.setHours(newHour24);
-        onTimeSelect(newTime);
-      }
-    },
-    [selectedTime, onTimeSelect, getCenteredIndex, isPm]
-  );
-
-  const handleMinutesScroll = useCallback(
-    (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-      const index = Math.max(0, Math.min(59, getCenteredIndex(e.nativeEvent.contentOffset.y)));
-      const newTime = new Date(selectedTime);
-      if (newTime.getMinutes() !== index) {
-        newTime.setMinutes(index);
-        onTimeSelect(newTime);
-      }
-    },
-    [selectedTime, onTimeSelect, getCenteredIndex]
-  );
-
-  const snapHours = useCallback(
-    (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-      const index = Math.max(0, Math.min(11, getCenteredIndex(e.nativeEvent.contentOffset.y)));
-      scrollToHour(index, true);
-    },
-    [getCenteredIndex, scrollToHour]
-  );
-
-  const snapMinutes = useCallback(
-    (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-      const index = Math.max(0, Math.min(59, getCenteredIndex(e.nativeEvent.contentOffset.y)));
-      scrollToMinute(index, true);
-    },
-    [getCenteredIndex, scrollToMinute]
-  );
-
-  useEffect(() => {
-    if (!visible) {
-      return;
-    }
-
-    const id = setTimeout(() => {
-      scrollToHour(selectedHourIndex, false);
-      scrollToMinute(selectedMinuteIndex, false);
-    }, 100);
-    return () => clearTimeout(id);
-  }, [visible, selectedHourIndex, selectedMinuteIndex, scrollToHour, scrollToMinute]);
-
-  const handleHourPress = (hour: string) => {
-    const index = parseInt(hour, 10) - 1;
-    scrollToHour(index, true);
+  const handleHourSelect = (index: number) => {
     const newHour12 = index + 1;
     const newHour24 = (newHour12 % 12) + (isPm ? 12 : 0);
     const newTime = new Date(selectedTime);
@@ -169,9 +65,7 @@ export function TimePickerModal({
     onTimeSelect(newTime);
   };
 
-  const handleMinutePress = (minute: string) => {
-    const index = parseInt(minute, 10);
-    scrollToMinute(index, true);
+  const handleMinuteSelect = (index: number) => {
     const newTime = new Date(selectedTime);
     newTime.setMinutes(index);
     onTimeSelect(newTime);
@@ -307,117 +201,40 @@ export function TimePickerModal({
             </Text>
           </View>
 
-          <View className="relative" style={{ height: PICKER_VIEW_HEIGHT }}>
+          <View className="flex-row items-center justify-around">
+            <View className="flex-row" style={{ width: WHEEL_WIDTH }}>
+              <WheelPicker
+                items={hours}
+                selectedIndex={selectedHourIndex}
+                onSelect={handleHourSelect}
+                rowHeight={ITEM_HEIGHT}
+                visibleRows={VISIBLE_ITEMS}
+              />
+            </View>
+
             <View
-              className="absolute left-0 right-0 rounded-control"
-              style={{
-                top: PICKER_VIEW_HEIGHT / 2 - ITEM_HEIGHT / 2,
-                height: ITEM_HEIGHT,
-                backgroundColor: theme.colors.background.ink10,
-                ...(plated
-                  ? {
-                      borderColor: skin.tones.yellow.fill,
-                      borderWidth: skin.outline.regular,
-                      borderRadius: theme.borderRadius.tag,
-                    }
-                  : null),
-              }}
-              pointerEvents="none"
-            />
-
-            <View className="z-10 h-full w-full flex-row items-center justify-around">
-              <ScrollView
-                ref={hoursScrollRef}
-                style={{ height: PICKER_VIEW_HEIGHT, width: 80 }}
-                contentContainerStyle={{
-                  paddingTop: PADDING_TOP,
-                  paddingBottom: PADDING_TOP,
+              className="items-center justify-center"
+              style={{ height: ITEM_HEIGHT, width: 20 }}
+            >
+              <Text
+                style={{
+                  color: theme.colors.accent.primary,
+                  fontSize: 28,
+                  fontWeight: '700',
                 }}
-                showsVerticalScrollIndicator={false}
-                scrollEventThrottle={16}
-                onScroll={handleHoursScroll}
-                onMomentumScrollEnd={snapHours}
-                onScrollEndDrag={snapHours}
-                nestedScrollEnabled
               >
-                {hours.map((hour, i) => {
-                  const distance = Math.abs(i - selectedHourIndex);
-                  const opacity = getOpacityForDistance(distance);
-                  const isSelected = distance === 0;
-                  return (
-                    <Pressable
-                      key={hour}
-                      onPress={() => handleHourPress(hour)}
-                      className="items-center justify-center"
-                      style={{ height: ITEM_HEIGHT }}
-                    >
-                      <Text
-                        style={{
-                          color: addOpacityToHex(theme.colors.text.primary, opacity),
-                          fontSize: isSelected ? 36 : 24,
-                          fontWeight: isSelected ? '700' : '400',
-                        }}
-                      >
-                        {hour}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </ScrollView>
+                :
+              </Text>
+            </View>
 
-              <View
-                className="items-center justify-center"
-                style={{ height: ITEM_HEIGHT, width: 20 }}
-              >
-                <Text
-                  style={{
-                    color: theme.colors.accent.primary,
-                    fontSize: 28,
-                    fontWeight: '700',
-                  }}
-                >
-                  :
-                </Text>
-              </View>
-
-              <ScrollView
-                ref={minutesScrollRef}
-                style={{ height: PICKER_VIEW_HEIGHT, width: 80 }}
-                contentContainerStyle={{
-                  paddingTop: PADDING_TOP,
-                  paddingBottom: PADDING_TOP,
-                }}
-                showsVerticalScrollIndicator={false}
-                scrollEventThrottle={16}
-                onScroll={handleMinutesScroll}
-                onMomentumScrollEnd={snapMinutes}
-                onScrollEndDrag={snapMinutes}
-                nestedScrollEnabled
-              >
-                {minutes.map((minute, i) => {
-                  const distance = Math.abs(i - selectedMinuteIndex);
-                  const opacity = getOpacityForDistance(distance);
-                  const isSelected = distance === 0;
-                  return (
-                    <Pressable
-                      key={minute}
-                      onPress={() => handleMinutePress(minute)}
-                      className="items-center justify-center"
-                      style={{ height: ITEM_HEIGHT }}
-                    >
-                      <Text
-                        style={{
-                          color: addOpacityToHex(theme.colors.text.primary, opacity),
-                          fontSize: isSelected ? 36 : 24,
-                          fontWeight: isSelected ? '700' : '400',
-                        }}
-                      >
-                        {minute}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </ScrollView>
+            <View className="flex-row" style={{ width: WHEEL_WIDTH }}>
+              <WheelPicker
+                items={minutes}
+                selectedIndex={selectedMinuteIndex}
+                onSelect={handleMinuteSelect}
+                rowHeight={ITEM_HEIGHT}
+                visibleRows={VISIBLE_ITEMS}
+              />
             </View>
           </View>
 

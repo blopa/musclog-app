@@ -2,6 +2,7 @@ import MaterialIcons from '@react-native-vector-icons/material-icons/static';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { AnimatedContent } from 'platework/src/components/AnimatedContent';
 import { ListGroup } from 'platework/src/components/ListGroup';
+import { SettingsCard } from 'platework/src/components/SettingsCard';
 import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { type ComponentProps, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -9,7 +10,6 @@ import { ScrollView, View } from 'react-native';
 
 import { HelpAndFeedbackCard } from '@/components/cards/HelpAndFeedbackCard';
 import { LegalLinksCard } from '@/components/cards/LegalLinksCard';
-import { SettingsCard } from '@/components/cards/SettingsCard';
 import { WhatsNewCard } from '@/components/cards/WhatsNewCard';
 import { AdvancedSettingsModal } from '@/components/modals/AdvancedSettingsModal';
 import { AIBehaviorSettingsModal } from '@/components/modals/AIBehaviorSettingsModal';

@@ -26,6 +26,7 @@ import { CheckRadioBox } from 'platework/src/components/CheckRadioBox';
 import { ChevronIndicator } from 'platework/src/components/ChevronIndicator';
 import { ListGroup } from 'platework/src/components/ListGroup';
 import { SectionLabel } from 'platework/src/components/SectionLabel';
+import { SettingsCard } from 'platework/src/components/SettingsCard';
 import { TextInput } from 'platework/src/components/TextInput';
 import { ToggleInput } from 'platework/src/components/ToggleInput';
 import { SkinBox, useSkinInk } from 'platework/src/skin/SkinBox';
@@ -34,7 +35,6 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { LegalLinksCard } from '@/components/cards/LegalLinksCard';
-import { SettingsCard } from '@/components/cards/SettingsCard';
 import { APP_LOCK_SCOPES } from '@/constants/settings';
 import { useAppLock } from '@/context/AppLockContext';
 import { useSnackbar } from '@/context/SnackbarContext';

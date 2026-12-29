@@ -1,5 +1,6 @@
 import { Button } from 'platework/src/components/Button';
 import { FieldSurface } from 'platework/src/skin/FieldSurface';
+import { isPlated } from 'platework/src/theme/skin';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, TextInput, View } from 'react-native';
@@ -7,7 +8,6 @@ import { ActivityIndicator, Text, TextInput, View } from 'react-native';
 import type { MealType } from '@/database/models/NutritionLog';
 import { useTheme } from '@/hooks/useTheme';
 import { mealLabelKey } from '@/utils/mealTypes';
-import { isPlated } from '@/utils/skin';
 
 import { CenteredModal } from './CenteredModal';
 

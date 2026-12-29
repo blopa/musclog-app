@@ -1,3 +1,4 @@
+import { PinnedFooter } from 'platework/src/components/PinnedFooter';
 import { useScrollFade } from 'platework/src/hooks/useScrollFade';
 import { type ReactNode, type RefObject, useState } from 'react';
 import { ScrollView, type ScrollViewInstance, View } from 'react-native';
@@ -7,7 +8,6 @@ import {
 } from 'react-native-keyboard-controller';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { BottomButtonWrapper } from '@/components/BottomButtonWrapper';
 import {
   BOTTOM_BUTTON_TOP_FADE,
   footerClearance,
@@ -77,14 +77,14 @@ export function OnboardingScrollScaffold({
       )}
 
       {footer ? (
-        <BottomButtonWrapper
+        <PinnedFooter
           onHeightChange={setFooterHeight}
           topAccessory={FadeIndicator}
           topAccessoryOverlap={BOTTOM_BUTTON_TOP_FADE}
           topAccessoryHeight={SCROLL_CUE_MAX_HEIGHT}
         >
           {footer}
-        </BottomButtonWrapper>
+        </PinnedFooter>
       ) : (
         <View
           pointerEvents="box-none"

@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-native';
 import { CalendarDays, CircleAlert, Dumbbell, Settings, Utensils } from 'lucide-react-native';
 import { GenericCard } from 'platework/src/components/GenericCard';
 import { IconButton } from 'platework/src/components/IconButton';
+import { InfoCard } from 'platework/src/components/InfoCard';
 import { ListGroup } from 'platework/src/components/ListGroup';
 import { ListRow } from 'platework/src/components/ListRow';
 import { ProgressBar } from 'platework/src/components/ProgressBar';
@@ -9,8 +10,6 @@ import { ProgressIndicator } from 'platework/src/components/ProgressIndicator';
 import { SkeletonLoader } from 'platework/src/components/SkeletonLoader';
 import { Text, View } from 'react-native';
 import { fn } from 'storybook/test';
-
-import { InfoCard } from '@/components/cards/InfoCard';
 
 const meta = { title: 'Theme/Cards and navigation' } satisfies Meta;
 export default meta;

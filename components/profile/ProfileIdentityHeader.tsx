@@ -4,6 +4,7 @@ import { SkeletonLoader } from 'platework/src/components/SkeletonLoader';
 import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
 import { SkinPressable, useSkinInk } from 'platework/src/skin/SkinBox';
 import { Sticker } from 'platework/src/skin/Sticker';
+import { isPlated } from 'platework/src/theme/skin';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -12,7 +13,6 @@ import type UserModel from '@/database/models/User';
 import { useTheme } from '@/hooks/useTheme';
 import { getAvatarStickerTone } from '@/utils/avatarColorUtils';
 import { getAvatarDisplayProps } from '@/utils/avatarUtils';
-import { isPlated } from '@/utils/skin';
 
 type ProfileIdentityHeaderProps = {
   user: UserModel | null;

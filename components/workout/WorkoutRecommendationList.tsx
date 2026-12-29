@@ -1,6 +1,7 @@
 import { SkinTag } from 'platework/src/components/SkinTag';
 import { PlatedBandCard } from 'platework/src/skin/PlatedBandCard';
 import { SkinBox } from 'platework/src/skin/SkinBox';
+import { isPlated, listCardTones } from 'platework/src/theme/skin';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -10,7 +11,6 @@ import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { counterpartAt } from '@/utils/progressionRules';
-import { isPlated, listCardTones } from '@/utils/skin';
 import { getWeightUnitI18nKey } from '@/utils/units';
 
 import { GuidanceBadgeLine } from './session/GuidanceSummary';

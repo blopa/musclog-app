@@ -2,6 +2,7 @@ import { ChevronUp, Mic } from 'lucide-react-native';
 import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
 import { SkinSurface } from 'platework/src/skin/SkinSurface';
 import { MAX_CHROME_FONT_SCALE } from 'platework/src/theme/fontScale';
+import { isPlated } from 'platework/src/theme/skin';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -13,7 +14,6 @@ import {
 import { useAppSafeAreaInsets } from '@/hooks/useAppSafeAreaInsets';
 import { useTheme } from '@/hooks/useTheme';
 import type { CenterDrag } from '@/utils/centerButtonGesture';
-import { isPlated } from '@/utils/skin';
 
 const MAX_TITLE_FONT_SCALE = 1.2;
 

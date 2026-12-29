@@ -1,6 +1,7 @@
+import type { ToneName } from 'platework/src/theme/skin';
+
 import { type Theme } from '@/theme';
 import { AvatarColor } from '@/types/AvatarColor';
-import type { ToneName } from '@/utils/skin';
 
 const AVATAR_STICKER_TONES: Record<AvatarColor, ToneName> = {
   emerald: 'primary',

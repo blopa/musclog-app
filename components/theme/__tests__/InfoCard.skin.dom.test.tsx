@@ -1,9 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { Bell } from 'lucide-react-native';
+import { InfoCard, type InfoCardVariant } from 'platework/src/components/InfoCard';
 import { useIsCramped } from 'platework/src/hooks/useIsCramped';
 import type { ReactNode } from 'react';
 
-import { InfoCard, type InsightCardVariant } from '@/components/cards/InfoCard';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 
@@ -52,7 +52,7 @@ describe('InfoCard skin', () => {
     ['success', 'primary'],
     ['warning', 'orange'],
     ['neutral', 'dark'],
-  ] as [InsightCardVariant, 'cyan' | 'primary' | 'orange' | 'dark'][])(
+  ] as [InfoCardVariant, 'cyan' | 'primary' | 'orange' | 'dark'][])(
     'writes the %s card in the ink of its %s tone',
     (variant, tone) => {
       mockedTheme.mockReturnValue(retro);

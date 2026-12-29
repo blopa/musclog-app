@@ -7,6 +7,7 @@ import {
   PlatedOptionIndicator,
   PlatedOptionTile,
 } from 'platework/src/skin/PlatedOptionRow';
+import { isPlated } from 'platework/src/theme/skin';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
@@ -20,7 +21,6 @@ import { handleError } from '@/utils/handleError';
 import { readPersonalizedSetup } from '@/utils/onboardingDraft';
 import { onboardingProgress, routeAfterCycleQuestion, toHref } from '@/utils/onboardingRoutes';
 import { setCurrentOnboardingStep } from '@/utils/onboardingService';
-import { isPlated } from '@/utils/skin';
 
 export default function PersonalizedCycleScreen() {
   const theme = useTheme();

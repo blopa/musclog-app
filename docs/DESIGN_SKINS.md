@@ -12,7 +12,7 @@ other seven themes, including Scope). A new install stores `NEW_INSTALL_LOOK` (S
 per-theme defaults, and the website shows it to a visitor with nothing stored. `skinIdOf(themeId, isPlated)` picks `'flat'` when `!isPlated`, `'memphis'` when
 `skinPalette === 'memphis'`, and `'plated'` when `skinPalette === 'theme'`. `resolveTheme(themeId, { isPlated, hasBackground })`
 in `theme.ts` caches the four `(isPlated, hasBackground)` combinations per theme (returning `THEMES[themeId]` when matching
-the defaults) and resolves the skin via `resolveSkin` (`utils/skin.ts`) into `useTheme().skin`. Both plated skins share the same
+the defaults) and resolves the skin via `resolveSkin` (`platework/src/theme/skin`) into `useTheme().skin`. Both plated skins share the same
 geometry and display face — thick outlines, hard offset plates instead of soft shadows, chamfered and slanted slabs,
 squiggles, triangles, halftone dots, spark dashes and stairs, sticker icons and a heavy italic display face — while the
 theme file's `skinPalette` (`'theme' | 'memphis'`) decides whether `tones` (`createPaletteTones`) and `MemphisBackground`
@@ -37,7 +37,7 @@ For System, the native picker previews both palettes in `DEFAULT_THEME_BY_MODE` 
 - **The type says which skin it is.** `Skin` is `FlatSkin | PlatedSkin`, and only a plated one (`id: 'plated' | 'memphis'`)
   has `tones` and a display face (`swatches` is non-null only on `memphis`). `isPlated(skin)` narrows to `PlatedSkin`, so a
   component drawn under both writes its flat colour in the other arm; a component drawn only when plated calls
-  `usePlatedSkin()` (it throws on a flat skin) and needs no fallback.
+  `usePlatedSkin()` (on a flat skin it returns stand-in tones with every size zero) and needs no fallback.
 - **A skin's colours are its own.** For `memphis`, `MEMPHIS_SWATCHES` (the twelve Memphi colours) and `MEMPHIS_TONES` (a
   fill, its ink, a softer ink and the plate behind it) live in `theme.skin.js`; ink is black on every swatch except purple,
   which takes white. For `plated`, `createPaletteTones` derives the same tone slots from the theme's neutral surfaces and
@@ -61,7 +61,7 @@ For System, the native picker previews both palettes in `DEFAULT_THEME_BY_MODE` 
 - **Lists and switches are one plated card.** `PlatedList` (`platework/src/skin/PlatedList`) is the card behind `ListGroup` (unless `flush`) and `ToggleInput`: dark tone, `md` plate, regular outline and solid dividers as thick as the outline, edge to edge. `ListGroupContext` carries each row's `index`, so `SettingsCard` cycles its sticker tone and tilt down the list and ends in a yellow chevron chip that presses into its plate; a plated subtitle may take two lines rather than be cut off. Rows take `padding.lg` across and `gap.base` between parts, because the plate and outline already use up room. A row's padding and gap go on an inner `View`, never on a `Pressable` style function, which NativeWind drops on web. Every switch is `Switch` (`platework/src/components/Switch`), the one file allowed to import React Native's (ESLint enforces it), so no screen can stay flat by accident. Plated, it is a square-cornered track with a hard plate: on is the primary tone with a black outline and a yellow knob carrying a check, off is the dark tone with a light outline and a grey knob, so state never rests on colour alone. A caller-built icon tile inside a `ToggleInput` row is left as the caller drew it.
 - **Selectable rows are stickers.** `OptionsSelector` and `OptionsMultiSelector` draw each row through `platework/src/skin/PlatedOptionRow`: `sm` plates that cycle through the tones down the list, a tilted framed tile for the icon or photo, and a square checkbox or round radio that turns yellow with a check. A selected row fills with the primary tone. Rect tier only, since these lists are long.
 - **Food search results are stickers too.** `FoodSearchItemCard` and the saved-meal rows of the food search draw through `platework/src/skin/PlatedResultRow`: the option row's cycling plates and tilted tile, plus a square primary-tone add key. A tile is never blank; a food with no photo, or one that fails to load, shows its icon.
-- **Macro tiles wear their chart colour.** The tiles on Food details are lilac, green and yellow slabs for protein, carbs and fat (`MACRO_TONES` in `utils/skin.ts`, the mapping the charts use), with the figure in the display face, sized from the measured tile. The "Additional nutrition" box under them (`AdditionalNutritionCard`) is a plated list like a settings list, with its title on a cyan band in the display face.
+- **Macro tiles wear their chart colour.** The tiles on Food details are lilac, green and yellow slabs for protein, carbs and fat (`MACRO_TONES` in `constants/macroTones.ts`, the mapping the charts use), with the figure in the display face, sized from the measured tile. The "Additional nutrition" box under them (`AdditionalNutritionCard`) is a plated list like a settings list, with its title on a cyan band in the display face.
 - **Camera controls are stickers.** Close, torch, gallery, energy unit and note are square plated keys, the mode picker is a paper bar with a green chip, and the shutter is a yellow coin like the bottom bar's camera button. Each is opaque with its own ink, so it stays legible over the preview.
 - **A bar label gets its whole slot.** In a plated skin the camera coin takes its own width, the chip and the labels have next to no side padding, and a label that is still too long shrinks (`fitLabelFontSize`, never below 9). Keep a bar label (`home.navigation.*`) to one short word.
 - **A slider has a square knob.** Plated, `Slider` draws an outlined track and a yellow knob on a hard plate over the native slider, which stays barely visible to keep touch and accessibility; `thumbColor` and `trackColor` apply to flat themes only.
@@ -72,7 +72,7 @@ For System, the native picker previews both palettes in `DEFAULT_THEME_BY_MODE` 
   Browse templates (band colour = difficulty, named in the subtitle), the workout preview's exercises and set tables,
   and its recommendation rows are `PlatedBandCard`s. Figures under a band are a `CardStatRow` (ruled cells, not
   boxes), small facts are tilted `PlatedChip`s, `onPress` makes the whole card press into its plate, and list tones
-  cycle through `listCardTone(index)` (`utils/skin.ts`). The preview's name, description and volume sit on a primary
+  cycle through `listCardTone(index)` (`platework/src/theme/skin`). The preview's name, description and volume sit on a primary
   hero slab (`PlatedSessionHero`).
 - **The template set editor is a band card per set.** `TemplateSetCard` cycles the tone down the sets, with a sticker for
   the set type and paper keys for the set type and delete. The keys drop under the title only when both don't fit

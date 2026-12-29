@@ -1,7 +1,5 @@
 import type { ToneName } from 'platework/src/theme/skin';
 
-export * from 'platework/src/theme/skin';
-
 export const MACRO_TONES = {
   protein: 'lilac',
   carbs: 'primary',

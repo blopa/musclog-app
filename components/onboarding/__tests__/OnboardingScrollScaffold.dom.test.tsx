@@ -13,8 +13,8 @@ jest.mock('@/components/ScreenLayout', () => ({
     <div data-testid="screen-layout">{children}</div>
   ),
 }));
-jest.mock('@/components/BottomButtonWrapper', () => ({
-  BottomButtonWrapper: ({
+jest.mock('platework/src/components/PinnedFooter', () => ({
+  PinnedFooter: ({
     children,
     topAccessory,
   }: {

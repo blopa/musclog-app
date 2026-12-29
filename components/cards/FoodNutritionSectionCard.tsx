@@ -1,5 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { AlertCircle, AlertTriangle, Pencil } from 'lucide-react-native';
+import { InfoCard } from 'platework/src/components/InfoCard';
 import { useSurfaceColor } from 'platework/src/context/SurfaceColorContext';
 import { SkinBox, SkinPressable, useSkinInk } from 'platework/src/skin/SkinBox';
 import { useState } from 'react';
@@ -15,7 +16,6 @@ import { MICRO_DISPLAY_UNIT, microFromGrams, SALT_G_PER_SODIUM_G } from '@/utils
 
 import { AdditionalNutritionCard } from './AdditionalNutritionCard';
 import { FoodInfoCard } from './FoodInfoCard';
-import { InfoCard } from './InfoCard';
 import { IngredientListModal, MealIngredient } from './IngredientListModal';
 import {
   hasNutritionQualityData,

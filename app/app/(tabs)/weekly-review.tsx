@@ -8,6 +8,7 @@ import { ToggleInput } from 'platework/src/components/ToggleInput';
 import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { PlatedChip } from 'platework/src/skin/PlatedChip';
 import { SkinBox } from 'platework/src/skin/SkinBox';
+import { isPlated } from 'platework/src/theme/skin';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, View } from 'react-native';
@@ -56,7 +57,6 @@ import { latestComebackReview } from '@/utils/comeback/comebackProgram';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import { nutritionGoalsToInput, nutritionGoalToInitialValues } from '@/utils/nutritionGoals';
-import { isPlated } from '@/utils/skin';
 import type { TrainingDecision } from '@/utils/trainingWeekDecision';
 import { hasWeeklyActivity, shouldShowWeeklyReviewWelcome } from '@/utils/weeklyReviewEmptyState';
 

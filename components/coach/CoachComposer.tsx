@@ -2,6 +2,7 @@ import { Paperclip, Send as SendIcon } from 'lucide-react-native';
 import { FieldSurface } from 'platework/src/skin/FieldSurface';
 import { PlatedKey } from 'platework/src/skin/PlatedKey';
 import { SkinBox } from 'platework/src/skin/SkinBox';
+import { isPlated } from 'platework/src/theme/skin';
 import { type ReactNode, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
@@ -10,7 +11,6 @@ import { Composer, type ComposerProps, type SendProps } from 'react-native-gifte
 import type { ExtendedIMessage } from '@/hooks/useChatMessages';
 import { useTheme } from '@/hooks/useTheme';
 import type { Theme } from '@/theme';
-import { isPlated } from '@/utils/skin';
 
 export function CoachSendButton({
   sendProps,

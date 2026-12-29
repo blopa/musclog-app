@@ -8,17 +8,18 @@ import {
   TrendingUp,
 } from 'lucide-react-native';
 import { Button } from 'platework/src/components/Button';
+import { InfoCard } from 'platework/src/components/InfoCard';
 import { StepperInlineInput } from 'platework/src/components/StepperInlineInput';
 import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
 import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { PlatedOptionCard, PlatedOptionTile } from 'platework/src/skin/PlatedOptionRow';
 import { SkinBox } from 'platework/src/skin/SkinBox';
 import { SkinSurface } from 'platework/src/skin/SkinSurface';
+import { isPlated } from 'platework/src/theme/skin';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
-import { InfoCard } from '@/components/cards/InfoCard';
 import { type NutritionGoals } from '@/components/NutritionGoalsBody';
 import { type EatingPhase } from '@/database/models';
 import { UserMetricService } from '@/database/services/UserMetricService';
@@ -27,7 +28,6 @@ import { useSettings } from '@/hooks/useSettings';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { clampBodyDisplay, isPlausibleBodyInput } from '@/utils/bodyLimits';
-import { isPlated } from '@/utils/skin';
 import { displayToKg, kgToDisplay } from '@/utils/unitConversion';
 
 import { DatePickerInput } from './DatePickerInput';

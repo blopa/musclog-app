@@ -2,6 +2,7 @@ import { differenceInCalendarDays } from 'date-fns';
 import { HeaderCreateButton } from 'platework/src/components/HeaderCreateButton';
 import { ScrollableChipRow } from 'platework/src/components/ScrollableChipRow';
 import { useKeyedState } from 'platework/src/hooks/useKeyedState';
+import { isPlated } from 'platework/src/theme/skin';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
@@ -29,7 +30,6 @@ import {
   fiberFromCalories,
 } from '@/utils/nutritionCalculator';
 import { nutritionGoalsToInput, nutritionGoalToInitialValues } from '@/utils/nutritionGoals';
-import { isPlated } from '@/utils/skin';
 import { showSnackbar } from '@/utils/snackbarService';
 
 import { ConfirmationModal } from './ConfirmationModal';

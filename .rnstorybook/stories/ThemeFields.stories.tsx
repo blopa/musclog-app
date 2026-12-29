@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-native';
 import { Calendar, Dumbbell, Settings, Utensils, X } from 'lucide-react-native';
 import { Accordion } from 'platework/src/components/Accordion';
+import { BigNumberInput } from 'platework/src/components/BigNumberInput';
 import { CheckBoxIndicator, CheckRadioBox } from 'platework/src/components/CheckRadioBox';
 import { FieldError } from 'platework/src/components/FieldError';
 import NewNumericalInput from 'platework/src/components/NewNumericalInput';
@@ -19,7 +20,6 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { fn } from 'storybook/test';
 
-import { MacroInput } from '@/components/MacroInput';
 import { IconPicker } from '@/components/theme/IconPicker';
 import { useTheme } from '@/hooks/useTheme';
 
@@ -356,7 +356,7 @@ function MacroFieldsExample() {
   return (
     <View style={{ gap: 12 }}>
       <View style={{ flexDirection: 'row', gap: 12 }}>
-        <MacroInput
+        <BigNumberInput
           label="Protein"
           value={protein}
           onChange={setProtein}
@@ -364,7 +364,7 @@ function MacroFieldsExample() {
           variant="success"
           size="half"
         />
-        <MacroInput
+        <BigNumberInput
           label="Carbs"
           value={carbs}
           onChange={setCarbs}
@@ -373,7 +373,7 @@ function MacroFieldsExample() {
           size="half"
         />
       </View>
-      <MacroInput
+      <BigNumberInput
         label="Fat"
         value={fat}
         onChange={setFat}

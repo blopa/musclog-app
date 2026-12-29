@@ -1,25 +1,11 @@
 import { ChevronRight } from 'lucide-react-native';
 import { ChevronIndicator } from 'platework/src/components/ChevronIndicator';
-import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
-import { PlatedOptionCard, PlatedOptionTile } from 'platework/src/skin/PlatedOptionRow';
+import type { OptionCardProps } from 'platework/src/components/OptionCard';
 import { Pressable, Text, View } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
 
-type GoalOptionItemProps = {
-  icon: React.ReactNode;
-  title: string;
-  description: string;
-  onPress: () => void;
-  isRecommended?: boolean;
-  isSelected?: boolean;
-  disabled?: boolean;
-  showChevron?: boolean;
-  index?: number;
-};
-
-export function GoalOptionItem({
+export function FlatOptionCard({
   icon,
   title,
   description,
@@ -28,42 +14,9 @@ export function GoalOptionItem({
   isSelected = false,
   disabled = false,
   showChevron = true,
-  index = 0,
-}: GoalOptionItemProps) {
+}: OptionCardProps) {
   const theme = useTheme();
-  const displayFont = useDisplayFont();
   const isActive = isRecommended || isSelected;
-
-  if (isPlated(theme.skin)) {
-    return (
-      <PlatedOptionCard
-        index={index}
-        selected={isActive}
-        still={disabled}
-        dimmed={disabled}
-        disabled={disabled}
-        accessibilityRole="button"
-        onPress={disabled ? undefined : onPress}
-      >
-        {({ ink, inkSoft }) => (
-          <>
-            <PlatedOptionTile index={index} art={icon} />
-            <View className="min-w-0 flex-1">
-              <Text className="text-lg font-bold" style={[displayFont, { color: ink }]}>
-                {title}
-              </Text>
-              <Text className="text-xs" style={{ color: inkSoft }}>
-                {description}
-              </Text>
-            </View>
-            {showChevron && !disabled ? (
-              <ChevronIndicator icon={ChevronRight} size={theme.iconSize.md} color={ink} />
-            ) : null}
-          </>
-        )}
-      </PlatedOptionCard>
-    );
-  }
 
   return (
     <Pressable

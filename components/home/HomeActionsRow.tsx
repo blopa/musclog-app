@@ -1,11 +1,11 @@
+import { ActionButton } from 'platework/src/components/ActionButton';
+import type { ToneName } from 'platework/src/theme/skin';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { ActionButton } from '@/components/ActionButton';
 import { HOME_ACTIONS } from '@/components/home/homeActions';
 import { HOME_ACTIONS_PER_ROW, type HomeActionKey } from '@/constants/homeActions';
 import { useReconciledHomeActions } from '@/hooks/useReconciledHomeActions';
-import type { ToneName } from '@/utils/skin';
 
 const SKIN_TONES: ToneName[] = ['primary', 'cyan', 'pink', 'orange'];
 

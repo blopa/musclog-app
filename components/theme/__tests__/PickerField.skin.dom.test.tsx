@@ -1,7 +1,7 @@
 import { fireEvent, render } from '@testing-library/react';
+import { PickerField } from 'platework/src/components/PickerField';
 import type { ReactNode } from 'react';
 
-import { PickerFieldSurface } from '@/components/modals/PickerFieldSurface';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 
@@ -29,9 +29,9 @@ const fieldIsPlated = (button: HTMLElement) => {
 };
 
 const field = (embedded: boolean, onPress = jest.fn()) => (
-  <PickerFieldSurface onPress={onPress} disabled={false} embedded={embedded} isCompact={false}>
+  <PickerField onPress={onPress} disabled={false} embedded={embedded} isCompact={false}>
     <span>12 December</span>
-  </PickerFieldSurface>
+  </PickerField>
 );
 
 it.each([

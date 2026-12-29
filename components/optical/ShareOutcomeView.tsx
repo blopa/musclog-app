@@ -1,10 +1,10 @@
 import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { isPlated } from 'platework/src/theme/skin';
 import type { ReactNode } from 'react';
 import { Text, useWindowDimensions, View } from 'react-native';
 
 import { LoggyPose, type LoggyPoseName } from '@/components/LoggyPose';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
 
 const LOGGY_HEIGHT = { min: 130, max: 220, windowShare: 0.24 };
 

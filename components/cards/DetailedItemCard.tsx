@@ -6,11 +6,11 @@ import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
 import { useIsCramped } from 'platework/src/hooks/useIsCramped';
 import { PlatedFact } from 'platework/src/skin/PlatedFact';
 import { Sticker, StickerPhoto } from 'platework/src/skin/Sticker';
+import { isPlated, type ToneName } from 'platework/src/theme/skin';
 import { ReactNode } from 'react';
 import { Image, ImageSourcePropType, Text, View } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated, type ToneName } from '@/utils/skin';
 
 type DetailedItemCardProps = {
   item: {

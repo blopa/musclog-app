@@ -8,6 +8,7 @@ import { SkinTag } from 'platework/src/components/SkinTag';
 import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
 import { PlatedBandCard } from 'platework/src/skin/PlatedBandCard';
 import { Sticker } from 'platework/src/skin/Sticker';
+import { isPlated } from 'platework/src/theme/skin';
 import { type ReactNode, useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
@@ -20,7 +21,6 @@ import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useNeedsSetup } from '@/hooks/useNeedsSetup';
 import { useTheme } from '@/hooks/useTheme';
 import { PROFILE_ROUTE, toHref } from '@/utils/onboardingRoutes';
-import { isPlated } from '@/utils/skin';
 
 type BurnedCardShellProps = {
   onInfo?: () => void;

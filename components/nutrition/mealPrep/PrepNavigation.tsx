@@ -1,13 +1,13 @@
 import { Box, CalendarDays, CookingPot, ShoppingBasket } from 'lucide-react-native';
+import { usePlatedSkin } from 'platework/src/hooks/usePlatedSkin';
 import { SkinSurface } from 'platework/src/skin/SkinSurface';
 import { usePressTravel } from 'platework/src/skin/usePressTravel';
+import { isPlated } from 'platework/src/theme/skin';
 import { Pressable, Text, View } from 'react-native';
 
 import type { PrepTab } from '@/components/nutrition/mealPrep/MealPrepForms';
 import { usePrepFormat } from '@/components/nutrition/mealPrep/mealPrepUi';
-import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
 
 const TABS = [
   { id: 'plan', icon: CalendarDays, label: 'meals.prep.tabPlan' },

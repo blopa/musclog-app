@@ -1,22 +1,22 @@
 import { Database, Dumbbell, Flame, Heart, Lock, Trophy, Upload, Zap } from 'lucide-react-native';
 import { ListGroup } from 'platework/src/components/ListGroup';
+import { SettingsCard } from 'platework/src/components/SettingsCard';
 import { ToggleInput } from 'platework/src/components/ToggleInput';
 import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { usePlatedSkin } from 'platework/src/hooks/usePlatedSkin';
 import { DecorLayer } from 'platework/src/skin/DecorLayer';
 import type { DecorPlacement } from 'platework/src/skin/decorTypes';
 import { SkinSurface } from 'platework/src/skin/SkinSurface';
 import { Sticker } from 'platework/src/skin/Sticker';
 import { StickerText } from 'platework/src/skin/StickerText';
 import { usePressTravel } from 'platework/src/skin/usePressTravel';
+import type { ToneName } from 'platework/src/theme/skin';
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { SettingsCard } from '@/components/cards/SettingsCard';
 import { ThemeScope } from '@/context/ThemeContext';
-import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
-import type { ToneName } from '@/utils/skin';
 
 import { TestSection } from './components/TestSection';
 

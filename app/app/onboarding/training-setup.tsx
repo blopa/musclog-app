@@ -18,6 +18,7 @@ import {
   PlatedOptionIndicator,
   PlatedOptionTile,
 } from 'platework/src/skin/PlatedOptionRow';
+import { isPlated } from 'platework/src/theme/skin';
 import { type ComponentType, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
@@ -42,7 +43,6 @@ import {
   type TrainingLocation,
   type TrainingSetupData,
 } from '@/utils/onboardingTraining';
-import { isPlated } from '@/utils/skin';
 
 type CardOption<T extends string> = {
   value: T;

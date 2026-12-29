@@ -4,13 +4,13 @@ import { ChevronIndicator } from 'platework/src/components/ChevronIndicator';
 import { SkinPressable } from 'platework/src/skin/SkinBox';
 import { SkinSurface } from 'platework/src/skin/SkinSurface';
 import { Sticker } from 'platework/src/skin/Sticker';
+import { isPlated } from 'platework/src/theme/skin';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { WEEKLY_REVIEW_ROUTE } from '@/constants/weeklyReviewRoute';
 import { useTheme } from '@/hooks/useTheme';
 import { useWeeklyReviewStatus } from '@/hooks/useWeeklyReviewStatus';
-import { isPlated } from '@/utils/skin';
 
 type WeeklyReviewCardProps = {
   compact?: boolean;

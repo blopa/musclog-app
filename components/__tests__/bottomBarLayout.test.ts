@@ -9,17 +9,23 @@ const source = (...segments: string[]) =>
 
 describe('the bottom bar takes its own room in the layout', () => {
   it('is not floated over the screen, whose bottom edge it would then cover', () => {
-    const barRoot = source('components', 'NavigationMenu.tsx').match(
-      /<View [^<>]*onLayout=\{handleBarLayout\}[^<>]*>/
-    )?.[0];
+    expect(source('components', 'NavigationMenu.tsx')).toMatch(
+      /return \( <NavBar [^<>]*onLayout=\{handleBarLayout\}[^<>]*>/
+    );
 
-    expect(barRoot).toBeDefined();
-    expect(barRoot).not.toMatch(/\babsolute\b/);
+    const barBox = source('node_modules', 'platework', 'src', 'components', 'NavBar.tsx');
+
+    expect(barBox).toMatch(/<View [^<>]*onLayout=\{onLayout\}/);
+    for (const file of [barBox, source('components', 'theme', 'flat', 'FlatNavBarFrame.tsx')]) {
+      expect(file).not.toMatch(/\babsolute\b/);
+    }
   });
 
   it('needs no spacer that guesses its height, which grows with the safe area', () => {
     for (const file of [
       source('components', 'NavigationMenu.tsx'),
+      source('node_modules', 'platework', 'src', 'components', 'NavBar.tsx'),
+      source('components', 'theme', 'flat', 'FlatNavBarFrame.tsx'),
       source('components', 'ScreenLayout.tsx'),
       source('app', 'app', '(tabs)', '_layout.tsx'),
     ]) {

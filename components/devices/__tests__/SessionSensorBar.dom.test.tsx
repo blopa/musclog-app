@@ -14,7 +14,7 @@ jest.mock('react-i18next', () => {
 });
 jest.mock('@/hooks/useTheme', () => {
   const theme = {
-    skin: require('@/utils/skin').resolveSkin(
+    skin: require('platework/src/theme/skin').resolveSkin(
       { isPlated: false, hasBackground: false, backgroundStrength: 0 },
       { card: '', ink: '', inkSecondary: '' }
     ),

@@ -11,20 +11,26 @@ The palettes, tokens, skins and shared controls live in [`platework`](https://gi
 a separate library that other apps can use. Musclog installs it from git, pinned to a release tag in `package.json`.
 
 - **The library draws the plated look only.** Import its controls, skin pieces and helpers from
-  `platework/src/…` itself; no app file only re-exports them. Screen-level pieces (`Modal`, `IconPicker`,
-  `EmptyStateCard`) stay here.
+  `platework/src/…` itself; no app file only re-exports them. A piece belongs there when it draws only from its
+  props and any app could use it. What stays here needs the app: native windows (`Modal`), food icons
+  (`IconPicker`), Loggy, the charts (they would bring Skia and Victory into the library) and one-screen layouts.
 - **The shells are split: the library draws them, the app gives them their behaviour.** Screens use the app's
   component, never the drawing under it:
 
-  | Here                | Drawn by `platework`                       | What stays here                                                            |
-  | ------------------- | ------------------------------------------ | -------------------------------------------------------------------------- |
-  | `ScreenHeader`      | `HeaderBar`                                | where back goes, root or pushed, what an app lock hides                    |
-  | `FullScreenModal`   | `ModalHeader`, `ModalFooter`               | the window, safe areas, keyboard, swipe back, the footer's measured height |
-  | `BottomPopUp`       | `SheetSurface`, `SheetGrip`, `SheetHeader` | the window, backdrop, drag to dismiss, keyboard lift                       |
-  | `CenteredModal`     | `CenteredDialog`                           | the window and backdrop                                                    |
-  | `ConfirmationModal` | `ConfirmationDialog`                       | the window, backdrop, haptic, closing after confirm                        |
-  | `DatePickerModal`   | `CalendarMonth`, `MonthYearPicker`         | dates, locale, limits, what a marked day means                             |
-  | `SnackbarHost`      | `Snackbar`                                 | which message shows, for how long, and in which window                     |
+  | Here                    | Drawn by `platework`                       | What stays here                                                            |
+  | ----------------------- | ------------------------------------------ | -------------------------------------------------------------------------- |
+  | `ScreenHeader`          | `HeaderBar`                                | where back goes, root or pushed, what an app lock hides                    |
+  | `FullScreenModal`       | `ModalHeader`, `ModalFooter`               | the window, safe areas, keyboard, swipe back, the footer's measured height |
+  | `BottomPopUp`           | `SheetSurface`, `SheetGrip`, `SheetHeader` | the window, backdrop, drag to dismiss, keyboard lift                       |
+  | `CenteredModal`         | `CenteredDialog`                           | the window and backdrop                                                    |
+  | `ConfirmationModal`     | `ConfirmationDialog`                       | the window, backdrop, haptic, closing after confirm                        |
+  | `DatePickerModal`       | `CalendarMonth`, `MonthYearPicker`         | dates, locale, limits, what a marked day means                             |
+  | `SnackbarHost`          | `Snackbar`                                 | which message shows, for how long, and in which window                     |
+  | `NavigationMenu`        | `NavBar`, `NavBarItem`                     | the destinations, badges and what a tap does                               |
+  | `CenterNavControl`      | `NavBarCenterButton`                       | camera or voice, and the hold gesture                                      |
+  | `BottomPopUpMenu`       | `MenuList`                                 | the sheet, and closing it before the tap runs                              |
+  | `EmptyStateCard`        | `EmptyStateCard`                           | Loggy in place of the icon                                                 |
+  | `QuickSetupProgressBar` | `StepProgressBar`                          | the translated step label                                                  |
 
 - **The flat look is Musclog's own.** `components/theme/flat/` holds one drawing per component, or per part of one
   (`'TextInput.Box'`), registered by name in `flat/flatOverrides.ts`, which does not compile while a replaceable
@@ -708,7 +714,7 @@ works on each; `platedAs` says how a plated skin draws it. Do not draw a second 
 screen's main read: an import's results, where a lift stands against its next level.
 
 The figures along the foot of a list card (a meal's macros, a past workout, a template) are a different
-row, `components/cards/CardStatRow.tsx`: the label first, ruled from the card above it, and read from
+row, `CardStatRow`: the label first, ruled from the card above it, and read from
 the theme in both skins. A card passes `labelColor` for a figure with its own colour on flat themes.
 
 On the summary card the strip's fill is `colorfulCard.panel`, the one translucent surface that
@@ -724,7 +730,7 @@ shared shells route a header through a gradient; a purple-to-transparent wash wa
 pattern across eight files and added nothing over the surface color.
 
 **A footer that floats over a scrolling body is accounted for by measuring it.** `FullScreenModal`
-draws its footer (`BottomButtonWrapper`) on top of the body, so the body pads its bottom by the
+draws its footer (`PinnedFooter`) on top of the body, so the body pads its bottom by the
 footer's measured height (`footerClearance`, never less than the one-row minimum). Buttons in a
 footer take `grow basis-[Npx]` inside a `flex-wrap` row, so at large text or in a long translation
 they stack instead of hanging out of the sheet, and the taller footer still clears the last row.

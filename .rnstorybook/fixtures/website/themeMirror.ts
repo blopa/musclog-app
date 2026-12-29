@@ -1,9 +1,10 @@
 /** Storybook-only theme mirror: the real webpage uses localStorage, the catalogue does not. */
+import type { SkinId } from 'platework/src/theme/skin';
+
 import type { ThemeId, ThemeOption } from '@/constants/settings';
 import { NEW_INSTALL_LOOK, skinIdOf } from '@/theme.registry';
 import { themeCssVariables } from '@/theme.tokens';
 import { createListeners } from '@/utils/createListeners';
-import type { SkinId } from '@/utils/skin';
 import type { ThemeMirror } from '@/utils/themeMirror';
 
 export type { ThemeMirror };

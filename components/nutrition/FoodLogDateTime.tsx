@@ -1,8 +1,8 @@
 import { Clock } from 'lucide-react-native';
+import { isPlated } from 'platework/src/theme/skin';
 import { Text, View } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
 
 export function FoodLogDateTime({ dateTime }: { dateTime: string }) {
   const theme = useTheme();

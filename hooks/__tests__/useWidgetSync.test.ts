@@ -1,10 +1,10 @@
 import { render, waitFor } from '@testing-library/react';
+import { isPlated } from 'platework/src/theme/skin';
 import { createElement } from 'react';
 
 import type { ThemeId } from '@/constants/settings';
 import { NutritionService } from '@/database/services/NutritionService';
 import { resolveTheme } from '@/theme';
-import { isPlated } from '@/utils/skin';
 import { widgetEvents } from '@/utils/widgetEvents';
 import { WidgetSync } from '@/widgets/WidgetSync';
 

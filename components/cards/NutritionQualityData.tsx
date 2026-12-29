@@ -4,6 +4,7 @@ import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
 import { SkinBox } from 'platework/src/skin/SkinBox';
 import { SkinSurface } from 'platework/src/skin/SkinSurface';
 import { Sticker } from 'platework/src/skin/Sticker';
+import { isPlated } from 'platework/src/theme/skin';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, ScrollView as RNScrollView, Text, View } from 'react-native';
@@ -11,7 +12,6 @@ import { ScrollView as GHScrollView } from 'react-native-gesture-handler';
 
 import type { FoodLabels } from '@/database/models/Food';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
 
 import {
   hasNutritionQualityData,

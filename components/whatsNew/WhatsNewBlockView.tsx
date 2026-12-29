@@ -1,4 +1,5 @@
 import { Button } from 'platework/src/components/Button';
+import { FittedText } from 'platework/src/components/FittedText';
 import { ListRow } from 'platework/src/components/ListRow';
 import { OptionsSelector } from 'platework/src/components/OptionsSelector';
 import { TextButton } from 'platework/src/components/TextButton';
@@ -24,7 +25,6 @@ import { whatsNewIcons } from './whatsNewIcons';
 import { WhatsNewPhrases } from './WhatsNewPhrases';
 import { WhatsNewPicture } from './WhatsNewPicture';
 import { WhatsNewSteps } from './WhatsNewSteps';
-import { WhatsNewText } from './WhatsNewText';
 import { WhatsNewThemePreview } from './WhatsNewThemePreview';
 
 type Props = {
@@ -48,18 +48,18 @@ export function WhatsNewBlockView({ block, choices, onAction, themePreview, disa
       return (
         <View className="gap-4">
           <WhatsNewPicture icon={Icon} pose={block.pose} />
-          <WhatsNewText
+          <FittedText
             accessibilityRole="header"
             size={24}
             minSize={20}
             className="text-2xl font-bold text-text-primary"
           >
             {t(block.titleKey)}
-          </WhatsNewText>
+          </FittedText>
           {description ? (
-            <WhatsNewText size={18} minSize={16} className="text-lg leading-7 text-text-secondary">
+            <FittedText size={18} minSize={16} className="text-lg leading-7 text-text-secondary">
               {description}
-            </WhatsNewText>
+            </FittedText>
           ) : null}
           {block.preview === 'foodQuickActions' ? (
             <FoodQuickActions preview selectedActions={DEFAULT_FOOD_QUICK_ACTIONS} />
@@ -89,14 +89,14 @@ export function WhatsNewBlockView({ block, choices, onAction, themePreview, disa
       return (
         <View className="gap-3">
           {block.titleKey ? (
-            <WhatsNewText
+            <FittedText
               accessibilityRole="header"
               size={20}
               minSize={18}
               className="text-xl font-semibold text-text-primary"
             >
               {t(block.titleKey)}
-            </WhatsNewText>
+            </FittedText>
           ) : null}
           {block.items.map((item) => {
             const Icon = whatsNewIcons[item.icon];
@@ -115,17 +115,17 @@ export function WhatsNewBlockView({ block, choices, onAction, themePreview, disa
                   <Icon size={theme.iconSize.md} color={theme.colors.accent.primary} />
                 )}
                 <View className="min-w-0 flex-1 gap-1">
-                  <WhatsNewText
+                  <FittedText
                     size={16}
                     minSize={14}
                     className="text-base font-semibold text-text-primary"
                   >
                     {t(item.labelKey)}
-                  </WhatsNewText>
+                  </FittedText>
                   {item.descriptionKey ? (
-                    <WhatsNewText size={14} minSize={12} className="text-sm text-text-secondary">
+                    <FittedText size={14} minSize={12} className="text-sm text-text-secondary">
                       {t(item.descriptionKey)}
-                    </WhatsNewText>
+                    </FittedText>
                   ) : null}
                 </View>
               </View>

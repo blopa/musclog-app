@@ -2,6 +2,7 @@ import { StickyNote } from 'lucide-react-native';
 import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
 import { useIsCramped } from 'platework/src/hooks/useIsCramped';
 import { Sticker } from 'platework/src/skin/Sticker';
+import { isPlated, type PlatedSkin, tiltFor, type ToneName } from 'platework/src/theme/skin';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, type TextStyle, View, type ViewStyle } from 'react-native';
@@ -9,7 +10,6 @@ import { Text, type TextStyle, View, type ViewStyle } from 'react-native';
 import type WorkoutLogSet from '@/database/models/WorkoutLogSet';
 import { useTheme } from '@/hooks/useTheme';
 import { addOpacityToHex, type Theme } from '@/theme';
-import { isPlated, type PlatedSkin, tiltFor, type ToneName } from '@/utils/skin';
 
 export type SetData = Pick<WorkoutLogSet, 'weight' | 'reps' | 'partials'> & {
   setNumber: number;

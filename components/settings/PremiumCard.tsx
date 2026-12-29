@@ -1,7 +1,7 @@
 import { Cloud } from 'lucide-react-native';
+import { SettingsCard } from 'platework/src/components/SettingsCard';
 import { useTranslation } from 'react-i18next';
 
-import { SettingsCard } from '@/components/cards/SettingsCard';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { usePremium } from '@/hooks/usePremium';
 import type { PremiumViewModel } from '@/utils/premium/premiumUiState';

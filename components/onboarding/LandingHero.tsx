@@ -3,12 +3,12 @@ import { DecorLayer } from 'platework/src/skin/DecorLayer';
 import type { DecorPlacement } from 'platework/src/skin/decorTypes';
 import { SkinSurface } from 'platework/src/skin/SkinSurface';
 import { StickerText } from 'platework/src/skin/StickerText';
+import { isPlated } from 'platework/src/theme/skin';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { LoggyPose } from '@/components/LoggyPose';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
 
 const LANDING_POSE_MIN_HEIGHT = 88;
 

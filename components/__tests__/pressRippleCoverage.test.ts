@@ -20,7 +20,7 @@ function sourceFiles(directory: string): string[] {
 }
 
 const RIPPLED_CONTROLS = [
-  'components/NavigationMenu.tsx',
+  'components/theme/flat/FlatNavBarItem.tsx',
   'components/theme/flat/FlatButton.tsx',
   'node_modules/platework/src/components/IconButton.tsx',
   'components/theme/flat/FlatIconButton.tsx',
@@ -29,13 +29,14 @@ const RIPPLED_CONTROLS = [
   'node_modules/platework/src/components/ListRow.tsx',
   'components/theme/flat/FlatListRow.tsx',
   'components/theme/flat/FlatSegmentedControl.tsx',
-  'components/cards/SettingsCard.tsx',
+  'node_modules/platework/src/components/SettingsCard.tsx',
+  'components/theme/flat/FlatSettingsCard.tsx',
   'components/cards/NoteCard.tsx',
   'components/cards/NoteRow.tsx',
 ];
 
 const CLIPPING_BY_CLASS = [
-  'components/NavigationMenu.tsx',
+  'components/theme/flat/FlatNavBarItem.tsx',
   'node_modules/platework/src/components/IconButton.tsx',
   'components/theme/flat/FlatIconButton.tsx',
   'components/theme/flat/FlatChip.tsx',

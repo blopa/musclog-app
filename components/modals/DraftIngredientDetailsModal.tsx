@@ -1,12 +1,12 @@
 import { AlertCircle, Repeat, Trash2 } from 'lucide-react-native';
 import { Button } from 'platework/src/components/Button';
+import { InfoCard } from 'platework/src/components/InfoCard';
 import { TextButton } from 'platework/src/components/TextButton';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { FoodNutritionSectionCard } from '@/components/cards/FoodNutritionSectionCard';
-import { InfoCard } from '@/components/cards/InfoCard';
 import { FoodAmountInput } from '@/components/nutrition/FoodAmountInput';
 import type { MicrosData } from '@/database/models/Food';
 import type Meal from '@/database/models/Meal';

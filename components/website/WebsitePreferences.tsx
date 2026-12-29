@@ -1,4 +1,5 @@
 import { Check, Globe, Monitor, Palette, SlidersHorizontal, X } from 'lucide-react-native';
+import { isPlated } from 'platework/src/theme/skin';
 import {
   type ReactNode,
   type RefObject,
@@ -36,7 +37,6 @@ import { THEME_IDS, type ThemeOption } from '@/constants/settings';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useTheme, useThemePreference } from '@/hooks/useTheme';
 import { THEME_DEFINITIONS } from '@/theme.registry';
-import { isPlated } from '@/utils/skin';
 import {
   setMirroredThemeBackground,
   setMirroredThemePlated,

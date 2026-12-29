@@ -31,6 +31,7 @@ import {
 import { ListGroup } from 'platework/src/components/ListGroup';
 import { OptionsMultiSelector } from 'platework/src/components/OptionsMultiSelector/OptionsMultiSelector';
 import { PickerButton } from 'platework/src/components/PickerButton';
+import { SettingsCard } from 'platework/src/components/SettingsCard';
 import { ToggleInput } from 'platework/src/components/ToggleInput';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -38,7 +39,6 @@ import { Platform, Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
-import { SettingsCard } from '@/components/cards/SettingsCard';
 import {
   HOME_ACTIONS,
   homeActionListLabel,

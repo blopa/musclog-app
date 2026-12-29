@@ -1,14 +1,14 @@
 import { Images, Lightbulb, LightbulbOff, Search, X } from 'lucide-react-native';
+import { usePlatedSkin } from 'platework/src/hooks/usePlatedSkin';
 import { PlatedKey } from 'platework/src/skin/PlatedKey';
 import { SkinSurface } from 'platework/src/skin/SkinSurface';
 import { usePressTravel } from 'platework/src/skin/usePressTravel';
+import { isPlated, type ToneName } from 'platework/src/theme/skin';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
-import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated, type ToneName } from '@/utils/skin';
 
 type SmartCameraRoundButtonProps = {
   accessibilityLabel: string;

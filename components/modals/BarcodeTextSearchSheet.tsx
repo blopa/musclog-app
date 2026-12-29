@@ -1,12 +1,12 @@
 import { ScanBarcode, Search } from 'lucide-react-native';
 import { FieldSurface } from 'platework/src/skin/FieldSurface';
 import { SkinPressable, useSkinInk } from 'platework/src/skin/SkinBox';
+import { isPlated } from 'platework/src/theme/skin';
 import { useTranslation } from 'react-i18next';
 import { Text, TextInput as RNTextInput, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
 
 type BarcodeTextSearchSheetProps = {
   visible: boolean;

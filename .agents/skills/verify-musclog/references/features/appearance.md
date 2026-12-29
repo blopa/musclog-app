@@ -22,7 +22,6 @@ sources:
   - components/theme/flat/
   - theme.skin.js
   - constants/loggyTheme.js
-  - utils/skin.ts
   - utils/feedbackHaptics.ts
   - components/skin/
   - components/BottomPopUp.tsx
@@ -145,7 +144,7 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 - Language and units: `components/modals/BasicSettingsModal.tsx`; languages come from `lang/lang.ts` (`AVAILABLE_LANGUAGES`, `languageLabels`).
 - Palette catalogue: `theme.registry.js` (`THEME_DEFINITIONS`, `THEME_IDS`, `defaultPlatedFor`, `defaultBackgroundFor`, `skinIdOf`).
 - Theme resolution and provider: `theme.ts` (`resolveTheme`), `context/ThemeContext.tsx`.
-- Skin (shape, outlines, plates, decoration): `theme.skin.js`, `utils/skin.ts`, `components/skin/`; `useTheme().skin` resolves to `memphis` (`skinPalette: "memphis"`) or `plated` (`skinPalette: "theme"`) when plated is active, and `flat` when off, and the website draws its own version of it from a stylesheet (see [website](website.md)).
+- Skin (shape, outlines, plates, decoration): `theme.skin.js`, `platework/src/theme/skin`, `components/skin/`; `useTheme().skin` resolves to `memphis` (`skinPalette: "memphis"`) or `plated` (`skinPalette: "theme"`) when plated is active, and `flat` when off, and the website draws its own version of it from a stylesheet (see [website](website.md)).
 - Browser tab icon: `utils/favicon.ts`, set before paint by `utils/themePrepaint.ts` and on change by `context/ThemeContext.tsx`; the images come from `npm run generate-theme-icon-backgrounds`.
 - Launcher icon: `services/themeAppIcon.ts`, `constants/themeAppIcons.js`, `plugins/withThemeAppIcons.js`, `modules/theme-app-icon/`.
 - First paint on web and native mirror: `utils/themeMirror.ts`, `utils/themePrepaint.ts`, `utils/settingsMirror.ts`.

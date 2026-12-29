@@ -1,14 +1,15 @@
 import { useMeasuredWidth } from 'platework/src/hooks/useMeasuredWidth';
 import { PlatedStatTile } from 'platework/src/skin/PlatedStatTile';
 import { SkinReadout } from 'platework/src/skin/SkinReadout';
+import { isPlated } from 'platework/src/theme/skin';
 import { fitLineFontSize, lineHeightFor, WORD_GLYPH_RATIO } from 'platework/src/utils/fitText';
 import { useTranslation } from 'react-i18next';
 import { Text, useWindowDimensions, View } from 'react-native';
 
+import { MACRO_TONES } from '@/constants/macroTones';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import type { MealNutrients } from '@/utils/recipeGraph';
-import { isPlated, MACRO_TONES } from '@/utils/skin';
 
 const MACROS = [
   { key: 'protein', tone: MACRO_TONES.protein, label: 'nutrition.protein' },

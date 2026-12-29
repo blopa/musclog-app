@@ -39,9 +39,9 @@ const mockHold = {
   allowBrowserRecognition: jest.fn(),
 };
 
-jest.mock('@/components/navigation/CenterNavButton', () => ({
+jest.mock('platework/src/components/NavBarCenterButton', () => ({
   centerButtonDiameter: () => 80,
-  CenterNavButton: (props: unknown) => {
+  NavBarCenterButton: (props: unknown) => {
     mockButton.props = props as ButtonProps;
 
     return null;
@@ -111,7 +111,7 @@ const point = (x: number, y: number) => ({ nativeEvent: { pageX: x, pageY: y } }
 
 const buttonProps = () => {
   if (!mockButton.props) {
-    throw new Error('CenterNavButton was not rendered');
+    throw new Error('NavBarCenterButton was not rendered');
   }
 
   return mockButton.props;

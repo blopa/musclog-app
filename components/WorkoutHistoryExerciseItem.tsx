@@ -4,12 +4,18 @@ import { useIsCramped } from 'platework/src/hooks/useIsCramped';
 import { PlatedBandCard } from 'platework/src/skin/PlatedBandCard';
 import { SkinBox } from 'platework/src/skin/SkinBox';
 import { Sticker } from 'platework/src/skin/Sticker';
+import {
+  isPlated,
+  listCardTone,
+  listCardTones,
+  type PlatedSkin,
+  tiltFor,
+} from 'platework/src/theme/skin';
 import { useTranslation } from 'react-i18next';
 import { Text, type TextStyle, View } from 'react-native';
 
 import Exercise from '@/database/models/Exercise';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated, listCardTone, listCardTones, type PlatedSkin, tiltFor } from '@/utils/skin';
 
 import { SetData, WorkoutSetTable } from './WorkoutHistorySetRow';
 

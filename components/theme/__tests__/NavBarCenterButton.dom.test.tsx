@@ -1,7 +1,6 @@
 import { render, screen } from '@testing-library/react';
+import { NavBarCenterButton } from 'platework/src/components/NavBarCenterButton';
 import type { ReactNode } from 'react';
-
-import { CenterNavButton } from '@/components/navigation/CenterNavButton';
 
 jest.mock('react-native', () => ({
   ...jest.requireActual('react-native-web'),
@@ -14,9 +13,9 @@ jest.mock('@/hooks/useTheme', () => ({
 
 const Icon = () => <svg data-testid="icon" />;
 
-describe('CenterNavButton', () => {
+describe('NavBarCenterButton', () => {
   it('keeps the icon out of the touch, since it is replaced under a held finger', () => {
-    render(<CenterNavButton icon={Icon as never} accessibilityLabel="Camera" active={false} />);
+    render(<NavBarCenterButton icon={Icon as never} accessibilityLabel="Camera" active={false} />);
 
     expect(screen.getByTestId('icon').parentElement?.dataset.pointerEvents).toBe('box-only');
   });

@@ -12,7 +12,7 @@ jest.mock('@/components/LoggyPose', () => ({
 }));
 jest.mock('platework/src/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => ({ skin: {} }) }));
-jest.mock('@/utils/skin', () => ({ isPlated: () => false }));
+jest.mock('platework/src/theme/skin', () => ({ isPlated: () => false }));
 
 beforeEach(() => {
   jest.clearAllMocks();

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { NavBarCenterButton } from 'platework/src/components/NavBarCenterButton';
 
-import { CenterNavButton } from '@/components/navigation/CenterNavButton';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 
@@ -27,12 +27,12 @@ jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
 const Icon = ({ color }: { color: string }) => <span data-testid="icon" style={{ color }} />;
 const theme = jest.mocked(useTheme);
 
-describe('CenterNavButton skin', () => {
+describe('NavBarCenterButton skin', () => {
   it('keeps the flat button and its action', () => {
     theme.mockReturnValue(THEMES['kinetic-depth']);
     const onPress = jest.fn();
     const { container } = render(
-      <CenterNavButton
+      <NavBarCenterButton
         icon={Icon as never}
         accessibilityLabel="Camera"
         active={false}
@@ -49,7 +49,7 @@ describe('CenterNavButton skin', () => {
     theme.mockReturnValue(retro);
     const onPress = jest.fn();
     const { container } = render(
-      <CenterNavButton
+      <NavBarCenterButton
         icon={Icon as never}
         accessibilityLabel="Camera"
         active={false}

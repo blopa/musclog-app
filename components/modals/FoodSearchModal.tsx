@@ -22,6 +22,7 @@ import { FieldSurface } from 'platework/src/skin/FieldSurface';
 import { PlatedOptionTile } from 'platework/src/skin/PlatedOptionRow';
 import { PlatedResultRow } from 'platework/src/skin/PlatedResultRow';
 import { SkinBox } from 'platework/src/skin/SkinBox';
+import { isPlated } from 'platework/src/theme/skin';
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -73,7 +74,6 @@ import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import { mealLabelKey } from '@/utils/mealTypes';
-import { isPlated } from '@/utils/skin';
 
 import { ConfirmationModal } from './ConfirmationModal';
 import { FoodMealTrackingDetailsModal, type ProductLookup } from './FoodMealTrackingDetailsModal';

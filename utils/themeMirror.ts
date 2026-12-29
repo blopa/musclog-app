@@ -1,8 +1,9 @@
+import type { SkinId } from 'platework/src/theme/skin';
+
 import type { ThemeId, ThemeOption } from '@/constants/settings';
 import { NEW_INSTALL_LOOK, skinIdOf } from '@/theme.registry';
 import { themeCssVariables } from '@/theme.tokens';
 import { createListeners } from '@/utils/createListeners';
-import type { SkinId } from '@/utils/skin';
 
 export const THEME_MIRROR_STORAGE_KEY = 'musclog_theme';
 

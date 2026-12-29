@@ -1,19 +1,20 @@
 import MaterialIcons from '@react-native-vector-icons/material-icons/static';
 import type { TFunction } from 'i18next';
 import { Search } from 'lucide-react-native';
+import { CardStatRow } from 'platework/src/components/CardStatRow';
 import { GenericCard } from 'platework/src/components/GenericCard';
 import { ScrollableChipRow } from 'platework/src/components/ScrollableChipRow';
 import { TextInput } from 'platework/src/components/TextInput';
 import { useIsCramped } from 'platework/src/hooks/useIsCramped';
 import { PlatedBandCard } from 'platework/src/skin/PlatedBandCard';
 import { Sticker } from 'platework/src/skin/Sticker';
+import { isPlated, type ToneName } from 'platework/src/theme/skin';
 import type { ComponentProps, ReactNode } from 'react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
-import { CardStatRow } from '@/components/cards/CardStatRow';
 import {
   getWorkoutTemplates,
   type RawWorkoutTemplate,
@@ -21,7 +22,6 @@ import {
 } from '@/data/workoutTemplates';
 import { useTheme } from '@/hooks/useTheme';
 import { addOpacityToHex } from '@/theme';
-import { isPlated, type ToneName } from '@/utils/skin';
 
 import { FullScreenModal } from './FullScreenModal';
 

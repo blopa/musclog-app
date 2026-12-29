@@ -1,9 +1,5 @@
-import { readFileSync } from 'fs';
-import { join } from 'path';
-
 import { fireEvent, render, screen } from '@testing-library/react';
-
-import { AiChoiceCard } from '@/components/onboarding/AiChoiceCard';
+import { RadioCard, radioCardAccessibility } from 'platework/src/components/RadioCard';
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
 jest.mock('platework/src/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
@@ -13,10 +9,10 @@ const POINTS = [
   { kind: 'minus', text: 'Daily limit' },
 ] as const;
 
-function renderCard(overrides: Partial<React.ComponentProps<typeof AiChoiceCard>> = {}) {
+function renderCard(overrides: Partial<React.ComponentProps<typeof RadioCard>> = {}) {
   const onPress = jest.fn();
   render(
-    <AiChoiceCard
+    <RadioCard
       title="Musclog Iron"
       badge="Most private"
       price="$4.99 / month"
@@ -30,7 +26,7 @@ function renderCard(overrides: Partial<React.ComponentProps<typeof AiChoiceCard>
   return onPress;
 }
 
-describe('AiChoiceCard', () => {
+describe('RadioCard', () => {
   it('renders the title, badge, price and every point', () => {
     renderCard();
 
@@ -59,8 +55,9 @@ describe('AiChoiceCard', () => {
     expect(screen.getByRole('radio').getAttribute('aria-checked')).toBe('true');
     // Native screen readers read accessibilityState; react-native-web reads aria-checked.
     expect(
-      readFileSync(join(__dirname, '..', 'AiChoiceCard.tsx'), 'utf8').replace(/\s+/g, ' ')
-    ).toContain('accessibilityState={{ checked: selected, disabled }}');
+      radioCardAccessibility({ title: 'Musclog Iron', selected: true, disabled: false })
+        .accessibilityState
+    ).toEqual({ checked: true, disabled: false });
   });
 
   it('labels the radio with the title and price', () => {

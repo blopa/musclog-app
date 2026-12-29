@@ -4,12 +4,14 @@ import { FormFooter } from 'platework/src/components/FormFooter';
 import { MenuButton } from 'platework/src/components/MenuButton';
 import { StatStrip } from 'platework/src/components/StatStrip';
 import { SkinBox } from 'platework/src/skin/SkinBox';
+import { type ToneName } from 'platework/src/theme/skin';
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
+import { ENERGY_TONE, MACRO_TONES } from '@/constants/macroTones';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
 import { useDiscardGuard } from '@/hooks/useDiscardGuard';
@@ -27,7 +29,6 @@ import { editedMealTime, type FoodDayMeal, foodDayMealTime } from '@/utils/foodD
 import { handleError } from '@/utils/handleError';
 import { mealNameFromFoods } from '@/utils/mealNameFromFoods';
 import { mealLabelKey, type MealType } from '@/utils/mealTypes';
-import { ENERGY_TONE, MACRO_TONES, type ToneName } from '@/utils/skin';
 import { trackedMealTotals } from '@/utils/trackedMealTotals';
 
 import { DatePickerInput } from './DatePickerInput';

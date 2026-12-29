@@ -3,6 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Dumbbell, Lightbulb, Minus, Plus, TrendingUp } from 'lucide-react-native';
 import { Button } from 'platework/src/components/Button';
 import { IconBadge } from 'platework/src/components/IconBadge';
+import { OptionCard } from 'platework/src/components/OptionCard';
 import { StepperInlineInput } from 'platework/src/components/StepperInlineInput';
 import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { SkinBox, SkinPressable } from 'platework/src/skin/SkinBox';
@@ -42,7 +43,6 @@ import { DatePickerModal } from './DatePickerModal';
 import { exercisePickerModalProps } from './exercisePicker/exercisePickerModalProps';
 import { useExercisePicker } from './exercisePicker/useExercisePicker';
 import { FullScreenModal } from './FullScreenModal';
-import { GoalOptionItem } from './GoalOptionItem';
 
 type ExerciseData = {
   id: string;
@@ -394,7 +394,7 @@ export default function ExerciseGoalCreationModal({
         {t('exerciseGoals.creation.chooseType')}
       </Text>
 
-      <GoalOptionItem
+      <OptionCard
         icon={<TrendingUp size={theme.iconSize.md} color={theme.colors.accent.primary} />}
         title={t('exerciseGoals.goalTypes.1rm')}
         description={t('exerciseGoals.goalTypes.1rmDescription')}
@@ -405,7 +405,7 @@ export default function ExerciseGoalCreationModal({
         isSelected={goalType === '1rm'}
       />
 
-      <GoalOptionItem
+      <OptionCard
         icon={<Dumbbell size={theme.iconSize.md} color={theme.colors.text.secondary} />}
         title={t('exerciseGoals.goalTypes.consistency')}
         description={t('exerciseGoals.goalTypes.consistencyDescription')}

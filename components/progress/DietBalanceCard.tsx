@@ -2,6 +2,7 @@ import { ChevronRight } from 'lucide-react-native';
 import { GenericCard } from 'platework/src/components/GenericCard';
 import { PlatedBandCard } from 'platework/src/skin/PlatedBandCard';
 import { SkinPressable } from 'platework/src/skin/SkinBox';
+import { isPlated } from 'platework/src/theme/skin';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -14,7 +15,6 @@ import { useDietQuality } from '@/hooks/useDietQuality';
 import { useHidesIntake } from '@/hooks/useHidesIntake';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
 
 export function DietBalanceCard() {
   const { t } = useTranslation();

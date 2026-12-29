@@ -1,4 +1,5 @@
 import { ChevronDown, ChevronUp } from 'lucide-react-native';
+import { FittedText } from 'platework/src/components/FittedText';
 import { SkinBox } from 'platework/src/skin/SkinBox';
 import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -8,7 +9,6 @@ import { useTheme } from '@/hooks/useTheme';
 import type { WhatsNewBlock } from '@/utils/whatsNew/schema';
 
 import { whatsNewIcons } from './whatsNewIcons';
-import { WhatsNewText } from './WhatsNewText';
 
 const TRACK_WIDTH = 56;
 const CIRCLE_SIZE = 40;
@@ -21,17 +21,17 @@ export function WhatsNewSteps({ block }: { block: Extract<WhatsNewBlock, { type:
   return (
     <View className="gap-4">
       <View className="gap-2">
-        <WhatsNewText
+        <FittedText
           accessibilityRole="header"
           size={30}
           minSize={24}
           className="text-3xl font-bold text-text-primary"
         >
           {t(block.titleKey)}
-        </WhatsNewText>
-        <WhatsNewText size={16} minSize={14} className="text-base text-text-secondary">
+        </FittedText>
+        <FittedText size={16} minSize={14} className="text-base text-text-secondary">
           {t(block.descriptionKey)}
-        </WhatsNewText>
+        </FittedText>
       </View>
       <SkinBox className="rounded-card bg-bg-tint p-3">
         {block.items.map((item, index) => {
@@ -63,7 +63,7 @@ export function WhatsNewSteps({ block }: { block: Extract<WhatsNewBlock, { type:
                   </View>
                 </View>
                 <View className="min-w-0 flex-1 gap-1">
-                  <WhatsNewText
+                  <FittedText
                     size={item.highlight ? 20 : 16}
                     minSize={14}
                     className={`font-semibold text-text-primary ${
@@ -71,10 +71,10 @@ export function WhatsNewSteps({ block }: { block: Extract<WhatsNewBlock, { type:
                     }`}
                   >
                     {t(item.labelKey)}
-                  </WhatsNewText>
-                  <WhatsNewText size={14} minSize={12} className="text-sm text-text-secondary">
+                  </FittedText>
+                  <FittedText size={14} minSize={12} className="text-sm text-text-secondary">
                     {t(item.descriptionKey)}
-                  </WhatsNewText>
+                  </FittedText>
                 </View>
               </View>
             </Fragment>

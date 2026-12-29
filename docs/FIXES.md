@@ -3,6 +3,14 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## The height wheel ignored scrolling on the web (2026-12-29)
+
+**Symptom:** on the web, scrolling the feet or inches wheel moved the numbers but kept the old height; only tapping a number changed it. Found by reading the code, not reported by anyone.
+
+**Cause:** the wheel chose its value in `onMomentumScrollEnd` and `onScrollEndDrag`. react-native-web 0.21 calls neither: its `ScrollView` only calls `onScroll`. The web time picker had worked around this in a copy of its own.
+
+**Fix:** both pickers use `WheelPicker` from `platework`, whose web file selects while it scrolls. `WheelPicker.web.tsx` can go when react-native-web calls the two end events.
+
 ## Built-in foods carried another product's name and numbers (2026-12-28)
 
 **Symptom:** an AI meal's "prune juice" was logged as clam juice, blackberries at 0 kcal, walnuts as pine nuts. In `data/usda_foundation_foods.json` the description named one food while the name and macros belonged to another.
@@ -151,7 +159,7 @@ version that took the screenshot is not known.
 `platework/src/hooks/useScrollFade`) fades opacity only, through a shared value and
 `useAnimatedStyle`, and is used by the cue and by `FullScreenModal`'s footer fill; nothing animates position. The cue still fades in; it now disappears
 at once when the end is reached. `components/__tests__/scrollCue.test.ts` fails when
-`useScrollFade.tsx`, `BottomButtonWrapper.tsx` or any file rendering `{FadeIndicator}` or a
+`useScrollFade.tsx`, `PinnedFooter.tsx` or any file rendering `{FadeIndicator}` or a
 `topAccessory` uses `entering`, `exiting` or `layout` again. Checked on the web build: the cue sits
 above the button in the same flow and fades from 0 to 1 over about 200 ms.
 
@@ -164,7 +172,7 @@ not shown to fix it. Reproducing needs the app version and phone that took the s
 “Update food” on Android. A previous fix moved the cue into the footer, but positioned it outside
 the footer's bounds; Android can fail to deliver touches to children outside their parent.
 
-**Fix:** `BottomButtonWrapper` reserves space inside its bounds for the cue while measuring only
+**Fix:** `PinnedFooter` (then `BottomButtonWrapper`) reserves space inside its bounds for the cue while measuring only
 the footer body in `onLayout` so scroll-view `paddingBottom` is not inflated by the cue spacer,
 and `useScrollFade` keeps its positioning container stationary while the cue fades. `FullScreenModal`
 reserves no cue space when the cue is disabled. `components/__tests__/scrollCue.test.ts` guards the
@@ -661,7 +669,7 @@ the button. The microphone button keeps the same icon until it locks, which is w
 A finger that landed on the circle around the icon was not affected, and neither was a mouse in the
 browser captures.
 
-**Fix**: the circle in `CenterNavButton` takes the touch (`pointerEvents="box-only"`), so no icon
+**Fix**: the circle in `NavBarCenterButton` takes the touch (`pointerEvents="box-only"`), so no icon
 can be the target. At the same time the camera's swipe up was changed to lock the recording at once,
 and `cancel()` now leaves a hold that is asking for the microphone permission alone. Not yet
 confirmed on a device.
@@ -2753,7 +2761,7 @@ buttons and causing missing captures.
 
 ### A wrapped modal footer covered the end of the content
 
-`FullScreenModal` draws its footer on top of the scrolling body (`BottomButtonWrapper` is
+`FullScreenModal` draws its footer on top of the scrolling body (`PinnedFooter` is
 `absolute bottom-0`) and reserved a fixed 120px at the bottom of the body for it, enough for one row
 of buttons. When the comeback setup footer was changed so that Back and Next stack at large text
 (its Russian final label does not fit beside the other button), the footer became Skip, Back and

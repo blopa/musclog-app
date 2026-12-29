@@ -2,6 +2,7 @@ import { Pencil, Trophy } from 'lucide-react-native';
 import { TextButton } from 'platework/src/components/TextButton';
 import { PlatedSectionHeading } from 'platework/src/skin/PlatedSectionHeading';
 import { SkinBox, useSkinInk } from 'platework/src/skin/SkinBox';
+import { isPlated } from 'platework/src/theme/skin';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -17,7 +18,6 @@ import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
-import { isPlated } from '@/utils/skin';
 import { getWeightUnitI18nKey } from '@/utils/units';
 import { joinRecordTypes, summarizeWeeklyRecords } from '@/utils/weeklyRecords';
 
