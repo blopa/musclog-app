@@ -362,6 +362,42 @@ describe('ExternalWorkoutPlanModal incoming workout links', () => {
     expect(onCreated).toHaveBeenCalledTimes(1);
   });
 
+  it('marks suggestions in a tagged plan that carries a weight', async () => {
+    const payload = JSON.parse(planPayload('musclog'));
+    payload.workouts[0].exercises[0].weightKg = 20;
+    render(
+      <ExternalWorkoutPlanModal
+        visible
+        incoming={workoutIncoming(JSON.stringify(payload))}
+        onClose={jest.fn()}
+      />
+    );
+    await screen.findByText('Push-up plan');
+
+    expect(preparePlan).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ markSuggestedWeights: true })
+    );
+  });
+
+  it('reviews a plan with fewer weekdays than workouts as rotating', async () => {
+    const payload = JSON.parse(planPayload('assistant'));
+    payload.weekdays = ['monday'];
+    payload.workouts.push({ ...payload.workouts[0], name: 'Second day' });
+    render(
+      <ExternalWorkoutPlanModal
+        visible
+        incoming={workoutIncoming(JSON.stringify(payload))}
+        onClose={jest.fn()}
+      />
+    );
+    await screen.findByText('Push-up plan');
+
+    expect(screen.getByText('workouts.externalPlan.review.rotating')).toBeTruthy();
+    expect(screen.queryByText('workouts.externalPlan.review.weeklyOn')).toBeNull();
+    expect(preparePlan).toHaveBeenCalledWith(expect.anything(), { markSuggestedWeights: true });
+  });
+
   it.each([undefined, 'assistant', 'MUSCLOG'])(
     'keeps the AI wording for an untagged or unrecognized source (%s)',
     async (source) => {

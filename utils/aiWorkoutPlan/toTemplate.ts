@@ -41,6 +41,9 @@ export function planToRawTemplate(
       ...(Object.keys(dayNames).length > 0 ? { dayNames } : {}),
       exercises,
     },
-    options: plan.weekDays.length > 0 ? { cycleType: 'weekly', weekDays: plan.weekDays } : {},
+    options:
+      workouts.length <= plan.weekDays.length
+        ? { cycleType: 'weekly', weekDays: plan.weekDays }
+        : {},
   };
 }

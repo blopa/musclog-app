@@ -425,6 +425,23 @@ describe('planToRawTemplate', () => {
     });
   });
 
+  it('rotates instead of dropping a workout when there are fewer weekdays than workouts', () => {
+    const { plan, workouts } = resolved({ weekdays: ['monday'] });
+    const { template, options } = planToRawTemplate(plan, workouts);
+
+    expect(options).toEqual({});
+    expect(new Set(template.exercises?.map((exercise) => exercise.day))).toEqual(new Set([1, 2]));
+  });
+
+  it('counts only the workouts that have a matched exercise against the weekdays', () => {
+    const { plan, workouts } = resolved({ weekdays: ['monday'] });
+
+    expect(planToRawTemplate(plan, workouts.slice(0, 1)).options).toEqual({
+      cycleType: 'weekly',
+      weekDays: [0],
+    });
+  });
+
   it('hands the id of an own exercise to the import', () => {
     const { plan } = resolved();
     const { template } = planToRawTemplate(plan, [

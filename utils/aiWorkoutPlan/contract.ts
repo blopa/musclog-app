@@ -107,7 +107,10 @@ const exerciseSchema = z.strictObject({
 
 const workoutSchema = z.strictObject({
   name: z.string().min(1).max(WORKOUT_NAME_MAX),
-  exercises: z.array(exerciseSchema).min(1).max(MAX_EXERCISES_PER_WORKOUT),
+  exercises: z
+    .array(exerciseSchema.meta({ not: { required: ['weightKg', 'weightLb'] } }))
+    .min(1)
+    .max(MAX_EXERCISES_PER_WORKOUT),
 });
 
 export const planDocumentSchema = z.strictObject({
@@ -124,7 +127,7 @@ export const planDocumentSchema = z.strictObject({
     .array(z.enum(PLAN_WEEKDAYS))
     .max(7)
     .describe(
-      'Only for fixed training days. The workouts rotate through these days in order. Leave it out otherwise.'
+      'Only for fixed training days. The workouts take these days in turn, so with more days than workouts they repeat, and with fewer the plan rotates without fixed days. Leave it out otherwise.'
     )
     .optional(),
   workouts: z.array(workoutSchema).min(1).max(MAX_WORKOUTS),

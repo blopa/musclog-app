@@ -45,7 +45,7 @@
           "sunday"
         ]
       },
-      "description": "Only for fixed training days. The workouts rotate through these days in order. Leave it out otherwise."
+      "description": "Only for fixed training days. The workouts take these days in turn, so with more days than workouts they repeat, and with fewer the plan rotates without fixed days. Leave it out otherwise."
     },
     "workouts": {
       "minItems": 1,
@@ -125,7 +125,13 @@
                 "sets",
                 "reps"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "not": {
+                "required": [
+                  "weightKg",
+                  "weightLb"
+                ]
+              }
             }
           }
         },

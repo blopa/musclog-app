@@ -354,7 +354,7 @@ A plan with 16 exercises that quietly became a plan with 15 would be worse than 
 
 Three more choices, all aimed at one thing: nothing about this path is special once the file is accepted.
 
-- **The file has no loads.** The assistant does not know what you lift. Musclog suggests starting weights from your own profile when the plan is created.
+- **The file has no loads.** The assistant does not know what you lift. Musclog suggests starting weights from your own profile when the plan is created. _(Edit: now it does, in newer app versions. Weights you tell the assistant come along, and Musclog suggests only the rest.)_
 - **Weekdays make a weekly plan, no weekdays make a rotating one.** The reviewed plan is converted into the same shape the bundled programs use, and created by the same function, so slug lookup, starting loads, supersets and plan membership all behave identically.
 - **Nothing is created until you tap Create plan.**
 

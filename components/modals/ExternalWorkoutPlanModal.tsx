@@ -179,7 +179,11 @@ export function ExternalWorkoutPlanModal({
     const { template, options } = planToRawTemplate(resolved.plan, resolved.workouts);
     const prepareOptions = {
       ...options,
-      markSuggestedWeights: resolved.plan.source !== 'musclog',
+      markSuggestedWeights:
+        resolved.plan.source !== 'musclog' ||
+        resolved.plan.workouts.some((workout) =>
+          workout.exercises.some((exercise) => exercise.weightKg !== undefined)
+        ),
       ...(createdIds.size > 0 ? { skipSuggestedWeightsFor: createdIds } : {}),
     };
     let plan: PreparedWorkoutPlan;
@@ -195,7 +199,7 @@ export function ExternalWorkoutPlanModal({
       review: {
         plan,
         source: resolved.plan.source,
-        weekDays: resolved.plan.weekDays,
+        weekDays: options.weekDays ?? [],
         unmatched: resolved.unmatched,
         skippedExercises,
         isEdited: hasChoices,

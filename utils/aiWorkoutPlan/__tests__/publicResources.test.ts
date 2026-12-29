@@ -91,6 +91,13 @@ describe('public AI resources', () => {
     ).toEqual([]);
   });
 
+  it('tells a schema validator that an exercise cannot carry both weight units', () => {
+    expect(buildPlanJsonSchema()).toHaveProperty(
+      'properties.workouts.items.properties.exercises.items.not',
+      { required: ['weightKg', 'weightLb'] }
+    );
+  });
+
   it('lets an exercise carry a weight without asking for one', () => {
     const withWeight = (weight: Record<string, unknown>) =>
       planDocumentSchema.safeParse({
