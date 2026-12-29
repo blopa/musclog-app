@@ -42,7 +42,6 @@ const IGNORED_PREFIXES = [
   'spikes/',
   'tests/',
   'tiny-decision-model/',
-  'tools/',
   'training-data/',
 ];
 
