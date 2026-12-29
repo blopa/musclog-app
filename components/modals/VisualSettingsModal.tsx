@@ -452,14 +452,16 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
           />
         </View>
 
-        <ListGroup>
-          <SettingsCard
-            title={t('settings.theme.sectionTitle')}
-            subtitle={t(`settings.theme.options.${themePreference}.label`)}
-            icon={<ThemeIcon />}
-            onPress={() => setThemePopupVisible(true)}
-          />
-        </ListGroup>
+        <View style={{ marginHorizontal: theme.spacing.padding.base }}>
+          <ListGroup>
+            <SettingsCard
+              title={t('settings.theme.sectionTitle')}
+              subtitle={t(`settings.theme.options.${themePreference}.label`)}
+              icon={<ThemeIcon />}
+              onPress={() => setThemePopupVisible(true)}
+            />
+          </ListGroup>
+        </View>
 
         <View
           style={{
