@@ -44,6 +44,7 @@ import {
   serializeStartAdjustment,
 } from '@/utils/setAdjustment';
 import { parseSetPrescription, serializeSetPrescription } from '@/utils/setPrescription';
+import { isInAnyTimeWindow, type TimeWindow } from '@/utils/timeWindow';
 import {
   applyWeekOverride,
   planWeekOverride,
@@ -72,8 +73,8 @@ type ProgressionContext = {
   automatic: boolean;
   mode: Awaited<ReturnType<typeof SettingsService.getProgressionMode>>;
   gym: GymSnapshot | null;
-  lighterWindows: readonly { from: number; until: number }[];
-  historyExclusions: readonly { from: number; until: number }[];
+  lighterWindows: readonly TimeWindow[];
+  historyExclusions: readonly TimeWindow[];
   unitsFor: (exerciseId: string) => Units;
   repCeilingFor: (exercise: Exercise) => number;
   comeback: ComebackTraining;
@@ -616,7 +617,7 @@ export class WorkoutProgressionService {
     exerciseId: string,
     excludeId?: string,
     templateExerciseId?: string,
-    excludeWindows: readonly { from: number; until: number }[] = [],
+    excludeWindows: readonly TimeWindow[] = [],
     before?: number
   ): Promise<HistorySession[]> {
     const candidates = await database
@@ -645,10 +646,8 @@ export class WorkoutProgressionService {
     );
     const happenedAt = (row: WorkoutLogExercise) =>
       logs.get(row.workoutLogId)?.completedAt ?? row.createdAt ?? 0;
-    const inLighterWeek = (row: WorkoutLogExercise) => {
-      const at = happenedAt(row);
-      return excludeWindows.some((window) => at >= window.from && at < window.until);
-    };
+    const inLighterWeek = (row: WorkoutLogExercise) =>
+      isInAnyTimeWindow(excludeWindows, happenedAt(row));
 
     const recent = candidates
       .filter((row) => !inLighterWeek(row))

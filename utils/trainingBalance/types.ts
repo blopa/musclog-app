@@ -1,6 +1,7 @@
 import type { LiftingExperience } from '@/database/models/User';
 import type { CardioActivity } from '@/utils/cardioEnergy';
 import type { MuscleLoadSet } from '@/utils/muscleLoad';
+import type { TimeWindow } from '@/utils/timeWindow';
 
 export const TRAINING_BALANCE_GROUPS = [
   'chest',
@@ -36,8 +37,6 @@ export type TrainingBalanceCardioEntry = {
   distanceM: number;
 };
 
-export type TimeWindow = { from: number; until: number };
-
 export type TrainingBalanceInput = {
   sets: readonly TrainingBalanceSet[];
   cardio: readonly TrainingBalanceCardioEntry[];
@@ -65,9 +64,22 @@ export type TrainingBalanceGroupResult = {
   setsCredit: number;
 };
 
-export type TrainingBalanceLifts =
-  | { known: true; compared: number; holding: number; points: number; easedForCut: boolean }
-  | { known: false };
+export type TrainingBalanceLiftsPart = { id: 'lifts'; maxPoints: number } & (
+  | {
+      known: true;
+      earnedPoints: number;
+      compared: number;
+      holding: number;
+      easedForCut: boolean;
+    }
+  | { known: false; earnedPoints: null }
+);
+
+export type TrainingBalancePart =
+  | { id: 'spread' | 'sets'; known: true; maxPoints: number; earnedPoints: number }
+  | TrainingBalanceLiftsPart;
+
+export type TrainingBalancePartId = TrainingBalancePart['id'];
 
 export type TrainingBalanceSuggestion =
   { kind: 'missing' | 'less' | 'sets'; group: TrainingBalanceGroup } | { kind: 'lifts' };
@@ -76,10 +88,8 @@ export type TrainingBalanceScored = {
   status: 'scored';
   score: number;
   band: TrainingBalanceBand;
-  spreadPoints: number;
-  setsPoints: number;
+  parts: TrainingBalancePart[];
   weeklySetsTarget: number;
-  lifts: TrainingBalanceLifts;
   bonusPoints: number;
   sessions: number;
   trainedWeeks: number;

@@ -1,5 +1,6 @@
 import { DEFAULT_COMEBACK_STATE, type ComebackState } from '@/utils/comeback/comebackState';
 import { comebackTraining } from '@/utils/comeback/comebackTraining';
+import type { TimeWindow } from '@/utils/timeWindow';
 
 const day = (n: number) => new Date(2026, 8, 1 + n).getTime();
 
@@ -25,7 +26,7 @@ const met = (
   ...extra,
 });
 
-const NO_WINDOWS: { from: number; until: number }[] = [];
+const NO_WINDOWS: TimeWindow[] = [];
 
 describe('comebackTraining ramp', () => {
   it('gives the current week’s ramp during an active comeback and passes the baseline through', () => {

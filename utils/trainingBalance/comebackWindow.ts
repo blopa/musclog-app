@@ -3,7 +3,7 @@ import { localDayStartMs } from '@/utils/calendarDate';
 import { comebackBoundary } from '@/utils/comeback/comebackPause';
 import { comebackPhase, completedComebackWeeks } from '@/utils/comeback/comebackProgram';
 import type { ComebackState } from '@/utils/comeback/comebackState';
-import type { TimeWindow } from '@/utils/trainingBalance/types';
+import type { TimeWindow } from '@/utils/timeWindow';
 
 export type ComebackEffect = {
   easingBackIn: boolean;

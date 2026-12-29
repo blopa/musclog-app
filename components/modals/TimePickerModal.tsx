@@ -1,10 +1,10 @@
 import { Button } from 'platework/src/components/Button';
 import { TimePicker } from 'platework/src/components/TimePicker';
-import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
+import { usePickerDraft } from '@/hooks/usePickerDraft';
 import { useTheme } from '@/hooks/useTheme';
 
 import { FullScreenModal } from './FullScreenModal';
@@ -27,15 +27,7 @@ export function TimePickerModal({
   const theme = useTheme();
   const { t } = useTranslation();
 
-  const timeKey = [visible ? selectedTime : null];
-  const [draft, setDraft] = useKeyedState<Date>(
-    (previous) => (previous === undefined || visible ? selectedTime : previous.value),
-    timeKey
-  );
-  const [pickerKey] = useKeyedState<number>(
-    (previous) => (previous === undefined ? 0 : previous.value + (visible ? 1 : 0)),
-    timeKey
-  );
+  const { draft, setDraft, pickerKey } = usePickerDraft(visible, selectedTime);
 
   const handleConfirm = useCallback(() => {
     const time = new Date(draft);

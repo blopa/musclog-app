@@ -139,9 +139,22 @@ describe('PlanReview', () => {
     ['a weight from the file', undefined, false],
   ])('marks a suggested weight only while it is %s', (_name, suggestedWeightKg, isMarked) => {
     const bench = { ...workouts[0].exercises[0], suggestedWeightKg };
-    render(<PlanReview workouts={[{ ...workouts[0], exercises: [bench] }]} onChange={jest.fn()} />);
+    render(
+      <PlanReview
+        workouts={[{ ...workouts[0], exercises: [bench] }]}
+        onChange={jest.fn()}
+        markSuggestedWeights
+      />
+    );
 
     expect(screen.getByText(/ kg/).textContent?.endsWith('suggested')).toBe(isMarked);
+  });
+
+  it('never says suggested unless the review is told to mark suggested weights', () => {
+    const bench = { ...workouts[0].exercises[0], suggestedWeightKg: 60 };
+    render(<PlanReview workouts={[{ ...workouts[0], exercises: [bench] }]} onChange={jest.fn()} />);
+
+    expect(screen.getByText(/ kg/).textContent?.endsWith('suggested')).toBe(false);
   });
 
   it('uses rep-range notes when formatting exercise figures', () => {

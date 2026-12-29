@@ -1,5 +1,6 @@
 import { isTrainingSet, sessionSlugSets } from '@/utils/muscleLoad';
 import { trainingRules } from '@/utils/rules/training';
+import { isInAnyTimeWindow } from '@/utils/timeWindow';
 import {
   activityBonus,
   isWithinRecentDays,
@@ -9,13 +10,13 @@ import { compareLifts } from '@/utils/trainingBalance/liftProgress';
 import { TRAINING_BALANCE_GROUP_SLUGS } from '@/utils/trainingBalance/muscleGroups';
 import { splitTrainedWeeks } from '@/utils/trainingBalance/trainedWeeks';
 import {
-  type TimeWindow,
   TRAINING_BALANCE_GROUPS,
   type TrainingBalanceBand,
   type TrainingBalanceGroup,
   type TrainingBalanceGroupResult,
   type TrainingBalanceInput,
-  type TrainingBalanceLifts,
+  type TrainingBalancePart,
+  type TrainingBalancePartId,
   type TrainingBalanceSet,
   type TrainingBalanceSuggestion,
   type TrainingBalanceSummary,
@@ -62,8 +63,12 @@ function groupResults(
   }));
 }
 
+function sum(values: readonly number[]): number {
+  return values.reduce((total, value) => total + value, 0);
+}
+
 function mean(values: readonly number[]): number {
-  return values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : 0;
+  return values.length ? sum(values) / values.length : 0;
 }
 
 function bandFor(score: number): TrainingBalanceBand {
@@ -80,54 +85,54 @@ function bandFor(score: number): TrainingBalanceBand {
   return score >= bands.moderate ? 'moderate' : 'focused';
 }
 
-function lowestBelowFull(
+function shortestGroupSuggestion(
+  kind: 'less' | 'sets',
   groups: readonly TrainingBalanceGroupResult[],
   credit: (group: TrainingBalanceGroupResult) => number
-): TrainingBalanceGroupResult | null {
+): TrainingBalanceSuggestion | null {
   const short = groups.filter((group) => credit(group) < 1);
+  if (short.length === 0) {
+    return null;
+  }
 
-  return short.length
-    ? short.reduce((lowest, group) => (credit(group) < credit(lowest) ? group : lowest))
-    : null;
+  const lowest = short.reduce((low, group) => (credit(group) < credit(low) ? group : low));
+
+  return { kind, group: lowest.group };
+}
+
+function partSuggestion(
+  id: TrainingBalancePartId,
+  groups: readonly TrainingBalanceGroupResult[]
+): TrainingBalanceSuggestion | null {
+  switch (id) {
+    case 'spread':
+      return shortestGroupSuggestion('less', groups, (group) => group.spreadCredit);
+    case 'sets':
+      return shortestGroupSuggestion('sets', groups, (group) => group.setsCredit);
+    case 'lifts':
+      return { kind: 'lifts' };
+  }
 }
 
 function suggestionFor(
   groups: readonly TrainingBalanceGroupResult[],
-  lifts: TrainingBalanceLifts,
-  spreadPoints: number,
-  setsPoints: number
+  parts: readonly TrainingBalancePart[]
 ): TrainingBalanceSuggestion | null {
   const missing = groups.find((group) => group.totalSets === 0);
   if (missing) {
     return { kind: 'missing', group: missing.group };
   }
 
-  const rules = trainingRules.trainingBalance;
-  const less = lowestBelowFull(groups, (group) => group.spreadCredit);
-  const few = lowestBelowFull(groups, (group) => group.setsCredit);
-  const options: { lost: number; suggestion: TrainingBalanceSuggestion | null }[] = [
-    {
-      lost: rules.spread.points - spreadPoints,
-      suggestion: less && { kind: 'less', group: less.group },
-    },
-    {
-      lost: rules.sets.points - setsPoints,
-      suggestion: few && { kind: 'sets', group: few.group },
-    },
-    {
-      lost: lifts.known ? rules.lifts.points - lifts.points : 0,
-      suggestion: { kind: 'lifts' },
-    },
-  ];
-  const [biggest] = options
-    .filter((option) => option.suggestion && Math.round(option.lost) > 0)
+  const [biggest] = parts
+    .flatMap((part) => {
+      const lost = part.known ? part.maxPoints - part.earnedPoints : 0;
+      const suggestion = Math.round(lost) > 0 ? partSuggestion(part.id, groups) : null;
+
+      return suggestion ? [{ lost, suggestion }] : [];
+    })
     .sort((left, right) => right.lost - left.lost);
 
   return biggest?.suggestion ?? null;
-}
-
-function isInside(windows: readonly TimeWindow[], at: number): boolean {
-  return windows.some((window) => at >= window.from && at < window.until);
 }
 
 function sessionCount(sets: readonly { sessionId: string }[]): number {
@@ -152,7 +157,7 @@ export function scoreTrainingBalance(input: TrainingBalanceInput): TrainingBalan
     return { status: 'hidden' };
   }
 
-  const counted = training.filter((set) => !isInside(excludedWindows, set.startedAt));
+  const counted = training.filter((set) => !isInAnyTimeWindow(excludedWindows, set.startedAt));
   const { current, baseline } = splitTrainedWeeks(counted, now);
   const currentSets = current.flat();
   const sessions = sessionCount(currentSets);
@@ -174,19 +179,29 @@ export function scoreTrainingBalance(input: TrainingBalanceInput): TrainingBalan
     return { status: 'building', sessions, trainedWeeks, weeklySetsTarget, groups, activity };
   }
 
-  const lifts = compareLifts(
-    currentSets,
-    baseline.flat(),
-    currentSets.some((set) => isInside(cutWindows, set.startedAt))
-  );
-  const spreadPoints = mean(groups.map((group) => group.spreadCredit)) * spread.points;
-  const setsPoints = mean(groups.map((group) => group.setsCredit)) * setRules.points;
-  const earned = spreadPoints + setsPoints + (lifts.known ? lifts.points : 0);
-  const judged =
-    spread.points +
-    setRules.points +
-    (lifts.known ? trainingRules.trainingBalance.lifts.points : 0);
-  const liftingScore = (earned / judged) * 100;
+  const parts: TrainingBalancePart[] = [
+    {
+      id: 'spread',
+      known: true,
+      maxPoints: spread.points,
+      earnedPoints: mean(groups.map((group) => group.spreadCredit)) * spread.points,
+    },
+    {
+      id: 'sets',
+      known: true,
+      maxPoints: setRules.points,
+      earnedPoints: mean(groups.map((group) => group.setsCredit)) * setRules.points,
+    },
+    compareLifts(
+      currentSets,
+      baseline.flat(),
+      currentSets.some((set) => isInAnyTimeWindow(cutWindows, set.startedAt))
+    ),
+  ];
+  const judged = parts.flatMap((part) => (part.known ? [part] : []));
+  const liftingScore =
+    (sum(judged.map((part) => part.earnedPoints)) / sum(judged.map((part) => part.maxPoints))) *
+    100;
   const bonusPoints = activityBonus(activity);
   const score = Math.round(Math.min(100, liftingScore + bonusPoints));
 
@@ -194,18 +209,13 @@ export function scoreTrainingBalance(input: TrainingBalanceInput): TrainingBalan
     status: 'scored',
     score,
     band: bandFor(score),
-    spreadPoints,
-    setsPoints,
+    parts,
     weeklySetsTarget,
-    lifts,
     bonusPoints,
     sessions,
     trainedWeeks,
     groups,
-    suggestion:
-      Math.round(liftingScore) < 100
-        ? suggestionFor(groups, lifts, spreadPoints, setsPoints)
-        : null,
+    suggestion: Math.round(liftingScore) < 100 ? suggestionFor(groups, parts) : null,
     activity,
   };
 }

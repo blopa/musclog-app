@@ -40,9 +40,9 @@ export function TrainingBalanceCard() {
               }
             : undefined
         }
-        platedRows={platedTrainingRows(summary)}
+        platedRows={platedTrainingRows(summary, 'card')}
       >
-        <TrainingSummaryFlat summary={summary} />
+        <TrainingSummaryFlat summary={summary} placement="card" />
       </BalanceCard>
 
       {detailed ? (

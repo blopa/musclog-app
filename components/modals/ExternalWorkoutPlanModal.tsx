@@ -37,7 +37,7 @@ import {
   type ResolvedPlan,
   resolvePlanExercises,
 } from '@/utils/aiWorkoutPlan/resolveExercises';
-import { planToRawTemplate } from '@/utils/aiWorkoutPlan/toTemplate';
+import { marksSuggestedWeights, planToRawTemplate } from '@/utils/aiWorkoutPlan/toTemplate';
 import { exerciseSlugFromId } from '@/utils/exerciseImage';
 import { handleError } from '@/utils/handleError';
 import {
@@ -113,6 +113,7 @@ type Review = {
   unmatched: ResolvedPlan['unmatched'];
   skippedExercises: number;
   isEdited: boolean;
+  markSuggestedWeights: boolean;
 };
 
 type BusyAction = 'matching' | 'creating' | 'importing' | null;
@@ -200,6 +201,7 @@ export function ExternalWorkoutPlanModal({
         unmatched: resolved.unmatched,
         skippedExercises,
         isEdited: hasChoices,
+        markSuggestedWeights: marksSuggestedWeights(resolved.plan),
       },
     });
 
@@ -533,6 +535,7 @@ export function ExternalWorkoutPlanModal({
           }
           notices={reviewNotices}
           aiGenerated={!isMusclogPlan}
+          markSuggestedWeights={review.markSuggestedWeights}
           onChange={(plan) =>
             setPreview((previous) =>
               previous?.kind === 'plan'

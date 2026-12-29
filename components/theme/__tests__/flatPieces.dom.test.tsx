@@ -41,6 +41,6 @@ describe('chipRowScrollView', () => {
     Platform.OS = 'android';
     const { result } = renderHook(() => useAppThemeConfig(theme.skin));
 
-    expect(result.current.overrides?.['ChipScroller.ScrollView']).toBe(GestureScrollView);
+    expect(result.current.chipScrollView).toBe(GestureScrollView);
   });
 });

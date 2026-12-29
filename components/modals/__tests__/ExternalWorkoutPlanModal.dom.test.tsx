@@ -23,7 +23,11 @@ jest.mock('lucide-react-native', () => ({
 }));
 jest.mock('react-i18next', () => ({
   ...jest.requireActual('react-i18next'),
-  useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en-US' } }),
+  useTranslation: () => ({
+    t: (key: string, values?: Record<string, string>) =>
+      key === 'common.joinDot' ? `${values?.first} · ${values?.second}` : key,
+    i18n: { language: 'en-US' },
+  }),
 }));
 jest.mock('@/lang/lang', () => ({ __esModule: true, default: { t: (key: string) => key } }));
 jest.mock('@/hooks/useTheme', () => ({
@@ -311,6 +315,27 @@ describe('ExternalWorkoutPlanModal incoming workout links', () => {
     ReturnType<typeof WorkoutTemplateService.prepareWorkoutsFromJsonTemplate>
   >['templates'];
 
+  const suggestedTemplates = [
+    {
+      template: {
+        name: 'Push day',
+        exercises: [
+          {
+            id: 'fx-push-up',
+            label: 'Push-up',
+            isBodyweight: false,
+            suggestedWeightKg: 60,
+            sets: [
+              { reps: 8, weight: 60 },
+              { reps: 8, weight: 60 },
+              { reps: 8, weight: 60 },
+            ],
+          },
+        ],
+      },
+    },
+  ] as unknown as typeof templates;
+
   beforeEach(() => {
     jest.clearAllMocks();
     mockedUseImport.mockImplementation(
@@ -365,14 +390,15 @@ describe('ExternalWorkoutPlanModal incoming workout links', () => {
         dayNames: { '1': 'Push day' },
         exercises: [{ day: 1, exerciseId: 'fx-push-up', reps: 8, sets: 3 }],
       },
-      { cycleType: 'weekly', weekDays: [3], markSuggestedWeights: false }
+      { cycleType: 'weekly', weekDays: [3] }
     );
     expect(onCreated).toHaveBeenCalledTimes(1);
   });
 
-  it('marks suggestions in a tagged plan that carries a weight', async () => {
+  it('says suggested for a tagged plan that carries a weight', async () => {
     const payload = JSON.parse(planPayload('musclog'));
     payload.workouts[0].exercises[0].weightKg = 20;
+    preparePlan.mockResolvedValue({ planData, templates: suggestedTemplates });
     render(
       <ExternalWorkoutPlanModal
         visible
@@ -382,16 +408,29 @@ describe('ExternalWorkoutPlanModal incoming workout links', () => {
     );
     await screen.findByText('Push-up plan');
 
-    expect(preparePlan).toHaveBeenCalledWith(
-      expect.anything(),
-      expect.objectContaining({ markSuggestedWeights: true })
+    expect(screen.getAllByText(/workouts\.planReview\.suggestedWeight/).length).toBeGreaterThan(0);
+  });
+
+  it('does not say suggested for a Musclog export without any weight', async () => {
+    preparePlan.mockResolvedValue({ planData, templates: suggestedTemplates });
+    render(
+      <ExternalWorkoutPlanModal
+        visible
+        incoming={workoutIncoming(planPayload('musclog'))}
+        onClose={jest.fn()}
+      />
     );
+    await screen.findByText('Push-up plan');
+
+    expect(screen.getByText(/60 kg/)).toBeTruthy();
+    expect(screen.queryByText(/workouts\.planReview\.suggestedWeight/)).toBeNull();
   });
 
   it('reviews a plan with fewer weekdays than workouts as rotating', async () => {
     const payload = JSON.parse(planPayload('assistant'));
     payload.weekdays = ['monday'];
     payload.workouts.push({ ...payload.workouts[0], name: 'Second day' });
+    preparePlan.mockResolvedValue({ planData, templates: suggestedTemplates });
     render(
       <ExternalWorkoutPlanModal
         visible
@@ -404,7 +443,8 @@ describe('ExternalWorkoutPlanModal incoming workout links', () => {
     expect(screen.getByText('workouts.externalPlan.review.rotating')).toBeTruthy();
     expect(screen.queryByText('workouts.externalPlan.review.weeklyOn')).toBeNull();
     expect(screen.getByText('workouts.externalPlan.review.tooFewDays')).toBeTruthy();
-    expect(preparePlan).toHaveBeenCalledWith(expect.anything(), { markSuggestedWeights: true });
+    expect(preparePlan).toHaveBeenCalledWith(expect.anything(), {});
+    expect(screen.getAllByText(/workouts\.planReview\.suggestedWeight/).length).toBeGreaterThan(0);
   });
 
   it('opens the review on a fresh scroller and keeps the sheets mounted', async () => {
@@ -561,7 +601,6 @@ describe('ExternalWorkoutPlanModal incoming workout links', () => {
       }),
       expect.objectContaining({
         skipSuggestedWeightsFor: new Set(['new-lift']),
-        markSuggestedWeights: true,
       })
     );
   });

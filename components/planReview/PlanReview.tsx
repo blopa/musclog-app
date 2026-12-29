@@ -35,6 +35,7 @@ type PlanReviewProps = {
   onChange: (edit: ReviewEdit) => void;
   allowAddWorkout?: boolean;
   readOnly?: boolean;
+  markSuggestedWeights?: boolean;
 };
 
 export function PlanReview({
@@ -42,6 +43,7 @@ export function PlanReview({
   onChange,
   allowAddWorkout = true,
   readOnly = false,
+  markSuggestedWeights = false,
 }: PlanReviewProps) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -87,6 +89,7 @@ export function PlanReview({
 
     const weight = `${weightText} ${getWeightUnit(units)}`;
     const isSuggested =
+      markSuggestedWeights &&
       summary.minWeightKg === exercise.suggestedWeightKg &&
       summary.maxWeightKg === exercise.suggestedWeightKg;
 

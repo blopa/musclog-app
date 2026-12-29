@@ -17,6 +17,7 @@ type Props = {
   subtitle?: string;
   notices?: string[];
   aiGenerated?: boolean;
+  markSuggestedWeights?: boolean;
 };
 
 export function WorkoutPlanDraftReview({
@@ -27,6 +28,7 @@ export function WorkoutPlanDraftReview({
   subtitle,
   notices,
   aiGenerated = true,
+  markSuggestedWeights,
 }: Props) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -62,6 +64,7 @@ export function WorkoutPlanDraftReview({
       {aiGenerated ? <AiOutputNotice kind="plan" /> : null}
       <PlanReview
         workouts={workouts}
+        markSuggestedWeights={markSuggestedWeights}
         onChange={(edit) =>
           onChange({ ...plan, templates: editPlanTemplates(plan.templates, edit) })
         }

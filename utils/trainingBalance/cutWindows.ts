@@ -1,6 +1,6 @@
 import type { EatingPhase } from '@/database/models/NutritionGoal';
 import type { FitnessGoal, WeightGoal } from '@/database/models/User';
-import type { TimeWindow } from '@/utils/trainingBalance/types';
+import type { TimeWindow } from '@/utils/timeWindow';
 
 export type CutGoal = {
   eatingPhase: EatingPhase;

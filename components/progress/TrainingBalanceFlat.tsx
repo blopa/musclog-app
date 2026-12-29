@@ -1,4 +1,3 @@
-import { StatStrip } from 'platework/src/components/StatStrip';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -8,112 +7,75 @@ import { BalanceScoreReadout } from '@/components/progress/balance/BalanceScoreR
 import { getBandToneColor } from '@/components/progress/balance/bandToneColor';
 import { TRAINING_BALANCE_BAND_KEYS } from '@/components/progress/trainingBalanceCopy';
 import {
-  TrainingBuildingRows,
+  TrainingActivityBody,
+  TrainingBuildingBody,
   TrainingPartRows,
-  useActivityItems,
   useCoveredText,
   useSuggestionText,
-  useTrainedSoFarText,
 } from '@/components/progress/TrainingBalanceShared';
+import {
+  type ShownTrainingSummary,
+  type TrainingSummaryBlock,
+  trainingSummaryBlocks,
+  type TrainingSummaryPlacement,
+} from '@/components/progress/trainingSummaryBlocks';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
-import { trainingRules } from '@/utils/rules/training';
 import type {
-  TrainingBalanceActivity,
   TrainingBalanceScored,
-  TrainingBalanceSummary,
+  TrainingBalanceSuggestion,
 } from '@/utils/trainingBalance/types';
 
-export type ShownTrainingSummary = Exclude<TrainingBalanceSummary, { status: 'hidden' }>;
-
-function Scored({ summary, withParts }: { summary: TrainingBalanceScored; withParts: boolean }) {
+function Score({ summary }: { summary: TrainingBalanceScored }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const { formatInteger } = useFormatAppNumber();
-  const covered = useCoveredText(summary.groups);
-  const suggestion = useSuggestionText(summary);
 
   return (
-    <View className="gap-4">
-      <View className="flex-row flex-wrap items-center gap-4">
-        <BalanceScoreReadout
-          score={summary.score}
-          outOfLabel={t('trainingBalance.outOf100', { max: formatInteger(100) })}
+    <View className="flex-row flex-wrap items-center gap-4">
+      <BalanceScoreReadout
+        score={summary.score}
+        outOfLabel={t('trainingBalance.outOf100', { max: formatInteger(100) })}
+      />
+      <View className="min-w-0 flex-1 gap-1.5">
+        <BalancePills
+          bandLabel={t(TRAINING_BALANCE_BAND_KEYS[summary.band])}
+          bandColor={getBandToneColor(summary.band, theme)}
         />
-        <View className="min-w-0 flex-1 gap-1.5">
-          <BalancePills
-            bandLabel={t(TRAINING_BALANCE_BAND_KEYS[summary.band])}
-            bandColor={getBandToneColor(summary.band, theme)}
-          />
-          <Text className="text-xs text-text-tertiary">
-            {t('trainingBalance.sessions', { count: summary.sessions })}
-          </Text>
-        </View>
+        <Text className="text-xs text-text-tertiary">
+          {t('trainingBalance.sessions', { count: summary.sessions })}
+        </Text>
       </View>
+    </View>
+  );
+}
 
+function Details({ summary, withParts }: { summary: TrainingBalanceScored; withParts: boolean }) {
+  const covered = useCoveredText(summary.groups);
+
+  return (
+    <>
       {withParts ? (
         <View className="gap-2.5">
           <TrainingPartRows summary={summary} />
         </View>
       ) : null}
-
       {covered ? <Text className="text-xs text-text-secondary">{covered}</Text> : null}
-      {suggestion ? (
-        <BalanceCallout title={t('trainingBalance.suggestionTitle')} text={suggestion} />
-      ) : null}
-    </View>
+    </>
   );
 }
 
-function Building({
-  summary,
+function Suggestion({
+  suggestion,
+  weeklySetsTarget,
 }: {
-  summary: Extract<TrainingBalanceSummary, { status: 'building' }>;
+  suggestion: TrainingBalanceSuggestion;
+  weeklySetsTarget: number;
 }) {
   const { t } = useTranslation();
-  const { formatInteger } = useFormatAppNumber();
-  const trained = useTrainedSoFarText(summary.groups);
+  const text = useSuggestionText(suggestion, weeklySetsTarget);
 
-  return (
-    <View className="gap-3">
-      <View className="gap-1">
-        <Text className="text-base font-semibold text-text-primary">
-          {t('trainingBalance.building.title')}
-        </Text>
-        <Text className="text-xs leading-relaxed text-text-secondary">
-          {t('trainingBalance.building.body')}
-        </Text>
-      </View>
-      <View className="gap-2.5">
-        <TrainingBuildingRows sessions={summary.sessions} trainedWeeks={summary.trainedWeeks} />
-      </View>
-      {trained ? <Text className="text-xs text-text-secondary">{trained}</Text> : null}
-      {summary.activity ? (
-        <Text className="text-xs text-text-tertiary">
-          {t('trainingBalance.activityDetail', {
-            minutes: formatInteger(Math.round(summary.activity.weeklyMinutes)),
-          })}
-        </Text>
-      ) : null}
-    </View>
-  );
-}
-
-function Activity({ activity }: { activity: TrainingBalanceActivity }) {
-  const { t } = useTranslation();
-  const { formatInteger } = useFormatAppNumber();
-  const items = useActivityItems(activity);
-
-  return (
-    <View className="gap-3">
-      <StatStrip items={items} />
-      <Text className="text-xs leading-relaxed text-text-secondary">
-        {t('trainingBalance.activity.guideline', {
-          minutes: formatInteger(trainingRules.trainingBalance.activity.weeklyMinutes),
-        })}
-      </Text>
-    </View>
-  );
+  return <BalanceCallout title={t('trainingBalance.suggestionTitle')} text={text} />;
 }
 
 function Easing() {
@@ -131,21 +93,35 @@ function Easing() {
   );
 }
 
-export function TrainingSummaryFlat({
-  summary,
-  withParts = true,
-}: {
-  summary: ShownTrainingSummary;
-  withParts?: boolean;
-}) {
-  switch (summary.status) {
-    case 'scored':
-      return <Scored summary={summary} withParts={withParts} />;
+function FlatBlock({ block }: { block: TrainingSummaryBlock }) {
+  switch (block.kind) {
+    case 'score':
+      return <Score summary={block.summary} />;
+    case 'details':
+      return <Details summary={block.summary} withParts={block.withParts} />;
+    case 'suggestion':
+      return <Suggestion suggestion={block.suggestion} weeklySetsTarget={block.weeklySetsTarget} />;
     case 'building':
-      return <Building summary={summary} />;
+      return <TrainingBuildingBody summary={block.summary} />;
     case 'activity':
-      return <Activity activity={summary.activity} />;
+      return <TrainingActivityBody activity={block.activity} />;
     case 'easing':
       return <Easing />;
   }
+}
+
+export function TrainingSummaryFlat({
+  summary,
+  placement,
+}: {
+  summary: ShownTrainingSummary;
+  placement: TrainingSummaryPlacement;
+}) {
+  return (
+    <View className="gap-4">
+      {trainingSummaryBlocks(summary, placement).map((block) => (
+        <FlatBlock key={block.kind} block={block} />
+      ))}
+    </View>
+  );
 }

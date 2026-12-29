@@ -6,10 +6,9 @@ import type { ResolvedWorkout } from './resolveExercises';
 export type PlanCreateOptions = {
   cycleType?: 'weekly';
   weekDays?: number[];
-  markSuggestedWeights: boolean;
 };
 
-function marksSuggestedWeights(plan: WorkoutPlanDraft): boolean {
+export function marksSuggestedWeights(plan: WorkoutPlanDraft): boolean {
   return (
     plan.source !== 'musclog' ||
     plan.workouts.some((workout) =>
@@ -55,7 +54,6 @@ export function planToRawTemplate(
       exercises,
     },
     options: {
-      markSuggestedWeights: marksSuggestedWeights(plan),
       ...(workouts.length <= plan.weekDays.length
         ? { cycleType: 'weekly' as const, weekDays: plan.weekDays }
         : {}),

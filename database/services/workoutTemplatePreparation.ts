@@ -58,7 +58,6 @@ export type JsonTemplateOptions = {
   cycleType?: 'weekly';
   weekDays?: number[];
   skipSuggestedWeightsFor?: ReadonlySet<string>;
-  markSuggestedWeights?: boolean;
 };
 
 export type PreparedWorkoutPlan = {
@@ -230,9 +229,7 @@ export async function prepareWorkoutsFromJsonTemplate(
       exercisesInWorkout.push({
         id: exerciseId,
         label: dbExercise.name ?? '',
-        ...(options.markSuggestedWeights && plannedWeight === undefined
-          ? { suggestedWeightKg: suggestedWeight }
-          : {}),
+        ...(plannedWeight === undefined ? { suggestedWeightKg: suggestedWeight } : {}),
         groupId: exerciseData.supersetGroup
           ? `${rawTemplate.title}-day-${day}-${exerciseData.supersetGroup}`
           : undefined,

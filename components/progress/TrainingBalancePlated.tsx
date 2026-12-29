@@ -1,34 +1,29 @@
-import { StatStrip } from 'platework/src/components/StatStrip';
-import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { getBandToneColor } from '@/components/progress/balance/bandToneColor';
 import { PlatedBalanceAdviceRow } from '@/components/progress/balance/PlatedBalanceAdviceRow';
 import { PlatedBalanceScoreRow } from '@/components/progress/balance/PlatedBalanceScoreRow';
+import { TRAINING_BALANCE_BAND_KEYS } from '@/components/progress/trainingBalanceCopy';
 import {
-  TRAINING_BALANCE_BAND_KEYS,
-  wellCoveredGroups,
-} from '@/components/progress/trainingBalanceCopy';
-import type { ShownTrainingSummary } from '@/components/progress/TrainingBalanceFlat';
-import {
-  TrainingBuildingRows,
+  TrainingActivityBody,
+  TrainingBuildingBody,
   TrainingPartRows,
-  useActivityItems,
   useCoveredText,
   useSuggestionText,
-  useTrainedSoFarText,
 } from '@/components/progress/TrainingBalanceShared';
+import {
+  type ShownTrainingSummary,
+  type TrainingSummaryBlock,
+  trainingSummaryBlocks,
+  type TrainingSummaryPlacement,
+} from '@/components/progress/trainingSummaryBlocks';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
-import { trainingRules } from '@/utils/rules/training';
 import type {
-  TrainingBalanceActivity,
   TrainingBalanceScored,
-  TrainingBalanceSummary,
+  TrainingBalanceSuggestion,
 } from '@/utils/trainingBalance/types';
-
-type BuildingSummary = Extract<TrainingBalanceSummary, { status: 'building' }>;
 
 function ScoreRow({ summary }: { summary: TrainingBalanceScored }) {
   const { t } = useTranslation();
@@ -66,61 +61,17 @@ function DetailsRow({
   );
 }
 
-function SuggestionRow({ summary }: { summary: TrainingBalanceScored }) {
+function SuggestionRow({
+  suggestion,
+  weeklySetsTarget,
+}: {
+  suggestion: TrainingBalanceSuggestion;
+  weeklySetsTarget: number;
+}) {
   const { t } = useTranslation();
-  const suggestion = useSuggestionText(summary);
+  const text = useSuggestionText(suggestion, weeklySetsTarget);
 
-  return (
-    <PlatedBalanceAdviceRow title={t('trainingBalance.suggestionTitle')} text={suggestion ?? ''} />
-  );
-}
-
-function BuildingRow({ summary }: { summary: BuildingSummary }) {
-  const { t } = useTranslation();
-  const displayFont = useDisplayFont();
-  const { formatInteger } = useFormatAppNumber();
-  const trained = useTrainedSoFarText(summary.groups);
-
-  return (
-    <View className="gap-3 p-3">
-      <View className="gap-1">
-        <Text className="pr-1 text-base font-semibold text-text-primary" style={displayFont}>
-          {t('trainingBalance.building.title')}
-        </Text>
-        <Text className="text-xs leading-relaxed text-text-secondary">
-          {t('trainingBalance.building.body')}
-        </Text>
-      </View>
-      <View className="gap-2.5">
-        <TrainingBuildingRows sessions={summary.sessions} trainedWeeks={summary.trainedWeeks} />
-      </View>
-      {trained ? <Text className="text-xs text-text-secondary">{trained}</Text> : null}
-      {summary.activity ? (
-        <Text className="text-xs text-text-tertiary">
-          {t('trainingBalance.activityDetail', {
-            minutes: formatInteger(Math.round(summary.activity.weeklyMinutes)),
-          })}
-        </Text>
-      ) : null}
-    </View>
-  );
-}
-
-function ActivityRows({ activity }: { activity: TrainingBalanceActivity }) {
-  const { t } = useTranslation();
-  const { formatInteger } = useFormatAppNumber();
-  const items = useActivityItems(activity);
-
-  return (
-    <View className="gap-3 p-3">
-      <StatStrip items={items} />
-      <Text className="text-xs leading-relaxed text-text-secondary">
-        {t('trainingBalance.activity.guideline', {
-          minutes: formatInteger(trainingRules.trainingBalance.activity.weeklyMinutes),
-        })}
-      </Text>
-    </View>
-  );
+  return <PlatedBalanceAdviceRow title={t('trainingBalance.suggestionTitle')} text={text} />;
 }
 
 function EasingRow() {
@@ -134,21 +85,40 @@ function EasingRow() {
   );
 }
 
-export function platedTrainingRows(summary: ShownTrainingSummary, withParts = true) {
-  switch (summary.status) {
-    case 'scored':
-      return [
-        <ScoreRow key="score" summary={summary} />,
-        ...(withParts || wellCoveredGroups(summary.groups).length > 0
-          ? [<DetailsRow key="details" summary={summary} withParts={withParts} />]
-          : []),
-        ...(summary.suggestion ? [<SuggestionRow key="suggestion" summary={summary} />] : []),
-      ];
+function platedRow(block: TrainingSummaryBlock) {
+  switch (block.kind) {
+    case 'score':
+      return <ScoreRow key="score" summary={block.summary} />;
+    case 'details':
+      return <DetailsRow key="details" summary={block.summary} withParts={block.withParts} />;
+    case 'suggestion':
+      return (
+        <SuggestionRow
+          key="suggestion"
+          suggestion={block.suggestion}
+          weeklySetsTarget={block.weeklySetsTarget}
+        />
+      );
     case 'building':
-      return [<BuildingRow key="building" summary={summary} />];
+      return (
+        <View key="building" className="p-3">
+          <TrainingBuildingBody summary={block.summary} />
+        </View>
+      );
     case 'activity':
-      return [<ActivityRows key="activity" activity={summary.activity} />];
+      return (
+        <View key="activity" className="p-3">
+          <TrainingActivityBody activity={block.activity} />
+        </View>
+      );
     case 'easing':
-      return [<EasingRow key="easing" />];
+      return <EasingRow key="easing" />;
   }
+}
+
+export function platedTrainingRows(
+  summary: ShownTrainingSummary,
+  placement: TrainingSummaryPlacement
+) {
+  return trainingSummaryBlocks(summary, placement).map(platedRow);
 }

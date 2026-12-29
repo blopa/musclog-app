@@ -21,21 +21,6 @@ const FONT_LOADER: FontLoader = {
 const reportFontError: FontErrorHandler = (error) =>
   errorReporting().handleError(error, 'displayFont.load', { showSnackbar: false });
 
-const PLATED_OVERRIDES: ThemeConfig['overrides'] = {
-  get 'ChipScroller.ScrollView'() {
-    return chipRowScrollView();
-  },
-};
-
-const FLAT_APP_OVERRIDES = Object.defineProperties(
-  {
-    get 'ChipScroller.ScrollView'() {
-      return chipRowScrollView();
-    },
-  },
-  Object.getOwnPropertyDescriptors(FLAT_OVERRIDES)
-) as ThemeConfig['overrides'];
-
 export function useAppThemeConfig(skin: Skin): ThemeConfig {
   const { t, i18n } = useTranslation();
   const locale = i18n?.resolvedLanguage ?? i18n?.language ?? 'en-US';
@@ -43,7 +28,10 @@ export function useAppThemeConfig(skin: Skin): ThemeConfig {
 
   return useMemo(
     () => ({
-      overrides: flat ? FLAT_APP_OVERRIDES : PLATED_OVERRIDES,
+      overrides: flat ? FLAT_OVERRIDES : undefined,
+      get chipScrollView() {
+        return chipRowScrollView();
+      },
       labels: {
         get add() {
           return t('common.a11y.add');

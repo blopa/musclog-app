@@ -7,6 +7,7 @@ import {
   TRAINING_BALANCE_GROUPS,
   type TrainingBalanceCardioEntry,
   type TrainingBalanceInput,
+  type TrainingBalanceLiftsPart,
   type TrainingBalanceScored,
 } from '@/utils/trainingBalance/types';
 
@@ -39,6 +40,14 @@ function scored(
   }
 
   return result;
+}
+
+function pointsOf(result: TrainingBalanceScored, id: 'spread' | 'sets'): number {
+  return result.parts.find((part) => part.id === id)!.earnedPoints!;
+}
+
+function liftsOf(result: TrainingBalanceScored): TrainingBalanceLiftsPart {
+  return result.parts.find((part): part is TrainingBalanceLiftsPart => part.id === 'lifts')!;
 }
 
 const fullBody = programEntries('Full Body (3-Day)');
@@ -112,8 +121,8 @@ describe('scoreTrainingBalance with the bundled programs', () => {
     const { spread, sets: setRules } = trainingRules.trainingBalance;
 
     expect(result.groups.some((group) => group.spreadCredit < 1)).toBe(true);
-    expect(setRules.points - result.setsPoints).toBeGreaterThan(
-      spread.points - result.spreadPoints
+    expect(setRules.points - pointsOf(result, 'sets')).toBeGreaterThan(
+      spread.points - pointsOf(result, 'spread')
     );
     expect(result.suggestion?.kind).toBe('sets');
   });
@@ -137,10 +146,12 @@ describe('experience', () => {
     expect(results.map((result) => result.weeklySetsTarget)).toEqual(
       levels.map((level) => fullWeeklySets[level])
     );
-    expect(results[1].setsPoints).toBeLessThan(results[0].setsPoints);
-    expect(results[2].setsPoints).toBeLessThan(results[1].setsPoints);
-    expect(results[1].spreadPoints).toBe(results[0].spreadPoints);
-    expect(results[2].spreadPoints).toBe(results[0].spreadPoints);
+    const sets = results.map((result) => pointsOf(result, 'sets'));
+    const spread = results.map((result) => pointsOf(result, 'spread'));
+    expect(sets[1]).toBeLessThan(sets[0]);
+    expect(sets[2]).toBeLessThan(sets[1]);
+    expect(spread[1]).toBe(spread[0]);
+    expect(spread[2]).toBe(spread[0]);
   });
 
   it('asks more sets of a building week as it rises, without moving the spread', () => {
@@ -210,14 +221,14 @@ describe('lifts', () => {
   it('are left out, not zero, without an earlier block', () => {
     const result = scored({ sets: weeks(fullBody, fourWeeks) });
 
-    expect(result.lifts).toEqual({ known: false });
+    expect(liftsOf(result)).toMatchObject({ known: false, earnedPoints: null });
     expect(result.score).toBe(100);
   });
 
   it('keep full credit within five percent and lose it all at twenty percent', () => {
     const before = lighter(100, [4, 5, 6, 7]);
     const lifts = (kg: number) => {
-      const result = scored({ sets: [...lighter(kg, fourWeeks), ...before] }).lifts;
+      const result = liftsOf(scored({ sets: [...lighter(kg, fourWeeks), ...before] }));
       if (!result.known) {
         throw new Error('expected comparable lifts');
       }
@@ -228,8 +239,8 @@ describe('lifts', () => {
 
     expect(full.compared).toBeGreaterThan(1);
     expect(full.holding).toBe(full.compared);
-    expect(lifts(87.5).points).toBeCloseTo(trainingRules.trainingBalance.lifts.points / 2);
-    expect(lifts(80).points).toBeCloseTo(0);
+    expect(lifts(87.5).earnedPoints).toBeCloseTo(trainingRules.trainingBalance.lifts.points / 2);
+    expect(lifts(80).earnedPoints).toBeCloseTo(0);
   });
 
   describe('during a cut', () => {
@@ -240,11 +251,12 @@ describe('lifts', () => {
     const compare = (kg: number, cutWindows: TrainingBalanceInput['cutWindows'] = []) => {
       const sets = [...loaded(kg, fourWeeks), ...loaded(100, [4, 5, 6, 7])];
       const result = scored({ sets, cutWindows });
-      if (!result.lifts.known) {
+      const lifts = liftsOf(result);
+      if (!lifts.known) {
         throw new Error('expected comparable lifts');
       }
 
-      return { ...result.lifts, score: result.score };
+      return { ...lifts, score: result.score };
     };
 
     it('keeps full credit for a drop to ninety percent', () => {
@@ -252,14 +264,14 @@ describe('lifts', () => {
 
       expect(eased.easedForCut).toBe(true);
       expect(eased.holding).toBe(eased.compared);
-      expect(eased.points).toBeCloseTo(trainingRules.trainingBalance.lifts.points);
+      expect(eased.earnedPoints).toBeCloseTo(trainingRules.trainingBalance.lifts.points);
       expect(compare(90).holding).toBe(0);
     });
 
     it('still gives nothing for a drop to seventy-five percent', () => {
       const eased = compare(75, overScoredWeeks);
 
-      expect(eased.points).toBeCloseTo(0);
+      expect(eased.earnedPoints).toBeCloseTo(0);
       expect(eased.holding).toBe(0);
     });
 
@@ -268,7 +280,7 @@ describe('lifts', () => {
       const plain = compare(96);
 
       expect(plain.easedForCut).toBe(false);
-      expect(eased.points).toBe(plain.points);
+      expect(eased.earnedPoints).toBe(plain.earnedPoints);
       expect(eased.score).toBe(plain.score);
     });
 
@@ -300,17 +312,19 @@ describe('lifts', () => {
     const earlier = [4, 5].flatMap((back) => at(back, 10, 0));
     const current = fourWeeks.flatMap((back) => at(back, 5, 0));
 
-    const result = scored({ sets: [...current, ...earlier] }).lifts;
+    const result = liftsOf(scored({ sets: [...current, ...earlier] }));
     expect(result).toEqual({
+      id: 'lifts',
       known: true,
+      maxPoints: trainingRules.trainingBalance.lifts.points,
+      earnedPoints: 0,
       compared: 2,
       holding: 0,
-      points: 0,
       easedForCut: false,
     });
 
     const weighted = fourWeeks.flatMap((back) => at(back, 5, 10));
-    expect(scored({ sets: [...weighted, ...earlier] }).lifts).toEqual({ known: false });
+    expect(liftsOf(scored({ sets: [...weighted, ...earlier] }))).toMatchObject({ known: false });
   });
 });
 

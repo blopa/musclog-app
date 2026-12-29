@@ -591,7 +591,6 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
     unaudited: 'not scripted yet: Settings → Backups and data → Storage (native only)',
   },
   'components/modals/TimePickerModal.tsx': { fixture: 'Open Time Picker Modal' },
-  'components/modals/TimePickerModal.web.tsx': { fixture: 'Open Time Picker Modal' },
   'components/modals/TrackSavedForLaterFoodMealModal.tsx': {
     unaudited: 'not scripted yet: Saved for later → a saved group (none seeded)',
   },

@@ -1,10 +1,10 @@
 import { Button } from 'platework/src/components/Button';
 import { clampHeightInches, HeightPicker } from 'platework/src/components/HeightPicker';
-import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
+import { usePickerDraft } from '@/hooks/usePickerDraft';
 import { useTheme } from '@/hooks/useTheme';
 
 import { FullScreenModal } from './FullScreenModal';
@@ -29,17 +29,12 @@ export function HeightPickerModal({
   const theme = useTheme();
   const { t } = useTranslation();
 
-  const pickerKeyDeps = [visible ? totalInches : null];
-  const [height, setHeight] = useKeyedState<number>(
-    (previous) =>
-      previous === undefined || visible
-        ? clampHeightInches(totalInches || DEFAULT_HEIGHT_INCHES)
-        : previous.value,
-    pickerKeyDeps
-  );
-  const [pickerKey] = useKeyedState<number>(
-    (previous) => (previous === undefined ? 0 : previous.value + (visible ? 1 : 0)),
-    pickerKeyDeps
+  const {
+    draft: height,
+    setDraft: setHeight,
+    pickerKey,
+  } = usePickerDraft(visible, totalInches, (inches) =>
+    clampHeightInches(inches || DEFAULT_HEIGHT_INCHES)
   );
 
   const handleConfirm = useCallback(() => {

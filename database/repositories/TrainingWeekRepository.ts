@@ -2,6 +2,7 @@ import { Q } from '@nozbe/watermelondb';
 
 import { database } from '@/database/database-instance';
 import type WeeklyReview from '@/database/models/WeeklyReview';
+import type { TimeWindow } from '@/utils/timeWindow';
 import {
   isDecisionLive,
   parseTrainingDecisionSnapshot,
@@ -37,7 +38,7 @@ export class TrainingWeekRepository {
     return live[0] ?? null;
   }
 
-  static async lighterWeekWindows(): Promise<{ from: number; until: number }[]> {
+  static async lighterWeekWindows(): Promise<TimeWindow[]> {
     return (await this.overrides())
       .filter((week) => week.decision === 'lighter')
       .map((week) => week.snapshot.window);

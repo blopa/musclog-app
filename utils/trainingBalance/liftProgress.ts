@@ -1,6 +1,6 @@
 import { trainingRules } from '@/utils/rules/training';
 import { bestEstimated1RmKg } from '@/utils/strengthLevel';
-import type { TrainingBalanceLifts, TrainingBalanceSet } from '@/utils/trainingBalance/types';
+import type { TrainingBalanceLiftsPart, TrainingBalanceSet } from '@/utils/trainingBalance/types';
 
 function byExercise(sets: readonly TrainingBalanceSet[]): Map<string, TrainingBalanceSet[]> {
   const grouped = new Map<string, TrainingBalanceSet[]>();
@@ -53,8 +53,8 @@ export function compareLifts(
   current: readonly TrainingBalanceSet[],
   baseline: readonly TrainingBalanceSet[],
   easedForCut: boolean
-): TrainingBalanceLifts {
-  const { points, minComparable, cutAllowance } = trainingRules.trainingBalance.lifts;
+): TrainingBalanceLiftsPart {
+  const { points: maxPoints, minComparable, cutAllowance } = trainingRules.trainingBalance.lifts;
   const allowance = easedForCut ? cutAllowance : 0;
   const earlier = byExercise(baseline);
   const credits: number[] = [];
@@ -72,16 +72,18 @@ export function compareLifts(
   }
 
   if (credits.length < minComparable) {
-    return { known: false };
+    return { id: 'lifts', known: false, maxPoints, earnedPoints: null };
   }
 
   const total = credits.reduce((sum, credit) => sum + credit, 0);
 
   return {
+    id: 'lifts',
     known: true,
+    maxPoints,
+    earnedPoints: (total / credits.length) * maxPoints,
     compared: credits.length,
     holding: credits.filter((credit) => credit >= 1).length,
-    points: (total / credits.length) * points,
     easedForCut,
   };
 }

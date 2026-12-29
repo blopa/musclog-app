@@ -1,11 +1,15 @@
-import type { StatStripItem } from 'platework/src/components/StatStrip';
+import { StatStrip, type StatStripItem } from 'platework/src/components/StatStrip';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
 import { useTranslation } from 'react-i18next';
+import { Text, View } from 'react-native';
 
 import { BalanceRow } from '@/components/progress/balance/BalanceRow';
 import {
   TRAINING_BALANCE_GROUP_KEYS,
+  TRAINING_BALANCE_PART_KEYS,
   wellCoveredGroups,
 } from '@/components/progress/trainingBalanceCopy';
+import type { BuildingTrainingSummary } from '@/components/progress/trainingSummaryBlocks';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
 import { formatDistance } from '@/utils/cardioFormat';
@@ -14,12 +18,14 @@ import type {
   TrainingBalanceActivity,
   TrainingBalanceGroup,
   TrainingBalanceGroupResult,
+  TrainingBalancePart,
   TrainingBalanceScored,
+  TrainingBalanceSuggestion,
 } from '@/utils/trainingBalance/types';
 
 const percentOf = (value: number, max: number) => (max > 0 ? (value / max) * 100 : 0);
 
-export function useTrainingGroupList() {
+function useTrainingGroupList() {
   const { t } = useTranslation();
 
   return (groups: readonly TrainingBalanceGroup[]) =>
@@ -40,14 +46,12 @@ export function useCoveredText(groups: readonly TrainingBalanceGroupResult[]): s
     : t('trainingBalance.covered', { muscles: listGroups(covered) });
 }
 
-export function useSuggestionText(summary: TrainingBalanceScored): string | null {
+export function useSuggestionText(
+  suggestion: TrainingBalanceSuggestion,
+  weeklySetsTarget: number
+): string {
   const { t } = useTranslation();
   const { formatInteger } = useFormatAppNumber();
-  const { suggestion } = summary;
-
-  if (!suggestion) {
-    return null;
-  }
 
   if (suggestion.kind === 'lifts') {
     return t('trainingBalance.suggestions.lifts');
@@ -55,7 +59,7 @@ export function useSuggestionText(summary: TrainingBalanceScored): string | null
 
   const options = {
     muscle: t(TRAINING_BALANCE_GROUP_KEYS[suggestion.group]),
-    target: formatInteger(summary.weeklySetsTarget),
+    target: formatInteger(weeklySetsTarget),
   };
 
   switch (suggestion.kind) {
@@ -68,6 +72,35 @@ export function useSuggestionText(summary: TrainingBalanceScored): string | null
   }
 }
 
+function usePartDetail(weeklySetsTarget: number) {
+  const { t } = useTranslation();
+  const { formatInteger } = useFormatAppNumber();
+
+  return (part: TrainingBalancePart) => {
+    switch (part.id) {
+      case 'spread':
+        return t('trainingBalance.spreadDetail');
+      case 'sets':
+        return t('trainingBalance.setsDetail', { target: formatInteger(weeklySetsTarget) });
+
+      case 'lifts': {
+        if (!part.known) {
+          return t('trainingBalance.liftsUnknown');
+        }
+
+        const options = {
+          holding: formatInteger(part.holding),
+          compared: formatInteger(part.compared),
+        };
+
+        return part.easedForCut
+          ? t('trainingBalance.liftsDetailCut', options)
+          : t('trainingBalance.liftsDetail', options);
+      }
+    }
+  };
+}
+
 export function TrainingPartRows({
   summary,
   compact = true,
@@ -77,70 +110,37 @@ export function TrainingPartRows({
 }) {
   const { t } = useTranslation();
   const { formatInteger } = useFormatAppNumber();
-  const rules = trainingRules.trainingBalance;
-  const { lifts, activity } = summary;
-  const pointsText = (earned: number, max: number) =>
-    t('trainingBalance.pointsPair', {
-      earned: formatInteger(Math.round(earned)),
-      max: formatInteger(max),
-    });
-  const liftsText = () => {
-    if (!lifts.known) {
-      return t('trainingBalance.liftsUnknown');
-    }
-
-    const options = {
-      holding: formatInteger(lifts.holding),
-      compared: formatInteger(lifts.compared),
-    };
-
-    return lifts.easedForCut
-      ? t('trainingBalance.liftsDetailCut', options)
-      : t('trainingBalance.liftsDetail', options);
-  };
+  const partDetail = usePartDetail(summary.weeklySetsTarget);
+  const { activity, bonusPoints } = summary;
 
   return (
     <>
-      <BalanceRow
-        compact={compact}
-        label={t('trainingBalance.parts.spread')}
-        pointsText={pointsText(summary.spreadPoints, rules.spread.points)}
-        fillPercent={percentOf(summary.spreadPoints, rules.spread.points)}
-        coverageLine={compact ? null : t('trainingBalance.spreadDetail')}
-      />
-      <BalanceRow
-        compact={compact}
-        label={t('trainingBalance.parts.sets')}
-        pointsText={pointsText(summary.setsPoints, rules.sets.points)}
-        fillPercent={percentOf(summary.setsPoints, rules.sets.points)}
-        coverageLine={
-          compact
-            ? null
-            : t('trainingBalance.setsDetail', {
-                target: formatInteger(summary.weeklySetsTarget),
-              })
-        }
-      />
-      <BalanceRow
-        compact={compact}
-        label={t('trainingBalance.parts.lifts')}
-        known={lifts.known}
-        pointsText={
-          lifts.known
-            ? pointsText(lifts.points, rules.lifts.points)
-            : t('trainingBalance.notKnownYet')
-        }
-        fillPercent={lifts.known ? percentOf(lifts.points, rules.lifts.points) : 0}
-        coverageLine={compact ? null : liftsText()}
-      />
+      {summary.parts.map((part) => (
+        <BalanceRow
+          key={part.id}
+          compact={compact}
+          label={t(TRAINING_BALANCE_PART_KEYS[part.id])}
+          known={part.known}
+          pointsText={
+            part.known
+              ? t('trainingBalance.pointsPair', {
+                  earned: formatInteger(Math.round(part.earnedPoints)),
+                  max: formatInteger(part.maxPoints),
+                })
+              : t('trainingBalance.notKnownYet')
+          }
+          fillPercent={part.known ? percentOf(part.earnedPoints, part.maxPoints) : 0}
+          coverageLine={compact ? null : partDetail(part)}
+        />
+      ))}
       {activity ? (
         <BalanceRow
           compact={compact}
           label={t('trainingBalance.parts.activity')}
           pointsText={t('trainingBalance.bonusPoints', {
-            points: formatInteger(Math.round(summary.bonusPoints)),
+            points: formatInteger(Math.round(bonusPoints)),
           })}
-          fillPercent={percentOf(summary.bonusPoints, rules.activity.bonusPoints)}
+          fillPercent={percentOf(bonusPoints, trainingRules.trainingBalance.activity.bonusPoints)}
           coverageLine={
             compact
               ? null
@@ -154,17 +154,14 @@ export function TrainingPartRows({
   );
 }
 
-export function TrainingBuildingRows({
-  sessions,
-  trainedWeeks,
-}: {
-  sessions: number;
-  trainedWeeks: number;
-}) {
+export function TrainingBuildingBody({ summary }: { summary: BuildingTrainingSummary }) {
   const { t } = useTranslation();
+  const displayFont = useDisplayFont();
   const { formatInteger } = useFormatAppNumber();
+  const listGroups = useTrainingGroupList();
   const { minSessions, minTrainedWeeks } = trainingRules.trainingBalance;
-  const row = (label: string, value: number, needed: number) => (
+  const trained = summary.groups.filter((entry) => entry.totalSets > 0).map((entry) => entry.group);
+  const progressRow = (label: string, value: number, needed: number) => (
     <BalanceRow
       label={label}
       pointsText={t('trainingBalance.pointsPair', {
@@ -176,29 +173,40 @@ export function TrainingBuildingRows({
   );
 
   return (
-    <>
-      {row(t('trainingBalance.building.sessions'), sessions, minSessions)}
-      {row(t('trainingBalance.building.weeks'), trainedWeeks, minTrainedWeeks)}
-    </>
+    <View className="gap-3">
+      <View className="gap-1">
+        <Text className="pr-1 text-base font-semibold text-text-primary" style={displayFont}>
+          {t('trainingBalance.building.title')}
+        </Text>
+        <Text className="text-xs leading-relaxed text-text-secondary">
+          {t('trainingBalance.building.body')}
+        </Text>
+      </View>
+      <View className="gap-2.5">
+        {progressRow(t('trainingBalance.building.sessions'), summary.sessions, minSessions)}
+        {progressRow(t('trainingBalance.building.weeks'), summary.trainedWeeks, minTrainedWeeks)}
+      </View>
+      {trained.length > 0 ? (
+        <Text className="text-xs text-text-secondary">
+          {t('trainingBalance.building.trained', { muscles: listGroups(trained) })}
+        </Text>
+      ) : null}
+      {summary.activity ? (
+        <Text className="text-xs text-text-tertiary">
+          {t('trainingBalance.activityDetail', {
+            minutes: formatInteger(Math.round(summary.activity.weeklyMinutes)),
+          })}
+        </Text>
+      ) : null}
+    </View>
   );
 }
 
-export function useTrainedSoFarText(groups: readonly TrainingBalanceGroupResult[]): string | null {
-  const { t } = useTranslation();
-  const listGroups = useTrainingGroupList();
-  const trained = groups.filter((entry) => entry.totalSets > 0).map((entry) => entry.group);
-
-  return trained.length
-    ? t('trainingBalance.building.trained', { muscles: listGroups(trained) })
-    : null;
-}
-
-export function useActivityItems(activity: TrainingBalanceActivity): StatStripItem[] {
+export function TrainingActivityBody({ activity }: { activity: TrainingBalanceActivity }) {
   const { t } = useTranslation();
   const { formatInteger, locale } = useFormatAppNumber();
   const { units } = useSettings();
-
-  return [
+  const items: StatStripItem[] = [
     {
       key: 'activity-minutes',
       value: formatInteger(Math.round(activity.weeklyMinutes)),
@@ -219,4 +227,15 @@ export function useActivityItems(activity: TrainingBalanceActivity): StatStripIt
         ]
       : []),
   ];
+
+  return (
+    <View className="gap-3">
+      <StatStrip items={items} />
+      <Text className="text-xs leading-relaxed text-text-secondary">
+        {t('trainingBalance.activity.guideline', {
+          minutes: formatInteger(trainingRules.trainingBalance.activity.weeklyMinutes),
+        })}
+      </Text>
+    </View>
+  );
 }

@@ -120,11 +120,10 @@ import {
   SHOW_DAILY_SUPPLEMENT_PROMPT_SETTING_TYPE,
   SHOW_DAILY_WATER_PROMPT_SETTING_TYPE,
   SHOW_DIET_BALANCE_SETTING_TYPE,
-  SHOW_TRAINING_BALANCE_SETTING_TYPE,
-  TRAINING_BALANCE_EXCLUDED_GROUPS_SETTING_TYPE,
   SHOW_FOOD_WEIGHT_UNITS_SETTING_TYPE,
   SHOW_HOME_STEPS_SETTING_TYPE,
   SHOW_LOGGY_SETTING_TYPE,
+  SHOW_TRAINING_BALANCE_SETTING_TYPE,
   SHOW_WEIGHT_PREDICTION_SETTING_TYPE,
   SPEECH_ENGINE_SETTING_TYPE,
   SPEECH_LOCAL_MODEL_SETTING_TYPE,
@@ -133,6 +132,7 @@ import {
   THEME_BACKGROUND_SETTING_TYPE,
   THEME_PLATED_SETTING_TYPE,
   TRACKING_FOCUS_SETTING_TYPE,
+  TRAINING_BALANCE_EXCLUDED_GROUPS_SETTING_TYPE,
   type Units,
   USE_BF_FOR_CALCULATIONS_SETTING_TYPE,
   USE_HOSTED_AI_SETTING_TYPE,
@@ -170,13 +170,13 @@ import {
 import type { FreshStartState } from '@/utils/freshStart/types';
 import { type OnDeviceEngineChoice, parseOnDeviceEngineChoice } from '@/utils/onDeviceEngine';
 import { clampRestSeconds } from '@/utils/restTimer';
-import { parseExcludedGroups, serializeExcludedGroups } from '@/utils/trainingBalance/muscleGroups';
-import type { TrainingBalanceGroup } from '@/utils/trainingBalance/types';
 import {
   parseDismissedSetupNudges,
   serializeDismissedSetupNudges,
   type SetupNudgeTrigger,
 } from '@/utils/setupNudge';
+import { parseExcludedGroups, serializeExcludedGroups } from '@/utils/trainingBalance/muscleGroups';
+import type { TrainingBalanceGroup } from '@/utils/trainingBalance/types';
 
 export type SettingDefinition<T> = {
   type: string;

@@ -2174,7 +2174,7 @@ describe('WorkoutTemplateService', () => {
             { exerciseId: 'pull-up', day: 1, sets: 1, reps: 6, weightKg: 20 },
           ],
         },
-        { skipSuggestedWeightsFor: new Set(['created']), markSuggestedWeights: true }
+        { skipSuggestedWeightsFor: new Set(['created']) }
       );
 
       const weights = prepared.templates[0].template.exercises.map(({ sets }) =>

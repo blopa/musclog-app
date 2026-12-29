@@ -1,6 +1,5 @@
 import { Chip } from 'platework/src/components/Chip';
 import { GenericCard } from 'platework/src/components/GenericCard';
-import { StatStrip } from 'platework/src/components/StatStrip';
 import { PlatedBandCard } from 'platework/src/skin/PlatedBandCard';
 import { PlatedList } from 'platework/src/skin/PlatedList';
 import { isPlated, listCardTones } from 'platework/src/theme/skin';
@@ -14,7 +13,10 @@ import { BalanceSection } from '@/components/progress/balance/BalanceSection';
 import { TRAINING_BALANCE_GROUP_KEYS } from '@/components/progress/trainingBalanceCopy';
 import { TrainingSummaryFlat } from '@/components/progress/TrainingBalanceFlat';
 import { platedTrainingRows } from '@/components/progress/TrainingBalancePlated';
-import { TrainingPartRows, useActivityItems } from '@/components/progress/TrainingBalanceShared';
+import {
+  TrainingActivityBody,
+  TrainingPartRows,
+} from '@/components/progress/TrainingBalanceShared';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
@@ -24,7 +26,6 @@ import { trainingRules } from '@/utils/rules/training';
 import { MAX_EXCLUDED_GROUPS, toggleExcludedGroup } from '@/utils/trainingBalance/muscleGroups';
 import {
   TRAINING_BALANCE_GROUPS,
-  type TrainingBalanceActivity,
   type TrainingBalanceGroup,
   type TrainingBalanceGroupResult,
   type TrainingBalanceSummary,
@@ -47,13 +48,13 @@ function SummarySection({ summary }: { summary: DetailedSummary }) {
     return (
       <GenericCard variant="flat">
         <View className="p-4">
-          <TrainingSummaryFlat summary={summary} withParts={false} />
+          <TrainingSummaryFlat summary={summary} placement="screen" />
         </View>
       </GenericCard>
     );
   }
 
-  const rows = platedTrainingRows(summary, false);
+  const rows = platedTrainingRows(summary, 'screen');
 
   return summary.status === 'scored' ? (
     <PlatedList plateTone={listCardTones(0).plateTone}>{rows}</PlatedList>
@@ -77,30 +78,6 @@ function GroupRow({ entry }: { entry: TrainingBalanceGroupResult }) {
         value: formatRoundedDecimal(sets, 1),
       })}
       fillPercent={entry.setsCredit * 100}
-    />
-  );
-}
-
-function ActivitySection({ activity }: { activity: TrainingBalanceActivity }) {
-  const { t } = useTranslation();
-  const { formatInteger } = useFormatAppNumber();
-  const items = useActivityItems(activity);
-
-  return (
-    <BalanceSection
-      title={t('trainingBalance.parts.activity')}
-      toneIndex={3}
-      flatClassName="gap-3 p-4"
-      rows={[
-        <View key="activity" className="gap-3">
-          <StatStrip items={items} />
-          <Text className="text-xs leading-relaxed text-text-secondary">
-            {t('trainingBalance.activity.guideline', {
-              minutes: formatInteger(trainingRules.trainingBalance.activity.weeklyMinutes),
-            })}
-          </Text>
-        </View>,
-      ]}
     />
   );
 }
@@ -177,7 +154,14 @@ export function TrainingBalanceDetailModal({
           ))}
         />
 
-        {summary.activity ? <ActivitySection activity={summary.activity} /> : null}
+        {summary.activity ? (
+          <BalanceSection
+            title={t('trainingBalance.parts.activity')}
+            toneIndex={3}
+            flatClassName="gap-3 p-4"
+            rows={[<TrainingActivityBody key="activity" activity={summary.activity} />]}
+          />
+        ) : null}
 
         <BalanceSection
           title={t('trainingBalance.detail.musclesHeading')}

@@ -19,6 +19,8 @@ import {
   type TrainingBalanceActivity,
   type TrainingBalanceGroup,
   type TrainingBalanceGroupResult,
+  type TrainingBalanceLiftsPart,
+  type TrainingBalancePart,
   type TrainingBalanceScored,
   type TrainingBalanceSummary,
 } from '@/utils/trainingBalance/types';
@@ -197,6 +199,24 @@ function makeGroups(
   });
 }
 
+const knownLifts = {
+  id: 'lifts',
+  maxPoints: 30,
+  known: true,
+  earnedPoints: 12,
+  compared: 4,
+  holding: 3,
+  easedForCut: false,
+} satisfies TrainingBalanceLiftsPart;
+
+function makeParts(lifts: TrainingBalanceLiftsPart = knownLifts): TrainingBalancePart[] {
+  return [
+    { id: 'spread', known: true, maxPoints: 40, earnedPoints: 30 },
+    { id: 'sets', known: true, maxPoints: 30, earnedPoints: 25 },
+    lifts,
+  ];
+}
+
 function makeActivity(overrides: Partial<TrainingBalanceActivity> = {}): TrainingBalanceActivity {
   return {
     sessions: 3,
@@ -213,10 +233,8 @@ function makeScored(overrides: Partial<TrainingBalanceScored> = {}): TrainingBal
     status: 'scored',
     score: 72,
     band: 'solid',
-    spreadPoints: 30,
-    setsPoints: 25,
+    parts: makeParts(),
     weeklySetsTarget: 6,
-    lifts: { known: true, compared: 4, holding: 3, points: 12, easedForCut: false },
     bonusPoints: 5,
     sessions: 9,
     trainedWeeks: 6,
@@ -319,7 +337,11 @@ describe('TrainingBalanceCard', () => {
     });
 
     it('shows the lifts as not known yet when lifts are unknown', () => {
-      setSummary(makeScored({ lifts: { known: false } }));
+      setSummary(
+        makeScored({
+          parts: makeParts({ id: 'lifts', maxPoints: 30, known: false, earnedPoints: null }),
+        })
+      );
 
       render(<TrainingBalanceCard />);
 
@@ -583,16 +605,24 @@ describe('TrainingBalanceCard', () => {
       [true, 'trainingBalance.liftsDetailCut', 'trainingBalance.liftsDetail'],
       [false, 'trainingBalance.liftsDetail', 'trainingBalance.liftsDetailCut'],
     ])('describes the lifts with easedForCut %s', (easedForCut, shown, absent) => {
-      const modal = openDetails(
-        makeScored({
-          lifts: { known: true, compared: 4, holding: 3, points: 12, easedForCut },
-        })
-      );
+      const modal = openDetails(makeScored({ parts: makeParts({ ...knownLifts, easedForCut }) }));
 
       expect(
         modal.getByText(`${shown}:${JSON.stringify({ holding: '3', compared: '4' })}`)
       ).toBeTruthy();
       expect(modal.queryByText((text) => text.startsWith(`${absent}:`))).toBeNull();
+    });
+
+    it.each([
+      ['flat', THEMES['kinetic-depth']],
+      ['plated', platedTheme],
+    ])('lists each part once in the %s details', (_skin, theme) => {
+      mockUseTheme.mockReturnValue(theme);
+      const modal = openDetails(makeScored());
+
+      for (const part of ['spread', 'sets', 'lifts']) {
+        expect(modal.getByText(`trainingBalance.parts.${part}`)).toBeTruthy();
+      }
     });
 
     it("explains the person's own set mark and the marks for every experience level", () => {
