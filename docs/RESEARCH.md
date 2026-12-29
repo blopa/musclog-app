@@ -1606,7 +1606,7 @@ Specification for the Progress screen's Training Balance card (`components/progr
 
 ### Evidence and its limits
 
-- Counting a secondary set as half matches Pelland et al., _Sports Medicine_ 2025 (doi 10.1007/s40279-025-02344-w); only the abstract was read.
-- The 4-set mark, the part weights, the lift thresholds and the band cut-offs are product choices, not results of a study, and the app does not credit them to one.
-- The 150 minutes, with running counted double, is the usual adult activity guideline. The WHO page could not be opened while this was written: read it in a real browser before linking it as a source.
+- Counting a secondary set as half matches Pelland et al., _Sports Medicine_ 2026, online 2025 (doi 10.1007/s40279-025-02344-w); only the abstract was read.
+- The 4-set mark, the part weights, the lift thresholds and the band cut-offs are product choices, not results of a study, and the app does not credit them to one. Iversen et al., _Sports Medicine_ 2021 (doi 10.1007/s40279-021-01490-1), a narrative review, recommends at least 4 weekly sets per muscle group; only the abstract was read.
+- The 150 minutes, with a running minute counted as two, is the CDC's adult guideline (pages "Adult Activity: An Overview" and "What Counts as Physical Activity for Adults" on cdc.gov, read 2026-12-29). The WHO physical activity fact sheet does not list the adult figures.
 - Watch workouts and cardio machines logged inside a normal workout are not counted.

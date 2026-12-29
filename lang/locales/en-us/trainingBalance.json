@@ -76,7 +76,7 @@
       "musclesHint_other": "Turn off any you leave out on purpose. At least {{count}} stay on.",
       "howItWorksTitle": "How it's worked out",
       "howItWorks": "Up to {{spreadPoints}} points come from how evenly your sets are spread across muscle groups, {{setsPoints}} from each group getting about {{setTarget}} sets a week, and {{liftsPoints}} from the lifts you repeat holding up. Until lifts can be compared, the other two parts are scaled to 100. Runs and walks can add up to {{bonusPoints}} points on top.",
-      "howItWorksWeeks": "Only weeks you trained count, so a week off does not lower the score. Lighter weeks and comeback weeks are left out.",
+      "howItWorksWeeks": "Only weeks you trained count, so a week off does not lower your lifting score. Lighter weeks and comeback weeks are left out.",
       "howItWorksOwnMarks": "These marks are Musclog's own choices, not a medical or scientific standard. It is worked out on your device with no AI.",
       "hideHint": "You can hide Training Balance anytime in Settings → Tracking preferences."
     }

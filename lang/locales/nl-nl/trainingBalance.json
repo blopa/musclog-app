@@ -76,7 +76,7 @@
       "musclesHint_other": "Zet uit wat je bewust weglaat. Minstens {{count}} blijven aan.",
       "howItWorksTitle": "Zo wordt het berekend",
       "howItWorks": "Tot {{spreadPoints}} punten komen uit hoe gelijkmatig je sets over de spiergroepen verdeeld zijn, {{setsPoints}} uit elke groep die ongeveer {{setTarget}} sets per week krijgt, en {{liftsPoints}} uit de herhaalde oefeningen die hun kracht behouden. Tot oefeningen vergeleken kunnen worden, worden de andere twee delen naar 100 geschaald. Hardlopen en wandelen kunnen bovenop tot {{bonusPoints}} punten geven.",
-      "howItWorksWeeks": "Alleen weken waarin je getraind hebt tellen mee, dus een week zonder training verlaagt de score niet. Lichtere weken en comebackweken tellen niet mee.",
+      "howItWorksWeeks": "Alleen weken waarin je getraind hebt tellen mee, dus een week zonder training verlaagt je score voor krachttraining niet. Lichtere weken en comebackweken tellen niet mee.",
       "howItWorksOwnMarks": "Deze grenzen zijn keuzes van Musclog, geen medische of wetenschappelijke norm. Het wordt op je apparaat berekend, zonder AI.",
       "hideHint": "Je kunt de trainingsbalans altijd verbergen via Instellingen → Trackingvoorkeuren."
     }

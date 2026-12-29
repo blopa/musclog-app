@@ -76,7 +76,7 @@
       "musclesHint_other": "Désactive ceux que tu laisses volontairement de côté. Au moins {{count}} restent activés.",
       "howItWorksTitle": "Mode de calcul",
       "howItWorks": "Jusqu'à {{spreadPoints}} points viennent de la répartition de tes séries entre les groupes musculaires, {{setsPoints}} de chaque groupe qui reçoit environ {{setTarget}} séries par semaine, et {{liftsPoints}} des exercices répétés qui tiennent leur niveau. Tant que les exercices ne peuvent pas être comparés, les deux autres parties sont ramenées sur 100. Courses et marche peuvent ajouter jusqu'à {{bonusPoints}} points en plus.",
-      "howItWorksWeeks": "Seules les semaines où tu t'es entraîné comptent, donc une semaine sans séance ne baisse pas le score. Les semaines allégées et les semaines de reprise sont exclues.",
+      "howItWorksWeeks": "Seules les semaines où tu t'es entraîné comptent, donc une semaine sans séance ne baisse pas ton score de musculation. Les semaines allégées et les semaines de reprise sont exclues.",
       "howItWorksOwnMarks": "Ces repères sont des choix de Musclog, pas un standard médical ou scientifique. Le calcul se fait sur ton appareil, sans IA.",
       "hideHint": "Tu peux masquer l'équilibre d'entraînement à tout moment dans Réglages → Préférences de suivi."
     }

@@ -76,7 +76,7 @@
       "musclesHint_other": "Desative os que deixar de fora de propósito. Pelo menos {{count}} continuam ativos.",
       "howItWorksTitle": "Como é calculado",
       "howItWorks": "Até {{spreadPoints}} pontos vêm de quão uniformes são suas séries entre os grupos musculares, {{setsPoints}} de cada grupo receber cerca de {{setTarget}} séries por semana, e {{liftsPoints}} dos exercícios repetidos que mantêm a força. Até os exercícios poderem ser comparados, as outras duas partes são escaladas para 100. Corridas e caminhadas podem somar até {{bonusPoints}} pontos extras.",
-      "howItWorksWeeks": "Só contam as semanas em que você treinou, então uma semana parada não reduz a pontuação. Semanas mais leves e semanas de retomada ficam de fora.",
+      "howItWorksWeeks": "Só contam as semanas em que você treinou, então uma semana parada não reduz sua pontuação de musculação. Semanas mais leves e semanas de retomada ficam de fora.",
       "howItWorksOwnMarks": "Essas marcas são escolhas do Musclog, não um padrão médico ou científico. O cálculo é feito no seu aparelho, sem IA.",
       "hideHint": "Você pode ocultar o equilíbrio de treinos a qualquer momento em Configurações → Preferências de registro."
     }

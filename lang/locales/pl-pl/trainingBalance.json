@@ -76,7 +76,7 @@
       "musclesHint_other": "Wyłącz te, które celowo pomijasz. Co najmniej {{count}} pozostaje włączonych.",
       "howItWorksTitle": "Jak to jest liczone",
       "howItWorks": "Do {{spreadPoints}} punktów daje równomierność rozkładu serii między grupy mięśni, {{setsPoints}} to, że każda grupa dostaje około {{setTarget}} serii w tygodniu, a {{liftsPoints}} powtarzane ćwiczenia, które utrzymują siłę. Dopóki ćwiczenia nie mogą być porównane, pozostałe dwie części są przeskalowane do 100. Biegi i spacery mogą dodać ponad to do {{bonusPoints}} punktów.",
-      "howItWorksWeeks": "Liczą się tylko tygodnie, w których trenowałeś, więc tydzień przerwy nie obniża wyniku. Lżejsze tygodnie i tygodnie powrotu są pomijane.",
+      "howItWorksWeeks": "Liczą się tylko tygodnie, w których trenowałeś, więc tydzień przerwy nie obniża wyniku za trening siłowy. Lżejsze tygodnie i tygodnie powrotu są pomijane.",
       "howItWorksOwnMarks": "Te progi to wybory Musclog, a nie norma medyczna ani naukowa. Obliczenia odbywają się na urządzeniu, bez AI.",
       "hideHint": "Równowagę treningową możesz ukryć w dowolnym momencie w: Ustawienia → Preferencje śledzenia."
     }

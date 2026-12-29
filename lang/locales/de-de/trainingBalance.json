@@ -76,7 +76,7 @@
       "musclesHint_other": "Schalte aus, was du absichtlich weglässt. Mindestens {{count}} bleiben aktiv.",
       "howItWorksTitle": "So wird es berechnet",
       "howItWorks": "Bis zu {{spreadPoints}} Punkte kommen aus der Verteilung deiner Sätze auf die Muskelgruppen, {{setsPoints}} daraus, dass jede Gruppe etwa {{setTarget}} Sätze pro Woche bekommt, und {{liftsPoints}} aus den Übungen, deren Kraft gehalten wird. Bis Übungen verglichen werden können, werden die anderen beiden Teile auf 100 skaliert. Laufen und Gehen können obendrauf bis zu {{bonusPoints}} Punkte bringen.",
-      "howItWorksWeeks": "Nur Wochen mit Training zählen, daher senkt eine Pause die Bewertung nicht. Leichtere Wochen und Comeback-Wochen bleiben außen vor.",
+      "howItWorksWeeks": "Nur Wochen mit Training zählen, daher senkt eine Pause deine Bewertung fürs Krafttraining nicht. Leichtere Wochen und Comeback-Wochen bleiben außen vor.",
       "howItWorksOwnMarks": "Diese Maßstäbe sind Musclogs eigene Festlegungen, kein medizinischer oder wissenschaftlicher Standard. Die Berechnung läuft auf deinem Gerät ohne KI.",
       "hideHint": "Du kannst die Trainingsbalance jederzeit unter Einstellungen → Tracking-Einstellungen ausblenden."
     }
