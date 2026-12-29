@@ -4,7 +4,7 @@ import path from 'path';
 const root = path.resolve(__dirname, '../..');
 const read = (file: string) => fs.readFileSync(path.join(root, file), 'utf8');
 
-// llama.rn 0.13.0 published `rnllamaBuildFromSource=true`, which compiles llama.cpp nine times.
+// llama.rn publishes `rnllamaBuildFromSource=true`, which compiles llama.cpp nine times.
 describe('llama.rn Android patch', () => {
   it('links the prebuilt libraries instead of compiling llama.cpp', () => {
     expect(read('node_modules/llama.rn/android/gradle.properties')).not.toContain(

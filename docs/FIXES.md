@@ -798,7 +798,7 @@ have no `RCTCxxBridge.h`.
 
 ### Fix
 
-The class extension in `patches/llama.rn+0.13.0.patch` now adopts `RCTTurboModule` as well, and the
+The class extension in `patches/llama.rn+0.13.1.patch` now adopts `RCTTurboModule` as well, and the
 file stops compiling (`#error`) when `RCT_NEW_ARCH_ENABLED` is missing without `RCTCxxBridge`. After
 it, `global.llamaInitContext` is a function as soon as `llama.rn` is imported and `installJsi()`
 resolves. Pinned by `utils/__tests__/llamaRnIosJsiPatch.test.ts`. Not checked: a model load and a
@@ -821,7 +821,7 @@ was applied, its iOS hunks were not, and patch-package then refuses the package)
 
 `RNLlama.mm`'s `install:` cast `bridge.batchedBridge` to `RCTCxxBridge` to read the JS runtime, and
 React Native 0.88 (Expo SDK 58) ships no `<React/RCTCxxBridge.h>`, so the iOS build stopped there
-(the same missing header WatermelonDB hit). `patches/llama.rn+0.13.0.patch` (iOS file only; Android
+(the same missing header WatermelonDB hit). `patches/llama.rn+0.13.1.patch` (iOS file only; Android
 and `cpp/` untouched) makes the module adopt `RCTTurboModuleWithJSIBindings`: the TurboModule
 manager calls `installJSIBindingsWithRuntime:callInvoker:` on the JS thread when JS first requires
 `RNLlama`, which installs the bindings, and `install()` resolves whether that happened. The old
@@ -1019,13 +1019,13 @@ library and tries the next variant. Pinned by `plugins/__tests__/withLlamaRn.tes
 
 `RNLlama.loadNative` called `System.loadLibrary("rnllama")` after whichever variant it had loaded. No
 ABI we ship uses that generic build: each JNI wrapper links its own core, and 32-bit phones return
-early. It cost about 4 MB of download and 10 MB installed. `patches/llama.rn+0.13.0.patch` removes the
+early. It cost about 4 MB of download and 10 MB installed. `patches/llama.rn+0.13.1.patch` removes the
 call and the plugin excludes `librnllama.so` and `librnllama_jni.so`.
 
 ## Android builds took about 50 minutes (2026-12-12)
 
 `llama.rn` 0.13.0 published its `android/gradle.properties` with `rnllamaBuildFromSource=true`, meant
-to last until new prebuilts shipped. They had shipped with the release, so every build compiled
+to last until new prebuilts shipped (0.13.1 still does). They had shipped with the release, so every build compiled
 llama.cpp once per CPU variant and ABI for nothing: one arm64 variant alone took 5 minutes at 2 compile
 jobs, while linking all seven against the prebuilts took 79 seconds. The patch removes the line.
 Because a missing prebuilt is otherwise skipped silently (the app would build without on-device AI),
