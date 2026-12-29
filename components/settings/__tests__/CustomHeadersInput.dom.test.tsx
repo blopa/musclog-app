@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 
+import '@/lang/lang';
+
 import { CustomHeadersInput } from '@/components/settings/CustomHeadersInput';
 import type { CustomHeaderDraft } from '@/utils/customHeaders';
 

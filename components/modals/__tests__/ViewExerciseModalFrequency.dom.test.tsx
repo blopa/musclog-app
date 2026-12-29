@@ -44,7 +44,7 @@ jest.mock('react-native-keyboard-controller', () => ({
 }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
 jest.mock('@/hooks/useSettings', () => ({ useSettings: () => ({ units: 'metric' }) }));
-jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
+jest.mock('platework/src/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
 jest.mock('@/hooks/useExerciseImageSource', () => ({ useExerciseImageSource: () => undefined }));
 jest.mock('@/hooks/useNativeShareText', () => ({
   useNativeShareText: () => ({ shareText: jest.fn() }),
@@ -79,10 +79,10 @@ jest.mock('@/database/services/WorkoutAnalytics', () => ({
 jest.mock('@/components/modals/FullScreenModal', () => ({
   FullScreenModal: (props: { children?: ReactNode }) => mockChildren(props),
 }));
-jest.mock('@/components/cards/GenericCard', () => ({
+jest.mock('platework/src/components/GenericCard', () => ({
   GenericCard: (props: { children?: ReactNode }) => mockChildren(props),
 }));
-jest.mock('@/components/theme/ListGroup', () => ({
+jest.mock('platework/src/components/ListGroup', () => ({
   ListGroup: (props: { children?: ReactNode }) => mockChildren(props),
 }));
 jest.mock('@/components/BottomPopUpMenu', () => ({ BottomPopUpMenu: () => mockNothing() }));
@@ -92,8 +92,8 @@ jest.mock('@/components/strength/StrengthLevelSummary', () => ({
   StrengthHowItWorks: () => mockNothing(),
   StrengthLevelSummary: () => mockNothing(),
 }));
-jest.mock('@/components/theme/Button', () => ({ Button: () => mockNothing() }));
-jest.mock('@/components/theme/HeaderMenuButton', () => ({
+jest.mock('platework/src/components/Button', () => ({ Button: () => mockNothing() }));
+jest.mock('platework/src/components/HeaderMenuButton', () => ({
   HeaderMenuButton: () => mockNothing(),
 }));
 jest.mock('@/components/workout/ExerciseAliasesSection', () => ({

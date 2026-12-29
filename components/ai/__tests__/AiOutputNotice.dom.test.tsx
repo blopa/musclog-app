@@ -14,7 +14,7 @@ jest.mock('@/components/theme/Modal', () => ({
   Modal: ({ visible, children }: { visible: boolean; children: React.ReactNode }) =>
     visible ? <div>{children}</div> : null,
 }));
-jest.mock('@/components/theme/TextButton', () => ({
+jest.mock('platework/src/components/TextButton', () => ({
   TextButton: ({ label, onPress }: { label: string; onPress: () => void }) => (
     <button onClick={onPress}>{label}</button>
   ),

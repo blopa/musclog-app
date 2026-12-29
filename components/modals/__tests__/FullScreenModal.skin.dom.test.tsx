@@ -22,7 +22,9 @@ jest.mock('react-i18next', () => ({
   ...jest.requireActual('react-i18next'),
   useTranslation: () => ({ t: () => 'Back' }),
 }));
-jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({ fontStyle: 'italic' }) }));
+jest.mock('platework/src/hooks/useDisplayFont', () => ({
+  useDisplayFont: () => ({ fontStyle: 'italic' }),
+}));
 jest.mock('@/hooks/useScrollFade', () => ({
   useScrollFade: () => ({ scrollProps: {}, FadeIndicator: null }),
 }));
@@ -33,7 +35,7 @@ jest.mock('@/components/BottomButtonWrapper', () => ({
   BottomButtonWrapper: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));
 jest.mock('@/components/ConfettiOverlay', () => () => null);
-jest.mock('@/components/skin/MemphisBackground', () => ({
+jest.mock('platework/src/skin/MemphisBackground', () => ({
   MemphisBackground: ({ surface }: { surface: string }) => (
     <div data-testid="memphis-background" data-surface={surface} />
   ),

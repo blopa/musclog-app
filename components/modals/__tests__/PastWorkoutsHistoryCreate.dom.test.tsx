@@ -53,12 +53,12 @@ jest.mock('@/components/modals/CreateWorkoutModal', () => ({
   default: ({ visible, initialTitle }: { visible: boolean; initialTitle?: string }) =>
     visible ? <div>{`create-workout:${initialTitle ?? ''}`}</div> : null,
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({ label, onPress }: { label: string; onPress: () => void }) => (
     <button onClick={onPress}>{label}</button>
   ),
 }));
-jest.mock('@/components/theme/TextInput', () => ({ TextInput: () => null }));
+jest.mock('platework/src/components/TextInput', () => ({ TextInput: () => null }));
 
 function historyFor(searchQuery: string) {
   return {

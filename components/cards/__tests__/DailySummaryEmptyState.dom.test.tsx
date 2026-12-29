@@ -19,7 +19,7 @@ jest.mock('react-i18next', () => ({
   initReactI18next: { type: '3rdParty', init: () => {} },
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: (props: MockButtonProps) => mockRenderButton(props),
 }));
 

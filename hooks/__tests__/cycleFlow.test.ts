@@ -15,7 +15,7 @@ const mockSnackbar = jest.fn();
 const mockStartPeriod = jest.fn();
 jest.mock('expo-router', () => ({ useRouter: () => ({ navigate: mockNavigate }) }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
-jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
+jest.mock('platework/src/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
 jest.mock('@/hooks/useSettings', () => ({
   useSettings: () => ({ cycleQuickLogRaw: '', units: 'metric' }),
 }));
@@ -49,7 +49,7 @@ jest.mock('@/components/modals/DatePickerInput', () => ({
   DatePickerInput: ({ label }: any) => require('react').createElement('div', {}, label),
 }));
 jest.mock('@/components/modals/DatePickerModal', () => ({ DatePickerModal: () => null }));
-jest.mock('@/components/theme/NumericInput', () => ({
+jest.mock('platework/src/components/NumericInput', () => ({
   NumericInput: ({ label }: any) => require('react').createElement('div', {}, label),
 }));
 jest.mock('@/components/ScreenLayout', () => ({ ScreenLayout: ({ children }: any) => children }));
@@ -67,7 +67,7 @@ jest.mock('react-native-safe-area-context', () => ({
 jest.mock('react-native-keyboard-controller', () => ({
   KeyboardAwareScrollView: ({ children }: any) => children,
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({ label, onPress, disabled, loading }: any) =>
     require('react').createElement(
       'button',
@@ -75,7 +75,7 @@ jest.mock('@/components/theme/Button', () => ({
       label
     ),
 }));
-jest.mock('@/components/theme/TextButton', () => ({
+jest.mock('platework/src/components/TextButton', () => ({
   TextButton: ({ label, onPress }: any) =>
     require('react').createElement('button', { onClick: onPress }, label),
 }));

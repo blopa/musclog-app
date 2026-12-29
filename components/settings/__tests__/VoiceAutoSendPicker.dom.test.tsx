@@ -14,7 +14,7 @@ jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: { set: jest.fn() },
 }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
-jest.mock('@/components/theme/ListRow', () => ({
+jest.mock('platework/src/components/ListRow', () => ({
   ListRow: ({
     title,
     subtitle,

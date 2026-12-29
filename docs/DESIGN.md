@@ -5,6 +5,27 @@ restrained supporting color, and dense data displays. `theme.registry.js` is the
 `theme.tokens.js` and `theme.ts` derive the two runtime representations from it. This document
 describes how to use them.
 
+## The `platework` package
+
+The palettes, tokens, skins and shared controls live in [`platework`](https://github.com/blopa/platework),
+a separate library that other apps can use. Musclog installs it from git, pinned to a release tag in `package.json`.
+
+- **The library draws the plated look only.** Files in `components/theme/`, `components/skin/` and a few hooks and
+  utils re-export it, so screens keep importing from the app paths. Screen-level pieces (`ScreenHeader`, `Modal`,
+  `IconPicker`, `EmptyStateCard`) stay here.
+- **The flat look is Musclog's own.** `components/theme/flat/` holds one drawing per component, or per part of one
+  (`'TextInput.Box'`), registered by name in `flat/index.ts`. While the skin is flat, `themeConfig.ts` passes them to
+  the library as `overrides`, so they are drawn wherever the library draws that component.
+- **What the library cannot know goes in through `themeConfig.ts`:** translated labels, haptics, number formats and
+  the font loader.
+- **To change a plated control or a palette,** edit `platework`, push and tag it, then run
+  `npm install "platework@github:blopa/platework#<tag>"` here. To try it before pushing, with both
+  repositories side by side: `npm install --no-save --install-links ../platework`.
+- The guard tests in `components/__tests__/` read the installed library's source too.
+- The root `theme.*.js` files require the library by relative path (`./node_modules/platework/…`). Expo's widget
+  layout bundler follows relative imports only and empties every package import, so a package name there breaks the
+  native widget builds (`npm run check-widget-bundles`).
+
 ## Theme status
 
 Nine named palettes ship. New installs and first website visits start on Scope with the plated skin and
@@ -15,7 +36,7 @@ described in [Skins](DESIGN_SKINS.md)). Three are light: Kinetic Light (emerald)
 Retro Light (`kinetic-retro-light`, deep green with a lilac accent surface and the Memphis skin).
 
 **A theme's identity lives in its brand and status colours, not in its surfaces.** Every theme starts
-from the neutral base of its mode (`data/themes/base-dark.json` or `base-light.json`, which each theme file extends): grey
+from the neutral base of its mode (`themes/base-dark.json` or `base-light.json` in `platework`, which each theme file extends): grey
 surfaces and hairline with no cast of any hue, neutral ink, and near-black or near-white contrast
 between them. A theme adds one accent, its shades, its status hues and `surfaceAccent`, the one
 surface that stays tinted. Tinting every surface spreads the brand across the whole screen at low

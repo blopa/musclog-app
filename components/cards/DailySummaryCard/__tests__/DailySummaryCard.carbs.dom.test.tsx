@@ -14,7 +14,9 @@ jest.mock('@/lang/lang', () => ({
 }));
 jest.mock('@/hooks/useSettings', () => ({ useSettings: () => ({ intuitiveEatingMode: false }) }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
-jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({ fontStyle: 'italic' }) }));
+jest.mock('platework/src/hooks/useDisplayFont', () => ({
+  useDisplayFont: () => ({ fontStyle: 'italic' }),
+}));
 jest.mock('@/hooks/useEnergyUnit', () => ({
   useEnergyUnit: () => ({ formatEnergy: String, unitLabel: 'kcal' }),
 }));
@@ -22,7 +24,7 @@ jest.mock('@/hooks/useFormatAppNumber', () => ({
   useFormatAppNumber: () => ({ formatInteger: String, formatDecimal: String }),
 }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-jest.mock('@/components/theme/MenuButton', () => ({ MenuButton: () => null }));
+jest.mock('platework/src/components/MenuButton', () => ({ MenuButton: () => null }));
 jest.mock('react-native-svg', () => {
   const host =
     (tag: string) =>

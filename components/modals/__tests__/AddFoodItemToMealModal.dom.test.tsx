@@ -37,17 +37,17 @@ jest.mock('@/database/services/MealService', () => ({ MealService: {} }));
 jest.mock('@/database/services/mealResolution', () => ({ resolveMeals: jest.fn() }));
 jest.mock('@/services/pickedFoodIngredient', () => ({ savePickedFood: jest.fn() }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({ label, onPress }: { label: string; onPress: () => void }) => (
     <button onClick={onPress}>{label}</button>
   ),
 }));
-jest.mock('@/components/theme/TextInput', () => ({
+jest.mock('platework/src/components/TextInput', () => ({
   TextInput: ({ value, onChangeText }: { value: string; onChangeText: (v: string) => void }) => (
     <input aria-label="search" value={value} onChange={(e) => onChangeText(e.target.value)} />
   ),
 }));
-jest.mock('@/components/theme/SegmentedControl', () => ({ SegmentedControl: () => null }));
+jest.mock('platework/src/components/SegmentedControl', () => ({ SegmentedControl: () => null }));
 jest.mock('@/components/nutrition/mealPicker/FoodResultCard', () => ({
   FoodResultCard: ({
     food,

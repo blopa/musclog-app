@@ -7,13 +7,13 @@ import { StatCard } from '@/components/cards/StatCard';
 const mockTheme = { current: require('@/theme').THEMES['kinetic-scope'] };
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => mockTheme.current }));
-jest.mock('@/hooks/useDisplayFont', () => ({
+jest.mock('platework/src/hooks/useDisplayFont', () => ({
   useDisplayFont: () => ({ fontFamily: 'Rubik_800ExtraBold_Italic', fontStyle: 'normal' }),
 }));
 
 const mockCardWidth = { current: null as number | null };
 
-jest.mock('@/hooks/useMeasuredWidth', () => ({
+jest.mock('platework/src/hooks/useMeasuredWidth', () => ({
   useMeasuredWidth: () => ({ width: mockCardWidth.current, fontScale: 1, onLayout: jest.fn() }),
 }));
 

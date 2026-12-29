@@ -38,25 +38,25 @@ let mockIntuitive = false;
 jest.mock('@/hooks/useTheme', () => ({
   useTheme: () => require('@/theme').resolveTheme('kinetic-scope', { isPlated: mockPlated }),
 }));
-jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => undefined }));
-jest.mock('@/hooks/useIsCramped', () => ({ useIsCramped: jest.fn(() => false) }));
-jest.mock('@/components/theme/IconBadge', () => ({ IconBadge: () => null }));
-jest.mock('@/components/skin/SkinReadout', () => ({
+jest.mock('platework/src/hooks/useDisplayFont', () => ({ useDisplayFont: () => undefined }));
+jest.mock('platework/src/hooks/useIsCramped', () => ({ useIsCramped: jest.fn(() => false) }));
+jest.mock('platework/src/components/IconBadge', () => ({ IconBadge: () => null }));
+jest.mock('platework/src/skin/SkinReadout', () => ({
   SkinReadout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
-jest.mock('@/components/skin/SkinSurface', () => ({
+jest.mock('platework/src/skin/SkinSurface', () => ({
   SkinSurface: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="review-plated">{children}</div>
   ),
   PlateSlot: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   plateReserveStyle: () => undefined,
 }));
-jest.mock('@/components/skin/PlatedList', () => ({
+jest.mock('platework/src/skin/PlatedList', () => ({
   PlatedList: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="review-plated">{children}</div>
   ),
 }));
-jest.mock('@/components/skin/PlatedBandCard', () => ({
+jest.mock('platework/src/skin/PlatedBandCard', () => ({
   PlatedBandCard: ({
     title,
     subtitle,
@@ -76,7 +76,7 @@ jest.mock('@/components/skin/PlatedBandCard', () => ({
     </div>
   ),
 }));
-jest.mock('@/components/cards/GenericCard', () => ({
+jest.mock('platework/src/components/GenericCard', () => ({
   GenericCard: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="review-flat">{children}</div>
   ),
@@ -101,7 +101,7 @@ jest.mock('@/hooks/useFoodMass', () => ({
     unitLabel: 'g',
   }),
 }));
-jest.mock('@/components/theme/ChevronIndicator', () => ({ ChevronIndicator: () => null }));
+jest.mock('platework/src/components/ChevronIndicator', () => ({ ChevronIndicator: () => null }));
 jest.mock('@/components/cards/InfoCard', () => ({
   InfoCard: ({ label }: { label: string }) => <div>{label}</div>,
 }));
@@ -212,7 +212,7 @@ jest.mock('@/components/nutrition/FoodNutritionFields', () => ({
     />
   ),
 }));
-jest.mock('@/components/theme/TextInput', () => ({
+jest.mock('platework/src/components/TextInput', () => ({
   TextInput: ({
     label,
     value,
@@ -254,15 +254,15 @@ jest.mock('@/services/saveExternalMealPlan', () => ({
 jest.mock('@/services/mealPrep', () => ({ prepareMealPrepImport: jest.fn() }));
 jest.mock('@/components/ai/AiOutputNotice', () => ({ AiOutputNotice: () => null }));
 jest.mock('@/components/LoggyPose', () => ({ LoggyPose: () => null }));
-jest.mock('@/components/theme/ProgressBar', () => ({
+jest.mock('platework/src/components/ProgressBar', () => ({
   ProgressBar: ({ percent }: { percent: number }) => (
     <div data-testid="check-progress" data-percent={percent} />
   ),
 }));
-jest.mock('@/components/skin/SkinBox', () => ({
+jest.mock('platework/src/skin/SkinBox', () => ({
   SkinBox: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
-jest.mock('@/components/theme/SectionLabel', () => ({
+jest.mock('platework/src/components/SectionLabel', () => ({
   SectionLabel: ({ children }: { children: string }) => <h2>{children}</h2>,
 }));
 jest.mock('@/components/modals/ConfirmationModal', () => ({
@@ -290,7 +290,7 @@ jest.mock('@/components/modals/ConfirmationModal', () => ({
       </div>
     ) : null,
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({
     label,
     disabled,
@@ -305,7 +305,7 @@ jest.mock('@/components/theme/Button', () => ({
     </button>
   ),
 }));
-jest.mock('@/components/theme/TextButton', () => ({
+jest.mock('platework/src/components/TextButton', () => ({
   TextButton: ({
     label,
     accessibilityLabel,

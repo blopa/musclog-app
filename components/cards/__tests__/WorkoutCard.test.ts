@@ -1,12 +1,12 @@
 import { formatLastCompletedTimestamp } from '@/components/cards/WorkoutCard';
 
-jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
+jest.mock('platework/src/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
-jest.mock('@/components/skin/Sticker', () => ({ Sticker: () => null }));
+jest.mock('platework/src/skin/Sticker', () => ({ Sticker: () => null }));
 jest.mock('@/components/StartWorkoutButton', () => ({ StartWorkoutButton: () => null }));
-jest.mock('@/components/theme/Button', () => ({ Button: () => null }));
-jest.mock('@/components/theme/MenuButton', () => ({ MenuButton: () => null }));
-jest.mock('@/components/cards/GenericCard', () => ({ GenericCard: () => null }));
+jest.mock('platework/src/components/Button', () => ({ Button: () => null }));
+jest.mock('platework/src/components/MenuButton', () => ({ MenuButton: () => null }));
+jest.mock('platework/src/components/GenericCard', () => ({ GenericCard: () => null }));
 
 const t = (key: string, options?: Record<string, unknown>) =>
   options && 'count' in options ? `${key}:${options.count}` : key;

@@ -7,12 +7,12 @@ jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) =>
 jest.mock('@/hooks/useTheme', () => ({
   useTheme: () => ({ skin: {}, iconSize: {}, colors: { accent: {}, text: {}, status: {} } }),
 }));
-jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => undefined }));
-jest.mock('@/hooks/useIsCramped', () => ({ useIsCramped: () => true }));
+jest.mock('platework/src/hooks/useDisplayFont', () => ({ useDisplayFont: () => undefined }));
+jest.mock('platework/src/hooks/useIsCramped', () => ({ useIsCramped: () => true }));
 jest.mock('@/utils/skin', () => ({ isPlated: () => false }));
-jest.mock('@/components/skin/PlatedOptionRow', () => ({}));
-jest.mock('@/components/skin/Sticker', () => ({}));
-jest.mock('@/components/theme/ChevronIndicator', () => ({ ChevronIndicator: () => null }));
+jest.mock('platework/src/skin/PlatedOptionRow', () => ({}));
+jest.mock('platework/src/skin/Sticker', () => ({}));
+jest.mock('platework/src/components/ChevronIndicator', () => ({ ChevronIndicator: () => null }));
 jest.mock('@/components/BottomPopUpMenu', () => ({
   BottomPopUpMenu: ({
     title,

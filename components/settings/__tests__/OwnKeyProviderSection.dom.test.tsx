@@ -50,11 +50,11 @@ jest.mock('lucide-react-native', () => ({
   ChevronDown: () => null,
 }));
 
-jest.mock('@/components/skin/SkinBox', () => ({
+jest.mock('platework/src/skin/SkinBox', () => ({
   SkinBox: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 
-jest.mock('@/components/theme/ToggleInput', () => ({
+jest.mock('platework/src/components/ToggleInput', () => ({
   ToggleInput: ({
     items,
   }: {
@@ -76,7 +76,7 @@ jest.mock('@/components/theme/ToggleInput', () => ({
   ),
 }));
 
-jest.mock('@/components/theme/SecretInput', () => ({
+jest.mock('platework/src/components/SecretInput', () => ({
   SecretInput: ({
     label,
     value,
@@ -95,7 +95,7 @@ jest.mock('@/components/theme/SecretInput', () => ({
   ),
 }));
 
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({
     label,
     onPress,
@@ -111,11 +111,11 @@ jest.mock('@/components/theme/Button', () => ({
   ),
 }));
 
-jest.mock('@/components/theme/IconBadge', () => ({
+jest.mock('platework/src/components/IconBadge', () => ({
   IconBadge: () => null,
 }));
 
-jest.mock('@/components/theme/ChevronIndicator', () => ({
+jest.mock('platework/src/components/ChevronIndicator', () => ({
   ChevronIndicator: () => null,
 }));
 

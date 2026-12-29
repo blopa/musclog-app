@@ -49,7 +49,7 @@ jest.mock('@/components/chat/ChatPlanStatus', () => ({
     <button onClick={onReview}>{`Review ${kind}`}</button>
   ),
 }));
-jest.mock('@/components/skin/SkinBox', () => ({
+jest.mock('platework/src/skin/SkinBox', () => ({
   SkinBox: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   SkinPressable: ({ children, onPress }: { children: ReactNode; onPress?: () => void }) => (
     <button onClick={onPress}>{children}</button>

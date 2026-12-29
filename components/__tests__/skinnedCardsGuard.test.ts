@@ -45,13 +45,7 @@ const DRAWS_ITS_OWN: Record<string, [number, string]> = {
   'components/onboarding/MacroResults.tsx': [1, BRANCHES],
   'components/nutrition/CalorieTargetCard.tsx': [1, BRANCHES],
   'components/progress/WeeklyMuscleSetsCard.tsx': [1, BRANCHES],
-  'components/theme/Chip.tsx': [1, BRANCHES],
   'components/theme/IconPicker.tsx': [2, BRANCHES],
-  'components/theme/ListGroup.tsx': [1, BRANCHES],
-  'components/theme/NumericInput.tsx': [1, BRANCHES],
-  'components/theme/PickerButton.tsx': [1, BRANCHES],
-  'components/theme/StepperInlineInput.tsx': [1, BRANCHES],
-  'components/theme/ToggleInput.tsx': [1, BRANCHES],
   'components/workout/session/InlineSetRow.tsx': [
     2,
     'the dense set table, where plates would not fit',
@@ -64,7 +58,15 @@ function sourceFiles(dir: string, out: string[] = []): string[] {
     const rel = relative(root, full).replace(/\\/g, '/');
     if (
       ['__tests__', 'node_modules'].includes(name) ||
-      ['app/app/test', 'app/(website)', 'components/website', 'components/skin'].includes(rel)
+      [
+        'app/app/test',
+        'app/(website)',
+        'components/website',
+        'components/skin',
+        // Drawn on flat themes only: plated ones never reach these files.
+        'components/theme/flat',
+        'node_modules/platework/src/skin',
+      ].includes(rel)
     ) {
       continue;
     }
@@ -118,7 +120,7 @@ function unskinnedCards(file: string, source: string): number[] {
 }
 
 describe('cards follow the theme skin', () => {
-  const found = ['app', 'components']
+  const found = ['app', 'components', 'node_modules/platework/src']
     .flatMap((dir) => sourceFiles(join(root, dir)))
     .map((file) => ({
       file: relative(root, file).replace(/\\/g, '/'),

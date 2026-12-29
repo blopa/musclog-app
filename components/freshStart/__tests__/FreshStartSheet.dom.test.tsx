@@ -63,12 +63,12 @@ jest.mock('@/components/modals/DiscardChangesModal', () => ({
     visible ? <button type="button" data-testid="discard-confirm" onClick={onConfirm} /> : null,
 }));
 jest.mock('@/components/modals/TimePickerModal', () => ({ TimePickerModal: () => null }));
-jest.mock('@/components/theme/PickerButton', () => ({
+jest.mock('platework/src/components/PickerButton', () => ({
   PickerButton: ({ label, testID }: { label: string; testID?: string }) => (
     <div data-testid={testID}>{label}</div>
   ),
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({
     label,
     onPress,
@@ -85,7 +85,7 @@ jest.mock('@/components/theme/Button', () => ({
     </button>
   ),
 }));
-jest.mock('@/components/theme/Switch', () => ({
+jest.mock('platework/src/components/Switch', () => ({
   Switch: ({
     value,
     onValueChange,
@@ -103,7 +103,7 @@ jest.mock('@/components/theme/Switch', () => ({
     />
   ),
 }));
-jest.mock('@/components/theme/StepperInput', () => ({
+jest.mock('platework/src/components/StepperInput', () => ({
   StepperInput: ({
     label,
     value,
@@ -121,7 +121,7 @@ jest.mock('@/components/theme/StepperInput', () => ({
     />
   ),
 }));
-jest.mock('@/components/theme/WeekdayPicker', () => ({
+jest.mock('platework/src/components/WeekdayPicker', () => ({
   WeekdayPicker: ({
     selectedDays,
     onToggleDay,

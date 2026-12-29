@@ -10,7 +10,7 @@ jest.mock('@/lang/lang', () => ({
   default: { t: (key: string) => key, language: 'en-US', resolvedLanguage: 'en-US' },
 }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
-jest.mock('@/hooks/useDisplayFont', () => ({
+jest.mock('platework/src/hooks/useDisplayFont', () => ({
   useDisplayFont: () => ({ fontFamily: 'Rubik_800ExtraBold_Italic', fontStyle: 'normal' }),
 }));
 jest.mock('react-i18next', () => ({

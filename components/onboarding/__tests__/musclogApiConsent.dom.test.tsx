@@ -27,7 +27,7 @@ jest.mock('react-native-safe-area-context', () => ({
 }));
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
-jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
+jest.mock('platework/src/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
 jest.mock('@/hooks/useScrollFade', () => ({
   useScrollFade: () => ({
     scrollProps: {},
@@ -75,7 +75,7 @@ jest.mock('@/components/theme/Modal', () => ({
   Modal: ({ visible, children }: { visible: boolean; children: React.ReactNode }) =>
     visible ? <div>{children}</div> : null,
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({
     label,
     onPress,
@@ -92,7 +92,7 @@ jest.mock('@/components/theme/Button', () => ({
     </button>
   ),
 }));
-jest.mock('@/components/theme/TextButton', () => ({
+jest.mock('platework/src/components/TextButton', () => ({
   TextButton: ({
     label,
     onPress,

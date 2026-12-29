@@ -26,7 +26,7 @@ jest.mock('expo-haptics', () => ({
   ImpactFeedbackStyle: { Light: 'light' },
 }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-jest.mock('@/hooks/useIsCramped', () => ({ useIsCramped: () => false }));
+jest.mock('platework/src/hooks/useIsCramped', () => ({ useIsCramped: () => false }));
 jest.mock('@/hooks/useSettings', () => ({ useSettings: () => mockSettings }));
 jest.mock('@/hooks/useUser', () => ({
   useUser: () => ({ user: mockHandedness ? { handedness: mockHandedness } : null }),

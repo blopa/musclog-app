@@ -18,7 +18,7 @@ jest.mock('@/components/nutrition/MealMacroIcon', () => ({
   MealMacroIcon: () => require('react').createElement('span'),
 }));
 
-jest.mock('@/components/decorativeSvgProps', () => ({
+jest.mock('platework/src/utils/decorativeSvgProps', () => ({
   DECORATIVE_SVG_PROPS: { 'aria-hidden': true },
 }));
 

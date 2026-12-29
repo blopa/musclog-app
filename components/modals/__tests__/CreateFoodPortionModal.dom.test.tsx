@@ -40,12 +40,12 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
     </div>
   ),
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({ label, onPress }: { label: string; onPress: () => void }) => (
     <button onClick={onPress}>{label}</button>
   ),
 }));
-jest.mock('@/components/theme/TextInput', () => ({
+jest.mock('platework/src/components/TextInput', () => ({
   TextInput: ({
     label,
     value,
@@ -62,7 +62,7 @@ jest.mock('@/components/theme/TextInput', () => ({
     />
   ),
 }));
-jest.mock('@/components/theme/StepperInput', () => ({
+jest.mock('platework/src/components/StepperInput', () => ({
   StepperInput: ({
     label,
     value,

@@ -48,7 +48,7 @@ jest.mock('@/database/services/BleDeviceService', () => ({
 }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn(async () => undefined) }));
 jest.mock('@/utils/sentry', () => ({ reportMessage: jest.fn() }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({
     label,
     disabled,
@@ -73,14 +73,14 @@ jest.mock('@/components/theme/Button', () => ({
     </button>
   ),
 }));
-jest.mock('@/components/theme/TextButton', () => ({
+jest.mock('platework/src/components/TextButton', () => ({
   TextButton: ({ label, onPress }: { label: string; onPress: () => void }) => (
     <button type="button" onClick={onPress}>
       {label}
     </button>
   ),
 }));
-jest.mock('@/components/theme/TextInput', () => ({
+jest.mock('platework/src/components/TextInput', () => ({
   TextInput: ({
     label,
     value,

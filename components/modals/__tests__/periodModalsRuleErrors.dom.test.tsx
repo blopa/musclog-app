@@ -34,12 +34,12 @@ jest.mock('@/context/SnackbarContext', () => ({
   useSnackbar: () => ({ showSnackbar: jest.fn() }),
 }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
-jest.mock('@/components/skin/SkinBox', () => ({
+jest.mock('platework/src/skin/SkinBox', () => ({
   SkinBox: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
 jest.mock('@/components/cycle/PeriodEndChoice', () => ({ PeriodEndChoice: () => null }));
-jest.mock('@/components/theme/TextButton', () => ({ TextButton: () => null }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/TextButton', () => ({ TextButton: () => null }));
+jest.mock('platework/src/components/Button', () => ({
   Button: ({ label, onPress }: { label: string; onPress: () => void }) => (
     <button type="button" onClick={onPress}>
       {label}

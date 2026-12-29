@@ -16,12 +16,12 @@ jest.mock('@/hooks/useFormatAppNumber', () => ({
   useFormatAppNumber: () => ({ formatInteger: String }),
 }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-jest.mock('@/components/theme/Button', () => ({ Button: () => null }));
-jest.mock('@/hooks/useIsCramped', () => ({ useIsCramped: jest.fn(() => false) }));
-jest.mock('@/hooks/useMeasuredWidth', () => ({
+jest.mock('platework/src/components/Button', () => ({ Button: () => null }));
+jest.mock('platework/src/hooks/useIsCramped', () => ({ useIsCramped: jest.fn(() => false) }));
+jest.mock('platework/src/hooks/useMeasuredWidth', () => ({
   useMeasuredWidth: () => ({ width: 130, fontScale: 1, onLayout: () => undefined }),
 }));
-jest.mock('@/components/cards/GenericCard', () => ({
+jest.mock('platework/src/components/GenericCard', () => ({
   GenericCard: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
 

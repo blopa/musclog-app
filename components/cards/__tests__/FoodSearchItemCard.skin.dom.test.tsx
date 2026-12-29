@@ -31,7 +31,7 @@ jest.mock('@/components/nutrition/MealMacroIcon', () => ({
     require('react').createElement('span', { 'data-macro-icon': macros.carbs }),
 }));
 
-jest.mock('@/components/decorativeSvgProps', () => ({
+jest.mock('platework/src/utils/decorativeSvgProps', () => ({
   DECORATIVE_SVG_PROPS: { 'aria-hidden': true },
 }));
 

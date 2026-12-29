@@ -87,13 +87,13 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
     ) : null,
 }));
 
-jest.mock('@/components/cards/GenericCard', () => ({
+jest.mock('platework/src/components/GenericCard', () => ({
   GenericCard: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="generic-card">{children}</div>
   ),
 }));
 
-jest.mock('@/components/skin/PlatedBandCard', () => ({
+jest.mock('platework/src/skin/PlatedBandCard', () => ({
   PlatedBandCard: ({
     title,
     subtitle,
@@ -112,7 +112,7 @@ jest.mock('@/components/skin/PlatedBandCard', () => ({
   ),
 }));
 
-jest.mock('@/components/skin/SkinBox', () => ({
+jest.mock('platework/src/skin/SkinBox', () => ({
   SkinPressable: ({
     children,
     onPress,

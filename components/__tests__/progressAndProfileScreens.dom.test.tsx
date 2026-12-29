@@ -38,7 +38,7 @@ jest.mock('lucide-react-native', () => {
 jest.mock('@/hooks/useTheme', () => ({
   useTheme: () => require('@/theme').THEMES['kinetic-depth'],
 }));
-jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
+jest.mock('platework/src/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
 jest.mock('@/hooks/useWeightOutlook', () => ({
   useWeightOutlook: () => ({ jump: null, forecast: null }),
 }));
@@ -108,14 +108,14 @@ jest.mock('@/components/ScreenLayout', () => ({
 jest.mock('@/components/theme/ScreenHeader', () => ({
   ScreenHeader: ({ title }: any) => <div>{title}</div>,
 }));
-jest.mock('@/components/theme/HeaderMenuButton', () => ({ HeaderMenuButton: () => null }));
-jest.mock('@/components/theme/IconButton', () => ({ IconButton: () => null }));
-jest.mock('@/components/theme/AnimatedContent', () => ({
+jest.mock('platework/src/components/HeaderMenuButton', () => ({ HeaderMenuButton: () => null }));
+jest.mock('platework/src/components/IconButton', () => ({ IconButton: () => null }));
+jest.mock('platework/src/components/AnimatedContent', () => ({
   AnimatedContent: ({ children }: any) => <div>{children}</div>,
 }));
-jest.mock('@/components/theme/SkeletonLoader', () => ({ SkeletonLoader: () => null }));
-jest.mock('@/components/theme/ProgressIndicator', () => ({ ProgressIndicator: () => null }));
-jest.mock('@/components/theme/ListGroup', () => ({
+jest.mock('platework/src/components/SkeletonLoader', () => ({ SkeletonLoader: () => null }));
+jest.mock('platework/src/components/ProgressIndicator', () => ({ ProgressIndicator: () => null }));
+jest.mock('platework/src/components/ListGroup', () => ({
   ListGroup: ({ children }: any) => <div>{children}</div>,
 }));
 jest.mock('@/components/ManagementItem', () => ({ ManagementItem: () => null }));
@@ -195,7 +195,7 @@ jest.mock('@/components/progress/ProgressChartSection', () => ({
 }));
 jest.mock('@/components/charts/LineChart', () => ({ LineChart: () => null }));
 
-jest.mock('@/components/cards/GenericCard', () => ({
+jest.mock('platework/src/components/GenericCard', () => ({
   GenericCard: ({ children }: any) => <div>{children}</div>,
 }));
 jest.mock('@/components/cards/StatCard', () => ({
@@ -205,7 +205,7 @@ jest.mock('@/components/cards/StatCard', () => ({
     </div>
   ),
 }));
-jest.mock('@/components/skin/Sticker', () => ({ Sticker: () => null }));
+jest.mock('platework/src/skin/Sticker', () => ({ Sticker: () => null }));
 jest.mock('@/components/profile/FinishSetupCard', () => ({ FinishSetupCard: () => null }));
 jest.mock('@/components/profile/ProfileIdentityHeader', () => ({
   ProfileIdentityHeader: () => null,

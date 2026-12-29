@@ -8,9 +8,9 @@ import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
-jest.mock('@/hooks/useIsCramped', () => ({ useIsCramped: jest.fn() }));
-jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
-jest.mock('@/components/decorativeSvgProps', () => ({
+jest.mock('platework/src/hooks/useIsCramped', () => ({ useIsCramped: jest.fn() }));
+jest.mock('platework/src/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
+jest.mock('platework/src/utils/decorativeSvgProps', () => ({
   DECORATIVE_SVG_PROPS: { 'aria-hidden': true },
 }));
 jest.mock('react-native-svg', () => {

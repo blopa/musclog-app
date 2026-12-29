@@ -17,8 +17,8 @@ jest.mock('@/components/cycle/ContextFields', () => ({ ContextFields: () => null
 jest.mock('@/components/cycle/CycleGoals', () => ({ CycleGoals: () => null }));
 jest.mock('@/components/modals/DatePickerInput', () => ({ DatePickerInput: () => null }));
 jest.mock('@/components/modals/DatePickerModal', () => ({ DatePickerModal: () => null }));
-jest.mock('@/components/theme/Chip', () => ({ Chip: () => null }));
-jest.mock('@/components/theme/NumericInput', () => ({
+jest.mock('platework/src/components/Chip', () => ({ Chip: () => null }));
+jest.mock('platework/src/components/NumericInput', () => ({
   NumericInput: ({
     label,
     value,

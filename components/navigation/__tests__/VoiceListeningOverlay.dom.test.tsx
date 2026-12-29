@@ -18,7 +18,7 @@ jest.mock('lucide-react-native', () => ({
 jest.mock('@/hooks/useAppSafeAreaInsets', () => ({
   useAppSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
-jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
+jest.mock('platework/src/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
 jest.mock('react-native-reanimated', () => {
   const { View } = require('react-native');
   const anim = { duration: () => ({}) };

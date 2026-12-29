@@ -22,7 +22,7 @@ jest.mock('@/components/BottomPopUp', () => ({
       </div>
     ) : null,
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({
     label,
     onPress,

@@ -33,12 +33,12 @@ jest.mock('@/hooks/useFormatAppNumber', () => {
 jest.mock('@/context/CoachPersonaContext', () => ({
   useCoachPersona: () => ({ avatarSource: { uri: 'avatar' }, displayName: 'Loggy' }),
 }));
-jest.mock('@/components/skin/SkinBox', () => ({
+jest.mock('platework/src/skin/SkinBox', () => ({
   SkinBox: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
   SkinPressable: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
   useSkinInk: () => undefined,
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({ label }: { label: string }) => <button>{label}</button>,
 }));
 

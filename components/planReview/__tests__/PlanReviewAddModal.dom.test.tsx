@@ -57,7 +57,7 @@ jest.mock('@/components/modals/exercisePicker/ExercisePickerList', () => ({
 jest.mock('@/components/modals/exercisePicker/ExercisePickerCreate', () => ({
   ExercisePickerCreate: () => null,
 }));
-jest.mock('@/components/theme/FormFooter', () => ({
+jest.mock('platework/src/components/FormFooter', () => ({
   FormFooter: ({
     label,
     disabled,
@@ -72,7 +72,7 @@ jest.mock('@/components/theme/FormFooter', () => ({
     </button>
   ),
 }));
-jest.mock('@/components/theme/TextInput', () => ({
+jest.mock('platework/src/components/TextInput', () => ({
   TextInput: ({
     label,
     value,

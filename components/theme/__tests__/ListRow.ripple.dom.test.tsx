@@ -27,7 +27,7 @@ jest.mock('react-native', () => {
 });
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
 jest.mock('lucide-react-native', () => new Proxy({}, { get: () => () => null }));
-jest.mock('@/hooks/useIsCramped', () => ({ useIsCramped: jest.fn() }));
+jest.mock('platework/src/hooks/useIsCramped', () => ({ useIsCramped: jest.fn() }));
 
 const mockedTheme = jest.mocked(useTheme);
 const mockedCramped = jest.mocked(useIsCramped);

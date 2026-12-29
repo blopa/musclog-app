@@ -12,7 +12,7 @@ jest.mock('@/hooks/useSettings', () => ({ useSettings: () => mockSettings }));
 jest.mock('@/components/cards/IngredientListModal', () => ({ IngredientListModal: () => null }));
 jest.mock('@/components/theme/MacrosPizzaChart', () => ({ MacrosPizzaChart: () => null }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
-jest.mock('@/components/skin/SkinBox', () => ({
+jest.mock('platework/src/skin/SkinBox', () => ({
   SkinBox: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   SkinPressable: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   useSkinInk: () => undefined,
@@ -29,9 +29,9 @@ jest.mock('@/components/modals/DatePickerInput', () => ({
   DatePickerInput: ({ label }: { label?: string }) => <div>{label ?? 'food.foodDetails.date'}</div>,
 }));
 jest.mock('@/components/modals/DatePickerModal', () => ({ DatePickerModal: () => null }));
-jest.mock('@/components/theme/Button', () => ({ Button: () => null }));
-jest.mock('@/components/theme/Slider', () => ({ Slider: () => null }));
-jest.mock('@/components/theme/QuoteCallout', () => ({ QuoteCallout: () => null }));
+jest.mock('platework/src/components/Button', () => ({ Button: () => null }));
+jest.mock('platework/src/components/Slider', () => ({ Slider: () => null }));
+jest.mock('platework/src/components/QuoteCallout', () => ({ QuoteCallout: () => null }));
 jest.mock('@/components/ScrollableChipRow', () => ({ ScrollableChipRow: () => null }));
 jest.mock('react-i18next', () => ({
   initReactI18next: { type: '3rdParty', init: () => undefined },

@@ -9,7 +9,7 @@ jest.mock('@/components/CoachContext', () => ({ useCoach: () => ({ openCoach: je
 jest.mock('@/hooks/useCoachFeedback', () => ({
   useCoachFeedback: () => ({ askCoach: jest.fn(), isRequesting: false }),
 }));
-jest.mock('@/components/theme/Button', () => ({ Button: () => null }));
+jest.mock('platework/src/components/Button', () => ({ Button: () => null }));
 jest.mock('lucide-react-native', () => ({ Sparkles: () => null }));
 
 const renderButton = (isAiConfigured: boolean) => {

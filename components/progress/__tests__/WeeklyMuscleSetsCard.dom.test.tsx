@@ -29,12 +29,12 @@ jest.mock('react-i18next', () => ({
       options ? `${key}:${JSON.stringify(options)}` : key,
   }),
 }));
-jest.mock('@/components/cards/GenericCard', () => ({
+jest.mock('platework/src/components/GenericCard', () => ({
   GenericCard: ({ children }: { children: ReactNode }) => (
     <div data-testid="generic-card">{children}</div>
   ),
 }));
-jest.mock('@/components/skin/PlatedBandCard', () => ({
+jest.mock('platework/src/skin/PlatedBandCard', () => ({
   PlatedBandCard: ({
     title,
     tone,
@@ -50,7 +50,7 @@ jest.mock('@/components/skin/PlatedBandCard', () => ({
     </div>
   ),
 }));
-jest.mock('@/components/skin/SkinReadout', () => ({
+jest.mock('platework/src/skin/SkinReadout', () => ({
   SkinReadout: ({ accent, children }: { accent?: string; children: ReactNode }) => (
     <div data-testid="skin-readout" data-accent={accent ?? ''}>
       {children}

@@ -22,7 +22,7 @@ jest.mock('@/hooks/useFormatAppNumber', () => ({
 
 jest.mock('lucide-react-native', () => ({ Pencil: () => null, Plus: () => null }));
 
-jest.mock('@/components/skin/SkinBox', () => ({
+jest.mock('platework/src/skin/SkinBox', () => ({
   SkinPressable: ({
     children,
     onPress,

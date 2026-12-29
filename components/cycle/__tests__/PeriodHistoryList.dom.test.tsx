@@ -24,7 +24,7 @@ jest.mock('@/hooks/useFormatAppNumber', () => ({
   useFormatAppNumber: () => ({ formatInteger: (value: number) => String(value) }),
 }));
 
-jest.mock('@/components/skin/SkinBox', () => ({
+jest.mock('platework/src/skin/SkinBox', () => ({
   SkinPressable: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 

@@ -85,13 +85,13 @@ jest.mock('@/components/localModels/ImportModelSheet', () => ({
       </div>
     ) : null,
 }));
-jest.mock('@/components/theme/ToggleInput', () => ({ ToggleInput: () => null }));
-jest.mock('@/components/theme/TextButton', () => ({
+jest.mock('platework/src/components/ToggleInput', () => ({ ToggleInput: () => null }));
+jest.mock('platework/src/components/TextButton', () => ({
   TextButton: ({ label, onPress }: { label: string; onPress: () => void }) => (
     <button onClick={onPress}>{label}</button>
   ),
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({
     label,
     onPress,

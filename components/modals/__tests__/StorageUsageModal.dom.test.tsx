@@ -59,11 +59,11 @@ jest.mock('@/components/LoadableContent', () => ({
     children: (value: unknown) => React.ReactNode;
   }) => (content ? <>{children(content)}</> : null),
 }));
-jest.mock('@/components/theme/ListGroup', () => ({
+jest.mock('platework/src/components/ListGroup', () => ({
   ListGroup: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
-jest.mock('@/components/theme/SkeletonLoader', () => ({ SkeletonLoader: () => null }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/SkeletonLoader', () => ({ SkeletonLoader: () => null }));
+jest.mock('platework/src/components/Button', () => ({
   Button: ({ label, onPress }: { label: string; onPress: () => void }) => (
     <button onClick={onPress}>{label}</button>
   ),

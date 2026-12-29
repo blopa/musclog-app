@@ -9,7 +9,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { resolveTheme, THEMES } from '@/theme';
 import { isPlated } from '@/utils/skin';
 
-jest.mock('@/hooks/useMeasuredWidth', () => ({ useMeasuredWidth: jest.fn() }));
+jest.mock('platework/src/hooks/useMeasuredWidth', () => ({ useMeasuredWidth: jest.fn() }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
 
 const mockedTheme = jest.mocked(useTheme);

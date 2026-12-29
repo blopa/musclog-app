@@ -10,7 +10,9 @@ jest.mock('@/lang/lang', () => ({
   default: { t: (key: string) => key, language: 'en-US' },
 }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
-jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({ fontStyle: 'italic' }) }));
+jest.mock('platework/src/hooks/useDisplayFont', () => ({
+  useDisplayFont: () => ({ fontStyle: 'italic' }),
+}));
 jest.mock('@/hooks/useSettings', () => ({
   useSettings: () => ({ restTimerHaptics: false, restHeadsUpSeconds: 10 }),
 }));
@@ -24,7 +26,7 @@ jest.mock('@/components/workout/session/RestGame', () => ({
   RestGame: () => null,
   useRestGameAvailable: () => false,
 }));
-jest.mock('@/components/theme/Chip', () => ({ Chip: () => null }));
+jest.mock('platework/src/components/Chip', () => ({ Chip: () => null }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('lucide-react-native', () => ({
   Timer: () => null,

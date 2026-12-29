@@ -9,7 +9,7 @@ jest.mock('@/hooks/useTheme', () => ({
     size: { '3': 3, '4': 4, '20': 20 },
   }),
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({
     label,
     onPress,

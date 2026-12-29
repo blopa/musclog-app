@@ -22,6 +22,14 @@ if (typeof global.TextEncoder === 'undefined') {
 jest.mock('@/components/theme/ThemeTransitionHost', () => ({
   ThemeTransitionHost: ({ children }) => children,
 }));
+// `platework` reads its theme from its own context. Point it at the app's hook, so a
+// suite that mocks `useTheme` themes the library's components too, with no provider.
+jest.mock('platework/src/hooks/useTheme', () => ({
+  useTheme: () => require('@/hooks/useTheme').useTheme(),
+}));
+jest.mock('platework/src/config/useThemeConfig', () => ({
+  useThemeConfig: () => require('@/components/theme/themeConfig').useAppThemeConfig(),
+}));
 
 // `expo-font` needs the Expo native module core, which jsdom lacks, and every modal reaches it
 // through `useDisplayFont`. A suite that drives font loading overrides this.

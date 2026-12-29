@@ -27,7 +27,7 @@ const mockEnableSync = jest.fn(async () => undefined);
 
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
-jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => undefined }));
+jest.mock('platework/src/hooks/useDisplayFont', () => ({ useDisplayFont: () => undefined }));
 jest.mock('@/hooks/useSettings', () => ({
   useSettings: () => ({ units: 'metric', trackingFocus: 'both', trackingFocusKey: 'both' }),
 }));
@@ -91,7 +91,7 @@ jest.mock('@/components/MaybeLaterButton', () => ({ MaybeLaterButton: () => null
 jest.mock('@/components/modals/HeightPickerModal', () => ({ HeightPickerModal: () => null }));
 jest.mock('@/components/modals/HeightPickerInput', () => ({ HeightPickerInput: () => null }));
 jest.mock('@/components/BirthdayNotes', () => ({ BirthdayNotes: () => null }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({
     label,
     onPress,
@@ -106,7 +106,7 @@ jest.mock('@/components/theme/Button', () => ({
     </button>
   ),
 }));
-jest.mock('@/components/theme/TextInput', () => ({
+jest.mock('platework/src/components/TextInput', () => ({
   TextInput: ({
     label,
     value,

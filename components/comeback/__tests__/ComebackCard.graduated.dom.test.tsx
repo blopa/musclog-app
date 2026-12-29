@@ -30,19 +30,19 @@ jest.mock('@/hooks/useComebackState', () => ({
   }),
 }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
-jest.mock('@/hooks/useIsCramped', () => ({ useIsCramped: () => false }));
+jest.mock('platework/src/hooks/useIsCramped', () => ({ useIsCramped: () => false }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => ({}) }));
 jest.mock('@/hooks/useWeeklyWorkoutProgress', () => ({
   useWeeklyWorkoutProgress: () => ({ workoutsThisWeek: 0 }),
 }));
 jest.mock('@/components/comeback/ComebackSetupModal', () => ({ ComebackSetupModal: () => null }));
 jest.mock('@/components/LoggyPose', () => ({ LoggyPose: () => null }));
-jest.mock('@/components/theme/ChevronIndicator', () => ({ ChevronIndicator: () => null }));
-jest.mock('@/components/theme/TextButton', () => ({ TextButton: () => null }));
-jest.mock('@/components/skin/SkinBox', () => ({
+jest.mock('platework/src/components/ChevronIndicator', () => ({ ChevronIndicator: () => null }));
+jest.mock('platework/src/components/TextButton', () => ({ TextButton: () => null }));
+jest.mock('platework/src/skin/SkinBox', () => ({
   SkinBox: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({ label, onPress }: { label: string; onPress: () => void }) => (
     <button onClick={onPress}>{label}</button>
   ),

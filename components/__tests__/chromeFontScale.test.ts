@@ -15,7 +15,8 @@ describe('chrome font scale cap', () => {
   it.each([
     ['NavigationMenu', ['components', 'NavigationMenu.tsx'], 1],
     ['StatStrip', ['components', 'StatStrip.tsx'], 3],
-    ['Button', ['components', 'theme', 'Button.tsx'], 1],
+    ['Button', ['node_modules', 'platework', 'src', 'components', 'SkinButton.tsx'], 1],
+    ['Button, flat', ['components', 'theme', 'flat', 'FlatButton.tsx'], 1],
     ['ScreenHeader', ['components', 'theme', 'ScreenHeader.tsx'], 2],
   ] as const)('%s caps every fixed-height label', (_name, path, count) => {
     const text = source(...path);

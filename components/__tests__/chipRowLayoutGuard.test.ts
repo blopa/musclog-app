@@ -89,7 +89,7 @@ function wrappingPickOneRows(file: string, source: string): string[] {
   return rows;
 }
 
-const scanned = ['app', 'components']
+const scanned = ['app', 'components', 'node_modules/platework/src']
   .flatMap((dir) => sourceFiles(join(root, dir)))
   .flatMap((path) =>
     wrappingPickOneRows(relative(root, path).replace(/\\/g, '/'), readFileSync(path, 'utf8'))

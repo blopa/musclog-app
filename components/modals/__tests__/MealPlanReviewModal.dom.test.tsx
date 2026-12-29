@@ -47,7 +47,7 @@ jest.mock('@/utils/handleError', () => ({
   handleError: (...args: unknown[]) => mockHandleError(...args),
 }));
 jest.mock('@/components/ai/AiOutputNotice', () => ({ AiOutputNotice: () => <i>ai-notice</i> }));
-jest.mock('@/components/skin/SkinBox', () => ({
+jest.mock('platework/src/skin/SkinBox', () => ({
   SkinBox: ({ children }: { children: ReactNode }) => <section>{children}</section>,
 }));
 jest.mock('@/components/modals/MealReviewFoodList', () => ({
@@ -68,7 +68,7 @@ jest.mock('@/components/modals/DiscardChangesModal', () => ({
   DiscardChangesModal: ({ visible, onConfirm }: { visible: boolean; onConfirm: () => void }) =>
     visible ? <button onClick={onConfirm}>confirm-discard</button> : null,
 }));
-jest.mock('@/components/theme/FormFooter', () => ({
+jest.mock('platework/src/components/FormFooter', () => ({
   FormFooter: ({ label, onPress }: { label: string; onPress: () => void }) => (
     <button onClick={onPress}>{label}</button>
   ),

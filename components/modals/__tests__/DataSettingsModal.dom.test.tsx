@@ -126,11 +126,11 @@ jest.mock('@/components/cards/SettingsCard', () => ({
     </button>
   ),
 }));
-jest.mock('@/components/skin/SkinBox', () => ({
+jest.mock('platework/src/skin/SkinBox', () => ({
   SkinBox: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   useSkinInk: () => '#f00',
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({
     label,
     onPress,
@@ -145,15 +145,15 @@ jest.mock('@/components/theme/Button', () => ({
     </button>
   ),
 }));
-jest.mock('@/components/theme/CheckRadioBox', () => ({ CheckRadioBox: () => null }));
-jest.mock('@/components/theme/ListGroup', () => ({
+jest.mock('platework/src/components/CheckRadioBox', () => ({ CheckRadioBox: () => null }));
+jest.mock('platework/src/components/ListGroup', () => ({
   ListGroup: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
-jest.mock('@/components/theme/SectionLabel', () => ({
+jest.mock('platework/src/components/SectionLabel', () => ({
   SectionLabel: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
-jest.mock('@/components/theme/TextInput', () => ({ TextInput: () => null }));
-jest.mock('@/components/theme/ToggleInput', () => ({
+jest.mock('platework/src/components/TextInput', () => ({ TextInput: () => null }));
+jest.mock('platework/src/components/ToggleInput', () => ({
   ToggleInput: ({
     items,
   }: {

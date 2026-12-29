@@ -152,7 +152,7 @@ jest.mock('@/database/services/SettingsService', () => ({ SettingsService: {} })
 jest.mock('@/hooks/useTheme', () => ({
   useTheme: () => require('@/theme').resolveTheme('kinetic-scope', { isPlated: mockPlated }),
 }));
-jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => undefined }));
+jest.mock('platework/src/hooks/useDisplayFont', () => ({ useDisplayFont: () => undefined }));
 jest.mock('@/hooks/useSettings', () => ({
   useSettings: () => ({
     intuitiveEatingMode: false,
@@ -298,7 +298,7 @@ jest.mock('@/components/OptionsSelector', () => ({
     </div>
   ),
 }));
-jest.mock('@/components/cards/GenericCard', () => ({
+jest.mock('platework/src/components/GenericCard', () => ({
   GenericCard: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
 jest.mock('@/components/modals/PickerFieldSurface', () => ({
@@ -316,7 +316,7 @@ jest.mock('@/components/modals/PickerFieldSurface', () => ({
     </button>
   ),
 }));
-jest.mock('@/components/theme/PickerButton', () => ({
+jest.mock('platework/src/components/PickerButton', () => ({
   PickerButton: ({
     label,
     onPress,
@@ -331,7 +331,7 @@ jest.mock('@/components/theme/PickerButton', () => ({
     </button>
   ),
 }));
-jest.mock('@/components/theme/HeaderMenuButton', () => ({
+jest.mock('platework/src/components/HeaderMenuButton', () => ({
   HeaderMenuButton: ({
     accessibilityLabel,
     onPress,
@@ -344,10 +344,10 @@ jest.mock('@/components/theme/HeaderMenuButton', () => ({
     <button type="button" aria-label={accessibilityLabel} data-testid={testID} onClick={onPress} />
   ),
 }));
-jest.mock('@/components/theme/IconBadge', () => ({
+jest.mock('platework/src/components/IconBadge', () => ({
   IconBadge: () => null,
 }));
-jest.mock('@/components/theme/IconButton', () => ({
+jest.mock('platework/src/components/IconButton', () => ({
   IconButton: ({
     accessibilityLabel,
     onPress,
@@ -368,7 +368,7 @@ jest.mock('@/components/theme/IconButton', () => ({
     />
   ),
 }));
-jest.mock('@/components/theme/ListRow', () => ({
+jest.mock('platework/src/components/ListRow', () => ({
   ListRow: ({
     title,
     onPress,
@@ -383,12 +383,12 @@ jest.mock('@/components/theme/ListRow', () => ({
     </button>
   ),
 }));
-jest.mock('@/components/theme/ProgressBar', () => ({
+jest.mock('platework/src/components/ProgressBar', () => ({
   ProgressBar: ({ percent }: { percent: number }) => (
     <div role="progressbar" aria-valuenow={percent} />
   ),
 }));
-jest.mock('@/components/theme/SegmentedControl', () => ({
+jest.mock('platework/src/components/SegmentedControl', () => ({
   SegmentedControl: ({
     options,
     value,
@@ -413,7 +413,7 @@ jest.mock('@/components/theme/SegmentedControl', () => ({
     </div>
   ),
 }));
-jest.mock('@/components/theme/StepperInput', () => ({
+jest.mock('platework/src/components/StepperInput', () => ({
   StepperInput: ({
     label,
     value,
@@ -445,7 +445,7 @@ jest.mock('@/components/theme/StepperInput', () => ({
     </div>
   ),
 }));
-jest.mock('@/components/theme/ToggleInput', () => ({
+jest.mock('platework/src/components/ToggleInput', () => ({
   ToggleInput: ({
     items,
   }: {
@@ -475,7 +475,7 @@ jest.mock('@/components/theme/ToggleInput', () => ({
     </div>
   ),
 }));
-jest.mock('@/components/theme/Chip', () => ({
+jest.mock('platework/src/components/Chip', () => ({
   Chip: ({
     label,
     selected,
@@ -500,7 +500,7 @@ jest.mock('@/components/theme/Chip', () => ({
     </button>
   ),
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({
     label,
     onPress,
@@ -515,7 +515,7 @@ jest.mock('@/components/theme/Button', () => ({
     </button>
   ),
 }));
-jest.mock('@/components/theme/TextButton', () => ({
+jest.mock('platework/src/components/TextButton', () => ({
   TextButton: ({
     label,
     onPress,
@@ -530,7 +530,7 @@ jest.mock('@/components/theme/TextButton', () => ({
     </button>
   ),
 }));
-jest.mock('@/components/theme/TextInput', () => ({
+jest.mock('platework/src/components/TextInput', () => ({
   TextInput: ({
     label,
     value,
@@ -546,7 +546,7 @@ jest.mock('@/components/theme/TextInput', () => ({
     </label>
   ),
 }));
-jest.mock('@/components/theme/SectionLabel', () => ({
+jest.mock('platework/src/components/SectionLabel', () => ({
   SectionLabel: ({ children }: { children: ReactNode }) => <h3>{children}</h3>,
 }));
 jest.mock('@/lang/lang', () => ({ DEFAULT_LANG: 'en-US', default: { t: (key: string) => key } }));

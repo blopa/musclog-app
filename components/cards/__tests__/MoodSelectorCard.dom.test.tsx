@@ -9,7 +9,7 @@ jest.mock('@/lang/lang', () => ({
   default: { t: (key: string) => key, language: 'en-US' },
 }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
-jest.mock('@/components/theme/Slider', () => ({ Slider: () => null }));
+jest.mock('platework/src/components/Slider', () => ({ Slider: () => null }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 
 const moodName = (value: number) => `bodyMetrics.addEntry.moods.${value}`;

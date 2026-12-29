@@ -8,7 +8,7 @@ const mockReadBodyStatsDraft = jest.fn(async (): Promise<{ birthDate?: string }>
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
 jest.mock('@/hooks/useSettings', () => ({ useSettings: () => ({}) }));
-jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
+jest.mock('platework/src/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
 jest.mock('@/hooks/useDateFnsLocale', () => ({
   useDateFnsLocale: () => require('date-fns/locale').enUS,
 }));
@@ -34,7 +34,7 @@ jest.mock('@/components/BottomButtonWrapper', () => ({
   BottomButtonWrapper: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 jest.mock('@/components/QuickSetupProgressBar', () => ({ QuickSetupProgressBar: () => null }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({
     label,
     onPress,
@@ -49,14 +49,16 @@ jest.mock('@/components/theme/Button', () => ({
     </button>
   ),
 }));
-jest.mock('@/components/theme/TextButton', () => ({
+jest.mock('platework/src/components/TextButton', () => ({
   TextButton: ({ label, onPress }: { label: string; onPress: () => void }) => (
     <button onClick={onPress}>{label}</button>
   ),
 }));
-jest.mock('@/components/theme/Chip', () => ({ Chip: () => null }));
-jest.mock('@/components/theme/TextInput', () => ({ TextInput: () => null }));
-jest.mock('@/components/theme/StepperInlineInput', () => ({ StepperInlineInput: () => null }));
+jest.mock('platework/src/components/Chip', () => ({ Chip: () => null }));
+jest.mock('platework/src/components/TextInput', () => ({ TextInput: () => null }));
+jest.mock('platework/src/components/StepperInlineInput', () => ({
+  StepperInlineInput: () => null,
+}));
 jest.mock('@/components/modals/HeightPickerInput', () => ({ HeightPickerInput: () => null }));
 jest.mock('@/components/modals/HeightPickerModal', () => ({ HeightPickerModal: () => null }));
 jest.mock('@/components/modals/DatePickerModal', () => ({

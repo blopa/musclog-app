@@ -17,7 +17,7 @@ jest.mock('@/utils/inBackground', () => ({
   inBackground: jest.fn(),
 }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
-jest.mock('@/hooks/useDisplayFont', () => ({
+jest.mock('platework/src/hooks/useDisplayFont', () => ({
   useDisplayFont: () =>
     (
       jest.requireMock('@/hooks/useTheme') as { useTheme: () => { skin: { displayFont: unknown } } }
@@ -50,7 +50,7 @@ jest.mock('react-i18next', () => ({
       options ? `${key}:${JSON.stringify(options)}` : key,
   }),
 }));
-jest.mock('@/components/decorativeSvgProps', () => ({
+jest.mock('platework/src/utils/decorativeSvgProps', () => ({
   DECORATIVE_SVG_PROPS: { 'aria-hidden': true },
 }));
 jest.mock('lucide-react-native', () => {

@@ -1,7 +1,7 @@
-jest.mock('@/components/skin/SkinBox', () => ({ SkinPressable: () => null }));
-jest.mock('@/components/skin/SkinSurface', () => ({ SkinSurface: () => null }));
-jest.mock('@/components/theme/Slider', () => ({ Slider: () => null }));
-jest.mock('@/components/cards/GenericCard', () => ({ GenericCard: () => null }));
+jest.mock('platework/src/skin/SkinBox', () => ({ SkinPressable: () => null }));
+jest.mock('platework/src/skin/SkinSurface', () => ({ SkinSurface: () => null }));
+jest.mock('platework/src/components/Slider', () => ({ Slider: () => null }));
+jest.mock('platework/src/components/GenericCard', () => ({ GenericCard: () => null }));
 
 import { showMoodCaptions } from '@/components/cards/MoodSelectorCard';
 

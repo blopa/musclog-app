@@ -67,7 +67,7 @@ jest.mock('@/context/SmartCameraContext', () => ({
   useSmartCamera: () => ({ openCamera: mockOpenCamera }),
 }));
 
-jest.mock('@/context/SurfaceColorContext', () => ({
+jest.mock('platework/src/context/SurfaceColorContext', () => ({
   SurfaceColorProvider: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
 
@@ -92,7 +92,7 @@ jest.mock('@/hooks/useActivityHeatmapDays', () => ({
   ],
 }));
 
-jest.mock('@/components/cards/GenericCard', () => ({
+jest.mock('platework/src/components/GenericCard', () => ({
   GenericCard: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
 

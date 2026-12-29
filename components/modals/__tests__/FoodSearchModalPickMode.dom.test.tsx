@@ -118,7 +118,7 @@ jest.mock('@/components/cards/FoodSearchItemCard', () => ({
 jest.mock('@/components/cards/SameAsYesterdayCard', () => ({
   SameAsYesterdayCard: ({ title }: { title?: string }) => <div>{title ?? 'SAME_AS_YESTERDAY'}</div>,
 }));
-jest.mock('@/components/theme/Button', () => ({ Button: () => null }));
+jest.mock('platework/src/components/Button', () => ({ Button: () => null }));
 jest.mock('@/components/modals/FoodMealTrackingDetailsModal', () => ({
   FoodMealTrackingDetailsModal: ({ visible }: { visible: boolean }) =>
     visible ? <div>MEAL_OR_FOOD_DETAILS</div> : null,

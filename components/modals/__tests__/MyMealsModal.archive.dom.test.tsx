@@ -195,9 +195,11 @@ jest.mock('@/components/theme/EmptyStateCard', () => ({
     </div>
   ),
 }));
-jest.mock('@/components/theme/HeaderCreateButton', () => ({ HeaderCreateButton: () => null }));
-jest.mock('@/components/theme/ListAddButton', () => ({ ListAddButton: () => null }));
-jest.mock('@/components/theme/TextInput', () => ({
+jest.mock('platework/src/components/HeaderCreateButton', () => ({
+  HeaderCreateButton: () => null,
+}));
+jest.mock('platework/src/components/ListAddButton', () => ({ ListAddButton: () => null }));
+jest.mock('platework/src/components/TextInput', () => ({
   TextInput: ({
     value,
     onChangeText,

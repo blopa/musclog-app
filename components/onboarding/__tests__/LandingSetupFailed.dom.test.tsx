@@ -21,7 +21,7 @@ function mockRenderButton({ label, onPress, testID }: MockButtonProps) {
   );
 }
 
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: (props: MockButtonProps) => mockRenderButton(props),
 }));
 

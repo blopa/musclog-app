@@ -23,11 +23,11 @@ jest.mock('@/components/BottomPopUpMenu', () => ({
     visible ? <div>{children}</div> : null,
 }));
 jest.mock('@/components/ScrollableChipRow', () => ({ ScrollableChipRow: () => null }));
-jest.mock('@/components/theme/Button', () => ({ Button: () => null }));
-jest.mock('@/components/theme/ListGroup', () => ({
+jest.mock('platework/src/components/Button', () => ({ Button: () => null }));
+jest.mock('platework/src/components/ListGroup', () => ({
   ListGroup: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
-jest.mock('@/components/theme/SectionLabel', () => ({ SectionLabel: () => null }));
+jest.mock('platework/src/components/SectionLabel', () => ({ SectionLabel: () => null }));
 jest.mock('@/components/TrackingMethodButton', () => ({
   TrackingMethodButton: ({ title, onPress }: { title: string; onPress: () => void }) => (
     <button type="button" onClick={onPress}>

@@ -37,7 +37,7 @@ jest.mock('react-i18next', () => ({
   ...jest.requireActual('react-i18next'),
   useTranslation: () => ({ t: () => 'Back' }),
 }));
-jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
+jest.mock('platework/src/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
 jest.mock('@/hooks/useScrollFade', () => ({
   useScrollFade: () => ({ scrollProps: {}, FadeIndicator: null }),
 }));
@@ -48,7 +48,7 @@ jest.mock('@/components/BottomButtonWrapper', () => ({
   BottomButtonWrapper: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));
 jest.mock('@/components/ConfettiOverlay', () => () => null);
-jest.mock('@/components/skin/MemphisBackground', () => ({ MemphisBackground: () => null }));
+jest.mock('platework/src/skin/MemphisBackground', () => ({ MemphisBackground: () => null }));
 jest.mock('react-native-safe-area-context', () => ({
   SafeAreaView: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));

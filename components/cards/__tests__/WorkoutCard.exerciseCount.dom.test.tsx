@@ -16,7 +16,7 @@ jest.mock('react-i18next', () => ({
 jest.mock('@/hooks/useFormatAppNumber', () => ({
   useFormatAppNumber: () => ({ formatInteger: (value: number) => String(value) }),
 }));
-jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
+jest.mock('platework/src/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
 jest.mock('@/hooks/useTheme', () => ({
   useTheme: () => ({
     colors: { accent: { primary: '#000' }, text: {}, background: {}, border: {} },
@@ -24,10 +24,10 @@ jest.mock('@/hooks/useTheme', () => ({
   }),
 }));
 jest.mock('@/components/StartWorkoutButton', () => ({ StartWorkoutButton: () => null }));
-jest.mock('@/components/skin/Sticker', () => ({ Sticker: () => null }));
-jest.mock('@/components/theme/Button', () => ({ Button: () => null }));
-jest.mock('@/components/theme/MenuButton', () => ({ MenuButton: () => null }));
-jest.mock('@/components/cards/GenericCard', () => ({
+jest.mock('platework/src/skin/Sticker', () => ({ Sticker: () => null }));
+jest.mock('platework/src/components/Button', () => ({ Button: () => null }));
+jest.mock('platework/src/components/MenuButton', () => ({ MenuButton: () => null }));
+jest.mock('platework/src/components/GenericCard', () => ({
   GenericCard: ({ children }: { children: unknown }) => children,
 }));
 

@@ -33,7 +33,7 @@ jest.mock('@/hooks/useFormatAppNumber', () => {
   };
   return { useFormatAppNumber: () => value };
 });
-jest.mock('@/hooks/useIsCramped', () => ({ useIsCramped: () => false }));
+jest.mock('platework/src/hooks/useIsCramped', () => ({ useIsCramped: () => false }));
 jest.mock('@/hooks/useNutritionGoalForDate', () => ({
   useNutritionGoalForDate: () => ({ goal: null }),
 }));
@@ -50,16 +50,16 @@ jest.mock('@/hooks/useNestedModalGuard', () => ({
   useCloseAfterNestedModals: () => ({ closeAfterNested: jest.fn() }),
   NestedModalScope: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
 }));
-jest.mock('@/components/skin/SkinBox', () => ({
+jest.mock('platework/src/skin/SkinBox', () => ({
   SkinBox: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
   useSkinInk: () => undefined,
 }));
-jest.mock('@/components/cards/GenericCard', () => ({
+jest.mock('platework/src/components/GenericCard', () => ({
   GenericCard: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
 jest.mock('@/components/charts/BarChart', () => ({ BarChart: () => null }));
 const mockRenderedButtonLabels: string[] = [];
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({ label, onPress }: { label: string; onPress: () => void }) => {
     mockRenderedButtonLabels.push(label);
     return <button onClick={onPress}>{label}</button>;

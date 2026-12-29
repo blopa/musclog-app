@@ -52,7 +52,7 @@ jest.mock('@/context/SnackbarContext', () => ({
   useSnackbar: () => ({ showSnackbar: jest.fn() }),
 }));
 jest.mock('@/utils/shareImage', () => ({ shareImage: jest.fn() }));
-jest.mock('@/components/theme/IconButton', () => ({ IconButton: 'IconButton' }));
+jest.mock('platework/src/components/IconButton', () => ({ IconButton: 'IconButton' }));
 jest.mock('@/components/theme/Modal', () => ({ Modal: 'Modal' }));
 function stage(node: any): any {
   if (!node) return null;

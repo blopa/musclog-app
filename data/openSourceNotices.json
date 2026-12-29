@@ -4519,6 +4519,12 @@
       "copyright": "Copyright (c) 2017-present, Jon Schlinkert."
     },
     {
+      "name": "platework",
+      "version": "0.1.0",
+      "license": "GPL-3.0-or-later",
+      "copyright": "Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>"
+    },
+    {
       "name": "plist",
       "version": "3.1.1",
       "license": "MIT",

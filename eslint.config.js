@@ -83,14 +83,14 @@ const BANNED_MEMBERS = [
     module: 'react-native',
     names: ['Switch'],
     message: 'Use Switch from components/theme/Switch.tsx, which follows the theme skin.',
-    allow: ['components/theme/Switch.tsx'],
+    allow: ['components/theme/flat/FlatSwitch.tsx'],
   },
   {
     module: 'lucide-react-native',
     names: ['ArrowLeft'],
     message: 'A back button is components/theme/BackButton.tsx, so every one follows the theme.',
     allow: [
-      'components/theme/BackButton.tsx',
+      'components/theme/flat/FlatBackButton.tsx',
       'components/website/**',
       'app/(website)/**',
       'app/app/test/**',

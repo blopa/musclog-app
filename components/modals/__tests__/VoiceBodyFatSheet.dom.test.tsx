@@ -34,7 +34,7 @@ jest.mock('@/components/BottomPopUp', () => ({
     </div>
   ),
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({
     label,
     onPress,
@@ -49,7 +49,7 @@ jest.mock('@/components/theme/Button', () => ({
     </button>
   ),
 }));
-jest.mock('@/components/theme/NumericTextField', () => ({
+jest.mock('platework/src/components/NumericTextField', () => ({
   NumericTextField: ({
     value,
     onChangeText,

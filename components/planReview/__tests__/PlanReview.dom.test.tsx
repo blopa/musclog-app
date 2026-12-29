@@ -25,12 +25,12 @@ jest.mock('@/components/planReview/PlanReviewAddModal', () => ({
     <button onClick={onClose}>close picker</button>
   ),
 }));
-jest.mock('@/components/theme/ListAddButton', () => ({
+jest.mock('platework/src/components/ListAddButton', () => ({
   ListAddButton: ({ label, onPress }: { label: string; onPress: () => void }) => (
     <button onClick={onPress}>{label}</button>
   ),
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({ label, onPress }: { label: string; onPress: () => void }) => (
     <button onClick={onPress}>{label}</button>
   ),

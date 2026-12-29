@@ -23,15 +23,15 @@ jest.mock('@/hooks/useFormatAppNumber', () => ({
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en-US' } }),
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({ label, onPress, disabled }: any) =>
     require('react').createElement('button', { onClick: onPress, disabled }, label),
 }));
-jest.mock('@/components/theme/TextButton', () => ({
+jest.mock('platework/src/components/TextButton', () => ({
   TextButton: ({ label, onPress }: any) =>
     require('react').createElement('button', { onClick: onPress }, label),
 }));
-jest.mock('@/components/theme/TextInput', () => ({
+jest.mock('platework/src/components/TextInput', () => ({
   TextInput: ({ label, value, onChangeText }: any) =>
     require('react').createElement('input', {
       'aria-label': label,

@@ -6,7 +6,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
-jest.mock('@/hooks/useIsCramped', () => ({ useIsCramped: jest.fn(() => false) }));
+jest.mock('platework/src/hooks/useIsCramped', () => ({ useIsCramped: jest.fn(() => false) }));
 jest.mock('lucide-react-native', () => {
   const icon = (name: string) => () => require('react').createElement('svg', { 'data-icon': name });
 
@@ -18,7 +18,7 @@ jest.mock('lucide-react-native', () => {
     }
   );
 });
-jest.mock('@/components/decorativeSvgProps', () => ({
+jest.mock('platework/src/utils/decorativeSvgProps', () => ({
   DECORATIVE_SVG_PROPS: { 'aria-hidden': true },
 }));
 jest.mock('react-native-svg', () => {

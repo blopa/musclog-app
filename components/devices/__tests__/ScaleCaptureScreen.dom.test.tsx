@@ -23,7 +23,7 @@ jest.mock('@/components/ScreenLayout', () => ({
 jest.mock('@/components/NavigationMenu', () => ({
   NavigationMenu: () => null,
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({
     label,
     disabled,

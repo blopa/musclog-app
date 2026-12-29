@@ -18,7 +18,7 @@ jest.mock('react-i18next', () => ({
   }),
 }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
-jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
+jest.mock('platework/src/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
 jest.mock('@/hooks/useFormatAppNumber', () => ({
   useFormatAppNumber: () => ({
     formatDecimal: (v: number) => String(v),
@@ -57,7 +57,7 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
       </div>
     ) : null,
 }));
-jest.mock('@/components/skin/PlatedOptionRow', () => ({
+jest.mock('platework/src/skin/PlatedOptionRow', () => ({
   PlatedOptionCard: ({ children, onPress }: { children: unknown; onPress: () => void }) => (
     <button onClick={onPress}>
       {typeof children === 'function' ? children({ ink: '#000', inkSoft: '#666' }) : children}
@@ -65,13 +65,13 @@ jest.mock('@/components/skin/PlatedOptionRow', () => ({
   ),
   PlatedOptionTile: () => null,
 }));
-jest.mock('@/components/skin/SkinBox', () => ({
+jest.mock('platework/src/skin/SkinBox', () => ({
   SkinBox: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
-jest.mock('@/components/skin/SkinSurface', () => ({
+jest.mock('platework/src/skin/SkinSurface', () => ({
   SkinSurface: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({
     label,
     onPress,
@@ -86,7 +86,7 @@ jest.mock('@/components/theme/Button', () => ({
     </button>
   ),
 }));
-jest.mock('@/components/theme/StepperInlineInput', () => ({
+jest.mock('platework/src/components/StepperInlineInput', () => ({
   StepperInlineInput: ({
     label,
     value,

@@ -52,7 +52,9 @@ jest.mock('@/utils/calendarDate', () => ({ localDayStartMs: () => 0 }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 jest.mock('@/utils/snackbarService', () => ({ showSnackbar: jest.fn() }));
 jest.mock('@/components/ScrollableChipRow', () => ({ ScrollableChipRow: () => null }));
-jest.mock('@/components/theme/HeaderCreateButton', () => ({ HeaderCreateButton: () => null }));
+jest.mock('platework/src/components/HeaderCreateButton', () => ({
+  HeaderCreateButton: () => null,
+}));
 jest.mock('@/components/modals/ConfirmationModal', () => ({ ConfirmationModal: () => null }));
 jest.mock('@/components/modals/GoalCreationMethodModal', () => ({
   GoalCreationMethodModal: () => null,

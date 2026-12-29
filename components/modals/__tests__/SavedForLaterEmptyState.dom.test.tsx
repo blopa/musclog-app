@@ -42,7 +42,7 @@ jest.mock('@/components/theme/EmptyStateCard', () => ({
     onButtonPress: () => void;
   }) => <button onClick={onButtonPress}>{buttonLabel}</button>,
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({ label, onPress }: { label: string; onPress: () => void }) => (
     <button onClick={onPress}>{label}</button>
   ),

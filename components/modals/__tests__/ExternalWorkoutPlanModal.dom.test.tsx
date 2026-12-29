@@ -102,16 +102,16 @@ jest.mock('@/components/modals/CreateExerciseModal', () => ({
 jest.mock('@/components/planReview/PlanReviewAddModal', () => ({
   PlanReviewAddModal: () => null,
 }));
-jest.mock('@/components/theme/ListAddButton', () => ({ ListAddButton: () => null }));
+jest.mock('platework/src/components/ListAddButton', () => ({ ListAddButton: () => null }));
 jest.mock('@/database/database-instance', () => ({ database: { get: jest.fn() } }));
 jest.mock('@/hooks/useExerciseUserSettings', () => ({
   useExerciseUserSettings: () => ({ unitsFor: () => 'metric' }),
 }));
-jest.mock('@/components/skin/SkinBox', () => ({
+jest.mock('platework/src/skin/SkinBox', () => ({
   SkinBox: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
-jest.mock('@/components/theme/ChevronIndicator', () => ({ ChevronIndicator: () => null }));
-jest.mock('@/components/theme/FieldError', () => ({ FieldError: () => null }));
+jest.mock('platework/src/components/ChevronIndicator', () => ({ ChevronIndicator: () => null }));
+jest.mock('platework/src/components/FieldError', () => ({ FieldError: () => null }));
 jest.mock('@/components/ai/AiOutputNotice', () => ({
   AiOutputNotice: () => <div>AI output notice</div>,
 }));
@@ -135,7 +135,7 @@ jest.mock('@/components/optical/ShareImportPanel', () => ({
     </div>
   ),
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({
     label,
     accessibilityLabel,
@@ -152,8 +152,8 @@ jest.mock('@/components/theme/Button', () => ({
     </button>
   ),
 }));
-jest.mock('@/components/theme/SectionLabel', () => ({ SectionLabel: () => null }));
-jest.mock('@/components/theme/TextButton', () => ({ TextButton: () => null }));
+jest.mock('platework/src/components/SectionLabel', () => ({ SectionLabel: () => null }));
+jest.mock('platework/src/components/TextButton', () => ({ TextButton: () => null }));
 jest.mock('@/data/exerciseCatalogue', () => ({
   getAllLocaleExerciseNamesBySlug: () => new Map([['push-up', ['Push-up']]]),
   getExerciseCatalogue: () => [{ exerciseSlug: 'push-up', name: 'Push-up' }],

@@ -10,7 +10,7 @@ jest.mock('@/components/LoggyPose', () => ({
     return null;
   },
 }));
-jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
+jest.mock('platework/src/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => ({ skin: {} }) }));
 jest.mock('@/utils/skin', () => ({ isPlated: () => false }));
 

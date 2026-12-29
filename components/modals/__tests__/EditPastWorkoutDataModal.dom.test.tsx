@@ -20,10 +20,10 @@ jest.mock('react-native-reanimated', () => {
   const layout = { springify: () => layout, damping: () => layout, stiffness: () => layout };
   return { __esModule: true, default: { View }, LinearTransition: layout };
 });
-jest.mock('@/components/cards/GenericCard', () => ({
+jest.mock('platework/src/components/GenericCard', () => ({
   GenericCard: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
-jest.mock('@/components/theme/NewNumericalInput', () => ({
+jest.mock('platework/src/components/NewNumericalInput', () => ({
   __esModule: true,
   default: () => null,
 }));
@@ -68,7 +68,7 @@ jest.mock('@/components/modals/DiscardChangesModal', () => ({
       </div>
     ) : null,
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({
     label,
     onPress,

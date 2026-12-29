@@ -78,10 +78,10 @@ jest.mock('@/components/StatStrip', () => ({
     <div data-testid="day-totals">{items.map((item) => `${item.key}:${item.value}`).join(' ')}</div>
   ),
 }));
-jest.mock('@/components/skin/SkinBox', () => ({
+jest.mock('platework/src/skin/SkinBox', () => ({
   SkinBox: ({ children }: { children?: ReactNode }) => <div data-testid="meal-row">{children}</div>,
 }));
-jest.mock('@/components/theme/FormFooter', () => ({
+jest.mock('platework/src/components/FormFooter', () => ({
   FormFooter: ({
     label,
     onPress,
@@ -96,7 +96,7 @@ jest.mock('@/components/theme/FormFooter', () => ({
     </button>
   ),
 }));
-jest.mock('@/components/theme/MenuButton', () => ({
+jest.mock('platework/src/components/MenuButton', () => ({
   MenuButton: ({ onPress }: { onPress?: () => void }) => (
     <button onClick={onPress} type="button">
       meal-menu

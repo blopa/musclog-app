@@ -49,8 +49,8 @@ jest.mock('@/hooks/useExercises', () => ({
 jest.mock('@/hooks/useExerciseRestrictions', () => ({
   useExerciseRestrictions: () => ({ active: [] }),
 }));
-jest.mock('@/components/theme/Button', () => ({ Button: () => null }));
-jest.mock('@/components/theme/TextInput', () => ({
+jest.mock('platework/src/components/Button', () => ({ Button: () => null }));
+jest.mock('platework/src/components/TextInput', () => ({
   TextInput: ({ value, onChangeText }: { value: string; onChangeText: (text: string) => void }) => (
     <input aria-label="search" value={value} onChange={(e) => onChangeText(e.target.value)} />
   ),

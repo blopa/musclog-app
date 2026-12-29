@@ -25,8 +25,8 @@ jest.mock('react-native-reanimated', () => ({
   useReducedMotion: () => false,
 }));
 jest.mock('@/components/loggy/useLoggyClock', () => ({ useLoggyClock: () => 0 }));
-jest.mock('@/components/cards/GenericCard', () => ({ GenericCard: 'GenericCard' }));
-jest.mock('@/components/theme/Button', () => ({ Button: 'Button' }));
+jest.mock('platework/src/components/GenericCard', () => ({ GenericCard: 'GenericCard' }));
+jest.mock('platework/src/components/Button', () => ({ Button: 'Button' }));
 
 const Icon = () => null;
 

@@ -30,9 +30,9 @@ const PERCENT_HEIGHTS_SIZED_ELSEWHERE: Known = {
   'components/cards/MealItemCard.tsx': [1, 'photo filling a PHOTO_SIZE box'],
   'components/modals/CoachModal.tsx': [1, 'attached photo filling its 80pt tile'],
   'components/modals/UserMenuModal.tsx': [3, 'avatar filling its fixed circle'],
-  'components/skin/PlatedOptionRow.tsx': [1, 'photo filling its fixed tile'],
-  'components/skin/Sticker.tsx': [2, 'photo filling a sticker of set size'],
-  'components/theme/ProgressBar.tsx': [
+  'node_modules/platework/src/skin/PlatedOptionRow.tsx': [1, 'photo filling its fixed tile'],
+  'node_modules/platework/src/skin/Sticker.tsx': [2, 'photo filling a sticker of set size'],
+  'node_modules/platework/src/components/ProgressBar.tsx': [
     1,
     'animated fill inside either fixed-height progress track',
   ],
@@ -121,7 +121,7 @@ function scan(file: string, source: string) {
 }
 
 describe('layouts that only break on a phone', () => {
-  const scans = ['app', 'components']
+  const scans = ['app', 'components', 'node_modules/platework/src']
     .flatMap((dir) => sourceFiles(join(root, dir)))
     .map((file) => ({
       file: relative(root, file).replace(/\\/g, '/'),

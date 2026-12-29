@@ -114,7 +114,7 @@ jest.mock('@/components/nutrition/IngredientReviewCard', () => ({
     </section>
   ),
 }));
-jest.mock('@/components/theme/ChevronIndicator', () => ({ ChevronIndicator: () => null }));
+jest.mock('platework/src/components/ChevronIndicator', () => ({ ChevronIndicator: () => null }));
 jest.mock('@/components/modals/FoodSearchModal', () => ({
   FoodSearchModal: ({
     initialQuery,
@@ -143,7 +143,7 @@ export const mockSavedRow = jest.fn();
 jest.mock('@/services/savedItemMatch', () => ({
   savedRow: (...args: unknown[]) => mockSavedRow(...args),
 }));
-jest.mock('@/components/theme/TextButton', () => ({
+jest.mock('platework/src/components/TextButton', () => ({
   TextButton: ({
     label,
     onPress,
@@ -221,7 +221,7 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
       </div>
     ) : null,
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({
     label,
     onPress,

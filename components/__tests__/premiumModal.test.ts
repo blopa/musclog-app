@@ -12,9 +12,9 @@ jest.mock('@/components/premium/PremiumUsageBar', () => ({
   PremiumUsageBar: () => null,
   formatRenewalDate: () => null,
 }));
-jest.mock('@/components/theme/Button', () => ({ Button: () => null }));
-jest.mock('@/components/theme/TextButton', () => ({ TextButton: () => null }));
-jest.mock('@/components/theme/ToggleInput', () => ({ ToggleInput: () => null }));
+jest.mock('platework/src/components/Button', () => ({ Button: () => null }));
+jest.mock('platework/src/components/TextButton', () => ({ TextButton: () => null }));
+jest.mock('platework/src/components/ToggleInput', () => ({ ToggleInput: () => null }));
 jest.mock('@/hooks/usePremium', () => ({ usePremium: () => ({}) }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => ({}) }));
 jest.mock('@/hooks/useFormatAppNumber', () => ({ useFormatAppNumber: () => ({}) }));

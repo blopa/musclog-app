@@ -29,7 +29,7 @@ jest.mock('@/hooks/useTheme', () => {
   };
   return { useTheme: () => theme };
 });
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({
     label,
     disabled,

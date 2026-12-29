@@ -11,7 +11,7 @@ jest.mock('@/components/BottomPopUp', () => ({
   BottomPopUp: ({ visible, children }: { visible: boolean; children: unknown }) =>
     visible ? children : null,
 }));
-jest.mock('@/components/decorativeSvgProps', () => ({
+jest.mock('platework/src/utils/decorativeSvgProps', () => ({
   DECORATIVE_SVG_PROPS: { 'aria-hidden': true },
 }));
 jest.mock('react-native-svg', () => {

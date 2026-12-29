@@ -28,6 +28,7 @@ module.exports = {
     './App.{js,ts,tsx}',
     './app/**/*.{js,ts,tsx}',
     './components/**/*.{js,ts,tsx}',
+    './node_modules/platework/src/**/*.{ts,tsx}',
     ...(process.env.STORYBOOK_ENABLED === 'true' ? ['./.rnstorybook/**/*.{ts,tsx}'] : []),
   ],
   darkMode: 'class',

@@ -66,11 +66,11 @@ jest.mock('@/hooks/useEnergyUnit', () => ({
   }),
 }));
 
-jest.mock('@/components/theme/SkeletonLoader', () => ({
+jest.mock('platework/src/components/SkeletonLoader', () => ({
   useSkeletonMask: () => (node: unknown) => node,
 }));
 
-jest.mock('@/components/theme/ListAddButton', () => ({
+jest.mock('platework/src/components/ListAddButton', () => ({
   ListAddButton: () => null,
 }));
 

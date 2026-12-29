@@ -101,6 +101,7 @@ describe('glued class names', () => {
     for (const file of [
       ...sourceFiles(join(root, 'app')),
       ...sourceFiles(join(root, 'components')),
+      ...sourceFiles(join(root, 'node_modules', 'platework', 'src')),
     ]) {
       const rel = relative(root, file).replace(/\\/g, '/');
       offenders.push(...gluedClassNames(rel, readFileSync(file, 'utf8')));

@@ -126,6 +126,7 @@ describe('icon-only touchables', () => {
     for (const file of [
       ...sourceFiles(join(root, 'app')),
       ...sourceFiles(join(root, 'components')),
+      ...sourceFiles(join(root, 'node_modules', 'platework', 'src')),
     ]) {
       for (const line of iconOnlyTouchables(file, readFileSync(file, 'utf8'))) {
         offenders.push(`${relative(root, file).replace(/\\/g, '/')}:${line}`);

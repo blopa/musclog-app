@@ -21,10 +21,11 @@ function sourceFiles(directory: string): string[] {
 
 describe('web components read theme ink', () => {
   it('never reads a --text-* custom property, which does not exist', () => {
-    const offenders = ['components', 'app', 'hooks', 'utils'].flatMap((directory) =>
-      sourceFiles(join(root, directory)).filter((file) =>
-        /var\(\s*--text-/.test(readFileSync(file, 'utf8'))
-      )
+    const offenders = ['components', 'app', 'hooks', 'utils', 'node_modules/platework/src'].flatMap(
+      (directory) =>
+        sourceFiles(join(root, directory)).filter((file) =>
+          /var\(\s*--text-/.test(readFileSync(file, 'utf8'))
+        )
     );
 
     expect(offenders.map((file) => relative(root, file))).toEqual([]);
