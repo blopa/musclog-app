@@ -48,7 +48,7 @@ function TodaySurface({ children, active }: { children: ReactNode; active?: bool
       testID="workout-today"
       decor={[
         { shape: 'triangle', tone: 'orange', anchor: 'topRight', size: 22 },
-        { shape: 'stairs', tone: 'lilac', anchor: 'bottomLeft', size: 24 },
+        { shape: 'stairs', tone: 'lilac', anchor: 'bottomLeft', size: 20 },
       ]}
       faceStyle={{ padding: 16, paddingTop: 30, paddingBottom: 30, gap: 12 }}
     >
