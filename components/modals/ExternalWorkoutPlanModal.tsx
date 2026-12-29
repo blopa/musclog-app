@@ -109,6 +109,7 @@ type Review = {
   plan: PreparedWorkoutPlan;
   source: ResolvedPlan['plan']['source'];
   weekDays: number[];
+  unusedWeekDays: number[];
   unmatched: ResolvedPlan['unmatched'];
   skippedExercises: number;
   isEdited: boolean;
@@ -200,6 +201,7 @@ export function ExternalWorkoutPlanModal({
         plan,
         source: resolved.plan.source,
         weekDays: options.weekDays ?? [],
+        unusedWeekDays: options.weekDays ? [] : resolved.plan.weekDays,
         unmatched: resolved.unmatched,
         skippedExercises,
         isEdited: hasChoices,
@@ -459,6 +461,11 @@ export function ExternalWorkoutPlanModal({
               names: Array.from(
                 new Set(review.unmatched.map((item) => readableExerciseName(item.requested)))
               ).join(', '),
+            })
+          : null,
+        review.unusedWeekDays.length > 0
+          ? t('workouts.externalPlan.review.tooFewDays', {
+              days: weekdayLabels(review.unusedWeekDays),
             })
           : null,
         review.skippedExercises > 0

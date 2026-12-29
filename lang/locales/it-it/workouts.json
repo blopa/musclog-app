@@ -230,6 +230,7 @@
         "intro": "Controlla il piano prima di aggiungerlo. Non si salva nulla finché non lo crei.",
         "weeklyOn": "Settimanale il {{days}}",
         "rotating": "Ruota tra i suoi allenamenti, senza giorni fissi",
+        "tooFewDays": "Il file ha meno giorni di allenamento ({{days}}) che allenamenti, quindi non sono stati fissati giorni.",
         "setsReps": "{{sets}} × {{reps}}",
         "setsRepsRange": "{{sets}} × {{min}}–{{max}}",
         "unmatched_one": "{{count}} esercizio non è in Musclog e verrà escluso: {{names}}",

@@ -230,6 +230,7 @@
         "intro": "Check the plan before it is added. Nothing is saved until you create it.",
         "weeklyOn": "Weekly on {{days}}",
         "rotating": "Rotates through its workouts, no fixed days",
+        "tooFewDays": "The file has fewer training days ({{days}}) than workouts, so no fixed days were set.",
         "setsReps": "{{sets}} × {{reps}}",
         "setsRepsRange": "{{sets}} × {{min}}–{{max}}",
         "unmatched_one": "{{count}} exercise isn't in Musclog and will be left out: {{names}}",

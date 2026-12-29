@@ -340,6 +340,7 @@ describe('ExternalWorkoutPlanModal incoming workout links', () => {
     expect(screen.getByRole('heading', { name: 'workouts.plans.title' })).toBeTruthy();
     expect(screen.queryByText('AI output notice')).toBeNull();
     expect(screen.getByText('workouts.externalPlan.review.intro')).toBeTruthy();
+    expect(screen.queryByText('workouts.externalPlan.review.tooFewDays')).toBeNull();
     expect(screen.getByText('Push-up')).toBeTruthy();
     expect(createPlan).not.toHaveBeenCalled();
 
@@ -395,6 +396,7 @@ describe('ExternalWorkoutPlanModal incoming workout links', () => {
 
     expect(screen.getByText('workouts.externalPlan.review.rotating')).toBeTruthy();
     expect(screen.queryByText('workouts.externalPlan.review.weeklyOn')).toBeNull();
+    expect(screen.getByText('workouts.externalPlan.review.tooFewDays')).toBeTruthy();
     expect(preparePlan).toHaveBeenCalledWith(expect.anything(), { markSuggestedWeights: true });
   });
 

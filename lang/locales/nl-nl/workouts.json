@@ -230,6 +230,7 @@
         "intro": "Controleer het plan voordat het wordt toegevoegd. Er wordt niets opgeslagen tot je het aanmaakt.",
         "weeklyOn": "Wekelijks op {{days}}",
         "rotating": "Wisselt tussen de workouts, zonder vaste dagen",
+        "tooFewDays": "Het bestand noemt minder trainingsdagen ({{days}}) dan workouts, dus zijn er geen vaste dagen ingesteld.",
         "setsReps": "{{sets}} × {{reps}}",
         "setsRepsRange": "{{sets}} × {{min}}–{{max}}",
         "unmatched_one": "{{count}} oefening staat niet in Musclog en wordt weggelaten: {{names}}",
