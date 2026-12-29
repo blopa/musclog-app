@@ -9,11 +9,9 @@ import type { Translate } from '@/utils/translate';
 
 // eslint-disable-next-line no-relative-import-paths/no-relative-import-paths -- Expo's initial-layout registry stubs project aliases.
 import { WIDGET_ACTIONS, widgetActionUrl } from '../constants/widgetDeepLinks';
-import { INITIAL_WIDGET_PALETTE, type WidgetPalette } from './widgetSnapshot';
+import { INITIAL_WIDGET_PALETTE, type WidgetPalette, type WidgetSticker } from './widgetSnapshot';
 
 export type BalanceWidgetState = 'ready' | 'private' | 'stale';
-
-export type BalanceWidgetSticker = { uri: string; width: number; height: number };
 
 export type BalanceWidgetRow = {
   key: BalanceScoreSource;
@@ -24,7 +22,7 @@ export type BalanceWidgetRow = {
   accessibilityLabel: string;
   tilt: number;
   expiresAt: number;
-  sticker?: BalanceWidgetSticker;
+  sticker?: WidgetSticker;
 };
 
 export type BalanceWidgetSnapshot = {

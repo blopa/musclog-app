@@ -1,10 +1,25 @@
 import { INITIAL_ACTIVITY_SNAPSHOT, type ActivityWidgetSnapshot } from '../activityWidgetSnapshot';
 import { INITIAL_BALANCE_SNAPSHOT, type BalanceWidgetSnapshot } from '../balanceWidgetSnapshot';
-import { INITIAL_WIDGET_PALETTE } from '../widgetSnapshot';
+import { INITIAL_CYCLE_SNAPSHOT, type CycleWidgetSnapshot } from '../cycleWidgetSnapshot';
+import {
+  INITIAL_NUTRITION_SNAPSHOT,
+  INITIAL_WIDGET_PALETTE,
+  type NutritionWidgetSnapshot,
+  type WidgetPalette,
+} from '../widgetSnapshot';
 
 type Node = { name: string; props: Record<string, unknown>; children: Node[] };
 
-const mockViewNames = ['HStack', 'Image', 'Link', 'RoundedRectangle', 'Spacer', 'Text', 'VStack'];
+const mockViewNames = [
+  'HStack',
+  'Image',
+  'Link',
+  'ProgressView',
+  'RoundedRectangle',
+  'Spacer',
+  'Text',
+  'VStack',
+];
 const mockModifierNames = [
   'accessibilityElement',
   'accessibilityLabel',
@@ -19,6 +34,7 @@ const mockModifierNames = [
   'padding',
   'rotationEffect',
   'shadow',
+  'tint',
   'widgetURL',
 ];
 
@@ -63,7 +79,7 @@ jest.mock('@expo/ui/swift-ui/modifiers', () => {
 
 function loadLayout(
   file = '../ActivityHeatmapWidget'
-): (props: ActivityWidgetSnapshot, environment: { widgetFamily: string }) => Node {
+): (props: object, environment: { widgetFamily: string }) => Node {
   const source = require(file).default as string;
   const views = jest.requireMock('@expo/ui/swift-ui') as Record<string, unknown>;
   const modifiers = jest.requireMock('@expo/ui/swift-ui/modifiers') as Record<string, unknown>;
@@ -239,5 +255,120 @@ describe('iOS balance scores layout', () => {
         );
       });
     }
+  });
+});
+
+const platedPalette: WidgetPalette = {
+  ...INITIAL_WIDGET_PALETTE,
+  retro: {
+    scoreTiles: {
+      scoreOutline: '#0a0a0a',
+      scorePlate: '#0b0b0b',
+      noteOutline: '#0c0c0c',
+      notePlate: '#0d0d0d',
+      outlineWidth: 2,
+      plateOffset: 4,
+    },
+    activity: { activeFill: '#111111', emptyFill: '#222222', cellEdge: '#333333' },
+  },
+};
+
+const findTexts = (node: Node, text: string) => {
+  const found: Node[] = [];
+  walk(node, (child) => {
+    if (child.props.text === text) {
+      found.push(child);
+    }
+  });
+  return found;
+};
+
+const modifierTypes = (node: Node) =>
+  ((node.props.modifiers ?? []) as { $type: string; args?: unknown[] }[]).map(
+    (modifier) => modifier.$type
+  );
+
+const backgroundColors = (node: Node) =>
+  ((node.props.modifiers ?? []) as { $type: string; args?: unknown[] }[])
+    .filter((modifier) => modifier.$type === 'background')
+    .map((modifier) => modifier.args?.[0]);
+
+describe('iOS plated sticker layout', () => {
+  const nutrition = (calories: string): NutritionWidgetSnapshot => ({
+    ...INITIAL_NUTRITION_SNAPSHOT,
+    state: 'ready',
+    calories,
+    calorieProgress: 0.5,
+    palette: {
+      ...platedPalette,
+      scoreTiles: {
+        scoreFill: '#f0f0f0',
+        scoreInk: '#101010',
+        noteFill: '#e0e0e0',
+        noteInk: '#202020',
+        divider: '#999999',
+        dividerWidth: 1,
+      },
+    },
+  });
+
+  it.each(['systemSmall', 'systemMedium'])(
+    '%s draws the calorie figure tilted in the scored outline colour',
+    (family) => {
+      const root = loadLayout('../NutritionWidget')(nutrition('1840'), { widgetFamily: family });
+      const [figure] = findTexts(root, '1840');
+
+      expect(figure).toBeDefined();
+      expect(modifierTypes(figure)).toContain('rotationEffect');
+      expect(backgroundColors(figure)).toContain('#0a0a0a');
+      expect(backgroundColors(figure)).not.toContain('#0c0c0c');
+    }
+  );
+
+  it('shows a dash in the note colours when calories are hidden', () => {
+    const root = loadLayout('../NutritionCompactWidget')(nutrition('—'), {
+      widgetFamily: 'systemSmall',
+    });
+    const [figure] = findTexts(root, '–');
+
+    expect(figure).toBeDefined();
+    expect(backgroundColors(figure)).toContain('#0c0c0c');
+    expect(backgroundColors(figure)).not.toContain('#0a0a0a');
+    expect(findTexts(root, '—')).toHaveLength(0);
+  });
+
+  it('draws the compact calorie figure with a tilt and the scored outline', () => {
+    const root = loadLayout('../NutritionCompactWidget')(nutrition('1840'), {
+      widgetFamily: 'systemSmall',
+    });
+    const [figure] = findTexts(root, '1840');
+
+    expect(modifierTypes(figure)).toContain('rotationEffect');
+    expect(backgroundColors(figure)).toContain('#0a0a0a');
+  });
+
+  it('draws the cycle day with a tilt', () => {
+    const cycle: CycleWidgetSnapshot = {
+      ...INITIAL_CYCLE_SNAPSHOT,
+      state: 'day',
+      value: '12',
+      caption: 'Day',
+      palette: {
+        ...platedPalette,
+        scoreTiles: {
+          scoreFill: '#f0f0f0',
+          scoreInk: '#101010',
+          noteFill: '#e0e0e0',
+          noteInk: '#202020',
+          divider: '#999999',
+          dividerWidth: 1,
+        },
+      },
+    };
+    const root = loadLayout('../CycleWidget')(cycle, { widgetFamily: 'systemSmall' });
+    const [figure] = findTexts(root, '12');
+
+    expect(figure).toBeDefined();
+    expect(modifierTypes(figure)).toContain('rotationEffect');
   });
 });

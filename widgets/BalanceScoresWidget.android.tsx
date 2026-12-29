@@ -70,7 +70,8 @@ function BalanceScoresWidget(
   // errs wide. Text is laid out in dp here and handed over in sp.
   const fontScale = environment?.fontScale || 1;
   const textScale = Math.min(fontScale, 1.3);
-  const LINE = 1.25;
+  // Android pads a Text above its first line and below its last, once for the whole block.
+  const heightOf = (lines: number, size: number) => (lines * 1.18 + 0.16) * size;
   const widthOf = (text: string, bold: boolean) => {
     let width = 0;
     for (const letter of text) {
@@ -118,7 +119,7 @@ function BalanceScoresWidget(
   ) => {
     for (let size = base * textScale; size >= smallest; size -= 0.5) {
       const lines = linesOf(text, bold, size, availableWidth);
-      if (lines <= maxLines && lines * size * LINE <= availableHeight) {
+      if (lines <= maxLines && heightOf(lines, size) <= availableHeight) {
         return { size, lines };
       }
     }
@@ -144,7 +145,7 @@ function BalanceScoresWidget(
     alone && !fit(rows[0].label, true, largestLabel, 13 * textScale, 1, besideWidth, rowHeight)
       ? fit(rows[0].label, true, largestLabel, 6, 1, contentWidth, rowHeight)
       : null;
-  const stickerRoom = Math.floor(rowHeight - (heading ? heading.size * LINE + 8 : 2));
+  const stickerRoom = Math.floor(rowHeight - (heading ? heightOf(1, heading.size) + 8 : 2));
   const scale = Math.min(widthScale, stickerRoom / tallest);
   const stickerWidth = Math.ceil(widest * scale);
   const textWidth = contentWidth - gap - stickerWidth;
@@ -198,7 +199,7 @@ function BalanceScoresWidget(
       8.5,
       alone ? 3 : 2,
       textWidth,
-      heading ? stickerRoom : rowHeight - label.size * LINE - 1
+      heading ? stickerRoom : rowHeight - heightOf(1, label.size) - 1
     );
 
     const pair = (
@@ -275,7 +276,7 @@ function BalanceScoresWidget(
   const messageRoom = innerHeight - 12;
   const fitMessage = (available: number) =>
     fit(message, true, 13, 8.5, 3, contentWidth - 4, available);
-  const titledMessage = fitMessage(messageRoom - titleSize * LINE - 2);
+  const titledMessage = fitMessage(messageRoom - heightOf(1, titleSize) - 2);
   const shownMessage = titledMessage ?? fitMessage(messageRoom) ?? { size: 8, lines: 3 };
 
   const body =

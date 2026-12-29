@@ -154,17 +154,6 @@ try {
           cellEdge: '#111000',
           lanePlate: '#313131',
           labelFill: '#f1f2f3',
-          chrome: {
-            labelFill: '#eaeff5',
-            labelInk: '#17191b',
-            workoutFill: '#22372f',
-            workoutInk: '#fafafa',
-            foodFill: '#bdf532',
-            foodInk: '#101000',
-            laneFill: '#272929',
-            laneOutline: '#73797e',
-            lanePlate: '#516226',
-          },
         },
       };
       const styled = render({ ...populated, palette: { ...populated.palette, retro } });
@@ -204,36 +193,12 @@ try {
       }
 
       if (name === 'ActivityHeatmap') {
-        if (platform === 'android') {
-          const wide = render(
-            { ...populated, palette: { ...populated.palette, retro } },
-            'systemSmall',
-            212
-          );
-          assert.equal(wide.props.colors.containerColor, '#00000000');
-          assert.equal(render(populated).props.colors.containerColor, populated.palette.background);
-          assert.ok(JSON.stringify(wide).includes('"width":11,"height":8'));
-        }
-
-        const { activeFill, emptyFill, cellEdge } = retro.activity;
-        const earlierPalette = {
-          ...populated.palette,
-          retro: { activity: { activeFill, emptyFill, cellEdge } },
-        };
-        const earlier = render({ ...populated, palette: earlierPalette });
-        assert.ok(JSON.stringify(earlier).includes('Last 30 days'));
         const families = platform === 'ios' ? ['systemSmall', 'systemMedium'] : ['systemSmall'];
         for (const family of families) {
           const styledHeatmap = JSON.stringify(
             render({ ...populated, palette: { ...populated.palette, retro } }, family)
           );
-          for (const token of [
-            'Last 30 days',
-            retro.activity.cellEdge,
-            retro.activity.chrome.labelFill,
-            retro.activity.chrome.laneOutline,
-            retro.activity.chrome.lanePlate,
-          ]) {
+          for (const token of ['Last 30 days', 'Workouts', 'Food', retro.activity.cellEdge]) {
             assert.ok(
               styledHeatmap.includes(token),
               `${platform}/${family} heatmap renders ${token}`
@@ -241,9 +206,8 @@ try {
           }
 
           if (platform === 'ios') {
-            assert.equal((styledHeatmap.match(/"type":"RoundedRectangleView"/g) ?? []).length, 60);
-            assert.ok(styledHeatmap.includes('dumbbell.fill'));
-            assert.ok(styledHeatmap.includes('fork.knife'));
+            // 30 days for each of the two sources, and the divider between them.
+            assert.equal((styledHeatmap.match(/"type":"RoundedRectangleView"/g) ?? []).length, 61);
           }
         }
       }
@@ -330,6 +294,33 @@ try {
         );
         assert.ok(styledMedium.includes('42 g'));
         assert.ok(!styledMedium.includes(retro.outline));
+      }
+
+      const shortcut = name === 'SmartCamera' || name === 'LogFood';
+      if (platform === 'android' && !shortcut) {
+        const card = {
+          fill: '#9a9b9c',
+          outline: '#aaabac',
+          plate: '#babbbc',
+          outlineWidth: 2,
+          plateOffset: 6,
+        };
+        const carded = render({
+          ...populated,
+          palette: { ...populated.palette, retro: { ...retro, card } },
+        });
+        assert.equal(carded.props.colors.containerColor, '#00000000');
+        for (const token of [card.fill, card.outline, card.plate]) {
+          assert.ok(JSON.stringify(carded).includes(token), `${platform}/${name} draws ${token}`);
+        }
+      }
+
+      if (name !== 'BalanceScores') {
+        const { scoreTiles: _scoreTiles, ...earlierPalette } = populated.palette;
+        assert.ok(
+          JSON.stringify(render({ ...populated, palette: earlierPalette })).includes(expected),
+          `${platform}/${name} renders a snapshot without sticker colours`
+        );
       }
 
       console.log(

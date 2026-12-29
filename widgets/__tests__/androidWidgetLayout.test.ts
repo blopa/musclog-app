@@ -64,6 +64,7 @@ const SUPPORTED_VIEWS = new Set(mockSupportedViews);
 const MAX_CHILDREN = 10;
 const ACTIVITY_MIN_WIDTH_DP = 156;
 const ACTIVITY_MIN_HEIGHT_DP = 100;
+const DEFAULT_SLOT_WIDTH_DP = 146;
 const NUTRITION_MIN_WIDTH_DP = 250;
 const MIN_MACRO_COLUMN_DP = 110;
 const SUPPORTED_MODIFIERS = new Set([
@@ -239,11 +240,7 @@ describe('Android widget layouts', () => {
       expect(root.name).toBe('Button');
       expect(root.props.colors).toMatchObject({
         containerColor:
-          key === 'SmartCamera' ||
-          key === 'LogFood' ||
-          (key === 'ActivityHeatmap' && 'state' in props && props.state === 'ready')
-            ? '#00000000'
-            : palette.background,
+          key === 'SmartCamera' || key === 'LogFood' ? '#00000000' : palette.background,
       });
       expect(root.props.modifiers).toEqual([{ $type: 'fillMaxSize' }]);
       expect(root.props.contentPadding).toBeUndefined();
@@ -261,13 +258,16 @@ describe('Android widget layouts', () => {
   );
 
   it.each([false, true])('leaves the macro column room at minimum width (retro: %s)', (styled) => {
-    const root = layouts.Nutrition()({ ...nutrition, palette: styled ? retroPalette : palette });
+    const root = layouts.Nutrition()(
+      { ...nutrition, palette: styled ? retroPalette : palette },
+      { widgetWidthDp: NUTRITION_MIN_WIDTH_DP }
+    );
     const row = root.children[0];
-    type Modifier = { $type: string; width?: number; all?: number };
+    type Modifier = { $type: string; width?: number; start?: number; end?: number };
     const modifiersOf = (node: Node) => (node.props.modifiers ?? []) as Modifier[];
     const fixedWidth = (node: Node) =>
       modifiersOf(node).find((modifier) => modifier.$type === 'width')?.width;
-    const padding = modifiersOf(row).find((modifier) => modifier.$type === 'paddingAll')?.all ?? 0;
+    const inset = modifiersOf(row).find((modifier) => modifier.$type === 'padding')!;
     const macroColumn = row.children[row.children.length - 1];
     const fixed = row.children.slice(0, -1).map(fixedWidth);
 
@@ -277,20 +277,20 @@ describe('Android widget layouts', () => {
     expect(modifiersOf(macroColumn).some((modifier) => modifier.$type === 'fillMaxWidth')).toBe(
       true
     );
-    const used = 2 * padding + (fixed as number[]).reduce((a, b) => a + b, 0);
+    const used = inset.start! + inset.end! + (fixed as number[]).reduce((a, b) => a + b, 0);
     expect(NUTRITION_MIN_WIDTH_DP - used).toBeGreaterThanOrEqual(MIN_MACRO_COLUMN_DP);
     expect(macroColumn.children).toHaveLength(nutrition.macros.length);
   });
 
   it.each([
-    [false, undefined, ACTIVITY_MIN_WIDTH_DP],
-    [true, undefined, ACTIVITY_MIN_WIDTH_DP],
-    [false, 110, 110],
-    [true, 110, 110],
-    [true, 156, 156],
-    [true, 212, 212],
-    [true, 304, 304],
-  ])('fits all 60 heatmap cells (plated: %s, reported width: %s)', (styled, reported, budget) => {
+    [false, undefined],
+    [true, undefined],
+    [false, 110],
+    [true, 110],
+    [true, ACTIVITY_MIN_WIDTH_DP],
+    [true, 212],
+    [true, 304],
+  ])('fits all 60 heatmap cells (plated: %s, reported width: %s)', (styled, reported) => {
     type Modifier = { $type: string; width?: number; height?: number; color?: string };
     const root = layouts.ActivityHeatmap()(
       { ...activity, palette: styled ? retroPalette : palette },
@@ -359,8 +359,9 @@ describe('Android widget layouts', () => {
       return body + estimatedLineHeight + padding;
     };
     const width = measure(content, 'width');
-    expect(width).toBeLessThanOrEqual(budget);
-    expect(width).toBeGreaterThanOrEqual(budget - 6);
+    const slot = reported ?? DEFAULT_SLOT_WIDTH_DP;
+    expect(width).toBeLessThanOrEqual(slot - 2 * 4);
+    expect(width).toBeGreaterThanOrEqual(slot - 2 * 8 - 6);
     expect(measure(content, 'height')).toBeLessThanOrEqual(ACTIVITY_MIN_HEIGHT_DP);
   });
 
@@ -389,20 +390,30 @@ describe('Android widget layouts', () => {
     );
   });
 
-  it('uses the heatmap badge and lane accents only inside the Plated widget', () => {
-    const normal = layouts.ActivityHeatmap()(activity);
-    const styled = layouts.ActivityHeatmap()({ ...activity, palette: retroPalette });
-    const serialized = JSON.stringify(styled.children);
-    for (const token of [
-      retro.activity.chrome.labelFill,
-      retro.activity.chrome.foodFill,
-      retro.activity.chrome.laneOutline,
-      retro.activity.chrome.lanePlate,
-    ]) {
-      expect(serialized).toContain(token);
-      expect(JSON.stringify(normal)).not.toContain(token);
-      expect(JSON.stringify(styled.props)).not.toContain(token);
-    }
+  it('separates the two heatmap sources with the balance divider and names both', () => {
+    const rows = activity.rows.map((row, index) => ({
+      ...row,
+      label: index === 0 ? 'Workouts' : 'Food',
+    }));
+    const root = layouts.ActivityHeatmap()(
+      { ...activity, title: 'Last 30 days', rows },
+      { widgetWidthDp: 212 }
+    );
+    const [body] = root.children;
+    const [first, , divider, , second] = body.children;
+
+    expect(JSON.stringify(divider.props.modifiers)).toContain(palette.scoreTiles!.divider);
+    expect(renderedText(first)).toEqual(['Workouts', 'Last 30 days']);
+    expect(renderedText(second)).toEqual(['Food']);
+  });
+
+  it('leaves the period out when it cannot sit beside the first source name', () => {
+    const root = layouts.ActivityHeatmap()(
+      { ...activity, title: 'A very long period name that cannot fit' },
+      { widgetWidthDp: 146 }
+    );
+
+    expect(renderedText(root)).toEqual(activity.rows.map((row) => row.label));
   });
 
   it('draws the camera shortcut as one tinted icon tile', () => {
@@ -467,22 +478,6 @@ describe('Android widget layouts', () => {
       height: 56,
     });
   });
-
-  it('draws the calories on a ring tinted from the palette', () => {
-    const rings: Node[] = [];
-    walk(layouts.Nutrition()(nutrition), (node) => {
-      if (node.name === 'CircularProgressIndicator') {
-        rings.push(node);
-      }
-    });
-
-    expect(rings).toHaveLength(1);
-    expect(rings[0].props).toMatchObject({
-      progress: nutrition.calorieProgress,
-      color: palette.accent,
-      trackColor: palette.track,
-    });
-  });
 });
 
 function renderedText(node: Node, out: string[] = []): string[] {
@@ -502,6 +497,178 @@ describe('Android compact nutrition layout', () => {
       expect(text).toContain(value);
     }
     expect(text).not.toContain('Protein');
+  });
+});
+
+function findNodes(node: Node, name: string) {
+  const found: Node[] = [];
+  walk(node, (child) => {
+    if (child.name === name) {
+      found.push(child);
+    }
+  });
+  return found;
+}
+
+// Android's font metrics: a line is about 1.17 of the type size, and the block is padded once.
+const drawnTextHeight = (lines: number, size: number) => (lines * 1.17 + 0.155) * size;
+
+function measureHeight(node: Node, fontScale: number): number {
+  type Modifier = { $type: string; height?: number; all?: number; top?: number; bottom?: number };
+  const modifiers = (node.props.modifiers ?? []) as Modifier[];
+  const fixed = modifiers.find((mod) => mod.$type === 'size' || mod.$type === 'height')?.height;
+  if (fixed !== undefined) {
+    return fixed;
+  }
+
+  const lengths = node.children.map((child) => measureHeight(child, fontScale));
+  const body =
+    node.name === 'Column'
+      ? lengths.reduce((sum, length) => sum + length, 0)
+      : Math.max(0, ...lengths);
+  const style = node.props.style as { fontSize?: number } | undefined;
+  const text =
+    node.name === 'Text' ? Math.ceil(drawnTextHeight(1, (style?.fontSize ?? 11) * fontScale)) : 0;
+  const inset = modifiers.reduce((sum, mod) => {
+    if (mod.$type === 'paddingAll') {
+      return sum + 2 * (mod.all ?? 0);
+    }
+
+    return mod.$type === 'padding' ? sum + (mod.top ?? 0) + (mod.bottom ?? 0) : sum;
+  }, 0);
+
+  return body + text + inset;
+}
+
+describe('Android plated widget cards', () => {
+  const theme = resolveTheme('kinetic-depth', { isPlated: true });
+  const plated = widgetPalette(theme.colors, theme.skin);
+  const { card } = plated.retro!;
+  const clipInset = 5;
+  const cardChrome = 2 * clipInset + card!.plateOffset + 2 * card!.outlineWidth;
+  const picture = { uri: 'file:///sticker.png', width: 98, height: 52 };
+  const day = {
+    ...INITIAL_CYCLE_SNAPSHOT,
+    state: 'day' as const,
+    value: '12',
+    caption: 'Day',
+    palette: plated,
+  };
+  const framed: [string, keyof typeof layouts, object][] = [
+    ['nutrition', 'Nutrition', { ...nutrition, palette: plated }],
+    ['compact nutrition', 'NutritionCompact', { ...nutrition, palette: plated }],
+    ['cycle', 'Cycle', day],
+    ['activity heatmap', 'ActivityHeatmap', { ...activity, palette: plated }],
+  ];
+  const balanceFrame = () =>
+    loadLayout('../BalanceScoresWidget.android')({
+      ...INITIAL_BALANCE_SNAPSHOT,
+      palette: plated,
+    });
+  const withoutContent = (root: Node) => {
+    const [plate, outline] = root.children[0].children;
+    const fill = outline.children[0].children[0];
+
+    return JSON.stringify([
+      root.props.colors,
+      plate,
+      outline.props.modifiers,
+      outline.children[0].props.modifiers,
+      fill.props.modifiers,
+    ]);
+  };
+
+  it.each(framed)('%s sits on the same card as the balance scores', (_label, key, props) => {
+    expect(withoutContent(layouts[key]()(props))).toBe(withoutContent(balanceFrame()));
+  });
+
+  const slots: [keyof typeof layouts, object, number, number][] = [
+    ['Nutrition', { ...nutrition, palette: plated }, 250, 96],
+    ['Nutrition', { ...nutrition, palette: plated, sticker: picture }, 373, 100],
+    ['NutritionCompact', { ...nutrition, palette: plated }, 146, 96],
+    ['NutritionCompact', { ...nutrition, palette: plated, sticker: picture }, 180, 100],
+    ['Cycle', { ...day, sticker: { ...picture, width: 60 } }, 146, 96],
+    ['ActivityHeatmap', { ...activity, palette: plated }, 156, 96],
+    ['ActivityHeatmap', { ...activity, palette: plated }, 180, 100],
+  ];
+
+  it.each(slots.flatMap((slot) => [1, 1.3].map((fontScale) => [...slot, fontScale] as const)))(
+    '%s keeps its content inside the card (%#)',
+    (key, props, widthDp, heightDp, fontScale) => {
+      const root = layouts[key]()(props, {
+        widgetWidthDp: widthDp,
+        widgetHeightDp: heightDp,
+        fontScale,
+      });
+      const body = root.children[0].children[1].children[0].children[0].children[0];
+
+      expect(measureHeight(body, fontScale)).toBeLessThanOrEqual(heightDp - cardChrome);
+    }
+  );
+
+  it.each([
+    ['nutrition', 'Nutrition', { ...nutrition, palette: plated, sticker: picture }, '1,300'],
+    ['cycle', 'Cycle', { ...day, sticker: picture }, '12'],
+  ] as const)('%s draws its sticker picture in place of the figure', (_l, key, props, figure) => {
+    const root = layouts[key]()(props);
+    const [image] = findNodes(root, 'Image');
+
+    expect(image.props.source).toEqual({ uri: picture.uri });
+    expect(image.props.contentDescription).toContain(figure);
+    expect(renderedText(root)).not.toContain(figure);
+  });
+
+  it.each([
+    [146, 1],
+    [146, 1.3],
+    [180, 1.3],
+  ])('keeps the brand name whole beside the cycle day (%sdp at %s)', (widthDp, fontScale) => {
+    const sticker = { ...picture, width: 60 };
+    const root = layouts.Cycle()(
+      { ...day, title: 'Musclog', sticker },
+      { widgetWidthDp: widthDp, fontScale }
+    );
+    const size = (node: Node) =>
+      (
+        node.props.modifiers as { $type: string; width?: number; size?: number }[] | undefined
+      )?.find((modifier) => modifier.$type === 'width')?.width;
+    const [column] = findNodes(root, 'Box').filter(
+      (box) => size(box) !== undefined && findNodes(box, 'Image').length === 1
+    );
+    const title = findNodes(root, 'Text').find((node) => node.props.text === 'Musclog')!;
+    const { fontSize } = title.props.style as { fontSize: number };
+    const available = widthDp - cardChrome - 26 - size(column)!;
+
+    // "Musclog" in the widget's bold face is about 4.3 times its type size wide.
+    expect(fontSize * fontScale * 4.3).toBeLessThanOrEqual(available);
+  });
+
+  it('writes the calorie total on a tile when there is no picture', () => {
+    expect(renderedText(layouts.Nutrition()(nutrition))).toContain('1,300');
+  });
+
+  it('puts a dash on the quiet tile when the amounts are hidden', () => {
+    const root = layouts.Nutrition()({ ...nutrition, calories: '—', palette: plated });
+    const serialized = JSON.stringify(root);
+
+    expect(renderedText(root)).toContain('–');
+    expect(serialized).toContain(plated.retro!.scoreTiles!.noteOutline);
+    expect(serialized).not.toContain(plated.retro!.scoreTiles!.scoreOutline);
+  });
+
+  it('names the macros in full when the slot is wide enough and shortens them when not', () => {
+    expect(renderedText(layouts.Nutrition()(nutrition, { widgetWidthDp: 373 }))).toContain(
+      'Protein'
+    );
+    expect(renderedText(layouts.Nutrition()(nutrition, { widgetWidthDp: 180 }))).not.toContain(
+      'Protein'
+    );
+  });
+
+  it.each(cases)('%s renders a snapshot stored without sticker colours', (_label, key, props) => {
+    const { scoreTiles: _scoreTiles, ...earlier } = palette;
+
+    expect(layouts[key]()({ ...props, palette: earlier }).name).toBe('Button');
   });
 });
 
@@ -951,7 +1118,7 @@ describe('Android balance scores layout', () => {
       const text = node.props.text as string;
       const size = (node.props.style as { fontSize: number }).fontSize * fontScale;
       const lines = wrappedLines(text, bold, size, available);
-      heights.push(lines * size * 1.2);
+      heights.push(drawnTextHeight(lines, size));
       if (lines > (node.props.maxLines as number)) {
         problems.push(`${where}: "${text}" does not fit ${Math.floor(available)}dp at ${size}dp`);
       }
@@ -1043,8 +1210,8 @@ describe('Android balance scores layout', () => {
               (node.props.style as { fontSize: number }).fontSize * fontScale;
             const width = content.width - inset.start! - inset.end!;
             const lines = wrappedLines(message, true, size(text), width);
-            const titleHeight = drawn.length > 1 ? size(drawn[0]) * 1.2 : 0;
-            const tall = titleHeight + 2 + lines * size(text) * 1.2;
+            const titleHeight = drawn.length > 1 ? drawnTextHeight(1, size(drawn[0])) : 0;
+            const tall = titleHeight + 2 + drawnTextHeight(lines, size(text));
             if (
               lines > (text.props.maxLines as number) ||
               tall > content.height - inset.top! - inset.bottom!

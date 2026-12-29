@@ -1199,32 +1199,36 @@ runtime has no custom shapes or text shadows, so the plated tile is a stack of w
 tinted from the palette; the flat tile tints one silhouette. iOS uses the SF Symbol
 `barcode.viewfinder` in WidgetKit's own shape and needs no artwork.
 
-Every launcher clips a widget to its own rounded shape, up to 28dp, and a widget cannot turn that off. A
-plated skin therefore leaves the slot see-through and draws the app's card inside it (Balance Scores: 5dp
-in, 12dp corners, outline and offset plate), so the clip cuts only empty pixels. Flat themes fill the slot.
-Glance cannot rotate a view or load a font, so `widgets/scoreStickers.ts` draws a plated score with Skia
-into `widgetsDirectory` (tilt, plate and display font). The file name holds everything that changes the
-picture; an unused one is deleted after the next publish, and a failed drawing falls back to a level tile.
-Two scores are stacked rows; a lone score is one large sticker, with its name above it when the name does
-not fit beside it. Text is never cut: the layout picks the largest size that fits from `widgetWidthDp`,
-`widgetHeightDp` and `fontScale` (`patches/expo-widgets+*.patch`), and drops the caption when none does.
-`androidWidgetLayout.test.ts` checks every label and caption in every language, so a longer translation of
-`widgets.balance.*` or the balance `bands` fails there: shorten the copy.
+Every launcher clips a widget to its own rounded shape, up to 28dp, and a widget cannot turn that off. So
+every widget but the two shortcut tiles draws one card: on a plated skin the slot is see-through and the
+app's card sits inside it (5dp in, 12dp corners, outline and offset plate), so the clip cuts only empty
+pixels; flat themes fill the slot. The figure a widget leads with (a score, the calorie total, the cycle
+day) is a tilted sticker, names are bold, captions take the secondary colour and two rows are separated by
+the theme's divider. Glance cannot rotate a view or load a font, so `widgets/scoreStickers.ts` draws a
+plated sticker with Skia into `widgetsDirectory` (tilt, plate and display font). The file name holds
+everything that changes the picture; an unused one is deleted after the next publish, and a failed drawing
+falls back to a level tile. iOS draws the sticker with SwiftUI modifiers inside WidgetKit's own shape, with
+no card of its own.
 
-Widgets are left-aligned and lead with one large figure. iOS Nutrition draws the calorie figure inside
-a progress ring (small: ring only; medium: ring beside one labelled bar per macro), the camera
-shortcut is an app-icon tile (a barcode viewfinder over "Musclog") in the theme's colours, and Cycle shows the day count large under the
-brand line, or only the brand line and a quiet arrow while a cycle or whole-app lock is on. Widget layouts are
-serialized and evaluated in the extension, so a layout function may use only its imports and locals,
-and `widgetFamily` from the environment chooses small versus medium. Android Nutrition mirrors the iOS
-medium layout — date over a calorie ring, then a labelled bar per macro on a translucent `track` —
-and its root stays a button because that is the interaction target behind the deep link. The widget
-runtime ignores weights, so the ring column has a fixed width and the macro column, as the row's last
-child, fills the rest; a value is pushed to the far edge by stacking a full-width, end-aligned row over
-its label in a `Box`. The runtime draws a ring at a fixed 32dp and ignores its `strokeWidth`: the
-box-filling, thin, 12-o'clock-start ring comes from `plugins/withWidgetProgressRing.js`, which
-overrides peek-glance's `peek_determinate_circular_progress` layout and drawable by resource name. `widgets/__tests__/androidWidgetLayout.test.ts` evaluates each
-Android layout and fails on a view or modifier the runtime would silently ignore (such as `weight`) or
-a macro column left narrower than 110dp on the 250dp minimum footprint.
+Balance Scores stacks two scores in rows; a lone score is one large sticker, with its name above it when
+the name does not fit beside it. Text is never cut: the layout picks the largest size that fits from
+`widgetWidthDp`, `widgetHeightDp` and `fontScale` (`patches/expo-widgets+*.patch`), and drops the caption
+when none does. `androidWidgetLayout.test.ts` checks every label and caption in every language, so a longer
+translation of `widgets.balance.*` or the balance `bands` fails there: shorten the copy.
+
+Nutrition shows the date, the calorie sticker over the target (and a calorie bar when there is room) beside
+a labelled bar per macro; under 240dp the macros take the Home card's short names in their colours. Cycle
+shows the day as a sticker beside "Musclog" and "Day", or the brand and a prompt while a cycle or whole-app
+lock is on. Activity Heatmap shows each source's squares under its name, with the divider between them.
+Widget layouts are serialized and evaluated in isolation, so a layout function may use only its imports and
+locals: each Android file repeats the card frame (the layout test pins the frames identical), both Nutrition
+widgets are one function (`widgets/AndroidNutritionCard.tsx`), and `widgetFamily` from the environment
+chooses small versus medium on iOS. The root stays a button because that is the interaction target behind
+the deep link. The Android runtime ignores weights, so the calorie column has a fixed width and the macro
+column, as the row's last child, fills the rest; a value is pushed to the far edge by stacking a
+full-width, end-aligned row over its label in a `Box`. Android text takes about 1.34 times its size in
+height, which is what the layouts budget. `widgets/__tests__/androidWidgetLayout.test.ts` evaluates each
+Android layout and fails on a view or modifier the runtime would silently ignore (such as `weight`), a
+macro column left narrower than 110dp on the 250dp minimum footprint, or content taller than its card.
 The camera artwork is at most 512px: WidgetKit refuses
 to archive an image larger than the widget (`imageTooLarge`) and keeps showing the last good render.

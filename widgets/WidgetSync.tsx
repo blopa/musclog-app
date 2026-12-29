@@ -40,7 +40,12 @@ import {
 import LogFoodWidget from './LogFoodWidget';
 import NutritionCompactWidget from './NutritionCompactWidget';
 import NutritionWidget from './NutritionWidget';
-import { pruneScoreStickers, withScoreStickers } from './scoreStickers';
+import {
+  pruneStickers,
+  withCycleSticker,
+  withNutritionSticker,
+  withScoreStickers,
+} from './scoreStickers';
 import SmartCameraWidget from './SmartCameraWidget';
 import { createWidgetRefreshQueue } from './widgetRefreshQueue';
 import {
@@ -83,7 +88,11 @@ function publishBalance(date: Date, snapshot: BalanceWidgetSnapshot) {
   } else {
     BalanceScoresWidget.updateSnapshot(snapshot);
     if (stickerDirectory) {
-      pruneScoreStickers(snapshot, stickerDirectory);
+      pruneStickers(
+        'balance',
+        snapshot.rows.map((row) => row.sticker),
+        stickerDirectory
+      );
     }
   }
 }
@@ -157,23 +166,30 @@ export function WidgetSync() {
         ]);
         const resolved = goal ? ((await NutritionTargetService.resolve(goal, date)) ?? goal) : null;
 
+        const snapshot = buildNutritionWidgetSnapshot({
+          date,
+          nutrients,
+          goal: resolved,
+          palette,
+          locale,
+          translate: (key) => t(key),
+          energyUnit,
+          hideAmounts: intake.isHidden,
+        });
+
         return {
           date,
-          snapshot: buildNutritionWidgetSnapshot({
-            date,
-            nutrients,
-            goal: resolved,
-            palette,
-            locale,
-            translate: (key) => t(key),
-            energyUnit,
-            hideAmounts: intake.isHidden,
-          }),
+          snapshot: stickerDirectory
+            ? await withNutritionSticker(snapshot, stickerDirectory)
+            : snapshot,
         };
       },
       ({ date, snapshot }) => {
         publishDaily(NutritionWidget, date, snapshot, expiredWidgetSnapshot);
         publishDaily(NutritionCompactWidget, date, snapshot, expiredWidgetSnapshot);
+        if (stickerDirectory) {
+          pruneStickers('nutrition', [snapshot.sticker], stickerDirectory);
+        }
       },
       reportRefreshError
     );
@@ -181,17 +197,26 @@ export function WidgetSync() {
     const cycleQueue = createWidgetRefreshQueue(
       async () => {
         await waitForDbReady();
+        const snapshot = buildCycleWidgetSnapshot({
+          inputs: await readCycleInputs(),
+          palette,
+          locale,
+          translate: (key) => t(key),
+        });
+
         return {
           date: new Date(),
-          snapshot: buildCycleWidgetSnapshot({
-            inputs: await readCycleInputs(),
-            palette,
-            locale,
-            translate: (key) => t(key),
-          }),
+          snapshot: stickerDirectory
+            ? await withCycleSticker(snapshot, stickerDirectory)
+            : snapshot,
         };
       },
-      ({ date, snapshot }) => publishDaily(CycleWidget, date, snapshot, expiredCycleWidgetSnapshot),
+      ({ date, snapshot }) => {
+        publishDaily(CycleWidget, date, snapshot, expiredCycleWidgetSnapshot);
+        if (stickerDirectory) {
+          pruneStickers('cycle', [snapshot.sticker], stickerDirectory);
+        }
+      },
       reportRefreshError
     );
 

@@ -1,14 +1,16 @@
-import { Gauge, HStack, Link, ProgressView, Spacer, Text, VStack, ZStack } from '@expo/ui/swift-ui';
+import { HStack, Link, ProgressView, Spacer, Text, VStack } from '@expo/ui/swift-ui';
 import {
+  background,
   containerBackground,
   font,
   foregroundStyle,
   frame,
-  gaugeStyle,
   italic,
   lineLimit,
   minimumScaleFactor,
-  scaleEffect,
+  padding,
+  rotationEffect,
+  shapes,
   tint,
   widgetURL,
 } from '@expo/ui/swift-ui/modifiers';
@@ -21,10 +23,15 @@ import { INITIAL_NUTRITION_SNAPSHOT, type NutritionWidgetSnapshot } from './widg
 function NutritionWidget(props: NutritionWidgetSnapshot, environment: WidgetEnvironment) {
   'widget';
   const { palette } = props;
-  const { retro } = palette;
+  const tiles = palette.scoreTiles ?? {
+    scoreFill: palette.accent,
+    scoreInk: palette.background,
+    noteFill: palette.track,
+    noteInk: palette.secondary,
+  };
+  const plated = palette.retro?.scoreTiles;
   const isMedium = environment.widgetFamily === 'systemMedium';
-  const ringSize = isMedium ? 104 : 96;
-  const gaugeInset = 0.7;
+  const hidden = props.calories === '—';
 
   const dateLabel = (color: string) => (
     <Text modifiers={[font({ size: 12, weight: 'semibold' }), foregroundStyle(color)]}>
@@ -32,39 +39,56 @@ function NutritionWidget(props: NutritionWidgetSnapshot, environment: WidgetEnvi
     </Text>
   );
 
-  // The gauge draws only the ring; its own value label is not rendered by the widget runtime.
-  const ring = (
-    <ZStack alignment="center" modifiers={[frame({ width: ringSize, height: ringSize })]}>
-      <Gauge
-        value={props.calorieProgress}
-        min={0}
-        max={1}
-        modifiers={[
-          gaugeStyle('circularCapacity'),
-          tint(palette.accent),
-          frame({ width: ringSize * gaugeInset, height: ringSize * gaugeInset }),
-          scaleEffect(1 / gaugeInset),
-        ]}
-      />
-      <VStack spacing={0} modifiers={[frame({ width: ringSize - 28 })]}>
+  const sticker = (size: number, tilt: number) => (
+    <Text
+      modifiers={[
+        font({
+          size,
+          weight: plated ? 'heavy' : 'bold',
+          design: plated ? 'default' : 'rounded',
+        }),
+        ...(plated ? [italic()] : []),
+        foregroundStyle(hidden ? tiles.noteInk : tiles.scoreInk),
+        lineLimit(1),
+        minimumScaleFactor(0.6),
+        padding({ horizontal: 10, vertical: 2 }),
+        background(
+          hidden ? tiles.noteFill : tiles.scoreFill,
+          shapes.roundedRectangle({ cornerRadius: 6 })
+        ),
+        ...(plated
+          ? [
+              padding({ all: plated.outlineWidth }),
+              background(
+                hidden ? plated.noteOutline : plated.scoreOutline,
+                shapes.roundedRectangle({ cornerRadius: 8 })
+              ),
+              padding({ trailing: plated.plateOffset, bottom: plated.plateOffset }),
+              background(
+                hidden ? plated.notePlate : plated.scorePlate,
+                shapes.roundedRectangle({ cornerRadius: 8 })
+              ),
+            ]
+          : []),
+        rotationEffect(tilt),
+      ]}
+    >
+      {hidden ? '–' : props.calories}
+    </Text>
+  );
+
+  const calorieBlock = (stickerSize: number) => (
+    <VStack spacing={0}>
+      <HStack>
+        <Spacer />
+        {sticker(stickerSize, -5)}
+        <Spacer />
+      </HStack>
+      <HStack>
+        <Spacer />
         <Text
           modifiers={[
-            font({
-              size: 23,
-              weight: retro ? 'heavy' : 'bold',
-              design: retro ? 'default' : 'rounded',
-            }),
-            ...(retro ? [italic()] : []),
-            foregroundStyle(palette.text),
-            lineLimit(1),
-            minimumScaleFactor(0.5),
-          ]}
-        >
-          {props.calories}
-        </Text>
-        <Text
-          modifiers={[
-            font({ size: 10, weight: 'medium' }),
+            font({ size: 11, weight: 'medium' }),
             foregroundStyle(palette.secondary),
             lineLimit(1),
             minimumScaleFactor(0.6),
@@ -72,8 +96,10 @@ function NutritionWidget(props: NutritionWidgetSnapshot, environment: WidgetEnvi
         >
           {props.calorieTarget}
         </Text>
-      </VStack>
-    </ZStack>
+        <Spacer />
+      </HStack>
+      <ProgressView value={props.calorieProgress} modifiers={[tint(palette.accent)]} />
+    </VStack>
   );
 
   const body = () => {
@@ -107,11 +133,7 @@ function NutritionWidget(props: NutritionWidgetSnapshot, environment: WidgetEnvi
         >
           {dateLabel(palette.secondary)}
           <Spacer />
-          <HStack>
-            <Spacer />
-            {ring}
-            <Spacer />
-          </HStack>
+          {calorieBlock(28)}
           <Spacer />
         </VStack>
       );
@@ -119,10 +141,10 @@ function NutritionWidget(props: NutritionWidgetSnapshot, environment: WidgetEnvi
 
     return (
       <HStack spacing={16} modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity })]}>
-        <VStack alignment="leading" spacing={0}>
+        <VStack alignment="leading" spacing={0} modifiers={[frame({ width: 110 })]}>
           {dateLabel(palette.secondary)}
           <Spacer />
-          {ring}
+          {calorieBlock(30)}
           <Spacer />
         </VStack>
         <VStack spacing={10} modifiers={[frame({ maxWidth: Infinity })]}>
@@ -131,8 +153,8 @@ function NutritionWidget(props: NutritionWidgetSnapshot, environment: WidgetEnvi
               <HStack>
                 <Text
                   modifiers={[
-                    font({ size: 12, weight: 'medium' }),
-                    foregroundStyle(palette.secondary),
+                    font({ size: 12, weight: 'semibold' }),
+                    foregroundStyle(palette.text),
                   ]}
                 >
                   {macro.label}

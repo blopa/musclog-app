@@ -1,3 +1,5 @@
+import { Platform } from 'react-native';
+
 import { handleError } from '@/utils/handleError';
 import { widgetEvents } from '@/utils/widgetEvents';
 
@@ -49,6 +51,20 @@ export async function resetWidgets(): Promise<void> {
       const widget = // eslint-disable-next-line @typescript-eslint/no-require-imports
         (require('./BalanceScoresWidget') as typeof import('./BalanceScoresWidget')).default;
       widget.updateSnapshot(INITIAL_BALANCE_SNAPSHOT);
+    },
+    () => {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const { widgetsDirectory } = require('expo-widgets') as typeof import('expo-widgets');
+      if (Platform.OS !== 'android' || !widgetsDirectory) {
+        return;
+      }
+
+      const { pruneStickers, STICKER_PREFIXES } =
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        require('./scoreStickers') as typeof import('./scoreStickers');
+      for (const owner of Object.keys(STICKER_PREFIXES) as (keyof typeof STICKER_PREFIXES)[]) {
+        pruneStickers(owner, [], widgetsDirectory);
+      }
     },
   ];
   for (const reset of clear) {

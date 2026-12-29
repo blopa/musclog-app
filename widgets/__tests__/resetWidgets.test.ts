@@ -1,3 +1,5 @@
+import { Platform } from 'react-native';
+
 import { widgetEvents } from '@/utils/widgetEvents';
 import { handleError } from '@/utils/handleError';
 
@@ -46,7 +48,14 @@ jest.mock('../BalanceScoresWidget', () => ({
   __esModule: true,
   default: { updateSnapshot: jest.fn() },
 }));
+const mockPruneStickers = jest.fn();
+
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
+jest.mock('expo-widgets', () => ({ widgetsDirectory: 'file:///widgets' }));
+jest.mock('../scoreStickers', () => ({
+  STICKER_PREFIXES: { balance: '', nutrition: '', cycle: '' },
+  pruneStickers: (...args: unknown[]) => mockPruneStickers(...args),
+}));
 
 beforeEach(() => jest.clearAllMocks());
 
@@ -76,4 +85,16 @@ it('reports a native widget failure while clearing the other widget and allowing
   await expect(resetWidgets()).resolves.toBeUndefined();
   expect(SmartCameraWidget.updateSnapshot).toHaveBeenCalledWith(INITIAL_CAMERA_SNAPSHOT);
   expect(handleError).toHaveBeenCalledWith(error, 'widgets.reset', { showSnackbar: false });
+});
+
+it('removes the drawn pictures of every widget on Android', async () => {
+  const platform = Platform.OS;
+  Platform.OS = 'android';
+
+  await resetWidgets();
+
+  Platform.OS = platform;
+  expect(mockPruneStickers.mock.calls).toEqual(
+    ['balance', 'nutrition', 'cycle'].map((owner) => [owner, [], 'file:///widgets'])
+  );
 });

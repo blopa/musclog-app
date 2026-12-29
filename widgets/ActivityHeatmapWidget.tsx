@@ -1,6 +1,5 @@
-import { HStack, Image, Link, RoundedRectangle, Spacer, Text, VStack } from '@expo/ui/swift-ui';
+import { HStack, Link, RoundedRectangle, Spacer, Text, VStack } from '@expo/ui/swift-ui';
 import {
-  accessibilityLabel,
   background,
   containerBackground,
   font,
@@ -9,7 +8,6 @@ import {
   lineLimit,
   minimumScaleFactor,
   padding,
-  shadow,
   shapes,
   widgetURL,
 } from '@expo/ui/swift-ui/modifiers';
@@ -25,36 +23,10 @@ import { type ActivityWidgetSnapshot, INITIAL_ACTIVITY_SNAPSHOT } from './activi
 function ActivityHeatmapWidget(props: ActivityWidgetSnapshot, environment: WidgetEnvironment) {
   'widget';
   const { palette } = props;
-  const { retro } = palette;
-  const activity = retro?.activity;
-  const chrome = palette.retro?.activity.chrome ?? {
-    labelFill: palette.text,
-    labelInk: palette.background,
-    workoutFill: palette.track,
-    workoutInk: palette.text,
-    foodFill: palette.accent,
-    foodInk: palette.background,
-    laneFill: palette.track,
-    laneOutline: palette.secondary,
-    lanePlate: palette.track,
-  };
+  const activity = palette.retro?.activity;
   const isSmall = environment.widgetFamily === 'systemSmall';
   const smallRowLength = 10;
-  const compactLaneSpacing = activity ? 5 : 6;
-  const wideLaneSpacing = activity ? 8 : 12;
-
-  const badge = (fill: string) => [
-    padding({ horizontal: 4, vertical: 1 }),
-    background(fill, shapes.roundedRectangle({ cornerRadius: 2 })),
-  ];
-  const lane = [
-    padding({ horizontal: 3, vertical: 1 }),
-    background(chrome.laneFill, shapes.roundedRectangle({ cornerRadius: 3 })),
-    padding({ all: 1 }),
-    background(chrome.laneOutline, shapes.roundedRectangle({ cornerRadius: 4 })),
-    shadow({ color: chrome.lanePlate, radius: 0, x: 1, y: 1 }),
-    padding({ trailing: 1, bottom: 1 }),
-  ];
+  const divider = palette.scoreTiles?.dividerWidth ?? 1;
 
   const strip = (levels: number[], key: string, squareHeight: number) => (
     <HStack key={key} spacing={activity ? 1 : 2}>
@@ -121,59 +93,55 @@ function ActivityHeatmapWidget(props: ActivityWidgetSnapshot, environment: Widge
     return (
       <VStack
         alignment="leading"
-        spacing={0}
+        spacing={4}
         modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: 'leading' })]}
       >
-        <Text
-          modifiers={[
-            font({ size: 12, weight: 'semibold' }),
-            foregroundStyle(activity ? chrome.labelInk : palette.accent),
-            ...(activity ? badge(chrome.labelFill) : []),
-            lineLimit(1),
-            minimumScaleFactor(0.7),
-          ]}
-        >
-          {props.title}
-        </Text>
-        <Spacer minLength={isSmall ? 4 : 8} />
-        <VStack alignment="leading" spacing={isSmall ? compactLaneSpacing : wideLaneSpacing}>
-          {props.rows.map((row) => {
-            const days = isSmall ? grid(row.levels, row.key) : strip(row.levels, row.key, 20);
-            if (!activity) {
-              return (
-                <VStack key={row.key} alignment="leading" spacing={isSmall ? 3 : 5}>
+        {props.rows.flatMap((row, index) => {
+          const days = isSmall ? grid(row.levels, row.key) : strip(row.levels, row.key, 20);
+          const line = (
+            <VStack key={row.key} alignment="leading" spacing={2}>
+              <HStack>
+                <Text
+                  modifiers={[
+                    font({ size: 12, weight: 'semibold' }),
+                    foregroundStyle(palette.text),
+                    lineLimit(1),
+                  ]}
+                >
+                  {row.label}
+                </Text>
+                <Spacer />
+                {index === 0 ? (
                   <Text
                     modifiers={[
-                      font({ size: 11, weight: 'medium' }),
+                      font({ size: 10, weight: 'medium' }),
                       foregroundStyle(palette.secondary),
                       lineLimit(1),
+                      minimumScaleFactor(0.6),
                     ]}
                   >
-                    {row.label}
+                    {props.title}
                   </Text>
-                  {days}
-                </VStack>
-              );
-            }
-
-            const isFood = row.key === 'nutrition';
-            return (
-              <HStack key={row.key} spacing={isSmall ? 4 : 6}>
-                <Image
-                  systemName={isFood ? 'fork.knife' : 'dumbbell.fill'}
-                  modifiers={[
-                    font({ size: isSmall ? 9 : 13, weight: 'semibold' }),
-                    foregroundStyle(isFood ? chrome.foodInk : chrome.workoutInk),
-                    frame({ width: isSmall ? 13 : 19, height: isSmall ? 13 : 19 }),
-                    ...badge(isFood ? chrome.foodFill : chrome.workoutFill),
-                    accessibilityLabel(row.label),
-                  ]}
-                />
-                <VStack modifiers={lane}>{days}</VStack>
+                ) : null}
               </HStack>
-            );
-          })}
-        </VStack>
+              {days}
+            </VStack>
+          );
+
+          return index === 0
+            ? [line]
+            : [
+                <RoundedRectangle
+                  key={`${row.key}-divider`}
+                  cornerRadius={0}
+                  modifiers={[
+                    foregroundStyle(palette.scoreTiles?.divider ?? palette.track),
+                    frame({ maxWidth: Infinity, minHeight: divider, maxHeight: divider }),
+                  ]}
+                />,
+                line,
+              ];
+        })}
         <Spacer minLength={0} />
       </VStack>
     );

@@ -2,7 +2,8 @@ import { resolveTheme } from '@/theme';
 
 import type { BalanceWidgetSnapshot } from '../balanceWidgetSnapshot';
 import { INITIAL_BALANCE_SNAPSHOT } from '../balanceWidgetSnapshot';
-import { widgetPalette } from '../widgetSnapshot';
+import { type CycleWidgetSnapshot, INITIAL_CYCLE_SNAPSHOT } from '../cycleWidgetSnapshot';
+import { INITIAL_NUTRITION_SNAPSHOT, widgetPalette } from '../widgetSnapshot';
 
 const DIRECTORY = 'file:///widgets';
 const mockFiles = new Map<string, Uint8Array>();
@@ -189,19 +190,87 @@ describe('withScoreStickers', () => {
   });
 });
 
-describe('pruneScoreStickers', () => {
-  it('deletes only the sticker files the snapshot no longer uses', () => {
-    const kept = `${DIRECTORY}/balance-sticker-kept.png`;
-    const other = `${DIRECTORY}/camera-artwork.png`;
-    for (const uri of [kept, `${DIRECTORY}/balance-sticker-old.png`, other]) {
+function nutritionOf(isPlated: boolean, calories = '1,300') {
+  return {
+    ...INITIAL_NUTRITION_SNAPSHOT,
+    state: 'ready' as const,
+    palette: snapshotOf(isPlated).palette,
+    calories,
+  };
+}
+
+describe('withNutritionSticker', () => {
+  it('draws the calorie total on its own sticker', async () => {
+    const drawn = await stickersModule().withNutritionSticker(nutritionOf(true), DIRECTORY);
+
+    expect(mockDrawText.mock.calls.map(([text]) => text)).toEqual(['1,300']);
+    expect(drawn.sticker?.uri.startsWith(`${DIRECTORY}/nutrition-sticker-`)).toBe(true);
+    expect(mockFiles.has(drawn.sticker!.uri)).toBe(true);
+  });
+
+  it('draws the quiet dash when the amounts are hidden', async () => {
+    await stickersModule().withNutritionSticker(nutritionOf(true, '—'), DIRECTORY);
+
+    expect(mockDrawText.mock.calls.map(([text]) => text)).toEqual(['–']);
+  });
+
+  it.each([
+    ['flat', nutritionOf(false)],
+    ['stale', { ...nutritionOf(true), state: 'stale' as const }],
+  ])('leaves a %s snapshot alone', async (_what, snapshot) => {
+    expect(await stickersModule().withNutritionSticker(snapshot, DIRECTORY)).toBe(snapshot);
+    expect(mockWriteSync).not.toHaveBeenCalled();
+  });
+});
+
+describe('withCycleSticker', () => {
+  const day = (): CycleWidgetSnapshot => ({
+    ...INITIAL_CYCLE_SNAPSHOT,
+    state: 'day',
+    value: '12',
+    caption: 'Day',
+    palette: snapshotOf(true).palette,
+  });
+
+  it('draws the cycle day', async () => {
+    const drawn = await stickersModule().withCycleSticker(day(), DIRECTORY);
+
+    expect(mockDrawText.mock.calls.map(([text]) => text)).toEqual(['12']);
+    expect(drawn.sticker?.uri.startsWith(`${DIRECTORY}/cycle-sticker-`)).toBe(true);
+  });
+
+  it('draws nothing for a snapshot that must not show the day', async () => {
+    const hidden = { ...day(), state: 'private' as const };
+
+    expect(await stickersModule().withCycleSticker(hidden, DIRECTORY)).toBe(hidden);
+    expect(mockWriteSync).not.toHaveBeenCalled();
+  });
+});
+
+describe('pruneStickers', () => {
+  const kept = `${DIRECTORY}/cycle-sticker-kept.png`;
+  const others = [
+    `${DIRECTORY}/camera-artwork.png`,
+    `${DIRECTORY}/balance-sticker-other.png`,
+    `${DIRECTORY}/nutrition-sticker-other.png`,
+  ];
+
+  beforeEach(() => {
+    for (const uri of [kept, `${DIRECTORY}/cycle-sticker-old.png`, ...others]) {
       mockFiles.set(uri, new Uint8Array());
     }
+  });
 
-    const snapshot = snapshotOf(true);
-    snapshot.rows[0].sticker = { uri: kept, width: 1, height: 1 };
-    stickersModule().pruneScoreStickers(snapshot, DIRECTORY);
+  it("deletes only that widget's pictures the snapshot no longer uses", () => {
+    stickersModule().pruneStickers('cycle', [{ uri: kept, width: 1, height: 1 }], DIRECTORY);
 
-    expect([...mockFiles.keys()]).toEqual([kept, other]);
+    expect([...mockFiles.keys()]).toEqual([kept, ...others]);
     expect(mockHandleError).not.toHaveBeenCalled();
+  });
+
+  it('removes the last picture once nothing shows one', () => {
+    stickersModule().pruneStickers('cycle', [undefined], DIRECTORY);
+
+    expect([...mockFiles.keys()]).toEqual(others);
   });
 });

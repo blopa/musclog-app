@@ -69,9 +69,10 @@ it('configures both platforms, previews, identities, and existing compact Androi
   for (const widget of config.widgets) {
     expect(readFileSync(join(root, widget.ios.initialLayout), 'utf8')).toContain("'widget'");
     const android = readFileSync(join(root, widget.android.initialLayout), 'utf8');
-    const layout = android.includes("from './AndroidShortcutTile'")
-      ? readFileSync(join(root, 'widgets/AndroidShortcutTile.tsx'), 'utf8')
-      : android;
+    const shared = ['AndroidShortcutTile', 'AndroidNutritionCard'].find((name) =>
+      android.includes(`from './${name}'`)
+    );
+    const layout = shared ? readFileSync(join(root, `widgets/${shared}.tsx`), 'utf8') : android;
     expect(layout).toContain("'widget'");
   }
 

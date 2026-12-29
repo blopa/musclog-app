@@ -49,25 +49,11 @@ export type WidgetPalette = {
       outlineWidth: number;
       plateOffset: number;
     };
-    activity: {
-      activeFill: string;
-      emptyFill: string;
-      cellEdge: string;
-      // Optional so a cached snapshot from the frame-removal build still works.
-      chrome?: {
-        labelFill: string;
-        labelInk: string;
-        workoutFill: string;
-        workoutInk: string;
-        foodFill: string;
-        foodInk: string;
-        laneFill: string;
-        laneOutline: string;
-        lanePlate: string;
-      };
-    };
+    activity: { activeFill: string; emptyFill: string; cellEdge: string };
   };
 };
+
+export type WidgetSticker = { uri: string; width: number; height: number };
 
 export type NutritionWidgetState = 'ready' | 'stale';
 
@@ -87,6 +73,8 @@ export type NutritionWidgetSnapshot = {
   palette: WidgetPalette;
   refreshMessage: string;
   url: string;
+  /** The calorie total drawn as a sticker picture; only Android with a plated skin has one. */
+  sticker?: WidgetSticker;
 };
 
 export type ShortcutPlatedLayers = {
@@ -184,17 +172,6 @@ export function widgetPalette(
             activeFill: skin.tones.primary.fill,
             emptyFill: colors.background.cardElevated,
             cellEdge: colors.background.primary,
-            chrome: {
-              labelFill: skin.tones.yellow.fill,
-              labelInk: skin.tones.yellow.ink,
-              workoutFill: skin.tones.cyan.fill,
-              workoutInk: skin.tones.cyan.ink,
-              foodFill: skin.tones.primary.fill,
-              foodInk: skin.tones.primary.ink,
-              laneFill: colors.background.cardElevated,
-              laneOutline: skin.tones.paper.outline,
-              lanePlate: skin.tones.primary.plate,
-            },
           },
         },
       }),
@@ -230,7 +207,7 @@ export const INITIAL_LOG_FOOD_SNAPSHOT: ShortcutWidgetSnapshot = {
   url: LOG_FOOD_WIDGET_URL,
 };
 
-const HIDDEN_AMOUNT = '—';
+export const HIDDEN_AMOUNT = '—';
 
 const nonNegative = (value: number) => (Number.isFinite(value) ? Math.max(0, value) : 0);
 
@@ -320,7 +297,10 @@ export function buildNutritionWidgetSnapshot({
     : snapshot;
 }
 
-export function expiredWidgetSnapshot(snapshot: NutritionWidgetSnapshot): NutritionWidgetSnapshot {
+export function expiredWidgetSnapshot({
+  sticker: _sticker,
+  ...snapshot
+}: NutritionWidgetSnapshot): NutritionWidgetSnapshot {
   return {
     ...snapshot,
     state: 'stale',

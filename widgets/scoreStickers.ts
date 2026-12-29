@@ -3,12 +3,9 @@ import { Directory, File } from 'expo-file-system';
 
 import { handleError } from '@/utils/handleError';
 
-import type {
-  BalanceWidgetRow,
-  BalanceWidgetSnapshot,
-  BalanceWidgetSticker,
-} from './balanceWidgetSnapshot';
+import type { BalanceWidgetRow, BalanceWidgetSnapshot } from './balanceWidgetSnapshot';
 import { artworkFileUri } from './cameraArtwork';
+import type { CycleWidgetSnapshot } from './cycleWidgetSnapshot';
 import {
   type StickerColors,
   stickerFileName,
@@ -16,10 +13,24 @@ import {
   stickerGeometry,
   stickerText,
 } from './scoreStickerGeometry';
-import type { WidgetPalette } from './widgetSnapshot';
+import {
+  HIDDEN_AMOUNT,
+  type NutritionWidgetSnapshot,
+  type WidgetPalette,
+  type WidgetSticker,
+} from './widgetSnapshot';
 
 const PIXELS_PER_DP = 4;
-const FILE_PREFIX = 'balance-sticker-';
+const CALORIE_TILT = -5;
+const CYCLE_TILT = -8;
+
+export const STICKER_PREFIXES = {
+  balance: 'balance-sticker-',
+  nutrition: 'nutrition-sticker-',
+  cycle: 'cycle-sticker-',
+} as const;
+
+export type StickerOwner = keyof typeof STICKER_PREFIXES;
 
 type Skia = typeof import('@shopify/react-native-skia');
 
@@ -120,22 +131,29 @@ function paintSticker(
   );
 }
 
+type StickerRequest = Pick<BalanceWidgetRow, 'kind' | 'score' | 'tilt'> & {
+  owner: StickerOwner;
+  alone: boolean;
+};
+
 async function drawSticker(
   directory: string,
   palette: WidgetPalette,
-  row: BalanceWidgetRow,
-  alone: boolean
-): Promise<BalanceWidgetSticker | undefined> {
-  const colors = stickerColors(palette, row.kind);
+  { owner, kind, score, tilt, alone }: StickerRequest
+): Promise<WidgetSticker | undefined> {
+  const colors = stickerColors(palette, kind);
   const edges = palette.retro?.scoreTiles;
   if (!colors || !edges) {
     return undefined;
   }
 
-  const text = stickerText(row);
-  const geometry = stickerGeometry({ text, tilt: row.tilt, alone, ...edges });
+  const text = stickerText({ kind, score });
+  const geometry = stickerGeometry({ text, tilt, alone, ...edges });
   const { width, height } = geometry;
-  const file = new File(directory, `${FILE_PREFIX}${stickerFileName(text, geometry, colors)}`);
+  const file = new File(
+    directory,
+    `${STICKER_PREFIXES[owner]}${stickerFileName(text, geometry, colors)}`
+  );
   if (!file.exists) {
     // eslint-disable-next-line @typescript-eslint/no-require-imports -- Skia loads only when a new score has to be drawn.
     const skia = require('@shopify/react-native-skia') as Skia;
@@ -152,26 +170,18 @@ async function drawSticker(
   return { uri: file.uri, width, height };
 }
 
-/** Glance can neither rotate a view nor load a font, so a plated score is a drawn picture. */
-export async function withScoreStickers(
-  snapshot: BalanceWidgetSnapshot,
-  directory: string
-): Promise<BalanceWidgetSnapshot> {
+// Glance can neither rotate a view nor load a font, so a plated figure is a drawn picture. A
+// failure keeps the snapshot as it was: the layout then writes the figure on a flat tile.
+async function withStickers<Snapshot extends { palette: WidgetPalette }>(
+  snapshot: Snapshot,
+  addStickers: () => Promise<Snapshot>
+): Promise<Snapshot> {
   if (!snapshot.palette.retro?.scoreTiles) {
     return snapshot;
   }
 
   try {
-    const alone = snapshot.rows.length === 1;
-    const rows = await Promise.all(
-      snapshot.rows.map(async (row) => {
-        const sticker = await drawSticker(directory, snapshot.palette, row, alone);
-
-        return sticker ? { ...row, sticker } : row;
-      })
-    );
-
-    return { ...snapshot, rows };
+    return await addStickers();
   } catch (error) {
     handleError(error, 'widgets.scoreStickers', { showSnackbar: false });
 
@@ -179,11 +189,82 @@ export async function withScoreStickers(
   }
 }
 
-export function pruneScoreStickers(snapshot: BalanceWidgetSnapshot, directory: string): void {
+export function withScoreStickers(
+  snapshot: BalanceWidgetSnapshot,
+  directory: string
+): Promise<BalanceWidgetSnapshot> {
+  return withStickers(snapshot, async () => {
+    const alone = snapshot.rows.length === 1;
+    const rows = await Promise.all(
+      snapshot.rows.map(async (row) => {
+        const sticker = await drawSticker(directory, snapshot.palette, {
+          ...row,
+          owner: 'balance',
+          alone,
+        });
+
+        return sticker ? { ...row, sticker } : row;
+      })
+    );
+
+    return { ...snapshot, rows };
+  });
+}
+
+export function withNutritionSticker(
+  snapshot: NutritionWidgetSnapshot,
+  directory: string
+): Promise<NutritionWidgetSnapshot> {
+  if (snapshot.state !== 'ready') {
+    return Promise.resolve(snapshot);
+  }
+
+  return withStickers(snapshot, async () => ({
+    ...snapshot,
+    sticker: await drawSticker(directory, snapshot.palette, {
+      owner: 'nutrition',
+      kind: snapshot.calories === HIDDEN_AMOUNT ? 'note' : 'score',
+      score: snapshot.calories,
+      tilt: CALORIE_TILT,
+      alone: true,
+    }),
+  }));
+}
+
+export function withCycleSticker(
+  snapshot: CycleWidgetSnapshot,
+  directory: string
+): Promise<CycleWidgetSnapshot> {
+  if (snapshot.state !== 'day') {
+    return Promise.resolve(snapshot);
+  }
+
+  return withStickers(snapshot, async () => ({
+    ...snapshot,
+    sticker: await drawSticker(directory, snapshot.palette, {
+      owner: 'cycle',
+      kind: 'score',
+      score: snapshot.value,
+      tilt: CYCLE_TILT,
+      alone: true,
+    }),
+  }));
+}
+
+/** Deletes a widget's pictures that its latest snapshot no longer shows. */
+export function pruneStickers(
+  owner: StickerOwner,
+  stickers: readonly (WidgetSticker | undefined)[],
+  directory: string
+): void {
   try {
-    const kept = new Set(snapshot.rows.map((row) => row.sticker?.uri));
+    const kept = new Set(stickers.map((sticker) => sticker?.uri));
     for (const entry of new Directory(directory).list()) {
-      if (entry instanceof File && entry.name.startsWith(FILE_PREFIX) && !kept.has(entry.uri)) {
+      if (
+        entry instanceof File &&
+        entry.name.startsWith(STICKER_PREFIXES[owner]) &&
+        !kept.has(entry.uri)
+      ) {
         entry.delete();
       }
     }
