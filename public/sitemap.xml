@@ -6552,6 +6552,9 @@
     <loc>https://musclog.app/en/blog/tag/nutrition</loc>
   </url>
   <url>
+    <loc>https://musclog.app/en/blog/tag/nutrition/page/2</loc>
+  </url>
+  <url>
     <loc>https://musclog.app/en/blog/tag/nutrition-labels</loc>
   </url>
   <url>
@@ -6664,6 +6667,9 @@
   </url>
   <url>
     <loc>https://musclog.app/en/blog/tag/reps-in-reserve</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/tag/research</loc>
   </url>
   <url>
     <loc>https://musclog.app/en/blog/tag/rest-between-sets</loc>
@@ -6984,7 +6990,13 @@
     <loc>https://musclog.app/en/blog/2026/11/you-can-support-musclog-now-and-nothing-gets-locked</loc>
   </url>
   <url>
+    <loc>https://musclog.app/en/blog/2026/12/a-diet-score-that-would-rather-say-nothing-than-guess</loc>
+  </url>
+  <url>
     <loc>https://musclog.app/en/blog/2026/12/a-new-year-plan-you-can-still-keep-in-february</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/2026/12/a-training-score-you-can-finish</loc>
   </url>
   <url>
     <loc>https://musclog.app/en/blog/2026/12/add-more-to-a-food-you-already-logged-without-doing-the-math</loc>
@@ -7039,6 +7051,12 @@
   </url>
   <url>
     <loc>https://musclog.app/en/blog/2026/12/my-app-said-saved-successfully-after-every-tap-so-i-took-the-snackbars-out</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/2026/12/my-camera-widget-opened-closed-and-opened-again</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/2026/12/my-phones-ai-could-not-count-vitamins-so-i-gave-it-a-lookup-table</loc>
   </url>
   <url>
     <loc>https://musclog.app/en/blog/2026/12/new-year-habits-what-the-research-says</loc>
