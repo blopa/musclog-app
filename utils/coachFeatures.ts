@@ -8,11 +8,7 @@ import {
 } from '@/services/coachReviewPrompts';
 import type { OcrResult } from '@/services/OcrService';
 import { getEstimateMacrosFunctions, getGenerateMealPlanFunctions } from '@/utils/aiToolSchemas';
-import type {
-  GenerateMealPlanResponse,
-  MacroEstimate,
-  NutritionEntry,
-} from '@/utils/coachNutritionTypes';
+import type { GenerateMealPlanResponse, MacroEstimate } from '@/utils/coachNutritionTypes';
 
 import { notifyUserFacingAiError } from './aiErrorNotice';
 import { AiCancelledError } from './aiErrors';
@@ -61,10 +57,8 @@ import {
   getNutritionInsightsPrompt,
   getParsePastWorkoutsFunctions,
   getParsePastWorkoutsPrompt,
-  getParseRetrospectiveNutritionFunctions,
   getRecentWorkoutInsightsPromptByLogId,
   getRecentWorkoutsInsightsPrompt,
-  getRetrospectiveNutritionPrompt,
   getWorkoutInsightsPrompt,
   getWorkoutVolumeInsightsPrompt,
   withCustomPrompts,
@@ -123,11 +117,13 @@ function remarksMessage(userRemarks?: string): string {
 
 export type CoachReview = { text: string; sources: CoachContextSource[] };
 
+type InsightOptions = { userMessage?: string; recent?: ChatHistoryEntry[]; stream?: CoachStream };
+
 async function runReview(
   name: string,
   config: CoachAIConfig,
   buildPrompt: () => Promise<ReviewPrompt>,
-  options: { userMessage?: string; stream?: CoachStream } = {}
+  options: InsightOptions = {}
 ): Promise<CoachReview | null> {
   return userFacing(name, async () => {
     const { prompt, sources } = await buildPrompt();
@@ -135,7 +131,7 @@ async function runReview(
       config,
       prompt,
       options.userMessage ?? INSIGHTS_USER_MESSAGE,
-      undefined,
+      options.recent,
       options.stream
     );
 
@@ -155,19 +151,16 @@ async function runInsight(
   name: string,
   config: CoachAIConfig,
   buildSystemPrompt: () => Promise<string>,
-  options: { userMessage?: string; recent?: ChatHistoryEntry[]; stream?: CoachStream } = {}
+  options: InsightOptions = {}
 ): Promise<string | null> {
-  return userFacing(
+  const review = await runReview(
     name,
-    async () =>
-      (await generateInsight(
-        config,
-        await buildSystemPrompt(),
-        options.userMessage ?? INSIGHTS_USER_MESSAGE,
-        options.recent,
-        options.stream
-      )) || null
+    config,
+    async () => ({ prompt: await buildSystemPrompt(), sources: [] }),
+    options
   );
+
+  return review?.text ?? null;
 }
 
 async function getNutritionInsightsJob(
@@ -564,33 +557,6 @@ async function parsePastWorkoutsJob(
 }
 
 export const parsePastWorkouts = withFailover(parsePastWorkoutsJob);
-
-async function parseRetrospectiveNutritionJob(
-  config: CoachAIConfig,
-  userMessage: string,
-  targetDate: string
-): Promise<NutritionEntry[] | null> {
-  return userFacing('parseRetrospectiveNutrition', async () => {
-    const lang = config.language ?? DEFAULT_LANG;
-    const systemPrompt = await getRetrospectiveNutritionPrompt(targetDate, userMessage, lang);
-    const schema = schemaOfFunction(getParseRetrospectiveNutritionFunctions());
-    const parsed = await extractWithConsensus<{ nutritionEntries: NutritionEntry[] }>(
-      config,
-      (followUp) =>
-        generateStructured<{ nutritionEntries: NutritionEntry[] }>(config, {
-          systemPrompt,
-          userMessage: i18n.t('coach.aiInstructions.parseRetrospectiveNutrition', { lng: lang }),
-          schema,
-          schemaName: 'parseRetrospectiveNutrition',
-          followUp,
-        })
-    );
-
-    return parsed?.nutritionEntries ?? null;
-  });
-}
-
-export const parseRetrospectiveNutrition = withFailover(parseRetrospectiveNutritionJob);
 
 async function getDiaryCritiqueJob(
   config: CoachAIConfig,

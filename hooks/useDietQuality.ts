@@ -1,3 +1,4 @@
+import { useIsFocused } from 'expo-router';
 import { useMemo } from 'react';
 
 import {
@@ -34,6 +35,7 @@ export interface UseDietQualityResult {
 export function useDietQuality({
   enabled = true,
 }: UseDietQualityOptions = {}): UseDietQualityResult {
+  const isFocused = useIsFocused();
   const { data, isLoading } = useTableQuery<DietQualityWindowData | null>({
     tables: DIET_QUALITY_TABLES,
     load: readWindowData,
@@ -41,6 +43,7 @@ export function useDietQuality({
     scope: 'useDietQuality',
     enabled,
     debounceMs: RELOAD_DEBOUNCE_MS,
+    holdReloads: !isFocused,
   });
 
   const comparison = useMemo(() => {

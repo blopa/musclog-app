@@ -4,17 +4,14 @@ import { Dumbbell, Utensils } from 'lucide-react-native';
 import { ActivityDayGrid as DayGrid } from '@/components/charts/ActivityDayGrid';
 import { ActivityHeatmap as Heatmap } from '@/components/charts/ActivityHeatmap';
 import { ActivityHeatmapStrip as HeatmapStrip } from '@/components/charts/ActivityHeatmapStrip';
-import { ActivityRingsChart as Rings } from '@/components/charts/ActivityRingsChart';
 import { AreaChart as Area } from '@/components/charts/AreaChart';
 import { BarChart as Bar } from '@/components/charts/BarChart';
 import { BarLineChart as BarLine } from '@/components/charts/BarLineChart';
-import { CycleTrackingChart as Cycle } from '@/components/charts/CycleTrackingChart';
 import { LineChart as Line } from '@/components/charts/LineChart';
 import { MultipleLinesChart as MultipleLines } from '@/components/charts/MultipleLinesChart';
 import { SpiderChart as Spider } from '@/components/charts/SpiderChart';
 import { StackedBarChart as Stacked } from '@/components/charts/StackedBarChart';
 import { StackedBarLineChart as StackedLine } from '@/components/charts/StackedBarLineChart';
-import { TrainingConsistencyChart as Consistency } from '@/components/charts/TrainingConsistencyChart';
 import { useTheme } from '@/hooks/useTheme';
 import type { ActivityHeatmapDay } from '@/utils/activityHeatmap';
 import { formatLocalCalendarDayIso } from '@/utils/calendarDate';
@@ -101,24 +98,6 @@ export const ActivityHeatmapStrip: Story = {
   ),
 };
 
-export const ActivityRingsChart: Story = {
-  render: function Render(_args) {
-    const { colors } = useTheme();
-    return (
-      <Rings
-        title="Daily goals"
-        centerValue="82"
-        centerLabel="Score"
-        rings={[
-          { progress: 0.82, color: colors.accent.primary, label: 'Move', value: '82%' },
-          { progress: 0.66, color: colors.accent.tertiary, label: 'Steps', value: '66%' },
-          { progress: 0.45, color: colors.status.purple, label: 'Rest', value: '45%' },
-        ]}
-      />
-    );
-  },
-};
-
 export const AreaChart: Story = {
   render: function Render(_args) {
     const { colors } = useTheme();
@@ -160,25 +139,6 @@ export const BarLineChart: Story = {
       interactive
     />
   ),
-};
-export const CycleTrackingChart: Story = {
-  render: function Render(_args) {
-    const { colors } = useTheme();
-    return (
-      <Cycle
-        title="Cycle tracking"
-        phaseLabel="Follicular phase • day 12"
-        todayPosition={0.42}
-        badge={{ title: 'Estimated window', value: 'Approaching' }}
-        segments={[
-          { width: 0.2, color: colors.status.purple, label: 'Menstrual' },
-          { width: 0.3, color: colors.accent.primary, label: 'Follicular' },
-          { width: 0.15, color: colors.status.warning, label: 'Ovulatory' },
-          { width: 0.35, color: colors.accent.tertiary, label: 'Luteal' },
-        ]}
-      />
-    );
-  },
 };
 export const LineChart: Story = {
   render: (_args) => (
@@ -229,16 +189,6 @@ export const StackedBarLineChart: Story = {
       data={stack.map((day) => ({ ...day, lineValue: 65 + day.x * 6 }))}
       xAxisLabels={axis}
       interactive
-    />
-  ),
-};
-export const TrainingConsistencyChart: Story = {
-  render: (_args) => (
-    <Consistency
-      title="Training consistency"
-      subtitle="Last 12 weeks"
-      percentage={78}
-      data={Array.from({ length: 84 }, (_, i) => i % 5)}
     />
   ),
 };

@@ -16,6 +16,7 @@ type EndWorkoutModalProps = {
   onClose: () => void;
   onFinishAndSave?: () => void | Promise<void>;
   onFinishAndDiscard?: () => void | Promise<void>;
+  modalOrigin?: string;
 };
 
 export function EndWorkoutModal({
@@ -23,6 +24,7 @@ export function EndWorkoutModal({
   onClose,
   onFinishAndSave,
   onFinishAndDiscard,
+  modalOrigin,
 }: EndWorkoutModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -35,6 +37,7 @@ export function EndWorkoutModal({
 
   return (
     <Modal
+      modalOrigin={modalOrigin}
       visible={visible}
       transparent
       animationType="fade"

@@ -20,12 +20,6 @@
       "recentFoods": "Letzte Lebensmittel",
       "dailySummary": "Tagesübersicht"
     },
-    "activityRings": {
-      "move": "Bewegung",
-      "steps": "Schritte",
-      "rest": "Pause",
-      "score": "Wert"
-    },
     "navigation": {
       "home": "Start",
       "profile": "Profil",

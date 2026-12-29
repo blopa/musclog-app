@@ -1,7 +1,8 @@
+import { microFromGrams } from '@/utils/nutrientUnits';
 import { type DietQualityRules, nutritionRules } from '@/utils/rules/nutrition';
 
 import { type SanitizedDietEntry, sanitizeDietEntry } from './sanitizeEntry';
-import { CORE_MICRO_KEYS, MICRO_UNIT_META, resolveMicroTargets } from './targets';
+import { CORE_MICRO_KEYS, resolveMicroTargets } from './targets';
 import type {
   DietQualityBand,
   DietQualityComponentId,
@@ -160,15 +161,14 @@ function scoreMicrosComponent(
   const targets = resolveMicroTargets(profile.gender, profile.ageYears, rules);
 
   const micros = CORE_MICRO_KEYS.map((key): DietQualityMicroResult => {
-    const meta = MICRO_UNIT_META[key];
-    const { targetDisplay, targetGrams } = targets[key];
+    const { unit, targetDisplay, targetGrams } = targets[key];
     const { sum, statedKcal, coverageShare, isCovered } = sumOverStated(
       activeEntries,
       (entry) => entry.micros[key],
       totalKcal,
       rules
     );
-    const described = { key, unit: meta.unit, targetDisplay, targetGrams, coverageShare };
+    const described = { key, unit, targetDisplay, targetGrams, coverageShare };
 
     if (!isCovered || dayCount <= 0) {
       return {
@@ -186,7 +186,7 @@ function scoreMicrosComponent(
     return {
       ...described,
       known: true,
-      dailyIntakeDisplay: scaledDailyG / meta.gramsPerUnit,
+      dailyIntakeDisplay: microFromGrams(key, scaledDailyG),
       adequacyRatio,
       cappedRatio: Math.min(rules.microCapRatio, Math.max(0, adequacyRatio)),
     };

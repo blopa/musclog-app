@@ -1518,6 +1518,18 @@ Evidence that a new-year start leads to more lasting success is unproven. "Quitt
 - An export kept on purpose takes the `@public` JSDoc tag.
 - `knip --fix --fix-type exports` only removes the `export` keyword. It does not delete the declaration.
 
+## Test screens in release builds (2026-12-28)
+
+`app/app/test/_layout.tsx` redirects every test screen in a release build, but expo-router's `require.context` still pulled each screen, and everything only they import, into the bundle. `metro.config.js` now resolves those files to `empty-route-stub.js` in any bundle that is not a development one.
+
+- The `_layout.tsx` stays, because it is the redirect.
+- The web screenshot build keeps every test screen, since its fixtures open them.
+- A native premium harness build keeps `premium-harness.tsx`.
+- `app/(website)/test.tsx` is stubbed on Android and iOS only. On the web it renders nothing in production but still supplies its `noindex` metadata.
+- A screen that a release build must open does not go in `app/app/test/`.
+
+On the Android export of 2026-12-28 this removed 129 modules (the screens, the components, fixtures and scale engine only they used, and `react-native-ble-plx`'s JavaScript): the Hermes bundle went from 44.45 MB to 43.36 MB, 1.09 MB less and 0.47 MB less gzipped. Native libraries are unaffected, because autolinking still packages them.
+
 ## Diet Balance score (v1)
 
 Public, deterministic specification for the Progress screen's Diet Balance card (`components/progress/DietBalanceCard.tsx`, `components/progress/DietBalanceDetailModal.tsx`, `hooks/useDietQuality.ts`, `database/services/DietQualityService.ts`, `utils/dietQuality/`). All numeric constants live in `data/rules/nutrition.json` under `dietQuality`.
@@ -1563,7 +1575,7 @@ Each component requires at least `minCoverageShare` (70% of total eligible-day c
 
 ### Data limits and open risks
 
-1. **Unknown is never zero (and edge-case inference).** Extending `## Unknown nutrients are not zero`: `sanitizeDietEntry` (`utils/dietQuality/sanitizeEntry.ts`) drops `fiber === 0` to `undefined` when `carbs > 0` on `openfood` and `musclog` entries (where `0` often means unstated), runs zero-macro inference (`carbs === 0` sets missing `fiber`/`sugar` to `0`; `fat === 0` sets missing `saturatedFat` to `0`), and strips `0` for `sugar`, `saturatedFat`, and `sodium` on older encrypted snapshots (`fromSnapshotMicros: true` in `NutritionLog.getNutrientsAndMicros`) from external/AI sources unless `currentFoodMicros` on the live `Food` record explicitly states `0`. `FoodMicrosRepair` (`database/services/FoodMicrosRepair.ts`) cleans legacy zero-padded food rows once at boot, but encrypted historical log snapshots remain until re-logged or checked against `currentFoodMicros`.
+1. **Unknown is never zero (and edge-case inference).** Extending `## Unknown nutrients are not zero`: `sanitizeDietEntry` (`utils/dietQuality/sanitizeEntry.ts`) drops `fiber === 0` to `undefined` when `carbs > 0` on `openfood` and `musclog` entries (where `0` often means unstated), runs zero-macro inference (`carbs === 0` sets missing `fiber`/`sugar` to `0`; `fat === 0` sets missing `saturatedFat` to `0`). A stored `0` for `sugar`, `saturatedFat` or `sodium` that an external or AI food does not itself state is dropped on read by `NutritionLog.getNutrientsAndMicros` (`dropUnstatedZeros`, `utils/foodMicrosPolicy.ts`), not rewritten once, because old snapshots also arrive later with restored backups and day shares from older versions. `FoodMicrosRepair` (`database/services/FoodMicrosRepair.ts`) applies the same rule to stored food rows once at boot.
 2. **Built-in seed foods lack key nutrients.** `data/usda_foundation_foods.json` and `data/common_foundation_foods.json` currently populate only `fiber`, `sugar`, `sodium`, `magnesium`, `vitamin_c`, and `vitamin_d` — they lack saturated fat (`15` pts), potassium, and 9 of the 12 core micronutrients (`20` pts). A diary built strictly from these unenriched seeds cannot reach the 70-point coverage gate (and yields at most 45/100 on the macro/sodium subset measured before enrichment) until those seed files are enriched or combined with CNF / full USDA records.
 3. **Cloud AI nutrient estimates are unbenchmarked.** They are asked for after logging (see `## Unknown nutrients are not zero`). How close a cloud model gets has **not been measured**, which is why the card labels them. The on-device models have been measured (same section).
 4. **No server-side diary telemetry.** Musclog stores logs strictly on-device, so real-world user-day coverage rates (how often users hit ≥ 70 judged points or ≥ 6 of 12 micronutrients) have **not been audited across 1,000+ real diaries**.

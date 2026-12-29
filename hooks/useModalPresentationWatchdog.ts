@@ -11,7 +11,11 @@ export const MODAL_PRESENTATION_TIMEOUT_MS = 3000;
 
 // React Native fires onShow from the completion block of presentViewController: when UIKit drops
 // the request (the controller it was asked to present from is already presenting), it never runs.
-export function useModalPresentationWatchdog(presented: boolean, onShow?: () => void) {
+export function useModalPresentationWatchdog(
+  presented: boolean,
+  onShow?: () => void,
+  modalOrigin = 'unknown'
+) {
   const nested = useContext(NestedModalContext) !== null;
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
@@ -35,6 +39,7 @@ export function useModalPresentationWatchdog(presented: boolean, onShow?: () => 
           nested: String(nested),
           others: String(others),
           route: getCurrentRoute(),
+          modal: modalOrigin,
         });
       }, MODAL_PRESENTATION_TIMEOUT_MS);
     };
@@ -49,7 +54,7 @@ export function useModalPresentationWatchdog(presented: boolean, onShow?: () => 
         scheduleOrphanCheck();
       }
     };
-  }, [presented, nested]);
+  }, [presented, nested, modalOrigin]);
 
   return useCallback(() => {
     clearTimeout(timer.current);

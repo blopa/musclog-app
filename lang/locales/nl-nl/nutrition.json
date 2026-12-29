@@ -4,28 +4,18 @@
     "food": {
       "title": "Voedsel"
     },
-    "analyze": "Analyseren",
     "calories": "Calorieën",
     "carbs": "Koolhydraten",
     "confirmAndSave": "Bevestigen & Opslaan",
     "createCustom": "Handmatig toevoegen",
     "createCustomDesc": "Handmatig voedingsgegevens toevoegen",
     "dailyTotals": "Dagtotalen",
-    "dateLabel": "Datum",
-    "emptyDescription": "Voer een maaltijdbeschrijving in.",
     "entriesCount": "Items",
-    "example": "Voorbeeld",
     "fat": "Vet",
     "fiber": "Vezels",
     "foodNotFound": "Item niet gevonden",
     "foodNotFoundDescription": "We konden geen product vinden met deze barcode. Controleer of hij overeenkomt met die op de verpakking.",
-    "logPastDay": "Een eerdere dag loggen",
-    "mealDescriptionPlaceholder": "bijv. Havermout met banaan, 2 eieren, koffie met melk",
-    "processing": "Verwerken...",
-    "processingFailed": "Kon de gegevens niet verwerken. Controleer het formaat en probeer het opnieuw.",
     "protein": "Eiwit",
-    "retrospectiveExample": "bijv. Ontbijt: havermout en banaan. Lunch: kipsalade. Diner: pasta met groenten.",
-    "retrospectiveInstructions": "Beschrijf in je eigen woorden wat je die dag hebt gegeten. AI zal porties en voedingsstoffen schatten.",
     "review": "Controleren",
     "lookupFailedTitle": "Barcode kon niet worden opgezocht",
     "lookupFailedDescription": "Controleer je verbinding en probeer het opnieuw.",
@@ -96,7 +86,6 @@
         }
       }
     },
-    "common": {},
     "createMeal": {
       "estimated": "Geschat",
       "totalNutrition": "Totale voedingswaarde"

@@ -1,9 +1,6 @@
 import type { Gender } from '@/database/models/User';
-import {
-  type DietQualityMicroTargetSet,
-  type DietQualityRules,
-  nutritionRules,
-} from '@/utils/rules/nutrition';
+import { MICRO_DISPLAY_UNIT, microToGrams } from '@/utils/nutrientUnits';
+import { type DietQualityRules, nutritionRules } from '@/utils/rules/nutrition';
 
 import type { CoreMicroKey } from './types';
 
@@ -21,24 +18,6 @@ export const CORE_MICRO_KEYS: readonly CoreMicroKey[] = [
   'vitaminB12',
   'folate',
 ];
-
-export const MICRO_UNIT_META: Record<
-  CoreMicroKey,
-  { unit: 'mg' | 'mcg'; gramsPerUnit: number; ruleField: keyof DietQualityMicroTargetSet }
-> = {
-  potassium: { unit: 'mg', gramsPerUnit: 1e-3, ruleField: 'potassiumMg' },
-  calcium: { unit: 'mg', gramsPerUnit: 1e-3, ruleField: 'calciumMg' },
-  iron: { unit: 'mg', gramsPerUnit: 1e-3, ruleField: 'ironMg' },
-  magnesium: { unit: 'mg', gramsPerUnit: 1e-3, ruleField: 'magnesiumMg' },
-  zinc: { unit: 'mg', gramsPerUnit: 1e-3, ruleField: 'zincMg' },
-  vitaminA: { unit: 'mcg', gramsPerUnit: 1e-6, ruleField: 'vitaminAMcg' },
-  vitaminC: { unit: 'mg', gramsPerUnit: 1e-3, ruleField: 'vitaminCMg' },
-  vitaminD: { unit: 'mcg', gramsPerUnit: 1e-6, ruleField: 'vitaminDMcg' },
-  vitaminE: { unit: 'mg', gramsPerUnit: 1e-3, ruleField: 'vitaminEMg' },
-  vitaminK: { unit: 'mcg', gramsPerUnit: 1e-6, ruleField: 'vitaminKMcg' },
-  vitaminB12: { unit: 'mcg', gramsPerUnit: 1e-6, ruleField: 'vitaminB12Mcg' },
-  folate: { unit: 'mcg', gramsPerUnit: 1e-6, ruleField: 'folateMcg' },
-};
 
 export type ResolvedMicroTarget = {
   unit: 'mg' | 'mcg';
@@ -82,21 +61,20 @@ export function resolveMicroTargets(
   const result = {} as Record<CoreMicroKey, ResolvedMicroTarget>;
 
   for (const key of CORE_MICRO_KEYS) {
-    const meta = MICRO_UNIT_META[key];
     let targetDisplay: number;
 
     if (gender === 'male') {
-      targetDisplay = bracket.male[meta.ruleField];
+      targetDisplay = bracket.male[key];
     } else if (gender === 'female') {
-      targetDisplay = bracket.female[meta.ruleField];
+      targetDisplay = bracket.female[key];
     } else {
-      targetDisplay = (bracket.male[meta.ruleField] + bracket.female[meta.ruleField]) / 2;
+      targetDisplay = (bracket.male[key] + bracket.female[key]) / 2;
     }
 
     result[key] = {
-      unit: meta.unit,
+      unit: MICRO_DISPLAY_UNIT[key],
       targetDisplay,
-      targetGrams: targetDisplay * meta.gramsPerUnit,
+      targetGrams: microToGrams(key, targetDisplay),
     };
   }
 

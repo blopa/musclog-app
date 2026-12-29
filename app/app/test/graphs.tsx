@@ -6,11 +6,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ActivityHeatmap } from '@/components/charts/ActivityHeatmap';
 import { ActivityHeatmapStrip } from '@/components/charts/ActivityHeatmapStrip';
-import { ActivityRingsChart } from '@/components/charts/ActivityRingsChart';
 import { AreaChart, AreaChartDatum, AreaChartSeriesConfig } from '@/components/charts/AreaChart';
 import { BarChart, BarChartDataPoint } from '@/components/charts/BarChart';
 import { BarLineChart, BarLineChartDatum } from '@/components/charts/BarLineChart';
-import { CycleTrackingChart } from '@/components/charts/CycleTrackingChart';
 import { LineChart, LineChartDataPoint } from '@/components/charts/LineChart';
 import {
   MultipleLinesChart,
@@ -23,7 +21,6 @@ import {
   StackedBarLineChart,
   StackedBarLineChartDatum,
 } from '@/components/charts/StackedBarLineChart';
-import { TrainingConsistencyChart } from '@/components/charts/TrainingConsistencyChart';
 import { Button } from '@/components/theme/Button';
 import { MacrosPizzaChart } from '@/components/theme/MacrosPizzaChart';
 import { SurfaceColorProvider } from '@/context/SurfaceColorContext';
@@ -154,10 +151,6 @@ export default function GraphsTestScreen() {
 
   const [spiderChartValues, setSpiderChartValues] = useState<number[]>([85, 72, 90, 45, 78]);
 
-  const [consistencyData, setConsistencyData] = useState<number[]>(() =>
-    Array.from({ length: 12 * 7 }, () => Math.floor(Math.random() * 6))
-  );
-
   const [heatmapDays, setHeatmapDays] = useState<ActivityHeatmapDay[]>(generateHeatmapDays);
   const [heatmapWeeks, setHeatmapWeeks] = useState(26);
   const [heatmapMondayFirst, setHeatmapMondayFirst] = useState(false);
@@ -270,10 +263,6 @@ export default function GraphsTestScreen() {
     setSpiderChartValues(Array.from({ length: 5 }, () => Math.floor(Math.random() * 50) + 40));
   };
 
-  const generateRandomConsistencyData = () => {
-    setConsistencyData(Array.from({ length: 12 * 7 }, () => Math.floor(Math.random() * 6)));
-  };
-
   const randomizeAllCharts = () => {
     generateRandomLineData();
     generateRandomBarData();
@@ -283,7 +272,6 @@ export default function GraphsTestScreen() {
     generateRandomBarLineData();
     generateRandomMacros();
     generateRandomSpiderData();
-    generateRandomConsistencyData();
     setHeatmapDays(generateHeatmapDays());
   };
 
@@ -384,83 +372,6 @@ export default function GraphsTestScreen() {
                 totalFormatter={(t) => String(Math.round(t))}
                 lineFormatter={(v) => `${Math.round(v)} bpm`}
                 interactive={true}
-              />
-            </View>
-          </View>
-
-          <View className="mb-10">
-            <Text className="mb-2 text-3xl font-bold text-text-primary">Health Overview</Text>
-            <Text className="mb-6 text-base text-text-secondary">
-              Daily progress and hormonal cycle tracking.
-            </Text>
-
-            <View className="flex-row flex-wrap gap-6">
-              <View
-                className="flex-1 rounded-[2.5rem] border border-border-default bg-bg-card p-6 shadow-lg"
-                style={{ minWidth: 280, maxWidth: 400 }}
-              >
-                <ActivityRingsChart
-                  title="Daily Goals"
-                  subtitle="Activity Rings"
-                  rings={[
-                    {
-                      progress: 0.8,
-                      color: theme.colors.status.brandBright,
-                      label: 'Move',
-                      value: '80%',
-                    },
-                    {
-                      progress: 0.65,
-                      color: theme.colors.status.brandPale,
-                      label: 'Steps',
-                      value: '65%',
-                    },
-                    {
-                      progress: 0.45,
-                      color: theme.colors.status.purple,
-                      label: 'Rest',
-                      value: '45%',
-                    },
-                  ]}
-                  centerValue="82"
-                  centerLabel="Score"
-                  size={224}
-                />
-              </View>
-            </View>
-
-            <View className="mt-6 rounded-[2.5rem] border border-border-default bg-bg-card p-6 shadow-lg">
-              <CycleTrackingChart
-                title="Cycle Tracking"
-                phaseLabel="Follicular Phase • Day 12"
-                badge={{ title: 'Conception Chance', value: 'Peak Window' }}
-                segments={[
-                  {
-                    width: 0.2,
-                    color: theme.colors.status.purple,
-                    label: 'Menstrual',
-                    opacity: 0.6,
-                  },
-                  {
-                    width: 0.3,
-                    color: theme.colors.status.brandBright,
-                    label: 'Follicular',
-                    opacity: 0.4,
-                  },
-                  {
-                    width: 0.15,
-                    color: theme.colors.status.warning,
-                    label: 'Ovulatory',
-                    opacity: 0.7,
-                  },
-                  {
-                    width: 0.35,
-                    color: theme.colors.status.brandPale,
-                    label: 'Luteal',
-                    opacity: 0.4,
-                  },
-                ]}
-                todayPosition={0.42}
               />
             </View>
           </View>
@@ -677,45 +588,6 @@ export default function GraphsTestScreen() {
                   { seriesKey: 'active', pointIndex: 3, label: '82%' },
                   { seriesKey: 'active', pointIndex: 0, label: '65%' },
                 ]}
-              />
-            </View>
-          </View>
-
-          <View className="mb-8">
-            <Text className="mb-2 text-lg font-semibold text-text-primary">
-              Training Consistency Chart
-            </Text>
-            <Text className="mb-4 text-sm text-text-secondary">
-              Grid of intensity cells (e.g. last 12 weeks) with goal percentage.
-            </Text>
-            <View className="mb-4 flex-row gap-2">
-              <Button
-                label="Random Data"
-                variant="outline"
-                size="sm"
-                width="flex-1"
-                onPress={generateRandomConsistencyData}
-              />
-            </View>
-            <View className="rounded-control border border-border-default bg-bg-card p-6">
-              <TrainingConsistencyChart
-                title="Training Consistency"
-                subtitle="Last 12 Weeks"
-                percentage={
-                  consistencyData.length > 0
-                    ? Math.round(
-                        (consistencyData.reduce((a, b) => a + b, 0) /
-                          (5 * consistencyData.length)) *
-                          100
-                      )
-                    : 0
-                }
-                percentageLabel="GOAL REACHED"
-                data={consistencyData}
-                rowsPerColumn={7}
-                columns={12}
-                gridHeight={128}
-                accentColor={theme.colors.status.brandBright}
               />
             </View>
           </View>

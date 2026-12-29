@@ -111,7 +111,7 @@ For System, the native picker previews both palettes in `DEFAULT_THEME_BY_MODE` 
 - **`components/__tests__/skinnedCardsGuard.test.ts` fails on a rounded card built from a plain `View` or `Pressable`.** A file that draws its own skin branch, or a box that must stay flat (a picture frame, a chart tooltip, the dense set table), is listed there with its count and reason.
 - **The smaller controls have plated forms of their own.** A filled or elevated `IconButton` is a square dark key and a media one a paper key, both in the same footprint; a ghost one stays bare, like a text link. `SegmentedControl` plates its pill form too, `ListAddButton` is a plated row with a plus sticker, `QuoteCallout` is an info box, and underline tabs become `ScrollableChipRow` chips. Hand-built choice cards draw through `PlatedOptionCard`.
 - **One shape, one component.** A small square plated button is `PlatedKey` (`components/skin/PlatedKey.tsx`), the
-  centred dialogs (`CenteredModal`, `ConfirmationModal`, `SelectModal`) take their box from `DialogSurface`
+  centred dialogs (`CenteredModal`, `ConfirmationModal`) take their box from `DialogSurface`
   (`components/modals/DialogSurface.tsx`) in both skins, and rows that lean in turn take `tiltFor(index)`.
 - **Decoration is furniture.** Static, hidden from assistive technology (`DECORATIVE_SVG_PROPS`), `pointerEvents="none"`,
   behind the content, and nothing at all when `decorDensity` is 0. A guard checks every file under `components/skin/decor/`.

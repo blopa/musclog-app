@@ -67,6 +67,25 @@ const WEB_ONLY_MODULES = [
 const WEB_ROUTE_FILE = new RegExp(
   `^${path.join(__dirname, 'app').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\\\/].*\\.web\\.[tj]sx?$`
 );
+const WEBSITE_TEST_ROUTE = path.join(__dirname, 'app', '(website)', 'test.tsx');
+const TEST_ROUTES_DIR = path.join(__dirname, 'app', 'app', 'test') + path.sep;
+const TEST_ROUTES_LAYOUT = `${TEST_ROUTES_DIR}_layout.tsx`;
+const PREMIUM_HARNESS_ROUTE = `${TEST_ROUTES_DIR}premium-harness.tsx`;
+
+const isWebsiteRouteOnNative = (filePath, platform) =>
+  platform !== 'web' && (WEB_ROUTE_FILE.test(filePath) || filePath === WEBSITE_TEST_ROUTE);
+
+function isTestRouteInRelease(filePath, { dev, platform }) {
+  if (dev || !filePath.startsWith(TEST_ROUTES_DIR) || filePath === TEST_ROUTES_LAYOUT) {
+    return false;
+  }
+
+  if (platform === 'web') {
+    return process.env.EXPO_PUBLIC_SCREENSHOT_MODE !== '1';
+  }
+
+  return !(filePath === PREMIUM_HARNESS_ROUTE && process.env.EXPO_PUBLIC_PREMIUM_HARNESS === '1');
+}
 
 // Sharp is a Node-only native module; stub it so Metro never tries to load it.
 config.resolver.resolveRequest = (context, moduleName, platform) => {
@@ -168,12 +187,12 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
   }
 
   if (
-    platform !== 'web' &&
     resolution.type === 'sourceFile' &&
-    WEB_ROUTE_FILE.test(resolution.filePath)
+    (isWebsiteRouteOnNative(resolution.filePath, platform) ||
+      isTestRouteInRelease(resolution.filePath, { dev: context.dev, platform }))
   ) {
     return {
-      filePath: path.resolve(__dirname, 'web-route-stub.js'),
+      filePath: path.resolve(__dirname, 'empty-route-stub.js'),
       type: 'sourceFile',
     };
   }

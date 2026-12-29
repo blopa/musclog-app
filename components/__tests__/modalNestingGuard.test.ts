@@ -12,7 +12,7 @@ describe('iOS themed modal nesting guard', () => {
   });
 
   it('hands the native modal the watchdog handler, so a dropped presentation is seen', () => {
-    expect(IOS_MODAL).toContain('useModalPresentationWatchdog(presented, onShow)');
+    expect(IOS_MODAL).toContain('useModalPresentationWatchdog(presented, onShow, modalOrigin)');
     expect(IOS_MODAL).toContain('onShow={handleShow}');
     expect(IOS_MODAL).not.toContain('onShow={onShow}');
   });

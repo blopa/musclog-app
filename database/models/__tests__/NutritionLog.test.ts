@@ -221,7 +221,6 @@ describe('NutritionLog.getConsumedMicros', () => {
       calories: 0,
       alcohol: 0,
       micros: { alcohol: 80 },
-      fromSnapshotMicros: false,
     });
   });
 
@@ -259,5 +258,28 @@ describe('NutritionLog.getConsumedMicros', () => {
       calcium: 0.3,
       potassium: 0.5,
     });
+  });
+});
+
+describe('NutritionLog.getConsumedMicros unstated zeros', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  const allZero = { sugar: 0, saturatedFat: 0, sodium: 0, potassium: 0 };
+
+  it.each([
+    ['an imported food', { source: 'usda' }, { potassium: 0 }],
+    ['an AI estimate', { source: 'user', isAiGenerated: true }, { potassium: 0 }],
+    [
+      'an imported food that states some of them as zero',
+      { source: 'openfood', micros: { sugar: 0, saturatedFat: 2, sodium: 0 } },
+      { sugar: 0, sodium: 0, potassium: 0 },
+    ],
+    ['a Canadian Nutrient File food', { source: 'cnf' }, allZero],
+    ['a foundation food', { source: 'foundation' }, allZero],
+    ['a food the person typed', { source: 'user' }, allZero],
+  ])('reads the stored zeros of %s', async (_, food, expected) => {
+    const log = makeLog({ amount: 100, loggedMicrosRaw: JSON.stringify(allZero) });
+
+    expect(await log.getConsumedMicros(food as never)).toEqual(expected);
   });
 });

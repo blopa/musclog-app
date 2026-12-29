@@ -1,15 +1,19 @@
 import { Bot } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Linking, Text, View } from 'react-native';
+import { Linking, View } from 'react-native';
 
 import { CustomHeadersInput } from '@/components/settings/CustomHeadersInput';
-import { SkinBox } from '@/components/skin/SkinBox';
+import {
+  ProviderCard,
+  ProviderCardBlock,
+  ProviderCardHint,
+  ProviderSaveButton,
+} from '@/components/settings/ProviderCard';
 import { Button } from '@/components/theme/Button';
 import { IconBadge } from '@/components/theme/IconBadge';
 import { SecretInput } from '@/components/theme/SecretInput';
 import { TextInput } from '@/components/theme/TextInput';
-import { ToggleInput } from '@/components/theme/ToggleInput';
 import { settingEntry, SETTINGS } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useKeyedState } from '@/hooks/useKeyedState';
@@ -106,130 +110,75 @@ export function LocalLlmSettingsSection({
   };
 
   return (
-    <View>
-      <Text
-        className="mb-2 px-5 text-xs font-semibold"
-        style={{ color: theme.colors.accent.primary }}
-      >
-        {t('settings.aiSettings.localLlmIntegration')}
-      </Text>
-
-      <ToggleInput
-        items={[
-          {
-            key: 'enable-local-llm',
-            label: t('settings.aiSettings.enableLocalLlm'),
-            value: enabled,
-            onValueChange: (value: boolean) => {
-              if (value) {
-                inBackground(
-                  requestConsent('local', () => onToggle(true)),
-                  'AISettingsModal.consent.request'
-                );
-              } else {
-                onToggle(false);
-              }
-            },
-            icon: (
-              <IconBadge
-                icon={Bot}
-                color={theme.colors.status.success}
-                backgroundColor={theme.colors.tint.success20}
-              />
-            ),
-          },
-        ]}
-      />
-
-      {enabled ? (
-        <SkinBox
-          style={{
-            backgroundColor: theme.colors.background.card,
-            borderRadius: theme.borderRadius.lg,
-            borderWidth: theme.borderWidth.thin,
-            borderColor: theme.colors.border.light,
-            overflow: 'hidden',
+    <ProviderCard
+      title={t('settings.aiSettings.localLlmIntegration')}
+      toggle={{
+        key: 'enable-local-llm',
+        label: t('settings.aiSettings.enableLocalLlm'),
+        value: enabled,
+        onValueChange: (value: boolean) => {
+          if (value) {
+            inBackground(
+              requestConsent('local', () => onToggle(true)),
+              'AISettingsModal.consent.request'
+            );
+          } else {
+            onToggle(false);
+          }
+        },
+        icon: (
+          <IconBadge
+            icon={Bot}
+            color={theme.colors.status.success}
+            backgroundColor={theme.colors.tint.success20}
+          />
+        ),
+      }}
+    >
+      <ProviderCardBlock className="w-full items-center">
+        <Button
+          label={t('settings.aiSettings.localLlmHelp')}
+          onPress={() => {
+            Linking.openURL('https://ollama.com/blog/openai-compatibility').catch(() => {});
           }}
-        >
-          <View
-            className="w-full items-center"
-            style={{
-              padding: theme.spacing.padding.base,
-              borderBottomWidth: theme.borderWidth.thin,
-              borderBottomColor: theme.colors.border.light,
-            }}
-          >
-            <Button
-              label={t('settings.aiSettings.localLlmHelp')}
-              onPress={() => {
-                Linking.openURL('https://ollama.com/blog/openai-compatibility').catch(() => {});
-              }}
-              size="sm"
-              width="full"
-              variant="outline"
-            />
-          </View>
+          size="sm"
+          width="full"
+          variant="outline"
+        />
+      </ProviderCardBlock>
 
-          <View
-            style={{
-              padding: theme.spacing.padding.base,
-              borderBottomWidth: theme.borderWidth.thin,
-              borderBottomColor: theme.colors.border.light,
-            }}
-          >
-            <View className="mb-4 gap-4">
-              <TextInput
-                label={t('settings.aiSettings.localLlmBaseUrl')}
-                value={localBaseUrl}
-                onChangeText={setLocalBaseUrl}
-                placeholder="http://localhost:11434/v1"
-              />
-              <TextInput
-                label={t('settings.aiSettings.localLlmModel')}
-                value={localModel}
-                onChangeText={setLocalModel}
-                placeholder="llama3"
-              />
-            </View>
+      <ProviderCardBlock>
+        <View className="mb-4 gap-4">
+          <TextInput
+            label={t('settings.aiSettings.localLlmBaseUrl')}
+            value={localBaseUrl}
+            onChangeText={setLocalBaseUrl}
+            placeholder="http://localhost:11434/v1"
+          />
+          <TextInput
+            label={t('settings.aiSettings.localLlmModel')}
+            value={localModel}
+            onChangeText={setLocalModel}
+            placeholder="llama3"
+          />
+        </View>
 
-            <SecretInput
-              label={t('settings.aiSettings.localLlmApiKey')}
-              value={localApiKey}
-              onChangeText={setLocalApiKey}
-              placeholder={t('settings.aiSettings.apiKeyPlaceholder')}
-            />
-            <Text
-              style={{
-                fontSize: theme.typography.fontSize.xs,
-                color: theme.colors.text.tertiary,
-                marginTop: theme.spacing.padding.sm,
-                marginLeft: theme.spacing.padding.xs,
-              }}
-            >
-              {t('settings.aiSettings.localLlmApiKeyHelper')}
-            </Text>
+        <SecretInput
+          label={t('settings.aiSettings.localLlmApiKey')}
+          value={localApiKey}
+          onChangeText={setLocalApiKey}
+          placeholder={t('settings.aiSettings.apiKeyPlaceholder')}
+        />
+        <ProviderCardHint>{t('settings.aiSettings.localLlmApiKeyHelper')}</ProviderCardHint>
 
-            <CustomHeadersInput
-              headers={localHeaders}
-              onChange={handleCustomHeadersChange}
-              error={
-                customHeaderProblem ? t(CUSTOM_HEADER_ERROR_KEYS[customHeaderProblem]) : undefined
-              }
-            />
+        <CustomHeadersInput
+          headers={localHeaders}
+          onChange={handleCustomHeadersChange}
+          error={customHeaderProblem ? t(CUSTOM_HEADER_ERROR_KEYS[customHeaderProblem]) : undefined}
+        />
 
-            <View className="mb-2 mt-3">
-              <Button
-                label={hasChanges ? t('settings.aiSettings.save') : t('settings.aiSettings.saved')}
-                onPress={handleSave}
-                disabled={!hasChanges}
-                size="sm"
-                width="full"
-                variant={hasChanges ? 'accent' : 'outline'}
-              />
-            </View>
-          </View>
-        </SkinBox>
-      ) : null}
-    </View>
+        <ProviderSaveButton dirty={hasChanges} onPress={handleSave} />
+      </ProviderCardBlock>
+    </ProviderCard>
   );
 }

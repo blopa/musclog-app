@@ -44,7 +44,6 @@ sources:
   - scripts/generate-ai-resources.js
   - public/data/exercises/
   - public/schemas/workout-plan/
-  - components/modals/FilterWorkoutsModal.tsx
   - database/services/WorkoutTemplateService.ts
   - database/services/WorkoutPlanService.ts
   - utils/aiWorkoutPlan/

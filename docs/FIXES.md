@@ -2140,10 +2140,24 @@ attributes), and a chain of four or more modals closing at once (the 1.5 s cap).
 screen still happens on a device after this, the next suspect is a dismissal that outlasts the
 settle time.
 
+### A modal asked for while the crop screen is still closing (2.22.8, iOS)
+
+`WORKOUT-NR` was one `ios-modal-not-presented` (`inside-another`, one other modal) from the food tab.
+That event could not name the modal, so the cause below is a suspect and was not reproduced.
+
+`@bsky.app/expo-image-crop-tool` settled its promise before its full-screen controller was
+dismissed, and the detailed AI meal camera opens `MealPhotoDetailsModal` inside the camera modal as
+soon as the crop resolves. `patches/@bsky.app+expo-image-crop-tool+0.5.2.patch` now settles from the
+dismissal's completion, for a cancel too, because the multi-photo gallery flow asks for the next
+crop right after it. Pinned by `utils/__tests__/imageCropToolDismissPatch.test.ts`.
+
+To check on an iPhone: AI meal camera, detailed flow, take or pick a photo and crop it. The details
+sheet appears.
+
 ### Seeing these modal faults in production (Sentry)
 
 Two events, both reported only when something went wrong (a hold alone is the normal way a nested
-close ends, so it is never reported), tags only, once per session per shape
+close ends, so it is never reported), tags only, once per session per shape and modal
 (`utils/modalTelemetry.ts`, through `captureMessage`, so the "Anonymous bug report" setting rules):
 
 - `ios-modal-not-presented` (`hooks/useModalPresentationWatchdog.ts`, used by `Modal.ios.tsx` and
@@ -2156,6 +2170,12 @@ close ends, so it is never reported), tags only, once per session per shape
   presenting, which is how the empty screen above would show up on the next app-started modal).
   Known false positive: a modal made visible inside a screen that is not in the window (a kept-alive
   hidden tab) is not presented until that screen returns, and reads as `alone`.
+  The `modal` tag names it as the file that rendered it and the wrapper used
+  (`MealPhotoDetailsModal:FullScreenModal`). `scripts/modalOrigin.js` writes that string into iOS
+  builds (`babel.config.js`), because a release build has no readable component names; a modal it did
+  not reach says `unknown`. A sheet shared by several screens reports the shared file, so read it with
+  `route`. `scripts/__tests__/modalOrigin.test.ts` fails when a component that presents the themed
+  `Modal` is missing from the list or does not forward the prop.
 - `ios-modal-hold-expired` (`useWhenIdle` in `hooks/useNestedModalGuard.ts`, the one wait behind
   both `useNestedModalGuard` and `useCloseAfterNestedModals`): the wait reached
   `NESTED_MODAL_MAX_HOLD_MS` with a nested modal still presented, so it gave up and the parent was

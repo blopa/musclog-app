@@ -1,7 +1,13 @@
 import type { MicrosData } from '@/database/models/Food';
-import { CORE_MICRO_KEYS, MICRO_UNIT_META } from '@/utils/dietQuality/targets';
+import { CORE_MICRO_KEYS } from '@/utils/dietQuality/targets';
 import type { CoreMicroKey } from '@/utils/dietQuality/types';
-import { definedMicros, MILLIGRAMS_PER_GRAM, statedNonNegativeNumber } from '@/utils/nutrientUnits';
+import {
+  definedMicros,
+  MICRO_DISPLAY_UNIT,
+  microToGrams,
+  type MicroUnit,
+  statedNonNegativeNumber,
+} from '@/utils/nutrientUnits';
 import { nutritionRules } from '@/utils/rules/nutrition';
 
 import { plausibleMicrosPer100g } from './aiMicros';
@@ -19,11 +25,10 @@ export type FoodToEstimate = {
 
 export type EstimatedNutrientKey = 'saturatedFat' | 'sugar' | 'sodium' | CoreMicroKey;
 
-type NutrientUnit = 'g' | 'mg' | 'mcg';
-
-type EstimatedNutrient = { unit: NutrientUnit; gramsPerUnit: number; label: string };
-
-const CORE_LABELS: Record<CoreMicroKey, string> = {
+const NUTRIENT_LABELS: Record<EstimatedNutrientKey, string> = {
+  saturatedFat: 'saturated fat, part of "fat"',
+  sugar: 'total sugars, part of "carbs"',
+  sodium: 'sodium, including salt added in cooking or processing',
   potassium: 'potassium',
   calcium: 'calcium',
   iron: 'iron',
@@ -38,43 +43,23 @@ const CORE_LABELS: Record<CoreMicroKey, string> = {
   folate: 'folate',
 };
 
-const NUTRIENTS = {
-  saturatedFat: { unit: 'g', gramsPerUnit: 1, label: 'saturated fat, part of "fat"' },
-  sugar: { unit: 'g', gramsPerUnit: 1, label: 'total sugars, part of "carbs"' },
-  sodium: {
-    unit: 'mg',
-    gramsPerUnit: 1 / MILLIGRAMS_PER_GRAM,
-    label: 'sodium, including salt added in cooking or processing',
-  },
-  ...(Object.fromEntries(
-    CORE_MICRO_KEYS.map((key) => [
-      key,
-      {
-        unit: MICRO_UNIT_META[key].unit,
-        gramsPerUnit: MICRO_UNIT_META[key].gramsPerUnit,
-        label: CORE_LABELS[key],
-      },
-    ])
-  ) as Record<CoreMicroKey, EstimatedNutrient>),
-} satisfies Record<EstimatedNutrientKey, EstimatedNutrient>;
+export const ESTIMATED_NUTRIENT_KEYS = Object.keys(NUTRIENT_LABELS) as EstimatedNutrientKey[];
 
-export const ESTIMATED_NUTRIENT_KEYS = Object.keys(NUTRIENTS) as EstimatedNutrientKey[];
-
-const UNIT_NAMES: Record<NutrientUnit, string> = {
+const UNIT_NAMES: Record<MicroUnit, string> = {
   g: 'grams',
   mg: 'milligrams',
   mcg: 'micrograms',
 };
 
-const WIRE_SUFFIX: Record<NutrientUnit, string> = { g: 'G', mg: 'Mg', mcg: 'Mcg' };
+const WIRE_SUFFIX: Record<MicroUnit, string> = { g: 'G', mg: 'Mg', mcg: 'Mcg' };
 
 export const nutrientWireKey = (key: EstimatedNutrientKey): string =>
-  `${key}${WIRE_SUFFIX[NUTRIENTS[key].unit]}`;
+  `${key}${WIRE_SUFFIX[MICRO_DISPLAY_UNIT[key]]}`;
 
 export const NUTRIENT_WIRE_KEYS = ESTIMATED_NUTRIENT_KEYS.map(nutrientWireKey);
 
 export const describeNutrient = (key: EstimatedNutrientKey): string =>
-  `${UNIT_NAMES[NUTRIENTS[key].unit]} of ${NUTRIENTS[key].label}`;
+  `${UNIT_NAMES[MICRO_DISPLAY_UNIT[key]]} of ${NUTRIENT_LABELS[key]}`;
 
 export function readStatedNutrients(reply: Record<string, unknown>): MicrosData | undefined {
   return definedMicros(
@@ -82,7 +67,7 @@ export function readStatedNutrients(reply: Record<string, unknown>): MicrosData 
       ESTIMATED_NUTRIENT_KEYS.map((key) => {
         const amount = statedNonNegativeNumber(reply[nutrientWireKey(key)]);
 
-        return [key, amount === undefined ? undefined : amount * NUTRIENTS[key].gramsPerUnit];
+        return [key, amount === undefined ? undefined : microToGrams(key, amount)];
       })
     )
   );

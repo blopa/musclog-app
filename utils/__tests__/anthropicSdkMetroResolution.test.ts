@@ -14,7 +14,7 @@ const metroConfig = require('../../metro.config.js') as {
   };
 };
 
-const PASSTHROUGH = Symbol('passthrough');
+const PASSTHROUGH = '/node_modules/passthrough.js';
 
 function resolve(moduleName: string, platform: string | null) {
   const context = { resolveRequest: () => ({ filePath: PASSTHROUGH, type: 'sourceFile' }) };

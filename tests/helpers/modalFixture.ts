@@ -1,6 +1,11 @@
 export const RETIRED_MODAL_BUTTONS: readonly string[] = [
   'Open Edit Set Details Modal',
   'Open Log Set Performance Modal',
+  'Open Select Modal (list rows)',
+  'Open Notifications Modal',
+  'Open Filter Workouts Modal',
+  'Open Free Session Exercise Complete Modal',
+  'Open Retrospective Nutrition Modal',
 ];
 
 export const MODAL_BUTTON_TEXTS = [

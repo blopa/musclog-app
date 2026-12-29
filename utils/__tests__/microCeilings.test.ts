@@ -6,10 +6,9 @@ import {
   cnfMicrosFromNutrition,
   cnfNutritionFromValues,
 } from '@/utils/cnf/cnfNutrients';
-import { CORE_MICRO_KEYS, MICRO_UNIT_META } from '@/utils/dietQuality/targets';
 import { parseFoundationFoodSeed } from '@/utils/foundationFoodSeed';
 import { dropImpossibleMicros, microCeilingGrams } from '@/utils/microCeilings';
-import { MICRO_DISPLAY_UNIT, microFromGrams, microToGrams } from '@/utils/nutrientUnits';
+import { microFromGrams, microToGrams } from '@/utils/nutrientUnits';
 
 describe('micronutrient units', () => {
   it('converts between stored grams and the unit a person reads', () => {
@@ -17,13 +16,6 @@ describe('micronutrient units', () => {
     expect(microFromGrams('iron', 0.00271)).toBeCloseTo(2.71, 10);
     expect(microToGrams('vitaminD', 5)).toBe(0.000005);
     expect(microToGrams('sugar', 12)).toBe(12);
-  });
-
-  it('agrees with the units the diet balance shows', () => {
-    for (const key of CORE_MICRO_KEYS) {
-      expect(MICRO_DISPLAY_UNIT[key]).toBe(MICRO_UNIT_META[key].unit);
-      expect(microToGrams(key, 1)).toBeCloseTo(MICRO_UNIT_META[key].gramsPerUnit, 15);
-    }
   });
 });
 
@@ -35,6 +27,12 @@ describe('dropImpossibleMicros', () => {
       mystery: 7,
     });
     expect(microCeilingGrams('mystery')).toBeUndefined();
+    expect(microCeilingGrams('toString', {})).toBeUndefined();
+  });
+
+  it('takes a tighter limit where one is given', () => {
+    expect(microCeilingGrams('iron', { iron: 100 })).toBe(0.1);
+    expect(microCeilingGrams('zinc', { iron: 100 })).toBe(microCeilingGrams('zinc'));
   });
 
   it('keeps every value the food data shipped with the app states', () => {

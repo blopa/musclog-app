@@ -129,33 +129,6 @@
       "exerciseDescriptionWithWeight": "{{sets}} sets × {{reps}} herh @ {{weight}}{{unit}}",
       "exerciseDescriptionLead": "{{sets}} sets × {{reps}} herh @"
     },
-    "filterWorkouts": {
-      "title": "Workouts filteren",
-      "clear": "Wissen",
-      "clearFilters": "Filters wissen",
-      "applyFilters": "Filters toepassen",
-      "workoutType": "Workouttype",
-      "targetMuscles": "Doelspieren",
-      "duration": "Duur",
-      "upTo": "Tot {{duration}}",
-      "workoutTypes": {
-        "strength": "Kracht",
-        "strengthDescription": "Gewichten, Lichaamsgewicht",
-        "cardio": "Cardio",
-        "cardioDescription": "Hardlopen, Fietsen, HIIT",
-        "flexibility": "Flexibiliteit",
-        "flexibilityDescription": "Yoga, Stretching"
-      },
-      "muscleGroups": {
-        "fullBody": "Hele lichaam",
-        "chest": "Borst",
-        "back": "Rug",
-        "legs": "Benen",
-        "shoulders": "Schouders",
-        "arms": "Armen",
-        "core": "Core"
-      }
-    },
     "createWorkoutOptions": {
       "generateWithAi": "Genereren met AI",
       "generateWithAiSubtitle": "Laat Musclog een gepersonaliseerde routine maken op basis van je doelen en apparatuur.",

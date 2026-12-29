@@ -54,7 +54,6 @@ sources:
   - components/modals/EditFoodModal.tsx
   - tests/draft-ingredient-details.spec.ts
   - utils/ingredientDraft.ts
-  - components/modals/RetrospectiveNutritionModal.tsx
   - services/trackedMealLogging.ts
   - database/services/FoodAliasService.ts
   - database/services/NutritionService.ts
@@ -242,7 +241,6 @@ A home screen widget also reaches this: the Log Food widget opens the food diary
 - Intended: search rows label a food without a brand by origin ("Built-in food", "Imported food" or "Custom food"), and imperial rows state the amount per 3.5 oz; see [food-database](food-database.md).
 - Intended: "Track with ChatGPT or Claude" is not gated on AI being configured, so it works for a person with no in-app provider.
 - Intended: a draft is saved only once something was typed; the carried `Create "{name}"` name is not a change.
-- Observed: `RetrospectiveNutritionModal.tsx` is reached in source only from the `/app/test/modals` fixture (`app/app/test/modals.tsx`); I found no user-facing entry point for it.
 - Observed: quick tracking a multi-ingredient meal from `CreateMealModal` leaves the rows ungrouped, while the AI and saved-meal paths group them (`components/modals/CreateMealModal.tsx`). I did not confirm whether that is intended.
 - Observed: the locale keys `food.addFoodModal.aiCamera.badge` ("NEW") and `food.meals.trackOther` are not read by any source file.
 - Observed: the search screen's "Recent history" button opens `RecentNutritionHistoryModal`.

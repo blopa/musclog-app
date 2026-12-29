@@ -30,7 +30,10 @@ function advance(ms: number) {
   });
 }
 
-function renderModal(presented: boolean, options: { parent?: boolean; onShow?: () => void } = {}) {
+function renderModal(
+  presented: boolean,
+  options: { parent?: boolean; onShow?: () => void; modalOrigin?: string } = {}
+) {
   const tracker = createNestedModalTracker();
   const wrapper = options.parent
     ? ({ children }: { children: ReactNode }) =>
@@ -39,7 +42,7 @@ function renderModal(presented: boolean, options: { parent?: boolean; onShow?: (
 
   return renderHook(
     (props: { presented: boolean }) =>
-      useModalPresentationWatchdog(props.presented, options.onShow),
+      useModalPresentationWatchdog(props.presented, options.onShow, options.modalOrigin),
     { initialProps: { presented }, wrapper }
   );
 }
@@ -82,7 +85,20 @@ describe('useModalPresentationWatchdog', () => {
       nested: 'false',
       others: '0',
       route: 'app/(tabs)/nutrition/food',
+      modal: 'unknown',
     });
+  });
+
+  it('names the modal that was not presented', () => {
+    renderModal(true, { modalOrigin: 'MealPhotoDetailsModal:FullScreenModal' });
+
+    advance(MODAL_PRESENTATION_TIMEOUT_MS);
+
+    expect(reportModalEvent).toHaveBeenCalledWith(
+      'ios-modal-not-presented',
+      'alone',
+      expect.objectContaining({ modal: 'MealPhotoDetailsModal:FullScreenModal' })
+    );
   });
 
   it('reports nothing when the modal is hidden before the timeout', () => {

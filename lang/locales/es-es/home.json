@@ -20,12 +20,6 @@
       "recentFoods": "Comidas Recientes",
       "dailySummary": "Resumen Diario"
     },
-    "activityRings": {
-      "move": "Mover",
-      "steps": "Pasos",
-      "rest": "Descanso",
-      "score": "Puntuación"
-    },
     "navigation": {
       "home": "Inicio",
       "profile": "Perfil",

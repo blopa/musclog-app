@@ -217,7 +217,6 @@ describe('which prompts carry a persona', () => {
     'createWorkoutPlanPrompt',
     'getCalculateNextWorkoutVolumePrompt',
     'getParsePastWorkoutsPrompt',
-    'getRetrospectiveNutritionPrompt',
     'getGenerateMealPlanPrompt',
   ])('%s stays neutral: its output is structured data', (name) => {
     expect(bodyOf(name)).not.toMatch(/persona/i);

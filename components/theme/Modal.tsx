@@ -15,6 +15,7 @@ export type ShellAwareModalProps = {
   onRequestClose?: () => void;
   onShow?: () => void;
   statusBarTranslucent?: boolean;
+  modalOrigin?: string;
 };
 
 export function Modal({

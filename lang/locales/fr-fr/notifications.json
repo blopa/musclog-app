@@ -1,14 +1,5 @@
 {
   "notifications": {
-    "header": {
-      "title": "Notifications",
-      "clearAll": "Tout effacer"
-    },
-    "sections": {
-      "today": "Aujourd'hui",
-      "yesterday": "Hier",
-      "earlier": "Plus tôt"
-    },
     "channels": {
       "default": "Par défaut",
       "activeWorkout": "Séance en cours",
@@ -17,28 +8,7 @@
       "workoutReminders": "Rappels de séance",
       "restTimerQuiet": "Minuteur de repos (sans son)"
     },
-    "startNow": "Commencer maintenant",
     "types": {
-      "aiInsight": {
-        "title": "Analyse IA",
-        "description": "D'après tes récentes séances de force, essaie d'augmenter ton apport en protéines de 15 g aujourd'hui pour une récupération optimale."
-      },
-      "workoutReminder": {
-        "title": "Rappel de séance",
-        "description": "Prêt pour {{workoutName}} ? Prévue à {{time}} aujourd'hui."
-      },
-      "workoutCompleted": {
-        "title": "Séance terminée",
-        "description": "{{workoutName}} terminée. Tu as brûlé {{calories}}."
-      },
-      "kudosReceived": {
-        "title": "Félicitations reçues",
-        "description": "{{name}} et {{count}} autres ont aimé ton récent cap : « {{milestone}} »"
-      },
-      "weeklyReport": {
-        "title": "Bilan hebdomadaire prêt",
-        "description": "Ton bilan de progrès de la semaine dernière est disponible. Consulte tes stats."
-      },
       "activeWorkout": {
         "title": "Séance : {{workoutName}}",
         "body": "{{totalTime}} - {{currentExercise}}",

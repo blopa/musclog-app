@@ -10,7 +10,6 @@ import { DetailedItemCard } from '@/components/cards/DetailedItemCard';
 import { NewWorkoutCard } from '@/components/cards/NewWorkoutCard';
 import { SelectedExerciseCard } from '@/components/cards/SelectedExerciseCard';
 import { WorkoutCard } from '@/components/cards/WorkoutCard';
-import { WorkoutStatCard } from '@/components/cards/WorkoutStatCard';
 import { WorkoutSummaryStatsCard } from '@/components/cards/WorkoutSummaryStatsCard';
 import { useTheme } from '@/hooks/useTheme';
 
@@ -50,10 +49,6 @@ export const FeaturedWorkoutExample: Story = {
       onMore={fn()}
     />
   ),
-};
-
-export const WorkoutStatsExample: Story = {
-  render: (_args) => <WorkoutStatCard title="Total Workouts" value={120} />,
 };
 
 export const WorkoutCardExample: Story = {

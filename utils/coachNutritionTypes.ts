@@ -75,15 +75,3 @@ export type GenerateMealPlanResponse = {
   }[];
   description: string;
 };
-
-export type NutritionEntry = {
-  productTitle: string;
-  calories: number;
-  carbs: number;
-  fat: number;
-  protein: number;
-  mealType: number;
-  fiber?: number;
-  sodium?: number;
-  sugar?: number;
-};

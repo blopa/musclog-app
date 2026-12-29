@@ -30,6 +30,7 @@ type ConfirmationModalProps = {
   children?: ReactNode;
   closeOnConfirm?: boolean;
   keyboardInset?: number;
+  modalOrigin?: string;
 };
 
 function ScrollableMessage({ children }: { children: ReactNode }) {
@@ -70,6 +71,7 @@ export function ConfirmationModal({
   children,
   closeOnConfirm = true,
   keyboardInset = 0,
+  modalOrigin,
 }: ConfirmationModalProps) {
   const theme = useTheme();
   const warningInk = useSkinInk('warning');
@@ -210,6 +212,7 @@ export function ConfirmationModal({
 
   return (
     <Modal
+      modalOrigin={modalOrigin}
       visible={visible}
       transparent
       animationType="fade"

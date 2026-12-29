@@ -48,6 +48,7 @@ type UserMenuModalProps = {
   onCyclePress?: () => void;
   onDebugMenuPress?: () => void;
   onDebugShortcutsPress?: () => void;
+  modalOrigin?: string;
 };
 
 const USER_MENU_ORDER = [
@@ -79,6 +80,7 @@ export function UserMenuModal({
   onCyclePress,
   onDebugMenuPress,
   onDebugShortcutsPress,
+  modalOrigin,
 }: UserMenuModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -189,6 +191,7 @@ export function UserMenuModal({
 
   return (
     <Modal
+      modalOrigin={modalOrigin}
       visible={visible}
       transparent
       animationType="fade"

@@ -1,7 +1,6 @@
 {
   "freeTraining": {
     "workoutName": "Treino Livre",
-    "blankWorkout": "Treino em Branco",
     "title": "Treino Livre",
     "titleSession": "Sessão",
     "subtitle": "Monte seu treino conforme avança. Sem modelos, apenas progresso.",
@@ -9,23 +8,11 @@
     "tip": "Dica: Você pode adicionar mais exercícios a qualquer momento.",
     "startFreeTraining": "Iniciar Treino Livre",
     "startFreeTrainingSubtitle": "Monte seu treino conforme avança. Sem modelos, apenas progresso.",
-    "duration": "Duração",
-    "calories": "Calorias",
-    "volume": "Volume estimado",
-    "inProgress": "Em Progresso",
     "addExercise": {
       "title": "Adicionar Exercício",
       "numberOfSets": "Número de séries",
       "addToWorkout": "Adicionar ao treino",
       "menuDescription": "Adicione exercícios e séries a esta sessão"
-    },
-    "exerciseComplete": {
-      "title": "Exercício concluído",
-      "subtitle": "Exercício completo. Pronto para mais?",
-      "setsCompleted": "{{count}} séries completadas",
-      "totalVolume": "Volume total",
-      "addNextExercise": "Adicionar próximo exercício",
-      "finishWorkout": "Finalizar treino"
     }
   }
 }

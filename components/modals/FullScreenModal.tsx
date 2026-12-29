@@ -71,6 +71,7 @@ type FullScreenModalProps = {
   scrollCue?: ScrollCueVariant | 'none';
   overlay?: ReactNode;
   keyboardShouldPersistTaps?: 'handled';
+  modalOrigin?: string;
 };
 
 export function FullScreenModal({
@@ -96,6 +97,7 @@ export function FullScreenModal({
   overlay,
   modals,
   keyboardShouldPersistTaps,
+  modalOrigin,
 }: FullScreenModalProps) {
   const theme = useTheme();
   const { skin } = theme;
@@ -174,6 +176,7 @@ export function FullScreenModal({
 
   return (
     <Modal
+      modalOrigin={modalOrigin}
       key={Platform.OS !== 'web' ? `modal-${modalInstance}` : undefined}
       visible={visible}
       transparent={false}

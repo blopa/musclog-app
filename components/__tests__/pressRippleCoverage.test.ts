@@ -31,7 +31,6 @@ const RIPPLED_CONTROLS = [
   'components/cards/SettingsCard.tsx',
   'components/cards/NoteCard.tsx',
   'components/cards/NoteRow.tsx',
-  'components/cards/DateTimeSelectorCard.tsx',
 ];
 
 const CLIPPING_BY_CLASS = [
@@ -43,7 +42,6 @@ const CLIPPING_BY_CLASS = [
   'components/theme/SegmentedControl.tsx',
   'components/cards/NoteCard.tsx',
   'components/cards/NoteRow.tsx',
-  'components/cards/DateTimeSelectorCard.tsx',
 ];
 
 const MAY_NAME_THE_RIPPLE_PROP = ['utils/pressRipple.ts', 'components/skin/SkinBox.tsx'];

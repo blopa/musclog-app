@@ -4,28 +4,18 @@
     "food": {
       "title": "Besin"
     },
-    "analyze": "Analiz et",
     "calories": "Kalori",
     "carbs": "Karbonhidrat",
     "confirmAndSave": "Onayla ve kaydet",
     "createCustom": "Özel oluştur",
     "createCustomDesc": "Besin ayrıntılarını elle ekle",
     "dailyTotals": "Günlük toplamlar",
-    "dateLabel": "Tarih",
-    "emptyDescription": "Lütfen bir öğün açıklaması gir.",
     "entriesCount": "Kayıtlar",
-    "example": "Örnek",
     "fat": "Yağ",
     "fiber": "Lif",
     "foodNotFound": "Besin bulunamadı",
     "foodNotFoundDescription": "Bu barkodla bir ürün bulamadık. Ambalajdaki barkodla aynı olup olmadığını kontrol et.",
-    "logPastDay": "Geçmiş bir günü kaydet",
-    "mealDescriptionPlaceholder": "ör. Muzlu yulaf ezmesi, 2 yumurta, sütlü kahve",
-    "processing": "İşleniyor...",
-    "processingFailed": "Veriler işlenemedi. Lütfen biçimi kontrol edip tekrar dene.",
     "protein": "Protein",
-    "retrospectiveExample": "ör. Kahvaltı: yulaf ezmesi ve muz. Öğle yemeği: tavuklu salata. Akşam yemeği: sebzeli makarna.",
-    "retrospectiveInstructions": "O gün ne yediğini kendi cümlelerinle anlat. Yapay zekâ porsiyonları ve besin değerlerini tahmin edecek.",
     "review": "İncele",
     "lookupFailedTitle": "Barkod sorgulanamadı",
     "lookupFailedDescription": "Bağlantını kontrol edip tekrar dene.",
@@ -96,7 +86,6 @@
         }
       }
     },
-    "common": {},
     "createMeal": {
       "estimated": "Tahmini",
       "totalNutrition": "Toplam besin değerleri"

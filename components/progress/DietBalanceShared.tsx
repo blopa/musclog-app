@@ -24,9 +24,9 @@ import { nutritionRules } from '@/utils/rules/nutrition';
 import { isPlated } from '@/utils/skin';
 
 export function useMinDayEnergyLabel(): string {
-  const { formatEnergy, unitLabel } = useEnergyUnit();
+  const { formatEnergyWithUnit } = useEnergyUnit();
 
-  return `${formatEnergy(nutritionRules.dietQuality.minDayCalories)} ${unitLabel}`;
+  return formatEnergyWithUnit(nutritionRules.dietQuality.minDayCalories);
 }
 
 export function DietBalanceBar({
@@ -57,29 +57,7 @@ export function DietBalanceBar({
     );
   }
 
-  const clampedPercent = Math.min(100, Math.max(0, fillPercent));
-
-  if (plated) {
-    return <ProgressBar percent={clampedPercent} size={height} fillColor={fillColor} />;
-  }
-
-  return (
-    <View
-      className={
-        height === 'md'
-          ? 'h-2 w-full overflow-hidden rounded-full bg-bg-tint'
-          : 'h-1.5 w-full overflow-hidden rounded-full bg-bg-tint'
-      }
-    >
-      <View
-        className="h-full rounded-full"
-        style={{
-          width: `${clampedPercent}%`,
-          backgroundColor: fillColor ?? theme.colors.accent.primary,
-        }}
-      />
-    </View>
-  );
+  return <ProgressBar percent={fillPercent} size={height} fillColor={fillColor} />;
 }
 
 export function DietComponentRow({
@@ -98,7 +76,7 @@ export function DietComponentRow({
   const { known } = component;
   const fillPercent =
     component.known && component.maxPoints > 0
-      ? Math.min(100, Math.max(0, (component.earnedPoints / component.maxPoints) * 100))
+      ? (component.earnedPoints / component.maxPoints) * 100
       : 0;
 
   const pointsText = component.known

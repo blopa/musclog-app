@@ -1,9 +1,5 @@
 import { type CoachAIConfig } from '../coachAI';
-import {
-  generateWorkoutPlan,
-  getNutritionInsights,
-  parseRetrospectiveNutrition,
-} from '../coachFeatures';
+import { generateWorkoutPlan, getNutritionInsights, parsePastWorkouts } from '../coachFeatures';
 import { extractRecipe } from '../coachMealSteps';
 
 const mockCreate = jest.fn();
@@ -41,7 +37,6 @@ jest.mock('../prompts', () => ({
   getActiveCustomPrompts: jest.fn(async () => ''),
   getNutritionInsightsPrompt: jest.fn(async () => 'DATA: protein 120 g, calories 2150 kcal'),
   createWorkoutPlanPrompt: jest.fn(async () => 'SYSTEM'),
-  getRetrospectiveNutritionPrompt: jest.fn(async () => 'SYSTEM'),
   getRecipeExtractionPrompt: jest.fn(async () => 'RECIPE SYSTEM'),
 }));
 
@@ -123,26 +118,22 @@ describe('review rounds resend the original request plus trusted text', () => {
 
   it('sends every reading to the arbiter unescaped and uncut', async () => {
     mockThinking.level = 'high';
-    const entry = (n: number) => ({
-      name: `Food "${n}" ${'x'.repeat(300)}`,
-      calories: 100 + n,
-      protein: 1,
-      carbs: 2,
-      fat: 3,
-      fiber: 1,
+    const workout = (n: number) => ({
+      title: `Workout "${n}" ${'x'.repeat(300)}`,
+      date: '2026-11-01',
+      duration: 60,
+      description: 'Felt good',
+      exercises: [],
     });
     const answer = (n: number) => ({
-      nutritionEntries: Array.from({ length: 3 }, (_, i) => ({
-        ...entry(n + i),
-        date: '2026-11-01',
-      })),
+      pastWorkouts: Array.from({ length: 3 }, (_, i) => workout(n + i)),
     });
     mockCreate
       .mockResolvedValueOnce(json(answer(1)))
       .mockResolvedValueOnce(json(answer(50)))
       .mockResolvedValue(json(answer(1)));
 
-    await parseRetrospectiveNutrition(openai, 'I ate things', '2026-11-01');
+    await parsePastWorkouts(openai, 'I trained things', ['Bench Press']);
 
     const arbiterCall = mockCreate.mock.calls.length - 1;
     const content = messagesOf(arbiterCall).at(-1)!.content;

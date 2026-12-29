@@ -47,7 +47,6 @@ jest.mock('../prompts', () => ({
   getWorkoutVolumeInsightsPrompt: jest.fn(async () => 'SYSTEM'),
   getCalculateNextWorkoutVolumePrompt: jest.fn(async () => 'SYSTEM'),
   getParsePastWorkoutsPrompt: jest.fn(async () => 'SYSTEM'),
-  getRetrospectiveNutritionPrompt: jest.fn(async () => 'SYSTEM'),
   withCustomPrompts: jest.fn(async (prompt: string) => prompt),
 }));
 
@@ -88,10 +87,6 @@ const FUNCTIONS: [string, () => Promise<unknown>][] = [
       }),
   ],
   ['parsePastWorkouts', () => coachFeatures.parsePastWorkouts(config, 'bench 5x5', [])],
-  [
-    'parseRetrospectiveNutrition',
-    () => coachFeatures.parseRetrospectiveNutrition(config, 'two eggs', '2026-11-01'),
-  ],
   ['generateMealPlan', () => coachFeatures.generateMealPlan(config, [])],
   ['generateWorkoutPlan', () => coachFeatures.generateWorkoutPlan(config, [])],
 ];

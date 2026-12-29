@@ -2,13 +2,14 @@ import { Q } from '@nozbe/watermelondb';
 
 import { localizeFoundationFood } from '@/data/foundationFoodCatalogue';
 import replacedFoundationFoods from '@/data/replacedFoundationFoods.json';
+import { commitPrepared } from '@/database/commitPrepared';
 import { database } from '@/database/database-instance';
 import { type FoodReference, TABLES_WITH_FOOD_ID } from '@/database/foodReferences';
 import type Food from '@/database/models/Food';
 import type { MicrosData } from '@/database/models/Food';
 import type FoodFoodPortion from '@/database/models/FoodFoodPortion';
 import type FoodPortion from '@/database/models/FoodPortion';
-import { chunked, fetchByIds, MAX_BATCH_OPERATIONS } from '@/database/queryByIds';
+import { fetchByIds } from '@/database/queryByIds';
 import {
   applyFoundationFoodSeed,
   foundationFoodPortion,
@@ -199,36 +200,36 @@ export class FoundationFoodReplacement {
       );
       const keptLanguages = new Map<string, string>();
 
-      const updates = outdated.map(({ food, externalId, replaced, generic }) => {
-        const language = languageOf(food, replaced, seedLanguage);
-        const pristine =
-          (isUntouched(food) && seededIds.has(food.id)) ||
-          (seededLocale(food, replaced) !== undefined && holdsSeedValues(food, replaced.row));
+      await commitPrepared(database, foods, () => {
+        const updates = outdated.map(({ food, externalId, replaced, generic }) => {
+          const language = languageOf(food, replaced, seedLanguage);
+          const pristine =
+            (isUntouched(food) && seededIds.has(food.id)) ||
+            (seededLocale(food, replaced) !== undefined && holdsSeedValues(food, replaced.row));
 
-        if (pristine && !usedIds.has(food.id)) {
-          genericIds.add(externalId);
-          return prepareReplacement(food, genericSeed(generic, language));
-        }
+          if (pristine && !usedIds.has(food.id)) {
+            genericIds.add(externalId);
+            return prepareReplacement(food, genericSeed(generic, language));
+          }
 
-        keptLanguages.set(externalId, language);
-        return prepareDetachment(food, replaced);
-      });
-
-      const now = Date.now();
-      const additions = [...keptLanguages]
-        .filter(([externalId]) => !genericIds.has(externalId))
-        .flatMap(([externalId, language]) => {
-          const generic = GENERIC_ROWS.get(externalId);
-          return generic
-            ? prepareFoundationFood(genericSeed(generic, language), portion.id, now)
-            : [];
+          keptLanguages.set(externalId, language);
+          return prepareDetachment(food, replaced);
         });
 
-      for (const chunk of chunked([...updates, ...additions], MAX_BATCH_OPERATIONS)) {
-        await database.batch(...chunk);
-      }
+        const now = Date.now();
+        const additions = [...keptLanguages]
+          .filter(([externalId]) => !genericIds.has(externalId))
+          .flatMap(([externalId, language]) => {
+            const generic = GENERIC_ROWS.get(externalId);
+            return generic
+              ? prepareFoundationFood(genericSeed(generic, language), portion.id, now)
+              : [];
+          });
 
-      return updates.length;
+        return [...updates, ...additions];
+      });
+
+      return outdated.length;
     });
   }
 }

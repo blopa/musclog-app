@@ -53,6 +53,7 @@ type DatePickerModalProps = {
     gridStart: Date,
     gridEnd: Date
   ) => Promise<ReadonlyMap<number, DatePickerDayStatus>>;
+  modalOrigin?: string;
 };
 
 export function DatePickerModal({
@@ -66,6 +67,7 @@ export function DatePickerModal({
   maxYear,
   quickDates,
   loadDayStatuses,
+  modalOrigin,
 }: DatePickerModalProps) {
   const theme = useTheme();
   const displayFont = useDisplayFont();
@@ -215,6 +217,7 @@ export function DatePickerModal({
 
   return (
     <FullScreenModal
+      modalOrigin={modalOrigin}
       visible={visible}
       onClose={onClose}
       onShow={syncPickerState}

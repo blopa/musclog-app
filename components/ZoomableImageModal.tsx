@@ -31,11 +31,17 @@ type ZoomableImageModalProps = {
   visible: boolean;
   onClose: () => void;
   uri: string;
+  modalOrigin?: string;
 };
 
 const SPRING = { damping: 20, stiffness: 220 } as const;
 
-export function ZoomableImageModal({ visible, onClose, uri }: ZoomableImageModalProps) {
+export function ZoomableImageModal({
+  visible,
+  onClose,
+  uri,
+  modalOrigin,
+}: ZoomableImageModalProps) {
   const { t } = useTranslation();
   const { showSnackbar } = useSnackbar();
   const insets = useAppSafeAreaInsets();
@@ -190,6 +196,7 @@ export function ZoomableImageModal({ visible, onClose, uri }: ZoomableImageModal
 
   return (
     <Modal
+      modalOrigin={modalOrigin}
       visible={visible}
       transparent
       animationType="fade"

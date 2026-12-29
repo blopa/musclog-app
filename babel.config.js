@@ -5,9 +5,14 @@ function isBarrelRewriteCaller(caller) {
   );
 }
 
+function isIosBundleCaller(caller) {
+  return caller?.name === 'metro' && caller.platform === 'ios';
+}
+
 module.exports = function (api) {
   const jest = api.caller((caller) => caller?.name === 'babel-jest');
   const rewriteBarrelImports = api.caller(isBarrelRewriteCaller);
+  const stampModalOrigins = api.caller(isIosBundleCaller);
 
   return {
     presets: [['babel-preset-expo', { jsxImportSource: 'nativewind' }], 'nativewind/babel'],
@@ -15,6 +20,7 @@ module.exports = function (api) {
       // Keep import() inside Jest's CommonJS module registry so provider mocks still work.
       ...(jest ? ['@babel/plugin-transform-dynamic-import'] : []),
       ...(rewriteBarrelImports ? [require.resolve('./scripts/barrelImports')] : []),
+      ...(stampModalOrigins ? [require.resolve('./scripts/modalOrigin')] : []),
       ['@babel/plugin-transform-runtime', { helpers: false }],
       'react-native-reanimated/plugin',
     ],
@@ -43,3 +49,4 @@ module.exports = function (api) {
 };
 
 module.exports.isBarrelRewriteCaller = isBarrelRewriteCaller;
+module.exports.isIosBundleCaller = isIosBundleCaller;

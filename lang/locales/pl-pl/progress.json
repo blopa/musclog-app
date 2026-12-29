@@ -48,10 +48,8 @@
       "evening": "Wyciszenie wieczorem"
     },
     "metabolicSummary": "Podsumowanie metaboliczne",
-    "currentTdee": "Obecne TDEE",
     "basedOnRecentActivity": "Na podstawie ostatniej aktywności i odżywiania",
     "basedOnActivityLevel": "Na podstawie poziomu aktywności i danych",
-    "kcalPerDay": "{{unit}}/dzień",
     "title": "Postępy",
     "custom": "Własny",
     "startDate": "Data początkowa",

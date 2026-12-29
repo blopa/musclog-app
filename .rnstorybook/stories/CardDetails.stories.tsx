@@ -21,7 +21,6 @@ import { MealGroupCard } from '@/components/cards/MealGroupCard';
 import { NoteCard } from '@/components/cards/NoteCard';
 import { NoteRow } from '@/components/cards/NoteRow';
 import { NutritionQualityData } from '@/components/cards/NutritionQualityData';
-import { PhysiologicalInsightsCard } from '@/components/cards/PhysiologicalInsightsCard';
 import { SkinCard } from '@/components/cards/SkinCard';
 import { Button } from '@/components/theme/Button';
 import { INTAKE_BLUR } from '@/utils/blurFilter';
@@ -215,25 +214,6 @@ export const NutritionQuality: Story = {
         labels={{ organic: true, highProtein: true }}
       />
       <NutritionQualityData nutriScore="d" novaGroup={4} />
-    </View>
-  ),
-};
-export const PhysiologicalInsights: Story = {
-  render: (_args) => (
-    <View className="gap-4">
-      <PhysiologicalInsightsCard type="estrogen" label="Estrogen" value="Rising" trend="up" />
-      <PhysiologicalInsightsCard
-        type="progesterone"
-        label="Progesterone"
-        value="Low"
-        trend="down"
-      />
-      <PhysiologicalInsightsCard
-        type="metabolism"
-        label="Metabolism"
-        value="Stable"
-        trend="stable"
-      />
     </View>
   ),
 };

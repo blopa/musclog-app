@@ -2,9 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-native';
 import { useState } from 'react';
 import { action } from 'storybook/actions';
 
-import { FilterWorkoutsModal } from '@/components/modals/FilterWorkoutsModal';
 import { FitnessGoalsTabContent } from '@/components/modals/FitnessGoalsTabContent';
-import { FreeSessionExerciseCompleteModal } from '@/components/modals/FreeSessionExerciseCompleteModal';
 import { GenerateWorkoutWithAiModal } from '@/components/modals/GenerateWorkoutWithAiModal';
 import GoalsManagementModal from '@/components/modals/GoalsManagementModal';
 import { GoalWizardModal } from '@/components/modals/GoalWizardModal';
@@ -80,29 +78,9 @@ const sampleSets: EnrichedWorkoutLogSet[] = [
   },
 ];
 
-export const FilterWorkouts: Story = modalStory('filter workouts', (close) => (
-  <FilterWorkoutsModal
-    visible
-    onClose={close}
-    onApplyFilters={finishModal(close, 'Apply workout filters')}
-    onClearFilters={action('Clear workout filters')}
-  />
-));
 export const FitnessGoals: Story = {
   render: (_args) => <FitnessGoalsTabContent visible onNewGoal={action('New fitness goal')} />,
 };
-export const FreeSessionComplete: Story = modalStory('free-session exercise complete', (close) => (
-  <FreeSessionExerciseCompleteModal
-    visible
-    onClose={close}
-    exerciseName="Bench press"
-    exerciseId={EXERCISE_ID}
-    sets={sampleSets}
-    units="metric"
-    onAddNextExercise={finishModal(close, 'Add next exercise')}
-    onFinishWorkout={finishModal(close, 'Finish workout')}
-  />
-));
 export const GenerateWorkoutWithAi: Story = modalStory('generate workout with AI', (close) => (
   <GenerateWorkoutWithAiModal visible onClose={close} />
 ));

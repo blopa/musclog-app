@@ -1,14 +1,5 @@
 {
   "notifications": {
-    "header": {
-      "title": "Notifications",
-      "clearAll": "Clear all"
-    },
-    "sections": {
-      "today": "Today",
-      "yesterday": "Yesterday",
-      "earlier": "Earlier"
-    },
     "channels": {
       "default": "Default",
       "activeWorkout": "Active workout",
@@ -17,28 +8,7 @@
       "workoutReminders": "Workout reminders",
       "restTimerQuiet": "Rest timer (no sound)"
     },
-    "startNow": "Start now",
     "types": {
-      "aiInsight": {
-        "title": "AI insight",
-        "description": "Based on your recent lifts, try increasing your protein intake by 15g today for optimal recovery."
-      },
-      "workoutReminder": {
-        "title": "Workout reminder",
-        "description": "Ready for {{workoutName}}? Scheduled for {{time}} today."
-      },
-      "workoutCompleted": {
-        "title": "Workout completed",
-        "description": "{{workoutName}} complete. You burned {{calories}}."
-      },
-      "kudosReceived": {
-        "title": "Kudos received",
-        "description": "{{name}} and {{count}} others liked your recent milestone: \"{{milestone}}\""
-      },
-      "weeklyReport": {
-        "title": "Weekly report ready",
-        "description": "Your progress report for last week is available. Check your stats."
-      },
       "activeWorkout": {
         "title": "Workout: {{workoutName}}",
         "body": "{{totalTime}} - {{currentExercise}}",

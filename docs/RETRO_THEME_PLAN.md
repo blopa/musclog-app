@@ -160,17 +160,17 @@ layer.**
 
 ### Where it plugs in (shared components only)
 
-| Seam                  | Files                                                                                           | Phase |
-| --------------------- | ----------------------------------------------------------------------------------------------- | ----- |
-| Buttons               | `Button`, `Button.web`, `buttonMetrics.ts`                                                      | P3    |
-| Chips, tabs, segments | `Chip`, `ScrollableChipRow`, `SegmentedControl`                                                 | P3    |
-| Inputs and toggles    | `TextInput`, `NumericTextField`, `ToggleInput`                                                  | P3    |
-| Rows and headers      | `ListRow`, `ScreenHeader`, `SectionLabel`                                                       | P3    |
-| Bottom bar            | `NavigationMenu`, `CenterNavButton` (the camera becomes a coin)                                 | P3    |
-| Cards                 | `GenericCard`, `cardSurface.ts`                                                                 | P4    |
-| Sheets and dialogs    | `BottomPopUp`, `CenteredModal`, `FullScreenModal`, `ConfirmationModal`, `SelectModal`, snackbar | P4    |
-| Hero surfaces         | Daily Summary, Weekly Review card, Today card, `ActionButton` and Home tiles                    | P5    |
-| Charts                | `chartConstants.ts` and about 24 chart files with `.web` twins                                  | P5    |
+| Seam                  | Files                                                                            | Phase |
+| --------------------- | -------------------------------------------------------------------------------- | ----- |
+| Buttons               | `Button`, `Button.web`, `buttonMetrics.ts`                                       | P3    |
+| Chips, tabs, segments | `Chip`, `ScrollableChipRow`, `SegmentedControl`                                  | P3    |
+| Inputs and toggles    | `TextInput`, `NumericTextField`, `ToggleInput`                                   | P3    |
+| Rows and headers      | `ListRow`, `ScreenHeader`, `SectionLabel`                                        | P3    |
+| Bottom bar            | `NavigationMenu`, `CenterNavButton` (the camera becomes a coin)                  | P3    |
+| Cards                 | `GenericCard`, `cardSurface.ts`                                                  | P4    |
+| Sheets and dialogs    | `BottomPopUp`, `CenteredModal`, `FullScreenModal`, `ConfirmationModal`, snackbar | P4    |
+| Hero surfaces         | Daily Summary, Weekly Review card, Today card, `ActionButton` and Home tiles     | P5    |
+| Charts                | `chartConstants.ts` and about 24 chart files with `.web` twins                   | P5    |
 
 Screens do not change; only the shared components do, plus decoration presets on the hero surfaces.
 

@@ -223,8 +223,8 @@ and the existing 1RM/consistency behavior intact.
 
 ## Engineering backlog
 
-- Finish the remaining source TODOs in `GenericEditModal`, `WorkoutSummaryCelebration`,
-  `NotificationCard`, and the skipped edit-mode test in `useWorkoutForm.test.ts`.
+- Finish the remaining source TODOs in `GenericEditModal` and `WorkoutSummaryCelebration`, and the
+  skipped edit-mode test in `useWorkoutForm.test.ts`.
 - Revisit navigation loading work that remains unfinished: skeleton shimmer, progress-screen
   skeletons, parallel daily nutrition queries, and a shared boot-time user subscription.
 - Consider NativeWind-to-Uniwind only as a deliberate migration. Re-check package compatibility,

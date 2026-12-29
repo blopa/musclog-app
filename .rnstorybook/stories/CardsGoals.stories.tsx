@@ -9,7 +9,6 @@ import { GoalHistoryCard } from '@/components/cards/GoalHistoryCard';
 import { HealthCategoryCard } from '@/components/cards/HealthCategoryCard';
 import { HistoryBodyMetricCard } from '@/components/cards/HistoryBodyMetricCard';
 import { StatCard } from '@/components/cards/StatCard';
-import { TdeeCard } from '@/components/cards/TdeeCard';
 import { WeeklyStreakCard } from '@/components/cards/WeeklyStreakCard';
 import { useTheme } from '@/hooks/useTheme';
 
@@ -189,10 +188,6 @@ export const StatCardExample: Story = {
 
 export const HealthCategoriesExample: Story = {
   render: (_args) => <HealthCategoriesPreview />,
-};
-
-export const TDEECardExample: Story = {
-  render: (_args) => <TdeeCard />,
 };
 
 export const HistoryBodyMetricExample: Story = {

@@ -45,8 +45,6 @@ export type DietQualityFoodEntry = {
   fat: number;
   fiber: number;
   micros?: MicrosData;
-  fromSnapshotMicros?: boolean;
-  currentFoodMicros?: MicrosData;
 };
 
 export type DietQualityMicroResult = {
