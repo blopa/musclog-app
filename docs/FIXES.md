@@ -147,9 +147,9 @@ screenshot shows the date field through the footer below its rule, where the fil
 `footerHeight` should hide it, and before 2.20.21 the cue itself was positioned from that height. The
 version that took the screenshot is not known.
 
-**Change (defensive):** no layout animation on the cue path. `ScrollCueFadeIn` (`hooks/useScrollFade.tsx`) fades
-opacity only, through a shared value and `useAnimatedStyle`, and is used by the cue and by
-`FullScreenModal`'s footer fill; nothing animates position. The cue still fades in; it now disappears
+**Change (defensive):** no layout animation on the cue path. `ScrollCueFadeIn` (now in
+`platework/src/hooks/useScrollFade`) fades opacity only, through a shared value and
+`useAnimatedStyle`, and is used by the cue and by `FullScreenModal`'s footer fill; nothing animates position. The cue still fades in; it now disappears
 at once when the end is reached. `components/__tests__/scrollCue.test.ts` fails when
 `useScrollFade.tsx`, `BottomButtonWrapper.tsx` or any file rendering `{FadeIndicator}` or a
 `topAccessory` uses `entering`, `exiting` or `layout` again. Checked on the web build: the cue sits

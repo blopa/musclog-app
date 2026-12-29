@@ -2,6 +2,7 @@ import { differenceInCalendarDays } from 'date-fns';
 import { ChevronLeft } from 'lucide-react-native';
 import { Button } from 'platework/src/components/Button';
 import { Chip } from 'platework/src/components/Chip';
+import { ChipScroller } from 'platework/src/components/ChipScroller';
 import { FieldError } from 'platework/src/components/FieldError';
 import { ListRow } from 'platework/src/components/ListRow';
 import { NumericTextField } from 'platework/src/components/NumericTextField';
@@ -13,7 +14,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Text, View } from 'react-native';
 
-import { ChipScroller } from '@/components/ChipScroller';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
 import { WELLBEING_SUPPORT_URL } from '@/constants/misc';

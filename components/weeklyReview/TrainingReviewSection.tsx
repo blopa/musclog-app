@@ -10,6 +10,7 @@ import {
 } from 'lucide-react-native';
 import { Button } from 'platework/src/components/Button';
 import { ListRow } from 'platework/src/components/ListRow';
+import { StatStrip } from 'platework/src/components/StatStrip';
 import { TextButton } from 'platework/src/components/TextButton';
 import { SkinBox } from 'platework/src/skin/SkinBox';
 import { Sticker } from 'platework/src/skin/Sticker';
@@ -17,7 +18,6 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { StatStrip } from '@/components/StatStrip';
 import { WorkoutRecommendationList } from '@/components/workout/WorkoutRecommendationList';
 import type { WeeklyReviewService } from '@/database/services/WeeklyReviewService';
 import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';

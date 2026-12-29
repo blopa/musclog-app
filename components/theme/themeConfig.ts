@@ -3,6 +3,7 @@ import { formatAppDecimal, formatAppInteger } from 'platework/src/utils/formatAp
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { chipRowScrollView } from '@/components/theme/chipRowScrollView';
 import { FLAT_OVERRIDES } from '@/components/theme/flat/flatOverrides';
 import { selectionHaptic, toggleHaptic } from '@/utils/feedbackHaptics';
 import { isPlated, type Skin } from '@/utils/skin';
@@ -20,6 +21,12 @@ const FONT_LOADER: FontLoader = {
 const reportFontError: FontErrorHandler = (error) =>
   errorReporting().handleError(error, 'displayFont.load', { showSnackbar: false });
 
+const PLATED_OVERRIDES: ThemeConfig['overrides'] = {
+  get 'ChipScroller.ScrollView'() {
+    return chipRowScrollView();
+  },
+};
+
 export function useAppThemeConfig(skin: Skin): ThemeConfig {
   const { t, i18n } = useTranslation();
   const locale = i18n?.resolvedLanguage ?? i18n?.language ?? 'en-US';
@@ -27,13 +34,19 @@ export function useAppThemeConfig(skin: Skin): ThemeConfig {
 
   return useMemo(
     () => ({
-      overrides: flat ? FLAT_OVERRIDES : undefined,
+      overrides: flat ? FLAT_OVERRIDES : PLATED_OVERRIDES,
       labels: {
         get add() {
           return t('common.a11y.add');
         },
         get back() {
           return t('common.back');
+        },
+        get cancel() {
+          return t('common.cancel');
+        },
+        get close() {
+          return t('common.close');
         },
         get decrease() {
           return t('common.a11y.decrease');
@@ -77,8 +90,17 @@ export function useAppThemeConfig(skin: Skin): ThemeConfig {
         get moveUp() {
           return t('common.a11y.moveUp');
         },
+        get nextMonth() {
+          return t('common.a11y.nextMonth');
+        },
         get notes() {
           return t('workoutDetail.notes');
+        },
+        get previousMonth() {
+          return t('common.a11y.previousMonth');
+        },
+        get scrollDown() {
+          return t('common.a11y.scrollDown');
         },
         get showValue() {
           return t('common.a11y.showValue');

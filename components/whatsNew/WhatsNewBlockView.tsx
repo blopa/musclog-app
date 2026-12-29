@@ -1,5 +1,6 @@
 import { Button } from 'platework/src/components/Button';
 import { ListRow } from 'platework/src/components/ListRow';
+import { OptionsSelector } from 'platework/src/components/OptionsSelector';
 import { TextButton } from 'platework/src/components/TextButton';
 import { ToggleInput } from 'platework/src/components/ToggleInput';
 import { useIsCramped } from 'platework/src/hooks/useIsCramped';
@@ -8,7 +9,6 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, View } from 'react-native';
 
 import { FoodQuickActions } from '@/components/nutrition/FoodQuickActions';
-import { OptionsSelector } from '@/components/OptionsSelector';
 import { WeekdayChoiceChips } from '@/components/WeekdayChoiceChips';
 import { DEFAULT_FOOD_QUICK_ACTIONS } from '@/constants/settings';
 import { useSpeechAvailability } from '@/hooks/useSpeechAvailability';

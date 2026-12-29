@@ -1,6 +1,7 @@
 import { BellOff, BellRing } from 'lucide-react-native';
 import { Button } from 'platework/src/components/Button';
 import { Chip } from 'platework/src/components/Chip';
+import { ChipScroller } from 'platework/src/components/ChipScroller';
 import { StepperInput } from 'platework/src/components/StepperInput';
 import { Switch } from 'platework/src/components/Switch';
 import { TextButton } from 'platework/src/components/TextButton';
@@ -10,7 +11,6 @@ import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Text, View } from 'react-native';
 
-import { ChipScroller } from '@/components/ChipScroller';
 import { DatePickerInput } from '@/components/modals/DatePickerInput';
 import { DatePickerModal } from '@/components/modals/DatePickerModal';
 import { TimePickerInput } from '@/components/modals/TimePickerInput';

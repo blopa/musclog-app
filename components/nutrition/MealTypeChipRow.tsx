@@ -1,7 +1,7 @@
+import { ScrollableChipRow } from 'platework/src/components/ScrollableChipRow';
 import { useTranslation } from 'react-i18next';
 
 import { getMealTypeTabs } from '@/components/nutrition/mealTypeOptions';
-import { ScrollableChipRow } from '@/components/ScrollableChipRow';
 import type { MealType } from '@/database/models';
 
 type MealTypeChipRowProps<Extra extends string> = {

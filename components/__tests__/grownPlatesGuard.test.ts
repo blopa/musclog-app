@@ -11,7 +11,10 @@ const RENDERED = 'its own box is checked in flexRules.dom.test.tsx';
 // A plate that grows stretches its box over the screen on phones unless that box is laid out by
 // strict rules (`FlexRules`). How many growing plates each file has, and what keeps them safe.
 const GROWN_PLATES: Record<string, [number, string]> = {
-  'components/BottomPopUp.tsx': [1, 'a sheet bounded by its parent, whose body fills it'],
+  'node_modules/platework/src/components/SheetSurface.tsx': [
+    1,
+    'a sheet bounded by its parent, whose body fills it',
+  ],
   'node_modules/platework/src/components/SkinButton.tsx': [1, RENDERED],
   'node_modules/platework/src/components/SkinCard.tsx': [1, RENDERED],
   'node_modules/platework/src/skin/PlatedStatTile.tsx': [1, RENDERED],

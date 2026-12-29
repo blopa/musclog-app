@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { Dumbbell } from 'lucide-react-native';
 import { Button } from 'platework/src/components/Button';
 import { GenericCard } from 'platework/src/components/GenericCard';
+import { StatStrip } from 'platework/src/components/StatStrip';
 import { useSurfaceColor } from 'platework/src/context/SurfaceColorContext';
 import { PlatedOptionCard } from 'platework/src/skin/PlatedOptionRow';
 import { PlatedStatTile } from 'platework/src/skin/PlatedStatTile';
@@ -11,7 +12,6 @@ import type { ReactNode } from 'react';
 import { Text } from 'react-native';
 
 import { ActivityHeatmapStrip } from '@/components/charts/ActivityHeatmapStrip';
-import { StatStrip } from '@/components/StatStrip';
 import { ChartTooltipProvider } from '@/context/ChartTooltipContext';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';

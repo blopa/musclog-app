@@ -3,6 +3,8 @@ import { join } from 'path';
 
 const root = join(__dirname, '..', '..');
 const read = (path: string) => readFileSync(join(root, path), 'utf8');
+const LIBRARY = 'node_modules/platework/src';
+const CUE_HOOK = `${LIBRARY}/hooks/useScrollFade.tsx`;
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(join(root, dir)).flatMap((name) => {
@@ -50,11 +52,14 @@ describe('the "more below" scroll cue', () => {
   });
 
   it('fades into the surface it sits on, never a fixed dark scrim', () => {
-    const hook = read('hooks/useScrollFade.tsx');
+    const hook = read(CUE_HOOK);
 
     expect(hook).toMatch(/useSurfaceColor\(\)/);
-    expect(hook).toContain('colors={[addOpacityToHex(surface, 0), surface]}');
-    expect(hook).not.toMatch(/colors=\{\['transparent'/);
+    expect(hook).toMatch(/<SurfaceFade\s+color=\{surface\}\s+stops=\{CUE_FADE_STOPS\}/);
+    expect(hook).toMatch(
+      /CUE_FADE_STOPS[^=]*= \[\s*\{ at: 0, opacity: 0 \},\s*\{ at: 1, opacity: 1 \},\s*\]/
+    );
+    expect(hook).not.toContain('transparent');
     expect(hook).not.toMatch(/backdrop90/);
     expect(hook).toMatch(/return \{ scrollProps, FadeIndicator, scrollRef \}/);
   });
@@ -95,7 +100,7 @@ describe('the "more below" scroll cue', () => {
   });
 
   it('has a subtle variant, a shorter fade and a smaller chevron', () => {
-    const hook = read('hooks/useScrollFade.tsx').replace(/\s+/g, ' ');
+    const hook = read(CUE_HOOK).replace(/\s+/g, ' ');
 
     expect(hook).toContain("export type ScrollCueVariant = 'full' | 'subtle'");
     expect(hook).toContain("variant: ScrollCueVariant = 'full'");
@@ -112,8 +117,15 @@ describe('the "more below" scroll cue', () => {
     expect(opacity).toBeLessThanOrEqual(0.6);
     expect(hook).toContain('const slop = (44 - look.disc) / 2');
     expect(hook).toContain('bottom: Math.min(slop, look.bottom)');
-    expect(hook).toContain("accessibilityLabel={t('common.a11y.scrollDown')}");
   });
+
+  it.each([`${LIBRARY}/components/ScrollCueKey.tsx`, 'components/theme/flat/FlatScrollCueKey.tsx'])(
+    'names the chevron for assistive technology in %s',
+    (path) => {
+      expect(read(path)).toContain('accessibilityLabel={labels.scrollDown}');
+      expect(read('components/theme/themeConfig.ts')).toContain('common.a11y.scrollDown');
+    }
+  );
 
   it('ends above a floating footer where its gradient starts, not at its full height', () => {
     const {
@@ -148,7 +160,7 @@ describe('the "more below" scroll cue', () => {
 
   it('never fades with a Reanimated layout animation, which drew the cue over the footer button on Android', () => {
     const cueFiles = [
-      'hooks/useScrollFade.tsx',
+      CUE_HOOK,
       'components/BottomButtonWrapper.tsx',
       ...[...sourceFiles('components'), ...sourceFiles('app')].filter((file) =>
         /\{FadeIndicator\}|topAccessory=/.test(read(file))
@@ -159,7 +171,7 @@ describe('the "more below" scroll cue', () => {
 
     expect(cueFiles).toContain('components/modals/FullScreenModal.tsx');
     expect(offenders).toEqual([]);
-    expect(read('hooks/useScrollFade.tsx')).toMatch(/useAnimatedStyle\(\(\) => \(\{ opacity:/);
+    expect(read(CUE_HOOK)).toMatch(/useAnimatedStyle\(\(\) => \(\{ opacity:/);
   });
 
   it('keeps the footer accessory inside its parent bounds on Android', () => {

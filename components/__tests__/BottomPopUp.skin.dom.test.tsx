@@ -55,7 +55,7 @@ jest.mock('@/hooks/useAppSafeAreaInsets', () => ({
   useAppSafeAreaInsets: () => ({ top: 0, bottom: 0 }),
 }));
 jest.mock('platework/src/hooks/useIsCramped', () => ({ useIsCramped: () => false }));
-jest.mock('@/hooks/useScrollFade', () => ({
+jest.mock('platework/src/hooks/useScrollFade', () => ({
   useScrollFade: () => ({
     scrollProps: { testID: 'modal-scroll' },
     FadeIndicator: <div data-testid="scroll-cue" />,

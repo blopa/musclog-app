@@ -1,5 +1,7 @@
 import { CookingPot, Search, UtensilsCrossed } from 'lucide-react-native';
 import { GenericCard } from 'platework/src/components/GenericCard';
+import type { SelectorOption } from 'platework/src/components/OptionsMultiSelector/utils';
+import { OptionsSelector } from 'platework/src/components/OptionsSelector';
 import { PickerButton } from 'platework/src/components/PickerButton';
 import { SectionLabel } from 'platework/src/components/SectionLabel';
 import { StepperInput } from 'platework/src/components/StepperInput';
@@ -12,7 +14,6 @@ import { Text, View } from 'react-native';
 
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
 import { PickerFieldSurface } from '@/components/modals/PickerFieldSurface';
-import { OptionsSelector, type SelectorOption } from '@/components/OptionsSelector';
 import type Meal from '@/database/models/Meal';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';

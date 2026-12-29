@@ -13,6 +13,7 @@ import {
   Trash2,
 } from 'lucide-react-native';
 import { HeaderMenuButton } from 'platework/src/components/HeaderMenuButton';
+import { ScrollableChipRow } from 'platework/src/components/ScrollableChipRow';
 import { TextInput } from 'platework/src/components/TextInput';
 import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { useCallback, useState } from 'react';
@@ -37,7 +38,6 @@ import PastWorkoutsHistoryModal from '@/components/modals/PastWorkoutsHistoryMod
 import { WorkoutPlanReviewModal } from '@/components/modals/WorkoutPlanReviewModal';
 import { WorkoutShareSheet, type WorkoutShareTarget } from '@/components/modals/WorkoutShareSheet';
 import { ScreenLayout } from '@/components/ScreenLayout';
-import { ScrollableChipRow } from '@/components/ScrollableChipRow';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { WeeklyReviewCard } from '@/components/WeeklyReviewCard';
 import { usePlanAssignment } from '@/components/workout/usePlanAssignment';

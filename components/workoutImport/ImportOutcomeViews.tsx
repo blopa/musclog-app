@@ -1,8 +1,8 @@
+import { StatStrip, type StatStripItem } from 'platework/src/components/StatStrip';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { LOGGY_FAILURE_POSE, LoggyPose } from '@/components/LoggyPose';
-import { StatStrip, type StatStripItem } from '@/components/StatStrip';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import type { ImportFailureKind } from '@/utils/workoutImport/importFlow';

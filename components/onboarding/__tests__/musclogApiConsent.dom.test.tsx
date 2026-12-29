@@ -1,9 +1,9 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 
-import { SETTINGS } from '@/constants/settingDefinitions';
 import MusclogApiScreen from '@/app/app/onboarding/musclog-api';
 import { AiChoiceFixtureContext } from '@/components/onboarding/aiChoiceFixture';
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
 import { isCloudAiBlockedForAge } from '@/services/aiAccess';
 import { recordAiConsent } from '@/services/aiConsentRecord';
@@ -28,7 +28,7 @@ jest.mock('react-native-safe-area-context', () => ({
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
 jest.mock('platework/src/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
-jest.mock('@/hooks/useScrollFade', () => ({
+jest.mock('platework/src/hooks/useScrollFade', () => ({
   useScrollFade: () => ({
     scrollProps: {},
     FadeIndicator: null,

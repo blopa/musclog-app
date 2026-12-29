@@ -73,7 +73,7 @@ jest.mock('@/context/SnackbarContext', () => ({
 }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 jest.mock('@/components/ai/AiOutputNotice', () => ({ AiOutputNotice: () => null }));
-jest.mock('@/components/StatStrip', () => ({
+jest.mock('platework/src/components/StatStrip', () => ({
   StatStrip: ({ items }: { items: { key: string; value: string }[] }) => (
     <div data-testid="day-totals">{items.map((item) => `${item.key}:${item.value}`).join(' ')}</div>
   ),

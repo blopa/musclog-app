@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Button } from 'platework/src/components/Button';
 import { TextButton } from 'platework/src/components/TextButton';
+import { useScrollFade } from 'platework/src/hooks/useScrollFade';
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, View } from 'react-native';
@@ -20,7 +21,6 @@ import { SETTINGS } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useAiConsentGate } from '@/hooks/useAiConsentGate';
 import { usePremium } from '@/hooks/usePremium';
-import { useScrollFade } from '@/hooks/useScrollFade';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { handleError } from '@/utils/handleError';

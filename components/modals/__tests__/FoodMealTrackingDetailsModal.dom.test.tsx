@@ -198,7 +198,7 @@ jest.mock('@/components/cards/FoodNutritionSectionCard', () => ({
     </div>
   ),
 }));
-jest.mock('@/components/ScrollableChipRow', () => ({ ScrollableChipRow: mockNull }));
+jest.mock('platework/src/components/ScrollableChipRow', () => ({ ScrollableChipRow: mockNull }));
 jest.mock('@/components/FoodSourceCredit', () => ({ FoodSourceCredit: mockNull }));
 jest.mock('platework/src/components/Button', () => ({ Button: mockNull }));
 jest.mock('@/components/modals/DatePickerInput', () => ({ DatePickerInput: mockNull }));

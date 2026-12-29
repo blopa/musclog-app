@@ -1,5 +1,6 @@
 import { Button } from 'platework/src/components/Button';
 import { Chip } from 'platework/src/components/Chip';
+import { ChipScroller } from 'platework/src/components/ChipScroller';
 import { TextButton } from 'platework/src/components/TextButton';
 import { TextInput } from 'platework/src/components/TextInput';
 import { useKeyedState } from 'platework/src/hooks/useKeyedState';
@@ -10,7 +11,6 @@ import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { MoodSelectorCard } from '@/components/cards/MoodSelectorCard';
-import { ChipScroller } from '@/components/ChipScroller';
 import { CycleObservationInputs } from '@/components/cycle/CycleObservationInputs';
 import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
 import {

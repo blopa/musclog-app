@@ -19,7 +19,6 @@ sources:
   - components/home/HomeHeader.tsx
   - components/home/HomeModals.tsx
   - components/home/homeSections.ts
-  - components/StatStrip.tsx
   - components/cards/MoodSelectorCard.tsx
   - hooks/useReconciledHomeActions.ts
   - components/cards/WeeklyStreakCard.tsx

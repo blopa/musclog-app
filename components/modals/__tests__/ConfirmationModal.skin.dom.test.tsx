@@ -7,7 +7,7 @@ import { THEMES } from '@/theme';
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
 jest.mock('@/utils/webPhoneFrame', () => ({ useWebModalLayerStyle: () => ({}) }));
-jest.mock('@/hooks/useScrollFade', () => ({
+jest.mock('platework/src/hooks/useScrollFade', () => ({
   useScrollFade: () => ({ scrollProps: {}, FadeIndicator: null }),
 }));
 jest.mock('@/components/theme/Modal', () => ({

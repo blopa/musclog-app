@@ -11,12 +11,27 @@ The palettes, tokens, skins and shared controls live in [`platework`](https://gi
 a separate library that other apps can use. Musclog installs it from git, pinned to a release tag in `package.json`.
 
 - **The library draws the plated look only.** Import its controls, skin pieces and helpers from
-  `platework/src/…` itself; no app file only re-exports them. Screen-level pieces (`ScreenHeader`, `Modal`,
-  `IconPicker`, `EmptyStateCard`) stay here.
+  `platework/src/…` itself; no app file only re-exports them. Screen-level pieces (`Modal`, `IconPicker`,
+  `EmptyStateCard`) stay here.
+- **The shells are split: the library draws them, the app gives them their behaviour.** Screens use the app's
+  component, never the drawing under it:
+
+  | Here                | Drawn by `platework`                       | What stays here                                                            |
+  | ------------------- | ------------------------------------------ | -------------------------------------------------------------------------- |
+  | `ScreenHeader`      | `HeaderBar`                                | where back goes, root or pushed, what an app lock hides                    |
+  | `FullScreenModal`   | `ModalHeader`, `ModalFooter`               | the window, safe areas, keyboard, swipe back, the footer's measured height |
+  | `BottomPopUp`       | `SheetSurface`, `SheetGrip`, `SheetHeader` | the window, backdrop, drag to dismiss, keyboard lift                       |
+  | `CenteredModal`     | `CenteredDialog`                           | the window and backdrop                                                    |
+  | `ConfirmationModal` | `ConfirmationDialog`                       | the window, backdrop, haptic, closing after confirm                        |
+  | `DatePickerModal`   | `CalendarMonth`, `MonthYearPicker`         | dates, locale, limits, what a marked day means                             |
+  | `SnackbarHost`      | `Snackbar`                                 | which message shows, for how long, and in which window                     |
+
 - **The flat look is Musclog's own.** `components/theme/flat/` holds one drawing per component, or per part of one
   (`'TextInput.Box'`), registered by name in `flat/flatOverrides.ts`, which does not compile while a replaceable
   part of the library has no flat drawing. While the skin is flat, `themeConfig.ts` passes them to
-  the library as `overrides`, so they are drawn wherever the library draws that component.
+  the library as `overrides`, so they are drawn wherever the library draws that component. One override holds in
+  both looks: `ChipScroller` scrolls with gesture-handler's `ScrollView`, except on iOS
+  (`components/theme/chipRowScrollView.ts`).
 - **What the library cannot know goes in through `themeConfig.ts`:** translated labels, haptics, number formats, the
   font loader and where a font that fails to load is reported.
 - **A test lives with the drawing it checks.** What the library does by itself, the plated look included, is tested in
@@ -289,8 +304,8 @@ so the heading and every form section align with the bottom action button on web
 The shared cycle setup form leaves 12 points (`mt-3`) between the unknown-cycle-length
 option and the cycle/period numeric inputs.
 
-**Radii are named by role**, once, in `theme.shape.js`, which both `tailwind.config.js` and
-`theme.ts` read:
+**Radii are named by role**, once, in `platework/theme/shape`, which the library's Tailwind preset and
+`createTheme` both read:
 
 | Role      | px  | Class             | For                                                                |
 | --------- | --- | ----------------- | ------------------------------------------------------------------ |
@@ -686,7 +701,7 @@ Do not introduce a third style, a per-card radius, or a gradient card fill — a
 copied.
 
 A row of small figures read side by side — today's energy under the home card, the weekly-average
-macros inside it — is always `components/StatStrip.tsx`: hairline-divided cells, the number first
+macros inside it — is always `StatStrip` (`platework/src/components/StatStrip`): hairline-divided cells, the number first
 and its sentence-case label under it (`text-xs`, no tracking). The caller names the `surface` it
 sits on (a card, the page or the summary card) and the component picks the colours, so the same row
 works on each; `platedAs` says how a plated skin draws it. Do not draw a second variant of this row. `size="lg"` (`2xl` figures, `sm` labels) is for a strip that is the

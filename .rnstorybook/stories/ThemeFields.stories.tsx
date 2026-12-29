@@ -8,6 +8,7 @@ import { NumericInput } from 'platework/src/components/NumericInput';
 import { NumericTextField } from 'platework/src/components/NumericTextField';
 import { OptionsMultiSelector } from 'platework/src/components/OptionsMultiSelector/OptionsMultiSelector';
 import type { SelectorOption } from 'platework/src/components/OptionsMultiSelector/utils';
+import { OptionsSelector } from 'platework/src/components/OptionsSelector';
 import { SecretInput } from 'platework/src/components/SecretInput';
 import { Slider } from 'platework/src/components/Slider';
 import { StepperInlineInput } from 'platework/src/components/StepperInlineInput';
@@ -19,7 +20,6 @@ import { Text, View } from 'react-native';
 import { fn } from 'storybook/test';
 
 import { MacroInput } from '@/components/MacroInput';
-import { OptionsSelector } from '@/components/OptionsSelector';
 import { IconPicker } from '@/components/theme/IconPicker';
 import { useTheme } from '@/hooks/useTheme';
 

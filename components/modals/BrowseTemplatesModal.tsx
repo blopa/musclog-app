@@ -2,6 +2,7 @@ import MaterialIcons from '@react-native-vector-icons/material-icons/static';
 import type { TFunction } from 'i18next';
 import { Search } from 'lucide-react-native';
 import { GenericCard } from 'platework/src/components/GenericCard';
+import { ScrollableChipRow } from 'platework/src/components/ScrollableChipRow';
 import { TextInput } from 'platework/src/components/TextInput';
 import { useIsCramped } from 'platework/src/hooks/useIsCramped';
 import { PlatedBandCard } from 'platework/src/skin/PlatedBandCard';
@@ -13,7 +14,6 @@ import { Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { CardStatRow } from '@/components/cards/CardStatRow';
-import { ScrollableChipRow } from '@/components/ScrollableChipRow';
 import {
   getWorkoutTemplates,
   type RawWorkoutTemplate,

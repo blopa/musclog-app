@@ -1,3 +1,4 @@
+import { useScrollFade } from 'platework/src/hooks/useScrollFade';
 import { type ReactNode, type RefObject, useState } from 'react';
 import { ScrollView, type ScrollViewInstance, View } from 'react-native';
 import {
@@ -13,7 +14,6 @@ import {
   SCROLL_CUE_MAX_HEIGHT,
 } from '@/components/modals/footerClearance';
 import { ScreenLayout } from '@/components/ScreenLayout';
-import { useScrollFade } from '@/hooks/useScrollFade';
 
 const GAP_ABOVE_FOOTER = 24;
 const PADDING_WITHOUT_FOOTER = 48;

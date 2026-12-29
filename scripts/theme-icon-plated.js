@@ -9,7 +9,7 @@ const { createPaletteTones } = require('../theme.skin');
 
 const CANVAS = 1024;
 const CENTRE = CANVAS / 2;
-const FONT_PATH = require.resolve('../assets/fonts/rubik/Rubik-ExtraBoldItalic.ttf');
+const FONT_PATH = require.resolve('platework/assets/fonts/rubik/Rubik-ExtraBoldItalic.ttf');
 
 // Android's mask crops adaptive icons, so keep its art within the round mask.
 // Opaque layouts are larger for badge clearance; Play applies its own corner mask,

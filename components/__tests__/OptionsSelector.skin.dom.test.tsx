@@ -1,7 +1,8 @@
 import { fireEvent, render } from '@testing-library/react';
+import type { SelectorOption } from 'platework/src/components/OptionsMultiSelector/utils';
+import { OptionsSelector } from 'platework/src/components/OptionsSelector';
 import type { ReactNode } from 'react';
 
-import { OptionsSelector, type SelectorOption } from '@/components/OptionsSelector';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

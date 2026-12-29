@@ -19,7 +19,6 @@ const DRAWS_ITS_OWN: Record<string, [number, string]> = {
   'app/app/onboarding/training-setup.tsx': [1, BRANCHES],
   'components/MacroInput.tsx': [1, BRANCHES],
   'components/NavigationMenu.tsx': [1, BRANCHES],
-  'components/OptionsSelector.tsx': [1, BRANCHES],
   'components/cards/AdditionalNutritionCard.tsx': [1, BRANCHES],
   'components/cards/FoodInfoCard.tsx': [1, BRANCHES],
   'components/cards/FoodSearchItemCard.tsx': [1, BRANCHES],

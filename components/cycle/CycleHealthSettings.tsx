@@ -1,10 +1,10 @@
 import { Button } from 'platework/src/components/Button';
 import { Chip } from 'platework/src/components/Chip';
+import { ChipScroller } from 'platework/src/components/ChipScroller';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { ChipScroller } from '@/components/ChipScroller';
 import { CycleHealthImportService } from '@/database/services/CycleHealthImportService';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useMenstrualCycle } from '@/hooks/useMenstrualCycle';

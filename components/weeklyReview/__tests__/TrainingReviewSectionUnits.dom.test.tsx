@@ -47,7 +47,7 @@ jest.mock('platework/src/skin/SkinBox', () => ({
 jest.mock('platework/src/skin/Sticker', () => ({
   Sticker: () => null,
 }));
-jest.mock('@/components/StatStrip', () => ({ StatStrip: () => null }));
+jest.mock('platework/src/components/StatStrip', () => ({ StatStrip: () => null }));
 jest.mock('platework/src/components/Button', () => ({ Button: () => null }));
 jest.mock('platework/src/components/TextButton', () => ({ TextButton: () => null }));
 jest.mock('platework/src/components/ListRow', () => ({ ListRow: () => null }));

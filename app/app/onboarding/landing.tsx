@@ -13,6 +13,7 @@ import {
 import { Button } from 'platework/src/components/Button';
 import { ChevronIndicator } from 'platework/src/components/ChevronIndicator';
 import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { useScrollFade } from 'platework/src/hooks/useScrollFade';
 import { PlatedKey } from 'platework/src/skin/PlatedKey';
 import { PlatedOptionCard, PlatedOptionTile } from 'platework/src/skin/PlatedOptionRow';
 import { useCallback, useEffect, useState } from 'react';
@@ -46,7 +47,6 @@ import SettingsService from '@/database/services/SettingsService';
 import { verifyDatabaseTables } from '@/database/verify';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
-import { useScrollFade } from '@/hooks/useScrollFade';
 import { useTheme } from '@/hooks/useTheme';
 import { AVAILABLE_LANGUAGES, languageLabels } from '@/lang/lang';
 import { ensureGuestUsername } from '@/services/guestUsername';

@@ -1,7 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 
 import GoalsManagementModal from '@/components/modals/GoalsManagementModal';
-
 import { ExerciseGoalService } from '@/database/services/ExerciseGoalService';
 
 const EXERCISE_GOAL_PAYLOAD = { goalType: '1rm', exerciseId: 'bench', targetWeight: 100 };
@@ -51,7 +50,7 @@ jest.mock('@/utils/dynamicNutritionTarget', () => ({
 jest.mock('@/utils/calendarDate', () => ({ localDayStartMs: () => 0 }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 jest.mock('@/utils/snackbarService', () => ({ showSnackbar: jest.fn() }));
-jest.mock('@/components/ScrollableChipRow', () => ({ ScrollableChipRow: () => null }));
+jest.mock('platework/src/components/ScrollableChipRow', () => ({ ScrollableChipRow: () => null }));
 jest.mock('platework/src/components/HeaderCreateButton', () => ({
   HeaderCreateButton: () => null,
 }));

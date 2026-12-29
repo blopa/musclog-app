@@ -8,7 +8,7 @@ const sharp = require('sharp');
 
 const ASSETS_DIRECTORY = join(dirname(require.resolve('../package.json')), 'assets');
 const OUTPUT_DIRECTORY = join(ASSETS_DIRECTORY, 'camera-widget-layers');
-const FONT_PATH = require.resolve('../assets/fonts/rubik/Rubik-ExtraBoldItalic.ttf');
+const FONT_PATH = require.resolve('platework/assets/fonts/rubik/Rubik-ExtraBoldItalic.ttf');
 
 const CANVAS = 512;
 const OUTPUT_SIZE = 256;

@@ -19,7 +19,7 @@ Constraints: no other theme changes by a pixel; the theme is consistent across t
 cards, buttons, bottom navigation); accessible, readable and fast; Android, iOS and web; no unnecessary dependencies;
 decoration is reusable and never interactive; no screen-specific styling hacks.
 
-A recolour cannot do this. Today a theme is colour only: radii live in `theme.shape.js` and are shared by every theme,
+A recolour cannot do this. Today a theme is colour only: radii live in `platework/theme/shape` and are shared by every theme,
 `cardSurface.ts` carries no shadow, `deslopGuards.test.ts` forbids halos, and no font is loaded. So the work has two
 parts: a palette (colour, exists for every theme) and a **skin** (shape, outline, plate, decoration, type, motion; new).
 
@@ -77,7 +77,7 @@ layer.**
 
 ## Decisions
 
-1. **A theme is a palette plus a skin.** The skin is plain numbers in `theme.skin.js` (CommonJS, like `theme.shape.js`),
+1. **A theme is a palette plus a skin.** The skin is plain numbers in `theme.skin.js` (CommonJS, like `platework/theme/shape`),
    exposed as `useTheme().skin`. Every theme has one; `flat` is today's app with every number zero, and only
    a theme file's `isPlated` selects the plated geometry. Components read numbers and enums (`isPlated(skin)`), never a theme id, so a
    second skin later is data.
@@ -199,7 +199,7 @@ Screens do not change; only the shared components do, plus decoration presets on
 
 - [ ] `buildSlabPath` and its tests; `SkinSurface`; `usePressTravel`.
 - [ ] Decoration primitives and `DecorLayer` (delegated to `worker-lite` with a tight brief), `Sticker`, `StickerText`.
-- [ ] The display font: `assets/fonts/rubik/` with its OFL text, lazy load, third-party notices.
+- [ ] The display font: `assets/fonts/rubik/` in `platework` with its OFL text, lazy load, third-party notices.
 - [ ] `/app/test/retro`; measure about a dozen slabs on a low-end Android before P3 starts.
 
 ### P3 Controls and the bottom bar

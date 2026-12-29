@@ -1,23 +1,19 @@
-import { X } from 'lucide-react-native';
+import { ModalScrollBody } from 'platework/src/components/ModalScrollBody';
+import { SheetGrip, SheetHeader } from 'platework/src/components/SheetHeader';
+import { SheetSurface } from 'platework/src/components/SheetSurface';
+import { sheetSurfaceColor } from 'platework/src/components/sheetSurfaceColor';
 import { SurfaceColorProvider } from 'platework/src/context/SurfaceColorContext';
-import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
-import { useIsCramped } from 'platework/src/hooks/useIsCramped';
-import { MemphisBackground } from 'platework/src/skin/MemphisBackground';
-import { SkinPressable } from 'platework/src/skin/SkinBox';
-import { SkinSurface } from 'platework/src/skin/SkinSurface';
 import React, { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import type { ViewInstance } from 'react-native';
 import {
   Keyboard,
   Platform,
-  Text,
   TextInput as RNTextInput,
   TouchableWithoutFeedback, // it's deprecated, but using Pressable instead causes a gap below the modal on mobile
   View,
 } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
-import Animated, {
+import {
   cancelAnimation,
   useAnimatedStyle,
   useSharedValue,
@@ -29,11 +25,8 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { shouldDismissBottomSheet } from '@/components/bottomSheetSwipe';
 import { computeKeyboardSheetLift } from '@/components/keyboardSheetLift';
-import { ModalScrollBody } from '@/components/modals/ModalScrollBody';
-import { sheetSurfaceColor } from '@/components/sheetSurfaceColor';
 import { useAppSafeAreaInsets } from '@/hooks/useAppSafeAreaInsets';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
 import { useWebModalLayerStyle } from '@/utils/webPhoneFrame';
 
 import { Modal } from './theme/Modal';
@@ -83,12 +76,7 @@ export function BottomPopUp({
   const sheetHeightStyle =
     !scrollable && Platform.OS !== 'web' ? { height: effectiveMaxHeight } : undefined;
 
-  const { t } = useTranslation();
   const theme = useTheme();
-  const { skin } = theme;
-  const plated = isPlated(skin);
-  const displayFont = useDisplayFont();
-  const isCramped = useIsCramped();
   const insets = useAppSafeAreaInsets();
   const sheetSurfaceColorValue = sheetSurfaceColor(theme);
   /**
@@ -267,75 +255,6 @@ export function BottomPopUp({
 
   const webBackdropStyle = useWebModalLayerStyle({ variant: 'fullscreen' });
 
-  const sheetContent = () => (
-    <>
-      <View className="border-b border-border-dark">
-        {canDismiss ? (
-          <GestureDetector gesture={dismissGesture} touchAction="none">
-            <View
-              testID="bottom-sheet-drag-handle"
-              aria-hidden
-              collapsable={false}
-              style={{ alignItems: 'center', height: 24, justifyContent: 'center' }}
-            >
-              <View
-                testID="bottom-sheet-grip"
-                pointerEvents="none"
-                style={{
-                  width: theme.size['10'],
-                  height: plated ? skin.outline.strong * 2 : 4,
-                  backgroundColor: plated ? skin.tones.primary.fill : theme.colors.text.tertiary,
-                  borderColor: plated ? skin.tones.primary.ink : undefined,
-                  borderWidth: plated ? skin.outline.regular : 0,
-                  borderRadius: theme.borderRadius.full,
-                }}
-              />
-            </View>
-          </GestureDetector>
-        ) : null}
-        <View
-          className={`flex-row items-center justify-between gap-3 px-6 pb-4 ${canDismiss ? 'pt-1' : 'pt-4'}`}
-        >
-          <View className="min-w-0 flex-1 flex-row items-center gap-3">
-            {headerIcon && !isCramped ? <View className="shrink-0">{headerIcon}</View> : null}
-            <View className="min-w-0 flex-1">
-              <Text className="text-lg font-semibold text-text-primary" style={displayFont}>
-                {title}
-              </Text>
-              {subtitle ? (
-                <Text className="mt-0.5 text-sm text-text-secondary">{subtitle}</Text>
-              ) : null}
-            </View>
-          </View>
-          {onClose ? (
-            <SkinPressable
-              accessibilityRole="button"
-              accessibilityLabel={t('common.close')}
-              hitSlop={4}
-              className="h-9 w-9 shrink-0 items-center justify-center rounded-control bg-bg-tint active:opacity-70"
-              onPress={() => onClose?.()}
-            >
-              <X size={theme.iconSize.md} color={theme.colors.text.secondary} />
-            </SkinPressable>
-          ) : null}
-        </View>
-      </View>
-
-      {renderContent()}
-
-      {footer ? (
-        <View
-          className="border-t border-border-dark px-6 pt-2"
-          style={{
-            paddingBottom: contentBottomPadding,
-          }}
-        >
-          {footer}
-        </View>
-      ) : null}
-    </>
-  );
-
   return (
     <SurfaceColorProvider color={sheetSurfaceColorValue}>
       <Modal
@@ -369,46 +288,53 @@ export function BottomPopUp({
               }
               pointerEvents="box-none"
             >
-              <Animated.View
+              <SheetSurface
                 ref={sheetRef}
+                fills={!scrollable}
                 style={[
                   {
-                    borderTopWidth: plated ? 0 : theme.borderWidth.thin,
-                    borderColor: theme.colors.border.dark,
-                    backgroundColor: sheetSurfaceColorValue,
-                    overflow: 'hidden',
-                    borderTopLeftRadius: theme.borderRadius['3xl'],
-                    borderTopRightRadius: theme.borderRadius['3xl'],
                     maxHeight: effectiveMaxHeight,
-                    width: '100%',
                     marginBottom: androidSheetBottomMargin + keyboardBottomLift,
                   },
                   sheetHeightStyle,
                   slideStyle,
                 ]}
               >
-                {plated ? (
-                  <SkinSurface
-                    testID="sheet-surface"
-                    tone="dark"
-                    plate="none"
-                    outline="strong"
-                    radius={theme.borderRadius['3xl']}
-                    constrainContent
-                    style={{ flexShrink: 1, flexGrow: scrollable ? undefined : 1 }}
-                    faceStyle={{
-                      borderBottomWidth: 0,
-                      borderBottomLeftRadius: 0,
-                      borderBottomRightRadius: 0,
+                <View className="border-b border-border-dark">
+                  {canDismiss ? (
+                    <GestureDetector gesture={dismissGesture} touchAction="none">
+                      <View
+                        testID="bottom-sheet-drag-handle"
+                        aria-hidden
+                        collapsable={false}
+                        style={{ alignItems: 'center', height: 24, justifyContent: 'center' }}
+                      >
+                        <SheetGrip />
+                      </View>
+                    </GestureDetector>
+                  ) : null}
+                  <SheetHeader
+                    title={title}
+                    subtitle={subtitle}
+                    icon={headerIcon}
+                    onClose={onClose}
+                    belowGrip={canDismiss}
+                  />
+                </View>
+
+                {renderContent()}
+
+                {footer ? (
+                  <View
+                    className="border-t border-border-dark px-6 pt-2"
+                    style={{
+                      paddingBottom: contentBottomPadding,
                     }}
                   >
-                    <MemphisBackground surface="sheet" />
-                    {sheetContent()}
-                  </SkinSurface>
-                ) : (
-                  sheetContent()
-                )}
-              </Animated.View>
+                    {footer}
+                  </View>
+                ) : null}
+              </SheetSurface>
             </View>
           </View>
         </SheetGestureRoot>

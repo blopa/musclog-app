@@ -3,9 +3,9 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { CreateMealModal } from '@/components/modals/CreateMealModal';
 import type Food from '@/database/models/Food';
 import type Meal from '@/database/models/Meal';
+import { resolveMeals } from '@/database/services/mealResolution';
 import { MealService } from '@/database/services/MealService';
 import { NutritionService } from '@/database/services/NutritionService';
-import { resolveMeals } from '@/database/services/mealResolution';
 import { deleteMealImage } from '@/utils/file';
 
 jest.mock('@/lang/lang', () => ({
@@ -103,7 +103,7 @@ jest.mock('@/components/modals/DiscardChangesModal', () => ({
 jest.mock('@/components/cards/FoodNutritionSectionCard', () => ({
   FoodNutritionSectionCard: () => null,
 }));
-jest.mock('@/components/ScrollableChipRow', () => ({
+jest.mock('platework/src/components/ScrollableChipRow', () => ({
   ScrollableChipRow: ({
     tabs,
     onTabChange,

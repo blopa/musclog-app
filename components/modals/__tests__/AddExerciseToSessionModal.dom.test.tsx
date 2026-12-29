@@ -81,10 +81,10 @@ jest.mock('@/components/cards/SelectedExerciseCard', () => ({ SelectedExerciseCa
 jest.mock('react-native-keyboard-controller', () => ({
   KeyboardAwareScrollView: require('react-native').ScrollView,
 }));
-jest.mock('@/components/OptionsSelector', () => ({
+jest.mock('platework/src/components/OptionsSelector', () => ({
   OptionsSelectorItem: ({ option }: { option: { label: string } }) => <span>{option.label}</span>,
 }));
-jest.mock('@/components/ScrollableChipRow', () => ({ ScrollableChipRow: () => null }));
+jest.mock('platework/src/components/ScrollableChipRow', () => ({ ScrollableChipRow: () => null }));
 
 describe('AddExerciseToSessionModal', () => {
   it('lists exercises whose muscle group has no tab under All', () => {

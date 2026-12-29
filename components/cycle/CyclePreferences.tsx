@@ -1,13 +1,13 @@
 import { randomUUID } from 'expo-crypto';
 import { Button } from 'platework/src/components/Button';
 import { Chip } from 'platework/src/components/Chip';
+import { ChipScroller } from 'platework/src/components/ChipScroller';
 import { TextButton } from 'platework/src/components/TextButton';
 import { TextInput } from 'platework/src/components/TextInput';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { ChipScroller } from '@/components/ChipScroller';
 import { CycleDiaryPresets } from '@/components/cycle/CycleDiaryPresets';
 import { CycleGoals } from '@/components/cycle/CycleGoals';
 import { EMOTIONAL_SYMPTOM_KEYS, PHYSICAL_SYMPTOM_KEYS } from '@/constants/cycle';

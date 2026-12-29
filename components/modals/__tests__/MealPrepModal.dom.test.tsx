@@ -273,7 +273,7 @@ jest.mock('@/components/nutrition/mealPrep/PrepNavigation', () => ({
     </div>
   ),
 }));
-jest.mock('@/components/OptionsSelector', () => ({
+jest.mock('platework/src/components/OptionsSelector', () => ({
   OptionsSelector: ({
     options,
     selectedId,

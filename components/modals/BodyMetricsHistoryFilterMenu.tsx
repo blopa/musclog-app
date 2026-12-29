@@ -1,4 +1,5 @@
 import { Button } from 'platework/src/components/Button';
+import { ChipScroller } from 'platework/src/components/ChipScroller';
 import { SegmentedControl } from 'platework/src/components/SegmentedControl';
 import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { SkinPressable, useSkinInk } from 'platework/src/skin/SkinBox';
@@ -7,7 +8,6 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
-import { ChipScroller } from '@/components/ChipScroller';
 import { useTheme } from '@/hooks/useTheme';
 
 export type SortOrder = 'newestFirst' | 'oldestFirst';

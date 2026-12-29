@@ -1,10 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { StatStrip } from 'platework/src/components/StatStrip';
 import { useMeasuredWidth } from 'platework/src/hooks/useMeasuredWidth';
 import { PlatedStatTile } from 'platework/src/skin/PlatedStatTile';
 import { Sticker } from 'platework/src/skin/Sticker';
 import { Text } from 'react-native';
 
-import { StatStrip } from '@/components/StatStrip';
 import { useTheme } from '@/hooks/useTheme';
 import { resolveTheme, THEMES } from '@/theme';
 import { isPlated } from '@/utils/skin';

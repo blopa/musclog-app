@@ -1,10 +1,10 @@
 import { Chip } from 'platework/src/components/Chip';
+import { ChipScroller } from 'platework/src/components/ChipScroller';
 import { GenericCard } from 'platework/src/components/GenericCard';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { ChipScroller } from '@/components/ChipScroller';
 import {
   INJURY_EXPIRY_LABEL_KEYS,
   RESTRICTION_CHOICE_KEYS,

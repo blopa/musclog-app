@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next';
 import { Apple, Coffee, Moon, MoreHorizontal, Utensils } from 'lucide-react-native';
+import type { SelectorOption } from 'platework/src/components/OptionsMultiSelector/utils';
 
-import type { SelectorOption } from '@/components/OptionsSelector';
 import type { MealType } from '@/database/models';
 import type { Theme } from '@/theme';
 import { mealLabelKey } from '@/utils/mealTypes';

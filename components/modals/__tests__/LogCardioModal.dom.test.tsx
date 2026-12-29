@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
+import { type LogCardioInitial, LogCardioModal } from '@/components/modals/LogCardioModal';
 import { CardioLogService } from '@/database/services/CardioLogService';
-import { LogCardioModal, type LogCardioInitial } from '@/components/modals/LogCardioModal';
 
 let mockUnits: 'metric' | 'imperial' = 'metric';
 
@@ -64,7 +64,7 @@ jest.mock('platework/src/components/StepperInput', () => ({
     </div>
   ),
 }));
-jest.mock('@/components/ScrollableChipRow', () => ({ ScrollableChipRow: () => null }));
+jest.mock('platework/src/components/ScrollableChipRow', () => ({ ScrollableChipRow: () => null }));
 jest.mock('platework/src/components/ToggleInput', () => ({ ToggleInput: () => null }));
 jest.mock('@/components/modals/DatePickerInput', () => ({ DatePickerInput: () => null }));
 jest.mock('@/components/modals/DatePickerModal', () => ({ DatePickerModal: () => null }));

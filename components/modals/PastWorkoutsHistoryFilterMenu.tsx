@@ -1,4 +1,5 @@
 import { Button } from 'platework/src/components/Button';
+import { ScrollableChipRow } from 'platework/src/components/ScrollableChipRow';
 import { Slider } from 'platework/src/components/Slider';
 import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { usePressRipple } from 'platework/src/hooks/usePressRipple';
@@ -8,7 +9,6 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
-import { ScrollableChipRow } from '@/components/ScrollableChipRow';
 import { type MuscleGroup } from '@/database/models';
 import { useTheme } from '@/hooks/useTheme';
 import {

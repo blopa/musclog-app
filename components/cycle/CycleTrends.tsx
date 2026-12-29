@@ -1,4 +1,5 @@
 import { Chip } from 'platework/src/components/Chip';
+import { ChipScroller } from 'platework/src/components/ChipScroller';
 import { TextButton } from 'platework/src/components/TextButton';
 import { TextInput } from 'platework/src/components/TextInput';
 import { SkinBox } from 'platework/src/skin/SkinBox';
@@ -6,7 +7,6 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { ChipScroller } from '@/components/ChipScroller';
 import { CycleTrendChart } from '@/components/cycle/CycleTrendChart';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useMenstrualCycle } from '@/hooks/useMenstrualCycle';

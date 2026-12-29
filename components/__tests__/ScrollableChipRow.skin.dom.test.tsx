@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { ScrollableChipRow } from 'platework/src/components/ScrollableChipRow';
 
-import { ScrollableChipRow } from '@/components/ScrollableChipRow';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

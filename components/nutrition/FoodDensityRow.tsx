@@ -1,11 +1,11 @@
 import { Chip } from 'platework/src/components/Chip';
+import { ChipScroller } from 'platework/src/components/ChipScroller';
 import { NumericTextField } from 'platework/src/components/NumericTextField';
 import { SkinBox, useSkinInk } from 'platework/src/skin/SkinBox';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { ChipScroller } from '@/components/ChipScroller';
 import { useTheme } from '@/hooks/useTheme';
 import { VOLUME_UNIT_LABEL_KEYS } from '@/utils/foodAmountEntry';
 import { DENSITY_REFERENCES } from '@/utils/foodDensity';

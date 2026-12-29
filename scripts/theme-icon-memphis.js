@@ -8,7 +8,7 @@ const { MEMPHIS_SWATCHES, MEMPHIS_TONES } = require('../theme.skin');
 
 const CANVAS = 1024;
 const CENTRE = CANVAS / 2;
-const FONT_PATH = require.resolve('../assets/fonts/rubik/Rubik-ExtraBoldItalic.ttf');
+const FONT_PATH = require.resolve('platework/assets/fonts/rubik/Rubik-ExtraBoldItalic.ttf');
 
 const SURFACE_LAYOUT = Object.freeze({
   adaptive: Object.freeze({ scale: 0.96, drop: 0 }),

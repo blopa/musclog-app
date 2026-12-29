@@ -13,10 +13,10 @@ describe('chrome font scale cap', () => {
 
   it.each([
     ['NavigationMenu', ['components', 'NavigationMenu.tsx'], 1],
-    ['StatStrip', ['components', 'StatStrip.tsx'], 3],
+    ['StatStrip', ['node_modules', 'platework', 'src', 'components', 'StatStrip.tsx'], 3],
     ['Button', ['node_modules', 'platework', 'src', 'components', 'SkinButton.tsx'], 1],
     ['Button, flat', ['components', 'theme', 'flat', 'FlatButton.tsx'], 1],
-    ['ScreenHeader', ['components', 'theme', 'ScreenHeader.tsx'], 2],
+    ['ScreenHeader', ['node_modules', 'platework', 'src', 'components', 'HeaderBar.tsx'], 2],
   ] as const)('%s caps every fixed-height label', (_name, path, count) => {
     const text = source(...path);
     const uses = text.match(/maxFontSizeMultiplier=\{MAX_CHROME_FONT_SCALE\}/g) ?? [];

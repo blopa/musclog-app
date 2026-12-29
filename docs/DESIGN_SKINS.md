@@ -115,7 +115,7 @@ For System, the native picker previews both palettes in `DEFAULT_THEME_BY_MODE` 
 - **The smaller controls have plated forms of their own.** A filled or elevated `IconButton` is a square dark key and a media one a paper key, both in the same footprint; a ghost one stays bare, like a text link. `SegmentedControl` plates its pill form too, `ListAddButton` is a plated row with a plus sticker, `QuoteCallout` is an info box, and underline tabs become `ScrollableChipRow` chips. Hand-built choice cards draw through `PlatedOptionCard`.
 - **One shape, one component.** A small square plated button is `PlatedKey` (`platework/src/skin/PlatedKey`), the
   centred dialogs (`CenteredModal`, `ConfirmationModal`) take their box from `DialogSurface`
-  (`components/modals/DialogSurface.tsx`) in both skins, and rows that lean in turn take `tiltFor(index)`.
+  (`platework/src/components/DialogSurface`) in both skins, and rows that lean in turn take `tiltFor(index)`.
 - **Decoration is furniture.** Static, hidden from assistive technology (`DECORATIVE_SVG_PROPS`), `pointerEvents="none"`,
   behind the content, and nothing at all when `decorDensity` is 0. A guard checks every file under `components/skin/decor/`.
 - **One display face, for headings and hero numerals.** Rubik ExtraBold Italic, loaded only while a plated skin

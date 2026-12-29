@@ -1,12 +1,12 @@
 import * as DocumentPicker from 'expo-document-picker';
 import { Button } from 'platework/src/components/Button';
 import { Chip } from 'platework/src/components/Chip';
+import { ChipScroller } from 'platework/src/components/ChipScroller';
 import { TextInput } from 'platework/src/components/TextInput';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { ChipScroller } from '@/components/ChipScroller';
 import { CycleImportMapping } from '@/components/cycle/CycleImportMapping';
 import { AreaLockGate } from '@/components/lock/AreaLockGate';
 import { CycleTransferService } from '@/database/services/CycleTransferService';

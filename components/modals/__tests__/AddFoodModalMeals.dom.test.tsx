@@ -12,7 +12,7 @@ beforeEach(() => {
   mockFoodQuickActions = 'scan,search,myMeals';
 });
 
-jest.mock('@/components/ScrollableChipRow', () => ({
+jest.mock('platework/src/components/ScrollableChipRow', () => ({
   ScrollableChipRow: ({
     tabs,
     activeTab,

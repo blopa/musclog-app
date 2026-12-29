@@ -76,7 +76,7 @@ jest.mock('@/components/cards/FoodNutritionSectionCard', () => ({
     </div>
   ),
 }));
-jest.mock('@/components/ScrollableChipRow', () => ({
+jest.mock('platework/src/components/ScrollableChipRow', () => ({
   ScrollableChipRow: ({ tabs }: { tabs: { id: string; label: string }[] }) => (
     <div>{tabs.map((tab) => tab.label).join(',')}</div>
   ),

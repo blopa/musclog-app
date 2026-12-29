@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-native';
 import { CalendarDays, CheckCircle, Dumbbell, Plus } from 'lucide-react-native';
 import { Button } from 'platework/src/components/Button';
+import { ModalScrollBody } from 'platework/src/components/ModalScrollBody';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { action } from 'storybook/actions';
@@ -11,7 +12,6 @@ import { GoalCreationMethodModal } from '@/components/modals/GoalCreationMethodM
 import { GoalOptionItem } from '@/components/modals/GoalOptionItem';
 import { HeightPickerInput } from '@/components/modals/HeightPickerInput';
 import { HeightPickerModal } from '@/components/modals/HeightPickerModal';
-import { ModalScrollBody } from '@/components/modals/ModalScrollBody';
 import { PickerFieldSurface } from '@/components/modals/PickerFieldSurface';
 import { ThemePickerModal } from '@/components/modals/ThemePickerModal';
 import { ThemePickerPreview } from '@/components/modals/ThemePickerPreview';

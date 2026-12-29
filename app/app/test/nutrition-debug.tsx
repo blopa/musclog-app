@@ -1,6 +1,7 @@
 import { Plus, Scale, Search, Utensils } from 'lucide-react-native';
 import { Button } from 'platework/src/components/Button';
 import { GenericCard } from 'platework/src/components/GenericCard';
+import { ScrollableChipRow } from 'platework/src/components/ScrollableChipRow';
 import { TextInput } from 'platework/src/components/TextInput';
 import { useCallback, useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
@@ -11,7 +12,6 @@ import { FoodSearchModal } from '@/components/modals/FoodSearchModal';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
 import { NavigationMenu } from '@/components/NavigationMenu';
 import { ScreenLayout } from '@/components/ScreenLayout';
-import { ScrollableChipRow } from '@/components/ScrollableChipRow';
 import type { MealType } from '@/database/models/NutritionLog';
 import { FoodService } from '@/database/services/FoodService';
 import { NutritionService } from '@/database/services/NutritionService';

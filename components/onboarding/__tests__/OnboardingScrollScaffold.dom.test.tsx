@@ -5,7 +5,7 @@ import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScro
 
 const mockUseScrollFade = jest.fn();
 
-jest.mock('@/hooks/useScrollFade', () => ({
+jest.mock('platework/src/hooks/useScrollFade', () => ({
   useScrollFade: (...args: unknown[]) => mockUseScrollFade(...args),
 }));
 jest.mock('@/components/ScreenLayout', () => ({

@@ -1,5 +1,6 @@
 import { Button } from 'platework/src/components/Button';
 import { Chip } from 'platework/src/components/Chip';
+import { ChipScroller } from 'platework/src/components/ChipScroller';
 import { TextButton } from 'platework/src/components/TextButton';
 import { TextInput } from 'platework/src/components/TextInput';
 import { type ReactNode, useState } from 'react';
@@ -12,7 +13,6 @@ import {
   OPTIONAL_FIELDS,
 } from '@/components/aiOnboarding/fieldChoices';
 import { BodyMeasureInput } from '@/components/BodyMeasureInput';
-import { ChipScroller } from '@/components/ChipScroller';
 import { DatePickerInput } from '@/components/modals/DatePickerInput';
 import { DatePickerModal } from '@/components/modals/DatePickerModal';
 import type { Units } from '@/constants/settings';

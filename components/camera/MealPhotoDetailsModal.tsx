@@ -1,5 +1,6 @@
 import { Button } from 'platework/src/components/Button';
 import { Chip } from 'platework/src/components/Chip';
+import { ChipScroller } from 'platework/src/components/ChipScroller';
 import { TextButton } from 'platework/src/components/TextButton';
 import { TextInput } from 'platework/src/components/TextInput';
 import { SkinBox } from 'platework/src/skin/SkinBox';
@@ -9,7 +10,6 @@ import { Text, View } from 'react-native';
 
 import { MealContextFields } from '@/components/camera/MealContextFields';
 import { MealPhotoStrip } from '@/components/camera/MealPhotoStrip';
-import { ChipScroller } from '@/components/ChipScroller';
 import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';

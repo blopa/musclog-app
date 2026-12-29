@@ -113,7 +113,6 @@ describe('Phase 1: buttons and shape', () => {
 
 const LINEAR_GRADIENT_ALLOWLIST = [
   'components/BottomButtonWrapper.tsx',
-  'components/ChipScroller.tsx',
   'components/SmartCameraFrame.tsx',
   'components/charts/ActivityHeatmap.tsx',
   'components/cards/ChatWorkoutCard.tsx',
@@ -137,14 +136,21 @@ describe('Phase 2: gradients and the indigo leak', () => {
   });
 
   it('only uses the chip scroller gradient as a non-interactive overflow cue', () => {
-    const source = stripComments(readFileSync(join(root, 'components/ChipScroller.tsx'), 'utf8'));
-    expect(source.match(/<LinearGradient\b/g)).toHaveLength(1);
-    expect(source).toMatch(/\{hidesContentToTheRight\([^)]*\) \? \(\s*<LinearGradient/);
-    const start = source.indexOf('<LinearGradient');
-    const fade = source.slice(start, source.indexOf('/>', start));
-    expect(fade).toContain('testID={fadeTestID}');
-    expect(fade).toContain('pointerEvents="none"');
-    expect(fade).toContain('addOpacityToHex(surface,');
+    const scroller = stripComments(
+      readFileSync(join(root, LIBRARY, 'components/ChipScroller.tsx'), 'utf8')
+    );
+    expect(scroller.match(/<SurfaceFade\b/g)).toHaveLength(1);
+    expect(scroller).toMatch(/\{hidesContentToTheRight\([^)]*\) \? \(\s*<SurfaceFade/);
+    const start = scroller.indexOf('<SurfaceFade');
+    const cue = scroller.slice(start, scroller.indexOf('/>', start));
+    expect(cue).toContain('testID={fadeTestID}');
+    expect(cue).toContain('color={surface}');
+
+    const fade = stripComments(
+      readFileSync(join(root, LIBRARY, 'components/SurfaceFade.tsx'), 'utf8')
+    );
+    expect(fade).toContain('<View pointerEvents="none"');
+    expect(fade).toContain('{...DECORATIVE_SVG_PROPS}');
   });
 
   it('washes the hero card with the brand hue, never statusIndigo', () => {
@@ -224,7 +230,7 @@ describe('Phase 4: labels and microtext', () => {
   it.each([
     `${LIBRARY}/components/SectionLabel.tsx`,
     'components/theme/flat/FlatSectionLabel.tsx',
-    'components/StatStrip.tsx',
+    `${LIBRARY}/components/StatStrip.tsx`,
   ])('%s sets its label in sentence case without tracking', (path) => {
     const source = stripComments(readFileSync(join(root, path), 'utf8'));
     expect(source).not.toMatch(/\buppercase\b|\btracking-|letterSpacing/);
@@ -592,7 +598,8 @@ describe('Phase 10: geometry and type', () => {
     const tailwind = readFileSync(join(root, 'tailwind.config.js'), 'utf8');
     expect(shape).toMatch(/control:\s*8\b/);
     expect(shape).toMatch(/card:\s*12\b/);
-    expect(tailwind).toMatch(/require\('\.\/theme\.shape'\)/);
+    expect(tailwind).toMatch(/require\('platework\/tailwind-preset'\)/);
+    expect(tailwind).not.toMatch(/borderRadius/);
   });
 
   it('never sets text heavier than bold', () => {

@@ -4,19 +4,23 @@ import { join } from 'path';
 import { THEMES } from '@/theme';
 import { addOpacityToHex } from '@/theme.tokens';
 
-const source = readFileSync(join(__dirname, '..', 'ChipScroller.tsx'), 'utf8');
+const library = join(__dirname, '..', '..', 'node_modules', 'platework', 'src', 'components');
+const source = readFileSync(join(library, 'ChipScroller.tsx'), 'utf8');
+const fade = readFileSync(join(library, 'SurfaceFade.tsx'), 'utf8');
 
 describe('the quick-pick chip row fade', () => {
   it('fades the surface color from zero alpha, never from `transparent` (transparent black)', () => {
     expect(source).toContain('useSurfaceColor()');
-    expect(source).toContain('addOpacityToHex(surface, EDGE_FADE_STOPS[0].alpha)');
-    expect(source).not.toMatch(/colors=\{\['transparent'/);
+    expect(source).toMatch(/<SurfaceFade\s+color=\{surface\}/);
+    expect(source).toContain('stops={EDGE_FADE_STOPS}');
+    expect(fade).toContain('stopColor={color} stopOpacity={opacity}');
+    expect(source + fade).not.toContain("'transparent'");
   });
 
   it('starts fully clear and ends fully opaque, so it joins the content and the surface', () => {
-    const stops = source.match(/EDGE_FADE_STOPS = \[([\s\S]*?)\] as const/)?.[1] ?? '';
-    const alphas = [...stops.matchAll(/alpha: ([\d.]+)/g)].map((match) => Number(match[1]));
-    const locations = [...stops.matchAll(/location: ([\d.]+)/g)].map((match) => Number(match[1]));
+    const stops = source.match(/EDGE_FADE_STOPS[^=]*= \[([\s\S]*?)\];/)?.[1] ?? '';
+    const alphas = [...stops.matchAll(/opacity: ([\d.]+)/g)].map((match) => Number(match[1]));
+    const locations = [...stops.matchAll(/\bat: ([\d.]+)/g)].map((match) => Number(match[1]));
 
     expect(alphas[0]).toBe(0);
     expect(alphas[alphas.length - 1]).toBe(1);

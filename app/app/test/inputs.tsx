@@ -6,6 +6,7 @@ import { CheckRadioBox } from 'platework/src/components/CheckRadioBox';
 import NewNumericalInput from 'platework/src/components/NewNumericalInput';
 import { NumericInput } from 'platework/src/components/NumericInput';
 import { OptionsMultiSelector } from 'platework/src/components/OptionsMultiSelector/OptionsMultiSelector';
+import { OptionsSelector } from 'platework/src/components/OptionsSelector';
 import { PickerButton } from 'platework/src/components/PickerButton';
 import { SegmentedControl } from 'platework/src/components/SegmentedControl';
 import { Slider } from 'platework/src/components/Slider';
@@ -19,7 +20,6 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { MacroInput } from '@/components/MacroInput';
-import { OptionsSelector } from '@/components/OptionsSelector';
 import { IconPicker } from '@/components/theme/IconPicker';
 import { navigateBack } from '@/components/theme/screenHeaderForm';
 import { useTheme } from '@/hooks/useTheme';

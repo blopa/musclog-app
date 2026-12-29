@@ -1,5 +1,6 @@
 import { Check } from 'lucide-react-native';
 import { Button } from 'platework/src/components/Button';
+import { ScrollableChipRow } from 'platework/src/components/ScrollableChipRow';
 import { StepperInput } from 'platework/src/components/StepperInput';
 import { ToggleInput } from 'platework/src/components/ToggleInput';
 import { SkinBox } from 'platework/src/skin/SkinBox';
@@ -7,7 +8,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Text, View } from 'react-native';
 
-import { ScrollableChipRow } from '@/components/ScrollableChipRow';
 import { CARDIO_ACTIVITY_LABEL_KEYS } from '@/components/workout/restrictionLabelKeys';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { CardioLogService } from '@/database/services/CardioLogService';

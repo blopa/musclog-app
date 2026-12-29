@@ -1,5 +1,6 @@
 import { Button } from 'platework/src/components/Button';
 import { Chip } from 'platework/src/components/Chip';
+import { ChipScroller } from 'platework/src/components/ChipScroller';
 import { GenericCard } from 'platework/src/components/GenericCard';
 import { StepperInput } from 'platework/src/components/StepperInput';
 import { useKeyedState } from 'platework/src/hooks/useKeyedState';
@@ -10,7 +11,6 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { FoodInfoCard } from '@/components/cards/FoodInfoCard';
-import { ChipScroller } from '@/components/ChipScroller';
 import type { MacroTotals, ResolvedLogEntry } from '@/components/nutrition/foodTypes';
 import type FoodPortion from '@/database/models/FoodPortion';
 import { NutritionService } from '@/database/services/NutritionService';

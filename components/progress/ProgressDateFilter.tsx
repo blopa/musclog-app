@@ -1,4 +1,5 @@
 import { Button } from 'platework/src/components/Button';
+import { ScrollableChipRow } from 'platework/src/components/ScrollableChipRow';
 import { ToggleInput } from 'platework/src/components/ToggleInput';
 import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import React, { useState } from 'react';
@@ -7,7 +8,6 @@ import { View } from 'react-native';
 
 import { DatePickerInput } from '@/components/modals/DatePickerInput';
 import { DatePickerModal } from '@/components/modals/DatePickerModal';
-import { ScrollableChipRow } from '@/components/ScrollableChipRow';
 import { DateRangePreset } from '@/hooks/useProgressData';
 import { localCalendarDayDate } from '@/utils/calendarDate';
 import { HISTORY_PERIODS, historyPeriodLabel } from '@/utils/historyPeriod';

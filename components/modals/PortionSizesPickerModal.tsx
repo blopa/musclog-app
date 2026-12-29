@@ -2,13 +2,13 @@ import { Search, X } from 'lucide-react-native';
 import { Button } from 'platework/src/components/Button';
 import { OptionsMultiSelector } from 'platework/src/components/OptionsMultiSelector/OptionsMultiSelector';
 import type { SelectorOption } from 'platework/src/components/OptionsMultiSelector/utils';
+import { ScrollableChipRow } from 'platework/src/components/ScrollableChipRow';
 import { TextInput } from 'platework/src/components/TextInput';
 import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 
-import { ScrollableChipRow } from '@/components/ScrollableChipRow';
 import FoodPortion from '@/database/models/FoodPortion';
 import { FoodPortionService } from '@/database/services/FoodPortionService';
 import { useFoodMass } from '@/hooks/useFoodMass';

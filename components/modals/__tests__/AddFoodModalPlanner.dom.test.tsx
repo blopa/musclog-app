@@ -22,7 +22,7 @@ jest.mock('@/components/BottomPopUpMenu', () => ({
   BottomPopUpMenu: ({ visible, children }: { visible: boolean; children: React.ReactNode }) =>
     visible ? <div>{children}</div> : null,
 }));
-jest.mock('@/components/ScrollableChipRow', () => ({ ScrollableChipRow: () => null }));
+jest.mock('platework/src/components/ScrollableChipRow', () => ({ ScrollableChipRow: () => null }));
 jest.mock('platework/src/components/Button', () => ({ Button: () => null }));
 jest.mock('platework/src/components/ListGroup', () => ({
   ListGroup: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,

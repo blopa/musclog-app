@@ -2,6 +2,7 @@ import { ClipboardPaste, Copy, FileUp, Share2 } from 'lucide-react-native';
 import { Button } from 'platework/src/components/Button';
 import { getButtonMetrics } from 'platework/src/components/buttonMetrics';
 import { SectionLabel } from 'platework/src/components/SectionLabel';
+import { useOptionColumns } from 'platework/src/hooks/useOptionColumns';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -11,7 +12,6 @@ import type {
   useExternalAssistantImport,
 } from '@/hooks/useExternalAssistantImport';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
-import { useOptionColumns } from '@/hooks/useOptionColumns';
 import { useTheme } from '@/hooks/useTheme';
 
 const DISPLAY_GLYPH_RATIO = 0.66;

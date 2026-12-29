@@ -9,7 +9,7 @@ function code(...segments: string[]): string {
     .replace(/(^|[^:])\/\/.*$/gm, '$1');
 }
 
-const statStrip = code('components', 'StatStrip.tsx');
+const statStrip = code('node_modules', 'platework', 'src', 'components', 'StatStrip.tsx');
 
 const CONSUMERS: [name: string, source: string][] = [
   ['DailyHomeFooter', code('components', 'home', 'DailyHomeFooter.tsx')],
@@ -18,7 +18,7 @@ const CONSUMERS: [name: string, source: string][] = [
 
 describe('stat strip', () => {
   it.each(CONSUMERS)('%s renders its figures through the shared strip', (_name, source) => {
-    expect(source).toContain("from '@/components/StatStrip'");
+    expect(source).toContain("from 'platework/src/components/StatStrip'");
     expect(source).toContain('<StatStrip');
   });
 

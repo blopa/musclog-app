@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-native';
 import { Button } from 'platework/src/components/Button';
+import { DialogSurface as DialogSurfaceComponent } from 'platework/src/components/DialogSurface';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { action } from 'storybook/actions';
@@ -8,7 +9,6 @@ import { CenteredModal as CenteredModalComponent } from '@/components/modals/Cen
 import { ConfirmationModal as ConfirmationModalComponent } from '@/components/modals/ConfirmationModal';
 import { DatePickerInput as DatePickerInputComponent } from '@/components/modals/DatePickerInput';
 import { DatePickerModal as DatePickerModalComponent } from '@/components/modals/DatePickerModal';
-import { DialogSurface as DialogSurfaceComponent } from '@/components/modals/DialogSurface';
 import { DisableEncryptionPhrase as DisableEncryptionPhraseComponent } from '@/components/modals/DisableEncryptionPhrase';
 import { DiscardChangesModal as DiscardChangesModalComponent } from '@/components/modals/DiscardChangesModal';
 

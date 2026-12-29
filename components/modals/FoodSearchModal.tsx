@@ -15,6 +15,7 @@ import {
 import { Button } from 'platework/src/components/Button';
 import { HeaderCreateButton } from 'platework/src/components/HeaderCreateButton';
 import { ListAddButton } from 'platework/src/components/ListAddButton';
+import { ScrollableChipRow } from 'platework/src/components/ScrollableChipRow';
 import { SkeletonCrossfade } from 'platework/src/components/SkeletonCrossfade';
 import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { FieldSurface } from 'platework/src/skin/FieldSurface';
@@ -38,7 +39,6 @@ import {
 import { type FoodSearchItem, FoodSearchItemCard } from '@/components/cards/FoodSearchItemCard';
 import { SameAsYesterdayCard } from '@/components/cards/SameAsYesterdayCard';
 import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
-import { ScrollableChipRow } from '@/components/ScrollableChipRow';
 import { isFoodSourceEnabled } from '@/constants/settings';
 import { type MealType } from '@/database/models';
 import type Food from '@/database/models/Food';

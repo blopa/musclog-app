@@ -1,11 +1,11 @@
 import { differenceInCalendarDays } from 'date-fns';
 import { HeaderCreateButton } from 'platework/src/components/HeaderCreateButton';
+import { ScrollableChipRow } from 'platework/src/components/ScrollableChipRow';
 import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
-import { ScrollableChipRow } from '@/components/ScrollableChipRow';
 import { ConfettiActivity } from '@/context/ConfettiInteractionsContext';
 import NutritionGoal from '@/database/models/NutritionGoal';
 import { ExerciseGoalService } from '@/database/services/ExerciseGoalService';

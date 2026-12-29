@@ -3,6 +3,7 @@ import { ChevronIndicator } from 'platework/src/components/ChevronIndicator';
 import { FormFooter } from 'platework/src/components/FormFooter';
 import { ListAddButton } from 'platework/src/components/ListAddButton';
 import { OptionsMultiSelector } from 'platework/src/components/OptionsMultiSelector/OptionsMultiSelector';
+import { ScrollableChipRow } from 'platework/src/components/ScrollableChipRow';
 import { SegmentedControl } from 'platework/src/components/SegmentedControl';
 import { TextInput } from 'platework/src/components/TextInput';
 import { WeekdayPicker } from 'platework/src/components/WeekdayPicker';
@@ -14,7 +15,6 @@ import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 
 import { DraftOffer, DraftRestoredNotice } from '@/components/DraftRestoredNotice';
 import { LoadableContent } from '@/components/LoadableContent';
-import { ScrollableChipRow } from '@/components/ScrollableChipRow';
 import { progressionRuleSummary } from '@/components/workout/ProgressionRuleEditor';
 import { usePlanAssignment } from '@/components/workout/usePlanAssignment';
 import { WORKOUT_TYPES } from '@/constants/workoutTypes';

@@ -32,7 +32,7 @@ jest.mock('@/components/modals/DatePickerModal', () => ({ DatePickerModal: () =>
 jest.mock('platework/src/components/Button', () => ({ Button: () => null }));
 jest.mock('platework/src/components/Slider', () => ({ Slider: () => null }));
 jest.mock('platework/src/components/QuoteCallout', () => ({ QuoteCallout: () => null }));
-jest.mock('@/components/ScrollableChipRow', () => ({ ScrollableChipRow: () => null }));
+jest.mock('platework/src/components/ScrollableChipRow', () => ({ ScrollableChipRow: () => null }));
 jest.mock('react-i18next', () => ({
   initReactI18next: { type: '3rdParty', init: () => undefined },
   useTranslation: () => ({

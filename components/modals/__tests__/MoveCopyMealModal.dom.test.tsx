@@ -20,7 +20,7 @@ jest.mock('platework/src/skin/SkinBox', () => ({
   ),
   useSkinInk: () => undefined,
 }));
-jest.mock('@/components/ScrollableChipRow', () => ({ ScrollableChipRow: () => null }));
+jest.mock('platework/src/components/ScrollableChipRow', () => ({ ScrollableChipRow: () => null }));
 jest.mock('platework/src/components/Slider', () => ({ Slider: () => null }));
 jest.mock('@/components/BottomPopUp', () => ({
   BottomPopUp: ({

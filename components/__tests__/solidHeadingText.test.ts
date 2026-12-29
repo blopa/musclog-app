@@ -21,7 +21,10 @@ describe('solid app heading text', () => {
   });
 
   it('draws every screen title in ScreenHeader with readable theme ink', () => {
-    const source = readFileSync(join(root, 'components/theme/ScreenHeader.tsx'), 'utf8');
+    const source = readFileSync(
+      join(root, 'node_modules/platework/src/components/HeaderBar.tsx'),
+      'utf8'
+    );
     const title = source.match(/<Text\b[^>]*>\s*\{title\}\s*<\/Text>/g)?.at(-1);
 
     expect(title).toBeDefined();

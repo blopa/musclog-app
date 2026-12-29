@@ -1,10 +1,10 @@
 import MaterialIcons from '@react-native-vector-icons/material-icons/static';
+import { StatStrip, type StatStripItem } from 'platework/src/components/StatStrip';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { CircadianScienceModal } from '@/components/modals/CircadianScienceModal';
 import { UserMetricDataModal } from '@/components/modals/dataLogModals';
-import { StatStrip, type StatStripItem } from '@/components/StatStrip';
 import { useCircadianBurn } from '@/hooks/useCircadianBurn';
 import { useDailySteps } from '@/hooks/useDailySteps';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';

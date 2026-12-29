@@ -23,9 +23,10 @@ jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: () => 'Back' }),
 }));
 jest.mock('platework/src/hooks/useDisplayFont', () => ({
-  useDisplayFont: () => ({ fontStyle: 'italic' }),
+  useDisplayFont: () =>
+    jest.requireMock('@/hooks/useTheme').useTheme().skin.displayFont ? { fontStyle: 'italic' } : {},
 }));
-jest.mock('@/hooks/useScrollFade', () => ({
+jest.mock('platework/src/hooks/useScrollFade', () => ({
   useScrollFade: () => ({ scrollProps: {}, FadeIndicator: null }),
 }));
 jest.mock('@/components/SwipeToReturnWrapper', () => ({

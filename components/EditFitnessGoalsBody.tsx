@@ -11,6 +11,7 @@ import {
   Trophy,
   Zap,
 } from 'lucide-react-native';
+import { OptionsSelector } from 'platework/src/components/OptionsSelector';
 import { PickerButton } from 'platework/src/components/PickerButton';
 import { SegmentedControl } from 'platework/src/components/SegmentedControl';
 import { useEffect, useState } from 'react';
@@ -21,7 +22,6 @@ import { FitnessGoal, LiftingExperience, WeightGoal } from '@/database/models';
 import { useTheme } from '@/hooks/useTheme';
 
 import { BottomPopUpMenu } from './BottomPopUpMenu';
-import { OptionsSelector } from './OptionsSelector';
 
 export type FitnessGoals = {
   weightGoal: WeightGoal;

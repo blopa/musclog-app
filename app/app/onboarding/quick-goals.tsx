@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { Check } from 'lucide-react-native';
 import { Button } from 'platework/src/components/Button';
 import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { useOptionColumns } from 'platework/src/hooks/useOptionColumns';
 import {
   PlatedOptionCard,
   PlatedOptionIndicator,
@@ -17,7 +18,6 @@ import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScro
 import { QuestionLabel } from '@/components/onboarding/QuestionLabel';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
 import { type FitnessGoal, type WeightGoal } from '@/database/models/User';
-import { useOptionColumns } from '@/hooks/useOptionColumns';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { mergeQuickSetupData } from '@/services/quickSetup';

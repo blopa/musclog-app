@@ -276,7 +276,7 @@ jest.mock('@/components/nutrition/FoodAmountInput', () => ({
     </div>
   ),
 }));
-jest.mock('@/components/ScrollableChipRow', () => ({
+jest.mock('platework/src/components/ScrollableChipRow', () => ({
   ScrollableChipRow: () => null,
 }));
 jest.mock('@/components/modals/DatePickerInput', () => ({

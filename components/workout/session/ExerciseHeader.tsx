@@ -2,6 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Flame, NotebookPen, Repeat } from 'lucide-react-native';
 import { Chip } from 'platework/src/components/Chip';
 import { useSurfaceColor } from 'platework/src/context/SurfaceColorContext';
+import { hidesContentToTheRight } from 'platework/src/utils/scrollOverflow';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Image, ScrollView, View } from 'react-native';
@@ -14,8 +15,6 @@ import {
   getMuscleGroupTranslationKey,
 } from '@/utils/exerciseTranslation';
 import type { ToneName } from '@/utils/skin';
-
-import { hidesContentToTheRight } from './scrollOverflow';
 
 const EDGE_FADE_WIDTH = 32;
 

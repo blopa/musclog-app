@@ -2,6 +2,7 @@ import { format } from 'date-fns';
 import { Pencil, Trash2 } from 'lucide-react-native';
 import { FormFooter } from 'platework/src/components/FormFooter';
 import { MenuButton } from 'platework/src/components/MenuButton';
+import { StatStrip } from 'platework/src/components/StatStrip';
 import { SkinBox } from 'platework/src/skin/SkinBox';
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -9,7 +10,6 @@ import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
-import { StatStrip } from '@/components/StatStrip';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
 import { useDiscardGuard } from '@/hooks/useDiscardGuard';

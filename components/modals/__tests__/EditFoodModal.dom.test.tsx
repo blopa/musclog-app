@@ -1,7 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 
 import EditFoodModal from '@/components/modals/EditFoodModal';
-
 import type { Food } from '@/database/models/Food';
 import { FoodService } from '@/database/services/FoodService';
 import { writeDraft } from '@/utils/drafts/draftStore';
@@ -182,7 +181,7 @@ jest.mock('@/components/BarcodeInput', () => ({
     </div>
   ),
 }));
-jest.mock('@/components/ScrollableChipRow', () => ({ ScrollableChipRow: () => null }));
+jest.mock('platework/src/components/ScrollableChipRow', () => ({ ScrollableChipRow: () => null }));
 jest.mock('@/components/MacroInput', () => ({
   MacroInput: ({
     label,

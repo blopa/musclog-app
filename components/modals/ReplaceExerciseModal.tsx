@@ -12,9 +12,14 @@ import {
 } from 'lucide-react-native';
 import { Button } from 'platework/src/components/Button';
 import { Chip } from 'platework/src/components/Chip';
+import { ChipScroller } from 'platework/src/components/ChipScroller';
+import type { SelectorOption } from 'platework/src/components/OptionsMultiSelector/utils';
+import { OptionsSelector } from 'platework/src/components/OptionsSelector';
+import { ScrollableChipRow } from 'platework/src/components/ScrollableChipRow';
 import { TextInput } from 'platework/src/components/TextInput';
 import { ToggleInput } from 'platework/src/components/ToggleInput';
 import { useKeyedState } from 'platework/src/hooks/useKeyedState';
+import { useScrollFade } from 'platework/src/hooks/useScrollFade';
 import { type RefObject, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, type ScrollViewProps, Text, View } from 'react-native';
@@ -24,11 +29,8 @@ import {
 } from 'react-native-keyboard-controller';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
-import { ChipScroller } from '@/components/ChipScroller';
 import CreateExerciseModal from '@/components/modals/CreateExerciseModal';
 import { suggestionsBelongOnTab } from '@/components/modals/replaceSuggestionTab';
-import { OptionsSelector, SelectorOption } from '@/components/OptionsSelector';
-import { ScrollableChipRow } from '@/components/ScrollableChipRow';
 import { CreateExerciseButton } from '@/components/workout/CreateExerciseButton';
 import {
   EQUIPMENT_LABEL_KEYS,
@@ -49,7 +51,6 @@ import { useActiveGym } from '@/hooks/useActiveGym';
 import { useCreatableExercises } from '@/hooks/useCreatableExercises';
 import { useExerciseRestrictions } from '@/hooks/useExerciseRestrictions';
 import { useExercises } from '@/hooks/useExercises';
-import { useScrollFade } from '@/hooks/useScrollFade';
 import { useTheme } from '@/hooks/useTheme';
 import {
   excludedExerciseIds,

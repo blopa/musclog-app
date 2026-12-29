@@ -1,4 +1,5 @@
 import { GenericCard } from 'platework/src/components/GenericCard';
+import { ScrollableChipRow } from 'platework/src/components/ScrollableChipRow';
 import { SegmentedControl } from 'platework/src/components/SegmentedControl';
 import { StepperInput } from 'platework/src/components/StepperInput';
 import { TextButton } from 'platework/src/components/TextButton';
@@ -15,7 +16,6 @@ import { Text, View } from 'react-native';
 import { FoodDensityRow } from '@/components/nutrition/FoodDensityRow';
 import { UnitChipRow } from '@/components/nutrition/UnitChipRow';
 import { type Portion, useFoodQuickSizes } from '@/components/nutrition/useFoodQuickSizes';
-import { ScrollableChipRow } from '@/components/ScrollableChipRow';
 import type { Units } from '@/constants/settings';
 import type Food from '@/database/models/Food';
 import { useFoodMass } from '@/hooks/useFoodMass';

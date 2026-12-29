@@ -1,13 +1,17 @@
-import { BackButton } from 'platework/src/components/BackButton';
-import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { ModalFooter } from 'platework/src/components/ModalFooter';
+import { ModalHeader } from 'platework/src/components/ModalHeader';
 import { useKeyedState } from 'platework/src/hooks/useKeyedState';
+import {
+  ScrollCueFadeIn,
+  type ScrollCueVariant,
+  useScrollFade,
+} from 'platework/src/hooks/useScrollFade';
 import { MemphisBackground } from 'platework/src/skin/MemphisBackground';
 import { ReactNode, RefObject, useRef, useState } from 'react';
 import {
   Platform,
   type ScrollViewInstance,
   type ScrollViewProps,
-  Text,
   View,
   type ViewStyle,
 } from 'react-native';
@@ -27,12 +31,8 @@ import {
 } from '@/components/modals/footerClearance';
 import { SwipeToReturnWrapper } from '@/components/SwipeToReturnWrapper';
 import { Modal } from '@/components/theme/Modal';
-import { ScrollCueFadeIn, type ScrollCueVariant, useScrollFade } from '@/hooks/useScrollFade';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
 import { useWebModalLayerStyle } from '@/utils/webPhoneFrame';
-
-const HEADER_TITLE_BASIS = 140;
 
 export type FullScreenScroller = Pick<
   ScrollViewProps,
@@ -100,12 +100,6 @@ export function FullScreenModal({
   modalOrigin,
 }: FullScreenModalProps) {
   const theme = useTheme();
-  const { skin } = theme;
-  const plated = isPlated(skin);
-  const displayFont = useDisplayFont();
-  const rule = plated
-    ? { borderColor: skin.tones.dark.outline, borderWidth: skin.outline.strong }
-    : undefined;
   const ownScrollRef = useRef<KeyboardAwareScrollViewRef>(null);
   const bodyRef = scrollViewRef ?? ownScrollRef;
   const { scrollProps, FadeIndicator } = useScrollFade(
@@ -197,54 +191,12 @@ export function FullScreenModal({
           pointerEvents="auto"
         >
           {showHeader ? (
-            <View
-              className="border-b border-border-light bg-bg-primary"
-              style={
-                rule
-                  ? { borderBottomWidth: rule.borderWidth, borderColor: rule.borderColor }
-                  : undefined
-              }
-            >
-              <View
-                style={{
-                  flexDirection: 'row',
-                  flexWrap: 'wrap',
-                  alignItems: 'center',
-                  gap: theme.spacing.gap.sm,
-                  minHeight: theme.size['14'],
-                  paddingLeft: closable ? theme.spacing.padding.sm : theme.spacing.padding.base,
-                  paddingRight: theme.spacing.padding.base,
-                  paddingVertical: theme.spacing.padding.sm,
-                }}
-              >
-                {closable ? <BackButton onPress={onClose} /> : null}
-                <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: HEADER_TITLE_BASIS }}>
-                  <Text
-                    className="text-lg font-semibold text-text-primary"
-                    {...(plated ? { style: displayFont } : {})}
-                  >
-                    {title}
-                  </Text>
-                  {plated && title ? (
-                    <View
-                      pointerEvents="none"
-                      style={{
-                        backgroundColor: skin.tones.yellow.fill,
-                        width: 32,
-                        height: skin.outline.strong,
-                        marginTop: 4,
-                      }}
-                    />
-                  ) : null}
-                  {subtitle ? (
-                    <Text className="mt-0.5 text-sm font-normal text-text-secondary">
-                      {subtitle}
-                    </Text>
-                  ) : null}
-                </View>
-                {headerRight ? <View style={{ marginLeft: 'auto' }}>{headerRight}</View> : null}
-              </View>
-            </View>
+            <ModalHeader
+              title={title}
+              subtitle={subtitle}
+              onBack={closable ? onClose : undefined}
+              right={headerRight}
+            />
           ) : null}
 
           <View className="flex-1" pointerEvents="box-none">
@@ -274,23 +226,7 @@ export function FullScreenModal({
                 topAccessoryOverlap={BOTTOM_BUTTON_TOP_FADE}
                 topAccessoryHeight={showsScrollCue ? SCROLL_CUE_MAX_HEIGHT : 0}
               >
-                {rule ? (
-                  <View
-                    style={{
-                      borderTopWidth: rule.borderWidth,
-                      borderColor: rule.borderColor,
-                      paddingTop: theme.spacing.padding.base,
-                    }}
-                  >
-                    {footer}
-                    <View style={{ height: theme.spacing.margin.base }} />
-                  </View>
-                ) : (
-                  <>
-                    {footer}
-                    <View style={{ height: theme.spacing.margin.base }} />
-                  </>
-                )}
+                <ModalFooter>{footer}</ModalFooter>
               </BottomButtonWrapper>
             ) : null}
 

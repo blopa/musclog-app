@@ -1,12 +1,12 @@
 import { CalendarCheck, Info, Pencil, Scale, Utensils, UtensilsCrossed } from 'lucide-react-native';
 import { Button } from 'platework/src/components/Button';
+import { StatStrip } from 'platework/src/components/StatStrip';
 import { TextButton } from 'platework/src/components/TextButton';
 import { SkinBox, useSkinInk } from 'platework/src/skin/SkinBox';
 import { type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { StatStrip } from '@/components/StatStrip';
 import { nutritionTargetMode } from '@/database/services/NutritionTargetService';
 import {
   MIN_WEEKLY_FOOD_DAYS,
