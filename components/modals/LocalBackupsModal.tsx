@@ -1,14 +1,14 @@
 import MaterialIcons from '@react-native-vector-icons/material-icons/static';
 import { format } from 'date-fns';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { MenuButton } from 'platework/src/components/MenuButton';
+import { SkeletonLoader } from 'platework/src/components/SkeletonLoader';
 import { type ComponentType, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, View } from 'react-native';
 
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
-import { GenericCard } from '@/components/cards/GenericCard';
 import { LoadableContent } from '@/components/LoadableContent';
-import { MenuButton } from '@/components/theme/MenuButton';
-import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { restoreDatabase } from '@/database/importDb';

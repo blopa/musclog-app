@@ -1,6 +1,7 @@
 import { Q } from '@nozbe/watermelondb';
 import type { Locale } from 'date-fns';
 import type { TFunction } from 'i18next';
+import { formatAppInteger } from 'platework/src/utils/formatAppNumber';
 import { useCallback, useEffect, useEffectEvent, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -12,7 +13,6 @@ import { WorkoutService } from '@/database/services/WorkoutService';
 import { isStaleRequest, useRequestSequence } from '@/hooks/useRequestSequence';
 import i18n from '@/lang/lang';
 import { type Theme } from '@/theme';
-import { formatAppInteger } from '@/utils/formatAppNumber';
 import { formatRelativeDay } from '@/utils/formatDateLabels';
 import { handleError } from '@/utils/handleError';
 import { DEFAULT_HISTORY_PERIOD } from '@/utils/historyPeriod';

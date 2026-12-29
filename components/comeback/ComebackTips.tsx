@@ -1,12 +1,12 @@
 import { randomUUID } from 'expo-crypto';
 import { useRouter } from 'expo-router';
+import { ListRow } from 'platework/src/components/ListRow';
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { useHasCamera } from '@/components/CameraView';
 import { useCoach } from '@/components/CoachContext';
-import { SkinBox } from '@/components/skin/SkinBox';
-import { ListRow } from '@/components/theme/ListRow';
 import { TRACK_MEAL } from '@/constants/chat';
 import { useSmartCamera } from '@/context/SmartCameraContext';
 import { useSettings } from '@/hooks/useSettings';

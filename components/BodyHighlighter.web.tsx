@@ -1,8 +1,8 @@
 import Body from '@mjcdev/react-body-highlighter';
+import { useMeasuredWidth } from 'platework/src/hooks/useMeasuredWidth';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { useTheme } from '@/hooks/useTheme';
 import { bodyFigureScale } from '@/utils/bodyFigureScale';
 import { buildSlugIntensityMap, type MuscleSlug } from '@/utils/muscleGroupMapping';

@@ -1,3 +1,5 @@
+import { formatAppInteger } from 'platework/src/utils/formatAppNumber';
+
 import { SETTINGS } from '@/constants/settingDefinitions';
 import type { MealType } from '@/database/models/NutritionLog';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
@@ -14,7 +16,6 @@ import {
 import { getNutritionPeriodData, getWorkoutsPeriodJson } from '@/services/periodPromptData';
 import { formatLocalCalendarDayIso, parseLocalCalendarDate } from '@/utils/calendarDate';
 import type { CoachContextSource } from '@/utils/coachContext/contextSources';
-import { formatAppInteger } from '@/utils/formatAppNumber';
 import { MEAL_TYPE_ORDER } from '@/utils/mealTypes';
 import {
   type PeriodReviewAreas,

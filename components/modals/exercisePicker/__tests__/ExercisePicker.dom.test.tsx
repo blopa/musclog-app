@@ -58,7 +58,7 @@ jest.mock('platework/src/components/TextInput', () => ({
 jest.mock('react-native-keyboard-controller', () => ({
   KeyboardAwareScrollView: require('react-native').ScrollView,
 }));
-jest.mock('@/components/OptionsSelector', () => ({
+jest.mock('platework/src/components/OptionsSelector', () => ({
   OptionsSelectorItem: ({
     option,
     onSelect,
@@ -71,7 +71,7 @@ jest.mock('@/components/OptionsSelector', () => ({
     </button>
   ),
 }));
-jest.mock('@/components/ScrollableChipRow', () => ({
+jest.mock('platework/src/components/ScrollableChipRow', () => ({
   ScrollableChipRow: ({
     tabs,
     onTabChange,

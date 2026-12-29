@@ -1,9 +1,9 @@
 import { BluetoothOff, Lock } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { SkinBox, useSkinInk } from 'platework/src/skin/SkinBox';
 import { useTranslation } from 'react-i18next';
 import { Linking, Text, View } from 'react-native';
 
-import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
-import { Button } from '@/components/theme/Button';
 import { useStatusAnnouncement } from '@/hooks/useStatusAnnouncement';
 import { useTheme } from '@/hooks/useTheme';
 import { canTurnOnBluetooth, turnOnBluetooth } from '@/services/devices/sensorActions';

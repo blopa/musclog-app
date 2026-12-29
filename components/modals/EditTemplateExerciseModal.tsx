@@ -1,17 +1,21 @@
-import { Dumbbell, Flame, Repeat, Repeat2, Trash2 } from 'lucide-react-native';
+import { Repeat, Trash2 } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { FormFooter } from 'platework/src/components/FormFooter';
+import { ListAddButton } from 'platework/src/components/ListAddButton';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
-import { Button } from '@/components/theme/Button';
-import { FormFooter } from '@/components/theme/FormFooter';
-import { ListAddButton } from '@/components/theme/ListAddButton';
 import {
   ProgressionRuleRow,
   ProgressionRuleSheet,
 } from '@/components/workout/ProgressionRuleEditor';
-import { SET_TYPE_KEYS, TemplateSetCard } from '@/components/workout/template/TemplateSetCard';
+import {
+  SET_TYPE_ICONS,
+  SET_TYPE_KEYS,
+  TemplateSetCard,
+} from '@/components/workout/template/TemplateSetCard';
 import type { Units } from '@/constants/settings';
 import type { ProgressionRule } from '@/utils/progressionRuleSchema';
 import { trainingRules } from '@/utils/rules/training';
@@ -19,8 +23,6 @@ import type { ExerciseMetadata, TemplateSetDetail } from '@/utils/workout';
 
 import { FullScreenModal } from './FullScreenModal';
 import { SwapTemplateExerciseModal } from './SwapTemplateExerciseModal';
-
-const SET_TYPE_ICONS = { normal: Dumbbell, warmup: Flame, drop_set: Repeat2 } as const;
 
 type Props = {
   visible: boolean;

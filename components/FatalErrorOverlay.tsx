@@ -1,9 +1,9 @@
 import { TriangleAlert } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
 import { useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { Button } from '@/components/theme/Button';
 import { useTheme } from '@/hooks/useTheme';
 import { clearFatalError, getFatalError, subscribeFatalError } from '@/utils/fatalErrorStore';
 

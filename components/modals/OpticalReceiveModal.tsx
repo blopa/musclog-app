@@ -1,3 +1,8 @@
+import { Button } from 'platework/src/components/Button';
+import { ProgressBar } from 'platework/src/components/ProgressBar';
+import { ProgressIndicator } from 'platework/src/components/ProgressIndicator';
+import { SecretInput } from 'platework/src/components/SecretInput';
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -8,12 +13,7 @@ import { OpticalCameraHintCard } from '@/components/optical/OpticalCameraHintCar
 import { OpticalScannerCamera } from '@/components/optical/OpticalScannerCamera';
 import { ShareImportPanel } from '@/components/optical/ShareImportPanel';
 import { ShareOutcomeView } from '@/components/optical/ShareOutcomeView';
-import { SkinBox } from '@/components/skin/SkinBox';
 import { SmartCameraTopActions } from '@/components/SmartCameraActions';
-import { Button } from '@/components/theme/Button';
-import { ProgressBar } from '@/components/theme/ProgressBar';
-import { ProgressIndicator } from '@/components/theme/ProgressIndicator';
-import { SecretInput } from '@/components/theme/SecretInput';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { localizeFoundationFood } from '@/data/foundationFoodCatalogue';
 import { restoreDatabase } from '@/database/importDb';

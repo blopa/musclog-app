@@ -43,11 +43,20 @@ async function addMuscle(name: string, deleted = false): Promise<string> {
   return id;
 }
 
-async function addExercise(name: string, mechanicType = 'compound'): Promise<string> {
+async function addExercise(
+  name: string,
+  mechanicType = 'compound',
+  extra: { muscleGroup?: string; equipment?: string } = {}
+): Promise<string> {
   let id = '';
   await database.write(async () => {
     const exercise = await database.get<Exercise>('exercises').create((record) => {
-      Object.assign(record._raw, { name, mechanic_type: mechanicType, muscle_group: 'chest' });
+      Object.assign(record._raw, {
+        name,
+        mechanic_type: mechanicType,
+        muscle_group: extra.muscleGroup ?? 'chest',
+        equipment_type: extra.equipment ?? 'barbell',
+      });
     });
     id = exercise.id;
   });
@@ -112,6 +121,8 @@ async function addSet(
     reps?: number;
     weight?: number;
     deleted?: boolean;
+    rirRecorded?: boolean;
+    repsInReserve?: number;
   } = {}
 ) {
   await database.write(async () => {
@@ -123,6 +134,8 @@ async function addSet(
         completion_status: values.status ?? 'performed',
         set_type: values.setType ?? 'working',
         deleted_at: values.deleted ? NOW : null,
+        reps_in_reserve: values.repsInReserve ?? 0,
+        rir_recorded: values.rirRecorded ?? false,
       });
     });
   });
@@ -235,5 +248,49 @@ describe('MuscleLoadRepository.fetchRecentSets', () => {
 
   it('returns nothing when there are no sessions', async () => {
     expect(await MuscleLoadRepository.fetchRecentSets(NOW)).toEqual([]);
+  });
+});
+
+describe('MuscleLoadRepository.fetchSetsSince', () => {
+  it('returns sessions older than the seven-day window, with the fields the balance reads', async () => {
+    const chest = await addMuscle('pectoralis_major');
+    const bench = await addExercise('Bench Press', 'compound', {
+      muscleGroup: 'chest',
+      equipment: 'barbell',
+    });
+    await link(bench, chest, 'primary');
+    const started = NOW - 10 * DAY;
+    const block = await addBlock(await addSession(started, { name: 'Old push' }), bench);
+    await addSet(block, { reps: 5, weight: 100, rirRecorded: true, repsInReserve: 2 });
+    await addSet(block, { reps: 8, weight: 80, rirRecorded: false, repsInReserve: 3 });
+
+    const sets = await MuscleLoadRepository.fetchSetsSince(NOW - 14 * DAY);
+
+    expect(sets).toHaveLength(2);
+    const byReps = new Map(sets.map((set) => [set.reps, set]));
+    expect(byReps.get(5)).toMatchObject({
+      performedAt: started + 3_600_000,
+      startedAt: started,
+      reps: 5,
+      weightKg: 100,
+      repsInReserve: 2,
+      rirRecorded: true,
+      equipmentType: 'barbell',
+      muscleGroup: 'chest',
+      workoutName: 'Old push',
+      isWorkingSet: true,
+    });
+    expect(byReps.get(8)).toMatchObject({ rirRecorded: false, repsInReserve: 3 });
+    expect(byReps.get(5)?.muscles).toEqual([{ name: 'pectoralis_major', role: 'primary' }]);
+  });
+
+  it('does not return that same session through the seven-day read', async () => {
+    const chest = await addMuscle('pectoralis_major');
+    const bench = await addExercise('Bench Press');
+    await link(bench, chest, 'primary');
+    await addSet(await addBlock(await addSession(NOW - 10 * DAY), bench));
+
+    expect(await MuscleLoadRepository.fetchRecentSets(NOW)).toEqual([]);
+    expect(await MuscleLoadRepository.fetchSetsSince(NOW - 14 * DAY)).toHaveLength(1);
   });
 });

@@ -1,8 +1,8 @@
+import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { useEffect, useState } from 'react';
 
 import type { WorkoutPlanCycleType } from '@/constants/workoutPlans';
 import { WorkoutPlanService } from '@/database/services/WorkoutPlanService';
-import { useKeyedState } from '@/hooks/useKeyedState';
 
 export interface PlanMemberDraft {
   templateId: string;

@@ -1,9 +1,9 @@
 import { SlidersHorizontal, X } from 'lucide-react-native';
+import { Chip } from 'platework/src/components/Chip';
+import { SkinPressable } from 'platework/src/skin/SkinBox';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { SkinPressable } from '@/components/skin/SkinBox';
-import { Chip } from '@/components/theme/Chip';
 import { useTheme } from '@/hooks/useTheme';
 import {
   countActiveFilters,

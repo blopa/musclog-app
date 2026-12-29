@@ -1,9 +1,9 @@
 import { render } from '@testing-library/react';
+import { ListRow } from 'platework/src/components/ListRow';
+import { useIsCramped } from 'platework/src/hooks/useIsCramped';
 import { createElement } from 'react';
 import { Platform } from 'react-native';
 
-import { ListRow } from '@/components/theme/ListRow';
-import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 
@@ -32,7 +32,6 @@ jest.mock('platework/src/hooks/useIsCramped', () => ({ useIsCramped: jest.fn() }
 const mockedTheme = jest.mocked(useTheme);
 const mockedCramped = jest.mocked(useIsCramped);
 const flat = THEMES['kinetic-depth'];
-const plated = THEMES['kinetic-retro'];
 
 function setPlatform(os: string) {
   Object.defineProperty(Platform, 'OS', { configurable: true, value: os });
@@ -88,14 +87,6 @@ describe('ListRow press ripple', () => {
     setPlatform('ios');
     mockedTheme.mockReturnValue(flat);
     render(<ListRow title="Units" variant="card" onPress={jest.fn()} />);
-
-    expect(mockPressableProps[0].android_ripple).toBeUndefined();
-  });
-
-  it('strips the ripple from a plated non-grouped row', () => {
-    setPlatform('android');
-    mockedTheme.mockReturnValue(plated);
-    render(<ListRow title="Units" variant="filled" onPress={jest.fn()} />);
 
     expect(mockPressableProps[0].android_ripple).toBeUndefined();
   });

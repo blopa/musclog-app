@@ -1,7 +1,7 @@
+import { DECORATIVE_SVG_PROPS } from 'platework/src/utils/decorativeSvgProps';
 import { memo } from 'react';
 import { useReducedMotion } from 'react-native-reanimated';
 
-import { DECORATIVE_SVG_PROPS } from '@/components/decorativeSvgProps';
 import { LOGGY_POSES } from '@/components/loggy/animated/loggyPoses';
 import type { LoggyClock } from '@/components/loggy/LoggyLayer';
 import { useLoggyClock } from '@/components/loggy/useLoggyClock';

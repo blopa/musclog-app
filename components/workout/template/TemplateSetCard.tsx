@@ -1,16 +1,23 @@
-import { Trash2 } from 'lucide-react-native';
+import { Dumbbell, Flame, Repeat2, Trash2 } from 'lucide-react-native';
+import { Chip } from 'platework/src/components/Chip';
+import { IconButton } from 'platework/src/components/IconButton';
+import { NumericTextField } from 'platework/src/components/NumericTextField';
+import { useIsCramped } from 'platework/src/hooks/useIsCramped';
+import { PlatedBandCard } from 'platework/src/skin/PlatedBandCard';
+import { SkinBox } from 'platework/src/skin/SkinBox';
+import { Sticker } from 'platework/src/skin/Sticker';
+import { isPlated, listCardTones, tiltFor } from 'platework/src/theme/skin';
+import {
+  getDecimalSeparator,
+  parseStrictLocalizedNumber,
+} from 'platework/src/utils/localizedDecimalInput';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { SkinBox } from '@/components/skin/SkinBox';
-import { Chip } from '@/components/theme/Chip';
-import { IconButton } from '@/components/theme/IconButton';
-import { NumericTextField } from '@/components/theme/NumericTextField';
 import type { Units } from '@/constants/settings';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
-import { getDecimalSeparator, parseStrictLocalizedNumber } from '@/utils/localizedDecimalInput';
 import { trainingRules } from '@/utils/rules/training';
 import { displayToKg, kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnit } from '@/utils/units';
@@ -22,9 +29,7 @@ export const SET_TYPE_KEYS = {
   drop_set: 'workouts.addExercise.setType.drop_set',
 } as const;
 
-export function setTypeKey(setType: string | undefined) {
-  return SET_TYPE_KEYS[setType === 'warmup' || setType === 'drop_set' ? setType : 'normal'];
-}
+export const SET_TYPE_ICONS = { normal: Dumbbell, warmup: Flame, drop_set: Repeat2 } as const;
 
 function SetNumberField({
   label,
@@ -103,6 +108,8 @@ export function TemplateSetCard({
   const theme = useTheme();
   const { t } = useTranslation();
   const { formatInteger } = useFormatAppNumber();
+  const cramped = useIsCramped();
+  const setType = set.setType === 'warmup' || set.setType === 'drop_set' ? set.setType : 'normal';
   const name = t('createWorkout.editExercise.setNumber', { number: formatInteger(number) });
   const fieldLabel = (caption: string) => t('common.joinDot', { first: name, second: caption });
   const reps = t('workouts.addExercise.reps');
@@ -114,6 +121,79 @@ export function TemplateSetCard({
     first: t('workouts.addExercise.restTime'),
     second: t('workouts.addExercise.seconds'),
   });
+
+  const removeLabel = fieldLabel(t('createWorkout.editExercise.removeSet'));
+
+  const fields = (
+    <View className="flex-row items-end gap-2">
+      <SetNumberField
+        caption={reps}
+        integer
+        label={fieldLabel(reps)}
+        min={1}
+        onChange={(value) => onChange({ reps: value })}
+        value={set.reps}
+      />
+      {showLoad ? (
+        <SetNumberField
+          caption={weight}
+          integer={false}
+          label={fieldLabel(weight)}
+          min={0}
+          onChange={(value) => onChange({ weight: displayToKg(value, units) })}
+          value={kgToDisplay(set.weight, units)}
+        />
+      ) : null}
+      <SetNumberField
+        caption={rest}
+        integer
+        label={fieldLabel(rest)}
+        min={0}
+        onChange={(value) => onChange({ restTimeAfter: value })}
+        value={set.restTimeAfter ?? trainingRules.templateSetDefaults.restSeconds}
+      />
+    </View>
+  );
+
+  if (isPlated(theme.skin)) {
+    const index = number - 1;
+    const TypeIcon = SET_TYPE_ICONS[setType];
+
+    return (
+      <PlatedBandCard
+        {...listCardTones(index)}
+        leading={
+          cramped ? null : (
+            <Sticker size={36} tilt={tiltFor(index)} tone="paper">
+              {(ink) => <TypeIcon color={ink} size={theme.iconSize.md} />}
+            </Sticker>
+          )
+        }
+        title={name}
+        trailing={
+          <View className="flex-row items-center gap-2">
+            <Chip
+              label={t(SET_TYPE_KEYS[setType])}
+              onPress={onPressType}
+              platedTone="paper"
+              role="button"
+            />
+            <IconButton
+              accessibilityLabel={removeLabel}
+              disabled={!canRemove}
+              icon={Trash2}
+              onPress={onRemove}
+              size="lg"
+              variant="media"
+            />
+          </View>
+        }
+        trailingWraps="whenNeeded"
+      >
+        <View className="p-3">{fields}</View>
+      </PlatedBandCard>
+    );
+  }
 
   return (
     <SkinBox
@@ -127,43 +207,16 @@ export function TemplateSetCard({
         >
           {name}
         </Text>
-        <Chip label={t(setTypeKey(set.setType))} onPress={onPressType} role="button" />
+        <Chip label={t(SET_TYPE_KEYS[setType])} onPress={onPressType} role="button" />
         <IconButton
-          accessibilityLabel={fieldLabel(t('createWorkout.editExercise.removeSet'))}
+          accessibilityLabel={removeLabel}
           disabled={!canRemove}
           icon={Trash2}
           onPress={onRemove}
           size="sm"
         />
       </View>
-      <View className="flex-row items-end gap-2">
-        <SetNumberField
-          caption={reps}
-          integer
-          label={fieldLabel(reps)}
-          min={1}
-          onChange={(value) => onChange({ reps: value })}
-          value={set.reps}
-        />
-        {showLoad ? (
-          <SetNumberField
-            caption={weight}
-            integer={false}
-            label={fieldLabel(weight)}
-            min={0}
-            onChange={(value) => onChange({ weight: displayToKg(value, units) })}
-            value={kgToDisplay(set.weight, units)}
-          />
-        ) : null}
-        <SetNumberField
-          caption={rest}
-          integer
-          label={fieldLabel(rest)}
-          min={0}
-          onChange={(value) => onChange({ restTimeAfter: value })}
-          value={set.restTimeAfter ?? trainingRules.templateSetDefaults.restSeconds}
-        />
-      </View>
+      {fields}
     </SkinBox>
   );
 }

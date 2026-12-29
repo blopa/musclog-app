@@ -5,6 +5,10 @@
       "initialLayout": "widgets/NutritionWidget.android.tsx"
     },
     {
+      "name": "NutritionCompact",
+      "initialLayout": "widgets/NutritionCompactWidget.android.tsx"
+    },
+    {
       "name": "SmartCamera",
       "initialLayout": "widgets/SmartCameraWidget.android.tsx"
     },
@@ -19,6 +23,10 @@
     {
       "name": "Cycle",
       "initialLayout": "widgets/CycleWidget.android.tsx"
+    },
+    {
+      "name": "BalanceScores",
+      "initialLayout": "widgets/BalanceScoresWidget.android.tsx"
     }
   ]
 }

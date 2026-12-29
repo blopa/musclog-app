@@ -608,6 +608,34 @@
           }
         }
       },
+      "v2_24_2": {
+        "trainingBalance": {
+          "title": "Antrenman dengesini tanı",
+          "description": "Son antrenmanlarının ne kadar dengeli dağıldığına dair 100 üzerinden bir puan. Puanı İlerleme ekranında bulursun.",
+          "items": {
+            "score": {
+              "label": "Üç etken, tek bir puan",
+              "description": "Setlerinin nasıl dağıldığı, her kas grubunun yeterince çalışıp çalışmadığı ve kaldırışlarının ne kadar dayanıklı olduğu."
+            },
+            "walks": {
+              "label": "Koşu ve yürüyüş de sayılır",
+              "description": "Puanını artırabilir, hiçbir zaman düşürmez."
+            },
+            "breaks": {
+              "label": "Ara vermek sorun değil",
+              "description": "Son 4 antrenmanlı haftana bakar, bu yüzden bir hafta ara vermek aleyhine sayılmaz."
+            },
+            "private": {
+              "label": "Telefonunda hesaplanır",
+              "description": "Yapay zekâ kullanılmaz. Kartı Ayarlar'da, Takip tercihleri altında gizleyebilirsin."
+            }
+          },
+          "action": {
+            "label": "Antrenman dengemi gör",
+            "description": "Puan için iki hafta içinde birkaç ağırlık antrenmanı gerekir."
+          }
+        }
+      },
       "v2_22_18": {
         "allInOneCamera": {
           "title": "Hepsine hükmedecek tek kamera",

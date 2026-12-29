@@ -2,6 +2,7 @@ import type { MicrosData } from '@/database/models/Food';
 import { plausibleMicrosPer100g } from '@/utils/aiMicros';
 import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
 import { CORE_MICRO_KEYS } from '@/utils/dietQuality/targets';
+import { amountPer100g } from '@/utils/nutrientUnits';
 
 import type { FoodLogFood } from './contract';
 
@@ -31,7 +32,7 @@ function microsPer100g({
     return undefined;
   }
 
-  const per100g = (amount: number) => (amount / grams) * 100;
+  const per100g = (amount: number) => amountPer100g(amount, grams);
   const hasVitaminsOrMinerals = CORE_MICRO_KEYS.some((key) => nutrients[key]);
   const stated = Object.entries(nutrients).flatMap(([key, amount]) =>
     amount === undefined || (CORE_KEYS.has(key) && !hasVitaminsOrMinerals)

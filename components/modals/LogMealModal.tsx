@@ -1,8 +1,8 @@
 import { Check } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@/components/theme/Button';
 import { useMealReview } from '@/hooks/useMealReview';
 import type { MealReviewEditState } from '@/hooks/useMealReviewFoods';
 import type { TrackedMeal } from '@/services/trackedMealLogging';

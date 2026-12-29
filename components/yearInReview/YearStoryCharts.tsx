@@ -1,7 +1,7 @@
+import { MAX_CHROME_FONT_SCALE } from 'platework/src/theme/fontScale';
 import { Text, View } from 'react-native';
 
 import { usePoster } from '@/components/yearInReview/posterKit';
-import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
 import type {
   YearCalendarDay,
   YearCalendarMonth,

@@ -11,7 +11,6 @@ sources:
   - components/modals/AddUserMetricEntryModal.tsx
   - components/modals/BodyMetricsHistoryModal.tsx
   - components/modals/BodyMetricsHistoryFilterMenu.tsx
-  - components/theme/SegmentedControl.tsx
   - utils/historyPeriod.ts
   - utils/calendarDate.ts
   - components/modals/DataLogModal.tsx

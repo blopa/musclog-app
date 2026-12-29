@@ -1,13 +1,13 @@
 import { Footprints, Zap } from 'lucide-react-native';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { SkinBox } from 'platework/src/skin/SkinBox';
+import { Sticker } from 'platework/src/skin/Sticker';
+import { tiltFor } from 'platework/src/theme/skin';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { SkinBox } from '@/components/skin/SkinBox';
-import { Sticker } from '@/components/skin/Sticker';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
 import type { CardioActivity } from '@/utils/cardioEnergy';
-import { tiltFor } from '@/utils/skin';
 
 type CardioSummaryCardProps = {
   activity: CardioActivity;

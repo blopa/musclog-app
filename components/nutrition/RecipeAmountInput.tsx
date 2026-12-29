@@ -1,6 +1,6 @@
+import { StepperInput } from 'platework/src/components/StepperInput';
 import { useTranslation } from 'react-i18next';
 
-import { StepperInput } from '@/components/theme/StepperInput';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import {
   subrecipeAmountGrams,

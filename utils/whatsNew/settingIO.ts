@@ -1,3 +1,4 @@
+import { changeThemeAnimated } from 'platework/src/transition/themeTransition';
 import { Appearance } from 'react-native';
 
 import { SETTINGS } from '@/constants/settingDefinitions';
@@ -6,7 +7,6 @@ import { NutritionNotificationService } from '@/services/NutritionNotificationSe
 import { setTrackingFocus } from '@/services/trackingFocus';
 import { defaultBackgroundFor, defaultPlatedFor } from '@/theme.registry';
 import { resolveThemeId } from '@/utils/themeSelection';
-import { changeThemeAnimated } from '@/utils/themeTransition';
 
 import {
   isWhatsNewSettingValue,

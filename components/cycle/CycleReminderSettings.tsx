@@ -1,20 +1,21 @@
 import { BellOff, BellRing } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { Chip } from 'platework/src/components/Chip';
+import { ChipScroller } from 'platework/src/components/ChipScroller';
+import { StepperInput } from 'platework/src/components/StepperInput';
+import { Switch } from 'platework/src/components/Switch';
+import { TextButton } from 'platework/src/components/TextButton';
+import { PlatedList } from 'platework/src/skin/PlatedList';
+import { SkinBox, useSkinInk } from 'platework/src/skin/SkinBox';
+import { isPlated } from 'platework/src/theme/skin';
 import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Text, View } from 'react-native';
 
-import { ChipScroller } from '@/components/ChipScroller';
 import { DatePickerInput } from '@/components/modals/DatePickerInput';
 import { DatePickerModal } from '@/components/modals/DatePickerModal';
 import { TimePickerInput } from '@/components/modals/TimePickerInput';
 import { TimePickerModal } from '@/components/modals/TimePickerModal';
-import { PlatedList } from '@/components/skin/PlatedList';
-import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
-import { Button } from '@/components/theme/Button';
-import { Chip } from '@/components/theme/Chip';
-import { StepperInput } from '@/components/theme/StepperInput';
-import { Switch } from '@/components/theme/Switch';
-import { TextButton } from '@/components/theme/TextButton';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { CYCLE_NOTIFICATION_STYLES, type CycleNotificationStyle } from '@/constants/settings';
 import { useSnackbar } from '@/context/SnackbarContext';
@@ -49,7 +50,6 @@ import {
 import { addCalendarDays } from '@/utils/cycle/dates';
 import type { CycleReminderPreferences, PillSchedule } from '@/utils/cycle/types';
 import { handleError } from '@/utils/handleError';
-import { isPlated } from '@/utils/skin';
 
 const STYLE_LABEL_KEYS: Record<CycleNotificationStyle, string> = {
   discreet: 'cycle.reminders.style.private',

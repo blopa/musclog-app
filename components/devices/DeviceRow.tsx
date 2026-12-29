@@ -1,9 +1,9 @@
+import { ListRow } from 'platework/src/components/ListRow';
 import { useTranslation } from 'react-i18next';
 
 import { DEVICE_STATUS_KEYS, sensorTitle } from '@/components/devices/deviceCopy';
 import { DeviceStatusIcon } from '@/components/devices/DeviceStatusLabel';
 import { useLastUsedLabel } from '@/components/devices/useLastUsedLabel';
-import { ListRow } from '@/components/theme/ListRow';
 import type BleDevice from '@/database/models/BleDevice';
 import { useTheme } from '@/hooks/useTheme';
 import type { DeviceStatus } from '@/utils/devices/linkMachine';

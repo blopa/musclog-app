@@ -1,5 +1,5 @@
 import { SETTINGS } from '@/constants/settingDefinitions';
-import { tracksNutrition } from '@/constants/trackingFocus';
+import { tracksNutrition, tracksWorkouts } from '@/constants/trackingFocus';
 import { CycleRepository } from '@/database/repositories/CycleRepository';
 import { SettingsService } from '@/database/services/SettingsService';
 import { refreshOnDeviceStatus } from '@/services/localModels/onDeviceStatusStore';
@@ -9,34 +9,38 @@ import { isSupporterSellingEnabled } from '@/utils/supporter/supporterAvailabili
 
 import type { WhatsNewContext } from './catalog';
 
-export async function loadWhatsNewContext(): Promise<WhatsNewContext> {
-  const onDeviceAiPossible = await refreshOnDeviceStatus().then(
-    (status) => hasLocalAiOption(status),
-    () => false
-  );
-  const dietBalance = await Promise.all([
-    SettingsService.get(SETTINGS.trackingFocus),
-    SettingsService.get(SETTINGS.intuitiveEatingMode),
-  ]).then(
-    ([focus, intuitive]) => tracksNutrition(focus) && !intuitive,
-    () => false
-  );
+async function falseOnFailure(check: () => Promise<boolean>): Promise<boolean> {
   try {
-    const cycles = await CycleRepository.cycles().fetch();
-    return {
-      cycleTracking: cycles.some((cycle) => cycle.isActive),
-      premium: isPremiumUiEnabled(),
-      onDeviceAiPossible,
-      supporter: isSupporterSellingEnabled(),
-      dietBalance,
-    };
+    return await check();
   } catch {
-    return {
-      cycleTracking: false,
-      premium: isPremiumUiEnabled(),
-      onDeviceAiPossible,
-      supporter: isSupporterSellingEnabled(),
-      dietBalance,
-    };
+    return false;
   }
+}
+
+export async function loadWhatsNewContext(): Promise<WhatsNewContext> {
+  const trackingFocus = SettingsService.get(SETTINGS.trackingFocus);
+  const [cycleTracking, onDeviceAiPossible, dietBalance, trainingBalance] = await Promise.all([
+    falseOnFailure(async () =>
+      (await CycleRepository.cycles().fetch()).some((cycle) => cycle.isActive)
+    ),
+    falseOnFailure(async () => hasLocalAiOption(await refreshOnDeviceStatus())),
+    falseOnFailure(async () => {
+      const [focus, intuitive] = await Promise.all([
+        trackingFocus,
+        SettingsService.get(SETTINGS.intuitiveEatingMode),
+      ]);
+
+      return tracksNutrition(focus) && !intuitive;
+    }),
+    falseOnFailure(async () => tracksWorkouts(await trackingFocus)),
+  ]);
+
+  return {
+    cycleTracking,
+    premium: isPremiumUiEnabled(),
+    onDeviceAiPossible,
+    supporter: isSupporterSellingEnabled(),
+    dietBalance,
+    trainingBalance,
+  };
 }

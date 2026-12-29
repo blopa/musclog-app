@@ -1,9 +1,9 @@
 import { CheckCircle2, Circle } from 'lucide-react-native';
+import { SectionLabel } from 'platework/src/components/SectionLabel';
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { SkinBox } from '@/components/skin/SkinBox';
-import { SectionLabel } from '@/components/theme/SectionLabel';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import type { ComebackState } from '@/utils/comeback/comebackState';

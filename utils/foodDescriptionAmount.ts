@@ -1,6 +1,7 @@
+import { formatAppRoundedDecimal } from 'platework/src/utils/formatAppNumber';
+
 import type { Units } from '@/constants/settings';
 import i18n from '@/lang/lang';
-import { formatAppRoundedDecimal } from '@/utils/formatAppNumber';
 import { gramsToDisplay } from '@/utils/unitConversion';
 
 export function per100gDisplayAmount(

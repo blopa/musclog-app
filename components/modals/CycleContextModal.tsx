@@ -1,10 +1,10 @@
+import { Button } from 'platework/src/components/Button';
+import { TextButton } from 'platework/src/components/TextButton';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { ContextFields } from '@/components/cycle/ContextFields';
-import { Button } from '@/components/theme/Button';
-import { TextButton } from '@/components/theme/TextButton';
 import { useMenstrualCycle } from '@/hooks/useMenstrualCycle';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';

@@ -1,3 +1,5 @@
+import { SegmentedControl } from 'platework/src/components/SegmentedControl';
+import { TextInput } from 'platework/src/components/TextInput';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -8,8 +10,6 @@ import {
   type LabelEnergyControl,
   labelEnergyText,
 } from '@/components/camera/LabelEnergyUnitButton';
-import { SegmentedControl } from '@/components/theme/SegmentedControl';
-import { TextInput } from '@/components/theme/TextInput';
 import type { LabelEnergyUnitChoice } from '@/constants/settings';
 
 import { AiContextSheet } from './AiContextSheet';

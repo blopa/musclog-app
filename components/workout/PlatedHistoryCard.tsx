@@ -1,16 +1,16 @@
 import { Trophy } from 'lucide-react-native';
+import { CardStatRow } from 'platework/src/components/CardStatRow';
+import { SkeletonLoader } from 'platework/src/components/SkeletonLoader';
+import { useIsCramped } from 'platework/src/hooks/useIsCramped';
+import { PlatedBandCard } from 'platework/src/skin/PlatedBandCard';
+import { PlatedChip } from 'platework/src/skin/PlatedChip';
+import { Sticker } from 'platework/src/skin/Sticker';
+import { listCardTones, tiltFor } from 'platework/src/theme/skin';
 import { createElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { CardStatRow } from '@/components/cards/CardStatRow';
-import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
-import { PlatedChip } from '@/components/skin/PlatedChip';
-import { Sticker } from '@/components/skin/Sticker';
-import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
-import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
-import { listCardTones, tiltFor } from '@/utils/skin';
 import type { WorkoutHistoryItem } from '@/utils/workoutHistory';
 
 const STICKER_SIZE = 36;

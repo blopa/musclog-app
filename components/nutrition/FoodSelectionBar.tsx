@@ -1,9 +1,9 @@
 import { X } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { IconButton } from 'platework/src/components/IconButton';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { Button } from '@/components/theme/Button';
-import { IconButton } from '@/components/theme/IconButton';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useIntakeMask } from '@/hooks/useIntakeMask';
 

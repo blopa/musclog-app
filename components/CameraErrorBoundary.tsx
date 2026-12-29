@@ -1,9 +1,9 @@
 import { CameraOff } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
 import { Component, Fragment, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { Button } from '@/components/theme/Button';
 import { useTheme } from '@/hooks/useTheme';
 import { isCameraRefusedByDevice } from '@/utils/cameraAvailability';
 import { handleError } from '@/utils/handleError';

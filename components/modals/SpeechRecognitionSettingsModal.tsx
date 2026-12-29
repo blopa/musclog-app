@@ -1,11 +1,11 @@
+import { Button } from 'platework/src/components/Button';
+import { SegmentedControl } from 'platework/src/components/SegmentedControl';
 import { useTranslation } from 'react-i18next';
 import { Platform, Text, View } from 'react-native';
 
 import { LocalModelCard } from '@/components/localModels/LocalModelCard';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
 import { SPEECH_UNAVAILABLE_KEYS } from '@/components/speech/SpeechSetupDialog';
-import { Button } from '@/components/theme/Button';
-import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import {
   SPEECH_ENGINE_CHOICES,

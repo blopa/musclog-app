@@ -1,11 +1,11 @@
 import { CheckCircle, Sparkles } from 'lucide-react-native';
+import { usePressRipple } from 'platework/src/hooks/usePressRipple';
+import { SkinPressable, useSkinInk } from 'platework/src/skin/SkinBox';
 import { type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
-import { SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
-import { usePressRipple } from '@/hooks/usePressRipple';
 import { useTheme } from '@/hooks/useTheme';
 
 type AiContextSheetProps = {

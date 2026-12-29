@@ -1,27 +1,26 @@
 import MaterialIcons from '@react-native-vector-icons/material-icons/static';
 import { useRouter } from 'expo-router';
 import { Flame, Info } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { useSkeletonMask } from 'platework/src/components/SkeletonLoader';
+import { SkinTag } from 'platework/src/components/SkinTag';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { PlatedBandCard } from 'platework/src/skin/PlatedBandCard';
+import { Sticker } from 'platework/src/skin/Sticker';
+import { isPlated } from 'platework/src/theme/skin';
 import { type ReactNode, useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { CircadianScienceModal } from '@/components/modals/CircadianScienceModal';
 import { PastTdeeWindowNote } from '@/components/nutrition/PastTdeeWindowNote';
-import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
-import { Sticker } from '@/components/skin/Sticker';
-import { Button } from '@/components/theme/Button';
-import { useSkeletonMask } from '@/components/theme/SkeletonLoader';
-import { SkinTag } from '@/components/theme/SkinTag';
 import { useCircadianBurn } from '@/hooks/useCircadianBurn';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useEmpiricalTDEE, type UseEmpiricalTDEEResult } from '@/hooks/useEmpiricalTDEE';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useNeedsSetup } from '@/hooks/useNeedsSetup';
 import { useTheme } from '@/hooks/useTheme';
 import { PROFILE_ROUTE, toHref } from '@/utils/onboardingRoutes';
-import { isPlated } from '@/utils/skin';
-
-import { GenericCard } from './GenericCard';
 
 type BurnedCardShellProps = {
   onInfo?: () => void;

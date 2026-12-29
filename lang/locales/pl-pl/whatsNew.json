@@ -608,6 +608,34 @@
           }
         }
       },
+      "v2_24_2": {
+        "trainingBalance": {
+          "title": "Poznaj Równowagę treningową",
+          "description": "Wynik w skali 100 za to, jak rozłożony jest Twój ostatni trening. Znajdziesz go na ekranie Postęp.",
+          "items": {
+            "score": {
+              "label": "Trzy składniki, jeden wynik",
+              "description": "Jak rozłożone są Twoje serie, czy każda partia mięśni dostaje wystarczająco dużo i czy ćwiczenia siłowe się utrzymują."
+            },
+            "walks": {
+              "label": "Bieganie i spacery się liczą",
+              "description": "Mogą dodać do wyniku i nigdy go nie obniżają."
+            },
+            "breaks": {
+              "label": "Przerwa to nic złego",
+              "description": "Patrzy na Twoje ostatnie 4 trenowane tygodnie, więc tydzień przerwy nie działa na Twoją niekorzyść."
+            },
+            "private": {
+              "label": "Liczone na Twoim telefonie",
+              "description": "Nie bierze w tym udziału AI. Kartę możesz ukryć w Ustawieniach, w sekcji Preferencje śledzenia."
+            }
+          },
+          "action": {
+            "label": "Zobacz moją Równowagę treningową",
+            "description": "Wynik wymaga kilku sesji siłowych w ciągu dwóch tygodni."
+          }
+        }
+      },
       "v2_22_18": {
         "allInOneCamera": {
           "title": "Jeden aparat, by wszystkimi rządzić",

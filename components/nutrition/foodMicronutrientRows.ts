@@ -19,8 +19,8 @@ import {
   Wine,
   Zap,
 } from 'lucide-react-native';
+import type { BigNumberInputVariant } from 'platework/src/components/BigNumberInput';
 
-import type { MacroInputVariant } from '@/components/MacroInput';
 import type { MicronutrientFormKey } from '@/components/MicronutrientsExpandableSection';
 import type { Theme } from '@/theme';
 import { MICRO_DISPLAY_UNIT, type MicroUnit } from '@/utils/nutrientUnits';
@@ -30,7 +30,7 @@ export type FoodMicronutrientRow = {
   label: string;
   icon: LucideIcon;
   iconColor: (theme: Theme) => string;
-  variant: MacroInputVariant;
+  variant: BigNumberInputVariant;
 };
 
 function unitLabel(t: TFunction, unit: MicroUnit): string {

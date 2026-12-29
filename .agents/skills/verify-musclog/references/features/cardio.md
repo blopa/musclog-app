@@ -29,7 +29,7 @@ tests:
 testIds: [cardio-preview, log-cardio-form]
 settings: []
 tables: [workout_logs, workout_log_exercises]
-related: [workout-session, workout-history, health-integrations, voice-commands, home]
+related: [workout-session, workout-history, health-integrations, voice-commands, home, progress-analytics]
 runtime: []
 ---
 
@@ -70,6 +70,7 @@ A walk or a run that has no sets: a distance, a duration and an end time. It is 
 6. Future end time: "That's in the future. Pick when you finished." blocks saving.
 7. Failure: "Couldn't save this. Please try again." appears and the form keeps its values.
 8. History: the logged session appears in the workouts history with its distance and pace; open it to see the cardio summary.
+9. Progress: walks and runs can add up to 10 points to the Training balance score and never lower it; a person who only logs walks and runs sees minutes, days and distance there with no score (see [progress-analytics](progress-analytics.md)).
 
 ## Programmatic interaction
 

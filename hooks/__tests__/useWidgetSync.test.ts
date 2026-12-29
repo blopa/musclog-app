@@ -1,10 +1,10 @@
 import { render, waitFor } from '@testing-library/react';
+import { isPlated } from 'platework/src/theme/skin';
 import { createElement } from 'react';
 
 import type { ThemeId } from '@/constants/settings';
 import { NutritionService } from '@/database/services/NutritionService';
 import { resolveTheme } from '@/theme';
-import { isPlated } from '@/utils/skin';
 import { widgetEvents } from '@/utils/widgetEvents';
 import { WidgetSync } from '@/widgets/WidgetSync';
 
@@ -70,6 +70,14 @@ jest.mock('@/widgets/ActivityHeatmapWidget', () => ({
     updateTimeline: (...args: unknown[]) => mockActivityTimeline(...args),
   },
 }));
+jest.mock('@/widgets/BalanceScoresWidget', () => ({
+  __esModule: true,
+  default: { updateSnapshot: jest.fn(), updateTimeline: jest.fn() },
+}));
+jest.mock('@/widgets/balanceWidgetData', () => ({
+  loadBalanceWidgetEntries: async () => [],
+  subscribeToBalanceChanges: () => jest.fn(),
+}));
 jest.mock('@/widgets/cycleWidgetData', () => ({
   loadCycleWidgetInputs: () => mockReadCycleInputs(),
   subscribeToCycleChanges: () => jest.fn(),
@@ -87,6 +95,10 @@ jest.mock('@/widgets/NutritionWidget', () => ({
     updateSnapshot: (...args: unknown[]) => mockNutritionSnapshot(...args),
     updateTimeline: (...args: unknown[]) => mockNutritionTimeline(...args),
   },
+}));
+jest.mock('@/widgets/NutritionCompactWidget', () => ({
+  __esModule: true,
+  default: { updateSnapshot: jest.fn(), updateTimeline: jest.fn() },
 }));
 jest.mock('@/widgets/SmartCameraWidget', () => ({
   __esModule: true,

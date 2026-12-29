@@ -1,3 +1,5 @@
+import { isInTimeWindow, type TimeWindow } from '@/utils/timeWindow';
+
 export const TRAINING_DECISIONS = ['progress', 'repeat', 'lighter'] as const;
 export type TrainingDecision = (typeof TRAINING_DECISIONS)[number];
 
@@ -47,7 +49,7 @@ export type TrainingDecisionSnapshot = {
   recommended: TrainingDecision;
   reasons: TrainingReason[];
   goals: GoalVerdict[];
-  window: { from: number; until: number };
+  window: TimeWindow;
 };
 
 const isFiniteNumber = (value: unknown): value is number =>
@@ -159,4 +161,4 @@ export const serializeTrainingDecisionSnapshot = (snapshot: TrainingDecisionSnap
   JSON.stringify(snapshot);
 
 export const isDecisionLive = (snapshot: TrainingDecisionSnapshot, at: number): boolean =>
-  at >= snapshot.window.from && at < snapshot.window.until;
+  isInTimeWindow(snapshot.window, at);

@@ -1,4 +1,8 @@
 import { Camera, Mic, SendHorizontal } from 'lucide-react-native';
+import {
+  centerButtonDiameter,
+  NavBarCenterButton,
+} from 'platework/src/components/NavBarCenterButton';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -12,7 +16,6 @@ import {
 
 import { VoiceTranscriptModal } from '@/components/modals/VoiceTranscriptModal';
 import { CenterHoldMenu } from '@/components/navigation/CenterHoldMenu';
-import { centerButtonDiameter, CenterNavButton } from '@/components/navigation/CenterNavButton';
 import { NavOverlayFrame } from '@/components/navigation/NavOverlayFrame';
 import { SwitchTargets } from '@/components/navigation/SwitchTargets';
 import { VoiceListeningOverlay } from '@/components/navigation/VoiceListeningOverlay';
@@ -327,7 +330,7 @@ export function CenterNavControl({
           ) : null}
         </NavOverlayFrame>
       ) : null}
-      <CenterNavButton
+      <NavBarCenterButton
         icon={icon}
         accessibilityLabel={label}
         accessibilityHint={micUnavailable ? t('speechRecognition.mic.hint') : undefined}

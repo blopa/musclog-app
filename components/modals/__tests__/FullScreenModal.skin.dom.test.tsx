@@ -23,16 +23,17 @@ jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: () => 'Back' }),
 }));
 jest.mock('platework/src/hooks/useDisplayFont', () => ({
-  useDisplayFont: () => ({ fontStyle: 'italic' }),
+  useDisplayFont: () =>
+    jest.requireMock('@/hooks/useTheme').useTheme().skin.displayFont ? { fontStyle: 'italic' } : {},
 }));
-jest.mock('@/hooks/useScrollFade', () => ({
+jest.mock('platework/src/hooks/useScrollFade', () => ({
   useScrollFade: () => ({ scrollProps: {}, FadeIndicator: null }),
 }));
 jest.mock('@/components/SwipeToReturnWrapper', () => ({
   SwipeToReturnWrapper: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));
-jest.mock('@/components/BottomButtonWrapper', () => ({
-  BottomButtonWrapper: ({ children }: { children: ReactNode }) => <>{children}</>,
+jest.mock('platework/src/components/PinnedFooter', () => ({
+  PinnedFooter: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));
 jest.mock('@/components/ConfettiOverlay', () => () => null);
 jest.mock('platework/src/skin/MemphisBackground', () => ({

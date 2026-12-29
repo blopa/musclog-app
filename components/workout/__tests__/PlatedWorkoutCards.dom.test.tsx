@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { useIsCramped } from 'platework/src/hooks/useIsCramped';
 import type { ReactNode } from 'react';
 
 import {
@@ -6,7 +7,6 @@ import {
   PlatedHistoryCardSkeleton,
 } from '@/components/workout/PlatedHistoryCard';
 import { PlatedSessionHero } from '@/components/workout/PlatedSessionHero';
-import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 import type { WorkoutHistoryItem } from '@/utils/workoutHistory';

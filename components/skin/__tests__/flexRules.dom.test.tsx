@@ -1,21 +1,21 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { Dumbbell } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { StatStrip } from 'platework/src/components/StatStrip';
+import { useSurfaceColor } from 'platework/src/context/SurfaceColorContext';
+import { PlatedOptionCard } from 'platework/src/skin/PlatedOptionRow';
+import { PlatedStatTile } from 'platework/src/skin/PlatedStatTile';
+import { SkinBox, SkinPressable } from 'platework/src/skin/SkinBox';
+import { SkinSurface } from 'platework/src/skin/SkinSurface';
+import { isPlated } from 'platework/src/theme/skin';
 import type { ReactNode } from 'react';
 import { Text } from 'react-native';
 
-import { GenericCard } from '@/components/cards/GenericCard';
 import { ActivityHeatmapStrip } from '@/components/charts/ActivityHeatmapStrip';
-import { PlatedOptionCard } from '@/components/skin/PlatedOptionRow';
-import { PlatedStatTile } from '@/components/skin/PlatedStatTile';
-import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
-import { SkinSurface } from '@/components/skin/SkinSurface';
-import { StatStrip } from '@/components/StatStrip';
-import { Button } from '@/components/theme/Button';
 import { ChartTooltipProvider } from '@/context/ChartTooltipContext';
-import { useSurfaceColor } from '@/context/SurfaceColorContext';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
-import { isPlated } from '@/utils/skin';
 
 jest.mock('@/lang/lang', () => ({
   __esModule: true,

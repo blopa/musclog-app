@@ -1,7 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 
 import CreateCustomFoodModal from '@/components/modals/CreateCustomFoodModal';
-
 import { FoodService } from '@/database/services/FoodService';
 
 jest.mock('@/hooks/useDateFnsLocale', () => ({
@@ -160,9 +159,9 @@ jest.mock('@/components/BarcodeInput', () => ({
     />
   ),
 }));
-jest.mock('@/components/ScrollableChipRow', () => ({ ScrollableChipRow: () => null }));
-jest.mock('@/components/MacroInput', () => ({
-  MacroInput: ({
+jest.mock('platework/src/components/ScrollableChipRow', () => ({ ScrollableChipRow: () => null }));
+jest.mock('platework/src/components/BigNumberInput', () => ({
+  BigNumberInput: ({
     label,
     value,
     onChange,

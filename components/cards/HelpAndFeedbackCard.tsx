@@ -1,4 +1,5 @@
 import { BookOpen, Bug, Heart, Lightbulb, Mail, MessageCircle, Star } from 'lucide-react-native';
+import { SettingsCard } from 'platework/src/components/SettingsCard';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Platform } from 'react-native';
@@ -17,8 +18,6 @@ import {
   isSupporterSellingEnabled,
   isSupporterStoreAvailable,
 } from '@/utils/supporter/supporterAvailability';
-
-import { SettingsCard } from './SettingsCard';
 
 export function HelpAndFeedbackCard() {
   const theme = useTheme();

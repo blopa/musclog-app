@@ -1,13 +1,13 @@
 import { Flag, Save, Trash2, X } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { useIsCramped } from 'platework/src/hooks/useIsCramped';
+import { SkinBox, SkinPressable } from 'platework/src/skin/SkinBox';
+import { Sticker } from 'platework/src/skin/Sticker';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, Text, View } from 'react-native';
 
-import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
-import { Sticker } from '@/components/skin/Sticker';
-import { Button } from '@/components/theme/Button';
 import { Modal } from '@/components/theme/Modal';
-import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
 import { useWebModalLayerStyle } from '@/utils/webPhoneFrame';
 

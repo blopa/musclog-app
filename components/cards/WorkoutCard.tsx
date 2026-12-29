@@ -1,18 +1,17 @@
 import { differenceInCalendarDays, startOfDay } from 'date-fns';
 import { Archive, ArchiveRestore, Clock, Dumbbell } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { MenuButton } from 'platework/src/components/MenuButton';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { Sticker } from 'platework/src/skin/Sticker';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
-import { Sticker } from '@/components/skin/Sticker';
 import { StartWorkoutButton } from '@/components/StartWorkoutButton';
-import { Button } from '@/components/theme/Button';
-import { MenuButton } from '@/components/theme/MenuButton';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { WORKOUT_ICON_MAP, type WorkoutIconName } from '@/utils/workoutIconUtils';
-
-import { GenericCard } from './GenericCard';
 
 type FeaturedWorkoutCardProps = {
   name: string;

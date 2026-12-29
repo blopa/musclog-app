@@ -1,11 +1,11 @@
+import { Button } from 'platework/src/components/Button';
+import { TextInput } from 'platework/src/components/TextInput';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { MealTypeChipRow } from '@/components/nutrition/MealTypeChipRow';
-import { Button } from '@/components/theme/Button';
-import { TextInput } from '@/components/theme/TextInput';
 import type { MealType } from '@/database/models/NutritionLog';
 import { useTheme } from '@/hooks/useTheme';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';

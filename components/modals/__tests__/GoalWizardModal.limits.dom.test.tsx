@@ -37,7 +37,7 @@ jest.mock('@/database/services/UserMetricService', () => ({
   },
 }));
 
-jest.mock('@/components/cards/InfoCard', () => ({ InfoCard: () => null }));
+jest.mock('platework/src/components/InfoCard', () => ({ InfoCard: () => null }));
 jest.mock('@/components/modals/DatePickerInput', () => ({ DatePickerInput: () => null }));
 jest.mock('@/components/modals/DatePickerModal', () => ({ DatePickerModal: () => null }));
 jest.mock('@/components/modals/FullScreenModal', () => ({

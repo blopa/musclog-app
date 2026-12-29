@@ -1,6 +1,6 @@
 import { act, fireEvent, render, renderHook, screen } from '@testing-library/react';
+import { useScrollFade } from 'platework/src/hooks/useScrollFade';
 
-import { useScrollFade } from '@/hooks/useScrollFade';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

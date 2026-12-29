@@ -1,10 +1,10 @@
+import { Button } from 'platework/src/components/Button';
+import { TextButton } from 'platework/src/components/TextButton';
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { SkinBox } from '@/components/skin/SkinBox';
-import { Button } from '@/components/theme/Button';
-import { TextButton } from '@/components/theme/TextButton';
 import { useTheme } from '@/hooks/useTheme';
 import { sensorLink } from '@/services/devices/sensorLink';
 import { addTiltSample, hasTilted, tiltDot, type TiltState } from '@/utils/devices/tiltCheck';

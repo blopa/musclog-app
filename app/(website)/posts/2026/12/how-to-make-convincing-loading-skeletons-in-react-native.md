@@ -129,4 +129,4 @@ Nothing in the repository changes. Take one screenshot held and one loaded, then
 
 These screenshots are from the web build with demo data. Check on a real phone before you trust a layout.
 
-The code is in [SkeletonLoader.tsx](https://github.com/blopa/musclog-app/blob/main/components/theme/SkeletonLoader.tsx), [SkeletonControl.tsx](https://github.com/blopa/musclog-app/blob/main/components/theme/SkeletonControl.tsx) and [FoodDiarySkeleton.tsx](https://github.com/blopa/musclog-app/blob/main/components/nutrition/FoodDiarySkeleton.tsx).
+The code is in [SkeletonLoader.tsx](https://github.com/blopa/platework/blob/main/src/components/SkeletonLoader.tsx), [SkeletonControl.tsx](https://github.com/blopa/platework/blob/main/src/components/SkeletonControl.tsx) and [FoodDiarySkeleton.tsx](https://github.com/blopa/musclog-app/blob/main/components/nutrition/FoodDiarySkeleton.tsx).

@@ -1,11 +1,12 @@
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { PlatedStatTile } from 'platework/src/skin/PlatedStatTile';
+import { isPlated } from 'platework/src/theme/skin';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { GenericCard } from '@/components/cards/GenericCard';
-import { PlatedStatTile } from '@/components/skin/PlatedStatTile';
+import { MACRO_TONES } from '@/constants/macroTones';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated, MACRO_TONES } from '@/utils/skin';
 
 const PLATED_BAR_HEIGHT = 16;
 

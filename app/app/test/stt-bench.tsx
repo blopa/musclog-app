@@ -1,9 +1,9 @@
 import * as Device from 'expo-device';
 import { useRouter } from 'expo-router';
+import { BackButton } from 'platework/src/components/BackButton';
 import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 
-import { BackButton } from '@/components/theme/BackButton';
 import { SPEECH_MODEL_IDS, SPEECH_MODELS, type SpeechModelId } from '@/constants/speechModels';
 import { useLocalModel } from '@/hooks/useLocalModel';
 import { useTheme } from '@/hooks/useTheme';

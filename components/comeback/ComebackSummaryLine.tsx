@@ -1,7 +1,7 @@
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import { useTranslation } from 'react-i18next';
 import { Text } from 'react-native';
 
-import { SkinBox } from '@/components/skin/SkinBox';
 import { useComebackState } from '@/hooks/useComebackState';
 
 export function ComebackSummaryLine() {

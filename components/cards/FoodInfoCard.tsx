@@ -1,21 +1,21 @@
 import type { TFunction } from 'i18next';
 import { Info } from 'lucide-react-native';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { PlatedStatTile } from 'platework/src/skin/PlatedStatTile';
+import { SkinBox } from 'platework/src/skin/SkinBox';
+import { isPlated } from 'platework/src/theme/skin';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ScrollViewInstance, StyleProp, TextStyle } from 'react-native';
 import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 
-import { PlatedStatTile } from '@/components/skin/PlatedStatTile';
-import { SkinBox } from '@/components/skin/SkinBox';
 import { MacrosPizzaChart } from '@/components/theme/MacrosPizzaChart';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
+import { MACRO_TONES } from '@/constants/macroTones';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated, MACRO_TONES } from '@/utils/skin';
-
-import { GenericCard } from './GenericCard';
 
 type FoodInfoCardProps = {
   food: {

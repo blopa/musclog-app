@@ -1,8 +1,9 @@
 import { Dumbbell, Utensils } from 'lucide-react-native';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { SurfaceColorProvider } from 'platework/src/context/SurfaceColorContext';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { GenericCard } from '@/components/cards/GenericCard';
 import { ActivityDayGrid } from '@/components/charts/ActivityDayGrid';
 import { ActivityHeatmap } from '@/components/charts/ActivityHeatmap';
 import {
@@ -11,7 +12,6 @@ import {
 } from '@/components/charts/ActivityHeatmapStrip';
 import type { ActivityHeatmapSource } from '@/constants/settings';
 import { useAppLock } from '@/context/AppLockContext';
-import { SurfaceColorProvider } from '@/context/SurfaceColorContext';
 import { useActivityHeatmapDays } from '@/hooks/useActivityHeatmapDays';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';

@@ -61,7 +61,7 @@ jest.mock('@/lang/lang', () => ({ __esModule: true, default: { t: (key: string) 
 jest.mock('@/hooks/useTheme', () => ({
   useTheme: () => mockTheme,
 }));
-jest.mock('@/hooks/usePlatedSkin', () => ({
+jest.mock('platework/src/hooks/usePlatedSkin', () => ({
   usePlatedSkin: () => {
     if (!mockTheme.skin) {
       throw new Error('usePlatedSkin called on flat theme');

@@ -1,14 +1,14 @@
 import { Download, Share2 } from 'lucide-react-native';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { MenuButton } from 'platework/src/components/MenuButton';
+import { PlatedBandCard } from 'platework/src/skin/PlatedBandCard';
+import { isPlated } from 'platework/src/theme/skin';
 import React, { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Text, View } from 'react-native';
 
-import { GenericCard } from '@/components/cards/GenericCard';
-import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
-import { MenuButton } from '@/components/theme/MenuButton';
 import { useChartCapture } from '@/hooks/useChartCapture';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
 
 interface ProgressChartSectionProps {
   title: string;

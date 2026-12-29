@@ -1,6 +1,5 @@
+import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { type Dispatch, type SetStateAction, useState } from 'react';
-
-import { useKeyedState } from '@/hooks/useKeyedState';
 
 export function useSubModalVisibility(
   parentVisible: boolean

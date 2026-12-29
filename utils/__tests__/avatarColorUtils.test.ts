@@ -1,6 +1,6 @@
-import { darkThemeColors as themeColors } from '@/theme.tokens';
-import type { AvatarColor } from '@/types/AvatarColor';
+import { darkThemeColors as themeColors } from 'platework/theme/tokens';
 
+import type { AvatarColor } from '@/types/AvatarColor';
 import { getAvatarBackgroundColor, getAvatarColor } from '@/utils/avatarColorUtils';
 
 const AVATAR_COLORS: AvatarColor[] = [

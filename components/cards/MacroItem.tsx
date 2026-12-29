@@ -1,13 +1,13 @@
 import type { LucideIcon } from 'lucide-react-native';
+import { PlatedFact } from 'platework/src/skin/PlatedFact';
+import { isPlated, type ToneName } from 'platework/src/theme/skin';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, useWindowDimensions, View } from 'react-native';
 
-import { PlatedFact } from '@/components/skin/PlatedFact';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated, type ToneName } from '@/utils/skin';
 
 export const MacroRow = ({
   children,

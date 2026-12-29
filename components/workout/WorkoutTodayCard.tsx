@@ -1,15 +1,16 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { CheckCircle2, Dumbbell, Play, Plus, TrendingUp, Warehouse } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { ListRow } from 'platework/src/components/ListRow';
+import { TextButton } from 'platework/src/components/TextButton';
+import { SkinBox, useSkinInk } from 'platework/src/skin/SkinBox';
+import { SkinSurface } from 'platework/src/skin/SkinSurface';
+import { Sticker } from 'platework/src/skin/Sticker';
+import { isPlated } from 'platework/src/theme/skin';
 import { type ReactNode, useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
-import { SkinSurface } from '@/components/skin/SkinSurface';
-import { Sticker } from '@/components/skin/Sticker';
-import { Button } from '@/components/theme/Button';
-import { ListRow } from '@/components/theme/ListRow';
-import { TextButton } from '@/components/theme/TextButton';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import type WorkoutLog from '@/database/models/WorkoutLog';
 import {
@@ -21,7 +22,6 @@ import { WorkoutService } from '@/database/services/WorkoutService';
 import { useActiveGym } from '@/hooks/useActiveGym';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
 import { isResolvedWorkoutSet } from '@/utils/workoutSetCompletion';
 
 const TODAY_ICON_SIZE = 44;
@@ -48,7 +48,7 @@ function TodaySurface({ children, active }: { children: ReactNode; active?: bool
       testID="workout-today"
       decor={[
         { shape: 'triangle', tone: 'orange', anchor: 'topRight', size: 22 },
-        { shape: 'stairs', tone: 'lilac', anchor: 'bottomLeft', size: 24 },
+        { shape: 'stairs', tone: 'lilac', anchor: 'bottomLeft', size: 20 },
       ]}
       faceStyle={{ padding: 16, paddingTop: 30, paddingBottom: 30, gap: 12 }}
     >

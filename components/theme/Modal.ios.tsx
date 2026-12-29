@@ -1,3 +1,4 @@
+import { ThemeTransitionHost } from 'platework/src/transition/ThemeTransitionHost';
 import type { ReactNode } from 'react';
 import { Modal as RNModal } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -6,7 +7,6 @@ import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-c
 import { AppLockOverlay } from '@/components/lock/AppLockOverlay';
 import { SnackbarHost } from '@/components/SnackbarHost';
 import { SkipExitingOnClose } from '@/components/theme/SkipExitingOnClose';
-import { ThemeTransitionHost } from '@/components/theme/ThemeTransitionHost';
 import { useModalPresentationWatchdog } from '@/hooks/useModalPresentationWatchdog';
 import { NestedModalContext, useNestedModalGuard } from '@/hooks/useNestedModalGuard';
 

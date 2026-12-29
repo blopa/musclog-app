@@ -1,8 +1,8 @@
+import { Chip } from 'platework/src/components/Chip';
+import { ChipScroller } from 'platework/src/components/ChipScroller';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { ChipScroller } from '@/components/ChipScroller';
-import { Chip } from '@/components/theme/Chip';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 
 export const RIR_QUICK_VALUES = [0, 1, 2, 3] as const;

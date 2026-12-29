@@ -1,15 +1,15 @@
+import { Button } from 'platework/src/components/Button';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { MenuButton } from 'platework/src/components/MenuButton';
+import { StatStrip } from 'platework/src/components/StatStrip';
+import { isPlated } from 'platework/src/theme/skin';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { GenericCard } from '@/components/cards/GenericCard';
-import { StatStrip } from '@/components/StatStrip';
-import { Button } from '@/components/theme/Button';
-import { MenuButton } from '@/components/theme/MenuButton';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
 
 import { SummaryHeadline } from './SummaryHeadline';
 import { parseNutritionDisplay } from './utils';

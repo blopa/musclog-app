@@ -124,6 +124,59 @@ describe('nutrition widget snapshots', () => {
   });
 });
 
+describe('balance score tiles', () => {
+  it('draws flat tiles from the accent with a hairline divider and no retro edges', () => {
+    const flat = resolveTheme('kinetic-depth', { isPlated: false });
+    const palette = widgetPalette(flat.colors, flat.skin);
+
+    expect(palette.scoreTiles).toEqual({
+      scoreFill: flat.colors.accent.primary,
+      scoreInk: flat.colors.text.onAccent,
+      noteFill: flat.colors.background.tint,
+      noteInk: flat.colors.text.secondary,
+      divider: widgetTrackColor(flat.colors.text.primary),
+      dividerWidth: 1,
+    });
+    expect(palette.retro).toBeUndefined();
+  });
+
+  it('draws plated tiles from the skin tones and carries the retro outline and plate', () => {
+    const plated = resolveTheme('kinetic-depth', { isPlated: true });
+    const palette = widgetPalette(plated.colors, plated.skin);
+    const skin = plated.skin as unknown as {
+      tones: {
+        primary: { fill: string; ink: string; outline: string; plate: string };
+        dark: { fill: string; outline: string; plate: string };
+      };
+      outline: { regular: number };
+      plateOffset: { sm: number; md: number };
+    };
+
+    expect(palette.scoreTiles).toMatchObject({
+      scoreFill: skin.tones.primary.fill,
+      scoreInk: skin.tones.primary.ink,
+      noteFill: skin.tones.dark.fill,
+      divider: skin.tones.dark.outline,
+      dividerWidth: skin.outline.regular,
+    });
+    expect(palette.retro?.card).toEqual({
+      fill: skin.tones.dark.fill,
+      outline: skin.tones.dark.outline,
+      plate: skin.tones.dark.plate,
+      outlineWidth: skin.outline.regular,
+      plateOffset: skin.plateOffset.md,
+    });
+    expect(palette.retro?.scoreTiles).toEqual({
+      scoreOutline: skin.tones.primary.outline,
+      scorePlate: skin.tones.primary.plate,
+      noteOutline: skin.tones.dark.outline,
+      notePlate: skin.tones.dark.plate,
+      outlineWidth: skin.outline.regular,
+      plateOffset: skin.plateOffset.sm,
+    });
+  });
+});
+
 describe('camera widget colours', () => {
   it('fills a flat theme with its accent and edges only a plated one', () => {
     const flat = resolveTheme('kinetic-depth', { isPlated: false });

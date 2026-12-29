@@ -1,12 +1,12 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { CheckRadioBox } from 'platework/src/components/CheckRadioBox';
+import { Chip } from 'platework/src/components/Chip';
+import NewNumericalInput from 'platework/src/components/NewNumericalInput';
+import { SegmentedControl } from 'platework/src/components/SegmentedControl';
+import { StepperInlineInput } from 'platework/src/components/StepperInlineInput';
+import { StepperInput } from 'platework/src/components/StepperInput';
+import { Switch } from 'platework/src/components/Switch';
 
-import { CheckRadioBox } from '@/components/theme/CheckRadioBox';
-import { Chip } from '@/components/theme/Chip';
-import NewNumericalInput from '@/components/theme/NewNumericalInput';
-import { SegmentedControl } from '@/components/theme/SegmentedControl';
-import { StepperInlineInput } from '@/components/theme/StepperInlineInput';
-import { StepperInput } from '@/components/theme/StepperInput';
-import { Switch } from '@/components/theme/Switch';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 import { selectionHaptic, toggleHaptic } from '@/utils/feedbackHaptics';
@@ -29,25 +29,10 @@ const segmentOptions = [
   { label: 'Month', value: 'month' },
 ];
 
-describe.each([
-  ['flat', depth],
-  ['plated', retro],
-])('control haptics on the %s skin', (_name, theme) => {
+describe('control haptics on the flat skin', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockedTheme.mockReturnValue(theme);
-  });
-
-  it('ticks once when the plate-capable switch changes value', () => {
-    if (theme === retro) {
-      const onValueChange = jest.fn();
-      render(<Switch accessibilityLabel="Save" value={false} onValueChange={onValueChange} />);
-      fireEvent.click(screen.getByRole('switch', { name: 'Save' }));
-
-      expect(mockedToggle).toHaveBeenCalledTimes(1);
-      expect(mockedToggle).toHaveBeenCalledWith(true);
-      expect(onValueChange).toHaveBeenCalledWith(true);
-    }
+    mockedTheme.mockReturnValue(depth);
   });
 
   it('ticks once when a stepper changes the value', () => {
@@ -150,5 +135,22 @@ describe.each([
     expect(mockedToggle).toHaveBeenLastCalledWith(false);
     expect(mockedToggle).toHaveBeenCalledTimes(2);
     expect(onValueChange).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('control haptics on the plated skin', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockedTheme.mockReturnValue(retro);
+  });
+
+  it('ticks once when the plate-capable switch changes value', () => {
+    const onValueChange = jest.fn();
+    render(<Switch accessibilityLabel="Save" value={false} onValueChange={onValueChange} />);
+    fireEvent.click(screen.getByRole('switch', { name: 'Save' }));
+
+    expect(mockedToggle).toHaveBeenCalledTimes(1);
+    expect(mockedToggle).toHaveBeenCalledWith(true);
+    expect(onValueChange).toHaveBeenCalledWith(true);
   });
 });

@@ -303,6 +303,9 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   'components/progress/DietBalanceDetailModal.tsx': {
     unaudited: 'not scripted yet: Progress → Diet balance card → View details',
   },
+  'components/progress/TrainingBalanceDetailModal.tsx': {
+    unaudited: 'not scripted yet: Progress → Training balance card → See breakdown',
+  },
   'components/BottomPopUpMenu.tsx': { flow: 'diary (meal options)' },
   'components/DailySummaryBottomMenu.tsx': { flow: 'diary (day summary menu)' },
   'components/NavigationMenu.tsx': {
@@ -588,7 +591,6 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
     unaudited: 'not scripted yet: Settings → Backups and data → Storage (native only)',
   },
   'components/modals/TimePickerModal.tsx': { fixture: 'Open Time Picker Modal' },
-  'components/modals/TimePickerModal.web.tsx': { fixture: 'Open Time Picker Modal' },
   'components/modals/TrackSavedForLaterFoodMealModal.tsx': {
     unaudited: 'not scripted yet: Saved for later → a saved group (none seeded)',
   },

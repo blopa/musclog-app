@@ -1,15 +1,15 @@
 import type { TFunction } from 'i18next';
 import { Plus, X } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { FieldError } from 'platework/src/components/FieldError';
+import { IconButton } from 'platework/src/components/IconButton';
+import { TextInput } from 'platework/src/components/TextInput';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
 import { DiscardChangesModal } from '@/components/modals/DiscardChangesModal';
-import { Button } from '@/components/theme/Button';
-import { FieldError } from '@/components/theme/FieldError';
-import { IconButton } from '@/components/theme/IconButton';
-import { TextInput } from '@/components/theme/TextInput';
 import { useSnackbar } from '@/context/SnackbarContext';
 import {
   type AddAliasResult,

@@ -1,11 +1,14 @@
+import { FieldError } from 'platework/src/components/FieldError';
+import { NumericTextField } from 'platework/src/components/NumericTextField';
+import {
+  getDecimalSeparator,
+  parseStrictLocalizedNumber,
+} from 'platework/src/utils/localizedDecimalInput';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { VoiceConfirmSheet, type VoiceMetricWhen } from '@/components/modals/VoiceConfirmSheet';
-import { FieldError } from '@/components/theme/FieldError';
-import { NumericTextField } from '@/components/theme/NumericTextField';
-import { getDecimalSeparator, parseStrictLocalizedNumber } from '@/utils/localizedDecimalInput';
 import type { VoiceConfirmAction } from '@/utils/voiceCommand/types';
 
 type VoiceNumberSheetProps = {

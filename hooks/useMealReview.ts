@@ -1,6 +1,6 @@
+import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { useCallback, useMemo, useState } from 'react';
 
-import { useKeyedState } from '@/hooks/useKeyedState';
 import {
   type MealReviewEdit,
   type MealReviewEditState,

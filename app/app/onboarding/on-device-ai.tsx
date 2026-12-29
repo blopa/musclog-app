@@ -1,11 +1,11 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Button } from 'platework/src/components/Button';
+import { RadioCard } from 'platework/src/components/RadioCard';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
-import { AiChoiceCard } from '@/components/onboarding/AiChoiceCard';
 import { OnboardingChoiceScaffold } from '@/components/onboarding/OnboardingChoiceScaffold';
-import { Button } from '@/components/theme/Button';
 import { useOnDeviceStatus } from '@/hooks/useOnDeviceStatus';
 import {
   aiStepRoute,
@@ -77,7 +77,7 @@ export default function OnDeviceAiScreen() {
       }
     >
       <AiOutputNotice kind="settings" />
-      <AiChoiceCard
+      <RadioCard
         testID="on-device-ai-yes"
         title={t('onDeviceAi.onboarding.ask.yes.title')}
         selected={answer === 'yes'}
@@ -88,7 +88,7 @@ export default function OnDeviceAiScreen() {
           { kind: 'plus', text: t('onDeviceAi.onboarding.ask.yes.points.free') },
         ]}
       />
-      <AiChoiceCard
+      <RadioCard
         testID="on-device-ai-no"
         index={1}
         title={t('onDeviceAi.onboarding.ask.no.title')}

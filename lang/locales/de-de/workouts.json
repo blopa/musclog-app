@@ -230,6 +230,7 @@
         "intro": "Prüfe den Plan, bevor er hinzugefügt wird. Gespeichert wird erst, wenn du ihn anlegst.",
         "weeklyOn": "Wöchentlich am {{days}}",
         "rotating": "Wechselt durch seine Trainings, ohne feste Tage",
+        "tooFewDays": "Die Datei nennt weniger Trainingstage ({{days}}) als Trainings, deshalb wurden keine festen Tage festgelegt.",
         "setsReps": "{{sets}} × {{reps}}",
         "setsRepsRange": "{{sets}} × {{min}}–{{max}}",
         "unmatched_one": "{{count}} Übung ist in Musclog nicht vorhanden und wird weggelassen: {{names}}",
@@ -315,6 +316,7 @@
     },
     "planReview": {
       "tapHint": "Tippe auf eine Übung, um Sätze oder Wiederholungen zu ändern, sie zu tauschen oder zu entfernen.",
+      "suggestedWeight": "{{weight}} (Vorschlag)",
       "remove": "Aus dem Plan entfernen",
       "emptyTitle": "Dein Plan ist leer",
       "emptyHint": "Füge ein Training hinzu und wähle die erste Übung, um deinen Plan neu aufzubauen.",

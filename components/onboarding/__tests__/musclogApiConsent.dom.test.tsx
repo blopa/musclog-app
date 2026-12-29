@@ -1,9 +1,9 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 
-import { SETTINGS } from '@/constants/settingDefinitions';
 import MusclogApiScreen from '@/app/app/onboarding/musclog-api';
 import { AiChoiceFixtureContext } from '@/components/onboarding/aiChoiceFixture';
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
 import { isCloudAiBlockedForAge } from '@/services/aiAccess';
 import { recordAiConsent } from '@/services/aiConsentRecord';
@@ -28,7 +28,7 @@ jest.mock('react-native-safe-area-context', () => ({
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
 jest.mock('platework/src/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
-jest.mock('@/hooks/useScrollFade', () => ({
+jest.mock('platework/src/hooks/useScrollFade', () => ({
   useScrollFade: () => ({
     scrollProps: {},
     FadeIndicator: null,
@@ -66,8 +66,8 @@ jest.mock('@/components/ScreenLayout', () => ({
 }));
 jest.mock('@/components/QuickSetupProgressBar', () => ({ QuickSetupProgressBar: () => null }));
 jest.mock('@/components/ai/AiOutputNotice', () => ({ AiOutputNotice: () => null }));
-jest.mock('@/components/BottomButtonWrapper', () => ({
-  BottomButtonWrapper: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+jest.mock('platework/src/components/PinnedFooter', () => ({
+  PinnedFooter: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 jest.mock('@/components/modals/AISettingsModal', () => ({ AISettingsModal: () => null }));
 jest.mock('@/components/modals/PremiumModal', () => ({ PremiumModal: () => null }));

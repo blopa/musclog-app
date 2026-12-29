@@ -1,7 +1,8 @@
+import { formatAppDecimal, formatAppInteger } from 'platework/src/utils/formatAppNumber';
+import { roundToDecimalPlaces } from 'platework/src/utils/roundDecimal';
+
 import type { Units } from '@/constants/settings';
 
-import { formatAppDecimal, formatAppInteger } from './formatAppNumber';
-import { roundToDecimalPlaces } from './roundDecimal';
 import { gramsToDisplay, kgToDisplay } from './unitConversion';
 
 const WEIGHT_DISPLAY_ROUNDING_TOLERANCE = 0.00012;

@@ -1,4 +1,7 @@
 import { Bot, Download, KeyRound, Settings2, Sparkles, Wand2 } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { SkinBox } from 'platework/src/skin/SkinBox';
+import { Sticker } from 'platework/src/skin/Sticker';
 import { useTranslation } from 'react-i18next';
 import { Linking, Text, View } from 'react-native';
 
@@ -6,9 +9,6 @@ import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { SmartRoutingCheckbox } from '@/components/localModels/SmartRoutingCheckbox';
 import { useSmartRoutingAddOn } from '@/components/localModels/useSmartRoutingAddOn';
 import { PremiumModal } from '@/components/modals/PremiumModal';
-import { SkinBox } from '@/components/skin/SkinBox';
-import { Sticker } from '@/components/skin/Sticker';
-import { Button } from '@/components/theme/Button';
 import { useOnDeviceStatus } from '@/hooks/useOnDeviceStatus';
 import { usePremium } from '@/hooks/usePremium';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';

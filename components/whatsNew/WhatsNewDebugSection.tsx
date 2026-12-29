@@ -1,12 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
+import { Button } from 'platework/src/components/Button';
+import { TextInput } from 'platework/src/components/TextInput';
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text } from 'react-native';
 
-import { SkinBox } from '@/components/skin/SkinBox';
-import { Button } from '@/components/theme/Button';
-import { TextInput } from '@/components/theme/TextInput';
 import { WHATS_NEW_SEEN_THROUGH_KEY } from '@/constants/whatsNew';
 import { whatsNewReleases } from '@/data/whatsNew/releases';
 import { resetWhatsNewAutoFlowSession } from '@/hooks/useWhatsNewAutoFlow';
@@ -89,6 +89,7 @@ export function WhatsNewDebugSection() {
                   onDeviceAiPossible: true,
                   supporter: true,
                   dietBalance: true,
+                  trainingBalance: true,
                 },
               })
             )

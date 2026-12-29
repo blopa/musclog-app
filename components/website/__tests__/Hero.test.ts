@@ -2,13 +2,13 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { existsSync } from 'fs';
 import { join } from 'path';
+import { FLAT_SKIN, PLATED_SKIN } from 'platework/theme/skin';
 import { createElement } from 'react';
 
 import { Hero, Themes } from '@/app/(website)/[locale]/index.web';
 import { THEME_IDS } from '@/constants/settings';
 import { useTheme, useThemeId } from '@/hooks/useTheme';
 import { DEFAULT_THEME_BY_MODE, NEW_INSTALL_LOOK } from '@/theme.registry';
-import { FLAT_SKIN, PLATED_SKIN } from '@/theme.skin';
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn(), useThemeId: jest.fn() }));
 jest.mock('react-i18next', () => ({

@@ -223,6 +223,8 @@
       "showWeightPredictionSubtitle": "Affiche une carte de poids prévu sur le profil quand aucun poids n'a été noté depuis 4 jours",
       "showDietBalance": "Afficher l'équilibre alimentaire",
       "showDietBalanceSubtitle": "Affiche un résumé de l'équilibre nutritionnel sur 7 jours sur l'écran Progression",
+      "showTrainingBalance": "Afficher l'équilibre d'entraînement",
+      "showTrainingBalanceSubtitle": "Affiche un résumé de l'équilibre d'entraînement de tes dernières séances sur l'écran Progression",
       "intuitiveEatingMode": "Mode de suivi intuitif",
       "intuitiveEatingModeSubtitle": "Masque les quantités suivies dans la carte du résumé du jour et affiche ?? à la place des valeurs exactes",
       "nutrition": "Nutrition",
@@ -928,6 +930,30 @@
             "label": "Compacte",
             "description": "30 derniers jours, une fine ligne chacune"
           }
+        }
+      }
+    },
+    "homeBalanceScores": {
+      "sectionTitle": "Scores d'équilibre sur l'accueil",
+      "sectionSubtitle": "Affiche tes scores d'équilibre sur l'écran d'accueil.",
+      "popupTitle": "Scores d'équilibre sur l'accueil",
+      "popupSubtitle": "Choisis les scores à afficher",
+      "options": {
+        "none": {
+          "label": "Désactivé",
+          "description": "Aucun score sur l'écran d'accueil"
+        },
+        "training": {
+          "label": "Entraînement",
+          "description": "Ton score d'équilibre d'entraînement"
+        },
+        "diet": {
+          "label": "Alimentation",
+          "description": "Ton score d'équilibre alimentaire"
+        },
+        "both": {
+          "label": "Entraînement et alimentation",
+          "description": "Les deux scores d'équilibre"
         }
       }
     },

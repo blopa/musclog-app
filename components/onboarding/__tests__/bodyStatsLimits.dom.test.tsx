@@ -37,8 +37,8 @@ jest.mock('react-native-keyboard-controller', () => ({
 jest.mock('@/components/ScreenLayout', () => ({
   ScreenLayout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
-jest.mock('@/components/BottomButtonWrapper', () => ({
-  BottomButtonWrapper: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+jest.mock('platework/src/components/PinnedFooter', () => ({
+  PinnedFooter: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 jest.mock('@/components/QuickSetupProgressBar', () => ({ QuickSetupProgressBar: () => null }));
 jest.mock('platework/src/components/Button', () => ({

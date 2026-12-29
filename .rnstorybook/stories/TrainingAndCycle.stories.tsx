@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-native';
+import { GenericCard } from 'platework/src/components/GenericCard';
 
-import { GenericCard } from '@/components/cards/GenericCard';
 import { PhaseWheel } from '@/components/PhaseWheel';
 import { WorkoutSetTable } from '@/components/WorkoutHistorySetRow';
 

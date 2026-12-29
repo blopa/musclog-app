@@ -1,5 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-native';
 import { CalendarDays, CheckCircle, Dumbbell, Plus } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { ModalScrollBody } from 'platework/src/components/ModalScrollBody';
+import { OptionCard } from 'platework/src/components/OptionCard';
+import { PickerField } from 'platework/src/components/PickerField';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { action } from 'storybook/actions';
@@ -7,17 +11,13 @@ import { action } from 'storybook/actions';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
 import { GenericEditModal } from '@/components/modals/GenericEditModal';
 import { GoalCreationMethodModal } from '@/components/modals/GoalCreationMethodModal';
-import { GoalOptionItem } from '@/components/modals/GoalOptionItem';
 import { HeightPickerInput } from '@/components/modals/HeightPickerInput';
 import { HeightPickerModal } from '@/components/modals/HeightPickerModal';
-import { ModalScrollBody } from '@/components/modals/ModalScrollBody';
-import { PickerFieldSurface } from '@/components/modals/PickerFieldSurface';
 import { ThemePickerModal } from '@/components/modals/ThemePickerModal';
 import { ThemePickerPreview } from '@/components/modals/ThemePickerPreview';
 import { ThirdPartyNoticesModal } from '@/components/modals/ThirdPartyNoticesModal';
 import { TimePickerInput } from '@/components/modals/TimePickerInput';
 import { TimePickerModal } from '@/components/modals/TimePickerModal';
-import { Button } from '@/components/theme/Button';
 import { useTheme } from '@/hooks/useTheme';
 
 import { DAY, finishModal, finishModalAsync, modalStory } from './ModalStoryHost';
@@ -97,7 +97,7 @@ function GoalOptionsExample() {
   const [selected, setSelected] = useState('guided');
   return (
     <View className="gap-3">
-      <GoalOptionItem
+      <OptionCard
         icon={<CheckCircle color={theme.colors.accent.primary} size={24} />}
         title="Guided goal"
         description="Follow a plan based on your current habits."
@@ -108,7 +108,7 @@ function GoalOptionsExample() {
         isRecommended
         isSelected={selected === 'guided'}
       />
-      <GoalOptionItem
+      <OptionCard
         icon={<Dumbbell color={theme.colors.text.secondary} size={24} />}
         title="Manual goal"
         description="Choose calories and macros yourself."
@@ -119,7 +119,7 @@ function GoalOptionsExample() {
         isSelected={selected === 'manual'}
         index={1}
       />
-      <GoalOptionItem
+      <OptionCard
         icon={<Plus color={theme.colors.text.secondary} size={24} />}
         title="Automatic"
         description="Add body data to enable this option."
@@ -201,7 +201,7 @@ export const ScrollBody: Story = {
 export const PickerSurface: Story = {
   render: (_args) => (
     <View className="gap-4">
-      <PickerFieldSurface
+      <PickerField
         onPress={action('Press date field')}
         disabled={false}
         embedded={false}
@@ -211,8 +211,8 @@ export const PickerSurface: Story = {
           <CalendarDays size={20} />
           <Text className="text-text-primary">20 December 2026</Text>
         </View>
-      </PickerFieldSurface>
-      <PickerFieldSurface
+      </PickerField>
+      <PickerField
         onPress={action('Press compact date field')}
         disabled={false}
         embedded
@@ -224,15 +224,15 @@ export const PickerSurface: Story = {
         }}
       >
         <Text className="text-text-primary">Compact embedded date</Text>
-      </PickerFieldSurface>
-      <PickerFieldSurface
+      </PickerField>
+      <PickerField
         onPress={action('Press disabled field')}
         disabled
         embedded={false}
         isCompact={false}
       >
         <Text className="text-text-secondary">Disabled</Text>
-      </PickerFieldSurface>
+      </PickerField>
     </View>
   ),
 };

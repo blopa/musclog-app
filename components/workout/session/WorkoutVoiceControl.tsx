@@ -1,4 +1,10 @@
 import { Mic, SendHorizontal } from 'lucide-react-native';
+import { usePlatedSkin } from 'platework/src/hooks/usePlatedSkin';
+import { SkinSurface } from 'platework/src/skin/SkinSurface';
+import { usePressTravel } from 'platework/src/skin/usePressTravel';
+import { MAX_CHROME_FONT_SCALE } from 'platework/src/theme/fontScale';
+import { isPlated } from 'platework/src/theme/skin';
+import { addOpacityToHex } from 'platework/theme/color';
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -15,17 +21,12 @@ import type { SharedValue } from 'react-native-reanimated';
 import { VoiceTranscriptModal } from '@/components/modals/VoiceTranscriptModal';
 import { NavOverlayFrame } from '@/components/navigation/NavOverlayFrame';
 import { VoiceListeningOverlay } from '@/components/navigation/VoiceListeningOverlay';
-import { SkinSurface } from '@/components/skin/SkinSurface';
-import { usePressTravel } from '@/components/skin/usePressTravel';
-import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
 import { type HoldToTranscribeOutcome, useHoldToTranscribe } from '@/hooks/useHoldToTranscribe';
 import { useLockedHoldGuards } from '@/hooks/useLockedHoldGuards';
-import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useSettings } from '@/hooks/useSettings';
 import { useSpeechAvailability } from '@/hooks/useSpeechAvailability';
 import { useTheme } from '@/hooks/useTheme';
 import { openSpeechSetup } from '@/services/speech/speechSetupPrompt';
-import { addOpacityToHex } from '@/theme';
 import {
   type CenterEffect,
   type CenterEvent,
@@ -36,7 +37,6 @@ import {
   stepCenterGesture,
 } from '@/utils/centerButtonGesture';
 import { lightImpactHaptic } from '@/utils/feedbackHaptics';
-import { isPlated } from '@/utils/skin';
 import { isSpeechReady } from '@/utils/speechAvailability';
 
 const keepHolding = () => {};

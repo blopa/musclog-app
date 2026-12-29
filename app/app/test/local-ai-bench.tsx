@@ -8,11 +8,11 @@
  * RAM, battery and temperature by hand (Xcode Instruments, `adb shell dumpsys meminfo`).
  */
 import { useRouter } from 'expo-router';
+import { BackButton } from 'platework/src/components/BackButton';
+import { Button } from 'platework/src/components/Button';
 import { useState } from 'react';
 import { ActivityIndicator, ScrollView, Share, Text, View } from 'react-native';
 
-import { BackButton } from '@/components/theme/BackButton';
-import { Button } from '@/components/theme/Button';
 import scenariosFile from '@/data/localAiBench/scenarios.json';
 import { useOnDeviceStatus } from '@/hooks/useOnDeviceStatus';
 import { useTheme } from '@/hooks/useTheme';

@@ -1,42 +1,49 @@
-import type { FontLoader, ThemeConfig } from 'platework/src/config/types';
+import type { FontErrorHandler, FontLoader, ThemeConfig } from 'platework/src/config/types';
+import { FLAT_OVERRIDES } from 'platework/src/flat/flatOverrides';
+import { isPlated, type Skin } from 'platework/src/theme/skin';
+import { formatAppDecimal, formatAppInteger } from 'platework/src/utils/formatAppNumber';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useTheme } from '@/hooks/useTheme';
+import { chipRowScrollView } from '@/components/theme/chipRowScrollView';
 import { selectionHaptic, toggleHaptic } from '@/utils/feedbackHaptics';
-import { formatAppDecimal, formatAppInteger } from '@/utils/formatAppNumber';
-import { isPlated } from '@/utils/skin';
 
-// Required at first use, not at import: the flat components import `useTheme`, which
-// leads back to the provider that reads this file.
-const flatOverrides = (): ThemeConfig['overrides'] => require('./flat').FLAT_OVERRIDES;
-
-// Also at first use: `expo-font` needs the native module core, which nothing that only reads
-// a colour should have to load.
+// Required at first use: `expo-font` needs the native module core and `handleError` the database,
+// which nothing that only reads a colour should have to load.
 const expoFont = (): FontLoader => require('platework/expo').expoFontLoader;
+const errorReporting = (): typeof import('@/utils/handleError') => require('@/utils/handleError');
 
 const FONT_LOADER: FontLoader = {
   isLoaded: (family) => expoFont().isLoaded(family),
   load: (family) => expoFont().load(family),
 };
 
-/** What `platework` takes from Musclog: its copy, haptics, numbers, font and flat look. */
-export function useAppThemeConfig(): ThemeConfig {
-  const { skin } = useTheme();
+const reportFontError: FontErrorHandler = (error) =>
+  errorReporting().handleError(error, 'displayFont.load', { showSnackbar: false });
+
+export function useAppThemeConfig(skin: Skin): ThemeConfig {
   const { t, i18n } = useTranslation();
   const locale = i18n?.resolvedLanguage ?? i18n?.language ?? 'en-US';
   const flat = !isPlated(skin);
 
   return useMemo(
     () => ({
-      overrides: flat ? flatOverrides() : undefined,
-      // Getters, so a key is only translated when a component draws it.
+      overrides: flat ? FLAT_OVERRIDES : undefined,
+      get chipScrollView() {
+        return chipRowScrollView();
+      },
       labels: {
         get add() {
           return t('common.a11y.add');
         },
         get back() {
           return t('common.back');
+        },
+        get cancel() {
+          return t('common.cancel');
+        },
+        get close() {
+          return t('common.close');
         },
         get decrease() {
           return t('common.a11y.decrease');
@@ -49,6 +56,9 @@ export function useAppThemeConfig(): ThemeConfig {
         },
         get deleteItems() {
           return t('optionsSelector.deleteExercises');
+        },
+        get dismiss() {
+          return t('common.a11y.dismiss');
         },
         get done() {
           return t('optionsSelector.done');
@@ -80,8 +90,17 @@ export function useAppThemeConfig(): ThemeConfig {
         get moveUp() {
           return t('common.a11y.moveUp');
         },
+        get nextMonth() {
+          return t('common.a11y.nextMonth');
+        },
         get notes() {
           return t('workoutDetail.notes');
+        },
+        get previousMonth() {
+          return t('common.a11y.previousMonth');
+        },
+        get scrollDown() {
+          return t('common.a11y.scrollDown');
         },
         get showValue() {
           return t('common.a11y.showValue');
@@ -101,6 +120,7 @@ export function useAppThemeConfig(): ThemeConfig {
           formatAppDecimal(locale, value, maxFractionDigits, options),
       },
       fontLoader: FONT_LOADER,
+      onFontError: reportFontError,
     }),
     [flat, locale, t]
   );

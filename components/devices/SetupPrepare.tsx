@@ -1,7 +1,7 @@
+import { Button } from 'platework/src/components/Button';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { Button } from '@/components/theme/Button';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 
 const STEP_KEYS = [

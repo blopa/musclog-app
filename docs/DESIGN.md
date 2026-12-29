@@ -2,7 +2,7 @@
 
 The app uses a high-contrast performance aesthetic built from near-neutral surfaces, vivid actions,
 restrained supporting color, and dense data displays. `theme.registry.js` is the theme catalogue;
-`theme.tokens.js` and `theme.ts` derive the two runtime representations from it. This document
+`platework/theme/tokens` and `theme.ts` derive the two runtime representations from it. This document
 describes how to use them.
 
 ## The `platework` package
@@ -10,21 +10,50 @@ describes how to use them.
 The palettes, tokens, skins and shared controls live in [`platework`](https://github.com/blopa/platework),
 a separate library that other apps can use. Musclog installs it from git, pinned to a release tag in `package.json`.
 
-- **The library draws the plated look only.** Files in `components/theme/`, `components/skin/` and a few hooks and
-  utils re-export it, so screens keep importing from the app paths. Screen-level pieces (`ScreenHeader`, `Modal`,
-  `IconPicker`, `EmptyStateCard`) stay here.
-- **The flat look is Musclog's own.** `components/theme/flat/` holds one drawing per component, or per part of one
-  (`'TextInput.Box'`), registered by name in `flat/index.ts`. While the skin is flat, `themeConfig.ts` passes them to
-  the library as `overrides`, so they are drawn wherever the library draws that component.
-- **What the library cannot know goes in through `themeConfig.ts`:** translated labels, haptics, number formats and
-  the font loader.
+- **The library draws the plated look only.** Import its controls, skin pieces and helpers from
+  `platework/src/…` itself; no app file only re-exports them. A piece belongs there when it draws only from its
+  props and any app could use it. What stays here needs the app: native windows (`Modal`), food icons
+  (`IconPicker`), Loggy, the charts (they would bring Skia and Victory into the library) and one-screen layouts.
+- **The shells are split: the library draws them, the app gives them their behaviour.** Screens use the app's
+  component, never the drawing under it:
+
+  | Here                    | Drawn by `platework`                       | What stays here                                                            |
+  | ----------------------- | ------------------------------------------ | -------------------------------------------------------------------------- |
+  | `ScreenHeader`          | `HeaderBar`                                | where back goes, root or pushed, what an app lock hides                    |
+  | `FullScreenModal`       | `ModalHeader`, `ModalFooter`               | the window, safe areas, keyboard, swipe back, the footer's measured height |
+  | `BottomPopUp`           | `SheetSurface`, `SheetGrip`, `SheetHeader` | the window, backdrop, drag to dismiss, keyboard lift                       |
+  | `CenteredModal`         | `CenteredDialog`                           | the window and backdrop                                                    |
+  | `ConfirmationModal`     | `ConfirmationDialog`                       | the window, backdrop, haptic, closing after confirm                        |
+  | `DatePickerModal`       | `CalendarMonth`, `MonthYearPicker`         | dates, locale, limits, what a marked day means                             |
+  | `SnackbarHost`          | `Snackbar`                                 | which message shows, for how long, and in which window                     |
+  | `NavigationMenu`        | `NavBar`, `NavBarItem`                     | the destinations, badges and what a tap does                               |
+  | `CenterNavControl`      | `NavBarCenterButton`                       | camera or voice, and the hold gesture                                      |
+  | `BottomPopUpMenu`       | `MenuList`                                 | the sheet, and closing it before the tap runs                              |
+  | `EmptyStateCard`        | `EmptyStateCard`                           | Loggy in place of the icon                                                 |
+  | `QuickSetupProgressBar` | `StepProgressBar`                          | the translated step label                                                  |
+
+- **The library holds the flat look and the app turns it on.** `platework/src/flat/` holds one drawing per
+  component, or per part of one (`'TextInput.Box'`), registered by name in `flat/flatOverrides.ts`, which does not
+  compile while a replaceable part of the library has no flat drawing. While the skin is flat, `themeConfig.ts`
+  passes them to the library as `overrides`, so they are drawn wherever the library draws that component. One
+  override is the app's and holds in both looks: `ChipScroller` scrolls with gesture-handler's `ScrollView`, except
+  on iOS (`components/theme/chipRowScrollView.ts`).
+- **Picker faces, the theme crossfade and web theming are the library's too.** `TimePicker` and `HeightPicker` are
+  the faces inside `TimePickerModal` and `HeightPickerModal`; the app keeps the sheet, its footer and the draft.
+  `platework/src/transition/` crossfades a theme change. `platework/src/web/` paints the document, mirrors the
+  choice in `localStorage` and builds the pre-paint script, which `utils/themeMirror.ts` and
+  `utils/themePrepaint.ts` only configure.
+- **What the library cannot know goes in through `themeConfig.ts`:** translated labels, haptics, number formats, the
+  font loader and where a font that fails to load is reported.
+- **A test lives with the drawing it checks.** What the library does by itself, both looks included, is tested in
+  `platework` (`__tests__/`, run by its own CI). The tests here cover what the app passes in.
 - **To change a plated control or a palette,** edit `platework`, push and tag it, then run
   `npm install "platework@github:blopa/platework#<tag>"` here. To try it before pushing, with both
   repositories side by side: `npm install --no-save --install-links ../platework`.
 - The guard tests in `components/__tests__/` read the installed library's source too.
-- The root `theme.*.js` files require the library by relative path (`./node_modules/platework/…`). Expo's widget
-  layout bundler follows relative imports only and empties every package import, so a package name there breaks the
-  native widget builds (`npm run check-widget-bundles`).
+- `theme.registry.js` and `widgets/widgetSnapshot.ts` reach the library by relative path (`node_modules/platework/…`).
+  Expo's widget layout bundler follows relative imports only and empties every package import, so a package name
+  there breaks the native widget builds (`npm run check-widget-bundles`).
 
 ## Theme status
 
@@ -107,7 +136,7 @@ Its three tokens are `colorfulCard.background` (the card surface with the brand 
 mode's `cardWash`: faint on dark, none on light, where a wash turns muddy), `colorfulCard.track`
 (the unfilled part of its progress bars) and `colorfulCard.panel` (the inset behind the weekly
 averages). The component must not derive any of this from `themeMode`.
-`utils/__tests__/dailySummaryCardTheme.test.ts` and `theme.audit.js` hold the fill to its brand hue
+`utils/__tests__/dailySummaryCardTheme.test.ts` and `platework/theme/audit` hold the fill to its brand hue
 and both inks to AA on it.
 
 ### Role tokens
@@ -181,10 +210,10 @@ Shock. So the tree reads `status.brandBright`, `text.tertiary`, `background.scri
 one exception is `avatar.*` / `avatarBg.*`, which are keyed by the persisted `AvatarColor` enum
 rather than by palette role.
 
-The rules live in `theme.audit.js`, once. It fails if a hue-named token swings more than 40 degrees
+The rules live in `platework/theme/audit`, once. It fails if a hue-named token swings more than 40 degrees
 of hue between themes — exactly how `status.emerald` went wrong — and it enforces the color rules
-below. `npm run check-palette` prints the report and
-`utils/__tests__/themeSelection.test.ts` asserts the same function in CI, so the report and the gate
+below. In the `platework` repository, `npm run check-palette` prints the report and its
+`__tests__/themeAudit.test.ts` asserts the same functions in CI, so the report and the gate
 cannot drift apart.
 
 ### Text contrast
@@ -286,8 +315,8 @@ so the heading and every form section align with the bottom action button on web
 The shared cycle setup form leaves 12 points (`mt-3`) between the unknown-cycle-length
 option and the cycle/period numeric inputs.
 
-**Radii are named by role**, once, in `theme.shape.js`, which both `tailwind.config.js` and
-`theme.ts` read:
+**Radii are named by role**, once, in `platework/theme/shape`, which the library's Tailwind preset and
+`createTheme` both read:
 
 | Role      | px  | Class             | For                                                                |
 | --------- | --- | ----------------- | ------------------------------------------------------------------ |
@@ -328,7 +357,7 @@ or in Spanish):
 - A tab label is one line (`numberOfLines={1}`) and written to fit a fifth of the bar: es-ES says
   "Entrenos", not "Entrenamientos", which ran under the neighbouring tab and the camera button.
 - A home tile (`ActionButton`) and a stat card figure (`StatCard`) shrink their longest word to the
-  width they measured, through `utils/fitText.ts`, because react-native-web ignores
+  width they measured, through `platework/src/utils/fitText`, because react-native-web ignores
   `adjustsFontSizeToFit`. A tile drops its icon (decorative; the label names the action) before the
   label would fall under 13pt, and no label goes under 10pt; native text is sized against the OS
   font scale.
@@ -358,7 +387,7 @@ or in Spanish):
   `QUICK_ACTION_MIN_WIDTH` (150pt) multiplied by the font scale, and stack full width otherwise, so
   a label never breaks mid-word in a half-width button.
 
-- Fitting internals: `layoutToggleRow`, `layoutIconRow` and `layoutActionLabel` (`utils/fitText.ts`) are
+- Fitting internals: `layoutToggleRow`, `layoutIconRow` and `layoutActionLabel` (`platework/src/utils/fitText`) are
   three rung lists over one picker (`pickRung`: the first layout whose room holds the longest word, the
   last one shrinking the type), and `insetWidth` takes a box's own padding off its measured width.
   `OptionsSelector` drops its icon-glyph tile when cramped; a photo stays.
@@ -426,7 +455,7 @@ new save or estimate function joins the list, or the test cannot see it.
   demotes the second to `accent`), but it is drawn flat like `accent`: every button is flat, so
   hierarchy comes from fill versus outline, not from a gradient. Buttons carry no shadow or glow,
   and their labels are never letter-spaced (tracking made "Scan Barcode" wrap).
-- Sizes are fixed heights from one table, `components/theme/buttonMetrics.ts`, which `Button.tsx`
+- Sizes are fixed heights from one table, `platework/src/components/buttonMetrics`, which `Button.tsx`
   and `Button.web.tsx` both read (they used to carry two copies that had drifted): `xs` 36 (dense
   rows only), `sm` 44, `md` 48, `lg` 52, `xl` 56, all semibold on the control radius. Outline
   and secondary buttons draw a 1pt border. The web button's label is a react-native-web
@@ -573,7 +602,7 @@ Choose by what is being created, not by which screen you are on. Take the first 
 
 - ⋮ holds edit, duplicate, share and delete. It is never the only way to create
   (`createOnlyMenuGuard.test.ts` fails on a bottom-sheet menu whose items only create). A header
-  "+ New {thing}" is `HeaderCreateButton` (`components/theme/HeaderCreateButton.tsx`: a plus icon and a
+  "+ New {thing}" is `HeaderCreateButton` (`platework/src/components/HeaderCreateButton`: a plus icon and a
   visible label in the accent text style, never an icon alone and never a filled button, so the
   action does not compete with the content), passed as the screen's or modal's `headerRight` or
   `ScreenHeader` `actions`. Every header create action uses it, Create food included.
@@ -583,7 +612,7 @@ Choose by what is being created, not by which screen you are on. Take the first 
   button.
 - A form saves from a sticky footer, with a verb and a noun ("Save note", "Save meal"); a label that
   names a logging action ("Track food", "Track meal", "Save entry") keeps it, and the save button
-  carries no icon. A full-screen form passes `FormFooter` (`components/theme/FormFooter.tsx`: one
+  carries no icon. A full-screen form passes `FormFooter` (`platework/src/components/FormFooter`: one
   full-width `gradientCta` button with `loading` and `disabled`) as its `footer`; a sheet pins its
   Cancel and Save row in the sheet's `footer`. A form without a draft asks before
   discarding changes: take `useDiscardGuard({ visible, isDirty, onDiscard })` (`hooks/useDiscardGuard.ts`),
@@ -657,8 +686,8 @@ Avoid stacking several unrelated dashboards into one surface. Rows inside a card
 `border-border-default` divider and their own vertical padding, not outlined boxes inside an outlined
 box.
 
-`components/cards/GenericCard.tsx` has exactly two surface styles, plus one documented brand
-exception — see `components/cards/cardSurface.ts` for the resolver and
+`platework/src/components/GenericCard` has exactly two surface styles, plus one documented brand
+exception — see `platework/src/components/cardSurface` for the resolver and
 `components/cards/__tests__/cardSurface.test.ts` for the contract it's held to:
 
 - **`flat`** (default) — `background.card` + an `ink/5` hairline, no shadow. Use for almost every
@@ -683,14 +712,14 @@ Do not introduce a third style, a per-card radius, or a gradient card fill — a
 copied.
 
 A row of small figures read side by side — today's energy under the home card, the weekly-average
-macros inside it — is always `components/StatStrip.tsx`: hairline-divided cells, the number first
+macros inside it — is always `StatStrip` (`platework/src/components/StatStrip`): hairline-divided cells, the number first
 and its sentence-case label under it (`text-xs`, no tracking). The caller names the `surface` it
 sits on (a card, the page or the summary card) and the component picks the colours, so the same row
 works on each; `platedAs` says how a plated skin draws it. Do not draw a second variant of this row. `size="lg"` (`2xl` figures, `sm` labels) is for a strip that is the
 screen's main read: an import's results, where a lift stands against its next level.
 
 The figures along the foot of a list card (a meal's macros, a past workout, a template) are a different
-row, `components/cards/CardStatRow.tsx`: the label first, ruled from the card above it, and read from
+row, `CardStatRow`: the label first, ruled from the card above it, and read from
 the theme in both skins. A card passes `labelColor` for a figure with its own colour on flat themes.
 
 On the summary card the strip's fill is `colorfulCard.panel`, the one translucent surface that
@@ -706,7 +735,7 @@ shared shells route a header through a gradient; a purple-to-transparent wash wa
 pattern across eight files and added nothing over the surface color.
 
 **A footer that floats over a scrolling body is accounted for by measuring it.** `FullScreenModal`
-draws its footer (`BottomButtonWrapper`) on top of the body, so the body pads its bottom by the
+draws its footer (`PinnedFooter`) on top of the body, so the body pads its bottom by the
 footer's measured height (`footerClearance`, never less than the one-row minimum). Buttons in a
 footer take `grow basis-[Npx]` inside a `flex-wrap` row, so at large text or in a long translation
 they stack instead of hanging out of the sheet, and the taller footer still clears the last row.
@@ -837,7 +866,7 @@ domain is only soft-hidden (always reachable from the account menu, with all his
 - A dashed outline means "add another item to this list": the button at the end of any list the
   user appends to (meals in the food diary, exercises, sets, ingredients, portions, gyms, plates,
   past periods), whether the list is empty or full. Use `ListAddButton`
-  (`components/theme/ListAddButton.tsx`), the only dashed style: it draws its own plus, so pass a
+  (`platework/src/components/ListAddButton`), the only dashed style: it draws its own plus, so pass a
   label and a handler and no icon. There is no dashed `Button` variant and no `DashedButton`
   (`themeControls.test.ts` fails on either); do not swap it for a `TextButton` once the list has
   entries.
@@ -877,7 +906,7 @@ domain is only soft-hidden (always reachable from the account menu, with all his
 - Error text should explain how to recover, not just state that input is invalid.
 - **A form's validation error sits under its field, never in a snackbar.** `TextInput` takes
   `error` (red outline plus the message below); anything that is not a text field (a picker, a list
-  of ingredients, a sheet's main action) puts `FieldError` (`components/theme/FieldError.tsx`)
+  of ingredients, a sheet's main action) puts `FieldError` (`platework/src/components/FieldError`)
   under it. The error clears as soon as the person edits that field, and it resets with the modal
   (`useSubModalState`), so a reopened form never starts red.
 
@@ -898,7 +927,7 @@ see Haptics below) instead. A snackbar is shown only for one of three reasons:
   every copy themselves).
 
 The snackbar is one inverted surface in every theme (`theme.snackbar`, ink on the opposite of the
-page, its action colour checked by `npm run check-palette`), with an icon only for an error. There
+page, its action colour checked by the library's palette audit), with an icon only for an error. There
 is one at a time: a new message replaces the old one. A timed message has no button unless it has
 an action; only a snackbar that stays until dismissed gets OK. Timing is `snackbarDurationMs`
 (`utils/snackbarTiming.ts`): 4 s, 7 s for an error, at least 8 s with an action, raised to the
@@ -953,8 +982,8 @@ home → "Haptic feedback" is off (`SETTINGS.hapticFeedback`, on by default, pus
 A pressed flat control shows the Material ripple on Android, on top of its existing pressed fade (the
 fade stays, so feedback never depends on the ripple alone). iOS and web are unchanged.
 
-- **One source.** `usePressRipple(surface)` (`hooks/usePressRipple.ts` over the pure
-  `utils/pressRipple.ts`) returns `android_ripple` and `unstable_pressDelay` on Android and nothing
+- **One source.** `usePressRipple(surface)` (`platework/src/hooks/usePressRipple` over the pure
+  `platework/src/utils/pressRipple`) returns `android_ripple` and `unstable_pressDelay` on Android and nothing
   elsewhere; spread it onto the `Pressable`, never write `android_ripple` by hand. The colour is ink at
   10% (`neutral`) or white at 20% (`media`, a control over a photo or scrim).
 - **A rounded control clips itself.** `pressRippleProps` sets `foreground: true` alongside
@@ -984,8 +1013,8 @@ fade stays, so feedback never depends on the ripple alone). iOS and web are unch
 
 ### Loading placeholders
 
-- **Hand the skeleton to the data with `SkeletonCrossfade`** (`components/theme/SkeletonCrossfade.tsx`), never `isLoading ? skeleton : null` next to data that mounts at opacity 0. While loading only the skeleton is mounted; when loading ends the data mounts under it at full opacity and the skeleton fades out as an overlay over `SKELETON_CROSSFADE_MS`, so there is no frame with neither. If loading comes back, the skeleton returns at once. The food diary is the first user; moving the other skeleton gates over is open work.
-- **Never take an animated style off a view that stays mounted.** Reanimated 4 does not revert a detached animated style and copies values captured mid-animation back into React state, so a view whose `useAnimatedStyle` is dropped while it animates keeps that opacity for good. `SkeletonCrossfade` therefore animates only the skeleton overlay, which carries its animated style from mount until it unmounts, and leaves the data in a plain `View`. A fade that has to end by removing its style is a fade on a view that unmounts afterwards (`SkeletonCrossfade.dom.test.tsx` fails on any `Animated.View` that loses its animated style while mounted).
+- **Hand the skeleton to the data with `SkeletonCrossfade`** (`platework/src/components/SkeletonCrossfade`), never `isLoading ? skeleton : null` next to data that mounts at opacity 0. While loading only the skeleton is mounted; when loading ends the data mounts under it at full opacity and the skeleton fades out as an overlay over `SKELETON_CROSSFADE_MS`, so there is no frame with neither. If loading comes back, the skeleton returns at once. The food diary is the first user; moving the other skeleton gates over is open work.
+- **Never take an animated style off a view that stays mounted.** Reanimated 4 does not revert a detached animated style and copies values captured mid-animation back into React state, so a view whose `useAnimatedStyle` is dropped while it animates keeps that opacity for good. `SkeletonCrossfade` therefore animates only the skeleton overlay, which carries its animated style from mount until it unmounts, and leaves the data in a plain `View`. A fade that has to end by removing its style is a fade on a view that unmounts afterwards (`SkeletonCrossfade.test.tsx` in `platework` fails on any `Animated.View` that loses its animated style while mounted).
 - **"Loading" is derived in render from what the screen waits for, not set by an effect.** A result is stored with the input it was computed for (`useResolvedDiaryLogs` keeps `settled.source` and compares it with `logs`), so a render with new input reports itself as loading. A flag set from an effect after the data arrives is committed one render late, and that render paints. `local/no-set-state-in-effect-wrapper` reports an async helper that sets state before its first `await`.
 - A placeholder is built from the loaded components (`FoodDiarySkeleton`), so its size and place match what replaces it.
 
@@ -1170,20 +1199,36 @@ runtime has no custom shapes or text shadows, so the plated tile is a stack of w
 tinted from the palette; the flat tile tints one silhouette. iOS uses the SF Symbol
 `barcode.viewfinder` in WidgetKit's own shape and needs no artwork.
 
-Widgets are left-aligned and lead with one large figure. iOS Nutrition draws the calorie figure inside
-a progress ring (small: ring only; medium: ring beside one labelled bar per macro), the camera
-shortcut is an app-icon tile (a barcode viewfinder over "Musclog") in the theme's colours, and Cycle shows the day count large under the
-brand line, or only the brand line and a quiet arrow while a cycle or whole-app lock is on. Widget layouts are
-serialized and evaluated in the extension, so a layout function may use only its imports and locals,
-and `widgetFamily` from the environment chooses small versus medium. Android Nutrition mirrors the iOS
-medium layout — date over a calorie ring, then a labelled bar per macro on a translucent `track` —
-and its root stays a button because that is the interaction target behind the deep link. The widget
-runtime ignores weights, so the ring column has a fixed width and the macro column, as the row's last
-child, fills the rest; a value is pushed to the far edge by stacking a full-width, end-aligned row over
-its label in a `Box`. The runtime draws a ring at a fixed 32dp and ignores its `strokeWidth`: the
-box-filling, thin, 12-o'clock-start ring comes from `plugins/withWidgetProgressRing.js`, which
-overrides peek-glance's `peek_determinate_circular_progress` layout and drawable by resource name. `widgets/__tests__/androidWidgetLayout.test.ts` evaluates each
-Android layout and fails on a view or modifier the runtime would silently ignore (such as `weight`) or
-a macro column left narrower than 110dp on the 250dp minimum footprint.
+Every launcher clips a widget to its own rounded shape, up to 28dp, and a widget cannot turn that off. So
+every widget but the two shortcut tiles draws one card: on a plated skin the slot is see-through and the
+app's card sits inside it (5dp in, 12dp corners, outline and offset plate), so the clip cuts only empty
+pixels; flat themes fill the slot. The figure a widget leads with (a score, the calorie total, the cycle
+day) is a tilted sticker, names are bold, captions take the secondary colour and two rows are separated by
+the theme's divider. Glance cannot rotate a view or load a font, so `widgets/scoreStickers.ts` draws a
+plated sticker with Skia into `widgetsDirectory` (tilt, plate and display font). The file name holds
+everything that changes the picture; an unused one is deleted after the next publish, and a failed drawing
+falls back to a level tile. iOS draws the sticker with SwiftUI modifiers inside WidgetKit's own shape, with
+no card of its own.
+
+Balance Scores stacks two scores in rows; a lone score is one large sticker, with its name above it when
+the name does not fit beside it. Text is never cut: the layout picks the largest size that fits from
+`widgetWidthDp`, `widgetHeightDp` and `fontScale` (`patches/expo-widgets+*.patch`), and drops the caption
+when none does. `androidWidgetLayout.test.ts` checks every label and caption in every language, so a longer
+translation of `widgets.balance.*` or the balance `bands` fails there: shorten the copy.
+
+Nutrition shows the date, the calorie sticker over the target (and a calorie bar when there is room) beside
+a labelled bar per macro; under 240dp the macros take the Home card's short names in their colours. Cycle
+shows the day as a sticker beside "Musclog" and "Day", or the brand and a prompt while a cycle or whole-app
+lock is on. Activity Heatmap shows each source's squares under its name, with the divider between them.
+Widget layouts are serialized and evaluated in isolation, so a layout function may use only its imports and
+locals: each Android file repeats the card frame (the layout test pins the frames identical), both Nutrition
+widgets are one function (`widgets/AndroidNutritionCard.tsx`), and `widgetFamily` from the environment
+chooses small versus medium on iOS. The root stays a button because that is the interaction target behind
+the deep link. The Android runtime ignores weights, so the calorie column has a fixed width and the macro
+column, as the row's last child, fills the rest; a value is pushed to the far edge by stacking a
+full-width, end-aligned row over its label in a `Box`. Android text takes about 1.34 times its size in
+height, which is what the layouts budget. `widgets/__tests__/androidWidgetLayout.test.ts` evaluates each
+Android layout and fails on a view or modifier the runtime would silently ignore (such as `weight`), a
+macro column left narrower than 110dp on the 250dp minimum footprint, or content taller than its card.
 The camera artwork is at most 512px: WidgetKit refuses
 to archive an image larger than the widget (`imageTooLarge`) and keeps showing the last good render.

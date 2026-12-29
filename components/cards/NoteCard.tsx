@@ -1,9 +1,9 @@
+import { MenuButton } from 'platework/src/components/MenuButton';
+import { usePressRipple } from 'platework/src/hooks/usePressRipple';
+import { SkinPressable } from 'platework/src/skin/SkinBox';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { SkinPressable } from '@/components/skin/SkinBox';
-import { MenuButton } from '@/components/theme/MenuButton';
-import { usePressRipple } from '@/hooks/usePressRipple';
 import { useTheme } from '@/hooks/useTheme';
 
 import type { NoteListItemProps } from './noteListItem';

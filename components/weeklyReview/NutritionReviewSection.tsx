@@ -1,12 +1,14 @@
 import { CalendarCheck, Info, Pencil, Scale, Utensils, UtensilsCrossed } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { StatStrip } from 'platework/src/components/StatStrip';
+import { TextButton } from 'platework/src/components/TextButton';
+import { SkinBox, useSkinInk } from 'platework/src/skin/SkinBox';
+import { type ToneName } from 'platework/src/theme/skin';
 import { type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
-import { StatStrip } from '@/components/StatStrip';
-import { Button } from '@/components/theme/Button';
-import { TextButton } from '@/components/theme/TextButton';
+import { ENERGY_TONE, MACRO_TONES } from '@/constants/macroTones';
 import { nutritionTargetMode } from '@/database/services/NutritionTargetService';
 import {
   MIN_WEEKLY_FOOD_DAYS,
@@ -19,7 +21,6 @@ import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { localDayKeyPlusCalendarDays, localDayStartFromUtcMs } from '@/utils/calendarDate';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
-import { ENERGY_TONE, MACRO_TONES, type ToneName } from '@/utils/skin';
 import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
 import { hasWeeklyActivity, nutritionHalfState } from '@/utils/weeklyReviewEmptyState';

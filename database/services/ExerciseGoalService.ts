@@ -7,6 +7,7 @@ import ExerciseGoal, { type ExerciseGoalType } from '@/database/models/ExerciseG
 import { calculationProfile } from '@/utils/calculationProfile';
 import { MS_PER_SOLAR_DAY } from '@/utils/calendarDate';
 import { projectGoal, type ProjectionResult } from '@/utils/exerciseGoalProjection';
+import { isInAnyTimeWindow, type TimeWindow } from '@/utils/timeWindow';
 import { getCurrentTimezone } from '@/utils/timezone';
 
 import { UserMetricService } from './UserMetricService';
@@ -22,8 +23,6 @@ export interface OneRmGoalInputs {
   userGender: 'male' | 'female' | 'other';
   muscleGroup: MuscleGroup | null;
 }
-
-export type ExcludedWindow = { from: number; until: number };
 
 const RECENT_AVERAGE_WEEKS = 2;
 
@@ -45,7 +44,7 @@ export interface ExerciseGoalInput {
 export class ExerciseGoalService {
   static async load1rmGoalInputs(
     goal: ExerciseGoal,
-    options: { excludeWindows?: readonly ExcludedWindow[] } = {}
+    options: { excludeWindows?: readonly TimeWindow[] } = {}
   ): Promise<OneRmGoalInputs | null> {
     if (goal.goalType !== '1rm' || !goal.exerciseId) {
       return null;
@@ -69,9 +68,7 @@ export class ExerciseGoalService {
     const recentSince = Date.now() - RECENT_AVERAGE_WEEKS * 7 * MS_PER_SOLAR_DAY;
     const recentSpansExcluded = windows.some((window) => window.until > recentSince);
     return {
-      dataPoints: dataPoints.filter(
-        (point) => !windows.some((window) => point.date >= window.from && point.date < window.until)
-      ),
+      dataPoints: dataPoints.filter((point) => !isInAnyTimeWindow(windows, point.date)),
       hasPerformed1RMDate: performed1RMDate,
       recentAverage1RM: recentSpansExcluded ? null : (recentAverage?.average1RM ?? null),
       bodyWeight,
@@ -111,7 +108,7 @@ export class ExerciseGoalService {
 
   static async evaluate1rmGoal(
     goal: ExerciseGoal,
-    options: { excludeWindows?: readonly ExcludedWindow[] } = {}
+    options: { excludeWindows?: readonly TimeWindow[] } = {}
   ): Promise<ProjectionResult | null> {
     const inputs = await this.load1rmGoalInputs(goal, options);
     return inputs ? this.project1rmGoal(goal, inputs) : null;

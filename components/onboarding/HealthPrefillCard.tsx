@@ -1,8 +1,8 @@
 import { ChevronRight, HeartPulse } from 'lucide-react-native';
+import { ChevronIndicator } from 'platework/src/components/ChevronIndicator';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Platform, Pressable, Text, View } from 'react-native';
 
-import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { useTheme } from '@/hooks/useTheme';
 
 type HealthPrefillCardProps = {

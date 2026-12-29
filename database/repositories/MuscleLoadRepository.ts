@@ -12,15 +12,21 @@ import { isWorkingSet } from '@/utils/workoutSetCompletion';
 export type MuscleLoadSetDetail = MuscleLoadSet & {
   exerciseId: string;
   exerciseName: string;
+  equipmentType: string | null;
+  startedAt: number;
   reps: number;
   weightKg: number;
+  repsInReserve: number;
+  rirRecorded: boolean;
   workoutName: string;
 };
 
 export class MuscleLoadRepository {
   static async fetchRecentSets(now: number): Promise<MuscleLoadSetDetail[]> {
-    const since = now - MUSCLE_LOAD_WINDOW_DAYS * MS_PER_SOLAR_DAY;
+    return this.fetchSetsSince(now - MUSCLE_LOAD_WINDOW_DAYS * MS_PER_SOLAR_DAY);
+  }
 
+  static async fetchSetsSince(since: number): Promise<MuscleLoadSetDetail[]> {
     const { logs, logExercises, sets } = await fetchCompletedSetHistory({ startedFrom: since });
     if (logExercises.length === 0) {
       return [];
@@ -80,10 +86,15 @@ export class MuscleLoadRepository {
         muscles: musclesByExerciseId.get(logExercise.exerciseId) ?? [],
         isWorkingSet: isWorkingSet(set),
         mechanicType: exercise?.mechanicType ?? null,
+        muscleGroup: exercise?.muscleGroup ?? null,
         exerciseId: logExercise.exerciseId,
         exerciseName: exercise?.name ?? logExercise.exerciseId,
+        equipmentType: exercise?.equipmentType ?? null,
+        startedAt: log.startedAt,
         reps: set.reps,
         weightKg: set.weight,
+        repsInReserve: set.repsInReserve ?? 0,
+        rirRecorded: set.rirRecorded === true,
         workoutName: log.workoutName,
       });
     }

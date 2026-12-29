@@ -1,4 +1,5 @@
 import { Repeat, Undo2 } from 'lucide-react-native';
+import { TextButton } from 'platework/src/components/TextButton';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -11,7 +12,6 @@ import {
   type IngredientReviewItem,
   IngredientReviewList,
 } from '@/components/nutrition/IngredientReviewList';
-import { TextButton } from '@/components/theme/TextButton';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';

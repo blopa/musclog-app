@@ -1,12 +1,12 @@
 import { CheckCircle2, Circle, Pencil, ShoppingCart } from 'lucide-react-native';
+import { Chip } from 'platework/src/components/Chip';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { HeaderMenuButton } from 'platework/src/components/HeaderMenuButton';
+import { IconButton } from 'platework/src/components/IconButton';
+import { SectionLabel } from 'platework/src/components/SectionLabel';
+import { TextButton } from 'platework/src/components/TextButton';
 import { Pressable, Text, View } from 'react-native';
 
-import { GenericCard } from '@/components/cards/GenericCard';
-import { Chip } from '@/components/theme/Chip';
-import { HeaderMenuButton } from '@/components/theme/HeaderMenuButton';
-import { IconButton } from '@/components/theme/IconButton';
-import { SectionLabel } from '@/components/theme/SectionLabel';
-import { TextButton } from '@/components/theme/TextButton';
 import { useTheme } from '@/hooks/useTheme';
 import { formatShoppingUnit } from '@/utils/shoppingUnits';
 

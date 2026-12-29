@@ -21,7 +21,7 @@ const {
   generateThemeIconBackgrounds,
   iosBackdropColors,
   recolorPixels,
-  renderGooglePlayIcon,
+  renderStandaloneIcon,
 } = require('../generate-theme-icon-backgrounds') as {
   BADGE_PLACEMENT: { adaptive: Placement; opaque: Placement };
   generateFavicons: (options: {
@@ -50,7 +50,7 @@ const {
     height: number,
     palette: Record<string, string>
   ) => Buffer;
-  renderGooglePlayIcon: () => Promise<Buffer>;
+  renderStandaloneIcon: () => Promise<Buffer>;
 };
 const { memphisLetteringBottom, renderMemphisIcon } = require('../theme-icon-memphis') as {
   memphisLetteringBottom: (surface: 'adaptive' | 'opaque', lift?: number) => number;
@@ -78,7 +78,7 @@ const { platedLetteringBottom, renderPlatedIcon } = require('../theme-icon-plate
 
 describe('generate-theme-icon-backgrounds', () => {
   it('renders the Google Play icon as a large, centered, transparent and crop-safe image matching the checked-in icon', async () => {
-    const png = await renderGooglePlayIcon();
+    const png = await renderStandaloneIcon();
     const { data, info } = await sharp(png).raw().toBuffer({ resolveWithObject: true });
     const size = 512;
     const radius = size * 0.3;

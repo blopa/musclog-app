@@ -1,11 +1,11 @@
 import { Scale, X } from 'lucide-react-native';
+import { ListAddButton } from 'platework/src/components/ListAddButton';
+import { ScrollableChipRow } from 'platework/src/components/ScrollableChipRow';
+import { SkeletonLoader } from 'platework/src/components/SkeletonLoader';
+import { TextInput } from 'platework/src/components/TextInput';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
-import { ScrollableChipRow } from '@/components/ScrollableChipRow';
-import { ListAddButton } from '@/components/theme/ListAddButton';
-import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
-import { TextInput } from '@/components/theme/TextInput';
 import type FoodPortion from '@/database/models/FoodPortion';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';

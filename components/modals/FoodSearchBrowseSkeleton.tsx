@@ -1,8 +1,8 @@
+import { SKELETON_HIDDEN_PROPS } from 'platework/src/components/SkeletonLoader';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { FoodSearchItemCardSkeleton } from '@/components/cards/FoodSearchItemCard';
-import { SKELETON_HIDDEN_PROPS } from '@/components/theme/SkeletonLoader';
 import { useTheme } from '@/hooks/useTheme';
 
 import { FoodSearchSectionHeader } from './FoodSearchSectionHeader';

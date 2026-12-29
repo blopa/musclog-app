@@ -1,3 +1,4 @@
+import { Button } from 'platework/src/components/Button';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -11,7 +12,6 @@ import { QuickReplyChips } from '@/components/aiOnboarding/QuickReplyChips';
 import type { RecoveryAction } from '@/components/aiOnboarding/recoveryActions';
 import { PremiumModal } from '@/components/modals/PremiumModal';
 import { ScreenLayout } from '@/components/ScreenLayout';
-import { Button } from '@/components/theme/Button';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { useAiOnboardingChat } from '@/hooks/useAiOnboardingChat';
 import { isDraftLoaded, type LoadedAiDraftApi } from '@/hooks/useAiOnboardingDraft';

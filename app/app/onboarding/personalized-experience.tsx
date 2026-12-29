@@ -10,6 +10,15 @@ import {
   Wind,
   Zap,
 } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { useIsCramped } from 'platework/src/hooks/useIsCramped';
+import {
+  PlatedOptionCard,
+  PlatedOptionIndicator,
+  PlatedOptionTile,
+} from 'platework/src/skin/PlatedOptionRow';
+import { isPlated } from 'platework/src/theme/skin';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
@@ -17,15 +26,7 @@ import { Pressable, Text, View } from 'react-native';
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { QuestionLabel } from '@/components/onboarding/QuestionLabel';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
-import {
-  PlatedOptionCard,
-  PlatedOptionIndicator,
-  PlatedOptionTile,
-} from '@/components/skin/PlatedOptionRow';
-import { Button } from '@/components/theme/Button';
 import { type LiftingExperience } from '@/database/models/User';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
-import { useIsCramped } from '@/hooks/useIsCramped';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { type ActivityLevel } from '@/utils/aiOnboarding/contract';
@@ -34,7 +35,6 @@ import { inBackground } from '@/utils/inBackground';
 import { mergePersonalizedSetup, readPersonalizedSetup } from '@/utils/onboardingDraft';
 import { onboardingProgress, routeAfter, toHref } from '@/utils/onboardingRoutes';
 import { setCurrentOnboardingStep } from '@/utils/onboardingService';
-import { isPlated } from '@/utils/skin';
 
 type ChoiceOption = { labelKey: string; descKey: string; icon: LucideIcon };
 

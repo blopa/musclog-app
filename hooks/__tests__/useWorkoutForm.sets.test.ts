@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 
-import { act, renderHook } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 
 import { database } from '@/database';
 import Exercise from '@/database/models/Exercise';
@@ -230,6 +230,37 @@ describe('hooks/useWorkoutForm per-set template editing', () => {
       expect(result.current.exercises.map((option) => option.id)).toEqual(keys);
       expect(result.current.exerciseMetadata.get(keys[0])?.sets).toHaveLength(3);
       expect(result.current.exerciseMetadata.get(keys[1])?.sets).toHaveLength(1);
+    });
+
+    it('deletes only the chosen row of an exercise a saved workout holds twice', async () => {
+      const actual = jest.requireActual<typeof workoutUtils>('../../utils/workout');
+      mockWorkoutUtils.transformScheduleDays.mockReturnValue([]);
+      mockWorkoutUtils.transformExercisesToOptions.mockImplementation(
+        actual.transformExercisesToOptions
+      );
+      mockWorkoutUtils.extractExerciseMetadata.mockImplementation(actual.extractExerciseMetadata);
+      const savedRow = (templateExerciseId: string) => ({
+        id: 'ex-1',
+        templateExerciseId,
+        label: 'Bench Press',
+        sets: [setOf()],
+        isBodyweight: false,
+      });
+      mockWorkoutTemplateService.convertTemplateExercisesToUI.mockResolvedValue([
+        savedRow('te-1'),
+        savedRow('te-2'),
+      ] as any);
+
+      const { result } = renderHook(() => useWorkoutForm({ templateId: 'tpl-1' }));
+      await waitFor(() => expect(result.current.exercises).toHaveLength(2));
+      const [first, second] = result.current.exercises.map((option) => option.id);
+      act(() => {
+        result.current.handleDeleteExercises([first]);
+      });
+
+      expect(result.current.exercises.map((option) => option.id)).toEqual([second]);
+      expect(result.current.exerciseMetadata.get(second)?.templateExerciseId).toBe('te-2');
+      expect(result.current.draftValue.exercises).toHaveLength(1);
     });
 
     it('writes every set into the draft with its own reps, load, rest and type', async () => {

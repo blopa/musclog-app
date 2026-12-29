@@ -1,12 +1,12 @@
 import { Cpu } from 'lucide-react-native';
+import { IconBadge } from 'platework/src/components/IconBadge';
+import { ListRow } from 'platework/src/components/ListRow';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { useThinkingLevelChange } from '@/components/ai/useThinkingLevelChange';
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
-import { IconBadge } from '@/components/theme/IconBadge';
-import { ListRow } from '@/components/theme/ListRow';
 import type { AiProviderKind } from '@/constants/ai';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';

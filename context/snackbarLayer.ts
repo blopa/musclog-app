@@ -1,9 +1,8 @@
+import type { SnackbarMessage } from 'platework/src/components/Snackbar';
 import { createContext } from 'react';
 
-import type { SnackbarType } from '@/components/Snackbar';
-
 export type SnackbarLayer = {
-  snackbar: SnackbarType | null;
+  snackbar: SnackbarMessage | null;
   dismissSnackbar: (id: number) => void;
   topHostId: number | null;
   topHostIsRoot: boolean;

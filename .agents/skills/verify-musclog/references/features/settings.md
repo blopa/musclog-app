@@ -12,7 +12,6 @@ sources:
   - components/modals/ManageSupplementsModal.tsx
   - components/modals/ThirdPartyNoticesModal.tsx
   - app/app/(tabs)/settings.tsx
-  - components/cards/SettingsCard.tsx
   - components/cards/HelpAndFeedbackCard.tsx
   - components/cards/WhatsNewCard.tsx
   - components/cards/LegalLinksCard.tsx
@@ -30,7 +29,7 @@ tests:
   - hooks/__tests__/useDebouncedSettings.test.ts
   - database/services/__tests__/SettingsService.test.ts
 testIds: [visual-settings-tracking-focus]
-settings: [tracking_focus, unit_system, energy_unit, language, include_fiber_in_carbs, disable_minimum_calories, show_food_weight_units, show_diet_balance, theme, app_lock_mode, show_loggy, animated_loggy, anonymous_bug_report, progression_mode, all_in_one_camera]
+settings: [tracking_focus, unit_system, energy_unit, language, include_fiber_in_carbs, disable_minimum_calories, show_food_weight_units, show_diet_balance, show_training_balance, theme, app_lock_mode, show_loggy, animated_loggy, anonymous_bug_report, progression_mode, all_in_one_camera]
 tables: [settings]
 related: [tracking-focus, appearance, app-lock, navigation, notifications, data-management, ai-providers, devices-bluetooth, cycle-tracking, whats-new, onboarding, smart-camera]
 runtime: []
@@ -67,7 +66,7 @@ Settings is the Settings tab: a single scrolling list of groups, each row openin
 - `/app/settings` accepts an `openAi` parameter that opens AI providers straight away (used by links into AI setup).
 - Each modal closes back to the list with its own close control; the list has no search.
 
-- Advanced settings also holds Anonymous bug report (`anonymous_bug_report`, on by default; crash logs are sent only while it is on), "Show Diet Balance" (`show_diet_balance`, on by default, under Privacy & diagnostics alongside "Show weight prediction" and "Intuitive eating mode"; turning it off hides the Diet Balance card on Progress and stops its database reads and decrypts), Manage supplements (`ManageSupplementsModal`, which adds supplements with its "Add supplement" button, on the empty state and then in the header, and chooses which ones trigger the home reminder), and the licence list (`ThirdPartyNoticesModal`, from the legal links).
+- Advanced settings also holds Anonymous bug report (`anonymous_bug_report`, on by default; crash logs are sent only while it is on), "Show Diet Balance" (`show_diet_balance`, on by default, under Privacy & diagnostics alongside "Show weight prediction" and "Intuitive eating mode"; turning it off hides the Diet Balance card on Progress and stops its database reads and decrypts), "Show training balance" (`show_training_balance`, on by default; turning it off hides the Training balance card on Progress and stops its reads), Manage supplements (`ManageSupplementsModal`, which adds supplements with its "Add supplement" button, on the empty state and then in the header, and chooses which ones trigger the home reminder), and the licence list (`ThirdPartyNoticesModal`, from the legal links).
 - Settings → "Tracking preferences" → Nutrition → "Show grams and ounces" controls the extra food weight choice. It defaults on for imperial and off for metric until the person changes it.
 - "All-in-one camera" (`all_in_one_camera`, on for new installs, off for earlier ones until switched on) sits under Nutrition and switches the camera to Auto (see [smart-camera](smart-camera.md)).
 
@@ -99,7 +98,7 @@ Settings is the Settings tab: a single scrolling list of groups, each row openin
 ## Implementation references
 
 - Hub: `app/app/(tabs)/settings.tsx` (rows, modal state, `openAi` parameter).
-- Row component: `components/cards/SettingsCard.tsx`.
+- Row component: `SettingsCard` in the `platework` package; its flat drawing is `platework/src/flat/FlatSettingsCard.tsx`.
 - Stored settings: `constants/settingDefinitions.ts` (`SETTINGS` definitions with key, default, parse and serialize), read and written through `SettingsService`.
 - First-frame values: `utils/settingsMirror.ts`.
 - Modals: `components/modals/BasicSettingsModal.tsx`, `components/modals/VisualSettingsModal.tsx`, `AdvancedSettingsModal.tsx`, `DataSettingsModal.tsx`, `WorkoutSettingsModal.tsx`.

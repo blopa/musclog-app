@@ -1,10 +1,7 @@
-import { ChevronRight } from 'lucide-react-native';
+import { MenuList } from 'platework/src/components/MenuList';
 import { ComponentType, ReactNode } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 
-import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
-import { ListGroup } from '@/components/theme/ListGroup';
-import { ListRow } from '@/components/theme/ListRow';
 import { useTheme } from '@/hooks/useTheme';
 
 import { BottomPopUp } from './BottomPopUp';
@@ -41,13 +38,6 @@ type BottomPopUpMenuProps = {
   modalOrigin?: string;
 };
 
-function orderMenuItems(
-  items: BottomPopUpMenuItem[],
-  isDestructive: (item: BottomPopUpMenuItem) => boolean
-): BottomPopUpMenuItem[] {
-  return [...items.filter((item) => !isDestructive(item)), ...items.filter(isDestructive)];
-}
-
 export function BottomPopUpMenu({
   visible,
   onClose,
@@ -65,24 +55,6 @@ export function BottomPopUpMenu({
   modalOrigin,
 }: BottomPopUpMenuProps) {
   const theme = useTheme();
-  const isDestructive = (item: BottomPopUpMenuItem) =>
-    item.titleColor === theme.colors.status.error || item.iconColor === theme.colors.status.error;
-
-  const trailingFor = (item: BottomPopUpMenuItem) => {
-    if (item.selected !== undefined) {
-      return item.selected ? undefined : null;
-    }
-
-    return item.showChevron ? (
-      <ChevronIndicator
-        compact
-        icon={ChevronRight}
-        size={theme.iconSize.sm}
-        color={theme.colors.text.tertiary}
-      />
-    ) : null;
-  };
-
   return (
     <BottomPopUp
       modalOrigin={modalOrigin}
@@ -114,29 +86,27 @@ export function BottomPopUpMenu({
               marginTop: -theme.spacing.padding.md,
             }}
           >
-            <ListGroup flush>
-              {orderMenuItems(items, isDestructive).map((item, index) => (
-                <ListRow
-                  key={`${item.title}-${index}`}
-                  variant="grouped"
-                  icon={item.icon}
-                  iconColor={isDestructive(item) ? theme.colors.status.error : undefined}
-                  title={item.title}
-                  titleColor={item.titleColor}
-                  subtitle={item.description}
-                  selected={item.selected}
-                  testID={item.testID}
-                  trailing={trailingFor(item)}
-                  onPress={() => {
-                    if (!item.keepOpenOnPress) {
-                      onClose?.();
-                    }
+            <MenuList
+              items={items.map((item) => ({
+                icon: item.icon,
+                title: item.title,
+                description: item.description,
+                titleColor: item.titleColor,
+                destructive:
+                  item.titleColor === theme.colors.status.error ||
+                  item.iconColor === theme.colors.status.error,
+                showChevron: item.showChevron,
+                selected: item.selected,
+                testID: item.testID,
+                onPress: () => {
+                  if (!item.keepOpenOnPress) {
+                    onClose?.();
+                  }
 
-                    item.onPress();
-                  }}
-                />
-              ))}
-            </ListGroup>
+                  item.onPress();
+                },
+              }))}
+            />
           </View>
         ))
       )}

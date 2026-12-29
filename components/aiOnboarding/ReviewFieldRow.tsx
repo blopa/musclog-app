@@ -1,3 +1,5 @@
+import { Chip } from 'platework/src/components/Chip';
+import { ListRow } from 'platework/src/components/ListRow';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -8,8 +10,6 @@ import {
   formatAnswer,
 } from '@/components/aiOnboarding/fieldChoices';
 import { ReviewFieldEditor } from '@/components/aiOnboarding/ReviewFieldEditor';
-import { Chip } from '@/components/theme/Chip';
-import { ListRow } from '@/components/theme/ListRow';
 import type { Units } from '@/constants/settings';
 import { useTheme } from '@/hooks/useTheme';
 import type { FieldKey, OnboardingAnswersDraft } from '@/utils/aiOnboarding/contract';

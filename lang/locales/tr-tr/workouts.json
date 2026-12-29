@@ -230,6 +230,7 @@
         "intro": "Plan eklenmeden önce kontrol et. Sen oluşturana kadar hiçbir şey kaydedilmez.",
         "weeklyOn": "Haftalık: {{days}}",
         "rotating": "Antrenmanlarından sırayla geçer, sabit gün yok",
+        "tooFewDays": "Dosyadaki antrenman günleri ({{days}}) antrenman sayısından az olduğu için sabit gün belirlenmedi.",
         "setsReps": "{{sets}} × {{reps}}",
         "setsRepsRange": "{{sets}} × {{min}}–{{max}}",
         "unmatched_one": "{{count}} egzersiz Musclog'da yok ve dışarıda bırakılacak: {{names}}",
@@ -315,6 +316,7 @@
     },
     "planReview": {
       "tapHint": "Set veya tekrarları değiştirmek, egzersizi değiştirmek ya da kaldırmak için dokunun.",
+      "suggestedWeight": "{{weight}} (öneri)",
       "remove": "Plandan kaldır",
       "emptyTitle": "Planınız boş",
       "emptyHint": "Planınızı yeniden oluşturmaya başlamak için bir antrenman ekleyip ilk egzersizini seçin.",

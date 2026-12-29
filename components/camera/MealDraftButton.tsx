@@ -1,8 +1,8 @@
+import { isPlated } from 'platework/src/theme/skin';
 import { Image, Text, View } from 'react-native';
 
 import { SmartCameraRoundButton } from '@/components/SmartCameraActions';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
 
 type MealDraftButtonProps = {
   uri: string;

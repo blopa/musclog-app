@@ -367,3 +367,41 @@ describe('muscleLoadSlugIntensity', () => {
     expect(muscleLoadSlugIntensity(new Map()).size).toBe(0);
   });
 });
+
+describe('computeMuscleLoad muscle fallbacks', () => {
+  it('counts a secondary-only set against its muscle group as one set for the group and half for the secondary', () => {
+    const load = computeMuscleLoad(
+      [strengthSet({ muscles: [secondary('triceps')], muscleGroup: 'chest' })],
+      NOW
+    );
+
+    expect(load.get('chest')?.weeklySets).toBe(1);
+    expect(load.get('triceps')?.weeklySets).toBe(0.5);
+  });
+
+  it('splits a broad muscle group with no links across each region at half a set', () => {
+    const load = computeMuscleLoad([strengthSet({ muscles: [], muscleGroup: 'legs' })], NOW);
+
+    for (const slug of ['quadriceps', 'hamstring', 'gluteal', 'calves'] as const) {
+      expect(load.get(slug)?.weeklySets).toBe(0.5);
+    }
+    expect(load.size).toBe(4);
+  });
+
+  it('uses the primary link alone and ignores the muscle group when a primary link exists', () => {
+    const load = computeMuscleLoad(
+      [strengthSet({ muscles: [primary('pectoralis_major')], muscleGroup: 'legs' })],
+      NOW
+    );
+
+    expect([...load.keys()]).toEqual(['chest']);
+    expect(load.get('chest')?.weeklySets).toBe(1);
+  });
+
+  it('gives an empty map for an "other" or missing muscle group with no links', () => {
+    expect(computeMuscleLoad([strengthSet({ muscles: [], muscleGroup: 'other' })], NOW).size).toBe(
+      0
+    );
+    expect(computeMuscleLoad([strengthSet({ muscles: [], muscleGroup: null })], NOW).size).toBe(0);
+  });
+});

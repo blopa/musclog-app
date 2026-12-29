@@ -1,14 +1,13 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { ArrowRight, Dumbbell, Flame } from 'lucide-react-native';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { SkinPressable, useSkinInk } from 'platework/src/skin/SkinBox';
 import { useTranslation } from 'react-i18next';
 import { Image, ImageSourcePropType, Text, View } from 'react-native';
 
-import { SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
-
-import { GenericCard } from './GenericCard';
 
 type ChatWorkoutCardProps = {
   title: string;

@@ -1,8 +1,8 @@
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { ProgressBar } from 'platework/src/components/ProgressBar';
+import { SectionLabel } from 'platework/src/components/SectionLabel';
 import { Text, View } from 'react-native';
 
-import { GenericCard } from '@/components/cards/GenericCard';
-import { ProgressBar } from '@/components/theme/ProgressBar';
-import { SectionLabel } from '@/components/theme/SectionLabel';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useIntakeMask } from '@/hooks/useIntakeMask';
 import type { MealPrepBudget } from '@/services/mealPrepTypes';

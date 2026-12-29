@@ -1,14 +1,14 @@
 import { Dumbbell } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { ProgressBar } from 'platework/src/components/ProgressBar';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { MemphisBackground } from 'platework/src/skin/MemphisBackground';
 import { useTranslation } from 'react-i18next';
 import { Platform, Text, View } from 'react-native';
 
-import { GenericCard } from '@/components/cards/GenericCard';
-import { MemphisBackground } from '@/components/skin/MemphisBackground';
-import { Button } from '@/components/theme/Button';
-import { ProgressBar } from '@/components/theme/ProgressBar';
 import type { ThemeId } from '@/constants/settings';
 import { ThemeScope } from '@/context/ThemeContext';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
 
 const SAMPLE_PROGRESS = 62;

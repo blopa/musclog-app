@@ -1,17 +1,17 @@
 import MaterialIcons from '@react-native-vector-icons/material-icons/static';
+import { StatStrip, type StatStripItem } from 'platework/src/components/StatStrip';
+import type { ToneName } from 'platework/src/theme/skin';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { CircadianScienceModal } from '@/components/modals/CircadianScienceModal';
 import { UserMetricDataModal } from '@/components/modals/dataLogModals';
-import { StatStrip, type StatStripItem } from '@/components/StatStrip';
 import { useCircadianBurn } from '@/hooks/useCircadianBurn';
 import { useDailySteps } from '@/hooks/useDailySteps';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { computeEnergyBalance } from '@/utils/energyBalance';
-import type { ToneName } from '@/utils/skin';
 
 import { buildDailyStatCells, type StatTone } from './dailyHomeStats';
 

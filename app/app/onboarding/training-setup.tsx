@@ -8,6 +8,17 @@ import {
   SlidersHorizontal,
   TrendingUp,
 } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { ListRow } from 'platework/src/components/ListRow';
+import { SegmentedControl } from 'platework/src/components/SegmentedControl';
+import { ToggleInput } from 'platework/src/components/ToggleInput';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import {
+  PlatedOptionCard,
+  PlatedOptionIndicator,
+  PlatedOptionTile,
+} from 'platework/src/skin/PlatedOptionRow';
+import { isPlated } from 'platework/src/theme/skin';
 import { type ComponentType, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
@@ -16,18 +27,8 @@ import { MaybeLaterButton } from '@/components/MaybeLaterButton';
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { QuestionLabel } from '@/components/onboarding/QuestionLabel';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
-import {
-  PlatedOptionCard,
-  PlatedOptionIndicator,
-  PlatedOptionTile,
-} from '@/components/skin/PlatedOptionRow';
-import { Button } from '@/components/theme/Button';
-import { ListRow } from '@/components/theme/ListRow';
-import { SegmentedControl } from '@/components/theme/SegmentedControl';
-import { ToggleInput } from '@/components/theme/ToggleInput';
 import { TRAINING_SETUP_DATA } from '@/constants/misc';
 import type { WorkoutAutonomy } from '@/constants/settings';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { BREAK_LENGTH_LABEL_KEYS } from '@/utils/comeback/comebackCopy';
@@ -42,7 +43,6 @@ import {
   type TrainingLocation,
   type TrainingSetupData,
 } from '@/utils/onboardingTraining';
-import { isPlated } from '@/utils/skin';
 
 type CardOption<T extends string> = {
   value: T;

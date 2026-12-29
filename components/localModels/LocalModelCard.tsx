@@ -1,17 +1,17 @@
 import NetInfo from '@react-native-community/netinfo';
+import { Button } from 'platework/src/components/Button';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { TextButton } from 'platework/src/components/TextButton';
+import { ToggleInput } from 'platework/src/components/ToggleInput';
 import { type ReactNode, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Text, View } from 'react-native';
 
-import { GenericCard } from '@/components/cards/GenericCard';
 import { ImportModelSheet } from '@/components/localModels/ImportModelSheet';
 import { SmartRoutingCheckbox } from '@/components/localModels/SmartRoutingCheckbox';
 import { useLocalModelSpace } from '@/components/localModels/useLocalModelSpace';
 import type { SmartRoutingAddOn } from '@/components/localModels/useSmartRoutingAddOn';
 import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
-import { Button } from '@/components/theme/Button';
-import { TextButton } from '@/components/theme/TextButton';
-import { ToggleInput } from '@/components/theme/ToggleInput';
 import { DEFAULT_LOCAL_MODEL } from '@/constants/localModels';
 import { useLocalModel } from '@/hooks/useLocalModel';
 import { useStorageSizeFormatter } from '@/hooks/useStorageSizeFormatter';

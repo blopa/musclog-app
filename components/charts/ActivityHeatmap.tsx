@@ -1,5 +1,9 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { ChevronLeft, ChevronRight } from 'lucide-react-native';
+import { ChevronIndicator } from 'platework/src/components/ChevronIndicator';
+import { useSurfaceColor } from 'platework/src/context/SurfaceColorContext';
+import { MAX_CHROME_FONT_SCALE } from 'platework/src/theme/fontScale';
+import { hidesContentToTheLeft, hidesContentToTheRight } from 'platework/src/utils/scrollOverflow';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -12,14 +16,7 @@ import {
   View,
 } from 'react-native';
 
-import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
-import {
-  hidesContentToTheLeft,
-  hidesContentToTheRight,
-} from '@/components/workout/session/scrollOverflow';
-import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
 import { useChartTooltip } from '@/context/ChartTooltipContext';
-import { useSurfaceColor } from '@/context/SurfaceColorContext';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import {

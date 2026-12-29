@@ -13,7 +13,7 @@ import { authenticateForDangerousAction } from '@/utils/dangerousActionAuth';
 jest.mock('@/utils/dangerousActionAuth', () => ({ authenticateForDangerousAction: jest.fn() }));
 jest.mock('@/utils/feedbackHaptics');
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
-jest.mock('@/hooks/useScrollFade', () => ({
+jest.mock('platework/src/hooks/useScrollFade', () => ({
   useScrollFade: () => ({ scrollProps: {}, FadeIndicator: null, scrollRef: { current: null } }),
 }));
 jest.mock('@/utils/webPhoneFrame', () => ({ useWebModalLayerStyle: () => ({}) }));

@@ -1,4 +1,4 @@
-const { themeColorsById } = require('@/theme.tokens');
+const { themeColorsById } = require('platework/theme/tokens');
 
 function undefinedLeaves(node: unknown, path: string): string[] {
   if (node === undefined) {

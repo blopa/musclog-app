@@ -1,0 +1,86 @@
+{
+  "trainingBalance": {
+    "title": "Equilíbrio de treinos",
+    "weeksSubtitle_one": "Sua última semana treinada",
+    "weeksSubtitle_few": "Suas últimas {{count}} semanas treinadas",
+    "weeksSubtitle_many": "Suas últimas {{count}} semanas treinadas",
+    "weeksSubtitle_other": "Suas últimas {{count}} semanas treinadas",
+    "detailsSubtitle": "Como o seu treino recente está distribuído",
+    "viewDetails": "Ver detalhes",
+    "outOf100": "/ {{max}}",
+    "bands": {
+      "strong": "Bem equilibrado",
+      "solid": "Quase equilibrado",
+      "moderate": "Parcialmente equilibrado",
+      "focused": "Focado em poucos músculos"
+    },
+    "groups": {
+      "core": "Core"
+    },
+    "sessions_one": "Com base em {{count}} sessão",
+    "sessions_few": "Com base em {{count}} sessões",
+    "sessions_many": "Com base em {{count}} sessões",
+    "sessions_other": "Com base em {{count}} sessões",
+    "parts": {
+      "heading": "Detalhes",
+      "spread": "Distribuição muscular",
+      "sets": "Séries suficientes",
+      "lifts": "Força mantida",
+      "activity": "Corridas e caminhadas"
+    },
+    "pointsPair": "{{earned}} / {{max}}",
+    "bonusPoints": "+{{points}}",
+    "notKnownYet": "Ainda não sabemos",
+    "spreadDetail": "Quão uniformes são suas séries entre os grupos musculares contados",
+    "setsDetail": "Cada grupo muscular com cerca de {{target}} séries por semana, nas semanas em que você o treina",
+    "liftsDetail": "Exercícios repetidos no nível recente ou perto dele: {{holding}} de {{compared}}",
+    "liftsDetailCut": "Exercícios repetidos no nível recente ou perto dele: {{holding}} de {{compared}}. Nestas semanas sua meta era perder peso, então uma pequena queda custa menos.",
+    "liftsUnknown": "Isso conta quando você repetir alguns exercícios nas próximas semanas.",
+    "activityDetail": "Cerca de {{minutes}} minutos ativos por semana. Um minuto de corrida conta em dobro.",
+    "covered": "Bem coberto: {{muscles}}",
+    "coveredAll": "Todos os grupos musculares contados estão bem cobertos.",
+    "suggestionTitle": "Uma coisa para tentar",
+    "suggestions": {
+      "missing": "{{muscle}}: sem séries nestas semanas. Um exercício para ele já ampliaria sua distribuição.",
+      "less": "{{muscle}}: menos trabalho que o resto. Uma ou duas séries a mais equilibrariam.",
+      "sets": "{{muscle}}: abaixo de {{target}} séries por semana. Uma ou duas séries a mais ajudariam.",
+      "lifts": "Alguns exercícios estão um pouco abaixo do nível recente. Isso é normal depois de uma semana pesada ou corrida."
+    },
+    "building": {
+      "title": "Sua pontuação está se formando",
+      "body": "Ela precisa de um pouco mais de histórico de musculação primeiro.",
+      "sessions": "Sessões de musculação",
+      "weeks": "Semanas treinadas",
+      "trained": "Treinado até agora: {{muscles}}"
+    },
+    "easing": {
+      "title": "Você está voltando aos poucos",
+      "body": "Não há pontuação enquanto você retoma. Registre suas sessões como de costume."
+    },
+    "activity": {
+      "title": "Corridas e caminhadas",
+      "subtitle_one": "Última semana",
+      "subtitle_few": "Últimas {{count}} semanas",
+      "subtitle_many": "Últimas {{count}} semanas",
+      "subtitle_other": "Últimas {{count}} semanas",
+      "minutes": "Min ativos por semana",
+      "days": "Dias ativos",
+      "distance": "Distância",
+      "guideline": "Adultos devem fazer pelo menos {{minutes}} minutos de atividade moderada por semana, e um minuto de corrida conta em dobro. Qualquer quantidade ajuda."
+    },
+    "detail": {
+      "setsHeading": "Séries por semana por músculo",
+      "musclesHeading": "Músculos para contar",
+      "musclesHint_one": "Desative os que deixar de fora de propósito. Pelo menos {{count}} continua ativo.",
+      "musclesHint_few": "Desative os que deixar de fora de propósito. Pelo menos {{count}} continuam ativos.",
+      "musclesHint_many": "Desative os que deixar de fora de propósito. Pelo menos {{count}} continuam ativos.",
+      "musclesHint_other": "Desative os que deixar de fora de propósito. Pelo menos {{count}} continuam ativos.",
+      "howItWorksTitle": "Como é calculado",
+      "howItWorks": "Até {{spreadPoints}} pontos vêm de quão uniformes são suas séries entre os grupos musculares, {{setsPoints}} de cada grupo receber cerca de {{setTarget}} séries por semana, e {{liftsPoints}} dos exercícios repetidos que mantêm a força. Até os exercícios poderem ser comparados, as outras duas partes são escaladas para 100. Corridas e caminhadas podem somar até {{bonusPoints}} pontos extras.",
+      "howItWorksProfile": "A referência de séries segue a experiência com musculação do seu perfil: cerca de {{beginner}} por semana para iniciantes, {{intermediate}} para o nível intermediário e {{advanced}} para o avançado. Com uma meta de perda de peso, um exercício pode cair {{cutDip}}% em vez de {{dip}}% antes de custar pontos.",
+      "howItWorksWeeks": "Só contam as semanas em que você treinou, então uma semana parada não reduz sua pontuação de musculação. Semanas mais leves e semanas de retomada ficam de fora.",
+      "howItWorksOwnMarks": "Essas marcas são escolhas do Musclog, não um padrão médico ou científico. O cálculo é feito no seu aparelho, sem IA.",
+      "hideHint": "Você pode ocultar o equilíbrio de treinos a qualquer momento em Configurações → Preferências de registro."
+    }
+  }
+}

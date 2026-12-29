@@ -24,6 +24,7 @@ export type RawWorkoutTemplateExercise = {
   sets?: number;
   reps?: number;
   minReps?: number;
+  weightKg?: number;
   notes?: string;
   restTimeAfter?: number;
   supersetGroup?: string;

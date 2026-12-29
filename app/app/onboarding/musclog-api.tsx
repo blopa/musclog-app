@@ -1,26 +1,26 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Button } from 'platework/src/components/Button';
+import { PinnedFooter } from 'platework/src/components/PinnedFooter';
+import { RadioCard } from 'platework/src/components/RadioCard';
+import { TextButton } from 'platework/src/components/TextButton';
+import { useScrollFade } from 'platework/src/hooks/useScrollFade';
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
-import { BottomButtonWrapper } from '@/components/BottomButtonWrapper';
 import { AiProviderConsentModal } from '@/components/modals/AiProviderConsentModal';
 import { AISettingsModal } from '@/components/modals/AISettingsModal';
 import { BOTTOM_BUTTON_TOP_FADE, SCROLL_CUE_MAX_HEIGHT } from '@/components/modals/footerClearance';
 import { PremiumModal } from '@/components/modals/PremiumModal';
-import { AiChoiceCard } from '@/components/onboarding/AiChoiceCard';
 import { AiChoiceFixtureContext } from '@/components/onboarding/aiChoiceFixture';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
 import { ScreenLayout } from '@/components/ScreenLayout';
-import { Button } from '@/components/theme/Button';
-import { TextButton } from '@/components/theme/TextButton';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useAiConsentGate } from '@/hooks/useAiConsentGate';
 import { usePremium } from '@/hooks/usePremium';
-import { useScrollFade } from '@/hooks/useScrollFade';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { handleError } from '@/utils/handleError';
@@ -220,7 +220,7 @@ export default function MusclogApiScreen() {
                 const card = choiceCards[choice];
 
                 return (
-                  <AiChoiceCard
+                  <RadioCard
                     key={choice}
                     testID={card.testID}
                     title={card.title}
@@ -236,7 +236,7 @@ export default function MusclogApiScreen() {
           </View>
         </ScrollView>
 
-        <BottomButtonWrapper
+        <PinnedFooter
           onHeightChange={setFooterHeight}
           topAccessory={FadeIndicator}
           topAccessoryOverlap={BOTTOM_BUTTON_TOP_FADE}
@@ -260,7 +260,7 @@ export default function MusclogApiScreen() {
               setAiSettingsOpen(true);
             }}
           />
-        </BottomButtonWrapper>
+        </PinnedFooter>
 
         <AISettingsModal visible={aiSettingsOpen} onClose={() => setAiSettingsOpen(false)} />
         <PremiumModal visible={premiumVisible} onClose={() => setPremiumRequested(false)} />

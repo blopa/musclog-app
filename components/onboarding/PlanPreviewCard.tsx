@@ -1,16 +1,16 @@
 import { Clock, Dumbbell, Layers, type LucideIcon } from 'lucide-react-native';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { usePlatedSkin } from 'platework/src/hooks/usePlatedSkin';
+import { PlatedChip } from 'platework/src/skin/PlatedChip';
+import { SkinBox } from 'platework/src/skin/SkinBox';
+import { SkinSurface } from 'platework/src/skin/SkinSurface';
+import { Sticker } from 'platework/src/skin/Sticker';
+import { isPlated, tiltFor, type ToneName } from 'platework/src/theme/skin';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { PlatedChip } from '@/components/skin/PlatedChip';
-import { SkinBox } from '@/components/skin/SkinBox';
-import { SkinSurface } from '@/components/skin/SkinSurface';
-import { Sticker } from '@/components/skin/Sticker';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
-import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated, tiltFor, type ToneName } from '@/utils/skin';
 
 type PlanPreviewCardProps = {
   title: string;

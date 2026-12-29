@@ -1,18 +1,18 @@
 import { Pencil, User } from 'lucide-react-native';
+import { AnimatedContent } from 'platework/src/components/AnimatedContent';
+import { SkeletonLoader } from 'platework/src/components/SkeletonLoader';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { SkinPressable, useSkinInk } from 'platework/src/skin/SkinBox';
+import { Sticker } from 'platework/src/skin/Sticker';
+import { isPlated } from 'platework/src/theme/skin';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
-import { Sticker } from '@/components/skin/Sticker';
 import { SupporterBadge } from '@/components/supporter/SupporterBadge';
-import { AnimatedContent } from '@/components/theme/AnimatedContent';
-import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import type UserModel from '@/database/models/User';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
 import { getAvatarStickerTone } from '@/utils/avatarColorUtils';
 import { getAvatarDisplayProps } from '@/utils/avatarUtils';
-import { isPlated } from '@/utils/skin';
 
 type ProfileIdentityHeaderProps = {
   user: UserModel | null;

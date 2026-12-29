@@ -1,5 +1,5 @@
-import { ChipScroller } from '@/components/ChipScroller';
-import { Chip } from '@/components/theme/Chip';
+import { Chip } from 'platework/src/components/Chip';
+import { ChipScroller } from 'platework/src/components/ChipScroller';
 
 type ChoiceChipsProps<T extends string> = {
   options: { value: T; label: string }[];

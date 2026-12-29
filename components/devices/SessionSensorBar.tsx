@@ -1,4 +1,7 @@
 import { ChevronRight } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { ChevronIndicator } from 'platework/src/components/ChevronIndicator';
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import { useTranslation } from 'react-i18next';
 import { Linking, Pressable, Text, View } from 'react-native';
 
@@ -8,9 +11,6 @@ import {
   sensorTitle,
 } from '@/components/devices/deviceCopy';
 import { ANNOUNCED_STATUSES, DeviceStatusIcon } from '@/components/devices/DeviceStatusLabel';
-import { SkinBox } from '@/components/skin/SkinBox';
-import { Button } from '@/components/theme/Button';
-import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import type BleDevice from '@/database/models/BleDevice';
 import { useClock } from '@/hooks/useClock';
 import { useStatusAnnouncement } from '@/hooks/useStatusAnnouncement';

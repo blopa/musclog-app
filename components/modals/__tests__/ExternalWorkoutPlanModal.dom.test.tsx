@@ -23,7 +23,11 @@ jest.mock('lucide-react-native', () => ({
 }));
 jest.mock('react-i18next', () => ({
   ...jest.requireActual('react-i18next'),
-  useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en-US' } }),
+  useTranslation: () => ({
+    t: (key: string, values?: Record<string, string>) =>
+      key === 'common.joinDot' ? `${values?.first} · ${values?.second}` : key,
+    i18n: { language: 'en-US' },
+  }),
 }));
 jest.mock('@/lang/lang', () => ({ __esModule: true, default: { t: (key: string) => key } }));
 jest.mock('@/hooks/useTheme', () => ({
@@ -47,15 +51,22 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
     children,
     title,
     footer,
+    modals,
+    scrollViewKey,
   }: {
     children: ReactNode;
     title: string;
     footer?: ReactNode;
+    modals?: ReactNode;
+    scrollViewKey?: string;
   }) => (
     <div>
       <h1>{title}</h1>
-      <div data-testid="modal-body">{children}</div>
+      <div key={scrollViewKey} data-testid="modal-body">
+        {children}
+      </div>
       <div data-testid="modal-footer">{footer}</div>
+      {modals}
     </div>
   ),
 }));
@@ -63,7 +74,7 @@ jest.mock('@/components/modals/AssistantFilesSheet', () => ({
   AssistantFilesSheet: () => null,
 }));
 jest.mock('@/components/aiOnboarding/PasteJsonSheet', () => ({
-  PasteJsonSheet: () => null,
+  PasteJsonSheet: () => <span data-testid="paste-sheet" />,
 }));
 jest.mock('@/components/externalAssistant/ExternalAssistantHandoff', () => ({
   ExternalAssistantHandoff: ({
@@ -304,6 +315,27 @@ describe('ExternalWorkoutPlanModal incoming workout links', () => {
     ReturnType<typeof WorkoutTemplateService.prepareWorkoutsFromJsonTemplate>
   >['templates'];
 
+  const suggestedTemplates = [
+    {
+      template: {
+        name: 'Push day',
+        exercises: [
+          {
+            id: 'fx-push-up',
+            label: 'Push-up',
+            isBodyweight: false,
+            suggestedWeightKg: 60,
+            sets: [
+              { reps: 8, weight: 60 },
+              { reps: 8, weight: 60 },
+              { reps: 8, weight: 60 },
+            ],
+          },
+        ],
+      },
+    },
+  ] as unknown as typeof templates;
+
   beforeEach(() => {
     jest.clearAllMocks();
     mockedUseImport.mockImplementation(
@@ -340,6 +372,7 @@ describe('ExternalWorkoutPlanModal incoming workout links', () => {
     expect(screen.getByRole('heading', { name: 'workouts.plans.title' })).toBeTruthy();
     expect(screen.queryByText('AI output notice')).toBeNull();
     expect(screen.getByText('workouts.externalPlan.review.intro')).toBeTruthy();
+    expect(screen.queryByText('workouts.externalPlan.review.tooFewDays')).toBeNull();
     expect(screen.getByText('Push-up')).toBeTruthy();
     expect(createPlan).not.toHaveBeenCalled();
 
@@ -360,6 +393,76 @@ describe('ExternalWorkoutPlanModal incoming workout links', () => {
       { cycleType: 'weekly', weekDays: [3] }
     );
     expect(onCreated).toHaveBeenCalledTimes(1);
+  });
+
+  it('says suggested for a tagged plan that carries a weight', async () => {
+    const payload = JSON.parse(planPayload('musclog'));
+    payload.workouts[0].exercises[0].weightKg = 20;
+    preparePlan.mockResolvedValue({ planData, templates: suggestedTemplates });
+    render(
+      <ExternalWorkoutPlanModal
+        visible
+        incoming={workoutIncoming(JSON.stringify(payload))}
+        onClose={jest.fn()}
+      />
+    );
+    await screen.findByText('Push-up plan');
+
+    expect(screen.getAllByText(/workouts\.planReview\.suggestedWeight/).length).toBeGreaterThan(0);
+  });
+
+  it('does not say suggested for a Musclog export without any weight', async () => {
+    preparePlan.mockResolvedValue({ planData, templates: suggestedTemplates });
+    render(
+      <ExternalWorkoutPlanModal
+        visible
+        incoming={workoutIncoming(planPayload('musclog'))}
+        onClose={jest.fn()}
+      />
+    );
+    await screen.findByText('Push-up plan');
+
+    expect(screen.getByText(/60 kg/)).toBeTruthy();
+    expect(screen.queryByText(/workouts\.planReview\.suggestedWeight/)).toBeNull();
+  });
+
+  it('reviews a plan with fewer weekdays than workouts as rotating', async () => {
+    const payload = JSON.parse(planPayload('assistant'));
+    payload.weekdays = ['monday'];
+    payload.workouts.push({ ...payload.workouts[0], name: 'Second day' });
+    preparePlan.mockResolvedValue({ planData, templates: suggestedTemplates });
+    render(
+      <ExternalWorkoutPlanModal
+        visible
+        incoming={workoutIncoming(JSON.stringify(payload))}
+        onClose={jest.fn()}
+      />
+    );
+    await screen.findByText('Push-up plan');
+
+    expect(screen.getByText('workouts.externalPlan.review.rotating')).toBeTruthy();
+    expect(screen.queryByText('workouts.externalPlan.review.weeklyOn')).toBeNull();
+    expect(screen.getByText('workouts.externalPlan.review.tooFewDays')).toBeTruthy();
+    expect(preparePlan).toHaveBeenCalledWith(expect.anything(), {});
+    expect(screen.getAllByText(/workouts\.planReview\.suggestedWeight/).length).toBeGreaterThan(0);
+  });
+
+  it('opens the review on a fresh scroller and keeps the sheets mounted', async () => {
+    const view = render(<ExternalWorkoutPlanModal visible onClose={jest.fn()} />);
+    const handoffBody = screen.getByTestId('modal-body');
+    const sheet = screen.getByTestId('paste-sheet');
+
+    view.rerender(
+      <ExternalWorkoutPlanModal
+        visible
+        incoming={workoutIncoming(planPayload('assistant'))}
+        onClose={jest.fn()}
+      />
+    );
+    await screen.findByText('Push-up plan');
+
+    expect(screen.getByTestId('modal-body')).not.toBe(handoffBody);
+    expect(screen.getByTestId('paste-sheet')).toBe(sheet);
   });
 
   it.each([undefined, 'assistant', 'MUSCLOG'])(

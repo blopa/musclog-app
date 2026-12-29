@@ -8,6 +8,7 @@ import {
   localDayStartFromUtcMs,
 } from '@/utils/calendarDate';
 import { computeInsights, type Insight, type WorkoutPoint } from '@/utils/cycle/cycleInsights';
+import { isInAnyTimeWindow } from '@/utils/timeWindow';
 
 const LOOKBACK_DAYS = 400;
 
@@ -37,10 +38,9 @@ export function useCycleInsights(): { insights: Insight[]; sessions: InsightSess
         return;
       }
 
-      const inLighterWeek = (at: number) => lighter.some((w) => at >= w.from && at < w.until);
       setWorkouts(
         logs
-          .filter((l) => (l.totalVolume ?? 0) > 0 && !inLighterWeek(l.startedAt))
+          .filter((l) => (l.totalVolume ?? 0) > 0 && !isInAnyTimeWindow(lighter, l.startedAt))
           .map((l) => ({
             id: l.id,
             date: localDayStartFromUtcMs(l.startedAt),

@@ -56,8 +56,10 @@ import {
   GOOGLE_GEMINI_MODEL_SETTING_TYPE,
   GUEST_USERNAME_SETTING_TYPE,
   HAPTIC_FEEDBACK_SETTING_TYPE,
+  HOME_BALANCE_SCORES_SETTING_TYPE,
   HOME_HEATMAP_LAYOUT_SETTING_TYPE,
   HOME_HEATMAPS_SETTING_TYPE,
+  type HomeBalanceScores,
   type HomeHeatmapLayout,
   type HomeHeatmaps,
   INCLUDE_FIBER_IN_CARBS_SETTING_TYPE,
@@ -86,6 +88,7 @@ import {
   parseEnergyUnit,
   parseFoodDiaryGrouping,
   parseFoodQuickActions,
+  parseHomeBalanceScores,
   parseHomeHeatmapLayout,
   parseHomeHeatmaps,
   parseLabelEnergyUnitChoice,
@@ -123,6 +126,7 @@ import {
   SHOW_FOOD_WEIGHT_UNITS_SETTING_TYPE,
   SHOW_HOME_STEPS_SETTING_TYPE,
   SHOW_LOGGY_SETTING_TYPE,
+  SHOW_TRAINING_BALANCE_SETTING_TYPE,
   SHOW_WEIGHT_PREDICTION_SETTING_TYPE,
   SPEECH_ENGINE_SETTING_TYPE,
   SPEECH_LOCAL_MODEL_SETTING_TYPE,
@@ -131,6 +135,7 @@ import {
   THEME_BACKGROUND_SETTING_TYPE,
   THEME_PLATED_SETTING_TYPE,
   TRACKING_FOCUS_SETTING_TYPE,
+  TRAINING_BALANCE_EXCLUDED_GROUPS_SETTING_TYPE,
   type Units,
   USE_BF_FOR_CALCULATIONS_SETTING_TYPE,
   USE_HOSTED_AI_SETTING_TYPE,
@@ -173,6 +178,8 @@ import {
   serializeDismissedSetupNudges,
   type SetupNudgeTrigger,
 } from '@/utils/setupNudge';
+import { parseExcludedGroups, serializeExcludedGroups } from '@/utils/trainingBalance/muscleGroups';
+import type { TrainingBalanceGroup } from '@/utils/trainingBalance/types';
 
 export type SettingDefinition<T> = {
   type: string;
@@ -275,6 +282,7 @@ export const SETTINGS = {
   showFoodWeightUnits: booleanSetting(SHOW_FOOD_WEIGHT_UNITS_SETTING_TYPE, false),
   showWeightPrediction: booleanSetting(SHOW_WEIGHT_PREDICTION_SETTING_TYPE, true),
   showDietBalance: booleanSetting(SHOW_DIET_BALANCE_SETTING_TYPE, true),
+  showTrainingBalance: booleanSetting(SHOW_TRAINING_BALANCE_SETTING_TYPE, true),
   requireExportEncryption: booleanSetting(REQUIRE_EXPORT_ENCRYPTION_SETTING_TYPE, true),
   disableMinimumCalories: booleanSetting(DISABLE_MINIMUM_CALORIES_SETTING_TYPE, false),
   useBfForCalculations: booleanSetting(USE_BF_FOR_CALCULATIONS_SETTING_TYPE, false),
@@ -344,6 +352,12 @@ export const SETTINGS = {
     parse: parseAppLockScopes,
     serialize: serializeAppLockScopes,
   } satisfies SettingDefinition<AppLockScope[]>,
+  trainingBalanceExcludedGroups: {
+    type: TRAINING_BALANCE_EXCLUDED_GROUPS_SETTING_TYPE,
+    defaultValue: [],
+    parse: parseExcludedGroups,
+    serialize: serializeExcludedGroups,
+  } satisfies SettingDefinition<TrainingBalanceGroup[]>,
   workoutAutonomy: choiceSetting<WorkoutAutonomy>(
     WORKOUT_AUTONOMY_SETTING_TYPE,
     parseWorkoutAutonomy
@@ -386,6 +400,10 @@ export const SETTINGS = {
   homeHeatmapLayout: choiceSetting<HomeHeatmapLayout>(
     HOME_HEATMAP_LAYOUT_SETTING_TYPE,
     parseHomeHeatmapLayout
+  ),
+  homeBalanceScores: choiceSetting<HomeBalanceScores>(
+    HOME_BALANCE_SCORES_SETTING_TYPE,
+    parseHomeBalanceScores
   ),
   energyUnit: choiceSetting<EnergyUnit>(ENERGY_UNIT_SETTING_TYPE, parseEnergyUnit),
   labelEnergyUnit: choiceSetting<LabelEnergyUnitChoice>(

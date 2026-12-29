@@ -1,12 +1,12 @@
 import { Pencil, Trash2 } from 'lucide-react-native';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { HeaderCreateButton } from 'platework/src/components/HeaderCreateButton';
+import { ToggleInput } from 'platework/src/components/ToggleInput';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
-import { GenericCard } from '@/components/cards/GenericCard';
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
-import { HeaderCreateButton } from '@/components/theme/HeaderCreateButton';
-import { ToggleInput } from '@/components/theme/ToggleInput';
 import { AiCustomPrompt } from '@/database/models';
 import { useAiCustomPrompts } from '@/hooks/useAiCustomPrompts';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';

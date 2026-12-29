@@ -1,7 +1,8 @@
+import type { SkinBackground } from 'platework/src/theme/skin';
+
 import type { ThemeId } from '@/constants/settings';
 import { THEMES } from '@/theme';
 import { defaultBackgroundFor, THEME_IDS } from '@/theme.registry';
-import type { SkinBackground } from '@/utils/skin';
 
 export const SITE_BACKGROUND_CLASS = 'site-background';
 

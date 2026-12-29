@@ -1,5 +1,5 @@
-import { SectionLabel } from '@/components/theme/SectionLabel';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
+import { SectionLabel } from 'platework/src/components/SectionLabel';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
 
 type QuestionLabelProps = {
   children: string;

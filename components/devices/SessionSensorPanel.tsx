@@ -1,3 +1,4 @@
+import { Button } from 'platework/src/components/Button';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -5,7 +6,6 @@ import { BottomPopUp } from '@/components/BottomPopUp';
 import { BluetoothNotice } from '@/components/devices/BluetoothNotice';
 import { sensorTitle } from '@/components/devices/deviceCopy';
 import { DeviceStatusLabel } from '@/components/devices/DeviceStatusLabel';
-import { Button } from '@/components/theme/Button';
 import type BleDevice from '@/database/models/BleDevice';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSensorLink } from '@/hooks/useSensorLink';

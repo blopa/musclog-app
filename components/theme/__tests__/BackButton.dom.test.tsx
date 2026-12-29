@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { BackButton } from 'platework/src/components/BackButton';
 
-import { BackButton } from '@/components/theme/BackButton';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 
@@ -10,8 +10,6 @@ jest.mock('lucide-react-native', () => ({ ArrowLeft: () => null }));
 const mockedTheme = jest.mocked(useTheme);
 
 describe('BackButton', () => {
-  const retro = THEMES['kinetic-retro'];
-
   it('uses a supplied label for actions that leave a screen without ending their work', () => {
     mockedTheme.mockReturnValue(THEMES['kinetic-depth']);
     const onPress = jest.fn();
@@ -21,11 +19,8 @@ describe('BackButton', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
-  it.each([
-    ['kinetic-depth', ''],
-    ['kinetic-retro', `${retro.skin.plateOffset.sm}px`],
-  ] as const)('goes back on %s, on a plate only when the skin has one', (themeId, offset) => {
-    mockedTheme.mockReturnValue(THEMES[themeId]);
+  it('goes back on a flat skin, without a plate', () => {
+    mockedTheme.mockReturnValue(THEMES['kinetic-depth']);
     const onPress = jest.fn();
     render(<BackButton onPress={onPress} testID="back" />);
 
@@ -34,8 +29,6 @@ describe('BackButton', () => {
 
     expect(onPress).toHaveBeenCalledTimes(1);
     expect(button.getAttribute('aria-label')).toBeTruthy();
-    expect((button.firstElementChild as HTMLElement | null)?.style.paddingBottom ?? '').toBe(
-      offset
-    );
+    expect((button.firstElementChild as HTMLElement | null)?.style.paddingBottom ?? '').toBe('');
   });
 });

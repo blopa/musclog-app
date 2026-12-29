@@ -3,6 +3,8 @@ import { File } from 'expo-file-system';
 import { copyAsync } from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import { Bluetooth, Camera, Circle, Search, Trash2 } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { GenericCard } from 'platework/src/components/GenericCard';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import {
@@ -12,13 +14,11 @@ import {
 } from 'react-native-vision-camera';
 
 import { useUsableCameraDevice } from '@/components/CameraView';
-import { GenericCard } from '@/components/cards/GenericCard';
 import { BleDevicePreviewModal } from '@/components/modals/BleDevicePreviewModal';
 import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
 import { NavigationMenu } from '@/components/NavigationMenu';
 import { ScreenLayout } from '@/components/ScreenLayout';
-import { Button } from '@/components/theme/Button';
 import type Exercise from '@/database/models/Exercise';
 import { useExercises } from '@/hooks/useExercises';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';

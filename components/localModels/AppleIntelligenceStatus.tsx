@@ -1,8 +1,8 @@
+import { Button } from 'platework/src/components/Button';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Text, View } from 'react-native';
 
-import { Button } from '@/components/theme/Button';
 import { useTheme } from '@/hooks/useTheme';
 import { isAppleLocaleSupported } from '@/utils/onDeviceAi';
 import type { OnDeviceStatusState } from '@/utils/onDeviceStatus';

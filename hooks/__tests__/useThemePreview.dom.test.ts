@@ -1,5 +1,5 @@
-import { act, renderHook } from '@testing-library/react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { act, renderHook } from '@testing-library/react';
 
 import { WHATS_NEW_PREVIOUS_THEME_KEY } from '@/constants/whatsNew';
 import { useThemeContext } from '@/context/ThemeContext';
@@ -11,7 +11,7 @@ jest.mock('@/context/ThemeContext', () => ({ useThemeContext: jest.fn() }));
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: { setTheme: jest.fn() },
 }));
-jest.mock('@/utils/themeTransition', () => ({
+jest.mock('platework/src/transition/themeTransition', () => ({
   changeThemeAnimated: (apply: () => Promise<void>) => apply(),
 }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));

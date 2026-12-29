@@ -1,3 +1,5 @@
+import { roundToDecimalPlaces } from 'platework/src/utils/roundDecimal';
+
 import { withFastedZeroDays } from '@/database/nutritionDayCoverage';
 import { SettingsService } from '@/database/services/SettingsService';
 import { UserMetricService } from '@/database/services/UserMetricService';
@@ -21,7 +23,6 @@ import {
   parseLocalCalendarDate,
   utcDayKeyFromLocalDate,
 } from '@/utils/calendarDate';
-import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 import { kgToDisplay, storedWeightToKg } from '@/utils/unitConversion';
 
 export type PeriodDay = {

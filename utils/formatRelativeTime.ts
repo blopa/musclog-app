@@ -1,7 +1,7 @@
 import { format, type Locale } from 'date-fns';
 import type { TFunction } from 'i18next';
+import { formatAppInteger } from 'platework/src/utils/formatAppNumber';
 
-import { formatAppInteger } from './formatAppNumber';
 import { formatMonthDay } from './formatDateLabels';
 
 const MINUTE_MS = 60_000;
@@ -25,7 +25,7 @@ type FormatRelativeTimeOptions = {
  * shim, and its narrow style renders at wildly different widths per locale.
  *
  * The numeric part goes through `formatAppInteger` and is interpolated as a pre-formatted
- * string, never a raw number (see `utils/formatAppNumber.ts`).
+ * string, never a raw number (see `platework/src/utils/formatAppNumber`).
  */
 export function formatRelativeTime(
   timestamp: number,

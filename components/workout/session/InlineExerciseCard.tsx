@@ -1,18 +1,18 @@
+import { ListAddButton } from 'platework/src/components/ListAddButton';
+import { SurfaceColorProvider } from 'platework/src/context/SurfaceColorContext';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { SkinBox } from 'platework/src/skin/SkinBox';
+import { SkinSurface } from 'platework/src/skin/SkinSurface';
+import { isPlated } from 'platework/src/theme/skin';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { SkinBox } from '@/components/skin/SkinBox';
-import { SkinSurface } from '@/components/skin/SkinSurface';
-import { ListAddButton } from '@/components/theme/ListAddButton';
 import type { Units } from '@/constants/settings';
-import { SurfaceColorProvider } from '@/context/SurfaceColorContext';
 import type Exercise from '@/database/models/Exercise';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import type { SessionDraft } from '@/hooks/useWorkoutSessionController';
 import type { GuidanceState } from '@/utils/progressionProjection';
-import { isPlated } from '@/utils/skin';
 import { getWeightUnitI18nKey } from '@/utils/units';
 
 import {

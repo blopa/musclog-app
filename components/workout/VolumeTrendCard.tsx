@@ -1,13 +1,13 @@
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { SkinTag } from 'platework/src/components/SkinTag';
+import { PlatedBandCard } from 'platework/src/skin/PlatedBandCard';
+import { isPlated } from 'platework/src/theme/skin';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { GenericCard } from '@/components/cards/GenericCard';
 import { LineChart } from '@/components/charts/LineChart';
-import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
-import { SkinTag } from '@/components/theme/SkinTag';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
 import type { VolumeTrend } from '@/utils/volumeTrend';
 
 type VolumeTrendCardProps = {

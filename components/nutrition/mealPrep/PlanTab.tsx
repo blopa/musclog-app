@@ -1,8 +1,7 @@
 import { CalendarDays, Check } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { SectionLabel } from 'platework/src/components/SectionLabel';
 import { View } from 'react-native';
-
-import { Button } from '@/components/theme/Button';
-import { SectionLabel } from '@/components/theme/SectionLabel';
 
 import {
   PrepEmpty,

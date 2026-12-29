@@ -1,3 +1,5 @@
+import { SkinTag } from 'platework/src/components/SkinTag';
+import { useMeasuredWidth } from 'platework/src/hooks/useMeasuredWidth';
 import { RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ViewInstance } from 'react-native';
@@ -5,8 +7,6 @@ import { ScrollView, Text, View } from 'react-native';
 
 import BodyHighlighter from '@/components/BodyHighlighter';
 import { SpiderChart } from '@/components/charts/SpiderChart';
-import { SkinTag } from '@/components/theme/SkinTag';
-import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { useTheme } from '@/hooks/useTheme';
 import { buildSlugIntensityMap, MuscleSlug } from '@/utils/muscleGroupMapping';
 

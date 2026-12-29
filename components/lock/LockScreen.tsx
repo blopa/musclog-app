@@ -1,9 +1,9 @@
 import { Lock } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { Button } from '@/components/theme/Button';
 import { useAppLock } from '@/context/AppLockContext';
 import { useTheme } from '@/hooks/useTheme';
 

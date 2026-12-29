@@ -1,7 +1,6 @@
+import { Chip } from 'platework/src/components/Chip';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-
-import { Chip } from '@/components/theme/Chip';
 
 export function WeekdayChoiceChips({
   value,

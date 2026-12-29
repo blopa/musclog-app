@@ -1,7 +1,7 @@
+import { TextButton } from 'platework/src/components/TextButton';
 import { useTranslation } from 'react-i18next';
 import { Text } from 'react-native';
 
-import { TextButton } from '@/components/theme/TextButton';
 import { isUnderMinimumAppAge, MINIMUM_APP_AGE } from '@/utils/ageGate';
 
 type BirthdayNotesProps = {

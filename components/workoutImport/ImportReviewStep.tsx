@@ -1,10 +1,10 @@
+import { SectionLabel } from 'platework/src/components/SectionLabel';
+import { StatStrip, type StatStripItem } from 'platework/src/components/StatStrip';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, Text, View } from 'react-native';
 
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
-import { StatStrip, type StatStripItem } from '@/components/StatStrip';
-import { SectionLabel } from '@/components/theme/SectionLabel';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import type { ExerciseMatch } from '@/utils/workoutImport/exerciseMatch';

@@ -1,27 +1,27 @@
 import { useRouter } from 'expo-router';
 import { Calendar, Clock, Search, User } from 'lucide-react-native';
+import { Accordion } from 'platework/src/components/Accordion';
+import { BackButton } from 'platework/src/components/BackButton';
+import { BigNumberInput } from 'platework/src/components/BigNumberInput';
+import { CheckRadioBox } from 'platework/src/components/CheckRadioBox';
+import NewNumericalInput from 'platework/src/components/NewNumericalInput';
+import { NumericInput } from 'platework/src/components/NumericInput';
+import { OptionsMultiSelector } from 'platework/src/components/OptionsMultiSelector/OptionsMultiSelector';
+import { OptionsSelector } from 'platework/src/components/OptionsSelector';
+import { PickerButton } from 'platework/src/components/PickerButton';
+import { SegmentedControl } from 'platework/src/components/SegmentedControl';
+import { Slider } from 'platework/src/components/Slider';
+import { StepperInlineInput } from 'platework/src/components/StepperInlineInput';
+import { StepperInput } from 'platework/src/components/StepperInput';
+import { TextInput } from 'platework/src/components/TextInput';
+import { ToggleInput } from 'platework/src/components/ToggleInput';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { MacroInput } from '@/components/MacroInput';
-import { OptionsSelector } from '@/components/OptionsSelector';
-import { Accordion } from '@/components/theme/Accordion';
-import { BackButton } from '@/components/theme/BackButton';
-import { CheckRadioBox } from '@/components/theme/CheckRadioBox';
 import { IconPicker } from '@/components/theme/IconPicker';
-import NewNumericalInput from '@/components/theme/NewNumericalInput';
-import { NumericInput } from '@/components/theme/NumericInput';
-import { OptionsMultiSelector } from '@/components/theme/OptionsMultiSelector/OptionsMultiSelector';
-import { PickerButton } from '@/components/theme/PickerButton';
 import { navigateBack } from '@/components/theme/screenHeaderForm';
-import { SegmentedControl } from '@/components/theme/SegmentedControl';
-import { Slider } from '@/components/theme/Slider';
-import { StepperInlineInput } from '@/components/theme/StepperInlineInput';
-import { StepperInput } from '@/components/theme/StepperInput';
-import { TextInput } from '@/components/theme/TextInput';
-import { ToggleInput } from '@/components/theme/ToggleInput';
 import { useTheme } from '@/hooks/useTheme';
 
 import { TestSection } from './components/TestSection';
@@ -324,9 +324,9 @@ export default function InputsTestScreen() {
           />
         </TestSection>
 
-        <TestSection title="Macro Inputs" subtitle="Testing MacroInput component">
+        <TestSection title="Macro Inputs" subtitle="Testing BigNumberInput component">
           <View className="flex-row gap-4">
-            <MacroInput
+            <BigNumberInput
               label="Protein"
               value={weight}
               onChange={setWeight}
@@ -334,7 +334,7 @@ export default function InputsTestScreen() {
               variant="success"
               size="half"
             />
-            <MacroInput
+            <BigNumberInput
               label="Carbs"
               value={reps}
               onChange={setReps}
@@ -344,7 +344,7 @@ export default function InputsTestScreen() {
             />
           </View>
           <View className="h-4" />
-          <MacroInput
+          <BigNumberInput
             label="Fats"
             value={name}
             onChange={setName}

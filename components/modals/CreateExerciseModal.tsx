@@ -1,15 +1,15 @@
 import { ChevronDown, Dumbbell, ImagePlus } from 'lucide-react-native';
+import { ChevronIndicator } from 'platework/src/components/ChevronIndicator';
+import { FieldError } from 'platework/src/components/FieldError';
+import { FormFooter } from 'platework/src/components/FormFooter';
+import { TextInput } from 'platework/src/components/TextInput';
+import { ToggleInput } from 'platework/src/components/ToggleInput';
+import { SkinBox, SkinPressable, useSkinInk } from 'platework/src/skin/SkinBox';
 import { useTranslation } from 'react-i18next';
 import { Image, Pressable, Text, View } from 'react-native';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
 import { DraftOffer, DraftRestoredNotice } from '@/components/DraftRestoredNotice';
-import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
-import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
-import { FieldError } from '@/components/theme/FieldError';
-import { FormFooter } from '@/components/theme/FormFooter';
-import { TextInput } from '@/components/theme/TextInput';
-import { ToggleInput } from '@/components/theme/ToggleInput';
 import { type MuscleGroup } from '@/database/models';
 import type Exercise from '@/database/models/Exercise';
 import { ExerciseService } from '@/database/services/ExerciseService';

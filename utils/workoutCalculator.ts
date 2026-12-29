@@ -1,7 +1,8 @@
+import { roundToDecimalPlaces } from 'platework/src/utils/roundDecimal';
+
 import type { EquipmentType, Gender } from '@/database/models';
 import WorkoutLogSet from '@/database/models/WorkoutLogSet';
 
-import { roundToDecimalPlaces } from './roundDecimal';
 import {
   isPerformedWorkoutSet,
   isWarmupSet,

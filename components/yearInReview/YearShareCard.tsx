@@ -1,3 +1,4 @@
+import { fitFontSize } from 'platework/src/utils/fitText';
 import type { RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View, type ViewInstance } from 'react-native';
@@ -6,7 +7,6 @@ import { LoggyPose, useLoggyVisible } from '@/components/LoggyPose';
 import { POSTER_GROUNDS } from '@/constants/loggyPalette';
 import type { Units } from '@/constants/settings';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
-import { fitFontSize } from '@/utils/fitText';
 import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
 import { macroMassInUnits, massFractionDigits } from '@/utils/yearInReview/foodFigures';

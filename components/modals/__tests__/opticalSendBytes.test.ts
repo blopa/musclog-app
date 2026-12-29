@@ -1,5 +1,6 @@
+import { formatAppInteger, formatAppRoundedDecimal } from 'platework/src/utils/formatAppNumber';
+
 import { formatTransferBytes } from '@/components/modals/opticalSendBytes';
-import { formatAppInteger, formatAppRoundedDecimal } from '@/utils/formatAppNumber';
 
 function formatters(locale: string) {
   return {

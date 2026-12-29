@@ -1,7 +1,7 @@
+import { SkeletonLoader } from 'platework/src/components/SkeletonLoader';
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import { View } from 'react-native';
 
-import { SkinBox } from '@/components/skin/SkinBox';
-import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { useTheme } from '@/hooks/useTheme';
 
 export function WorkoutLibrarySkeleton() {

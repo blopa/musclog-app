@@ -1,8 +1,8 @@
 import { X } from 'lucide-react-native';
+import { TextButton } from 'platework/src/components/TextButton';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
-import { TextButton } from '@/components/theme/TextButton';
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
 import { formatRelativeTime } from '@/utils/formatRelativeTime';
 

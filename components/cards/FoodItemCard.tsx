@@ -1,28 +1,28 @@
 import type { LucideIcon } from 'lucide-react-native';
 import { ChevronRight, Droplet, Flame, LucideScale, Wheat, Zap } from 'lucide-react-native';
+import { ChevronIndicator } from 'platework/src/components/ChevronIndicator';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { MenuButton } from 'platework/src/components/MenuButton';
+import {
+  SKELETON_HIDDEN_PROPS,
+  SkeletonLoader,
+  useSkeletonMask,
+} from 'platework/src/components/SkeletonLoader';
+import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Image, ImageSourcePropType, Text, View } from 'react-native';
 
 import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
-import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
-import { MenuButton } from '@/components/theme/MenuButton';
-import {
-  SKELETON_HIDDEN_PROPS,
-  SkeletonLoader,
-  useSkeletonMask,
-} from '@/components/theme/SkeletonLoader';
 import { ZoomableThumbnail } from '@/components/ZoomableThumbnail';
+import { ENERGY_TONE, MACRO_TONES } from '@/constants/macroTones';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
-import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
-import { ENERGY_TONE, MACRO_TONES } from '@/utils/skin';
 import { getMassUnitLabel, gramsToDisplay } from '@/utils/unitConversion';
 
 import { CardSelectionCheck } from './CardSelectionCheck';
-import { GenericCard } from './GenericCard';
 import { MacroItem, MacroLine, MacroRow } from './MacroItem';
 
 type FoodItemCardProps = {

@@ -3,7 +3,6 @@
  */
 
 import { renderHook } from '@testing-library/react';
-import { Children } from 'react';
 
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
 import { LoggyPose } from '@/components/LoggyPose';
@@ -45,9 +44,8 @@ function emptyStateArt() {
       buttonLabel: 'Add',
     })
   );
-  const [art] = Children.toArray(result.current.props.children) as any[];
 
-  return art;
+  return result.current.props.art;
 }
 
 describe('Show Loggy setting', () => {
@@ -78,6 +76,6 @@ describe('Show Loggy setting', () => {
     expect(emptyStateArt().type).toBe(LoggyPose);
 
     mockSettings.showLoggy = false;
-    expect(emptyStateArt().type).toBe(Icon);
+    expect(emptyStateArt()).toBeUndefined();
   });
 });

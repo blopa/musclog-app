@@ -1,7 +1,6 @@
 import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
-
-import { pressRippleProps } from '@/utils/pressRipple';
+import { pressRippleProps } from 'platework/src/utils/pressRipple';
 
 const ROOT = join(__dirname, '..', '..');
 
@@ -21,28 +20,29 @@ function sourceFiles(directory: string): string[] {
 }
 
 const RIPPLED_CONTROLS = [
-  'components/NavigationMenu.tsx',
-  'components/theme/flat/FlatButton.tsx',
+  'node_modules/platework/src/flat/FlatNavBarItem.tsx',
+  'node_modules/platework/src/flat/FlatButton.tsx',
   'node_modules/platework/src/components/IconButton.tsx',
-  'components/theme/flat/FlatIconButton.tsx',
-  'components/theme/flat/FlatChip.tsx',
+  'node_modules/platework/src/flat/FlatIconButton.tsx',
+  'node_modules/platework/src/flat/FlatChip.tsx',
   'components/theme/IconPicker.tsx',
   'node_modules/platework/src/components/ListRow.tsx',
-  'components/theme/flat/FlatListRow.tsx',
-  'components/theme/flat/FlatSegmentedControl.tsx',
-  'components/cards/SettingsCard.tsx',
+  'node_modules/platework/src/flat/FlatListRow.tsx',
+  'node_modules/platework/src/flat/FlatSegmentedControl.tsx',
+  'node_modules/platework/src/components/SettingsCard.tsx',
+  'node_modules/platework/src/flat/FlatSettingsCard.tsx',
   'components/cards/NoteCard.tsx',
   'components/cards/NoteRow.tsx',
 ];
 
 const CLIPPING_BY_CLASS = [
-  'components/NavigationMenu.tsx',
+  'node_modules/platework/src/flat/FlatNavBarItem.tsx',
   'node_modules/platework/src/components/IconButton.tsx',
-  'components/theme/flat/FlatIconButton.tsx',
-  'components/theme/flat/FlatChip.tsx',
+  'node_modules/platework/src/flat/FlatIconButton.tsx',
+  'node_modules/platework/src/flat/FlatChip.tsx',
   'components/theme/IconPicker.tsx',
-  'components/theme/flat/FlatListRow.tsx',
-  'components/theme/flat/FlatSegmentedControl.tsx',
+  'node_modules/platework/src/flat/FlatListRow.tsx',
+  'node_modules/platework/src/flat/FlatSegmentedControl.tsx',
   'components/cards/NoteCard.tsx',
   'components/cards/NoteRow.tsx',
 ];
@@ -62,7 +62,9 @@ describe('Android press ripple', () => {
   });
 
   it('Button clips its ripple through its style', () => {
-    expect(source('components/theme/flat/FlatButton.tsx')).toContain("overflow: 'hidden'");
+    expect(source('node_modules/platework/src/flat/FlatButton.tsx')).toContain(
+      "overflow: 'hidden'"
+    );
   });
 
   it('writes android_ripple only in the helper and in SkinPressable', () => {

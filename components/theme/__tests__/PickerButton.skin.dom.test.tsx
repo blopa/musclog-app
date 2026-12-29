@@ -1,7 +1,7 @@
 import { fireEvent, render } from '@testing-library/react';
+import { PickerButton } from 'platework/src/components/PickerButton';
 import { Text } from 'react-native';
 
-import { PickerButton } from '@/components/theme/PickerButton';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 
@@ -38,21 +38,6 @@ describe('PickerButton on the flat skin', () => {
 
     expect(container.querySelector('svg')).toBeNull();
     expect(chevronFace(container)).toBeUndefined();
-    fireEvent.click(getByText('Kilograms'));
-    expect(onPress).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe('PickerButton on the memphis skin', () => {
-  it('draws the field as a plated face and keeps label and press', () => {
-    mockedTheme.mockReturnValue(THEMES['kinetic-retro']);
-    const onPress = jest.fn();
-    const { container, getByText } = render(
-      <PickerButton label="Kilograms" icon={icon} onPress={onPress} />
-    );
-
-    expect(container.innerHTML).toContain(`${THEMES['kinetic-retro'].skin.outline.regular}px`);
-    expect(chevronFace(container)).toBeDefined();
     fireEvent.click(getByText('Kilograms'));
     expect(onPress).toHaveBeenCalledTimes(1);
   });

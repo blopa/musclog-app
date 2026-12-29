@@ -1,9 +1,9 @@
 import { Apple, ScanText } from 'lucide-react-native';
+import { IconBadge } from 'platework/src/components/IconBadge';
+import { ToggleInput } from 'platework/src/components/ToggleInput';
 import { useTranslation } from 'react-i18next';
 
 import { HistoryPickerField } from '@/components/modals/aiHistorySettings';
-import { IconBadge } from '@/components/theme/IconBadge';
-import { ToggleInput } from '@/components/theme/ToggleInput';
 import type { NutritionLogHistoryDays, WorkoutHistoryDays } from '@/constants/settings';
 import { useTheme } from '@/hooks/useTheme';
 

@@ -1,8 +1,8 @@
+import { Snackbar, type SnackbarMessage } from 'platework/src/components/Snackbar';
 import { useContext, useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Snackbar, type SnackbarType } from '@/components/Snackbar';
 import { type SnackbarLayer, SnackbarLayerContext } from '@/context/snackbarLayer';
 import { useTheme } from '@/hooks/useTheme';
 import { useBottomBarHeight } from '@/utils/bottomBarInset';
@@ -31,7 +31,7 @@ export function SnackbarHost({ isRoot = false }: { isRoot?: boolean }) {
   return <SnackbarDock layer={layer} snackbar={layer.snackbar} isRoot={isRoot} />;
 }
 
-function WebSnackbarDock({ layer, snackbar }: { layer: SnackbarLayer; snackbar: SnackbarType }) {
+function WebSnackbarDock({ layer, snackbar }: { layer: SnackbarLayer; snackbar: SnackbarMessage }) {
   const insets = useSafeAreaInsets();
   const theme = useTheme();
   const dockStyle = useWebBottomDockLayerStyle();
@@ -50,7 +50,7 @@ function WebSnackbarDock({ layer, snackbar }: { layer: SnackbarLayer; snackbar: 
 
 type SnackbarDockProps = {
   layer: SnackbarLayer;
-  snackbar: SnackbarType;
+  snackbar: SnackbarMessage;
   isRoot: boolean;
 };
 

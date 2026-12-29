@@ -1,12 +1,12 @@
 import { QrCode, ScanLine } from 'lucide-react-native';
+import { ListGroup } from 'platework/src/components/ListGroup';
+import { SecretInput } from 'platework/src/components/SecretInput';
+import { SettingsCard } from 'platework/src/components/SettingsCard';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Text, View } from 'react-native';
 
 import { useHasCamera } from '@/components/CameraView';
-import { SettingsCard } from '@/components/cards/SettingsCard';
-import { ListGroup } from '@/components/theme/ListGroup';
-import { SecretInput } from '@/components/theme/SecretInput';
 import { useDebouncedSettings } from '@/hooks/useDebouncedSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';

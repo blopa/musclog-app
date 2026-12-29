@@ -1,0 +1,86 @@
+{
+  "trainingBalance": {
+    "title": "Training balance",
+    "weeksSubtitle_one": "Your last trained week",
+    "weeksSubtitle_few": "Your last {{count}} trained weeks",
+    "weeksSubtitle_many": "Your last {{count}} trained weeks",
+    "weeksSubtitle_other": "Your last {{count}} trained weeks",
+    "detailsSubtitle": "How your recent training is spread",
+    "viewDetails": "See breakdown",
+    "outOf100": "/ {{max}}",
+    "bands": {
+      "strong": "Well balanced",
+      "solid": "Mostly balanced",
+      "moderate": "Partly balanced",
+      "focused": "Focused on a few muscles"
+    },
+    "groups": {
+      "core": "Core"
+    },
+    "sessions_one": "From {{count}} session",
+    "sessions_few": "From {{count}} sessions",
+    "sessions_many": "From {{count}} sessions",
+    "sessions_other": "From {{count}} sessions",
+    "parts": {
+      "heading": "Breakdown",
+      "spread": "Muscle spread",
+      "sets": "Enough sets",
+      "lifts": "Lifts holding up",
+      "activity": "Runs and walks"
+    },
+    "pointsPair": "{{earned}} / {{max}}",
+    "bonusPoints": "+{{points}}",
+    "notKnownYet": "Not known yet",
+    "spreadDetail": "How evenly your sets are spread across the muscle groups you count",
+    "setsDetail": "Each muscle group at about {{target}} sets a week, in the weeks you train it",
+    "liftsDetail": "Repeated lifts at or near their recent level: {{holding}} of {{compared}}",
+    "liftsDetailCut": "Repeated lifts at or near their recent level: {{holding}} of {{compared}}. You had a weight loss goal in these weeks, so a small dip costs less.",
+    "liftsUnknown": "This counts once you repeat a few lifts over the next weeks.",
+    "activityDetail": "About {{minutes}} active minutes a week. A running minute counts as two.",
+    "covered": "Well covered: {{muscles}}",
+    "coveredAll": "Every muscle group you count is well covered.",
+    "suggestionTitle": "One thing to try",
+    "suggestions": {
+      "missing": "{{muscle}}: no sets in these weeks. Even one exercise for it would widen your spread.",
+      "less": "{{muscle}}: less work than the rest. A set or two more would even things out.",
+      "sets": "{{muscle}}: under {{target}} sets a week. A set or two more would help.",
+      "lifts": "A few lifts are a little below their recent level. That is normal after a hard or busy week."
+    },
+    "building": {
+      "title": "Your score is taking shape",
+      "body": "It needs a little more lifting history first.",
+      "sessions": "Lifting sessions",
+      "weeks": "Weeks trained",
+      "trained": "Trained so far: {{muscles}}"
+    },
+    "easing": {
+      "title": "You're easing back in",
+      "body": "There is no score while you build back up. Log your sessions as usual."
+    },
+    "activity": {
+      "title": "Runs and walks",
+      "subtitle_one": "Last week",
+      "subtitle_few": "Last {{count}} weeks",
+      "subtitle_many": "Last {{count}} weeks",
+      "subtitle_other": "Last {{count}} weeks",
+      "minutes": "Active min a week",
+      "days": "Active days",
+      "distance": "Distance",
+      "guideline": "Adults are advised at least {{minutes}} minutes of moderate activity a week, and a running minute counts as two. Any amount helps."
+    },
+    "detail": {
+      "setsHeading": "Sets a week per muscle",
+      "musclesHeading": "Muscles to count",
+      "musclesHint_one": "Turn off any you leave out on purpose. At least {{count}} stays on.",
+      "musclesHint_few": "Turn off any you leave out on purpose. At least {{count}} stay on.",
+      "musclesHint_many": "Turn off any you leave out on purpose. At least {{count}} stay on.",
+      "musclesHint_other": "Turn off any you leave out on purpose. At least {{count}} stay on.",
+      "howItWorksTitle": "How it's worked out",
+      "howItWorks": "Up to {{spreadPoints}} points come from how evenly your sets are spread across muscle groups, {{setsPoints}} from each group getting about {{setTarget}} sets a week, and {{liftsPoints}} from the lifts you repeat holding up. Until lifts can be compared, the other two parts are scaled to 100. Runs and walks can add up to {{bonusPoints}} points on top.",
+      "howItWorksProfile": "The sets mark follows the lifting experience in your profile: about {{beginner}} a week for beginners, {{intermediate}} for intermediate and {{advanced}} for advanced lifters. With a weight loss goal, a lift can dip {{cutDip}}% instead of {{dip}}% before it costs points.",
+      "howItWorksWeeks": "Only weeks you trained count, so a week off does not lower your lifting score. Lighter weeks and comeback weeks are left out.",
+      "howItWorksOwnMarks": "These marks are Musclog's own choices, not a medical or scientific standard. It is worked out on your device with no AI.",
+      "hideHint": "You can hide Training Balance anytime in Settings → Tracking preferences."
+    }
+  }
+}

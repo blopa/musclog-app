@@ -21,20 +21,20 @@ import {
   Upload,
   Utensils,
 } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { CheckRadioBox } from 'platework/src/components/CheckRadioBox';
+import { ChevronIndicator } from 'platework/src/components/ChevronIndicator';
+import { ListGroup } from 'platework/src/components/ListGroup';
+import { SectionLabel } from 'platework/src/components/SectionLabel';
+import { SettingsCard } from 'platework/src/components/SettingsCard';
+import { TextInput } from 'platework/src/components/TextInput';
+import { ToggleInput } from 'platework/src/components/ToggleInput';
+import { SkinBox, useSkinInk } from 'platework/src/skin/SkinBox';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { LegalLinksCard } from '@/components/cards/LegalLinksCard';
-import { SettingsCard } from '@/components/cards/SettingsCard';
-import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
-import { Button } from '@/components/theme/Button';
-import { CheckRadioBox } from '@/components/theme/CheckRadioBox';
-import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
-import { ListGroup } from '@/components/theme/ListGroup';
-import { SectionLabel } from '@/components/theme/SectionLabel';
-import { TextInput } from '@/components/theme/TextInput';
-import { ToggleInput } from '@/components/theme/ToggleInput';
 import { APP_LOCK_SCOPES } from '@/constants/settings';
 import { useAppLock } from '@/context/AppLockContext';
 import { useSnackbar } from '@/context/SnackbarContext';

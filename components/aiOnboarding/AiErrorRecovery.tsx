@@ -1,4 +1,6 @@
 import { CloudOff } from 'lucide-react-native';
+import { ErrorStateCard } from 'platework/src/components/ErrorStateCard';
+import { TextButton } from 'platework/src/components/TextButton';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
@@ -7,8 +9,6 @@ import {
   RECOVERY_ACTION_LABEL_KEYS,
   type RecoveryAction,
 } from '@/components/aiOnboarding/recoveryActions';
-import { ErrorStateCard } from '@/components/theme/ErrorStateCard';
-import { TextButton } from '@/components/theme/TextButton';
 import type { AiOnboardingErrorKind } from '@/utils/aiOnboarding/chatState';
 
 type AiErrorRecoveryProps = {

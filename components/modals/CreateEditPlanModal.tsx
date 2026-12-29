@@ -1,15 +1,15 @@
 import { ArrowDown, ArrowUp, X } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { FormFooter } from 'platework/src/components/FormFooter';
+import { OptionsMultiSelector } from 'platework/src/components/OptionsMultiSelector/OptionsMultiSelector';
+import { SegmentedControl } from 'platework/src/components/SegmentedControl';
+import { TextInput } from 'platework/src/components/TextInput';
+import { WeekdayPicker } from 'platework/src/components/WeekdayPicker';
+import { SkinBox, SkinPressable, useSkinInk } from 'platework/src/skin/SkinBox';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 
-import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
-import { Button } from '@/components/theme/Button';
-import { FormFooter } from '@/components/theme/FormFooter';
-import { OptionsMultiSelector } from '@/components/theme/OptionsMultiSelector/OptionsMultiSelector';
-import { SegmentedControl } from '@/components/theme/SegmentedControl';
-import { TextInput } from '@/components/theme/TextInput';
-import { WeekdayPicker } from '@/components/theme/WeekdayPicker';
 import type { WorkoutPlanCycleType } from '@/constants/workoutPlans';
 import { WorkoutPlanService } from '@/database/services/WorkoutPlanService';
 import { useDiscardGuard } from '@/hooks/useDiscardGuard';

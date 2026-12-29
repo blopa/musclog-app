@@ -1,11 +1,11 @@
 import { ChevronDown, ChevronUp } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { IconButton } from 'platework/src/components/IconButton';
+import { ToggleInput } from 'platework/src/components/ToggleInput';
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { SkinBox } from '@/components/skin/SkinBox';
-import { Button } from '@/components/theme/Button';
-import { IconButton } from '@/components/theme/IconButton';
-import { ToggleInput } from '@/components/theme/ToggleInput';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useSettings } from '@/hooks/useSettings';

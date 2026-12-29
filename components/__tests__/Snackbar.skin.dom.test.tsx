@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { Snackbar } from 'platework/src/components/Snackbar';
 
-import { Snackbar } from '@/components/Snackbar';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 

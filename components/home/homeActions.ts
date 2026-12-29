@@ -8,8 +8,8 @@ import {
   ScanBarcode,
   UtensilsCrossed,
 } from 'lucide-react-native';
+import { ActionButtonTone } from 'platework/src/components/ActionButton';
 
-import { ActionButtonTone } from '@/components/ActionButton';
 import { HomeActionKey, MIN_HOME_ACTIONS } from '@/constants/homeActions';
 import { type TrackingFocus } from '@/constants/trackingFocus';
 import { FOCUS_PRESETS } from '@/utils/trackingFocusPreset';

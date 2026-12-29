@@ -86,7 +86,7 @@ jest.mock('platework/src/components/ListGroup', () => ({
   ListGroup: (props: { children?: ReactNode }) => mockChildren(props),
 }));
 jest.mock('@/components/BottomPopUpMenu', () => ({ BottomPopUpMenu: () => mockNothing() }));
-jest.mock('@/components/cards/SettingsCard', () => ({ SettingsCard: () => mockNothing() }));
+jest.mock('platework/src/components/SettingsCard', () => ({ SettingsCard: () => mockNothing() }));
 jest.mock('@/components/charts/LineChart', () => ({ LineChart: () => mockNothing() }));
 jest.mock('@/components/strength/StrengthLevelSummary', () => ({
   StrengthHowItWorks: () => mockNothing(),

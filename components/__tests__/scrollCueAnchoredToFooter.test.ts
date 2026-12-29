@@ -20,21 +20,20 @@ function sourceFiles(dir: string): string[] {
 }
 
 describe('the "more below" cue above a floating footer', () => {
-  const files = [...sourceFiles('components'), ...sourceFiles('app')].filter(
-    (file) => !file.endsWith('BottomButtonWrapper.tsx')
-  );
+  const files = [...sourceFiles('components'), ...sourceFiles('app')];
 
   it('is drawn inside the footer, never placed from a measured footer height', () => {
-    const offenders = files.filter((file) => {
-      const text = readFileSync(join(root, file), 'utf8').replace(/\s+/g, ' ');
+    const withFooter = files
+      .map((file) => ({
+        file,
+        text: readFileSync(join(root, file), 'utf8').replace(/\s+/g, ' '),
+      }))
+      .filter(({ text }) => text.includes('<PinnedFooter'));
+    const offenders = withFooter
+      .filter(({ text }) => text.includes('{FadeIndicator}') && !text.includes('topAccessory={'))
+      .map(({ file }) => file);
 
-      return (
-        text.includes('<BottomButtonWrapper') &&
-        text.includes('{FadeIndicator}') &&
-        !text.includes('topAccessory={')
-      );
-    });
-
+    expect(withFooter.map(({ file }) => file)).toContain('components/modals/FullScreenModal.tsx');
     expect(offenders).toEqual([]);
   });
 

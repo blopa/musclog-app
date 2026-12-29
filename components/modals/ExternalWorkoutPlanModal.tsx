@@ -1,4 +1,6 @@
 import { Paperclip } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { TextButton } from 'platework/src/components/TextButton';
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -10,8 +12,6 @@ import {
   type ChosenExercise,
   UnmatchedExercisesStep,
 } from '@/components/planReview/UnmatchedExercisesStep';
-import { Button } from '@/components/theme/Button';
-import { TextButton } from '@/components/theme/TextButton';
 import { WorkoutPlanDraftReview } from '@/components/workout/WorkoutPlanDraftReview';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { getAllLocaleExerciseNamesBySlug } from '@/data/exerciseCatalogue';
@@ -37,7 +37,7 @@ import {
   type ResolvedPlan,
   resolvePlanExercises,
 } from '@/utils/aiWorkoutPlan/resolveExercises';
-import { planToRawTemplate } from '@/utils/aiWorkoutPlan/toTemplate';
+import { marksSuggestedWeights, planToRawTemplate } from '@/utils/aiWorkoutPlan/toTemplate';
 import { exerciseSlugFromId } from '@/utils/exerciseImage';
 import { handleError } from '@/utils/handleError';
 import {
@@ -109,9 +109,11 @@ type Review = {
   plan: PreparedWorkoutPlan;
   source: ResolvedPlan['plan']['source'];
   weekDays: number[];
+  unusedWeekDays: number[];
   unmatched: ResolvedPlan['unmatched'];
   skippedExercises: number;
   isEdited: boolean;
+  markSuggestedWeights: boolean;
 };
 
 type BusyAction = 'matching' | 'creating' | 'importing' | null;
@@ -177,8 +179,10 @@ export function ExternalWorkoutPlanModal({
     }
 
     const { template, options } = planToRawTemplate(resolved.plan, resolved.workouts);
-    const prepareOptions =
-      createdIds.size > 0 ? { ...options, skipSuggestedWeightsFor: createdIds } : options;
+    const prepareOptions = {
+      ...options,
+      ...(createdIds.size > 0 ? { skipSuggestedWeightsFor: createdIds } : {}),
+    };
     let plan: PreparedWorkoutPlan;
     try {
       plan = await preparePlanFromJsonTemplate(template, prepareOptions);
@@ -192,10 +196,12 @@ export function ExternalWorkoutPlanModal({
       review: {
         plan,
         source: resolved.plan.source,
-        weekDays: resolved.plan.weekDays,
+        weekDays: options.weekDays ?? [],
+        unusedWeekDays: options.weekDays ? [] : resolved.plan.weekDays,
         unmatched: resolved.unmatched,
         skippedExercises,
         isEdited: hasChoices,
+        markSuggestedWeights: marksSuggestedWeights(resolved.plan),
       },
     });
 
@@ -454,6 +460,11 @@ export function ExternalWorkoutPlanModal({
               ).join(', '),
             })
           : null,
+        review.unusedWeekDays.length > 0
+          ? t('workouts.externalPlan.review.tooFewDays', {
+              days: weekdayLabels(review.unusedWeekDays),
+            })
+          : null,
         review.skippedExercises > 0
           ? t('workouts.externalPlan.review.skipped', { count: review.skippedExercises })
           : null,
@@ -468,6 +479,19 @@ export function ExternalWorkoutPlanModal({
         isReadingIncoming || isMusclogPlan ? 'workouts.plans.title' : 'workouts.externalPlan.title'
       )}
       footer={footer}
+      scrollViewKey={preview?.kind ?? 'handoff'}
+      modals={
+        <>
+          <PasteJsonSheet
+            {...handoff.pasteSheetProps}
+            title={t('workouts.externalPlan.paste.title')}
+            subtitle={t('workouts.externalPlan.paste.subtitle')}
+            placeholder={t('workouts.externalPlan.paste.placeholder')}
+          />
+          <AssistantFilesSheet visible={isFilesVisible} onClose={() => setIsFilesVisible(false)} />
+          <DiscardChangesModal {...guard.confirmationProps} />
+        </>
+      }
     >
       {isReadingIncoming ? (
         <Text accessibilityLiveRegion="polite" className="px-4 pt-4 text-base text-text-secondary">
@@ -511,6 +535,7 @@ export function ExternalWorkoutPlanModal({
           }
           notices={reviewNotices}
           aiGenerated={!isMusclogPlan}
+          markSuggestedWeights={review.markSuggestedWeights}
           onChange={(plan) =>
             setPreview((previous) =>
               previous?.kind === 'plan'
@@ -533,15 +558,6 @@ export function ExternalWorkoutPlanModal({
           }
         />
       ) : null}
-
-      <PasteJsonSheet
-        {...handoff.pasteSheetProps}
-        title={t('workouts.externalPlan.paste.title')}
-        subtitle={t('workouts.externalPlan.paste.subtitle')}
-        placeholder={t('workouts.externalPlan.paste.placeholder')}
-      />
-      <AssistantFilesSheet visible={isFilesVisible} onClose={() => setIsFilesVisible(false)} />
-      <DiscardChangesModal {...guard.confirmationProps} />
     </FullScreenModal>
   );
 }

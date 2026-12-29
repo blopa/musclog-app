@@ -1,15 +1,15 @@
 import { Check } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { TextButton } from 'platework/src/components/TextButton';
+import { ToggleInput } from 'platework/src/components/ToggleInput';
+import { SkinBox, useSkinInk } from 'platework/src/skin/SkinBox';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Linking, Text, View } from 'react-native';
 
 import { LoggyPose, useLoggyVisible } from '@/components/LoggyPose';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
-import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { SupporterBadge } from '@/components/supporter/SupporterBadge';
 import { SupporterMark } from '@/components/supporter/SupporterMark';
-import { Button } from '@/components/theme/Button';
-import { TextButton } from '@/components/theme/TextButton';
-import { ToggleInput } from '@/components/theme/ToggleInput';
 import { SUPPORT_EMAIL } from '@/constants/misc';
 import { SUPPORTER_PRODUCT_IDS } from '@/constants/supporter';
 import { useSnackbar } from '@/context/SnackbarContext';

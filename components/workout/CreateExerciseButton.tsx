@@ -1,6 +1,6 @@
+import { ListAddButton } from 'platework/src/components/ListAddButton';
 import { useTranslation } from 'react-i18next';
 
-import { ListAddButton } from '@/components/theme/ListAddButton';
 import type Exercise from '@/database/models/Exercise';
 
 export function CreateExerciseButton({

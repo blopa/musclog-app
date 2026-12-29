@@ -54,8 +54,8 @@ const GRADIENT_CTA_CEILING = 73;
 const total = (hits: { count: number }[]) => hits.reduce((sum, hit) => sum + hit.count, 0);
 
 const BUTTON_FACES = [
-  'components/theme/flat/FlatButton.tsx',
-  'components/theme/flat/FlatButton.web.tsx',
+  `${LIBRARY}/flat/FlatButton.tsx`,
+  `${LIBRARY}/flat/FlatButton.web.tsx`,
   `${LIBRARY}/components/SkinButton.tsx`,
 ];
 
@@ -106,14 +106,14 @@ describe('Phase 1: buttons and shape', () => {
   });
 
   it('draws ActionButton on the control radius', () => {
-    const source = stripComments(readFileSync(join(root, 'components/ActionButton.tsx'), 'utf8'));
+    const source = stripComments(
+      readFileSync(join(root, `${LIBRARY}/flat/FlatActionButton.tsx`), 'utf8')
+    );
     expect(source).toMatch(/\brounded-control\b/);
   });
 });
 
 const LINEAR_GRADIENT_ALLOWLIST = [
-  'components/BottomButtonWrapper.tsx',
-  'components/ChipScroller.tsx',
   'components/SmartCameraFrame.tsx',
   'components/charts/ActivityHeatmap.tsx',
   'components/cards/ChatWorkoutCard.tsx',
@@ -123,7 +123,7 @@ const LINEAR_GRADIENT_ALLOWLIST = [
   'components/modals/SmartCameraShell.tsx',
   'components/nutrition/FoodQuickActions.tsx',
   'components/modals/ViewExerciseModal.tsx',
-  'components/theme/flat/FlatSlider.tsx',
+  `${LIBRARY}/flat/FlatSlider.tsx`,
   'components/workout/session/ExerciseHeader.tsx',
   'components/workout/session/GuidedExerciseView.tsx',
 ];
@@ -137,14 +137,21 @@ describe('Phase 2: gradients and the indigo leak', () => {
   });
 
   it('only uses the chip scroller gradient as a non-interactive overflow cue', () => {
-    const source = stripComments(readFileSync(join(root, 'components/ChipScroller.tsx'), 'utf8'));
-    expect(source.match(/<LinearGradient\b/g)).toHaveLength(1);
-    expect(source).toMatch(/\{hidesContentToTheRight\([^)]*\) \? \(\s*<LinearGradient/);
-    const start = source.indexOf('<LinearGradient');
-    const fade = source.slice(start, source.indexOf('/>', start));
-    expect(fade).toContain('testID={fadeTestID}');
-    expect(fade).toContain('pointerEvents="none"');
-    expect(fade).toContain('addOpacityToHex(surface,');
+    const scroller = stripComments(
+      readFileSync(join(root, LIBRARY, 'components/ChipScroller.tsx'), 'utf8')
+    );
+    expect(scroller.match(/<SurfaceFade\b/g)).toHaveLength(1);
+    expect(scroller).toMatch(/\{hidesContentToTheRight\([^)]*\) \? \(\s*<SurfaceFade/);
+    const start = scroller.indexOf('<SurfaceFade');
+    const cue = scroller.slice(start, scroller.indexOf('/>', start));
+    expect(cue).toContain('testID={fadeTestID}');
+    expect(cue).toContain('color={surface}');
+
+    const fade = stripComments(
+      readFileSync(join(root, LIBRARY, 'components/SurfaceFade.tsx'), 'utf8')
+    );
+    expect(fade).toContain('<View pointerEvents="none"');
+    expect(fade).toContain('{...DECORATIVE_SVG_PROPS}');
   });
 
   it('washes the hero card with the brand hue, never statusIndigo', () => {
@@ -173,14 +180,21 @@ describe('Phase 3: rows, menus and settings', () => {
   it('does not wrap the menu list in a second padding (BottomPopUp already pads its content)', () => {
     const menu = stripComments(readFileSync(join(root, 'components/BottomPopUpMenu.tsx'), 'utf8'));
     expect(menu).not.toMatch(/className="p-6"/);
-    expect(menu).toMatch(/<ListGroup flush>/);
+    expect(menu).toMatch(/<MenuList\b/);
+    const list = stripComments(
+      readFileSync(join(root, LIBRARY, 'components/MenuList.tsx'), 'utf8')
+    );
+    expect(list).not.toMatch(/className="p-6"/);
+    expect(list).toMatch(/<ListGroup flush>/);
   });
 
   it.each([
-    'components/cards/SettingsCard.tsx',
+    `${LIBRARY}/components/SettingsCard.tsx`,
+    `${LIBRARY}/flat/FlatSettingsCard.tsx`,
     'components/ManagementItem.tsx',
     'components/TrackingMethodButton.tsx',
     'components/BottomPopUpMenu.tsx',
+    `${LIBRARY}/components/MenuList.tsx`,
   ])('%s draws no tinted icon container', (path) => {
     const source = stripComments(readFileSync(join(root, path), 'utf8'));
     expect(source).not.toMatch(/iconDarker|iconDark\b|secondaryDark|LinearGradient/);
@@ -223,8 +237,8 @@ describe('Phase 4: labels and microtext', () => {
 
   it.each([
     `${LIBRARY}/components/SectionLabel.tsx`,
-    'components/theme/flat/FlatSectionLabel.tsx',
-    'components/StatStrip.tsx',
+    `${LIBRARY}/flat/FlatSectionLabel.tsx`,
+    `${LIBRARY}/components/StatStrip.tsx`,
   ])('%s sets its label in sentence case without tracking', (path) => {
     const source = stripComments(readFileSync(join(root, path), 'utf8'));
     expect(source).not.toMatch(/\buppercase\b|\btracking-|letterSpacing/);
@@ -281,11 +295,14 @@ function localeStrings(locale: string): [string, string][] {
 const LOCALES = ['en-us', 'es-es', 'nl-nl', 'pt-br', 'ru-ru'];
 
 describe('Phase 5: Home and the hero surfaces', () => {
-  it('draws the home action tile without a watermark or a tinted icon circle', () => {
-    const source = stripComments(readFileSync(join(root, 'components/ActionButton.tsx'), 'utf8'));
-    expect(source).not.toMatch(/\babsolute\b|position:\s*['"]absolute['"]/);
-    expect(source).not.toMatch(/iconSize\.background|iconBgColor|rounded-full/);
-  });
+  it.each([`${LIBRARY}/components/ActionButton.tsx`, `${LIBRARY}/flat/FlatActionButton.tsx`])(
+    '%s draws the home action tile without a watermark or a tinted icon circle',
+    (path) => {
+      const source = stripComments(readFileSync(join(root, path), 'utf8'));
+      expect(source).not.toMatch(/\babsolute\b|position:\s*['"]absolute['"]/);
+      expect(source).not.toMatch(/iconSize\.background|iconBgColor|rounded-full/);
+    }
+  );
 
   it('opens Home on the date, not a greeting or the version string', () => {
     for (const file of [
@@ -358,7 +375,7 @@ describe('Phase 6: empty states, illustrations and decorative motion', () => {
 
   it('draws the empty state icon plainly with a secondary button by default', () => {
     const source = stripComments(
-      readFileSync(join(root, 'components/theme/EmptyStateCard.tsx'), 'utf8')
+      readFileSync(join(root, LIBRARY, 'components/EmptyStateCard.tsx'), 'utf8')
     );
     expect(source).not.toMatch(/\bh-40\b|\bw-40\b|tint\.primary10/);
     expect(source).toMatch(/buttonVariant = 'secondary'/);
@@ -592,7 +609,8 @@ describe('Phase 10: geometry and type', () => {
     const tailwind = readFileSync(join(root, 'tailwind.config.js'), 'utf8');
     expect(shape).toMatch(/control:\s*8\b/);
     expect(shape).toMatch(/card:\s*12\b/);
-    expect(tailwind).toMatch(/require\('\.\/theme\.shape'\)/);
+    expect(tailwind).toMatch(/require\('platework\/tailwind-preset'\)/);
+    expect(tailwind).not.toMatch(/borderRadius/);
   });
 
   it('never sets text heavier than bold', () => {

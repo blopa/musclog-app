@@ -1,12 +1,12 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react-native';
+import { ChevronIndicator } from 'platework/src/components/ChevronIndicator';
+import { readableInk } from 'platework/theme/color';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
-import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
-import { readableInk } from '@/theme.color';
 import { localDayStartFromUtcMs } from '@/utils/calendarDate';
 import {
   calendarMarkers,

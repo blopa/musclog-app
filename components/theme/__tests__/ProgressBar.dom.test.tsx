@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
+import { ProgressBar } from 'platework/src/components/ProgressBar';
 
-import { ProgressBar } from '@/components/theme/ProgressBar';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 
@@ -34,12 +34,12 @@ jest.mock('react-native-reanimated', () => {
 
 const mockedTheme = jest.mocked(useTheme);
 
-describe.each([
-  ['flat', THEMES['kinetic-depth']],
-  ['plated', THEMES['kinetic-retro']],
-])('ProgressBar animated fill on the %s skin', (_skin, theme) => {
+describe('ProgressBar animated fill on the flat skin', () => {
+  beforeEach(() => {
+    mockedTheme.mockReturnValue(THEMES['kinetic-depth']);
+  });
+
   it('sets its own height, colour and width because className never reaches Animated.View on web', () => {
-    mockedTheme.mockReturnValue(theme);
     const { getByTestId } = render(<ProgressBar percent={60} animate />);
     const fill = getByTestId('animated-fill');
 
@@ -50,7 +50,6 @@ describe.each([
   });
 
   it('clamps the animated width to 100%', () => {
-    mockedTheme.mockReturnValue(theme);
     const { getByTestId } = render(<ProgressBar percent={140} animate />);
 
     expect(getByTestId('animated-fill').style.width).toBe('100%');

@@ -1,11 +1,13 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { Flame, NotebookPen, Repeat } from 'lucide-react-native';
+import { Chip } from 'platework/src/components/Chip';
+import { useSurfaceColor } from 'platework/src/context/SurfaceColorContext';
+import type { ToneName } from 'platework/src/theme/skin';
+import { hidesContentToTheRight } from 'platework/src/utils/scrollOverflow';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Image, ScrollView, View } from 'react-native';
 
-import { Chip } from '@/components/theme/Chip';
-import { useSurfaceColor } from '@/context/SurfaceColorContext';
 import type Exercise from '@/database/models/Exercise';
 import { useExerciseImageSource } from '@/hooks/useExerciseImageSource';
 import { useTheme } from '@/hooks/useTheme';
@@ -13,9 +15,6 @@ import {
   getExerciseTypeTranslationKey,
   getMuscleGroupTranslationKey,
 } from '@/utils/exerciseTranslation';
-import type { ToneName } from '@/utils/skin';
-
-import { hidesContentToTheRight } from './scrollOverflow';
 
 const EDGE_FADE_WIDTH = 32;
 

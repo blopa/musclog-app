@@ -61,6 +61,7 @@ jest.mock('@/hooks/useSettings', () => ({
     chartTooltipPosition: 'top',
     showWeightPrediction: true,
     showDietBalance: true,
+    showTrainingBalance: true,
     trackingFocus: 'both',
   }),
 }));
@@ -97,8 +98,8 @@ jest.mock('@/utils/fitnessProfilePersistence', () => ({
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 jest.mock('@/utils/inBackground', () => ({ inBackground: jest.fn() }));
 jest.mock('@/utils/progressEmptyPeriod', () => ({ emptyProgressSections: () => [] }));
-jest.mock('@/utils/skin', () => ({
-  ...jest.requireActual('@/utils/skin'),
+jest.mock('platework/src/theme/skin', () => ({
+  ...jest.requireActual('platework/src/theme/skin'),
   listCardTone: () => 'neutral',
 }));
 
@@ -147,6 +148,9 @@ jest.mock('@/components/progress/NutritionCharts', () => ({
 }));
 jest.mock('@/components/progress/DietBalanceCard', () => ({
   DietBalanceCard: () => <div data-testid="diet-balance-card" />,
+}));
+jest.mock('@/components/progress/TrainingBalanceCard', () => ({
+  TrainingBalanceCard: () => <div data-testid="training-balance-card" />,
 }));
 jest.mock('@/components/progress/WorkoutCharts', () => ({
   WorkoutCharts: () => <div data-testid="workout-charts" />,
@@ -198,7 +202,7 @@ jest.mock('@/components/charts/LineChart', () => ({ LineChart: () => null }));
 jest.mock('platework/src/components/GenericCard', () => ({
   GenericCard: ({ children }: any) => <div>{children}</div>,
 }));
-jest.mock('@/components/cards/StatCard', () => ({
+jest.mock('platework/src/components/StatCard', () => ({
   StatCard: ({ title, action }: any) => (
     <div data-testid={`stat-${title}`}>
       {action ? <button onClick={action.onPress}>{action.label}</button> : null}
@@ -319,6 +323,7 @@ describe('ProgressScreen and ProfileScreen bug fixes', () => {
     });
     expect(screen.getByTestId('nutrition-charts')).toBeTruthy();
     expect(screen.getByTestId('workout-charts')).toBeTruthy();
+    expect(screen.getByTestId('training-balance-card')).toBeTruthy();
 
     act(() => {
       jest.advanceTimersByTime(500);
@@ -342,6 +347,7 @@ describe('ProgressScreen and ProfileScreen bug fixes', () => {
 
     expect(screen.queryByTestId('nutrition-charts')).toBeNull();
     expect(screen.queryByTestId('workout-charts')).toBeNull();
+    expect(screen.queryByTestId('training-balance-card')).toBeNull();
     expect(screen.queryByTestId('muscle-load-card')).toBeNull();
     expect(screen.queryByTestId('weekly-muscle-sets-card')).toBeNull();
     expect(screen.queryByTestId('volume-calories-chart')).toBeNull();

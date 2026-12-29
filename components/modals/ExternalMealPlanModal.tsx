@@ -1,4 +1,7 @@
 import { CalendarCheck } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { TextButton } from 'platework/src/components/TextButton';
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -8,9 +11,6 @@ import { PasteJsonSheet } from '@/components/aiOnboarding/PasteJsonSheet';
 import { ExternalAssistantHandoff } from '@/components/externalAssistant/ExternalAssistantHandoff';
 import { ExternalMealPlanChecking } from '@/components/nutrition/mealPrep/ExternalMealPlanChecking';
 import { ExternalMealPlanReview } from '@/components/nutrition/mealPrep/ExternalMealPlanReview';
-import { SkinBox } from '@/components/skin/SkinBox';
-import { Button } from '@/components/theme/Button';
-import { TextButton } from '@/components/theme/TextButton';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import {
@@ -241,6 +241,7 @@ export function ExternalMealPlanModal({
     ) : undefined;
   const pasteSheetVisible = handoff.pasteSheetProps.visible && !isChecking && !review;
   const needsReview = review ? mealPlanNeedsNutritionReview(review) : false;
+  const settledStep = review ? 'review' : 'handoff';
   const changingRecipe = changing
     ? review?.plan.recipes.find(({ id }) => id === changing.recipeId)
     : undefined;
@@ -343,6 +344,62 @@ export function ExternalMealPlanModal({
       onClose={discardGuard.requestClose}
       closable={!isSaving}
       footer={footer}
+      scrollViewKey={checking ? 'checking' : settledStep}
+      modals={
+        <>
+          <PasteJsonSheet
+            {...handoff.pasteSheetProps}
+            visible={pasteSheetVisible}
+            title={t('food.externalMealPlan.pasteTitle')}
+            subtitle={t('food.externalMealPlan.pasteHint')}
+            placeholder={t('food.externalLog.paste.placeholder')}
+          />
+          <DatePickerModal
+            visible={review ? datePickerOpen : false}
+            onClose={() => setDatePickerOpen(false)}
+            selectedDate={review?.startDate ?? new Date()}
+            onDateSelect={(date) => {
+              setReview((current) =>
+                current ? { ...current, startDate: localCalendarDayDate(date) } : null
+              );
+              setDatePickerOpen(false);
+            }}
+          />
+          {changing && changingIngredient && review ? (
+            // eslint-disable-next-line local/no-sibling-modals -- the host's `modals` slot; opens in review only
+            <DraftIngredientDetailsModal
+              getLocalFoodId={(origin) => origin.localFoodId}
+              initial={{
+                name: changingIngredient.name,
+                grams: changingIngredient.grams,
+                nutritionPer100g: changingIngredient.nutritionPer100g,
+                microsPer100g: changingIngredient.microsPer100g,
+                origin: {
+                  ingredient: changingIngredient,
+                  localFoodId: review.localFoods.get(changingIngredient),
+                },
+                sourceLabel: sourceLabel(
+                  changingIngredient,
+                  review.localFoods.get(changingIngredient)
+                ),
+                volume: sanitizeVolumeEntry(changingIngredient.volume),
+              }}
+              gramsRange={[0.01, 25000]}
+              maxNameLength={120}
+              onClose={() => setChanging(null)}
+              onReplace={replaceIngredient}
+              onApply={(draft) => applyIngredient(changing, changingIngredient, draft)}
+              onRemove={
+                changingRecipe && changingRecipe.ingredients.length > 1
+                  ? () => removeIngredient(changing, changingIngredient)
+                  : undefined
+              }
+            />
+          ) : null}
+          {/* eslint-disable-next-line local/no-sibling-modals -- the host's `modals` slot; asked on close only */}
+          <DiscardChangesModal {...discardGuard.confirmationProps} />
+        </>
+      }
     >
       {checking ? (
         <ExternalMealPlanChecking summary={checking.summary} progress={checking.progress} />
@@ -390,53 +447,6 @@ export function ExternalMealPlanModal({
           />
         </View>
       ) : null}
-
-      <PasteJsonSheet
-        {...handoff.pasteSheetProps}
-        visible={pasteSheetVisible}
-        title={t('food.externalMealPlan.pasteTitle')}
-        subtitle={t('food.externalMealPlan.pasteHint')}
-        placeholder={t('food.externalLog.paste.placeholder')}
-      />
-      <DatePickerModal
-        visible={review ? datePickerOpen : false}
-        onClose={() => setDatePickerOpen(false)}
-        selectedDate={review?.startDate ?? new Date()}
-        onDateSelect={(date) => {
-          setReview((current) =>
-            current ? { ...current, startDate: localCalendarDayDate(date) } : null
-          );
-          setDatePickerOpen(false);
-        }}
-      />
-      {changing && changingIngredient && review ? (
-        <DraftIngredientDetailsModal
-          getLocalFoodId={(origin) => origin.localFoodId}
-          initial={{
-            name: changingIngredient.name,
-            grams: changingIngredient.grams,
-            nutritionPer100g: changingIngredient.nutritionPer100g,
-            microsPer100g: changingIngredient.microsPer100g,
-            origin: {
-              ingredient: changingIngredient,
-              localFoodId: review.localFoods.get(changingIngredient),
-            },
-            sourceLabel: sourceLabel(changingIngredient, review.localFoods.get(changingIngredient)),
-            volume: sanitizeVolumeEntry(changingIngredient.volume),
-          }}
-          gramsRange={[0.01, 25000]}
-          maxNameLength={120}
-          onClose={() => setChanging(null)}
-          onReplace={replaceIngredient}
-          onApply={(draft) => applyIngredient(changing, changingIngredient, draft)}
-          onRemove={
-            changingRecipe && changingRecipe.ingredients.length > 1
-              ? () => removeIngredient(changing, changingIngredient)
-              : undefined
-          }
-        />
-      ) : null}
-      <DiscardChangesModal {...discardGuard.confirmationProps} />
     </FullScreenModal>
   );
 }

@@ -1,16 +1,17 @@
+import { isPlated } from 'platework/src/theme/skin';
+import { formatAppInteger } from 'platework/src/utils/formatAppNumber';
+
 import { ENERGY_UNIT_LABEL_KEYS, type EnergyUnit } from '@/constants/settings';
 import type { Theme } from '@/theme';
 import { digestibleCarbs } from '@/utils/carbsConvention';
 import { energyToDisplay } from '@/utils/energyUnit';
-import { formatAppInteger } from '@/utils/formatAppNumber';
-import { isPlated } from '@/utils/skin';
 
 // eslint-disable-next-line no-relative-import-paths/no-relative-import-paths -- Expo's initial-layout registry stubs project aliases.
 import { WIDGET_ACTIONS, widgetActionUrl } from '../constants/widgetDeepLinks';
+// eslint-disable-next-line no-relative-import-paths/no-relative-import-paths -- Must resolve in the isolated initial-layout registry.
+import { themeColorsById } from '../node_modules/platework/theme/tokens';
 // eslint-disable-next-line no-relative-import-paths/no-relative-import-paths -- Expo's initial-layout registry stubs project aliases.
 import { DEFAULT_THEME_BY_MODE } from '../theme.registry';
-// eslint-disable-next-line no-relative-import-paths/no-relative-import-paths -- Must resolve in the isolated initial-layout registry.
-import { themeColorsById } from '../theme.tokens';
 
 export type WidgetPalette = {
   background: string;
@@ -23,27 +24,36 @@ export type WidgetPalette = {
   track: string;
   // Optional so stored snapshots from older builds still render. Only plated skins set the edges.
   camera?: { fill: string; ink: string; outline?: string; plate?: string };
+  scoreTiles?: {
+    scoreFill: string;
+    scoreInk: string;
+    noteFill: string;
+    noteInk: string;
+    divider: string;
+    dividerWidth: number;
+  };
   // Optional so stored snapshots from older builds still render as flat widgets.
   retro?: {
-    activity: {
-      activeFill: string;
-      emptyFill: string;
-      cellEdge: string;
-      // Optional so a cached snapshot from the frame-removal build still works.
-      chrome?: {
-        labelFill: string;
-        labelInk: string;
-        workoutFill: string;
-        workoutInk: string;
-        foodFill: string;
-        foodInk: string;
-        laneFill: string;
-        laneOutline: string;
-        lanePlate: string;
-      };
+    card?: {
+      fill: string;
+      outline: string;
+      plate: string;
+      outlineWidth: number;
+      plateOffset: number;
     };
+    scoreTiles?: {
+      scoreOutline: string;
+      scorePlate: string;
+      noteOutline: string;
+      notePlate: string;
+      outlineWidth: number;
+      plateOffset: number;
+    };
+    activity: { activeFill: string; emptyFill: string; cellEdge: string };
   };
 };
+
+export type WidgetSticker = { uri: string; width: number; height: number };
 
 export type NutritionWidgetState = 'ready' | 'stale';
 
@@ -53,10 +63,18 @@ export type NutritionWidgetSnapshot = {
   calories: string;
   calorieTarget: string;
   calorieProgress: number;
-  macros: { label: string; value: string; progress: number; color: string }[];
+  macros: {
+    label: string;
+    shortLabel: string;
+    value: string;
+    progress: number;
+    color: string;
+  }[];
   palette: WidgetPalette;
   refreshMessage: string;
   url: string;
+  /** The calorie total drawn as a sticker picture; only Android with a plated skin has one. */
+  sticker?: WidgetSticker;
 };
 
 export type ShortcutPlatedLayers = {
@@ -114,24 +132,46 @@ export function widgetPalette(
     camera: plated
       ? { fill: plated.fill, ink: plated.ink, outline: plated.outline, plate: plated.plate }
       : { fill: colors.accent.primary, ink: colors.text.onAccent },
+    scoreTiles:
+      skin && isPlated(skin)
+        ? {
+            scoreFill: skin.tones.primary.fill,
+            scoreInk: skin.tones.primary.ink,
+            noteFill: skin.tones.dark.fill,
+            noteInk: colors.text.secondary,
+            divider: skin.tones.dark.outline,
+            dividerWidth: skin.outline.regular,
+          }
+        : {
+            scoreFill: colors.accent.primary,
+            scoreInk: colors.text.onAccent,
+            noteFill: colors.background.tint,
+            noteInk: colors.text.secondary,
+            divider: widgetTrackColor(colors.text.primary),
+            dividerWidth: 1,
+          },
     ...(skin &&
       isPlated(skin) && {
         retro: {
+          card: {
+            fill: skin.tones.dark.fill,
+            outline: skin.tones.dark.outline,
+            plate: skin.tones.dark.plate,
+            outlineWidth: skin.outline.regular,
+            plateOffset: skin.plateOffset.md,
+          },
+          scoreTiles: {
+            scoreOutline: skin.tones.primary.outline,
+            scorePlate: skin.tones.primary.plate,
+            noteOutline: skin.tones.dark.outline,
+            notePlate: skin.tones.dark.plate,
+            outlineWidth: skin.outline.regular,
+            plateOffset: skin.plateOffset.sm,
+          },
           activity: {
             activeFill: skin.tones.primary.fill,
             emptyFill: colors.background.cardElevated,
             cellEdge: colors.background.primary,
-            chrome: {
-              labelFill: skin.tones.yellow.fill,
-              labelInk: skin.tones.yellow.ink,
-              workoutFill: skin.tones.cyan.fill,
-              workoutInk: skin.tones.cyan.ink,
-              foodFill: skin.tones.primary.fill,
-              foodInk: skin.tones.primary.ink,
-              laneFill: colors.background.cardElevated,
-              laneOutline: skin.tones.paper.outline,
-              lanePlate: skin.tones.primary.plate,
-            },
           },
         },
       }),
@@ -167,7 +207,7 @@ export const INITIAL_LOG_FOOD_SNAPSHOT: ShortcutWidgetSnapshot = {
   url: LOG_FOOD_WIDGET_URL,
 };
 
-const HIDDEN_AMOUNT = '—';
+export const HIDDEN_AMOUNT = '—';
 
 const nonNegative = (value: number) => (Number.isFinite(value) ? Math.max(0, value) : 0);
 
@@ -200,11 +240,24 @@ export function buildNutritionWidgetSnapshot({
     {
       key: 'protein',
       label: 'nutrition.macros.protein',
+      shortLabel: 'dailySummaryCard.proteinShort',
       value: nutrients.protein,
       target: goal?.protein,
     },
-    { key: 'carbs', label: 'nutrition.carbs', value: carbs, target: goal?.carbs },
-    { key: 'fat', label: 'nutrition.fat', value: nutrients.fat, target: goal?.fats },
+    {
+      key: 'carbs',
+      label: 'nutrition.carbs',
+      shortLabel: 'dailySummaryCard.carbsShort',
+      value: carbs,
+      target: goal?.carbs,
+    },
+    {
+      key: 'fat',
+      label: 'nutrition.fat',
+      shortLabel: 'dailySummaryCard.fatsShort',
+      value: nutrients.fat,
+      target: goal?.fats,
+    },
   ] as const;
 
   const snapshot: NutritionWidgetSnapshot = {
@@ -221,8 +274,9 @@ export function buildNutritionWidgetSnapshot({
         )} ${unitLabel}`
       : unitLabel,
     calorieProgress: widgetProgress(nutrients.calories, goal?.totalCalories ?? 0),
-    macros: macros.map(({ key, label, value, target }) => ({
+    macros: macros.map(({ key, label, shortLabel, value, target }) => ({
       label: translate(label),
+      shortLabel: translate(shortLabel),
       value: `${formatAppInteger(locale, Math.round(nonNegative(value)))} g`,
       progress: widgetProgress(value, target ?? 0),
       color: palette[key],
@@ -243,7 +297,10 @@ export function buildNutritionWidgetSnapshot({
     : snapshot;
 }
 
-export function expiredWidgetSnapshot(snapshot: NutritionWidgetSnapshot): NutritionWidgetSnapshot {
+export function expiredWidgetSnapshot({
+  sticker: _sticker,
+  ...snapshot
+}: NutritionWidgetSnapshot): NutritionWidgetSnapshot {
   return {
     ...snapshot,
     state: 'stale',

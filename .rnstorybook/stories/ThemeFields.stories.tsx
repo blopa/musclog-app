@@ -1,26 +1,26 @@
 import type { Meta, StoryObj } from '@storybook/react-native';
 import { Calendar, Dumbbell, Settings, Utensils, X } from 'lucide-react-native';
+import { Accordion } from 'platework/src/components/Accordion';
+import { BigNumberInput } from 'platework/src/components/BigNumberInput';
+import { CheckBoxIndicator, CheckRadioBox } from 'platework/src/components/CheckRadioBox';
+import { FieldError } from 'platework/src/components/FieldError';
+import NewNumericalInput from 'platework/src/components/NewNumericalInput';
+import { NumericInput } from 'platework/src/components/NumericInput';
+import { NumericTextField } from 'platework/src/components/NumericTextField';
+import { OptionsMultiSelector } from 'platework/src/components/OptionsMultiSelector/OptionsMultiSelector';
+import type { SelectorOption } from 'platework/src/components/OptionsMultiSelector/utils';
+import { OptionsSelector } from 'platework/src/components/OptionsSelector';
+import { SecretInput } from 'platework/src/components/SecretInput';
+import { Slider } from 'platework/src/components/Slider';
+import { StepperInlineInput } from 'platework/src/components/StepperInlineInput';
+import { TextInput } from 'platework/src/components/TextInput';
+import { ToggleInput } from 'platework/src/components/ToggleInput';
+import { WeekdayPicker } from 'platework/src/components/WeekdayPicker';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { fn } from 'storybook/test';
 
-import { MacroInput } from '@/components/MacroInput';
-import { OptionsSelector } from '@/components/OptionsSelector';
-import { Accordion } from '@/components/theme/Accordion';
-import { CheckBoxIndicator, CheckRadioBox } from '@/components/theme/CheckRadioBox';
-import { FieldError } from '@/components/theme/FieldError';
 import { IconPicker } from '@/components/theme/IconPicker';
-import NewNumericalInput from '@/components/theme/NewNumericalInput';
-import { NumericInput } from '@/components/theme/NumericInput';
-import { NumericTextField } from '@/components/theme/NumericTextField';
-import { OptionsMultiSelector } from '@/components/theme/OptionsMultiSelector/OptionsMultiSelector';
-import type { SelectorOption } from '@/components/theme/OptionsMultiSelector/utils';
-import { SecretInput } from '@/components/theme/SecretInput';
-import { Slider } from '@/components/theme/Slider';
-import { StepperInlineInput } from '@/components/theme/StepperInlineInput';
-import { TextInput } from '@/components/theme/TextInput';
-import { ToggleInput } from '@/components/theme/ToggleInput';
-import { WeekdayPicker } from '@/components/theme/WeekdayPicker';
 import { useTheme } from '@/hooks/useTheme';
 
 const meta = { title: 'Theme/Fields and selectors' } satisfies Meta;
@@ -356,7 +356,7 @@ function MacroFieldsExample() {
   return (
     <View style={{ gap: 12 }}>
       <View style={{ flexDirection: 'row', gap: 12 }}>
-        <MacroInput
+        <BigNumberInput
           label="Protein"
           value={protein}
           onChange={setProtein}
@@ -364,7 +364,7 @@ function MacroFieldsExample() {
           variant="success"
           size="half"
         />
-        <MacroInput
+        <BigNumberInput
           label="Carbs"
           value={carbs}
           onChange={setCarbs}
@@ -373,7 +373,7 @@ function MacroFieldsExample() {
           size="half"
         />
       </View>
-      <MacroInput
+      <BigNumberInput
         label="Fat"
         value={fat}
         onChange={setFat}

@@ -1,17 +1,17 @@
 import MaterialIcons from '@react-native-vector-icons/material-icons/static';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { PlatedOverflowMenuKey } from 'platework/src/components/PlatedOverflowMenuKey';
+import { SkeletonLoader } from 'platework/src/components/SkeletonLoader';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { useIsCramped } from 'platework/src/hooks/useIsCramped';
+import { PlatedOptionCard, PlatedOptionTile } from 'platework/src/skin/PlatedOptionRow';
+import { SkinBox } from 'platework/src/skin/SkinBox';
+import { isPlated } from 'platework/src/theme/skin';
 import type { ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
-import { GenericCard } from '@/components/cards/GenericCard';
-import { PlatedOptionCard, PlatedOptionTile } from '@/components/skin/PlatedOptionRow';
-import { SkinBox } from '@/components/skin/SkinBox';
-import { PlatedOverflowMenuKey } from '@/components/theme/PlatedOverflowMenuKey';
-import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
-import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
 
 type MaterialIconName = ComponentProps<typeof MaterialIcons>['name'];
 

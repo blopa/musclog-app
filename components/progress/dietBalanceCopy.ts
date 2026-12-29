@@ -1,6 +1,5 @@
 import type { TFunction } from 'i18next';
 
-import type { Theme } from '@/theme';
 import type {
   CoreMicroKey,
   DietQualityBand,
@@ -59,19 +58,6 @@ export const DIET_BALANCE_UNIT_KEYS = {
   mg: 'dietBalance.units.mg',
   mcg: 'dietBalance.units.mcg',
 } as const satisfies Record<'mg' | 'mcg', string>;
-
-export function getBandToneColor(band: DietQualityBand, theme: Theme): string {
-  switch (band) {
-    case 'strong':
-      return theme.colors.status.success;
-    case 'solid':
-      return theme.colors.accent.primary;
-    case 'moderate':
-      return theme.colors.status.info;
-    case 'diversify':
-      return theme.colors.text.secondary;
-  }
-}
 
 export function formatMicroAmount(
   value: number,

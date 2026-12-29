@@ -1,6 +1,7 @@
+import { roundToDecimalPlaces } from 'platework/src/utils/roundDecimal';
+
 import { digestibleCarbs } from '@/utils/carbsConvention';
 import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
-import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 
 import { findFoodInTable } from './cnfFoodTable';
 

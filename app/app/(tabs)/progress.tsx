@@ -1,5 +1,7 @@
 import { useRouter } from 'expo-router';
 import { RefreshCw, Ruler, Scale, Utensils } from 'lucide-react-native';
+import { AnimatedContent } from 'platework/src/components/AnimatedContent';
+import { HeaderMenuButton } from 'platework/src/components/HeaderMenuButton';
 import { type ReactNode, startTransition, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Platform, ScrollView, View } from 'react-native';
@@ -28,12 +30,11 @@ import { ProgressEmptyPeriodNotice } from '@/components/progress/ProgressEmptyPe
 import { ProgressInsightsSection } from '@/components/progress/ProgressInsightsSection';
 import { RecoveryTrainingChart } from '@/components/progress/RecoveryTrainingChart';
 import { StrengthLevelsCard } from '@/components/progress/StrengthLevelsCard';
+import { TrainingBalanceCard } from '@/components/progress/TrainingBalanceCard';
 import { VolumeCaloriesChart } from '@/components/progress/VolumeCaloriesChart';
 import { WeeklyMuscleSetsCard } from '@/components/progress/WeeklyMuscleSetsCard';
 import { WorkoutCharts } from '@/components/progress/WorkoutCharts';
 import { ScreenLayout } from '@/components/ScreenLayout';
-import { AnimatedContent } from '@/components/theme/AnimatedContent';
-import { HeaderMenuButton } from '@/components/theme/HeaderMenuButton';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { tracksNutrition, tracksWorkouts } from '@/constants/trackingFocus';
 import { useAppLock } from '@/context/AppLockContext';
@@ -333,6 +334,8 @@ function ProgressScreenContent({
                         workoutVolumeHistory={data?.workoutVolumeHistory || []}
                         muscleGroupSets={data?.muscleGroupSets || []}
                       />
+
+                      <TrainingBalanceCard />
 
                       <View style={{ marginBottom: 16 }}>
                         <MuscleLoadCard

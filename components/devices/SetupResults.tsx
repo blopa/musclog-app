@@ -1,12 +1,12 @@
 import { SearchX } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { TextButton } from 'platework/src/components/TextButton';
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Platform, Text, View } from 'react-native';
 
 import { DEVICE_ERROR_COPY } from '@/components/devices/deviceCopy';
 import { SetupMessage } from '@/components/devices/SetupMessage';
-import { SkinBox } from '@/components/skin/SkinBox';
-import { Button } from '@/components/theme/Button';
-import { TextButton } from '@/components/theme/TextButton';
 import { useTheme } from '@/hooks/useTheme';
 import { ANDROID_NEARBY_DEVICES_API } from '@/utils/devices/bluetoothReadiness';
 import type { DeviceErrorCode } from '@/utils/devices/deviceErrors';

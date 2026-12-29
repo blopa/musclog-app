@@ -19,7 +19,6 @@ sources:
   - components/home/HomeHeader.tsx
   - components/home/HomeModals.tsx
   - components/home/homeSections.ts
-  - components/StatStrip.tsx
   - components/cards/MoodSelectorCard.tsx
   - hooks/useReconciledHomeActions.ts
   - components/cards/WeeklyStreakCard.tsx
@@ -32,6 +31,7 @@ sources:
   - components/cards/HomeSupplementPrompt.tsx
   - hooks/usePendingSupplements.ts
   - hooks/useWeeklyWorkoutProgress.ts
+  - utils/balanceScores.ts
 tests:
   - services/__tests__/appUpdate.test.ts
   - components/home/__tests__/homeActions.test.ts
@@ -48,9 +48,12 @@ tests:
   - hooks/__tests__/useAddFoodSheet.test.ts
   - hooks/__tests__/useWeeklyWorkoutProgress.test.ts
   - components/__tests__/addFoodSheetWiring.test.ts
+  - components/home/__tests__/HomeBalanceScores.dom.test.tsx
+  - constants/__tests__/homeBalanceScoresSettings.test.ts
+  - utils/__tests__/balanceScores.test.ts
   - constants/__tests__/homeActions.test.ts
-testIds: [home-account-menu, year-in-review-card, app-update-banner, home-locked-workout, home-locked-nutrition]
-settings: [tracking_focus, home_summary_card, show_home_steps, home_heatmaps, home_heatmap_layout, home_actions, show_daily_mood_prompt, show_daily_water_prompt, show_daily_supplement_prompt, nutrition_display, last_home_water_prompt_answered_day]
+testIds: [home-training-balance-score, home-diet-balance-score, home-account-menu, year-in-review-card, app-update-banner, home-locked-workout, home-locked-nutrition]
+settings: [tracking_focus, home_summary_card, show_home_steps, home_heatmaps, home_heatmap_layout, home_balance_scores, home_actions, show_daily_mood_prompt, show_daily_water_prompt, show_daily_supplement_prompt, nutrition_display, last_home_water_prompt_answered_day]
 tables: [nutrition_logs, workout_logs, supplements]
 gates: [isAiConfigured]
 related: [tracking-focus, navigation, onboarding, food-diary, workout-library, weekly-review, comeback-mode, fresh-start, year-in-review, widgets, whats-new]
@@ -77,11 +80,12 @@ Home adapts to `tracking_focus` (`both`, `workout`, `nutrition`; see [tracking-f
 
 ## Sub-features
 
-- `focus-layouts`: one `HomeBody` whose sections come from `homeSections(focus, card, showHomeSteps)`. `both` shows `WorkoutTodayCard activeOnly`, the summary card chosen by `home_summary_card` and both Recent lists; `workout` shows the full `WorkoutTodayCard` (via `useWorkoutTodayActions` + `WorkoutTodayModals`), `WeeklyHomeSummary` with `includeFoodStreak={false}`, `DailyHomeFooter` with `consumedKcal={null}`, mood + supplement prompts without water, and Recent workouts; `nutrition` shows `WorkoutTodayCard activeOnly`, always `DailyHomeSummary` + `DailyHomeFooter`, mood/water/supplement prompts and Recent foods with no Recent workouts. `HomeActionsRow`, `WeeklyReviewCard` and `HomeHeatmaps` are shown in every focus.
+- `focus-layouts`: one `HomeBody` whose sections come from `homeSections(focus, card, showHomeSteps)`. `both` shows `WorkoutTodayCard activeOnly`, the summary card chosen by `home_summary_card` and both Recent lists; `workout` shows the full `WorkoutTodayCard` (via `useWorkoutTodayActions` + `WorkoutTodayModals`), `WeeklyHomeSummary` with `includeFoodStreak={false}`, `DailyHomeFooter` with `consumedKcal={null}`, mood + supplement prompts without water, and Recent workouts; `nutrition` shows `WorkoutTodayCard activeOnly`, always `DailyHomeSummary` + `DailyHomeFooter`, mood/water/supplement prompts and Recent foods with no Recent workouts. `HomeActionsRow`, `WeeklyReviewCard`, `HomeBalanceScores` and `HomeHeatmaps` are shown in every focus (each decides what it has to show).
 - `summary-card`: `daily_summary` (calories and macros for the day) or `weekly_streak` (workouts this week and logging streak, on `both` focus). With Plated style enabled, the weekly card uses square goal markers and an inset panel for the streak, when shown.
 - `daily-stat-strip`: steps, burned so far, eaten, and the deficit/surplus balance (`show_home_steps`). Tapping "Burned" (its info icon) opens the calorie burn science sheet, which says "Your daily burn already includes your usual training, so logging a workout doesn't add to it." With Plated style enabled, the energy figures and weekly-average macros use low-profile inset readouts; the raised steps tile is the only one that opens history. The four weekly macro tiles keep visible top accent lines in both light and dark themes without changing their inset surfaces. The stat row keeps its intrinsic height while values fit the available width; it does not let Android shrink them to fit a transient height. The compact mood prompt uses raised keys for the choices and plain text for the current mood.
 - `home-actions`: a grid of 2 to 4 quick actions, chosen in Settings → Home actions; `reconcileHomeActions` tops up according to focus (e.g. `nutrition` with no camera gets `my_meals`, never `start_workout`). Labels: "Start workout", "Track food", "Scan barcode", "AI photo", "My meals", "Add note", "Log walk/run".
 - `heatmaps`: `home_heatmaps` (off, workouts, nutrition, both) in layouts `full`, `side_by_side` or `compact`. The `side_by_side` grids read top-to-bottom within each column, oldest first. With Plated style enabled, the compact chart uses inset lanes, plain row icons and a text header, while the tappable day cells retain a raised edge. Tapping still shows the date and count.
+- `balance-scores`: `home_balance_scores` (off by default, training, diet or both; Settings → Appearance and home → "Home balance scores") adds one slim card above the heatmaps with the scores side by side. Each half shows the score's short name ("Training", "Diet") beside its number out of 100 on a tilted sticker, and tapping it opens the Progress detail view, which also holds the one thing to try (see [progress-analytics](progress-analytics.md)). A score follows its Progress card switch (`show_training_balance`, `show_diet_balance`), excluded muscle groups and, for diet, intuitive eating. The side the tracking focus leaves out (diet in `workout`, training in `nutrition`) appears only while it has data: food logged on one of the last 7 completed days, or a lift or run in the last 28 days; the Progress cards stay hidden by focus alone. A score is also left out, with nothing read, while its area (`workout` or `nutrition`) or `progress` is locked. A score that is not ready says why in a few words on a muted sticker instead of showing a number (training: "Taking shape", "Easing back in", "Runs and walks"; diet: "Log more days", "Missing data"); training with no session in 28 days is left out. Where the sticker does not fit beside the name (narrow screen, long translation) it drops below it, centered. With a single score it takes the whole card, with a larger sticker, more side padding and its band ("Well balanced") under the name; side by side the bands are left out (`components/home/HomeScoreTile.tsx`).
 - `recent-sections`: "Recent foods" and "Recent workouts", each with "See all". A recent food row ends in an arrow and opens its food details (a diary row keeps its menu button instead, and a row that opens nothing has neither). With Plated style enabled, the two empty states show an icon sticker and a raised Log or Plan button, and populated workout rows show metric chips and one row-wide action. Under "Recent workouts" a "Start workout" link appears only while the "Start workout" quick action is not on Home, so the two never repeat.
 - `prompts`: the Fresh start card (26 December to the first Monday of January; see [fresh-start](fresh-start.md)), comeback offer, Weekly Review due card, year in review, today's workout card and the daily mood prompt (`show_daily_mood_prompt`).
 - `supplement-prompt`: for each supplement with a reminder, a card asks "Did you take {{name}} today?" with "Taken" and "Not taken" (`components/cards/HomeSupplementPrompt.tsx`, reading `supplements` through `hooks/usePendingSupplements.ts`). Supplements are added in Manage supplements.
@@ -122,6 +126,7 @@ Home adapts to `tracking_focus` (`both`, `workout`, `nutrition`; see [tracking-f
 - After starting and finishing a workout, "Recent workouts" lists it.
 - Changing `home_summary_card` replaces the card immediately without a restart.
 - Heatmap layouts: `full` scrolls horizontally, `compact` draws one short card.
+- Balance scores: the number and band match the Progress card. With the `progress`, `workout` or `nutrition` lock on, the matching score is gone from Home.
 - With the step sync off, the strip shows only the energy cells that remain.
 - Tests: `homeActions.test.ts` (focus-aware action availability and reconciliation), `dailyHomeStats.test.ts` (strip cells), `homeHeatmaps.test.ts` (self-gating), `homeNutritionOwnership.test.ts` (one nutrition subscription on Home), `homeSections.test.ts` (which sections each focus has) and `HomeBody.dom.test.tsx` (the body for `both`, `workout`, `nutrition`).
 
@@ -132,6 +137,7 @@ Home adapts to `tracking_focus` (`both`, `workout`, `nutrition`; see [tracking-f
 - Summary and strip: `components/home/DailyHomeSummary.tsx`, `components/home/WeeklyHomeSummary.tsx`, `components/cards/WeeklyStreakCard.tsx`, `components/home/DailyHomeFooter.tsx`, `components/home/dailyHomeStats.ts`.
 - Actions: `constants/homeActions.ts` (`HOME_ACTION_KEYS`, reconciliation), `components/home/homeActions.ts` (labels and availability), `components/home/HomeActionsRow.tsx`, `components/home/HomeActionsPicker.tsx`.
 - Heatmaps: `components/home/HomeHeatmaps.tsx`.
+- Balance scores: `components/home/HomeBalanceScores.tsx`, `components/home/HomeScoreTile.tsx`, `utils/balanceScores.ts` (which scores show and which lock hides each, shared with the Progress cards), and the loaders listed in [progress-analytics](progress-analytics.md).
 - `weekly-streak-card` without a weekly goal: the Workouts Home card shows the week's workout count with a "Set goal" text button under it (`weeklyStreakCard.setWeeklyGoal`, `components/cards/WeeklyStreakCard.tsx`) instead of a button alone.
 - `recent-workout-cards`: Recent workouts' cards drop their image tile while the layout is cramped (`useIsCramped`, large text or a narrow screen), so a long date word never breaks (`components/cards/DetailedItemCard.tsx`, used by `components/home/HomeRecentWorkouts.tsx`).
 - "Track food" shows [favorite meals](food-logging.md) when available. Tap "Add" to log the displayed portion for today or the card to adjust the amount.

@@ -29,9 +29,11 @@ try {
     const registry = JSON.parse(fs.readFileSync(registryPath, 'utf8')).widgets;
     assert.deepEqual(Object.keys(registry).sort(), [
       'ActivityHeatmap',
+      'BalanceScores',
       'Cycle',
       'LogFood',
       'Nutrition',
+      'NutritionCompact',
       'SmartCamera',
     ]);
     const context = vm.createContext({ console });
@@ -58,13 +60,37 @@ try {
         );
       }
 
-      const populated = {
+      const balanceRows = [
+        {
+          key: 'training',
+          kind: 'score',
+          label: 'Training',
+          score: '87',
+          caption: 'Strong',
+          accessibilityLabel: 'Training: 87 out of 100, Strong',
+          tilt: 0,
+          expiresAt: 4102444800000,
+        },
+        {
+          key: 'diet',
+          kind: 'note',
+          label: 'Diet',
+          score: '',
+          caption: 'Log food to see',
+          accessibilityLabel: 'Diet: Log food to see',
+          tilt: 0,
+          expiresAt: 4102444800000,
+        },
+      ];
+      const populatedBase = {
         ...widget.initialProps,
         message: '',
         calories: '987',
         calorieTarget: '/ 2000 kcal',
         calorieProgress: 0.49,
-        macros: [{ label: 'Protein', value: '42 g', progress: 0.5, color: '#abcdef' }],
+        macros: [
+          { label: 'Protein', shortLabel: 'P', value: '42 g', progress: 0.5, color: '#abcdef' },
+        ],
         imageUri: 'file:///shared/camera.png',
         // The Cycle widget draws its figure only in the `day` state.
         state: name === 'Cycle' ? 'day' : 'ready',
@@ -86,19 +112,27 @@ try {
         ],
         levelColors: ['#000000', '#111111', '#222222', '#333333', '#abcdef'],
       };
+      const populated =
+        name === 'BalanceScores'
+          ? { ...populatedBase, state: 'ready', title: 'Musclog', message: '', rows: balanceRows }
+          : populatedBase;
       const rendered = JSON.stringify(render(populated));
       const expected = {
         Nutrition: '987',
+        NutritionCompact: '987',
         SmartCamera: platform === 'ios' ? 'barcode.viewfinder' : 'camera.png',
         Cycle: '12',
         LogFood: 'Log food',
         ActivityHeatmap: '#abcdef',
+        BalanceScores: '87',
       }[name];
       assert.ok(rendered.includes(expected), `${platform}/${name} renders its populated data`);
-      if (name === 'Nutrition') {
+      if (name === 'Nutrition' || name === 'NutritionCompact') {
         // iOS intentionally uses the small widget for the ring alone.
         const withMacros =
-          platform === 'ios' ? JSON.stringify(render(populated, 'systemMedium')) : rendered;
+          platform === 'ios' && name === 'Nutrition'
+            ? JSON.stringify(render(populated, 'systemMedium'))
+            : rendered;
         assert.ok(withMacros.includes('42 g'));
         assert.ok(withMacros.includes('#abcdef'));
         assert.ok(
@@ -120,17 +154,6 @@ try {
           cellEdge: '#111000',
           lanePlate: '#313131',
           labelFill: '#f1f2f3',
-          chrome: {
-            labelFill: '#eaeff5',
-            labelInk: '#17191b',
-            workoutFill: '#22372f',
-            workoutInk: '#fafafa',
-            foodFill: '#bdf532',
-            foodInk: '#101000',
-            laneFill: '#272929',
-            laneOutline: '#73797e',
-            lanePlate: '#516226',
-          },
         },
       };
       const styled = render({ ...populated, palette: { ...populated.palette, retro } });
@@ -170,36 +193,12 @@ try {
       }
 
       if (name === 'ActivityHeatmap') {
-        if (platform === 'android') {
-          const wide = render(
-            { ...populated, palette: { ...populated.palette, retro } },
-            'systemSmall',
-            212
-          );
-          assert.equal(wide.props.colors.containerColor, '#00000000');
-          assert.equal(render(populated).props.colors.containerColor, populated.palette.background);
-          assert.ok(JSON.stringify(wide).includes('"width":11,"height":8'));
-        }
-
-        const { activeFill, emptyFill, cellEdge } = retro.activity;
-        const earlierPalette = {
-          ...populated.palette,
-          retro: { activity: { activeFill, emptyFill, cellEdge } },
-        };
-        const earlier = render({ ...populated, palette: earlierPalette });
-        assert.ok(JSON.stringify(earlier).includes('Last 30 days'));
         const families = platform === 'ios' ? ['systemSmall', 'systemMedium'] : ['systemSmall'];
         for (const family of families) {
           const styledHeatmap = JSON.stringify(
             render({ ...populated, palette: { ...populated.palette, retro } }, family)
           );
-          for (const token of [
-            'Last 30 days',
-            retro.activity.cellEdge,
-            retro.activity.chrome.labelFill,
-            retro.activity.chrome.laneOutline,
-            retro.activity.chrome.lanePlate,
-          ]) {
+          for (const token of ['Last 30 days', 'Workouts', 'Food', retro.activity.cellEdge]) {
             assert.ok(
               styledHeatmap.includes(token),
               `${platform}/${family} heatmap renders ${token}`
@@ -207,9 +206,8 @@ try {
           }
 
           if (platform === 'ios') {
-            assert.equal((styledHeatmap.match(/"type":"RoundedRectangleView"/g) ?? []).length, 60);
-            assert.ok(styledHeatmap.includes('dumbbell.fill'));
-            assert.ok(styledHeatmap.includes('fork.knife'));
+            // 30 days for each of the two sources, and the divider between them.
+            assert.equal((styledHeatmap.match(/"type":"RoundedRectangleView"/g) ?? []).length, 61);
           }
         }
       }
@@ -248,12 +246,81 @@ try {
         }
       }
 
+      if (name === 'BalanceScores') {
+        const scoreTiles = {
+          scoreOutline: '#5a5b5c',
+          scorePlate: '#6a6b6c',
+          noteOutline: '#7a7b7c',
+          notePlate: '#8a8b8c',
+          outlineWidth: 2,
+          plateOffset: 4,
+        };
+        const platedBalance = JSON.stringify(
+          render({
+            ...populated,
+            palette: { ...populated.palette, retro: { ...retro, scoreTiles } },
+          })
+        );
+        assert.ok(platedBalance.includes(scoreTiles.scoreOutline));
+        if (platform === 'ios') {
+          assert.ok(platedBalance.includes(scoreTiles.notePlate));
+        } else {
+          const card = {
+            fill: '#9a9b9c',
+            outline: '#aaabac',
+            plate: '#babbbc',
+            outlineWidth: 2,
+            plateOffset: 6,
+          };
+          const sticker = { uri: 'file:///shared/sticker.png', width: 44, height: 37 };
+          const framed = render({
+            ...populated,
+            rows: populated.rows.map((row) => ({ ...row, sticker })),
+            palette: { ...populated.palette, retro: { ...retro, scoreTiles, card } },
+          });
+          const framedJson = JSON.stringify(framed);
+          assert.equal(framed.props.colors.containerColor, '#00000000');
+          for (const token of [card.fill, card.outline, card.plate, sticker.uri]) {
+            assert.ok(framedJson.includes(token), `${platform}/${name} draws ${token}`);
+          }
+        }
+
+        assert.ok(platedBalance.includes('Log food to see'));
+      }
+
       if (platform === 'ios' && name === 'Nutrition') {
         const styledMedium = JSON.stringify(
           render({ ...populated, palette: { ...populated.palette, retro } }, 'systemMedium')
         );
         assert.ok(styledMedium.includes('42 g'));
         assert.ok(!styledMedium.includes(retro.outline));
+      }
+
+      const shortcut = name === 'SmartCamera' || name === 'LogFood';
+      if (platform === 'android' && !shortcut) {
+        const card = {
+          fill: '#9a9b9c',
+          outline: '#aaabac',
+          plate: '#babbbc',
+          outlineWidth: 2,
+          plateOffset: 6,
+        };
+        const carded = render({
+          ...populated,
+          palette: { ...populated.palette, retro: { ...retro, card } },
+        });
+        assert.equal(carded.props.colors.containerColor, '#00000000');
+        for (const token of [card.fill, card.outline, card.plate]) {
+          assert.ok(JSON.stringify(carded).includes(token), `${platform}/${name} draws ${token}`);
+        }
+      }
+
+      if (name !== 'BalanceScores') {
+        const { scoreTiles: _scoreTiles, ...earlierPalette } = populated.palette;
+        assert.ok(
+          JSON.stringify(render({ ...populated, palette: earlierPalette })).includes(expected),
+          `${platform}/${name} renders a snapshot without sticker colours`
+        );
       }
 
       console.log(

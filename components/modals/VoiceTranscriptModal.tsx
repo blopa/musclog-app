@@ -1,8 +1,8 @@
+import { Button } from 'platework/src/components/Button';
 import { useTranslation } from 'react-i18next';
 import { Linking, Platform, Text, View } from 'react-native';
 
 import { CenteredModal } from '@/components/modals/CenteredModal';
-import { Button } from '@/components/theme/Button';
 import type { HoldToTranscribeOutcome } from '@/hooks/useHoldToTranscribe';
 import type { VoiceFailure } from '@/utils/voiceInput';
 

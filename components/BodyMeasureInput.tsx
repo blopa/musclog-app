@@ -1,10 +1,10 @@
+import { TextInput } from 'platework/src/components/TextInput';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text } from 'react-native';
 
 import { HeightPickerInput } from '@/components/modals/HeightPickerInput';
 import { HeightPickerModal } from '@/components/modals/HeightPickerModal';
-import { TextInput } from '@/components/theme/TextInput';
 import type { Units } from '@/constants/settings';
 import { useBodyField } from '@/hooks/useBodyField';
 import type { BodyMeasure } from '@/utils/bodyLimits';

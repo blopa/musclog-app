@@ -1,13 +1,13 @@
 import { Home, Share2, Trophy } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { TextButton } from 'platework/src/components/TextButton';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, View } from 'react-native';
 
-import { GenericCard } from '@/components/cards/GenericCard';
 import { WorkoutSummaryStatsCard } from '@/components/cards/WorkoutSummaryStatsCard';
 import { LoggyPose, useLoggyVisible } from '@/components/LoggyPose';
-import { Button } from '@/components/theme/Button';
-import { TextButton } from '@/components/theme/TextButton';
 import { WorkoutSummaryHeader } from '@/components/WorkoutSummaryHeader';
 import { SUMMARY_POSE_HEIGHT, summaryPoseFor } from '@/components/workoutSummaryPose';
 import { useAppSafeAreaInsets } from '@/hooks/useAppSafeAreaInsets';

@@ -1,4 +1,8 @@
 import { Bot, Settings2 } from 'lucide-react-native';
+import { IconBadge } from 'platework/src/components/IconBadge';
+import { ListRow } from 'platework/src/components/ListRow';
+import { ToggleInput } from 'platework/src/components/ToggleInput';
+import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -15,15 +19,11 @@ import {
 } from '@/components/settings/OwnKeyProviderSection';
 import { PremiumCard } from '@/components/settings/PremiumCard';
 import { SmartRoutingSection } from '@/components/settings/SmartRoutingSection';
-import { IconBadge } from '@/components/theme/IconBadge';
-import { ListRow } from '@/components/theme/ListRow';
-import { ToggleInput } from '@/components/theme/ToggleInput';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useAiConsentGate } from '@/hooks/useAiConsentGate';
 import { useDebouncedSettings } from '@/hooks/useDebouncedSettings';
-import { useKeyedState } from '@/hooks/useKeyedState';
 import { usePremium } from '@/hooks/usePremium';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';

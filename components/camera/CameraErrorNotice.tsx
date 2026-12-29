@@ -1,6 +1,5 @@
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import { Text } from 'react-native';
-
-import { SkinBox } from '@/components/skin/SkinBox';
 
 export function CameraErrorNotice({ message }: { message: string }) {
   return (

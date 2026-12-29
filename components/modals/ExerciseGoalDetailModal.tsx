@@ -1,12 +1,12 @@
 import { Trash2 } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { SkinBox, useSkinInk } from 'platework/src/skin/SkinBox';
 import { ReactNode, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, View } from 'react-native';
 
-import { GenericCard } from '@/components/cards/GenericCard';
 import { LineChart, type LineChartDataPoint } from '@/components/charts/LineChart';
-import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
-import { Button } from '@/components/theme/Button';
 import type ExerciseGoal from '@/database/models/ExerciseGoal';
 import { useExerciseGoalProgress } from '@/hooks/useExerciseGoalProgress';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';

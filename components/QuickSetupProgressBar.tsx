@@ -1,6 +1,5 @@
-import { View } from 'react-native';
-
-import { useTheme } from '@/hooks/useTheme';
+import { StepProgressBar } from 'platework/src/components/StepProgressBar';
+import { useTranslation } from 'react-i18next';
 
 type Props = {
   current: number;
@@ -8,21 +7,13 @@ type Props = {
 };
 
 export function QuickSetupProgressBar({ current, total }: Props) {
-  const theme = useTheme();
+  const { t } = useTranslation();
 
   return (
-    <View className="flex-row gap-1.5 px-6 pt-4" accessibilityLabel={`Step ${current} of ${total}`}>
-      {Array.from({ length: total }, (_, i) => (
-        <View
-          key={i}
-          style={{
-            flex: 1,
-            height: 4,
-            borderRadius: 2,
-            backgroundColor: i < current ? theme.colors.accent.primary : theme.colors.border.light,
-          }}
-        />
-      ))}
-    </View>
+    <StepProgressBar
+      current={current}
+      total={total}
+      accessibilityLabel={t('goalsManagement.goalWizard.step', { current, total })}
+    />
   );
 }

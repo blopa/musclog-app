@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { SKINS } from 'platework/theme/skin';
 
 import {
   siteBackgroundCss,
@@ -8,7 +9,6 @@ import {
 } from '@/components/website/siteBackground';
 import { THEMES } from '@/theme';
 import { defaultBackgroundFor, THEME_IDS } from '@/theme.registry';
-import { SKINS } from '@/theme.skin';
 import {
   WEB_DISPLAY_FONT_PATHS,
   webDisplayFontCss,
@@ -17,6 +17,7 @@ import {
 
 const STROKES = ['grainInk', 'grainTint', 'line', 'outline', 'curve', 'dots'] as const;
 const root = path.resolve(__dirname, '../../..');
+const LIBRARY_FONT = require.resolve('platework/assets/fonts/rubik/Rubik-ExtraBoldItalic.ttf');
 
 describe('siteBackgroundCss', () => {
   const css = siteBackgroundCss();
@@ -78,11 +79,7 @@ describe('web display fonts', () => {
       expect(served).toBeDefined();
       const publicFile = path.join(root, 'public', served);
       expect(fs.existsSync(publicFile)).toBe(true);
-      expect(
-        fs
-          .readFileSync(publicFile)
-          .equals(fs.readFileSync(path.join(root, 'assets/fonts/rubik/Rubik-ExtraBoldItalic.ttf')))
-      ).toBe(true);
+      expect(fs.readFileSync(publicFile).equals(fs.readFileSync(LIBRARY_FONT))).toBe(true);
     }
   });
 

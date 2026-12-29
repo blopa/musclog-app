@@ -3,6 +3,7 @@
  */
 
 import { act, renderHook } from '@testing-library/react';
+import { themeCssVariables } from 'platework/theme/tokens';
 import { createElement, type ReactNode } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
@@ -11,7 +12,6 @@ import { ThemeProvider, ThemeScope } from '@/context/ThemeContext';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme, useThemeId, useThemeMode, useThemePreference } from '@/hooks/useTheme';
 import { THEME_DEFINITIONS } from '@/theme.registry';
-import { themeCssVariables } from '@/theme.tokens';
 import { setMirroredThemePreference } from '@/utils/themeMirror';
 
 let mockSystemColorScheme: 'dark' | 'light' = 'dark';

@@ -1,5 +1,8 @@
 import * as Device from 'expo-device';
 import { Cpu } from 'lucide-react-native';
+import { IconBadge } from 'platework/src/components/IconBadge';
+import { SegmentedControl } from 'platework/src/components/SegmentedControl';
+import { ToggleInput } from 'platework/src/components/ToggleInput';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Text, View } from 'react-native';
@@ -7,9 +10,6 @@ import { Platform, Text, View } from 'react-native';
 import { AppleIntelligenceStatus } from '@/components/localModels/AppleIntelligenceStatus';
 import { LocalModelCard } from '@/components/localModels/LocalModelCard';
 import { useSmartRoutingAddOn } from '@/components/localModels/useSmartRoutingAddOn';
-import { IconBadge } from '@/components/theme/IconBadge';
-import { SegmentedControl } from '@/components/theme/SegmentedControl';
-import { ToggleInput } from '@/components/theme/ToggleInput';
 import { LOCAL_TEXT_MODEL } from '@/constants/localModels';
 import { useLocalModel } from '@/hooks/useLocalModel';
 import { useOnDeviceStatus } from '@/hooks/useOnDeviceStatus';

@@ -9,7 +9,7 @@ jest.mock('@/hooks/useTheme', () => ({
 }));
 jest.mock('platework/src/hooks/useDisplayFont', () => ({ useDisplayFont: () => undefined }));
 jest.mock('platework/src/hooks/useIsCramped', () => ({ useIsCramped: () => true }));
-jest.mock('@/utils/skin', () => ({ isPlated: () => false }));
+jest.mock('platework/src/theme/skin', () => ({ isPlated: () => false }));
 jest.mock('platework/src/skin/PlatedOptionRow', () => ({}));
 jest.mock('platework/src/skin/Sticker', () => ({}));
 jest.mock('platework/src/components/ChevronIndicator', () => ({ ChevronIndicator: () => null }));

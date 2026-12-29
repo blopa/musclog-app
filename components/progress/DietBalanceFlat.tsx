@@ -1,11 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { BalanceBar } from '@/components/progress/balance/BalanceBar';
 import { formatTrendText } from '@/components/progress/dietBalanceCopy';
 import {
   coveragePercentOf,
   DietAiEstimatesNote,
-  DietBalanceBar,
   DietBalanceMissingFoodsList,
   DietComponentRow,
   DietOpportunityCallout,
@@ -122,7 +122,7 @@ function CardShortfall({ summary }: { summary: DietShortfallSummary }) {
             ))}
           </View>
         ) : (
-          <DietBalanceBar
+          <BalanceBar
             height="md"
             fillPercent={coveragePercentOf(summary)}
             fillColor={theme.colors.status.info}

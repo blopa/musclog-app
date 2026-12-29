@@ -34,7 +34,7 @@ jobs:
         run: npm run lint:eslint
 
   types:
-    name: Types and palette
+    name: Types
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -53,11 +53,6 @@ jobs:
 
       - name: Check types
         run: npm run typecheck
-
-      # The same rules the test suite asserts; this step is here for the readable
-      # report when a palette change fails.
-      - name: Check palette
-        run: npm run check-palette -- --quiet
 
       # Build and execute the real widget registries, including symlinked EAS roots.
       - name: Verify native widget bundles

@@ -3,7 +3,19 @@ import type { RawWorkoutTemplate, RawWorkoutTemplateExercise } from '@/data/work
 import type { WorkoutPlanDraft } from './contract';
 import type { ResolvedWorkout } from './resolveExercises';
 
-export type PlanCreateOptions = { cycleType?: 'weekly'; weekDays?: number[] };
+export type PlanCreateOptions = {
+  cycleType?: 'weekly';
+  weekDays?: number[];
+};
+
+export function marksSuggestedWeights(plan: WorkoutPlanDraft): boolean {
+  return (
+    plan.source !== 'musclog' ||
+    plan.workouts.some((workout) =>
+      workout.exercises.some((exercise) => exercise.weightKg !== undefined)
+    )
+  );
+}
 
 export function planToRawTemplate(
   plan: WorkoutPlanDraft,
@@ -25,6 +37,7 @@ export function planToRawTemplate(
         sets: exercise.sets,
         reps: exercise.reps,
         ...(exercise.minReps === undefined ? {} : { minReps: exercise.minReps }),
+        ...(exercise.weightKg === undefined ? {} : { weightKg: exercise.weightKg }),
         ...(exercise.restSeconds === undefined ? {} : { restTimeAfter: exercise.restSeconds }),
         ...(exercise.notes ? { notes: exercise.notes } : {}),
         ...(exercise.supersetGroup ? { supersetGroup: exercise.supersetGroup } : {}),
@@ -40,6 +53,10 @@ export function planToRawTemplate(
       ...(Object.keys(dayNames).length > 0 ? { dayNames } : {}),
       exercises,
     },
-    options: plan.weekDays.length > 0 ? { cycleType: 'weekly', weekDays: plan.weekDays } : {},
+    options: {
+      ...(workouts.length <= plan.weekDays.length
+        ? { cycleType: 'weekly' as const, weekDays: plan.weekDays }
+        : {}),
+    },
   };
 }

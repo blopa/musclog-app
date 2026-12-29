@@ -1,4 +1,5 @@
 import type { TFunction } from 'i18next';
+import { roundToDecimalPlaces } from 'platework/src/utils/roundDecimal';
 
 import type { MealIngredient } from '@/components/cards/IngredientListModal';
 import type { Units } from '@/constants/settings';
@@ -8,7 +9,6 @@ import type NutritionLog from '@/database/models/NutritionLog';
 import { resolveMeals } from '@/database/services/mealResolution';
 import { defaultMealPortion } from '@/utils/mealPortion';
 import { ZERO_MEAL_NUTRIENTS } from '@/utils/recipeGraph';
-import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 import { getMassUnitLabel } from '@/utils/unitConversion';
 
 type MealNutrientsShown = {

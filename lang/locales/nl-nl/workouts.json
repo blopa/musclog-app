@@ -230,6 +230,7 @@
         "intro": "Controleer het plan voordat het wordt toegevoegd. Er wordt niets opgeslagen tot je het aanmaakt.",
         "weeklyOn": "Wekelijks op {{days}}",
         "rotating": "Wisselt tussen de workouts, zonder vaste dagen",
+        "tooFewDays": "Het bestand noemt minder trainingsdagen ({{days}}) dan workouts, dus zijn er geen vaste dagen ingesteld.",
         "setsReps": "{{sets}} × {{reps}}",
         "setsRepsRange": "{{sets}} × {{min}}–{{max}}",
         "unmatched_one": "{{count}} oefening staat niet in Musclog en wordt weggelaten: {{names}}",
@@ -315,6 +316,7 @@
     },
     "planReview": {
       "tapHint": "Tik op een oefening om sets of herhalingen te wijzigen, hem te wisselen of te verwijderen.",
+      "suggestedWeight": "{{weight}} (voorstel)",
       "remove": "Uit schema verwijderen",
       "emptyTitle": "Je schema is leeg",
       "emptyHint": "Voeg een training toe en kies de eerste oefening om je schema weer op te bouwen.",

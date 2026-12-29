@@ -1,12 +1,12 @@
 import { ExternalLink } from 'lucide-react-native';
+import { ListGroup } from 'platework/src/components/ListGroup';
+import { ListRow } from 'platework/src/components/ListRow';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Platform, type StyleProp, View, type ViewStyle } from 'react-native';
 import DeviceInfo from 'react-native-device-info';
 
 import { ThirdPartyNoticesModal } from '@/components/modals/ThirdPartyNoticesModal';
-import { ListGroup } from '@/components/theme/ListGroup';
-import { ListRow } from '@/components/theme/ListRow';
 import { SUPPORT_PROJECT_DONATION_URL } from '@/constants/misc';
 import { useTheme } from '@/hooks/useTheme';
 import { getAppBuildInfo } from '@/utils/appBuildInfo';

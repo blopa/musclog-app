@@ -1,7 +1,7 @@
+import { DECORATIVE_SVG_PROPS } from 'platework/src/utils/decorativeSvgProps';
 import type { ReactNode } from 'react';
 import Svg, { G, Path } from 'react-native-svg';
 
-import { DECORATIVE_SVG_PROPS } from '@/components/decorativeSvgProps';
 import { LOGGY_POSES } from '@/components/loggy/animated/loggyPoses';
 import { type LoggyClock, LoggyLayer } from '@/components/loggy/LoggyLayer';
 import type { LoggyColors } from '@/components/loggy/useLoggyColors';

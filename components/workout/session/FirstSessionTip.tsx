@@ -1,11 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Lightbulb } from 'lucide-react-native';
+import { TextButton } from 'platework/src/components/TextButton';
+import { SkinBox, useSkinInk } from 'platework/src/skin/SkinBox';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
-import { TextButton } from '@/components/theme/TextButton';
 import { WORKOUT_FIRST_TIP_SEEN } from '@/constants/misc';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import { useTheme } from '@/hooks/useTheme';

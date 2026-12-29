@@ -1,15 +1,14 @@
 import { ChevronRight } from 'lucide-react-native';
+import { ChevronIndicator } from 'platework/src/components/ChevronIndicator';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { useIsCramped } from 'platework/src/hooks/useIsCramped';
+import { Sticker } from 'platework/src/skin/Sticker';
+import { type ToneName } from 'platework/src/theme/skin';
 import { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
-import { Sticker } from '@/components/skin/Sticker';
-import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
-import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
-import { type ToneName } from '@/utils/skin';
-
-import { GenericCard } from './GenericCard';
 
 type NewWorkoutCardProps = {
   icon: ReactNode | ((color: string) => ReactNode);

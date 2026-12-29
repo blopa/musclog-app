@@ -1,11 +1,11 @@
 import MaterialIcons from '@react-native-vector-icons/material-icons/static';
+import { SkinSurface } from 'platework/src/skin/SkinSurface';
+import { Sticker } from 'platework/src/skin/Sticker';
+import { isPlated } from 'platework/src/theme/skin';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
-import { SkinSurface } from '@/components/skin/SkinSurface';
-import { Sticker } from '@/components/skin/Sticker';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
 
 export function CalorieResultFrame({
   children,

@@ -1,10 +1,11 @@
+import { formatAppInteger } from 'platework/src/utils/formatAppNumber';
+
 import type { AppLockScope } from '@/constants/settings';
 import { isAreaLockProtected } from '@/utils/appLockState';
-import { formatAppInteger } from '@/utils/formatAppNumber';
 
 // eslint-disable-next-line no-relative-import-paths/no-relative-import-paths -- Expo's initial-layout registry stubs project aliases.
 import { WIDGET_ACTIONS, widgetActionUrl } from '../constants/widgetDeepLinks';
-import { INITIAL_WIDGET_PALETTE, type WidgetPalette } from './widgetSnapshot';
+import { INITIAL_WIDGET_PALETTE, type WidgetPalette, type WidgetSticker } from './widgetSnapshot';
 
 export type CycleWidgetState = 'day' | 'private' | 'stale';
 
@@ -16,6 +17,8 @@ export type CycleWidgetSnapshot = {
   palette: WidgetPalette;
   refreshMessage: string;
   url: string;
+  /** The day drawn as a sticker picture; only Android with a plated skin has one. */
+  sticker?: WidgetSticker;
 };
 
 export type CycleWidgetInputs = {
@@ -75,5 +78,7 @@ export function expiredCycleWidgetSnapshot(snapshot: CycleWidgetSnapshot): Cycle
     return snapshot;
   }
 
-  return { ...snapshot, state: 'stale', value: '', caption: snapshot.refreshMessage };
+  const { sticker: _sticker, ...rest } = snapshot;
+
+  return { ...rest, state: 'stale', value: '', caption: snapshot.refreshMessage };
 }

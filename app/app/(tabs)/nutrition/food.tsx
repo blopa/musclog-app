@@ -15,6 +15,7 @@ import {
   Ungroup,
   UtensilsCrossed,
 } from 'lucide-react-native';
+import { SkeletonCrossfade } from 'platework/src/components/SkeletonCrossfade';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
@@ -86,7 +87,6 @@ import { SetupNudgeCard } from '@/components/onboarding/SetupNudgeCard';
 import { ScreenLayout } from '@/components/ScreenLayout';
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
-import { SkeletonCrossfade } from '@/components/theme/SkeletonCrossfade';
 import { targetModeSummary } from '@/components/weeklyReview/targetModeLabel';
 import { WeeklyReviewCard } from '@/components/WeeklyReviewCard';
 import type { CameraMode } from '@/constants/camera';

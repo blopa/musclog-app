@@ -223,6 +223,8 @@
       "showWeightPredictionSubtitle": "Pokaż na ekranie profilu kartę z przewidywaną wagą, gdy przez 4 dni nie zapisano wagi",
       "showDietBalance": "Pokaż Równowagę diety",
       "showDietBalanceSubtitle": "Pokaż na ekranie Postępy 7-dniowe podsumowanie równowagi składników odżywczych",
+      "showTrainingBalance": "Pokaż równowagę treningową",
+      "showTrainingBalanceSubtitle": "Pokaż na ekranie Postępy podsumowanie równowagi treningowej z ostatnich treningów",
       "intuitiveEatingMode": "Tryb intuicyjnego śledzenia",
       "intuitiveEatingModeSubtitle": "Ukryj ilości w karcie dziennego podsumowania i pokaż ?? zamiast dokładnych wartości",
       "nutrition": "Odżywianie",
@@ -928,6 +930,30 @@
             "label": "Kompaktowy",
             "description": "Ostatnie 30 dni, jeden cienki rząd każda"
           }
+        }
+      }
+    },
+    "homeBalanceScores": {
+      "sectionTitle": "Wyniki równowagi na ekranie głównym",
+      "sectionSubtitle": "Pokaż wyniki równowagi na ekranie głównym.",
+      "popupTitle": "Wyniki równowagi na ekranie głównym",
+      "popupSubtitle": "Wybierz, które wyniki pokazać",
+      "options": {
+        "none": {
+          "label": "Wyłączone",
+          "description": "Brak wyników na ekranie głównym"
+        },
+        "training": {
+          "label": "Trening",
+          "description": "Twój wynik równowagi treningowej"
+        },
+        "diet": {
+          "label": "Dieta",
+          "description": "Twój wynik równowagi diety"
+        },
+        "both": {
+          "label": "Trening i dieta",
+          "description": "Oba wyniki równowagi"
         }
       }
     },

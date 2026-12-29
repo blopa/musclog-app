@@ -123,6 +123,41 @@
     "weekShares": [0, 0.5, 1],
     "activityTargets": [1, 5, 10, 20]
   },
+  "trainingBalance": {
+    "windowWeeks": 4,
+    "baselineWeeks": 4,
+    "maxLookbackWeeks": 16,
+    "recentDays": 28,
+    "minSessions": 3,
+    "minTrainedWeeks": 2,
+    "minIncludedGroups": 3,
+    "spread": {
+      "points": 50,
+      "fullShareOfAverage": 0.5
+    },
+    "sets": {
+      "points": 25,
+      "fullWeeklySets": { "beginner": 4, "intermediate": 6, "advanced": 8 }
+    },
+    "lifts": {
+      "points": 25,
+      "fullRatio": 0.95,
+      "zeroRatio": 0.8,
+      "cutAllowance": 0.05,
+      "minComparable": 2,
+      "maxReps": 15
+    },
+    "activity": {
+      "bonusPoints": 10,
+      "weeklyMinutes": 150,
+      "runMinuteWeight": 2
+    },
+    "bands": {
+      "strong": 80,
+      "solid": 60,
+      "moderate": 40
+    }
+  },
   "assumedProfile": {
     "bodyWeightKg": 70,
     "heightCm": 170,

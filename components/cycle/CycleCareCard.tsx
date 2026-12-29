@@ -1,8 +1,8 @@
+import { TextButton } from 'platework/src/components/TextButton';
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import { useTranslation } from 'react-i18next';
 import { Linking, Text } from 'react-native';
 
-import { SkinBox } from '@/components/skin/SkinBox';
-import { TextButton } from '@/components/theme/TextButton';
 import { useMenstrualCycle } from '@/hooks/useMenstrualCycle';
 import { CARE_TOPIC_LABEL_KEYS, careTopics, CYCLE_EDUCATION } from '@/utils/cycle/careGuidance';
 import { contextAt } from '@/utils/cycle/contraception';

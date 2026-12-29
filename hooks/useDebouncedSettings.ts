@@ -1,10 +1,10 @@
+import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { useCallback, useState } from 'react';
 
 import { type SettingDefinition, SETTINGS } from '@/constants/settingDefinitions';
 import type { SettingsContextType } from '@/context/SettingsContext';
 import { SettingsService } from '@/database/services/SettingsService';
 
-import { useKeyedState } from './useKeyedState';
 import { useSettings } from './useSettings';
 
 type SettingValue = string | boolean | number;
@@ -51,6 +51,7 @@ const DEBOUNCED_SETTINGS = {
   showFoodWeightUnits: SETTINGS.showFoodWeightUnits,
   showWeightPrediction: SETTINGS.showWeightPrediction,
   showDietBalance: SETTINGS.showDietBalance,
+  showTrainingBalance: SETTINGS.showTrainingBalance,
   requireExportEncryption: SETTINGS.requireExportEncryption,
   disableMinimumCalories: SETTINGS.disableMinimumCalories,
   useBfForCalculations: SETTINGS.useBfForCalculations,

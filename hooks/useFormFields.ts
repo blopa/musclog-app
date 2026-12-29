@@ -1,6 +1,5 @@
+import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { type SetStateAction, useCallback } from 'react';
-
-import { useKeyedState } from '@/hooks/useKeyedState';
 
 export function useFormFields<T extends object>(seed: () => T, keys: readonly unknown[] = []) {
   const [fields, setFields] = useKeyedState<T>(seed, keys);

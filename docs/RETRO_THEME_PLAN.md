@@ -19,7 +19,7 @@ Constraints: no other theme changes by a pixel; the theme is consistent across t
 cards, buttons, bottom navigation); accessible, readable and fast; Android, iOS and web; no unnecessary dependencies;
 decoration is reusable and never interactive; no screen-specific styling hacks.
 
-A recolour cannot do this. Today a theme is colour only: radii live in `theme.shape.js` and are shared by every theme,
+A recolour cannot do this. Today a theme is colour only: radii live in `platework/theme/shape` and are shared by every theme,
 `cardSurface.ts` carries no shadow, `deslopGuards.test.ts` forbids halos, and no font is loaded. So the work has two
 parts: a palette (colour, exists for every theme) and a **skin** (shape, outline, plate, decoration, type, motion; new).
 
@@ -64,10 +64,10 @@ layer.**
 
 ### The codebase
 
-- The theme pipeline is `theme.registry.js` (merges each theme file's palette) → `theme.tokens.js` (semantic tree, CSS variables) →
+- The theme pipeline is `theme.registry.js` (merges each theme file's palette) → `platework/theme/tokens` (semantic tree, CSS variables) →
   `theme.ts` (`createTheme`, `THEMES`) → `ThemeContext` → `useTheme`. Nothing in it describes geometry.
 - The shared seams carry the volume: `GenericCard` (80 importers), `Button` and `Button.web` (240), `TextInput` (79),
-  `Chip` (48), `ScrollableChipRow`, `ActionButton`, `NavigationMenu` and `CenterNavButton`, `BottomPopUp` and the four dialog
+  `Chip` (48), `ScrollableChipRow`, `ActionButton`, `NavigationMenu` and `NavBarCenterButton`, `BottomPopUp` and the four dialog
   components, `ScreenHeader`, about 24 chart files with `.web` twins.
 - Hand-rolled surfaces exist and must be found in the sweep: 216 `rounded-card`, 391 `rounded-control`, 144
   `bg-bg-card`, 195 files with a raw `Pressable` or `TouchableOpacity`, only 3 `StyleSheet.create`.
@@ -77,7 +77,7 @@ layer.**
 
 ## Decisions
 
-1. **A theme is a palette plus a skin.** The skin is plain numbers in `theme.skin.js` (CommonJS, like `theme.shape.js`),
+1. **A theme is a palette plus a skin.** The skin is plain numbers in `platework/theme/skin` (CommonJS, like `platework/theme/shape`),
    exposed as `useTheme().skin`. Every theme has one; `flat` is today's app with every number zero, and only
    a theme file's `isPlated` selects the plated geometry. Components read numbers and enums (`isPlated(skin)`), never a theme id, so a
    second skin later is data.
@@ -94,7 +94,7 @@ layer.**
 5. **The brand fill stays in palette.** `#99e885` is the primary fill and its tints are mixed from it; the lime and lilac
    in the reference screenshots are not copied.
 6. **Bright surfaces carry their own ink.** Black on every swatch except purple (white). The Daily Summary card gained
-   `colorfulCard.ink` and `inkSecondary`, equal to the text ink on every other theme; `theme.audit.js` checks the card in
+   `colorfulCard.ink` and `inkSecondary`, equal to the text ink on every other theme; `platework/theme/audit` checks the card in
    its own ink and the skin test checks AA on every tone.
 7. **Radii and border widths stay global.** Retro keeps today's radii (`tag` 4 … `sheet` 16); the angular look comes from
    the slab path, not from a second radius scale, and there is no global border-width variable (dividers share the
@@ -115,7 +115,7 @@ layer.**
 
 - `AGENTS.md` (Theme): the sentence "A theme carries no component-level presentation flags" gives way to the skin rule:
   a theme may carry a skin, which is geometry as numbers; components never branch on a theme id; palette-only themes use
-  `flat`; Retro-only literals (the swatches) live in `theme.skin.js`, not in components.
+  `flat`; Retro-only literals (the swatches) live in `platework/theme/skin`, not in components.
 - `docs/DESIGN_SKINS.md` covers the numbers above, the two tiers, the plate rule, decoration and type rules, and the website exception.
 - `components/__tests__/deslopGuards.test.ts`: every ceiling stays where it is. Files under `components/skin/` get a
   named, reasoned allowlist for the few things the skin legitimately needs (an outline, an offset layer, the display
@@ -126,16 +126,16 @@ layer.**
 ### Tokens and theme (shipped in P1)
 
 The tokens, theme files, plated skins and `components/skin/` have since moved to the `platework` package
-([Design system](DESIGN.md#the-platework-package)); the app paths below re-export them.
+([Design system](DESIGN.md#the-platework-package)); the paths below are the ones they had before.
 
 | File                           | Role                                                                                                          |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------- |
-| `theme.color.js`               | The one copy of the colour helpers (`addOpacityToHex`, `mixHex`, `contrastRatio`, `legibleOn`, `readableInk`) |
-| `theme.skin.js`                | The `flat` and `memphis` skins, `MEMPHIS_SWATCHES`, `MEMPHIS_TONES` (fill, ink, softer ink, plate)            |
+| `theme/color`                  | The one copy of the colour helpers (`addOpacityToHex`, `mixHex`, `contrastRatio`, `legibleOn`, `readableInk`) |
+| `theme/skin`                   | The `flat` and `memphis` skins, `MEMPHIS_SWATCHES`, `MEMPHIS_TONES` (fill, ink, softer ink, plate)            |
 | Theme files                    | `isPlated` and `hasBackground` on the Retro theme files; `theme.registry.js` `skinIdOf(themeId)`              |
-| `theme.tokens.js`              | `colorfulCard.ink` and `inkSecondary`                                                                         |
-| `theme.audit.js`               | The summary card checked in its own ink                                                                       |
-| `utils/skin.ts`                | `Skin` type, `resolveSkin`, `isPlated`, `plateOffsetFor`; `Theme.skin` in `theme.ts`                          |
+| `theme/tokens`                 | `colorfulCard.ink` and `inkSecondary`                                                                         |
+| `theme/audit`                  | The summary card checked in its own ink                                                                       |
+| `platework/src/theme/skin`     | `Skin` type, `resolveSkin`, `isPlated`, `plateOffsetFor`; `Theme.skin` in `theme.ts`                          |
 | `utils/__tests__/skin.test.ts` | The seven existing themes keep an all-zero skin; Retro's numbers; AA ink on every tone                        |
 
 | Skin number                    | flat | memphis          | Meaning                                                 |
@@ -169,7 +169,7 @@ The tokens, theme files, plated skins and `components/skin/` have since moved to
 | Chips, tabs, segments | `Chip`, `ScrollableChipRow`, `SegmentedControl`                                  | P3    |
 | Inputs and toggles    | `TextInput`, `NumericTextField`, `ToggleInput`                                   | P3    |
 | Rows and headers      | `ListRow`, `ScreenHeader`, `SectionLabel`                                        | P3    |
-| Bottom bar            | `NavigationMenu`, `CenterNavButton` (the camera becomes a coin)                  | P3    |
+| Bottom bar            | `NavigationMenu`, `NavBarCenterButton` (the camera becomes a coin)               | P3    |
 | Cards                 | `GenericCard`, `cardSurface.ts`                                                  | P4    |
 | Sheets and dialogs    | `BottomPopUp`, `CenteredModal`, `FullScreenModal`, `ConfirmationModal`, snackbar | P4    |
 | Hero surfaces         | Daily Summary, Weekly Review card, Today card, `ActionButton` and Home tiles     | P5    |
@@ -187,8 +187,9 @@ Screens do not change; only the shared components do, plus decoration presets on
 
 ### P1 Tokens, palette and rules
 
-- [x] `theme.color.js`, `theme.skin.js`, `skinIdOf`, `utils/skin.ts`, `Theme.skin`.
-- [x] The dark Retro palette; the summary card's ink tokens and audit; Loggy's greens; `npm run check-palette` passes.
+- [x] The colour and skin helpers (now `platework/theme/color` and `platework/theme/skin`), `skinIdOf`,
+      `platework/src/theme/skin`, `Theme.skin`.
+- [x] The dark Retro palette; the summary card's ink tokens and audit; Loggy's greens; the palette audit passes.
 - [x] `utils/__tests__/skin.test.ts`.
 - [ ] `AGENTS.md`, `docs/DESIGN.md`, `docs/DESIGN_SKINS.md` and `README.md` for the skin rule and the dark Retro.
 - [ ] `deslopGuards` scoped allowlist for `components/skin/`, and the theme-id guard.
@@ -199,7 +200,7 @@ Screens do not change; only the shared components do, plus decoration presets on
 
 - [ ] `buildSlabPath` and its tests; `SkinSurface`; `usePressTravel`.
 - [ ] Decoration primitives and `DecorLayer` (delegated to `worker-lite` with a tight brief), `Sticker`, `StickerText`.
-- [ ] The display font: `assets/fonts/rubik/` with its OFL text, lazy load, third-party notices.
+- [ ] The display font: `assets/fonts/rubik/` in `platework` with its OFL text, lazy load, third-party notices.
 - [ ] `/app/test/retro`; measure about a dozen slabs on a low-end Android before P3 starts.
 
 ### P3 Controls and the bottom bar
@@ -234,13 +235,13 @@ Screens do not change; only the shared components do, plus decoration presets on
 
 - **Other themes stay identical.** `skin.test.ts` pins that all seven existing skins are all zeros; each skin-aware
   component carries a test that the flat skin renders the same nodes as before.
-- **Contrast.** `check-palette` (AA ink on every surface, fill and tone, legends distinguishable) runs in Jest through
-  `themeSelection.test.ts`; white ink on purple is the only inversion.
+- **Contrast.** The palette audit (AA ink on every surface, fill and tone, legends distinguishable) runs in
+  `platework`'s Jest (`themeAudit.test.ts`); white ink on purple is the only inversion.
 - **Performance.** No SVG in virtualized rows, a budget of about a dozen slabs per screen, no loops, no per-frame
   re-render; measured in P2 and again in P6.
 - **Accessibility.** Decoration is hidden from assistive technology and takes no touches; touch targets do not shrink
   with the cut; reduced motion makes presses instant; the display face never carries body copy.
-- **No leaks.** A guard fails on a theme id compared in a component; Retro-only literals live in `theme.skin.js`.
+- **No leaks.** A guard fails on a theme id compared in a component; Retro-only literals live in `platework/theme/skin`.
 
 ## Orchestration
 

@@ -223,6 +223,8 @@
       "showWeightPredictionSubtitle": "Mostra nel profilo una scheda con il peso previsto quando non registri un peso da 4 giorni",
       "showDietBalance": "Mostra Equilibrio alimentare",
       "showDietBalanceSubtitle": "Mostra nella schermata Progressi un riepilogo di 7 giorni dell'equilibrio dei nutrienti",
+      "showTrainingBalance": "Mostra equilibrio dell'allenamento",
+      "showTrainingBalanceSubtitle": "Mostra nella schermata Progressi un riepilogo dell'equilibrio dell'allenamento dagli ultimi allenamenti",
       "intuitiveEatingMode": "Modalità di monitoraggio intuitivo",
       "intuitiveEatingModeSubtitle": "Nasconde le quantità registrate nella scheda del riepilogo giornaliero, mostrando ?? al posto dei valori esatti",
       "nutrition": "Alimentazione",
@@ -928,6 +930,30 @@
             "label": "Compatta",
             "description": "Ultimi 30 giorni, una riga sottile per ciascuna"
           }
+        }
+      }
+    },
+    "homeBalanceScores": {
+      "sectionTitle": "Punteggi di equilibrio in home",
+      "sectionSubtitle": "Mostra i tuoi punteggi di equilibrio nella home.",
+      "popupTitle": "Punteggi di equilibrio in home",
+      "popupSubtitle": "Scegli quali punteggi mostrare",
+      "options": {
+        "none": {
+          "label": "Disattivato",
+          "description": "Nessun punteggio nella home"
+        },
+        "training": {
+          "label": "Allenamento",
+          "description": "Il tuo punteggio di equilibrio dell'allenamento"
+        },
+        "diet": {
+          "label": "Alimentazione",
+          "description": "Il tuo punteggio di equilibrio alimentare"
+        },
+        "both": {
+          "label": "Allenamento e alimentazione",
+          "description": "Entrambi i punteggi di equilibrio"
         }
       }
     },

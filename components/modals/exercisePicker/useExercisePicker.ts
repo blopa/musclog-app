@@ -1,13 +1,13 @@
 import { Dumbbell, User } from 'lucide-react-native';
+import type { SelectorOption } from 'platework/src/components/OptionsMultiSelector/utils';
+import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { SelectorOption } from '@/components/OptionsSelector';
 import { describeExerciseRow } from '@/components/workout/describeExerciseRow';
 import { useCreatableExercises } from '@/hooks/useCreatableExercises';
 import { useExerciseRestrictions } from '@/hooks/useExerciseRestrictions';
 import { useExercises } from '@/hooks/useExercises';
-import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
 import {
   getExerciseTypeTranslationKey,

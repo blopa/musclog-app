@@ -4,8 +4,8 @@
 
 import { render, screen } from '@testing-library/react';
 import { Share2 } from 'lucide-react-native';
+import { IconButton } from 'platework/src/components/IconButton';
 
-import { IconButton } from '@/components/theme/IconButton';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 
@@ -31,22 +31,19 @@ jest.mock('react-native', () => ({
 }));
 
 describe('IconButton', () => {
-  it.each(['kinetic-depth', 'kinetic-retro'] as const)(
-    'passes its accessibility hint to the key on %s',
-    (id) => {
-      jest.mocked(useTheme).mockReturnValue(THEMES[id]);
-      render(
-        <IconButton
-          icon={Share2}
-          variant="header"
-          accessibilityLabel="Share"
-          accessibilityHint="Sends a summary of the session"
-        />
-      );
+  it('passes its accessibility hint to the key on kinetic-depth', () => {
+    jest.mocked(useTheme).mockReturnValue(THEMES['kinetic-depth']);
+    render(
+      <IconButton
+        icon={Share2}
+        variant="header"
+        accessibilityLabel="Share"
+        accessibilityHint="Sends a summary of the session"
+      />
+    );
 
-      expect(screen.getByLabelText('Share').getAttribute('data-hint')).toBe(
-        'Sends a summary of the session'
-      );
-    }
-  );
+    expect(screen.getByLabelText('Share').getAttribute('data-hint')).toBe(
+      'Sends a summary of the session'
+    );
+  });
 });

@@ -1,13 +1,13 @@
 import { ListPlus } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { SkeletonControl } from 'platework/src/components/SkeletonControl';
+import { SkeletonLoader } from 'platework/src/components/SkeletonLoader';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useWindowDimensions, View } from 'react-native';
 
 import { FOOD_QUICK_ACTION_OPTIONS } from '@/components/nutrition/foodQuickActionOptions';
 import { quickActionBasis } from '@/components/nutrition/quickActionBasis';
-import { Button } from '@/components/theme/Button';
-import { SkeletonControl } from '@/components/theme/SkeletonControl';
-import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import type { FoodQuickAction } from '@/constants/settings';
 import { useTheme } from '@/hooks/useTheme';
 

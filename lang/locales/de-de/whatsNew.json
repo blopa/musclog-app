@@ -608,6 +608,34 @@
           }
         }
       },
+      "v2_24_2": {
+        "trainingBalance": {
+          "title": "Lerne deine Trainingsbalance kennen",
+          "description": "Ein Wert von 100 dafür, wie gleichmäßig dein jüngstes Training verteilt ist. Du findest ihn auf dem Bildschirm Fortschritt.",
+          "items": {
+            "score": {
+              "label": "Drei Bereiche, ein Wert",
+              "description": "Wie deine Sätze verteilt sind, ob jede Muskelgruppe genug bekommt und ob deine Übungen standhalten."
+            },
+            "walks": {
+              "label": "Laufen und Gehen zählen mit",
+              "description": "Sie können deinen Wert erhöhen und ihn nie senken."
+            },
+            "breaks": {
+              "label": "Pausen sind in Ordnung",
+              "description": "Es betrachtet deine letzten 4 trainierten Wochen, daher zählt eine Woche Pause nicht gegen dich."
+            },
+            "private": {
+              "label": "Auf deinem Telefon berechnet",
+              "description": "Hier ist keine KI beteiligt. Du kannst die Karte in den Einstellungen unter Tracking-Einstellungen ausblenden."
+            }
+          },
+          "action": {
+            "label": "Meine Trainingsbalance ansehen",
+            "description": "Ein Wert braucht ein paar Krafttrainingseinheiten über zwei Wochen."
+          }
+        }
+      },
       "v2_22_18": {
         "allInOneCamera": {
           "title": "Eine Kamera, sie alle zu knechten",

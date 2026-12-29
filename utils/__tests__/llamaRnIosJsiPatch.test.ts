@@ -40,7 +40,7 @@ describe('llama.rn iOS JSI patch', () => {
     const installed = JSON.parse(read('node_modules/llama.rn/package.json')).version;
     const patchFile = `patches/llama.rn+${installed}.patch`;
 
-    expect(installed).toBe('0.13.0');
+    expect(installed).toBe('0.13.1');
 
     const patch = read(patchFile);
     const files = [...patch.matchAll(/^diff --git a\/(\S+)/gm)].map((m) => m[1]);

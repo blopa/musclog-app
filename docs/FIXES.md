@@ -3,6 +3,14 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## The height wheel ignored scrolling on the web (2026-12-29)
+
+**Symptom:** on the web, scrolling the feet or inches wheel moved the numbers but kept the old height; only tapping a number changed it. Found by reading the code, not reported by anyone.
+
+**Cause:** the wheel chose its value in `onMomentumScrollEnd` and `onScrollEndDrag`. react-native-web 0.21 calls neither: its `ScrollView` only calls `onScroll`. The web time picker had worked around this in a copy of its own.
+
+**Fix:** both pickers use `WheelPicker` from `platework`, whose web file selects while it scrolls. `WheelPicker.web.tsx` can go when react-native-web calls the two end events.
+
 ## Built-in foods carried another product's name and numbers (2026-12-28)
 
 **Symptom:** an AI meal's "prune juice" was logged as clam juice, blackberries at 0 kcal, walnuts as pine nuts. In `data/usda_foundation_foods.json` the description named one food while the name and macros belonged to another.
@@ -147,11 +155,11 @@ screenshot shows the date field through the footer below its rule, where the fil
 `footerHeight` should hide it, and before 2.20.21 the cue itself was positioned from that height. The
 version that took the screenshot is not known.
 
-**Change (defensive):** no layout animation on the cue path. `ScrollCueFadeIn` (`hooks/useScrollFade.tsx`) fades
-opacity only, through a shared value and `useAnimatedStyle`, and is used by the cue and by
-`FullScreenModal`'s footer fill; nothing animates position. The cue still fades in; it now disappears
+**Change (defensive):** no layout animation on the cue path. `ScrollCueFadeIn` (now in
+`platework/src/hooks/useScrollFade`) fades opacity only, through a shared value and
+`useAnimatedStyle`, and is used by the cue and by `FullScreenModal`'s footer fill; nothing animates position. The cue still fades in; it now disappears
 at once when the end is reached. `components/__tests__/scrollCue.test.ts` fails when
-`useScrollFade.tsx`, `BottomButtonWrapper.tsx` or any file rendering `{FadeIndicator}` or a
+`useScrollFade.tsx`, `PinnedFooter.tsx` or any file rendering `{FadeIndicator}` or a
 `topAccessory` uses `entering`, `exiting` or `layout` again. Checked on the web build: the cue sits
 above the button in the same flow and fades from 0 to 1 over about 200 ms.
 
@@ -164,7 +172,7 @@ not shown to fix it. Reproducing needs the app version and phone that took the s
 “Update food” on Android. A previous fix moved the cue into the footer, but positioned it outside
 the footer's bounds; Android can fail to deliver touches to children outside their parent.
 
-**Fix:** `BottomButtonWrapper` reserves space inside its bounds for the cue while measuring only
+**Fix:** `PinnedFooter` (then `BottomButtonWrapper`) reserves space inside its bounds for the cue while measuring only
 the footer body in `onLayout` so scroll-view `paddingBottom` is not inflated by the cue spacer,
 and `useScrollFade` keeps its positioning container stationary while the cue fades. `FullScreenModal`
 reserves no cue space when the cue is disabled. `components/__tests__/scrollCue.test.ts` guards the
@@ -203,12 +211,12 @@ could not help: the file was discovered late, not slow.
 **Fix:** `+html.tsx` declares the display font with a static `@font-face` (`utils/webDisplayFont.ts`,
 file in `public/fonts/`, byte-identical to the native copy in `assets/fonts/`), and the pre-paint script
 preloads it for skins that have a display font. `useDisplayFont` waits for a face the page already
-declares (`utils/declaredFontFace.web.ts`) instead of injecting a second one, since expo-font only
+declares (`platework/src/utils/declaredFontFace.web`) instead of injecting a second one, since expo-font only
 recognises faces it injected itself. The website draws `SiteBackground`, plain SVG coloured by per-theme
 CSS variables (`siteBackgroundCss`), shown by the `data-background` attribute the pre-paint script sets
 from the mirror (and `ThemeProvider` keeps in step), so both are on the first paint with JavaScript
 blocked. Pinned by `components/website/__tests__/siteBackground.test.ts`, `utils/__tests__/themePrepaint.test.ts`,
-`hooks/__tests__/useDisplayFont.test.ts`, `utils/__tests__/declaredFontFace.web.test.ts`.
+and in `platework` by `__tests__/hooks/useDisplayFont.test.tsx`, `__tests__/utils/declaredFontFace.web.test.ts`.
 
 ## The full Jest run took 10 minutes on CI and swapped a 16 GB Mac (2026-12-18)
 
@@ -217,6 +225,16 @@ blocked. Pinned by `components/website/__tests__/siteBackground.test.ts`, `utils
 **Fix:** `jest.config.js` caps workers at half the cores and recycles a worker between files once its JS heap passes 1 GB (`workerIdleMemoryLimit`). `npm test` is now `jest --watch` (only files related to changes since the last commit; `a` runs everything). `test:ci` no longer forces one process: `pr-checks.yml` runs lint, types and four `--shard=i/4` test jobs in parallel (each with `--maxWorkers=100%`, overriding the local cap) and a final job named `Tests, lint, and types` that fails unless all of them passed, so a branch rule that requires that name keeps working. **Not a fix, deliberately:** running only the tests of touched files on CI. 194 test files read the repo's own sources from disk (`deslopGuards`, `appLockCoverage`, `cameraCallToActionGuards`, …), which Jest's import graph cannot see, so a changed-files run would skip exactly the guards written for the file you edited. The two numbers (1 GB, half the cores) were chosen from the swap evidence, not tuned: nobody has timed a full run with them yet, so compare the next run with 614 s serial.
 
 **Removal condition:** none for the shards. Revisit the 1 GB limit only if a full run recycles workers so often that it is slower than without it.
+
+## A component test timed out on GitHub only, after unrelated test files moved (2026-12-29)
+
+**Symptom:** test shard 2 of 4 failed on GitHub while the same shard passed locally. Run locally on Node 26 with four workers on two cores, the first two tests of `ExternalMealPlanModal.dom.test.tsx` failed: the first with "Exceeded timeout of 5000 ms", the second because the first had left its screen mounted. The cause below comes from that local run; GitHub's own log was not read.
+
+**Cause:** 115 `jsdom` suites mock `useTheme` with a factory that calls `require('@/theme')`, so the theme and the database code behind it are compiled and loaded during the first render, inside the first test's own time limit. That test took 3.1 s on two free cores with an empty cache and 0.3 s with a warm one; four workers sharing two cores push it past 5 s. The test had not changed: adding and removing test files changes which files share a shard, and so which suite pays for the cold cache.
+
+**Fix:** `jest.setup.jsdom.js` sets a 15 s limit for every `jsdom` suite. A suite needs no `jest.setTimeout` of its own for this reason.
+
+**Removal condition:** none while suites load the theme from inside a mock.
 
 ## Logging an online search result saved the food again every time (2026-12-17)
 
@@ -296,7 +314,7 @@ mechanism, inferred from the library source and the symptom.
 view, it carries its animated style from mount until it unmounts, and the same timer removes it (a
 skeleton that vanishes a few frames early is cosmetic, a dimmed screen is not). The blend is the same
 where the skeleton is opaque, because a skeleton at alpha `1 - p` over data at full opacity is
-`(1 - p) * skeleton + p * data`. Guard: `components/theme/__tests__/SkeletonCrossfade.dom.test.tsx` mocks
+`(1 - p) * skeleton + p * data`. Guard: `__tests__/components/SkeletonCrossfade.test.tsx` in `platework` mocks
 Reanimated so an animated style is observable and fails on any `Animated.View` that loses it while
 mounted; before the fix it reported three detaches across a loading, hand-off, loading-again cycle.
 
@@ -331,7 +349,7 @@ flash that still happens is a blend instead of a blank. The lint rule now follow
 to its first `await`; the 13 files that predated the check were fixed afterwards (below) and the
 exemption list is gone. Guards:
 `hooks/__tests__/useResolvedDiaryLogs.test.ts` (no render with new logs and `isResolving` false),
-`components/theme/__tests__/SkeletonCrossfade.dom.test.tsx` (never neither layer, no remount),
+`__tests__/components/SkeletonCrossfade.test.tsx` in `platework` (never neither layer, no remount),
 `components/nutrition/__tests__/foodScreenLoadingGate.test.ts` (the screen keeps both) and
 `eslint-rules/__tests__/noSetStateInEffectWrapper.test.ts`.
 
@@ -458,7 +476,7 @@ box that has no set height to all the room available as soon as one child has `f
 not, so the web build, the skin tests and the screenshots all looked right. The plate is built from
 `flexGrow` layers.
 
-`FlexRules` (`components/skin/FlexRules.tsx`, React Native's `experimental_LayoutConformance`) gives
+`FlexRules` (`platework/src/skin/FlexRules`, React Native's `experimental_LayoutConformance`) gives
 the plate's own layers browser rules and leaves whatever holds content on the usual ones, so content
 lays out as it does in the flat theme. A surface its parent bounds (`constrainContent`, the bottom
 sheets) keeps the usual rules throughout, because its body fills it.
@@ -661,7 +679,7 @@ the button. The microphone button keeps the same icon until it locks, which is w
 A finger that landed on the circle around the icon was not affected, and neither was a mouse in the
 browser captures.
 
-**Fix**: the circle in `CenterNavButton` takes the touch (`pointerEvents="box-only"`), so no icon
+**Fix**: the circle in `NavBarCenterButton` takes the touch (`pointerEvents="box-only"`), so no icon
 can be the target. At the same time the camera's swipe up was changed to lock the recording at once,
 and `cancel()` now leaves a hold that is asking for the microphone permission alone. Not yet
 confirmed on a device.
@@ -798,7 +816,7 @@ have no `RCTCxxBridge.h`.
 
 ### Fix
 
-The class extension in `patches/llama.rn+0.13.0.patch` now adopts `RCTTurboModule` as well, and the
+The class extension in `patches/llama.rn+0.13.1.patch` now adopts `RCTTurboModule` as well, and the
 file stops compiling (`#error`) when `RCT_NEW_ARCH_ENABLED` is missing without `RCTCxxBridge`. After
 it, `global.llamaInitContext` is a function as soon as `llama.rn` is imported and `installJsi()`
 resolves. Pinned by `utils/__tests__/llamaRnIosJsiPatch.test.ts`. Not checked: a model load and a
@@ -821,7 +839,7 @@ was applied, its iOS hunks were not, and patch-package then refuses the package)
 
 `RNLlama.mm`'s `install:` cast `bridge.batchedBridge` to `RCTCxxBridge` to read the JS runtime, and
 React Native 0.88 (Expo SDK 58) ships no `<React/RCTCxxBridge.h>`, so the iOS build stopped there
-(the same missing header WatermelonDB hit). `patches/llama.rn+0.13.0.patch` (iOS file only; Android
+(the same missing header WatermelonDB hit). `patches/llama.rn+0.13.1.patch` (iOS file only; Android
 and `cpp/` untouched) makes the module adopt `RCTTurboModuleWithJSIBindings`: the TurboModule
 manager calls `installJSIBindingsWithRuntime:callInvoker:` on the JS thread when JS first requires
 `RNLlama`, which installs the bindings, and `install()` resolves whether that happened. The old
@@ -1019,13 +1037,13 @@ library and tries the next variant. Pinned by `plugins/__tests__/withLlamaRn.tes
 
 `RNLlama.loadNative` called `System.loadLibrary("rnllama")` after whichever variant it had loaded. No
 ABI we ship uses that generic build: each JNI wrapper links its own core, and 32-bit phones return
-early. It cost about 4 MB of download and 10 MB installed. `patches/llama.rn+0.13.0.patch` removes the
+early. It cost about 4 MB of download and 10 MB installed. `patches/llama.rn+0.13.1.patch` removes the
 call and the plugin excludes `librnllama.so` and `librnllama_jni.so`.
 
 ## Android builds took about 50 minutes (2026-12-12)
 
 `llama.rn` 0.13.0 published its `android/gradle.properties` with `rnllamaBuildFromSource=true`, meant
-to last until new prebuilts shipped. They had shipped with the release, so every build compiled
+to last until new prebuilts shipped (0.13.1 still does). They had shipped with the release, so every build compiled
 llama.cpp once per CPU variant and ABI for nothing: one arm64 variant alone took 5 minutes at 2 compile
 jobs, while linking all seven against the prebuilts took 79 seconds. The patch removes the line.
 Because a missing prebuilt is otherwise skipped silently (the app would build without on-device AI),
@@ -1208,7 +1226,7 @@ Two separate faults.
 ### Fix
 
 On web `ThemeProvider` puts nothing inline (the palette lives on `:root` only) and skips its
-hydration render (`useIsHydrated`), so the pre-paint script (`utils/themePrepaint.ts`) is the only
+hydration render (`useIsHydrated`), so the pre-paint script (configured by `utils/themePrepaint.ts`) is the only
 thing that colours a static page before hydration. That script now also paints the OS default when
 storage throws, and follows the OS scheme for a `system` preference. On the website the mirror
 outranks the settings row (`<ThemeProvider preferMirror>` in `WebsiteProviders`), because every
@@ -1313,7 +1331,7 @@ Spanish and Russian.
   complete" screens centred their content in a box that could not scroll at all.
 - **A `fontScale` check never fires on web.** Large text on web (and in the audit's emulation) is a
   narrower viewport, not a bigger `fontScale`, so rules written as "above 1.15×, drop the icon"
-  fixed nothing there. `isCrampedLayout` (`utils/crampedLayout.ts`) divides the window width by the
+  fixed nothing there. `isCrampedLayout` (`platework/src/utils/crampedLayout`) divides the window width by the
   text scale, so both arrive at the same answer.
 - Several components assumed room they did not have: a `minWidth: 320` on the web area chart (the
   chart, its last x label and its legend ran 40px past the card), 200px-wide body figures side by
@@ -1328,7 +1346,7 @@ Spanish and Russian.
 `min-width: min-content`, an auto-width button no longer shrinks (`flex-shrink: 0`,
 `max-width: 100%`) and rows of them wrap. Text-plus-control rows take `min-w-0 flex-1` and
 `shrink-0`. Pinned blocks scroll or the body reserves their height. Where wrapping is not enough
-the answer is measured through `utils/fitText.ts` (`fitLineFontSize`, `labelsFitEvenly`): the
+the answer is measured through `platework/src/utils/fitText` (`fitLineFontSize`, `labelsFitEvenly`): the
 stepper value fits its slot, a full-width pill splits evenly only while every label fits and
 otherwise wraps, `useOptionColumns` gives the goal cards one column or two, `bodyFigureScale` fits
 the front and back figures. Decoration beside a label (icon tiles, chevrons, sheet header icons,
@@ -1408,7 +1426,7 @@ the dark-theme fallback written beside each one was what every theme got.
 
 The row reads `theme.colors.text.primary|secondary|tertiary` and `theme.colors.background.ink5`,
 like the rest of the file and the native `WorkoutSummaryStatRow`. All three inks are at least 4.5:1
-on the card in every theme (`npm run check-palette` already audits that ground). Pinned by
+on the card in every theme (the library's palette audit already covers that ground). Pinned by
 `components/__tests__/webThemeInk.test.ts`, which also fails on any `var(--text-…)` in
 `components/`, `app/`, `hooks/` or `utils/`. A hand-written `var(--name, fallback)` in a web
 component is the same bug waiting: use a theme token.
@@ -1767,7 +1785,7 @@ emptied field from a typed zero. The writer's own validation only rejects NaN an
 ### Fix
 
 `setDraftProblem` (`components/workout/session/setDraft.ts`) checks a set's inputs before it is
-completed, with `parseStrictLocalizedNumber` (`utils/localizedDecimalInput.ts`), which accepts a
+completed, with `parseStrictLocalizedNumber` (`platework/src/utils/localizedDecimalInput`), which accepts a
 number only as the locale writes it. A failure names the field in a snackbar and outlines it
 (`NumericTextField`'s `invalid`) until the user edits it. Zero reps is refused as well: a set that
 was not done is skipped. The Weekly Review targets editor had the same lenient read and now uses
@@ -2263,7 +2281,7 @@ a downgrade below 0.2.7 fails the suite rather than silently reintroducing the c
 
 ## Invisible alpha-tinted backgrounds
 
-`theme.tokens.js` gives JavaScript tinted colours such as `tint.primary10` and
+`platework/theme/tokens` gives JavaScript tinted colours such as `tint.primary10` and
 `tint.warning10`, but the Tailwind palette only contains the base colours. A class spelled
 `bg-accent-primary10` compiles to nothing: no build error, no type error, a transparent
 background. About thirty such classes shipped (done set rows, guidance badges, the ready Weekly
@@ -2753,7 +2771,7 @@ buttons and causing missing captures.
 
 ### A wrapped modal footer covered the end of the content
 
-`FullScreenModal` draws its footer on top of the scrolling body (`BottomButtonWrapper` is
+`FullScreenModal` draws its footer on top of the scrolling body (`PinnedFooter` is
 `absolute bottom-0`) and reserved a fixed 120px at the bottom of the body for it, enough for one row
 of buttons. When the comeback setup footer was changed so that Back and Next stack at large text
 (its Russian final label does not fit beside the other button), the footer became Skip, Back and
@@ -3085,9 +3103,9 @@ The tags settled the open question: see the next entry.
 
 **Root cause:** `changeThemeAnimated` snapshotted every mounted `ThemeTransitionHost`: the root one and one per open non-transparent `Modal`. Those modals are presented `fullScreen`, so UIKit takes the view of the screen under them out of the window. `makeImageFromView` renders with `afterScreenUpdates:YES`, and for a view that has no window UIKit moves it into a temporary window, which re-parents the root `RNSNavigationController`'s view and trips UIKit's hierarchy check. Picking a theme in Visual settings, or turning on the theme preview of the What's new tour, both full-screen modals, is how a person got there. It shipped with the crossfade (`improve transitions`, 2026-12-08). Not reproduced on a device (needs an iPhone); the cause is read from the stack and from the UIKit and Skia sources.
 
-**Fix:** only the deepest host is snapshotted (`hostOnScreen`, `utils/themeTransition.ts`): each host reads its depth from a context (`ThemeTransitionHost.tsx`), so the open modal wins over the root whatever order their effects ran in, and the newest wins a tie. Revealing still goes to every host. A new surface that paints its own window still mounts a `ThemeTransitionHost`; it must not be snapshotted while something presented covers it.
+**Fix:** only the deepest host is snapshotted (`hostOnScreen`, `platework/src/transition/themeTransition.ts`): each host reads its depth from a context (`ThemeTransitionHost.tsx`), so the open modal wins over the root whatever order their effects ran in, and the newest wins a tie. Revealing still goes to every host. A new surface that paints its own window still mounts a `ThemeTransitionHost`; it must not be snapshotted while something presented covers it.
 
-**Guard:** `utils/__tests__/themeTransition.test.ts` (deepest host only, newest on a tie) and `components/theme/__tests__/ThemeTransitionHost.dom.test.tsx` (the real host: a modal mounted together with, or after, the screen is the only thing screenshotted, and the screen again once it closes).
+**Guard:** in `platework`, `__tests__/transition/themeTransition.test.ts` (deepest host only, newest on a tie) and `__tests__/transition/ThemeTransitionHost.dom.test.tsx` (the real host: a modal mounted together with, or after, the screen is the only thing screenshotted, and the screen again once it closes).
 
 ## A refused speech language download was reported as a crash-level error (2.21.6)
 

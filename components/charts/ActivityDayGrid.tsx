@@ -1,8 +1,8 @@
+import { MAX_CHROME_FONT_SCALE } from 'platework/src/theme/fontScale';
 import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { type LayoutChangeEvent, Platform, Pressable, Text, View } from 'react-native';
 
-import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
 import { useChartTooltip } from '@/context/ChartTooltipContext';
 import { useTheme } from '@/hooks/useTheme';
 import {

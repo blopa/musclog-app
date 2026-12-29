@@ -1,19 +1,20 @@
 import { CalendarDays, CircleAlert, CircleCheck, CircleHelp, Utensils } from 'lucide-react-native';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { IconBadge } from 'platework/src/components/IconBadge';
+import { SectionLabel } from 'platework/src/components/SectionLabel';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { useIsCramped } from 'platework/src/hooks/useIsCramped';
+import { PlatedBandCard } from 'platework/src/skin/PlatedBandCard';
+import { PlatedList } from 'platework/src/skin/PlatedList';
+import { isPlated, listCardTone, listCardTones } from 'platework/src/theme/skin';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { GenericCard } from '@/components/cards/GenericCard';
 import { IngredientReviewList } from '@/components/nutrition/IngredientReviewList';
-import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
-import { PlatedList } from '@/components/skin/PlatedList';
-import { IconBadge } from '@/components/theme/IconBadge';
-import { SectionLabel } from '@/components/theme/SectionLabel';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useIntakeMask } from '@/hooks/useIntakeMask';
-import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
 import type {
   ResolvedMealPlan,
@@ -26,7 +27,6 @@ import {
 } from '@/services/saveExternalMealPlan';
 import { formatLocalCalendarMonthDayShortIntl } from '@/utils/calendarDate';
 import { mealLabelKey } from '@/utils/mealTypes';
-import { isPlated, listCardTone, listCardTones } from '@/utils/skin';
 
 import { MealPrepMacroTiles } from './MealPrepMacroTiles';
 

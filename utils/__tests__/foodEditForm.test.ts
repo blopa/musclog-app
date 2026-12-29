@@ -1,11 +1,12 @@
+import { parseLocalizedDecimalString } from 'platework/src/utils/localizedDecimalInput';
+
 import {
-  foodEditFields,
-  foodEditUpdates,
   type FoodEditFields,
+  foodEditFields,
   type FoodEditOptions,
   type FoodEditSource,
+  foodEditUpdates,
 } from '@/utils/foodEditForm';
-import { parseLocalizedDecimalString } from '@/utils/localizedDecimalInput';
 
 const KCAL_OPTIONS: FoodEditOptions = {
   decimalSeparator: '.',

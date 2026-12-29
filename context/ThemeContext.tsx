@@ -1,5 +1,11 @@
 import { colorScheme, vars } from 'nativewind';
+import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { ThemeContextProvider } from 'platework/src/provider/ThemeContextProvider';
+import type { SkinId } from 'platework/src/theme/skin';
+import { revealThemeTransition } from 'platework/src/transition/themeTransition';
+import { ThemeTransitionHost } from 'platework/src/transition/ThemeTransitionHost';
+import { applyThemeToDocument } from 'platework/src/web/themeDocument';
+import { themeCssVariables, themeNativeCssVariables } from 'platework/theme/tokens';
 import {
   createContext,
   type ReactNode,
@@ -11,16 +17,12 @@ import {
 import { Platform, useColorScheme, View } from 'react-native';
 
 import { useAppThemeConfig } from '@/components/theme/themeConfig';
-import { ThemeTransitionHost } from '@/components/theme/ThemeTransitionHost';
 import type { ThemeId, ThemeOption } from '@/constants/settings';
 import { useIsHydrated } from '@/hooks/useIsHydrated';
-import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
 import { resolveTheme, type Theme } from '@/theme';
 import { defaultBackgroundFor, defaultPlatedFor, skinIdOf } from '@/theme.registry';
-import { themeCssVariables, themeNativeCssVariables } from '@/theme.tokens';
 import { faviconHref, showFavicon } from '@/utils/favicon';
-import type { SkinId } from '@/utils/skin';
 import {
   getServerThemeMirror,
   getThemeMirror,
@@ -29,7 +31,6 @@ import {
   subscribeToThemeMirror,
 } from '@/utils/themeMirror';
 import { getThemeMode, resolveThemeId } from '@/utils/themeSelection';
-import { revealThemeTransition } from '@/utils/themeTransition';
 
 type ThemeContextValue = {
   theme: Theme;
@@ -70,10 +71,9 @@ function valueForTheme(
   };
 }
 
-/** Passes the theme on to `platework`'s components. */
 function LibraryTheme({ children }: { children: ReactNode }) {
   const { theme } = useThemeContext();
-  const config = useAppThemeConfig();
+  const config = useAppThemeConfig(theme.skin);
 
   return (
     <ThemeContextProvider theme={theme} config={config}>
@@ -162,18 +162,16 @@ export function ThemeProvider({
   }, [hydrated, themePreference, value.themeMode]);
 
   useEffect(() => {
-    if (Platform.OS !== 'web' || typeof document === 'undefined' || !hydrated) {
+    if (Platform.OS !== 'web' || !hydrated) {
       return;
     }
 
-    const variables = themeCssVariables[themeId] as CssVariableMap;
-    for (const [name, variableValue] of Object.entries(variables)) {
-      document.documentElement.style.setProperty(name, String(variableValue));
-    }
-
-    document.documentElement.setAttribute('data-theme-id', themeId);
-    document.documentElement.setAttribute('data-skin', skinId);
-    document.documentElement.setAttribute('data-background', hasBackground ? 'on' : 'off');
+    applyThemeToDocument({
+      themeId,
+      skinId,
+      hasBackground,
+      variables: themeCssVariables[themeId] as CssVariableMap,
+    });
   }, [hasBackground, hydrated, skinId, themeId]);
 
   useEffect(() => {

@@ -1,13 +1,13 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { StatStrip } from 'platework/src/components/StatStrip';
+import { useMeasuredWidth } from 'platework/src/hooks/useMeasuredWidth';
+import { PlatedStatTile } from 'platework/src/skin/PlatedStatTile';
+import { Sticker } from 'platework/src/skin/Sticker';
+import { isPlated } from 'platework/src/theme/skin';
 import { Text } from 'react-native';
 
-import { StatStrip } from '@/components/StatStrip';
-import { PlatedStatTile } from '@/components/skin/PlatedStatTile';
-import { Sticker } from '@/components/skin/Sticker';
-import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { useTheme } from '@/hooks/useTheme';
 import { resolveTheme, THEMES } from '@/theme';
-import { isPlated } from '@/utils/skin';
 
 jest.mock('platework/src/hooks/useMeasuredWidth', () => ({ useMeasuredWidth: jest.fn() }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));

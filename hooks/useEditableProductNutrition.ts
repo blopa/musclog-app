@@ -1,3 +1,4 @@
+import { roundToDecimalPlaces } from 'platework/src/utils/roundDecimal';
 import { useCallback, useMemo } from 'react';
 
 import type { MicrosData } from '@/database/models';
@@ -10,7 +11,6 @@ import {
   inferCaloriesFromMacrosPer100g,
   toFiniteMacro,
 } from '@/utils/inferCaloriesFromMacros';
-import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 
 type UseEditableProductNutritionParams = {
   visible: boolean;

@@ -1,4 +1,8 @@
 import { Dumbbell } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { ListAddButton } from 'platework/src/components/ListAddButton';
+import { SkinBox } from 'platework/src/skin/SkinBox';
+import { Sticker } from 'platework/src/skin/Sticker';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -6,10 +10,6 @@ import { Text, View } from 'react-native';
 import { EditTemplateExerciseModal } from '@/components/modals/EditTemplateExerciseModal';
 import { PlanReviewAddModal } from '@/components/planReview/PlanReviewAddModal';
 import { PlanReviewWorkoutCard } from '@/components/planReview/PlanReviewWorkoutCard';
-import { SkinBox } from '@/components/skin/SkinBox';
-import { Sticker } from '@/components/skin/Sticker';
-import { Button } from '@/components/theme/Button';
-import { ListAddButton } from '@/components/theme/ListAddButton';
 import { database } from '@/database/database-instance';
 import type Exercise from '@/database/models/Exercise';
 import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
@@ -35,6 +35,7 @@ type PlanReviewProps = {
   onChange: (edit: ReviewEdit) => void;
   allowAddWorkout?: boolean;
   readOnly?: boolean;
+  markSuggestedWeights?: boolean;
 };
 
 export function PlanReview({
@@ -42,6 +43,7 @@ export function PlanReview({
   onChange,
   allowAddWorkout = true,
   readOnly = false,
+  markSuggestedWeights = false,
 }: PlanReviewProps) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -85,9 +87,15 @@ export function PlanReview({
       formatDecimal
     );
 
+    const weight = `${weightText} ${getWeightUnit(units)}`;
+    const isSuggested =
+      markSuggestedWeights &&
+      summary.minWeightKg === exercise.suggestedWeightKg &&
+      summary.maxWeightKg === exercise.suggestedWeightKg;
+
     return t('common.joinDot', {
       first: figure,
-      second: `${weightText} ${getWeightUnit(units)}`,
+      second: isSuggested ? t('workouts.planReview.suggestedWeight', { weight }) : weight,
     });
   };
 

@@ -1,9 +1,9 @@
+import { Chip } from 'platework/src/components/Chip';
+import { ChipScroller } from 'platework/src/components/ChipScroller';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { ChipScroller } from '@/components/ChipScroller';
 import { DatePickerInput } from '@/components/modals/DatePickerInput';
-import { Chip } from '@/components/theme/Chip';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { localCalendarDayDate } from '@/utils/calendarDate';
 import type { EndChoice } from '@/utils/cycle/periodEnd';

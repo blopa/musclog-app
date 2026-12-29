@@ -1,8 +1,8 @@
+import { TextButton } from 'platework/src/components/TextButton';
 import { useTranslation } from 'react-i18next';
 import { Linking, Text, View } from 'react-native';
 
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
-import { TextButton } from '@/components/theme/TextButton';
 import openSourceNotices from '@/data/openSourceNotices.json';
 import notices from '@/data/thirdPartyNotices.json';
 import { useTheme } from '@/hooks/useTheme';

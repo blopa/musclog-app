@@ -1,6 +1,7 @@
+import { roundToDecimalPlaces } from 'platework/src/utils/roundDecimal';
+
 import type { Units } from '@/constants/settings';
 import type { ContextText } from '@/utils/coachContext/types';
-import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnit } from '@/utils/units';
 

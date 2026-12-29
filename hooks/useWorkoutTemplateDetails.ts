@@ -1,4 +1,5 @@
 import { Q } from '@nozbe/watermelondb';
+import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { useEffect, useState } from 'react';
 import { combineLatest, of } from 'rxjs';
 import { map, switchMap } from 'rxjs/operators';
@@ -8,7 +9,6 @@ import Exercise from '@/database/models/Exercise';
 import WorkoutTemplate from '@/database/models/WorkoutTemplate';
 import WorkoutTemplateExercise from '@/database/models/WorkoutTemplateExercise';
 import WorkoutTemplateSet from '@/database/models/WorkoutTemplateSet';
-import { useKeyedState } from '@/hooks/useKeyedState';
 
 const WORKOUT_TEMPLATE_SET_COLUMNS = [
   'target_reps',

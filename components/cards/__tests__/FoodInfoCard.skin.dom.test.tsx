@@ -2,9 +2,9 @@ import { render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 
 import { FoodInfoCard } from '@/components/cards/FoodInfoCard';
+import { MACRO_TONES } from '@/constants/macroTones';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
-import { MACRO_TONES } from '@/utils/skin';
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
 

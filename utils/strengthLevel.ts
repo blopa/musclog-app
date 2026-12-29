@@ -117,11 +117,14 @@ export function gradeStrength(input: StrengthGradeInput): StrengthGrade | null {
   };
 }
 
-export function bestEstimated1RmKg(sets: readonly StrengthSetInput[]): number | null {
+export function bestEstimated1RmKg(
+  sets: readonly StrengthSetInput[],
+  maxReps: number = MAX_E1RM_REPS
+): number | null {
   let best: number | null = null;
 
   for (const set of sets) {
-    if (!set.isWorkingSet || set.reps <= 0 || set.reps > MAX_E1RM_REPS || set.weightKg <= 0) {
+    if (!set.isWorkingSet || set.reps <= 0 || set.reps > maxReps || set.weightKg <= 0) {
       continue;
     }
 

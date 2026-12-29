@@ -1,4 +1,5 @@
 import { Save } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
 import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -9,7 +10,6 @@ import { getDefaultUnits } from '@/utils/units';
 import { EditFitnessGoalsBody, type FitnessGoals } from './EditFitnessGoalsBody';
 import { EditPhysicalStatsBody, type PhysicalStats } from './EditPhysicalStatsBody';
 import { MaybeLaterButton } from './MaybeLaterButton';
-import { Button } from './theme/Button';
 
 type EditFitnessDetailsBodyProps = {
   onClose: () => void;

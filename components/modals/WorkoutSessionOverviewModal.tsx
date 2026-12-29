@@ -7,15 +7,16 @@ import {
   Play,
   XCircle,
 } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { ChevronIndicator } from 'platework/src/components/ChevronIndicator';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { HeaderMenuButton } from 'platework/src/components/HeaderMenuButton';
+import { isPlated } from 'platework/src/theme/skin';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Image, Text, View } from 'react-native';
 
 import { BottomPopUpMenu, BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
-import { GenericCard } from '@/components/cards/GenericCard';
-import { Button } from '@/components/theme/Button';
-import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
-import { HeaderMenuButton } from '@/components/theme/HeaderMenuButton';
 import { PlatedExerciseCard, PlatedWorkoutInfo } from '@/components/workout/PlatedSessionOverview';
 import { isWorkoutType } from '@/constants/workoutTypes';
 import WorkoutLog from '@/database/models/WorkoutLog';
@@ -23,7 +24,6 @@ import type { EnrichedWorkoutLogSet } from '@/database/services/WorkoutService';
 import { useActiveWorkout } from '@/hooks/useActiveWorkout';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
 import {
   isPerformedWorkoutSet,
   isResolvedWorkoutSet,

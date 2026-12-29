@@ -1,3 +1,4 @@
+import { addOpacityToHex } from 'platework/theme/color';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
@@ -6,7 +7,6 @@ import { Area, CartesianChart, Line, Scatter } from 'victory-native';
 import { useChartTooltip } from '@/context/ChartTooltipContext';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
-import { addOpacityToHex } from '@/theme';
 import { getXAxisLabelEdgeMargin, XAxisLabel } from '@/utils/chartUtils';
 
 import { chartSkinStyle } from './chartConstants';

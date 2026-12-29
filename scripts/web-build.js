@@ -34,7 +34,6 @@ const IGNORED_PREFIXES = [
   'coach-context-model/',
   'docs/',
   'eslint-rules/',
-  'examples/',
   'gameboy/',
   'infra/',
   'ios/',
@@ -42,7 +41,6 @@ const IGNORED_PREFIXES = [
   'spikes/',
   'tests/',
   'tiny-decision-model/',
-  'tools/',
   'training-data/',
 ];
 

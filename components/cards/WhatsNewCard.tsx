@@ -1,11 +1,12 @@
 import { useRouter } from 'expo-router';
 import { Megaphone } from 'lucide-react-native';
+import { SettingsCard } from 'platework/src/components/SettingsCard';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useMenstrualCycleContext } from '@/components/MenstrualCycleContext';
 import { WhatsNewModal } from '@/components/whatsNew/WhatsNewModal';
-import { tracksNutrition } from '@/constants/trackingFocus';
+import { tracksNutrition, tracksWorkouts } from '@/constants/trackingFocus';
 import { whatsNewReleases } from '@/data/whatsNew/releases';
 import { useHidesIntake } from '@/hooks/useHidesIntake';
 import { useOnDeviceStatus } from '@/hooks/useOnDeviceStatus';
@@ -16,8 +17,6 @@ import { hasLocalAiOption } from '@/utils/onDeviceStatus';
 import { isPremiumUiEnabled } from '@/utils/premium/premiumUiFlag';
 import { isSupporterSellingEnabled } from '@/utils/supporter/supporterAvailability';
 import { selectReplayFlow } from '@/utils/whatsNew/flow';
-
-import { SettingsCard } from './SettingsCard';
 
 export function WhatsNewCard() {
   const theme = useTheme();
@@ -40,6 +39,7 @@ export function WhatsNewCard() {
           onDeviceAiPossible,
           supporter: isSupporterSellingEnabled(),
           dietBalance: tracksNutrition(trackingFocus) && !hidesIntake,
+          trainingBalance: tracksWorkouts(trackingFocus),
         },
       }),
     [cycleTracking, onDeviceAiPossible, trackingFocus, hidesIntake]

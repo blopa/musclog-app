@@ -1,12 +1,13 @@
 import { ImagePlus, Trash2 } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { TextInput } from 'platework/src/components/TextInput';
+import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { type Dispatch, type SetStateAction, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Image, Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { DiscardChangesModal } from '@/components/modals/DiscardChangesModal';
-import { Button } from '@/components/theme/Button';
-import { TextInput } from '@/components/theme/TextInput';
 import {
   CUSTOM_PERSONA_NAME_MAX,
   CUSTOM_PERSONA_VOICE_MAX,
@@ -16,7 +17,6 @@ import { useCoachPersonaPicker } from '@/hooks/useCoachPersonaPicker';
 import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useFormBaseline } from '@/hooks/useFormBaseline';
-import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
 import { coachAvatarSource } from '@/utils/coachPersonaAvatar';
 import { validateInputSafety } from '@/utils/promptSanitizer';

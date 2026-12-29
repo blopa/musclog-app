@@ -124,7 +124,6 @@ screenshots
 # Local output of `npm run layout:audit` (annotated screenshots and reports)
 layout-audit-report
 docs
-examples
 data/examples
 data/dev
 data/usda

@@ -1,7 +1,7 @@
 import { CalendarPlus } from 'lucide-react-native';
+import { ListRow } from 'platework/src/components/ListRow';
 import { useTranslation } from 'react-i18next';
 
-import { ListRow } from '@/components/theme/ListRow';
 import { useTheme } from '@/hooks/useTheme';
 
 type CopyDayPromptCardProps = {

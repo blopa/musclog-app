@@ -1,12 +1,12 @@
 import { Clock, Flame, Trophy } from 'lucide-react-native';
+import { AnimatedContent } from 'platework/src/components/AnimatedContent';
+import { SkeletonLoader } from 'platework/src/components/SkeletonLoader';
+import { TextButton } from 'platework/src/components/TextButton';
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { DetailedItemCard } from '@/components/cards/DetailedItemCard';
-import { SkinBox } from '@/components/skin/SkinBox';
-import { AnimatedContent } from '@/components/theme/AnimatedContent';
-import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
-import { TextButton } from '@/components/theme/TextButton';
 import { WorkoutFoodEmptyState } from '@/components/WorkoutFoodEmptyState';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useTheme } from '@/hooks/useTheme';

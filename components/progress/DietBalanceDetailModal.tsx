@@ -1,11 +1,13 @@
 import type { TFunction } from 'i18next';
-import type { ReactElement } from 'react';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { isPlated } from 'platework/src/theme/skin';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { GenericCard } from '@/components/cards/GenericCard';
 import { HealthDisclaimer } from '@/components/HealthDisclaimer';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
+import { BalanceBar } from '@/components/progress/balance/BalanceBar';
+import { BalanceSection } from '@/components/progress/balance/BalanceSection';
 import {
   DIET_BALANCE_MICRO_KEYS,
   DIET_BALANCE_UNIT_KEYS,
@@ -13,8 +15,7 @@ import {
 } from '@/components/progress/dietBalanceCopy';
 import { DietSummaryFlat } from '@/components/progress/DietBalanceFlat';
 import { PlatedDietScreenSummary } from '@/components/progress/DietBalancePlated';
-import { DietBalanceBar, DietComponentRow } from '@/components/progress/DietBalanceShared';
-import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
+import { DietComponentRow } from '@/components/progress/DietBalanceShared';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useHidesIntake } from '@/hooks/useHidesIntake';
@@ -25,7 +26,6 @@ import type {
   DietQualityWeeklyComparison,
 } from '@/utils/dietQuality/types';
 import { nutritionRules } from '@/utils/rules/nutrition';
-import { isPlated, listCardTones } from '@/utils/skin';
 
 type DietBalanceDetailModalProps = {
   visible: boolean;
@@ -146,7 +146,7 @@ function MicroDetailRow({ micro }: { micro: DietQualityMicroResult }) {
       </View>
 
       {known ? (
-        <DietBalanceBar
+        <BalanceBar
           height="sm"
           fillPercent={percent}
           fillColor={
@@ -157,43 +157,6 @@ function MicroDetailRow({ micro }: { micro: DietQualityMicroResult }) {
         />
       ) : null}
     </View>
-  );
-}
-
-function DietSection({
-  title,
-  toneIndex,
-  rows,
-  flatClassName = 'gap-4 p-4',
-  flatRowsClassName,
-}: {
-  title: string;
-  toneIndex: number;
-  rows: ReactElement[];
-  flatClassName?: string;
-  flatRowsClassName?: string;
-}) {
-  const { skin } = useTheme();
-
-  if (isPlated(skin)) {
-    return (
-      <PlatedBandCard {...listCardTones(toneIndex)} title={title} ruled>
-        {rows.map((row) => (
-          <View key={row.key} className="gap-1.5 p-3">
-            {row}
-          </View>
-        ))}
-      </PlatedBandCard>
-    );
-  }
-
-  return (
-    <GenericCard variant="flat">
-      <View className={flatClassName}>
-        <Text className="text-base font-semibold text-text-primary">{title}</Text>
-        {flatRowsClassName ? <View className={flatRowsClassName}>{rows}</View> : rows}
-      </View>
-    </GenericCard>
   );
 }
 
@@ -244,7 +207,7 @@ export function DietBalanceDetailModal({
       <View className="gap-5 px-4 pb-8 pt-2">
         <SummarySection comparison={comparison} />
 
-        <DietSection
+        <BalanceSection
           title={t('dietBalance.componentsHeading')}
           toneIndex={1}
           rows={current.components.map((component) => (
@@ -259,7 +222,7 @@ export function DietBalanceDetailModal({
         />
 
         {current.lowMicroCallouts.length > 0 ? (
-          <DietSection
+          <BalanceSection
             title={t('dietBalance.detail.lowCalloutsHeading')}
             toneIndex={2}
             flatClassName="gap-2 bg-bg-tint p-4"
@@ -294,7 +257,7 @@ export function DietBalanceDetailModal({
           />
         ) : null}
 
-        <DietSection
+        <BalanceSection
           title={t('dietBalance.detail.microsHeading', {
             tracked: formatInteger(trackedMicrosCount),
             total: formatInteger(current.micros.length),
@@ -315,7 +278,7 @@ export function DietBalanceDetailModal({
           }
         />
 
-        <DietSection
+        <BalanceSection
           title={t('dietBalance.detail.howItWorksTitle')}
           toneIndex={0}
           flatClassName="gap-2 p-4"

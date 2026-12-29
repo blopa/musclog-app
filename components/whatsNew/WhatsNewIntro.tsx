@@ -1,15 +1,15 @@
+import { FittedText } from 'platework/src/components/FittedText';
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { LoggyPose, type LoggyPoseName } from '@/components/LoggyPose';
-import { SkinBox } from '@/components/skin/SkinBox';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { pageHeadlineDetailKeys, pageHeadlineKey, type WhatsNewFlow } from '@/utils/whatsNew/flow';
 
 import { WhatsNewHero } from './WhatsNewHero';
-import { WhatsNewText } from './WhatsNewText';
 
 const INTRO_POSE_HEIGHT = 144;
 
@@ -40,21 +40,21 @@ export function WhatsNewIntro({ flow }: { flow: WhatsNewFlow }) {
       ) : (
         <View className="items-center gap-5">
           <LoggyPose pose={pose} height={INTRO_POSE_HEIGHT} />
-          <WhatsNewText
+          <FittedText
             accessibilityRole="header"
             size={36}
             minSize={28}
             className="text-center text-4xl font-bold text-text-primary"
           >
             {t('whatsNew.intro.title')}
-          </WhatsNewText>
-          <WhatsNewText
+          </FittedText>
+          <FittedText
             size={18}
             minSize={16}
             className="text-center text-lg leading-7 text-text-secondary"
           >
             {t('whatsNew.intro.description')}
-          </WhatsNewText>
+          </FittedText>
         </View>
       )}
       {flow.truncated ? (
@@ -79,19 +79,19 @@ export function WhatsNewIntro({ flow }: { flow: WhatsNewFlow }) {
                 </Text>
               </View>
               <View className="min-w-0 flex-1 gap-1">
-                <WhatsNewText
+                <FittedText
                   size={16}
                   minSize={14}
                   className="text-base font-semibold text-text-primary"
                 >
                   {t(headline.key)}
-                </WhatsNewText>
+                </FittedText>
                 {headline.detailKeys.length > 0 ? (
-                  <WhatsNewText size={14} minSize={12} className="text-sm text-text-secondary">
+                  <FittedText size={14} minSize={12} className="text-sm text-text-secondary">
                     {headline.detailKeys
                       .map((key) => t(key))
                       .reduce((first, second) => t('common.joinDot', { first, second }))}
-                  </WhatsNewText>
+                  </FittedText>
                 ) : null}
               </View>
             </View>

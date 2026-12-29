@@ -6,7 +6,7 @@ import { warningHaptic } from '@/utils/feedbackHaptics';
 jest.mock('@/utils/feedbackHaptics');
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
 // jsdom has no layout, so the real hook never sees an overflow: stand in for its cue.
-jest.mock('@/hooks/useScrollFade', () => ({
+jest.mock('platework/src/hooks/useScrollFade', () => ({
   useScrollFade: () => ({
     scrollProps: {},
     FadeIndicator: <div data-testid="scroll-cue" />,

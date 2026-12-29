@@ -1,7 +1,7 @@
 import { ScanBarcode } from 'lucide-react-native';
+import { TextInput } from 'platework/src/components/TextInput';
 import { useTranslation } from 'react-i18next';
 
-import { TextInput } from '@/components/theme/TextInput';
 import { useTheme } from '@/hooks/useTheme';
 
 type BarcodeInputProps = {

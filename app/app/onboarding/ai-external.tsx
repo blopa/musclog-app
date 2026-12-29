@@ -1,10 +1,10 @@
+import { TextButton } from 'platework/src/components/TextButton';
 import { useTranslation } from 'react-i18next';
 
 import { PasteJsonSheet } from '@/components/aiOnboarding/PasteJsonSheet';
 import { ExternalAssistantHandoff } from '@/components/externalAssistant/ExternalAssistantHandoff';
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
-import { TextButton } from '@/components/theme/TextButton';
 import { useAiSetupSession } from '@/hooks/useAiSetupSession';
 import {
   EMPTY_IMPORT_ERROR_KEY,

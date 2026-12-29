@@ -17,6 +17,8 @@
 
 import { useRouter } from 'expo-router';
 import { gzipSync } from 'fflate';
+import { BackButton } from 'platework/src/components/BackButton';
+import { Button } from 'platework/src/components/Button';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -30,8 +32,6 @@ import {
 
 import { OpticalQrCanvas } from '@/components/optical/OpticalQrCanvas';
 import { OpticalScannerCamera } from '@/components/optical/OpticalScannerCamera';
-import { BackButton } from '@/components/theme/BackButton';
-import { Button } from '@/components/theme/Button';
 import { dumpDatabase } from '@/database/exportDb';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useQrFrameLoop } from '@/hooks/useQrFrameLoop';

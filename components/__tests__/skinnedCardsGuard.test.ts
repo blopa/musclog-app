@@ -17,9 +17,6 @@ const DRAWS_ITS_OWN: Record<string, [number, string]> = {
   'app/app/onboarding/personalized-goals.tsx': [1, BRANCHES],
   'app/app/onboarding/quick-goals.tsx': [1, BRANCHES],
   'app/app/onboarding/training-setup.tsx': [1, BRANCHES],
-  'components/MacroInput.tsx': [1, BRANCHES],
-  'components/NavigationMenu.tsx': [1, BRANCHES],
-  'components/OptionsSelector.tsx': [1, BRANCHES],
   'components/cards/AdditionalNutritionCard.tsx': [1, BRANCHES],
   'components/cards/FoodInfoCard.tsx': [1, BRANCHES],
   'components/cards/FoodSearchItemCard.tsx': [1, BRANCHES],
@@ -64,7 +61,7 @@ function sourceFiles(dir: string, out: string[] = []): string[] {
         'components/website',
         'components/skin',
         // Drawn on flat themes only: plated ones never reach these files.
-        'components/theme/flat',
+        'node_modules/platework/src/flat',
         'node_modules/platework/src/skin',
       ].includes(rel)
     ) {

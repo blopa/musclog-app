@@ -1,15 +1,15 @@
 import { Target } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, View } from 'react-native';
 
 import { CurrentExerciseGoalCard } from '@/components/cards/CurrentExerciseGoalCard';
 import { ExerciseGoalHistoryCard } from '@/components/cards/ExerciseGoalHistoryCard';
-import { Button } from '@/components/theme/Button';
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
 import type ExerciseGoal from '@/database/models/ExerciseGoal';
 import { ExerciseGoalService } from '@/database/services/ExerciseGoalService';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useExerciseGoals } from '@/hooks/useExerciseGoals';
 
 import { ConfirmationModal } from './ConfirmationModal';

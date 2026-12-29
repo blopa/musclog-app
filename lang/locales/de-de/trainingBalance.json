@@ -1,0 +1,86 @@
+{
+  "trainingBalance": {
+    "title": "Trainingsbalance",
+    "weeksSubtitle_one": "Deine letzte trainierte Woche",
+    "weeksSubtitle_few": "Deine letzten {{count}} trainierten Wochen",
+    "weeksSubtitle_many": "Deine letzten {{count}} trainierten Wochen",
+    "weeksSubtitle_other": "Deine letzten {{count}} trainierten Wochen",
+    "detailsSubtitle": "Wie dein letztes Training verteilt ist",
+    "viewDetails": "Details ansehen",
+    "outOf100": "/ {{max}}",
+    "bands": {
+      "strong": "Gut ausgewogen",
+      "solid": "Überwiegend ausgewogen",
+      "moderate": "Teilweise ausgewogen",
+      "focused": "Fokus auf wenige Muskeln"
+    },
+    "groups": {
+      "core": "Rumpf"
+    },
+    "sessions_one": "Aus {{count}} Einheit",
+    "sessions_few": "Aus {{count}} Einheiten",
+    "sessions_many": "Aus {{count}} Einheiten",
+    "sessions_other": "Aus {{count}} Einheiten",
+    "parts": {
+      "heading": "Aufschlüsselung",
+      "spread": "Muskelverteilung",
+      "sets": "Genug Sätze",
+      "lifts": "Kraft gehalten",
+      "activity": "Laufen und Gehen"
+    },
+    "pointsPair": "{{earned}} / {{max}}",
+    "bonusPoints": "+{{points}}",
+    "notKnownYet": "Noch unbekannt",
+    "spreadDetail": "Wie gleichmäßig deine Sätze auf die Muskelgruppen verteilt sind, die gezählt werden",
+    "setsDetail": "Jede Muskelgruppe bei etwa {{target}} Sätzen pro Woche, in den Wochen, in denen du sie trainierst",
+    "liftsDetail": "Wiederholte Übungen auf oder nahe ihrem letzten Niveau: {{holding}} von {{compared}}",
+    "liftsDetailCut": "Wiederholte Übungen auf oder nahe ihrem letzten Niveau: {{holding}} von {{compared}}. In diesen Wochen wolltest du abnehmen, daher kostet ein kleiner Rückgang weniger.",
+    "liftsUnknown": "Das wird gezählt, sobald du in den nächsten Wochen einige Übungen wiederholst.",
+    "activityDetail": "Etwa {{minutes}} aktive Minuten pro Woche. Eine Laufminute zählt doppelt.",
+    "covered": "Gut abgedeckt: {{muscles}}",
+    "coveredAll": "Jede gezählte Muskelgruppe ist gut abgedeckt.",
+    "suggestionTitle": "Ein Vorschlag zum Ausprobieren",
+    "suggestions": {
+      "missing": "{{muscle}}: In diesen Wochen keine Sätze. Schon eine Übung dafür würde deine Verteilung verbreitern.",
+      "less": "{{muscle}}: weniger Arbeit als der Rest. Ein oder zwei Sätze mehr würden es ausgleichen.",
+      "sets": "{{muscle}}: unter {{target}} Sätzen pro Woche. Ein oder zwei Sätze mehr würden helfen.",
+      "lifts": "Ein paar Übungen liegen etwas unter ihrem letzten Niveau. Das ist nach einer harten oder vollen Woche normal."
+    },
+    "building": {
+      "title": "Deine Bewertung nimmt Form an",
+      "body": "Dafür braucht es zuerst etwas mehr Trainingsverlauf.",
+      "sessions": "Krafttrainingseinheiten",
+      "weeks": "Trainierte Wochen",
+      "trained": "Bisher trainiert: {{muscles}}"
+    },
+    "easing": {
+      "title": "Du kommst langsam wieder rein",
+      "body": "Solange du wieder aufbaust, gibt es keine Bewertung. Erfasse deine Einheiten wie gewohnt."
+    },
+    "activity": {
+      "title": "Laufen und Gehen",
+      "subtitle_one": "Letzte Woche",
+      "subtitle_few": "Letzte {{count}} Wochen",
+      "subtitle_many": "Letzte {{count}} Wochen",
+      "subtitle_other": "Letzte {{count}} Wochen",
+      "minutes": "Aktive Min. pro Woche",
+      "days": "Aktive Tage",
+      "distance": "Distanz",
+      "guideline": "Erwachsenen werden mindestens {{minutes}} Minuten moderate Aktivität pro Woche empfohlen, und eine Laufminute zählt doppelt. Jede Menge hilft."
+    },
+    "detail": {
+      "setsHeading": "Sätze pro Woche und Muskel",
+      "musclesHeading": "Zu zählende Muskeln",
+      "musclesHint_one": "Schalte aus, was du absichtlich weglässt. Mindestens {{count}} bleibt aktiv.",
+      "musclesHint_few": "Schalte aus, was du absichtlich weglässt. Mindestens {{count}} bleiben aktiv.",
+      "musclesHint_many": "Schalte aus, was du absichtlich weglässt. Mindestens {{count}} bleiben aktiv.",
+      "musclesHint_other": "Schalte aus, was du absichtlich weglässt. Mindestens {{count}} bleiben aktiv.",
+      "howItWorksTitle": "So wird es berechnet",
+      "howItWorks": "Bis zu {{spreadPoints}} Punkte kommen aus der Verteilung deiner Sätze auf die Muskelgruppen, {{setsPoints}} daraus, dass jede Gruppe etwa {{setTarget}} Sätze pro Woche bekommt, und {{liftsPoints}} aus den Übungen, deren Kraft gehalten wird. Bis Übungen verglichen werden können, werden die anderen beiden Teile auf 100 skaliert. Laufen und Gehen können obendrauf bis zu {{bonusPoints}} Punkte bringen.",
+      "howItWorksProfile": "Der Richtwert für Sätze folgt der Trainingserfahrung in deinem Profil: etwa {{beginner}} pro Woche für Anfänger, {{intermediate}} für Fortgeschrittene und {{advanced}} für Profis. Beim Ziel Gewichtsabnahme darf eine Übung um {{cutDip}} % statt {{dip}} % nachlassen, bevor es Punkte kostet.",
+      "howItWorksWeeks": "Nur Wochen mit Training zählen, daher senkt eine Pause deine Bewertung fürs Krafttraining nicht. Leichtere Wochen und Comeback-Wochen bleiben außen vor.",
+      "howItWorksOwnMarks": "Diese Maßstäbe sind Musclogs eigene Festlegungen, kein medizinischer oder wissenschaftlicher Standard. Die Berechnung läuft auf deinem Gerät ohne KI.",
+      "hideHint": "Du kannst die Trainingsbalance jederzeit unter Einstellungen → Tracking-Einstellungen ausblenden."
+    }
+  }
+}

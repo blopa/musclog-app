@@ -1,11 +1,11 @@
 import { Trash2 } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { IconButton } from 'platework/src/components/IconButton';
+import { SecretInput } from 'platework/src/components/SecretInput';
+import { TextInput } from 'platework/src/components/TextInput';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { Button } from '@/components/theme/Button';
-import { IconButton } from '@/components/theme/IconButton';
-import { SecretInput } from '@/components/theme/SecretInput';
-import { TextInput } from '@/components/theme/TextInput';
 import {
   type CustomHeader,
   type CustomHeaderDraft,

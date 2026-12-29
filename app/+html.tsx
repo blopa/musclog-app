@@ -1,10 +1,12 @@
 import { ScrollViewStyleReset, useServerDocumentContext } from 'expo-router/html';
+import { themePrepaintScript } from 'platework/src/web/themePrepaint';
+import { darkColors } from 'platework/theme/tokens';
 import { type PropsWithChildren } from 'react';
 
 import { WEBSITE_LOCALES } from '@/components/website/localeRoutes';
 import { qrCodeSvgData } from '@/components/website/qrCodeSvg';
 import { retroSkinCss } from '@/components/website/retroSkinCss';
-import { siteBackgroundCss, siteBackgroundDefaults } from '@/components/website/siteBackground';
+import { siteBackgroundCss } from '@/components/website/siteBackground';
 import { WEBSITE_GOOGLE_PLAY_URL } from '@/components/website/storeLinks';
 import { websiteLoggyCss } from '@/components/website/websiteLoggyAssets';
 import deDeWebsite from '@/lang/locales/de-de/website.json';
@@ -17,12 +19,8 @@ import plPlWebsite from '@/lang/locales/pl-pl/website.json';
 import ptBrWebsite from '@/lang/locales/pt-br/website.json';
 import ruRuWebsite from '@/lang/locales/ru-ru/website.json';
 import trTrWebsite from '@/lang/locales/tr-tr/website.json';
-import { DEFAULT_THEME_BY_MODE, skinIdOf, THEME_IDS } from '@/theme.registry';
-import { darkColors, themeCssVariables } from '@/theme.tokens';
-import { faviconHrefsByTheme } from '@/utils/favicon';
-import { NEW_VISITOR_MIRROR, THEME_MIRROR_STORAGE_KEY } from '@/utils/themeMirror';
-import { themePrepainter } from '@/utils/themePrepaint';
-import { webDisplayFontCss, webDisplayFontPreloads } from '@/utils/webDisplayFont';
+import { themePrepaintOptions } from '@/utils/themePrepaint';
+import { webDisplayFontCss } from '@/utils/webDisplayFont';
 import { withExpoBaseUrl } from '@/utils/withExpoBaseUrl';
 
 const PHONE_FRAME_SRC = '/images/phone-wrapper.png';
@@ -79,19 +77,7 @@ const LANDING_I18N_SCRIPT = `(${landingI18nPatcher.toString()})(${JSON.stringify
   Object.fromEntries(WEBSITE_LOCALES.map(({ prefix, language }) => [prefix, language]))
 )});`;
 
-const THEME_PREPAINT_SCRIPT = `(${themePrepainter.toString()})(${JSON.stringify(
-  THEME_MIRROR_STORAGE_KEY
-)}, ${JSON.stringify({
-  dark: themeCssVariables[DEFAULT_THEME_BY_MODE.dark],
-  light: themeCssVariables[DEFAULT_THEME_BY_MODE.light],
-})}, ${JSON.stringify({
-  dark: DEFAULT_THEME_BY_MODE.dark,
-  light: DEFAULT_THEME_BY_MODE.light,
-})}, ${JSON.stringify(Object.fromEntries(THEME_IDS.map((id) => [id, skinIdOf(id)])))}, ${JSON.stringify(
-  siteBackgroundDefaults()
-)}, ${JSON.stringify(webDisplayFontPreloads(process.env.EXPO_BASE_URL))}, ${JSON.stringify(
-  NEW_VISITOR_MIRROR
-)}, ${JSON.stringify(faviconHrefsByTheme())});`;
+const THEME_PREPAINT_SCRIPT = themePrepaintScript(themePrepaintOptions());
 
 const LOGGY_CSS = websiteLoggyCss(process.env.EXPO_BASE_URL);
 const RETRO_SKIN_CSS = retroSkinCss();

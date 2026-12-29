@@ -1,21 +1,22 @@
 import { CookingPot, Search, UtensilsCrossed } from 'lucide-react-native';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import type { SelectorOption } from 'platework/src/components/OptionsMultiSelector/utils';
+import { OptionsSelector } from 'platework/src/components/OptionsSelector';
+import { PickerButton } from 'platework/src/components/PickerButton';
+import { PickerField } from 'platework/src/components/PickerField';
+import { SectionLabel } from 'platework/src/components/SectionLabel';
+import { StepperInput } from 'platework/src/components/StepperInput';
+import { TextInput } from 'platework/src/components/TextInput';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { PlatedList } from 'platework/src/skin/PlatedList';
+import { isPlated } from 'platework/src/theme/skin';
+import { roundToDecimalPlaces } from 'platework/src/utils/roundDecimal';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { GenericCard } from '@/components/cards/GenericCard';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
-import { PickerFieldSurface } from '@/components/modals/PickerFieldSurface';
-import { OptionsSelector, type SelectorOption } from '@/components/OptionsSelector';
-import { PlatedList } from '@/components/skin/PlatedList';
-import { PickerButton } from '@/components/theme/PickerButton';
-import { SectionLabel } from '@/components/theme/SectionLabel';
-import { StepperInput } from '@/components/theme/StepperInput';
-import { TextInput } from '@/components/theme/TextInput';
 import type Meal from '@/database/models/Meal';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
-import { roundToDecimalPlaces } from '@/utils/roundDecimal';
-import { isPlated } from '@/utils/skin';
 
 import { type IngredientLine, PrepNote, usePrepFormat } from './mealPrepUi';
 
@@ -237,14 +238,14 @@ export function RecipeField({
           <View className="p-4">{body}</View>
         </GenericCard>
       ) : selected ? (
-        <PickerFieldSurface
+        <PickerField
           onPress={() => setOpen(true)}
           disabled={false}
           embedded={false}
           isCompact={false}
         >
           {body}
-        </PickerFieldSurface>
+        </PickerField>
       ) : (
         <PickerButton
           label={t('meals.prep.chooseRecipe')}

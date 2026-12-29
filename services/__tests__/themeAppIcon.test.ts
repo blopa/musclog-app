@@ -86,7 +86,7 @@ describe('syncAppIconWithTheme', () => {
     expect(native.setAppIcon).toHaveBeenCalledWith('KineticVolt');
   });
 
-  it('keeps the default icon for the system preference and the default theme', async () => {
+  it('keeps the default icon for the system preference and the default look', async () => {
     const native = nativeModule('KineticVolt');
     const { syncAppIconWithTheme } = loadService();
 
@@ -94,7 +94,8 @@ describe('syncAppIconWithTheme', () => {
     expect(native.setAppIcon).toHaveBeenLastCalledWith(null);
 
     native.setAppIcon.mockClear();
-    await syncAppIconWithTheme('kinetic-depth');
+    mockGetSetting.mockResolvedValue(true);
+    await syncAppIconWithTheme('kinetic-scope');
     expect(native.setAppIcon).toHaveBeenLastCalledWith(null);
   });
 
@@ -154,7 +155,7 @@ describe('syncAppIconWithTheme', () => {
     expect(native.setAppIcon).toHaveBeenLastCalledWith('KineticDepthSupporter');
 
     await syncAppIconWithTheme('system');
-    expect(native.setAppIcon).toHaveBeenLastCalledWith('KineticDepthSupporter');
+    expect(native.setAppIcon).toHaveBeenLastCalledWith('KineticScopePlatedSupporter');
   });
 
   it('uses the badged icon on Android too', async () => {
@@ -229,7 +230,7 @@ describe('syncAppIconWithTheme', () => {
     expect(native.setAppIcon).toHaveBeenLastCalledWith('KineticVoltPlated');
 
     await syncAppIconWithTheme('system');
-    expect(native.setAppIcon).toHaveBeenLastCalledWith('KineticDepthPlated');
+    expect(native.setAppIcon).toHaveBeenCalledTimes(2);
   });
 
   it('switches to the flat icon when plated is saved off for a retro theme', async () => {

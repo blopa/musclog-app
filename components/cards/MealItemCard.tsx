@@ -1,23 +1,22 @@
 import { Bookmark } from 'lucide-react-native';
+import { CardStatRow } from 'platework/src/components/CardStatRow';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { HeaderMenuButton } from 'platework/src/components/HeaderMenuButton';
+import { IconButton } from 'platework/src/components/IconButton';
+import { useMeasuredWidth } from 'platework/src/hooks/useMeasuredWidth';
+import { PlatedBandCard } from 'platework/src/skin/PlatedBandCard';
+import { SkinSurface } from 'platework/src/skin/SkinSurface';
+import { isPlated, listCardTone, tiltFor } from 'platework/src/theme/skin';
 import { useTranslation } from 'react-i18next';
 import { Image, Text, View } from 'react-native';
 
 import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
-import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
-import { SkinSurface } from '@/components/skin/SkinSurface';
-import { HeaderMenuButton } from '@/components/theme/HeaderMenuButton';
-import { IconButton } from '@/components/theme/IconButton';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useImageFailed } from '@/hooks/useImageFailed';
 import { useIntakeMask } from '@/hooks/useIntakeMask';
-import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { useTheme } from '@/hooks/useTheme';
 import type { MacroGrams } from '@/utils/dominantMacro';
-import { isPlated, listCardTone, tiltFor } from '@/utils/skin';
-
-import { CardStatRow } from './CardStatRow';
-import { GenericCard } from './GenericCard';
 
 const PHOTO_SIZE = 56;
 const MIN_WIDTH_WITH_FAVORITE = 306;
@@ -99,7 +98,7 @@ export function MealItemCard({
     },
   ];
   const figures = (
-    <CardStatRow stats={stats} blurStyle={intake.blur} compact={!hasRoomForFavorite} />
+    <CardStatRow stats={stats} valueStyle={intake.blur} compact={!hasRoomForFavorite} />
   );
   const actions = (
     <>
@@ -123,7 +122,7 @@ export function MealItemCard({
     return (
       <View onLayout={onLayout}>
         <PlatedBandCard
-          trailingStaysBeside
+          trailingWraps="never"
           tone={listCardTone(index)}
           title={title}
           subtitle={joinedTags}

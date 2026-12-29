@@ -1,15 +1,16 @@
 import { Activity, ChevronRight, Dumbbell, Footprints, Search } from 'lucide-react-native';
+import { AccordionListHeader, AccordionListItem } from 'platework/src/components/Accordion';
+import { ChevronIndicator } from 'platework/src/components/ChevronIndicator';
+import { SkeletonLoader } from 'platework/src/components/SkeletonLoader';
+import { SkinTag } from 'platework/src/components/SkinTag';
+import { TextInput } from 'platework/src/components/TextInput';
+import { PlatedOptionCard, PlatedOptionTile } from 'platework/src/skin/PlatedOptionRow';
+import { SkinBox } from 'platework/src/skin/SkinBox';
+import { isPlated } from 'platework/src/theme/skin';
 import { ComponentType, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, Image, type ListRenderItem, Pressable, Text, View } from 'react-native';
 
-import { PlatedOptionCard, PlatedOptionTile } from '@/components/skin/PlatedOptionRow';
-import { SkinBox } from '@/components/skin/SkinBox';
-import { AccordionListHeader, AccordionListItem } from '@/components/theme/Accordion';
-import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
-import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
-import { SkinTag } from '@/components/theme/SkinTag';
-import { TextInput } from '@/components/theme/TextInput';
 import { CreateExerciseButton } from '@/components/workout/CreateExerciseButton';
 import type Exercise from '@/database/models/Exercise';
 import type { MuscleGroup } from '@/database/models/Exercise';
@@ -17,7 +18,6 @@ import { useExercises } from '@/hooks/useExercises';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { FALLBACK_EXERCISE_IMAGE } from '@/utils/exerciseImage';
-import { isPlated } from '@/utils/skin';
 
 import CreateExerciseModal from './CreateExerciseModal';
 import { buildExerciseGroupRows, type ExerciseGroupRow } from './exerciseGroupRows';

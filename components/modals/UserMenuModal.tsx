@@ -1,5 +1,11 @@
 import { useRouter } from 'expo-router';
 import { Bug, Route, X } from 'lucide-react-native';
+import { ListGroup } from 'platework/src/components/ListGroup';
+import { ListRow } from 'platework/src/components/ListRow';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { SkinPressable } from 'platework/src/skin/SkinBox';
+import { Sticker, StickerPhoto } from 'platework/src/skin/Sticker';
+import { isPlated } from 'platework/src/theme/skin';
 import { createElement, useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -15,13 +21,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CoachUnreadBadgeIcon } from '@/components/CoachUnreadBadgeIcon';
 import { NAV_DESTINATIONS } from '@/components/navigation/navDestinations';
-import { SkinPressable } from '@/components/skin/SkinBox';
-import { Sticker, StickerPhoto } from '@/components/skin/Sticker';
-import { ListGroup } from '@/components/theme/ListGroup';
-import { ListRow } from '@/components/theme/ListRow';
 import { Modal } from '@/components/theme/Modal';
 import { type NavItemKey, type NavItemKeyList } from '@/constants/settings';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { isNavItemAvailable, useNavigationItems } from '@/hooks/useNavigationItems';
 import { useTheme } from '@/hooks/useTheme';
 import { AvatarColor } from '@/types/AvatarColor';
@@ -29,7 +30,6 @@ import { AvatarIcon } from '@/types/AvatarIcon';
 import { getAvatarStickerTone } from '@/utils/avatarColorUtils';
 import { getAvatarDisplayProps } from '@/utils/avatarUtils';
 import { selectionHaptic } from '@/utils/feedbackHaptics';
-import { isPlated } from '@/utils/skin';
 import { useWebModalLayerStyle } from '@/utils/webPhoneFrame';
 
 type UserMenuModalProps = {

@@ -5,6 +5,10 @@
       "initialLayout": "widgets/NutritionWidget.tsx"
     },
     {
+      "name": "NutritionCompact",
+      "initialLayout": "widgets/NutritionCompactWidget.tsx"
+    },
+    {
       "name": "SmartCamera",
       "initialLayout": "widgets/SmartCameraWidget.tsx"
     },
@@ -19,6 +23,10 @@
     {
       "name": "Cycle",
       "initialLayout": "widgets/CycleWidget.tsx"
+    },
+    {
+      "name": "BalanceScores",
+      "initialLayout": "widgets/BalanceScoresWidget.tsx"
     }
   ]
 }

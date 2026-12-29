@@ -1,10 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { colorScheme } from 'nativewind';
+import { MemphisBackground } from 'platework/src/skin/MemphisBackground';
 import { type ReactElement, type ReactNode, useEffect, useState } from 'react';
 import { I18nextProvider } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 
-import { MemphisBackground } from '@/components/skin/MemphisBackground';
 import { THEME_IDS, type ThemeId } from '@/constants/settings';
 import { ChartTooltipProvider } from '@/context/ChartTooltipContext';
 import { CoachPersonaProvider } from '@/context/CoachPersonaContext';

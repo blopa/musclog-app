@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-native';
+import { SelectableCard } from 'platework/src/components/SelectableCard';
 import { useState } from 'react';
 import { Text } from 'react-native';
 
@@ -6,7 +7,6 @@ import { sampleFood, sampleMeal } from '@/.rnstorybook/fixtures/cardNutritionDat
 import { EmptyResultsState } from '@/components/nutrition/mealPicker/EmptyResultsState';
 import { FoodResultCard } from '@/components/nutrition/mealPicker/FoodResultCard';
 import { RecipeResultCard } from '@/components/nutrition/mealPicker/RecipeResultCard';
-import { SelectableResultCard } from '@/components/nutrition/mealPicker/SelectableResultCard';
 import type { FoodAmountValue } from '@/utils/foodAmountEntry';
 
 const meta = { title: 'Nutrition/Meal picker' } satisfies Meta;
@@ -19,7 +19,7 @@ export const EmptySearchResults: Story = {
 function SelectableExample() {
   const [selected, setSelected] = useState(false);
   return (
-    <SelectableResultCard
+    <SelectableCard
       isSelected={selected}
       onToggle={() => setSelected((value) => !value)}
       accessibilityRole="checkbox"
@@ -27,7 +27,7 @@ function SelectableExample() {
       expanded={<Text className="text-text-secondary">Selected item details</Text>}
     >
       <Text className="text-text-primary">Chicken and rice</Text>
-    </SelectableResultCard>
+    </SelectableCard>
   );
 }
 

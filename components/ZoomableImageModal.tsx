@@ -1,4 +1,5 @@
 import { Share2, X } from 'lucide-react-native';
+import { IconButton } from 'platework/src/components/IconButton';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Image, StyleSheet, View } from 'react-native';
@@ -11,7 +12,6 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { IconButton } from '@/components/theme/IconButton';
 import { Modal } from '@/components/theme/Modal';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { useAppSafeAreaInsets } from '@/hooks/useAppSafeAreaInsets';

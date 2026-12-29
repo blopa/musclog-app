@@ -44,7 +44,7 @@ jest.mock('@/hooks/useFormatAppNumber', () => ({
 }));
 jest.mock('@/hooks/useSettings', () => ({ useSettings: () => ({ intuitiveEatingMode: false }) }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => ({ skin: {} }) }));
-jest.mock('@/utils/skin', () => ({ isPlated: () => false }));
+jest.mock('platework/src/theme/skin', () => ({ isPlated: () => false }));
 jest.mock('@/utils/share/mealShareReview', () => ({
   reviewMealFromShare: (...args: unknown[]) => mockReviewMealFromShare(...args),
 }));

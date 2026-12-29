@@ -37,7 +37,7 @@ Likely locations:
 | Marketing website | `app/(website)/[locale]/index.web.tsx`, `app/(website)/_layout.web.tsx` |
 | Website components | `components/website/` |
 | Shared controls and surfaces | `components/theme/`, `components/home/`, `components/` |
-| Theme source of truth | `theme.registry.js`, `theme.ts`, `theme.tokens.js`, `context/ThemeContext.tsx` |
+| Theme source of truth | `theme.registry.js`, `theme.ts`, `platework/theme/tokens`, `context/ThemeContext.tsx` |
 | Theme selection | `constants/settings`, `hooks/useTheme`, `utils/themeSelection` |
 | Translation system | `lang/locales/` and current i18next conventions |
 | Existing checks | `package.json`, `AGENTS.md`, related tests and screenshot tooling |

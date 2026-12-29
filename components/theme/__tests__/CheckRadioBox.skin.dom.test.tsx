@@ -1,6 +1,6 @@
 import { fireEvent, render } from '@testing-library/react';
+import { CheckRadioBox } from 'platework/src/components/CheckRadioBox';
 
-import { CheckRadioBox } from '@/components/theme/CheckRadioBox';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 
@@ -30,19 +30,5 @@ describe('CheckRadioBox on the flat skin', () => {
     expect(container.querySelector('svg')).toBeNull();
     fireEvent.click(getByText('Metric'));
     expect(onValueChange).toHaveBeenCalledWith(true);
-  });
-});
-
-describe('CheckRadioBox on the memphis skin', () => {
-  it('plates the box and keeps label and toggle', () => {
-    mockedTheme.mockReturnValue(THEMES['kinetic-retro']);
-    const onValueChange = jest.fn();
-    const { container, getByText } = render(
-      <CheckRadioBox label="Metric" value={true} onValueChange={onValueChange} type="radio" />
-    );
-
-    expect(container.innerHTML).toContain(`${THEMES['kinetic-retro'].skin.outline.regular}px`);
-    fireEvent.click(getByText('Metric'));
-    expect(onValueChange).toHaveBeenCalledWith(false);
   });
 });

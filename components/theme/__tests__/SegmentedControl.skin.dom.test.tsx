@@ -1,19 +1,18 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
+import { SegmentedControl } from 'platework/src/components/SegmentedControl';
 
-import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 
 const mockRecorded = {
   pressables: [] as Record<string, unknown>[],
   views: [] as Record<string, unknown>[],
-  texts: [] as Record<string, unknown>[],
 };
 
 jest.mock('react-native', () => {
   const actual = jest.requireActual('react-native');
   const { createElement: mockCreateElement, forwardRef: mockForwardRef } = require('react');
-  const wrap = (Component: unknown, key: 'pressables' | 'views' | 'texts') =>
+  const wrap = (Component: unknown, key: 'pressables' | 'views') =>
     mockForwardRef((props: Record<string, unknown>, ref: unknown) => {
       mockRecorded[key].push(props);
 
@@ -23,14 +22,12 @@ jest.mock('react-native', () => {
   return {
     ...actual,
     Pressable: wrap(actual.Pressable, 'pressables'),
-    Text: wrap(actual.Text, 'texts'),
     View: wrap(actual.View, 'views'),
   };
 });
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
 
 const mockedTheme = jest.mocked(useTheme);
-const retro = THEMES['kinetic-retro'];
 const depth = THEMES['kinetic-depth'];
 const options = [
   { label: 'Week', value: 'week' },
@@ -41,7 +38,6 @@ describe('SegmentedControl skin', () => {
   beforeEach(() => {
     mockRecorded.pressables.length = 0;
     mockRecorded.views.length = 0;
-    mockRecorded.texts.length = 0;
   });
 
   it('renders no plate on the flat skin', () => {
@@ -52,16 +48,6 @@ describe('SegmentedControl skin', () => {
 
     expect(container.querySelector('svg')).toBeNull();
     expect(screen.getByRole('radio', { name: 'Week' })).toBeTruthy();
-  });
-
-  it('plates the selected segment on the memphis skin and keeps selection and presses', () => {
-    mockedTheme.mockReturnValue(retro);
-    const onValueChange = jest.fn();
-    render(<SegmentedControl options={options} value="week" onValueChange={onValueChange} />);
-
-    expect(screen.getByRole('radio', { name: 'Week' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('radio', { name: 'Month' }));
-    expect(onValueChange).toHaveBeenCalledWith('month');
   });
 
   it('renders the live badge on flat variant="pill"', () => {
@@ -104,23 +90,6 @@ describe('SegmentedControl skin', () => {
       true
     );
     expect(badgeText.parentElement?.parentElement).toBe(radio);
-  });
-
-  it('preserves text-xs on variant="gradient" for plated skins too', () => {
-    mockedTheme.mockReturnValue(retro);
-    render(
-      <SegmentedControl
-        variant="gradient"
-        options={options}
-        value="week"
-        onValueChange={jest.fn()}
-      />
-    );
-
-    const weekText = mockRecorded.texts.find((t) => t.children === 'Week');
-    const monthText = mockRecorded.texts.find((t) => t.children === 'Month');
-    expect(String(weekText?.className)).toContain('text-xs');
-    expect(String(monthText?.className)).toContain('text-xs');
   });
 
   it('attaches onLayout only for fullWidth pill controls', () => {

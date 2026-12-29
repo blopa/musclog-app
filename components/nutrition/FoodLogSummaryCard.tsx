@@ -1,9 +1,10 @@
 import type { TFunction } from 'i18next';
 import { LucideScale, Utensils } from 'lucide-react-native';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { isPlated } from 'platework/src/theme/skin';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { GenericCard } from '@/components/cards/GenericCard';
 import { FoodLogDateTime } from '@/components/nutrition/FoodLogDateTime';
 import { getMealTypeLabel } from '@/components/nutrition/mealTypeOptions';
 import { PlatedFoodLogSummary } from '@/components/nutrition/PlatedFoodLogSummary';
@@ -19,7 +20,6 @@ import {
 } from '@/utils/calendarDate';
 import { formatDisplayGrams } from '@/utils/formatDisplayWeight';
 import type { MealType } from '@/utils/mealTypes';
-import { isPlated } from '@/utils/skin';
 import { getMassUnitLabel } from '@/utils/unitConversion';
 
 type FoodLogSummaryCardProps = {

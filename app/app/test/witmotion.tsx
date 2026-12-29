@@ -8,13 +8,13 @@ import {
   writeAsStringAsync,
 } from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
+import { Button } from 'platework/src/components/Button';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import Svg, { Line as SvgLine, Polyline, Rect as SvgRect, Text as SvgText } from 'react-native-svg';
 
 import { NavigationMenu } from '@/components/NavigationMenu';
 import { ScreenLayout } from '@/components/ScreenLayout';
-import { Button } from '@/components/theme/Button';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
 import type { WitMotionVector3 } from '@/modules/witmotion-ble';

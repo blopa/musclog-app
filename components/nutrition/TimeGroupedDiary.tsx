@@ -1,11 +1,11 @@
 import { Plus } from 'lucide-react-native';
+import { Chip } from 'platework/src/components/Chip';
+import { ListAddButton } from 'platework/src/components/ListAddButton';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { MealSectionHeader } from '@/components/MealSection';
-import { Chip } from '@/components/theme/Chip';
-import { ListAddButton } from '@/components/theme/ListAddButton';
 import type { MealType } from '@/database/models/NutritionLog';
 import { defaultMealType } from '@/utils/defaultMealType';
 

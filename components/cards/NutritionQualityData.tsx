@@ -1,17 +1,17 @@
 import { Layers, Tag } from 'lucide-react-native';
+import { SkinTag } from 'platework/src/components/SkinTag';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { SkinBox } from 'platework/src/skin/SkinBox';
+import { SkinSurface } from 'platework/src/skin/SkinSurface';
+import { Sticker } from 'platework/src/skin/Sticker';
+import { isPlated } from 'platework/src/theme/skin';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, ScrollView as RNScrollView, Text, View } from 'react-native';
 import { ScrollView as GHScrollView } from 'react-native-gesture-handler';
 
-import { SkinBox } from '@/components/skin/SkinBox';
-import { SkinSurface } from '@/components/skin/SkinSurface';
-import { Sticker } from '@/components/skin/Sticker';
-import { SkinTag } from '@/components/theme/SkinTag';
 import type { FoodLabels } from '@/database/models/Food';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
 
 import {
   hasNutritionQualityData,

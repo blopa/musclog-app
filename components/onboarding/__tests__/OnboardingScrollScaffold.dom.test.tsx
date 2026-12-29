@@ -5,7 +5,7 @@ import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScro
 
 const mockUseScrollFade = jest.fn();
 
-jest.mock('@/hooks/useScrollFade', () => ({
+jest.mock('platework/src/hooks/useScrollFade', () => ({
   useScrollFade: (...args: unknown[]) => mockUseScrollFade(...args),
 }));
 jest.mock('@/components/ScreenLayout', () => ({
@@ -13,8 +13,8 @@ jest.mock('@/components/ScreenLayout', () => ({
     <div data-testid="screen-layout">{children}</div>
   ),
 }));
-jest.mock('@/components/BottomButtonWrapper', () => ({
-  BottomButtonWrapper: ({
+jest.mock('platework/src/components/PinnedFooter', () => ({
+  PinnedFooter: ({
     children,
     topAccessory,
   }: {

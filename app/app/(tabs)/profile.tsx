@@ -13,12 +13,21 @@ import {
   TrendingUp,
   User,
 } from 'lucide-react-native';
+import { AnimatedContent } from 'platework/src/components/AnimatedContent';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { IconButton } from 'platework/src/components/IconButton';
+import { ListGroup } from 'platework/src/components/ListGroup';
+import { ProgressIndicator } from 'platework/src/components/ProgressIndicator';
+import { StatCard, StatCardSkeleton } from 'platework/src/components/StatCard';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { useIsCramped } from 'platework/src/hooks/useIsCramped';
+import { useKeyedState } from 'platework/src/hooks/useKeyedState';
+import { Sticker } from 'platework/src/skin/Sticker';
+import { listCardTone } from 'platework/src/theme/skin';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, View } from 'react-native';
 
-import { GenericCard } from '@/components/cards/GenericCard';
-import { StatCard, StatCardSkeleton } from '@/components/cards/StatCard';
 import { type PersonalInfo } from '@/components/EditPersonalInfoBody';
 import { ManagementItem } from '@/components/ManagementItem';
 import AddUserMetricEntryModal from '@/components/modals/AddUserMetricEntryModal';
@@ -34,20 +43,12 @@ import { RestGameHighscoreCard } from '@/components/profile/RestGameHighscoreCar
 import { WeightOutlookInfo } from '@/components/progress/WeightOutlookInfo';
 import { ScreenLayout } from '@/components/ScreenLayout';
 import ShowMoreButton from '@/components/ShowMoreButton';
-import { Sticker } from '@/components/skin/Sticker';
-import { AnimatedContent } from '@/components/theme/AnimatedContent';
-import { IconButton } from '@/components/theme/IconButton';
-import { ListGroup } from '@/components/theme/ListGroup';
-import { ProgressIndicator } from '@/components/theme/ProgressIndicator';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { useAppLock } from '@/context/AppLockContext';
 import { type Gender } from '@/database/models';
 import { UserService } from '@/database/services/UserService';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useDisplayName } from '@/hooks/useDisplayName';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
-import { useIsCramped } from '@/hooks/useIsCramped';
-import { useKeyedState } from '@/hooks/useKeyedState';
 import { useMenstrualCycle } from '@/hooks/useMenstrualCycle';
 import { useNeedsSetup } from '@/hooks/useNeedsSetup';
 import { useSettings } from '@/hooks/useSettings';
@@ -64,7 +65,6 @@ import { resolveTrackingToggle } from '@/utils/cycle/trackingToggle';
 import { persistFitnessDetails } from '@/utils/fitnessProfilePersistence';
 import { handleError } from '@/utils/handleError';
 import { aiSetupRoute } from '@/utils/onboardingRoutes';
-import { listCardTone } from '@/utils/skin';
 import { kgToDisplay } from '@/utils/unitConversion';
 
 const getGenderKey = (gender: string): string => {

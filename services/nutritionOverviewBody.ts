@@ -1,3 +1,5 @@
+import { formatAppInteger } from 'platework/src/utils/formatAppNumber';
+
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { NutritionService } from '@/database/services/NutritionService';
@@ -6,7 +8,6 @@ import { SettingsService } from '@/database/services/SettingsService';
 import i18n from '@/lang/lang';
 import { isAreaLockProtected } from '@/utils/appLockState';
 import { formatEnergyWithUnitLabel } from '@/utils/energyLabel';
-import { formatAppInteger } from '@/utils/formatAppNumber';
 import { handleError } from '@/utils/handleError';
 import type { LockScreenDetail } from '@/utils/notificationPolicy';
 import { nutritionOverviewFigures } from '@/utils/nutritionOverview';

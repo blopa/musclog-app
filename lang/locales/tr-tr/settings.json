@@ -223,6 +223,8 @@
       "showWeightPredictionSubtitle": "4 gündür kilo kaydedilmediğinde profil ekranında tahmini bir kilo kartı göster",
       "showDietBalance": "Beslenme dengesini göster",
       "showDietBalanceSubtitle": "İlerleme ekranında 7 günlük besin dengesi özetini göster",
+      "showTrainingBalance": "Antrenman dengesini göster",
+      "showTrainingBalanceSubtitle": "İlerleme ekranında son antrenmanlarından bir antrenman dengesi özeti göster",
       "intuitiveEatingMode": "Sezgisel takip modu",
       "intuitiveEatingModeSubtitle": "Günlük özet kartında takip edilen miktarları gizle, tam değerler yerine ?? göster",
       "nutrition": "Beslenme",
@@ -928,6 +930,30 @@
             "label": "Kompakt",
             "description": "Son 30 gün, her biri ince bir satır"
           }
+        }
+      }
+    },
+    "homeBalanceScores": {
+      "sectionTitle": "Ana ekranda denge puanları",
+      "sectionSubtitle": "Denge puanlarını ana ekranda göster.",
+      "popupTitle": "Ana ekranda denge puanları",
+      "popupSubtitle": "Hangi puanların gösterileceğini seç",
+      "options": {
+        "none": {
+          "label": "Kapalı",
+          "description": "Ana ekranda puan yok"
+        },
+        "training": {
+          "label": "Antrenman",
+          "description": "Antrenman dengen puanın"
+        },
+        "diet": {
+          "label": "Beslenme",
+          "description": "Beslenme dengen puanın"
+        },
+        "both": {
+          "label": "Antrenman ve beslenme",
+          "description": "İki denge puanı"
         }
       }
     },

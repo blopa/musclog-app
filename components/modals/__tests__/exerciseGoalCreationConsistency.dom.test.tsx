@@ -52,8 +52,8 @@ jest.mock('platework/src/components/IconBadge', () => ({ IconBadge: () => null }
 jest.mock('platework/src/components/StepperInlineInput', () => ({
   StepperInlineInput: ({ label }: { label: string }) => <div>{label}</div>,
 }));
-jest.mock('@/components/modals/GoalOptionItem', () => ({
-  GoalOptionItem: ({ title, onPress }: { title: string; onPress: () => void }) => (
+jest.mock('platework/src/components/OptionCard', () => ({
+  OptionCard: ({ title, onPress }: { title: string; onPress: () => void }) => (
     <button onClick={onPress}>{title}</button>
   ),
 }));

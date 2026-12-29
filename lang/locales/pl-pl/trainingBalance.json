@@ -1,0 +1,86 @@
+{
+  "trainingBalance": {
+    "title": "Równowaga treningowa",
+    "weeksSubtitle_one": "Twój ostatni tydzień treningowy",
+    "weeksSubtitle_few": "Twoje ostatnie {{count}} tygodnie treningowe",
+    "weeksSubtitle_many": "Twoje ostatnie {{count}} tygodni treningowych",
+    "weeksSubtitle_other": "Twoich ostatnich {{count}} tygodnia treningowego",
+    "detailsSubtitle": "Jak rozkładają się Twoje ostatnie treningi",
+    "viewDetails": "Zobacz szczegóły",
+    "outOf100": "/ {{max}}",
+    "bands": {
+      "strong": "Dobra równowaga",
+      "solid": "Niezła równowaga",
+      "moderate": "Częściowa równowaga",
+      "focused": "Skupiona na kilku mięśniach"
+    },
+    "groups": {
+      "core": "Core"
+    },
+    "sessions_one": "Uwzględnione treningi: {{count}}",
+    "sessions_few": "Uwzględnione treningi: {{count}}",
+    "sessions_many": "Uwzględnione treningi: {{count}}",
+    "sessions_other": "Uwzględnione treningi: {{count}}",
+    "parts": {
+      "heading": "Szczegóły",
+      "spread": "Rozkład mięśni",
+      "sets": "Wystarczająco serii",
+      "lifts": "Utrzymana siła",
+      "activity": "Biegi i spacery"
+    },
+    "pointsPair": "{{earned}} / {{max}}",
+    "bonusPoints": "+{{points}}",
+    "notKnownYet": "Jeszcze nieznane",
+    "spreadDetail": "Jak równomiernie serie rozkładają się na liczone grupy mięśni",
+    "setsDetail": "Każda grupa mięśni z około {{target}} seriami tygodniowo, w tygodniach, w których ją trenujesz",
+    "liftsDetail": "Powtarzane ćwiczenia na poziomie zbliżonym do ostatniego: {{holding}} z {{compared}}",
+    "liftsDetailCut": "Powtarzane ćwiczenia na poziomie zbliżonym do ostatniego: {{holding}} z {{compared}}. W tych tygodniach Twoim celem była redukcja masy, więc mały spadek kosztuje mniej.",
+    "liftsUnknown": "To zacznie się liczyć, gdy w kolejnych tygodniach powtórzysz kilka ćwiczeń.",
+    "activityDetail": "Około {{minutes}} aktywnych minut w tygodniu. Minuta biegu liczy się podwójnie.",
+    "covered": "Dobrze pokryte: {{muscles}}",
+    "coveredAll": "Wszystkie liczone grupy mięśni są dobrze pokryte.",
+    "suggestionTitle": "Jedna rzecz do wypróbowania",
+    "suggestions": {
+      "missing": "{{muscle}}: brak serii w tych tygodniach. Jedno ćwiczenie na tę partię poszerzyłoby rozkład.",
+      "less": "{{muscle}}: mniej pracy niż reszta. Jedna albo dwie serie więcej wyrównałyby to.",
+      "sets": "{{muscle}}: poniżej {{target}} serii w tygodniu. Jedna albo dwie serie więcej pomogłyby.",
+      "lifts": "Kilka ćwiczeń jest trochę poniżej ostatniego poziomu. To normalne po ciężkim lub napiętym tygodniu."
+    },
+    "building": {
+      "title": "Twój wynik się kształtuje",
+      "body": "Najpierw potrzeba trochę więcej historii treningów z ciężarami.",
+      "sessions": "Treningi siłowe",
+      "weeks": "Przetrenowane tygodnie",
+      "trained": "Dotąd trenowane: {{muscles}}"
+    },
+    "easing": {
+      "title": "Wracasz do formy",
+      "body": "Podczas odbudowy nie ma wyniku. Zapisuj treningi jak zwykle."
+    },
+    "activity": {
+      "title": "Biegi i spacery",
+      "subtitle_one": "Ostatni tydzień",
+      "subtitle_few": "Ostatnie {{count}} tygodnie",
+      "subtitle_many": "Ostatnie {{count}} tygodni",
+      "subtitle_other": "Ostatnich {{count}} tygodnia",
+      "minutes": "Aktywnych min tyg.",
+      "days": "Dni aktywnych",
+      "distance": "Dystans",
+      "guideline": "Dorosłym zaleca się co najmniej {{minutes}} minut umiarkowanej aktywności tygodniowo, a minuta biegu liczy się podwójnie. Każda ilość pomaga."
+    },
+    "detail": {
+      "setsHeading": "Serie w tygodniu na mięsień",
+      "musclesHeading": "Mięśnie do liczenia",
+      "musclesHint_one": "Wyłącz te, które celowo pomijasz. Co najmniej {{count}} pozostaje włączony.",
+      "musclesHint_few": "Wyłącz te, które celowo pomijasz. Co najmniej {{count}} pozostają włączone.",
+      "musclesHint_many": "Wyłącz te, które celowo pomijasz. Co najmniej {{count}} pozostaje włączonych.",
+      "musclesHint_other": "Wyłącz te, które celowo pomijasz. Co najmniej {{count}} pozostaje włączonych.",
+      "howItWorksTitle": "Jak to jest liczone",
+      "howItWorks": "Do {{spreadPoints}} punktów daje równomierność rozkładu serii między grupy mięśni, {{setsPoints}} to, że każda grupa dostaje około {{setTarget}} serii w tygodniu, a {{liftsPoints}} powtarzane ćwiczenia, które utrzymują siłę. Dopóki ćwiczenia nie mogą być porównane, pozostałe dwie części są przeskalowane do 100. Biegi i spacery mogą dodać ponad to do {{bonusPoints}} punktów.",
+      "howItWorksProfile": "Próg serii zależy od doświadczenia treningowego w Twoim profilu: około {{beginner}} tygodniowo na poziomie początkującym, {{intermediate}} na średniozaawansowanym i {{advanced}} na zaawansowanym. Przy celu redukcji masy ćwiczenie może spaść o {{cutDip}}% zamiast {{dip}}%, zanim odejmie to punkty.",
+      "howItWorksWeeks": "Liczą się tylko tygodnie, w których trenowałeś, więc tydzień przerwy nie obniża wyniku za trening siłowy. Lżejsze tygodnie i tygodnie powrotu są pomijane.",
+      "howItWorksOwnMarks": "Te progi to wybory Musclog, a nie norma medyczna ani naukowa. Obliczenia odbywają się na urządzeniu, bez AI.",
+      "hideHint": "Równowagę treningową możesz ukryć w dowolnym momencie w: Ustawienia → Preferencje śledzenia."
+    }
+  }
+}

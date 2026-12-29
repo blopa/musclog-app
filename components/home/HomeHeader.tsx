@@ -1,14 +1,15 @@
 import { useRouter } from 'expo-router';
+import { AnimatedContent } from 'platework/src/components/AnimatedContent';
+import { SkeletonLoader } from 'platework/src/components/SkeletonLoader';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { Sticker } from 'platework/src/skin/Sticker';
+import { isPlated } from 'platework/src/theme/skin';
 import { createElement, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { useCoach } from '@/components/CoachContext';
 import { UserMenuModal } from '@/components/modals/UserMenuModal';
-import { Sticker } from '@/components/skin/Sticker';
-import { AnimatedContent } from '@/components/theme/AnimatedContent';
-import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useDisplayName } from '@/hooks/useDisplayName';
 import { useTheme } from '@/hooks/useTheme';
 import { useUser } from '@/hooks/useUser';
@@ -16,7 +17,6 @@ import { isProduction } from '@/utils/app';
 import { getAvatarStickerTone } from '@/utils/avatarColorUtils';
 import { getAvatarDisplayProps } from '@/utils/avatarUtils';
 import { selectionHaptic } from '@/utils/feedbackHaptics';
-import { isPlated } from '@/utils/skin';
 
 export function HomeHeader({ today }: { today: Date }) {
   const theme = useTheme();

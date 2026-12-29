@@ -2,7 +2,6 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 
 import { TimePickerModal } from '@/components/modals/TimePickerModal';
-import { TimePickerModal as WebTimePickerModal } from '@/components/modals/TimePickerModal.web';
 
 let mockModalScrolls: boolean | undefined;
 
@@ -21,11 +20,10 @@ jest.mock('react-native', () => {
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-jest.mock('@/theme', () => ({ addOpacityToHex: (color: string) => color }));
 jest.mock('platework/src/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
 jest.mock('@/hooks/useTheme', () => ({
   useTheme: () => ({
-    skin: require('@/theme.skin').FLAT_SKIN,
+    skin: require('platework/theme/skin').FLAT_SKIN,
     borderRadius: { tag: 4 },
     typography: { fontSize: { xxs: 10, sm: 14, '2xl': 24, '8xl': 96 } },
     colors: {
@@ -84,14 +82,11 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
-describe.each([
-  ['native', TimePickerModal],
-  ['web', WebTimePickerModal],
-])('%s TimePickerModal "now"', (_platform, Picker) => {
+describe('TimePickerModal', () => {
   it('picks the current time of day and keeps the date', () => {
     const onTimeSelect = jest.fn();
     render(
-      <Picker
+      <TimePickerModal
         visible
         title="time"
         selectedTime={selected}
@@ -101,12 +96,31 @@ describe.each([
     );
 
     fireEvent.click(screen.getByText('timePicker.now'));
-    if (Picker === TimePickerModal) {
-      expect(onTimeSelect).not.toHaveBeenCalled();
-      fireEvent.click(screen.getByText('timePicker.confirmTime'));
-    }
+    expect(onTimeSelect).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText('timePicker.confirmTime'));
 
     expect(onTimeSelect).toHaveBeenCalledWith(new Date(2020, 0, 15, 16, 34));
+  });
+
+  it('leaves the time alone until confirmed', () => {
+    const onTimeSelect = jest.fn();
+    const onClose = jest.fn();
+    render(
+      <TimePickerModal
+        visible
+        title="time"
+        selectedTime={selected}
+        onClose={onClose}
+        onTimeSelect={onTimeSelect}
+      />
+    );
+
+    fireEvent.click(screen.getByText('timePicker.now'));
+    expect(onTimeSelect).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByText('timePicker.clearSelection'));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onTimeSelect).not.toHaveBeenCalled();
   });
 });
 

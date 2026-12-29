@@ -5,6 +5,7 @@ import {
   OPEN_LINK_BASE_URL,
   OPEN_LINK_SUGGESTED_MAX_CHARS,
 } from '@/utils/openLink';
+
 import {
   EXERCISE_CATALOGUE_URL,
   MAX_PLAN_BYTES,
@@ -20,7 +21,7 @@ import {
 } from '../instructions';
 import { parseWorkoutPlanText } from '../parse';
 import { type CatalogueNames, resolvePlanExercises } from '../resolveExercises';
-import { planToRawTemplate } from '../toTemplate';
+import { marksSuggestedWeights, planToRawTemplate } from '../toTemplate';
 
 const SLUGS = (exercisesData as { __freeExerciseDbId: string }[]).map(
   (entry) => entry.__freeExerciseDbId
@@ -123,6 +124,45 @@ describe('parseWorkoutPlanText', () => {
       { exerciseSlug: 'Barbell_Squat', sets: 3, reps: 12, minReps: 8 },
       { exerciseSlug: 'Barbell_Curl', sets: 3, reps: 10 },
     ]);
+  });
+
+  const weightOf = (weight: Record<string, unknown>) => {
+    const result = parse(
+      document({
+        workouts: [
+          {
+            name: 'A',
+            exercises: [{ exerciseSlug: 'Barbell_Squat', sets: 3, reps: 8, ...weight }],
+          },
+        ],
+      })
+    );
+    expect(result).toMatchObject({ ok: true, skippedExercises: 0 });
+
+    return result.ok ? result.plan.workouts[0].exercises[0].weightKg : undefined;
+  };
+
+  it.each([
+    ['kilograms', { weightKg: 102.5 }, 102.5],
+    ['kilograms written as text', { weightKg: '62,5' }, 62.5],
+    ['pounds', { weightLb: 225 }, 102.05828325],
+    ['kilograms when both are given', { weightKg: 100, weightLb: 225 }, 100],
+    ['pounds when the kilograms are unusable', { weightKg: 0, weightLb: 100 }, 45.359237],
+  ])('reads a weight in %s', (_name, weight, expected) => {
+    expect(weightOf(weight)).toBeCloseTo(expected, 8);
+  });
+
+  it.each([
+    [{}],
+    [{ weightKg: 0 }],
+    [{ weightKg: -20 }],
+    [{ weightKg: 5000 }],
+    [{ weightLb: 5000 }],
+    [{ weightKg: 'heavy' }],
+    [{ weightKg: null }],
+    [{ weight: 100 }],
+  ])('keeps the exercise without a weight for %j', (weight) => {
+    expect(weightOf(weight)).toBeUndefined();
   });
 
   it('counts exercises it cannot use instead of repairing them', () => {
@@ -360,12 +400,63 @@ describe('planToRawTemplate', () => {
     expect(options).toEqual({});
   });
 
+  it('marks suggested weights unless the file is a Musclog export without any weight', () => {
+    const { plan, workouts } = resolved();
+    const own = { ...plan, source: 'musclog' as const };
+
+    expect(marksSuggestedWeights(own)).toBe(false);
+    expect(
+      marksSuggestedWeights({
+        ...own,
+        workouts: [
+          { exercises: [{ ...own.workouts[0].exercises[0], weightKg: 20 }] },
+          ...own.workouts.slice(1),
+        ],
+      })
+    ).toBe(true);
+    expect(marksSuggestedWeights(plan)).toBe(true);
+  });
+
+  it('hands over the weight in the file and nothing when there is none', () => {
+    const { plan, workouts } = resolved({
+      workouts: [
+        {
+          exercises: [
+            { exerciseSlug: 'Barbell_Squat', sets: 3, reps: 5, weightLb: 100 },
+            { exerciseSlug: 'Barbell_Curl', sets: 3, reps: 10 },
+          ],
+        },
+      ],
+    });
+    const [squat, curl] = planToRawTemplate(plan, workouts).template.exercises ?? [];
+
+    expect(squat.weightKg).toBeCloseTo(45.359237, 8);
+    expect(curl).not.toHaveProperty('weightKg');
+  });
+
   it('makes a weekly plan only when the file named weekdays', () => {
     const { plan, workouts } = resolved({ weekdays: ['wednesday', 'monday'] });
 
     expect(planToRawTemplate(plan, workouts).options).toEqual({
       cycleType: 'weekly',
       weekDays: [0, 2],
+    });
+  });
+
+  it('rotates instead of dropping a workout when there are fewer weekdays than workouts', () => {
+    const { plan, workouts } = resolved({ weekdays: ['monday'] });
+    const { template, options } = planToRawTemplate(plan, workouts);
+
+    expect(options).toEqual({});
+    expect(new Set(template.exercises?.map((exercise) => exercise.day))).toEqual(new Set([1, 2]));
+  });
+
+  it('counts only the workouts that have a matched exercise against the weekdays', () => {
+    const { plan, workouts } = resolved({ weekdays: ['monday'] });
+
+    expect(planToRawTemplate(plan, workouts.slice(0, 1)).options).toEqual({
+      cycleType: 'weekly',
+      weekDays: [0],
     });
   });
 
@@ -460,7 +551,7 @@ describe('buildWorkoutPlanInstructions', () => {
   const text = buildWorkoutPlanInstructions({ language: 'pt-BR' });
 
   it('carries the revision, the language and the file name', () => {
-    expect(WORKOUT_INSTRUCTIONS_REVISION).toBe(4);
+    expect(WORKOUT_INSTRUCTIONS_REVISION).toBe(5);
     expect(text).toContain(`revision ${WORKOUT_INSTRUCTIONS_REVISION}`);
     expect(text).toContain('"pt-BR"');
     expect(text).toContain(WORKOUT_PLAN_FILE_NAME);
@@ -489,11 +580,18 @@ describe('buildWorkoutPlanInstructions', () => {
 
   it('converts an existing routine without an interview and designs one with few questions', () => {
     expect(text).toMatch(/design a new plan, or convert one I already have/);
-    expect(text).toMatch(/keep its workouts, exercises, order, sets and reps/);
+    expect(text).toMatch(/keep its workouts, exercises, order, sets, reps and weights/);
     expect(text).toMatch(/No interview/);
     expect(text).toMatch(/at most 3 questions at a time/);
     expect(text).toMatch(/confirm/i);
     expect(text).toMatch(/exerciseSlug missing from the list is my own exercise/);
+  });
+
+  it('asks for a weight only when the person gave the figure', () => {
+    expect(text).toMatch(/"weightKg" or "weightLb" \(never both, never converted\)/);
+    expect(text).toMatch(/only when I gave you the figure/);
+    expect(text).toMatch(/Never estimate one/);
+    expect(text).toMatch(/per dumbbell/);
   });
 
   it('shows a shape the app reads', () => {

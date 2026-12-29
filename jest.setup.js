@@ -16,7 +16,7 @@ if (process.env.JEST_ENVIRONMENT !== 'jsdom') {
 
 // The transition host draws a Skia snapshot, and Skia ships ESM that Jest cannot load. Every suite
 // that reaches ThemeProvider or a themed Modal gets a pass-through instead.
-jest.mock('@/components/theme/ThemeTransitionHost', () => ({
+jest.mock('platework/src/transition/ThemeTransitionHost', () => ({
   ThemeTransitionHost: ({ children }) => children,
 }));
 // `platework` reads its theme from its own context. Point it at the app's hook, so a
@@ -25,7 +25,10 @@ jest.mock('platework/src/hooks/useTheme', () => ({
   useTheme: () => require('@/hooks/useTheme').useTheme(),
 }));
 jest.mock('platework/src/config/useThemeConfig', () => ({
-  useThemeConfig: () => require('@/components/theme/themeConfig').useAppThemeConfig(),
+  useThemeConfig: () =>
+    require('@/components/theme/themeConfig').useAppThemeConfig(
+      require('@/hooks/useTheme').useTheme().skin
+    ),
 }));
 
 jest.mock('@react-native-async-storage/async-storage', () =>

@@ -148,6 +148,66 @@ const trainingRulesSchema = z.strictObject({
         message: 'comeback activity targets must increase',
       }),
   }),
+  trainingBalance: z
+    .strictObject({
+      windowWeeks: z.number().int().min(1).max(12),
+      baselineWeeks: z.number().int().min(1).max(12),
+      maxLookbackWeeks: z.number().int().min(1).max(52),
+      recentDays: z.number().int().min(7).max(90),
+      minSessions: z.number().int().min(1).max(30),
+      minTrainedWeeks: z.number().int().min(1).max(12),
+      minIncludedGroups: z.number().int().min(1).max(10),
+      spread: z.strictObject({
+        points: z.number().int().min(0).max(100),
+        fullShareOfAverage: z.number().gt(0).max(1),
+      }),
+      sets: z.strictObject({
+        points: z.number().int().min(0).max(100),
+        fullWeeklySets: z
+          .strictObject({
+            beginner: z.number().gt(0).max(20),
+            intermediate: z.number().gt(0).max(20),
+            advanced: z.number().gt(0).max(20),
+          })
+          .refine((marks) => ascending([marks.beginner, marks.intermediate, marks.advanced]), {
+            message: 'training balance weekly sets must increase with experience',
+          }),
+      }),
+      lifts: z.strictObject({
+        points: z.number().int().min(0).max(100),
+        fullRatio: z.number().gt(0).max(1),
+        zeroRatio: z.number().gt(0).lt(1),
+        cutAllowance: z.number().min(0).max(0.2),
+        minComparable: z.number().int().min(1).max(10),
+        maxReps: z.number().int().min(1).max(30),
+      }),
+      activity: z.strictObject({
+        bonusPoints: z.number().int().min(0).max(20),
+        weeklyMinutes: z.number().int().min(1).max(1000),
+        runMinuteWeight: z.number().min(1).max(3),
+      }),
+      bands: z
+        .strictObject({
+          strong: z.number().int().min(1).max(100),
+          solid: z.number().int().min(1).max(100),
+          moderate: z.number().int().min(1).max(100),
+        })
+        .refine((bands) => ascending([bands.moderate, bands.solid, bands.strong]), {
+          message: 'training balance bands must increase',
+        }),
+    })
+    .refine((v) => v.spread.points + v.sets.points + v.lifts.points === 100, {
+      message: 'training balance points must add up to 100',
+    })
+    .refine((v) => v.lifts.zeroRatio < v.lifts.fullRatio, {
+      message: 'the zero lift ratio must be below the full one',
+    })
+    .refine((v) => v.lifts.cutAllowance < v.lifts.zeroRatio, {
+      message: 'the cut allowance must stay below the zero lift ratio',
+    })
+    .refine((v) => v.minTrainedWeeks <= v.windowWeeks && v.windowWeeks <= v.maxLookbackWeeks, {
+      message: 'training balance weeks must satisfy minTrained <= window <= lookback',
+    }),
   assumedProfile: z.strictObject({
     bodyWeightKg: z.number().min(30).max(150),
     heightCm: z.number().min(100).max(250),

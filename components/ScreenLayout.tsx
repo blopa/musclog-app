@@ -1,8 +1,8 @@
+import { MemphisBackground } from 'platework/src/skin/MemphisBackground';
 import { type ReactElement, type ReactNode, use } from 'react';
 import { View } from 'react-native';
 
 import { BarBelowContext } from '@/components/navigation/BarBelowContext';
-import { MemphisBackground } from '@/components/skin/MemphisBackground';
 import { useAppSafeAreaInsets } from '@/hooks/useAppSafeAreaInsets';
 
 type ScreenLayoutProps = {

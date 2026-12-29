@@ -1,4 +1,7 @@
 import { CheckCircle, Flag } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { ListAddButton } from 'platework/src/components/ListAddButton';
+import { SkinBox, useSkinInk } from 'platework/src/skin/SkinBox';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { type LayoutChangeEvent, Text, View } from 'react-native';
@@ -7,9 +10,6 @@ import {
   type KeyboardAwareScrollViewRef,
 } from 'react-native-keyboard-controller';
 
-import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
-import { Button } from '@/components/theme/Button';
-import { ListAddButton } from '@/components/theme/ListAddButton';
 import { useSnackbar } from '@/context/SnackbarContext';
 import type Exercise from '@/database/models/Exercise';
 import type { EnrichedWorkoutLogSet } from '@/database/services/WorkoutService';

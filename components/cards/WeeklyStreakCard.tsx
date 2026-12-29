@@ -1,20 +1,19 @@
 import { Trophy } from 'lucide-react-native';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { SKELETON_HIDDEN_PROPS, useSkeletonMask } from 'platework/src/components/SkeletonLoader';
+import { TextButton } from 'platework/src/components/TextButton';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { useIsCramped } from 'platework/src/hooks/useIsCramped';
+import { useMeasuredWidth } from 'platework/src/hooks/useMeasuredWidth';
+import { SkinReadout } from 'platework/src/skin/SkinReadout';
+import { isPlated } from 'platework/src/theme/skin';
+import { fitLabelFontSize, lineHeightFor } from 'platework/src/utils/fitText';
 import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { SkinReadout } from '@/components/skin/SkinReadout';
-import { SKELETON_HIDDEN_PROPS, useSkeletonMask } from '@/components/theme/SkeletonLoader';
-import { TextButton } from '@/components/theme/TextButton';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
-import { useIsCramped } from '@/hooks/useIsCramped';
-import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { useTheme } from '@/hooks/useTheme';
-import { fitLabelFontSize, lineHeightFor } from '@/utils/fitText';
-import { isPlated } from '@/utils/skin';
-
-import { GenericCard } from './GenericCard';
 
 type WeeklyStreakCardProps = {
   workoutsThisWeek: number;

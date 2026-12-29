@@ -1,12 +1,12 @@
 import { Q } from '@nozbe/watermelondb';
 import { Info } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { NotificationsSettingsModal } from '@/components/modals/NotificationsSettingsModal';
-import { Button } from '@/components/theme/Button';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { database } from '@/database';
 import type WorkoutTemplate from '@/database/models/WorkoutTemplate';

@@ -1,7 +1,8 @@
 import type { LucideIcon } from 'lucide-react-native';
 import { Dumbbell, User } from 'lucide-react-native';
+import type { SelectorOption } from 'platework/src/components/OptionsMultiSelector/utils';
+import { formatAppDecimal, formatAppInteger } from 'platework/src/utils/formatAppNumber';
 
-import type { SelectorOption } from '@/components/theme/OptionsMultiSelector/utils';
 import type { Units } from '@/constants/settings';
 import Exercise, { type EquipmentType } from '@/database/models/Exercise';
 import Schedule from '@/database/models/Schedule';
@@ -13,7 +14,6 @@ import i18n, { DEFAULT_LANG } from '@/lang/lang';
 import { Theme } from '@/theme';
 import { splitRepRangeNote } from '@/utils/aiWorkoutPlan/repRangeNote';
 
-import { formatAppDecimal, formatAppInteger } from './formatAppNumber';
 import { kgToDisplay } from './unitConversion';
 import { getWeightUnit } from './units';
 import { dayNameToIndex } from './weekdays';

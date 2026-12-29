@@ -14,16 +14,27 @@ import {
 } from './model';
 
 function toReviewExercise(exercise: PlannedExercise, id: string): ReviewExercise {
-  const { id: exerciseId, label, sets, isBodyweight, groupId, notes, progression } = exercise;
+  const { id: exerciseId, label: name, ...details } = exercise;
+  const { sets, isBodyweight, suggestedWeightKg, groupId, notes, progression } = details;
 
-  return { id, exerciseId, name: label, isBodyweight, sets, groupId, notes, progression };
+  return {
+    id,
+    exerciseId,
+    name,
+    isBodyweight,
+    sets,
+    suggestedWeightKg,
+    groupId,
+    notes,
+    progression,
+  };
 }
 
-function toPlannedExercise(
-  { exerciseId, name, sets, isBodyweight, groupId, notes, progression }: ReviewExercise,
-  source?: PlannedExercise
-): PlannedExercise {
+function toPlannedExercise(review: ReviewExercise, source?: PlannedExercise): PlannedExercise {
+  const { exerciseId, name, sets, isBodyweight, groupId, notes, progression } = review;
+
   return {
+    suggestedWeightKg: review.suggestedWeightKg,
     templateExerciseId: source?.templateExerciseId,
     id: exerciseId,
     label: name,
@@ -109,6 +120,7 @@ export function editPlanTemplates(
         ...applyExerciseSwap(target, edit.exercise.equipmentType),
         id: edit.exercise.id,
         label: edit.exercise.name ?? '',
+        suggestedWeightKg: undefined,
       };
 
       return replaceTemplateExercise(

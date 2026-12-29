@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { ListAddButton } from 'platework/src/components/ListAddButton';
 
-import { ListAddButton } from '@/components/theme/ListAddButton';
 import { darkTheme, lightTheme } from '@/theme';
 
 let mockTheme = darkTheme;

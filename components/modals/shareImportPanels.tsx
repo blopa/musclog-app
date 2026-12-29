@@ -1,4 +1,5 @@
 import type { TFunction } from 'i18next';
+import { Button } from 'platework/src/components/Button';
 import type { ReactNode } from 'react';
 import { Text } from 'react-native';
 
@@ -7,7 +8,6 @@ import { MealShareReview } from '@/components/optical/MealShareReview';
 import { NutritionDayShareReview } from '@/components/optical/NutritionDayShareReview';
 import { ShareSavedView } from '@/components/optical/ShareSavedView';
 import { WorkoutShareReview } from '@/components/planReview/WorkoutShareReview';
-import { Button } from '@/components/theme/Button';
 import type { ShareImportRequest, ShareImportResult } from '@/database/share/importShareEnvelope';
 import type {
   DayShareEditHandler,

@@ -1,4 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Button } from 'platework/src/components/Button';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, View } from 'react-native';
@@ -11,7 +12,6 @@ import { MoreSetupOptionsLink } from '@/components/onboarding/MoreSetupOptionsLi
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { QuestionLabel } from '@/components/onboarding/QuestionLabel';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
-import { Button } from '@/components/theme/Button';
 import type { Units } from '@/constants/settings';
 import { tracksNutrition } from '@/constants/trackingFocus';
 import { type Gender } from '@/database/models/User';

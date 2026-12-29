@@ -1,8 +1,8 @@
 import { Pencil, Plus } from 'lucide-react-native';
+import { SkinPressable } from 'platework/src/skin/SkinBox';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { SkinPressable } from '@/components/skin/SkinBox';
 import {
   BLEEDING_LABEL_KEYS,
   ENERGY_LEVEL_LABEL_KEYS,

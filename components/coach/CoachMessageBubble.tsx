@@ -1,4 +1,6 @@
 import { Images, Info } from 'lucide-react-native';
+import { SkinBox, SkinPressable } from 'platework/src/skin/SkinBox';
+import { isPlated } from 'platework/src/theme/skin';
 import { useState } from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
 import type { BubbleProps } from 'react-native-gifted-chat';
@@ -8,14 +10,12 @@ import { ChatWorkoutCard } from '@/components/cards/ChatWorkoutCard';
 import { ChatWorkoutCompletedCard } from '@/components/cards/ChatWorkoutCompletedCard';
 import { ChatMealPlanCarousel } from '@/components/chat/ChatMealPlanCarousel';
 import { ChatPlanStatus } from '@/components/chat/ChatPlanStatus';
-import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
 import { ZoomableThumbnail } from '@/components/ZoomableThumbnail';
 import type { ExtendedIMessage } from '@/hooks/useChatMessages';
 import type { Theme } from '@/theme';
 import { formatTimeInTimezone } from '@/utils/calendarDate';
 import type { CoachContextReport } from '@/utils/coachContext/contextSources';
 import { FALLBACK_EXERCISE_IMAGE } from '@/utils/exerciseImage';
-import { isPlated } from '@/utils/skin';
 
 export type CoachMessageActions = {
   onViewWorkoutDetails?: (workoutLogId: string) => void;

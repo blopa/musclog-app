@@ -1,9 +1,9 @@
 import { Flame } from 'lucide-react-native';
+import { InfoCard } from 'platework/src/components/InfoCard';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { InfoCard } from '@/components/cards/InfoCard';
 import { useWorkoutFueling } from '@/hooks/useWorkoutFueling';
 import { getDismissedInsights, setInsightDismissed } from '@/utils/activeWorkoutStorage';
 import { inBackground } from '@/utils/inBackground';

@@ -1,9 +1,9 @@
 import * as Clipboard from 'expo-clipboard';
 import * as Crypto from 'expo-crypto';
+import { Button } from 'platework/src/components/Button';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Platform, ScrollView, Text, TextInput, View } from 'react-native';
 
-import { Button } from '@/components/theme/Button';
 import { SUPPORTER_PRODUCT_IDS } from '@/constants/supporter';
 import { useTheme } from '@/hooks/useTheme';
 import {

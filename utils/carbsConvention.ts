@@ -45,6 +45,7 @@ import {
   CALORIES_FOR_FIBER,
   CALORIES_FOR_PROTEIN,
 } from '@/constants/nutrition';
+import { amountPer100g } from '@/utils/nutrientUnits';
 
 export type CarbsConvention = 'total' | 'net' | 'off-mixed';
 
@@ -187,7 +188,7 @@ export interface AiIngredientMacrosPer100g {
 export function aiIngredientMacrosPer100g(
   ingredient: AiIngredientMacros
 ): AiIngredientMacrosPer100g {
-  const per100g = (value: number): number => (value / ingredient.grams) * 100;
+  const per100g = (value: number): number => amountPer100g(value, ingredient.grams);
   const fiber = per100g(ingredient.fiber ?? 0);
 
   return {

@@ -1,6 +1,5 @@
 import type { LucideIcon } from 'lucide-react-native';
-
-import { ListRow } from '@/components/theme/ListRow';
+import { ListRow } from 'platework/src/components/ListRow';
 
 type TrackingMethodButtonProps = {
   icon: LucideIcon;

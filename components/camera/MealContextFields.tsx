@@ -1,9 +1,9 @@
+import { Chip } from 'platework/src/components/Chip';
+import { TextInput } from 'platework/src/components/TextInput';
 import { type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { Chip } from '@/components/theme/Chip';
-import { TextInput } from '@/components/theme/TextInput';
 import { MEAL_CONTEXT_TAGS } from '@/constants/mealContextTags';
 import { useTheme } from '@/hooks/useTheme';
 

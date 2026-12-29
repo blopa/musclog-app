@@ -1,9 +1,10 @@
+import { roundToDecimalPlaces } from 'platework/src/utils/roundDecimal';
+
 import type { Units } from '@/constants/settings';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import { DEFAULT_LANG } from '@/lang/lang';
 import { attempt } from '@/utils/attempt';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
-import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnit } from '@/utils/units';
 import { isWorkingSet, type WorkoutSetCompletionStatus } from '@/utils/workoutSetCompletion';

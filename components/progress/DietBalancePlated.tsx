@@ -1,20 +1,29 @@
-import { Apple, CalendarDays, ChartPie, Lightbulb, type LucideIcon } from 'lucide-react-native';
+import { Apple, CalendarDays, ChartPie, type LucideIcon } from 'lucide-react-native';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { useIsCramped } from 'platework/src/hooks/useIsCramped';
+import { usePlatedSkin } from 'platework/src/hooks/usePlatedSkin';
+import { PlatedBandCard } from 'platework/src/skin/PlatedBandCard';
+import { PlatedList } from 'platework/src/skin/PlatedList';
+import { Sticker } from 'platework/src/skin/Sticker';
+import { listCardTone, listCardTones, tiltFor } from 'platework/src/theme/skin';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { BalanceBar } from '@/components/progress/balance/BalanceBar';
+import { getBandToneColor } from '@/components/progress/balance/bandToneColor';
+import { PlatedBalanceAdviceRow } from '@/components/progress/balance/PlatedBalanceAdviceRow';
+import { PlatedBalanceScoreRow } from '@/components/progress/balance/PlatedBalanceScoreRow';
 import {
   DIET_BALANCE_BAND_KEYS,
   DIET_BALANCE_COMPONENT_KEYS,
   DIET_BALANCE_COVERAGE_KEYS,
   DIET_BALANCE_OPPORTUNITY_KEYS,
   formatTrendText,
-  getBandToneColor,
 } from '@/components/progress/dietBalanceCopy';
 import {
   coveragePercentOf,
   DietAiEstimatesNote,
-  DietBalanceBar,
   DietComponentRow,
   useDietScoredSummaryLine,
   useDietShortfallCopy,
@@ -25,23 +34,16 @@ import {
   dietSummaryBlocks,
   type DietSummaryPlacement,
 } from '@/components/progress/dietSummaryBlocks';
-import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
-import { PlatedList } from '@/components/skin/PlatedList';
-import { SkinSurface } from '@/components/skin/SkinSurface';
-import { Sticker } from '@/components/skin/Sticker';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
-import { useIsCramped } from '@/hooks/useIsCramped';
-import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
 import type {
+  DietQualityComponentId,
   DietQualityComponentResult,
   DietQualityMissingFood,
   DietQualityScoredSummary,
   DietQualityScoreSummary,
   DietQualityTrend,
 } from '@/utils/dietQuality/types';
-import { listCardTone, listCardTones, tiltFor } from '@/utils/skin';
 
 const SHORTFALL_ICONS: Record<DietShortfallSummary['status'], LucideIcon> = {
   insufficient_days: CalendarDays,
@@ -75,55 +77,34 @@ function PlatedScoreRow({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const { tones } = usePlatedSkin();
-  const displayFont = useDisplayFont();
   const { formatInteger } = useFormatAppNumber();
   const detailLine = useDietScoredSummaryLine(summary);
-  const { ink, inkSoft } = tones.primary;
   const caption =
     placement === 'card'
       ? t('dietBalance.daysCount', { count: summary.eligibleDayCount })
       : detailLine;
 
   return (
-    <View className="flex-row flex-wrap items-center gap-3 p-3">
-      <SkinSurface
-        tone="primary"
-        plate="sm"
-        radius={theme.borderRadius.inner}
-        faceClassName="items-center justify-center px-3 py-2"
-        style={{ minWidth: theme.size['24'], transform: [{ rotate: '-3deg' }] }}
-      >
-        <Text className="pr-1 text-4xl tabular-nums" style={[{ color: ink }, displayFont]}>
-          {formatInteger(Math.round(summary.score))}
+    <PlatedBalanceScoreRow
+      score={summary.score}
+      outOfLabel={t('dietBalance.outOf100', { max: formatInteger(100) })}
+      bandLabel={t(DIET_BALANCE_BAND_KEYS[summary.band])}
+      bandColor={getBandToneColor(summary.band, theme)}
+    >
+      <Text className="text-xs font-semibold text-text-primary">
+        {t(DIET_BALANCE_COVERAGE_KEYS[summary.coverageBadge], {
+          judged: formatInteger(Math.round(summary.judgedPoints)),
+          total: formatInteger(Math.round(summary.totalPossiblePoints)),
+        })}
+      </Text>
+      {trend !== null ? (
+        <Text className="text-xs text-text-secondary">
+          {formatTrendText(trend, t, formatInteger)}
         </Text>
-        <Text className="text-xs font-semibold" style={{ color: inkSoft }}>
-          {t('dietBalance.outOf100', { max: formatInteger(100) })}
-        </Text>
-      </SkinSurface>
-
-      <View className="min-w-0 grow basis-[150px] gap-1">
-        <Text
-          className="pr-1 text-lg font-semibold"
-          style={[{ color: getBandToneColor(summary.band, theme) }, displayFont]}
-        >
-          {t(DIET_BALANCE_BAND_KEYS[summary.band])}
-        </Text>
-        <Text className="text-xs font-semibold text-text-primary">
-          {t(DIET_BALANCE_COVERAGE_KEYS[summary.coverageBadge], {
-            judged: formatInteger(Math.round(summary.judgedPoints)),
-            total: formatInteger(Math.round(summary.totalPossiblePoints)),
-          })}
-        </Text>
-        {trend !== null ? (
-          <Text className="text-xs text-text-secondary">
-            {formatTrendText(trend, t, formatInteger)}
-          </Text>
-        ) : null}
-        <Text className="text-xs text-text-tertiary">{caption}</Text>
-        <DietAiEstimatesNote summary={summary} />
-      </View>
-    </View>
+      ) : null}
+      <Text className="text-xs text-text-tertiary">{caption}</Text>
+      <DietAiEstimatesNote summary={summary} />
+    </PlatedBalanceScoreRow>
   );
 }
 
@@ -177,7 +158,7 @@ function PlatedShortfallRow({
       {summary.status === 'insufficient_days' ? (
         <PlatedDaySegments summary={summary} />
       ) : (
-        <DietBalanceBar height="md" fillPercent={coveragePercentOf(summary)} />
+        <BalanceBar height="md" fillPercent={coveragePercentOf(summary)} />
       )}
 
       <Text className="text-sm font-semibold text-text-primary">{progress}</Text>
@@ -275,34 +256,21 @@ function PlatedMissingFoodRow({ food, index }: { food: DietQualityMissingFood; i
   );
 }
 
-function PlatedAdviceRow({ titleKey, textKey }: { titleKey?: string; textKey: string }) {
+function PlatedOpportunityRow({ componentId }: { componentId: DietQualityComponentId }) {
   const { t } = useTranslation();
-  const theme = useTheme();
-  const cramped = useIsCramped();
-  const displayFont = useDisplayFont();
-  const { fill, ink } = usePlatedSkin().tones.yellow;
 
   return (
-    <View className="flex-row items-center gap-3 p-3" style={{ backgroundColor: fill }}>
-      {cramped ? null : (
-        <Sticker tone="primary" tilt={3}>
-          {(stickerInk) => (
-            <Lightbulb size={theme.iconSize.md} color={stickerInk} strokeWidth={2.5} />
-          )}
-        </Sticker>
-      )}
-      <View className="min-w-0 flex-1 gap-0.5">
-        {titleKey ? (
-          <Text className="pr-1 text-sm font-semibold" style={[{ color: ink }, displayFont]}>
-            {t(titleKey)}
-          </Text>
-        ) : null}
-        <Text className="text-xs font-medium leading-relaxed" style={{ color: ink }}>
-          {t(textKey)}
-        </Text>
-      </View>
-    </View>
+    <PlatedBalanceAdviceRow
+      title={t('dietBalance.opportunityPrefix')}
+      text={t(DIET_BALANCE_OPPORTUNITY_KEYS[componentId])}
+    />
   );
+}
+
+function PlatedTipRow() {
+  const { t } = useTranslation();
+
+  return <PlatedBalanceAdviceRow text={t('dietBalance.insufficientCoverage.tip')} />;
 }
 
 function platedRows(
@@ -328,13 +296,7 @@ function platedRows(
         />
       );
     case 'opportunity':
-      return (
-        <PlatedAdviceRow
-          key="opportunity"
-          titleKey="dietBalance.opportunityPrefix"
-          textKey={DIET_BALANCE_OPPORTUNITY_KEYS[block.componentId]}
-        />
-      );
+      return <PlatedOpportunityRow key="opportunity" componentId={block.componentId} />;
     case 'missing':
       return block.summary.topMissingFoods.length === 0
         ? []
@@ -349,7 +311,7 @@ function platedRows(
             )),
           ];
     case 'tip':
-      return <PlatedAdviceRow key="tip" textKey="dietBalance.insufficientCoverage.tip" />;
+      return <PlatedTipRow key="tip" />;
   }
 }
 

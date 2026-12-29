@@ -1,16 +1,16 @@
 import { ChevronDown, ChevronUp } from 'lucide-react-native';
+import { SkinTag } from 'platework/src/components/SkinTag';
+import { StatStrip, type StatStripItem } from 'platework/src/components/StatStrip';
+import { TextButton } from 'platework/src/components/TextButton';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { isPlated } from 'platework/src/theme/skin';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Text, View } from 'react-native';
 
-import { StatStrip, type StatStripItem } from '@/components/StatStrip';
-import { SkinTag } from '@/components/theme/SkinTag';
-import { TextButton } from '@/components/theme/TextButton';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
 import { STRENGTH_LEVELS, type StrengthGrade, type StrengthLevel } from '@/utils/strengthLevel';
 import {
   nextLevelDisplay,

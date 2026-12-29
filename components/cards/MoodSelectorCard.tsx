@@ -1,16 +1,15 @@
 import { Annoyed, Frown, Laugh, type LucideIcon, Meh, Smile } from 'lucide-react-native';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { Slider } from 'platework/src/components/Slider';
+import { useMeasuredWidth } from 'platework/src/hooks/useMeasuredWidth';
+import { SkinPressable } from 'platework/src/skin/SkinBox';
+import { isPlated } from 'platework/src/theme/skin';
+import { isCrampedLayout } from 'platework/src/utils/crampedLayout';
+import { fitLineFontSize, lineHeightFor } from 'platework/src/utils/fitText';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 
-import { SkinPressable } from '@/components/skin/SkinBox';
-import { Slider } from '@/components/theme/Slider';
-import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { useTheme } from '@/hooks/useTheme';
-import { isCrampedLayout } from '@/utils/crampedLayout';
-import { fitLineFontSize, lineHeightFor } from '@/utils/fitText';
-import { isPlated } from '@/utils/skin';
-
-import { GenericCard } from './GenericCard';
 
 type MoodSelectorCardProps = {
   disabled?: boolean;

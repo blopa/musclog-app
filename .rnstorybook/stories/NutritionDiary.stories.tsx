@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-native';
+import { Button } from 'platework/src/components/Button';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { fn } from 'storybook/test';
@@ -28,7 +29,6 @@ import {
 import { FoodDiarySkeleton } from '@/components/nutrition/FoodDiarySkeleton';
 import { MealSectionsList } from '@/components/nutrition/MealSectionsList';
 import { TimeGroupedDiary } from '@/components/nutrition/TimeGroupedDiary';
-import { Button } from '@/components/theme/Button';
 import type { AddFoodSheetState } from '@/hooks/useAddFoodSheet';
 
 const meta = { title: 'Nutrition/Diary' } satisfies Meta;

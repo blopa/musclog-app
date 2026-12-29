@@ -1,8 +1,8 @@
+import { Chip } from 'platework/src/components/Chip';
+import { ChipScroller } from 'platework/src/components/ChipScroller';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { ChipScroller } from '@/components/ChipScroller';
-import { Chip } from '@/components/theme/Chip';
 import { useTheme } from '@/hooks/useTheme';
 import type { WeightUnitOverride } from '@/utils/unitConversion';
 

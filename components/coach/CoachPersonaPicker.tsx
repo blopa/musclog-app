@@ -1,10 +1,10 @@
 import { Pencil } from 'lucide-react-native';
+import { ChoiceList } from 'platework/src/components/ChoiceList';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Image, type ImageSourcePropType, Text, View } from 'react-native';
 
 import { CustomCoachPersonaModal } from '@/components/modals/CustomCoachPersonaModal';
-import { ChoiceList } from '@/components/theme/ChoiceList';
 import {
   COACH_PERSONA_IDS,
   COACH_PRESETS,

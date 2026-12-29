@@ -1,15 +1,15 @@
 import { useRouter } from 'expo-router';
 import { Dumbbell, Settings, UtensilsCrossed, WifiOff } from 'lucide-react-native';
+import { BackButton } from 'platework/src/components/BackButton';
+import { ErrorStateCard } from 'platework/src/components/ErrorStateCard';
+import { ProgressIndicator } from 'platework/src/components/ProgressIndicator';
+import { SkeletonLoader } from 'platework/src/components/SkeletonLoader';
 import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { BackButton } from '@/components/theme/BackButton';
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
-import { ErrorStateCard } from '@/components/theme/ErrorStateCard';
-import { ProgressIndicator } from '@/components/theme/ProgressIndicator';
 import { navigateBack } from '@/components/theme/screenHeaderForm';
-import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { useTheme } from '@/hooks/useTheme';
 
 import { TestSection } from './components/TestSection';

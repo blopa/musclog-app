@@ -1,8 +1,8 @@
+import { SelectableCard } from 'platework/src/components/SelectableCard';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { FoodAmountInput } from '@/components/nutrition/FoodAmountInput';
-import { SelectableResultCard } from '@/components/nutrition/mealPicker/SelectableResultCard';
 import type Food from '@/database/models/Food';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
@@ -41,7 +41,7 @@ export function FoodResultCard({
   const calorieLabel = `${intake.mask(formatRoundedDecimal(toDisplay(rawCalories), 2))} ${unitLabel}`;
 
   return (
-    <SelectableResultCard
+    <SelectableCard
       isSelected={isSelected}
       onToggle={onToggle}
       accessibilityLabel={foodName}
@@ -148,6 +148,6 @@ export function FoodResultCard({
           </Text>
         ))}
       </View>
-    </SelectableResultCard>
+    </SelectableCard>
   );
 }

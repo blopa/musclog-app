@@ -1,16 +1,17 @@
 import { Dumbbell, Eye, Pencil, RefreshCw, Trash2 } from 'lucide-react-native';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { MenuButton } from 'platework/src/components/MenuButton';
+import { ProgressBar } from 'platework/src/components/ProgressBar';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { SkinBox, useSkinInk } from 'platework/src/skin/SkinBox';
+import { Sticker } from 'platework/src/skin/Sticker';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { BottomPopUpMenu, BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
 import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
-import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
-import { Sticker } from '@/components/skin/Sticker';
-import { MenuButton } from '@/components/theme/MenuButton';
-import { ProgressBar } from '@/components/theme/ProgressBar';
 import type ExerciseGoal from '@/database/models/ExerciseGoal';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useExerciseGoalProgress } from '@/hooks/useExerciseGoalProgress';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
@@ -18,8 +19,6 @@ import { useTheme } from '@/hooks/useTheme';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { inBackground } from '@/utils/inBackground';
 import { getWeightUnitI18nKey } from '@/utils/units';
-
-import { GenericCard } from './GenericCard';
 
 interface CurrentExerciseGoalCardProps {
   goal: ExerciseGoal;

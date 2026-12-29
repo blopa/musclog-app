@@ -3,6 +3,7 @@ import type { MacroEstimate } from '@/utils/coachNutritionTypes';
 import type { ProductNutritionPer100g } from '@/utils/externalFoodProduct';
 import { toFiniteMacro } from '@/utils/inferCaloriesFromMacros';
 import {
+  amountPer100g,
   definedMicros,
   MILLIGRAMS_PER_GRAM,
   SALT_G_PER_SODIUM_G,
@@ -66,7 +67,7 @@ export function labelReplyToEstimate(
 
 export function labelEstimateToProduct(estimate: MacroEstimate): AiLabelProduct {
   const grams = estimate.grams || 100;
-  const per100g = (value: number | undefined): number => ((value ?? 0) / grams) * 100;
+  const per100g = (value: number | undefined): number => amountPer100g(value ?? 0, grams);
   const kcal = per100g(estimate.kcal);
   const protein = per100g(estimate.protein);
   const fat = per100g(estimate.fat);

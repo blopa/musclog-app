@@ -1,12 +1,12 @@
 import { Dumbbell, Sparkles } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { FieldError } from 'platework/src/components/FieldError';
+import { TextInput } from 'platework/src/components/TextInput';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
-import { Button } from '@/components/theme/Button';
-import { FieldError } from '@/components/theme/FieldError';
-import { TextInput } from '@/components/theme/TextInput';
 import { WorkoutPlanDraftReview } from '@/components/workout/WorkoutPlanDraftReview';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { useDiscardGuard } from '@/hooks/useDiscardGuard';

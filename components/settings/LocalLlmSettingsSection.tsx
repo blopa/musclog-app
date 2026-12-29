@@ -1,4 +1,9 @@
 import { Bot } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { IconBadge } from 'platework/src/components/IconBadge';
+import { SecretInput } from 'platework/src/components/SecretInput';
+import { TextInput } from 'platework/src/components/TextInput';
+import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, View } from 'react-native';
@@ -10,13 +15,8 @@ import {
   ProviderCardHint,
   ProviderSaveButton,
 } from '@/components/settings/ProviderCard';
-import { Button } from '@/components/theme/Button';
-import { IconBadge } from '@/components/theme/IconBadge';
-import { SecretInput } from '@/components/theme/SecretInput';
-import { TextInput } from '@/components/theme/TextInput';
 import { settingEntry, SETTINGS } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
-import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import {

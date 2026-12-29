@@ -1,15 +1,15 @@
 import { Check, RefreshCw } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { FormFooter } from 'platework/src/components/FormFooter';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { TextInput } from 'platework/src/components/TextInput';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Image, Text, useWindowDimensions, View } from 'react-native';
 
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { FoodInfoCard } from '@/components/cards/FoodInfoCard';
-import { GenericCard } from '@/components/cards/GenericCard';
 import { FoodSourceCredit } from '@/components/FoodSourceCredit';
 import { LoggyPose } from '@/components/LoggyPose';
-import { Button } from '@/components/theme/Button';
-import { FormFooter } from '@/components/theme/FormFooter';
-import { TextInput } from '@/components/theme/TextInput';
 import { ZoomableThumbnail } from '@/components/ZoomableThumbnail';
 import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useFoodMass } from '@/hooks/useFoodMass';

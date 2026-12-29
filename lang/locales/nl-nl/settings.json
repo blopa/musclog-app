@@ -223,6 +223,8 @@
       "showWeightPredictionSubtitle": "Toon een kaart met het voorspelde gewicht op het profielscherm als er 4 dagen geen gewicht is gelogd",
       "showDietBalance": "Voedingsbalans tonen",
       "showDietBalanceSubtitle": "Toon een 7-daags overzicht van je voedingsbalans op het Voortgang-scherm",
+      "showTrainingBalance": "Trainingsbalans tonen",
+      "showTrainingBalanceSubtitle": "Toon een samenvatting van je trainingsbalans op basis van je recente trainingen op het Voortgang-scherm",
       "intuitiveEatingMode": "Intuïtieve volgmodus",
       "intuitiveEatingModeSubtitle": "Verberg bijgehouden hoeveelheden in de dagsamenvatting, toont ?? in plaats van exacte waarden",
       "nutrition": "Voeding",
@@ -928,6 +930,30 @@
             "label": "Compact",
             "description": "Laatste 30 dagen, elk één dunne rij"
           }
+        }
+      }
+    },
+    "homeBalanceScores": {
+      "sectionTitle": "Balansscores op startscherm",
+      "sectionSubtitle": "Toon je balansscores op het startscherm.",
+      "popupTitle": "Balansscores op startscherm",
+      "popupSubtitle": "Kies welke scores je wilt zien",
+      "options": {
+        "none": {
+          "label": "Uit",
+          "description": "Geen scores op het startscherm"
+        },
+        "training": {
+          "label": "Training",
+          "description": "Je trainingsbalansscore"
+        },
+        "diet": {
+          "label": "Voeding",
+          "description": "Je voedingsbalansscore"
+        },
+        "both": {
+          "label": "Training en voeding",
+          "description": "Beide balansscores"
         }
       }
     },

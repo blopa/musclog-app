@@ -1,11 +1,11 @@
 import 'react-native-css-interop/dist/runtime/components';
 
 import { fireEvent, render } from '@testing-library/react';
+import { Button } from 'platework/src/components/Button';
+import { getButtonSkinLook } from 'platework/src/components/buttonMetrics';
 import type { ReactNode } from 'react';
 import { Platform, View } from 'react-native';
 
-import { Button } from '@/components/theme/Button';
-import { getButtonSkinLook } from '@/components/theme/buttonMetrics';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 
@@ -269,7 +269,7 @@ describe('Button width="auto" on web', () => {
   it('leaves alignment to the parent, so a centred column centres it', () => {
     mockedTheme.mockReturnValue(depth);
     // By file: Jest resolves the override's `./FlatButton` to the native one, as Metro would not.
-    const WebButton = jest.requireActual('@/components/theme/flat/FlatButton.web').FlatButton;
+    const WebButton = jest.requireActual('platework/src/flat/FlatButton.web').FlatButton;
     const { getByRole } = render(
       <WebButton label="Show all time" width="auto" onPress={jest.fn()} />
     );

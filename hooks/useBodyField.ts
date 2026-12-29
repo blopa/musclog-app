@@ -1,7 +1,7 @@
+import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { useTranslation } from 'react-i18next';
 
 import type { Units } from '@/constants/settings';
-import { useKeyedState } from '@/hooks/useKeyedState';
 import { type BodyMeasure, bodyRangeText, isBodyTextWrong } from '@/utils/bodyLimits';
 
 type BodyFieldOptions = {

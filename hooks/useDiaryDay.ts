@@ -1,6 +1,6 @@
+import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import type { Dispatch, SetStateAction } from 'react';
 
-import { useKeyedState } from '@/hooks/useKeyedState';
 import { useLocalToday } from '@/hooks/useLocalToday';
 import {
   followTodayAfterRollover,

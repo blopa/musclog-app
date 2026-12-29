@@ -1,11 +1,11 @@
 import { CalendarCheck, Dumbbell, type LucideIcon, Utensils } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { Sticker } from 'platework/src/skin/Sticker';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { LoggyPose, useLoggyVisible } from '@/components/LoggyPose';
-import { Sticker } from '@/components/skin/Sticker';
-import { Button } from '@/components/theme/Button';
 import { useTheme } from '@/hooks/useTheme';
 
 const WELCOME_POSE_HEIGHT = 128;

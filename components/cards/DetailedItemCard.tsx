@@ -1,17 +1,16 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { ChevronRight, LucideIcon } from 'lucide-react-native';
+import { ChevronIndicator } from 'platework/src/components/ChevronIndicator';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { useIsCramped } from 'platework/src/hooks/useIsCramped';
+import { PlatedFact } from 'platework/src/skin/PlatedFact';
+import { Sticker, StickerPhoto } from 'platework/src/skin/Sticker';
+import { isPlated, type ToneName } from 'platework/src/theme/skin';
 import { ReactNode } from 'react';
 import { Image, ImageSourcePropType, Text, View } from 'react-native';
 
-import { PlatedFact } from '@/components/skin/PlatedFact';
-import { Sticker, StickerPhoto } from '@/components/skin/Sticker';
-import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
-import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated, type ToneName } from '@/utils/skin';
-
-import { GenericCard } from './GenericCard';
 
 type DetailedItemCardProps = {
   item: {

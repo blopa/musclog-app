@@ -1,3 +1,5 @@
+import { TextInput } from 'platework/src/components/TextInput';
+import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -5,9 +7,7 @@ import { Text, View } from 'react-native';
 import { FoodInfoCard } from '@/components/cards/FoodInfoCard';
 import { IngredientReviewCard } from '@/components/nutrition/IngredientReviewCard';
 import { IngredientReviewList } from '@/components/nutrition/IngredientReviewList';
-import { TextInput } from '@/components/theme/TextInput';
 import { useFoodMass } from '@/hooks/useFoodMass';
-import { useKeyedState } from '@/hooks/useKeyedState';
 import { type MealShareChange, reviewMealFromShare } from '@/utils/share/mealShareReview';
 import type { MealShareEnvelope } from '@/utils/share/shareEnvelope';
 

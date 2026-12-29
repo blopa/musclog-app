@@ -1,9 +1,9 @@
 import convert from 'convert';
+import { formatAppDecimal, formatAppInteger } from 'platework/src/utils/formatAppNumber';
 import type { RecordResult } from 'react-native-health-connect';
 
 import type { Units } from '@/constants/settings';
 import i18n from '@/lang/lang';
-import { formatAppDecimal, formatAppInteger } from '@/utils/formatAppNumber';
 import { getTimezoneAt, offsetMinutesToTimezone } from '@/utils/timezone';
 import { cmToDisplay, kgToDisplay } from '@/utils/unitConversion';
 

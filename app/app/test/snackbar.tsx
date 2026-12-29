@@ -1,9 +1,9 @@
 import { useRouter } from 'expo-router';
 import { AlertTriangle, CheckCircle, ChevronLeft } from 'lucide-react-native';
+import { BackButton } from 'platework/src/components/BackButton';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { BackButton } from '@/components/theme/BackButton';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { useTheme } from '@/hooks/useTheme';
 

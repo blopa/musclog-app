@@ -9,20 +9,21 @@ import {
   Plus,
   RotateCcw,
 } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { IconButton } from 'platework/src/components/IconButton';
+import { ListAddButton } from 'platework/src/components/ListAddButton';
+import { ListRow } from 'platework/src/components/ListRow';
+import { NumericTextField } from 'platework/src/components/NumericTextField';
+import { TextButton } from 'platework/src/components/TextButton';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { SkinBox } from 'platework/src/skin/SkinBox';
+import { SkinSurface } from 'platework/src/skin/SkinSurface';
+import { isPlated } from 'platework/src/theme/skin';
 import { useTranslation } from 'react-i18next';
 import { ImageBackground, Text, View } from 'react-native';
 
-import { SkinBox } from '@/components/skin/SkinBox';
-import { SkinSurface } from '@/components/skin/SkinSurface';
-import { Button } from '@/components/theme/Button';
-import { IconButton } from '@/components/theme/IconButton';
-import { ListAddButton } from '@/components/theme/ListAddButton';
-import { ListRow } from '@/components/theme/ListRow';
-import { NumericTextField } from '@/components/theme/NumericTextField';
-import { TextButton } from '@/components/theme/TextButton';
 import type { Units } from '@/constants/settings';
 import type Exercise from '@/database/models/Exercise';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useExerciseImageSource } from '@/hooks/useExerciseImageSource';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
@@ -30,7 +31,6 @@ import type { SessionDraft } from '@/hooks/useWorkoutSessionController';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import type { GuidanceState } from '@/utils/progressionProjection';
 import { adjustedFields } from '@/utils/setAdjustment';
-import { isPlated } from '@/utils/skin';
 import { getWeightUnitI18nKey } from '@/utils/units';
 import { isPerformedWorkoutSet } from '@/utils/workoutSetCompletion';
 

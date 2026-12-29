@@ -1,10 +1,10 @@
 import { Check } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { SkinBox, useSkinInk } from 'platework/src/skin/SkinBox';
 import { Fragment, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
-import { Button } from '@/components/theme/Button';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useIntakeMask } from '@/hooks/useIntakeMask';

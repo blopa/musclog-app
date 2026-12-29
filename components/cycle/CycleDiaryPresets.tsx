@@ -1,7 +1,7 @@
+import { TextButton } from 'platework/src/components/TextButton';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { TextButton } from '@/components/theme/TextButton';
 import { useMenstrualCycle } from '@/hooks/useMenstrualCycle';
 import type { ObservationField } from '@/utils/cycle/types';
 import { handleError } from '@/utils/handleError';

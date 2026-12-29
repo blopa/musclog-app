@@ -11,7 +11,6 @@ routes: [/app/nutrition/food]
 sources:
   - components/cards/IngredientListModal.tsx
   - components/cards/MealItemCard.tsx
-  - components/cards/CardStatRow.tsx
   - components/modals/IngredientAmountSheet.tsx
   - components/modals/SaveForLaterPortionModal.tsx
   - components/modals/TrackSavedForLaterFoodMealModal.tsx

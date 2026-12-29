@@ -1,11 +1,11 @@
 import { X } from 'lucide-react-native';
+import { IconButton } from 'platework/src/components/IconButton';
+import { TextButton } from 'platework/src/components/TextButton';
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Platform, Text, View } from 'react-native';
 
-import { SkinBox } from '@/components/skin/SkinBox';
-import { IconButton } from '@/components/theme/IconButton';
-import { TextButton } from '@/components/theme/TextButton';
 import { checkAppUpdate, dismissAppUpdate, isApkUpdateCheckEnabled } from '@/services/appUpdate';
 
 const RELEASES_URL = 'https://github.com/blopa/musclog-app/releases/latest';

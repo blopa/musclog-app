@@ -1,5 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ChevronLeft, Share2 } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { IconButton } from 'platework/src/components/IconButton';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, type LayoutChangeEvent, Pressable, Text, View } from 'react-native';
@@ -7,8 +9,6 @@ import { ActivityIndicator, type LayoutChangeEvent, Pressable, Text, View } from
 import { AreaLockGate } from '@/components/lock/AreaLockGate';
 import { LOGGY_FAILURE_POSE, LoggyPose, type LoggyPoseName } from '@/components/LoggyPose';
 import { ScreenLayout } from '@/components/ScreenLayout';
-import { Button } from '@/components/theme/Button';
-import { IconButton } from '@/components/theme/IconButton';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import type { PosterSize } from '@/components/yearInReview/posterKit';
 import { YearShareSheet } from '@/components/yearInReview/YearShareSheet';

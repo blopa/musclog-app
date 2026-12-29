@@ -1,8 +1,12 @@
+import {
+  getDecimalSeparator,
+  parseStrictLocalizedNumber,
+} from 'platework/src/utils/localizedDecimalInput';
+
 import type { EnergyUnit } from '@/constants/settings';
 import type { NutritionTargets } from '@/database/services/NutritionTargetService';
 import { goalCaloriesFromMacros } from '@/utils/carbsConvention';
 import { displayToEnergyKcal, energyKcalAfterEdit, energyToDisplay } from '@/utils/energyUnit';
-import { getDecimalSeparator, parseStrictLocalizedNumber } from '@/utils/localizedDecimalInput';
 
 export const TARGET_FIELDS = ['totalCalories', 'protein', 'carbs', 'fats', 'fiber'] as const;
 export type TargetField = (typeof TARGET_FIELDS)[number];

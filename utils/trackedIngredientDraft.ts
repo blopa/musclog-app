@@ -3,11 +3,12 @@ import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
 import { sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
 import { type IngredientDraft, portionNutrition } from '@/utils/ingredientDraft';
 import type { MealPlanNutritionPer100g } from '@/utils/mealPlanContract';
+import { amountPer100g } from '@/utils/nutrientUnits';
 
 export type ReviewOrigin = { foodId?: string; mealId?: string };
 
 export function basisFromTracked(row: TrackMealIngredient): MealPlanNutritionPer100g {
-  const scale = (value: number) => (row.grams > 0 ? (value / row.grams) * 100 : 0);
+  const scale = (value: number) => (row.grams > 0 ? amountPer100g(value, row.grams) : 0);
 
   return {
     calories: scale(row.kcal),

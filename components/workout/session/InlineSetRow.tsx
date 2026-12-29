@@ -1,19 +1,19 @@
 import { Check, SkipForward } from 'lucide-react-native';
+import { NumericTextField } from 'platework/src/components/NumericTextField';
+import { TextButton } from 'platework/src/components/TextButton';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { PlatedKey } from 'platework/src/skin/PlatedKey';
+import { isPlated } from 'platework/src/theme/skin';
 import { Fragment, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 
-import { PlatedKey } from '@/components/skin/PlatedKey';
-import { NumericTextField } from '@/components/theme/NumericTextField';
-import { TextButton } from '@/components/theme/TextButton';
 import type { Units } from '@/constants/settings';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import type { SessionDraft } from '@/hooks/useWorkoutSessionController';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { adjustedFields } from '@/utils/setAdjustment';
-import { isPlated } from '@/utils/skin';
 import { isPerformedWorkoutSet } from '@/utils/workoutSetCompletion';
 
 import { RirQuickPick } from './RirQuickPick';

@@ -608,6 +608,34 @@
           }
         }
       },
+      "v2_24_2": {
+        "trainingBalance": {
+          "title": "Meet your training balance",
+          "description": "A score out of 100 for how your recent training is spread. You will find it on the Progress screen.",
+          "items": {
+            "score": {
+              "label": "Three things, one score",
+              "description": "How your sets are spread, whether each muscle gets enough, and whether your lifts are holding up."
+            },
+            "walks": {
+              "label": "Runs and walks help",
+              "description": "They can add to your score and never take from it."
+            },
+            "breaks": {
+              "label": "Time off is fine",
+              "description": "It looks at your last 4 trained weeks, so a week off does not count against you."
+            },
+            "private": {
+              "label": "Worked out on your phone",
+              "description": "No AI is involved. You can hide the card in Settings, under Tracking preferences."
+            }
+          },
+          "action": {
+            "label": "See my training balance",
+            "description": "A score needs a few lifting sessions across two weeks."
+          }
+        }
+      },
       "v2_22_18": {
         "allInOneCamera": {
           "title": "One camera to rule them all",

@@ -1,11 +1,11 @@
+import { FormFooter } from 'platework/src/components/FormFooter';
+import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { EditPersonalInfoBody, type PersonalInfo } from '@/components/EditPersonalInfoBody';
-import { FormFooter } from '@/components/theme/FormFooter';
 import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useFormBaseline } from '@/hooks/useFormBaseline';
-import { useKeyedState } from '@/hooks/useKeyedState';
 
 import { DiscardChangesModal } from './DiscardChangesModal';
 import { FullScreenModal } from './FullScreenModal';

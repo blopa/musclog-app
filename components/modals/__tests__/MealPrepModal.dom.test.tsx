@@ -4,8 +4,6 @@ import type { ReactNode } from 'react';
 import { MealPrepModal } from '@/components/modals/MealPrepModal';
 import { IngredientsPreview } from '@/components/nutrition/mealPrep/MealPrepFields';
 
-jest.setTimeout(15000);
-
 const mockList = jest.fn();
 let mockPlated = false;
 type BudgetTargets = {
@@ -273,7 +271,7 @@ jest.mock('@/components/nutrition/mealPrep/PrepNavigation', () => ({
     </div>
   ),
 }));
-jest.mock('@/components/OptionsSelector', () => ({
+jest.mock('platework/src/components/OptionsSelector', () => ({
   OptionsSelector: ({
     options,
     selectedId,
@@ -301,8 +299,8 @@ jest.mock('@/components/OptionsSelector', () => ({
 jest.mock('platework/src/components/GenericCard', () => ({
   GenericCard: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
-jest.mock('@/components/modals/PickerFieldSurface', () => ({
-  PickerFieldSurface: ({
+jest.mock('platework/src/components/PickerField', () => ({
+  PickerField: ({
     onPress,
     disabled,
     children,

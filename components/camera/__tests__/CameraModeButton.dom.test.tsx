@@ -7,7 +7,7 @@ jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en-US' } }),
 }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
-jest.mock('@/hooks/usePlatedSkin', () => ({
+jest.mock('platework/src/hooks/usePlatedSkin', () => ({
   usePlatedSkin: jest.fn(() => ({ tones: { paper: { ink: '#000' } } })),
 }));
 jest.mock('@/components/BottomPopUp', () => ({
@@ -39,7 +39,7 @@ describe('CameraModeButton', () => {
 
 describe('CameraModeButton with a flat skin', () => {
   it('renders without asking for a plated skin', () => {
-    const { usePlatedSkin } = jest.requireMock('@/hooks/usePlatedSkin');
+    const { usePlatedSkin } = jest.requireMock('platework/src/hooks/usePlatedSkin');
 
     render(<CameraModeButton selection="auto" disabled={false} onPress={jest.fn()} />);
 

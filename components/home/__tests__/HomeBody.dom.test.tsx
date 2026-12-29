@@ -111,6 +111,9 @@ jest.mock('@/components/comeback/ComebackCard', () => ({
 }));
 jest.mock('@/components/home/AppUpdateBanner', () => ({ AppUpdateBanner: () => null }));
 jest.mock('@/components/home/YearInReviewCard', () => ({ YearInReviewCard: () => null }));
+jest.mock('@/components/home/HomeBalanceScores', () => ({
+  HomeBalanceScores: () => <div data-testid="balance-scores" />,
+}));
 jest.mock('@/components/home/HomeHeatmaps', () => ({
   HomeHeatmaps: () => <div data-testid="heatmaps" />,
 }));
@@ -248,6 +251,7 @@ describe('HomeBody', () => {
       'supplement-prompt',
       'actions-row',
       'weekly-review',
+      'balance-scores',
       'heatmaps',
       'recent-foods',
       'recent-workouts',
@@ -266,6 +270,7 @@ describe('HomeBody', () => {
       'supplement-prompt',
       'actions-row',
       'weekly-review',
+      'balance-scores',
       'heatmaps',
       'recent-workouts',
     ]);

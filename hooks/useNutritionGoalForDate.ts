@@ -1,4 +1,5 @@
 import { Q } from '@nozbe/watermelondb';
+import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { useEffect, useMemo, useReducer, useState } from 'react';
 
 import { database } from '@/database';
@@ -9,7 +10,6 @@ import {
   subscribeToDynamicTargetInputs,
   subscribeToTargetPeriods,
 } from '@/hooks/nutritionGoalObservers';
-import { useKeyedState } from '@/hooks/useKeyedState';
 import { useResolvedNutritionTargets } from '@/hooks/useResolvedNutritionTargets';
 import { localCalendarDayDate } from '@/utils/calendarDate';
 

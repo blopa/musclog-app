@@ -62,8 +62,8 @@ jest.mock('react-native-keyboard-controller', () => {
 jest.mock('@/components/ScreenLayout', () => ({
   ScreenLayout: ({ children }: { children?: unknown }) => children,
 }));
-jest.mock('@/components/BottomButtonWrapper', () => ({
-  BottomButtonWrapper: ({ children }: { children?: unknown }) => children,
+jest.mock('platework/src/components/PinnedFooter', () => ({
+  PinnedFooter: ({ children }: { children?: unknown }) => children,
 }));
 jest.mock('@/components/modals/ConfirmationModal', () => ({ ConfirmationModal: () => null }));
 jest.mock('@/hooks/useAiSetupSession', () => ({

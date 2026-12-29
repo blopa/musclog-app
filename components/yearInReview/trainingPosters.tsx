@@ -1,3 +1,4 @@
+import { MAX_CHROME_FONT_SCALE } from 'platework/src/theme/fontScale';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -19,7 +20,6 @@ import {
   YearShareBar,
   YearWeekStrip,
 } from '@/components/yearInReview/YearStoryCharts';
-import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
 import { LOGGY_PALETTE } from '@/constants/loggyPalette';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { monthNames } from '@/utils/yearInReview/monthNames';

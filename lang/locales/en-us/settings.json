@@ -223,6 +223,8 @@
       "showWeightPredictionSubtitle": "Show a predicted weight card on the profile screen when no weight has been logged for 4 days",
       "showDietBalance": "Show diet balance",
       "showDietBalanceSubtitle": "Show a 7-day nutrient balance summary on the Progress screen",
+      "showTrainingBalance": "Show training balance",
+      "showTrainingBalanceSubtitle": "Show a training balance summary from your recent workouts on the Progress screen",
       "intuitiveEatingMode": "Intuitive tracking mode",
       "intuitiveEatingModeSubtitle": "Hide tracked amounts in the daily summary card, showing ?? instead of exact values",
       "nutrition": "Nutrition",
@@ -924,6 +926,30 @@
             "label": "Compact",
             "description": "Last 30 days, one thin row each"
           }
+        }
+      }
+    },
+    "homeBalanceScores": {
+      "sectionTitle": "Home balance scores",
+      "sectionSubtitle": "Show your balance scores on the home screen.",
+      "popupTitle": "Home balance scores",
+      "popupSubtitle": "Choose which scores to show",
+      "options": {
+        "none": {
+          "label": "Off",
+          "description": "No scores on the home screen"
+        },
+        "training": {
+          "label": "Training",
+          "description": "Your training balance score"
+        },
+        "diet": {
+          "label": "Diet",
+          "description": "Your diet balance score"
+        },
+        "both": {
+          "label": "Training and diet",
+          "description": "Both balance scores"
         }
       }
     },

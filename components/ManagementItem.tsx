@@ -1,6 +1,5 @@
+import { ListRow } from 'platework/src/components/ListRow';
 import type { ComponentType } from 'react';
-
-import { ListRow } from '@/components/theme/ListRow';
 
 type ManagementItemProps = {
   title: string;

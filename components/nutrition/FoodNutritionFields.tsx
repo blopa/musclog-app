@@ -7,19 +7,22 @@ import {
   FlaskConical,
   Leaf,
 } from 'lucide-react-native';
+import { BigNumberInput } from 'platework/src/components/BigNumberInput';
+import { ChevronIndicator } from 'platework/src/components/ChevronIndicator';
+import {
+  getDecimalSeparator,
+  sanitizeLocalizedDecimalInput,
+} from 'platework/src/utils/localizedDecimalInput';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
-import { MacroInput } from '@/components/MacroInput';
 import { foodMicronutrientRows } from '@/components/nutrition/foodMicronutrientRows';
-import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { type FoodEditFields, MICRO_FIELD_DECIMALS } from '@/utils/foodEditForm';
 import type { FoodFormSetter } from '@/utils/foodFormFields';
-import { getDecimalSeparator, sanitizeLocalizedDecimalInput } from '@/utils/localizedDecimalInput';
 
 type NumericField = 'calories' | 'protein' | 'carbs' | 'fat' | 'fiber';
 
@@ -66,7 +69,7 @@ export function FoodNutritionFields({ form, setField }: FoodNutritionFieldsProps
           : t('food.newCustomFood.carbsHintNet')}
       </Text>
 
-      <MacroInput
+      <BigNumberInput
         label={t('food.newCustomFood.calories')}
         value={form.calories}
         onChange={(value) => handleNumericChange(value, 'calories')}
@@ -87,7 +90,7 @@ export function FoodNutritionFields({ form, setField }: FoodNutritionFieldsProps
       />
 
       <View className="flex-row flex-wrap gap-4">
-        <MacroInput
+        <BigNumberInput
           label={t('food.newCustomFood.protein')}
           value={form.protein}
           onChange={(value) => handleNumericChange(value, 'protein')}
@@ -98,7 +101,7 @@ export function FoodNutritionFields({ form, setField }: FoodNutritionFieldsProps
           variant="success"
           size="half"
         />
-        <MacroInput
+        <BigNumberInput
           label={
             includeFiberInCarbs
               ? t('food.newCustomFood.carbsTotal')
@@ -111,7 +114,7 @@ export function FoodNutritionFields({ form, setField }: FoodNutritionFieldsProps
           variant="warning"
           size="half"
         />
-        <MacroInput
+        <BigNumberInput
           label={t('food.newCustomFood.fat')}
           value={form.fat}
           onChange={(value) => handleNumericChange(value, 'fat')}
@@ -122,7 +125,7 @@ export function FoodNutritionFields({ form, setField }: FoodNutritionFieldsProps
           variant="error"
           size="half"
         />
-        <MacroInput
+        <BigNumberInput
           label={t('food.newCustomFood.fiber')}
           value={form.fiber}
           onChange={(value) => handleNumericChange(value, 'fiber')}
@@ -159,7 +162,7 @@ export function FoodNutritionFields({ form, setField }: FoodNutritionFieldsProps
         {microOpen ? (
           <View className="flex-row flex-wrap gap-4">
             {micronutrientRows.map((nutrient) => (
-              <MacroInput
+              <BigNumberInput
                 key={nutrient.key}
                 label={nutrient.label}
                 value={form.micronutrients[nutrient.key]}

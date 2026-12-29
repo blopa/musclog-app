@@ -49,7 +49,7 @@ The block between the markers is generated from page frontmatter by `npm run fea
 - [goals](goals.md): Nutrition targets and exercise goals (a lift's 1RM target or weekly workout consistency), managed in one Goals management sheet. Also: goal, target, 1rm, one rep max, consistency, calories, macros, weight goal, goal wizard.
 - [notes](notes.md): Free-text scratchpad for jotting down meals or thoughts, with an optional hand-off to the coach to log the food. Also: scratchpad, jot, memo, track this.
 - [profile](profile.md): The Profile tab: name and avatar, current weight, height, body fat and BMI, and the entry points to edit personal info and fitness details. Also: profile, avatar, name, birthday, age, units, fitness details, bmi, account.
-- [progress-analytics](progress-analytics.md): One scrolling Progress screen of charts and cards for body weight, nutrition, workouts, muscle load and strength levels over a chosen date range. Also: progress, charts, trends, analytics, weight trend, muscle load, strength levels.
+- [progress-analytics](progress-analytics.md): One Progress screen of charts and cards for weight, nutrition, workouts, training balance, muscle load and strength over a chosen range. Also: progress, charts, trends, analytics, weight trend, muscle load, strength levels, training balance, training score.
 - [weekly-review](weekly-review.md): Once a week, a look back at training and nutrition with a decision for next week's workouts and an apply or keep choice for nutrition targets. Also: weekly review, check-in, recap, training week, next week, targets, lighter week, repeat week.
 - [year-in-review](year-in-review.md): A swipeable yearly story of training, food and weight, with an optional share image, offered in December and January. Also: year review, yearly recap, wrapped, year in review, share.
 
@@ -65,7 +65,7 @@ The block between the markers is generated from page frontmatter by `npm run fea
 
 - [devices-bluetooth](devices-bluetooth.md): Pair a WitMotion motion sensor that records how a set moves, and read smart scale weigh-ins over Bluetooth LE. (android + ios only; experimental) Also: bluetooth, sensor, witmotion, motion sensor, smart scale, ble, devices.
 - [health-integrations](health-integrations.md): Sync weight, body measurements, steps and nutrition between Musclog and Health Connect (Android) or HealthKit (iOS), with local logs kept as the authority. (android + ios only) Also: health connect, healthkit, apple health, steps, sync, permissions.
-- [widgets](widgets.md): Five Android and iOS home screen widgets show today's nutrition, a camera shortcut, a food log shortcut, a 30-day activity heatmap and the cycle day. (android + ios only) Also: widget, home screen, launcher, nutrition widget, log food widget, cycle widget, heatmap, shortcut.
+- [widgets](widgets.md): Seven home screen widgets for nutrition in two widths, camera and food log shortcuts, an activity heatmap, the cycle day and the balance scores. (android + ios only) Also: widget, home screen, launcher, nutrition widget, log food widget, cycle widget, heatmap, balance score widget, shortcut.
 
 ### Settings, data and system
 

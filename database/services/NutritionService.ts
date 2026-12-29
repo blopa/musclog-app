@@ -1,6 +1,7 @@
 import { Q, type Query } from '@nozbe/watermelondb';
 import { differenceInCalendarDays } from 'date-fns';
 import { randomUUID } from 'expo-crypto';
+import { roundToDecimalPlaces } from 'platework/src/utils/roundDecimal';
 
 import { REPAIR_DESCRIPTORS } from '@/constants/database';
 import { commitPrepared } from '@/database/commitPrepared';
@@ -62,7 +63,6 @@ import { handleError } from '@/utils/handleError';
 import { invalidateMacroStreakCache } from '@/utils/macroStreakCache';
 import { isMealPrepGroupId } from '@/utils/mealPrepGroupId';
 import { planPortionIncrease } from '@/utils/portionIncrease';
-import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 import { nutritionRules } from '@/utils/rules/nutrition';
 import { widgetEvents } from '@/utils/widgetEvents';
 

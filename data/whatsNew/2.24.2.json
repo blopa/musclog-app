@@ -1,0 +1,58 @@
+{
+  "version": "2.24.2",
+  "pages": [
+    {
+      "id": "trainingBalance",
+      "requires": "trainingBalance",
+      "blocks": [
+        {
+          "id": "trainingBalance",
+          "type": "info",
+          "icon": "target",
+          "pose": "lifting",
+          "titleKey": "whatsNew.releases.v2_24_2.trainingBalance.title",
+          "descriptionKey": "whatsNew.releases.v2_24_2.trainingBalance.description"
+        },
+        {
+          "id": "highlights",
+          "type": "featureList",
+          "items": [
+            {
+              "id": "score",
+              "icon": "dumbbell",
+              "labelKey": "whatsNew.releases.v2_24_2.trainingBalance.items.score.label",
+              "descriptionKey": "whatsNew.releases.v2_24_2.trainingBalance.items.score.description"
+            },
+            {
+              "id": "walks",
+              "icon": "activity",
+              "labelKey": "whatsNew.releases.v2_24_2.trainingBalance.items.walks.label",
+              "descriptionKey": "whatsNew.releases.v2_24_2.trainingBalance.items.walks.description"
+            },
+            {
+              "id": "breaks",
+              "icon": "calendar",
+              "labelKey": "whatsNew.releases.v2_24_2.trainingBalance.items.breaks.label",
+              "descriptionKey": "whatsNew.releases.v2_24_2.trainingBalance.items.breaks.description"
+            },
+            {
+              "id": "private",
+              "icon": "shield",
+              "labelKey": "whatsNew.releases.v2_24_2.trainingBalance.items.private.label",
+              "descriptionKey": "whatsNew.releases.v2_24_2.trainingBalance.items.private.description"
+            }
+          ]
+        },
+        {
+          "id": "open",
+          "type": "action",
+          "action": "openProgress",
+          "icon": "trendingUp",
+          "primary": true,
+          "labelKey": "whatsNew.releases.v2_24_2.trainingBalance.action.label",
+          "descriptionKey": "whatsNew.releases.v2_24_2.trainingBalance.action.description"
+        }
+      ]
+    }
+  ]
+}

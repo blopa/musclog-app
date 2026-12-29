@@ -1,9 +1,10 @@
+import { roundToDecimalPlaces } from 'platework/src/utils/roundDecimal';
+
 import type { Units } from '@/constants/settings';
 import type { Gender } from '@/database/models/User';
 import { asBirthday, isUnderMinimumAppAge } from '@/utils/ageGate';
 import { isPlausibleBodyValue } from '@/utils/bodyLimits';
 import { MS_PER_SOLAR_DAY } from '@/utils/calendarDate';
-import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 import { type NutritionRules, nutritionRules } from '@/utils/rules/nutrition';
 import { cmToDisplay, kgToDisplay } from '@/utils/unitConversion';
 

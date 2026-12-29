@@ -36,6 +36,7 @@ import { isProduction } from '@/utils/app';
 import { legacyConsumedDateTime, localDayStartFromUtcMs } from '@/utils/calendarDate';
 import { decryptDatabaseValue } from '@/utils/encryption';
 import { handleError } from '@/utils/handleError';
+import { amountPer100g } from '@/utils/nutrientUnits';
 import { getCurrentTimezone } from '@/utils/timezone';
 import { parseWorkoutInsightsType } from '@/utils/workoutInsightsType';
 
@@ -101,11 +102,11 @@ type EatenMacros = {
 const UNWEIGHED_GRAMS = 100;
 
 const macrosPer100g = (eaten: EatenMacros, grams: number): EatenMacros => ({
-  calories: (eaten.calories * 100) / grams,
-  protein: (eaten.protein * 100) / grams,
-  carbs: (eaten.carbs * 100) / grams,
-  fat: (eaten.fat * 100) / grams,
-  fiber: (eaten.fiber * 100) / grams,
+  calories: amountPer100g(eaten.calories, grams),
+  protein: amountPer100g(eaten.protein, grams),
+  carbs: amountPer100g(eaten.carbs, grams),
+  fat: amountPer100g(eaten.fat, grams),
+  fiber: amountPer100g(eaten.fiber, grams),
 });
 
 const getOldEncryptionKey = async (): Promise<string | null> => {
@@ -734,7 +735,7 @@ export class MigrationService {
         const amount = gramsConsumed || UNWEIGHED_GRAMS;
         const per100g = macrosPer100g(eaten, amount);
         const microsPer100g = Object.fromEntries(
-          Object.entries(microTotals).map(([field, total]) => [field, (total * 100) / amount])
+          Object.entries(microTotals).map(([field, total]) => [field, amountPer100g(total, amount)])
         );
 
         const encrypted = await encryptNutritionLogSnapshot({

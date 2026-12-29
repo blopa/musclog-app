@@ -134,6 +134,8 @@ export const SHOW_FOOD_WEIGHT_UNITS_SETTING_TYPE = 'show_food_weight_units';
 
 export const SHOW_WEIGHT_PREDICTION_SETTING_TYPE = 'show_weight_prediction';
 export const SHOW_DIET_BALANCE_SETTING_TYPE = 'show_diet_balance';
+export const SHOW_TRAINING_BALANCE_SETTING_TYPE = 'show_training_balance';
+export const TRAINING_BALANCE_EXCLUDED_GROUPS_SETTING_TYPE = 'training_balance_excluded_groups';
 
 export const REQUIRE_EXPORT_ENCRYPTION_SETTING_TYPE = 'require_export_encryption';
 
@@ -235,6 +237,8 @@ export const WORKOUT_HISTORY_DAYS_SETTING_TYPE = 'workout_history_days';
 export const HOME_SUMMARY_CARD_SETTING_TYPE = 'home_summary_card';
 
 export const HOME_HEATMAPS_SETTING_TYPE = 'home_heatmaps';
+
+export const HOME_BALANCE_SCORES_SETTING_TYPE = 'home_balance_scores';
 
 export const COACH_PERSONA_SETTING_TYPE = 'coach_persona';
 
@@ -383,6 +387,16 @@ export function parseHomeHeatmaps(raw: string | null | undefined): HomeHeatmaps 
 
 export function parseHomeHeatmapLayout(raw: string | null | undefined): HomeHeatmapLayout {
   return HOME_HEATMAP_LAYOUT_OPTIONS.find((option) => option === raw) ?? 'full';
+}
+
+export const BALANCE_SCORE_SOURCES = ['training', 'diet'] as const;
+export type BalanceScoreSource = (typeof BALANCE_SCORE_SOURCES)[number];
+
+export const HOME_BALANCE_SCORES_OPTIONS = ['none', ...BALANCE_SCORE_SOURCES, 'both'] as const;
+export type HomeBalanceScores = (typeof HOME_BALANCE_SCORES_OPTIONS)[number];
+
+export function parseHomeBalanceScores(raw: string | null | undefined): HomeBalanceScores {
+  return HOME_BALANCE_SCORES_OPTIONS.find((option) => option === raw) ?? 'none';
 }
 
 export const ENERGY_UNIT_OPTIONS = ['kcal', 'kj'] as const;

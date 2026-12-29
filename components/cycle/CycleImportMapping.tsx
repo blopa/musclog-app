@@ -1,12 +1,12 @@
+import { Button } from 'platework/src/components/Button';
+import { Chip } from 'platework/src/components/Chip';
+import { ChipScroller } from 'platework/src/components/ChipScroller';
+import { Switch } from 'platework/src/components/Switch';
+import { TextInput } from 'platework/src/components/TextInput';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { ChipScroller } from '@/components/ChipScroller';
-import { Button } from '@/components/theme/Button';
-import { Chip } from '@/components/theme/Chip';
-import { Switch } from '@/components/theme/Switch';
-import { TextInput } from '@/components/theme/TextInput';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import {
   convertExternalCsv,

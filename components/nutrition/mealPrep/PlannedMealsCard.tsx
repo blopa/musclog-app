@@ -1,9 +1,9 @@
 import { ChevronRight, CookingPot } from 'lucide-react-native';
+import { ChevronIndicator } from 'platework/src/components/ChevronIndicator';
+import { SkinPressable } from 'platework/src/skin/SkinBox';
+import { Sticker } from 'platework/src/skin/Sticker';
 import { Text, View } from 'react-native';
 
-import { SkinPressable } from '@/components/skin/SkinBox';
-import { Sticker } from '@/components/skin/Sticker';
-import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { useTheme } from '@/hooks/useTheme';
 
 import { TODAY, usePrepFormat } from './mealPrepUi';

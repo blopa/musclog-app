@@ -1,4 +1,5 @@
-import { fitFontSize } from '@/utils/fitText';
+import { fitFontSize } from 'platework/src/utils/fitText';
+
 import { POSTER_FIGURE_GLYPH_RATIO, storyScale } from '@/utils/yearInReview/storyLayout';
 
 describe('storyScale', () => {

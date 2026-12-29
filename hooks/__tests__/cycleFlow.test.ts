@@ -1,4 +1,3 @@
-import { EditCycleSetupData } from '@/components/EditCycleSetupData';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createElement } from 'react';
 
@@ -6,6 +5,7 @@ import PersonalizedCycleScreen from '@/app/app/onboarding/personalized-cycle';
 import { CycleDaySheet } from '@/components/cycle/CycleDaySheet';
 import { CycleGoals } from '@/components/cycle/CycleGoals';
 import { QuickLogRow } from '@/components/cycle/QuickLogRow';
+import { EditCycleSetupData } from '@/components/EditCycleSetupData';
 import { useMenstrualCycle } from '@/hooks/useMenstrualCycle';
 import { blankDayLog } from '@/utils/cycle/dayLog';
 
@@ -53,8 +53,8 @@ jest.mock('platework/src/components/NumericInput', () => ({
   NumericInput: ({ label }: any) => require('react').createElement('div', {}, label),
 }));
 jest.mock('@/components/ScreenLayout', () => ({ ScreenLayout: ({ children }: any) => children }));
-jest.mock('@/components/BottomButtonWrapper', () => ({
-  BottomButtonWrapper: ({ children }: any) => children,
+jest.mock('platework/src/components/PinnedFooter', () => ({
+  PinnedFooter: ({ children }: any) => children,
 }));
 jest.mock('@/components/BottomPopUp', () => ({
   BottomPopUp: ({ children, footer, visible }: any) =>

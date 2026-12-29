@@ -1,21 +1,20 @@
 import { Dumbbell, Flame, Trophy, Zap } from 'lucide-react-native';
+import { FittedText } from 'platework/src/components/FittedText';
+import { ToggleInput } from 'platework/src/components/ToggleInput';
+import { useMeasuredWidth } from 'platework/src/hooks/useMeasuredWidth';
+import type { DecorPlacement } from 'platework/src/skin/decorTypes';
+import { SkinSurface } from 'platework/src/skin/SkinSurface';
+import { Sticker } from 'platework/src/skin/Sticker';
+import { StickerText } from 'platework/src/skin/StickerText';
+import { fitLineFontSize } from 'platework/src/utils/fitText';
 import { useTranslation } from 'react-i18next';
 import { useWindowDimensions, View } from 'react-native';
 
 import { LoggyPose, useLoggyVisible } from '@/components/LoggyPose';
-import type { DecorPlacement } from '@/components/skin/decorTypes';
-import { SkinSurface } from '@/components/skin/SkinSurface';
-import { Sticker } from '@/components/skin/Sticker';
-import { StickerText } from '@/components/skin/StickerText';
-import { ToggleInput } from '@/components/theme/ToggleInput';
 import { ThemeScope } from '@/context/ThemeContext';
-import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { useTheme } from '@/hooks/useTheme';
 import type { useThemePreview } from '@/hooks/useThemePreview';
-import { fitLineFontSize } from '@/utils/fitText';
 import type { WhatsNewBlock } from '@/utils/whatsNew/schema';
-
-import { WhatsNewText } from './WhatsNewText';
 
 type ThemeBlock = Extract<WhatsNewBlock, { type: 'theme' }>;
 
@@ -125,13 +124,13 @@ export function WhatsNewThemePreview({
           },
         ]}
       />
-      <WhatsNewText
+      <FittedText
         size={18}
         minSize={16}
         className="text-center text-lg leading-7 text-text-secondary"
       >
         {t(block.descriptionKey)}
-      </WhatsNewText>
+      </FittedText>
     </View>
   );
 }

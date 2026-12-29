@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
+import { IconBadge } from 'platework/src/components/IconBadge';
 import type { ReactNode } from 'react';
 
-import { IconBadge } from '@/components/theme/IconBadge';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 
@@ -34,16 +34,4 @@ it('is the tinted circle with the given ink on a flat theme', () => {
   expect(badge.style.backgroundColor).toBe('rgb(0, 255, 0)');
   expect(getByTestId('glyph').getAttribute('data-color')).toBe('#ff0000');
   expect(plated(container)).toBe(false);
-});
-
-it('is a plated sticker with the sticker ink on the memphis skin', () => {
-  mockedTheme.mockReturnValue(THEMES['kinetic-retro']);
-  const { container, getByTestId } = render(
-    <IconBadge icon={Glyph} color="#ff0000" backgroundColor="#00ff00" tone="lilac" />
-  );
-
-  expect(plated(container)).toBe(true);
-  expect(getByTestId('glyph').getAttribute('data-color')).toBe(
-    THEMES['kinetic-retro'].skin.tones?.lilac.ink
-  );
 });

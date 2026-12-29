@@ -1,4 +1,5 @@
 import { Info } from 'lucide-react-native';
+import { TextButton } from 'platework/src/components/TextButton';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Pressable, Text, View } from 'react-native';
@@ -9,7 +10,6 @@ import {
   type AiOutputKind,
 } from '@/components/ai/aiOutputNoticeCopy';
 import { BottomPopUp } from '@/components/BottomPopUp';
-import { TextButton } from '@/components/theme/TextButton';
 import { useTheme } from '@/hooks/useTheme';
 import { PREMIUM_TERMS_PATH } from '@/utils/premium/premiumLinks';
 import { websitePageUrl } from '@/utils/websiteUrl';

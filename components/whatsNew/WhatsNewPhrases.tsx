@@ -1,16 +1,16 @@
+import { Chip } from 'platework/src/components/Chip';
+import { FittedText } from 'platework/src/components/FittedText';
+import { useIsCramped } from 'platework/src/hooks/useIsCramped';
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { LoggyPose, useLoggyVisible } from '@/components/LoggyPose';
-import { SkinBox } from '@/components/skin/SkinBox';
-import { Chip } from '@/components/theme/Chip';
-import { useIsCramped } from '@/hooks/useIsCramped';
 import type { WhatsNewBlock } from '@/utils/whatsNew/schema';
 
 import { WhatsNewIconBadge } from './WhatsNewIconBadge';
 import { whatsNewIcons } from './whatsNewIcons';
-import { WhatsNewText } from './WhatsNewText';
 
 const STAGE_SIZE = 112;
 
@@ -41,17 +41,17 @@ export function WhatsNewPhrases({ block }: { block: Extract<WhatsNewBlock, { typ
   return (
     <View className="gap-4">
       <View className="gap-2">
-        <WhatsNewText
+        <FittedText
           accessibilityRole="header"
           size={30}
           minSize={24}
           className="text-3xl font-bold text-text-primary"
         >
           {t(block.titleKey)}
-        </WhatsNewText>
-        <WhatsNewText size={16} minSize={14} className="text-base text-text-secondary">
+        </FittedText>
+        <FittedText size={16} minSize={14} className="text-base text-text-secondary">
           {t(block.descriptionKey)}
-        </WhatsNewText>
+        </FittedText>
       </View>
       <View accessibilityRole="radiogroup" className="gap-4">
         {bubbles(block.items.slice(0, half))}
@@ -79,12 +79,12 @@ export function WhatsNewPhrases({ block }: { block: Extract<WhatsNewBlock, { typ
             </View>
           )}
           <View className="min-w-0 flex-1 gap-1">
-            <WhatsNewText size={18} minSize={15} className="text-lg font-bold text-text-primary">
+            <FittedText size={18} minSize={15} className="text-lg font-bold text-text-primary">
               {t(selected.labelKey)}
-            </WhatsNewText>
-            <WhatsNewText size={14} minSize={12} className="text-sm text-text-primary">
+            </FittedText>
+            <FittedText size={14} minSize={12} className="text-sm text-text-primary">
               {t(selected.descriptionKey)}
-            </WhatsNewText>
+            </FittedText>
           </View>
         </SkinBox>
         {bubbles(block.items.slice(half))}

@@ -1,3 +1,8 @@
+import { FormFooter } from 'platework/src/components/FormFooter';
+import {
+  getDecimalSeparator,
+  parseLocalizedDecimalString,
+} from 'platework/src/utils/localizedDecimalInput';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -7,7 +12,6 @@ import { parseMicronutrientFormStringsToPartial } from '@/components/Micronutrie
 import { FoodIdentityFields } from '@/components/nutrition/FoodIdentityFields';
 import { FoodNutritionFields } from '@/components/nutrition/FoodNutritionFields';
 import { FoodServingSection } from '@/components/nutrition/FoodServingSection';
-import { FormFooter } from '@/components/theme/FormFooter';
 import { findLiveIds } from '@/database/findLiveIds';
 import type { MealType } from '@/database/models';
 import type Food from '@/database/models/Food';
@@ -31,7 +35,6 @@ import { displayToEnergyKcal, energyToDisplay } from '@/utils/energyUnit';
 import { deleteFoodImage } from '@/utils/file';
 import { BLANK_FOOD, type FoodFields, type FoodFormSetter } from '@/utils/foodFormFields';
 import { handleError } from '@/utils/handleError';
-import { getDecimalSeparator, parseLocalizedDecimalString } from '@/utils/localizedDecimalInput';
 
 import { DiscardChangesModal } from './DiscardChangesModal';
 import { FoodMealTrackingDetailsModal } from './FoodMealTrackingDetailsModal';

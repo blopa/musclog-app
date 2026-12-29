@@ -1,6 +1,6 @@
+import { DECORATIVE_SVG_PROPS } from 'platework/src/utils/decorativeSvgProps';
 import Svg, { G, Path } from 'react-native-svg';
 
-import { DECORATIVE_SVG_PROPS } from '@/components/decorativeSvgProps';
 import { useLoggyColors } from '@/components/loggy/useLoggyColors';
 import { LOGGY_PALETTE } from '@/constants/loggyPalette';
 import { loggyBackdropColors } from '@/constants/loggyTheme';

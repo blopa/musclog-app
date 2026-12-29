@@ -2140,6 +2140,56 @@ describe('WorkoutTemplateService', () => {
       expect(exercises[1].sets.every((s) => s.weight === 0)).toBe(true);
     });
 
+    it('plans the weight in the file as written and suggests only the missing ones', async () => {
+      const exercise = (id: string, equipmentType: string, orderIndex: number) =>
+        createMockExercise({ id, name: id, equipmentType, loadMultiplier: 1, orderIndex });
+      mockDatabase.get.mockImplementation((table: string) =>
+        table === 'exercises'
+          ? (collection({
+              fetch: jest
+                .fn()
+                .mockResolvedValue([
+                  exercise('squat', 'barbell', 0),
+                  exercise('row', 'barbell', 1),
+                  exercise('created', 'cable', 2),
+                  exercise('pull-up', 'bodyweight', 3),
+                ]),
+            }) as any)
+          : (collection() as any)
+      );
+      jest.spyOn(UserService, 'getCurrentUser').mockResolvedValue(null);
+      jest.spyOn(UserMetricService, 'getLatest').mockResolvedValue({
+        getDecrypted: jest.fn().mockResolvedValue({ value: 80, unit: 'kg' }),
+      } as any);
+      jest.spyOn(GymService, 'getActiveGym').mockResolvedValue(null);
+      jest.spyOn(SettingsService, 'getUnits').mockResolvedValue('metric');
+
+      const prepared = await WorkoutTemplateService.prepareWorkoutsFromJsonTemplate(
+        {
+          title: 'My weights',
+          exercises: [
+            { exerciseId: 'squat', day: 1, sets: 3, reps: 5, weightKg: 102.05828325 },
+            { exerciseId: 'row', day: 1, sets: 2, reps: 8 },
+            { exerciseId: 'created', day: 1, sets: 1, reps: 10, weightKg: 37.5 },
+            { exerciseId: 'pull-up', day: 1, sets: 1, reps: 6, weightKg: 20 },
+          ],
+        },
+        { skipSuggestedWeightsFor: new Set(['created']) }
+      );
+
+      const weights = prepared.templates[0].template.exercises.map(({ sets }) =>
+        sets.map((set) => set.weight)
+      );
+      expect(weights[0]).toEqual([102.05828325, 102.05828325, 102.05828325]);
+      expect(weights[1][0]).toBeGreaterThan(0);
+      expect(weights[2]).toEqual([37.5]);
+      expect(weights[3]).toEqual([0]);
+      const marked = prepared.templates[0].template.exercises.map(
+        (exercise) => exercise.suggestedWeightKg
+      );
+      expect(marked).toEqual([undefined, weights[1][0], undefined, 0]);
+    });
+
     it('runs the four independent profile and exercise DB reads in parallel', async () => {
       const events: string[] = [];
       let resolveUser!: (value: any) => void;

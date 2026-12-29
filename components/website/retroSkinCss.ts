@@ -1,7 +1,8 @@
+import { skinBoxVariables } from 'platework/src/theme/skinBox';
+import { MEMPHIS_SKIN, MEMPHIS_SWATCHES, MEMPHIS_TONES } from 'platework/theme/skin';
+import { darkCssVariables } from 'platework/theme/tokens';
+
 import { skinIdOf, THEME_DEFINITIONS, THEME_IDS } from '@/theme.registry';
-import { MEMPHIS_SKIN, MEMPHIS_SWATCHES, MEMPHIS_TONES } from '@/theme.skin';
-import { darkCssVariables } from '@/theme.tokens';
-import { skinBoxVariables } from '@/utils/skinBox';
 
 const SKIN = 'html[data-skin="memphis"]';
 const SITE = `${SKIN}.hide-desktop-wrapper`;

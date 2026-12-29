@@ -29,14 +29,14 @@
  * `getUserMedia` IS the browser's prompt, so there is nothing to request separately.
  */
 
+import { Button } from 'platework/src/components/Button';
+import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 import type { Code, CodeScannerFrame } from 'react-native-vision-camera';
 
 import { SmartCameraFrameOverlay } from '@/components/SmartCameraFrame';
-import { Button } from '@/components/theme/Button';
-import { useKeyedState } from '@/hooks/useKeyedState';
 import { handleError } from '@/utils/handleError';
 import {
   createOpticalWebQrDecoder,

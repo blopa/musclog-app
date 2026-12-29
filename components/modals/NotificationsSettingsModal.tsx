@@ -13,13 +13,13 @@ import {
   Target,
   Timer,
 } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { SegmentedControl } from 'platework/src/components/SegmentedControl';
+import { ToggleInput } from 'platework/src/components/ToggleInput';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Text, View } from 'react-native';
 
-import { Button } from '@/components/theme/Button';
-import { SegmentedControl } from '@/components/theme/SegmentedControl';
-import { ToggleInput } from '@/components/theme/ToggleInput';
 import { tracksNutrition, tracksWorkouts } from '@/constants/trackingFocus';
 import { useDebouncedSettings } from '@/hooks/useDebouncedSettings';
 import { useNotificationDelivery } from '@/hooks/useNotificationDelivery';

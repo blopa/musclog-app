@@ -1,9 +1,8 @@
 import { LucideIcon } from 'lucide-react-native';
+import { GenericCard } from 'platework/src/components/GenericCard';
 import { Text, View } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
-
-import { GenericCard } from './GenericCard';
 
 interface HealthCategoryCardProps {
   icon: LucideIcon;

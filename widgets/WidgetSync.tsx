@@ -21,6 +21,14 @@ import {
   buildActivityWidgetSnapshot,
   expiredActivityWidgetSnapshot,
 } from './activityWidgetSnapshot';
+import BalanceScoresWidget from './BalanceScoresWidget';
+import { loadBalanceWidgetEntries, subscribeToBalanceChanges } from './balanceWidgetData';
+import {
+  type BalanceWidgetEntry,
+  type BalanceWidgetSnapshot,
+  balanceWidgetTimeline,
+  buildBalanceWidgetSnapshot,
+} from './balanceWidgetSnapshot';
 import { copyShortcutArtwork, type ShortcutArtwork } from './cameraArtwork';
 import CycleWidget from './CycleWidget';
 import { loadCycleWidgetInputs, subscribeToCycleChanges } from './cycleWidgetData';
@@ -30,7 +38,14 @@ import {
   expiredCycleWidgetSnapshot,
 } from './cycleWidgetSnapshot';
 import LogFoodWidget from './LogFoodWidget';
+import NutritionCompactWidget from './NutritionCompactWidget';
 import NutritionWidget from './NutritionWidget';
+import {
+  pruneStickers,
+  withCycleSticker,
+  withNutritionSticker,
+  withScoreStickers,
+} from './scoreStickers';
 import SmartCameraWidget from './SmartCameraWidget';
 import { createWidgetRefreshQueue } from './widgetRefreshQueue';
 import {
@@ -53,6 +68,32 @@ async function readCycleInputs(): Promise<CycleWidgetInputs> {
   } catch (error) {
     handleError(error, 'widgets.cycle', { showSnackbar: false });
     return UNREADABLE_CYCLE_INPUTS;
+  }
+}
+
+async function readBalanceEntries(date: Date): Promise<BalanceWidgetEntry[]> {
+  try {
+    return await loadBalanceWidgetEntries(date);
+  } catch (error) {
+    handleError(error, 'widgets.balance', { showSnackbar: false });
+    return [];
+  }
+}
+
+const stickerDirectory = Platform.OS === 'android' ? widgetsDirectory : null;
+
+function publishBalance(date: Date, snapshot: BalanceWidgetSnapshot) {
+  if (Platform.OS === 'ios') {
+    BalanceScoresWidget.updateTimeline(balanceWidgetTimeline(snapshot, date));
+  } else {
+    BalanceScoresWidget.updateSnapshot(snapshot);
+    if (stickerDirectory) {
+      pruneStickers(
+        'balance',
+        snapshot.rows.map((row) => row.sticker),
+        stickerDirectory
+      );
+    }
   }
 }
 
@@ -125,38 +166,57 @@ export function WidgetSync() {
         ]);
         const resolved = goal ? ((await NutritionTargetService.resolve(goal, date)) ?? goal) : null;
 
+        const snapshot = buildNutritionWidgetSnapshot({
+          date,
+          nutrients,
+          goal: resolved,
+          palette,
+          locale,
+          translate: (key) => t(key),
+          energyUnit,
+          hideAmounts: intake.isHidden,
+        });
+
         return {
           date,
-          snapshot: buildNutritionWidgetSnapshot({
-            date,
-            nutrients,
-            goal: resolved,
-            palette,
-            locale,
-            translate: (key) => t(key),
-            energyUnit,
-            hideAmounts: intake.isHidden,
-          }),
+          snapshot: stickerDirectory
+            ? await withNutritionSticker(snapshot, stickerDirectory)
+            : snapshot,
         };
       },
-      ({ date, snapshot }) => publishDaily(NutritionWidget, date, snapshot, expiredWidgetSnapshot),
+      ({ date, snapshot }) => {
+        publishDaily(NutritionWidget, date, snapshot, expiredWidgetSnapshot);
+        publishDaily(NutritionCompactWidget, date, snapshot, expiredWidgetSnapshot);
+        if (stickerDirectory) {
+          pruneStickers('nutrition', [snapshot.sticker], stickerDirectory);
+        }
+      },
       reportRefreshError
     );
 
     const cycleQueue = createWidgetRefreshQueue(
       async () => {
         await waitForDbReady();
+        const snapshot = buildCycleWidgetSnapshot({
+          inputs: await readCycleInputs(),
+          palette,
+          locale,
+          translate: (key) => t(key),
+        });
+
         return {
           date: new Date(),
-          snapshot: buildCycleWidgetSnapshot({
-            inputs: await readCycleInputs(),
-            palette,
-            locale,
-            translate: (key) => t(key),
-          }),
+          snapshot: stickerDirectory
+            ? await withCycleSticker(snapshot, stickerDirectory)
+            : snapshot,
         };
       },
-      ({ date, snapshot }) => publishDaily(CycleWidget, date, snapshot, expiredCycleWidgetSnapshot),
+      ({ date, snapshot }) => {
+        publishDaily(CycleWidget, date, snapshot, expiredCycleWidgetSnapshot);
+        if (stickerDirectory) {
+          pruneStickers('cycle', [snapshot.sticker], stickerDirectory);
+        }
+      },
       reportRefreshError
     );
 
@@ -179,7 +239,29 @@ export function WidgetSync() {
       reportRefreshError
     );
 
-    const queues = [nutritionQueue, cycleQueue, activityQueue];
+    const balanceQueue = createWidgetRefreshQueue(
+      async () => {
+        await waitForDbReady();
+        const date = new Date();
+        const snapshot = buildBalanceWidgetSnapshot({
+          entries: await readBalanceEntries(date),
+          palette,
+          locale,
+          translate: t,
+        });
+
+        return {
+          date,
+          snapshot: stickerDirectory
+            ? await withScoreStickers(snapshot, stickerDirectory)
+            : snapshot,
+        };
+      },
+      ({ date, snapshot }) => publishBalance(date, snapshot),
+      reportRefreshError
+    );
+
+    const queues = [nutritionQueue, cycleQueue, activityQueue, balanceQueue];
     const refresh = () => {
       queues.forEach((queue) => void queue.refresh());
     };
@@ -197,6 +279,9 @@ export function WidgetSync() {
     const unsubscribeActivity = subscribeToActivityChanges(() => {
       void activityQueue.refresh();
     });
+    const unsubscribeBalance = subscribeToBalanceChanges(() => {
+      void balanceQueue.refresh();
+    });
     const unsubscribeReset = widgetEvents.onReset(() => queues.forEach((queue) => queue.reset()));
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') {
@@ -210,6 +295,7 @@ export function WidgetSync() {
       unsubscribe();
       unsubscribeCycle();
       unsubscribeActivity();
+      unsubscribeBalance();
       unsubscribeReset();
       subscription.remove();
     };

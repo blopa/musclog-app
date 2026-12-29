@@ -123,6 +123,7 @@ Licensed under [GPL-3.0](LICENSE). Bundled exercise data is CC0 (free-exercise-d
 - Track body metrics with a smoothed weight trend, editable scale readings, body fat %, and custom measurements
 - Daily and weekly AI-generated insights on workouts and nutrition (at higher thinking levels, code lists every figure the data does not hold and the AI corrects it)
 - **Recent training load**: a body map of what you trained this week, and weekly sets per muscle
+- **Training balance**: a score out of 100 for how your recent training is spread, with runs and walks counting on top
 - **Strength levels** for your main lifts, compared with your body weight
 - **Your year in Musclog**: a shareable look back at your year, each December
 - **Mood tracking**: Log daily mood and correlate it with calories, workout volume, and days around recorded periods over time

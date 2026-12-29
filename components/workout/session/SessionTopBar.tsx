@@ -1,15 +1,15 @@
 import { LayoutList, MoreVertical, Square } from 'lucide-react-native';
+import { BackButton } from 'platework/src/components/BackButton';
+import { IconButton } from 'platework/src/components/IconButton';
+import { ProgressBar } from 'platework/src/components/ProgressBar';
+import { SegmentedControl } from 'platework/src/components/SegmentedControl';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { isPlated } from 'platework/src/theme/skin';
 import { Trans, useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { BackButton } from '@/components/theme/BackButton';
-import { IconButton } from '@/components/theme/IconButton';
-import { ProgressBar } from '@/components/theme/ProgressBar';
-import { SegmentedControl } from '@/components/theme/SegmentedControl';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
 
 export type SessionView = 'inline' | 'guided';
 

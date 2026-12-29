@@ -21,6 +21,7 @@
  * hunting in a dark room. `torchEnabled` is only ever honoured when the device reports a torch.
  */
 
+import { Button } from 'platework/src/components/Button';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, StyleSheet, Text, View } from 'react-native';
@@ -42,7 +43,6 @@ import {
 } from '@/components/CameraErrorBoundary';
 import { useUsableCameraDevice } from '@/components/CameraView';
 import { SmartCameraFrameOverlay } from '@/components/SmartCameraFrame';
-import { Button } from '@/components/theme/Button';
 import { inBackground } from '@/utils/inBackground';
 
 const QR_ONLY: CodeType[] = ['qr'];

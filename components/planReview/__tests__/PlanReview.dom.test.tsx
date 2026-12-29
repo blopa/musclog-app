@@ -6,7 +6,17 @@ import { applyReviewEdit, type ReviewEdit, type ReviewWorkout } from '@/utils/pl
 type ReviewChange = (edit: ReviewEdit) => void;
 
 jest.mock('lucide-react-native', () => ({ ChevronRight: () => null, Dumbbell: () => null }));
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+jest.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    t: (key: string, values?: Record<string, string>) => {
+      if (key === 'common.joinDot') {
+        return `${values?.first} · ${values?.second}`;
+      }
+
+      return key === 'workouts.planReview.suggestedWeight' ? `${values?.weight} suggested` : key;
+    },
+  }),
+}));
 jest.mock('@/lang/lang', () => ({ __esModule: true, default: { t: (key: string) => key } }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
 jest.mock('@/hooks/useFormatAppNumber', () => ({
@@ -121,6 +131,30 @@ describe('PlanReview', () => {
     render(<PlanReview workouts={emptySets} onChange={jest.fn()} />);
 
     expect(screen.getByText('workouts.planReview.setCount')).toBeTruthy();
+  });
+
+  it.each([
+    ['the suggestion', 60, true],
+    ['a changed weight', 55, false],
+    ['a weight from the file', undefined, false],
+  ])('marks a suggested weight only while it is %s', (_name, suggestedWeightKg, isMarked) => {
+    const bench = { ...workouts[0].exercises[0], suggestedWeightKg };
+    render(
+      <PlanReview
+        workouts={[{ ...workouts[0], exercises: [bench] }]}
+        onChange={jest.fn()}
+        markSuggestedWeights
+      />
+    );
+
+    expect(screen.getByText(/ kg/).textContent?.endsWith('suggested')).toBe(isMarked);
+  });
+
+  it('never says suggested unless the review is told to mark suggested weights', () => {
+    const bench = { ...workouts[0].exercises[0], suggestedWeightKg: 60 };
+    render(<PlanReview workouts={[{ ...workouts[0], exercises: [bench] }]} onChange={jest.fn()} />);
+
+    expect(screen.getByText(/ kg/).textContent?.endsWith('suggested')).toBe(false);
   });
 
   it('uses rep-range notes when formatting exercise figures', () => {

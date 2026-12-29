@@ -1,12 +1,12 @@
+import { FormFooter } from 'platework/src/components/FormFooter';
+import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { EditFitnessDetailsBody } from '@/components/EditFitnessDetailsBody';
-import { FormFooter } from '@/components/theme/FormFooter';
 import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useFormBaseline } from '@/hooks/useFormBaseline';
-import { useKeyedState } from '@/hooks/useKeyedState';
 import type { FitnessDetails } from '@/types/fitnessDetails';
 import { type BodyMeasure, bodyRangeText, isBodyTextWrong } from '@/utils/bodyLimits';
 

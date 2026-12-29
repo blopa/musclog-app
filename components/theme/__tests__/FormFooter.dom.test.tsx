@@ -1,6 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-
-import { FormFooter } from '@/components/theme/FormFooter';
+import { FormFooter } from 'platework/src/components/FormFooter';
 
 jest.mock('@/hooks/useTheme', () => ({
   useTheme: () => require('@/theme').darkTheme,

@@ -1,8 +1,8 @@
+import { GenericCard } from 'platework/src/components/GenericCard';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { FoodInfoCard } from '@/components/cards/FoodInfoCard';
-import { GenericCard } from '@/components/cards/GenericCard';
 import type { LoggyPoseName } from '@/components/LoggyPose';
 import type { ShareSavedSentence } from '@/components/modals/shareSavedSentence';
 import { useFoodMass } from '@/hooks/useFoodMass';

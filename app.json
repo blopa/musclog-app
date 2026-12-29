@@ -2,7 +2,7 @@
   "expo": {
     "name": "Musclog - Lift, Log, Repeat",
     "slug": "logger",
-    "version": "2.24.0",
+    "version": "2.24.4",
     "scheme": "com.werules.logger",
     "userInterfaceStyle": "automatic",
     "platforms": ["ios", "android", "web"],
@@ -95,7 +95,6 @@
           }
         }
       ],
-      "expo-web-browser",
       [
         "expo-local-authentication",
         {
@@ -103,7 +102,7 @@
         }
       ],
       "./plugins/withWidgetDeepLinks",
-      "./plugins/withWidgetProgressRing",
+      "./plugins/withWidgetUpdatePeriod",
       [
         "expo-widgets",
         {
@@ -125,6 +124,23 @@
                 "targetCellHeight": 1,
                 "resizeMode": "none",
                 "initialLayout": "widgets/NutritionWidget.android.tsx"
+              }
+            },
+            {
+              "name": "NutritionCompact",
+              "displayName": "Nutrition Compact",
+              "description": "Shows daily calories and macros in half the width",
+              "ios": {
+                "supportedFamilies": ["systemSmall"],
+                "initialLayout": "widgets/NutritionCompactWidget.tsx"
+              },
+              "android": {
+                "minWidth": 110,
+                "minHeight": 40,
+                "targetCellWidth": 2,
+                "targetCellHeight": 1,
+                "resizeMode": "none",
+                "initialLayout": "widgets/NutritionCompactWidget.android.tsx"
               }
             },
             {
@@ -194,6 +210,23 @@
                 "resizeMode": "none",
                 "initialLayout": "widgets/CycleWidget.android.tsx"
               }
+            },
+            {
+              "name": "BalanceScores",
+              "displayName": "Balance Scores",
+              "description": "Shows your training and diet balance scores",
+              "ios": {
+                "supportedFamilies": ["systemSmall", "systemMedium"],
+                "initialLayout": "widgets/BalanceScoresWidget.tsx"
+              },
+              "android": {
+                "minWidth": 110,
+                "minHeight": 40,
+                "targetCellWidth": 2,
+                "targetCellHeight": 1,
+                "resizeMode": "none",
+                "initialLayout": "widgets/BalanceScoresWidget.android.tsx"
+              }
             }
           ],
           "enableAndroid": true
@@ -236,15 +269,15 @@
       ]
     ],
     "orientation": "default",
-    "icon": "./assets/theme-icons/icon-bg-kinetic-depth.png",
+    "icon": "./assets/theme-icons/icon-bg-kinetic-scope-plated.png",
     "assetBundlePatterns": ["**/*"],
     "ios": {
-      "icon": "./assets/theme-icons/opaque/icon-bg-kinetic-depth.png",
+      "icon": "./assets/theme-icons/opaque/icon-bg-kinetic-scope-plated.png",
       "backgroundColor": "#0a0a0a",
       "supportsTablet": true,
       "bundleIdentifier": "com.werules.logger",
       "associatedDomains": ["applinks:musclog.app"],
-      "buildNumber": "454",
+      "buildNumber": "458",
       "entitlements": {
         "com.apple.developer.usernotifications.time-sensitive": true
       },
@@ -363,10 +396,10 @@
           "category": ["BROWSABLE", "DEFAULT"]
         }
       ],
-      "versionCode": 454,
+      "versionCode": 458,
       "adaptiveIcon": {
-        "foregroundImage": "./assets/theme-icons/icon-bg-kinetic-depth.png",
-        "backgroundColor": "#0a0a0a"
+        "foregroundImage": "./assets/theme-icons/icon-bg-kinetic-scope-plated.png",
+        "backgroundColor": "#00000000"
       },
       "permissions": [
         "android.permission.INTERNET",

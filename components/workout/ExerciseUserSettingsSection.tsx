@@ -1,10 +1,10 @@
+import { Button } from 'platework/src/components/Button';
+import { GenericCard } from 'platework/src/components/GenericCard';
+import { TextInput } from 'platework/src/components/TextInput';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { GenericCard } from '@/components/cards/GenericCard';
-import { Button } from '@/components/theme/Button';
-import { TextInput } from '@/components/theme/TextInput';
 import { BodyweightRepCeilingPicker } from '@/components/workout/BodyweightRepCeilingPicker';
 import { WeightUnitOverridePicker } from '@/components/workout/WeightUnitOverridePicker';
 import { ExerciseUserSettingsService } from '@/database/services/ExerciseUserSettingsService';

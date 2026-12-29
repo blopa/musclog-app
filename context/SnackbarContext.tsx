@@ -1,3 +1,4 @@
+import { Snackbar, type SnackbarMessage } from 'platework/src/components/Snackbar';
 import {
   createContext,
   ReactNode,
@@ -12,7 +13,6 @@ import { useTranslation } from 'react-i18next';
 import { AccessibilityInfo, Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Snackbar, type SnackbarType } from '@/components/Snackbar';
 import { type SnackbarLayer, SnackbarLayerContext } from '@/context/snackbarLayer';
 import { useTheme } from '@/hooks/useTheme';
 import { useBottomBarHeight } from '@/utils/bottomBarInset';
@@ -40,7 +40,7 @@ type SnackbarContextType = {
 
 const SnackbarContext = createContext<SnackbarContextType | undefined>(undefined);
 
-type ActiveSnackbar = SnackbarType & { durationMs: number };
+type ActiveSnackbar = SnackbarMessage & { durationMs: number };
 
 function recommendedTimeoutMs(durationMs: number): Promise<number> {
   if (Platform.OS !== 'android') {

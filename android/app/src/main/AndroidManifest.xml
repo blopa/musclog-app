@@ -99,6 +99,14 @@
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/nutrition_info"/>
       <meta-data android:name="expo.modules.widgets.NAME" android:value="Nutrition"/>
     </receiver>
+    <receiver android:name=".NutritionCompactProvider" android:exported="true" android:label="@string/nutrition_compact_display_name">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+        <action android:name="expo.modules.widgets.ACTION_WIDGET_INTERACTION"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/nutrition_compact_info"/>
+      <meta-data android:name="expo.modules.widgets.NAME" android:value="NutritionCompact"/>
+    </receiver>
     <receiver android:name=".SmartCameraProvider" android:exported="true" android:label="@string/smart_camera_display_name">
       <intent-filter>
         <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
@@ -131,6 +139,14 @@
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/cycle_info"/>
       <meta-data android:name="expo.modules.widgets.NAME" android:value="Cycle"/>
     </receiver>
+    <receiver android:name=".BalanceScoresProvider" android:exported="true" android:label="@string/balance_scores_display_name">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+        <action android:name="expo.modules.widgets.ACTION_WIDGET_INTERACTION"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/balance_scores_info"/>
+      <meta-data android:name="expo.modules.widgets.NAME" android:value="BalanceScores"/>
+    </receiver>
     <activity-alias android:name="ViewPermissionUsageActivity" android:exported="true" android:targetActivity=".MainActivity" android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
       <intent-filter>
         <action android:name="android.intent.action.VIEW_PERMISSION_USAGE"/>
@@ -138,6 +154,12 @@
       </intent-filter>
     </activity-alias>
     <activity-alias android:name=".LauncherIconDefault" android:enabled="true" android:exported="true" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:targetActivity=".MainActivity">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+    </activity-alias>
+    <activity-alias android:name=".LauncherIconKineticDepth" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher_kinetic_depth" android:roundIcon="@mipmap/ic_launcher_kinetic_depth_round" android:targetActivity=".MainActivity">
       <intent-filter>
         <action android:name="android.intent.action.MAIN"/>
         <category android:name="android.intent.category.LAUNCHER"/>

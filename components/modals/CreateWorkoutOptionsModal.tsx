@@ -1,11 +1,11 @@
 import { Bot, Dumbbell, Library, PlusCircle, Sparkles } from 'lucide-react-native';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
+import { isPlated } from 'platework/src/theme/skin';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { NewWorkoutCard } from '@/components/cards/NewWorkoutCard';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
 
 import { FullScreenModal } from './FullScreenModal';
 

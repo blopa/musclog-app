@@ -1,12 +1,12 @@
+import { Accordion } from 'platework/src/components/Accordion';
+import { MenuButton } from 'platework/src/components/MenuButton';
+import { SkinTag } from 'platework/src/components/SkinTag';
+import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { WorkoutCard } from '@/components/cards/WorkoutCard';
-import { Accordion } from '@/components/theme/Accordion';
-import { MenuButton } from '@/components/theme/MenuButton';
-import { SkinTag } from '@/components/theme/SkinTag';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import type { PlanSection } from '@/utils/workoutPlanGrouping';

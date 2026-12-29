@@ -42,7 +42,7 @@ const FOOD_MARK: Record<keyof MarkLayers, Layer> = {
  * Asking for the same content under a fresh asset makes it write the file to the cache (keyed by
  * the artwork's hash, so a changed artwork gets a new file).
  */
-async function artworkFileUri(module: number): Promise<string> {
+export async function artworkFileUri(module: number): Promise<string> {
   const asset = await Asset.fromModule(module).downloadAsync();
   const { localUri } = asset;
   if (!localUri) {

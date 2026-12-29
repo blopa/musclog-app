@@ -13,6 +13,7 @@ import {
 } from '@/utils/comeback/comebackProgram';
 import type { ComebackState, ComebackWeekOutcome } from '@/utils/comeback/comebackState';
 import { progressionRules } from '@/utils/rules/progression';
+import { isInTimeWindow, type TimeWindow } from '@/utils/timeWindow';
 
 export type ComebackTraining = {
   ramp: WorkoutRamp | null;
@@ -24,7 +25,7 @@ export type ComebackTraining = {
 
 export function comebackTraining(
   state: ComebackState,
-  lighterWindows: readonly { from: number; until: number }[],
+  lighterWindows: readonly TimeWindow[],
   now: number
 ): ComebackTraining {
   const paused = isComebackPaused(state);
@@ -57,9 +58,7 @@ export function comebackTraining(
   const recoveryDates = [
     hardWeekStart,
     paused ? lastPause?.from : resumedAt,
-    ...lighterWindows
-      .filter((window) => window.from <= now && now < window.until)
-      .map((window) => window.from),
+    ...lighterWindows.filter((window) => isInTimeWindow(window, now)).map((window) => window.from),
   ].filter((at): at is number => at != null);
 
   return {

@@ -1,9 +1,9 @@
 import { Timer, TimerOff } from 'lucide-react-native';
+import { ListRow } from 'platework/src/components/ListRow';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
-import { ListRow } from '@/components/theme/ListRow';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { VOICE_AUTO_SEND_OPTIONS, type VoiceAutoSendSeconds } from '@/constants/settings';
 import { SettingsService } from '@/database/services/SettingsService';

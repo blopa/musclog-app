@@ -608,6 +608,34 @@
           }
         }
       },
+      "v2_24_2": {
+        "trainingBalance": {
+          "title": "Scopri il tuo equilibrio di allenamento",
+          "description": "Un punteggio su 100 per come sono distribuiti i tuoi allenamenti recenti. Lo trovi nella schermata Progressi.",
+          "items": {
+            "score": {
+              "label": "Tre elementi, un punteggio",
+              "description": "Come sono distribuite le tue serie, se ogni muscolo ne riceve abbastanza e se i tuoi esercizi di forza reggono."
+            },
+            "walks": {
+              "label": "Corsa e camminata contano",
+              "description": "Possono aggiungere al tuo punteggio e non tolgono mai nulla."
+            },
+            "breaks": {
+              "label": "Le pause vanno bene",
+              "description": "Guarda le tue ultime 4 settimane di allenamento, quindi una settimana di stop non ti penalizza."
+            },
+            "private": {
+              "label": "Calcolato sul tuo telefono",
+              "description": "Nessuna IA coinvolta. Puoi nascondere la scheda in Impostazioni, sotto Preferenze di monitoraggio."
+            }
+          },
+          "action": {
+            "label": "Vedi il mio equilibrio di allenamento",
+            "description": "Un punteggio richiede qualche sessione di forza in due settimane."
+          }
+        }
+      },
       "v2_22_18": {
         "allInOneCamera": {
           "title": "Una fotocamera per domarle tutte",

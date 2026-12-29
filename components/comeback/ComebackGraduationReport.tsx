@@ -1,9 +1,9 @@
+import { Button } from 'platework/src/components/Button';
+import { SkinBox } from 'platework/src/skin/SkinBox';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { SkinBox } from '@/components/skin/SkinBox';
-import { Button } from '@/components/theme/Button';
 import { useNativeShareText } from '@/hooks/useNativeShareText';
 import type { GraduationReport } from '@/utils/comeback/graduationReport';
 import { handleError } from '@/utils/handleError';

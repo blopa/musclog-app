@@ -1,5 +1,6 @@
 import { Q } from '@nozbe/watermelondb';
 import { randomUUID } from 'expo-crypto';
+import { roundToDecimalPlaces } from 'platework/src/utils/roundDecimal';
 
 import { REPAIR_DESCRIPTORS } from '@/constants/database';
 import { commitPrepared } from '@/database/commitPrepared';
@@ -11,7 +12,6 @@ import { type NewMetric, UserMetricService } from '@/database/services/UserMetri
 import { readWeighInCandidates } from '@/database/services/weighInTwins';
 import { MS_PER_SOLAR_DAY } from '@/utils/calendarDate';
 import { decryptDatabaseValue, encryptDatabaseValue, getEncryptionKey } from '@/utils/encryption';
-import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 import { nutritionRules } from '@/utils/rules/nutrition';
 import { type HouseholdCheck, householdCheck, isPurgeDue } from '@/utils/scales/householdGuard';
 import { parseLedgerPayload, serializeLedgerPayload } from '@/utils/scales/ledgerPayload';
