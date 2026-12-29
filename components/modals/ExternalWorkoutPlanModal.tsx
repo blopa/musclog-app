@@ -177,8 +177,11 @@ export function ExternalWorkoutPlanModal({
     }
 
     const { template, options } = planToRawTemplate(resolved.plan, resolved.workouts);
-    const prepareOptions =
-      createdIds.size > 0 ? { ...options, skipSuggestedWeightsFor: createdIds } : options;
+    const prepareOptions = {
+      ...options,
+      markSuggestedWeights: resolved.plan.source !== 'musclog',
+      ...(createdIds.size > 0 ? { skipSuggestedWeightsFor: createdIds } : {}),
+    };
     let plan: PreparedWorkoutPlan;
     try {
       plan = await preparePlanFromJsonTemplate(template, prepareOptions);

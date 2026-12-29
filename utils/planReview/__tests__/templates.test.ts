@@ -64,6 +64,30 @@ const sample = (): PlanTemplateInput[] => [
   workout('Legs', [exercise('fx-Squat')], 2),
 ];
 
+describe('the suggested weight of an exercise', () => {
+  const marked = [workout('Push', [{ ...exercise('fx-Bench'), suggestedWeightKg: 50 }], 0)];
+  const position = { workout: 0, exercise: 0 };
+  const suggestionAfter = (templates: PlanTemplateInput[]) =>
+    reviewWorkoutsFromTemplates(templates)[0].exercises[0].suggestedWeightKg;
+
+  it('stays with the exercise through an edit', () => {
+    const edited = editPlanTemplates(
+      marked,
+      editReviewExercise(position, { sets: [{ reps: 8, weight: 70 }] })
+    );
+
+    expect(suggestionAfter(edited)).toBe(50);
+  });
+
+  it('goes when the exercise is swapped', () => {
+    const row = { id: 'fx-Row', name: 'Row', equipmentType: 'barbell' } as Exercise;
+
+    expect(
+      suggestionAfter(editPlanTemplates(marked, swapReviewExercise(position, row)))
+    ).toBeUndefined();
+  });
+});
+
 describe('adding exercises to a plan', () => {
   const dip = { id: 'fx-Dip', name: 'Dip', equipmentType: 'bodyweight' } as Exercise;
 

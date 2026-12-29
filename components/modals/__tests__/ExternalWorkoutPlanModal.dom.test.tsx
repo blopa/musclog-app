@@ -357,7 +357,7 @@ describe('ExternalWorkoutPlanModal incoming workout links', () => {
         dayNames: { '1': 'Push day' },
         exercises: [{ day: 1, exerciseId: 'fx-push-up', reps: 8, sets: 3 }],
       },
-      { cycleType: 'weekly', weekDays: [3] }
+      { cycleType: 'weekly', weekDays: [3], markSuggestedWeights: false }
     );
     expect(onCreated).toHaveBeenCalledTimes(1);
   });
@@ -498,6 +498,7 @@ describe('ExternalWorkoutPlanModal incoming workout links', () => {
       }),
       expect.objectContaining({
         skipSuggestedWeightsFor: new Set(['new-lift']),
+        markSuggestedWeights: true,
       })
     );
   });

@@ -91,6 +91,30 @@ describe('public AI resources', () => {
     ).toEqual([]);
   });
 
+  it('lets an exercise carry a weight without asking for one', () => {
+    const withWeight = (weight: Record<string, unknown>) =>
+      planDocumentSchema.safeParse({
+        ...PLAN_EXAMPLE,
+        workouts: [
+          {
+            name: 'A',
+            exercises: [{ exerciseSlug: 'Barbell_Squat', sets: 3, reps: 5, ...weight }],
+          },
+        ],
+      }).success;
+
+    expect([{}, { weightKg: 102.5 }, { weightLb: 225 }].map(withWeight)).toEqual([
+      true,
+      true,
+      true,
+    ]);
+    expect([{ weightKg: 0 }, { weightKg: '100' }, { weightLb: 5000 }].map(withWeight)).toEqual([
+      false,
+      false,
+      false,
+    ]);
+  });
+
   it('rejects a field the schema does not name', () => {
     expect(planDocumentSchema.safeParse({ ...PLAN_EXAMPLE, loads: 1 }).success).toBe(false);
   });

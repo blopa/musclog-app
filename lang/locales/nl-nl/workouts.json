@@ -315,6 +315,7 @@
     },
     "planReview": {
       "tapHint": "Tik op een oefening om sets of herhalingen te wijzigen, hem te wisselen of te verwijderen.",
+      "suggestedWeight": "{{weight}} (voorstel)",
       "remove": "Uit schema verwijderen",
       "emptyTitle": "Je schema is leeg",
       "emptyHint": "Voeg een training toe en kies de eerste oefening om je schema weer op te bouwen.",

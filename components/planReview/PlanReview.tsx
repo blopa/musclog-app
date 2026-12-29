@@ -85,9 +85,14 @@ export function PlanReview({
       formatDecimal
     );
 
+    const weight = `${weightText} ${getWeightUnit(units)}`;
+    const isSuggested =
+      summary.minWeightKg === exercise.suggestedWeightKg &&
+      summary.maxWeightKg === exercise.suggestedWeightKg;
+
     return t('common.joinDot', {
       first: figure,
-      second: `${weightText} ${getWeightUnit(units)}`,
+      second: isSuggested ? t('workouts.planReview.suggestedWeight', { weight }) : weight,
     });
   };
 

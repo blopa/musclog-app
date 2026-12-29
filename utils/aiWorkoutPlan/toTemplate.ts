@@ -25,6 +25,7 @@ export function planToRawTemplate(
         sets: exercise.sets,
         reps: exercise.reps,
         ...(exercise.minReps === undefined ? {} : { minReps: exercise.minReps }),
+        ...(exercise.weightKg === undefined ? {} : { weightKg: exercise.weightKg }),
         ...(exercise.restSeconds === undefined ? {} : { restTimeAfter: exercise.restSeconds }),
         ...(exercise.notes ? { notes: exercise.notes } : {}),
         ...(exercise.supersetGroup ? { supersetGroup: exercise.supersetGroup } : {}),

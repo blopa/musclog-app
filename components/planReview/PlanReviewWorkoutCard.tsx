@@ -63,7 +63,7 @@ export function PlanReviewWorkoutCard({
         >
           {exercise.name}
         </Text>
-        <Text className="shrink-0 text-sm tabular-nums text-text-secondary">
+        <Text className="max-w-full shrink-0 text-sm tabular-nums text-text-secondary">
           {figuresFor(exercise)}
         </Text>
       </View>

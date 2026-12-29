@@ -17,6 +17,7 @@ export interface ReviewExercise {
   name: string;
   isBodyweight: boolean;
   sets: TemplateSetDetail[];
+  suggestedWeightKg?: number;
   groupId?: string;
   notes?: string;
   progression?: ProgressionRule | null;

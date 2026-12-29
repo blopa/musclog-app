@@ -7,6 +7,7 @@ import {
   trimmedText,
 } from '@/utils/externalDocument';
 import { isRecord } from '@/utils/isRecord';
+import { LB_TO_KG, parseImportNumber } from '@/utils/workoutImport/parseNumber';
 
 export const PLAN_SCHEMA_ID = 'musclog-workout-plan';
 export const PLAN_MAJOR = 1;
@@ -31,6 +32,8 @@ export const MAX_EXERCISES_PER_WORKOUT = 20;
 export const SETS_RANGE = [1, 10] as const;
 export const REPS_RANGE = [1, 100] as const;
 export const REST_SECONDS_RANGE = [0, 600] as const;
+export const WEIGHT_KG_MAX = 1000;
+export const WEIGHT_LB_MAX = 2200;
 
 export const PLAN_DIFFICULTIES = ['beginner', 'intermediate', 'advanced'] as const;
 export type PlanDifficulty = (typeof PLAN_DIFFICULTIES)[number];
@@ -71,6 +74,20 @@ const exerciseSchema = z.strictObject({
     .min(REPS_RANGE[0])
     .max(REPS_RANGE[1])
     .describe('The bottom of a rep range, lower than "reps".')
+    .optional(),
+  weightKg: z
+    .number()
+    .positive()
+    .max(WEIGHT_KG_MAX)
+    .describe(
+      'The working weight the person already uses for about these reps, in kilograms, the same for every set. For dumbbells, the weight of one. Only a figure they gave, never an estimate: without it Musclog suggests a weight. Leave it out for a bodyweight exercise and write any added weight in "notes".'
+    )
+    .optional(),
+  weightLb: z
+    .number()
+    .positive()
+    .max(WEIGHT_LB_MAX)
+    .describe('Used instead of "weightKg" when the person gave the weight in pounds. Never both.')
     .optional(),
   restSeconds: z
     .number()
@@ -120,6 +137,7 @@ export type PlanExercise = {
   sets: number;
   reps: number;
   minReps?: number;
+  weightKg?: number;
   restSeconds?: number;
   notes?: string;
   supersetGroup?: string;
@@ -177,6 +195,21 @@ function readReps(value: unknown): { reps?: number; minReps?: number } {
   return { reps: toWholeNumber(value) };
 }
 
+function readWeight(value: unknown, max: number): number | undefined {
+  const weight = typeof value === 'string' ? parseImportNumber(value) : value;
+
+  return typeof weight === 'number' && weight > 0 && weight <= max ? weight : undefined;
+}
+
+function readWeightKg(raw: Record<string, unknown>): number | undefined {
+  const pounds = readWeight(raw.weightLb, WEIGHT_LB_MAX);
+
+  return (
+    readWeight(raw.weightKg, WEIGHT_KG_MAX) ??
+    (pounds === undefined ? undefined : pounds * LB_TO_KG)
+  );
+}
+
 function readExercise(raw: unknown): PlanExercise | null {
   if (!isRecord(raw)) {
     return null;
@@ -188,6 +221,7 @@ function readExercise(raw: unknown): PlanExercise | null {
     sets: toWholeNumber(raw.sets),
     reps,
     minReps: toWholeNumber(raw.minReps) ?? rangeMin,
+    weightKg: readWeightKg(raw),
     restSeconds: toWholeNumber(raw.restSeconds),
     notes: trimmedText(raw.notes, NOTES_MAX),
     supersetGroup: trimmedText(raw.supersetGroup, SUPERSET_GROUP_MAX),

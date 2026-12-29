@@ -315,6 +315,7 @@
     },
     "planReview": {
       "tapHint": "Set veya tekrarları değiştirmek, egzersizi değiştirmek ya da kaldırmak için dokunun.",
+      "suggestedWeight": "{{weight}} (öneri)",
       "remove": "Plandan kaldır",
       "emptyTitle": "Planınız boş",
       "emptyHint": "Planınızı yeniden oluşturmaya başlamak için bir antrenman ekleyip ilk egzersizini seçin.",

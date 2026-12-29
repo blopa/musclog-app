@@ -315,6 +315,7 @@
     },
     "planReview": {
       "tapHint": "Tippe auf eine Übung, um Sätze oder Wiederholungen zu ändern, sie zu tauschen oder zu entfernen.",
+      "suggestedWeight": "{{weight}} (Vorschlag)",
       "remove": "Aus dem Plan entfernen",
       "emptyTitle": "Dein Plan ist leer",
       "emptyHint": "Füge ein Training hinzu und wähle die erste Übung, um deinen Plan neu aufzubauen.",

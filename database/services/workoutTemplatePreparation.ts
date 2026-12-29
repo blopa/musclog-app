@@ -31,7 +31,10 @@ export type TemplateExerciseInput = Pick<Exercise, 'id'> & {
   templateExerciseId?: string;
 };
 
-export type PlannedExercise = TemplateExerciseInput & { label: string };
+export type PlannedExercise = TemplateExerciseInput & {
+  label: string;
+  suggestedWeightKg?: number;
+};
 
 export interface SaveTemplateData {
   templateId?: string;
@@ -55,6 +58,7 @@ export type JsonTemplateOptions = {
   cycleType?: 'weekly';
   weekDays?: number[];
   skipSuggestedWeightsFor?: ReadonlySet<string>;
+  markSuggestedWeights?: boolean;
 };
 
 export type PreparedWorkoutPlan = {
@@ -221,17 +225,21 @@ export async function prepareWorkoutsFromJsonTemplate(
             isBodyweight,
             unitsFor(exerciseId)
           );
+      const plannedWeight = isBodyweight ? undefined : exerciseData.weightKg;
 
       exercisesInWorkout.push({
         id: exerciseId,
         label: dbExercise.name ?? '',
+        ...(options.markSuggestedWeights && plannedWeight === undefined
+          ? { suggestedWeightKg: suggestedWeight }
+          : {}),
         groupId: exerciseData.supersetGroup
           ? `${rawTemplate.title}-day-${day}-${exerciseData.supersetGroup}`
           : undefined,
         notes: joinRepRangeNote(exerciseData.reps, exerciseData.minReps, exerciseData.notes),
         sets: repeatSet(exerciseData.sets, {
           reps: exerciseData.reps,
-          weight: suggestedWeight,
+          weight: plannedWeight ?? suggestedWeight,
           restTimeAfter:
             exerciseData.restTimeAfter ?? trainingRules.templateSetDefaults.restSeconds,
           setType: 'normal',

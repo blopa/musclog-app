@@ -90,6 +90,18 @@
                   "maximum": 100,
                   "description": "The bottom of a rep range, lower than \"reps\"."
                 },
+                "weightKg": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1000,
+                  "description": "The working weight the person already uses for about these reps, in kilograms, the same for every set. For dumbbells, the weight of one. Only a figure they gave, never an estimate: without it Musclog suggests a weight. Leave it out for a bodyweight exercise and write any added weight in \"notes\"."
+                },
+                "weightLb": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 2200,
+                  "description": "Used instead of \"weightKg\" when the person gave the weight in pounds. Never both."
+                },
                 "restSeconds": {
                   "type": "integer",
                   "minimum": 0,

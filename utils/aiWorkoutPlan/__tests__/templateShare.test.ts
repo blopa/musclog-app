@@ -206,6 +206,7 @@ describe('what a JSON export keeps and says it loses', () => {
     });
 
     expect(built?.losses).toEqual(['weights', 'warmups', 'setDetails', 'progression']);
+    expect(JSON.stringify(built?.document)).not.toMatch(/weight/i);
   });
 
   it('turns the note an import wrote for a rep range back into a range', () => {

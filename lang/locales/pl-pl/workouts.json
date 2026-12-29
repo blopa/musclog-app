@@ -315,6 +315,7 @@
     },
     "planReview": {
       "tapHint": "Dotknij ćwiczenia, aby zmienić serie lub powtórzenia, zamienić je lub usunąć.",
+      "suggestedWeight": "{{weight}} (propozycja)",
       "remove": "Usuń z planu",
       "emptyTitle": "Twój plan jest pusty",
       "emptyHint": "Dodaj trening i wybierz pierwsze ćwiczenie, aby zacząć odbudowywać plan.",

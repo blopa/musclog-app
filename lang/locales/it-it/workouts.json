@@ -315,6 +315,7 @@
     },
     "planReview": {
       "tapHint": "Tocca un esercizio per cambiare serie o ripetizioni, sostituirlo o rimuoverlo.",
+      "suggestedWeight": "{{weight}} (suggerito)",
       "remove": "Rimuovi dalla scheda",
       "emptyTitle": "Il tuo programma è vuoto",
       "emptyHint": "Aggiungi un allenamento e scegli il primo esercizio per iniziare a ricostruire il programma.",
