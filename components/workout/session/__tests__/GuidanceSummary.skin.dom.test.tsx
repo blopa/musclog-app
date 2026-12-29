@@ -8,15 +8,15 @@ import { GuidanceSummary } from '../GuidanceSummary';
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
 jest.mock('lucide-react-native', () => ({ ChevronRight: () => null }));
-jest.mock('@/components/theme/TextButton', () => ({ TextButton: () => null }));
+jest.mock('platework/src/components/TextButton', () => ({ TextButton: () => null }));
 jest.mock('@/components/workout/useAdjustmentMessage', () => ({
   useAdjustmentMessage: () => null,
 }));
 jest.mock('@/hooks/useFormatAppNumber', () => ({
   useFormatAppNumber: () => ({ formatInteger: String }),
 }));
-jest.mock('@/components/skin/SkinBox', () => ({
-  ...jest.requireActual('@/components/skin/SkinBox'),
+jest.mock('platework/src/skin/SkinBox', () => ({
+  ...jest.requireActual('platework/src/skin/SkinBox'),
   SkinBox: ({ children, className }: { children: ReactNode; className?: string }) => (
     <div data-testid="guidance-box" data-classes={className}>
       {children}

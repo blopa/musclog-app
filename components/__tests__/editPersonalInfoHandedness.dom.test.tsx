@@ -12,8 +12,8 @@ jest.mock('@/components/AvatarSelector', () => ({ AvatarSelector: () => null }))
 jest.mock('@/components/BirthdayNotes', () => ({ BirthdayNotes: () => null }));
 jest.mock('@/components/modals/DatePickerInput', () => ({ DatePickerInput: () => null }));
 jest.mock('@/components/modals/DatePickerModal', () => ({ DatePickerModal: () => null }));
-jest.mock('@/components/theme/TextInput', () => ({ TextInput: () => null }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/TextInput', () => ({ TextInput: () => null }));
+jest.mock('platework/src/components/Button', () => ({
   Button: ({ label, onPress }: { label: string; onPress: () => void }) => (
     <button onClick={onPress}>{label}</button>
   ),
@@ -32,7 +32,7 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
     </div>
   ),
 }));
-jest.mock('@/components/theme/SegmentedControl', () => ({
+jest.mock('platework/src/components/SegmentedControl', () => ({
   SegmentedControl: ({
     options,
     value,

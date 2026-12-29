@@ -22,12 +22,14 @@ function sourceFiles(directory: string): string[] {
 
 const RIPPLED_CONTROLS = [
   'components/NavigationMenu.tsx',
-  'components/theme/Button.tsx',
-  'components/theme/IconButton.tsx',
-  'components/theme/Chip.tsx',
+  'components/theme/flat/FlatButton.tsx',
+  'node_modules/platework/src/components/IconButton.tsx',
+  'components/theme/flat/FlatIconButton.tsx',
+  'components/theme/flat/FlatChip.tsx',
   'components/theme/IconPicker.tsx',
-  'components/theme/ListRow.tsx',
-  'components/theme/SegmentedControl.tsx',
+  'node_modules/platework/src/components/ListRow.tsx',
+  'components/theme/flat/FlatListRow.tsx',
+  'components/theme/flat/FlatSegmentedControl.tsx',
   'components/cards/SettingsCard.tsx',
   'components/cards/NoteCard.tsx',
   'components/cards/NoteRow.tsx',
@@ -35,16 +37,20 @@ const RIPPLED_CONTROLS = [
 
 const CLIPPING_BY_CLASS = [
   'components/NavigationMenu.tsx',
-  'components/theme/IconButton.tsx',
-  'components/theme/Chip.tsx',
+  'node_modules/platework/src/components/IconButton.tsx',
+  'components/theme/flat/FlatIconButton.tsx',
+  'components/theme/flat/FlatChip.tsx',
   'components/theme/IconPicker.tsx',
-  'components/theme/ListRow.tsx',
-  'components/theme/SegmentedControl.tsx',
+  'components/theme/flat/FlatListRow.tsx',
+  'components/theme/flat/FlatSegmentedControl.tsx',
   'components/cards/NoteCard.tsx',
   'components/cards/NoteRow.tsx',
 ];
 
-const MAY_NAME_THE_RIPPLE_PROP = ['utils/pressRipple.ts', 'components/skin/SkinBox.tsx'];
+const MAY_NAME_THE_RIPPLE_PROP = [
+  'node_modules/platework/src/utils/pressRipple.ts',
+  'node_modules/platework/src/skin/SkinBox.tsx',
+];
 
 describe('Android press ripple', () => {
   it.each(RIPPLED_CONTROLS)('%s takes its ripple from usePressRipple', (file) => {
@@ -56,11 +62,18 @@ describe('Android press ripple', () => {
   });
 
   it('Button clips its ripple through its style', () => {
-    expect(source('components/theme/Button.tsx')).toContain("overflow: 'hidden'");
+    expect(source('components/theme/flat/FlatButton.tsx')).toContain("overflow: 'hidden'");
   });
 
   it('writes android_ripple only in the helper and in SkinPressable', () => {
-    const offenders = ['components', 'app', 'hooks', 'services']
+    const offenders = [
+      'components',
+      'app',
+      'hooks',
+      'services',
+      'utils',
+      'node_modules/platework/src',
+    ]
       .flatMap(sourceFiles)
       .filter((file) => source(file).includes('android_ripple'))
       .filter((file) => !MAY_NAME_THE_RIPPLE_PROP.includes(file));
@@ -75,7 +88,7 @@ describe('Android press ripple', () => {
   });
 
   it('keeps a ripple off plated skins, which move the key instead', () => {
-    expect(source('components/skin/SkinBox.tsx')).toContain(
+    expect(source('node_modules/platework/src/skin/SkinBox.tsx')).toContain(
       'android_ripple={undefined} unstable_pressDelay={undefined}'
     );
   });

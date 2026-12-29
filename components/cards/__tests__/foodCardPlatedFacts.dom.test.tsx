@@ -24,16 +24,16 @@ jest.mock('@/hooks/useFormatAppNumber', () => ({
 jest.mock('@/hooks/useIntakeMask', () => ({
   useIntakeMask: () => ({ mask: (value: string) => value, blur: undefined }),
 }));
-jest.mock('@/components/skin/PlatedFact', () => ({
+jest.mock('platework/src/skin/PlatedFact', () => ({
   PlatedFact: ({ tone, value }: { tone: string; value: string }) => (
     <span data-testid={`fact-${tone}`}>{value}</span>
   ),
 }));
 jest.mock('@/components/nutrition/MealMacroIcon', () => ({ MealMacroIcon: () => null }));
-jest.mock('@/components/theme/ChevronIndicator', () => ({ ChevronIndicator: () => null }));
-jest.mock('@/components/theme/MenuButton', () => ({ MenuButton: () => null }));
+jest.mock('platework/src/components/ChevronIndicator', () => ({ ChevronIndicator: () => null }));
+jest.mock('platework/src/components/MenuButton', () => ({ MenuButton: () => null }));
 jest.mock('@/components/ZoomableThumbnail', () => ({ ZoomableThumbnail: () => null }));
-jest.mock('@/components/cards/GenericCard', () => ({
+jest.mock('platework/src/components/GenericCard', () => ({
   GenericCard: ({ children }: { children: unknown }) => <div>{children as never}</div>,
 }));
 jest.mock('@/components/cards/CardSelectionCheck', () => ({ CardSelectionCheck: () => null }));

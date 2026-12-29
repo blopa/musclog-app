@@ -97,12 +97,12 @@ jest.mock('@/components/modals/DiscardChangesModal', () => ({
   DiscardChangesModal: ({ visible, onConfirm }: { visible: boolean; onConfirm: () => void }) =>
     visible ? <button onClick={onConfirm}>confirm-discard</button> : null,
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({ label, onPress }: { label: string; onPress: () => void }) => (
     <button onClick={onPress}>{label}</button>
   ),
 }));
-jest.mock('@/components/theme/TextInput', () => ({
+jest.mock('platework/src/components/TextInput', () => ({
   TextInput: ({
     label,
     value,
@@ -119,7 +119,7 @@ jest.mock('@/components/theme/TextInput', () => ({
     />
   ),
 }));
-jest.mock('@/components/theme/ToggleInput', () => ({
+jest.mock('platework/src/components/ToggleInput', () => ({
   ToggleInput: ({
     items,
   }: {
@@ -138,7 +138,7 @@ jest.mock('@/components/theme/ToggleInput', () => ({
     </>
   ),
 }));
-jest.mock('@/components/theme/SkeletonLoader', () => ({ SkeletonLoader: () => null }));
+jest.mock('platework/src/components/SkeletonLoader', () => ({ SkeletonLoader: () => null }));
 jest.mock('react-native-keyboard-controller', () => {
   const { ScrollView } = jest.requireActual('react-native');
   return { KeyboardAwareScrollView: ScrollView };

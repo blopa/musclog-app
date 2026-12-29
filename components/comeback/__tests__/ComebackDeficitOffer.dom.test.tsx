@@ -10,8 +10,8 @@ jest.mock('@/database/services/ComebackNutritionService', () => ({
 jest.mock('@/hooks/useEnergyUnit', () => ({ useEnergyUnit: () => ({}) }));
 jest.mock('@/hooks/useFormatAppNumber', () => ({ useFormatAppNumber: () => ({}) }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
-jest.mock('@/components/skin/SkinBox', () => ({ SkinBox: () => null }));
-jest.mock('@/components/theme/Button', () => ({ Button: () => null }));
+jest.mock('platework/src/skin/SkinBox', () => ({ SkinBox: () => null }));
+jest.mock('platework/src/components/Button', () => ({ Button: () => null }));
 
 const running: ComebackState = {
   ...DEFAULT_COMEBACK_STATE,

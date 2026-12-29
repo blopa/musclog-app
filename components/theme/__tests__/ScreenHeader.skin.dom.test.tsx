@@ -12,7 +12,7 @@ const mockBack = jest.fn();
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
 jest.mock('@/context/AppLockContext', () => ({ useAppLock: jest.fn() }));
 jest.mock('@/hooks/useNavigationItems', () => ({ useNavigationItems: jest.fn() }));
-jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
+jest.mock('platework/src/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
 jest.mock('expo-router', () => ({ useRouter: () => ({ back: mockBack, canGoBack: () => true }) }));
 jest.mock('lucide-react-native', () => ({
   ArrowLeft: () => require('react').createElement('svg'),

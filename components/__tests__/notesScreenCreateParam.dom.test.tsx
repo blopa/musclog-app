@@ -40,10 +40,10 @@ jest.mock('@/components/ScreenLayout', () => ({
 jest.mock('react-native-keyboard-controller', () => ({
   KeyboardAwareScrollView: ({ children }: { children: unknown }) => children,
 }));
-jest.mock('@/components/theme/AnimatedContent', () => ({
+jest.mock('platework/src/components/AnimatedContent', () => ({
   AnimatedContent: ({ children }: { children: unknown }) => children,
 }));
-jest.mock('@/components/theme/Button', () => ({ Button: () => null }));
+jest.mock('platework/src/components/Button', () => ({ Button: () => null }));
 jest.mock('@/components/theme/EmptyStateCard', () => ({ EmptyStateCard: () => null }));
 jest.mock('@/components/theme/ScreenHeader', () => ({ ScreenHeader: () => null }));
 jest.mock('@/components/BottomPopUpMenu', () => ({ BottomPopUpMenu: () => null }));

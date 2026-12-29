@@ -14,14 +14,14 @@ jest.mock('react-i18next', () => ({
   initReactI18next: { type: '3rdParty', init: () => undefined },
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en-US' } }),
 }));
-jest.mock('@/components/skin/SkinBox', () => ({
+jest.mock('platework/src/skin/SkinBox', () => ({
   SkinPressable: ({ children, onPress }: { children: React.ReactNode; onPress: () => void }) => (
     <button onClick={onPress}>{children}</button>
   ),
   useSkinInk: () => undefined,
 }));
 jest.mock('@/components/ScrollableChipRow', () => ({ ScrollableChipRow: () => null }));
-jest.mock('@/components/theme/Slider', () => ({ Slider: () => null }));
+jest.mock('platework/src/components/Slider', () => ({ Slider: () => null }));
 jest.mock('@/components/BottomPopUp', () => ({
   BottomPopUp: ({
     visible,
@@ -42,7 +42,7 @@ jest.mock('@/components/BottomPopUp', () => ({
       </div>
     ) : null,
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({
     label,
     onPress,

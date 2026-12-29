@@ -23,7 +23,7 @@ jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
 jest.mock('@/utils/inBackground', () => ({ inBackground: (task: Promise<unknown>) => void task }));
 
 const mockDeclared = jest.fn<Promise<void> | null, [string]>(() => null);
-jest.mock('@/utils/declaredFontFace', () => ({
+jest.mock('platework/src/utils/declaredFontFace', () => ({
   loadDeclaredFontFace: (family: string) => mockDeclared(family),
 }));
 

@@ -13,7 +13,7 @@ jest.mock('@/hooks/useSettings', () => ({
   useSettings: () => ({ intuitiveEatingMode: mockIntuitiveEatingMode }),
 }));
 
-jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
+jest.mock('platework/src/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
 
 jest.mock('@/hooks/useEnergyUnit', () => ({
   useEnergyUnit: () => ({
@@ -54,7 +54,7 @@ jest.mock('@/components/theme/MacrosPizzaChart', () => ({
   ),
 }));
 
-jest.mock('@/components/decorativeSvgProps', () => ({
+jest.mock('platework/src/utils/decorativeSvgProps', () => ({
   DECORATIVE_SVG_PROPS: { 'aria-hidden': true },
 }));
 

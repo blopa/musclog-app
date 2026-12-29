@@ -27,7 +27,7 @@ jest.mock('@/components/StartWorkoutButton', () => {
     ),
   };
 });
-jest.mock('@/components/theme/Button', () => {
+jest.mock('platework/src/components/Button', () => {
   const { Pressable, Text } = require('react-native');
   return {
     Button: ({ label, onPress }: { label: string; onPress?: () => void }) => (
@@ -37,7 +37,7 @@ jest.mock('@/components/theme/Button', () => {
     ),
   };
 });
-jest.mock('@/components/theme/MenuButton', () => {
+jest.mock('platework/src/components/MenuButton', () => {
   const { Pressable } = require('react-native');
   return {
     MenuButton: ({

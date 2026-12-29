@@ -15,7 +15,7 @@ jest.mock('@/lang/lang', () => ({
   default: { t: (key: string) => key, language: 'en-US', resolvedLanguage: 'en-US' },
 }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
-jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
+jest.mock('platework/src/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
 jest.mock('@/hooks/useFormatAppNumber', () => ({
   useFormatAppNumber: () => ({ formatInteger: String, formatRoundedDecimal: String }),
 }));

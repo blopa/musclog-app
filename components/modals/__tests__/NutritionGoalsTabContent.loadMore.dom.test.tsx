@@ -14,7 +14,7 @@ jest.mock('react-i18next', () => ({
 jest.mock('@/hooks/useTheme', () => ({
   useTheme: () => require('@/theme').THEMES['kinetic-depth'],
 }));
-jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
+jest.mock('platework/src/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
 jest.mock('@/hooks/useDateFnsLocale', () => ({
   useDateFnsLocale: () => require('date-fns/locale').enUS,
 }));

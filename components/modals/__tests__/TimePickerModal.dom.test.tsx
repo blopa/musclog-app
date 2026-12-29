@@ -22,7 +22,7 @@ jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 jest.mock('@/theme', () => ({ addOpacityToHex: (color: string) => color }));
-jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
+jest.mock('platework/src/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
 jest.mock('@/hooks/useTheme', () => ({
   useTheme: () => ({
     skin: require('@/theme.skin').FLAT_SKIN,
@@ -63,12 +63,12 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
     );
   },
 }));
-jest.mock('@/components/skin/SkinBox', () => ({
+jest.mock('platework/src/skin/SkinBox', () => ({
   SkinBox: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   SkinPressable: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   useSkinInk: () => undefined,
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({ label, onPress }: { label: string; onPress: () => void }) => (
     <button onClick={onPress}>{label}</button>
   ),

@@ -8,7 +8,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
-jest.mock('@/components/decorativeSvgProps', () => ({
+jest.mock('platework/src/utils/decorativeSvgProps', () => ({
   DECORATIVE_SVG_PROPS: { 'aria-hidden': true },
 }));
 jest.mock('react-native-svg', () => {

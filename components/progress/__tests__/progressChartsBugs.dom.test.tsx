@@ -63,7 +63,7 @@ jest.mock('@/components/progress/ProgressChartSection', () => ({
     </div>
   ),
 }));
-jest.mock('@/components/skin/SkinBox', () => ({
+jest.mock('platework/src/skin/SkinBox', () => ({
   SkinPressable: ({ children, onPress }: any) => <button onClick={onPress}>{children}</button>,
 }));
 jest.mock('@/components/charts/BarLineChart', () => ({

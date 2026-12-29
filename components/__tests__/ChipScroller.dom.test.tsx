@@ -43,7 +43,9 @@ jest.mock('expo-linear-gradient', () => ({
   LinearGradient: ({ testID }: any) => <span data-testid={testID} />,
 }));
 
-jest.mock('@/context/SurfaceColorContext', () => ({ useSurfaceColor: () => '#000000' }));
+jest.mock('platework/src/context/SurfaceColorContext', () => ({
+  useSurfaceColor: () => '#000000',
+}));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => ({ spacing: { gap: { sm: 8 } } }) }));
 jest.mock('@/theme', () => ({ addOpacityToHex: (color: string) => color }));
 

@@ -44,7 +44,7 @@ jest.mock('@/lang/lang', () => ({ __esModule: true, default: { t: (key: string) 
 jest.mock('@/components/ai/AiOutputNotice', () => ({ AiOutputNotice: () => null }));
 jest.mock('@/components/LoggyPose', () => ({ LoggyPose: () => null }));
 jest.mock('@/components/ZoomableThumbnail', () => ({ ZoomableThumbnail: () => null }));
-jest.mock('@/components/cards/GenericCard', () => ({
+jest.mock('platework/src/components/GenericCard', () => ({
   GenericCard: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
 jest.mock('@/components/cards/FoodInfoCard', () => ({
@@ -52,12 +52,12 @@ jest.mock('@/components/cards/FoodInfoCard', () => ({
     <span data-testid="card-kcal">{food.calories}</span>
   ),
 }));
-jest.mock('@/components/theme/TextInput', () => ({
+jest.mock('platework/src/components/TextInput', () => ({
   TextInput: ({ value, onChangeText }: { value: string; onChangeText: (v: string) => void }) => (
     <input aria-label="name" value={value} onChange={(e) => onChangeText(e.target.value)} />
   ),
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({
     label,
     onPress,
@@ -72,17 +72,17 @@ jest.mock('@/components/theme/Button', () => ({
     </button>
   ),
 }));
-jest.mock('@/components/theme/FormFooter', () => ({
+jest.mock('platework/src/components/FormFooter', () => ({
   FormFooter: ({ label, onPress }: { label: string; onPress: () => void }) => (
     <button onClick={onPress}>{label}</button>
   ),
 }));
-jest.mock('@/components/theme/TextButton', () => ({
+jest.mock('platework/src/components/TextButton', () => ({
   TextButton: ({ label, onPress }: { label: string; onPress: () => void }) => (
     <button onClick={onPress}>{label}</button>
   ),
 }));
-jest.mock('@/components/theme/ChevronIndicator', () => ({ ChevronIndicator: () => null }));
+jest.mock('platework/src/components/ChevronIndicator', () => ({ ChevronIndicator: () => null }));
 jest.mock('@/components/nutrition/IngredientReviewCard', () => ({
   IngredientReviewCard: ({
     title,
@@ -100,7 +100,7 @@ jest.mock('@/components/nutrition/IngredientReviewCard', () => ({
     </section>
   ),
 }));
-jest.mock('@/components/skin/SkinBox', () => ({
+jest.mock('platework/src/skin/SkinBox', () => ({
   SkinBox: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
 jest.mock('@/components/modals/DraftIngredientDetailsModal', () => ({

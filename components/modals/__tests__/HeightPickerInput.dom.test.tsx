@@ -8,12 +8,12 @@ import { HeightPickerInput } from '@/components/modals/HeightPickerInput';
 
 jest.mock('@/utils/sentry', () => ({}));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
-jest.mock('@/components/skin/SkinBox', () => {
+jest.mock('platework/src/skin/SkinBox', () => {
   const { View } = jest.requireActual('react-native');
 
   return { SkinBox: View };
 });
-jest.mock('@/components/skin/FieldSurface', () => ({ FieldSurface: () => null }));
+jest.mock('platework/src/skin/FieldSurface', () => ({ FieldSurface: () => null }));
 jest.mock('@/hooks/useTheme', () => ({
   useTheme: () => ({
     skin: { plateOffset: { md: 0 } },

@@ -25,13 +25,13 @@ jest.mock('react-i18next', () => ({
   initReactI18next: { type: '3rdParty', init: () => {} },
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-jest.mock('@/components/skin/SkinBox', () => ({
+jest.mock('platework/src/skin/SkinBox', () => ({
   SkinBox: (props: { children: unknown; testID?: string }) => mockRenderSkinBox(props),
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: (props: MockButtonProps) => mockRenderButton(props),
 }));
-jest.mock('@/components/theme/TextButton', () => ({
+jest.mock('platework/src/components/TextButton', () => ({
   TextButton: (props: MockButtonProps) => mockRenderButton(props),
 }));
 

@@ -8,7 +8,7 @@ let mockStoredFocus: TrackingFocus = 'both';
 let mockCramped = false;
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
-jest.mock('@/hooks/useIsCramped', () => ({ useIsCramped: () => mockCramped }));
+jest.mock('platework/src/hooks/useIsCramped', () => ({ useIsCramped: () => mockCramped }));
 jest.mock('@/hooks/useSettings', () => ({
   useSettings: () => ({ trackingFocus: mockStoredFocus }),
 }));
@@ -27,7 +27,7 @@ jest.mock('@/components/onboarding/OnboardingScrollScaffold', () => ({
   OnboardingScrollScaffold: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 jest.mock('@/components/theme/ScreenHeader', () => ({ ScreenHeader: () => null }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({ label, icon }: { label: string; icon?: unknown }) => (
     <button data-icon={icon ? 'yes' : 'no'}>{label}</button>
   ),

@@ -46,14 +46,14 @@ jest.mock('@/components/theme/ScreenHeader', () => ({
 jest.mock('react-native-keyboard-controller', () => ({
   KeyboardAwareScrollView: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({ label, onPress, testID }: { label: string; onPress: () => void; testID?: string }) => (
     <button type="button" data-testid={testID} onClick={onPress}>
       {label}
     </button>
   ),
 }));
-jest.mock('@/components/theme/ListAddButton', () => ({
+jest.mock('platework/src/components/ListAddButton', () => ({
   ListAddButton: ({
     label,
     onPress,
@@ -68,33 +68,33 @@ jest.mock('@/components/theme/ListAddButton', () => ({
     </button>
   ),
 }));
-jest.mock('@/components/theme/TextButton', () => ({
+jest.mock('platework/src/components/TextButton', () => ({
   TextButton: ({ label, onPress }: { label: string; onPress: () => void }) => (
     <button type="button" onClick={onPress}>
       {label}
     </button>
   ),
 }));
-jest.mock('@/components/theme/TextInput', () => ({
+jest.mock('platework/src/components/TextInput', () => ({
   TextInput: () => null,
 }));
-jest.mock('@/components/theme/ListGroup', () => ({
+jest.mock('platework/src/components/ListGroup', () => ({
   ListGroup: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
-jest.mock('@/components/theme/ListRow', () => ({
+jest.mock('platework/src/components/ListRow', () => ({
   ListRow: ({ title, onPress }: { title: string; onPress?: () => void }) => (
     <button type="button" onClick={onPress}>
       {title}
     </button>
   ),
 }));
-jest.mock('@/components/theme/Accordion', () => ({
+jest.mock('platework/src/components/Accordion', () => ({
   Accordion: ({ title }: { title: string }) => <div>{title}</div>,
 }));
-jest.mock('@/components/theme/SectionLabel', () => ({
+jest.mock('platework/src/components/SectionLabel', () => ({
   SectionLabel: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
-jest.mock('@/components/theme/ToggleInput', () => ({ ToggleInput: () => null }));
+jest.mock('platework/src/components/ToggleInput', () => ({ ToggleInput: () => null }));
 jest.mock('@/components/theme/EmptyStateCard', () => ({
   EmptyStateCard: ({
     title,

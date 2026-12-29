@@ -39,7 +39,7 @@ jest.mock('@/components/theme/Modal', () => ({
   Modal: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));
 jest.mock('@/utils/webPhoneFrame', () => ({ useWebModalLayerStyle: () => ({}) }));
-jest.mock('@/components/skin/MemphisBackground', () => ({
+jest.mock('platework/src/skin/MemphisBackground', () => ({
   MemphisBackground: ({ surface }: { surface: string }) => (
     <div data-testid="memphis-background" data-surface={surface} />
   ),
@@ -54,7 +54,7 @@ import { BottomPopUp } from '@/components/BottomPopUp';
 jest.mock('@/hooks/useAppSafeAreaInsets', () => ({
   useAppSafeAreaInsets: () => ({ top: 0, bottom: 0 }),
 }));
-jest.mock('@/hooks/useIsCramped', () => ({ useIsCramped: () => false }));
+jest.mock('platework/src/hooks/useIsCramped', () => ({ useIsCramped: () => false }));
 jest.mock('@/hooks/useScrollFade', () => ({
   useScrollFade: () => ({
     scrollProps: { testID: 'modal-scroll' },

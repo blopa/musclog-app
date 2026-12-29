@@ -6,12 +6,14 @@ import { parseLocalizedDecimalString } from '@/utils/localizedDecimalInput';
 
 jest.mock('@/components/BottomPopUpMenu', () => ({ BottomPopUpMenu: () => null }));
 jest.mock('@/components/cards/SelectedExerciseCard', () => ({ SelectedExerciseCard: () => null }));
-jest.mock('@/components/skin/SkinBox', () => ({ SkinBox: () => null, SkinPressable: () => null }));
-jest.mock('@/components/theme/Button', () => ({ Button: () => null }));
-jest.mock('@/components/theme/ChevronIndicator', () => ({ ChevronIndicator: () => null }));
-jest.mock('@/components/theme/StepperInlineInput', () => ({ StepperInlineInput: () => null }));
-jest.mock('@/components/theme/Switch', () => ({ Switch: () => null }));
-jest.mock('@/components/theme/TextInput', () => ({ TextInput: () => null }));
+jest.mock('platework/src/skin/SkinBox', () => ({ SkinBox: () => null, SkinPressable: () => null }));
+jest.mock('platework/src/components/Button', () => ({ Button: () => null }));
+jest.mock('platework/src/components/ChevronIndicator', () => ({ ChevronIndicator: () => null }));
+jest.mock('platework/src/components/StepperInlineInput', () => ({
+  StepperInlineInput: () => null,
+}));
+jest.mock('platework/src/components/Switch', () => ({ Switch: () => null }));
+jest.mock('platework/src/components/TextInput', () => ({ TextInput: () => null }));
 jest.mock('@/components/workout/ProgressionRuleEditor', () => ({
   ProgressionRuleRow: () => null,
   ProgressionRuleSheet: () => null,

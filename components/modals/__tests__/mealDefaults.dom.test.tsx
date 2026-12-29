@@ -83,7 +83,7 @@ jest.mock('@/components/ScrollableChipRow', () => ({
 }));
 jest.mock('@/components/FoodSourceCredit', () => ({ FoodSourceCredit: mockNull }));
 jest.mock('@/components/nutrition/FoodAmountInput', () => ({ FoodAmountInput: mockNull }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({ label }: { label: string }) => <button type="button">{label}</button>,
 }));
 jest.mock('@/components/modals/DatePickerInput', () => ({ DatePickerInput: mockNull }));

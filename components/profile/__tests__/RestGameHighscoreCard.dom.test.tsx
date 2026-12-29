@@ -6,7 +6,7 @@ let mockRestGame = false;
 let mockHighscore: number | null = null;
 
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-jest.mock('@/components/cards/GenericCard', () => ({
+jest.mock('platework/src/components/GenericCard', () => ({
   GenericCard: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 jest.mock('@/hooks/useSettings', () => ({ useSettings: () => ({ restGame: mockRestGame }) }));

@@ -17,7 +17,7 @@ jest.mock('@/hooks/useTheme', () => ({
     iconSize: { md: 24 },
   }),
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({ label, onPress, testID }: { label: string; onPress: () => void; testID?: string }) => {
     const { createElement } = jest.requireActual<typeof import('react')>('react');
     return createElement(

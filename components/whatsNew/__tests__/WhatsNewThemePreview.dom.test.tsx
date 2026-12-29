@@ -12,7 +12,7 @@ jest.mock('@/context/ThemeContext', () => ({
   ThemeScope: ({ children }: { children: unknown }) => children,
 }));
 jest.mock('@/database/services/SettingsService', () => ({ SettingsService: {} }));
-jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
+jest.mock('platework/src/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
 jest.mock('@/hooks/useTheme', () => ({
   useTheme: () => require('@/theme').THEMES['kinetic-retro'],
 }));

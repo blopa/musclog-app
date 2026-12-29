@@ -72,15 +72,15 @@ jest.mock('@/hooks/useSpeechAvailability', () => ({
 jest.mock('@/hooks/useWhatsNewChoiceValues', () => ({
   useWhatsNewChoiceValues: () => ({ values: {}, errors: {}, saving: {} }),
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({ label, onPress, disabled }: any) =>
     require('react').createElement('button', { onClick: onPress, disabled }, label),
 }));
-jest.mock('@/components/theme/TextButton', () => ({
+jest.mock('platework/src/components/TextButton', () => ({
   TextButton: ({ label, onPress, disabled }: any) =>
     require('react').createElement('button', { onClick: onPress, disabled }, label),
 }));
-jest.mock('@/components/theme/IconButton', () => ({
+jest.mock('platework/src/components/IconButton', () => ({
   IconButton: ({ accessibilityLabel, onPress, disabled }: any) =>
     require('react').createElement('button', {
       onClick: onPress,

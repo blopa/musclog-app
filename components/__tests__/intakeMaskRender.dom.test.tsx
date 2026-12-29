@@ -42,9 +42,9 @@ jest.mock('@/hooks/useFormatAppNumber', () => ({
 jest.mock('@/context/CoachPersonaContext', () => ({
   useCoachPersona: () => ({ avatarSource: { uri: 'avatar' }, displayName: 'Loggy' }),
 }));
-jest.mock('@/hooks/useIsCramped', () => ({ useIsCramped: () => false }));
+jest.mock('platework/src/hooks/useIsCramped', () => ({ useIsCramped: () => false }));
 jest.mock('@/hooks/useImageFailed', () => ({ useImageFailed: () => false }));
-jest.mock('@/hooks/useMeasuredWidth', () => ({
+jest.mock('platework/src/hooks/useMeasuredWidth', () => ({
   useMeasuredWidth: () => ({ onLayout: () => undefined, width: 360 }),
 }));
 jest.mock('@/components/nutrition/MealMacroIcon', () => ({
@@ -56,45 +56,45 @@ jest.mock('@/components/ZoomableThumbnail', () => ({
 jest.mock('@/components/nutrition/FoodAmountInput', () => ({
   FoodAmountInput: () => null,
 }));
-jest.mock('@/components/skin/SkinBox', () => ({
+jest.mock('platework/src/skin/SkinBox', () => ({
   SkinBox: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
   SkinPressable: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
   useSkinInk: () => undefined,
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({ label }: { label: string }) => <button>{label}</button>,
 }));
-jest.mock('@/components/theme/MenuButton', () => ({
+jest.mock('platework/src/components/MenuButton', () => ({
   MenuButton: () => <button />,
 }));
-jest.mock('@/components/theme/HeaderMenuButton', () => ({
+jest.mock('platework/src/components/HeaderMenuButton', () => ({
   HeaderMenuButton: () => <button />,
 }));
-jest.mock('@/components/theme/IconButton', () => ({
+jest.mock('platework/src/components/IconButton', () => ({
   IconButton: () => <button />,
 }));
-jest.mock('@/components/theme/ChevronIndicator', () => ({
+jest.mock('platework/src/components/ChevronIndicator', () => ({
   ChevronIndicator: () => null,
 }));
 jest.mock('@/components/cards/CardSelectionCheck', () => ({
   CardSelectionCheck: () => null,
 }));
-jest.mock('@/components/cards/GenericCard', () => ({
+jest.mock('platework/src/components/GenericCard', () => ({
   GenericCard: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
-jest.mock('@/components/decorativeSvgProps', () => ({
+jest.mock('platework/src/utils/decorativeSvgProps', () => ({
   DECORATIVE_SVG_PROPS: { 'aria-hidden': true },
 }));
-jest.mock('@/components/skin/PlatedBandCard', () => ({
+jest.mock('platework/src/skin/PlatedBandCard', () => ({
   PlatedBandCard: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
-jest.mock('@/components/skin/SkinSurface', () => ({
+jest.mock('platework/src/skin/SkinSurface', () => ({
   SkinSurface: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
-jest.mock('@/components/skin/PlatedOptionRow', () => ({
+jest.mock('platework/src/skin/PlatedOptionRow', () => ({
   PlatedOptionTile: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
-jest.mock('@/components/skin/PlatedResultRow', () => ({
+jest.mock('platework/src/skin/PlatedResultRow', () => ({
   PlatedResultRow: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
 jest.mock('lucide-react-native', () => {

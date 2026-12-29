@@ -9,7 +9,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
-jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
+jest.mock('platework/src/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
 
 const mockedTheme = jest.mocked(useTheme);
 

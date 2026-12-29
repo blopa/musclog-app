@@ -25,7 +25,7 @@ jest.mock('@/components/optical/NutritionDayShareReview', () => ({
 jest.mock('@/components/planReview/WorkoutShareReview', () => ({
   WorkoutShareReview: () => null,
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({ label, onPress }: { label: string; onPress: () => void }) => (
     <button onClick={onPress}>{label}</button>
   ),

@@ -11,12 +11,12 @@ jest.mock('react-i18next', () => ({
     i18n: { language: 'en-US', resolvedLanguage: 'en-US' },
   }),
 }));
-jest.mock('@/components/skin/SkinBox', () => {
+jest.mock('platework/src/skin/SkinBox', () => {
   const { Pressable, View } = jest.requireActual('react-native');
 
   return { SkinBox: View, SkinPressable: Pressable };
 });
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({
     label,
     onPress,
@@ -31,13 +31,13 @@ jest.mock('@/components/theme/Button', () => ({
     </button>
   ),
 }));
-jest.mock('@/components/theme/Chip', () => ({ Chip: () => null }));
-jest.mock('@/components/theme/TextButton', () => ({
+jest.mock('platework/src/components/Chip', () => ({ Chip: () => null }));
+jest.mock('platework/src/components/TextButton', () => ({
   TextButton: ({ label, onPress }: { label: string; onPress: () => void }) => (
     <button onClick={onPress}>{label}</button>
   ),
 }));
-jest.mock('@/components/theme/TextInput', () => ({
+jest.mock('platework/src/components/TextInput', () => ({
   TextInput: ({
     label,
     value,

@@ -64,7 +64,7 @@ layer.**
 
 ### The codebase
 
-- The theme pipeline is `theme.registry.js` (merges each `data/themes/<id>.json` palette) → `theme.tokens.js` (semantic tree, CSS variables) →
+- The theme pipeline is `theme.registry.js` (merges each theme file's palette) → `theme.tokens.js` (semantic tree, CSS variables) →
   `theme.ts` (`createTheme`, `THEMES`) → `ThemeContext` → `useTheme`. Nothing in it describes geometry.
 - The shared seams carry the volume: `GenericCard` (80 importers), `Button` and `Button.web` (240), `TextInput` (79),
   `Chip` (48), `ScrollableChipRow`, `ActionButton`, `NavigationMenu` and `CenterNavButton`, `BottomPopUp` and the four dialog
@@ -125,11 +125,14 @@ layer.**
 
 ### Tokens and theme (shipped in P1)
 
+The tokens, theme files, plated skins and `components/skin/` have since moved to the `platework` package
+([Design system](DESIGN.md#the-platework-package)); the app paths below re-export them.
+
 | File                           | Role                                                                                                          |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------- |
 | `theme.color.js`               | The one copy of the colour helpers (`addOpacityToHex`, `mixHex`, `contrastRatio`, `legibleOn`, `readableInk`) |
 | `theme.skin.js`                | The `flat` and `memphis` skins, `MEMPHIS_SWATCHES`, `MEMPHIS_TONES` (fill, ink, softer ink, plate)            |
-| `data/themes/`                 | `isPlated` and `hasBackground` on the Retro theme files; `theme.registry.js` `skinIdOf(themeId)`              |
+| Theme files                    | `isPlated` and `hasBackground` on the Retro theme files; `theme.registry.js` `skinIdOf(themeId)`              |
 | `theme.tokens.js`              | `colorfulCard.ink` and `inkSecondary`                                                                         |
 | `theme.audit.js`               | The summary card checked in its own ink                                                                       |
 | `utils/skin.ts`                | `Skin` type, `resolveSkin`, `isPlated`, `plateOffsetFor`; `Theme.skin` in `theme.ts`                          |

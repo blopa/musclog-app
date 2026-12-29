@@ -3,8 +3,8 @@
 See [Design system](DESIGN.md) for the broader design system.
 
 A theme is a palette plus a **skin**: the numbers for shape, outline, offset plate, cut, decoration, display
-type and press motion. `theme.skin.js` defines the three skins (`FLAT_SKIN`, `PLATED_SKIN`, `MEMPHIS_SKIN`, plain JavaScript
-like `theme.shape.js`); `isPlated` and `hasBackground` are independent user toggles (`theme_plated` and `theme_background`,
+type and press motion. `platework` defines the two plated skins (`PLATED_SKIN`, `MEMPHIS_SKIN`) and draws them; `theme.skin.js` adds
+`FLAT_SKIN`, whose drawings are in `components/theme/flat/` (see [The `platework` package](DESIGN.md#the-platework-package)); `isPlated` and `hasBackground` are independent user toggles (`theme_plated` and `theme_background`,
 available inside the theme picker and in the website theme popover) rather than theme JSON flags.
 When a toggle is unset (`null`), `defaultPlatedFor` and `defaultBackgroundFor` in `theme.registry.js` default both to
 `true` for `skinPalette: 'memphis'` (`kinetic-retro`, `kinetic-retro-light`) and `false` for `skinPalette: 'theme'` (the
@@ -135,5 +135,5 @@ For System, the native picker previews both palettes in `DEFAULT_THEME_BY_MODE` 
   takes the top of the drawing, so every drawing needs elements in its first 250 units. Shapes are limited to
   the home page's hero and closing block when plated (`data-skin="plated"` or `data-skin="memphis"`), and the patterned
   background draws whenever `theme_background` resolves on. How faint the whole background is (grain and shapes, app and website) is the theme file's
-  `backgroundStrength` (`data/themes/<id>.json`, read as `skin.backgroundStrength`): 1 draws the colours at full
+  `backgroundStrength` (`themes/<id>.json` in `platework`, read as `skin.backgroundStrength`): 1 draws the colours at full
   strength, 0 hides it.

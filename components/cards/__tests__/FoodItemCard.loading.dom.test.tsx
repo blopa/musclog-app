@@ -33,17 +33,17 @@ jest.mock('@/hooks/useFormatAppNumber', () => ({
     formatRoundedDecimal: (value: number) => String(value),
   }),
 }));
-jest.mock('@/hooks/useIsCramped', () => ({ useIsCramped: jest.fn(() => false) }));
-jest.mock('@/components/theme/ChevronIndicator', () => ({
+jest.mock('platework/src/hooks/useIsCramped', () => ({ useIsCramped: jest.fn(() => false) }));
+jest.mock('platework/src/components/ChevronIndicator', () => ({
   ChevronIndicator: () => <span data-testid="food-item-chevron" />,
 }));
-jest.mock('@/components/theme/MenuButton', () => ({
+jest.mock('platework/src/components/MenuButton', () => ({
   MenuButton: ({ testID }: { testID?: string }) => <button data-testid={testID} />,
 }));
 jest.mock('@/components/ZoomableThumbnail', () => ({
   ZoomableThumbnail: ({ children }: { children: unknown }) => <div>{children as never}</div>,
 }));
-jest.mock('@/components/cards/GenericCard', () => ({
+jest.mock('platework/src/components/GenericCard', () => ({
   GenericCard: ({ children }: { children: unknown }) => <div>{children as never}</div>,
 }));
 jest.mock('@/components/cards/CardSelectionCheck', () => ({

@@ -38,7 +38,7 @@ jest.mock('@/hooks/useFormatAppNumber', () => {
   const value = { formatRoundedDecimal: (v: number) => String(v) };
   return { useFormatAppNumber: () => value };
 });
-jest.mock('@/hooks/useIsCramped', () => ({ useIsCramped: () => false }));
+jest.mock('platework/src/hooks/useIsCramped', () => ({ useIsCramped: () => false }));
 jest.mock('@/context/SnackbarContext', () => {
   const value = { showSnackbar: jest.fn() };
   return { useSnackbar: () => value };
@@ -179,7 +179,7 @@ jest.mock('@/components/modals/FoodMealTrackingDetailsModal', () => ({
 jest.mock('@/components/modals/ScaleMealPortionModal', () => ({
   ScaleMealPortionModal: mockScaleStub,
 }));
-jest.mock('@/components/theme/Button', () => ({ Button: mockButton }));
+jest.mock('platework/src/components/Button', () => ({ Button: mockButton }));
 jest.mock('@/components/cards/FoodNutritionSectionCard', () => ({
   FoodNutritionSectionCard: ({
     food,
@@ -197,13 +197,13 @@ jest.mock('@/components/cards/FoodNutritionSectionCard', () => ({
     </>
   ),
 }));
-jest.mock('@/components/cards/GenericCard', () => ({ GenericCard: mockGenericCard }));
+jest.mock('platework/src/components/GenericCard', () => ({ GenericCard: mockGenericCard }));
 
 function mockChevron() {
   return <span data-testid="ingredient-chevron" />;
 }
 
-jest.mock('@/components/theme/ChevronIndicator', () => ({ ChevronIndicator: mockChevron }));
+jest.mock('platework/src/components/ChevronIndicator', () => ({ ChevronIndicator: mockChevron }));
 
 const nutrients = { calories: 200, protein: 10, carbs: 20, fat: 5, fiber: 2, alcohol: 0 };
 

@@ -48,12 +48,12 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaFrame: () => ({ width: 400, height: 800, x: 0, y: 0 }),
 }));
 jest.mock('@/utils/feedbackHaptics', () => ({ selectionHaptic: jest.fn() }));
-jest.mock('@/hooks/usePressRipple', () => ({ usePressRipple: jest.fn(() => ({})) }));
+jest.mock('platework/src/hooks/usePressRipple', () => ({ usePressRipple: jest.fn(() => ({})) }));
 jest.mock('react-i18next', () => ({
   ...jest.requireActual('react-i18next'),
   useTranslation: () => ({ t: (key: string) => mockLabels[key] ?? key }),
 }));
-jest.mock('@/hooks/useMeasuredWidth', () => ({
+jest.mock('platework/src/hooks/useMeasuredWidth', () => ({
   useMeasuredWidth: () => ({ width: 69, fontScale: 1, onLayout: jest.fn() }),
 }));
 jest.mock('@/components/CameraView', () => ({ useHasCamera: () => false }));
@@ -94,7 +94,8 @@ const mockSelectionHaptic = jest.requireMock('@/utils/feedbackHaptics')
 let mockSlots = { 1: 'workouts', 2: 'food', 3: 'settings' };
 let mockLabels: Record<string, string> = {};
 const theme = jest.mocked(useTheme);
-const pressRipple = jest.requireMock('@/hooks/usePressRipple').usePressRipple as jest.Mock;
+const pressRipple = jest.requireMock('platework/src/hooks/usePressRipple')
+  .usePressRipple as jest.Mock;
 
 describe('NavigationMenu skin', () => {
   beforeEach(() => {

@@ -33,7 +33,7 @@ jest.mock('@/database/services/WorkoutAnalytics', () => ({
     getRecentFirstSetAverage1RM: jest.fn().mockResolvedValue(null),
   },
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({
     label,
     onPress,
@@ -48,8 +48,8 @@ jest.mock('@/components/theme/Button', () => ({
     </button>
   ),
 }));
-jest.mock('@/components/theme/IconBadge', () => ({ IconBadge: () => null }));
-jest.mock('@/components/theme/StepperInlineInput', () => ({
+jest.mock('platework/src/components/IconBadge', () => ({ IconBadge: () => null }));
+jest.mock('platework/src/components/StepperInlineInput', () => ({
   StepperInlineInput: ({ label }: { label: string }) => <div>{label}</div>,
 }));
 jest.mock('@/components/modals/GoalOptionItem', () => ({

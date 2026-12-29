@@ -57,7 +57,7 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
       </div>
     ) : null,
 }));
-jest.mock('@/components/theme/IconButton', () => ({
+jest.mock('platework/src/components/IconButton', () => ({
   IconButton: ({
     accessibilityLabel,
     accessibilityHint,
@@ -70,7 +70,7 @@ jest.mock('@/components/modals/PastWorkoutsHistoryModal', () => ({
   __esModule: true,
   default: () => null,
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({ label }: { label: string }) => <button>{label}</button>,
 }));
 jest.mock('@/components/workout/WorkoutRecommendationList', () => ({

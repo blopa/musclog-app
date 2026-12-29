@@ -33,7 +33,7 @@ jest.mock('expo-router', () => ({
   useRouter: () => ({ navigate: mockNavigate }),
 }));
 jest.mock('@react-native-vector-icons/material-icons/static', () => () => null);
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: (props: MockButtonProps) => mockRenderButton(props),
 }));
 jest.mock('@/hooks/useNeedsSetup', () => ({ useNeedsSetup: jest.fn() }));
@@ -48,14 +48,14 @@ jest.mock('@/hooks/useEnergyUnit', () => ({
     unitLabel: 'kcal',
   }),
 }));
-jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
+jest.mock('platework/src/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
 jest.mock('@/components/modals/CircadianScienceModal', () => ({
   CircadianScienceModal: () => null,
 }));
 jest.mock('@/components/nutrition/PastTdeeWindowNote', () => ({
   PastTdeeWindowNote: () => null,
 }));
-jest.mock('@/components/theme/SkeletonLoader', () => ({
+jest.mock('platework/src/components/SkeletonLoader', () => ({
   useSkeletonMask: () => (node: unknown) => node,
 }));
 

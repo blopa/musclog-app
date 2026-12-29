@@ -12,7 +12,7 @@ jest.mock('@/components/LoggyPose', () => ({
   useLoggyVisible: () => false,
 }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
-jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
+jest.mock('platework/src/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
 jest.mock('@/lang/lang', () => ({
   __esModule: true,
   default: { t: (key: string) => key, language: 'en-US' },

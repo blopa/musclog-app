@@ -17,7 +17,7 @@ jest.mock('lucide-react-native', () => {
     { get: (target, name) => (name in target ? target[name as keyof typeof target] : icon) }
   );
 });
-jest.mock('@/hooks/useIsCramped', () => ({ useIsCramped: jest.fn() }));
+jest.mock('platework/src/hooks/useIsCramped', () => ({ useIsCramped: jest.fn() }));
 jest.mock('react-native-svg', () => {
   const host =
     (tag: string) =>

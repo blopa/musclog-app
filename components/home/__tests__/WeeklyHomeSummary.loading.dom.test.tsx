@@ -14,7 +14,7 @@ jest.mock('@/hooks/useMacroStreak', () => ({
 jest.mock('@/hooks/useWeeklyWorkoutProgress', () => ({
   useWeeklyWorkoutProgress: () => ({ isLoading: false }),
 }));
-jest.mock('@/components/theme/AnimatedContent', () => ({
+jest.mock('platework/src/components/AnimatedContent', () => ({
   AnimatedContent: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));
 jest.mock('@/components/cards/WeeklyStreakCard', () => ({

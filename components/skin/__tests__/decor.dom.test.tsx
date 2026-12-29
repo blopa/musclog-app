@@ -7,7 +7,7 @@ import { Squiggle } from '@/components/skin/decor/Squiggle';
 import { Stairs } from '@/components/skin/decor/Stairs';
 import { Triangle } from '@/components/skin/decor/Triangle';
 
-jest.mock('@/components/decorativeSvgProps', () => ({
+jest.mock('platework/src/utils/decorativeSvgProps', () => ({
   DECORATIVE_SVG_PROPS: { 'aria-hidden': true },
 }));
 

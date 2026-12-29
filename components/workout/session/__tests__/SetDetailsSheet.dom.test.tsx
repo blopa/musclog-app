@@ -24,7 +24,7 @@ jest.mock('@/components/BottomPopUp', () => ({
     </div>
   ),
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({
     label,
     onPress,
@@ -39,12 +39,12 @@ jest.mock('@/components/theme/Button', () => ({
     </button>
   ),
 }));
-jest.mock('@/components/theme/NumericTextField', () => ({
+jest.mock('platework/src/components/NumericTextField', () => ({
   NumericTextField: ({ accessibilityLabel }: { accessibilityLabel: string }) => (
     <input aria-label={accessibilityLabel} />
   ),
 }));
-jest.mock('@/components/theme/TextInput', () => ({
+jest.mock('platework/src/components/TextInput', () => ({
   TextInput: ({
     label,
     value,

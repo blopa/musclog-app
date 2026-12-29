@@ -7,7 +7,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
-jest.mock('@/hooks/useIsCramped', () => ({ useIsCramped: jest.fn() }));
+jest.mock('platework/src/hooks/useIsCramped', () => ({ useIsCramped: jest.fn() }));
 jest.mock('expo-font', () => ({
   isLoaded: () => true,
   loadAsync: jest.fn(() => Promise.resolve()),

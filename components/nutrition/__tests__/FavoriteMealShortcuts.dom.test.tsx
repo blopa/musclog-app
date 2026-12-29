@@ -30,10 +30,10 @@ jest.mock('@/utils/feedbackHaptics', () => ({ confirmHaptic: jest.fn() }));
 jest.mock('@/utils/undoSnackbar', () => ({ showUndoSnackbar: jest.fn() }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 jest.mock('@/components/nutrition/MealMacroIcon', () => ({ MealMacroIcon: () => null }));
-jest.mock('@/components/cards/GenericCard', () => ({
+jest.mock('platework/src/components/GenericCard', () => ({
   GenericCard: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({
     label,
     onPress,

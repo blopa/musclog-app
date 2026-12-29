@@ -46,7 +46,7 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
       </div>
     ) : null,
 }));
-jest.mock('@/components/theme/StepperInput', () => ({
+jest.mock('platework/src/components/StepperInput', () => ({
   StepperInput: ({
     label,
     value,
@@ -65,12 +65,12 @@ jest.mock('@/components/theme/StepperInput', () => ({
   ),
 }));
 jest.mock('@/components/ScrollableChipRow', () => ({ ScrollableChipRow: () => null }));
-jest.mock('@/components/theme/ToggleInput', () => ({ ToggleInput: () => null }));
+jest.mock('platework/src/components/ToggleInput', () => ({ ToggleInput: () => null }));
 jest.mock('@/components/modals/DatePickerInput', () => ({ DatePickerInput: () => null }));
 jest.mock('@/components/modals/DatePickerModal', () => ({ DatePickerModal: () => null }));
 jest.mock('@/components/modals/TimePickerInput', () => ({ TimePickerInput: () => null }));
 jest.mock('@/components/modals/TimePickerModal', () => ({ TimePickerModal: () => null }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({
     label,
     onPress,

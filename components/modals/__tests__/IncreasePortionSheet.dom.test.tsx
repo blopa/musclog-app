@@ -138,7 +138,7 @@ jest.mock('@/components/cards/FoodInfoCard', () => {
 
   return { FoodInfoCard: MockCard };
 });
-jest.mock('@/components/cards/GenericCard', () => ({
+jest.mock('platework/src/components/GenericCard', () => ({
   GenericCard: ({ children }: { children?: React.ReactNode }) => (
     <div data-testid="totals">{children}</div>
   ),

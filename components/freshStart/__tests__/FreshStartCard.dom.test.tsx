@@ -18,19 +18,19 @@ jest.mock('@/hooks/useFormatAppNumber', () => ({
   useFormatAppNumber: () => ({ formatInteger: (value: number) => String(value) }),
 }));
 jest.mock('lucide-react-native', () => new Proxy({}, { get: () => () => null }));
-jest.mock('@/components/skin/SkinBox', () => ({
+jest.mock('platework/src/skin/SkinBox', () => ({
   SkinBox: ({ children, testID }: { children: React.ReactNode; testID?: string }) => (
     <div data-testid={testID}>{children}</div>
   ),
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({ label, onPress, testID }: { label: string; onPress: () => void; testID?: string }) => (
     <button type="button" data-testid={testID} onClick={onPress}>
       {label}
     </button>
   ),
 }));
-jest.mock('@/components/theme/IconButton', () => ({
+jest.mock('platework/src/components/IconButton', () => ({
   IconButton: ({
     accessibilityLabel,
     onPress,

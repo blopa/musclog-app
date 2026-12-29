@@ -27,7 +27,11 @@ function sourceFiles(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-const appFiles = [...sourceFiles(join(root, 'app')), ...sourceFiles(join(root, 'components'))];
+// The design system is a package: its source is held to the same rules as the app's.
+const LIBRARY = 'node_modules/platework/src';
+const appFiles = ['app', 'components', `${LIBRARY}/components`, `${LIBRARY}/skin`].flatMap((dir) =>
+  sourceFiles(join(root, dir))
+);
 
 function stripComments(source: string): string {
   return source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
@@ -48,6 +52,12 @@ function occurrences(pattern: RegExp): { file: string; count: number }[] {
 const GRADIENT_CTA_CEILING = 73;
 
 const total = (hits: { count: number }[]) => hits.reduce((sum, hit) => sum + hit.count, 0);
+
+const BUTTON_FACES = [
+  'components/theme/flat/FlatButton.tsx',
+  'components/theme/flat/FlatButton.web.tsx',
+  `${LIBRARY}/components/SkinButton.tsx`,
+];
 
 describe('Phase 1: buttons and shape', () => {
   it('has no colored glow shadows', () => {
@@ -71,28 +81,25 @@ describe('Phase 1: buttons and shape', () => {
   });
 
   it('does not define the glow shadows in the theme either', () => {
-    const theme = readFileSync(join(root, 'theme.ts'), 'utf8');
-    expect(theme).not.toMatch(/\b(accentGlow|accentGlowLarge|roseGlow)\b/);
+    for (const file of ['theme.ts', `${LIBRARY}/theme/createTheme.ts`]) {
+      expect(readFileSync(join(root, file), 'utf8')).not.toMatch(
+        /\b(accentGlow|accentGlowLarge|roseGlow)\b/
+      );
+    }
   });
 
-  it.each(['components/theme/Button.tsx', 'components/theme/Button.web.tsx'])(
-    '%s sets no letter-spacing on its label',
-    (path) => {
-      const source = stripComments(readFileSync(join(root, path), 'utf8'));
-      expect(source).not.toMatch(/\btracking-/);
-      expect(source).not.toMatch(/letterSpacing\s*:\s*['"]/);
-    }
-  );
+  it.each(BUTTON_FACES)('%s sets no letter-spacing on its label', (path) => {
+    const source = stripComments(readFileSync(join(root, path), 'utf8'));
+    expect(source).not.toMatch(/\btracking-/);
+    expect(source).not.toMatch(/letterSpacing\s*:\s*['"]/);
+  });
 
-  it.each(['components/theme/Button.tsx', 'components/theme/Button.web.tsx'])(
-    '%s fills every variant flat, from the shared size table',
-    (path) => {
-      const source = stripComments(readFileSync(join(root, path), 'utf8'));
-      expect(source).not.toMatch(/gradients\.(accent|cta|button)\b|linear-gradient|LinearGradient/);
-      expect(source).not.toMatch(/borderRadius\[['"]2xl['"]\]|borderRadius\.xl\b/);
-      expect(source).toMatch(/getButtonMetrics\(theme\)/);
-    }
-  );
+  it.each(BUTTON_FACES)('%s fills every variant flat, from the shared size table', (path) => {
+    const source = stripComments(readFileSync(join(root, path), 'utf8'));
+    expect(source).not.toMatch(/gradients\.(accent|cta|button)\b|linear-gradient|LinearGradient/);
+    expect(source).not.toMatch(/borderRadius\[['"]2xl['"]\]|borderRadius\.xl\b/);
+    expect(source).toMatch(/getButtonMetrics\(theme\)/);
+  });
 
   it('keeps gradientCta, the one primary action per screen, from spreading', () => {
     expect(total(occurrences(/gradientCta/))).toBeLessThanOrEqual(GRADIENT_CTA_CEILING);
@@ -116,7 +123,7 @@ const LINEAR_GRADIENT_ALLOWLIST = [
   'components/modals/SmartCameraShell.tsx',
   'components/nutrition/FoodQuickActions.tsx',
   'components/modals/ViewExerciseModal.tsx',
-  'components/theme/Slider.tsx',
+  'components/theme/flat/FlatSlider.tsx',
   'components/workout/session/ExerciseHeader.tsx',
   'components/workout/session/GuidedExerciseView.tsx',
 ];
@@ -141,7 +148,7 @@ describe('Phase 2: gradients and the indigo leak', () => {
   });
 
   it('washes the hero card with the brand hue, never statusIndigo', () => {
-    const tokens = readFileSync(join(root, 'theme.tokens.js'), 'utf8');
+    const tokens = readFileSync(join(root, 'node_modules/platework/theme/tokens.js'), 'utf8');
     const fill = tokens.match(/colorfulCardFill:[^\n]*/)?.[0] ?? '';
     expect(fill).toMatch(/brandPrimary/);
     expect(fill).not.toMatch(/statusIndigo/);
@@ -214,13 +221,14 @@ describe('Phase 4: labels and microtext', () => {
     ).toBeLessThanOrEqual(WIDE_TRACKING_CEILING);
   });
 
-  it.each(['components/theme/SectionLabel.tsx', 'components/StatStrip.tsx'])(
-    '%s sets its label in sentence case without tracking',
-    (path) => {
-      const source = stripComments(readFileSync(join(root, path), 'utf8'));
-      expect(source).not.toMatch(/\buppercase\b|\btracking-|letterSpacing/);
-    }
-  );
+  it.each([
+    `${LIBRARY}/components/SectionLabel.tsx`,
+    'components/theme/flat/FlatSectionLabel.tsx',
+    'components/StatStrip.tsx',
+  ])('%s sets its label in sentence case without tracking', (path) => {
+    const source = stripComments(readFileSync(join(root, path), 'utf8'));
+    expect(source).not.toMatch(/\buppercase\b|\btracking-|letterSpacing/);
+  });
 
   it('does not write en-us copy in capitals', () => {
     const dir = join(root, 'lang/locales/en-us');
@@ -326,7 +334,7 @@ const ANIMATED_LOOP_ALLOWLIST = [
   'components/CameraProcessingIndicator.tsx',
   'components/SmartCameraFrame.tsx',
   'components/loggy/useLoggyClock.ts',
-  'components/theme/SkeletonLoader.tsx',
+  `${LIBRARY}/components/SkeletonLoader.tsx`,
 ];
 
 describe('Phase 6: empty states, illustrations and decorative motion', () => {
@@ -580,7 +588,7 @@ describe('Phase 10: geometry and type', () => {
   });
 
   it('keeps the theme radius tokens on the shared scale', () => {
-    const shape = readFileSync(join(root, 'theme.shape.js'), 'utf8');
+    const shape = readFileSync(join(root, 'node_modules/platework/theme/shape.js'), 'utf8');
     const tailwind = readFileSync(join(root, 'tailwind.config.js'), 'utf8');
     expect(shape).toMatch(/control:\s*8\b/);
     expect(shape).toMatch(/card:\s*12\b/);
@@ -607,7 +615,7 @@ describe('Phase 10: geometry and type', () => {
 
   it('draws cards without a drop shadow', () => {
     const surface = stripComments(
-      readFileSync(join(root, 'components/cards/cardSurface.ts'), 'utf8')
+      readFileSync(join(root, LIBRARY, 'components/cardSurface.ts'), 'utf8')
     );
     expect(surface).not.toMatch(/shadow/);
   });
@@ -682,7 +690,7 @@ describe('Website: no decorative layers', () => {
 describe('Skins: the memphis look lives in one place', () => {
   const skinFiles = appFiles
     .map((file) => relative(root, file).replace(/\\/g, '/'))
-    .filter((file) => file.startsWith('components/skin/'));
+    .filter((file) => file.startsWith(`${LIBRARY}/skin/`));
   const sourceOf = (file: string) => stripComments(readFileSync(join(root, file), 'utf8'));
 
   it('names a theme only where a theme is picked', () => {
@@ -702,7 +710,7 @@ describe('Skins: the memphis look lives in one place', () => {
   });
 
   it('keeps every decoration static, hidden from assistive technology and touch-proof', () => {
-    const decorations = skinFiles.filter((file) => file.startsWith('components/skin/decor/'));
+    const decorations = skinFiles.filter((file) => file.startsWith(`${LIBRARY}/skin/decor/`));
 
     expect(decorations.length).toBeGreaterThan(0);
     for (const file of decorations) {

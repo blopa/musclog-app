@@ -22,7 +22,7 @@ jest.mock('react-i18next', () => {
   return { useTranslation: () => value };
 });
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
-jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
+jest.mock('platework/src/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
 let mockUnits: 'metric' | 'imperial' = 'metric';
 const settingsByUnits = {
   metric: { units: 'metric' as const, disableMinimumCalories: false, useBfForCalculations: false },
@@ -80,7 +80,7 @@ jest.mock('@/components/health/CalculationSourcesLink', () => ({
   CalculationSourcesLink: () => null,
 }));
 jest.mock('@/components/nutrition/PastTdeeWindowNote', () => ({ PastTdeeWindowNote: () => null }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({
     label,
     onPress,
@@ -95,7 +95,7 @@ jest.mock('@/components/theme/Button', () => ({
     </button>
   ),
 }));
-jest.mock('@/components/theme/SegmentedControl', () => ({
+jest.mock('platework/src/components/SegmentedControl', () => ({
   SegmentedControl: ({
     options,
     onValueChange,
@@ -112,7 +112,7 @@ jest.mock('@/components/theme/SegmentedControl', () => ({
     </div>
   ),
 }));
-jest.mock('@/components/theme/StepperInlineInput', () => ({
+jest.mock('platework/src/components/StepperInlineInput', () => ({
   StepperInlineInput: ({
     label,
     value,

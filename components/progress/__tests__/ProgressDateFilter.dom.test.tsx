@@ -40,14 +40,14 @@ jest.mock('@/components/modals/DatePickerInput', () => ({
   DatePickerInput: ({ label }: { label: string }) => <div>{label}</div>,
 }));
 jest.mock('@/components/modals/DatePickerModal', () => ({ DatePickerModal: () => null }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({ label, onPress }: { label: string; onPress: () => void }) => (
     <button type="button" onClick={onPress}>
       {label}
     </button>
   ),
 }));
-jest.mock('@/components/theme/ToggleInput', () => ({ ToggleInput: () => null }));
+jest.mock('platework/src/components/ToggleInput', () => ({ ToggleInput: () => null }));
 
 function Harness() {
   const [preset, setPreset] = useState<DateRangePreset>('30D');

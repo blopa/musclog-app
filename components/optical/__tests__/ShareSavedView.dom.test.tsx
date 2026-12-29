@@ -26,14 +26,14 @@ jest.mock('@/components/cards/FoodInfoCard', () => ({
     return null;
   },
 }));
-jest.mock('@/components/cards/GenericCard', () => ({
+jest.mock('platework/src/components/GenericCard', () => ({
   GenericCard: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 jest.mock('@/utils/calendarDate', () => ({
   parseLocalCalendarDate: (dayKey: string) => dayKey,
   formatLocalCalendarDayNumericIntl: (dayKey: string) => `day:${dayKey}`,
 }));
-jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
+jest.mock('platework/src/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
 jest.mock('@/hooks/useFoodMass', () => ({
   useFoodMass: () => ({ formatMass: (grams: number) => `${grams} g` }),
 }));

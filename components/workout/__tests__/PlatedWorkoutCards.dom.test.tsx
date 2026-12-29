@@ -17,9 +17,9 @@ jest.mock('@/lang/lang', () => ({
   default: { t: (key: string) => key, language: 'en-US', resolvedLanguage: 'en-US' },
 }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
-jest.mock('@/hooks/useIsCramped', () => ({ useIsCramped: jest.fn() }));
-jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
-jest.mock('@/components/decorativeSvgProps', () => ({
+jest.mock('platework/src/hooks/useIsCramped', () => ({ useIsCramped: jest.fn() }));
+jest.mock('platework/src/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
+jest.mock('platework/src/utils/decorativeSvgProps', () => ({
   DECORATIVE_SVG_PROPS: { 'aria-hidden': true },
 }));
 jest.mock('lucide-react-native', () => {

@@ -30,7 +30,7 @@ jest.mock('@/database/repositories/WorkoutTodayRepository', () => ({
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: { get: async () => 'suggest' },
 }));
-jest.mock('@/components/theme/Button', () => {
+jest.mock('platework/src/components/Button', () => {
   const { Pressable, Text } = require('react-native');
   return {
     Button: ({ label, onPress }: { label: string; onPress: () => void }) => (
@@ -40,8 +40,8 @@ jest.mock('@/components/theme/Button', () => {
     ),
   };
 });
-jest.mock('@/components/theme/TextButton', () => ({ TextButton: () => null }));
-jest.mock('@/components/theme/ListRow', () => ({ ListRow: () => null }));
+jest.mock('platework/src/components/TextButton', () => ({ TextButton: () => null }));
+jest.mock('platework/src/components/ListRow', () => ({ ListRow: () => null }));
 jest.mock('lucide-react-native', () => ({
   CheckCircle2: () => null,
   Dumbbell: () => null,

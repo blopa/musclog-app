@@ -39,14 +39,14 @@ jest.mock('@/components/BottomPopUp', () => ({
       </div>
     ) : null,
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({ label, onPress }: { label: string; onPress?: () => void }) => (
     <button type="button" onClick={onPress}>
       {label}
     </button>
   ),
 }));
-jest.mock('@/components/theme/Chip', () => ({
+jest.mock('platework/src/components/Chip', () => ({
   Chip: ({
     label,
     onPress,
@@ -68,7 +68,7 @@ jest.mock('@/components/theme/Chip', () => ({
     </button>
   ),
 }));
-jest.mock('@/components/skin/SkinBox', () => ({
+jest.mock('platework/src/skin/SkinBox', () => ({
   SkinPressable: ({
     children,
     onPress,

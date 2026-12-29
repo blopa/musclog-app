@@ -57,12 +57,12 @@ jest.mock('@/components/speech/SpeechSetupDialog', () => ({
     localNotInstalled: 'speechRecognition.unavailable.localNotInstalled',
   },
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({ label, onPress }: { label: string; onPress: () => void }) => (
     <button onClick={onPress}>{label}</button>
   ),
 }));
-jest.mock('@/components/theme/SegmentedControl', () => ({
+jest.mock('platework/src/components/SegmentedControl', () => ({
   SegmentedControl: ({
     value,
     options,

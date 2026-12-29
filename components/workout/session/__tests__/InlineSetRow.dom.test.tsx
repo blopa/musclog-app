@@ -12,7 +12,7 @@ jest.mock('@/hooks/useTheme', () => ({
     colors: { text: { tertiary: '#000', onAccent: '#fff' } },
   }),
 }));
-jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => undefined }));
+jest.mock('platework/src/hooks/useDisplayFont', () => ({ useDisplayFont: () => undefined }));
 jest.mock('@/hooks/useFormatAppNumber', () => ({
   useFormatAppNumber: () => ({
     locale: 'en-US',
@@ -20,8 +20,8 @@ jest.mock('@/hooks/useFormatAppNumber', () => ({
   }),
 }));
 jest.mock('@/utils/skin', () => ({ isPlated: () => false }));
-jest.mock('@/components/theme/NumericTextField', () => ({ NumericTextField: () => null }));
-jest.mock('@/components/theme/TextButton', () => ({ TextButton: () => null }));
+jest.mock('platework/src/components/NumericTextField', () => ({ NumericTextField: () => null }));
+jest.mock('platework/src/components/TextButton', () => ({ TextButton: () => null }));
 jest.mock('../RirQuickPick', () => ({ RirQuickPick: () => null }));
 
 const baseSet = {

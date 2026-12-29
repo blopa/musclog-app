@@ -29,13 +29,13 @@ jest.mock('@/components/MealSection', () => ({
     return <div data-testid="MealSectionHeader" />;
   },
 }));
-jest.mock('@/components/theme/ListAddButton', () => ({
+jest.mock('platework/src/components/ListAddButton', () => ({
   ListAddButton: (props: Record<string, unknown>) => {
     mockCalls.push(['ListAddButton', props]);
     return <div data-testid="ListAddButton" />;
   },
 }));
-jest.mock('@/components/theme/SkeletonControl', () => ({
+jest.mock('platework/src/components/SkeletonControl', () => ({
   SkeletonControl: (props: { sizedBy?: unknown; children?: unknown }) => {
     mockCalls.push(['SkeletonControl', props as Record<string, unknown>]);
     return (
@@ -46,7 +46,7 @@ jest.mock('@/components/theme/SkeletonControl', () => ({
     );
   },
 }));
-jest.mock('@/components/theme/SkeletonLoader', () => ({
+jest.mock('platework/src/components/SkeletonLoader', () => ({
   SkeletonLoader: (props: Record<string, unknown>) => {
     mockCalls.push(['SkeletonLoader', props]);
     return <div data-testid="SkeletonLoader" />;

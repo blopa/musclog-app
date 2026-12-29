@@ -8,7 +8,7 @@ import { THEMES } from '@/theme';
 import { SKIN_BOX_TONES } from '@/utils/skinBox';
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
-jest.mock('@/hooks/useDisplayFont', () => ({
+jest.mock('platework/src/hooks/useDisplayFont', () => ({
   useDisplayFont: () =>
     (
       jest.requireMock('@/hooks/useTheme') as { useTheme: () => { skin: { displayFont: unknown } } }
@@ -16,7 +16,7 @@ jest.mock('@/hooks/useDisplayFont', () => ({
       ? { fontStyle: 'italic' }
       : {},
 }));
-jest.mock('@/components/decorativeSvgProps', () => ({
+jest.mock('platework/src/utils/decorativeSvgProps', () => ({
   DECORATIVE_SVG_PROPS: { 'aria-hidden': true },
 }));
 jest.mock('lucide-react-native', () => {

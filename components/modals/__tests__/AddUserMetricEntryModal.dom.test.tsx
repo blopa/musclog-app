@@ -41,7 +41,7 @@ jest.mock('react-native-keyboard-controller', () => ({
 jest.mock('@/components/PagerView/PagerView', () => ({
   PagerView: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
-jest.mock('@/components/cards/GenericCard', () => ({
+jest.mock('platework/src/components/GenericCard', () => ({
   GenericCard: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 jest.mock('@/components/cards/MoodSelectorCard', () => ({
@@ -49,13 +49,13 @@ jest.mock('@/components/cards/MoodSelectorCard', () => ({
     <button onClick={() => onChange(4)}>pick mood</button>
   ),
 }));
-jest.mock('@/components/theme/SegmentedControl', () => ({ SegmentedControl: () => null }));
-jest.mock('@/components/theme/Chip', () => ({
+jest.mock('platework/src/components/SegmentedControl', () => ({ SegmentedControl: () => null }));
+jest.mock('platework/src/components/Chip', () => ({
   Chip: ({ label, onPress }: { label: string; onPress: () => void }) => (
     <button onClick={onPress}>{label}</button>
   ),
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({
     label,
     onPress,
@@ -70,7 +70,7 @@ jest.mock('@/components/theme/Button', () => ({
     </button>
   ),
 }));
-jest.mock('@/components/theme/TextInput', () => ({
+jest.mock('platework/src/components/TextInput', () => ({
   TextInput: ({
     label,
     value,

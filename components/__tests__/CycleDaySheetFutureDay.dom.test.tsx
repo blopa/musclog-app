@@ -62,27 +62,27 @@ jest.mock('@/components/cycle/CycleObservationInputs', () => ({
   CycleObservationInputs: () => null,
 }));
 jest.mock('@/components/modals/ConfirmationModal', () => ({ ConfirmationModal: () => null }));
-jest.mock('@/components/skin/SkinBox', () => ({
+jest.mock('platework/src/skin/SkinBox', () => ({
   SkinBox: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({ label, onPress }: { label: string; onPress: () => void }) => (
     <button type="button" onClick={onPress}>
       {label}
     </button>
   ),
 }));
-jest.mock('@/components/theme/Chip', () => ({
+jest.mock('platework/src/components/Chip', () => ({
   Chip: ({ label }: { label: string }) => <span>{label}</span>,
 }));
-jest.mock('@/components/theme/TextButton', () => ({
+jest.mock('platework/src/components/TextButton', () => ({
   TextButton: ({ label, onPress }: { label: string; onPress: () => void }) => (
     <button type="button" onClick={onPress}>
       {label}
     </button>
   ),
 }));
-jest.mock('@/components/theme/TextInput', () => ({ TextInput: () => null }));
+jest.mock('platework/src/components/TextInput', () => ({ TextInput: () => null }));
 
 const tomorrow = () => localDayStartMs(new Date(Date.now() + 36 * 3600_000));
 const today = () => localDayStartMs(new Date());

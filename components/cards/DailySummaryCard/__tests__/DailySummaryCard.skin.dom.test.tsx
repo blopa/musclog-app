@@ -15,7 +15,9 @@ let mockIntuitiveEatingMode = false;
 jest.mock('@/hooks/useSettings', () => ({
   useSettings: () => ({ intuitiveEatingMode: mockIntuitiveEatingMode }),
 }));
-jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({ fontStyle: 'italic' }) }));
+jest.mock('platework/src/hooks/useDisplayFont', () => ({
+  useDisplayFont: () => ({ fontStyle: 'italic' }),
+}));
 jest.mock('@/hooks/useEnergyUnit', () => ({
   useEnergyUnit: () => ({ formatEnergy: String, unitLabel: 'kcal' }),
 }));
@@ -23,7 +25,7 @@ jest.mock('@/hooks/useFormatAppNumber', () => ({
   useFormatAppNumber: () => ({ formatInteger: String, formatDecimal: String }),
 }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-jest.mock('@/components/theme/MenuButton', () => ({
+jest.mock('platework/src/components/MenuButton', () => ({
   MenuButton: ({
     color,
     onPress,

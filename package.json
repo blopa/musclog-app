@@ -261,6 +261,7 @@
     "nativewind": "4.2.7",
     "openai": "7.80.0",
     "otsu": "^0.0.5",
+    "platework": "github:blopa/musclog-theme#dfa4310eaf23bad2c46d7258449ac653591a1e7d",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-i18next": "18.0.4",

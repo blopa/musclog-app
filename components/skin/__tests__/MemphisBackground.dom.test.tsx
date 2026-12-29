@@ -7,12 +7,12 @@ import { useTheme, useThemeMode } from '@/hooks/useTheme';
 import { resolveTheme, THEMES } from '@/theme';
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn(), useThemeMode: jest.fn() }));
-jest.mock('@/components/skin/memphisArt', () => {
-  const actual = jest.requireActual('@/components/skin/memphisArt');
+jest.mock('platework/src/skin/memphisArt', () => {
+  const actual = jest.requireActual('platework/src/skin/memphisArt');
   const [first, second, third, fourth] = actual.MEMPHIS_ART;
   return { ...actual, LAUNCH_ART: { screen: third, modal: second, sheet: fourth } };
 });
-jest.mock('@/components/decorativeSvgProps', () => ({
+jest.mock('platework/src/utils/decorativeSvgProps', () => ({
   DECORATIVE_SVG_PROPS: { 'aria-hidden': true },
 }));
 jest.mock('react-native-svg', () => {

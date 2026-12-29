@@ -60,10 +60,10 @@ jest.mock('@/components/LoadableContent', () => ({
   }) =>
     isLoading ? loading : <div>{typeof children === 'function' ? children([]) : children}</div>,
 }));
-jest.mock('@/components/theme/OptionsMultiSelector/OptionsMultiSelector', () => ({
+jest.mock('platework/src/components/OptionsMultiSelector/OptionsMultiSelector', () => ({
   OptionsMultiSelector: () => null,
 }));
-jest.mock('@/components/theme/WeekdayPicker', () => ({ WeekdayPicker: () => null }));
+jest.mock('platework/src/components/WeekdayPicker', () => ({ WeekdayPicker: () => null }));
 jest.mock('@/components/modals/DiscardChangesModal', () => ({
   DiscardChangesModal: ({
     visible,

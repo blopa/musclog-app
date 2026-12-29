@@ -37,7 +37,7 @@ jest.mock('@/components/ScrollableChipRow', () => ({
     </div>
   ),
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({ label, onPress }: { label: string; onPress?: () => void }) => (
     <button type="button" data-testid="highlighted-food-method" onClick={onPress}>
       {label}
@@ -79,10 +79,10 @@ jest.mock('@/components/BottomPopUpMenu', () => ({
       </div>
     ) : null,
 }));
-jest.mock('@/components/theme/ListGroup', () => ({
+jest.mock('platework/src/components/ListGroup', () => ({
   ListGroup: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
-jest.mock('@/components/theme/SectionLabel', () => ({ SectionLabel: () => null }));
+jest.mock('platework/src/components/SectionLabel', () => ({ SectionLabel: () => null }));
 jest.mock('@/components/TrackingMethodButton', () => ({
   TrackingMethodButton: ({ title, onPress }: { title: string; onPress: () => void }) => (
     <button type="button" onClick={onPress}>

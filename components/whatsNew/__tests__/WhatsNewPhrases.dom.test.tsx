@@ -13,7 +13,7 @@ jest.mock('@/components/LoggyPose', () => ({
   useLoggyVisible: () => mockLoggyVisible,
 }));
 jest.mock('@/database/services/SettingsService', () => ({ SettingsService: {} }));
-jest.mock('@/hooks/useIsCramped', () => ({ useIsCramped: () => mockCramped }));
+jest.mock('platework/src/hooks/useIsCramped', () => ({ useIsCramped: () => mockCramped }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
 jest.mock('react-i18next', () => ({
   initReactI18next: { type: '3rdParty', init: () => undefined },

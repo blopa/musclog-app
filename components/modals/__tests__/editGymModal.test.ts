@@ -20,21 +20,21 @@ jest.mock('react-i18next', () => ({
     t: (key: string, options?: any) => (options?.unit ? `${key}|${options.unit}` : key),
   }),
 }));
-jest.mock('@/components/theme/StepperInput', () => ({
+jest.mock('platework/src/components/StepperInput', () => ({
   StepperInput: (props: any) => {
     mockSteppers.set(props.label.split('|')[0], props);
     return null;
   },
 }));
-jest.mock('@/components/theme/TextInput', () => ({ TextInput: () => null }));
-jest.mock('@/components/skin/SkinBox', () => ({
+jest.mock('platework/src/components/TextInput', () => ({ TextInput: () => null }));
+jest.mock('platework/src/skin/SkinBox', () => ({
   SkinBox: ({ children }: any) => children,
   SkinPressable: ({ children }: any) => children,
   useSkinInk: () => null,
 }));
-jest.mock('@/components/theme/IconButton', () => ({ IconButton: () => null }));
-jest.mock('@/components/theme/Chip', () => ({ Chip: () => null }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/IconButton', () => ({ IconButton: () => null }));
+jest.mock('platework/src/components/Chip', () => ({ Chip: () => null }));
+jest.mock('platework/src/components/Button', () => ({
   Button: (props: any) => {
     mockButtons.set(props.label, props);
     return null;

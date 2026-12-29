@@ -58,7 +58,7 @@ jest.mock('@/components/nutrition/IngredientReviewCard', () => ({
 jest.mock('@/components/cards/FoodInfoCard', () => ({
   FoodInfoCard: ({ food }: { food: { calories: number } }) => <div>total {food.calories}</div>,
 }));
-jest.mock('@/components/theme/TextInput', () => ({
+jest.mock('platework/src/components/TextInput', () => ({
   TextInput: ({
     label,
     value,

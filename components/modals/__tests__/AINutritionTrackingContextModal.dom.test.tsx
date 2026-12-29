@@ -14,7 +14,7 @@ jest.mock('@/components/ai/AiOutputNotice', () => ({ AiOutputNotice: () => null 
 jest.mock('@/components/camera/MealContextFields', () => ({
   MealContextFields: () => 'meal-context-fields',
 }));
-jest.mock('@/components/theme/TextInput', () => ({
+jest.mock('platework/src/components/TextInput', () => ({
   TextInput: ({
     label,
     value,

@@ -152,7 +152,7 @@ jest.mock('@/components/SmartCameraActions', () => ({
   SmartCameraTextSearchButton: () => <button data-testid="text-search" />,
 }));
 jest.mock('@/components/SmartCameraFrame', () => ({ SMALL_SCREEN_HEIGHT: 700 }));
-jest.mock('@/components/skin/SkinBox', () => ({ SkinBox: mockNull }));
+jest.mock('platework/src/skin/SkinBox', () => ({ SkinBox: mockNull }));
 jest.mock('@/components/DraftRestoredNotice', () => ({
   DraftOffer: mockNull,
   DraftRestoredNotice: mockNull,

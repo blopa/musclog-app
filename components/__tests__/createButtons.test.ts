@@ -77,9 +77,9 @@ describe('visible create buttons', () => {
   });
 
   it('the shared header create button is a text button, not a filled one', () => {
-    const source = read('components/theme/HeaderCreateButton.tsx');
-    expect(source).toContain("from '@/components/theme/TextButton'");
-    expect(source).not.toContain("from '@/components/theme/Button'");
+    const source = read('node_modules/platework/src/components/HeaderCreateButton.tsx');
+    expect(source).toContain("from './TextButton'");
+    expect(source).not.toContain("from './Button'");
   });
 
   it('data log modal shows its one create action in the header, with no create menu', () => {

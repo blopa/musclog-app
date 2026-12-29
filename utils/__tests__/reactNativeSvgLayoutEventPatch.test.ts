@@ -32,7 +32,7 @@ describe('react-native-svg layout events', () => {
   });
 
   it('has no shape waiting for one', () => {
-    const waiting = ['app', 'components']
+    const waiting = ['app', 'components', 'node_modules/platework/src']
       .flatMap(sourceFiles)
       .filter((file) => SHAPE_WITH_ON_LAYOUT.test(read(file)));
 

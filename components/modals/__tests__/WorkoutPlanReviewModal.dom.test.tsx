@@ -34,10 +34,10 @@ jest.mock('@/components/workout/WorkoutPlanDraftReview', () => ({
     </div>
   ),
 }));
-jest.mock('@/components/theme/FieldError', () => ({
+jest.mock('platework/src/components/FieldError', () => ({
   FieldError: ({ message }: { message: string }) => <p>{message}</p>,
 }));
-jest.mock('@/components/theme/FormFooter', () => ({
+jest.mock('platework/src/components/FormFooter', () => ({
   FormFooter: ({
     label,
     onPress,

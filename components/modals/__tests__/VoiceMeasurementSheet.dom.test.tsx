@@ -46,7 +46,7 @@ jest.mock('@/components/BottomPopUp', () => ({
     </div>
   ),
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({
     label,
     onPress,
@@ -61,7 +61,7 @@ jest.mock('@/components/theme/Button', () => ({
     </button>
   ),
 }));
-jest.mock('@/components/theme/NumericTextField', () => ({
+jest.mock('platework/src/components/NumericTextField', () => ({
   NumericTextField: ({
     value,
     onChangeText,
@@ -78,12 +78,12 @@ jest.mock('@/components/theme/NumericTextField', () => ({
     />
   ),
 }));
-jest.mock('@/components/theme/Chip', () => ({
+jest.mock('platework/src/components/Chip', () => ({
   Chip: ({ label, onPress }: { label: string; onPress: () => void }) => (
     <button onClick={onPress}>{`add ${label}`}</button>
   ),
 }));
-jest.mock('@/components/theme/IconButton', () => ({
+jest.mock('platework/src/components/IconButton', () => ({
   IconButton: ({
     accessibilityLabel,
     onPress,

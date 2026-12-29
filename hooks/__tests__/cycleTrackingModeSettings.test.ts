@@ -16,7 +16,7 @@ jest.mock('@/hooks/useTheme', () => ({
   useTheme: () => ({ colors: { accent: { primary: '#000' } } }),
 }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
-jest.mock('@/components/theme/Chip', () => ({
+jest.mock('platework/src/components/Chip', () => ({
   Chip: ({
     label,
     selected,

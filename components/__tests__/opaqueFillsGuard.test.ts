@@ -17,8 +17,8 @@ const THIN_LINES: Record<string, [number, string]> = {
   'components/workoutImport/ImportOutcomeViews.tsx': [1, 'a bar track'],
 };
 const INK_WASHES: Record<string, [number, string]> = {
-  'components/theme/Button.tsx': [1, PRESS],
-  'components/theme/ListAddButton.tsx': [1, PRESS],
+  'components/theme/flat/FlatButton.tsx': [1, PRESS],
+  'components/theme/flat/FlatListAddButton.tsx': [1, PRESS],
 };
 
 const INLINE_ALPHA_FILL = /backgroundColor\b[^,;}]*?addOpacityToHex\(/g;
@@ -52,7 +52,7 @@ function sourceFiles(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-const files = ['app', 'components', 'hooks', 'utils'].flatMap((dir) =>
+const files = ['app', 'components', 'hooks', 'utils', 'node_modules/platework/src'].flatMap((dir) =>
   sourceFiles(join(root, dir)).map((file) => ({
     file: relative(root, file).replace(/\\/g, '/'),
     lines: readFileSync(file, 'utf8').split('\n'),

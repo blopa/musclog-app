@@ -9,8 +9,8 @@ jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTh
 jest.mock('@/hooks/useFormatAppNumber', () => ({
   useFormatAppNumber: () => ({ formatInteger: (n: number) => String(n) }),
 }));
-jest.mock('@/hooks/useIsCramped', () => ({ useIsCramped: () => false }));
-jest.mock('@/hooks/useMeasuredWidth', () => ({
+jest.mock('platework/src/hooks/useIsCramped', () => ({ useIsCramped: () => false }));
+jest.mock('platework/src/hooks/useMeasuredWidth', () => ({
   useMeasuredWidth: () => ({ width: 360, fontScale: 1, onLayout: () => undefined }),
 }));
 jest.mock('react-i18next', () => ({

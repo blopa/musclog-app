@@ -41,16 +41,16 @@ jest.mock('@/hooks/useFormatAppNumber', () => {
   };
   return { useFormatAppNumber: () => value };
 });
-jest.mock('@/components/skin/SkinBox', () => ({
+jest.mock('platework/src/skin/SkinBox', () => ({
   SkinBox: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
-jest.mock('@/components/skin/Sticker', () => ({
+jest.mock('platework/src/skin/Sticker', () => ({
   Sticker: () => null,
 }));
 jest.mock('@/components/StatStrip', () => ({ StatStrip: () => null }));
-jest.mock('@/components/theme/Button', () => ({ Button: () => null }));
-jest.mock('@/components/theme/TextButton', () => ({ TextButton: () => null }));
-jest.mock('@/components/theme/ListRow', () => ({ ListRow: () => null }));
+jest.mock('platework/src/components/Button', () => ({ Button: () => null }));
+jest.mock('platework/src/components/TextButton', () => ({ TextButton: () => null }));
+jest.mock('platework/src/components/ListRow', () => ({ ListRow: () => null }));
 jest.mock('@/components/workout/WorkoutRecommendationList', () => ({
   WorkoutRecommendationList: () => null,
 }));

@@ -15,7 +15,7 @@ jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: { get: jest.fn(), updateSettingValues: jest.fn() },
 }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
-jest.mock('@/components/theme/PickerButton', () => ({
+jest.mock('platework/src/components/PickerButton', () => ({
   PickerButton: ({ label, onPress }: { label: string; onPress: () => void }) => {
     const { Pressable, Text } = require('react-native');
     return (

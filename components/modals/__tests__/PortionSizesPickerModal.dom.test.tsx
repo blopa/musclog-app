@@ -31,12 +31,12 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
   FullScreenModal: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 jest.mock('@/components/ScrollableChipRow', () => ({ ScrollableChipRow: () => null }));
-jest.mock('@/components/theme/Button', () => ({ Button: () => null }));
-jest.mock('@/components/theme/TextInput', () => ({ TextInput: () => null }));
+jest.mock('platework/src/components/Button', () => ({ Button: () => null }));
+jest.mock('platework/src/components/TextInput', () => ({ TextInput: () => null }));
 jest.mock('@/components/modals/CreateFoodPortionModal', () => ({
   CreateFoodPortionModal: () => null,
 }));
-jest.mock('@/components/theme/OptionsMultiSelector/OptionsMultiSelector', () => ({
+jest.mock('platework/src/components/OptionsMultiSelector/OptionsMultiSelector', () => ({
   OptionsMultiSelector: ({
     options,
   }: {

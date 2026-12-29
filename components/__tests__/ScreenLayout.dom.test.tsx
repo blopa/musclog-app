@@ -12,7 +12,7 @@ jest.mock('@/components/CoachContext', () => {
 jest.mock('@/context/SmartCameraContext', () => {
   throw new Error('ScreenLayout must not import SmartCameraContext');
 });
-jest.mock('@/components/skin/MemphisBackground', () => ({
+jest.mock('platework/src/skin/MemphisBackground', () => ({
   MemphisBackground: () => <div data-testid="memphis-background" />,
 }));
 jest.mock('@/hooks/useAppSafeAreaInsets', () => ({

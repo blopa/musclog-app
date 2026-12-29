@@ -29,10 +29,10 @@ jest.mock('@/components/LoggyPose', () => ({
   LoggyPose: () => null,
   useLoggyVisible: () => false,
 }));
-jest.mock('@/components/skin/Sticker', () => ({
+jest.mock('platework/src/skin/Sticker', () => ({
   Sticker: (props: { children: (ink: string) => ReactNode }) => mockRenderSticker(props),
 }));
-jest.mock('@/components/theme/Button', () => ({ Button: () => null }));
+jest.mock('platework/src/components/Button', () => ({ Button: () => null }));
 
 function renderWelcome(showTraining: boolean, showNutrition: boolean) {
   return render(

@@ -32,16 +32,16 @@ jest.mock('@/context/AppLockContext', () => ({
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-jest.mock('@/components/cards/GenericCard', () => ({
+jest.mock('platework/src/components/GenericCard', () => ({
   GenericCard: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
-jest.mock('@/components/skin/FlexRules', () => ({
+jest.mock('platework/src/skin/FlexRules', () => ({
   FlexRules: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
-jest.mock('@/components/skin/PlatedSectionHeading', () => ({
+jest.mock('platework/src/skin/PlatedSectionHeading', () => ({
   PlatedSectionHeading: ({ label }: { label: string }) => <h2>{label}</h2>,
 }));
-jest.mock('@/components/skin/PlatedStatTile', () => ({
+jest.mock('platework/src/skin/PlatedStatTile', () => ({
   PlatedStatTile: ({ label, value, tone }: { label: string; value: string; tone: string }) => (
     <div data-testid={label} data-tone={tone}>
       {label} {value}

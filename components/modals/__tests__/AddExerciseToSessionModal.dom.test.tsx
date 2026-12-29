@@ -65,9 +65,11 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
     </div>
   ),
 }));
-jest.mock('@/components/theme/Button', () => ({ Button: () => null }));
-jest.mock('@/components/theme/StepperInlineInput', () => ({ StepperInlineInput: () => null }));
-jest.mock('@/components/theme/TextInput', () => ({ TextInput: () => null }));
+jest.mock('platework/src/components/Button', () => ({ Button: () => null }));
+jest.mock('platework/src/components/StepperInlineInput', () => ({
+  StepperInlineInput: () => null,
+}));
+jest.mock('platework/src/components/TextInput', () => ({ TextInput: () => null }));
 jest.mock('@/components/workout/CreateExerciseButton', () => ({
   CreateExerciseButton: () => null,
 }));

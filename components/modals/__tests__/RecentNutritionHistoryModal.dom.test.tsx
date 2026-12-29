@@ -22,7 +22,7 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
 jest.mock('@/components/cards/FoodSearchItemCard', () => ({
   FoodSearchItemCard: ({ food }: { food: { id: string; name: string } }) => <p>{food.name}</p>,
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({
     label,
     onPress,

@@ -21,7 +21,7 @@ jest.mock('@/hooks/useTheme', () => {
   });
   return { useTheme: () => theme };
 });
-jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => undefined }));
+jest.mock('platework/src/hooks/useDisplayFont', () => ({ useDisplayFont: () => undefined }));
 jest.mock('@/lang/lang', () => ({ DEFAULT_LANG: 'en-US', default: { t: (key: string) => key } }));
 jest.mock('@/components/nutrition/mealPrep/mealPrepUi', () => ({
   TODAY: () => require('@/utils/calendarDate').formatLocalCalendarDayIso(new Date()),
@@ -58,18 +58,18 @@ jest.mock('@/components/BottomPopUp', () => ({
       </div>
     ) : null,
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({ label, onPress }: { label: string; onPress?: () => void }) => (
     <button type="button" onClick={onPress}>
       {label}
     </button>
   ),
 }));
-jest.mock('@/components/theme/IconBadge', () => ({ IconBadge: () => null }));
-jest.mock('@/components/cards/GenericCard', () => ({
+jest.mock('platework/src/components/IconBadge', () => ({ IconBadge: () => null }));
+jest.mock('platework/src/components/GenericCard', () => ({
   GenericCard: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
-jest.mock('@/components/skin/SkinBox', () => ({
+jest.mock('platework/src/skin/SkinBox', () => ({
   SkinPressable: ({
     onPress,
     testID,
@@ -86,8 +86,8 @@ jest.mock('@/components/skin/SkinBox', () => ({
     </button>
   ),
 }));
-jest.mock('@/components/skin/Sticker', () => ({ Sticker: () => null }));
-jest.mock('@/components/theme/ChevronIndicator', () => ({ ChevronIndicator: () => null }));
+jest.mock('platework/src/skin/Sticker', () => ({ Sticker: () => null }));
+jest.mock('platework/src/components/ChevronIndicator', () => ({ ChevronIndicator: () => null }));
 
 function reservation(overrides: Partial<PrepReservation>): PrepReservation {
   return {

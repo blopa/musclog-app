@@ -15,7 +15,7 @@ jest.mock('@/hooks/useSettings', () => ({
   useSettings: () => ({ intuitiveEatingMode: mockIntuitiveEatingMode }),
 }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-jest.mock('@/components/theme/MenuButton', () => ({ MenuButton: () => null }));
+jest.mock('platework/src/components/MenuButton', () => ({ MenuButton: () => null }));
 jest.mock('@/components/cards/DailySummaryCard/DailySummaryCard', () => ({
   DailySummaryCard: () => <div data-testid="card" />,
 }));

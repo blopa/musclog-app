@@ -12,10 +12,10 @@ const RENDERED = 'its own box is checked in flexRules.dom.test.tsx';
 // strict rules (`FlexRules`). How many growing plates each file has, and what keeps them safe.
 const GROWN_PLATES: Record<string, [number, string]> = {
   'components/BottomPopUp.tsx': [1, 'a sheet bounded by its parent, whose body fills it'],
-  'components/cards/SkinCard.tsx': [1, RENDERED],
-  'components/skin/PlatedStatTile.tsx': [1, RENDERED],
-  'components/skin/SkinBox.tsx': [2, RENDERED],
-  'components/theme/SkinButton.tsx': [1, RENDERED],
+  'node_modules/platework/src/components/SkinButton.tsx': [1, RENDERED],
+  'node_modules/platework/src/components/SkinCard.tsx': [1, RENDERED],
+  'node_modules/platework/src/skin/PlatedStatTile.tsx': [1, RENDERED],
+  'node_modules/platework/src/skin/SkinBox.tsx': [2, RENDERED],
 };
 
 function sourceFiles(dir: string, out: string[] = []): string[] {
@@ -88,7 +88,7 @@ function grownPlates(file: string, source: string): number {
 
 describe('growing plates do not stretch over the screen on phones', () => {
   it('every growing plate is one whose box is known to be safe', () => {
-    const found = ['app', 'components']
+    const found = ['app', 'components', 'node_modules/platework/src']
       .flatMap((dir) => sourceFiles(join(root, dir)))
       .map((file) => [
         relative(root, file).replace(/\\/g, '/'),

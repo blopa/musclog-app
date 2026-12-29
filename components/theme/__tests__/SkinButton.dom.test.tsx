@@ -10,7 +10,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
-jest.mock('@/components/decorativeSvgProps', () => ({
+jest.mock('platework/src/utils/decorativeSvgProps', () => ({
   DECORATIVE_SVG_PROPS: { 'aria-hidden': true },
 }));
 jest.mock('react-native-svg', () => {
@@ -268,7 +268,8 @@ describe('getButtonSkinLook', () => {
 describe('Button width="auto" on web', () => {
   it('leaves alignment to the parent, so a centred column centres it', () => {
     mockedTheme.mockReturnValue(depth);
-    const { WebButton } = { WebButton: jest.requireActual('@/components/theme/Button.web').Button };
+    // By file: Jest resolves the override's `./FlatButton` to the native one, as Metro would not.
+    const WebButton = jest.requireActual('@/components/theme/flat/FlatButton.web').FlatButton;
     const { getByRole } = render(
       <WebButton label="Show all time" width="auto" onPress={jest.fn()} />
     );

@@ -49,7 +49,7 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
     </div>
   ),
 }));
-jest.mock('@/components/theme/FormFooter', () => ({
+jest.mock('platework/src/components/FormFooter', () => ({
   FormFooter: ({ label, onPress }: { label: string; onPress: () => void }) => (
     <button onClick={onPress}>{label}</button>
   ),
@@ -59,8 +59,8 @@ jest.mock('@/components/modals/DatePickerModal', () => ({ DatePickerModal: () =>
 jest.mock('@/components/modals/HeightPickerInput', () => ({ HeightPickerInput: () => null }));
 jest.mock('@/components/modals/HeightPickerModal', () => ({ HeightPickerModal: () => null }));
 jest.mock('@/components/BirthdayNotes', () => ({ BirthdayNotes: () => null }));
-jest.mock('@/components/theme/SegmentedControl', () => ({ SegmentedControl: () => null }));
-jest.mock('@/components/theme/StepperInlineInput', () => ({
+jest.mock('platework/src/components/SegmentedControl', () => ({ SegmentedControl: () => null }));
+jest.mock('platework/src/components/StepperInlineInput', () => ({
   StepperInlineInput: ({
     label,
     value,
@@ -88,7 +88,7 @@ jest.mock('@/components/theme/StepperInlineInput', () => ({
   ),
 }));
 jest.mock('@/components/EditFitnessGoalsBody', () => ({ EditFitnessGoalsBody: () => null }));
-jest.mock('@/components/theme/TextInput', () => ({
+jest.mock('platework/src/components/TextInput', () => ({
   TextInput: ({
     label,
     value,

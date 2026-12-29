@@ -30,7 +30,7 @@ jest.mock('lucide-react-native', () => {
   };
 });
 
-jest.mock('@/components/decorativeSvgProps', () => ({
+jest.mock('platework/src/utils/decorativeSvgProps', () => ({
   DECORATIVE_SVG_PROPS: { 'aria-hidden': true },
 }));
 

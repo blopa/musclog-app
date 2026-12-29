@@ -38,8 +38,11 @@ describe('dashed add buttons', () => {
   });
 });
 
+const LIBRARY = 'node_modules/platework/src/components';
+const FLAT = 'components/theme/flat';
+
 describe('NumericTextField', () => {
-  const source = code('components/theme/NumericTextField.tsx');
+  const source = code(`${LIBRARY}/NumericTextField.tsx`);
 
   it('never hands its placeholder to the native input', () => {
     // A centered Android TextInput with a native placeholder puts the caret at the far edge of
@@ -57,21 +60,24 @@ describe('NumericTextField', () => {
     expect(source).toContain('importantForAccessibility="no-hide-descendants"');
   });
 
-  it('outlines its surface instead of relying on a fill that can match the sheet', () => {
-    expect(source).toMatch(/surface \? theme\.colors\.background\.ink10/);
-    expect(source).toMatch(
+  it('outlines its flat surface instead of relying on a fill that can match the sheet', () => {
+    const flat = code(`${FLAT}/FlatNumericTextFieldBox.tsx`);
+    expect(flat).toMatch(/surface \? theme\.colors\.background\.ink10/);
+    expect(flat).toMatch(
       /focused && surface\)\s*\{\s*borderColor = theme\.colors\.accent\.primary/
     );
-    expect(source).toMatch(/size === 'field' \? theme\.colors\.background\.card :/);
-    expect(source).toMatch(/borderWidth: theme\.borderWidth\.thin,/);
-    expect(source).toMatch(/borderBottomWidth: theme\.borderWidth\.medium,/);
+    expect(flat).toMatch(/size === 'field' \? theme\.colors\.background\.card :/);
+    expect(flat).toMatch(/borderWidth: theme\.borderWidth\.thin,/);
+    expect(flat).toMatch(/borderBottomWidth: theme\.borderWidth\.medium,/);
   });
 });
 
 describe('ListRow', () => {
-  const source = code('components/theme/ListRow.tsx');
-
-  it('shows a value next to the chevron rather than in its place', () => {
+  it.each([
+    ['plated', `${LIBRARY}/ListRow.tsx`],
+    ['flat', `${FLAT}/FlatListRow.tsx`],
+  ])('shows a value next to the chevron rather than in its place, %s', (_look, path) => {
+    const source = code(path);
     const valueAt = source.indexOf('{value ? (');
     const trailingAt = source.indexOf('{trailing === undefined ? defaultTrailing : trailing}');
     expect(valueAt).toBeGreaterThanOrEqual(0);
@@ -110,18 +116,23 @@ const THEMED_FILES = [
 
 const RAW_TEXT_INPUT = /import\s*\{[^}]*\bTextInput\b[^}]*\}\s*from\s*'react-native'/;
 
+const PLATED_SEGMENTS = `${LIBRARY}/SegmentedControl.tsx`;
+const FLAT_SEGMENTS = `${FLAT}/FlatSegmentedControl.tsx`;
+
 describe('theme controls', () => {
   it('pairs segmented labels with the ink for their actual background', () => {
-    const source = code('components/theme/SegmentedControl.tsx');
-    expect(source).toContain('backgroundColor: theme.colors.accent.primary');
-    expect(source).not.toContain('LinearGradient');
-    expect(source).toContain('font-semibold text-text-on-accent');
-    expect(source).toContain('font-medium text-text-secondary');
-    expect(source).not.toContain('text-text-tertiary');
+    expect(code(FLAT_SEGMENTS)).toContain('backgroundColor: theme.colors.accent.primary');
+    const labels = code(PLATED_SEGMENTS);
+    expect(labels).toContain('font-semibold text-text-on-accent');
+    expect(labels).toContain('font-medium text-text-secondary');
+    for (const source of [labels, code(FLAT_SEGMENTS)]) {
+      expect(source).not.toContain('LinearGradient');
+      expect(source).not.toContain('text-text-tertiary');
+    }
   });
 
   it('marks the selected segment with the accent in every full-width variant', () => {
-    const source = code('components/theme/SegmentedControl.tsx');
+    const source = code(FLAT_SEGMENTS);
     expect(source).toMatch(
       /isSelected \? \{ backgroundColor: theme\.colors\.accent\.primary \} : undefined/
     );
@@ -150,7 +161,7 @@ describe('theme controls', () => {
   });
 
   it('inks the plated selected segment with selectedInk', () => {
-    const source = code('components/theme/SegmentedControl.tsx');
+    const source = code(PLATED_SEGMENTS);
     expect(source).toContain('skin.tones.primary.ink');
     expect(source).toMatch(
       /const ink = isSelected \? selectedInk : theme\.colors\.text\.secondary;/
@@ -159,13 +170,17 @@ describe('theme controls', () => {
   });
 
   it('announces every segment as a radio, whatever the variant', () => {
-    const source = code('components/theme/SegmentedControl.tsx');
-    expect(source.match(/accessibilityRole="radiogroup"/g)).toHaveLength(2);
-    expect(source.match(/<SegmentOption\b/g)).toHaveLength(2);
-    expect(source.match(/<Pressable\b/g)).toHaveLength(1);
-    expect(source).toContain('accessibilityRole="radio"');
-    expect(source).toContain('checked: isSelected');
-    expect(source).not.toContain('accessibilityRole="button"');
+    for (const path of [PLATED_SEGMENTS, FLAT_SEGMENTS]) {
+      const source = code(path);
+      expect(source.match(/accessibilityRole="radiogroup"/g)).toHaveLength(1);
+      expect(source.match(/<SegmentOption\b/g)).toHaveLength(1);
+      expect(source).not.toContain('accessibilityRole="button"');
+    }
+    expect(code(FLAT_SEGMENTS)).not.toMatch(/<Pressable\b/);
+    const option = code(PLATED_SEGMENTS);
+    expect(option.match(/<Pressable\b/g)).toHaveLength(1);
+    expect(option).toContain('accessibilityRole="radio"');
+    expect(option).toContain('checked: isSelected');
   });
 
   it('uses the full-width pill for every setting value in the notification settings', () => {
@@ -180,16 +195,17 @@ describe('theme controls', () => {
   });
 
   it('stretches a fullWidth pill and shares the track between its options', () => {
-    const source = code('components/theme/SegmentedControl.tsx');
-    expect(source).toContain("fullWidth ? 'self-stretch' : 'self-start'");
-    expect(source).toContain("sharesEvenly ? 'flex-1 justify-center'");
+    const plated = code(PLATED_SEGMENTS);
+    expect(code(FLAT_SEGMENTS)).toContain("fullWidth ? 'self-stretch' : 'self-start'");
+    expect(plated).toContain("alignSelf = fullWidth ? 'stretch' : 'flex-start'");
+    expect(plated).toContain("sharesEvenly ? 'flex-1 justify-center'");
   });
 
   it('lets a full-width pill size to its labels and wrap when they cannot share the track', () => {
-    const source = code('components/theme/SegmentedControl.tsx');
-    expect(source).toContain("'flex-auto justify-center'");
-    expect(source).toMatch(/flex-row flex-wrap gap-1 rounded-control bg-bg-tint p-1/);
-    expect(source).toContain('labelsFitEvenly');
+    const plated = code(PLATED_SEGMENTS);
+    expect(plated).toContain("'flex-auto justify-center'");
+    expect(plated).toContain('labelsFitEvenly');
+    expect(code(FLAT_SEGMENTS)).toMatch(/flex-row flex-wrap gap-1 rounded-control bg-bg-tint p-1/);
   });
 
   it.each(THEMED_FILES)('%s builds its controls from components/theme', (path) => {

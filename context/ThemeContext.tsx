@@ -1,4 +1,5 @@
 import { colorScheme, vars } from 'nativewind';
+import { ThemeContextProvider } from 'platework/src/provider/ThemeContextProvider';
 import {
   createContext,
   type ReactNode,
@@ -9,6 +10,7 @@ import {
 } from 'react';
 import { Platform, useColorScheme, View } from 'react-native';
 
+import { useAppThemeConfig } from '@/components/theme/themeConfig';
 import { ThemeTransitionHost } from '@/components/theme/ThemeTransitionHost';
 import type { ThemeId, ThemeOption } from '@/constants/settings';
 import { useIsHydrated } from '@/hooks/useIsHydrated';
@@ -66,6 +68,18 @@ function valueForTheme(
     themeMode: getThemeMode(themeId),
     themePreference,
   };
+}
+
+/** Passes the theme on to `platework`'s components. */
+function LibraryTheme({ children }: { children: ReactNode }) {
+  const { theme } = useThemeContext();
+  const config = useAppThemeConfig();
+
+  return (
+    <ThemeContextProvider theme={theme} config={config}>
+      {children}
+    </ThemeContextProvider>
+  );
 }
 
 export function ThemeProvider({
@@ -183,7 +197,9 @@ export function ThemeProvider({
             : [{ flex: 1 }, THEME_VARIABLES[themeId]]
         }
       >
-        <ThemeTransitionHost>{children}</ThemeTransitionHost>
+        <LibraryTheme>
+          <ThemeTransitionHost>{children}</ThemeTransitionHost>
+        </LibraryTheme>
       </View>
     </ThemeContext.Provider>
   );
@@ -208,7 +224,9 @@ export function ThemeScope({
   );
   return (
     <ThemeContext.Provider value={value}>
-      <View style={[fill && { flex: 1 }, THEME_VARIABLES[themeId]]}>{children}</View>
+      <View style={[fill && { flex: 1 }, THEME_VARIABLES[themeId]]}>
+        <LibraryTheme>{children}</LibraryTheme>
+      </View>
     </ThemeContext.Provider>
   );
 }
@@ -217,7 +235,11 @@ export function ThemeFreeze({ frozen, children }: { frozen: boolean; children: R
   const live = useContext(ThemeContext);
   const [held] = useKeyedState(() => live, [frozen]);
 
-  return <ThemeContext.Provider value={frozen ? held : live}>{children}</ThemeContext.Provider>;
+  return (
+    <ThemeContext.Provider value={frozen ? held : live}>
+      <LibraryTheme>{children}</LibraryTheme>
+    </ThemeContext.Provider>
+  );
 }
 
 export function useThemeContextOrNull(): ThemeContextValue | null {

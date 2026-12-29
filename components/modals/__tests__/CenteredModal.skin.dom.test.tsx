@@ -16,7 +16,7 @@ jest.mock('@/hooks/useScrollFade', () => ({
 jest.mock('@/components/theme/Modal', () => ({
   Modal: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({
     label,
     onPress,

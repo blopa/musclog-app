@@ -10,7 +10,7 @@ jest.mock('react-i18next', () => {
 });
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
 jest.mock('@/components/SmartCameraFrame', () => ({ SmartCameraFrameOverlay: () => null }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({ label, onPress }: { label: string; onPress: () => void }) => (
     <button onClick={onPress} type="button">
       {label}

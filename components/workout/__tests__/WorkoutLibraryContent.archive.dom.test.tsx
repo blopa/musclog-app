@@ -9,7 +9,7 @@ jest.mock('@/lang/lang', () => ({
   default: { t: (key: string) => key, language: 'en-US' },
 }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
-jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
+jest.mock('platework/src/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en-US' } }),
 }));
@@ -23,13 +23,13 @@ jest.mock('react-native-reanimated', () => {
     withTiming: (value: unknown) => value,
   };
 });
-jest.mock('@/components/cards/GenericCard', () => ({
+jest.mock('platework/src/components/GenericCard', () => ({
   GenericCard: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));
-jest.mock('@/components/theme/AnimatedContent', () => ({
+jest.mock('platework/src/components/AnimatedContent', () => ({
   AnimatedContent: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));
-jest.mock('@/components/theme/ListAddButton', () => ({
+jest.mock('platework/src/components/ListAddButton', () => ({
   ListAddButton: () => null,
 }));
 jest.mock('@/components/StartWorkoutButton', () => {
@@ -42,7 +42,7 @@ jest.mock('@/components/StartWorkoutButton', () => {
     ),
   };
 });
-jest.mock('@/components/theme/Button', () => {
+jest.mock('platework/src/components/Button', () => {
   const { Pressable, Text } = require('react-native');
   return {
     Button: ({ label, onPress }: { label: string; onPress?: () => void }) => (
@@ -52,7 +52,7 @@ jest.mock('@/components/theme/Button', () => {
     ),
   };
 });
-jest.mock('@/components/theme/MenuButton', () => {
+jest.mock('platework/src/components/MenuButton', () => {
   const { Pressable } = require('react-native');
   return {
     MenuButton: ({

@@ -1,3 +1,1 @@
-export function loadDeclaredFontFace(_family: string): Promise<void> | null {
-  return null;
-}
+export * from 'platework/src/utils/declaredFontFace';

@@ -26,10 +26,10 @@ jest.mock('@/database/services/WorkoutPlanService', () => ({
 jest.mock('@/hooks/useWorkoutTemplates', () => ({
   useWorkoutTemplates: () => ({ templates: [] }),
 }));
-jest.mock('@/components/theme/OptionsMultiSelector/OptionsMultiSelector', () => ({
+jest.mock('platework/src/components/OptionsMultiSelector/OptionsMultiSelector', () => ({
   OptionsMultiSelector: () => null,
 }));
-jest.mock('@/components/theme/WeekdayPicker', () => ({ WeekdayPicker: () => null }));
+jest.mock('platework/src/components/WeekdayPicker', () => ({ WeekdayPicker: () => null }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 jest.mock('@/components/modals/FullScreenModal', () => ({
   FullScreenModal: ({

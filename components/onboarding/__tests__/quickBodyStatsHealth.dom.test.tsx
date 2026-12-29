@@ -74,7 +74,7 @@ jest.mock('@/components/QuickSetupProgressBar', () => ({ QuickSetupProgressBar: 
 jest.mock('@/components/modals/HeightPickerModal', () => ({ HeightPickerModal: () => null }));
 jest.mock('@/components/modals/HeightPickerInput', () => ({ HeightPickerInput: () => null }));
 jest.mock('@/components/BirthdayNotes', () => ({ BirthdayNotes: () => null }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({
     label,
     onPress,
@@ -89,7 +89,7 @@ jest.mock('@/components/theme/Button', () => ({
     </button>
   ),
 }));
-jest.mock('@/components/theme/TextInput', () => ({
+jest.mock('platework/src/components/TextInput', () => ({
   TextInput: ({
     label,
     value,

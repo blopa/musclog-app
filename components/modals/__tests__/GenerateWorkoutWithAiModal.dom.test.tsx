@@ -38,7 +38,7 @@ jest.mock('@/components/modals/EditTemplateExerciseModal', () => ({
 jest.mock('@/components/planReview/PlanReviewAddModal', () => ({
   PlanReviewAddModal: () => null,
 }));
-jest.mock('@/components/theme/ListAddButton', () => ({ ListAddButton: () => null }));
+jest.mock('platework/src/components/ListAddButton', () => ({ ListAddButton: () => null }));
 jest.mock('@/lang/lang', () => ({ __esModule: true, default: { t: (key: string) => key } }));
 jest.mock('@/database/database-instance', () => ({ database: {} }));
 jest.mock('@/hooks/useExerciseUserSettings', () => ({
@@ -72,7 +72,7 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
       </div>
     ) : null,
 }));
-jest.mock('@/components/theme/Button', () => ({
+jest.mock('platework/src/components/Button', () => ({
   Button: ({
     label,
     onPress,
@@ -87,7 +87,7 @@ jest.mock('@/components/theme/Button', () => ({
     </button>
   ),
 }));
-jest.mock('@/components/theme/TextInput', () => ({
+jest.mock('platework/src/components/TextInput', () => ({
   TextInput: ({
     label,
     value,
