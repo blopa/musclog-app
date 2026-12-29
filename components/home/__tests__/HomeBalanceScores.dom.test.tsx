@@ -32,27 +32,38 @@ jest.mock('react-native', () => ({
     addChangeListener: () => ({ remove: jest.fn() }),
   },
   Platform: { OS: 'ios', select: (options: Record<string, unknown>) => options.ios },
-  View: ({ children, testID }: { children: ReactNode; testID?: string }) => (
-    <div data-testid={testID}>{children}</div>
+  View: ({
+    children,
+    testID,
+    accessibilityLabel,
+  }: {
+    children: ReactNode;
+    testID?: string;
+    accessibilityLabel?: string;
+  }) => (
+    <div data-testid={testID} aria-label={accessibilityLabel}>
+      {children}
+    </div>
   ),
   Text: ({ children }: { children: ReactNode }) => <span>{children}</span>,
   Pressable: ({
     children,
     onPress,
     testID,
+    accessibilityLabel,
   }: {
     children: ReactNode;
     onPress: () => void;
     testID?: string;
+    accessibilityLabel?: string;
   }) => (
-    <button type="button" onClick={onPress} data-testid={testID}>
+    <button type="button" onClick={onPress} data-testid={testID} aria-label={accessibilityLabel}>
       {children}
     </button>
   ),
 }));
 
 jest.mock('lucide-react-native', () => ({
-  ChevronRight: () => null,
   Dumbbell: () => null,
   Utensils: () => null,
 }));
@@ -72,50 +83,18 @@ jest.mock('@/hooks/useFormatAppNumber', () => ({
 
 jest.mock('platework/src/hooks/useIsCramped', () => ({ useIsCramped: () => false }));
 jest.mock('platework/src/hooks/useDisplayFont', () => ({ useDisplayFont: () => undefined }));
-jest.mock('platework/src/hooks/usePlatedSkin', () => ({
-  usePlatedSkin: () => ({
-    outline: { regular: 2 },
-    tones: {
-      primary: { fill: '#111111', ink: '#ffffff' },
-      cyan: { fill: '#222222', ink: '#000000' },
-      dark: { outline: '#000000' },
-    },
-  }),
-}));
-jest.mock('platework/src/components/IconBadge', () => ({ IconBadge: () => null }));
 jest.mock('platework/src/components/GenericCard', () => ({
-  GenericCard: ({ children }: { children: ReactNode }) => (
-    <div data-testid="flat-card">{children}</div>
-  ),
+  GenericCard: ({ children }: { children: ReactNode }) => <div data-testid="card">{children}</div>,
 }));
-jest.mock('platework/src/skin/PlatedList', () => ({
-  PlatedList: ({ children }: { children: ReactNode }) => (
-    <div data-testid="plated-card">{children}</div>
+jest.mock('platework/src/skin/FlexRules', () => ({
+  FlexRules: ({ children }: { children: ReactNode }) => children,
+}));
+jest.mock('platework/src/skin/SkinReadout', () => ({
+  SkinReadout: ({ children }: { children: ReactNode }) => (
+    <div data-testid="inset-lane">{children}</div>
   ),
 }));
 
-jest.mock('@/components/progress/balance/PlatedBalanceScoreRow', () => ({
-  PlatedBalanceScoreRow: ({ score, bandLabel }: { score: number; bandLabel: string }) => (
-    <div>
-      <span>{score}</span>
-      <span>{bandLabel}</span>
-    </div>
-  ),
-}));
-jest.mock('@/components/progress/balance/PlatedBalanceAdviceRow', () => ({
-  PlatedBalanceAdviceRow: ({ title, text }: { title: string; text: string }) => (
-    <div>
-      <span>{title}</span>
-      <span>{text}</span>
-    </div>
-  ),
-}));
-jest.mock('@/components/progress/DietBalanceShared', () => ({
-  useDietShortfallCopy: () => ({ title: 'shortfall-title', progress: 'shortfall-progress' }),
-}));
-jest.mock('@/components/progress/TrainingBalanceShared', () => ({
-  useSuggestionText: () => 'suggestion-text',
-}));
 jest.mock('@/components/progress/DietBalanceDetailModal', () => ({
   DietBalanceDetailModal: ({ visible }: { visible: boolean }) =>
     visible ? <div data-testid="diet-modal" /> : null,
@@ -142,12 +121,10 @@ const SCORED_TRAINING = {
   status: 'scored',
   score: 82,
   band: 'solid',
-  suggestion: { kind: 'sets', group: 'calves' },
-  weeklySetsTarget: 10,
 };
 
 const SCORED_DIET = {
-  current: { status: 'scored', score: 71, band: 'moderate', topOpportunity: 'fiber' },
+  current: { status: 'scored', score: 71, band: 'moderate' },
 };
 
 function givenSettings(overrides: Partial<typeof SETTINGS_ON> = {}) {
@@ -170,9 +147,9 @@ function givenDiet(comparison: unknown) {
 }
 
 describe.each([
-  ['flat', false, 'flat-card'],
-  ['plated', true, 'plated-card'],
-] as const)('HomeBalanceScores in the %s skin', (_skin, isPlated, cardTestId) => {
+  ['flat', false, 0],
+  ['plated', true, 2],
+] as const)('HomeBalanceScores in the %s skin', (_skin, isPlated, insetLanes) => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockLockedScopes = new Set();
@@ -192,21 +169,30 @@ describe.each([
     expect(mockUseDietQuality).not.toHaveBeenCalled();
   });
 
-  it('shows each score with its band and its one thing to try', () => {
+  it('shows each score with its band on one row of a single card', () => {
     render(<HomeBalanceScores />);
 
-    expect(screen.getByTestId(cardTestId)).toBeTruthy();
+    expect(screen.getAllByTestId('card')).toHaveLength(1);
+    expect(screen.queryAllByTestId('inset-lane')).toHaveLength(insetLanes);
 
     for (const text of [
+      'widgets.balance.training',
       '82',
       'trainingBalance.bands.solid',
-      'suggestion-text',
+      'widgets.balance.diet',
       '71',
       'dietBalance.bands.moderate',
-      'dietBalance.opportunities.fiber',
     ]) {
       expect(screen.getByText(text)).toBeTruthy();
     }
+  });
+
+  it('names each row by its full title, score and band', () => {
+    render(<HomeBalanceScores />);
+
+    expect(screen.getByTestId('home-diet-balance-score').getAttribute('aria-label')).toBe(
+      'dietBalance.title: 71 dietBalance.outOf100, dietBalance.bands.moderate'
+    );
   });
 
   it('reads only the score the setting asks for', () => {
@@ -254,25 +240,27 @@ describe.each([
   });
 
   it.each([
-    [{ status: 'easing' }, 'trainingBalance.easing.title'],
-    [{ status: 'building' }, 'trainingBalance.building.title'],
-    [{ status: 'activity', activity: { weeklyMinutes: 90 } }, 'trainingBalance.activity.title'],
-  ])('gives a short state and no number for %j', (summary, headline) => {
+    [{ status: 'easing' }, 'widgets.balance.easingBack'],
+    [{ status: 'building' }, 'widgets.balance.takingShape'],
+    [{ status: 'activity' }, 'widgets.balance.cardioOnly'],
+  ])('gives a short state and no number for %j', (summary, label) => {
     givenSettings({ homeBalanceScores: 'training' });
     givenTraining(summary);
     render(<HomeBalanceScores />);
 
-    expect(screen.getByText(headline)).toBeTruthy();
+    expect(screen.getByText(label)).toBeTruthy();
     expect(screen.queryByText('0')).toBeNull();
   });
 
-  it('gives a short state for a diet score that is not ready', () => {
+  it.each([
+    ['insufficient_days', 'widgets.balance.moreDays'],
+    ['insufficient_coverage', 'widgets.balance.missingData'],
+  ])('gives a short state for a diet score with %s', (status, label) => {
     givenSettings({ homeBalanceScores: 'diet' });
-    givenDiet({ current: { status: 'insufficient_days', score: null } });
+    givenDiet({ current: { status, score: null } });
     render(<HomeBalanceScores />);
 
-    expect(screen.getByText('shortfall-title')).toBeTruthy();
-    expect(screen.getByText('shortfall-progress')).toBeTruthy();
+    expect(screen.getByText(label)).toBeTruthy();
     expect(screen.queryByText('0')).toBeNull();
   });
 
@@ -282,7 +270,7 @@ describe.each([
     const { container } = render(<HomeBalanceScores />);
 
     expect(container.textContent).toBe('');
-    expect(screen.queryByTestId(cardTestId)).toBeNull();
+    expect(screen.queryByTestId('card')).toBeNull();
   });
 
   it('opens the existing detail view of the score that was tapped', () => {

@@ -1,54 +1,29 @@
 import { Dumbbell, Utensils } from 'lucide-react-native';
 import { GenericCard } from 'platework/src/components/GenericCard';
-import { PlatedList } from 'platework/src/skin/PlatedList';
-import { isPlated } from 'platework/src/theme/skin';
-import { Fragment, type ReactElement, useState } from 'react';
+import { type ReactElement, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { HomeScoreSection, HomeScoreTip } from '@/components/home/HomeScoreSection';
-import {
-  DIET_BALANCE_BAND_KEYS,
-  DIET_BALANCE_OPPORTUNITY_KEYS,
-} from '@/components/progress/dietBalanceCopy';
+import { HomeScoreRow } from '@/components/home/HomeScoreRow';
+import { DIET_BALANCE_BAND_KEYS } from '@/components/progress/dietBalanceCopy';
 import { DietBalanceDetailModal } from '@/components/progress/DietBalanceDetailModal';
-import { useDietShortfallCopy } from '@/components/progress/DietBalanceShared';
 import { TRAINING_BALANCE_BAND_KEYS } from '@/components/progress/trainingBalanceCopy';
 import { TrainingBalanceDetailModal } from '@/components/progress/TrainingBalanceDetailModal';
-import { useSuggestionText } from '@/components/progress/TrainingBalanceShared';
 import { BALANCE_SCORE_SOURCES, type BalanceScoreSource } from '@/constants/settings';
 import { useAppLock } from '@/context/AppLockContext';
 import { useDietQuality } from '@/hooks/useDietQuality';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useHidesIntake } from '@/hooks/useHidesIntake';
 import { useSettings } from '@/hooks/useSettings';
-import { useTheme } from '@/hooks/useTheme';
 import { useTrainingBalance } from '@/hooks/useTrainingBalance';
 import { shownBalanceScores, unlockedBalanceScores } from '@/utils/balanceScores';
 import type {
   DietQualityScoreSummary,
   DietQualityWeeklyComparison,
 } from '@/utils/dietQuality/types';
-import type {
-  TrainingBalanceGroup,
-  TrainingBalanceSuggestion,
-  TrainingBalanceSummary,
-} from '@/utils/trainingBalance/types';
+import type { TrainingBalanceGroup, TrainingBalanceSummary } from '@/utils/trainingBalance/types';
 
 type ShownTraining = Exclude<TrainingBalanceSummary, { status: 'hidden' }>;
-
-function TrainingTip({
-  suggestion,
-  weeklySetsTarget,
-}: {
-  suggestion: TrainingBalanceSuggestion;
-  weeklySetsTarget: number;
-}) {
-  const { t } = useTranslation();
-  const text = useSuggestionText(suggestion, weeklySetsTarget);
-
-  return <HomeScoreTip title={t('trainingBalance.suggestionTitle')} text={text} />;
-}
 
 function useTrainingReading(summary: ShownTraining) {
   const { t } = useTranslation();
@@ -64,25 +39,11 @@ function useTrainingReading(summary: ShownTraining) {
         bandLabel: t(TRAINING_BALANCE_BAND_KEYS[summary.band]),
       } as const;
     case 'building':
-      return {
-        kind: 'state',
-        headline: t('trainingBalance.building.title'),
-        detail: t('trainingBalance.building.body'),
-      } as const;
+      return { kind: 'state', label: t('widgets.balance.takingShape') } as const;
     case 'activity':
-      return {
-        kind: 'state',
-        headline: t('trainingBalance.activity.title'),
-        detail: t('trainingBalance.activityDetail', {
-          minutes: formatInteger(Math.round(summary.activity.weeklyMinutes)),
-        }),
-      } as const;
+      return { kind: 'state', label: t('widgets.balance.cardioOnly') } as const;
     case 'easing':
-      return {
-        kind: 'state',
-        headline: t('trainingBalance.easing.title'),
-        detail: t('trainingBalance.easing.body'),
-      } as const;
+      return { kind: 'state', label: t('widgets.balance.easingBack') } as const;
   }
 }
 
@@ -100,18 +61,11 @@ function HomeTrainingScore({
 
   return (
     <View>
-      <HomeScoreSection
+      <HomeScoreRow
+        label={t('widgets.balance.training')}
         title={t('trainingBalance.title')}
         icon={Dumbbell}
         reading={reading}
-        tip={
-          summary.status === 'scored' && summary.suggestion ? (
-            <TrainingTip
-              suggestion={summary.suggestion}
-              weeklySetsTarget={summary.weeklySetsTarget}
-            />
-          ) : null
-        }
         onPress={detailed ? () => setDetailsOpen(true) : undefined}
         testID="home-training-balance-score"
       />
@@ -130,40 +84,35 @@ function HomeTrainingScore({
 function useDietReading(summary: DietQualityScoreSummary) {
   const { t } = useTranslation();
   const { formatInteger } = useFormatAppNumber();
-  const shortfall = useDietShortfallCopy(summary);
 
-  return summary.status === 'scored'
-    ? ({
+  switch (summary.status) {
+    case 'scored':
+      return {
         kind: 'score',
         score: summary.score,
         outOfLabel: t('dietBalance.outOf100', { max: formatInteger(100) }),
         band: summary.band,
         bandLabel: t(DIET_BALANCE_BAND_KEYS[summary.band]),
-      } as const)
-    : ({ kind: 'state', headline: shortfall.title, detail: shortfall.progress } as const);
+      } as const;
+    case 'insufficient_days':
+      return { kind: 'state', label: t('widgets.balance.moreDays') } as const;
+    case 'insufficient_coverage':
+      return { kind: 'state', label: t('widgets.balance.missingData') } as const;
+  }
 }
 
 function HomeDietScore({ comparison }: { comparison: DietQualityWeeklyComparison }) {
   const { t } = useTranslation();
   const [detailsOpen, setDetailsOpen] = useState(false);
-  const summary = comparison.current;
-  const reading = useDietReading(summary);
-  const opportunity = summary.status === 'scored' ? summary.topOpportunity : null;
+  const reading = useDietReading(comparison.current);
 
   return (
     <View>
-      <HomeScoreSection
+      <HomeScoreRow
+        label={t('widgets.balance.diet')}
         title={t('dietBalance.title')}
         icon={Utensils}
         reading={reading}
-        tip={
-          opportunity ? (
-            <HomeScoreTip
-              title={t('dietBalance.opportunityPrefix')}
-              text={t(DIET_BALANCE_OPPORTUNITY_KEYS[opportunity])}
-            />
-          ) : null
-        }
         onPress={() => setDetailsOpen(true)}
         testID="home-diet-balance-score"
       />
@@ -177,7 +126,6 @@ function HomeDietScore({ comparison }: { comparison: DietQualityWeeklyComparison
 }
 
 function HomeBalanceCard({ sources }: { sources: readonly BalanceScoreSource[] }) {
-  const theme = useTheme();
   const training = useTrainingBalance({ enabled: sources.includes('training') });
   const diet = useDietQuality({ enabled: sources.includes('diet') });
 
@@ -203,18 +151,9 @@ function HomeBalanceCard({ sources }: { sources: readonly BalanceScoreSource[] }
 
   return (
     <View className="mx-4 mb-4">
-      {isPlated(theme.skin) ? (
-        <PlatedList plateTone="cyan">{sections}</PlatedList>
-      ) : (
-        <GenericCard>
-          {sections.map((section, index) => (
-            <Fragment key={section.key}>
-              {index > 0 ? <View className="border-t border-border-light" /> : null}
-              {section}
-            </Fragment>
-          ))}
-        </GenericCard>
-      )}
+      <GenericCard>
+        <View className="py-1.5">{sections}</View>
+      </GenericCard>
     </View>
   );
 }
