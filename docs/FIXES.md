@@ -208,7 +208,7 @@ recognises faces it injected itself. The website draws `SiteBackground`, plain S
 CSS variables (`siteBackgroundCss`), shown by the `data-background` attribute the pre-paint script sets
 from the mirror (and `ThemeProvider` keeps in step), so both are on the first paint with JavaScript
 blocked. Pinned by `components/website/__tests__/siteBackground.test.ts`, `utils/__tests__/themePrepaint.test.ts`,
-`hooks/__tests__/useDisplayFont.test.ts`, `utils/__tests__/declaredFontFace.web.test.ts`.
+and in `platework` by `__tests__/hooks/useDisplayFont.test.tsx`, `__tests__/utils/declaredFontFace.web.test.ts`.
 
 ## The full Jest run took 10 minutes on CI and swapped a 16 GB Mac (2026-12-18)
 
@@ -296,7 +296,7 @@ mechanism, inferred from the library source and the symptom.
 view, it carries its animated style from mount until it unmounts, and the same timer removes it (a
 skeleton that vanishes a few frames early is cosmetic, a dimmed screen is not). The blend is the same
 where the skeleton is opaque, because a skeleton at alpha `1 - p` over data at full opacity is
-`(1 - p) * skeleton + p * data`. Guard: `components/theme/__tests__/SkeletonCrossfade.dom.test.tsx` mocks
+`(1 - p) * skeleton + p * data`. Guard: `__tests__/components/SkeletonCrossfade.test.tsx` in `platework` mocks
 Reanimated so an animated style is observable and fails on any `Animated.View` that loses it while
 mounted; before the fix it reported three detaches across a loading, hand-off, loading-again cycle.
 
@@ -331,7 +331,7 @@ flash that still happens is a blend instead of a blank. The lint rule now follow
 to its first `await`; the 13 files that predated the check were fixed afterwards (below) and the
 exemption list is gone. Guards:
 `hooks/__tests__/useResolvedDiaryLogs.test.ts` (no render with new logs and `isResolving` false),
-`components/theme/__tests__/SkeletonCrossfade.dom.test.tsx` (never neither layer, no remount),
+`__tests__/components/SkeletonCrossfade.test.tsx` in `platework` (never neither layer, no remount),
 `components/nutrition/__tests__/foodScreenLoadingGate.test.ts` (the screen keeps both) and
 `eslint-rules/__tests__/noSetStateInEffectWrapper.test.ts`.
 

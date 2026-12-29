@@ -1,10 +1,11 @@
 import { Check } from 'lucide-react-native';
 import type { ChipProps } from 'platework/src/components/Chip';
+import { choiceProps } from 'platework/src/components/choiceProps';
 import { usePressRipple } from 'platework/src/hooks/usePressRipple';
 import { useTheme } from 'platework/src/hooks/useTheme';
 import { Pressable, Text } from 'react-native';
 
-import { choiceProps } from '@/components/theme/choiceProps';
+import { selectionHaptic } from '@/utils/feedbackHaptics';
 
 export function FlatChip({
   label,
@@ -55,7 +56,7 @@ export function FlatChip({
   return (
     <Pressable
       {...ripple}
-      {...choiceProps(role, selected, onPress, disabled)}
+      {...choiceProps(role, selected, onPress, disabled, selectionHaptic)}
       accessibilityLabel={accessibilityLabel}
       aria-disabled={disabled}
       disabled={disabled}

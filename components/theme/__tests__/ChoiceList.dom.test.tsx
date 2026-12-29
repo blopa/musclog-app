@@ -35,8 +35,8 @@ jest.mock('react-native-svg', () => {
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
 
-describe.each(['kinetic-depth', 'kinetic-retro'] as const)('ChoiceList (%s)', (themeId) => {
-  beforeEach(() => jest.mocked(useTheme).mockReturnValue(THEMES[themeId]));
+describe('ChoiceList (kinetic-depth)', () => {
+  beforeEach(() => jest.mocked(useTheme).mockReturnValue(THEMES['kinetic-depth']));
 
   it('offers one radio per choice and a separate action', () => {
     const pickSecond = jest.fn();

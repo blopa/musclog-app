@@ -1,4 +1,4 @@
-import type { FontLoader, ThemeConfig } from 'platework/src/config/types';
+import type { FontErrorHandler, FontLoader, ThemeConfig } from 'platework/src/config/types';
 import { formatAppDecimal, formatAppInteger } from 'platework/src/utils/formatAppNumber';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,14 +7,18 @@ import { FLAT_OVERRIDES } from '@/components/theme/flat/flatOverrides';
 import { selectionHaptic, toggleHaptic } from '@/utils/feedbackHaptics';
 import { isPlated, type Skin } from '@/utils/skin';
 
-// Required at first use: `expo-font` needs the native module core, which nothing that only reads
-// a colour should have to load.
+// Required at first use: `expo-font` needs the native module core and `handleError` the database,
+// which nothing that only reads a colour should have to load.
 const expoFont = (): FontLoader => require('platework/expo').expoFontLoader;
+const errorReporting = (): typeof import('@/utils/handleError') => require('@/utils/handleError');
 
 const FONT_LOADER: FontLoader = {
   isLoaded: (family) => expoFont().isLoaded(family),
   load: (family) => expoFont().load(family),
 };
+
+const reportFontError: FontErrorHandler = (error) =>
+  errorReporting().handleError(error, 'displayFont.load', { showSnackbar: false });
 
 export function useAppThemeConfig(skin: Skin): ThemeConfig {
   const { t, i18n } = useTranslation();
@@ -94,6 +98,7 @@ export function useAppThemeConfig(skin: Skin): ThemeConfig {
           formatAppDecimal(locale, value, maxFractionDigits, options),
       },
       fontLoader: FONT_LOADER,
+      onFontError: reportFontError,
     }),
     [flat, locale, t]
   );

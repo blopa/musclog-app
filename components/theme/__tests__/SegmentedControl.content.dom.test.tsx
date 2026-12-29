@@ -8,18 +8,15 @@ jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
 
 const mockedTheme = jest.mocked(useTheme);
 const flat = THEMES['kinetic-depth'];
-const plated = THEMES['kinetic-retro'];
 
 const variants = ['elevated', 'outline', 'gradient', 'pill'] as const;
 
-describe.each([
-  ['flat', flat, flat.colors.text.onAccent],
-  ['plated', plated, plated.skin.tones.primary.ink],
-])('SegmentedControl content on the %s skin', (_name, theme, selectedInk) => {
-  const idleInk = theme.colors.text.secondary;
+describe('SegmentedControl content on the flat skin', () => {
+  const selectedInk = flat.colors.text.onAccent;
+  const idleInk = flat.colors.text.secondary;
 
   beforeEach(() => {
-    mockedTheme.mockReturnValue(theme);
+    mockedTheme.mockReturnValue(flat);
   });
 
   it.each(variants)('renders each label once and tints icons for the %s variant', (variant) => {

@@ -126,7 +126,7 @@ layer.**
 ### Tokens and theme (shipped in P1)
 
 The tokens, theme files, plated skins and `components/skin/` have since moved to the `platework` package
-([Design system](DESIGN.md#the-platework-package)); the app paths below re-export them.
+([Design system](DESIGN.md#the-platework-package)); the paths below are the ones they had before.
 
 | File                           | Role                                                                                                          |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------- |

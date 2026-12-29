@@ -17,8 +17,10 @@ a separate library that other apps can use. Musclog installs it from git, pinned
   (`'TextInput.Box'`), registered by name in `flat/flatOverrides.ts`, which does not compile while a replaceable
   part of the library has no flat drawing. While the skin is flat, `themeConfig.ts` passes them to
   the library as `overrides`, so they are drawn wherever the library draws that component.
-- **What the library cannot know goes in through `themeConfig.ts`:** translated labels, haptics, number formats and
-  the font loader.
+- **What the library cannot know goes in through `themeConfig.ts`:** translated labels, haptics, number formats, the
+  font loader and where a font that fails to load is reported.
+- **A test lives with the drawing it checks.** What the library does by itself, the plated look included, is tested in
+  `platework` (`__tests__/`, run by its own CI). The tests here cover the flat look and what the app passes in.
 - **To change a plated control or a palette,** edit `platework`, push and tag it, then run
   `npm install "platework@github:blopa/platework#<tag>"` here. To try it before pushing, with both
   repositories side by side: `npm install --no-save --install-links ../platework`.
@@ -986,7 +988,7 @@ fade stays, so feedback never depends on the ripple alone). iOS and web are unch
 ### Loading placeholders
 
 - **Hand the skeleton to the data with `SkeletonCrossfade`** (`platework/src/components/SkeletonCrossfade`), never `isLoading ? skeleton : null` next to data that mounts at opacity 0. While loading only the skeleton is mounted; when loading ends the data mounts under it at full opacity and the skeleton fades out as an overlay over `SKELETON_CROSSFADE_MS`, so there is no frame with neither. If loading comes back, the skeleton returns at once. The food diary is the first user; moving the other skeleton gates over is open work.
-- **Never take an animated style off a view that stays mounted.** Reanimated 4 does not revert a detached animated style and copies values captured mid-animation back into React state, so a view whose `useAnimatedStyle` is dropped while it animates keeps that opacity for good. `SkeletonCrossfade` therefore animates only the skeleton overlay, which carries its animated style from mount until it unmounts, and leaves the data in a plain `View`. A fade that has to end by removing its style is a fade on a view that unmounts afterwards (`SkeletonCrossfade.dom.test.tsx` fails on any `Animated.View` that loses its animated style while mounted).
+- **Never take an animated style off a view that stays mounted.** Reanimated 4 does not revert a detached animated style and copies values captured mid-animation back into React state, so a view whose `useAnimatedStyle` is dropped while it animates keeps that opacity for good. `SkeletonCrossfade` therefore animates only the skeleton overlay, which carries its animated style from mount until it unmounts, and leaves the data in a plain `View`. A fade that has to end by removing its style is a fade on a view that unmounts afterwards (`SkeletonCrossfade.test.tsx` in `platework` fails on any `Animated.View` that loses its animated style while mounted).
 - **"Loading" is derived in render from what the screen waits for, not set by an effect.** A result is stored with the input it was computed for (`useResolvedDiaryLogs` keeps `settled.source` and compares it with `logs`), so a render with new input reports itself as loading. A flag set from an effect after the data arrives is committed one render late, and that render paints. `local/no-set-state-in-effect-wrapper` reports an async helper that sets state before its first `await`.
 - A placeholder is built from the loaded components (`FoodDiarySkeleton`), so its size and place match what replaces it.
 

@@ -69,7 +69,6 @@ tests:
   - hooks/__tests__/useResolvedDiaryLogs.test.ts
   - hooks/__tests__/useKeyedAsync.test.ts
   - hooks/__tests__/useNutritionLogs.test.ts
-  - components/theme/__tests__/SkeletonCrossfade.dom.test.tsx
   - components/nutrition/__tests__/foodScreenLoadingGate.test.ts
   - hooks/__tests__/useAddFoodSheet.test.ts
   - components/__tests__/addFoodSheetWiring.test.ts

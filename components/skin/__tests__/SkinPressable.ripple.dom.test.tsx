@@ -22,7 +22,6 @@ jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
 
 const mockedTheme = jest.mocked(useTheme);
 const depth = THEMES['kinetic-depth'];
-const retro = THEMES['kinetic-retro'];
 
 describe('SkinPressable ripple props', () => {
   beforeEach(() => {
@@ -42,22 +41,5 @@ describe('SkinPressable ripple props', () => {
     expect(outer.android_ripple).toEqual({ color: 'red' });
     expect(outer.unstable_pressDelay).toBe(130);
     expect(screen.getByText('Tap')).toBeTruthy();
-  });
-
-  it('strips the ripple props from the outer Pressable on the plated skin', () => {
-    mockedTheme.mockReturnValue(retro);
-    render(
-      <SkinPressable
-        android_ripple={{ color: 'red' }}
-        unstable_pressDelay={130}
-        onPress={jest.fn()}
-      >
-        Tap
-      </SkinPressable>
-    );
-
-    const outer = mockPressableProps[0];
-    expect(outer.android_ripple).toBeUndefined();
-    expect(outer.unstable_pressDelay).toBeUndefined();
   });
 });

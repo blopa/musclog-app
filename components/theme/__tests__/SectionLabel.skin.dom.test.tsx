@@ -27,17 +27,3 @@ describe('SectionLabel on the flat skin', () => {
     expect(container.querySelectorAll('[aria-hidden="true"]').length).toBe(0);
   });
 });
-
-describe('SectionLabel on the memphis skin', () => {
-  it('adds a hidden primary-tone bar under the text and keeps the header role', () => {
-    mockedTheme.mockReturnValue(THEMES['kinetic-retro']);
-    const { getByRole, getByText } = render(<SectionLabel>Goals</SectionLabel>);
-
-    expect(getByRole('heading').textContent).toBe('Goals');
-    const label = getByText('Goals');
-    const bar = label.parentElement?.lastElementChild as HTMLElement;
-    expect(bar).toBeTruthy();
-    expect(bar.textContent).toBe('');
-    expect(bar.parentElement).toBe(label.parentElement);
-  });
-});

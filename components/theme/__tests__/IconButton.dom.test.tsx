@@ -31,22 +31,19 @@ jest.mock('react-native', () => ({
 }));
 
 describe('IconButton', () => {
-  it.each(['kinetic-depth', 'kinetic-retro'] as const)(
-    'passes its accessibility hint to the key on %s',
-    (id) => {
-      jest.mocked(useTheme).mockReturnValue(THEMES[id]);
-      render(
-        <IconButton
-          icon={Share2}
-          variant="header"
-          accessibilityLabel="Share"
-          accessibilityHint="Sends a summary of the session"
-        />
-      );
+  it('passes its accessibility hint to the key on kinetic-depth', () => {
+    jest.mocked(useTheme).mockReturnValue(THEMES['kinetic-depth']);
+    render(
+      <IconButton
+        icon={Share2}
+        variant="header"
+        accessibilityLabel="Share"
+        accessibilityHint="Sends a summary of the session"
+      />
+    );
 
-      expect(screen.getByLabelText('Share').getAttribute('data-hint')).toBe(
-        'Sends a summary of the session'
-      );
-    }
-  );
+    expect(screen.getByLabelText('Share').getAttribute('data-hint')).toBe(
+      'Sends a summary of the session'
+    );
+  });
 });

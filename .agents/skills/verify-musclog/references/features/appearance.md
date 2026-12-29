@@ -50,7 +50,6 @@ tests:
   - components/theme/__tests__/ChevronIndicator.dom.test.tsx
   - utils/__tests__/feedbackHaptics.test.ts
   - components/theme/__tests__/controlHaptics.dom.test.tsx
-  - utils/__tests__/pressRipple.test.ts
   - hooks/__tests__/usePressRipple.test.ts
   - components/__tests__/pressRippleCoverage.test.ts
   - components/theme/__tests__/pressRipple.dom.test.tsx
@@ -131,7 +130,7 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 ## Verification
 
 - Previewing themes and toggles does not write settings. `ThemeScope` pins the sample palette and local style overrides. Apply saves all three settings together through `setAppearance` in `database/services/appearanceSettings.ts`. Untouched style overrides stay automatic. On a fresh install, `setInitialAppearance` saves Scope and both switches in one batch unless a theme is already stored or an install referrer chose one.
-- On Home, Food, Workouts and a full-screen modal (Food details, Goals), switch to Retro Dark or Retro Light and check that the pattern appears in the gaps, remains fixed when scrolling and does not intercept taps. Switch to a flat theme and check that the pattern disappears. Open a bottom sheet too (a food diary menu): screens, full-screen modals and bottom sheets each draw a different one of four patterns. Restart the app (on web, reload) a few times: the three picks stay the same until the next restart. `components/skin/__tests__/MemphisBackground.dom.test.tsx` covers the theme gate, dark/light palette tuning and decorative accessibility props, and `memphisArt.test.ts` the pick.
+- On Home, Food, Workouts and a full-screen modal (Food details, Goals), switch to Retro Dark or Retro Light and check that the pattern appears in the gaps, remains fixed when scrolling and does not intercept taps. Switch to a flat theme and check that the pattern disappears. Open a bottom sheet too (a food diary menu): screens, full-screen modals and bottom sheets each draw a different one of four patterns. Restart the app (on web, reload) a few times: the three picks stay the same until the next restart. `components/skin/__tests__/MemphisBackground.dom.test.tsx` covers the flat themes; the dark and light palettes, the decorative accessibility props and the pick are tested in the `platework` library (`__tests__/skin/`).
 - Picking a theme changes the background colour of the Settings screen at once and survives a reload (`settings` row with `type` `theme`).
 - Android: after picking a theme, background the app and check the launcher icon. iOS: the system alert appears on every switch.
 - Haptics: with "Haptic feedback" off, nothing in the list above vibrates on a phone (`haptic_feedback` row in `settings`); with it on, logging a set gives one success tap and finishing a workout gives a stronger pattern, two heavier pulses more after a personal record. Needs a real device: neither the simulator nor web vibrates, so Jest (`utils/__tests__/feedbackHaptics.test.ts`) only proves which call each moment makes.

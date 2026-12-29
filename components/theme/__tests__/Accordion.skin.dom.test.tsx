@@ -44,19 +44,4 @@ describe('Accordion', () => {
     fireEvent.click(getByText('Units'));
     expect(onToggle).toHaveBeenCalledTimes(1);
   });
-
-  it('plates the box on the memphis skin and keeps the title and toggle', () => {
-    mockedTheme.mockReturnValue(THEMES['kinetic-retro']);
-    const onToggle = jest.fn();
-    const { container, getByText } = render(
-      <Accordion title="Units" count={2} isOpen onToggle={onToggle}>
-        <span>body</span>
-      </Accordion>
-    );
-
-    expect(container.innerHTML).toContain(`${THEMES['kinetic-retro'].skin.outline.regular}px`);
-    expect(getByText('Units', { exact: false })).toBeTruthy();
-    fireEvent.click(getByText('Units', { exact: false }));
-    expect(onToggle).toHaveBeenCalledTimes(1);
-  });
 });

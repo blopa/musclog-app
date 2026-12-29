@@ -21,17 +21,4 @@ describe('WeekdayPicker', () => {
     fireEvent.click(getByText('W'));
     expect(onToggleDay).toHaveBeenCalledWith(2);
   });
-
-  it('outlines each day with the skin outline on the memphis skin', () => {
-    mockedTheme.mockReturnValue(THEMES['kinetic-retro']);
-    const onToggleDay = jest.fn();
-    const { container, getByText } = render(
-      <WeekdayPicker days={days} selectedDays={[1]} onToggleDay={onToggleDay} />
-    );
-
-    expect(container.innerHTML).toContain(`${THEMES['kinetic-retro'].skin.outline.regular}px`);
-    expect(getByText('T')).toBeTruthy();
-    fireEvent.click(getByText('M'));
-    expect(onToggleDay).toHaveBeenCalledWith(0);
-  });
 });
