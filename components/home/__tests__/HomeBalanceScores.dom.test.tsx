@@ -118,8 +118,12 @@ const SCORED_TRAINING = {
 };
 
 const SCORED_DIET = {
-  current: { status: 'scored', score: 71, band: 'moderate' },
+  current: { status: 'scored', score: 71, band: 'moderate', loggedDayCount: 5 },
 };
+
+const UNSCORED_DIET = (loggedDayCount: number) => ({
+  current: { status: 'insufficient_days', score: null, loggedDayCount },
+});
 
 function givenSettings(overrides: Partial<typeof SETTINGS_ON> = {}) {
   mockUseSettings.mockReturnValue({ ...SETTINGS_ON, ...overrides });
@@ -183,6 +187,37 @@ describe.each([
     );
   });
 
+  it.each([
+    ['training', 'trainingBalance.bands.solid'],
+    ['diet', 'dietBalance.bands.moderate'],
+  ])('spells out the band when only the %s score shows', (source, band) => {
+    givenSettings({ homeBalanceScores: source });
+    render(<HomeBalanceScores />);
+
+    expect(screen.getByText(band)).toBeTruthy();
+  });
+
+  it('keeps the bands to the accessibility labels when both scores show', () => {
+    render(<HomeBalanceScores />);
+
+    expect(screen.queryByText('trainingBalance.bands.solid')).toBeNull();
+    expect(screen.queryByText('dietBalance.bands.moderate')).toBeNull();
+    expect(screen.getByTestId('home-training-balance-score').getAttribute('aria-label')).toContain(
+      'trainingBalance.bands.solid'
+    );
+    expect(screen.getByTestId('home-diet-balance-score').getAttribute('aria-label')).toContain(
+      'dietBalance.bands.moderate'
+    );
+  });
+
+  it('says the note of a lone unscored tile only once', () => {
+    givenSettings({ homeBalanceScores: 'diet' });
+    givenDiet(UNSCORED_DIET(2));
+    render(<HomeBalanceScores />);
+
+    expect(screen.getAllByText('widgets.balance.moreDays')).toHaveLength(1);
+  });
+
   it('reads only the score the setting asks for', () => {
     givenSettings({ homeBalanceScores: 'diet' });
     render(<HomeBalanceScores />);
@@ -216,7 +251,6 @@ describe.each([
 
   it.each([
     ['its Progress card is off', { showDietBalance: false }, false],
-    ['the focus leaves food out', { trackingFocus: 'workout' }, false],
     ['intake is hidden', {}, true],
   ] as const)('leaves the diet score out when %s', (_why, settings, hidesIntake) => {
     givenSettings(settings);
@@ -225,6 +259,67 @@ describe.each([
 
     expect(screen.getByText('82')).toBeTruthy();
     expect(screen.queryByText('71')).toBeNull();
+  });
+
+  it('leaves the diet score out under the workout focus with no logged food', () => {
+    givenSettings({ trackingFocus: 'workout' });
+    givenDiet(UNSCORED_DIET(0));
+    render(<HomeBalanceScores />);
+
+    expect(screen.getByText('82')).toBeTruthy();
+    expect(screen.queryByText('widgets.balance.moreDays')).toBeNull();
+    expect(screen.queryByTestId('home-diet-balance-score')).toBeNull();
+  });
+
+  it('shows the diet score under the workout focus once food is logged', () => {
+    givenSettings({ trackingFocus: 'workout' });
+    givenDiet(SCORED_DIET);
+    render(<HomeBalanceScores />);
+
+    expect(screen.getByText('82')).toBeTruthy();
+    expect(screen.getByText('71')).toBeTruthy();
+  });
+
+  it('shows the diet score under the workout focus when it is not yet scored but logged', () => {
+    givenSettings({ trackingFocus: 'workout' });
+    givenDiet(UNSCORED_DIET(2));
+    render(<HomeBalanceScores />);
+
+    expect(screen.getByText('82')).toBeTruthy();
+    expect(screen.getByTestId('home-diet-balance-score')).toBeTruthy();
+    expect(screen.getByText('widgets.balance.moreDays')).toBeTruthy();
+  });
+
+  it.each([
+    ['hidden', { status: 'hidden' }],
+    ['easing', { status: 'easing' }],
+  ])(
+    'shows only the diet score under the nutrition focus with training %s',
+    (_status, training) => {
+      givenSettings({ trackingFocus: 'nutrition' });
+      givenTraining(training);
+      render(<HomeBalanceScores />);
+
+      expect(screen.getByText('71')).toBeTruthy();
+      expect(screen.queryByTestId('home-training-balance-score')).toBeNull();
+      expect(screen.queryByText('widgets.balance.easingBack')).toBeNull();
+    }
+  );
+
+  it('shows both scores under the nutrition focus with scored training', () => {
+    givenSettings({ trackingFocus: 'nutrition' });
+    render(<HomeBalanceScores />);
+
+    expect(screen.getByText('82')).toBeTruthy();
+    expect(screen.getByText('71')).toBeTruthy();
+  });
+
+  it('keeps the diet note under both focus even with no logged food', () => {
+    givenDiet(UNSCORED_DIET(0));
+    render(<HomeBalanceScores />);
+
+    expect(screen.getByText('widgets.balance.moreDays')).toBeTruthy();
+    expect(screen.getByText('82')).toBeTruthy();
   });
 
   it.each([

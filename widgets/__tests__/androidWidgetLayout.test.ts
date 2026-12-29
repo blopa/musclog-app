@@ -1,11 +1,47 @@
+import { DIET_BALANCE_BAND_KEYS } from '@/components/progress/dietBalanceCopy';
+import { TRAINING_BALANCE_BAND_KEYS } from '@/components/progress/trainingBalanceCopy';
+import deDietBalance from '@/lang/locales/de-de/dietBalance.json';
+import deTrainingBalance from '@/lang/locales/de-de/trainingBalance.json';
+import deWidgets from '@/lang/locales/de-de/widgets.json';
+import enDietBalance from '@/lang/locales/en-us/dietBalance.json';
+import enTrainingBalance from '@/lang/locales/en-us/trainingBalance.json';
+import enWidgets from '@/lang/locales/en-us/widgets.json';
+import esDietBalance from '@/lang/locales/es-es/dietBalance.json';
+import esTrainingBalance from '@/lang/locales/es-es/trainingBalance.json';
+import esWidgets from '@/lang/locales/es-es/widgets.json';
+import frDietBalance from '@/lang/locales/fr-fr/dietBalance.json';
+import frTrainingBalance from '@/lang/locales/fr-fr/trainingBalance.json';
+import frWidgets from '@/lang/locales/fr-fr/widgets.json';
+import itDietBalance from '@/lang/locales/it-it/dietBalance.json';
+import itTrainingBalance from '@/lang/locales/it-it/trainingBalance.json';
+import itWidgets from '@/lang/locales/it-it/widgets.json';
+import nlDietBalance from '@/lang/locales/nl-nl/dietBalance.json';
+import nlTrainingBalance from '@/lang/locales/nl-nl/trainingBalance.json';
+import nlWidgets from '@/lang/locales/nl-nl/widgets.json';
+import plDietBalance from '@/lang/locales/pl-pl/dietBalance.json';
+import plTrainingBalance from '@/lang/locales/pl-pl/trainingBalance.json';
+import plWidgets from '@/lang/locales/pl-pl/widgets.json';
+import ptDietBalance from '@/lang/locales/pt-br/dietBalance.json';
+import ptTrainingBalance from '@/lang/locales/pt-br/trainingBalance.json';
+import ptWidgets from '@/lang/locales/pt-br/widgets.json';
+import ruDietBalance from '@/lang/locales/ru-ru/dietBalance.json';
+import ruTrainingBalance from '@/lang/locales/ru-ru/trainingBalance.json';
+import ruWidgets from '@/lang/locales/ru-ru/widgets.json';
+import trDietBalance from '@/lang/locales/tr-tr/dietBalance.json';
+import trTrainingBalance from '@/lang/locales/tr-tr/trainingBalance.json';
+import trWidgets from '@/lang/locales/tr-tr/widgets.json';
+import { resolveTheme } from '@/theme';
+
 import { buildActivityWidgetSnapshot, INITIAL_ACTIVITY_SNAPSHOT } from '../activityWidgetSnapshot';
 import { INITIAL_BALANCE_SNAPSHOT } from '../balanceWidgetSnapshot';
 import { INITIAL_CYCLE_SNAPSHOT } from '../cycleWidgetSnapshot';
+import { stickerGeometry } from '../scoreStickerGeometry';
 import {
   INITIAL_CAMERA_SNAPSHOT,
   INITIAL_LOG_FOOD_SNAPSHOT,
   INITIAL_NUTRITION_SNAPSHOT,
   INITIAL_WIDGET_PALETTE,
+  widgetPalette,
 } from '../widgetSnapshot';
 
 type Node = { name: string; props: Record<string, unknown>; children: Node[] };
@@ -72,9 +108,9 @@ jest.mock('expo-widgets', () => ({
 
 // expo-widgets' babel plugin replaces each layout function with its source text, which the widget
 // runtime evaluates with its own imports in scope; do the same here with the mocked views.
-function loadLayout(
-  file: string
-): (props: object, environment?: { widgetWidthDp: number }) => Node {
+type Environment = { widgetWidthDp?: number; widgetHeightDp?: number; fontScale?: number };
+
+function loadLayout(file: string): (props: object, environment?: Environment) => Node {
   const source = require(file).default as string;
   const views = jest.requireMock('@expo/ui/jetpack-compose') as Record<string, unknown>;
   const modifiers = jest.requireActual('@expo/ui/jetpack-compose/modifiers') as Record<
@@ -449,9 +485,13 @@ describe('Android widget layouts', () => {
 describe('Android balance scores layout', () => {
   const balancePalette = INITIAL_WIDGET_PALETTE;
   const balanceRetro = {
-    outline: '#101112',
-    plate: '#212223',
-    offset: 4,
+    card: {
+      fill: '#1a1b1c',
+      outline: '#2a2b2c',
+      plate: '#3a3b3c',
+      outlineWidth: 2,
+      plateOffset: 4,
+    },
     scoreTiles: {
       scoreOutline: '#5a5b5c',
       scorePlate: '#6a6b6c',
@@ -460,6 +500,7 @@ describe('Android balance scores layout', () => {
       outlineWidth: 2,
       plateOffset: 4,
     },
+    activity: { activeFill: '#4a4b4c', emptyFill: '#4d4e4f', cellEdge: '#5d5e5f' },
   };
   const future = Date.now() + 86_400_000;
   const past = Date.now() - 86_400_000;
@@ -491,8 +532,28 @@ describe('Android balance scores layout', () => {
     palette: balancePalette,
     rows: [scoreRow('training', '87', future), scoreRow('diet', '74', future)],
   };
-  const render = (props: object, widthDp = 146) =>
-    loadLayout('../BalanceScoresWidget.android')(props, { widgetWidthDp: widthDp });
+  const platedPalette = { ...balancePalette, retro: balanceRetro };
+  let layout: ReturnType<typeof loadLayout> | undefined;
+  const render = (props: object, widthDp = 146, heightDp = 96, fontScale = 1) => {
+    layout ??= loadLayout('../BalanceScoresWidget.android');
+
+    return layout(props, { widgetWidthDp: widthDp, widgetHeightDp: heightDp, fontScale });
+  };
+  const sticker = { uri: 'file:///balance-sticker-87.png', width: 44, height: 37 };
+  type Modifier = {
+    $type: string;
+    width?: number;
+    height?: number;
+    all?: number;
+    start?: number;
+    top?: number;
+    end?: number;
+    bottom?: number;
+    color?: string;
+  };
+  const modifiersOf = (node: Node) => (node.props.modifiers ?? []) as Modifier[];
+  const modifierOf = (node: Node, type: string) =>
+    modifiersOf(node).find((modifier) => modifier.$type === type);
   const texts = (node: Node) => {
     const found: string[] = [];
     walk(node, (child) => {
@@ -514,6 +575,11 @@ describe('Android balance scores layout', () => {
 
   it.each([
     ['ready flat', ready],
+    ['ready plated', { ...ready, palette: platedPalette }],
+    [
+      'ready plated with stickers',
+      { ...ready, palette: platedPalette, rows: ready.rows.map((row) => ({ ...row, sticker })) },
+    ],
     ['ready with a note row', { ...ready, rows: [scoreRow('training', '87', future), noteRow] }],
     ['private', { ...INITIAL_BALANCE_SNAPSHOT, state: 'private' as const, message: 'Tap to open' }],
     ['stale', INITIAL_BALANCE_SNAPSHOT],
@@ -539,31 +605,123 @@ describe('Android balance scores layout', () => {
     });
   });
 
-  it('draws both scores with their labels in two columns around a divider', () => {
+  it('stacks one row per score with the sticker left of its label and caption', () => {
     const root = render(ready);
-    const found = texts(root);
+    const [body] = root.children;
+    const [first, divider, second] = body.children;
 
-    expect(found).toEqual(expect.arrayContaining(['Training', '87', 'Diet', '74']));
-    expect(findAll(root, 'Column')).toHaveLength(2);
-    const dividers = findAll(root, 'Box').filter((box) =>
-      JSON.stringify(box.props.modifiers ?? []).includes(balancePalette.scoreTiles!.divider)
-    );
-    expect(dividers).toHaveLength(1);
+    expect(body.children).toHaveLength(3);
+    expect([first.name, divider.name, second.name]).toEqual(['Row', 'Box', 'Row']);
+    expect(modifierOf(divider, 'background')?.color).toBe(balancePalette.scoreTiles!.divider);
+    expect(findAll(root, 'Row')).toHaveLength(2);
+    for (const [row, score, label] of [
+      [first, '87', 'Training'],
+      [second, '74', 'Diet'],
+    ] as const) {
+      const [face, , copy] = row.children;
+      expect(texts(face)).toEqual([score]);
+      expect(copy.name).toBe('Column');
+      expect(texts(copy)).toEqual([label, 'Strong']);
+    }
   });
 
-  it('paints the plated score tiles from the retro outline and plate', () => {
-    const root = render({ ...ready, palette: { ...balancePalette, retro: balanceRetro } });
-    const colors = JSON.stringify(root);
+  it('gives a single score one row and no divider', () => {
+    const root = render({ ...ready, rows: [scoreRow('training', '87', future)] });
+
+    expect(findAll(root, 'Row')).toHaveLength(1);
+    expect(JSON.stringify(root)).not.toContain(balancePalette.scoreTiles!.divider);
+  });
+
+  it('draws a plated card well inside a see-through slot', () => {
+    const root = render({ ...ready, palette: platedPalette });
+
+    expect(root.props.colors).toMatchObject({ containerColor: '#00000000' });
+    const [plate, card] = root.children[0].children;
+    for (const wrapper of [plate, card]) {
+      const inset = modifierOf(wrapper, 'padding')!;
+      for (const side of [inset.start, inset.top, inset.end, inset.bottom]) {
+        expect(side).toBeGreaterThanOrEqual(5);
+      }
+    }
+
+    expect(JSON.stringify(plate)).toContain(balanceRetro.card.plate);
+    expect(JSON.stringify(card)).toContain(balanceRetro.card.outline);
+    expect(JSON.stringify(card)).toContain(balanceRetro.card.fill);
+  });
+
+  it('fills a flat slot with the palette background and draws no card', () => {
+    const root = render(ready);
+
+    expect(root.props.colors).toMatchObject({ containerColor: balancePalette.background });
+    expect(root.children).toHaveLength(1);
+    expect(root.children[0].name).toBe('Column');
+  });
+
+  it('paints the plated score faces from the retro outline', () => {
+    const colors = JSON.stringify(render({ ...ready, palette: platedPalette }));
 
     expect(colors).toContain(balanceRetro.scoreTiles.scoreOutline);
-    expect(colors).toContain(balanceRetro.scoreTiles.scorePlate);
-    expect(render(ready)).not.toEqual(root);
+    expect(JSON.stringify(render(ready))).not.toContain(balanceRetro.scoreTiles.scoreOutline);
+  });
+
+  it('draws a sticker picture in place of the digits', () => {
+    const root = render({
+      ...ready,
+      palette: platedPalette,
+      rows: [{ ...scoreRow('training', '87', future), sticker }],
+    });
+    const [image] = findAll(root, 'Image');
+
+    expect(image.props.source).toEqual({ uri: sticker.uri });
+    expect(image.props.contentDescription).toBe('training: 87');
+    expect(modifierOf(image, 'size')).toMatchObject({ width: 44, height: 37 });
+    expect(texts(root)).not.toContain('87');
+  });
+
+  it('writes the digits as text without a sticker', () => {
+    const root = render({ ...ready, palette: platedPalette });
+
+    expect(findAll(root, 'Image')).toHaveLength(0);
+    expect(texts(root)).toEqual(expect.arrayContaining(['87', '74']));
+  });
+
+  it('drops the sticker of an expired row and shows the refresh message', () => {
+    const root = render(
+      {
+        ...ready,
+        refreshMessage: 'Open Musclog',
+        rows: [
+          { ...scoreRow('training', '87', past), sticker },
+          { ...scoreRow('diet', '74', future), sticker },
+        ],
+      },
+      172,
+      104
+    );
+
+    expect(findAll(root, 'Image')).toHaveLength(1);
+    expect(texts(root)).toEqual(expect.arrayContaining(['–', 'Open Musclog']));
+  });
+
+  it('omits the refresh message of an expired row when it cannot fit', () => {
+    const refreshMessage = 'W'.repeat(60);
+    const found = texts(
+      render({
+        ...ready,
+        refreshMessage,
+        rows: [scoreRow('training', '87', past), scoreRow('diet', '74', future)],
+      })
+    );
+
+    expect(found).not.toContain(refreshMessage);
+    expect(found).toEqual(expect.arrayContaining(['Training', '–', 'Diet', '74']));
   });
 
   it('shows a note in place of a score without a number', () => {
     const found = texts(render({ ...ready, rows: [scoreRow('training', '87', future), noteRow] }));
 
     expect(found).toContain('Log food to see');
+    expect(found).toContain('–');
     expect(found).not.toContain('74');
   });
 
@@ -606,43 +764,275 @@ describe('Android balance scores layout', () => {
     expect(found).not.toContain('87');
   });
 
-  it('fits two columns and the divider in a 146dp widget', () => {
-    const columns = findAll(render(ready, 146), 'Column');
-    const widths = columns.map((column) =>
-      (column.props.modifiers as { $type: string; width?: number }[]).find(
-        (modifier) => modifier.$type === 'width'
-      )
-    );
+  const platedTheme = resolveTheme('kinetic-depth', { isPlated: true });
+  const themePalette = widgetPalette(platedTheme.colors, platedTheme.skin);
+  const locales = {
+    'de-de': [deWidgets, deTrainingBalance, deDietBalance],
+    'en-us': [enWidgets, enTrainingBalance, enDietBalance],
+    'es-es': [esWidgets, esTrainingBalance, esDietBalance],
+    'fr-fr': [frWidgets, frTrainingBalance, frDietBalance],
+    'it-it': [itWidgets, itTrainingBalance, itDietBalance],
+    'nl-nl': [nlWidgets, nlTrainingBalance, nlDietBalance],
+    'pl-pl': [plWidgets, plTrainingBalance, plDietBalance],
+    'pt-br': [ptWidgets, ptTrainingBalance, ptDietBalance],
+    'ru-ru': [ruWidgets, ruTrainingBalance, ruDietBalance],
+    'tr-tr': [trWidgets, trTrainingBalance, trDietBalance],
+  } as const;
+  const slots = [
+    [146, 80],
+    [156, 96],
+    [172, 104],
+  ] as const;
+  const fontScales = [1, 1.3] as const;
+  const lastKey = (key: string) => key.split('.').pop()!;
 
-    expect(widths.every((width) => width !== undefined)).toBe(true);
-    const total = widths.reduce((sum, width) => sum + (width?.width ?? 0), 0) + 1;
-    expect(total).toBeLessThanOrEqual(146);
-  });
+  function readingsOf(locale: keyof typeof locales) {
+    const [widgets, training, diet] = locales[locale];
+    const copy = widgets.widgets.balance;
+    const rowsOf = (
+      key: 'training' | 'diet',
+      score: string,
+      bands: Record<string, string>,
+      bandKeys: Record<string, string>,
+      notes: string[]
+    ) => {
+      const tilt = key === 'training' ? -8 : -12;
+      const base = {
+        key,
+        label: copy[key],
+        accessibilityLabel: key,
+        tilt,
+        expiresAt: future,
+      };
 
-  it('fits one column with three caption lines in a one-cell height', () => {
-    const root = render({
-      ...ready,
-      rows: [
-        { ...scoreRow('training', '87', future), caption: 'Strong and steady training' },
-        scoreRow('diet', '74', future),
-      ],
+      return (alone: boolean) => {
+        const sized = (kind: 'score' | 'note', text: string) => {
+          const { width, height } = stickerGeometry({
+            text,
+            tilt,
+            alone,
+            ...themePalette.retro!.scoreTiles!,
+          });
+
+          return { uri: `file:///${kind}.png`, width, height };
+        };
+
+        return [
+          ...Object.values(bandKeys).map((bandKey) => ({
+            ...base,
+            kind: 'score' as const,
+            score,
+            caption: bands[lastKey(bandKey)],
+            sticker: sized('score', score),
+          })),
+          ...notes.map((note) => ({
+            ...base,
+            kind: 'note' as const,
+            score: '',
+            caption: note,
+            sticker: sized('note', '–'),
+          })),
+        ];
+      };
+    };
+
+    return {
+      training: rowsOf(
+        'training',
+        '100',
+        training.trainingBalance.bands,
+        TRAINING_BALANCE_BAND_KEYS,
+        [copy.takingShape, copy.easingBack, copy.cardioOnly]
+      ),
+      diet: rowsOf('diet', '100', diet.dietBalance.bands, DIET_BALANCE_BAND_KEYS, [
+        copy.moreDays,
+        copy.missingData,
+      ]),
+    };
+  }
+
+  const widthEstimate = (text: string, bold: boolean) =>
+    Array.from(text).reduce((total, letter) => {
+      if (/[mwMWжшщюмфыЖШЩЮМФЫ]/.test(letter)) {
+        return total + 0.88;
+      }
+
+      if (/[iljtfrI1 .,']/.test(letter)) {
+        return total + 0.36;
+      }
+
+      return total + (letter === letter.toLowerCase() ? 0.55 : 0.68);
+    }, 0) * (bold ? 1.04 : 1);
+
+  function wrappedLines(text: string, bold: boolean, size: number, available: number) {
+    let lines = 1;
+    let line = '';
+    for (const word of text.split(' ')) {
+      if (widthEstimate(word, bold) * size > available) {
+        return Infinity;
+      }
+
+      const next = line === '' ? word : `${line} ${word}`;
+      if (widthEstimate(next, bold) * size > available) {
+        lines += 1;
+        line = word;
+      } else {
+        line = next;
+      }
+    }
+
+    return lines;
+  }
+
+  function cardContent(root: Node, widthDp: number, heightDp: number) {
+    const card = root.children[0].children[1];
+    const inset = modifierOf(card, 'padding')!;
+    const [outline] = card.children;
+    const border = modifierOf(outline, 'paddingAll')!.all!;
+
+    return {
+      width: widthDp - inset.start! - inset.end! - 2 * border,
+      height: heightDp - inset.top! - inset.bottom! - 2 * border,
+      body: outline.children[0].children[0],
+    };
+  }
+
+  type Problem = string;
+
+  function rowProblems(
+    drawn: Node,
+    cardWidth: number,
+    cardHeight: number,
+    fontScale: number,
+    where: string,
+    readable: boolean,
+    expectedCaption: string
+  ): Problem[] {
+    const isHeaded = drawn.name === 'Column';
+    const row = isHeaded ? drawn.children[2] : drawn;
+    const [face, spacer, copy] = row.children;
+    const inset = modifierOf(drawn, 'padding')!;
+    const contentWidth = cardWidth - inset.start! - inset.end!;
+    const besideFace =
+      contentWidth - modifierOf(face, 'width')!.width! - modifierOf(spacer, 'width')!.width!;
+    const [label, caption] = isHeaded ? [drawn.children[0], copy.children[0]] : copy.children;
+    const problems: Problem[] = [];
+    const heights: number[] = [];
+    [label, caption].forEach((node, index) => {
+      if (!node) {
+        return;
+      }
+
+      const bold = index === 0;
+      const available = isHeaded && bold ? contentWidth : besideFace;
+      const text = node.props.text as string;
+      const size = (node.props.style as { fontSize: number }).fontSize * fontScale;
+      const lines = wrappedLines(text, bold, size, available);
+      heights.push(lines * size * 1.2);
+      if (lines > (node.props.maxLines as number)) {
+        problems.push(`${where}: "${text}" does not fit ${Math.floor(available)}dp at ${size}dp`);
+      }
+
+      if (readable && size < (bold ? 10 : 8.5) - 1e-9) {
+        problems.push(`${where}: "${text}" is only ${size}dp`);
+      }
     });
-    const [column] = findAll(root, 'Column');
-    const caption = findAll(column, 'Text').find((text) => text.props.maxLines === 3);
-    const label = findAll(column, 'Text').find((text) => text.props.maxLines === 1);
-    const face = findAll(column, 'Box').find((box) =>
-      (box.props.modifiers as { $type: string; height?: number }[]).some(
-        (modifier) => modifier.$type === 'size' && modifier.height === 28
-      )
-    );
-    const captionSize = (caption?.props.style as { fontSize: number }).fontSize;
-    const labelSize = (label?.props.style as { fontSize: number }).fontSize;
-    const LINE_HEIGHT = 1.2;
-    const SPACING_DP = 10;
-    const used = 3 * captionSize * LINE_HEIGHT + labelSize * LINE_HEIGHT + 28 + SPACING_DP;
+    if (readable && !caption) {
+      problems.push(`${where}: caption "${expectedCaption}" of "${label.props.text}" is omitted`);
+    }
 
-    expect(caption).toBeDefined();
-    expect(face).toBeDefined();
-    expect(used).toBeLessThanOrEqual(ACTIVITY_MIN_HEIGHT_DP);
-  });
+    const [labelHeight, captionHeight = 0] = heights;
+    const rowHeight = modifierOf(row, 'height')!.height!;
+    const overflows = isHeaded
+      ? captionHeight > rowHeight || labelHeight + 2 + rowHeight > cardHeight
+      : labelHeight + captionHeight > rowHeight;
+    const [picture] = findAll(face, 'Image');
+    if (overflows || modifierOf(picture, 'size')!.height! > rowHeight) {
+      problems.push(`${where}: "${label.props.text}" rows are taller than the slot`);
+    }
+
+    return problems;
+  }
+
+  it.each(Object.keys(locales) as (keyof typeof locales)[])(
+    'holds every %s label and caption in each slot and font scale',
+    (locale) => {
+      const readings = readingsOf(locale);
+      const pairs = readings
+        .training(false)
+        .flatMap((training) => readings.diet(false).map((diet) => [training, diet]));
+      const singles = [...readings.training(true), ...readings.diet(true)].map((row) => [row]);
+      const problems = new Set<Problem>();
+
+      for (const rows of [...singles, ...pairs]) {
+        for (const [widthDp, heightDp] of slots) {
+          for (const fontScale of fontScales) {
+            const root = render(
+              { ...ready, palette: themePalette, rows },
+              widthDp,
+              heightDp,
+              fontScale
+            );
+            const content = cardContent(root, widthDp, heightDp);
+            const where = `${rows.length} row ${widthDp}x${heightDp} x${fontScale}`;
+            const drawn = content.body.children.filter((child) => child.name !== 'Box');
+            const readable = widthDp === 172 && fontScale === 1;
+            expect(drawn).toHaveLength(rows.length);
+            drawn.forEach((row, index) =>
+              rowProblems(
+                row,
+                content.width,
+                content.height,
+                fontScale,
+                where,
+                readable,
+                rows[index].caption
+              ).forEach((problem) => problems.add(problem))
+            );
+          }
+        }
+      }
+
+      expect([...problems]).toEqual([]);
+    }
+  );
+
+  it.each(Object.keys(locales) as (keyof typeof locales)[])(
+    'holds the %s private and stale messages in each slot and font scale',
+    (locale) => {
+      const [widgets] = locales[locale];
+      const problems: Problem[] = [];
+
+      for (const message of [widgets.widgets.balance.tapToOpen, widgets.widgets.refresh]) {
+        for (const [widthDp, heightDp] of slots) {
+          for (const fontScale of fontScales) {
+            const root = render(
+              { ...ready, palette: themePalette, state: 'private', rows: [], message },
+              widthDp,
+              heightDp,
+              fontScale
+            );
+            const content = cardContent(root, widthDp, heightDp);
+            const inset = modifierOf(content.body, 'padding')!;
+            const drawn = content.body.children.filter((child) => child.name === 'Text');
+            const text = drawn[drawn.length - 1];
+            const size = (node: Node) =>
+              (node.props.style as { fontSize: number }).fontSize * fontScale;
+            const width = content.width - inset.start! - inset.end!;
+            const lines = wrappedLines(message, true, size(text), width);
+            const titleHeight = drawn.length > 1 ? size(drawn[0]) * 1.2 : 0;
+            const tall = titleHeight + 2 + lines * size(text) * 1.2;
+            if (
+              lines > (text.props.maxLines as number) ||
+              tall > content.height - inset.top! - inset.bottom!
+            ) {
+              problems.push(`${widthDp}x${heightDp} x${fontScale}: "${message}"`);
+            }
+          }
+        }
+      }
+
+      expect(problems).toEqual([]);
+    }
+  );
 });

@@ -4,6 +4,7 @@ import {
 } from '@/components/progress/balance/balanceReadings';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import type { BalanceScoreSource } from '@/constants/settings';
+import type { TrackingFocus } from '@/constants/trackingFocus';
 import { database } from '@/database/database-instance';
 import { DietQualityService } from '@/database/services/DietQualityService';
 import { SettingsService } from '@/database/services/SettingsService';
@@ -11,7 +12,10 @@ import { TrainingBalanceService } from '@/database/services/TrainingBalanceServi
 import { isAreaLockProtected } from '@/utils/appLockState';
 import {
   BALANCE_SCORE_TABLES,
-  shownBalanceScores,
+  belongsOnBalanceCard,
+  enabledBalanceScores,
+  hasDietBalanceData,
+  hasTrainingBalanceData,
   unlockedBalanceScores,
 } from '@/utils/balanceScores';
 import { localCalendarDayPlusDays, MS_PER_SOLAR_DAY } from '@/utils/calendarDate';
@@ -23,10 +27,18 @@ import type { BalanceWidgetEntry } from './balanceWidgetSnapshot';
 
 export const BALANCE_WIDGET_DEBOUNCE_MS = 500;
 
-const LOADERS: Record<BalanceScoreSource, (now: Date) => Promise<BalanceWidgetEntry | null>> = {
-  training: async (now) => {
+type BalanceLoader = (
+  now: Date,
+  trackingFocus: TrackingFocus
+) => Promise<BalanceWidgetEntry | null>;
+
+const LOADERS: Record<BalanceScoreSource, BalanceLoader> = {
+  training: async (now, trackingFocus) => {
     const { summary, lastSessionAt } = await TrainingBalanceService.load(now.getTime());
-    if (summary.status === 'hidden') {
+    if (
+      summary.status === 'hidden' ||
+      !belongsOnBalanceCard('training', trackingFocus, hasTrainingBalanceData(summary))
+    ) {
       return null;
     }
 
@@ -39,8 +51,12 @@ const LOADERS: Record<BalanceScoreSource, (now: Date) => Promise<BalanceWidgetEn
       expiresAt: agesFrom + recentDays * MS_PER_SOLAR_DAY,
     };
   },
-  diet: async (now) => {
+  diet: async (now, trackingFocus) => {
     const { current } = await DietQualityService.loadComparison(now);
+    if (!belongsOnBalanceCard('diet', trackingFocus, hasDietBalanceData(current))) {
+      return null;
+    }
+
     const { windowDays, minEligibleDays } = nutritionRules.dietQuality;
 
     return {
@@ -61,13 +77,13 @@ export async function loadBalanceWidgetEntries(now: Date): Promise<BalanceWidget
       SettingsService.get(SETTINGS.appLockScopes),
     ]);
   const sources = unlockedBalanceScores(
-    shownBalanceScores({ showTrainingBalance, showDietBalance, trackingFocus, isIntakeHidden }),
+    enabledBalanceScores({ showTrainingBalance, showDietBalance, isIntakeHidden }),
     (area) => isAreaLockProtected(lockScopes, area)
   );
   const entries = await Promise.all(
     sources.map(async (source) => {
       try {
-        return await LOADERS[source](now);
+        return await LOADERS[source](now, trackingFocus);
       } catch (error) {
         handleError(error, `widgets.balance.${source}`, { showSnackbar: false });
 

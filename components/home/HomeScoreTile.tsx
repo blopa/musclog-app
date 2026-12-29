@@ -16,6 +16,7 @@ type HomeScoreTileProps = {
   title: string;
   reading: HomeScoreReading;
   tilt: number;
+  wide?: boolean;
   onPress?: () => void;
   testID: string;
 };
@@ -25,6 +26,7 @@ export function HomeScoreTile({
   title,
   reading,
   tilt,
+  wide = false,
   onPress,
   testID,
 }: HomeScoreTileProps) {
@@ -42,15 +44,34 @@ export function HomeScoreTile({
   const flatFill = scored ? theme.colors.accent.primary : theme.colors.background.tint;
   const angle = scored ? tilt : tilt / 3;
 
+  const narrowSlot = scored ? undefined : 'min-w-[80px] flex-1 items-center';
+  const valueSlot = wide ? 'max-w-[60%]' : narrowSlot;
+
   const tile = (
-    <View className="flex-row flex-wrap items-center justify-center gap-1.5 px-2.5 py-2">
-      <Text
-        className="mr-auto text-sm font-semibold text-text-primary"
-        maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
-      >
-        {label}
-      </Text>
-      <View className={scored ? undefined : 'min-w-[80px] flex-1 items-center'}>
+    <View
+      className={
+        wide
+          ? 'flex-row items-center gap-4 py-3 pl-4 pr-5'
+          : 'flex-row flex-wrap items-center justify-center gap-1.5 px-2.5 py-2'
+      }
+    >
+      <View className={wide ? 'min-w-0 flex-1 gap-0.5' : 'mr-auto'}>
+        <Text
+          className={`${wide ? 'text-base' : 'text-sm'} font-semibold text-text-primary`}
+          maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
+        >
+          {label}
+        </Text>
+        {wide && scored ? (
+          <Text
+            className="text-sm text-text-secondary"
+            maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
+          >
+            {reading.bandLabel}
+          </Text>
+        ) : null}
+      </View>
+      <View className={valueSlot}>
         <View className="max-w-full" style={{ transform: [{ rotate: `${angle}deg` }] }}>
           <SkinSurface
             tone={scored ? 'primary' : 'dark'}
@@ -58,7 +79,9 @@ export function HomeScoreTile({
             radius={theme.borderRadius.inner}
             faceClassName="items-center justify-center px-2"
             faceStyle={[
-              { minHeight: theme.size['8'], minWidth: theme.size['10'] },
+              wide
+                ? { minHeight: theme.size['10'], minWidth: theme.size['14'] }
+                : { minHeight: theme.size['8'], minWidth: theme.size['10'] },
               skin
                 ? undefined
                 : { backgroundColor: flatFill, borderRadius: theme.borderRadius.inner },
@@ -66,7 +89,7 @@ export function HomeScoreTile({
           >
             {scored ? (
               <Text
-                className="pr-1 text-xl font-bold tabular-nums"
+                className={`pr-1 ${wide ? 'text-2xl' : 'text-xl'} font-bold tabular-nums`}
                 maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
                 style={[{ color: scoreInk }, displayFont]}
               >

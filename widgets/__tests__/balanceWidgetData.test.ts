@@ -49,7 +49,7 @@ const scoredTraining = () => ({
 });
 
 const scoredDiet = () => ({
-  current: { status: 'scored', score: 80, band: 'strong' },
+  current: { status: 'scored', score: 80, band: 'strong', loggedDayCount: 4 },
   previous: { status: 'insufficient_days' },
   trend: null,
 });
@@ -115,20 +115,42 @@ describe('loadBalanceWidgetEntries', () => {
     expect(DietQualityService.loadComparison).not.toHaveBeenCalled();
   });
 
-  it('hides training under the nutrition tracking focus', async () => {
+  it('leaves training out under the nutrition focus when it has no data', async () => {
     settings.set(SETTINGS.trackingFocus, 'nutrition');
+    (TrainingBalanceService.load as jest.Mock).mockResolvedValue({
+      summary: { status: 'easing' },
+      excludedGroups: [],
+      lastSessionAt: LAST_SESSION,
+    });
     const entries = await loadBalanceWidgetEntries(NOW);
 
     expect(entries.map((entry) => entry.source)).toEqual(['diet']);
-    expect(TrainingBalanceService.load).not.toHaveBeenCalled();
   });
 
-  it('hides diet under the workout tracking focus', async () => {
+  it('includes training under the nutrition focus when it has data', async () => {
+    settings.set(SETTINGS.trackingFocus, 'nutrition');
+    const entries = await loadBalanceWidgetEntries(NOW);
+
+    expect(entries.map((entry) => entry.source)).toEqual(['training', 'diet']);
+  });
+
+  it('leaves diet out under the workout focus when nothing was logged', async () => {
     settings.set(SETTINGS.trackingFocus, 'workout');
+    (DietQualityService.loadComparison as jest.Mock).mockResolvedValue({
+      current: { status: 'insufficient_days', score: null, loggedDayCount: 0 },
+      previous: { status: 'insufficient_days' },
+      trend: null,
+    });
     const entries = await loadBalanceWidgetEntries(NOW);
 
     expect(entries.map((entry) => entry.source)).toEqual(['training']);
-    expect(DietQualityService.loadComparison).not.toHaveBeenCalled();
+  });
+
+  it('includes diet under the workout focus when food was logged', async () => {
+    settings.set(SETTINGS.trackingFocus, 'workout');
+    const entries = await loadBalanceWidgetEntries(NOW);
+
+    expect(entries.map((entry) => entry.source)).toEqual(['training', 'diet']);
   });
 
   it('reads the workout and progress locks for training', () => {

@@ -1,11 +1,13 @@
 diff --git a/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/ExpoWidgetsPeekWidget.kt b/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/ExpoWidgetsPeekWidget.kt
 --- a/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/ExpoWidgetsPeekWidget.kt
 +++ b/node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/ExpoWidgetsPeekWidget.kt
-@@ -27,3 +27,5 @@
+@@ -27,3 +27,7 @@
      val props = WidgetsLayoutRegistry.props(appContext, widgetName)
 -    val environment = getWidgetEnvironment(appContext)
 +    val environment = getWidgetEnvironment(appContext) + mapOf(
-+      "widgetWidthDp" to (size.width.value.toDouble().takeIf { it.isFinite() } ?: 0.0)
++      "widgetWidthDp" to (size.width.value.toDouble().takeIf { it.isFinite() } ?: 0.0),
++      "widgetHeightDp" to (size.height.value.toDouble().takeIf { it.isFinite() } ?: 0.0),
++      "fontScale" to appContext.resources.configuration.fontScale.toDouble()
 +    )
      val node = evaluateLayout(appContext, layout, props, environment)
 diff --git a/node_modules/expo-widgets/scripts/build-layout-registry.mjs b/node_modules/expo-widgets/scripts/build-layout-registry.mjs

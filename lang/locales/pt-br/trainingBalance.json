@@ -10,7 +10,7 @@
     "outOf100": "/ {{max}}",
     "bands": {
       "strong": "Bem equilibrado",
-      "solid": "Majoritariamente equilibrado",
+      "solid": "Quase equilibrado",
       "moderate": "Parcialmente equilibrado",
       "focused": "Focado em poucos músculos"
     },

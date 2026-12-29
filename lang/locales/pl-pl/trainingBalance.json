@@ -9,9 +9,9 @@
     "viewDetails": "Zobacz szczegóły",
     "outOf100": "/ {{max}}",
     "bands": {
-      "strong": "Dobrze zrównoważona",
-      "solid": "W większości zrównoważona",
-      "moderate": "Częściowo zrównoważona",
+      "strong": "Dobra równowaga",
+      "solid": "Niezła równowaga",
+      "moderate": "Częściowa równowaga",
       "focused": "Skupiona na kilku mięśniach"
     },
     "groups": {

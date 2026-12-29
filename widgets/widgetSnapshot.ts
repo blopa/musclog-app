@@ -34,6 +34,13 @@ export type WidgetPalette = {
   };
   // Optional so stored snapshots from older builds still render as flat widgets.
   retro?: {
+    card?: {
+      fill: string;
+      outline: string;
+      plate: string;
+      outlineWidth: number;
+      plateOffset: number;
+    };
     scoreTiles?: {
       scoreOutline: string;
       scorePlate: string;
@@ -152,6 +159,13 @@ export function widgetPalette(
     ...(skin &&
       isPlated(skin) && {
         retro: {
+          card: {
+            fill: skin.tones.dark.fill,
+            outline: skin.tones.dark.outline,
+            plate: skin.tones.dark.plate,
+            outlineWidth: skin.outline.regular,
+            plateOffset: skin.plateOffset.md,
+          },
           scoreTiles: {
             scoreOutline: skin.tones.primary.outline,
             scorePlate: skin.tones.primary.plate,

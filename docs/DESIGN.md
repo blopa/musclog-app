@@ -1199,6 +1199,18 @@ runtime has no custom shapes or text shadows, so the plated tile is a stack of w
 tinted from the palette; the flat tile tints one silhouette. iOS uses the SF Symbol
 `barcode.viewfinder` in WidgetKit's own shape and needs no artwork.
 
+Every launcher clips a widget to its own rounded shape, up to 28dp, and a widget cannot turn that off. A
+plated skin therefore leaves the slot see-through and draws the app's card inside it (Balance Scores: 5dp
+in, 12dp corners, outline and offset plate), so the clip cuts only empty pixels. Flat themes fill the slot.
+Glance cannot rotate a view or load a font, so `widgets/scoreStickers.ts` draws a plated score with Skia
+into `widgetsDirectory` (tilt, plate and display font). The file name holds everything that changes the
+picture; an unused one is deleted after the next publish, and a failed drawing falls back to a level tile.
+Two scores are stacked rows; a lone score is one large sticker, with its name above it when the name does
+not fit beside it. Text is never cut: the layout picks the largest size that fits from `widgetWidthDp`,
+`widgetHeightDp` and `fontScale` (`patches/expo-widgets+*.patch`), and drops the caption when none does.
+`androidWidgetLayout.test.ts` checks every label and caption in every language, so a longer translation of
+`widgets.balance.*` or the balance `bands` fails there: shorten the copy.
+
 Widgets are left-aligned and lead with one large figure. iOS Nutrition draws the calorie figure inside
 a progress ring (small: ring only; medium: ring beside one labelled bar per macro), the camera
 shortcut is an app-icon tile (a barcode viewfinder over "Musclog") in the theme's colours, and Cycle shows the day count large under the

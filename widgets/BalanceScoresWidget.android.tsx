@@ -1,4 +1,4 @@
-import { Box, Button, Column, Row, Spacer, Text } from '@expo/ui/jetpack-compose';
+import { Box, Button, Column, Image, Row, Spacer, Text } from '@expo/ui/jetpack-compose';
 import {
   background,
   cornerRadius,
@@ -19,180 +19,345 @@ import {
   INITIAL_BALANCE_SNAPSHOT,
 } from './balanceWidgetSnapshot';
 
-// Glance has no weights or rotation: columns are sized from the slot width and stickers sit level.
+// Launchers clip every widget to their own rounded shape. A plated skin leaves the slot see-through
+// and draws its card far enough inside that the clip only ever cuts empty pixels. Glance has no
+// weights or rotation: rows are sized from the slot, and tilted stickers arrive as pictures.
 // Android redraws the stored snapshot without running the app, so expiry is checked here.
 function BalanceScoresWidget(
   props: BalanceWidgetSnapshot,
-  environment?: WidgetEnvironment & { widgetWidthDp?: number }
+  environment?: WidgetEnvironment & {
+    widgetWidthDp?: number;
+    widgetHeightDp?: number;
+    fontScale?: number;
+  }
 ) {
   'widget';
   const { palette } = props;
   const tiles = palette.scoreTiles!;
-  const plated = palette.retro?.scoreTiles;
+  const edges = palette.retro?.scoreTiles;
+  const card = palette.retro?.card;
   const now = Date.now();
   const expired = props.rows.length > 0 && props.rows.every((row) => row.expiresAt <= now);
   const rows: BalanceWidgetRow[] = props.rows.map((row) =>
     row.expiresAt > now
       ? row
-      : { ...row, kind: 'note' as const, score: '', caption: props.refreshMessage }
-  );
-
-  const measured = environment?.widgetWidthDp;
-  const widgetWidth =
-    typeof measured === 'number' && Number.isFinite(measured) && measured > 0
-      ? Math.floor(measured)
-      : 146;
-  const columnWidth = Math.floor(
-    (widgetWidth - tiles.dividerWidth * (rows.length - 1)) / Math.max(1, rows.length)
-  );
-
-  const fitSize = (text: string, available: number, base: number, smallest: number) => {
-    const longest = text.split(' ').reduce((length, word) => Math.max(length, word.length), 1);
-
-    return Math.max(smallest, Math.min(base, Math.floor(available / (longest * 0.6))));
-  };
-
-  const sticker = (row: BalanceWidgetRow) => {
-    const scored = row.kind === 'score';
-    const offset = plated ? plated.plateOffset : 0;
-    const outline = plated ? plated.outlineWidth : 0;
-    const faceWidth = scored ? 48 : Math.min(columnWidth - 4, 120) - offset;
-    const faceHeight = scored ? 28 : 40;
-    const fill = scored ? tiles.scoreFill : tiles.noteFill;
-    const value = (
-      <Text
-        style={
-          scored
-            ? { fontSize: 20, fontWeight: 'bold', fontStyle: plated ? 'italic' : 'normal' }
-            : {
-                fontSize: fitSize(row.caption, faceWidth - 2 * outline, 10, 8),
-                fontWeight: 'bold',
-                textAlign: 'center',
-              }
+      : {
+          ...row,
+          kind: 'note' as const,
+          score: '',
+          caption: props.refreshMessage,
+          sticker: undefined,
         }
-        color={scored ? tiles.scoreInk : tiles.noteInk}
-        maxLines={scored ? 1 : 3}
-      >
-        {scored ? row.score : row.caption}
-      </Text>
-    );
+  );
 
-    if (!plated) {
-      return (
-        <Box
-          contentAlignment="center"
-          modifiers={[size(faceWidth, faceHeight), background(fill), cornerRadius(6)]}
-        >
-          {value}
-        </Box>
-      );
+  const measured = (value: number | undefined, fallback: number) =>
+    typeof value === 'number' && Number.isFinite(value) && value > 0 ? Math.floor(value) : fallback;
+  const clipInset = 5;
+  const chrome = card ? 2 * clipInset + card.plateOffset + 2 * card.outlineWidth : 0;
+  const innerWidth = measured(environment?.widgetWidthDp, 146) - chrome;
+  const innerHeight = measured(environment?.widgetHeightDp, 96) - chrome;
+
+  const alone = rows.length === 1;
+  const rowHeight = alone
+    ? innerHeight
+    : Math.floor((innerHeight - tiles.dividerWidth) / Math.max(1, rows.length));
+  const face = alone ? { width: 52, height: 40, font: 28 } : { width: 36, height: 26, font: 19 };
+  const paddingStart = alone ? 12 : 10;
+  const paddingEnd = 6;
+  const gap = 8;
+  const contentWidth = innerWidth - paddingStart - paddingEnd;
+  // Launchers cut text that does not fit without a trace, so sizes come from a width estimate that
+  // errs wide. Text is laid out in dp here and handed over in sp.
+  const fontScale = environment?.fontScale || 1;
+  const textScale = Math.min(fontScale, 1.3);
+  const LINE = 1.25;
+  const widthOf = (text: string, bold: boolean) => {
+    let width = 0;
+    for (const letter of text) {
+      if (/[iljtfrI1 .,:'’ıîíìľł|-]/.test(letter)) {
+        width += 0.4;
+      } else if (/[mwMWжшщюмфыЖШЩЮМФЫ]/.test(letter)) {
+        width += 0.9;
+      } else {
+        width += letter === letter.toLowerCase() ? 0.59 : 0.71;
+      }
     }
 
+    return width * (bold ? 1.05 : 1);
+  };
+
+  const linesOf = (text: string, bold: boolean, size: number, available: number) => {
+    let lines = 1;
+    let used = 0;
+    for (const word of text.split(' ')) {
+      const wordWidth = widthOf(word, bold) * size;
+      if (wordWidth > available) {
+        return Infinity;
+      }
+
+      const next = used === 0 ? wordWidth : used + 0.4 * size + wordWidth;
+      if (next > available) {
+        lines += 1;
+        used = wordWidth;
+      } else {
+        used = next;
+      }
+    }
+
+    return lines;
+  };
+
+  const fit = (
+    text: string,
+    bold: boolean,
+    base: number,
+    smallest: number,
+    maxLines: number,
+    availableWidth: number,
+    availableHeight: number
+  ) => {
+    for (let size = base * textScale; size >= smallest; size -= 0.5) {
+      const lines = linesOf(text, bold, size, availableWidth);
+      if (lines <= maxLines && lines * size * LINE <= availableHeight) {
+        return { size, lines };
+      }
+    }
+
+    return null;
+  };
+
+  const naturalSize = (row: BalanceWidgetRow) =>
+    row.sticker ?? {
+      width: row.score.length > 2 ? face.width + 12 : face.width,
+      height: face.height,
+    };
+  const widest = Math.max(...rows.map((row) => naturalSize(row).width), 1);
+  const tallest = Math.max(...rows.map((row) => naturalSize(row).height), 1);
+  const largestLabel = alone ? 15 : 13;
+
+  // A lone score keeps its name beside it while the name fits at a comfortable size; a longer name
+  // moves above both. Either way the text keeps a share of the width and the sticker gives way.
+  const textShare = alone ? Math.min(62, contentWidth * 0.45) : contentWidth * 0.58;
+  const widthScale = Math.min(1, (contentWidth - gap - textShare) / widest);
+  const besideWidth = contentWidth - gap - widest * widthScale;
+  const heading =
+    alone && !fit(rows[0].label, true, largestLabel, 13 * textScale, 1, besideWidth, rowHeight)
+      ? fit(rows[0].label, true, largestLabel, 6, 1, contentWidth, rowHeight)
+      : null;
+  const stickerRoom = Math.floor(rowHeight - (heading ? heading.size * LINE + 8 : 2));
+  const scale = Math.min(widthScale, stickerRoom / tallest);
+  const stickerWidth = Math.ceil(widest * scale);
+  const textWidth = contentWidth - gap - stickerWidth;
+
+  const flatSticker = (row: BalanceWidgetRow) => {
+    const scored = row.kind === 'score';
+    const faceWidth = Math.floor(naturalSize(row).width * scale);
+    const faceHeight = Math.floor(face.height * scale);
+    const outline = edges?.outlineWidth ?? 0;
+    const outlineColor = scored ? edges?.scoreOutline : edges?.noteOutline;
+    const fill = scored ? tiles.scoreFill : tiles.noteFill;
+
     return (
-      <Box modifiers={[size(faceWidth + offset, faceHeight + offset)]}>
-        <Box modifiers={[padding(offset, offset, 0, 0)]}>
-          <Box
-            modifiers={[
-              size(faceWidth, faceHeight),
-              background(scored ? plated.scorePlate : plated.notePlate),
-              cornerRadius(6),
-            ]}
-          />
-        </Box>
+      <Box
+        modifiers={[
+          size(faceWidth, faceHeight),
+          background(outlineColor ?? fill),
+          cornerRadius(6),
+          paddingAll(outline),
+        ]}
+      >
         <Box
+          contentAlignment="center"
           modifiers={[
-            size(faceWidth, faceHeight),
-            background(scored ? plated.scoreOutline : plated.noteOutline),
-            cornerRadius(6),
-            paddingAll(plated.outlineWidth),
+            size(faceWidth - 2 * outline, faceHeight - 2 * outline),
+            background(fill),
+            cornerRadius(edges ? 4 : 6),
           ]}
         >
-          <Box
-            contentAlignment="center"
-            modifiers={[
-              size(faceWidth - 2 * plated.outlineWidth, faceHeight - 2 * plated.outlineWidth),
-              background(fill),
-              cornerRadius(4),
-            ]}
+          <Text
+            style={{ fontSize: ((face.font - 2) * scale) / fontScale, fontWeight: 'bold' }}
+            color={scored ? tiles.scoreInk : tiles.noteInk}
+            maxLines={1}
           >
-            {value}
-          </Box>
+            {scored ? row.score : '–'}
+          </Text>
         </Box>
       </Box>
     );
   };
 
-  const column = (row: BalanceWidgetRow) => (
-    <Column
-      key={row.key}
-      verticalArrangement="center"
-      horizontalAlignment="center"
-      modifiers={[width(columnWidth), fillMaxHeight()]}
-    >
-      <Box modifiers={[fillMaxWidth(), padding(6, 0, 2, 0)]}>
+  const scoreRow = (row: BalanceWidgetRow) => {
+    const label = fit(row.label, true, largestLabel, 6, 1, textWidth, rowHeight) ?? {
+      size: 6,
+      lines: 1,
+    };
+    const caption = fit(
+      row.caption,
+      false,
+      alone ? 12 : 11,
+      8.5,
+      alone ? 3 : 2,
+      textWidth,
+      heading ? stickerRoom : rowHeight - label.size * LINE - 1
+    );
+
+    const pair = (
+      <Row
+        key={row.key}
+        verticalAlignment="center"
+        modifiers={
+          heading
+            ? [height(stickerRoom)]
+            : [fillMaxWidth(), height(rowHeight), padding(paddingStart, 0, paddingEnd, 0)]
+        }
+      >
+        <Box contentAlignment="center" modifiers={[width(stickerWidth), fillMaxHeight()]}>
+          {row.sticker ? (
+            <Image
+              source={{ uri: row.sticker.uri }}
+              contentDescription={row.accessibilityLabel}
+              modifiers={[
+                size(Math.floor(row.sticker.width * scale), Math.floor(row.sticker.height * scale)),
+              ]}
+            />
+          ) : (
+            flatSticker(row)
+          )}
+        </Box>
+        <Spacer modifiers={[width(gap)]} />
+        <Column verticalArrangement="center" horizontalAlignment="start">
+          {heading ? null : (
+            <Text
+              style={{ fontSize: label.size / fontScale, fontWeight: 'bold' }}
+              color={palette.text}
+              maxLines={1}
+            >
+              {row.label}
+            </Text>
+          )}
+          {caption ? (
+            <Text
+              style={{ fontSize: caption.size / fontScale }}
+              color={palette.secondary}
+              maxLines={caption.lines}
+            >
+              {row.caption}
+            </Text>
+          ) : null}
+        </Column>
+      </Row>
+    );
+
+    return heading ? (
+      <Column
+        key={row.key}
+        verticalArrangement="center"
+        horizontalAlignment="start"
+        modifiers={[fillMaxSize(), padding(paddingStart, 0, paddingEnd, 0)]}
+      >
         <Text
-          style={{ fontSize: fitSize(row.label, columnWidth - 8, 12, 9), fontWeight: 'bold' }}
+          style={{ fontSize: heading.size / fontScale, fontWeight: 'bold' }}
           color={palette.text}
           maxLines={1}
         >
           {row.label}
         </Text>
-      </Box>
-      <Spacer modifiers={[height(2)]} />
-      {sticker(row)}
-      {row.kind === 'score' ? (
-        <Text
-          style={{ fontSize: fitSize(row.caption, columnWidth - 4, 10, 8), textAlign: 'center' }}
-          color={palette.secondary}
-          maxLines={3}
-        >
-          {row.caption}
-        </Text>
-      ) : null}
-    </Column>
-  );
+        <Spacer modifiers={[height(2)]} />
+        {pair}
+      </Column>
+    ) : (
+      pair
+    );
+  };
+
+  const message = expired ? props.refreshMessage : props.message;
+  const titleSize = 11 * textScale;
+  const messageRoom = innerHeight - 12;
+  const fitMessage = (available: number) =>
+    fit(message, true, 13, 8.5, 3, contentWidth - 4, available);
+  const titledMessage = fitMessage(messageRoom - titleSize * LINE - 2);
+  const shownMessage = titledMessage ?? fitMessage(messageRoom) ?? { size: 8, lines: 3 };
 
   const body =
     props.state !== 'ready' || expired ? (
       <Column
         verticalArrangement="center"
         horizontalAlignment="start"
-        modifiers={[fillMaxSize(), paddingAll(14)]}
+        modifiers={[fillMaxSize(), padding(12, 6, 10, 6)]}
       >
-        <Text style={{ fontSize: 11, fontWeight: 'bold' }} color={palette.accent}>
-          {props.title}
-        </Text>
+        {titledMessage ? (
+          <Text
+            style={{ fontSize: titleSize / fontScale, fontWeight: 'bold' }}
+            color={palette.accent}
+          >
+            {props.title}
+          </Text>
+        ) : null}
         <Spacer modifiers={[height(2)]} />
-        <Text style={{ fontSize: 13, fontWeight: 'bold' }} color={palette.text} maxLines={2}>
-          {expired ? props.refreshMessage : props.message}
+        <Text
+          style={{ fontSize: shownMessage.size / fontScale, fontWeight: 'bold' }}
+          color={palette.text}
+          maxLines={shownMessage.lines}
+        >
+          {message}
         </Text>
       </Column>
     ) : (
-      <Row verticalAlignment="center" modifiers={[fillMaxSize()]}>
+      <Column verticalArrangement="center" modifiers={[fillMaxSize()]}>
         {rows.flatMap((row, index) =>
           index === 0
-            ? [column(row)]
+            ? [scoreRow(row)]
             : [
                 <Box
                   key={`${row.key}-divider`}
                   modifiers={[
-                    width(tiles.dividerWidth),
-                    fillMaxHeight(),
+                    fillMaxWidth(),
+                    height(tiles.dividerWidth),
                     background(tiles.divider),
                   ]}
                 />,
-                column(row),
+                scoreRow(row),
               ]
         )}
-      </Row>
+      </Column>
     );
+
+  if (!card) {
+    return (
+      <Button
+        colors={{ containerColor: palette.background, contentColor: palette.text }}
+        modifiers={[fillMaxSize()]}
+      >
+        {body}
+      </Button>
+    );
+  }
+
+  const near = clipInset;
+  const far = clipInset + card.plateOffset;
 
   return (
     <Button
-      colors={{ containerColor: palette.background, contentColor: palette.text }}
+      colors={{ containerColor: '#00000000', contentColor: palette.text }}
       modifiers={[fillMaxSize()]}
     >
-      {body}
+      <Box modifiers={[fillMaxSize()]}>
+        <Box modifiers={[fillMaxSize(), padding(far, far, near, near)]}>
+          <Box modifiers={[fillMaxSize(), background(card.plate), cornerRadius(12)]} />
+        </Box>
+        <Box modifiers={[fillMaxSize(), padding(near, near, far, far)]}>
+          <Box
+            modifiers={[
+              fillMaxSize(),
+              background(card.outline),
+              cornerRadius(12),
+              paddingAll(card.outlineWidth),
+            ]}
+          >
+            <Box modifiers={[fillMaxSize(), background(card.fill), cornerRadius(10)]}>{body}</Box>
+          </Box>
+        </Box>
+      </Box>
     </Button>
   );
 }

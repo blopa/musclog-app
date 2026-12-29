@@ -13,6 +13,8 @@ import { INITIAL_WIDGET_PALETTE, type WidgetPalette } from './widgetSnapshot';
 
 export type BalanceWidgetState = 'ready' | 'private' | 'stale';
 
+export type BalanceWidgetSticker = { uri: string; width: number; height: number };
+
 export type BalanceWidgetRow = {
   key: BalanceScoreSource;
   kind: 'score' | 'note';
@@ -22,6 +24,7 @@ export type BalanceWidgetRow = {
   accessibilityLabel: string;
   tilt: number;
   expiresAt: number;
+  sticker?: BalanceWidgetSticker;
 };
 
 export type BalanceWidgetSnapshot = {

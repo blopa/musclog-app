@@ -15,6 +15,7 @@ import {
 import { DietBalanceDetailModal } from '@/components/progress/DietBalanceDetailModal';
 import { TrainingBalanceDetailModal } from '@/components/progress/TrainingBalanceDetailModal';
 import { BALANCE_SCORE_SOURCES, type BalanceScoreSource } from '@/constants/settings';
+import type { TrackingFocus } from '@/constants/trackingFocus';
 import { useAppLock } from '@/context/AppLockContext';
 import { useDietQuality } from '@/hooks/useDietQuality';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
@@ -22,7 +23,13 @@ import { useHidesIntake } from '@/hooks/useHidesIntake';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { useTrainingBalance } from '@/hooks/useTrainingBalance';
-import { shownBalanceScores, unlockedBalanceScores } from '@/utils/balanceScores';
+import {
+  belongsOnBalanceCard,
+  enabledBalanceScores,
+  hasDietBalanceData,
+  hasTrainingBalanceData,
+  unlockedBalanceScores,
+} from '@/utils/balanceScores';
 import type { DietQualityWeeklyComparison } from '@/utils/dietQuality/types';
 import type { TrainingBalanceGroup, TrainingBalanceSummary } from '@/utils/trainingBalance/types';
 
@@ -48,9 +55,11 @@ function useTileProps(source: BalanceScoreSource, reading: BalanceReading) {
 function HomeTrainingScore({
   summary,
   excludedGroups,
+  wide,
 }: {
   summary: ShownTraining;
   excludedGroups: readonly TrainingBalanceGroup[];
+  wide: boolean;
 }) {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const tileProps = useTileProps('training', trainingBalanceReading(summary));
@@ -60,6 +69,7 @@ function HomeTrainingScore({
     <View>
       <HomeScoreTile
         {...tileProps}
+        wide={wide}
         onPress={detailed ? () => setDetailsOpen(true) : undefined}
         testID="home-training-balance-score"
       />
@@ -75,7 +85,13 @@ function HomeTrainingScore({
   );
 }
 
-function HomeDietScore({ comparison }: { comparison: DietQualityWeeklyComparison }) {
+function HomeDietScore({
+  comparison,
+  wide,
+}: {
+  comparison: DietQualityWeeklyComparison;
+  wide: boolean;
+}) {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const tileProps = useTileProps('diet', dietBalanceReading(comparison.current));
 
@@ -83,6 +99,7 @@ function HomeDietScore({ comparison }: { comparison: DietQualityWeeklyComparison
     <View>
       <HomeScoreTile
         {...tileProps}
+        wide={wide}
         onPress={() => setDetailsOpen(true)}
         testID="home-diet-balance-score"
       />
@@ -95,25 +112,46 @@ function HomeDietScore({ comparison }: { comparison: DietQualityWeeklyComparison
   );
 }
 
-function HomeBalanceCard({ sources }: { sources: readonly BalanceScoreSource[] }) {
+function HomeBalanceCard({
+  sources,
+  trackingFocus,
+}: {
+  sources: readonly BalanceScoreSource[];
+  trackingFocus: TrackingFocus;
+}) {
   const theme = useTheme();
   const training = useTrainingBalance({ enabled: sources.includes('training') });
   const diet = useDietQuality({ enabled: sources.includes('diet') });
 
+  const trainingSummary =
+    sources.includes('training') &&
+    training.summary &&
+    training.summary.status !== 'hidden' &&
+    belongsOnBalanceCard('training', trackingFocus, hasTrainingBalanceData(training.summary))
+      ? training.summary
+      : null;
+  const dietComparison =
+    sources.includes('diet') &&
+    diet.comparison &&
+    belongsOnBalanceCard('diet', trackingFocus, hasDietBalanceData(diet.comparison.current))
+      ? diet.comparison
+      : null;
+  const alone = !trainingSummary || !dietComparison;
   const sections: ReactElement[] = [];
 
-  if (sources.includes('training') && training.summary && training.summary.status !== 'hidden') {
+  if (trainingSummary) {
     sections.push(
       <HomeTrainingScore
         key="training"
-        summary={training.summary}
+        summary={trainingSummary}
         excludedGroups={training.excludedGroups}
+        wide={alone}
       />
     );
   }
 
-  if (sources.includes('diet') && diet.comparison) {
-    sections.push(<HomeDietScore key="diet" comparison={diet.comparison} />);
+  if (dietComparison) {
+    sections.push(<HomeDietScore key="diet" comparison={dietComparison} wide={alone} />);
   }
 
   if (sections.length === 0) {
@@ -150,16 +188,13 @@ export function HomeBalanceScores() {
   const chosen = BALANCE_SCORE_SOURCES.filter(
     (source) => homeBalanceScores === 'both' || homeBalanceScores === source
   );
-  const shown = shownBalanceScores({
-    showTrainingBalance,
-    showDietBalance,
-    trackingFocus,
-    isIntakeHidden,
-  });
+  const enabled = enabledBalanceScores({ showTrainingBalance, showDietBalance, isIntakeHidden });
   const sources = unlockedBalanceScores(
-    shown.filter((source) => chosen.includes(source)),
+    enabled.filter((source) => chosen.includes(source)),
     isLocked
   );
 
-  return sources.length === 0 ? null : <HomeBalanceCard sources={sources} />;
+  return sources.length === 0 ? null : (
+    <HomeBalanceCard sources={sources} trackingFocus={trackingFocus} />
+  );
 }

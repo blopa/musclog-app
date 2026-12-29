@@ -4,6 +4,8 @@ import {
   type BalanceScoreSource,
 } from '@/constants/settings';
 import { type TrackingFocus, tracksNutrition, tracksWorkouts } from '@/constants/trackingFocus';
+import type { DietQualityScoreSummary } from '@/utils/dietQuality/types';
+import type { TrainingBalanceSummary } from '@/utils/trainingBalance/types';
 
 export const BALANCE_SCORE_LOCK_AREAS: Record<BalanceScoreSource, readonly AppLockArea[]> = {
   training: ['workout', 'progress'],
@@ -37,13 +39,38 @@ export function isDietBalanceShown({
   return showDietBalance && !isIntakeHidden && tracksNutrition(trackingFocus);
 }
 
-export function shownBalanceScores(visibility: BalanceScoreVisibility): BalanceScoreSource[] {
-  const shown: Record<BalanceScoreSource, boolean> = {
-    training: isTrainingBalanceShown(visibility),
-    diet: isDietBalanceShown(visibility),
+export function enabledBalanceScores({
+  showTrainingBalance,
+  showDietBalance,
+  isIntakeHidden,
+}: Omit<BalanceScoreVisibility, 'trackingFocus'>): BalanceScoreSource[] {
+  const enabled: Record<BalanceScoreSource, boolean> = {
+    training: showTrainingBalance,
+    diet: showDietBalance && !isIntakeHidden,
   };
 
-  return BALANCE_SCORE_SOURCES.filter((source) => shown[source]);
+  return BALANCE_SCORE_SOURCES.filter((source) => enabled[source]);
+}
+
+const FOCUS_TRACKS: Record<BalanceScoreSource, (focus: TrackingFocus) => boolean> = {
+  training: tracksWorkouts,
+  diet: tracksNutrition,
+};
+
+export function hasTrainingBalanceData({ status }: TrainingBalanceSummary): boolean {
+  return status !== 'hidden' && status !== 'easing';
+}
+
+export function hasDietBalanceData({ loggedDayCount }: DietQualityScoreSummary): boolean {
+  return loggedDayCount > 0;
+}
+
+export function belongsOnBalanceCard(
+  source: BalanceScoreSource,
+  trackingFocus: TrackingFocus,
+  hasData: boolean
+): boolean {
+  return FOCUS_TRACKS[source](trackingFocus) || hasData;
 }
 
 export function unlockedBalanceScores(

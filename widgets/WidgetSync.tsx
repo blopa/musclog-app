@@ -39,6 +39,7 @@ import {
 } from './cycleWidgetSnapshot';
 import LogFoodWidget from './LogFoodWidget';
 import NutritionWidget from './NutritionWidget';
+import { pruneScoreStickers, withScoreStickers } from './scoreStickers';
 import SmartCameraWidget from './SmartCameraWidget';
 import { createWidgetRefreshQueue } from './widgetRefreshQueue';
 import {
@@ -73,11 +74,16 @@ async function readBalanceEntries(date: Date): Promise<BalanceWidgetEntry[]> {
   }
 }
 
+const stickerDirectory = Platform.OS === 'android' ? widgetsDirectory : null;
+
 function publishBalance(date: Date, snapshot: BalanceWidgetSnapshot) {
   if (Platform.OS === 'ios') {
     BalanceScoresWidget.updateTimeline(balanceWidgetTimeline(snapshot, date));
   } else {
     BalanceScoresWidget.updateSnapshot(snapshot);
+    if (stickerDirectory) {
+      pruneScoreStickers(snapshot, stickerDirectory);
+    }
   }
 }
 
@@ -208,14 +214,18 @@ export function WidgetSync() {
       async () => {
         await waitForDbReady();
         const date = new Date();
+        const snapshot = buildBalanceWidgetSnapshot({
+          entries: await readBalanceEntries(date),
+          palette,
+          locale,
+          translate: t,
+        });
+
         return {
           date,
-          snapshot: buildBalanceWidgetSnapshot({
-            entries: await readBalanceEntries(date),
-            palette,
-            locale,
-            translate: t,
-          }),
+          snapshot: stickerDirectory
+            ? await withScoreStickers(snapshot, stickerDirectory)
+            : snapshot,
         };
       },
       ({ date, snapshot }) => publishBalance(date, snapshot),

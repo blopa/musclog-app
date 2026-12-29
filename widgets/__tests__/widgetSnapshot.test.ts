@@ -149,7 +149,7 @@ describe('balance score tiles', () => {
         dark: { fill: string; outline: string; plate: string };
       };
       outline: { regular: number };
-      plateOffset: { sm: number };
+      plateOffset: { sm: number; md: number };
     };
 
     expect(palette.scoreTiles).toMatchObject({
@@ -158,6 +158,13 @@ describe('balance score tiles', () => {
       noteFill: skin.tones.dark.fill,
       divider: skin.tones.dark.outline,
       dividerWidth: skin.outline.regular,
+    });
+    expect(palette.retro?.card).toEqual({
+      fill: skin.tones.dark.fill,
+      outline: skin.tones.dark.outline,
+      plate: skin.tones.dark.plate,
+      outlineWidth: skin.outline.regular,
+      plateOffset: skin.plateOffset.md,
     });
     expect(palette.retro?.scoreTiles).toEqual({
       scoreOutline: skin.tones.primary.outline,

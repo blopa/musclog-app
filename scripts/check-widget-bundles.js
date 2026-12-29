@@ -292,7 +292,29 @@ try {
           })
         );
         assert.ok(platedBalance.includes(scoreTiles.scoreOutline));
-        assert.ok(platedBalance.includes(scoreTiles.notePlate));
+        if (platform === 'ios') {
+          assert.ok(platedBalance.includes(scoreTiles.notePlate));
+        } else {
+          const card = {
+            fill: '#9a9b9c',
+            outline: '#aaabac',
+            plate: '#babbbc',
+            outlineWidth: 2,
+            plateOffset: 6,
+          };
+          const sticker = { uri: 'file:///shared/sticker.png', width: 44, height: 37 };
+          const framed = render({
+            ...populated,
+            rows: populated.rows.map((row) => ({ ...row, sticker })),
+            palette: { ...populated.palette, retro: { ...retro, scoreTiles, card } },
+          });
+          const framedJson = JSON.stringify(framed);
+          assert.equal(framed.props.colors.containerColor, '#00000000');
+          for (const token of [card.fill, card.outline, card.plate, sticker.uri]) {
+            assert.ok(framedJson.includes(token), `${platform}/${name} draws ${token}`);
+          }
+        }
+
         assert.ok(platedBalance.includes('Log food to see'));
       }
 
