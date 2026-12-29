@@ -63,11 +63,6 @@ jest.mock('react-native', () => ({
   ),
 }));
 
-jest.mock('lucide-react-native', () => ({
-  Dumbbell: () => null,
-  Utensils: () => null,
-}));
-
 jest.mock('@/context/AppLockContext', () => ({
   useAppLock: () => ({ isLocked: (scope: AppLockScope) => mockLockedScopes.has(scope) }),
 }));
@@ -81,7 +76,6 @@ jest.mock('@/hooks/useFormatAppNumber', () => ({
   useFormatAppNumber: () => ({ formatInteger: (value: number) => String(value) }),
 }));
 
-jest.mock('platework/src/hooks/useIsCramped', () => ({ useIsCramped: () => false }));
 jest.mock('platework/src/hooks/useDisplayFont', () => ({ useDisplayFont: () => undefined }));
 jest.mock('platework/src/components/GenericCard', () => ({
   GenericCard: ({ children }: { children: ReactNode }) => <div data-testid="card">{children}</div>,
@@ -89,9 +83,9 @@ jest.mock('platework/src/components/GenericCard', () => ({
 jest.mock('platework/src/skin/FlexRules', () => ({
   FlexRules: ({ children }: { children: ReactNode }) => children,
 }));
-jest.mock('platework/src/skin/SkinReadout', () => ({
-  SkinReadout: ({ children }: { children: ReactNode }) => (
-    <div data-testid="inset-lane">{children}</div>
+jest.mock('platework/src/skin/SkinSurface', () => ({
+  SkinSurface: ({ children, tone }: { children: ReactNode; tone: string }) => (
+    <div data-testid={`sticker-${tone}`}>{children}</div>
   ),
 }));
 
@@ -147,9 +141,9 @@ function givenDiet(comparison: unknown) {
 }
 
 describe.each([
-  ['flat', false, 0],
-  ['plated', true, 2],
-] as const)('HomeBalanceScores in the %s skin', (_skin, isPlated, insetLanes) => {
+  ['flat', false],
+  ['plated', true],
+] as const)('HomeBalanceScores in the %s skin', (_skin, isPlated) => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockLockedScopes = new Set();
@@ -169,25 +163,19 @@ describe.each([
     expect(mockUseDietQuality).not.toHaveBeenCalled();
   });
 
-  it('shows each score with its band on one row of a single card', () => {
+  it('shows each score as a sticker number on a single card', () => {
     render(<HomeBalanceScores />);
 
     expect(screen.getAllByTestId('card')).toHaveLength(1);
-    expect(screen.queryAllByTestId('inset-lane')).toHaveLength(insetLanes);
-
-    for (const text of [
-      'widgets.balance.training',
+    expect(screen.getAllByTestId('sticker-primary').map((node) => node.textContent)).toEqual([
       '82',
-      'trainingBalance.bands.solid',
-      'widgets.balance.diet',
       '71',
-      'dietBalance.bands.moderate',
-    ]) {
-      expect(screen.getByText(text)).toBeTruthy();
-    }
+    ]);
+    expect(screen.getByText('widgets.balance.training')).toBeTruthy();
+    expect(screen.getByText('widgets.balance.diet')).toBeTruthy();
   });
 
-  it('names each row by its full title, score and band', () => {
+  it('names each score by its full title, number and band', () => {
     render(<HomeBalanceScores />);
 
     expect(screen.getByTestId('home-diet-balance-score').getAttribute('aria-label')).toBe(
@@ -248,8 +236,8 @@ describe.each([
     givenTraining(summary);
     render(<HomeBalanceScores />);
 
-    expect(screen.getByText(label)).toBeTruthy();
-    expect(screen.queryByText('0')).toBeNull();
+    expect(screen.getByTestId('sticker-dark').textContent).toBe(label);
+    expect(screen.queryByTestId('sticker-primary')).toBeNull();
   });
 
   it.each([
@@ -260,8 +248,8 @@ describe.each([
     givenDiet({ current: { status, score: null } });
     render(<HomeBalanceScores />);
 
-    expect(screen.getByText(label)).toBeTruthy();
-    expect(screen.queryByText('0')).toBeNull();
+    expect(screen.getByTestId('sticker-dark').textContent).toBe(label);
+    expect(screen.queryByTestId('sticker-primary')).toBeNull();
   });
 
   it('draws no empty card when training has nothing to show', () => {

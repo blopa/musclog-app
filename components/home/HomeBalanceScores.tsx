@@ -1,10 +1,11 @@
-import { Dumbbell, Utensils } from 'lucide-react-native';
 import { GenericCard } from 'platework/src/components/GenericCard';
-import { type ReactElement, useState } from 'react';
+import { FlexRules } from 'platework/src/skin/FlexRules';
+import { isPlated } from 'platework/src/theme/skin';
+import { Fragment, type ReactElement, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { HomeScoreRow } from '@/components/home/HomeScoreRow';
+import { HomeScoreTile } from '@/components/home/HomeScoreTile';
 import { DIET_BALANCE_BAND_KEYS } from '@/components/progress/dietBalanceCopy';
 import { DietBalanceDetailModal } from '@/components/progress/DietBalanceDetailModal';
 import { TRAINING_BALANCE_BAND_KEYS } from '@/components/progress/trainingBalanceCopy';
@@ -15,6 +16,7 @@ import { useDietQuality } from '@/hooks/useDietQuality';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useHidesIntake } from '@/hooks/useHidesIntake';
 import { useSettings } from '@/hooks/useSettings';
+import { useTheme } from '@/hooks/useTheme';
 import { useTrainingBalance } from '@/hooks/useTrainingBalance';
 import { shownBalanceScores, unlockedBalanceScores } from '@/utils/balanceScores';
 import type {
@@ -35,7 +37,6 @@ function useTrainingReading(summary: ShownTraining) {
         kind: 'score',
         score: summary.score,
         outOfLabel: t('trainingBalance.outOf100', { max: formatInteger(100) }),
-        band: summary.band,
         bandLabel: t(TRAINING_BALANCE_BAND_KEYS[summary.band]),
       } as const;
     case 'building':
@@ -61,11 +62,11 @@ function HomeTrainingScore({
 
   return (
     <View>
-      <HomeScoreRow
+      <HomeScoreTile
         label={t('widgets.balance.training')}
         title={t('trainingBalance.title')}
-        icon={Dumbbell}
         reading={reading}
+        tilt={-8}
         onPress={detailed ? () => setDetailsOpen(true) : undefined}
         testID="home-training-balance-score"
       />
@@ -91,7 +92,6 @@ function useDietReading(summary: DietQualityScoreSummary) {
         kind: 'score',
         score: summary.score,
         outOfLabel: t('dietBalance.outOf100', { max: formatInteger(100) }),
-        band: summary.band,
         bandLabel: t(DIET_BALANCE_BAND_KEYS[summary.band]),
       } as const;
     case 'insufficient_days':
@@ -108,11 +108,11 @@ function HomeDietScore({ comparison }: { comparison: DietQualityWeeklyComparison
 
   return (
     <View>
-      <HomeScoreRow
+      <HomeScoreTile
         label={t('widgets.balance.diet')}
         title={t('dietBalance.title')}
-        icon={Utensils}
         reading={reading}
+        tilt={-12}
         onPress={() => setDetailsOpen(true)}
         testID="home-diet-balance-score"
       />
@@ -126,6 +126,7 @@ function HomeDietScore({ comparison }: { comparison: DietQualityWeeklyComparison
 }
 
 function HomeBalanceCard({ sources }: { sources: readonly BalanceScoreSource[] }) {
+  const theme = useTheme();
   const training = useTrainingBalance({ enabled: sources.includes('training') });
   const diet = useDietQuality({ enabled: sources.includes('diet') });
 
@@ -149,10 +150,23 @@ function HomeBalanceCard({ sources }: { sources: readonly BalanceScoreSource[] }
     return null;
   }
 
+  const divider = isPlated(theme.skin)
+    ? { width: theme.skin.outline.regular, backgroundColor: theme.skin.tones.dark.outline }
+    : { width: 1, backgroundColor: theme.colors.border.light };
+
   return (
     <View className="mx-4 mb-4">
       <GenericCard>
-        <View className="py-1.5">{sections}</View>
+        <FlexRules mode="strict">
+          <View className="flex-row">
+            {sections.map((section, index) => (
+              <Fragment key={section.key}>
+                {index > 0 ? <View style={divider} /> : null}
+                <View className="min-w-0 flex-1 justify-center">{section}</View>
+              </Fragment>
+            ))}
+          </View>
+        </FlexRules>
       </GenericCard>
     </View>
   );
