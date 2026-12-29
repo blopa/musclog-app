@@ -226,6 +226,16 @@ and in `platework` by `__tests__/hooks/useDisplayFont.test.tsx`, `__tests__/util
 
 **Removal condition:** none for the shards. Revisit the 1 GB limit only if a full run recycles workers so often that it is slower than without it.
 
+## A component test timed out on GitHub only, after unrelated test files moved (2026-12-29)
+
+**Symptom:** test shard 2 of 4 failed on GitHub while the same shard passed locally. Run locally on Node 26 with four workers on two cores, the first two tests of `ExternalMealPlanModal.dom.test.tsx` failed: the first with "Exceeded timeout of 5000 ms", the second because the first had left its screen mounted. The cause below comes from that local run; GitHub's own log was not read.
+
+**Cause:** 115 `jsdom` suites mock `useTheme` with a factory that calls `require('@/theme')`, so the theme and the database code behind it are compiled and loaded during the first render, inside the first test's own time limit. That test took 3.1 s on two free cores with an empty cache and 0.3 s with a warm one; four workers sharing two cores push it past 5 s. The test had not changed: adding and removing test files changes which files share a shard, and so which suite pays for the cold cache.
+
+**Fix:** `jest.setup.jsdom.js` sets a 15 s limit for every `jsdom` suite. A suite needs no `jest.setTimeout` of its own for this reason.
+
+**Removal condition:** none while suites load the theme from inside a mock.
+
 ## Logging an online search result saved the food again every time (2026-12-17)
 
 **Cause:** the food details sheet looked for a matching local food only after a barcode scan, never for a search result, so every log of the same Open Food Facts, USDA or Musclog product created another `foods` row with its own private serving portion.
