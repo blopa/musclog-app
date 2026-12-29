@@ -482,6 +482,19 @@ export function ExternalWorkoutPlanModal({
         isReadingIncoming || isMusclogPlan ? 'workouts.plans.title' : 'workouts.externalPlan.title'
       )}
       footer={footer}
+      scrollViewKey={preview?.kind ?? 'handoff'}
+      modals={
+        <>
+          <PasteJsonSheet
+            {...handoff.pasteSheetProps}
+            title={t('workouts.externalPlan.paste.title')}
+            subtitle={t('workouts.externalPlan.paste.subtitle')}
+            placeholder={t('workouts.externalPlan.paste.placeholder')}
+          />
+          <AssistantFilesSheet visible={isFilesVisible} onClose={() => setIsFilesVisible(false)} />
+          <DiscardChangesModal {...guard.confirmationProps} />
+        </>
+      }
     >
       {isReadingIncoming ? (
         <Text accessibilityLiveRegion="polite" className="px-4 pt-4 text-base text-text-secondary">
@@ -547,15 +560,6 @@ export function ExternalWorkoutPlanModal({
           }
         />
       ) : null}
-
-      <PasteJsonSheet
-        {...handoff.pasteSheetProps}
-        title={t('workouts.externalPlan.paste.title')}
-        subtitle={t('workouts.externalPlan.paste.subtitle')}
-        placeholder={t('workouts.externalPlan.paste.placeholder')}
-      />
-      <AssistantFilesSheet visible={isFilesVisible} onClose={() => setIsFilesVisible(false)} />
-      <DiscardChangesModal {...guard.confirmationProps} />
     </FullScreenModal>
   );
 }

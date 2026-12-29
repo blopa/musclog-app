@@ -47,15 +47,22 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
     children,
     title,
     footer,
+    modals,
+    scrollViewKey,
   }: {
     children: ReactNode;
     title: string;
     footer?: ReactNode;
+    modals?: ReactNode;
+    scrollViewKey?: string;
   }) => (
     <div>
       <h1>{title}</h1>
-      <div data-testid="modal-body">{children}</div>
+      <div key={scrollViewKey} data-testid="modal-body">
+        {children}
+      </div>
       <div data-testid="modal-footer">{footer}</div>
+      {modals}
     </div>
   ),
 }));
@@ -63,7 +70,7 @@ jest.mock('@/components/modals/AssistantFilesSheet', () => ({
   AssistantFilesSheet: () => null,
 }));
 jest.mock('@/components/aiOnboarding/PasteJsonSheet', () => ({
-  PasteJsonSheet: () => null,
+  PasteJsonSheet: () => <span data-testid="paste-sheet" />,
 }));
 jest.mock('@/components/externalAssistant/ExternalAssistantHandoff', () => ({
   ExternalAssistantHandoff: ({
@@ -398,6 +405,24 @@ describe('ExternalWorkoutPlanModal incoming workout links', () => {
     expect(screen.queryByText('workouts.externalPlan.review.weeklyOn')).toBeNull();
     expect(screen.getByText('workouts.externalPlan.review.tooFewDays')).toBeTruthy();
     expect(preparePlan).toHaveBeenCalledWith(expect.anything(), { markSuggestedWeights: true });
+  });
+
+  it('opens the review on a fresh scroller and keeps the sheets mounted', async () => {
+    const view = render(<ExternalWorkoutPlanModal visible onClose={jest.fn()} />);
+    const handoffBody = screen.getByTestId('modal-body');
+    const sheet = screen.getByTestId('paste-sheet');
+
+    view.rerender(
+      <ExternalWorkoutPlanModal
+        visible
+        incoming={workoutIncoming(planPayload('assistant'))}
+        onClose={jest.fn()}
+      />
+    );
+    await screen.findByText('Push-up plan');
+
+    expect(screen.getByTestId('modal-body')).not.toBe(handoffBody);
+    expect(screen.getByTestId('paste-sheet')).toBe(sheet);
   });
 
   it.each([undefined, 'assistant', 'MUSCLOG'])(
