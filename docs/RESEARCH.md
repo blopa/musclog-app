@@ -1537,7 +1537,7 @@ Public, deterministic specification for the Progress screen's Diet Balance card 
 ### Why this formula
 
 - **On-device and deterministic.** `evaluateDietQualityWindow` and `evaluateDietQualityWithTrend` (`utils/dietQuality/scoreDietQuality.ts`) run locally on decrypted diary data with zero AI calls and zero network requests.
-- **No moralizing labels or red badges.** Bands (`strong` ≥ 80, `solid` ≥ 60, `moderate` ≥ 40, `diversify` < 40) map to calm theme tones (`status.success`, `accent.primary`, `status.info`, `text.secondary` in `getBandToneColor` inside `components/progress/dietBalanceCopy.ts`), never error/danger red, and the lowest band reads `"Room to diversify"`.
+- **No moralizing labels or red badges.** Bands (`strong` ≥ 80, `solid` ≥ 60, `moderate` ≥ 40, `diversify` < 40) map to calm theme tones (`status.success`, `accent.primary`, `status.info`, `text.secondary` in `getBandToneColor` inside `components/progress/balance/bandToneColor.ts`), never error/danger red, and the lowest band reads `"Room to diversify"`.
 - **Weekly pooled window.** `buildDietQualityWindows` (`database/services/DietQualityService.ts`) evaluates the last 7 completed local days excluding today (`windowDays: 7`) and pools entries across days with at least `minDayCalories: 1000` kcal, requiring `minEligibleDays: 4` eligible days before showing a headline score. Pooling across 4–7 days dampens single-day meal variance (e.g., eating liver or takeout once). Today is excluded so an unfinished day never looks artificially poor.
 
 ### Components, weights, marks, and judgment calls vs. references
@@ -1580,3 +1580,33 @@ Each component requires at least `minCoverageShare` (70% of total eligible-day c
 3. **Cloud AI nutrient estimates are unbenchmarked.** They are asked for after logging (see `## Unknown nutrients are not zero`). How close a cloud model gets has **not been measured**, which is why the card labels them. The on-device models have been measured (same section).
 4. **No server-side diary telemetry.** Musclog stores logs strictly on-device, so real-world user-day coverage rates (how often users hit ≥ 70 judged points or ≥ 6 of 12 micronutrients) have **not been audited across 1,000+ real diaries**.
 5. **Total sugar is a v1 proxy.** Because food databases rarely distinguish added or free sugars from intrinsic fruit/milk sugars, `sugar` scores total sugar against `10%–25%` of energy as a temporary proxy until added/free sugar fields are populated in a future version.
+
+## Training Balance score (v1)
+
+Specification for the Progress screen's Training Balance card (`components/progress/TrainingBalanceCard.tsx`, `components/progress/TrainingBalanceDetailModal.tsx`, `hooks/useTrainingBalance.ts`, `database/services/TrainingBalanceService.ts`, `utils/trainingBalance/`). All numbers live in `data/rules/training.json` under `trainingBalance`. It runs on the device with no AI.
+
+### What is scored
+
+- **Trained weeks, not calendar weeks.** 7-day blocks are counted back from the last lifting session and blocks without one are skipped. The newest 4 are scored; the next 4 are the baseline for lifts. Nothing older than 16 weeks before today counts.
+- **Ten muscle groups.** Sets are counted as in "Weekly sets per muscle" (primary 1, secondary 0.5, at most 10 per muscle per session, no warm-ups). A group takes its busiest body-map region: back is the upper back, core the highest of abs, obliques and lower back. A person can leave groups out, down to three.
+- **Muscle spread, 50 points.** A group has full credit once it has half of the person's own average sets per group.
+- **Enough sets, 25 points.** About 4 sets a week, averaged over the weeks the group was trained.
+- **Lifts holding up, 25 points.** Each repeated exercise compares its best estimated 1RM (sets of up to 15 reps), or its best reps when it is unloaded bodyweight work, with the baseline: full credit at 95% or more, none at 80% or less, a straight line between. With fewer than 2 comparable lifts the part is left out and the other two are scaled to 100, never scored as zero.
+- **Runs and walks, up to 10 extra points.** Weekly minutes over the last 28 days, a running minute counting as two, against 150. It can only raise the score, which stops at 100.
+- **Left out:** weeks a Weekly Review made lighter and the weeks of a comeback ramp.
+- **States:** scored (3 or more sessions across 2 or more trained weeks), building, an activity summary with no score (not enough lifting and more runs and walks than lifting sessions), easing back in (comeback in progress, no score), and nothing at all after 28 days with no record.
+
+### Choices that are not obvious
+
+- **It does not reward training more or more often.** A formula that did, over the last 7 days, was considered and dropped: a week off took it to 0 and more volume always scored higher.
+- **No guilt.** The lifting part changes only when someone logs lifting, apart from the 16-week limit (the walking bonus does fade). The card says what is well covered before it makes at most one suggestion. There is no trend line, streak, notification, Home card or red.
+- **Lifts use up to 15 reps**, not the 10 of strength levels: the bundled programs often prescribe 12 to 15, and their lifts would never be judged. Loaded bodyweight sets are not compared.
+- **No push/pull ratio.**
+- **Custom exercises** store only secondary muscle links, so the main muscle is read from the exercise's muscle group (a broad group such as legs counts 0.5 for each region). This also changes Recent training load and Weekly sets per muscle, which ignored the main muscle of a custom exercise.
+
+### Evidence and its limits
+
+- Counting a secondary set as half matches Pelland et al., _Sports Medicine_ 2025 (doi 10.1007/s40279-025-02344-w); only the abstract was read.
+- The 4-set mark, the part weights, the lift thresholds and the band cut-offs are product choices, not results of a study, and the app does not credit them to one.
+- The 150 minutes, with running counted double, is the usual adult activity guideline. The WHO page could not be opened while this was written: read it in a real browser before linking it as a source.
+- Watch workouts and cardio machines logged inside a normal workout are not counted.

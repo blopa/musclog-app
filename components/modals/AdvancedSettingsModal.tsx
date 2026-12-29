@@ -52,6 +52,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
     allInOneCamera: debouncedAllInOneCamera,
     showWeightPrediction: debouncedShowWeightPrediction,
     showDietBalance: debouncedShowDietBalance,
+    showTrainingBalance: debouncedShowTrainingBalance,
     disableMinimumCalories: debouncedDisableMinimumCalories,
     useBfForCalculations: debouncedUseBfForCalculations,
     includeFiberInCarbs: debouncedIncludeFiberInCarbs,
@@ -147,6 +148,14 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
       icon: badge(Leaf, theme.colors.accent.primary, theme.colors.tint.primary20),
       value: debouncedShowDietBalance,
       onValueChange: handleChange.bind(null, 'showDietBalance'),
+    },
+    {
+      key: 'show-training-balance',
+      label: t('settings.advancedSettings.showTrainingBalance'),
+      subtitle: t('settings.advancedSettings.showTrainingBalanceSubtitle'),
+      icon: badge(Dumbbell, theme.colors.accent.primary, theme.colors.tint.primary20),
+      value: debouncedShowTrainingBalance,
+      onValueChange: handleChange.bind(null, 'showTrainingBalance'),
     },
     {
       key: 'intuitive-eating-mode',

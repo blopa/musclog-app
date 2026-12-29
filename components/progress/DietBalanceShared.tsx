@@ -1,15 +1,17 @@
-import { ProgressBar } from 'platework/src/components/ProgressBar';
-import { isPlated } from 'platework/src/theme/skin';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { BalanceCallout } from '@/components/progress/balance/BalanceCallout';
+import { BalancePills } from '@/components/progress/balance/BalancePills';
+import { BalanceRow } from '@/components/progress/balance/BalanceRow';
+import { BalanceScoreReadout } from '@/components/progress/balance/BalanceScoreReadout';
+import { getBandToneColor } from '@/components/progress/balance/bandToneColor';
 import {
   DIET_BALANCE_BAND_KEYS,
   DIET_BALANCE_COMPONENT_KEYS,
   DIET_BALANCE_COVERAGE_KEYS,
   DIET_BALANCE_OPPORTUNITY_KEYS,
-  getBandToneColor,
 } from '@/components/progress/dietBalanceCopy';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
@@ -27,37 +29,6 @@ export function useMinDayEnergyLabel(): string {
   const { formatEnergyWithUnit } = useEnergyUnit();
 
   return formatEnergyWithUnit(nutritionRules.dietQuality.minDayCalories);
-}
-
-export function DietBalanceBar({
-  height = 'sm',
-  fillPercent,
-  known = true,
-  fillColor,
-}: {
-  height?: 'sm' | 'md';
-  fillPercent: number;
-  known?: boolean;
-  fillColor?: string;
-}) {
-  const theme = useTheme();
-  const plated = isPlated(theme.skin);
-
-  if (!known) {
-    return plated ? null : (
-      <View
-        className={height === 'md' ? 'h-2 w-full rounded-full' : 'h-1.5 w-full rounded-full'}
-        style={{
-          backgroundColor: theme.colors.background.tint,
-          borderWidth: 1,
-          borderStyle: 'dashed',
-          borderColor: theme.colors.border.default,
-        }}
-      />
-    );
-  }
-
-  return <ProgressBar percent={fillPercent} size={height} fillColor={fillColor} />;
 }
 
 export function DietComponentRow({
@@ -86,34 +57,16 @@ export function DietComponentRow({
       })
     : t('dietBalance.notTracked');
 
-  const compactPointsClass = known
-    ? 'shrink-0 text-xs tabular-nums text-text-secondary'
-    : 'shrink-0 text-xs tabular-nums text-text-tertiary';
-  const detailPointsClass = known
-    ? 'shrink-0 text-sm font-medium tabular-nums text-text-primary'
-    : 'shrink-0 text-sm font-medium tabular-nums text-text-tertiary';
-  const pointsClass = compact ? compactPointsClass : detailPointsClass;
-
   return (
-    <View className={compact ? 'gap-1' : 'gap-1.5'}>
-      <View className="flex-row items-center justify-between gap-2">
-        <Text
-          className={
-            compact
-              ? 'min-w-0 flex-1 text-xs font-medium text-text-primary'
-              : 'min-w-0 flex-1 text-sm font-semibold text-text-primary'
-          }
-        >
-          {t(DIET_BALANCE_COMPONENT_KEYS[component.id])}
-        </Text>
-        <Text className={pointsClass}>{pointsText}</Text>
-      </View>
-
-      <DietBalanceBar height={compact ? 'sm' : 'md'} fillPercent={fillPercent} known={known} />
-
-      {targetLine ? <Text className="text-xs text-text-secondary">{targetLine}</Text> : null}
-      {coverageLine ? <Text className="text-xs text-text-tertiary">{coverageLine}</Text> : null}
-    </View>
+    <BalanceRow
+      label={t(DIET_BALANCE_COMPONENT_KEYS[component.id])}
+      pointsText={pointsText}
+      fillPercent={fillPercent}
+      known={known}
+      compact={compact}
+      targetLine={targetLine}
+      coverageLine={coverageLine}
+    />
   );
 }
 
@@ -122,14 +75,10 @@ export function DietScoreReadout({ score }: { score: number }) {
   const { formatInteger } = useFormatAppNumber();
 
   return (
-    <View className="flex-row items-baseline gap-1">
-      <Text className="text-4xl font-bold tabular-nums text-text-primary">
-        {formatInteger(Math.round(score))}
-      </Text>
-      <Text className="text-sm font-medium text-text-secondary">
-        {t('dietBalance.outOf100', { max: formatInteger(100) })}
-      </Text>
-    </View>
+    <BalanceScoreReadout
+      score={score}
+      outOfLabel={t('dietBalance.outOf100', { max: formatInteger(100) })}
+    />
   );
 }
 
@@ -143,28 +92,17 @@ export function DietScorePills({
   const { t } = useTranslation();
   const theme = useTheme();
   const { formatInteger } = useFormatAppNumber();
-  const bandColor = getBandToneColor(summary.band, theme);
-  const pillClass = roomy
-    ? 'rounded-tag bg-bg-tint px-2.5 py-1'
-    : 'rounded-tag bg-bg-tint px-2 py-0.5';
 
   return (
-    <View className="flex-row flex-wrap items-center gap-1.5">
-      <View className={pillClass} style={{ borderWidth: 1, borderColor: bandColor }}>
-        <Text className="text-xs font-semibold" style={{ color: bandColor }}>
-          {t(DIET_BALANCE_BAND_KEYS[summary.band])}
-        </Text>
-      </View>
-
-      <View className={pillClass}>
-        <Text className="text-xs font-medium text-text-secondary">
-          {t(DIET_BALANCE_COVERAGE_KEYS[summary.coverageBadge], {
-            judged: formatInteger(Math.round(summary.judgedPoints)),
-            total: formatInteger(Math.round(summary.totalPossiblePoints)),
-          })}
-        </Text>
-      </View>
-    </View>
+    <BalancePills
+      bandLabel={t(DIET_BALANCE_BAND_KEYS[summary.band])}
+      bandColor={getBandToneColor(summary.band, theme)}
+      note={t(DIET_BALANCE_COVERAGE_KEYS[summary.coverageBadge], {
+        judged: formatInteger(Math.round(summary.judgedPoints)),
+        total: formatInteger(Math.round(summary.totalPossiblePoints)),
+      })}
+      roomy={roomy}
+    />
   );
 }
 
@@ -192,14 +130,10 @@ export function DietOpportunityCallout({
   }
 
   return (
-    <View className="gap-0.5 rounded-control bg-bg-tint p-3">
-      <Text className="text-xs font-semibold text-text-primary">
-        {t('dietBalance.opportunityPrefix')}
-      </Text>
-      <Text className="text-xs leading-relaxed text-text-secondary">
-        {t(DIET_BALANCE_OPPORTUNITY_KEYS[componentId])}
-      </Text>
-    </View>
+    <BalanceCallout
+      title={t('dietBalance.opportunityPrefix')}
+      text={t(DIET_BALANCE_OPPORTUNITY_KEYS[componentId])}
+    />
   );
 }
 

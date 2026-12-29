@@ -94,6 +94,7 @@ export const REGISTERED_SETTINGS = [
   'alwaysAllowFoodEditing',
   'showWeightPrediction',
   'showDietBalance',
+  'showTrainingBalance',
   'requireExportEncryption',
   'disableMinimumCalories',
   'useBfForCalculations',

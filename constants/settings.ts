@@ -134,6 +134,8 @@ export const SHOW_FOOD_WEIGHT_UNITS_SETTING_TYPE = 'show_food_weight_units';
 
 export const SHOW_WEIGHT_PREDICTION_SETTING_TYPE = 'show_weight_prediction';
 export const SHOW_DIET_BALANCE_SETTING_TYPE = 'show_diet_balance';
+export const SHOW_TRAINING_BALANCE_SETTING_TYPE = 'show_training_balance';
+export const TRAINING_BALANCE_EXCLUDED_GROUPS_SETTING_TYPE = 'training_balance_excluded_groups';
 
 export const REQUIRE_EXPORT_ENCRYPTION_SETTING_TYPE = 'require_export_encryption';
 

@@ -30,6 +30,7 @@ import { ProgressEmptyPeriodNotice } from '@/components/progress/ProgressEmptyPe
 import { ProgressInsightsSection } from '@/components/progress/ProgressInsightsSection';
 import { RecoveryTrainingChart } from '@/components/progress/RecoveryTrainingChart';
 import { StrengthLevelsCard } from '@/components/progress/StrengthLevelsCard';
+import { TrainingBalanceCard } from '@/components/progress/TrainingBalanceCard';
 import { VolumeCaloriesChart } from '@/components/progress/VolumeCaloriesChart';
 import { WeeklyMuscleSetsCard } from '@/components/progress/WeeklyMuscleSetsCard';
 import { WorkoutCharts } from '@/components/progress/WorkoutCharts';
@@ -333,6 +334,8 @@ function ProgressScreenContent({
                         workoutVolumeHistory={data?.workoutVolumeHistory || []}
                         muscleGroupSets={data?.muscleGroupSets || []}
                       />
+
+                      <TrainingBalanceCard />
 
                       <View style={{ marginBottom: 16 }}>
                         <MuscleLoadCard

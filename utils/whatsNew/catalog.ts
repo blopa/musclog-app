@@ -63,6 +63,7 @@ export const WHATS_NEW_CONDITIONS = [
   'onDeviceAiPossible',
   'supporter',
   'dietBalance',
+  'trainingBalance',
 ] as const;
 export type WhatsNewCondition = (typeof WHATS_NEW_CONDITIONS)[number];
 export type WhatsNewContext = Record<WhatsNewCondition, boolean>;
@@ -72,6 +73,7 @@ export const EMPTY_WHATS_NEW_CONTEXT: WhatsNewContext = {
   onDeviceAiPossible: false,
   supporter: false,
   dietBalance: false,
+  trainingBalance: false,
 };
 
 export const WHATS_NEW_SETTINGS = [

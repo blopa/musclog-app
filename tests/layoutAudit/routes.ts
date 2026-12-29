@@ -303,6 +303,9 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   'components/progress/DietBalanceDetailModal.tsx': {
     unaudited: 'not scripted yet: Progress → Diet balance card → View details',
   },
+  'components/progress/TrainingBalanceDetailModal.tsx': {
+    unaudited: 'not scripted yet: Progress → Training balance card → See breakdown',
+  },
   'components/BottomPopUpMenu.tsx': { flow: 'diary (meal options)' },
   'components/DailySummaryBottomMenu.tsx': { flow: 'diary (day summary menu)' },
   'components/NavigationMenu.tsx': {

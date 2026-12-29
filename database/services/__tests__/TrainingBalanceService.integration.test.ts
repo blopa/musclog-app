@@ -1,0 +1,160 @@
+import type Exercise from '@/database/models/Exercise';
+import type WorkoutLog from '@/database/models/WorkoutLog';
+import type WorkoutLogExercise from '@/database/models/WorkoutLogExercise';
+import type WorkoutLogSet from '@/database/models/WorkoutLogSet';
+import { database } from '@/database/database-instance';
+import { TrainingBalanceService } from '@/database/services/TrainingBalanceService';
+import { TrainingWeekRepository } from '@/database/repositories/TrainingWeekRepository';
+
+jest.mock('@/database/adapter', () => {
+  const Loki = jest.requireActual('@nozbe/watermelondb/adapters/lokijs').default;
+
+  return {
+    __esModule: true,
+    default: new Loki({
+      schema: jest.requireActual('@/database/schema').schema,
+      migrations: jest.requireActual('@/database/migrations').migrations,
+      useWebWorker: false,
+      useIncrementalIndexedDB: false,
+      extraLokiOptions: { autosave: false },
+      _testLokiAdapter: new (require('lokijs').LokiMemoryAdapter)(),
+    }),
+  };
+});
+
+const DAY = 24 * 60 * 60 * 1000;
+const HOUR = 60 * 60 * 1000;
+const NOW = new Date(2026, 9, 20, 12).getTime();
+
+async function addExercise(name: string): Promise<string> {
+  let id = '';
+  await database.write(async () => {
+    const exercise = await database.get<Exercise>('exercises').create((record) => {
+      Object.assign(record._raw, { name, mechanic_type: 'compound', muscle_group: 'chest' });
+    });
+    id = exercise.id;
+  });
+  return id;
+}
+
+async function addLog(values: {
+  startedAt: number;
+  type?: string;
+  activity?: string;
+  distanceM?: number;
+  completed?: boolean;
+}): Promise<string> {
+  let id = '';
+  await database.write(async () => {
+    const log = await database.get<WorkoutLog>('workout_logs').create((record) => {
+      Object.assign(record._raw, {
+        workout_name: values.type === 'cardio' ? 'Walk' : 'Push day',
+        started_at: values.startedAt,
+        completed_at: values.completed === false ? null : values.startedAt + HOUR,
+        type: values.type ?? null,
+        activity: values.activity ?? null,
+        distance_m: values.distanceM ?? null,
+        deleted_at: null,
+      });
+    });
+    id = log.id;
+  });
+  return id;
+}
+
+async function addStrengthSession(startedAt: number, exerciseId: string): Promise<void> {
+  const sessionId = await addLog({ startedAt });
+  let blockId = '';
+  await database.write(async () => {
+    const block = await database
+      .get<WorkoutLogExercise>('workout_log_exercises')
+      .create((record) => {
+        Object.assign(record._raw, {
+          workout_log_id: sessionId,
+          exercise_id: exerciseId,
+          exercise_order: 0,
+          deleted_at: null,
+        });
+      });
+    blockId = block.id;
+  });
+  await database.write(async () => {
+    await database.get<WorkoutLogSet>('workout_log_sets').create((record) => {
+      Object.assign(record._raw, {
+        log_exercise_id: blockId,
+        reps: 5,
+        weight: 100,
+        completion_status: 'performed',
+        set_type: 'working',
+        reps_in_reserve: 2,
+        rir_recorded: true,
+        deleted_at: null,
+      });
+    });
+  });
+}
+
+beforeEach(async () => {
+  await database.write(async () => {
+    await database.unsafeResetDatabase();
+  });
+  jest.restoreAllMocks();
+});
+
+describe('TrainingBalanceService.fetchData', () => {
+  it('includes a completed strength session in sets', async () => {
+    const bench = await addExercise('Bench Press');
+    const startedAt = NOW - 2 * DAY;
+    await addStrengthSession(startedAt, bench);
+
+    const data = await TrainingBalanceService.fetchData(NOW);
+
+    expect(data.sets).toHaveLength(1);
+    expect(data.sets[0]).toMatchObject({
+      startedAt,
+      reps: 5,
+      weightKg: 100,
+      exerciseName: 'Bench Press',
+      rirRecorded: true,
+      repsInReserve: 2,
+    });
+    expect(data.cardio).toEqual([]);
+  });
+
+  it('lists a completed walk with its start, end, activity and distance in cardio', async () => {
+    const startedAt = NOW - 3 * DAY;
+    await addLog({ startedAt, type: 'cardio', activity: 'walk', distanceM: 2000 });
+
+    const data = await TrainingBalanceService.fetchData(NOW);
+
+    expect(data.cardio).toEqual([
+      {
+        startedAt,
+        completedAt: startedAt + HOUR,
+        activity: 'walk',
+        distanceM: 2000,
+      },
+    ]);
+    expect(data.sets).toEqual([]);
+  });
+
+  it('leaves out a cardio log without an activity and a walk older than the recent window', async () => {
+    await addLog({ startedAt: NOW - 2 * DAY, type: 'cardio', activity: undefined });
+    await addLog({ startedAt: NOW - 40 * DAY, type: 'cardio', activity: 'walk', distanceM: 3000 });
+
+    const data = await TrainingBalanceService.fetchData(NOW);
+
+    expect(data.cardio).toEqual([]);
+  });
+
+  it('returns the lighter-week windows from TrainingWeekRepository and the given now', async () => {
+    const windows = [{ from: NOW - 9 * DAY, until: NOW - 2 * DAY }];
+    const spy = jest.spyOn(TrainingWeekRepository, 'lighterWeekWindows').mockResolvedValue(windows);
+
+    const data = await TrainingBalanceService.fetchData(NOW);
+
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(data.lighterWindows).toEqual(windows);
+    expect(data.now).toBe(NOW);
+  });
+});

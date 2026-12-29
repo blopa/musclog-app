@@ -24,6 +24,7 @@ export interface MuscleLoadSet {
   muscles: readonly { name: string; role: 'primary' | 'secondary' }[];
   isWorkingSet: boolean;
   mechanicType?: string | null;
+  muscleGroup?: string | null;
 }
 
 export interface MuscleLoadEntry {
@@ -42,8 +43,8 @@ export interface VolumeComparison {
 const PUSH_SLUGS: readonly MuscleSlug[] = ['chest', 'deltoids', 'triceps'];
 const PULL_SLUGS: readonly MuscleSlug[] = ['upper-back', 'trapezius', 'biceps'];
 
-interface SessionSlugAccumulator {
-  weight: number;
+export interface SessionSlugSets {
+  sets: number;
   latestAt: number;
 }
 
@@ -55,34 +56,65 @@ function slugsForMuscleName(name: string): MuscleSlug[] {
   return MUSCLE_TO_SLUGS[name];
 }
 
-function roleBySlugForSet(set: MuscleLoadSet): Map<MuscleSlug, 'primary' | 'secondary'> {
-  const roles = new Map<MuscleSlug, 'primary' | 'secondary'>();
+function weightBySlugForSet(set: MuscleLoadSet): Map<MuscleSlug, number> {
+  const weights = new Map<MuscleSlug, number>();
+  const add = (slug: MuscleSlug, weight: number) =>
+    weights.set(slug, Math.max(weights.get(slug) ?? 0, weight));
 
   for (const muscle of set.muscles) {
     for (const slug of slugsForMuscleName(muscle.name)) {
-      if (roles.get(slug) !== 'primary') {
-        roles.set(slug, muscle.role);
-      }
+      add(slug, muscle.role === 'primary' ? 1 : SECONDARY_SET_WEIGHT);
     }
   }
 
-  return roles;
+  if (!set.muscles.some((muscle) => muscle.role === 'primary')) {
+    const slugs = slugsForMuscleName(set.muscleGroup ?? '');
+    const weight = slugs.length > 1 ? SECONDARY_SET_WEIGHT : 1;
+    for (const slug of slugs) {
+      add(slug, weight);
+    }
+  }
+
+  return weights;
 }
 
-function isCountedSet(set: MuscleLoadSet, now: number): boolean {
+export function isTrainingSet(set: MuscleLoadSet): boolean {
   if (!set.isWorkingSet) {
     return false;
   }
 
-  if (set.mechanicType && EXCLUDED_MECHANIC_TYPES.has(set.mechanicType)) {
-    return false;
-  }
+  return !set.mechanicType || !EXCLUDED_MECHANIC_TYPES.has(set.mechanicType);
+}
 
-  if (set.performedAt > now) {
+function isCountedSet(set: MuscleLoadSet, now: number): boolean {
+  if (!isTrainingSet(set) || set.performedAt > now) {
     return false;
   }
 
   return now - set.performedAt <= WINDOW_MS;
+}
+
+export function sessionSlugSets(
+  sets: readonly MuscleLoadSet[]
+): Map<string, Map<MuscleSlug, SessionSlugSets>> {
+  const bySessionSlug = new Map<string, Map<MuscleSlug, SessionSlugSets>>();
+
+  for (const set of sets) {
+    let slugs = bySessionSlug.get(set.sessionId);
+    if (!slugs) {
+      slugs = new Map();
+      bySessionSlug.set(set.sessionId, slugs);
+    }
+
+    for (const [slug, weight] of weightBySlugForSet(set)) {
+      const acc = slugs.get(slug) ?? { sets: 0, latestAt: set.performedAt };
+      acc.sets = Math.min(acc.sets + weight, MUSCLE_SESSION_SET_CAP);
+      acc.latestAt = Math.max(acc.latestAt, set.performedAt);
+      slugs.set(slug, acc);
+    }
+  }
+
+  return bySessionSlug;
 }
 
 function levelFor(recentLoad: number): MuscleLoadEntry['level'] {
@@ -119,39 +151,18 @@ export function computeMuscleLoad(
   sets: readonly MuscleLoadSet[],
   now: number
 ): Map<MuscleSlug, MuscleLoadEntry> {
-  const bySessionSlug = new Map<string, Map<MuscleSlug, SessionSlugAccumulator>>();
-
-  for (const set of sets) {
-    if (!isCountedSet(set, now)) {
-      continue;
-    }
-
-    let slugs = bySessionSlug.get(set.sessionId);
-    if (!slugs) {
-      slugs = new Map();
-      bySessionSlug.set(set.sessionId, slugs);
-    }
-
-    for (const [slug, role] of roleBySlugForSet(set)) {
-      const weight = role === 'primary' ? 1 : SECONDARY_SET_WEIGHT;
-      const acc = slugs.get(slug) ?? { weight: 0, latestAt: set.performedAt };
-      acc.weight += weight;
-      acc.latestAt = Math.max(acc.latestAt, set.performedAt);
-      slugs.set(slug, acc);
-    }
-  }
+  const bySessionSlug = sessionSlugSets(sets.filter((set) => isCountedSet(set, now)));
 
   const totals = new Map<MuscleSlug, { recentLoad: number; weeklySets: number }>();
 
   for (const slugs of bySessionSlug.values()) {
     for (const [slug, acc] of slugs) {
-      const capped = Math.min(acc.weight, MUSCLE_SESSION_SET_CAP);
       const ageHours = (now - acc.latestAt) / MS_PER_HOUR;
-      const decayed = capped * 0.5 ** (ageHours / MUSCLE_LOAD_HALF_LIFE_HOURS);
+      const decayed = acc.sets * 0.5 ** (ageHours / MUSCLE_LOAD_HALF_LIFE_HOURS);
 
       const total = totals.get(slug) ?? { recentLoad: 0, weeklySets: 0 };
       total.recentLoad += decayed;
-      total.weeklySets += capped;
+      total.weeklySets += acc.sets;
       totals.set(slug, total);
     }
   }
@@ -220,6 +231,6 @@ export function countedSetsForSlug<T extends MuscleLoadSet>(
   now: number
 ): T[] {
   return sets
-    .filter((set) => isCountedSet(set, now) && roleBySlugForSet(set).has(slug))
+    .filter((set) => isCountedSet(set, now) && weightBySlugForSet(set).has(slug))
     .sort((a, b) => b.performedAt - a.performedAt);
 }

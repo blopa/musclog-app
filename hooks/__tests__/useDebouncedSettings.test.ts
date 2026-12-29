@@ -34,6 +34,7 @@ const baseSettings = {
   showDailyMoodPrompt: false,
   showWeightPrediction: false,
   showDietBalance: true,
+  showTrainingBalance: true,
   useOcrBeforeAi: false,
   aiImageQuality: 'medium',
   aiMealCameraFlow: 'detailed',

@@ -120,6 +120,8 @@ import {
   SHOW_DAILY_SUPPLEMENT_PROMPT_SETTING_TYPE,
   SHOW_DAILY_WATER_PROMPT_SETTING_TYPE,
   SHOW_DIET_BALANCE_SETTING_TYPE,
+  SHOW_TRAINING_BALANCE_SETTING_TYPE,
+  TRAINING_BALANCE_EXCLUDED_GROUPS_SETTING_TYPE,
   SHOW_FOOD_WEIGHT_UNITS_SETTING_TYPE,
   SHOW_HOME_STEPS_SETTING_TYPE,
   SHOW_LOGGY_SETTING_TYPE,
@@ -168,6 +170,8 @@ import {
 import type { FreshStartState } from '@/utils/freshStart/types';
 import { type OnDeviceEngineChoice, parseOnDeviceEngineChoice } from '@/utils/onDeviceEngine';
 import { clampRestSeconds } from '@/utils/restTimer';
+import { parseExcludedGroups, serializeExcludedGroups } from '@/utils/trainingBalance/muscleGroups';
+import type { TrainingBalanceGroup } from '@/utils/trainingBalance/types';
 import {
   parseDismissedSetupNudges,
   serializeDismissedSetupNudges,
@@ -275,6 +279,7 @@ export const SETTINGS = {
   showFoodWeightUnits: booleanSetting(SHOW_FOOD_WEIGHT_UNITS_SETTING_TYPE, false),
   showWeightPrediction: booleanSetting(SHOW_WEIGHT_PREDICTION_SETTING_TYPE, true),
   showDietBalance: booleanSetting(SHOW_DIET_BALANCE_SETTING_TYPE, true),
+  showTrainingBalance: booleanSetting(SHOW_TRAINING_BALANCE_SETTING_TYPE, true),
   requireExportEncryption: booleanSetting(REQUIRE_EXPORT_ENCRYPTION_SETTING_TYPE, true),
   disableMinimumCalories: booleanSetting(DISABLE_MINIMUM_CALORIES_SETTING_TYPE, false),
   useBfForCalculations: booleanSetting(USE_BF_FOR_CALCULATIONS_SETTING_TYPE, false),
@@ -344,6 +349,12 @@ export const SETTINGS = {
     parse: parseAppLockScopes,
     serialize: serializeAppLockScopes,
   } satisfies SettingDefinition<AppLockScope[]>,
+  trainingBalanceExcludedGroups: {
+    type: TRAINING_BALANCE_EXCLUDED_GROUPS_SETTING_TYPE,
+    defaultValue: [],
+    parse: parseExcludedGroups,
+    serialize: serializeExcludedGroups,
+  } satisfies SettingDefinition<TrainingBalanceGroup[]>,
   workoutAutonomy: choiceSetting<WorkoutAutonomy>(
     WORKOUT_AUTONOMY_SETTING_TYPE,
     parseWorkoutAutonomy

@@ -608,6 +608,34 @@
           }
         }
       },
+      "v2_24_2": {
+        "trainingBalance": {
+          "title": "Conheça o Equilíbrio de treinos",
+          "description": "Uma nota de 100 pontos para como os seus treinos recentes estão distribuídos. Você a encontra na tela Progresso.",
+          "items": {
+            "score": {
+              "label": "Três fatores, uma pontuação",
+              "description": "Como as suas séries estão distribuídas, se cada músculo recebe o suficiente e se os seus levantamentos se mantêm."
+            },
+            "walks": {
+              "label": "Corrida e caminhada contam",
+              "description": "Podem somar à sua pontuação e nunca tiram dela."
+            },
+            "breaks": {
+              "label": "Pausas são normais",
+              "description": "Ele considera suas últimas 4 semanas treinadas, então uma semana de folga não conta contra você."
+            },
+            "private": {
+              "label": "Calculado no seu celular",
+              "description": "Nenhuma IA está envolvida. Você pode ocultar o cartão em Configurações, em Preferências de registro."
+            }
+          },
+          "action": {
+            "label": "Ver meu Equilíbrio de treinos",
+            "description": "A pontuação precisa de algumas sessões de força em duas semanas."
+          }
+        }
+      },
       "v2_22_18": {
         "allInOneCamera": {
           "title": "Uma câmera para a todas governar",

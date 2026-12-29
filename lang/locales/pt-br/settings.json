@@ -223,6 +223,8 @@
       "showWeightPredictionSubtitle": "Mostrar um cartão de peso previsto na tela de perfil quando nenhum peso for registrado por 4 dias",
       "showDietBalance": "Mostrar Equilíbrio alimentar",
       "showDietBalanceSubtitle": "Mostrar um resumo do equilíbrio nutricional de 7 dias na tela de Progresso",
+      "showTrainingBalance": "Mostrar equilíbrio de treinos",
+      "showTrainingBalanceSubtitle": "Mostrar um resumo do equilíbrio de treinos recentes na tela de Progresso",
       "intuitiveEatingMode": "Modo de Rastreamento Intuitivo",
       "intuitiveEatingModeSubtitle": "Oculta as quantidades registradas no cartão de resumo diário, mostrando ?? em vez dos valores exatos",
       "nutrition": "Nutrição",

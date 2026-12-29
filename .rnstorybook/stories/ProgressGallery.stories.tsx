@@ -95,8 +95,12 @@ const sets: MuscleLoadSetDetail[] = [
     mechanicType: 'compound',
     exerciseId: 'demo-bench',
     exerciseName: 'Barbell bench press',
+    equipmentType: 'barbell',
+    startedAt: Date.now() - 4 * 3600000,
     reps: 8,
     weightKg: 60,
+    repsInReserve: 2,
+    rirRecorded: true,
     workoutName: 'Push day',
   },
 ];

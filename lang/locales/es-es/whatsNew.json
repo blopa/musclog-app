@@ -608,6 +608,34 @@
           }
         }
       },
+      "v2_24_2": {
+        "trainingBalance": {
+          "title": "Conoce tu equilibrio de entrenamiento",
+          "description": "Una puntuación de 100 sobre lo repartido que está tu entrenamiento reciente. La encontrarás en la pantalla Progreso.",
+          "items": {
+            "score": {
+              "label": "Tres factores, una puntuación",
+              "description": "Cómo se reparten tus series, si cada músculo recibe suficiente y si tus levantamientos se mantienen."
+            },
+            "walks": {
+              "label": "Correr y caminar suman",
+              "description": "Pueden sumar a tu puntuación y nunca restan."
+            },
+            "breaks": {
+              "label": "Descansar está bien",
+              "description": "Mira tus últimas 4 semanas entrenadas, así que una semana libre no cuenta en tu contra."
+            },
+            "private": {
+              "label": "Calculado en tu teléfono",
+              "description": "No interviene ninguna IA. Puedes ocultar la tarjeta en Ajustes, en Preferencias de seguimiento."
+            }
+          },
+          "action": {
+            "label": "Ver mi equilibrio de entrenamiento",
+            "description": "La puntuación necesita algunas sesiones de levantamiento a lo largo de dos semanas."
+          }
+        }
+      },
       "v2_22_18": {
         "allInOneCamera": {
           "title": "Una cámara para gobernarlas a todas",

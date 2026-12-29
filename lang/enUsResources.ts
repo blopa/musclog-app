@@ -75,6 +75,7 @@ export function buildEnUsTranslation() {
     ...require('./locales/en-us/supporter.json'),
     ...require('./locales/en-us/timePicker.json'),
     ...require('./locales/en-us/token_type.json'),
+    ...require('./locales/en-us/trainingBalance.json'),
     ...require('./locales/en-us/userMenu.json'),
     ...require('./locales/en-us/voiceInput.json'),
     ...require('./locales/en-us/website.json'),

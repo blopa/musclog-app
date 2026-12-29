@@ -223,6 +223,8 @@
       "showWeightPredictionSubtitle": "4 gündür kilo kaydedilmediğinde profil ekranında tahmini bir kilo kartı göster",
       "showDietBalance": "Beslenme dengesini göster",
       "showDietBalanceSubtitle": "İlerleme ekranında 7 günlük besin dengesi özetini göster",
+      "showTrainingBalance": "Antrenman dengesini göster",
+      "showTrainingBalanceSubtitle": "İlerleme ekranında son antrenmanlarından bir antrenman dengesi özeti göster",
       "intuitiveEatingMode": "Sezgisel takip modu",
       "intuitiveEatingModeSubtitle": "Günlük özet kartında takip edilen miktarları gizle, tam değerler yerine ?? göster",
       "nutrition": "Beslenme",

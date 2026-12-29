@@ -608,6 +608,34 @@
           }
         }
       },
+      "v2_24_2": {
+        "trainingBalance": {
+          "title": "Découvre ton équilibre d’entraînement",
+          "description": "Une note sur 100 pour la répartition de tes entraînements récents. Tu la trouveras sur l’écran Progression.",
+          "items": {
+            "score": {
+              "label": "Trois éléments, une seule note",
+              "description": "La répartition de tes séries, si chaque muscle en reçoit assez et si tes exercices de force tiennent."
+            },
+            "walks": {
+              "label": "La course et la marche comptent",
+              "description": "Elles peuvent ajouter à ta note et ne la font jamais baisser."
+            },
+            "breaks": {
+              "label": "Les pauses sont normales",
+              "description": "Il regarde tes 4 dernières semaines d’entraînement, donc une semaine sans sport ne compte pas contre toi."
+            },
+            "private": {
+              "label": "Calculé sur ton téléphone",
+              "description": "Aucune IA n’est impliquée. Tu peux masquer la carte dans Réglages, sous Préférences de suivi."
+            }
+          },
+          "action": {
+            "label": "Voir mon équilibre d’entraînement",
+            "description": "Une note demande quelques séances de force sur deux semaines."
+          }
+        }
+      },
       "v2_22_18": {
         "allInOneCamera": {
           "title": "Une caméra pour les gouverner toutes",

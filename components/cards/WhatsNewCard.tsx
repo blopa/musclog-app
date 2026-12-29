@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useMenstrualCycleContext } from '@/components/MenstrualCycleContext';
 import { WhatsNewModal } from '@/components/whatsNew/WhatsNewModal';
-import { tracksNutrition } from '@/constants/trackingFocus';
+import { tracksNutrition, tracksWorkouts } from '@/constants/trackingFocus';
 import { whatsNewReleases } from '@/data/whatsNew/releases';
 import { useHidesIntake } from '@/hooks/useHidesIntake';
 import { useOnDeviceStatus } from '@/hooks/useOnDeviceStatus';
@@ -39,6 +39,7 @@ export function WhatsNewCard() {
           onDeviceAiPossible,
           supporter: isSupporterSellingEnabled(),
           dietBalance: tracksNutrition(trackingFocus) && !hidesIntake,
+          trainingBalance: tracksWorkouts(trackingFocus),
         },
       }),
     [cycleTracking, onDeviceAiPossible, trackingFocus, hidesIntake]

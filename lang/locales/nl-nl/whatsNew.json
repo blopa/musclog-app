@@ -608,6 +608,34 @@
           }
         }
       },
+      "v2_24_2": {
+        "trainingBalance": {
+          "title": "Maak kennis met je trainingsbalans",
+          "description": "Een score van 100 voor hoe je recente training verdeeld is. Je vindt hem op het scherm Voortgang.",
+          "items": {
+            "score": {
+              "label": "Drie dingen, één score",
+              "description": "Hoe je sets verdeeld zijn, of elke spiergroep genoeg krijgt en of je krachtoefeningen standhouden."
+            },
+            "walks": {
+              "label": "Hardlopen en wandelen tellen mee",
+              "description": "Ze kunnen je score verhogen en halen er nooit iets af."
+            },
+            "breaks": {
+              "label": "Rust nemen mag",
+              "description": "Er wordt gekeken naar je laatste 4 getrainde weken, dus een week vrij telt niet tegen je."
+            },
+            "private": {
+              "label": "Berekend op je telefoon",
+              "description": "Er is geen AI bij betrokken. Je kunt de kaart verbergen in Instellingen, onder Trackingvoorkeuren."
+            }
+          },
+          "action": {
+            "label": "Bekijk mijn trainingsbalans",
+            "description": "Een score heeft een paar krachttrainingen in twee weken nodig."
+          }
+        }
+      },
       "v2_22_18": {
         "allInOneCamera": {
           "title": "Eén camera om ze allemaal te regeren",

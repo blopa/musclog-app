@@ -223,6 +223,8 @@
       "showWeightPredictionSubtitle": "Toon een kaart met het voorspelde gewicht op het profielscherm als er 4 dagen geen gewicht is gelogd",
       "showDietBalance": "Voedingsbalans tonen",
       "showDietBalanceSubtitle": "Toon een 7-daags overzicht van je voedingsbalans op het Voortgang-scherm",
+      "showTrainingBalance": "Trainingsbalans tonen",
+      "showTrainingBalanceSubtitle": "Toon een samenvatting van je trainingsbalans op basis van je recente trainingen op het Voortgang-scherm",
       "intuitiveEatingMode": "Intuïtieve volgmodus",
       "intuitiveEatingModeSubtitle": "Verberg bijgehouden hoeveelheden in de dagsamenvatting, toont ?? in plaats van exacte waarden",
       "nutrition": "Voeding",

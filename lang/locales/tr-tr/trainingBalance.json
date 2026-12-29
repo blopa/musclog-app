@@ -1,0 +1,84 @@
+{
+  "trainingBalance": {
+    "title": "Antrenman dengesi",
+    "weeksSubtitle_one": "Son antrenman yaptığın hafta",
+    "weeksSubtitle_few": "Son {{count}} antrenman haftan",
+    "weeksSubtitle_many": "Son {{count}} antrenman haftan",
+    "weeksSubtitle_other": "Son {{count}} antrenman haftan",
+    "detailsSubtitle": "Son antrenmanlarının nasıl dağıldığı",
+    "viewDetails": "Ayrıntıları gör",
+    "outOf100": "/ {{max}}",
+    "bands": {
+      "strong": "İyi dengeli",
+      "solid": "Büyük ölçüde dengeli",
+      "moderate": "Kısmen dengeli",
+      "focused": "Birkaç kasa odaklı"
+    },
+    "groups": {
+      "core": "Core"
+    },
+    "sessions_one": "{{count}} antrenmandan",
+    "sessions_few": "{{count}} antrenmandan",
+    "sessions_many": "{{count}} antrenmandan",
+    "sessions_other": "{{count}} antrenmandan",
+    "parts": {
+      "heading": "Dağılım",
+      "spread": "Kas dağılımı",
+      "sets": "Yeterli set",
+      "lifts": "Güç korunuyor",
+      "activity": "Koşu ve yürüyüş"
+    },
+    "pointsPair": "{{earned}} / {{max}}",
+    "bonusPoints": "+{{points}}",
+    "notKnownYet": "Henüz bilinmiyor",
+    "spreadDetail": "Setlerinin saydığın kas gruplarına ne kadar dengeli dağıldığı",
+    "setsDetail": "Her kas grubu, çalıştırdığın haftalarda haftada yaklaşık {{target}} set alıyor",
+    "liftsDetail": "Tekrar ettiğin hareketler son seviyesinde ya da yakınında: {{holding}} / {{compared}}",
+    "liftsUnknown": "Önümüzdeki haftalarda birkaç hareketi tekrar ettiğinde bu hesaba katılır.",
+    "activityDetail": "Haftada yaklaşık {{minutes}} aktif dakika. Koşu dakikası ikiye sayılır.",
+    "covered": "İyi karşılanan: {{muscles}}",
+    "coveredAll": "Saydığın tüm kas grupları iyi karşılanıyor.",
+    "suggestionTitle": "Denemek için bir şey",
+    "suggestions": {
+      "missing": "{{muscle}}: bu haftalarda set yok. Bunun için tek bir hareket bile dağılımını genişletir.",
+      "less": "{{muscle}}: diğerlerinden daha az çalışma var. Bir iki set eklemek dengeyi sağlar.",
+      "sets": "{{muscle}}: haftada {{target}} setin altında. Bir iki set eklemek yardımcı olur.",
+      "lifts": "Birkaç hareket son seviyesinin biraz altında. Yoğun ya da zorlu bir haftadan sonra bu normal."
+    },
+    "building": {
+      "title": "Puanın oluşuyor",
+      "body": "Önce biraz daha ağırlık antrenmanı geçmişine ihtiyaç var.",
+      "sessions": "Ağırlık antrenmanları",
+      "weeks": "Antrenman yapılan haftalar",
+      "trained": "Şimdiye kadar çalışılan: {{muscles}}"
+    },
+    "easing": {
+      "title": "Yavaş yavaş geri dönüyorsun",
+      "body": "Yeniden toparlanırken puan yok. Antrenmanlarını her zamanki gibi kaydet."
+    },
+    "activity": {
+      "title": "Koşu ve yürüyüş",
+      "subtitle_one": "Geçen hafta",
+      "subtitle_few": "Son {{count}} hafta",
+      "subtitle_many": "Son {{count}} hafta",
+      "subtitle_other": "Son {{count}} hafta",
+      "minutes": "Haftalık aktif dk",
+      "days": "Aktif gün",
+      "distance": "Mesafe",
+      "guideline": "Yetişkinlere haftada en az {{minutes}} dakika orta düzeyde aktivite önerilir; koşu dakikası ikiye sayılır. Her miktar yardımcı olur."
+    },
+    "detail": {
+      "setsHeading": "Kas başına haftalık set",
+      "musclesHeading": "Sayılacak kaslar",
+      "musclesHint_one": "Bilerek dışarıda bıraktıklarını kapat. En az {{count}} açık kalır.",
+      "musclesHint_few": "Bilerek dışarıda bıraktıklarını kapat. En az {{count}} açık kalır.",
+      "musclesHint_many": "Bilerek dışarıda bıraktıklarını kapat. En az {{count}} açık kalır.",
+      "musclesHint_other": "Bilerek dışarıda bıraktıklarını kapat. En az {{count}} açık kalır.",
+      "howItWorksTitle": "Nasıl hesaplanıyor",
+      "howItWorks": "En fazla {{spreadPoints}} puan setlerinin kas grupları arasında ne kadar dengeli dağıldığından gelir, {{setsPoints}} puan her grubun haftada yaklaşık {{setTarget}} set almasından, {{liftsPoints}} puan ise koruduğun tekrarlı hareketlerden gelir. Hareketler karşılaştırılabilir hale gelene kadar diğer iki bölüm 100'e ölçeklenir. Koşu ve yürüyüş üstüne en fazla {{bonusPoints}} puan ekleyebilir.",
+      "howItWorksWeeks": "Yalnızca antrenman yaptığın haftalar sayılır; bu yüzden ara vermek puanı düşürmez. Hafif haftalar ve geri dönüş haftaları hesaba katılmaz.",
+      "howItWorksOwnMarks": "Bu eşikler Musclog'un kendi seçimleri, tıbbi ya da bilimsel bir standart değil. Hesaplama cihazında, yapay zekâ olmadan yapılır.",
+      "hideHint": "Antrenman dengesini istediğin zaman Ayarlar → Takip tercihleri bölümünden gizleyebilirsin."
+    }
+  }
+}

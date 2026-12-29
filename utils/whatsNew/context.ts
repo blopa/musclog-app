@@ -1,5 +1,5 @@
 import { SETTINGS } from '@/constants/settingDefinitions';
-import { tracksNutrition } from '@/constants/trackingFocus';
+import { tracksNutrition, tracksWorkouts } from '@/constants/trackingFocus';
 import { CycleRepository } from '@/database/repositories/CycleRepository';
 import { SettingsService } from '@/database/services/SettingsService';
 import { refreshOnDeviceStatus } from '@/services/localModels/onDeviceStatusStore';
@@ -21,6 +21,10 @@ export async function loadWhatsNewContext(): Promise<WhatsNewContext> {
     ([focus, intuitive]) => tracksNutrition(focus) && !intuitive,
     () => false
   );
+  const trainingBalance = await SettingsService.get(SETTINGS.trackingFocus).then(
+    (focus) => tracksWorkouts(focus),
+    () => false
+  );
   try {
     const cycles = await CycleRepository.cycles().fetch();
     return {
@@ -29,6 +33,7 @@ export async function loadWhatsNewContext(): Promise<WhatsNewContext> {
       onDeviceAiPossible,
       supporter: isSupporterSellingEnabled(),
       dietBalance,
+      trainingBalance,
     };
   } catch {
     return {
@@ -37,6 +42,7 @@ export async function loadWhatsNewContext(): Promise<WhatsNewContext> {
       onDeviceAiPossible,
       supporter: isSupporterSellingEnabled(),
       dietBalance,
+      trainingBalance,
     };
   }
 }

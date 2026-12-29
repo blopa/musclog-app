@@ -61,6 +61,7 @@ jest.mock('@/hooks/useSettings', () => ({
     chartTooltipPosition: 'top',
     showWeightPrediction: true,
     showDietBalance: true,
+    showTrainingBalance: true,
     trackingFocus: 'both',
   }),
 }));
@@ -147,6 +148,9 @@ jest.mock('@/components/progress/NutritionCharts', () => ({
 }));
 jest.mock('@/components/progress/DietBalanceCard', () => ({
   DietBalanceCard: () => <div data-testid="diet-balance-card" />,
+}));
+jest.mock('@/components/progress/TrainingBalanceCard', () => ({
+  TrainingBalanceCard: () => <div data-testid="training-balance-card" />,
 }));
 jest.mock('@/components/progress/WorkoutCharts', () => ({
   WorkoutCharts: () => <div data-testid="workout-charts" />,
@@ -319,6 +323,7 @@ describe('ProgressScreen and ProfileScreen bug fixes', () => {
     });
     expect(screen.getByTestId('nutrition-charts')).toBeTruthy();
     expect(screen.getByTestId('workout-charts')).toBeTruthy();
+    expect(screen.getByTestId('training-balance-card')).toBeTruthy();
 
     act(() => {
       jest.advanceTimersByTime(500);
@@ -342,6 +347,7 @@ describe('ProgressScreen and ProfileScreen bug fixes', () => {
 
     expect(screen.queryByTestId('nutrition-charts')).toBeNull();
     expect(screen.queryByTestId('workout-charts')).toBeNull();
+    expect(screen.queryByTestId('training-balance-card')).toBeNull();
     expect(screen.queryByTestId('muscle-load-card')).toBeNull();
     expect(screen.queryByTestId('weekly-muscle-sets-card')).toBeNull();
     expect(screen.queryByTestId('volume-calories-chart')).toBeNull();

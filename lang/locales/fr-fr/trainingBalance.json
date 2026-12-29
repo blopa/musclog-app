@@ -1,0 +1,84 @@
+{
+  "trainingBalance": {
+    "title": "Équilibre d'entraînement",
+    "weeksSubtitle_one": "Ta dernière semaine d'entraînement",
+    "weeksSubtitle_few": "Tes {{count}} dernières semaines d'entraînement",
+    "weeksSubtitle_many": "Tes {{count}} dernières semaines d'entraînement",
+    "weeksSubtitle_other": "Tes {{count}} dernières semaines d'entraînement",
+    "detailsSubtitle": "Comment se répartit ton entraînement récent",
+    "viewDetails": "Voir le détail",
+    "outOf100": "/ {{max}}",
+    "bands": {
+      "strong": "Bien équilibré",
+      "solid": "Plutôt équilibré",
+      "moderate": "Partiellement équilibré",
+      "focused": "Concentré sur quelques muscles"
+    },
+    "groups": {
+      "core": "Gainage"
+    },
+    "sessions_one": "Sur {{count}} séance",
+    "sessions_few": "Sur {{count}} séances",
+    "sessions_many": "Sur {{count}} séances",
+    "sessions_other": "Sur {{count}} séances",
+    "parts": {
+      "heading": "Détail",
+      "spread": "Répartition musculaire",
+      "sets": "Séries suffisantes",
+      "lifts": "Force maintenue",
+      "activity": "Courses et marche"
+    },
+    "pointsPair": "{{earned}} / {{max}}",
+    "bonusPoints": "+{{points}}",
+    "notKnownYet": "Pas encore connu",
+    "spreadDetail": "À quel point tes séries sont réparties entre les groupes musculaires comptés",
+    "setsDetail": "Chaque groupe musculaire à environ {{target}} séries par semaine, les semaines où tu le travailles",
+    "liftsDetail": "Exercices répétés au niveau de leur dernière performance ou proche : {{holding}} sur {{compared}}",
+    "liftsUnknown": "Cela compte quand tu répètes quelques exercices au fil des prochaines semaines.",
+    "activityDetail": "Environ {{minutes}} minutes actives par semaine. Une minute de course compte double.",
+    "covered": "Bien couvert : {{muscles}}",
+    "coveredAll": "Tous les groupes musculaires comptés sont bien couverts.",
+    "suggestionTitle": "Une chose à essayer",
+    "suggestions": {
+      "missing": "{{muscle}} : aucune série sur ces semaines. Un seul exercice pour lui élargirait ta répartition.",
+      "less": "{{muscle}} : moins de travail que le reste. Une ou deux séries de plus rééquilibreraient.",
+      "sets": "{{muscle}} : moins de {{target}} séries par semaine. Une ou deux séries de plus aideraient.",
+      "lifts": "Quelques exercices sont un peu en dessous de leur niveau récent. C'est normal après une semaine chargée."
+    },
+    "building": {
+      "title": "Ton score prend forme",
+      "body": "Il lui faut encore un peu d'historique de charges.",
+      "sessions": "Séances de charges",
+      "weeks": "Semaines entraînées",
+      "trained": "Entraîné jusqu'ici : {{muscles}}"
+    },
+    "easing": {
+      "title": "Tu reprends doucement",
+      "body": "Il n'y a pas de score pendant la reprise. Enregistre tes séances comme d'habitude."
+    },
+    "activity": {
+      "title": "Courses et marche",
+      "subtitle_one": "Semaine dernière",
+      "subtitle_few": "Les {{count}} dernières semaines",
+      "subtitle_many": "Les {{count}} dernières semaines",
+      "subtitle_other": "Les {{count}} dernières semaines",
+      "minutes": "Min actives par sem.",
+      "days": "Jours actifs",
+      "distance": "Distance",
+      "guideline": "Les adultes sont invités à faire au moins {{minutes}} minutes d'activité modérée par semaine, et une minute de course compte double. Chaque effort compte."
+    },
+    "detail": {
+      "setsHeading": "Séries par semaine et par muscle",
+      "musclesHeading": "Muscles à compter",
+      "musclesHint_one": "Désactive ceux que tu laisses volontairement de côté. Au moins {{count}} reste activé.",
+      "musclesHint_few": "Désactive ceux que tu laisses volontairement de côté. Au moins {{count}} restent activés.",
+      "musclesHint_many": "Désactive ceux que tu laisses volontairement de côté. Au moins {{count}} restent activés.",
+      "musclesHint_other": "Désactive ceux que tu laisses volontairement de côté. Au moins {{count}} restent activés.",
+      "howItWorksTitle": "Mode de calcul",
+      "howItWorks": "Jusqu'à {{spreadPoints}} points viennent de la répartition de tes séries entre les groupes musculaires, {{setsPoints}} de chaque groupe qui reçoit environ {{setTarget}} séries par semaine, et {{liftsPoints}} des exercices répétés qui tiennent leur niveau. Tant que les exercices ne peuvent pas être comparés, les deux autres parties sont ramenées sur 100. Courses et marche peuvent ajouter jusqu'à {{bonusPoints}} points en plus.",
+      "howItWorksWeeks": "Seules les semaines où tu t'es entraîné comptent, donc une semaine sans séance ne baisse pas le score. Les semaines allégées et les semaines de reprise sont exclues.",
+      "howItWorksOwnMarks": "Ces repères sont des choix de Musclog, pas un standard médical ou scientifique. Le calcul se fait sur ton appareil, sans IA.",
+      "hideHint": "Tu peux masquer l'équilibre d'entraînement à tout moment dans Réglages → Préférences de suivi."
+    }
+  }
+}

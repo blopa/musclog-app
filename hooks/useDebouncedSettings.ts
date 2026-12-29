@@ -51,6 +51,7 @@ const DEBOUNCED_SETTINGS = {
   showFoodWeightUnits: SETTINGS.showFoodWeightUnits,
   showWeightPrediction: SETTINGS.showWeightPrediction,
   showDietBalance: SETTINGS.showDietBalance,
+  showTrainingBalance: SETTINGS.showTrainingBalance,
   requireExportEncryption: SETTINGS.requireExportEncryption,
   disableMinimumCalories: SETTINGS.disableMinimumCalories,
   useBfForCalculations: SETTINGS.useBfForCalculations,

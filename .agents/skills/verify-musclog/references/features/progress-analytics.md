@@ -1,11 +1,11 @@
 ---
 id: progress-analytics
 title: Progress and analytics
-summary: One scrolling Progress screen of charts and cards for body weight, nutrition, workouts, muscle load and strength levels over a chosen date range.
+summary: One Progress screen of charts and cards for weight, nutrition, workouts, training balance, muscle load and strength over a chosen range.
 area: body
 platforms: [android, ios, web]
 status: shipped
-keywords: [progress, charts, trends, analytics, weight trend, muscle load, strength levels]
+keywords: [progress, charts, trends, analytics, weight trend, muscle load, strength levels, training balance, training score]
 gates: [progress app lock scope]
 routes:
   - /app/progress
@@ -25,6 +25,9 @@ sources:
   - hooks/useProgressData.ts
   - hooks/useMuscleLoad.ts
   - hooks/useDietQuality.ts
+  - hooks/useTrainingBalance.ts
+  - database/services/TrainingBalanceService.ts
+  - utils/trainingBalance/
   - database/services/ProgressService.ts
   - database/services/WorkoutAnalytics.ts
   - database/repositories/MuscleLoadRepository.ts
@@ -42,6 +45,10 @@ tests:
   - utils/dietQuality/__tests__/scoreDietQuality.test.ts
   - utils/dietQuality/__tests__/referenceMenus.test.ts
   - components/progress/__tests__/DietBalanceCard.dom.test.tsx
+  - components/progress/__tests__/TrainingBalanceCard.dom.test.tsx
+  - utils/trainingBalance/__tests__/scoreTrainingBalance.test.ts
+  - utils/trainingBalance/__tests__/comebackWindow.test.ts
+  - database/services/__tests__/TrainingBalanceService.integration.test.ts
   - components/progress/__tests__/muscleLoadCopy.test.ts
   - components/progress/__tests__/weightTrendChartModel.test.ts
   - components/progress/__tests__/ProgressEmptyPeriodNotice.dom.test.tsx
@@ -53,8 +60,8 @@ tests:
   - database/services/__tests__/ProgressService.bugs.test.ts
   - database/services/__tests__/WorkoutAnalytics.test.ts
   - components/__tests__/progressAndProfileScreens.dom.test.tsx
-testIds: [diet-balance-details-button]
-settings: [chart_tooltip_position, show_weight_prediction, show_diet_balance]
+testIds: [diet-balance-details-button, training-balance-details-button]
+settings: [chart_tooltip_position, show_weight_prediction, show_diet_balance, show_training_balance, training_balance_excluded_groups]
 tables: [user_metrics, nutrition_logs, workout_logs, foods, nutrition_goals]
 related: [weekly-review, comeback-mode, body-metrics, nutrition-goals, cycle-tracking, app-lock, year-in-review, home]
 runtime: []
@@ -83,7 +90,8 @@ The Progress screen answers "how am I trending?" in one scrolling page. It shows
 - `nutrition-charts`: calories and macros over time, and the combined "Weight/calories" and "Macros/weight" views.
 - `diet-balance`: "Diet Balance" card (`DietBalanceCard`) summarizing the fixed last 7 completed local days excluding today (independent of the Progress date range filter) across 6 components (Fiber, Vitamins & minerals, Saturated fat, Sodium, Total sugar, Protein) with unknown-vs-zero coverage gates (at least 4 eligible days of 1,000+ kcal, 70%+ energy coverage per component, 70/100+ judged points). Shows "Not enough logged days yet" or "Not enough nutrient data" (with missing components and top missing foods) when short. "See breakdown" (`diet-balance-details-button`) opens `DietBalanceDetailModal` with component targets, 12 micronutrients against NIH ODS sex/age ranges, "Lower this week" callouts (<50% adequacy), and `<HealthDisclaimer />`. When AI-estimated foods supply a noticeable share of the energy the card says "Includes AI estimates", the breakdown says how much, and above half the badge reads "Mostly AI estimates" instead of "High coverage". Hidden when `show_diet_balance` is off, in intuitive eating mode, under the `nutrition` app lock, or when `tracking_focus` excludes nutrition. On a plated theme the card and breakdown are ruled band cards (`DietBalancePlated.tsx`): the card groups components with no data into one set of "Not tracked" tags instead of one empty bar each, neither view prints the "Missing details" list, and a scored week's breakdown opens on the score with no title band.
 - `workout-charts`: "Workout volume" per session and "Sets per muscle group" for the period, grouped as chest, back, shoulders, arms, core, legs, glutes, full body, cardio and other. The monthly view of the cycle performance chart shows every month the period touches.
-- `muscle-load`: "Recent training load" card (`MuscleLoadCard`) and "Weekly sets per muscle" (`WeeklyMuscleSetsCard`). These count training, they do not say whether a muscle is recovered.
+- `training-balance`: "Training balance" card (`TrainingBalanceCard`), above "Recent training load" and independent of the date range filter. A score out of 100 over the last 4 weeks the person lifted in (empty weeks are skipped, nothing older than 16 weeks): muscle spread (50), about 4 sets a week per muscle group (25) and repeated lifts holding up (25, "Not known yet" with fewer than 2 comparable lifts, and the other two are scaled), plus up to 10 for runs and walks. It names what is well covered and at most one thing to try. "See breakdown" (`training-balance-details-button`) opens `TrainingBalanceDetailModal` with the parts, sets a week per muscle, runs and walks, "Muscles to count" chips (at least 3 stay on), how it is worked out and `<HealthDisclaimer />`. Other states: "Your score is taking shape" (under 3 sessions or 2 trained weeks), a runs-and-walks summary with no score (not enough lifting and more runs and walks than lifting sessions), "You're easing back in" during a comeback, and no card after 28 days with nothing logged. Weekly Review lighter weeks and comeback weeks are left out. Hidden when `show_training_balance` is off, when `tracking_focus` excludes workouts, or under the `workout` app lock. Numbers are in `data/rules/training.json` (`trainingBalance`); see `docs/RESEARCH.md`.
+- `muscle-load`: "Recent training load" card (`MuscleLoadCard`) and "Weekly sets per muscle" (`WeeklyMuscleSetsCard`). These count training, they do not say whether a muscle is recovered. A custom exercise's main muscle comes from its muscle group (a broad group such as legs counts half a set for each region).
 - `strength-levels`: "Strength levels" card (`StrengthLevelsCard`) for the main lifts, using bodyweight and sex-adjusted tiers.
 - `correlations`: "Correlations & insights" section with "Volume/calories", "Protein/BodyComp", "Macros/muscle", "Recovery/load" and, when the person tracks them, the mood charts ("Mood over time", "Mood/calories", "Mood/workout volume", "Mood/macros").
 - `ai-feedback`: "Get AI feedback" under the insights covers the selected date range, capped at the last 90 days and 30 most recent workouts (7 days and 4 workouts on on-device AI). When workouts in the range are left out by that cap, the coach is told so, so it does not read them as missed. "What the coach saw" lists only the days the coach was given, so with capped workouts they start at the oldest one listed. If the workouts, food log or body metrics cannot be read, the review fails with an error instead of reviewing an empty period. Locked app-lock areas (workouts, food) are left out. The reply is written into the AI coach chat.
@@ -113,7 +121,7 @@ The Progress screen answers "how am I trending?" in one scrolling page. It shows
 ## Programmatic interaction
 
 - Route: `/app/progress`. On web the exported page is `dist/app/progress.html`; seed demo data first.
-- The only `testID` on this screen is `diet-balance-details-button` on `DietBalanceCard`'s "See breakdown" button; locate other controls by visible text: "Quick actions", "Weekly averages", "Custom", "Apply", "Manage metrics", "Strength levels", "Weight trend", "Diet Balance".
+- The `testID`s on this screen are `diet-balance-details-button` and `training-balance-details-button`, the "See breakdown" buttons of the two balance cards; locate other controls by visible text: "Quick actions", "Weekly averages", "Custom", "Apply", "Manage metrics", "Strength levels", "Weight trend", "Diet Balance".
 - Required state: some weigh-ins, food logs and finished workouts for the charts to show values. An empty database shows the empty copy.
 - Existing automation: `tests/layoutAudit/routes.ts` lists the route for the layout audit. No test drives the chart reveal.
 
@@ -129,6 +137,7 @@ The Progress screen answers "how am I trending?" in one scrolling page. It shows
 
 ## Implementation references
 
+- Training balance: `components/progress/TrainingBalance*.tsx` on the pieces shared with Diet Balance in `components/progress/balance/`, `hooks/useTrainingBalance.ts`, `database/services/TrainingBalanceService.ts`, `utils/trainingBalance/`.
 - Screen: `app/app/(tabs)/progress.tsx` (orchestrates the phases, the menu and the lock gate).
 - Cards and charts: `components/progress/` (`WeightTrendChart`, `NutritionCharts`, `DietBalanceCard`, `DietBalanceDetailModal`, `DietBalancePlated`, `WorkoutCharts`, `MuscleLoadCard`, `WeeklyMuscleSetsCard`, `StrengthLevelsCard`, mood and correlation charts), `components/charts/`.
 - Data: `hooks/useProgressData.ts` (range presets, aggregation), `database/services/ProgressService.ts` (insights), `hooks/useMuscleLoad.ts` with `database/repositories/MuscleLoadRepository.ts` and `utils/muscleLoad.ts`, `hooks/useDietQuality.ts` with `database/services/DietQualityService.ts` and `utils/dietQuality/` (`scoreDietQuality.ts`, `sanitizeEntry.ts`, `targets.ts`), `utils/strengthLevel.ts`.
@@ -141,6 +150,7 @@ The Progress screen answers "how am I trending?" in one scrolling page. It shows
 - Intended: the page reveals in three steps on purpose (`chartPhase` 1, 2, 3, with a short timer between the last two) so the first cards paint quickly.
 - Intended: the spider chart (`components/charts/SpiderChart.tsx`) is used on the workout details, not on this screen. The activity heatmap lives on Home ([home](home.md)).
 - Intended: muscle load and weekly sets count training; the copy never says a muscle is recovered or ready.
+- Intended: the Training balance lifting score changes when someone logs lifting, not because days passed (apart from the 16-week limit), and it has no trend line, streak, notification or red.
 - Observed: personal records are not a card on this screen. Records appear in the weekly review ("Personal records", see [weekly-review](weekly-review.md)). I did not confirm a PR list on Progress.
 - Observed: the locale keys `progress.getAiInsights` and `progress.getAiInsightsDescription` in `progress.json` are referenced nowhere in `app/`, `components/`, `hooks/`, `utils/` or `services/`, and no menu item renders them (unused copy).
 
