@@ -25,6 +25,7 @@ sources:
   - components/modals/EditTemplateExerciseModal.tsx
   - components/modals/SwapTemplateExerciseModal.tsx
   - components/workout/template/TemplateSetCard.tsx
+  - utils/setCardHeader.ts
   - components/planReview/
   - utils/planReview/
   - components/workout/WorkoutPlanDraftReview.tsx
@@ -186,7 +187,7 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - Share and export: `components/modals/WorkoutShareSheet.tsx`, `database/services/WorkoutExportService.ts`, `utils/aiWorkoutPlan/templateShare.ts`.
 - Public files for assistants: `utils/aiWorkoutPlan/publicResources.ts`, `scripts/generate-ai-resources.js`, `public/data/exercises/v1.json`, `public/schemas/workout-plan/v1.json`.
 - Bundled programs: `data/workoutTemplatesData.json`, `components/modals/BrowseTemplatesModal.tsx`.
-- Template exercise editor: `components/modals/EditTemplateExerciseModal.tsx`, `components/modals/SwapTemplateExerciseModal.tsx`, `components/workout/template/TemplateSetCard.tsx`.
+- Template exercise editor: `components/modals/EditTemplateExerciseModal.tsx`, `components/modals/SwapTemplateExerciseModal.tsx`, `components/workout/template/TemplateSetCard.tsx`, `utils/setCardHeader.ts`.
 - Plan review: `components/planReview/PlanReview.tsx`; edits are applied by `utils/planReview/templates.ts` (prepared templates) and `utils/planReview/share.ts` (received share rows).
 - New workout review: `components/planReview/PlanReviewAddModal.tsx`.
 

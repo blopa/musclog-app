@@ -74,6 +74,10 @@ For System, the native picker previews both palettes in `DEFAULT_THEME_BY_MODE` 
   boxes), small facts are tilted `PlatedChip`s, `onPress` makes the whole card press into its plate, and list tones
   cycle through `listCardTone(index)` (`utils/skin.ts`). The preview's name, description and volume sit on a primary
   hero slab (`PlatedSessionHero`).
+- **The template set editor is a band card per set.** `TemplateSetCard` cycles the tone down the sets, with a sticker for
+  the set type and paper keys for the set type and delete. It measures itself through `layoutSetCardHeader`
+  (`utils/setCardHeader.ts`): the sticker gives way before the title wraps, sized from the longest set type name so every
+  card agrees, and at very large text the keys drop under the title.
 - **No bare tiles or pill clusters on Retro.** A list row is a plated option card with a sticker or plated
   thumbnail (data lists, exercise lists, the session overview, food results); a round icon tile is a `Sticker`
   (notifications, modal headers, avatars, accordion icons; a picture inside one is `StickerPhoto`); profile stats are
