@@ -933,6 +933,30 @@
         }
       }
     },
+    "homeBalanceScores": {
+      "sectionTitle": "Wyniki równowagi na ekranie głównym",
+      "sectionSubtitle": "Pokaż wyniki równowagi na ekranie głównym.",
+      "popupTitle": "Wyniki równowagi na ekranie głównym",
+      "popupSubtitle": "Wybierz, które wyniki pokazać",
+      "options": {
+        "none": {
+          "label": "Wyłączone",
+          "description": "Brak wyników na ekranie głównym"
+        },
+        "training": {
+          "label": "Trening",
+          "description": "Twój wynik równowagi treningowej"
+        },
+        "diet": {
+          "label": "Dieta",
+          "description": "Twój wynik równowagi diety"
+        },
+        "both": {
+          "label": "Trening i dieta",
+          "description": "Oba wyniki równowagi"
+        }
+      }
+    },
     "trackingFocus": {
       "sectionTitle": "Co śledzisz",
       "sectionSubtitle": "Kształtuje ekran główny, skróty i przypomnienia. Wszystko pozostaje dostępne z menu, a Twoja historia pozostaje nienaruszona.",

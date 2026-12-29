@@ -11,6 +11,7 @@ import {
   EyeOff,
   Flame,
   Gamepad2,
+  Gauge,
   Heart,
   LayoutGrid,
   Leaf,
@@ -58,8 +59,10 @@ import { SETTINGS } from '@/constants/settingDefinitions';
 import {
   FOOD_DIARY_GROUPING_OPTIONS,
   type FoodDiaryGrouping,
+  HOME_BALANCE_SCORES_OPTIONS,
   HOME_HEATMAP_LAYOUT_OPTIONS,
   HOME_HEATMAPS_OPTIONS,
+  type HomeBalanceScores,
   type HomeHeatmapLayout,
   type HomeHeatmaps,
   type HomeSummaryCard,
@@ -123,6 +126,13 @@ const HOME_HEATMAPS_ICON: Record<HomeHeatmaps, typeof LayoutGrid> = {
   workouts: Dumbbell,
   nutrition: Utensils,
   both: LayoutGrid,
+};
+
+const HOME_BALANCE_SCORES_ICON: Record<HomeBalanceScores, typeof LayoutGrid> = {
+  none: EyeOff,
+  training: Dumbbell,
+  diet: Utensils,
+  both: Gauge,
 };
 
 const NAV_CENTER_ACTION_OPTIONS: Record<
@@ -203,6 +213,7 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
     showHomeSteps,
     homeHeatmaps,
     homeHeatmapLayout,
+    homeBalanceScores,
     foodDiaryCompact,
     foodDiaryGrouping,
     animatedLoggy,
@@ -224,6 +235,7 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
   const [homeCardPopupVisible, setHomeCardPopupVisible] = useState(false);
   const [heatmapsPopupVisible, setHeatmapsPopupVisible] = useState(false);
   const [heatmapLayoutPopupVisible, setHeatmapLayoutPopupVisible] = useState(false);
+  const [balanceScoresPopupVisible, setBalanceScoresPopupVisible] = useState(false);
   const [foodGroupingPopupVisible, setFoodGroupingPopupVisible] = useState(false);
   const [homeSummaryCard, setHomeSummaryCard] = useState<HomeSummaryCard>('daily_summary');
   const [homeActionsPopupVisible, setHomeActionsPopupVisible] = useState(false);
@@ -289,6 +301,7 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
   const effectiveHeatmapLayout: HomeHeatmapLayout =
     homeHeatmapLayout === 'side_by_side' && homeHeatmaps !== 'both' ? 'full' : homeHeatmapLayout;
   const HeatmapLayoutIcon = HOME_HEATMAP_LAYOUT_ICON[effectiveHeatmapLayout];
+  const BalanceScoresIcon = HOME_BALANCE_SCORES_ICON[homeBalanceScores];
 
   const handleHeatmapsChange = async (choice: HomeHeatmaps) => {
     setHeatmapsPopupVisible(false);
@@ -298,6 +311,11 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
   const handleHeatmapLayoutChange = async (layout: HomeHeatmapLayout) => {
     setHeatmapLayoutPopupVisible(false);
     await SettingsService.set(SETTINGS.homeHeatmapLayout, layout);
+  };
+
+  const handleBalanceScoresChange = async (choice: HomeBalanceScores) => {
+    setBalanceScoresPopupVisible(false);
+    await SettingsService.set(SETTINGS.homeBalanceScores, choice);
   };
 
   const handleFoodGroupingChange = async (grouping: FoodDiaryGrouping) => {
@@ -622,6 +640,22 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
 
         <View style={{ marginHorizontal: theme.spacing.padding.base }}>
           <Text className="mb-1 px-1 text-lg font-semibold text-text-primary">
+            {t('settings.homeBalanceScores.sectionTitle')}
+          </Text>
+          <Text className="mb-3 px-1 text-sm" style={{ color: theme.colors.text.secondary }}>
+            {t('settings.homeBalanceScores.sectionSubtitle')}
+          </Text>
+          <PickerButton
+            icon={
+              <BalanceScoresIcon size={theme.iconSize.md} color={theme.colors.accent.primary} />
+            }
+            label={t(`settings.homeBalanceScores.options.${homeBalanceScores}.label`)}
+            onPress={() => setBalanceScoresPopupVisible(true)}
+          />
+        </View>
+
+        <View style={{ marginHorizontal: theme.spacing.padding.base }}>
+          <Text className="mb-1 px-1 text-lg font-semibold text-text-primary">
             {t('settings.loggy.sectionTitle')}
           </Text>
           <Text className="mb-3 px-1 text-sm" style={{ color: theme.colors.text.secondary }}>
@@ -789,6 +823,19 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
           title: t(FOOD_DIARY_GROUPING_CHOICES[grouping].labelKey),
           description: t(FOOD_DIARY_GROUPING_CHOICES[grouping].descriptionKey),
           onPress: () => handleFoodGroupingChange(grouping),
+        }))}
+      />
+      <BottomPopUpMenu
+        visible={balanceScoresPopupVisible}
+        onClose={() => setBalanceScoresPopupVisible(false)}
+        title={t('settings.homeBalanceScores.popupTitle')}
+        subtitle={t('settings.homeBalanceScores.popupSubtitle')}
+        items={HOME_BALANCE_SCORES_OPTIONS.map((choice) => ({
+          icon: HOME_BALANCE_SCORES_ICON[choice],
+          selected: choice === homeBalanceScores,
+          title: t(`settings.homeBalanceScores.options.${choice}.label`),
+          description: t(`settings.homeBalanceScores.options.${choice}.description`),
+          onPress: () => handleBalanceScoresChange(choice),
         }))}
       />
       <BottomPopUpMenu

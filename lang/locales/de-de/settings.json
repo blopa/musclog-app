@@ -933,6 +933,30 @@
         }
       }
     },
+    "homeBalanceScores": {
+      "sectionTitle": "Balance-Werte auf dem Startbildschirm",
+      "sectionSubtitle": "Zeige deine Balance-Werte auf dem Startbildschirm.",
+      "popupTitle": "Balance-Werte auf dem Startbildschirm",
+      "popupSubtitle": "Wähle, welche Werte angezeigt werden",
+      "options": {
+        "none": {
+          "label": "Aus",
+          "description": "Keine Werte auf dem Startbildschirm"
+        },
+        "training": {
+          "label": "Training",
+          "description": "Dein Trainingsbalance-Wert"
+        },
+        "diet": {
+          "label": "Ernährung",
+          "description": "Dein Ernährungsbalance-Wert"
+        },
+        "both": {
+          "label": "Training und Ernährung",
+          "description": "Beide Balance-Werte"
+        }
+      }
+    },
     "trackingFocus": {
       "sectionTitle": "Was du erfasst",
       "sectionSubtitle": "Gestaltet Startseite, Verknüpfungen und Erinnerungen. Alles bleibt über das Menü erreichbar und dein Verlauf bleibt unberührt.",

@@ -5,16 +5,20 @@ import { BalanceCard } from '@/components/progress/balance/BalanceCard';
 import { DietBalanceDetailModal } from '@/components/progress/DietBalanceDetailModal';
 import { DietSummaryFlat } from '@/components/progress/DietBalanceFlat';
 import { platedDietSummaryRows } from '@/components/progress/DietBalancePlated';
-import { tracksNutrition } from '@/constants/trackingFocus';
 import { useDietQuality } from '@/hooks/useDietQuality';
 import { useHidesIntake } from '@/hooks/useHidesIntake';
 import { useSettings } from '@/hooks/useSettings';
+import { isDietBalanceShown } from '@/utils/balanceScores';
 
 export function DietBalanceCard() {
   const { t } = useTranslation();
   const { showDietBalance, trackingFocus } = useSettings();
   const hidesIntake = useHidesIntake();
-  const enabled = showDietBalance && !hidesIntake && tracksNutrition(trackingFocus);
+  const enabled = isDietBalanceShown({
+    showDietBalance,
+    trackingFocus,
+    isIntakeHidden: hidesIntake,
+  });
   const { comparison, isLoading } = useDietQuality({ enabled });
   const [detailsOpen, setDetailsOpen] = useState(false);
 

@@ -6,16 +6,16 @@ import { BalanceCard } from '@/components/progress/balance/BalanceCard';
 import { TrainingBalanceDetailModal } from '@/components/progress/TrainingBalanceDetailModal';
 import { TrainingSummaryFlat } from '@/components/progress/TrainingBalanceFlat';
 import { platedTrainingRows } from '@/components/progress/TrainingBalancePlated';
-import { tracksWorkouts } from '@/constants/trackingFocus';
 import { useSettings } from '@/hooks/useSettings';
 import { useTrainingBalance } from '@/hooks/useTrainingBalance';
+import { isTrainingBalanceShown } from '@/utils/balanceScores';
 import { trainingRules } from '@/utils/rules/training';
 import type { TrainingBalanceSummary } from '@/utils/trainingBalance/types';
 
 export function TrainingBalanceCard() {
   const { t } = useTranslation();
   const { showTrainingBalance, trackingFocus } = useSettings();
-  const enabled = showTrainingBalance && tracksWorkouts(trackingFocus);
+  const enabled = isTrainingBalanceShown({ showTrainingBalance, trackingFocus });
   const { summary, excludedGroups } = useTrainingBalance({ enabled });
   const [detailsOpen, setDetailsOpen] = useState(false);
 

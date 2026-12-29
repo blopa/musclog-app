@@ -1,5 +1,15 @@
 {
   "widgets": {
+    "balance": {
+      "training": "Antrenman",
+      "diet": "Beslenme",
+      "takingShape": "Şekilleniyor",
+      "easingBack": "Yavaş yavaş dönüş",
+      "cardioOnly": "Koşu ve yürüyüş",
+      "moreDays": "Daha fazla gün kaydet",
+      "missingData": "Veri eksik",
+      "tapToOpen": "Açmak için dokun"
+    },
     "refresh": "Yenilemek için Musclog'u aç",
     "smartCamera": "Akıllı kamera",
     "cycle": {

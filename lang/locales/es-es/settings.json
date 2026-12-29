@@ -933,6 +933,30 @@
         }
       }
     },
+    "homeBalanceScores": {
+      "sectionTitle": "Puntuaciones de equilibrio en inicio",
+      "sectionSubtitle": "Muestra tus puntuaciones de equilibrio en la pantalla de inicio.",
+      "popupTitle": "Puntuaciones de equilibrio en inicio",
+      "popupSubtitle": "Elige qué puntuaciones mostrar",
+      "options": {
+        "none": {
+          "label": "Desactivado",
+          "description": "Sin puntuaciones en la pantalla de inicio"
+        },
+        "training": {
+          "label": "Entrenamiento",
+          "description": "Tu puntuación de equilibrio de entrenamiento"
+        },
+        "diet": {
+          "label": "Nutrición",
+          "description": "Tu puntuación de equilibrio nutricional"
+        },
+        "both": {
+          "label": "Entrenamiento y nutrición",
+          "description": "Ambas puntuaciones de equilibrio"
+        }
+      }
+    },
     "trackingFocus": {
       "sectionTitle": "Qué registras",
       "sectionSubtitle": "Da forma a Inicio, los accesos directos y los recordatorios. Todo sigue accesible desde el menú y tu historial nunca se toca.",

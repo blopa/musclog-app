@@ -1,5 +1,15 @@
 {
   "widgets": {
+    "balance": {
+      "training": "Allenamento",
+      "diet": "Alimentazione",
+      "takingShape": "Sta prendendo forma",
+      "easingBack": "Ripresa graduale",
+      "cardioOnly": "Corsa e camminata",
+      "moreDays": "Registra più giorni",
+      "missingData": "Dati mancanti",
+      "tapToOpen": "Tocca per aprire"
+    },
     "refresh": "Apri Musclog per aggiornare",
     "smartCamera": "Fotocamera intelligente",
     "cycle": {

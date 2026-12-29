@@ -933,6 +933,30 @@
         }
       }
     },
+    "homeBalanceScores": {
+      "sectionTitle": "Ana ekranda denge puanları",
+      "sectionSubtitle": "Denge puanlarını ana ekranda göster.",
+      "popupTitle": "Ana ekranda denge puanları",
+      "popupSubtitle": "Hangi puanların gösterileceğini seç",
+      "options": {
+        "none": {
+          "label": "Kapalı",
+          "description": "Ana ekranda puan yok"
+        },
+        "training": {
+          "label": "Antrenman",
+          "description": "Antrenman dengen puanın"
+        },
+        "diet": {
+          "label": "Beslenme",
+          "description": "Beslenme dengen puanın"
+        },
+        "both": {
+          "label": "Antrenman ve beslenme",
+          "description": "İki denge puanı"
+        }
+      }
+    },
     "trackingFocus": {
       "sectionTitle": "Takip ettiklerin",
       "sectionSubtitle": "Ana ekranı, kısayolları ve hatırlatıcıları şekillendirir. Her şeye menüden ulaşılabilir ve geçmişine dokunulmaz.",

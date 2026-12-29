@@ -37,6 +37,15 @@ export type TrainingBalanceCardioEntry = {
   distanceM: number;
 };
 
+export type TrainingBalanceData = {
+  sets: TrainingBalanceSet[];
+  cardio: TrainingBalanceCardioEntry[];
+  lighterWindows: TimeWindow[];
+  cutWindows: TimeWindow[];
+  experience: LiftingExperience;
+  now: number;
+};
+
 export type TrainingBalanceInput = {
   sets: readonly TrainingBalanceSet[];
   cardio: readonly TrainingBalanceCardioEntry[];

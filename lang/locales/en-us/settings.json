@@ -929,6 +929,30 @@
         }
       }
     },
+    "homeBalanceScores": {
+      "sectionTitle": "Home balance scores",
+      "sectionSubtitle": "Show your balance scores on the home screen.",
+      "popupTitle": "Home balance scores",
+      "popupSubtitle": "Choose which scores to show",
+      "options": {
+        "none": {
+          "label": "Off",
+          "description": "No scores on the home screen"
+        },
+        "training": {
+          "label": "Training",
+          "description": "Your training balance score"
+        },
+        "diet": {
+          "label": "Diet",
+          "description": "Your diet balance score"
+        },
+        "both": {
+          "label": "Training and diet",
+          "description": "Both balance scores"
+        }
+      }
+    },
     "aiBehavior": {
       "title": "AI behavior",
       "subtitle": "Thinking, memory, photos, personality and prompts"

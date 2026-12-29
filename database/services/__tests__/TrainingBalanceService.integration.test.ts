@@ -4,7 +4,9 @@ import type User from '@/database/models/User';
 import type WorkoutLog from '@/database/models/WorkoutLog';
 import type WorkoutLogExercise from '@/database/models/WorkoutLogExercise';
 import type WorkoutLogSet from '@/database/models/WorkoutLogSet';
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { database } from '@/database/database-instance';
+import { SettingsService } from '@/database/services/SettingsService';
 import { TrainingBalanceService } from '@/database/services/TrainingBalanceService';
 import { TrainingWeekRepository } from '@/database/repositories/TrainingWeekRepository';
 
@@ -215,5 +217,37 @@ describe('TrainingBalanceService.fetchData', () => {
     const data = await TrainingBalanceService.fetchData(NOW);
 
     expect(data.cutWindows).toEqual([]);
+  });
+});
+
+describe('TrainingBalanceService.load', () => {
+  it('scores the stored data and reports when the last session started', async () => {
+    const bench = await addExercise('Bench Press');
+    await addLog({ startedAt: NOW - 5 * DAY, type: 'cardio', activity: 'walk', distanceM: 2000 });
+    await addStrengthSession(NOW - 2 * DAY, bench);
+
+    const reading = await TrainingBalanceService.load(NOW);
+
+    expect(reading.summary.status).toBe('building');
+    expect(reading.lastSessionAt).toBe(NOW - 2 * DAY);
+  });
+
+  it('reports no session and nothing to show for an empty history', async () => {
+    const reading = await TrainingBalanceService.load(NOW);
+
+    expect(reading.summary).toEqual({ status: 'hidden' });
+    expect(reading.lastSessionAt).toBeNull();
+  });
+
+  it('leaves out the muscle groups the person excluded', async () => {
+    await addStrengthSession(NOW - 2 * DAY, await addExercise('Bench Press'));
+    await SettingsService.set(SETTINGS.trainingBalanceExcludedGroups, ['calves']);
+
+    const reading = await TrainingBalanceService.load(NOW);
+
+    expect(reading.excludedGroups).toEqual(['calves']);
+    expect(reading.summary).toMatchObject({
+      groups: expect.not.arrayContaining([expect.objectContaining({ group: 'calves' })]),
+    });
   });
 });

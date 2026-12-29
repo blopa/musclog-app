@@ -933,6 +933,30 @@
         }
       }
     },
+    "homeBalanceScores": {
+      "sectionTitle": "Scores d'équilibre sur l'accueil",
+      "sectionSubtitle": "Affiche tes scores d'équilibre sur l'écran d'accueil.",
+      "popupTitle": "Scores d'équilibre sur l'accueil",
+      "popupSubtitle": "Choisis les scores à afficher",
+      "options": {
+        "none": {
+          "label": "Désactivé",
+          "description": "Aucun score sur l'écran d'accueil"
+        },
+        "training": {
+          "label": "Entraînement",
+          "description": "Ton score d'équilibre d'entraînement"
+        },
+        "diet": {
+          "label": "Alimentation",
+          "description": "Ton score d'équilibre alimentaire"
+        },
+        "both": {
+          "label": "Entraînement et alimentation",
+          "description": "Les deux scores d'équilibre"
+        }
+      }
+    },
     "trackingFocus": {
       "sectionTitle": "Ce que tu suis",
       "sectionSubtitle": "Adapte l'accueil, les raccourcis et les rappels. Tout reste accessible depuis le menu et ton historique reste intact.",

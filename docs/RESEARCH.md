@@ -1581,6 +1581,12 @@ Each component requires at least `minCoverageShare` (70% of total eligible-day c
 4. **No server-side diary telemetry.** Musclog stores logs strictly on-device, so real-world user-day coverage rates (how often users hit ≥ 70 judged points or ≥ 6 of 12 micronutrients) have **not been audited across 1,000+ real diaries**.
 5. **Total sugar is a v1 proxy.** Because food databases rarely distinguish added or free sugars from intrinsic fruit/milk sugars, `sugar` scores total sugar against `10%–25%` of energy as a temporary proxy until added/free sugar fields are populated in a future version.
 
+### Balance scores outside Progress
+
+The Home card (`home_balance_scores`) and the Progress cards share one loader per score (`DietQualityService.loadComparison`, `TrainingBalanceService.load` and `summarizeTrainingBalance`) and one rule for what may show and which lock hides it (`utils/balanceScores.ts`), so no surface can disagree. A new surface checks the lock before loading anything.
+
+The diet score decrypts two weeks of food logs, so its result is cached, encrypted and outside backups, against the day, the app version and a fingerprint of plaintext columns. Today's entries are outside the window and keep the cache. **A new input to the diet score must join `database/services/dietQualityCache.ts`**, or the cached score goes stale.
+
 ## Training Balance score (v1)
 
 Specification for the Progress screen's Training Balance card (`components/progress/TrainingBalanceCard.tsx`, `components/progress/TrainingBalanceDetailModal.tsx`, `hooks/useTrainingBalance.ts`, `database/services/TrainingBalanceService.ts`, `utils/trainingBalance/`). All numbers live in `data/rules/training.json` under `trainingBalance`. It runs on the device with no AI.

@@ -56,8 +56,10 @@ import {
   GOOGLE_GEMINI_MODEL_SETTING_TYPE,
   GUEST_USERNAME_SETTING_TYPE,
   HAPTIC_FEEDBACK_SETTING_TYPE,
+  HOME_BALANCE_SCORES_SETTING_TYPE,
   HOME_HEATMAP_LAYOUT_SETTING_TYPE,
   HOME_HEATMAPS_SETTING_TYPE,
+  type HomeBalanceScores,
   type HomeHeatmapLayout,
   type HomeHeatmaps,
   INCLUDE_FIBER_IN_CARBS_SETTING_TYPE,
@@ -86,6 +88,7 @@ import {
   parseEnergyUnit,
   parseFoodDiaryGrouping,
   parseFoodQuickActions,
+  parseHomeBalanceScores,
   parseHomeHeatmapLayout,
   parseHomeHeatmaps,
   parseLabelEnergyUnitChoice,
@@ -397,6 +400,10 @@ export const SETTINGS = {
   homeHeatmapLayout: choiceSetting<HomeHeatmapLayout>(
     HOME_HEATMAP_LAYOUT_SETTING_TYPE,
     parseHomeHeatmapLayout
+  ),
+  homeBalanceScores: choiceSetting<HomeBalanceScores>(
+    HOME_BALANCE_SCORES_SETTING_TYPE,
+    parseHomeBalanceScores
   ),
   energyUnit: choiceSetting<EnergyUnit>(ENERGY_UNIT_SETTING_TYPE, parseEnergyUnit),
   labelEnergyUnit: choiceSetting<LabelEnergyUnitChoice>(

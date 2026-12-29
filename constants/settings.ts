@@ -238,6 +238,8 @@ export const HOME_SUMMARY_CARD_SETTING_TYPE = 'home_summary_card';
 
 export const HOME_HEATMAPS_SETTING_TYPE = 'home_heatmaps';
 
+export const HOME_BALANCE_SCORES_SETTING_TYPE = 'home_balance_scores';
+
 export const COACH_PERSONA_SETTING_TYPE = 'coach_persona';
 
 export const COACH_CUSTOM_PERSONA_SETTING_TYPE = 'coach_custom_persona';
@@ -385,6 +387,16 @@ export function parseHomeHeatmaps(raw: string | null | undefined): HomeHeatmaps 
 
 export function parseHomeHeatmapLayout(raw: string | null | undefined): HomeHeatmapLayout {
   return HOME_HEATMAP_LAYOUT_OPTIONS.find((option) => option === raw) ?? 'full';
+}
+
+export const BALANCE_SCORE_SOURCES = ['training', 'diet'] as const;
+export type BalanceScoreSource = (typeof BALANCE_SCORE_SOURCES)[number];
+
+export const HOME_BALANCE_SCORES_OPTIONS = ['none', ...BALANCE_SCORE_SOURCES, 'both'] as const;
+export type HomeBalanceScores = (typeof HOME_BALANCE_SCORES_OPTIONS)[number];
+
+export function parseHomeBalanceScores(raw: string | null | undefined): HomeBalanceScores {
+  return HOME_BALANCE_SCORES_OPTIONS.find((option) => option === raw) ?? 'none';
 }
 
 export const ENERGY_UNIT_OPTIONS = ['kcal', 'kj'] as const;

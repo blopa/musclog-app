@@ -933,6 +933,30 @@
         }
       }
     },
+    "homeBalanceScores": {
+      "sectionTitle": "Pontuações de equilíbrio na tela inicial",
+      "sectionSubtitle": "Mostre suas pontuações de equilíbrio na tela inicial.",
+      "popupTitle": "Pontuações de equilíbrio na tela inicial",
+      "popupSubtitle": "Escolha quais pontuações mostrar",
+      "options": {
+        "none": {
+          "label": "Desligado",
+          "description": "Nenhuma pontuação na tela inicial"
+        },
+        "training": {
+          "label": "Treino",
+          "description": "Sua pontuação de equilíbrio de treinos"
+        },
+        "diet": {
+          "label": "Alimentação",
+          "description": "Sua pontuação de equilíbrio alimentar"
+        },
+        "both": {
+          "label": "Treino e alimentação",
+          "description": "As duas pontuações de equilíbrio"
+        }
+      }
+    },
     "trackingFocus": {
       "sectionTitle": "O que você acompanha",
       "sectionSubtitle": "Define o Início, os atalhos e os lembretes. Tudo continua acessível pelo menu e seu histórico nunca é alterado.",

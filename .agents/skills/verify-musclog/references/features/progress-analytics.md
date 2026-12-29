@@ -32,6 +32,8 @@ sources:
   - database/services/WorkoutAnalytics.ts
   - database/repositories/MuscleLoadRepository.ts
   - database/services/DietQualityService.ts
+  - database/services/dietQualityCache.ts
+  - utils/balanceScores.ts
   - utils/dietQuality/
   - utils/muscleLoad.ts
   - utils/progressEmptyPeriod.ts
@@ -57,6 +59,7 @@ tests:
   - components/cards/__tests__/CaloriesBurnedCard.needsData.dom.test.tsx
   - utils/__tests__/progressEmptyPeriod.test.ts
   - database/services/__tests__/DietQualityService.integration.test.ts
+  - database/services/__tests__/dietQualityCache.integration.test.ts
   - database/repositories/__tests__/MuscleLoadRepository.integration.test.ts
   - database/services/__tests__/ProgressService.bugs.test.ts
   - database/services/__tests__/WorkoutAnalytics.test.ts
@@ -141,7 +144,7 @@ The Progress screen answers "how am I trending?" in one scrolling page. It shows
 - Training balance: `components/progress/TrainingBalance*.tsx` on the pieces shared with Diet Balance in `components/progress/balance/`, `hooks/useTrainingBalance.ts`, `database/services/TrainingBalanceService.ts`, `utils/trainingBalance/`.
 - Screen: `app/app/(tabs)/progress.tsx` (orchestrates the phases, the menu and the lock gate).
 - Cards and charts: `components/progress/` (`WeightTrendChart`, `NutritionCharts`, `DietBalanceCard`, `DietBalanceDetailModal`, `DietBalancePlated`, `WorkoutCharts`, `MuscleLoadCard`, `WeeklyMuscleSetsCard`, `StrengthLevelsCard`, mood and correlation charts), `components/charts/`.
-- Data: `hooks/useProgressData.ts` (range presets, aggregation), `database/services/ProgressService.ts` (insights), `hooks/useMuscleLoad.ts` with `database/repositories/MuscleLoadRepository.ts` and `utils/muscleLoad.ts`, `hooks/useDietQuality.ts` with `database/services/DietQualityService.ts` and `utils/dietQuality/` (`scoreDietQuality.ts`, `sanitizeEntry.ts`, `targets.ts`), `utils/strengthLevel.ts`.
+- Data: `hooks/useProgressData.ts` (range presets, aggregation), `database/services/ProgressService.ts` (insights), `hooks/useMuscleLoad.ts` with `database/repositories/MuscleLoadRepository.ts` and `utils/muscleLoad.ts`, `hooks/useDietQuality.ts` with `database/services/DietQualityService.ts` (`loadComparison` keeps the last result, encrypted and outside backups, until the day or the plaintext columns it was made from change, `database/services/dietQualityCache.ts`) and `utils/dietQuality/` (`scoreDietQuality.ts`, `sanitizeEntry.ts`, `targets.ts`), `utils/strengthLevel.ts`.
 - Per-exercise history used by strength levels: `database/workoutSetHistory.ts` (shared, not claimed).
 
 ## Gotchas

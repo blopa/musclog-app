@@ -933,6 +933,30 @@
         }
       }
     },
+    "homeBalanceScores": {
+      "sectionTitle": "Balansscores op startscherm",
+      "sectionSubtitle": "Toon je balansscores op het startscherm.",
+      "popupTitle": "Balansscores op startscherm",
+      "popupSubtitle": "Kies welke scores je wilt zien",
+      "options": {
+        "none": {
+          "label": "Uit",
+          "description": "Geen scores op het startscherm"
+        },
+        "training": {
+          "label": "Training",
+          "description": "Je trainingsbalansscore"
+        },
+        "diet": {
+          "label": "Voeding",
+          "description": "Je voedingsbalansscore"
+        },
+        "both": {
+          "label": "Training en voeding",
+          "description": "Beide balansscores"
+        }
+      }
+    },
     "trackingFocus": {
       "sectionTitle": "Wat je bijhoudt",
       "sectionSubtitle": "Vormt Home, snelkoppelingen en herinneringen. Alles blijft bereikbaar via het menu en je geschiedenis blijft onaangeroerd.",

@@ -44,6 +44,7 @@ export const REGISTERED_SETTINGS = [
   'defaultRestSeconds',
   'homeHeatmaps',
   'homeHeatmapLayout',
+  'homeBalanceScores',
   'coachPersona',
   'showHomeSteps',
   'foodDiaryCompact',

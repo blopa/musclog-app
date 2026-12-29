@@ -2,17 +2,17 @@ import { useIsFocused } from 'expo-router';
 import { useMemo } from 'react';
 
 import { SETTINGS } from '@/constants/settingDefinitions';
-import {
-  type TrainingBalanceData,
-  TrainingBalanceService,
-} from '@/database/services/TrainingBalanceService';
+import { TrainingBalanceService } from '@/database/services/TrainingBalanceService';
 import { useComebackState } from '@/hooks/useComebackState';
 import { useLocalToday } from '@/hooks/useLocalToday';
 import { useObservedSetting } from '@/hooks/useObservedSetting';
 import { useTableQuery } from '@/hooks/useTableQuery';
-import { comebackEffect } from '@/utils/trainingBalance/comebackWindow';
-import { scoreTrainingBalance } from '@/utils/trainingBalance/scoreTrainingBalance';
-import type { TrainingBalanceGroup, TrainingBalanceSummary } from '@/utils/trainingBalance/types';
+import { summarizeTrainingBalance } from '@/utils/trainingBalance/summarizeTrainingBalance';
+import type {
+  TrainingBalanceData,
+  TrainingBalanceGroup,
+  TrainingBalanceSummary,
+} from '@/utils/trainingBalance/types';
 
 const TRAINING_BALANCE_TABLES = [
   'workout_logs',
@@ -61,18 +61,7 @@ export function useTrainingBalance({
       return null;
     }
 
-    const { easingBackIn, window } = comebackEffect(comeback, data.now);
-
-    return scoreTrainingBalance({
-      sets: data.sets,
-      cardio: data.cardio,
-      excludedWindows: window ? [...data.lighterWindows, window] : data.lighterWindows,
-      easingBackIn,
-      excludedGroups,
-      experience: data.experience,
-      cutWindows: data.cutWindows,
-      now: data.now,
-    });
+    return summarizeTrainingBalance(data, { comeback, excludedGroups });
   }, [enabled, isLoading, data, comeback, excludedGroups]);
 
   return { summary, excludedGroups, isLoading };

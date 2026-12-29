@@ -14,6 +14,7 @@ import { AppUpdateBanner } from '@/components/home/AppUpdateBanner';
 import { DailyHomeFooter } from '@/components/home/DailyHomeFooter';
 import { DailyHomeSummary } from '@/components/home/DailyHomeSummary';
 import { HomeActionsRow } from '@/components/home/HomeActionsRow';
+import { HomeBalanceScores } from '@/components/home/HomeBalanceScores';
 import { HomeHeatmaps } from '@/components/home/HomeHeatmaps';
 import { type HomeRecentFoodEntry, HomeRecentFoods } from '@/components/home/HomeRecentFoods';
 import { HomeRecentWorkouts } from '@/components/home/HomeRecentWorkouts';
@@ -295,6 +296,8 @@ export function HomeBody({
       <View className="mx-4 mb-4">
         <WeeklyReviewCard compact quietUntilReady />
       </View>
+      <HomeBalanceScores />
+
       <HomeHeatmaps today={today} />
       {renderRecentFoods()}
       {renderRecentWorkouts()}

@@ -1,5 +1,15 @@
 {
   "widgets": {
+    "balance": {
+      "training": "Training",
+      "diet": "Voeding",
+      "takingShape": "Komt vorm",
+      "easingBack": "Rustig opbouwen",
+      "cardioOnly": "Hardlopen en wandelen",
+      "moreDays": "Log meer dagen",
+      "missingData": "Gegevens ontbreken",
+      "tapToOpen": "Tik om te openen"
+    },
     "refresh": "Open Musclog om te vernieuwen",
     "smartCamera": "Slimme camera",
     "cycle": {

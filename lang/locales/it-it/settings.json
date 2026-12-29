@@ -933,6 +933,30 @@
         }
       }
     },
+    "homeBalanceScores": {
+      "sectionTitle": "Punteggi di equilibrio in home",
+      "sectionSubtitle": "Mostra i tuoi punteggi di equilibrio nella home.",
+      "popupTitle": "Punteggi di equilibrio in home",
+      "popupSubtitle": "Scegli quali punteggi mostrare",
+      "options": {
+        "none": {
+          "label": "Disattivato",
+          "description": "Nessun punteggio nella home"
+        },
+        "training": {
+          "label": "Allenamento",
+          "description": "Il tuo punteggio di equilibrio dell'allenamento"
+        },
+        "diet": {
+          "label": "Alimentazione",
+          "description": "Il tuo punteggio di equilibrio alimentare"
+        },
+        "both": {
+          "label": "Allenamento e alimentazione",
+          "description": "Entrambi i punteggi di equilibrio"
+        }
+      }
+    },
     "trackingFocus": {
       "sectionTitle": "Cosa monitori",
       "sectionSubtitle": "Modella la Home, le scorciatoie e i promemoria. Tutto resta raggiungibile dal menu e la tua cronologia non viene mai toccata.",

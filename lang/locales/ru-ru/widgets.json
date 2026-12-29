@@ -1,5 +1,15 @@
 {
   "widgets": {
+    "balance": {
+      "training": "Тренировки",
+      "diet": "Питание",
+      "takingShape": "Формируется",
+      "easingBack": "Возвращаетесь",
+      "cardioOnly": "Бег и ходьба",
+      "moreDays": "Отмечайте больше дней",
+      "missingData": "Нет данных",
+      "tapToOpen": "Нажмите, чтобы открыть"
+    },
     "refresh": "Откройте Musclog для обновления",
     "smartCamera": "Умная камера",
     "cycle": {
