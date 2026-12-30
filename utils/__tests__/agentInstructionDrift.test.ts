@@ -18,6 +18,7 @@ const PROJECT_SKILLS = [
   'maintain-feature-map',
   'musclog-aso-research',
   'musclog-online-presence-research',
+  'musclog-short-videos',
   'thermo-nuclear-code-quality-review',
   'thermo-nuclear-code-security-review',
   'trace-image-to-svg',
