@@ -232,6 +232,7 @@ export async function buildWorkoutCompletedSummaryForLLM(
           sets: setList.map((s) => ({ reps: s.reps, weight: s.weight })),
         })),
       };
+
       const jsonStr = JSON.stringify(workoutData, null, 2);
       return `I have just completed the workout "${workoutLog.workoutName}":\n${jsonStr}`;
     }
@@ -242,10 +243,12 @@ export async function buildWorkoutCompletedSummaryForLLM(
         setList.length === 1 ? parts[0] : `${setList.length} sets: ${parts.join(', ')}`;
       return `${name} (${summary})`;
     });
+
     const calories =
       workoutLog.caloriesBurned != null && workoutLog.caloriesBurned > 0
         ? ` Calories burned: ${workoutLog.caloriesBurned}.`
         : '';
+
     const prLine =
       options.personalRecords > 0 ? ` ${options.personalRecords} new personal record(s).` : '';
 
