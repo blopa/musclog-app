@@ -1513,7 +1513,10 @@
     "generateMealPlan": "Maak het maaltijdplan.",
     "labelNote": "Notitie over dit etiket: {{note}}",
     "noLabelText": "Er is geen tekst uit het etiket gehaald.",
-    "estimateMissingIngredients": "Schat de macro's van de ontbrekende ingrediënten in \"{{mealName}}\"."
+    "estimateMissingIngredients": "Schat de macro's van de ontbrekende ingrediënten in \"{{mealName}}\".",
+    "parseWorkouts": "Parse de workouts en geef de gestructureerde lijst terug.",
+    "generateWorkoutPlanWithHistory": "Genereer een workoutplan op basis van dit gesprek.",
+    "generateWorkoutPlanDefault": "Genereer een eenvoudig wekelijks workoutplan (bijv. 3-daagse split)."
   },
   "mealPrep": {
     "system": [

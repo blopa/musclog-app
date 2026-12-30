@@ -1,5 +1,5 @@
 import type { LabelEnergyUnitChoice } from '@/constants/settings';
-import i18n, { DEFAULT_LANG } from '@/lang/lang';
+import { DEFAULT_LANG } from '@/lang/lang';
 import {
   type DiaryScope,
   getDiaryCritiquePrompt,
@@ -237,11 +237,8 @@ async function generateWorkoutPlanJob(
     const systemPrompt = await createWorkoutPlanPrompt(lang, undefined, context);
     const userMessage =
       history.length > 0
-        ? `${conversationTranscript(history)}\n\n${i18n.t(
-            'coach.aiInstructions.generateWorkoutPlanWithHistory',
-            { lng: lang }
-          )}`
-        : i18n.t('coach.aiInstructions.generateWorkoutPlanDefault', { lng: lang });
+        ? `${conversationTranscript(history)}\n\n${prompts.requests.generateWorkoutPlanWithHistory}`
+        : prompts.requests.generateWorkoutPlanDefault;
     const schema = schemaOfFunction(getGenerateWorkoutPlanFunctions());
 
     return generatePlan<GenerateWorkoutPlanResponse>(
@@ -546,7 +543,7 @@ async function parsePastWorkoutsJob(
       (followUp) =>
         generateStructured<{ pastWorkouts: ParsedWorkout[] }>(config, {
           systemPrompt,
-          userMessage: i18n.t('coach.aiInstructions.parseWorkouts', { lng: lang }),
+          userMessage: prompts.requests.parseWorkouts,
           schema,
           schemaName: 'parsePastWorkouts',
           followUp,

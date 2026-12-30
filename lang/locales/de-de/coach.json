@@ -67,11 +67,6 @@
       "trackMealReady": "Ich habe {{count}} Mahlzeit(en) analysiert: {{meals}} ({{calories}} insgesamt). Tippe auf eine Mahlzeit, um sie zu prüfen und zu erfassen.",
       "trackMealReadyNoTotals": "Ich habe {{count}} Mahlzeit(en) analysiert: {{meals}}. Tippe auf eine Mahlzeit, um sie zu prüfen und zu erfassen."
     },
-    "aiInstructions": {
-      "parseWorkouts": "Analysiere die Trainings und gib die strukturierte Liste zurück.",
-      "generateWorkoutPlanWithHistory": "Erstelle einen Trainingsplan auf Basis dieses Gesprächs.",
-      "generateWorkoutPlanDefault": "Erstelle einen einfachen Wochentrainingsplan (z. B. 3-Tage-Split)."
-    },
     "chatMessages": {
       "title": "Chatnachrichten",
       "searchPlaceholder": "Nachrichten durchsuchen...",

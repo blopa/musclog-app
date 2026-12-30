@@ -67,11 +67,6 @@
       "trackMealReady": "{{count}} öğünü analiz ettim: {{meals}} (toplam {{calories}}). İncelemek ve kaydetmek için bir öğüne dokun.",
       "trackMealReadyNoTotals": "{{count}} öğünü analiz ettim: {{meals}}. İncelemek ve kaydetmek için bir öğüne dokun."
     },
-    "aiInstructions": {
-      "parseWorkouts": "Antrenmanları ayrıştır ve yapılandırılmış listeyi döndür.",
-      "generateWorkoutPlanWithHistory": "Bu sohbete dayanarak bir antrenman planı oluştur.",
-      "generateWorkoutPlanDefault": "Basit bir haftalık antrenman planı oluştur (ör. 3 günlük bölünme)."
-    },
     "chatMessages": {
       "title": "Sohbet mesajları",
       "searchPlaceholder": "Mesajlarda ara...",

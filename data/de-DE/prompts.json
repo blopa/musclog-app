@@ -1513,7 +1513,10 @@
     "generateMealPlan": "Erstelle den Essensplan.",
     "labelNote": "Hinweis zu diesem Etikett: {{note}}",
     "noLabelText": "Kein Text vom Etikett gelesen.",
-    "estimateMissingIngredients": "Schätze die Makros für die fehlenden Zutaten in \"{{mealName}}\"."
+    "estimateMissingIngredients": "Schätze die Makros für die fehlenden Zutaten in \"{{mealName}}\".",
+    "parseWorkouts": "Analysiere die Trainings und gib die strukturierte Liste zurück.",
+    "generateWorkoutPlanWithHistory": "Erstelle einen Trainingsplan auf Basis dieses Gesprächs.",
+    "generateWorkoutPlanDefault": "Erstelle einen einfachen Wochentrainingsplan (z. B. 3-Tage-Split)."
   },
   "mealPrep": {
     "system": [

@@ -1513,7 +1513,10 @@
     "generateMealPlan": "Wygeneruj plan posiłków.",
     "labelNote": "Uwaga o tej etykiecie: {{note}}",
     "noLabelText": "Z etykiety nie wyodrębniono żadnego tekstu.",
-    "estimateMissingIngredients": "Oszacuj makroskładniki brakujących składników w \"{{mealName}}\"."
+    "estimateMissingIngredients": "Oszacuj makroskładniki brakujących składników w \"{{mealName}}\".",
+    "parseWorkouts": "Przeanalizuj treningi i zwróć uporządkowaną listę.",
+    "generateWorkoutPlanWithHistory": "Wygeneruj plan treningowy na podstawie tej rozmowy.",
+    "generateWorkoutPlanDefault": "Wygeneruj podstawowy plan treningowy na tydzień (np. podział na 3 dni)."
   },
   "mealPrep": {
     "system": [

@@ -86,7 +86,7 @@ it is a locale key in the app language (`coach.seeded.*`), even though a model r
   `@/` for a JSON file, so only `utils/promptText.ts` loads the files, by a relative path. After changing an
   English hand-off text run `npm run generate-ai-resources`.
 
-Not in the file: text that is also shown to the person and so is translated (`coach.aiInstructions.*`
+Not in the file: text that is also shown to the person and so is translated (`coach.seeded.*`
 and the other keys in `lang/locales`), the exercise and food catalogues, `data/coachAppHelp.json`,
 the example documents of the hand-off contracts (typed objects, checked by their own schema), and
 `Target 8–12 reps` (`utils/aiWorkoutPlan/repRangeNote.ts`), a format the app also reads back.

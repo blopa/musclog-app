@@ -1513,7 +1513,10 @@
     "generateMealPlan": "Gere o plano alimentar.",
     "labelNote": "Observação sobre este rótulo: {{note}}",
     "noLabelText": "Nenhum texto foi extraído do rótulo.",
-    "estimateMissingIngredients": "Estime os macros dos ingredientes que faltam em \"{{mealName}}\"."
+    "estimateMissingIngredients": "Estime os macros dos ingredientes que faltam em \"{{mealName}}\".",
+    "parseWorkouts": "Analise os treinos e retorne a lista estruturada.",
+    "generateWorkoutPlanWithHistory": "Gere um plano de treino baseado nesta conversa.",
+    "generateWorkoutPlanDefault": "Gere um plano de treino semanal básico (ex: divisão de 3 dias)."
   },
   "mealPrep": {
     "system": [

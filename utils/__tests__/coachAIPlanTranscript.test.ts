@@ -1,4 +1,6 @@
-import i18n from '@/lang/lang';
+import { DEFAULT_PROMPT_LANGUAGE } from '@/constants/promptLanguages';
+import { setPromptLanguage } from '@/utils/promptLanguage';
+import { prompts } from '@/utils/promptText';
 
 import { type CoachAIConfig } from '../coachAI';
 import { generateMealPlan, generateWorkoutPlan } from '../coachFeatures';
@@ -91,13 +93,14 @@ describe('plan requests carry the whole conversation', () => {
     expect(message).not.toContain('\\n');
   });
 
+  afterEach(() => setPromptLanguage(DEFAULT_PROMPT_LANGUAGE));
+
   it('keeps the newest message of a workout plan request, with its instruction as written', async () => {
+    setPromptLanguage('fr-FR');
     await generateWorkoutPlan(config('fr-FR'), conversation, 'exercise');
 
     const message = sentMessage();
-    const instruction = i18n.t('coach.aiInstructions.generateWorkoutPlanWithHistory', {
-      lng: 'fr-FR',
-    });
+    const instruction = prompts.requests.generateWorkoutPlanWithHistory;
     expect(instruction).toContain("'");
     expect(message).toContain('Make it vegetarian');
     expect(message.trimEnd().endsWith(instruction)).toBe(true);

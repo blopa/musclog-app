@@ -1513,7 +1513,10 @@
     "generateMealPlan": "Génère le plan de repas.",
     "labelNote": "Note sur cette étiquette : {{note}}",
     "noLabelText": "Aucun texte extrait de l'étiquette.",
-    "estimateMissingIngredients": "Estime les macronutriments des ingrédients manquants dans \"{{mealName}}\"."
+    "estimateMissingIngredients": "Estime les macronutriments des ingrédients manquants dans \"{{mealName}}\".",
+    "parseWorkouts": "Analyse les séances et renvoie la liste structurée.",
+    "generateWorkoutPlanWithHistory": "Génère un plan d'entraînement à partir de cette conversation.",
+    "generateWorkoutPlanDefault": "Génère un plan d'entraînement hebdomadaire de base (par exemple un découpage sur 3 jours)."
   },
   "mealPrep": {
     "system": [

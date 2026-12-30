@@ -1513,7 +1513,10 @@
     "generateMealPlan": "Genera il piano pasti.",
     "labelNote": "Nota su questa etichetta: {{note}}",
     "noLabelText": "Nessun testo estratto dall'etichetta.",
-    "estimateMissingIngredients": "Stima i macronutrienti degli ingredienti mancanti in \"{{mealName}}\"."
+    "estimateMissingIngredients": "Stima i macronutrienti degli ingredienti mancanti in \"{{mealName}}\".",
+    "parseWorkouts": "Analizza gli allenamenti e restituisci l'elenco strutturato.",
+    "generateWorkoutPlanWithHistory": "Genera un piano di allenamento in base a questa conversazione.",
+    "generateWorkoutPlanDefault": "Genera un semplice piano settimanale di allenamento (ad es. uno split di 3 giorni)."
   },
   "mealPrep": {
     "system": [

@@ -1513,7 +1513,10 @@
     "generateMealPlan": "Составьте план питания.",
     "labelNote": "Заметка об этикетке: {{note}}",
     "noLabelText": "Текст с этикетки не извлечён.",
-    "estimateMissingIngredients": "Оцените макросы недостающих ингредиентов в \"{{mealName}}\"."
+    "estimateMissingIngredients": "Оцените макросы недостающих ингредиентов в \"{{mealName}}\".",
+    "parseWorkouts": "Разберите тренировки и верните структурированный список.",
+    "generateWorkoutPlanWithHistory": "Создайте план тренировок на основе этого разговора.",
+    "generateWorkoutPlanDefault": "Создайте базовый еженедельный план тренировок (например, 3-дневный сплит)."
   },
   "mealPrep": {
     "system": [
