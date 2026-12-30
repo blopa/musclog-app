@@ -12,8 +12,16 @@ export type PromptTexts = typeof texts;
 export const englishPrompts = texts;
 
 const TEXTS_BY_LANGUAGE = lazyRecord({
+  'de-DE': () => require('../data/de-DE/prompts.json') as PromptTexts,
   'en-US': () => texts,
   'es-ES': () => require('../data/es-ES/prompts.json') as PromptTexts,
+  'fr-FR': () => require('../data/fr-FR/prompts.json') as PromptTexts,
+  'it-IT': () => require('../data/it-IT/prompts.json') as PromptTexts,
+  'nl-NL': () => require('../data/nl-NL/prompts.json') as PromptTexts,
+  'pl-PL': () => require('../data/pl-PL/prompts.json') as PromptTexts,
+  'pt-BR': () => require('../data/pt-BR/prompts.json') as PromptTexts,
+  'ru-RU': () => require('../data/ru-RU/prompts.json') as PromptTexts,
+  'tr-TR': () => require('../data/tr-TR/prompts.json') as PromptTexts,
 } satisfies Record<PromptLanguage, () => PromptTexts>);
 
 export const prompts = Object.defineProperties(

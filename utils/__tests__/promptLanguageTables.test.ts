@@ -1,4 +1,5 @@
 import { COACH_PRESETS } from '@/constants/coachPersonas';
+import { PROMPT_LANGUAGES } from '@/constants/promptLanguages';
 import { TURN_PATCH_FIELDS } from '@/utils/aiOnboarding/turnSchema';
 import { setPromptLanguage } from '@/utils/promptLanguage';
 import { prompts } from '@/utils/promptText';
@@ -9,7 +10,7 @@ import { VOICE_TOOLS } from '@/utils/voiceCommand/tools';
 describe('tables built from prompt texts', () => {
   afterEach(() => setPromptLanguage('en-US'));
 
-  it.each(['en-US', 'es-ES'] as const)('follow %s chosen after they were imported', (language) => {
+  it.each(PROMPT_LANGUAGES)('follow %s chosen after they were imported', (language) => {
     setPromptLanguage(language);
 
     expect(COACH_PRESETS.loggy.voice).toEqual(prompts.personas.loggy.voice);

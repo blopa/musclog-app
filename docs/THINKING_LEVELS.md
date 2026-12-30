@@ -32,7 +32,7 @@ looping, and every loop has a fixed upper limit.** A level can make a job slower
 
 Every text the app writes for a model (system prompts, request lines, schema field
 descriptions, the labels around app data) and the instructions it hands to ChatGPT or Claude are in
-one file per language, `data/en-US/prompts.json` and `data/es-ES/prompts.json`, grouped by job.
+one file per language, `data/<language>/prompts.json` for each of the ten app languages (`de-DE`, `en-US`, `es-ES`, `fr-FR`, `it-IT`, `nl-NL`, `pl-PL`, `pt-BR`, `ru-RU`, `tr-TR`), grouped by job.
 `utils/promptText.ts` is their only reader and exports `prompts` (the texts) and
 `promptText(text, variables)`.
 
@@ -48,8 +48,18 @@ one file per language, `data/en-US/prompts.json` and `data/es-ES/prompts.json`, 
 - **The published hand-off files stay English**: the schemas and the exercise catalogue in `public/`
   are built from `englishPrompts`, whatever the setting says.
 - **A new language** is a `data/<language>/prompts.json` with the same keys, order and variables as the
-  English one, an entry in `constants/promptLanguages.ts` and one in `utils/promptText.ts`. Only the
-  English texts were measured (`docs/RESEARCH.md`).
+  English one, an entry in `constants/promptLanguages.ts` (the list and its native name) and one in
+  `utils/promptText.ts` (a lazy `require`). The picker in AI behavior is a row that opens a menu of
+  `PROMPT_LANGUAGES`, so a new language needs no UI change. Only the English texts were measured
+  (`docs/RESEARCH.md`); the other nine are translations that nobody has tested against a real model.
+  What stays English in every language: JSON field names, tool names, enum values, `<user_content>`
+  tags, URLs, the `[Open in Musclog]` link label and the instruction to give `englishName` in English.
+  The free text in the voice examples (`food`, `text`) is in the person's own language, and the test
+  requires those words inside the example's `say`.
+- **Size costs.** Musclog Iron's request limit is in bytes (`hostedBodyOverhead.test.ts` runs for every
+  language, so a language with two-byte letters is the risk), and a ChatGPT or Claude link is prefilled
+  only under `EXTERNAL_URL_MAX_CHARS` after URL encoding, so a longer text falls back to the clipboard.
+  Each language file adds to the web bundle through its lazy `require`.
 - **A text is a string, or a list of lines** joined with a line break. No string holds a line break.
 - **Variables are Mustache tags, `{{name}}`, and nothing else**: no sections, no partials, no triple
   braces. Values go in as they are (no HTML escaping), and a missing value throws instead of sending a

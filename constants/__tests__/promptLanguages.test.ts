@@ -21,7 +21,7 @@ describe('promptLanguage setting', () => {
   });
 
   it('reads an unknown or missing value as English', () => {
-    for (const raw of ['nl-NL', '', null, undefined]) {
+    for (const raw of ['ja-JP', 'de', 'EN-US', '', null, undefined]) {
       expect(parsePromptLanguage(raw)).toBe('en-US');
     }
   });

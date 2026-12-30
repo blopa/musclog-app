@@ -1,9 +1,11 @@
-import { Apple, ChevronRight, Dumbbell, Mic, Settings2 } from 'lucide-react-native';
+import { Apple, ChevronRight, Dumbbell, Languages, Mic, Settings2 } from 'lucide-react-native';
 import { ChevronIndicator } from 'platework/src/components/ChevronIndicator';
 import { IconBadge } from 'platework/src/components/IconBadge';
+import { ListGroup } from 'platework/src/components/ListGroup';
 import NewNumericalInput from 'platework/src/components/NewNumericalInput';
 import { SectionLabel } from 'platework/src/components/SectionLabel';
 import { SegmentedControl } from 'platework/src/components/SegmentedControl';
+import { SettingsCard } from 'platework/src/components/SettingsCard';
 import { ToggleInput } from 'platework/src/components/ToggleInput';
 import { SkinBox, SkinPressable } from 'platework/src/skin/SkinBox';
 import { useEffect } from 'react';
@@ -16,14 +18,11 @@ import {
 } from '@/components/ai/AiContextAndOcrControls';
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { ThinkingLevelPicker } from '@/components/ai/ThinkingLevelPicker';
+import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
 import { CoachPersonaPicker } from '@/components/coach/CoachPersonaPicker';
 import { VoiceAutoSendPicker } from '@/components/settings/VoiceAutoSendPicker';
 import { VoiceToolsSheet } from '@/components/settings/VoiceToolsSheet';
-import {
-  PROMPT_LANGUAGE_NAMES,
-  PROMPT_LANGUAGES,
-  type PromptLanguage,
-} from '@/constants/promptLanguages';
+import { PROMPT_LANGUAGE_NAMES, PROMPT_LANGUAGES } from '@/constants/promptLanguages';
 import { AI_MEAL_CAMERA_FLOWS, type AiMealCameraFlow } from '@/constants/settings';
 import { useDebouncedSettings } from '@/hooks/useDebouncedSettings';
 import { useSettings } from '@/hooks/useSettings';
@@ -81,6 +80,8 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
   const { aiProvider, isAiConfigured } = useSettings();
   const speechAvailability = useSpeechAvailability();
   const [isSpeechSettingsVisible, setIsSpeechSettingsVisible] = useSubModalVisibility(visible);
+  const [isPromptLanguageMenuVisible, setIsPromptLanguageMenuVisible] =
+    useSubModalVisibility(visible);
   const showVoiceSection = isSpeechReady(speechAvailability);
   const showSpeechSetup =
     !showVoiceSection && speechCanBeSetUp(speechAvailability) && Platform.OS !== 'web';
@@ -107,6 +108,14 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
       inBackground(flushAllPendingChanges(), 'AIBehaviorSettingsModal.flushAllPendingChanges');
     }
   }, [visible, flushAllPendingChanges]);
+
+  const promptLanguageMenuItems: BottomPopUpMenuItem[] = PROMPT_LANGUAGES.map((language) => ({
+    icon: Languages,
+    selected: language === debouncedPromptLanguage,
+    title: PROMPT_LANGUAGE_NAMES[language],
+    description: language,
+    onPress: () => handleChange('promptLanguage', language),
+  }));
 
   const insightsItems = [
     {
@@ -346,22 +355,17 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
         ) : null}
 
         <View>
-          <SectionLabel className="mb-1 px-1">
-            {t('settings.aiSettings.promptLanguage.title')}
-          </SectionLabel>
-          <Text className="mb-2 px-1 text-xs text-text-secondary">
+          <ListGroup>
+            <SettingsCard
+              title={t('settings.aiSettings.promptLanguage.title')}
+              subtitle={PROMPT_LANGUAGE_NAMES[debouncedPromptLanguage]}
+              onPress={() => setIsPromptLanguageMenuVisible(true)}
+              icon={<Languages size={theme.iconSize.xl} color={theme.colors.text.primary} />}
+            />
+          </ListGroup>
+          <Text className="mt-2 px-1 text-xs text-text-secondary">
             {t('settings.aiSettings.promptLanguage.description')}
           </Text>
-          <SegmentedControl
-            variant="pill"
-            fullWidth
-            value={debouncedPromptLanguage}
-            onValueChange={(value) => handleChange('promptLanguage', value as PromptLanguage)}
-            options={PROMPT_LANGUAGES.map((language) => ({
-              value: language,
-              label: PROMPT_LANGUAGE_NAMES[language],
-            }))}
-          />
         </View>
 
         <View>
@@ -415,6 +419,12 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
       <VoiceToolsSheet
         visible={isVoiceToolsVisible}
         onClose={() => setIsVoiceToolsVisible(false)}
+      />
+      <BottomPopUpMenu
+        visible={isPromptLanguageMenuVisible}
+        onClose={() => setIsPromptLanguageMenuVisible(false)}
+        title={t('settings.aiSettings.promptLanguage.title')}
+        items={promptLanguageMenuItems}
       />
     </FullScreenModal>
   );
