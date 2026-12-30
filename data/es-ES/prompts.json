@@ -541,11 +541,11 @@
         "promptExamples": [
           {
             "say": "Busca yogur griego para la comida",
-            "command": "{\"tool\":\"search_food\",\"food\":\"Greek yogurt\",\"meal\":\"lunch\"}"
+            "command": "{\"tool\":\"search_food\",\"food\":\"yogur griego\",\"meal\":\"lunch\"}"
           },
           {
             "say": "He comido un plátano",
-            "command": "{\"tool\":\"search_food\",\"food\":\"banana\"}"
+            "command": "{\"tool\":\"search_food\",\"food\":\"plátano\"}"
           }
         ],
         "native": {
@@ -558,7 +558,7 @@
           "examples": [
             {
               "say": "He comido un plátano",
-              "arguments": "{\"food\":\"banana\"}"
+              "arguments": "{\"food\":\"plátano\"}"
             }
           ]
         }
@@ -612,7 +612,7 @@
         "promptExamples": [
           {
             "say": "Anota que me dolió la rodilla hoy",
-            "command": "{\"tool\":\"add_note\",\"text\":\"my knee hurt today\"}"
+            "command": "{\"tool\":\"add_note\",\"text\":\"me dolió la rodilla hoy\"}"
           }
         ],
         "native": {
@@ -623,7 +623,7 @@
           "examples": [
             {
               "say": "Apunta: comprar más avena",
-              "arguments": "{\"text\":\"buy more oats\"}"
+              "arguments": "{\"text\":\"comprar más avena\"}"
             }
           ]
         }

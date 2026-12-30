@@ -152,6 +152,31 @@ describe.each(PROMPT_LANGUAGES)('data/%s/prompts.json', (language) => {
     expect(wrong.map((leaf) => leaf.path)).toEqual([]);
   });
 
+  it('fills the voice examples with the words that were said and the same fixed values', () => {
+    const examplesOf = (source: unknown) =>
+      Object.values((source as typeof englishPrompts).voice.tools).flatMap((tool) => [
+        ...tool.promptExamples.map(({ say, command }) => ({ say, values: command })),
+        ...tool.native.examples.map((example) => ({ say: example.say, values: example.arguments })),
+      ]);
+    const read = ({ say, values }: { say: string; values: string }) => {
+      const { food, text, ...fixed } = JSON.parse(values) as Record<string, string>;
+      const spoken = [food, text].filter((words) => words !== undefined);
+
+      return {
+        fixed: { ...fixed, spoken: spoken.length },
+        unsaid: spoken.filter((words) => !say.toLowerCase().includes(words.toLowerCase())),
+      };
+    };
+    const examples = examplesOf(texts).map(read);
+
+    expect(examples.flatMap(({ unsaid }) => unsaid)).toEqual([]);
+    expect(examples.map(({ fixed }) => fixed)).toEqual(
+      examplesOf(englishPrompts)
+        .map(read)
+        .map(({ fixed }) => fixed)
+    );
+  });
+
   it('has no line break inside a string: a text of several lines is a list', () => {
     expect(leavesOf(texts, '').filter(({ text }) => text.includes('\n'))).toEqual([]);
   });
