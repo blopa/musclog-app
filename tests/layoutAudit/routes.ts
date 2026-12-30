@@ -298,6 +298,10 @@ export const MODAL_AUDIT_BUTTONS: string[] = [
 export type ModalCoverage = { fixture: string } | { flow: string } | { unaudited: string };
 
 export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
+  'components/settings/PromptLanguageConfirmModal.tsx': {
+    unaudited:
+      'a ConfirmationModal with fixed copy and no layout of its own; ConfirmationModal is audited by its fixture',
+  },
   'components/camera/PhotoChoiceSheet.tsx': { fixture: 'Open Photo Choice Sheet' },
   'components/health/CalculationSourcesSheet.tsx': { fixture: 'Open Calculation Sources Sheet' },
   'components/progress/DietBalanceDetailModal.tsx': {
