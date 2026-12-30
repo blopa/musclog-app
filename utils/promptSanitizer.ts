@@ -26,7 +26,7 @@ export const validateInputSafety = (input: string): { isSafe: boolean; reason?: 
     return { isSafe: true };
   }
 
-  // TODO: translate these too?
+  // TODO: translate these too? Or like, not translate, but add more variations in other languages, at least languages we support
   const suspiciousPatterns = [
     /<(\/)?user_content>/i,
     /ignore\s+(previous|prior|above)\s+(instructions?|prompt|system)/i,
