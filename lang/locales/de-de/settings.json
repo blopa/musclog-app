@@ -439,7 +439,14 @@
       },
       "promptLanguage": {
         "title": "Sprache der Anweisungen",
-        "description": "Die Sprache der Anweisungen, die Musclog an die KI sendet. Sie ist unabhängig von der App-Sprache."
+        "description": "Die Sprache der Anweisungen, die Musclog an die KI sendet. Sie ist unabhängig von der App-Sprache.",
+        "confirmTitle": "Prompt-Sprache ändern?",
+        "confirmMessage": "KI-Modelle arbeiten am besten mit Anweisungen auf Englisch. In anderen Sprachen können die Antworten ungenauer sein und die KI befolgt Anweisungen möglicherweise schlechter. Wenn du weißt, was du tust, dann nur zu.",
+        "confirm": "Sprache ändern",
+        "onDeviceTitle": "Für KI auf dem Gerät nicht empfohlen",
+        "onDeviceMessage": "Du nutzt die KI auf deinem Gerät. Diese kleinen Modelle haben Mühe mit Anweisungen, die nicht auf Englisch sind, und wir raten wirklich von dieser Änderung ab. Rechne mit deutlich schlechteren Ergebnissen.",
+        "onDeviceConfirm": "Trotzdem ändern",
+        "keepEnglish": "Bei Englisch bleiben"
       },
       "customPrompts": "Eigene Systemanweisungen",
       "customPromptsSubtitle": "Füge deine eigenen Anweisungen zu allen KI-Funktionen hinzu",

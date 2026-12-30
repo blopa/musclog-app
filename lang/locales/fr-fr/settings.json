@@ -439,7 +439,14 @@
       },
       "promptLanguage": {
         "title": "Langue des instructions",
-        "description": "La langue des instructions que Musclog envoie à l'IA. Elle est indépendante de la langue de l'app."
+        "description": "La langue des instructions que Musclog envoie à l'IA. Elle est indépendante de la langue de l'app.",
+        "confirmTitle": "Changer la langue des consignes ?",
+        "confirmMessage": "Les modèles d’IA fonctionnent mieux avec des consignes en anglais. Dans d’autres langues, les réponses peuvent être moins précises et l’IA peut moins bien suivre les consignes. Si vous savez ce que vous faites, allez-y.",
+        "confirm": "Changer de langue",
+        "onDeviceTitle": "Déconseillé avec l’IA sur l’appareil",
+        "onDeviceMessage": "Vous utilisez l’IA sur l’appareil. Ces petits modèles ont du mal avec des consignes qui ne sont pas en anglais, et nous déconseillons vraiment ce changement. Attendez-vous à des résultats nettement moins bons.",
+        "onDeviceConfirm": "Changer quand même",
+        "keepEnglish": "Garder l’anglais"
       },
       "customPrompts": "Instructions système personnalisées",
       "customPromptsSubtitle": "Ajoute tes propres consignes à toutes les fonctions d'IA",

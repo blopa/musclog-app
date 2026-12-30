@@ -20,14 +20,20 @@ import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { ThinkingLevelPicker } from '@/components/ai/ThinkingLevelPicker';
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
 import { CoachPersonaPicker } from '@/components/coach/CoachPersonaPicker';
+import { PromptLanguageConfirmModal } from '@/components/settings/PromptLanguageConfirmModal';
 import { VoiceAutoSendPicker } from '@/components/settings/VoiceAutoSendPicker';
 import { VoiceToolsSheet } from '@/components/settings/VoiceToolsSheet';
-import { PROMPT_LANGUAGE_NAMES, PROMPT_LANGUAGES } from '@/constants/promptLanguages';
+import {
+  DEFAULT_PROMPT_LANGUAGE,
+  PROMPT_LANGUAGE_NAMES,
+  PROMPT_LANGUAGES,
+  type PromptLanguage,
+} from '@/constants/promptLanguages';
 import { AI_MEAL_CAMERA_FLOWS, type AiMealCameraFlow } from '@/constants/settings';
 import { useDebouncedSettings } from '@/hooks/useDebouncedSettings';
 import { useSettings } from '@/hooks/useSettings';
 import { useSpeechAvailability } from '@/hooks/useSpeechAvailability';
-import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
+import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { AI_IMAGE_TIER_ORDER, type AiImageTier } from '@/utils/aiImagePlan';
 import { inBackground } from '@/utils/inBackground';
@@ -82,6 +88,10 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
   const [isSpeechSettingsVisible, setIsSpeechSettingsVisible] = useSubModalVisibility(visible);
   const [isPromptLanguageMenuVisible, setIsPromptLanguageMenuVisible] =
     useSubModalVisibility(visible);
+  const [pendingPromptLanguage, setPendingPromptLanguage] = useSubModalState<PromptLanguage | null>(
+    visible,
+    null
+  );
   const showVoiceSection = isSpeechReady(speechAvailability);
   const showSpeechSetup =
     !showVoiceSection && speechCanBeSetUp(speechAvailability) && Platform.OS !== 'web';
@@ -114,7 +124,17 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
     selected: language === debouncedPromptLanguage,
     title: PROMPT_LANGUAGE_NAMES[language],
     description: language,
-    onPress: () => handleChange('promptLanguage', language),
+    onPress: () => {
+      if (
+        debouncedPromptLanguage === DEFAULT_PROMPT_LANGUAGE &&
+        language !== DEFAULT_PROMPT_LANGUAGE
+      ) {
+        setPendingPromptLanguage(language);
+        return;
+      }
+
+      handleChange('promptLanguage', language);
+    },
   }));
 
   const insightsItems = [
@@ -425,6 +445,12 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
         onClose={() => setIsPromptLanguageMenuVisible(false)}
         title={t('settings.aiSettings.promptLanguage.title')}
         items={promptLanguageMenuItems}
+      />
+      <PromptLanguageConfirmModal
+        language={pendingPromptLanguage}
+        isOnDevice={isOnDeviceActive}
+        onConfirm={(language) => handleChange('promptLanguage', language)}
+        onClose={() => setPendingPromptLanguage(null)}
       />
     </FullScreenModal>
   );

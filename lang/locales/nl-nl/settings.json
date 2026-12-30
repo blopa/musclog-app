@@ -439,7 +439,14 @@
       },
       "promptLanguage": {
         "title": "Taal van de prompts",
-        "description": "De taal van de instructies die Musclog naar de AI stuurt. Dit staat los van de taal van de app."
+        "description": "De taal van de instructies die Musclog naar de AI stuurt. Dit staat los van de taal van de app.",
+        "confirmTitle": "Taal van de prompts wijzigen?",
+        "confirmMessage": "AI-modellen werken het best met instructies in het Engels. In andere talen kunnen antwoorden minder nauwkeurig zijn en volgt de AI instructies mogelijk minder goed. Weet je wat je doet, ga dan gerust verder.",
+        "confirm": "Taal wijzigen",
+        "onDeviceTitle": "Niet aanbevolen voor AI op je toestel",
+        "onDeviceMessage": "Je gebruikt AI op je toestel. Deze kleine modellen hebben moeite met instructies die niet in het Engels zijn en we raden deze wijziging echt af. Verwacht duidelijk slechtere resultaten.",
+        "onDeviceConfirm": "Toch wijzigen",
+        "keepEnglish": "Engels houden"
       },
       "customPrompts": "Aangepaste systeem-prompts",
       "customPromptsSubtitle": "Voeg je eigen instructies toe aan alle AI-functies",

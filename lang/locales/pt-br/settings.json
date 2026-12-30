@@ -439,7 +439,14 @@
       },
       "promptLanguage": {
         "title": "Idioma dos prompts",
-        "description": "O idioma das instruções que o Musclog envia para a IA. É independente do idioma do app."
+        "description": "O idioma das instruções que o Musclog envia para a IA. É independente do idioma do app.",
+        "confirmTitle": "Mudar o idioma das instruções?",
+        "confirmMessage": "Os modelos de IA funcionam melhor com instruções em inglês. Em outros idiomas as respostas podem ser menos precisas e a IA pode seguir pior as instruções. Se você sabe o que está fazendo, vá em frente.",
+        "confirm": "Mudar idioma",
+        "onDeviceTitle": "Não recomendado para IA no aparelho",
+        "onDeviceMessage": "Você está usando a IA no aparelho. Esses modelos pequenos têm dificuldade com instruções que não estão em inglês e realmente não recomendamos essa mudança. Espere resultados bem piores.",
+        "onDeviceConfirm": "Mudar mesmo assim",
+        "keepEnglish": "Manter inglês"
       },
       "customPrompts": "Prompts de Sistema Personalizados",
       "customPromptsSubtitle": "Adicione suas próprias instruções a todos os recursos de IA",

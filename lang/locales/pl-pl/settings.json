@@ -439,7 +439,14 @@
       },
       "promptLanguage": {
         "title": "Język instrukcji",
-        "description": "Język instrukcji, które Musclog wysyła do AI. Jest niezależny od języka aplikacji."
+        "description": "Język instrukcji, które Musclog wysyła do AI. Jest niezależny od języka aplikacji.",
+        "confirmTitle": "Zmienić język poleceń?",
+        "confirmMessage": "Modele AI działają najlepiej z instrukcjami po angielsku. W innych językach odpowiedzi mogą być mniej dokładne, a AI może gorzej stosować się do instrukcji. Jeśli wiesz, co robisz, śmiało.",
+        "confirm": "Zmień język",
+        "onDeviceTitle": "Niezalecane dla AI na urządzeniu",
+        "onDeviceMessage": "Korzystasz z AI na urządzeniu. Te małe modele słabo radzą sobie z instrukcjami w języku innym niż angielski i naprawdę odradzamy tę zmianę. Spodziewaj się wyraźnie gorszych wyników.",
+        "onDeviceConfirm": "Zmień mimo to",
+        "keepEnglish": "Zostaw angielski"
       },
       "customPrompts": "Własne instrukcje systemowe",
       "customPromptsSubtitle": "Dodaj własne wskazówki do wszystkich funkcji AI",
