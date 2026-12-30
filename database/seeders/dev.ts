@@ -787,7 +787,7 @@ async function seedWorkoutTemplatesAndHistory(shouldSeedWorkoutHistory = false):
   }
 }
 
-async function seedUserMetrics(): Promise<{ created: number }> {
+export async function seedUserMetrics(): Promise<{ created: number }> {
   const now = Date.now();
   let created = 0;
 
@@ -804,8 +804,8 @@ async function seedUserMetrics(): Promise<{ created: number }> {
       const currentYear = today.getFullYear();
       const currentMonth = today.getMonth();
 
-      const heightM = 1.8;
-      const heightM2 = heightM * heightM;
+      const heightCm = 180;
+      const heightM2 = (heightCm / 100) ** 2;
 
       const weightData: { date: number; weight: number; bodyFat: number }[] = [
         { date: daysAgo(0), weight: 78.5, bodyFat: 15.0 },
@@ -831,6 +831,23 @@ async function seedUserMetrics(): Promise<{ created: number }> {
         { date: dateInMonth(currentYear, currentMonth - 2, 10), weight: 79.7, bodyFat: 16.0 },
         { date: dateInMonth(currentYear, currentMonth - 2, 5), weight: 79.9, bodyFat: 16.2 },
       ];
+
+      const heightDate = Math.min(...weightData.map((data) => data.date));
+      const encryptedHeight = await encryptUserMetricFields({
+        value: heightCm,
+        unit: 'cm',
+        date: heightDate,
+      });
+      await database.get<UserMetric>('user_metrics').create((metric) => {
+        metric.type = 'height';
+        metric.valueRaw = encryptedHeight.value;
+        metric.unitRaw = encryptedHeight.unit;
+        metric.date = heightDate;
+        metric.timezone = timezone;
+        metric.createdAt = now;
+        metric.updatedAt = now;
+      });
+      created++;
 
       for (const data of weightData) {
         const bmi = data.weight / heightM2;
