@@ -39,6 +39,39 @@ const ALLOWED: Record<string, { reason: string; texts: string[] }> = {
   },
 };
 
+const SEEN_BY_THE_PERSON: { reason: string; keys: string[] }[] = [
+  {
+    reason: 'errors shown in the chat, a snackbar or a sheet',
+    keys: ['errors.', 'coach.errors.', '.i18nKey', '.errorKey', 'meals.generateAI.'],
+  },
+  {
+    reason: 'messages the app writes into the chat',
+    keys: [
+      'coach.success.',
+      'coach.feedback.request.',
+      'coach.imageSent',
+      'coach.onDevicePainReply',
+    ],
+  },
+  {
+    reason: 'names saved with the data and shown in lists',
+    keys: [
+      'coach.seeded.memoryTitle',
+      'coach.seeded.mealPlanMealName',
+      'meals.customMeal',
+      'workouts.plans.defaultAiPlanName',
+      'workoutImport.fallback',
+      'food.externalMealPlan.',
+      'persona.nameKey',
+    ],
+  },
+];
+
+const ON_SCREEN = /^(app|components|context|widgets)\//;
+const HIDDEN_FIELDS = ['userMessage', 'systemPrompt', 'sumMsg', 'sumUserMsg', 'summarizedMessage'];
+const VISIBLE_FIELD = 'msg4User';
+const SAVES_A_CHAT_MESSAGE = /(^|\.)saveMessage$/;
+
 function sourceFiles(dir: string): string[] {
   return fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((entry) => {
     const file = `${dir}/${entry.name}`;
@@ -94,6 +127,69 @@ function sentencesIn(file: string, source: string): { line: number; text: string
   return found;
 }
 
+function translationKeyOf(node: ts.Node): string | null {
+  return ts.isCallExpression(node) &&
+    /^(t|i18n\.t)$/.test(node.expression.getText()) &&
+    node.arguments.length > 0
+    ? node.arguments[0].getText().replace(/^['"`]|['"`]$/g, '')
+    : null;
+}
+
+function contains(node: ts.Node, test: (child: ts.Node) => boolean): boolean {
+  return test(node) || !!ts.forEachChild(node, (child) => contains(child, test) || undefined);
+}
+
+const usesLocale = (node: ts.Node) => contains(node, (child) => translationKeyOf(child) !== null);
+
+const usesPrompts = (node: ts.Node) =>
+  contains(
+    node,
+    (child) => ts.isIdentifier(child) && /^(prompts|englishPrompts|promptText)$/.test(child.text)
+  );
+
+function languageProblemsIn(file: string, source: string): string[] {
+  const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
+  const problems: string[] = [];
+  const at = (node: ts.Node) =>
+    `${file}:${tree.getLineAndCharacterOfPosition(node.getStart()).line + 1}`;
+
+  const visit = (node: ts.Node): void => {
+    const key = translationKeyOf(node);
+    if (
+      key !== null &&
+      !ON_SCREEN.test(file) &&
+      WRITES_FOR_MODELS.test(source) &&
+      !SEEN_BY_THE_PERSON.some(({ keys }) =>
+        keys.some((seen) => (seen.startsWith('.') ? key.endsWith(seen) : key.startsWith(seen)))
+      )
+    ) {
+      problems.push(`${at(node)} ${key} is in the app language: does a person see it?`);
+    }
+
+    if (ts.isPropertyAssignment(node) && !ts.isObjectLiteralExpression(node.initializer)) {
+      const name = node.name.getText();
+      const call = node.parent.parent;
+      const isSavedMessage =
+        name === 'message' &&
+        ts.isCallExpression(call) &&
+        SAVES_A_CHAT_MESSAGE.test(call.expression.getText());
+
+      if (HIDDEN_FIELDS.includes(name) && usesLocale(node.initializer)) {
+        problems.push(`${at(node)} ${name} is only read by a model: use the prompt files`);
+      }
+
+      if ((name === VISIBLE_FIELD || isSavedMessage) && usesPrompts(node.initializer)) {
+        problems.push(`${at(node)} ${name} is shown in the chat: use a locale key`);
+      }
+    }
+
+    ts.forEachChild(node, visit);
+  };
+  visit(tree);
+
+  return problems;
+}
+
 const found = ['constants', 'hooks', 'services', 'utils']
   .flatMap(sourceFiles)
   .map((file) => ({ file, source: fs.readFileSync(path.join(ROOT, file), 'utf8') }))
@@ -125,5 +221,49 @@ describe('code that writes for a model', () => {
     const source = 'const a = "Answer in short sentences."; const b = `${name} (Day ${day})`;';
 
     expect(sentencesIn('sample.ts', source)).toHaveLength(2);
+  });
+});
+
+describe('the language of a text', () => {
+  const sources = [
+    'app',
+    'components',
+    'constants',
+    'context',
+    'database',
+    'hooks',
+    'services',
+    'utils',
+    'widgets',
+  ]
+    .flatMap(sourceFiles)
+    .map((file) => ({ file, source: fs.readFileSync(path.join(ROOT, file), 'utf8') }));
+
+  it('is the prompt language for what only a model reads, the app language for what a person sees', () => {
+    expect(sources.flatMap(({ file, source }) => languageProblemsIn(file, source))).toEqual([]);
+  });
+
+  it('is never the prompt language on a screen or in the database', () => {
+    const readers = sources
+      .filter(
+        ({ file, source }) =>
+          (ON_SCREEN.test(file) || file.startsWith('database/')) &&
+          /from '[^']*\/promptText'/.test(source)
+      )
+      .map(({ file }) => file);
+
+    expect(readers).toEqual([]);
+  });
+
+  it.each([
+    ["const a = { userMessage: t('errors.x') };", 1],
+    ["const a = { sumMsg: ok ? i18n.t('errors.x') : '' };", 1],
+    ['const a = { msg4User: prompts.requests.insights };', 1],
+    ['ChatService.saveMessage({ message: promptText(prompts.requests.insights) });', 1],
+    ["import { prompts } from './promptText'; send(i18n.t('coach.newInstruction'));", 1],
+    ["ChatService.saveMessage({ message: t('coach.newGreeting') });", 0],
+    ['const a = { userMessage: prompts.requests.insights };', 0],
+  ])('checks %s', (source, count) => {
+    expect(languageProblemsIn('sample.ts', source)).toHaveLength(count);
   });
 });

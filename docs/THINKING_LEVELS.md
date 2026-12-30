@@ -49,6 +49,10 @@ label written in code that builds prompts; an exception goes in its list with a 
 chat, a generated meal's name, a memory title) is a locale key in the app language, even though a model
 reads it too. Text only a model reads is prompt text, also when it is saved with a message: the hidden
 summary behind a reply and the turn that stands in for a finished-workout card (`history.unseenTurns`).
+`promptHardcodedText.test.ts` guards both directions: a locale key in code that writes for a model must be
+listed there as text the person sees, a hidden field (`userMessage`, `systemPrompt`, `sumMsg`,
+`summarizedMessage`) never takes one, a visible one (`msg4User`, a saved chat `message`) never takes a
+prompt text, and no screen, component or database file reads the prompt files.
 
 - **The person picks the language** in AI behavior → Prompt language (`SETTINGS.promptLanguage`, stored
   as `ai_prompt_language`, English by default). It never follows or changes the app language, which
