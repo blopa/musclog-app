@@ -34,6 +34,16 @@ function ActivityHeatmapWidget(
   const groupSize = 5;
   const squaresPerRow = 15;
 
+  const dayCount = props.rows[0]?.levels.length ?? 0;
+  let missedDays = 0;
+  if (props.expiresAt !== undefined) {
+    const midnight = new Date(props.expiresAt);
+    while (missedDays < dayCount && midnight.getTime() <= Date.now()) {
+      midnight.setDate(midnight.getDate() + 1);
+      missedDays += 1;
+    }
+  }
+
   const measured = (value: number | undefined, fallback: number) =>
     typeof value === 'number' && Number.isFinite(value) && value > 0 ? Math.floor(value) : fallback;
   const clipInset = 5;
@@ -129,7 +139,10 @@ function ActivityHeatmapWidget(
   const source = (row: ActivityWidgetSnapshot['rows'][number], withPeriod: boolean) => {
     const top: number[] = [];
     const bottom: number[] = [];
-    row.levels.forEach((level, index) => (index % 2 === 0 ? top : bottom).push(level));
+    row.levels
+      .slice(missedDays)
+      .concat(Array(missedDays).fill(0))
+      .forEach((level, index) => (index % 2 === 0 ? top : bottom).push(level));
     const periodFits =
       withPeriod &&
       widthOf(row.label) * labelSize + widthOf(props.title) * periodSize + 8 <= blockWidth;

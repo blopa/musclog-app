@@ -29,6 +29,7 @@ function CycleWidget(
   const tiles = palette.scoreTiles;
   const edges = palette.retro?.scoreTiles;
   const card = palette.retro?.card;
+  const expired = props.expiresAt !== undefined && props.expiresAt <= Date.now();
 
   const measured = (value: number | undefined, fallback: number) =>
     typeof value === 'number' && Number.isFinite(value) && value > 0 ? Math.floor(value) : fallback;
@@ -98,7 +99,7 @@ function CycleWidget(
   };
 
   const body =
-    props.state === 'day' ? (
+    props.state === 'day' && !expired ? (
       <Row verticalAlignment="center" modifiers={[fillMaxSize(), padding(12, 0, 6, 0)]}>
         <Box contentAlignment="center" modifiers={[width(stickerWidth), fillMaxHeight()]}>
           {sticker ? (
@@ -142,7 +143,7 @@ function CycleWidget(
           color={palette.text}
           maxLines={3}
         >
-          {props.caption}
+          {expired ? props.refreshMessage : props.caption}
         </Text>
       </Column>
     );

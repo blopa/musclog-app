@@ -3,19 +3,23 @@ const fs = require('fs');
 const path = require('path');
 
 const { WIDGET_ACTIONS, widgetActionUrl } = require('../constants/widgetDeepLinks');
+const { DATED_WIDGETS } = require('./withWidgetUpdatePeriod');
 
 // SDK 58's Glance buttons broadcast interactions; JS listeners only run while the app is alive.
 // Route the launcher shortcuts natively so they also work after the app has been terminated.
 
 function widgetProviderSource(androidPackage, name, action) {
+  const dated = name in DATED_WIDGETS;
+  const superclass = dated ? 'DatedWidgetProvider' : 'ExpoWidgetsAppWidgetProvider';
+  const superImport = dated ? '' : `import expo.modules.widgets.${superclass}\n`;
+
   return `package ${androidPackage}
 
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import expo.modules.widgets.ExpoWidgetsAppWidgetProvider
-
-class ${name}Provider : ExpoWidgetsAppWidgetProvider("${name}") {
+${superImport}
+class ${name}Provider : ${superclass}("${name}") {
   override fun onReceive(context: Context, intent: Intent) {
     if (intent.action == "expo.modules.widgets.ACTION_WIDGET_INTERACTION" &&
         intent.getStringExtra("expo.modules.widgets.extra.SOURCE") == "${name}" &&
@@ -26,6 +30,78 @@ class ${name}Provider : ExpoWidgetsAppWidgetProvider("${name}") {
       return
     }
     super.onReceive(context, intent)
+  }
+}
+`;
+}
+
+// Glance: a plain `update` leaves a live session as drawn, so the midnight alarm calls `refresh`.
+function datedWidgetProviderSource(androidPackage) {
+  return `package ${androidPackage}
+
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import androidx.glance.appwidget.AppWidgetId
+import expo.modules.widgets.ExpoWidgetsAppWidgetProvider
+import java.util.Calendar
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+
+private const val ACTION_MIDNIGHT = "${androidPackage}.action.WIDGET_MIDNIGHT"
+private const val DELIVERY_WINDOW_MS = 10 * 60 * 1000L
+
+open class DatedWidgetProvider(widgetName: String) : ExpoWidgetsAppWidgetProvider(widgetName) {
+  override fun onReceive(context: Context, intent: Intent) {
+    if (intent.action == ACTION_MIDNIGHT) {
+      redraw(context)
+      return
+    }
+    super.onReceive(context, intent)
+    // Sent when a widget is placed, after a reboot or app update and every update period.
+    if (intent.action == AppWidgetManager.ACTION_APPWIDGET_UPDATE) {
+      scheduleMidnight(context)
+    }
+  }
+
+  private fun placedIds(context: Context) =
+    AppWidgetManager.getInstance(context).getAppWidgetIds(ComponentName(context, javaClass))
+
+  private fun redraw(context: Context) {
+    val ids = placedIds(context)
+    if (ids.isEmpty()) return
+
+    scheduleMidnight(context)
+    val pending = goAsync()
+    CoroutineScope(Dispatchers.Default).launch {
+      try {
+        ids.forEach { glanceAppWidget.refresh(context.applicationContext, AppWidgetId(it)) }
+      } finally {
+        pending.finish()
+      }
+    }
+  }
+
+  private fun scheduleMidnight(context: Context) {
+    val midnight = Calendar.getInstance().apply {
+      add(Calendar.DAY_OF_MONTH, 1)
+      set(Calendar.HOUR_OF_DAY, 0)
+      set(Calendar.MINUTE, 0)
+      set(Calendar.SECOND, 0)
+      set(Calendar.MILLISECOND, 0)
+    }
+    val alarm = PendingIntent.getBroadcast(
+      context,
+      0,
+      Intent(context, javaClass).setAction(ACTION_MIDNIGHT),
+      PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    )
+    context.getSystemService(AlarmManager::class.java)
+      .setWindow(AlarmManager.RTC, midnight.timeInMillis, DELIVERY_WINDOW_MS, alarm)
   }
 }
 `;
@@ -52,9 +128,15 @@ module.exports = function withWidgetDeepLinks(config) {
         fs.writeFileSync(provider, widgetProviderSource(androidPackage, name, action));
       }
 
+      fs.writeFileSync(
+        path.join(directory, 'DatedWidgetProvider.kt'),
+        datedWidgetProviderSource(androidPackage)
+      );
+
       return mod;
     },
   ]);
 };
 
 module.exports.widgetProviderSource = widgetProviderSource;
+module.exports.datedWidgetProviderSource = datedWidgetProviderSource;

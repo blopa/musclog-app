@@ -9,8 +9,10 @@ import { INITIAL_WIDGET_PALETTE } from '../widgetSnapshot';
 
 const translate = (key: string) => key;
 
-const build = (inputs: CycleWidgetInputs, locale = 'en-US') =>
-  buildCycleWidgetSnapshot({ inputs, palette: INITIAL_WIDGET_PALETTE, locale, translate });
+const NOW = new Date(2026, 9, 17, 22);
+
+const build = (inputs: CycleWidgetInputs, locale = 'en-US', date = NOW) =>
+  buildCycleWidgetSnapshot({ inputs, date, palette: INITIAL_WIDGET_PALETTE, locale, translate });
 
 describe('cycleWidgetMayShowDay', () => {
   it.each([[['cycle']], [['app']], [['workout', 'cycle']]] as const)(
@@ -53,6 +55,17 @@ describe('buildCycleWidgetSnapshot', () => {
       value: '',
       caption: 'widgets.refresh',
     });
+  });
+
+  it('expires the day count at the next local midnight', () => {
+    expect(build({ lockScopes: [], elapsedDay: 14 }).expiresAt).toBe(
+      new Date(2026, 9, 18).getTime()
+    );
+  });
+
+  it('gives private and stale snapshots no expiry', () => {
+    expect(build({ lockScopes: ['cycle'], elapsedDay: 14 }).expiresAt).toBeUndefined();
+    expect(build({ lockScopes: [], elapsedDay: null }).expiresAt).toBeUndefined();
   });
 
   it('localizes the day count', () => {

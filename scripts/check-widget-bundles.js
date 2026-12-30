@@ -142,6 +142,18 @@ try {
         );
       }
 
+      const staleFigure = {
+        Nutrition: '987',
+        NutritionCompact: '987',
+        Cycle: '"12"',
+        ActivityHeatmap: '#abcdef',
+      }[name];
+      if (platform === 'android' && staleFigure) {
+        const nextDay = JSON.stringify(render({ ...populated, expiresAt: 1 }));
+        assert.ok(rendered.includes(staleFigure), `${platform}/${name} draws today's figures`);
+        assert.ok(!nextDay.includes(staleFigure), `${platform}/${name} drops expired figures`);
+      }
+
       // Feed the runtime a cached snapshot with retired styling fields as well.
       const retro = {
         outline: '#101112',

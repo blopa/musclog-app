@@ -42,6 +42,7 @@ export function AndroidNutritionCard(
   const tiles = palette.scoreTiles;
   const edges = palette.retro?.scoreTiles;
   const card = palette.retro?.card;
+  const expired = props.expiresAt !== undefined && props.expiresAt <= Date.now();
 
   const measured = (value: number | undefined, fallback: number) =>
     typeof value === 'number' && Number.isFinite(value) && value > 0 ? Math.floor(value) : fallback;
@@ -169,7 +170,7 @@ export function AndroidNutritionCard(
   );
 
   const body =
-    props.state === 'stale' ? (
+    props.state === 'stale' || expired ? (
       <Column
         verticalArrangement="center"
         horizontalAlignment="start"

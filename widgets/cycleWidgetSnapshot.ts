@@ -2,6 +2,7 @@ import { formatAppInteger } from 'platework/src/utils/formatAppNumber';
 
 import type { AppLockScope } from '@/constants/settings';
 import { isAreaLockProtected } from '@/utils/appLockState';
+import { localNextDayStartMsFromDate } from '@/utils/calendarDate';
 
 // eslint-disable-next-line no-relative-import-paths/no-relative-import-paths -- Expo's initial-layout registry stubs project aliases.
 import { WIDGET_ACTIONS, widgetActionUrl } from '../constants/widgetDeepLinks';
@@ -19,6 +20,7 @@ export type CycleWidgetSnapshot = {
   url: string;
   /** The day drawn as a sticker picture; only Android with a plated skin has one. */
   sticker?: WidgetSticker;
+  expiresAt?: number;
 };
 
 export type CycleWidgetInputs = {
@@ -46,11 +48,13 @@ export function cycleWidgetMayShowDay(lockScopes: readonly AppLockScope[]): bool
 
 export function buildCycleWidgetSnapshot({
   inputs,
+  date,
   palette,
   locale,
   translate,
 }: {
   inputs: CycleWidgetInputs;
+  date: Date;
   palette: WidgetPalette;
   locale: string;
   translate: (key: string) => string;
@@ -70,6 +74,7 @@ export function buildCycleWidgetSnapshot({
     state: 'day',
     value: formatAppInteger(locale, inputs.elapsedDay),
     caption: translate('widgets.cycle.day'),
+    expiresAt: localNextDayStartMsFromDate(date),
   };
 }
 
