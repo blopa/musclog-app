@@ -510,6 +510,22 @@
       "thu": "чт",
       "fri": "пт",
       "sat": "сб"
+    },
+    "unseenTurns": {
+      "workoutCompleted": "Я выполнил(а) тренировку «{{name}}» ({{duration}}, {{volume}}, {{records}}).",
+      "personalRecords": "личные рекорды: {{count}}",
+      "workoutJustCompletedData": "Я только что выполнил(а) тренировку «{{name}}»:",
+      "workoutJustCompleted": "Я только что выполнил(а) тренировку «{{name}}». Она заняла {{duration}}. Общий объём: {{volume}}.",
+      "exercisesList": "Упражнения: {{exercises}}.",
+      "setList": "подходы: {{count}} ({{sets}})",
+      "repsAtWeight": "{{reps}} повт. с {{weight}} {{unit}}",
+      "caloriesBurned": "Сожжённые калории: {{calories}}.",
+      "workoutCompletedFallback": "Я только что выполнил(а) тренировку. {{duration}}, общий объём {{volume}}.",
+      "unknownExercise": "Упражнение",
+      "mealPlanSummary": "Предложен план питания",
+      "workoutPlanSummary": "Предложен план тренировок",
+      "mealsAnalyzed": "Проанализировано приёмов пищи: {{count}}",
+      "mealsAnalyzedWithTotal": "Проанализировано приёмов пищи: {{count}} (всего {{calories}} ккал)"
     }
   },
   "memories": {

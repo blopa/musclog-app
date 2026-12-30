@@ -69,7 +69,7 @@ describe('retrieveGoals', () => {
       '- Nutrition targets per day: 2400 kcal, protein 180 g, carbs 220 g net, fat 70 g, fiber 30 g.'
     );
     expect(block?.short).toContain('- Eating phase: cut.');
-    expect(block?.short).toContain('- Fitness goal: hypertrophy.');
+    expect(block?.short).toContain('- Fitness goal: Hypertrophy (Build Muscle).');
     expect(block?.short).toContain('- Weight goal: lose.');
     expect(resolve).toHaveBeenCalledWith({ eatingPhase: 'cut' }, request.now);
   });
@@ -84,7 +84,7 @@ describe('retrieveGoals', () => {
     expect(block?.short).not.toContain('deadline');
     expect(block?.short).not.toContain('kcal');
     expect(block?.short).not.toContain('Eating phase');
-    expect(block?.short).toContain('- Fitness goal: hypertrophy.');
+    expect(block?.short).toContain('- Fitness goal: Hypertrophy (Build Muscle).');
   });
 
   it('includes the saved body targets and calendar deadline in both forms', async () => {
@@ -140,7 +140,7 @@ describe('retrieveGoals', () => {
 
     const block = await retrieveGoals(request);
 
-    expect(block?.short).toContain('- Fitness goal: hypertrophy.');
+    expect(block?.short).toContain('- Fitness goal: Hypertrophy (Build Muscle).');
     expect(block?.short).not.toContain('kcal');
     expect(block?.short).toContain('- Target body weight: 80 kg.');
     warn.mockRestore();

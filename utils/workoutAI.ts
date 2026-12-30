@@ -19,6 +19,7 @@ import i18n from '@/lang/lang';
 
 import type { GenerateWorkoutPlanResponse } from './coachAI';
 import { isExerciseSuggestible, rankSubstitutes } from './exerciseSubstitution';
+import { prompts, promptText } from './promptText';
 import { trainingRules } from './rules/training';
 import { kgToDisplay } from './unitConversion';
 import { isBodyweightExercise, repeatSet } from './workout';
@@ -209,7 +210,7 @@ export async function buildWorkoutCompletedSummaryForLLM(
         continue;
       }
 
-      const name = ex.name ?? i18n.t('coach.seeded.unknownExercise');
+      const name = ex.name ?? prompts.history.unseenTurns.unknownExercise;
       if (!byExercise.has(name)) {
         byExercise.set(name, []);
       }
@@ -234,7 +235,7 @@ export async function buildWorkoutCompletedSummaryForLLM(
       };
 
       const jsonStr = JSON.stringify(workoutData, null, 2);
-      const heading = i18n.t('coach.seeded.workoutJustCompletedData', {
+      const heading = promptText(prompts.history.unseenTurns.workoutJustCompletedData, {
         name: workoutLog.workoutName,
       });
 
@@ -243,28 +244,41 @@ export async function buildWorkoutCompletedSummaryForLLM(
 
     const exerciseParts = Array.from(byExercise.entries()).map(([name, setList]) => {
       const parts = setList.map((s) =>
-        i18n.t('coach.seeded.repsAtWeight', { reps: s.reps, weight: s.weight, unit })
+        promptText(prompts.history.unseenTurns.repsAtWeight, {
+          reps: s.reps,
+          weight: s.weight,
+          unit,
+        })
       );
       const summary =
         setList.length === 1
           ? parts[0]
-          : i18n.t('coach.seeded.setList', { count: setList.length, sets: parts.join(', ') });
+          : promptText(prompts.history.unseenTurns.setList, {
+              count: setList.length,
+              sets: parts.join(', '),
+            });
 
       return `${name} (${summary})`;
     });
 
     const lines = [
-      i18n.t('coach.seeded.workoutJustCompleted', {
+      promptText(prompts.history.unseenTurns.workoutJustCompleted, {
         name: workoutLog.workoutName,
         duration: options.durationStr,
         volume: options.volumeStr,
       }),
       options.personalRecords > 0
-        ? i18n.t('coach.seeded.personalRecords', { count: options.personalRecords })
+        ? promptText(prompts.history.unseenTurns.personalRecords, {
+            count: options.personalRecords,
+          })
         : null,
-      i18n.t('coach.seeded.exercisesList', { exercises: exerciseParts.join('; ') }),
+      promptText(prompts.history.unseenTurns.exercisesList, {
+        exercises: exerciseParts.join('; '),
+      }),
       workoutLog.caloriesBurned != null && workoutLog.caloriesBurned > 0
-        ? i18n.t('coach.seeded.caloriesBurned', { calories: workoutLog.caloriesBurned })
+        ? promptText(prompts.history.unseenTurns.caloriesBurned, {
+            calories: workoutLog.caloriesBurned,
+          })
         : null,
     ];
 
@@ -272,7 +286,7 @@ export async function buildWorkoutCompletedSummaryForLLM(
   } catch (error) {
     console.error('[workoutAI] buildWorkoutCompletedSummaryForLLM error:', error);
 
-    return i18n.t('coach.seeded.workoutCompletedFallback', {
+    return promptText(prompts.history.unseenTurns.workoutCompletedFallback, {
       duration: options.durationStr,
       volume: options.volumeStr,
     });

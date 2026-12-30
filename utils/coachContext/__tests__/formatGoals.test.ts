@@ -39,7 +39,7 @@ describe('formatGoals', () => {
         'Goals, from the app (use only these numbers and goals):',
         '- Nutrition targets per day: 2400 kcal, protein 180 g, carbs 220 g net, fat 70 g, fiber 30 g.',
         '- Eating phase: cut.',
-        '- Fitness goal: hypertrophy.',
+        '- Fitness goal: Hypertrophy (Build Muscle).',
         '- Weight goal: lose.',
       ].join('\n')
     );
@@ -116,6 +116,6 @@ describe('formatGoals', () => {
     const text = formatGoals({ ...BASE, targets: null, eatingPhase: null });
 
     expect(text?.short).not.toContain('kcal');
-    expect(text?.short).toContain('- Fitness goal: hypertrophy.');
+    expect(text?.short).toContain('- Fitness goal: Hypertrophy (Build Muscle).');
   });
 });

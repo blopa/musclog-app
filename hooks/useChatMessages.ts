@@ -75,6 +75,7 @@ import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import type { MealEstimateProgressLine } from '@/utils/mealEstimateProgress';
 import { type PreparedMealPlan, saveMealPlan } from '@/utils/nutritionAI';
+import { prompts, promptText } from '@/utils/promptText';
 import { providerPolicyFor } from '@/utils/providerPolicy';
 import {
   buildWorkoutCompletedSummaryForLLM,
@@ -644,11 +645,11 @@ export function useChatMessages(
               return {
                 role: 'user',
                 at,
-                content: t('coach.seeded.workoutCompleted', {
+                content: promptText(prompts.history.unseenTurns.workoutCompleted, {
                   name: payload.workoutName,
                   duration: payload.duration ?? '0m',
                   volume: payload.volume ?? '0',
-                  records: t('coach.seeded.personalRecords', {
+                  records: promptText(prompts.history.unseenTurns.personalRecords, {
                     count: payload.personalRecords ?? 0,
                   }),
                 }),

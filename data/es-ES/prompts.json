@@ -510,6 +510,22 @@
       "thu": "jue",
       "fri": "vie",
       "sat": "sáb"
+    },
+    "unseenTurns": {
+      "workoutCompleted": "He completado el entrenamiento «{{name}}» ({{duration}}, {{volume}}, {{records}}).",
+      "personalRecords": "récords personales: {{count}}",
+      "workoutJustCompletedData": "Acabo de completar el entrenamiento «{{name}}»:",
+      "workoutJustCompleted": "Acabo de completar el entrenamiento «{{name}}». He tardado {{duration}}. Volumen total: {{volume}}.",
+      "exercisesList": "Ejercicios: {{exercises}}.",
+      "setList": "series: {{count}} ({{sets}})",
+      "repsAtWeight": "{{reps}} reps con {{weight}} {{unit}}",
+      "caloriesBurned": "Calorías quemadas: {{calories}}.",
+      "workoutCompletedFallback": "Acabo de completar un entrenamiento. {{duration}}, volumen total {{volume}}.",
+      "unknownExercise": "Ejercicio",
+      "mealPlanSummary": "Plan de comidas sugerido",
+      "workoutPlanSummary": "Plan de entrenamiento sugerido",
+      "mealsAnalyzed": "Comidas analizadas: {{count}}",
+      "mealsAnalyzedWithTotal": "Comidas analizadas: {{count}} ({{calories}} kcal en total)"
     }
   },
   "memories": {

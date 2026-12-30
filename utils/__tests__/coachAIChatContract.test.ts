@@ -105,7 +105,7 @@ describe('the chat error contract', () => {
     const result = await sendCoachMessage(gemini, [], 'hello', 'general');
 
     expect(result.msg4User).toBe(i18n.t('errors.aiProcessingError'));
-    expect(result.sumMsg).toBe(i18n.t('errors.aiProcessingErrorTitle'));
+    expect(result.sumMsg).toBeUndefined();
     expect(reportedContexts()).toEqual(['coachAI.sendCoachMessage']);
   });
 

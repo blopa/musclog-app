@@ -479,7 +479,7 @@ describe('useChatMessages with the reply service', () => {
         const history = await sentHistory();
 
         expect(mockBuildWorkoutSummary).not.toHaveBeenCalled();
-        expect(history[0].content).toBe('coach.seeded.workoutCompleted');
+        expect(history[0].content).toMatch(/^I completed the workout "/);
       });
     });
 

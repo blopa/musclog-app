@@ -1719,7 +1719,6 @@ async function failedCoachReply(
 
   return {
     msg4User: i18n.t('errors.aiProcessingError'),
-    sumMsg: i18n.t('errors.aiProcessingErrorTitle'),
     providerFailed: true,
   };
 }

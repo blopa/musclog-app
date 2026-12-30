@@ -510,6 +510,22 @@
       "thu": "Per",
       "fri": "Cum",
       "sat": "Cmt"
+    },
+    "unseenTurns": {
+      "workoutCompleted": "\"{{name}}\" antrenmanını tamamladım ({{duration}}, {{volume}}, {{records}}).",
+      "personalRecords": "kişisel rekorlar: {{count}}",
+      "workoutJustCompletedData": "\"{{name}}\" antrenmanını az önce tamamladım:",
+      "workoutJustCompleted": "\"{{name}}\" antrenmanını az önce tamamladım. Süre: {{duration}}. Toplam hacim: {{volume}}.",
+      "exercisesList": "Egzersizler: {{exercises}}.",
+      "setList": "setler: {{count}} ({{sets}})",
+      "repsAtWeight": "{{reps}} tekrar, {{weight}} {{unit}}",
+      "caloriesBurned": "Yakılan kalori: {{calories}}.",
+      "workoutCompletedFallback": "Az önce bir antrenman tamamladım. {{duration}}, toplam hacim {{volume}}.",
+      "unknownExercise": "Egzersiz",
+      "mealPlanSummary": "Öğün planı önerildi",
+      "workoutPlanSummary": "Antrenman planı önerildi",
+      "mealsAnalyzed": "Analiz edilen öğün: {{count}}",
+      "mealsAnalyzedWithTotal": "Analiz edilen öğün: {{count}} (toplam {{calories}} kcal)"
     }
   },
   "memories": {

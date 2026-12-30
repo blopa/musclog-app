@@ -234,20 +234,6 @@
       }
     },
     "seeded": {
-      "workoutCompleted": "Ik heb de training \"{{name}}\" voltooid ({{duration}}, {{volume}}, {{records}}).",
-      "personalRecords": "persoonlijke records: {{count}}",
-      "workoutJustCompletedData": "Ik heb zojuist de training \"{{name}}\" voltooid:",
-      "workoutJustCompleted": "Ik heb zojuist de training \"{{name}}\" voltooid. Ik deed er {{duration}} over. Totaal volume: {{volume}}.",
-      "exercisesList": "Oefeningen: {{exercises}}.",
-      "setList": "sets: {{count}} ({{sets}})",
-      "repsAtWeight": "{{reps}} herhalingen met {{weight}} {{unit}}",
-      "caloriesBurned": "Verbrande calorieën: {{calories}}.",
-      "workoutCompletedFallback": "Ik heb zojuist een training voltooid. {{duration}}, totaal volume {{volume}}.",
-      "unknownExercise": "Oefening",
-      "mealPlanSummary": "Maaltijdplan voorgesteld",
-      "workoutPlanSummary": "Trainingsschema voorgesteld",
-      "mealsAnalyzed": "Geanalyseerde maaltijden: {{count}}",
-      "mealsAnalyzedWithTotal": "Geanalyseerde maaltijden: {{count}} (totaal {{calories}} kcal)",
       "memoryTitle": "Herinnering van {{date}}",
       "mealPlanMealName": "{{name}} (dag {{day}})"
     }

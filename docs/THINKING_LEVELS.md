@@ -45,8 +45,10 @@ table in the same file (`promptLabel`), never sent as its raw key. Keys, enum va
 reply is read back by stay English. `utils/__tests__/promptHardcodedText.test.ts` fails on a sentence or
 label written in code that builds prompts; an exception goes in its list with a reason.
 
-Text the app itself writes into a chat (a turn, a reply summary, a memory title) is not prompt text:
-it is a locale key in the app language (`coach.seeded.*`), even though a model reads it too.
+**Whoever reads a text decides its language.** Text the person can see (a message the app writes into a
+chat, a generated meal's name, a memory title) is a locale key in the app language, even though a model
+reads it too. Text only a model reads is prompt text, also when it is saved with a message: the hidden
+summary behind a reply and the turn that stands in for a finished-workout card (`history.unseenTurns`).
 
 - **The person picks the language** in AI behavior → Prompt language (`SETTINGS.promptLanguage`, stored
   as `ai_prompt_language`, English by default). It never follows or changes the app language, which
@@ -86,8 +88,8 @@ it is a locale key in the app language (`coach.seeded.*`), even though a model r
   `@/` for a JSON file, so only `utils/promptText.ts` loads the files, by a relative path. After changing an
   English hand-off text run `npm run generate-ai-resources`.
 
-Not in the file: text that is also shown to the person and so is translated (`coach.seeded.*`
-and the other keys in `lang/locales`), the exercise and food catalogues, `data/coachAppHelp.json`,
+Not in the file: text that is also shown to the person and so is translated (keys in
+`lang/locales`, such as `coach.feedback.request.*`), the exercise and food catalogues, `data/coachAppHelp.json`,
 the example documents of the hand-off contracts (typed objects, checked by their own schema), and
 `Target 8–12 reps` (`utils/aiWorkoutPlan/repRangeNote.ts`), a format the app also reads back.
 
