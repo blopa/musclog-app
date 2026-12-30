@@ -1,1 +1,1 @@
-Treningi i posiłki offline. Podpowiada kolejny ciężar. Konto nie jest potrzebne.
+Progresywne obciążenie i dziennik posiłków. Działa offline i bez konta.

@@ -3,9 +3,8 @@ package com.werules.logger
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import expo.modules.widgets.ExpoWidgetsAppWidgetProvider
 
-class NutritionProvider : ExpoWidgetsAppWidgetProvider("Nutrition") {
+class NutritionProvider : DatedWidgetProvider("Nutrition") {
   override fun onReceive(context: Context, intent: Intent) {
     if (intent.action == "expo.modules.widgets.ACTION_WIDGET_INTERACTION" &&
         intent.getStringExtra("expo.modules.widgets.extra.SOURCE") == "Nutrition" &&

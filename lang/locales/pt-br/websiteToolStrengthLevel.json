@@ -68,6 +68,9 @@
     ],
     "sources": {
       "openpowerlifting": "OpenPowerlifting, resultados públicos de powerlifting"
+    },
+    "articles": {
+      "standards": "Padrões de força: o que é um bom supino, agachamento e levantamento terra para o seu peso"
     }
   }
 }

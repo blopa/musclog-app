@@ -7,7 +7,6 @@ const { UPDATE_PERIOD_MS, withUpdatePeriod } = require('../withWidgetUpdatePerio
 };
 
 const root = join(__dirname, '../..');
-const committedInfo = 'android/app/src/main/res/xml/balance_scores_info.xml';
 
 const providerInfo = (period: string) =>
   `<appwidget-provider\n    android:minWidth="110dp"\n    android:updatePeriodMillis="${period}"\n    android:initialLayout="@layout/balance" />\n`;
@@ -26,8 +25,11 @@ it('throws when the provider info has no update period to set', () => {
   );
 });
 
-it('the committed balance widget info refreshes every six hours', () => {
-  const xml = readFileSync(join(root, committedInfo), 'utf8');
+it.each(['activity_heatmap', 'balance_scores', 'cycle', 'nutrition', 'nutrition_compact'])(
+  'the committed %s widget info refreshes every six hours',
+  (widget) => {
+    const xml = readFileSync(join(root, `android/app/src/main/res/xml/${widget}_info.xml`), 'utf8');
 
-  expect(xml).toContain('android:updatePeriodMillis="21600000"');
-});
+    expect(xml).toContain('android:updatePeriodMillis="21600000"');
+  }
+);

@@ -197,15 +197,17 @@ export function WidgetSync() {
     const cycleQueue = createWidgetRefreshQueue(
       async () => {
         await waitForDbReady();
+        const date = new Date();
         const snapshot = buildCycleWidgetSnapshot({
           inputs: await readCycleInputs(),
+          date,
           palette,
           locale,
           translate: (key) => t(key),
         });
 
         return {
-          date: new Date(),
+          date,
           snapshot: stickerDirectory
             ? await withCycleSticker(snapshot, stickerDirectory)
             : snapshot,

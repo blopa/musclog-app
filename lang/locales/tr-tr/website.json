@@ -28,7 +28,7 @@
       "keywords": "Musclog, fitness takipçisi, antrenman takipçisi, beslenme takipçisi, makro takipçisi, açık kaynaklı fitness uygulaması, yerel öncelikli uygulama",
       "routes": {
         "home": {
-          "title": "Musclog - Lift, Log, Repeat",
+          "title": "Musclog: ücretsiz antrenman ve kalori takibi",
           "description": "Antrenman kaydı, yapay zekâ ile öğün takibi, ilerleme analitiği ve cihazında özel veriler sunan ücretsiz, açık kaynaklı, yerel öncelikli bir fitness ve beslenme takipçisi."
         },
         "download": {

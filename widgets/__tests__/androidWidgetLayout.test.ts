@@ -34,9 +34,10 @@ import { resolveTheme } from '@/theme';
 
 import { buildActivityWidgetSnapshot, INITIAL_ACTIVITY_SNAPSHOT } from '../activityWidgetSnapshot';
 import { INITIAL_BALANCE_SNAPSHOT } from '../balanceWidgetSnapshot';
-import { INITIAL_CYCLE_SNAPSHOT } from '../cycleWidgetSnapshot';
+import { buildCycleWidgetSnapshot, INITIAL_CYCLE_SNAPSHOT } from '../cycleWidgetSnapshot';
 import { stickerGeometry } from '../scoreStickerGeometry';
 import {
+  buildNutritionWidgetSnapshot,
   INITIAL_CAMERA_SNAPSHOT,
   INITIAL_LOG_FOOD_SNAPSHOT,
   INITIAL_NUTRITION_SNAPSHOT,
@@ -151,11 +152,8 @@ const nutrition = {
   ],
 };
 const activity = buildActivityWidgetSnapshot({
-  date: new Date(2026, 9, 17),
-  days: {
-    workouts: [{ date: '2026-10-17', value: 1 }],
-    nutrition: [{ date: '2026-10-16', value: 3 }],
-  },
+  date: new Date(),
+  days: { workouts: [], nutrition: [] },
   palette,
   translate: (key) => key,
 });
@@ -1225,4 +1223,118 @@ describe('Android balance scores layout', () => {
       expect(problems).toEqual([]);
     }
   );
+});
+
+describe('Android widgets left overnight', () => {
+  const evening = new Date(2026, 9, 17, 22);
+  const beforeMidnight = new Date(2026, 9, 17, 23, 59, 59);
+  const midnight = new Date(2026, 9, 18);
+  const translate = (key: string) => key;
+  const eaten = buildNutritionWidgetSnapshot({
+    date: evening,
+    nutrients: { calories: 1300, protein: 132, carbs: 99, fat: 34, fiber: 0 },
+    goal: { totalCalories: 2500, protein: 180, carbs: 250, fats: 70 },
+    palette,
+    locale: 'en-US',
+    translate,
+  });
+  const cycleDay = buildCycleWidgetSnapshot({
+    date: evening,
+    inputs: { lockScopes: [], elapsedDay: 14 },
+    palette,
+    locale: 'en-US',
+    translate,
+  });
+  const trained = buildActivityWidgetSnapshot({
+    date: evening,
+    days: {
+      workouts: [{ date: '2026-10-17', value: 1.5 }],
+      nutrition: [{ date: '2026-10-17', value: 4 }],
+    },
+    palette,
+    translate,
+  });
+  const picture = { uri: 'file:///yesterday.png', width: 98, height: 52 };
+
+  const renderAt = (now: Date, key: keyof typeof layouts, props: object) => {
+    jest.setSystemTime(now);
+
+    return layouts[key]()(props);
+  };
+
+  const cellColors = (root: Node) => {
+    const colors: string[] = [];
+    walk(root, (node) => {
+      const modifiers = (node.props.modifiers ?? []) as {
+        $type: string;
+        height?: number;
+        color?: string;
+      }[];
+      const size = modifiers.find((modifier) => modifier.$type === 'size');
+      const fill = modifiers.find((modifier) => modifier.$type === 'background');
+      if (node.name === 'Box' && size?.height === 9 && fill?.color) {
+        colors.push(fill.color);
+      }
+    });
+
+    return colors;
+  };
+
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  it.each(['Nutrition', 'NutritionCompact'] as const)(
+    '%s shows the day’s figures until midnight and asks to refresh from then on',
+    (key) => {
+      const props = { ...eaten, sticker: picture };
+
+      const sameDay = renderAt(beforeMidnight, key, props);
+      expect(findNodes(sameDay, 'Image')).toHaveLength(1);
+      expect(renderedText(sameDay)).toContain('132 g');
+
+      const nextDay = renderAt(midnight, key, props);
+      expect(findNodes(nextDay, 'Image')).toHaveLength(0);
+      expect(findNodes(nextDay, 'LinearProgressIndicator')).toHaveLength(0);
+      expect(renderedText(nextDay)).toEqual([eaten.dateLabel, 'widgets.refresh']);
+    }
+  );
+
+  it('Cycle drops yesterday’s day number at midnight', () => {
+    const props = { ...cycleDay, sticker: picture };
+
+    const sameDay = renderAt(beforeMidnight, 'Cycle', props);
+    expect(findNodes(sameDay, 'Image')).toHaveLength(1);
+
+    const nextDay = renderAt(midnight, 'Cycle', props);
+    expect(findNodes(nextDay, 'Image')).toHaveLength(0);
+    expect(renderedText(nextDay)).toEqual(['Musclog', 'widgets.refresh']);
+  });
+
+  it.each([
+    ['before midnight', beforeMidnight, 0],
+    ['at midnight', midnight, 1],
+    ['three days later', new Date(2026, 9, 20, 8), 3],
+    ['two months later', new Date(2026, 11, 20), 30],
+  ])('Activity Heatmap moves its days along %s', (_label, now, days) => {
+    const emptyDays = (levels: number[]) => [
+      ...levels.slice(days),
+      ...Array<number>(Math.min(days, levels.length)).fill(0),
+    ];
+    const expected = renderAt(beforeMidnight, 'ActivityHeatmap', {
+      ...trained,
+      rows: trained.rows.map((row) => ({ ...row, levels: emptyDays(row.levels) })),
+    });
+
+    expect(cellColors(renderAt(now, 'ActivityHeatmap', trained))).toEqual(cellColors(expected));
+  });
+
+  it.each([
+    ['Nutrition', nutrition],
+    ['Cycle', { ...INITIAL_CYCLE_SNAPSHOT, state: 'day', value: '12', caption: 'Day' }],
+    ['ActivityHeatmap', { ...trained, expiresAt: undefined }],
+  ] as const)('%s keeps drawing a snapshot stored without an expiry', (key, props) => {
+    expect(renderAt(new Date(2027, 0, 1), key, props)).toEqual(
+      renderAt(beforeMidnight, key, props)
+    );
+  });
 });

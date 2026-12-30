@@ -108,7 +108,7 @@ export default function ProgressiveOverloadToolPage() {
         },
         { label: t('articles.trackProgress'), href: '/blog/2026/11/how-to-track-gym-progress' },
       ]}
-      related={['oneRepMax', 'rpeChart', 'warmUpCalculator']}
+      related={['oneRepMax', 'strengthLevel', 'rpeChart', 'warmUpCalculator']}
     >
       <div className="grid gap-6 lg:grid-cols-[minmax(0,380px)_1fr]">
         <ToolPanel>

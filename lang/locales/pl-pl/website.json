@@ -28,7 +28,7 @@
       "keywords": "Musclog, tracker treningów, tracker treningowy, tracker odżywiania, tracker makroskładników, aplikacja fitness open source, aplikacja lokalna",
       "routes": {
         "home": {
-          "title": "Musclog - Lift, Log, Repeat",
+          "title": "Musclog: darmowy dziennik treningów i kalorii",
           "description": "Darmowy, otwartoźródłowy tracker treningów i odżywiania działający lokalnie, z zapisem treningów, śledzeniem posiłków przez AI, analizą postępów i prywatnymi danymi na urządzeniu."
         },
         "download": {

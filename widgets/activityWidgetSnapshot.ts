@@ -4,6 +4,7 @@ import { ACTIVITY_HEATMAP_SOURCES, type ActivityHeatmapSource } from '@/constant
 import type { ActivityHeatmapDay } from '@/utils/activityHeatmap';
 import { ACTIVITY_LEVEL_OPACITY, buildActivityStrip } from '@/utils/activityHeatmap';
 import { ACTIVITY_SOURCES } from '@/utils/activityHeatmapData';
+import { localNextDayStartMsFromDate } from '@/utils/calendarDate';
 import type { Translate } from '@/utils/translate';
 
 // eslint-disable-next-line no-relative-import-paths/no-relative-import-paths -- Expo's initial-layout registry stubs project aliases.
@@ -27,6 +28,7 @@ export type ActivityWidgetSnapshot = {
   palette: WidgetPalette;
   refreshMessage: string;
   url: string;
+  expiresAt?: number;
 };
 
 export const ACTIVITY_WIDGET_DAYS = 30;
@@ -89,6 +91,7 @@ export function buildActivityWidgetSnapshot({
     palette,
     refreshMessage: translate('widgets.refresh'),
     url: ACTIVITY_WIDGET_URL,
+    expiresAt: localNextDayStartMsFromDate(date),
   };
 }
 

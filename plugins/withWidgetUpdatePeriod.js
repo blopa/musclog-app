@@ -2,10 +2,19 @@ const { withDangerousMod } = require('expo/config-plugins');
 const fs = require('fs');
 const path = require('path');
 
-// expo-widgets writes `updatePeriodMillis="0"`, so Android never redraws a widget on its own. The
-// balance scores expire, and their layout can only drop an old one when something redraws it.
+// expo-widgets writes `updatePeriodMillis="0"`, so Android never redraws a widget on its own. These
+// show a day's figures and their layouts can only drop old ones when something redraws them.
+const DATED_WIDGETS = {
+  ActivityHeatmap: 'activity_heatmap',
+  BalanceScores: 'balance_scores',
+  Cycle: 'cycle',
+  Nutrition: 'nutrition',
+  NutritionCompact: 'nutrition_compact',
+};
 const UPDATE_PERIOD_MS = 6 * 60 * 60 * 1000;
-const PROVIDER_INFO_FILES = ['src/main/res/xml/balance_scores_info.xml'];
+const PROVIDER_INFO_FILES = Object.values(DATED_WIDGETS).map(
+  (name) => `src/main/res/xml/${name}_info.xml`
+);
 
 function withUpdatePeriod(xml) {
   const attribute = /android:updatePeriodMillis="\d+"/;
@@ -34,6 +43,7 @@ module.exports = function withWidgetUpdatePeriod(config) {
   ]);
 };
 
+module.exports.DATED_WIDGETS = DATED_WIDGETS;
 module.exports.PROVIDER_INFO_FILES = PROVIDER_INFO_FILES;
 module.exports.UPDATE_PERIOD_MS = UPDATE_PERIOD_MS;
 module.exports.withUpdatePeriod = withUpdatePeriod;

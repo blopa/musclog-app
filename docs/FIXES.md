@@ -3,6 +3,18 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## Android widgets showed yesterday's figures until the app was opened (2026-12-30)
+
+**Symptom:** after midnight the Nutrition, Nutrition Compact, Activity Heatmap and Cycle widgets still drew the previous day. The Cycle widget's bare day number read as today's. Found by reading the code.
+
+**Cause:** only iOS got a timeline entry for midnight. Android stores one snapshot, `expo-widgets` writes `updatePeriodMillis="0"`, and nothing else redrew the widget.
+
+**Fix:** a dated snapshot carries `expiresAt` and each Android layout checks it (the heatmap moves its days along instead). `DatedWidgetProvider`, written by `plugins/withWidgetDeepLinks.js`, sets an alarm for the next local midnight and redraws; the six-hour update period stays as a fallback for a lost alarm.
+
+**Why this alarm:** an exact one needs a permission Android 14 withholds by default. A six-hour or hourly update period leaves old figures on screen for that long and wakes the phone all day. `setWindow` with the non-waking `RTC` type needs no permission, costs one alarm a day and is delivered within ten minutes of midnight, or when a sleeping phone next wakes.
+
+**Watch out:** call `glanceAppWidget.refresh`, not `onUpdate` or `update`: the Glance fork re-runs the layout of a live session only when `refresh` bumps its revision. A clock or time zone change is picked up by the next six-hourly redraw.
+
 ## The height wheel ignored scrolling on the web (2026-12-29)
 
 **Symptom:** on the web, scrolling the feet or inches wheel moved the numbers but kept the old height; only tapping a number changed it. Found by reading the code, not reported by anyone.

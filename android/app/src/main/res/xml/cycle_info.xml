@@ -4,7 +4,7 @@
   android:minHeight="60dp"
   android:targetCellWidth="2"
   android:targetCellHeight="1"
-  android:updatePeriodMillis="0"
+  android:updatePeriodMillis="21600000"
   android:initialLayout="@layout/expo_widgets_initial_layout"
   android:description="@string/cycle_description"
   android:resizeMode="none"

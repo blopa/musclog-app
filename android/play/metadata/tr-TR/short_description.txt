@@ -1,1 +1,1 @@
-Antrenman ve öğünleri çevrimdışı tut. Sonraki ağırlığı önerir. Hesap gerekmez.
+Kademeli yüklenme ve yemek günlüğü. Çevrimdışı çalışır, hesap gerekmez.

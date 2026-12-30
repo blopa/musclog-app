@@ -28,7 +28,7 @@
       "keywords": "Musclog, suivi sportif, suivi des séances, suivi nutritionnel, suivi des macros, application fitness open source, application locale d'abord",
       "routes": {
         "home": {
-          "title": "Musclog - Lift, Log, Repeat",
+          "title": "Musclog : suivi gratuit de musculation et calories",
           "description": "Un suivi sportif et nutritionnel gratuit, open source et local d'abord : journal de séances, suivi des repas par IA, analyses de progression et données privées sur l'appareil."
         },
         "download": {

@@ -28,7 +28,7 @@
       "keywords": "Musclog, tracker fitness, tracker allenamenti, tracker alimentare, tracker macronutrienti, app fitness open source, app local-first",
       "routes": {
         "home": {
-          "title": "Musclog - Lift, Log, Repeat",
+          "title": "Musclog: app gratis per allenamenti e calorie",
           "description": "Un tracker di fitness e alimentazione gratuito, open source e local-first, con registrazione degli allenamenti, tracciamento dei pasti con AI, analisi dei progressi e dati privati sul dispositivo."
         },
         "download": {

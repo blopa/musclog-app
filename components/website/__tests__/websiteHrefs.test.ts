@@ -31,6 +31,8 @@ const LOGICAL_PATH_DATA: Record<string, string> = {
     '`articles` are logical blog paths; ToolLayout renders them through href(article.href)',
   'app/(website)/[locale]/tools/progressive-overload-calculator.web.tsx':
     '`articles` are logical blog paths; ToolLayout renders them through href(article.href)',
+  'app/(website)/[locale]/tools/strength-level.web.tsx':
+    '`articles` are logical blog paths; ToolLayout renders them through href(article.href)',
 };
 
 const PATTERNS = [/href=(?:"|\{`|\{')(\/[^"'`}]*)/g, /\bhref:\s*(?:'|"|`)(\/[^'"`]*)/g];

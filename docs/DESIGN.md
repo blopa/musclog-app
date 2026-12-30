@@ -1186,9 +1186,10 @@ Nutrition Progress shows the data date, consumed/target calories, and protein, d
 and fat progress. Bars are bounded to 0–100%; missing goals never appear as fabricated zero targets.
 Android Nutrition is 4×1 (the iOS medium footprint, drawn compactly so a single launcher row has no spare padding) and the camera 1×1. iOS supports small/medium nutrition
 and a small camera widget. Colors and translated copy are supplied from the app’s selected palette
-and language, respecting iOS tinting. Empty/initial widgets invite opening Musclog; cached values
-retain their date, and the iOS midnight timeline replaces expired values with a refresh prompt.
-Widget timelines and foreground refresh are subject to the operating system’s rendering schedule.
+and language, respecting iOS tinting. Empty/initial widgets invite opening Musclog. After local midnight
+a day's figures give way to a refresh prompt and the Activity Heatmap moves its days along: an iOS
+timeline entry, and on Android the layout itself, redrawn by an alarm.
+Widget timelines, alarms and foreground refresh are subject to the operating system’s rendering schedule.
 
 The camera shortcut is an icon, not a card: a flat theme fills it with the accent and draws the mark
 in the on-accent ink. A plated skin copies the plated app icon: cut corners, the primary tone with its

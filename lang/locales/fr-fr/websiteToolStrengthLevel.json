@@ -68,6 +68,9 @@
     ],
     "sources": {
       "openpowerlifting": "OpenPowerlifting, résultats publics de force athlétique"
+    },
+    "articles": {
+      "standards": "Standards de force : un bon développé couché, squat et soulevé de terre selon ton poids"
     }
   }
 }

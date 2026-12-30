@@ -28,7 +28,7 @@
       "keywords": "Musclog, Fitness-Tracker, Trainings-Tracker, Ernährungs-Tracker, Makro-Tracker, Open-Source-Fitness-App, Local-First-App",
       "routes": {
         "home": {
-          "title": "Musclog – Lift, Log, Repeat",
+          "title": "Musclog: kostenloser Trainings- und Kalorientracker",
           "description": "Ein kostenloser, quelloffener, lokal gespeicherter Fitness- und Ernährungs-Tracker mit Trainingsprotokoll, KI-Mahlzeitenerfassung, Fortschrittsanalysen und privaten Daten auf dem Gerät."
         },
         "download": {
