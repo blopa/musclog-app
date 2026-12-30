@@ -40,6 +40,7 @@ import {
 } from '@/utils/coachContext/contextSources';
 import { coachDayLabel } from '@/utils/coachContext/dayLabel';
 import { prompts, promptText } from '@/utils/promptText';
+import { promptUnit } from '@/utils/promptUnit';
 import { coachRules } from '@/utils/rules/coach';
 
 import { asBirthday } from './ageGate';
@@ -289,7 +290,7 @@ export const getUserDetailsPrompt = async (
   }
 
   const units = await SettingsService.getUnits();
-  const weightUnit = getWeightUnit(units);
+  const weightUnit = promptUnit(getWeightUnit(units));
 
   try {
     const [latestWeight, latestBodyFat] = await Promise.all([
@@ -326,7 +327,7 @@ export const getMinimalUserStats = async (user: User | null): Promise<string> =>
   }
 
   const units = await SettingsService.getUnits();
-  const weightUnit = getWeightUnit(units);
+  const weightUnit = promptUnit(getWeightUnit(units));
   const parts: string[] = [];
 
   if (user.gender) {
@@ -373,7 +374,7 @@ export const getMinimalWorkoutSummary = async (
 
     const resolvedUnits = units ?? (await SettingsService.getUnits());
     const totalVolumeKg = workoutLog.totalVolume ?? 0;
-    const totalVolumeStr = `${formatDisplayWeightKg(locale, resolvedUnits, totalVolumeKg)} ${resolvedUnits === 'imperial' ? 'lbs' : 'kg'}`;
+    const totalVolumeStr = `${formatDisplayWeightKg(locale, resolvedUnits, totalVolumeKg)} ${promptUnit(resolvedUnits === 'imperial' ? 'lbs' : 'kg')}`;
 
     return promptText(prompts.userProfile.workoutSummary, {
       workoutName: workoutLog.workoutName,

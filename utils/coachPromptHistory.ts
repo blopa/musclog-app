@@ -12,9 +12,10 @@ import {
 } from '@/utils/calendarDate';
 import type { CoachContextSource } from '@/utils/coachContext/contextSources';
 import { prompts, promptText } from '@/utils/promptText';
+import { promptUnit } from '@/utils/promptUnit';
 import { kgToDisplay } from '@/utils/unitConversion';
-import { weekdayLabel } from '@/utils/weekdayLabel';
 import { getWeightUnit } from '@/utils/units';
+import { weekdayLabel } from '@/utils/weekdayLabel';
 import { isWorkingSet } from '@/utils/workoutSetCompletion';
 
 const NUTRITION_LOG_HISTORY_MAX_ENTRIES = 250;
@@ -89,7 +90,7 @@ function formatLocalDayLabel(ms: number): string {
 function formatWorkoutWeight(kg: number, units: Units): string {
   const display = kgToDisplay(kg, units);
   const rounded = Math.round(display * 10) / 10;
-  return `${rounded}${getWeightUnit(units)}`;
+  return `${rounded}${promptUnit(getWeightUnit(units))}`;
 }
 
 function renderWorkoutDayLines(entries: WorkoutHistoryEntry[]): string[] {
@@ -171,9 +172,9 @@ function groupNutritionHistory(
     grouped[formatNutritionLogDayKey(dayKey)] = dayEntries.map((entry) => ({
       name: entry.name,
       kcal: Math.round(entry.calories),
-      p: `${Math.round(entry.protein)}g`,
-      c: `${Math.round(entry.carbs)}g`,
-      f: `${Math.round(entry.fat)}g`,
+      p: `${Math.round(entry.protein)}${promptUnit('g')}`,
+      c: `${Math.round(entry.carbs)}${promptUnit('g')}`,
+      f: `${Math.round(entry.fat)}${promptUnit('g')}`,
       time: formatNutritionLogTime(entry.timestamp, entry.timezone),
     }));
   }
@@ -219,7 +220,7 @@ async function buildWorkoutHistoryEntry(
       dayKey: formatLocalDayLabel(workoutLog.startedAt),
       item: {
         name: workoutLog.workoutName,
-        duration: `${durationMin}min`,
+        duration: `${durationMin}${promptUnit('min')}`,
         volume: formatWorkoutWeight(workoutLog.totalVolume ?? 0, units),
         exercises: Array.from(exercisesByName.entries()).map(([name, exSets]) => ({
           name,

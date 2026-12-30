@@ -1487,5 +1487,14 @@
       "Wenn du Ersatz-Nährwerte angibst, verwende kcal und Gramm pro 100 Gramm, mit Kohlenhydraten gesamt EINSCHLIESSLICH Ballaststoffe. Verwende null, statt unbekannte Zahlen zu raten. Die App prüft und berechnet die Summen.",
       "Gib den für die Person sichtbaren Namen und die Anleitung in der gewählten Sprache zurück: {{language}}."
     ]
+  },
+  "units": {
+    "kg": "kg",
+    "lbs": "lbs",
+    "cm": "cm",
+    "in": "in",
+    "kcal": "kcal",
+    "g": "g",
+    "min": "min"
   }
 }

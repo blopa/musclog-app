@@ -4,6 +4,7 @@ import type { ContextText } from '@/utils/coachContext/types';
 import type { CoachSnapshotInput } from '@/utils/coachSnapshot';
 import { trainingWeekLine } from '@/utils/coachSnapshot';
 import { prompts, promptText } from '@/utils/promptText';
+import { promptUnit } from '@/utils/promptUnit';
 import { coachRules } from '@/utils/rules/coach';
 import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnit } from '@/utils/units';
@@ -77,7 +78,7 @@ function exerciseLine(exercise: PlanExercise, units: Units): string {
       ? ''
       : promptText(prompts.coachContext.plan.load, {
           weight: round1(kgToDisplay(exercise.weightKg, units)),
-          unit: getWeightUnit(units),
+          unit: promptUnit(getWeightUnit(units)),
         });
 
   return promptText(prompts.coachContext.plan.plannedExercise, {

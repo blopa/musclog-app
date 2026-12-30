@@ -1487,5 +1487,14 @@
       "Se fornecer nutrição de reserva, use kcal e gramas por 100 gramas, com carboidratos totais INCLUINDO fibras. Use null em vez de adivinhar números desconhecidos. O app revisa e calcula os totais.",
       "Devolva o nome e as instruções voltados à pessoa no idioma escolhido: {{language}}."
     ]
+  },
+  "units": {
+    "kg": "kg",
+    "lbs": "lbs",
+    "cm": "cm",
+    "in": "in",
+    "kcal": "kcal",
+    "g": "g",
+    "min": "min"
   }
 }

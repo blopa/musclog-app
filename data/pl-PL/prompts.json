@@ -1487,5 +1487,14 @@
       "Jeśli podajesz zapasowe wartości odżywcze, używaj kcal i gramów na 100 gramów, z węglowodanami ogółem WRAZ z błonnikiem. Zamiast zgadywać nieznane liczby, wpisz null. Aplikacja sprawdza przepis i sama liczy sumy.",
       "Zwróć nazwę i instrukcje dla użytkownika w wybranym języku: {{language}}."
     ]
+  },
+  "units": {
+    "kg": "kg",
+    "lbs": "lbs",
+    "cm": "cm",
+    "in": "in",
+    "kcal": "kcal",
+    "g": "g",
+    "min": "min"
   }
 }

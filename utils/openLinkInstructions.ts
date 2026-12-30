@@ -3,7 +3,7 @@ import { prompts, promptText } from '@/utils/promptText';
 import { OPEN_LINK_BASE_URL, OPEN_LINK_SUGGESTED_MAX_CHARS, type OpenLinkKind } from './openLink';
 
 export const isAssistantInstructions = (text: string): boolean =>
-  text.trimStart().startsWith('# Musclog ');
+  /^# [^\n]*Musclog/.test(text.trimStart());
 
 export function buildOpenLinkSteps({
   kind,

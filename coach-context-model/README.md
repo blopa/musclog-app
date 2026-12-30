@@ -33,6 +33,10 @@ Keep the two apart: the voice trainer reads every folder of the repository root 
   (`lang/locales/en-us/website.json` and `whatsNew.json`, the source keys listed in the script) plus
   `appHelpExtra.json`. Do not edit it by hand; rerun the script. The script fails on a missing source key and on
   any snippet that mentions menstrual cycle tracking, which the coach never reads.
+- `data/appHelpExtra.<language>.json`: the hand-written snippets in each other prompt language, `{id: text}`.
+  The same script writes `data/<language>/appHelp.json` in the repository root's `data/` from them and from
+  that language's locale files, under the English snippet ids. The app shows the model that text for the
+  prompt language; the vectors are built from the English snippets only.
 - `data/` outputs written by the tools (in the repository root's `data/`, read by the app):
   `data/coachContextHead.json` (head weights), `data/coachExerciseVectors.json`, `data/coachAppHelp.json`.
 - `training/results/REPORT.md`: precision and recall per label and language, written by `train.sh`.

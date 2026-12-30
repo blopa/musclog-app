@@ -1487,5 +1487,14 @@
       "Se fornisci valori nutrizionali di riserva, usa kcal e grammi per 100 grammi, con i carboidrati totali COMPRESE le fibre. Usa null invece di indovinare i numeri sconosciuti. L'app controlla e calcola i totali.",
       "Restituisci il nome e le istruzioni rivolte all'utente nella lingua selezionata: {{language}}."
     ]
+  },
+  "units": {
+    "kg": "kg",
+    "lbs": "lbs",
+    "cm": "cm",
+    "in": "in",
+    "kcal": "kcal",
+    "g": "g",
+    "min": "min"
   }
 }

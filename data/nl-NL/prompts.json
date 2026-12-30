@@ -1487,5 +1487,14 @@
       "Als je terugvalvoeding geeft, gebruik dan kcal en grammen per 100 gram, met de totale koolhydraten INCLUSIEF vezels. Gebruik null in plaats van onbekende getallen te gokken. De app controleert het recept en berekent de totalen.",
       "Geef de naam en de bereidingswijze voor de gebruiker in de gekozen taal: {{language}}."
     ]
+  },
+  "units": {
+    "kg": "kg",
+    "lbs": "lbs",
+    "cm": "cm",
+    "in": "in",
+    "kcal": "kcal",
+    "g": "g",
+    "min": "min"
   }
 }

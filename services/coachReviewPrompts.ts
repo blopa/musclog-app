@@ -29,6 +29,7 @@ import {
   nutritionPeriodLines,
 } from '@/utils/prompts';
 import { prompts, promptText } from '@/utils/promptText';
+import { promptUnit } from '@/utils/promptUnit';
 import type { ProviderPolicy } from '@/utils/providerPolicy';
 
 type ReviewPromptOptions = Pick<InsightPromptOptions, 'context' | 'provider'>;
@@ -91,8 +92,10 @@ export const getDiaryCritiquePrompt = async (
       const [name, grams] = await Promise.all([log.getDisplayName(), log.getGramWeight()]);
       const nutrients = counted[index]?.nutrients;
       const figures = [
-        grams > 0 ? `${formatAppInteger(language, Math.round(grams))}g` : '',
-        nutrients ? `${formatAppInteger(language, Math.round(nutrients.calories))} kcal` : '',
+        grams > 0 ? `${formatAppInteger(language, Math.round(grams))}${promptUnit('g')}` : '',
+        nutrients
+          ? `${formatAppInteger(language, Math.round(nutrients.calories))} ${promptUnit('kcal')}`
+          : '',
       ]
         .filter(Boolean)
         .join(', ');

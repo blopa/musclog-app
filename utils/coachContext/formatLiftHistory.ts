@@ -1,6 +1,7 @@
 import { coachDayLabel } from '@/utils/coachContext/dayLabel';
 import type { ContextText } from '@/utils/coachContext/types';
 import { prompts, promptText } from '@/utils/promptText';
+import { promptUnit } from '@/utils/promptUnit';
 
 export type LiftSet = { weight: number; reps: number; rir: number | null };
 
@@ -22,7 +23,7 @@ function oneDecimal(value: number): string {
 
 function setText(set: LiftSet, input: LiftHistoryInput): string {
   const work = input.loaded
-    ? `${oneDecimal(set.weight)} ${input.unit} x ${set.reps}`
+    ? `${oneDecimal(set.weight)} ${promptUnit(input.unit)} x ${set.reps}`
     : promptText(prompts.coachContext.liftHistory.repsOnly, { reps: set.reps });
 
   return set.rir === null
@@ -51,7 +52,7 @@ export function formatLiftHistory(input: LiftHistoryInput): ContextText | null {
     summary.push(
       promptText(prompts.coachContext.liftHistory.bestE1rm, {
         weight: oneDecimal(input.bestE1rm),
-        unit: input.unit,
+        unit: promptUnit(input.unit),
       })
     );
   }

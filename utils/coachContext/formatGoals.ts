@@ -3,6 +3,7 @@ import { roundToDecimalPlaces } from 'platework/src/utils/roundDecimal';
 import type { Units } from '@/constants/settings';
 import type { ContextText } from '@/utils/coachContext/types';
 import { prompts, promptText } from '@/utils/promptText';
+import { promptUnit } from '@/utils/promptUnit';
 import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnit } from '@/utils/units';
 
@@ -80,7 +81,7 @@ function shortLines(input: GoalsInput): string[] {
       lines.push(
         promptText(prompts.coachContext.goals.targetBodyWeight, {
           weight: roundToDecimalPlaces(kgToDisplay(weightKg, input.units), 1),
-          unit: getWeightUnit(input.units),
+          unit: promptUnit(getWeightUnit(input.units)),
         })
       );
     }
@@ -108,7 +109,7 @@ function exerciseGoalLines(input: GoalsInput): string[] {
         ? prompts.coachContext.goals.noTargetWeight
         : promptText(prompts.coachContext.goals.targetWeight, {
             weight: whole(kgToDisplay(goal.targetWeightKg, input.units)),
-            unit: getWeightUnit(input.units),
+            unit: promptUnit(getWeightUnit(input.units)),
           });
     const date = goal.targetDate
       ? promptText(prompts.coachContext.goals.byDate, { date: goal.targetDate })

@@ -5,10 +5,23 @@ const path = require('path');
 
 // eslint-disable-next-line no-undef
 const ROOT = path.resolve(__dirname, '..');
-const LOCALE_DIR = path.join(ROOT, 'lang', 'locales', 'en-us');
+const LOCALES_DIR = path.join(ROOT, 'lang', 'locales');
+const LOCALE_DIR = path.join(LOCALES_DIR, 'en-us');
 const DATA_DIR = path.join(ROOT, 'coach-context-model', 'data');
 const EXTRA_FILE = path.join(DATA_DIR, 'appHelpExtra.json');
 const OUTPUT_FILE = path.join(DATA_DIR, 'appHelpSnippets.json');
+
+const TRANSLATED_LANGUAGES = [
+  'de-DE',
+  'es-ES',
+  'fr-FR',
+  'it-IT',
+  'nl-NL',
+  'pl-PL',
+  'pt-BR',
+  'ru-RU',
+  'tr-TR',
+];
 
 const MAX_LENGTH = 400;
 const MAX_SENTENCES = 3;
@@ -113,14 +126,14 @@ function readJson(file) {
   return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
 
-function localeFileFor(sourceKey) {
+function localeFileFor(sourceKey, localeDir = LOCALE_DIR) {
   const top = sourceKey.split('.')[0];
   if (top === 'website') {
-    return path.join(LOCALE_DIR, 'website.json');
+    return path.join(localeDir, 'website.json');
   }
 
   if (top === 'whatsNew') {
-    return path.join(LOCALE_DIR, 'whatsNew.json');
+    return path.join(localeDir, 'whatsNew.json');
   }
 
   throw new Error(`app help corpus: unknown source file for "${sourceKey}"`);
@@ -291,9 +304,66 @@ function renderAppHelpSnippets(options) {
   return `${JSON.stringify({ snippets: buildAppHelpSnippets(options) }, null, 2)}\n`;
 }
 
+function splitInto(text, count) {
+  const sentences = text.split(/(?<=[.!?])\s+/).filter(Boolean);
+
+  return Array.from({ length: count }, (_, index) =>
+    sentences
+      .slice(
+        Math.round((index * sentences.length) / count),
+        Math.round(((index + 1) * sentences.length) / count)
+      )
+      .join(' ')
+  );
+}
+
+function translationFor(language) {
+  const localeDir = path.join(LOCALES_DIR, language.toLowerCase());
+  const extras = readJson(path.join(DATA_DIR, `appHelpExtra.${language}.json`));
+  const groups = new Map();
+  for (const { id, source } of buildAppHelpSnippets()) {
+    const base = id.replace(/-(\d+)$/, (suffix, part) => (Number(part) > 1 ? '' : suffix));
+    const key = source === 'extra' ? base : source;
+    groups.set(key, [...(groups.get(key) ?? []), id]);
+  }
+
+  const texts = {};
+  for (const [key, ids] of groups) {
+    const value = key.startsWith('extra-')
+      ? extras[key.slice('extra-'.length)]
+      : valueAt(readJson(localeFileFor(key, localeDir)), key);
+    if (typeof value !== 'string' || value.trim() === '') {
+      throw new Error(`app help corpus: missing ${language} text for "${key}"`);
+    }
+
+    splitInto(cleanText(value), ids.length).forEach((part, index) => {
+      texts[ids.sort(compareCodeUnits)[index]] = part;
+    });
+  }
+
+  return Object.fromEntries(Object.entries(texts).sort(([a], [b]) => compareCodeUnits(a, b)));
+}
+
+function renderTranslatedAppHelp(language) {
+  return `${JSON.stringify(translationFor(language), null, 2)}\n`;
+}
+
+function translatedFile(language) {
+  return path.join(ROOT, 'data', language, 'appHelp.json');
+}
+
 function main() {
-  fs.writeFileSync(OUTPUT_FILE, renderAppHelpSnippets());
-  process.stdout.write(`Wrote ${path.relative(ROOT, OUTPUT_FILE)}\n`);
+  const outputs = [
+    [OUTPUT_FILE, renderAppHelpSnippets()],
+    ...TRANSLATED_LANGUAGES.map((language) => [
+      translatedFile(language),
+      renderTranslatedAppHelp(language),
+    ]),
+  ];
+  for (const [file, content] of outputs) {
+    fs.writeFileSync(file, content);
+    process.stdout.write(`Wrote ${path.relative(ROOT, file)}\n`);
+  }
 }
 
 if (require.main === module) {
@@ -309,8 +379,11 @@ module.exports = {
   MAX_LENGTH,
   MAX_SENTENCES,
   SOURCES,
+  TRANSLATED_LANGUAGES,
   buildAppHelpSnippets,
   chunk,
   cleanText,
   renderAppHelpSnippets,
+  renderTranslatedAppHelp,
+  translatedFile,
 };

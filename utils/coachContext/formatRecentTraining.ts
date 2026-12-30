@@ -1,6 +1,7 @@
 import { coachDayLabel } from '@/utils/coachContext/dayLabel';
 import type { ContextText } from '@/utils/coachContext/types';
 import { prompts, promptText } from '@/utils/promptText';
+import { promptUnit } from '@/utils/promptUnit';
 
 export type RecentWorkoutExercise = {
   name: string;
@@ -83,8 +84,8 @@ export function formatRecentTraining(input: RecentTrainingInput): ContextText | 
   return {
     short: [
       heading,
-      ...input.workouts.slice(0, input.shortCount).map((w) => shortLine(w, input.unit)),
+      ...input.workouts.slice(0, input.shortCount).map((w) => shortLine(w, promptUnit(input.unit))),
     ].join('\n'),
-    long: [heading, ...input.workouts.map((w) => longLine(w, input.unit))].join('\n'),
+    long: [heading, ...input.workouts.map((w) => longLine(w, promptUnit(input.unit)))].join('\n'),
   };
 }

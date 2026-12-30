@@ -1,4 +1,5 @@
 import { prompts, promptText } from '@/utils/promptText';
+import { promptUnit } from '@/utils/promptUnit';
 export type SnapshotMacros = {
   calories: number;
   protein: number;
@@ -76,7 +77,11 @@ export function weightLine(change: CoachSnapshotInput['weightChange']): string |
 
   const direction = change.amount < 0 ? prompts.snapshot.weightDown : prompts.snapshot.weightUp;
 
-  return promptText(direction, { amount: rounded, unit: change.unit, days: change.days });
+  return promptText(direction, {
+    amount: rounded,
+    unit: promptUnit(change.unit),
+    days: change.days,
+  });
 }
 
 function workoutLine(workout: CoachSnapshotInput['workout']): string | null {

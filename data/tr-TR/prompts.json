@@ -1484,5 +1484,14 @@
       "Yedek besin değeri verirsen 100 gram başına kcal ve gram kullan; toplam karbonhidrat lifi DAHİL içermeli. Bilinmeyen sayılar için tahmin etmek yerine null kullan. Uygulama toplamları inceler ve hesaplar.",
       "Kullanıcıya dönük adı ve talimatları seçilen dilde döndür: {{language}}."
     ]
+  },
+  "units": {
+    "kg": "kg",
+    "lbs": "lbs",
+    "cm": "cm",
+    "in": "in",
+    "kcal": "kcal",
+    "g": "g",
+    "min": "dk"
   }
 }

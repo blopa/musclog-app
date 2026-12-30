@@ -1487,5 +1487,14 @@
       "Si tu fournis des valeurs nutritionnelles de secours, utilise les kcal et les grammes pour 100 grammes, avec les glucides totaux INCLUANT les fibres. Utilise null plutôt que de deviner des nombres inconnus. L'app relit et calcule les totaux.",
       "Rédige le nom et les instructions destinés à la personne dans la langue choisie : {{language}}."
     ]
+  },
+  "units": {
+    "kg": "kg",
+    "lbs": "lbs",
+    "cm": "cm",
+    "in": "in",
+    "kcal": "kcal",
+    "g": "g",
+    "min": "min"
   }
 }

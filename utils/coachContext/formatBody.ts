@@ -3,6 +3,7 @@ import { coachDayLabel } from '@/utils/coachContext/dayLabel';
 import type { ContextText } from '@/utils/coachContext/types';
 import { type CoachSnapshotInput, weightLine } from '@/utils/coachSnapshot';
 import { prompts, promptText } from '@/utils/promptText';
+import { promptUnit } from '@/utils/promptUnit';
 import { cmToDisplay, kgToDisplay } from '@/utils/unitConversion';
 import { getHeightUnit, getWeightUnit } from '@/utils/units';
 
@@ -26,7 +27,7 @@ export function formatBody(input: BodyInput): ContextText | null {
   const weightText = input.weight
     ? promptText(prompts.coachContext.body.latestWeight, {
         weight: oneDecimal(kgToDisplay(input.weight.kg, input.units)),
-        unit: getWeightUnit(input.units),
+        unit: promptUnit(getWeightUnit(input.units)),
         day: coachDayLabel(input.weight.day),
       })
     : null;
@@ -36,7 +37,7 @@ export function formatBody(input: BodyInput): ContextText | null {
     summary: promptText(prompts.coachContext.body.measurement, {
       label: measurement.label,
       value: oneDecimal(cmToDisplay(measurement.value, input.units)),
-      unit: getHeightUnit(input.units),
+      unit: promptUnit(getHeightUnit(input.units)),
     }),
     timing: promptText(prompts.coachContext.body.measuredOn, {
       day: coachDayLabel(measurement.day),
