@@ -36,6 +36,9 @@ one file per language, `data/<language>/prompts.json` for each of the ten app la
 `utils/promptText.ts` is their only reader and exports `prompts` (the texts) and
 `promptText(text, variables)`.
 
+Text the app itself writes into a chat (a turn, a reply summary, a memory title) is not prompt text:
+it is a locale key in the app language (`coach.seeded.*`), even though a model reads it too.
+
 - **The person picks the language** in AI behavior → Prompt language (`SETTINGS.promptLanguage`, stored
   as `ai_prompt_language`, English by default). It never follows or changes the app language, which
   still decides `{{language}}`, the language a prompt asks the answer to be in.

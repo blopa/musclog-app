@@ -464,6 +464,15 @@
       "oneMonth": "{{count}} mes",
       "manyMonths": "{{count}} meses",
       "timeTag": "[{{time}} · {{pause}} desde el último mensaje]"
+    },
+    "weekdays": {
+      "sun": "dom",
+      "mon": "lun",
+      "tue": "mar",
+      "wed": "mié",
+      "thu": "jue",
+      "fri": "vie",
+      "sat": "sáb"
     }
   },
   "memories": {
@@ -987,7 +996,14 @@
         "weekdays": "Solo para días fijos de entrenamiento. Los entrenamientos toman estos días por turnos, así que con más días que entrenamientos se repiten, y con menos el plan rota sin días fijos. Omítelo en otro caso."
       }
     },
-    "catalogueAbout": "Todos los ejercicios que trae Musclog. En un plan de entrenamiento, pon \"exerciseSlug\" con un \"slug\" de esta lista, copiado exactamente. \"popular\" marca las opciones más comunes."
+    "catalogueAbout": "Todos los ejercicios que trae Musclog. En un plan de entrenamiento, pon \"exerciseSlug\" con un \"slug\" de esta lista, copiado exactamente. \"popular\" marca las opciones más comunes.",
+    "example": {
+      "title": "Tren superior / inferior",
+      "description": "Dos entrenamientos, cuatro días a la semana.",
+      "upperName": "Tren superior",
+      "lowerName": "Tren inferior",
+      "note": "Pausa arriba."
+    }
   },
   "foodLogHandoff": {
     "instructions": [
@@ -1070,6 +1086,11 @@
         "aiId": "Las estimaciones de IA no tienen un identificador externo verificado.",
         "day": "El día 1 es la fecha de inicio elegida."
       }
+    },
+    "example": {
+      "planName": "Dos comidas",
+      "recipeName": "Mi comida",
+      "ingredientName": "Nombre del ingrediente"
     }
   },
   "openLink": {

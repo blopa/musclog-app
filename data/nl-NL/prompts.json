@@ -464,6 +464,15 @@
       "oneMonth": "{{count}} maand",
       "manyMonths": "{{count}} maanden",
       "timeTag": "[{{time}} · {{pause}} sinds het laatste bericht]"
+    },
+    "weekdays": {
+      "sun": "zo",
+      "mon": "ma",
+      "tue": "di",
+      "wed": "wo",
+      "thu": "do",
+      "fri": "vr",
+      "sat": "za"
     }
   },
   "memories": {
@@ -987,7 +996,14 @@
         "weekdays": "Alleen voor vaste trainingsdagen. De workouts nemen deze dagen om de beurt, dus bij meer dagen dan workouts herhalen ze zich, en bij minder roteert het plan zonder vaste dagen. Laat het anders weg."
       }
     },
-    "catalogueAbout": "Elke oefening die Musclog meelevert. Zet in een trainingsplan \"exerciseSlug\" op een \"slug\" uit deze lijst, precies overgenomen. \"popular\" markeert de gangbare keuzes."
+    "catalogueAbout": "Elke oefening die Musclog meelevert. Zet in een trainingsplan \"exerciseSlug\" op een \"slug\" uit deze lijst, precies overgenomen. \"popular\" markeert de gangbare keuzes.",
+    "example": {
+      "title": "Bovenlichaam / onderlichaam",
+      "description": "Twee trainingen, vier dagen per week.",
+      "upperName": "Bovenlichaam",
+      "lowerName": "Onderlichaam",
+      "note": "Even pauzeren bovenaan."
+    }
   },
   "foodLogHandoff": {
     "instructions": [
@@ -1070,6 +1086,11 @@
         "aiId": "AI-schattingen hebben geen geverifieerd extern identificatienummer.",
         "day": "Dag 1 is de gekozen startdatum."
       }
+    },
+    "example": {
+      "planName": "Twee lunches",
+      "recipeName": "Mijn lunch",
+      "ingredientName": "Naam van het ingrediënt"
     }
   },
   "openLink": {

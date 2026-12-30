@@ -644,8 +644,14 @@ export function useChatMessages(
               return {
                 role: 'user',
                 at,
-                // TODO; use i18n here, and all messages seeded into the chat should also be translated to the app language
-                content: `I completed the workout "${payload.workoutName}" (${payload.duration ?? '0m'}, ${payload.volume ?? '0'}, ${payload.personalRecords ?? 0} personal records).`,
+                content: t('coach.seeded.workoutCompleted', {
+                  name: payload.workoutName,
+                  duration: payload.duration ?? '0m',
+                  volume: payload.volume ?? '0',
+                  records: t('coach.seeded.personalRecords', {
+                    count: payload.personalRecords ?? 0,
+                  }),
+                }),
               };
             }
 

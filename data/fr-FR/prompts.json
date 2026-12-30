@@ -464,6 +464,15 @@
       "oneMonth": "{{count}} mois",
       "manyMonths": "{{count}} mois",
       "timeTag": "[{{time}} · {{pause}} depuis le dernier message]"
+    },
+    "weekdays": {
+      "sun": "dim",
+      "mon": "lun",
+      "tue": "mar",
+      "wed": "mer",
+      "thu": "jeu",
+      "fri": "ven",
+      "sat": "sam"
     }
   },
   "memories": {
@@ -987,7 +996,14 @@
         "weekdays": "Seulement pour des jours d'entraînement fixes. Les séances prennent ces jours à tour de rôle : avec plus de jours que de séances, elles se répètent, avec moins le plan tourne sans jours fixes. Sinon, omets-le."
       }
     },
-    "catalogueAbout": "Tous les exercices livrés avec Musclog. Dans un plan d'entraînement, mets \"exerciseSlug\" sur un \"slug\" de cette liste, copié exactement. \"popular\" marque les choix courants."
+    "catalogueAbout": "Tous les exercices livrés avec Musclog. Dans un plan d'entraînement, mets \"exerciseSlug\" sur un \"slug\" de cette liste, copié exactement. \"popular\" marque les choix courants.",
+    "example": {
+      "title": "Haut / bas du corps",
+      "description": "Deux séances, quatre jours par semaine.",
+      "upperName": "Haut du corps",
+      "lowerName": "Bas du corps",
+      "note": "Pause en haut."
+    }
   },
   "foodLogHandoff": {
     "instructions": [
@@ -1070,6 +1086,11 @@
         "aiId": "Les estimations IA n'ont pas d'identifiant externe vérifié.",
         "day": "Le jour 1 est la date de début choisie."
       }
+    },
+    "example": {
+      "planName": "Deux déjeuners",
+      "recipeName": "Mon déjeuner",
+      "ingredientName": "Nom de l'ingrédient"
     }
   },
   "openLink": {

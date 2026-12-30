@@ -1,4 +1,5 @@
 import { prompts, promptText } from '@/utils/promptText';
+import { weekdayLabel } from '@/utils/weekdayLabel';
 
 export const VERBATIM_TURNS = 12;
 
@@ -7,8 +8,6 @@ export const HISTORY_WINDOW_TURNS = 30;
 export const OLD_TURN_MAX_CHARS = 280;
 
 export const LONG_PAUSE_MS = 12 * 60 * 60 * 1000;
-
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
 
 const MS_PER_HOUR = 60 * 60 * 1000;
 const MS_PER_DAY = 24 * MS_PER_HOUR;
@@ -19,7 +18,7 @@ function pad2(value: number): string {
 
 export function formatLocalDateTime(ms: number): string {
   const d = new Date(ms);
-  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${WEEKDAYS[d.getDay()]} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${weekdayLabel(d.getDay())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
 }
 
 export function describePause(ms: number): string {
@@ -55,9 +54,9 @@ export function timeTag(at: number, previousAt?: number | null): string {
 }
 
 const LEADING_TIME_TAG =
-  /^\s*\[\d{4}-\d{2}-\d{2}(?: [A-Za-z]{3})? \d{1,2}:\d{2}(?:\s*[·|,–-][^\]\n]{0,80})?\]\s*/;
+  /^\s*\[\d{4}-\d{2}-\d{2}(?: [^\d\s\]]{1,5})? \d{1,2}:\d{2}(?:\s*[·|,–-][^\]\n]{0,80})?\]\s*/;
 
-const PARTIAL_TIME_TAG = /^\s*\[[\d: A-Za-z·|,–-]{0,100}$/;
+const PARTIAL_TIME_TAG = /^\s*\[(?:\d[^\]\n]{0,100}|[\d: A-Za-z·|,–-]{0,100})$/;
 
 export function stripLeadingTimeTags(text: string): string {
   let rest = text;

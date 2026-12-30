@@ -237,6 +237,23 @@
         "training": "How did my training go between {{start}} and {{end}}?",
         "nutrition": "How did my eating go between {{start}} and {{end}}?"
       }
+    },
+    "seeded": {
+      "workoutCompleted": "I completed the workout \"{{name}}\" ({{duration}}, {{volume}}, {{records}}).",
+      "personalRecords": "personal records: {{count}}",
+      "workoutJustCompletedData": "I have just completed the workout \"{{name}}\":",
+      "workoutJustCompleted": "I have just completed the \"{{name}}\" workout. It took me {{duration}}. Total volume: {{volume}}.",
+      "exercisesList": "Exercises: {{exercises}}.",
+      "setList": "sets: {{count}} ({{sets}})",
+      "repsAtWeight": "{{reps}} reps @ {{weight}} {{unit}}",
+      "caloriesBurned": "Calories burned: {{calories}}.",
+      "workoutCompletedFallback": "I have just completed a workout. {{duration}}, total volume {{volume}}.",
+      "unknownExercise": "Exercise",
+      "mealPlanSummary": "Suggested a meal plan",
+      "workoutPlanSummary": "Suggested a workout plan",
+      "mealsAnalyzed": "Meals analyzed: {{count}}",
+      "mealsAnalyzedWithTotal": "Meals analyzed: {{count}} ({{calories}} kcal total)",
+      "memoryTitle": "Memory from {{date}}"
     }
   }
 }

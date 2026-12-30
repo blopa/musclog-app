@@ -464,6 +464,15 @@
       "oneMonth": "{{count}} month",
       "manyMonths": "{{count}} months",
       "timeTag": "[{{time}} · {{pause}} since the last message]"
+    },
+    "weekdays": {
+      "sun": "Sun",
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat"
     }
   },
   "memories": {
@@ -987,7 +996,14 @@
         "weekdays": "Only for fixed training days. The workouts take these days in turn, so with more days than workouts they repeat, and with fewer the plan rotates without fixed days. Leave it out otherwise."
       }
     },
-    "catalogueAbout": "Every exercise Musclog ships with. In a workout plan, set \"exerciseSlug\" to a \"slug\" from this list, copied exactly. \"popular\" marks the common choices."
+    "catalogueAbout": "Every exercise Musclog ships with. In a workout plan, set \"exerciseSlug\" to a \"slug\" from this list, copied exactly. \"popular\" marks the common choices.",
+    "example": {
+      "title": "Upper / lower",
+      "description": "Two workouts, four days a week.",
+      "upperName": "Upper",
+      "lowerName": "Lower",
+      "note": "Pause at the top."
+    }
   },
   "foodLogHandoff": {
     "instructions": [
@@ -1070,6 +1086,11 @@
         "aiId": "AI estimates do not have a verified external identifier.",
         "day": "Day 1 is the chosen start date."
       }
+    },
+    "example": {
+      "planName": "Two lunches",
+      "recipeName": "My lunch",
+      "ingredientName": "Ingredient name"
     }
   },
   "openLink": {

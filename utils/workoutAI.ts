@@ -209,7 +209,7 @@ export async function buildWorkoutCompletedSummaryForLLM(
         continue;
       }
 
-      const name = ex.name ?? 'Exercise'; // TODO: use i18n
+      const name = ex.name ?? i18n.t('coach.seeded.unknownExercise');
       if (!byExercise.has(name)) {
         byExercise.set(name, []);
       }
@@ -234,28 +234,48 @@ export async function buildWorkoutCompletedSummaryForLLM(
       };
 
       const jsonStr = JSON.stringify(workoutData, null, 2);
-      return `I have just completed the workout "${workoutLog.workoutName}":\n${jsonStr}`;
+      const heading = i18n.t('coach.seeded.workoutJustCompletedData', {
+        name: workoutLog.workoutName,
+      });
+
+      return `${heading}\n${jsonStr}`;
     }
 
     const exerciseParts = Array.from(byExercise.entries()).map(([name, setList]) => {
-      const parts = setList.map((s) => `${s.reps} reps @ ${s.weight} ${unit}`);
+      const parts = setList.map((s) =>
+        i18n.t('coach.seeded.repsAtWeight', { reps: s.reps, weight: s.weight, unit })
+      );
       const summary =
-        setList.length === 1 ? parts[0] : `${setList.length} sets: ${parts.join(', ')}`;
+        setList.length === 1
+          ? parts[0]
+          : i18n.t('coach.seeded.setList', { count: setList.length, sets: parts.join(', ') });
+
       return `${name} (${summary})`;
     });
 
-    const calories =
+    const lines = [
+      i18n.t('coach.seeded.workoutJustCompleted', {
+        name: workoutLog.workoutName,
+        duration: options.durationStr,
+        volume: options.volumeStr,
+      }),
+      options.personalRecords > 0
+        ? i18n.t('coach.seeded.personalRecords', { count: options.personalRecords })
+        : null,
+      i18n.t('coach.seeded.exercisesList', { exercises: exerciseParts.join('; ') }),
       workoutLog.caloriesBurned != null && workoutLog.caloriesBurned > 0
-        ? ` Calories burned: ${workoutLog.caloriesBurned}.`
-        : '';
+        ? i18n.t('coach.seeded.caloriesBurned', { calories: workoutLog.caloriesBurned })
+        : null,
+    ];
 
-    const prLine =
-      options.personalRecords > 0 ? ` ${options.personalRecords} new personal record(s).` : '';
-
-    return `I have just completed the "${workoutLog.workoutName}" workout. It took me ${options.durationStr}. Total volume: ${options.volumeStr}.${prLine} Exercises: ${exerciseParts.join('; ')}.${calories}`.trim();
+    return lines.filter(Boolean).join(' ');
   } catch (error) {
     console.error('[workoutAI] buildWorkoutCompletedSummaryForLLM error:', error);
-    return `I have just completed a workout. ${options.durationStr}, total volume ${options.volumeStr}.`;
+
+    return i18n.t('coach.seeded.workoutCompletedFallback', {
+      duration: options.durationStr,
+      volume: options.volumeStr,
+    });
   }
 }
 

@@ -464,6 +464,15 @@
       "oneMonth": "{{count}} miesiąc",
       "manyMonths": "{{count}} mies.",
       "timeTag": "[{{time}} · {{pause}} od ostatniej wiadomości]"
+    },
+    "weekdays": {
+      "sun": "ndz",
+      "mon": "pon",
+      "tue": "wt",
+      "wed": "śr",
+      "thu": "czw",
+      "fri": "pt",
+      "sat": "sob"
     }
   },
   "memories": {
@@ -987,7 +996,14 @@
         "weekdays": "Tylko dla stałych dni treningowych. Treningi biorą te dni po kolei: przy większej liczbie dni się powtarzają, a przy mniejszej plan krąży bez stałych dni. W innym przypadku pomiń."
       }
     },
-    "catalogueAbout": "Każde ćwiczenie, z którym dostarczany jest Musclog. W planie treningowym ustaw \"exerciseSlug\" na \"slug\" z tej listy, skopiowany dokładnie. \"popular\" oznacza częste wybory."
+    "catalogueAbout": "Każde ćwiczenie, z którym dostarczany jest Musclog. W planie treningowym ustaw \"exerciseSlug\" na \"slug\" z tej listy, skopiowany dokładnie. \"popular\" oznacza częste wybory.",
+    "example": {
+      "title": "Góra / dół",
+      "description": "Dwa treningi, cztery dni w tygodniu.",
+      "upperName": "Góra",
+      "lowerName": "Dół",
+      "note": "Pauza na górze."
+    }
   },
   "foodLogHandoff": {
     "instructions": [
@@ -1070,6 +1086,11 @@
         "aiId": "Szacunki AI nie mają zweryfikowanego zewnętrznego identyfikatora.",
         "day": "Dzień 1 to wybrana data startu."
       }
+    },
+    "example": {
+      "planName": "Dwa obiady",
+      "recipeName": "Mój obiad",
+      "ingredientName": "Nazwa składnika"
     }
   },
   "openLink": {

@@ -13,6 +13,7 @@ import {
 import type { CoachContextSource } from '@/utils/coachContext/contextSources';
 import { prompts, promptText } from '@/utils/promptText';
 import { kgToDisplay } from '@/utils/unitConversion';
+import { weekdayLabel } from '@/utils/weekdayLabel';
 import { getWeightUnit } from '@/utils/units';
 import { isWorkingSet } from '@/utils/workoutSetCompletion';
 
@@ -62,14 +63,12 @@ type WorkoutHistoryEntry = {
   item: WorkoutHistoryItem;
 };
 
-const WEEKDAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
-
 function formatNutritionLogDayKey(dayKeyMs: number): string {
   const d = new Date(dayKeyMs);
   const yyyy = String(d.getUTCFullYear()).padStart(4, '0');
   const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
   const dd = String(d.getUTCDate()).padStart(2, '0');
-  return `${yyyy}-${mm}-${dd} ${WEEKDAY_NAMES[d.getUTCDay()]}`;
+  return `${yyyy}-${mm}-${dd} ${weekdayLabel(d.getUTCDay())}`;
 }
 
 function formatNutritionLogTime(ms: number, timezone?: string): string {
@@ -84,7 +83,7 @@ function formatLocalDayLabel(ms: number): string {
   const yyyy = String(d.getFullYear()).padStart(4, '0');
   const mm = String(d.getMonth() + 1).padStart(2, '0');
   const dd = String(d.getDate()).padStart(2, '0');
-  return `${yyyy}-${mm}-${dd} ${WEEKDAY_NAMES[d.getDay()]}`;
+  return `${yyyy}-${mm}-${dd} ${weekdayLabel(d.getDay())}`;
 }
 
 function formatWorkoutWeight(kg: number, units: Units): string {

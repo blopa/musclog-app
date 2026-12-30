@@ -117,7 +117,7 @@ describe('runMealPlanIntention', () => {
     expect(result.reply.msg4User).toBe(
       `coach.success.mealPlanReady:${JSON.stringify({ count: 2, description: 'high protein' })}`
     );
-    expect(result.reply.sumMsg).toBe('Suggested a meal plan');
+    expect(result.reply.sumMsg).toBe('coach.seeded.mealPlanSummary:undefined');
     expect(JSON.parse(result.payloadJson)).toEqual({
       type: 'mealPlan',
       mealIds: [],
@@ -166,7 +166,7 @@ describe('runWorkoutPlanIntention', () => {
     if (!result.ok) {
       throw new Error('expected success');
     }
-    expect(result.reply.sumMsg).toBe('Suggested a workout plan');
+    expect(result.reply.sumMsg).toBe('coach.seeded.workoutPlanSummary:undefined');
     expect(JSON.parse(result.payloadJson)).toEqual({
       type: 'workoutPlan',
       templateIds: [],
@@ -245,7 +245,9 @@ describe('runTrackMealIntention', () => {
     if (!result.ok) {
       throw new Error('expected success');
     }
-    expect(result.reply.sumMsg).toBe('Analyzed 2 meal(s) (601 kcal total)');
+    expect(result.reply.sumMsg).toBe(
+      'coach.seeded.mealsAnalyzedWithTotal:{"count":2,"calories":601}'
+    );
     expect(result.reply.msg4User).toBe(
       `coach.success.trackMealReady:${JSON.stringify({
         count: 2,
@@ -283,7 +285,7 @@ describe('runTrackMealIntention', () => {
         count: 1,
         meals: 'breakfast',
       })}`,
-      sumMsg: 'Analyzed 1 meal(s)',
+      sumMsg: 'coach.seeded.mealsAnalyzed:{"count":1}',
     });
   });
 

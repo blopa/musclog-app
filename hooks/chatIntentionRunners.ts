@@ -67,7 +67,7 @@ export async function runMealPlanIntention(
         count: draft.meals.length,
         description: draft.description,
       }),
-      sumMsg: 'Suggested a meal plan',
+      sumMsg: t('coach.seeded.mealPlanSummary'),
     },
     payloadJson: JSON.stringify(payload),
   };
@@ -105,7 +105,7 @@ export async function runWorkoutPlanIntention(
         description,
         planName,
       }),
-      sumMsg: 'Suggested a workout plan',
+      sumMsg: t('coach.seeded.workoutPlanSummary'),
     },
     payloadJson: JSON.stringify(payload),
   };
@@ -168,8 +168,11 @@ export async function runTrackMealIntention(
             calories: formatEnergy(totalCalories),
           }),
       sumMsg: intuitive
-        ? `Analyzed ${meals.length} meal(s)`
-        : `Analyzed ${meals.length} meal(s) (${totalCalories} kcal total)`,
+        ? t('coach.seeded.mealsAnalyzed', { count: meals.length })
+        : t('coach.seeded.mealsAnalyzedWithTotal', {
+            count: meals.length,
+            calories: totalCalories,
+          }),
     },
     payloadJson: JSON.stringify(payload),
   };

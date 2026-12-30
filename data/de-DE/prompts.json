@@ -464,6 +464,15 @@
       "oneMonth": "{{count}} Monat",
       "manyMonths": "{{count}} Monate",
       "timeTag": "[{{time}} · {{pause}} seit der letzten Nachricht]"
+    },
+    "weekdays": {
+      "sun": "So",
+      "mon": "Mo",
+      "tue": "Di",
+      "wed": "Mi",
+      "thu": "Do",
+      "fri": "Fr",
+      "sat": "Sa"
     }
   },
   "memories": {
@@ -987,7 +996,14 @@
         "weekdays": "Nur für feste Trainingstage. Die Trainings nehmen diese Tage der Reihe nach: Bei mehr Tagen als Trainings wiederholen sie sich, bei weniger rotiert der Plan ohne feste Tage. Sonst weglassen."
       }
     },
-    "catalogueAbout": "Jede Übung, die Musclog mitbringt. Setze im Trainingsplan \"exerciseSlug\" auf einen \"slug\" aus dieser Liste, genau kopiert. \"popular\" markiert die gängigen Auswahlen."
+    "catalogueAbout": "Jede Übung, die Musclog mitbringt. Setze im Trainingsplan \"exerciseSlug\" auf einen \"slug\" aus dieser Liste, genau kopiert. \"popular\" markiert die gängigen Auswahlen.",
+    "example": {
+      "title": "Oberkörper / Unterkörper",
+      "description": "Zwei Trainings, vier Tage pro Woche.",
+      "upperName": "Oberkörper",
+      "lowerName": "Unterkörper",
+      "note": "Oben kurz halten."
+    }
   },
   "foodLogHandoff": {
     "instructions": [
@@ -1070,6 +1086,11 @@
         "aiId": "KI-Schätzungen haben keine verifizierte externe Kennung.",
         "day": "Tag 1 ist das gewählte Startdatum."
       }
+    },
+    "example": {
+      "planName": "Zwei Mittagessen",
+      "recipeName": "Mein Mittagessen",
+      "ingredientName": "Name der Zutat"
     }
   },
   "openLink": {

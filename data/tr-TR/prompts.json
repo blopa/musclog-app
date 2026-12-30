@@ -464,6 +464,15 @@
       "oneMonth": "{{count}} ay",
       "manyMonths": "{{count}} ay",
       "timeTag": "[{{time}} · son mesajdan bu yana {{pause}}]"
+    },
+    "weekdays": {
+      "sun": "Paz",
+      "mon": "Pzt",
+      "tue": "Sal",
+      "wed": "Çar",
+      "thu": "Per",
+      "fri": "Cum",
+      "sat": "Cmt"
     }
   },
   "memories": {
@@ -987,7 +996,14 @@
         "weekdays": "Yalnızca sabit antrenman günleri için. Antrenmanlar bu günleri sırayla alır: gün sayısı antrenmandan fazlaysa tekrar eder, azsa sabit gün olmadan döner. Yoksa çıkar."
       }
     },
-    "catalogueAbout": "Musclog ile gelen her egzersiz. Bir antrenman planında \"exerciseSlug\" değerini bu listeden bir \"slug\" olarak, tam kopyalanmış şekilde ayarla. \"popular\" yaygın seçimleri işaretler."
+    "catalogueAbout": "Musclog ile gelen her egzersiz. Bir antrenman planında \"exerciseSlug\" değerini bu listeden bir \"slug\" olarak, tam kopyalanmış şekilde ayarla. \"popular\" yaygın seçimleri işaretler.",
+    "example": {
+      "title": "Üst / alt vücut",
+      "description": "İki antrenman, haftada dört gün.",
+      "upperName": "Üst vücut",
+      "lowerName": "Alt vücut",
+      "note": "Tepe noktasında bekle."
+    }
   },
   "foodLogHandoff": {
     "instructions": [
@@ -1070,6 +1086,11 @@
         "aiId": "AI tahminlerinin doğrulanmış bir dış tanımlayıcısı yoktur.",
         "day": "1. gün seçilen başlangıç tarihidir."
       }
+    },
+    "example": {
+      "planName": "İki öğle yemeği",
+      "recipeName": "Öğle yemeğim",
+      "ingredientName": "Malzeme adı"
     }
   },
   "openLink": {

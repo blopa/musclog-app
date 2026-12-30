@@ -237,6 +237,23 @@
         "training": "Comment s’est passé mon entraînement entre le {{start}} et le {{end}} ?",
         "nutrition": "Comment s’est passée mon alimentation entre le {{start}} et le {{end}} ?"
       }
+    },
+    "seeded": {
+      "workoutCompleted": "J'ai terminé la séance « {{name}} » ({{duration}}, {{volume}}, {{records}}).",
+      "personalRecords": "records personnels : {{count}}",
+      "workoutJustCompletedData": "Je viens de terminer la séance « {{name}} » :",
+      "workoutJustCompleted": "Je viens de terminer la séance « {{name}} ». Elle m'a pris {{duration}}. Volume total : {{volume}}.",
+      "exercisesList": "Exercices : {{exercises}}.",
+      "setList": "séries : {{count}} ({{sets}})",
+      "repsAtWeight": "{{reps}} répétitions à {{weight}} {{unit}}",
+      "caloriesBurned": "Calories brûlées : {{calories}}.",
+      "workoutCompletedFallback": "Je viens de terminer une séance. {{duration}}, volume total {{volume}}.",
+      "unknownExercise": "Exercice",
+      "mealPlanSummary": "Plan de repas proposé",
+      "workoutPlanSummary": "Programme d'entraînement proposé",
+      "mealsAnalyzed": "Repas analysés : {{count}}",
+      "mealsAnalyzedWithTotal": "Repas analysés : {{count}} ({{calories}} kcal au total)",
+      "memoryTitle": "Souvenir du {{date}}"
     }
   }
 }

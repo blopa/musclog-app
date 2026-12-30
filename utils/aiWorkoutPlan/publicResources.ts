@@ -21,16 +21,18 @@ export const EXERCISE_CATALOGUE_VERSION = 1;
 export const EXERCISE_CATALOGUE_FILE_NAME = 'musclog-exercises.json';
 export const PLAN_SCHEMA_FILE_NAME = 'musclog-workout-plan.schema.json';
 
+const exampleText = englishPrompts.workoutPlanHandoff.example;
+
 export const PLAN_EXAMPLE: z.input<typeof planDocumentSchema> = {
   schema: PLAN_SCHEMA_ID,
   version: PLAN_MAJOR,
-  title: 'Upper / lower',
-  description: 'Two workouts, four days a week.',
+  title: exampleText.title,
+  description: exampleText.description,
   difficulty: 'intermediate',
   weekdays: ['monday', 'tuesday', 'thursday', 'friday'],
   workouts: [
     {
-      name: 'Upper',
+      name: exampleText.upperName,
       exercises: [
         {
           exerciseSlug: 'Barbell_Bench_Press_-_Medium_Grip',
@@ -45,7 +47,7 @@ export const PLAN_EXAMPLE: z.input<typeof planDocumentSchema> = {
           reps: 10,
           minReps: 8,
           restSeconds: 120,
-          notes: 'Pause at the top.',
+          notes: exampleText.note,
         },
         { exerciseSlug: 'Dumbbell_Bicep_Curl', sets: 3, reps: 12, supersetGroup: 'A' },
         {
@@ -58,7 +60,7 @@ export const PLAN_EXAMPLE: z.input<typeof planDocumentSchema> = {
       ],
     },
     {
-      name: 'Lower',
+      name: exampleText.lowerName,
       exercises: [
         { exerciseSlug: 'Barbell_Squat', sets: 4, reps: 8, restSeconds: 180 },
         { exerciseSlug: 'Romanian_Deadlift', sets: 3, reps: 10, restSeconds: 120 },

@@ -98,15 +98,15 @@ export function buildMealPlanPrompt(languageTag = 'en'): string {
   const compactExample = JSON.stringify({
     schema: MEAL_PLAN_SCHEMA_ID,
     version: MEAL_PLAN_VERSION,
-    name: 'Two lunches',
+    name: prompts.mealPlanHandoff.example.planName,
     recipes: [
       {
         id: 'my-lunch',
-        name: 'My lunch',
+        name: prompts.mealPlanHandoff.example.recipeName,
         servings: 2,
         ingredients: [
           {
-            name: 'Ingredient name',
+            name: prompts.mealPlanHandoff.example.ingredientName,
             grams: 200,
             source: 'ai',
             externalId: null,

@@ -464,6 +464,15 @@
       "oneMonth": "{{count}} mese",
       "manyMonths": "{{count}} mesi",
       "timeTag": "[{{time}} · {{pause}} dall'ultimo messaggio]"
+    },
+    "weekdays": {
+      "sun": "dom",
+      "mon": "lun",
+      "tue": "mar",
+      "wed": "mer",
+      "thu": "gio",
+      "fri": "ven",
+      "sat": "sab"
     }
   },
   "memories": {
@@ -987,7 +996,14 @@
         "weekdays": "Solo per giorni di allenamento fissi. Gli allenamenti prendono questi giorni a turno, quindi con più giorni che allenamenti si ripetono, e con meno il piano ruota senza giorni fissi. Altrimenti ometti."
       }
     },
-    "catalogueAbout": "Ogni esercizio che Musclog include. In un piano di allenamento, imposta \"exerciseSlug\" a uno \"slug\" di questo elenco, copiato esattamente. \"popular\" segna le scelte più comuni."
+    "catalogueAbout": "Ogni esercizio che Musclog include. In un piano di allenamento, imposta \"exerciseSlug\" a uno \"slug\" di questo elenco, copiato esattamente. \"popular\" segna le scelte più comuni.",
+    "example": {
+      "title": "Parte superiore / inferiore",
+      "description": "Due allenamenti, quattro giorni a settimana.",
+      "upperName": "Parte superiore",
+      "lowerName": "Parte inferiore",
+      "note": "Pausa in alto."
+    }
   },
   "foodLogHandoff": {
     "instructions": [
@@ -1070,6 +1086,11 @@
         "aiId": "Le stime dell'IA non hanno un identificativo esterno verificato.",
         "day": "Il giorno 1 è la data di inizio scelta."
       }
+    },
+    "example": {
+      "planName": "Due pranzi",
+      "recipeName": "Il mio pranzo",
+      "ingredientName": "Nome dell'ingrediente"
     }
   },
   "openLink": {

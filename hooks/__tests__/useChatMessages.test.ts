@@ -479,9 +479,7 @@ describe('useChatMessages with the reply service', () => {
         const history = await sentHistory();
 
         expect(mockBuildWorkoutSummary).not.toHaveBeenCalled();
-        expect(history[0].content).toBe(
-          'I completed the workout "Leg Day" (45m, 5,000 kg, 1 personal records).'
-        );
+        expect(history[0].content).toBe('coach.seeded.workoutCompleted');
       });
     });
 
