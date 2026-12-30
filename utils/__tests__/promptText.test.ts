@@ -64,7 +64,7 @@ describe('promptText', () => {
   });
 });
 
-describe('data/prompts.json', () => {
+describe('data/en-us/prompts.json', () => {
   it('uses plain {{variables}} only, so the logic stays in the code', () => {
     const wrong = leavesOf(prompts, '').filter(({ text }) => {
       const tags = Mustache.parse(text).filter(([type]) => type !== 'text');

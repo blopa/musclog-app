@@ -337,7 +337,7 @@ describe('prompt builders stay current', () => {
         .split('\n')
         .map((text) => ({ path: file, text: text.trim() }))
     );
-    const inTexts = promptLines(JSON.parse(read('data/prompts.json')));
+    const inTexts = promptLines(JSON.parse(read('data/en-us/prompts.json')));
     const found = [...inCode, ...inTexts]
       .filter(({ text }) => emphatic.test(text))
       .filter(

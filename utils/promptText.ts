@@ -1,7 +1,7 @@
 import Mustache from 'mustache';
 
 // eslint-disable-next-line no-relative-import-paths/no-relative-import-paths -- jiti, which loads the hand-off contracts for scripts/generate-ai-resources.js, does not apply the @/ alias to a .json import
-import texts from '../data/prompts.json';
+import texts from '../data/en-us/prompts.json';
 
 export const prompts = texts;
 

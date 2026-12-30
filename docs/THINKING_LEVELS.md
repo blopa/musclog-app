@@ -32,7 +32,7 @@ looping, and every loop has a fixed upper limit.** A level can make a job slower
 
 Every English text the app writes for a model (system prompts, request lines, schema field
 descriptions, the labels around app data) and the instructions it hands to ChatGPT or Claude are in
-one file, `data/prompts.json`, grouped by job. `utils/promptText.ts` is its only reader and exports
+one file, `data/en-us/prompts.json`, grouped by job. `utils/promptText.ts` is its only reader and exports
 `prompts` (the texts) and `promptText(text, variables)`.
 
 - **A text is a string, or a list of lines** joined with a line break. No string holds a line break.
@@ -662,7 +662,7 @@ Voice commands are the exception: the two models are shown the tools differently
 | change what counts as an impossible meal number               | the constants in `utils/mealPlausibility.ts`                                                                                                                 |
 | change when Tokenmaxxing stops early                          | `earlyExit` and `EXTRACTION_FIRST_READINGS` in `utils/aiThinkingLevel.ts`; `mealStageIsSettled`, `MEAL_AGREEMENT_KCAL_TOLERANCE` in `utils/mealConsensus.ts` |
 | change what a cut-off reply does                              | `structuredReplies` in `utils/providerPolicy.ts`; `isTruncatedStop` in `utils/replyTruncation.ts`                                                            |
-| change the wording of a prompt                                | `data/prompts.json` (see Where the prompt text lives)                                                                                                        |
+| change the wording of a prompt                                | `data/en-us/prompts.json` (see Where the prompt text lives)                                                                                                  |
 | change the provider order                                     | `AI_PROVIDER_KINDS` in `constants/ai.ts` (and `PROVIDER_PROBES` in `services/AiService.ts`)                                                                  |
 
 Tests: `utils/__tests__/{coachAITruncatedReplies,replyTruncation,aiThinkingLevel,aiPasses,mealConsensus,mealObservation,coachAIMealLooks,mealReview,extractionConsensus,numberGrounding,planFindings,coachAIExtractionConsensus,coachAIReviewPasses,coachAIStreaming,coachAITrackMealThinking,aiEffort,coachAIEffort,llmRetry,llmRetryOwner,coachAIMatchOwnFoods,localFoodPhoto,chatReviewInstruction}.test.ts`.

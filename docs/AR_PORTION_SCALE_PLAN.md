@@ -133,7 +133,7 @@ export function measurePortionScale(
   region?: PhotoRegion
 ): PortionScale | null;
 
-/** English, AI-facing, its text in data/prompts.json. Null when there is nothing usable. */
+/** English, AI-facing, its text in data/en-us/prompts.json. Null when there is nothing usable. */
 export function portionScalePromptSection(scale: PortionScale | null): string | null;
 ```
 
