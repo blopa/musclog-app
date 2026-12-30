@@ -6,6 +6,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
 
 import {
+  AI_PROMPT_LANGUAGE_SETTING_TYPE,
   APP_LOCK_SCOPES_SETTING_TYPE,
   BLE_GENERATE_CHART_PAYLOAD_SETTING_TYPE,
   SHOW_DIET_BALANCE_SETTING_TYPE,
@@ -13,6 +14,7 @@ import {
 } from '@/constants/settings';
 import { SettingsProvider } from '@/context/SettingsContext';
 import { useSettings } from '@/hooks/useSettings';
+import { getPromptLanguage, setPromptLanguage } from '@/utils/promptLanguage';
 
 type FakeSetting = { id: string; type: string; updatedAt: number; value: string };
 
@@ -122,6 +124,23 @@ describe('useSettings', () => {
       expect(result.current.isLoading).toBe(false);
     });
     expect(result.current.units).toBe('metric');
+  });
+
+  it('applies the stored prompt language without touching the app language', async () => {
+    mockQuery.observeWithColumns.mockReturnValue(
+      createMockObservable([
+        { id: '2', type: AI_PROMPT_LANGUAGE_SETTING_TYPE, updatedAt: 1, value: 'es-ES' },
+      ])
+    );
+
+    const { result } = renderHook(() => useSettings(), { wrapper });
+
+    await waitFor(() => {
+      expect(result.current.promptLanguage).toBe('es-ES');
+    });
+    expect(getPromptLanguage()).toBe('es-ES');
+    expect(result.current.language).toBe('en-US');
+    setPromptLanguage('en-US');
   });
 
   it('reads registered boolean settings from the stored values', async () => {

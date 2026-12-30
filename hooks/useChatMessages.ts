@@ -75,6 +75,7 @@ import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import type { MealEstimateProgressLine } from '@/utils/mealEstimateProgress';
 import { type PreparedMealPlan, saveMealPlan } from '@/utils/nutritionAI';
+import { prompts, promptText } from '@/utils/promptText';
 import { providerPolicyFor } from '@/utils/providerPolicy';
 import {
   buildWorkoutCompletedSummaryForLLM,
@@ -635,7 +636,7 @@ export function useChatMessages(
                     volumeStr: payload.volume ?? '0',
                     durationStr: payload.duration ?? '0m',
                     personalRecords: payload.personalRecords ?? 0,
-                    weightUnit: payload.weightUnit ?? 'kg',
+                    weightUnit: payload.weightUnit ?? 'kg', // TODO: maybe instead of doing this, we make sure we always have unit?
                     format: 'json',
                   }),
                 };
@@ -644,7 +645,14 @@ export function useChatMessages(
               return {
                 role: 'user',
                 at,
-                content: `I completed the workout "${payload.workoutName}" (${payload.duration ?? '0m'}, ${payload.volume ?? '0'}, ${payload.personalRecords ?? 0} personal records).`,
+                content: promptText(prompts.history.unseenTurns.workoutCompleted, {
+                  name: payload.workoutName,
+                  duration: payload.duration ?? '0m',
+                  volume: payload.volume ?? '0',
+                  records: promptText(prompts.history.unseenTurns.personalRecords, {
+                    count: payload.personalRecords ?? 0,
+                  }),
+                }),
               };
             }
 

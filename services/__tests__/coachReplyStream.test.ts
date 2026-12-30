@@ -192,7 +192,7 @@ describe('coachReplyStream', () => {
       expect(isCoachReplyBusy()).toBe(false);
       expect(mockUpdateMessageSummary).toHaveBeenCalledWith(userRecord, 'said hello');
       expect(mockCreatePrompt).toHaveBeenCalledWith(
-        expect.stringContaining('Memory from'),
+        'coach.seeded.memoryTitle',
         'is polite',
         true,
         'general',

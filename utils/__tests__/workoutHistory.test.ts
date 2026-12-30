@@ -182,10 +182,10 @@ describe('getWorkoutIcon', () => {
 
 describe('classifying a log by its stored type', () => {
   it('treats type "cardio" as cardio even when the localized name has no "run" in it', () => {
-    expect(getWorkoutTypeFromName('Caminhada')).toBe('strength');
-    expect(getWorkoutTypeFromName('Caminhada', 'cardio')).toBe('cardio');
-    expect(getWorkoutIcon(theme, 'Caminhada').icon).toBe(Dumbbell);
-    expect(getWorkoutIcon(theme, 'Caminhada', 'cardio').icon).toBe(Activity);
+    expect(getWorkoutTypeFromName('Afternoon session')).toBe('strength');
+    expect(getWorkoutTypeFromName('Afternoon session', 'cardio')).toBe('cardio');
+    expect(getWorkoutIcon(theme, 'Afternoon session').icon).toBe(Dumbbell);
+    expect(getWorkoutIcon(theme, 'Afternoon session', 'cardio').icon).toBe(Activity);
   });
 
   it('honors recognized stored types before falling back to the name', () => {
@@ -198,6 +198,18 @@ describe('classifying a log by its stored type', () => {
 });
 
 describe('getWorkoutTypeFromName', () => {
+  it.each([
+    ['Caminhada', 'cardio'],
+    ['Пробежка', 'cardio'],
+    ['Sabah koşusu', 'cardio'],
+    ['Koşu', 'cardio'],
+    ['Intervalltraining', 'hiit'],
+    ['Растяжка', 'yoga'],
+    ['Étirements du soir', 'yoga'],
+  ])('classifies %s in its own language', (name, type) => {
+    expect(getWorkoutTypeFromName(name)).toBe(type);
+  });
+
   it('classifies by keyword', () => {
     expect(getWorkoutTypeFromName('Morning Run')).toBe('cardio');
     expect(getWorkoutTypeFromName('HIIT Blast')).toBe('hiit');

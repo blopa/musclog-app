@@ -437,6 +437,17 @@
         "detailedHint": "Tras cada foto, revisa hasta 5 fotos y añade detalles opcionales (nombre, notas, procedencia) antes de estimar.",
         "quickHint": "Estima justo después de hacer la foto. Añade contexto antes de la toma con el botón de mensaje."
       },
+      "promptLanguage": {
+        "title": "Idioma de los prompts",
+        "description": "El idioma de las instrucciones que Musclog envía a la IA. Es independiente del idioma de la app.",
+        "confirmTitle": "¿Cambiar el idioma de las instrucciones?",
+        "confirmMessage": "Los modelos de IA funcionan mejor con instrucciones en inglés. En otros idiomas las respuestas pueden ser menos precisas y la IA puede seguir peor las instrucciones. Si sabes lo que haces, adelante.",
+        "confirm": "Cambiar idioma",
+        "onDeviceTitle": "No recomendado para la IA en el dispositivo",
+        "onDeviceMessage": "Estás usando la IA en el dispositivo. A estos modelos pequeños les cuestan las instrucciones que no están en inglés y de verdad no recomendamos este cambio. Los resultados serán claramente peores.",
+        "onDeviceConfirm": "Cambiar de todos modos",
+        "keepEnglish": "Mantener inglés"
+      },
       "customPrompts": "Prompts de Sistema Personalizados",
       "customPromptsSubtitle": "Añade tus propias instrucciones a todas las funciones de IA",
       "manageCustomPrompts": "Gestionar Prompts Personalizados",

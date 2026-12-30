@@ -437,6 +437,17 @@
         "detailedHint": "After each photo, review up to 5 photos and add optional details (name, notes, where it's from) before estimating.",
         "quickHint": "Estimate right after you take the photo. Add context before the shot with the message button."
       },
+      "promptLanguage": {
+        "title": "Prompt language",
+        "description": "The language of the instructions Musclog sends to the AI. This is separate from the app language.",
+        "confirmTitle": "Change the prompt language?",
+        "confirmMessage": "AI models work best with instructions in English. In other languages answers can be less accurate and the AI may follow instructions less well. If you know what you are doing, go ahead.",
+        "confirm": "Change language",
+        "onDeviceTitle": "Not recommended for on-device AI",
+        "onDeviceMessage": "You are using on-device AI. These small models struggle with instructions that are not in English, and we really do not recommend this change. Expect noticeably worse results.",
+        "onDeviceConfirm": "Change anyway",
+        "keepEnglish": "Keep English"
+      },
       "customPrompts": "Custom system prompts",
       "customPromptsSubtitle": "Add your own instructions to all AI features",
       "manageCustomPrompts": "Manage custom prompts",

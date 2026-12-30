@@ -11,6 +11,16 @@ import {
 } from '@/utils/shoppingUnits';
 
 describe('shoppingUnits', () => {
+  it.each([
+    ['gramos', 'g'],
+    ['Stück', 'pcs'],
+    ['литров', 'l'],
+    ['puszka', 'can'],
+    ['bouteilles', 'bottle'],
+  ])('reads %s', (unit, expected) => {
+    expect(normalizeShoppingUnit(unit)).toBe(expected);
+  });
+
   it('identifies canonical shopping unit IDs with isShoppingUnit', () => {
     for (const id of SHOPPING_UNIT_IDS) {
       expect(isShoppingUnit(id)).toBe(true);

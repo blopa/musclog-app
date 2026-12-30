@@ -1,3 +1,5 @@
+import { prompts, promptText } from './promptText';
+
 export type StructuredDialect = 'openai' | 'gemini' | 'claude' | 'on-device' | 'gguf';
 
 // Custom local servers enforce no schema, so a required field there costs a repair request.
@@ -13,8 +15,10 @@ export function optionalSchemaProperty<T extends 'string' | 'number' | 'boolean'
   missingNote?: string
 ): { type: T | [T, 'null']; description: string } {
   const base = description.endsWith('.') ? description : `${description}.`;
+  const { sendNull, omit } = prompts.foodSchemas.whenMissing;
+  const whenMissing = dialect === 'openai' ? sendNull : omit;
   const formattedDescription = missingNote
-    ? `${base} ${dialect === 'openai' ? 'null' : 'Omit it'} ${missingNote}`
+    ? `${base} ${promptText(whenMissing, { condition: missingNote })}`
     : description;
 
   return {

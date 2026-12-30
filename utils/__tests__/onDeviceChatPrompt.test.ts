@@ -131,7 +131,7 @@ describe('on-device chat prompt', () => {
   it('puts the stats on an "About them:" line', async () => {
     const prompt = await onDevicePrompt();
 
-    expect(prompt).toContain('About them: male, hypertrophy.');
+    expect(prompt).toContain('About them: male, Hypertrophy (Build Muscle).');
   });
 
   it('carries none of the old boilerplate or command-style headings', async () => {

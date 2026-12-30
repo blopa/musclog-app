@@ -7,6 +7,7 @@ import {
   trimmedText,
 } from '@/utils/externalDocument';
 import { isRecord } from '@/utils/isRecord';
+import { englishPrompts, promptText } from '@/utils/promptText';
 import { LB_TO_KG, parseImportNumber } from '@/utils/workoutImport/parseNumber';
 
 export const PLAN_SCHEMA_ID = 'musclog-workout-plan';
@@ -54,54 +55,58 @@ const exerciseSchema = z.strictObject({
     .min(1)
     .max(SLUG_MAX)
     .describe(
-      `A "slug" from ${EXERCISE_CATALOGUE_URL}, copied exactly. A name that is not in that list is only matched to an exercise the person created themselves.`
+      promptText(englishPrompts.workoutPlanHandoff.schema.fields.exerciseSlug, {
+        catalogueUrl: EXERCISE_CATALOGUE_URL,
+      })
     ),
   sets: z
     .number()
     .int()
     .min(SETS_RANGE[0])
     .max(SETS_RANGE[1])
-    .describe('Number of working sets. Warm-up sets are not part of a plan.'),
+    .describe(englishPrompts.workoutPlanHandoff.schema.fields.sets),
   reps: z
     .number()
     .int()
     .min(REPS_RANGE[0])
     .max(REPS_RANGE[1])
-    .describe('Target reps per set. For a rep range, the top of it.'),
+    .describe(englishPrompts.workoutPlanHandoff.schema.fields.reps),
   minReps: z
     .number()
     .int()
     .min(REPS_RANGE[0])
     .max(REPS_RANGE[1])
-    .describe('The bottom of a rep range, lower than "reps".')
+    .describe(englishPrompts.workoutPlanHandoff.schema.fields.minReps)
     .optional(),
   weightKg: z
     .number()
     .positive()
     .max(WEIGHT_KG_MAX)
-    .describe(
-      'The working weight the person already uses for about these reps, in kilograms, the same for every set. For dumbbells, the weight of one. Only a figure they gave, never an estimate: without it Musclog suggests a weight. Leave it out for a bodyweight exercise and write any added weight in "notes".'
-    )
+    .describe(englishPrompts.workoutPlanHandoff.schema.fields.weightKg)
     .optional(),
   weightLb: z
     .number()
     .positive()
     .max(WEIGHT_LB_MAX)
-    .describe('Used instead of "weightKg" when the person gave the weight in pounds. Never both.')
+    .describe(englishPrompts.workoutPlanHandoff.schema.fields.weightLb)
     .optional(),
   restSeconds: z
     .number()
     .int()
     .min(REST_SECONDS_RANGE[0])
     .max(REST_SECONDS_RANGE[1])
-    .describe('Rest after each set, in seconds.')
+    .describe(englishPrompts.workoutPlanHandoff.schema.fields.restSeconds)
     .optional(),
-  notes: z.string().max(NOTES_MAX).describe('A short cue for this exercise.').optional(),
+  notes: z
+    .string()
+    .max(NOTES_MAX)
+    .describe(englishPrompts.workoutPlanHandoff.schema.fields.notes)
+    .optional(),
   supersetGroup: z
     .string()
     .min(1)
     .max(SUPERSET_GROUP_MAX)
-    .describe('The same short label, such as "A", on exercises done back to back.')
+    .describe(englishPrompts.workoutPlanHandoff.schema.fields.supersetGroup)
     .optional(),
 });
 
@@ -118,7 +123,7 @@ export const planDocumentSchema = z.strictObject({
   version: z.literal(PLAN_MAJOR),
   source: z
     .literal('musclog')
-    .describe('Reserved for workout links and files issued by Musclog. Leave it out otherwise.')
+    .describe(englishPrompts.workoutPlanHandoff.schema.fields.source)
     .optional(),
   title: z.string().min(1).max(TITLE_MAX),
   description: z.string().max(DESCRIPTION_MAX).optional(),
@@ -126,9 +131,7 @@ export const planDocumentSchema = z.strictObject({
   weekdays: z
     .array(z.enum(PLAN_WEEKDAYS))
     .max(7)
-    .describe(
-      'Only for fixed training days. The workouts take these days in turn, so with more days than workouts they repeat, and with fewer the plan rotates without fixed days. Leave it out otherwise.'
-    )
+    .describe(englishPrompts.workoutPlanHandoff.schema.fields.weekdays)
     .optional(),
   workouts: z.array(workoutSchema).min(1).max(MAX_WORKOUTS),
 });

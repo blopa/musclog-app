@@ -51,20 +51,39 @@ const PROMPT_FILES = [
   'constants/coachPersonas.ts',
 ];
 
-const PRESSURE_ALLOWED: readonly { file: string; text: string; reason: string }[] = [
+const PRESSURE_ALLOWED: readonly { path: string; text: string; reason: string }[] = [
   {
-    file: 'utils/prompts.ts',
+    path: 'foods.foundationFoods.recipe',
     text: 'Do NOT invent reference numbers',
     reason:
       'models invent foundation-food references that name nothing; mealSchemas.test.ts pins the wording',
   },
   {
-    file: 'utils/mealPassPrompts.ts',
+    path: 'mealReview.observation.instructions',
     text: 'Do NOT return calories, macros or the weight in grams',
     reason:
       'a number in the first look anchors the later estimate; the wording was measured (docs/THINKING_LEVELS.md)',
   },
+  {
+    path: 'workouts.exerciseSection.useList',
+    text: 'You MUST only use exercises from the list below',
+    reason: 'an exercise id that is not in the list names nothing and is dropped from the plan',
+  },
 ];
+
+function promptLines(value: unknown, at = ''): { path: string; text: string }[] {
+  if (typeof value === 'string') {
+    return [{ path: at, text: value }];
+  }
+
+  if (Array.isArray(value)) {
+    return value.flatMap((entry) => promptLines(entry, at));
+  }
+
+  return Object.entries(value as Record<string, unknown>).flatMap(([key, entry]) =>
+    promptLines(entry, at ? `${at}.${key}` : key)
+  );
+}
 
 function instructionFiles(): string[] {
   const agentFiles = ['.claude/agents', '.codex/agents', '.agents/agents']
@@ -303,19 +322,19 @@ describe('agent instruction files stay true to the repository', () => {
 describe('prompt builders stay current', () => {
   it('has no emphatic pressure language except where a reason is recorded', () => {
     const emphatic = /\b(MUST|CRITICAL|IMPORTANT|NEVER|ALWAYS)\b|\bDo NOT\b/;
-    const found: string[] = [];
-    for (const file of PROMPT_FILES) {
+    const inCode = PROMPT_FILES.flatMap((file) =>
       read(file)
         .split('\n')
-        .forEach((lineText, index) => {
-          if (
-            emphatic.test(lineText) &&
-            !PRESSURE_ALLOWED.some((entry) => entry.file === file && lineText.includes(entry.text))
-          ) {
-            found.push(`${file}:${index + 1} ${lineText.trim().slice(0, 90)}`);
-          }
-        });
-    }
+        .map((text) => ({ path: file, text: text.trim() }))
+    );
+    const inTexts = promptLines(JSON.parse(read('data/en-US/prompts.json')));
+    const found = [...inCode, ...inTexts]
+      .filter(({ text }) => emphatic.test(text))
+      .filter(
+        ({ path: at, text }) =>
+          !PRESSURE_ALLOWED.some((entry) => entry.path === at && text.includes(entry.text))
+      )
+      .map(({ path: at, text }) => `${at}: ${text.slice(0, 90)}`);
     expect(found).toEqual([]);
   });
 

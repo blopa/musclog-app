@@ -67,11 +67,6 @@
       "trackMealReady": "Analisei {{count}} refeição(ões): {{meals}} ({{calories}} no total). Toque em uma refeição para revisar e registrá-la.",
       "trackMealReadyNoTotals": "Analisei {{count}} refeição(ões): {{meals}}. Toque em uma refeição para revisar e registrá-la."
     },
-    "aiInstructions": {
-      "parseWorkouts": "Analise os treinos e retorne a lista estruturada.",
-      "generateWorkoutPlanWithHistory": "Gere um plano de treino baseado nesta conversa.",
-      "generateWorkoutPlanDefault": "Gere um plano de treino semanal básico (ex: divisão de 3 dias)."
-    },
     "chatMessages": {
       "title": "Mensagens do Chat",
       "searchPlaceholder": "Pesquisar mensagens...",
@@ -237,6 +232,10 @@
         "training": "Como foi meu treino entre {{start}} e {{end}}?",
         "nutrition": "Como foi minha alimentação entre {{start}} e {{end}}?"
       }
+    },
+    "seeded": {
+      "memoryTitle": "Memória de {{date}}",
+      "mealPlanMealName": "{{name}} (dia {{day}})"
     }
   }
 }

@@ -3,6 +3,8 @@ import { coachDayLabel } from '@/utils/coachContext/dayLabel';
 import type { ContextText } from '@/utils/coachContext/types';
 import type { CoachSnapshotInput } from '@/utils/coachSnapshot';
 import { trainingWeekLine } from '@/utils/coachSnapshot';
+import { prompts, promptText } from '@/utils/promptText';
+import { promptUnit } from '@/utils/promptUnit';
 import { coachRules } from '@/utils/rules/coach';
 import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnit } from '@/utils/units';
@@ -34,20 +36,20 @@ export type PlanInput = {
 };
 
 function heading(day: Date): string {
-  return `Workout plan for ${coachDayLabel(day)}, from the app (facts only):`;
+  return promptText(prompts.coachContext.plan.heading, { day: coachDayLabel(day) });
 }
 
 function statusLine(workout: PlanWorkout, day: Date): string {
-  const label = coachDayLabel(day);
+  const values = { day: coachDayLabel(day), name: workout.name };
   switch (workout.status) {
     case 'planned':
-      return `- Scheduled workout on ${label}: "${workout.name}", not done yet.`;
+      return promptText(prompts.coachContext.plan.scheduledNotDone, values);
     case 'done':
-      return `- Scheduled workout on ${label}: "${workout.name}", already done.`;
+      return promptText(prompts.coachContext.plan.scheduledDone, values);
     case 'next':
-      return `- Next workout in their plan: "${workout.name}" (not tied to a day).`;
+      return promptText(prompts.coachContext.plan.nextInPlan, values);
     case 'suggested':
-      return `- Suggested by rotation, not in their plan: "${workout.name}".`;
+      return promptText(prompts.coachContext.plan.suggestedByRotation, values);
   }
 }
 
@@ -60,27 +62,42 @@ function repsText(min: number | null, max: number | null): string {
     return '';
   }
 
-  return min === max ? ` of ${min}` : ` of ${min}-${max}`;
+  return min === max
+    ? promptText(prompts.coachContext.plan.exactReps, { reps: min })
+    : promptText(prompts.coachContext.plan.repRange, { min, max });
 }
 
 function exerciseLine(exercise: PlanExercise, units: Units): string {
-  const sets = exercise.sets === 1 ? '1 set' : `${exercise.sets} sets`;
+  const sets =
+    exercise.sets === 1
+      ? prompts.coachContext.plan.oneSet
+      : promptText(prompts.coachContext.plan.manySets, { count: exercise.sets });
   const reps = repsText(exercise.repsMin, exercise.repsMax);
   const load =
     exercise.weightKg === null
       ? ''
-      : ` at ${round1(kgToDisplay(exercise.weightKg, units))} ${getWeightUnit(units)}`;
+      : promptText(prompts.coachContext.plan.load, {
+          weight: round1(kgToDisplay(exercise.weightKg, units)),
+          unit: promptUnit(getWeightUnit(units)),
+        });
 
-  return `- Planned exercise: ${exercise.name}, ${sets}${reps}${load}.`;
+  return promptText(prompts.coachContext.plan.plannedExercise, {
+    name: exercise.name,
+    sets,
+    reps,
+    load,
+  });
 }
 
 function longLines(workout: PlanWorkout, units: Units): string[] {
   const exercises = workout.exercises.slice(0, PLAN_EXERCISE_LIMIT);
   const hidden = workout.exercises.length - exercises.length;
-  const lines = workout.planName ? [`- Plan: "${workout.planName}".`] : [];
+  const lines = workout.planName
+    ? [promptText(prompts.coachContext.plan.planName, { name: workout.planName })]
+    : [];
   lines.push(...exercises.map((exercise) => exerciseLine(exercise, units)));
   if (hidden > 0) {
-    lines.push(`- ${hidden} more planned exercises not listed.`);
+    lines.push(promptText(prompts.coachContext.plan.hiddenExercises, { count: hidden }));
   }
 
   return lines;

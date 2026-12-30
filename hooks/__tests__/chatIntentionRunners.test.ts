@@ -17,6 +17,7 @@ import {
   mealEstimateProgressLine,
 } from '@/utils/mealEstimateProgress';
 import { prepareMealPlan } from '@/utils/nutritionAI';
+import { setPromptLanguage } from '@/utils/promptLanguage';
 import { prepareWorkoutPlan } from '@/utils/workoutAI';
 
 const mockIntuitiveEating = { value: false };
@@ -80,6 +81,7 @@ const ingredient = (name: string, kcal: number) => ({
 beforeEach(() => {
   jest.clearAllMocks();
   mockIntuitiveEating.value = false;
+  setPromptLanguage('de-DE');
 });
 
 describe('runMealPlanIntention', () => {
@@ -117,7 +119,7 @@ describe('runMealPlanIntention', () => {
     expect(result.reply.msg4User).toBe(
       `coach.success.mealPlanReady:${JSON.stringify({ count: 2, description: 'high protein' })}`
     );
-    expect(result.reply.sumMsg).toBe('Suggested a meal plan');
+    expect(result.reply.sumMsg).toBe('Essensplan vorgeschlagen');
     expect(JSON.parse(result.payloadJson)).toEqual({
       type: 'mealPlan',
       mealIds: [],
@@ -166,7 +168,7 @@ describe('runWorkoutPlanIntention', () => {
     if (!result.ok) {
       throw new Error('expected success');
     }
-    expect(result.reply.sumMsg).toBe('Suggested a workout plan');
+    expect(result.reply.sumMsg).toBe('Trainingsplan vorgeschlagen');
     expect(JSON.parse(result.payloadJson)).toEqual({
       type: 'workoutPlan',
       templateIds: [],
@@ -245,7 +247,7 @@ describe('runTrackMealIntention', () => {
     if (!result.ok) {
       throw new Error('expected success');
     }
-    expect(result.reply.sumMsg).toBe('Analyzed 2 meal(s) (601 kcal total)');
+    expect(result.reply.sumMsg).toBe('Analysierte Mahlzeiten: 2 (insgesamt 601 kcal)');
     expect(result.reply.msg4User).toBe(
       `coach.success.trackMealReady:${JSON.stringify({
         count: 2,
@@ -283,7 +285,7 @@ describe('runTrackMealIntention', () => {
         count: 1,
         meals: 'breakfast',
       })}`,
-      sumMsg: 'Analyzed 1 meal(s)',
+      sumMsg: 'Analysierte Mahlzeiten: 1',
     });
   });
 

@@ -1,3 +1,5 @@
+import { prompts } from '@/utils/promptText';
+
 export type MemoryVerdict =
   { kind: 'new' } | { kind: 'duplicate'; index: number } | { kind: 'supersedes'; index: number };
 
@@ -85,8 +87,5 @@ export function formatMemoriesForPrompt(memories: DatedMemory[]): string {
     (memory) => `- (${localDayKey(memory.createdAt)}) ${memory.content}`
   );
 
-  return [
-    'Things you remember about this user (newest first; if two conflict, the newer one is right):',
-    ...lines,
-  ].join('\n');
+  return [prompts.memories.heading, ...lines].join('\n');
 }

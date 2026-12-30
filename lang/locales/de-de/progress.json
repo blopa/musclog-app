@@ -115,6 +115,8 @@
       "workouts": "Keine Trainings in diesem Zeitraum erfasst."
     },
     "workoutVolume": "Trainingsvolumen",
+    "avgHeartRate": "Ø Herzfrequenz",
+    "chartTotal": "Gesamt",
     "workoutVolumeSubtitle": "Gesamtvolumen pro Training",
     "setsPerMuscleGroup": "Sätze pro Muskelgruppe",
     "setsPerMuscleGroupSubtitle": "Gesamtzahl der Sätze im Zeitraum",

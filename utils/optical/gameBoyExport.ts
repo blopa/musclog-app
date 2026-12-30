@@ -317,7 +317,7 @@ export function gameBoyExportToDatabaseDump(
     exercises.push({
       id: importedId,
       name,
-      description: 'Imported from Musclog GB',
+      description: '',
       muscle_group: MUSCLE_GROUPS[muscle],
       equipment_type: EQUIPMENT_TYPES[equipment],
       mechanic_type: MECHANIC_TYPES[mechanic],

@@ -282,6 +282,7 @@
       "alreadyActive": "Ya tienes un entrenamiento en curso. Reanúdalo o descártalo primero."
     },
     "unnamed": "Sin nombre",
+    "repRangeNote": "Objetivo: {{min}}–{{max}} repeticiones",
     "previewWorkout": "Vista previa de {{name}}",
     "history": {
       "title": "Historial de entrenamientos",

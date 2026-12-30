@@ -17,7 +17,17 @@ jest.mock('react-i18next', () => ({
     },
   }),
 }));
-jest.mock('@/lang/lang', () => ({ __esModule: true, default: { t: (key: string) => key } }));
+jest.mock('@/lang/lang', () => ({
+  __esModule: true,
+  AVAILABLE_LANGUAGES: ['en-US'],
+  default: {
+    t: (key: string) => key,
+    getFixedT:
+      () =>
+      (_key: string, { min, max }: { min: string; max: string }) =>
+        `Target ${min}–${max} reps`,
+  },
+}));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
 jest.mock('@/hooks/useFormatAppNumber', () => ({
   useFormatAppNumber: () => ({

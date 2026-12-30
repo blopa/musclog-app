@@ -17,6 +17,17 @@ describe('app help corpus', () => {
     expect(readFileSync(SNIPPETS_FILE, 'utf8')).toBe(corpus.renderAppHelpSnippets());
   });
 
+  it.each(corpus.TRANSLATED_LANGUAGES as string[])(
+    'generates every snippet in %s, byte for byte',
+    (language) => {
+      const content = readFileSync(corpus.translatedFile(language), 'utf8');
+
+      expect(content).toBe(corpus.renderTranslatedAppHelp(language));
+      expect(Object.keys(JSON.parse(content))).toEqual(committed.snippets.map(({ id }) => id));
+      expect(Object.values(JSON.parse(content))).not.toContain('');
+    }
+  );
+
   it('gives the same output when run again', () => {
     expect(corpus.renderAppHelpSnippets()).toBe(corpus.renderAppHelpSnippets());
   });

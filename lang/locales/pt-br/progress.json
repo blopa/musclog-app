@@ -115,6 +115,8 @@
       "workouts": "Nenhum treino registrado neste período."
     },
     "workoutVolume": "Volume de Treino",
+    "avgHeartRate": "Frequência cardíaca média",
+    "chartTotal": "Total",
     "workoutVolumeSubtitle": "Volume total por treino",
     "setsPerMuscleGroup": "Séries por Grupo Muscular",
     "setsPerMuscleGroupSubtitle": "Total de séries para o período",

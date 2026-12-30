@@ -1,3 +1,4 @@
+import { prompts, promptText } from '@/utils/promptText';
 import {
   resolveAddNote,
   resolveAskCoach,
@@ -24,12 +25,14 @@ import type {
 
 export type VoiceExample = { say: string; arguments: string };
 
+export type VoicePromptExample = { say: string; command: string };
+
 export type VoiceToolEffect = 'navigate' | 'prefill' | 'confirm';
 
 export type VoiceToolDefinition = {
   effect: VoiceToolEffect;
   promptLine: string;
-  promptExamples: readonly [said: string, command: string][];
+  promptExamples: readonly VoicePromptExample[];
   titleKey: string;
   labelKey: string;
   needsCamera?: boolean;
@@ -44,235 +47,115 @@ export type VoiceToolDefinition = {
   resolve: (command: VoiceCommand, context: VoiceResolveContext) => VoiceResolution;
 };
 
+function voiceTool(
+  name: VoiceActionTool,
+  definition: Omit<VoiceToolDefinition, 'promptLine' | 'promptExamples' | 'native'>,
+  nativeFlags: Pick<VoiceToolDefinition['native'], 'dropsOtherMeal' | 'logsFood'> = {}
+): VoiceToolDefinition {
+  return {
+    get promptLine() {
+      return prompts.voice.tools[name].promptLine;
+    },
+    get promptExamples() {
+      return prompts.voice.tools[name].promptExamples;
+    },
+    get native() {
+      return { ...prompts.voice.tools[name].native, ...nativeFlags };
+    },
+    ...definition,
+  };
+}
+
 export const VOICE_TOOLS: Record<VoiceActionTool, VoiceToolDefinition> = {
-  copy_meal: {
-    effect: 'prefill',
-    promptLine:
-      'copy_meal: log again food eaten on another day ("same as yesterday"). meal and day = where it goes, from_meal (only if different) and from_day = what is copied. No meal: the whole day.',
-    promptExamples: [
-      [
-        'I just had breakfast, same as yesterday',
-        '{"tool":"copy_meal","meal":"breakfast","from_day":"yesterday"}',
-      ],
-      [
-        "Log Monday's lunch as dinner",
-        '{"tool":"copy_meal","meal":"dinner","from_meal":"lunch","from_day":"monday"}',
-      ],
-    ],
-    titleKey: 'voiceInput.command.tool.copyMeal',
-    labelKey: 'voiceInput.command.capability.copyMeal',
-    native: {
-      description:
-        'Copy food that was ALREADY logged on an EARLIER day. Only when the person says same, again, repeat or copy and names a day.',
-      slots: {
-        meal: 'The meal it goes into.',
-        day: 'The day it goes into.',
-        from_meal: 'The meal copied, only if different from meal.',
-        from_day: 'The day copied from.',
-      },
-      logsFood: true,
-      examples: [
-        {
-          say: 'Same breakfast as yesterday',
-          arguments: '{"meal":"breakfast","from_day":"yesterday"}',
-        },
-        {
-          say: 'Today I had the same lunch as yesterday',
-          arguments: '{"meal":"lunch","day":"today","from_day":"yesterday"}',
-        },
-      ],
+  copy_meal: voiceTool(
+    'copy_meal',
+    {
+      effect: 'prefill',
+      titleKey: 'voiceInput.command.tool.copyMeal',
+      labelKey: 'voiceInput.command.capability.copyMeal',
+      resolve: resolveCopyMeal,
     },
-    resolve: resolveCopyMeal,
-  },
-  search_food: {
-    effect: 'prefill',
-    promptLine:
-      'search_food: find one food to log. food = only the food name, meal, day = when it is eaten.',
-    promptExamples: [
-      [
-        'Search Greek yogurt for lunch',
-        '{"tool":"search_food","food":"Greek yogurt","meal":"lunch"}',
-      ],
-      ['I had a banana', '{"tool":"search_food","food":"banana"}'],
-    ],
-    titleKey: 'voiceInput.command.tool.searchFood',
-    labelKey: 'voiceInput.command.capability.searchFood',
-    native: {
-      description: 'Log one food the person names, such as banana, eggs or a protein shake.',
-      slots: {
-        food: "Only the food name, in the person's own words.",
-        meal: 'The meal it is eaten in.',
-        day: 'The day it is eaten.',
-      },
-      logsFood: true,
-      dropsOtherMeal: true,
-      examples: [{ say: 'I had a banana', arguments: '{"food":"banana"}' }],
+    { logsFood: true }
+  ),
+  search_food: voiceTool(
+    'search_food',
+    {
+      effect: 'prefill',
+      titleKey: 'voiceInput.command.tool.searchFood',
+      labelKey: 'voiceInput.command.capability.searchFood',
+      resolve: resolveSearchFood,
     },
-    resolve: resolveSearchFood,
-  },
-  log_weight: {
+    { logsFood: true, dropsOtherMeal: true }
+  ),
+  log_weight: voiceTool('log_weight', {
     effect: 'confirm',
     pastOnly: true,
-    promptLine: 'log_weight: record the body weight said. weight = the number, day.',
-    promptExamples: [['I weigh 82.4 kilos', '{"tool":"log_weight","weight":"82.4"}']],
     titleKey: 'voiceInput.command.tool.logWeight',
     labelKey: 'voiceInput.command.capability.logWeight',
-    native: {
-      description: 'Record the body weight the person says they weigh now.',
-      slots: {
-        weight: 'The number said, digits only.',
-        day: 'The day of the weigh-in.',
-      },
-      examples: [{ say: 'My weight is 81.5', arguments: '{"weight":"81.5"}' }],
-    },
     resolve: resolveLogWeight,
-  },
-  log_meal: {
-    effect: 'prefill',
-    promptLine:
-      'log_meal: log a meal of several foods or with amounts ("two eggs and toast"). meal, day.',
-    promptExamples: [
-      ['I had two eggs and toast for breakfast', '{"tool":"log_meal","meal":"breakfast"}'],
-    ],
-    titleKey: 'voiceInput.command.tool.logMeal',
-    labelKey: 'voiceInput.command.capability.logMeal',
-    native: {
-      description:
-        'Log a meal of several foods, or foods with amounts, such as two eggs and toast.',
-      slots: {
-        meal: 'The meal it is eaten in.',
-        day: 'The day it is eaten.',
-      },
-      logsFood: true,
-      dropsOtherMeal: true,
-      examples: [
-        { say: 'For lunch I ate rice, chicken and a salad', arguments: '{"meal":"lunch"}' },
-      ],
+  }),
+  log_meal: voiceTool(
+    'log_meal',
+    {
+      effect: 'prefill',
+      titleKey: 'voiceInput.command.tool.logMeal',
+      labelKey: 'voiceInput.command.capability.logMeal',
+      resolve: resolveLogMeal,
     },
-    resolve: resolveLogMeal,
-  },
-  add_note: {
+    { logsFood: true, dropsOtherMeal: true }
+  ),
+  add_note: voiceTool('add_note', {
     effect: 'prefill',
-    promptLine: 'add_note: write down a note. text = the words of the note.',
-    promptExamples: [
-      ['Note that my knee hurt today', '{"tool":"add_note","text":"my knee hurt today"}'],
-    ],
     titleKey: 'voiceInput.command.tool.addNote',
     labelKey: 'voiceInput.command.capability.addNote',
-    native: {
-      description: 'Write down a note, when the person says note, remember or write down.',
-      slots: { text: 'The words of the note.' },
-      examples: [{ say: 'Take a note: buy more oats', arguments: '{"text":"buy more oats"}' }],
-    },
     resolve: resolveAddNote,
-  },
-  go_to: {
+  }),
+  go_to: voiceTool('go_to', {
     effect: 'navigate',
-    promptLine:
-      'go_to: open a screen of the app. screen = which one (checkin is the weekly review).',
-    promptExamples: [['Open my weekly review', '{"tool":"go_to","screen":"checkin"}']],
     titleKey: 'voiceInput.command.tool.goTo',
     labelKey: 'voiceInput.command.capability.goTo',
-    native: {
-      description: 'Open a screen of the app, when the person asks to see, show or open it.',
-      slots: { screen: 'The screen to open. checkin is the weekly review.' },
-      examples: [{ say: 'Show me my progress', arguments: '{"screen":"progress"}' }],
-    },
     resolve: resolveGoTo,
-  },
-  ask_coach: {
+  }),
+  ask_coach: voiceTool('ask_coach', {
     effect: 'prefill',
-    promptLine:
-      'ask_coach: a question, or asking advice or an explanation (food, training, the app).',
-    promptExamples: [['How much protein do I need?', '{"tool":"ask_coach"}']],
     titleKey: 'voiceInput.command.tool.askCoach',
     labelKey: 'voiceInput.command.capability.askCoach',
-    native: {
-      description:
-        'Ask the coach, when the person asks a question or wants advice or an explanation.',
-      slots: {},
-      examples: [{ say: 'How much protein do I need?', arguments: '{}' }],
-    },
     resolve: resolveAskCoach,
-  },
-  start_workout: {
+  }),
+  start_workout: voiceTool('start_workout', {
     effect: 'confirm',
-    promptLine: "start_workout: start a saved workout, or today's.",
-    promptExamples: [['Start my push workout', '{"tool":"start_workout"}']],
     titleKey: 'voiceInput.command.tool.startWorkout',
     labelKey: 'voiceInput.command.capability.startWorkout',
-    native: {
-      description: 'Start a workout, when the person asks to start or begin training.',
-      slots: {},
-      examples: [{ say: 'Start my leg day', arguments: '{}' }],
-    },
     resolve: resolveStartWorkout,
-  },
-  log_cardio: {
+  }),
+  log_cardio: voiceTool('log_cardio', {
     effect: 'confirm',
     pastOnly: true,
-    promptLine:
-      'log_cardio: a walk or run already done, with distance or time. activity, day. No other sport.',
-    promptExamples: [['I ran 5 km in 30 minutes', '{"tool":"log_cardio","activity":"run"}']],
     titleKey: 'voiceInput.command.tool.logCardio',
     labelKey: 'voiceInput.command.capability.logCardio',
-    native: {
-      description:
-        'Record a walk or run the person did, with its distance or time. No other sport.',
-      slots: { activity: 'Walk or run.', day: 'The day it happened.' },
-      examples: [{ say: 'I ran 5 km in 30 minutes', arguments: '{"activity":"run"}' }],
-    },
     resolve: resolveLogCardio,
-  },
-  open_camera: {
+  }),
+  open_camera: voiceTool('open_camera', {
     effect: 'navigate',
-    promptLine: 'open_camera: open the camera. camera_mode if said: barcode, food_photo or label.',
-    promptExamples: [['Scan this barcode', '{"tool":"open_camera","camera_mode":"barcode"}']],
     titleKey: 'voiceInput.command.tool.openCamera',
     labelKey: 'voiceInput.command.capability.openCamera',
     needsCamera: true,
-    native: {
-      description: 'Open the camera, to scan a barcode, photograph food or read a nutrition label.',
-      slots: { camera_mode: 'Only if said: what the camera is for.' },
-      examples: [{ say: 'Scan this barcode', arguments: '{"camera_mode":"barcode"}' }],
-    },
     resolve: resolveOpenCamera,
-  },
-  log_body_fat: {
+  }),
+  log_body_fat: voiceTool('log_body_fat', {
     effect: 'confirm',
     pastOnly: true,
-    promptLine: 'log_body_fat: record a measured body fat percentage. day.',
-    promptExamples: [['My body fat is 21.5 percent', '{"tool":"log_body_fat"}']],
     titleKey: 'voiceInput.command.tool.logBodyFat',
     labelKey: 'voiceInput.command.capability.logBodyFat',
-    native: {
-      description: 'Record a body fat percentage the person measured and says.',
-      slots: { day: 'The day of the measurement.' },
-      examples: [
-        { say: 'My body fat was 21.5 percent yesterday', arguments: '{"day":"yesterday"}' },
-      ],
-    },
     resolve: resolveLogBodyFat,
-  },
-  log_measurement: {
+  }),
+  log_measurement: voiceTool('log_measurement', {
     effect: 'confirm',
     pastOnly: true,
-    promptLine:
-      'log_measurement: a body size (waist, chest, hips, arms, thighs, calves, neck, shoulders). body_part, day.',
-    promptExamples: [['My waist is 84 cm', '{"tool":"log_measurement","body_part":"waist"}']],
     titleKey: 'voiceInput.command.tool.logMeasurement',
     labelKey: 'voiceInput.command.capability.logMeasurement',
-    native: {
-      description:
-        'Record a body measurement the person says, such as chest, waist, hips, arms, thighs, calves, neck or shoulders. Not body weight.',
-      slots: {
-        body_part: 'The body part measured.',
-        day: 'The day of the measurement.',
-      },
-      examples: [{ say: 'My waist is 84 centimeters', arguments: '{"body_part":"waist"}' }],
-    },
     resolve: resolveLogMeasurement,
-  },
+  }),
 };
 
 export const VOICE_NON_ACTIONS: Record<
@@ -283,16 +166,14 @@ export const VOICE_NON_ACTIONS: Record<
   }
 > = {
   none: {
-    promptLine: (offered) => {
-      const question = offered.includes('ask_coach') ? '' : 'a question, ';
-
-      return `none: not a request to do something: ${question}a negation ("don't..."), a habit ("I usually...") or small talk.`;
-    },
+    promptLine: (offered) =>
+      promptText(prompts.voice.nonActions.none.promptLine, {
+        question: offered.includes('ask_coach') ? '' : prompts.voice.nonActions.none.question,
+      }),
     reason: 'noAction',
   },
   cant_determine_tool: {
-    promptLine: () =>
-      'cant_determine_tool: a request that fits no tool, could be several, or does not say what it refers to. Never guess.',
+    promptLine: () => prompts.voice.nonActions.cant_determine_tool.promptLine,
     reason: 'cantDetermine',
   },
 };

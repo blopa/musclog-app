@@ -7,7 +7,7 @@ platforms: [android, ios, web]
 status: shipped
 keywords: [api key, gemini, openai, claude, provider, thinking, tokenmaxxing, photo quality, ocr, consent, free tier]
 gates: [isAiConfigured]
-settings: [enable_google_gemini, enable_openai, enable_claude, enable_local_llm, local_llm_base_url, use_musclog_free_tier, use_hosted_ai, ai_provider_order, ai_fallback, use_thinking_mode, ai_image_quality, ai_meal_camera_flow, use_ocr_before_ai, send_foundation_foods_to_llm, max_ai_memories, daily_nutrition_insights, ai_consent_records, claude_api_key, google_gemini_api_key, openai_api_key, local_llm_api_key, local_llm_headers, claude_model, google_gemini_model, openai_model, local_llm_model, dump_llm_requests, auto_update_ai_models]
+settings: [enable_google_gemini, enable_openai, enable_claude, enable_local_llm, local_llm_base_url, use_musclog_free_tier, use_hosted_ai, ai_provider_order, ai_fallback, use_thinking_mode, ai_image_quality, ai_meal_camera_flow, ai_prompt_language, use_ocr_before_ai, send_foundation_foods_to_llm, max_ai_memories, daily_nutrition_insights, ai_consent_records, claude_api_key, google_gemini_api_key, openai_api_key, local_llm_api_key, local_llm_headers, claude_model, google_gemini_model, openai_model, local_llm_model, dump_llm_requests, auto_update_ai_models]
 routes:
   - /app/settings
 sources:
@@ -15,6 +15,7 @@ sources:
   - components/modals/AiCustomPromptEditModal.tsx
   - components/modals/AISettingsModal.tsx
   - components/modals/AIBehaviorSettingsModal.tsx
+  - components/settings/PromptLanguageConfirmModal.tsx
   - components/modals/AiProviderConsentModal.tsx
   - components/settings/AiProviderOrderSection.tsx
   - components/settings/CustomHeadersInput.tsx
@@ -30,6 +31,9 @@ sources:
   - utils/aiProviderOrder.ts
   - utils/aiConsent.ts
   - utils/aiThinkingLevel.ts
+  - constants/promptLanguages.ts
+  - utils/promptLanguage.ts
+  - utils/promptText.ts
   - utils/aiImage.ts
   - utils/aiImagePlan.ts
   - utils/claude.ts
@@ -49,6 +53,8 @@ tests:
   - utils/__tests__/aiModelList.test.ts
   - services/__tests__/aiModelList.test.ts
   - utils/__tests__/aiModelListResource.test.ts
+  - constants/__tests__/promptLanguages.test.ts
+  - utils/__tests__/promptText.test.ts
 testIds: [ai-key-test-result, thinking-level-row]
 related: [ai-coach, on-device-ai, premium, onboarding, settings, food-logging]
 runtime: []
@@ -82,6 +88,7 @@ Two screens decide how every AI feature in Musclog answers: AI providers (which 
 - `ocr-before-ai`: "Use OCR before sending to AI" (`use_ocr_before_ai`): reads text locally and sends text instead of the image.
 - `foundation-foods`: "Send Foundation Foods to AI" (`send_foundation_foods_to_llm`).
 - `memory-and-history`: "Max AI memories", and how many days of food logs and workouts a cloud AI may receive.
+- `prompt-language`: "Prompt language", one of ten languages, English by default (`ai_prompt_language`), a row that opens a language menu: the language of the instructions Musclog sends to the AI and hands to ChatGPT or Claude. Separate from the app language, which still decides the language answers are asked for in. Leaving English asks first ("Change the prompt language?"), and asks a second time when on-device AI is the active provider.
 - `custom-prompts`: "Custom system prompts" (`ai_custom_prompts`, general, nutrition or exercise context, active toggle).
 - `coach-personality`: the persona picker (see [ai-coach](ai-coach.md)).
 - `model-list-updates`: "Update the AI model list automatically" (`auto_update_ai_models`, on by default) in AI providers. While a Gemini, OpenAI or Claude key is saved, the app downloads the published model list (`https://musclog.app/data/ai-models/v1.json`) about once a day (retry after an hour on failure), at start, on return to the foreground, when AI providers opens and after a key is saved. A downloaded list is used only while its revision is higher than the one shipped in the app. Turning the setting off stops the requests; a list already downloaded stays in use until an app update ships a newer one. The shipped lists stay in `constants/ai.ts`; the published file holds only model names and defaults.
@@ -105,8 +112,9 @@ Two screens decide how every AI feature in Musclog answers: AI providers (which 
 6. Thinking level. AI behavior → "Thinking level" → pick Off, Medium, High or Tokenmaxxing. High or Tokenmaxxing with Musclog Iron asks "Use High thinking?" or "Use Tokenmaxxing?" first; Tokenmaxxing may ask you to confirm it is you.
 7. Photo quality. AI behavior → Image processing → Photo quality → Low, Medium, High or Max. Changing it changes only what is sent.
 8. Meal camera flow. AI behavior → "AI meal camera" → Detailed or Quick.
-9. Custom prompt. AI behavior → "Manage custom prompts" → "Add prompt" → name, context, content, Active → save. "Delete prompt" asks "Are you sure you want to delete this prompt?". Closing the editor after a change asks "Discard your changes?".
-10. Error paths. A wrong key shows a failed test result; a network failure in "Test key" is reported as a connection problem, not a rejected key.
+9. Prompt language. AI behavior → "Prompt language" → opens a menu of ten languages → pick one (for example Русский) → "Change language" (with on-device AI, then "Change anyway"); "Keep English" leaves it unchanged. The row shows it, it survives a reload, and the app's own language does not change.
+10. Custom prompt. AI behavior → "Manage custom prompts" → "Add prompt" → name, context, content, Active → save. "Delete prompt" asks "Are you sure you want to delete this prompt?". Closing the editor after a change asks "Discard your changes?".
+11. Error paths. A wrong key shows a failed test result; a network failure in "Test key" is reported as a connection problem, not a rejected key.
 
 ## Programmatic interaction
 
@@ -119,7 +127,7 @@ Two screens decide how every AI feature in Musclog answers: AI providers (which 
 
 - A saved key is stored encrypted through the settings service (keys `google_gemini_api_key`, `openai_api_key`, `claude_api_key`); verify that the field shows masked text after reload, never the value.
 - A consent is recorded in the `ai_consent_records` setting (versioned, with a time) before the feature turns on. Turning a switch off does not ask for consent.
-- Changing thinking level, photo quality or the meal camera flow changes the stored setting (`use_thinking_mode`, `ai_image_quality`, `ai_meal_camera_flow`) and takes effect on the next request.
+- Changing thinking level, photo quality, the meal camera flow or the prompt language changes the stored setting (`use_thinking_mode`, `ai_image_quality`, `ai_meal_camera_flow`, `ai_prompt_language`) and takes effect on the next request.
 - Without a real provider: use Jest mocks (`services/__tests__/AiService.test.ts`, `AiService.hosted.test.ts`) that replace the SDK clients; the voice fakes in `tests/helpers/voiceFakes.ts` answer OpenAI calls by reply schema name with a made-up key. Never use a real key to test.
 - Cannot be verified without a real model: the quality of answers, real rate limits, real key validity, and how long a high thinking level takes.
 - Consent and age rules: `utils/__tests__/aiConsent.test.ts`; model lists: `utils/__tests__/aiModelList.test.ts`.
@@ -130,6 +138,7 @@ Two screens decide how every AI feature in Musclog answers: AI providers (which 
 - Consent: `hooks/useAiConsentGate.ts`, `utils/aiConsent.ts`.
 - Routing and requests: `services/AiService.ts` (`getAiConfig`, provider order), `services/GatewayService.ts` (free tier), `utils/aiProviderOrder.ts`, `utils/coachAI.ts` (every request funnel), `utils/claude.ts`.
 - Models and thinking: `utils/aiModelList.ts` (`resolveAiModel` and supported model lists), `services/aiModelList.ts` (`useAiModelList`, download/refresh), `utils/aiThinkingLevel.ts`.
+- Prompt language: `constants/promptLanguages.ts`, `utils/promptLanguage.ts` (the language in use), `utils/promptText.ts` (the texts, `data/<language>/prompts.json`).
 - Photos: `utils/aiImage.ts`, `utils/aiImagePlan.ts`.
 - Settings keys: `constants/settings.ts` (`*_SETTING_TYPE`).
 
@@ -139,6 +148,7 @@ Two screens decide how every AI feature in Musclog answers: AI providers (which 
 - Intended: the free tier sends data to Google, which may keep and review it; the consent says so. Do not describe it as private.
 - Intended: "Send Foundation Foods to AI" is not offered for on-device AI (the setting note says it is disabled there to save memory).
 - Intended: a stored model that is not in the shipped or downloaded list resolves to the provider's default at use time and is not written back, so the choice returns if a list containing it loads later.
+- Intended: the schema and exercise files Musclog publishes for ChatGPT and Claude stay English whatever the prompt language is.
 - Intended: the photo quality choice applies to every provider; it is not a per-provider setting.
 - Intended: the first provider switched on in the order list answers. The default order is Musclog Iron, free tier, AI on this phone, local server, Gemini, OpenAI, Claude (AGENTS.md, `AI_PROVIDER_KINDS`). Musclog Iron and the free tier take priority while on (`onDeviceAi.json` priority note).
 - Bug: none confirmed from source in this pass.

@@ -7,7 +7,7 @@ import {
   getTrackMealFunctions,
 } from '@/utils/aiToolSchemas';
 import {
-  ENGLISH_NAME_PROMPT_NOTE,
+  getEnglishNamePromptNote,
   getFoundationFoodsPrompt,
   getMealAnalysisPrompt,
   getRecipeExtractionPrompt,
@@ -286,9 +286,11 @@ describe('meal prompts', () => {
   it('always carry the englishName note', async () => {
     const foundation = (await getFoundationFoodsPrompt('estimate'))!;
 
-    expect(await getMealAnalysisPrompt(foundation, 'English')).toContain(ENGLISH_NAME_PROMPT_NOTE);
-    expect(await getMealAnalysisPrompt(null, 'English')).toContain(ENGLISH_NAME_PROMPT_NOTE);
-    expect(await getRecipeExtractionPrompt(null, 'English')).toContain(ENGLISH_NAME_PROMPT_NOTE);
+    expect(await getMealAnalysisPrompt(foundation, 'English')).toContain(
+      getEnglishNamePromptNote()
+    );
+    expect(await getMealAnalysisPrompt(null, 'English')).toContain(getEnglishNamePromptNote());
+    expect(await getRecipeExtractionPrompt(null, 'English')).toContain(getEnglishNamePromptNote());
   });
 
   it('getMealReviewPrompt mentions englishName', () => {

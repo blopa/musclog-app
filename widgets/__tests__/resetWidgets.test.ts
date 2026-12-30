@@ -66,7 +66,10 @@ it('invalidates pending refreshes before clearing every persisted widget snapsho
   expect(reset).toHaveBeenCalledTimes(1);
   expect(NutritionWidget.updateSnapshot).toHaveBeenCalledWith(INITIAL_NUTRITION_SNAPSHOT);
   expect(NutritionCompactWidget.updateSnapshot).toHaveBeenCalledWith(INITIAL_NUTRITION_SNAPSHOT);
-  expect(SmartCameraWidget.updateSnapshot).toHaveBeenCalledWith(INITIAL_CAMERA_SNAPSHOT);
+  expect(SmartCameraWidget.updateSnapshot).toHaveBeenCalledWith({
+    ...INITIAL_CAMERA_SNAPSHOT,
+    label: 'Smart camera',
+  });
   expect(LogFoodWidget.updateSnapshot).toHaveBeenCalledWith(INITIAL_LOG_FOOD_SNAPSHOT);
   expect(CycleWidget.updateSnapshot).toHaveBeenCalledWith(INITIAL_CYCLE_SNAPSHOT);
   expect(ActivityHeatmapWidget.updateSnapshot).toHaveBeenCalledWith(INITIAL_ACTIVITY_SNAPSHOT);
@@ -83,7 +86,10 @@ it('reports a native widget failure while clearing the other widget and allowing
     throw error;
   });
   await expect(resetWidgets()).resolves.toBeUndefined();
-  expect(SmartCameraWidget.updateSnapshot).toHaveBeenCalledWith(INITIAL_CAMERA_SNAPSHOT);
+  expect(SmartCameraWidget.updateSnapshot).toHaveBeenCalledWith({
+    ...INITIAL_CAMERA_SNAPSHOT,
+    label: 'Smart camera',
+  });
   expect(handleError).toHaveBeenCalledWith(error, 'widgets.reset', { showSnackbar: false });
 });
 

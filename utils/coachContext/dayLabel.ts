@@ -1,7 +1,6 @@
 import { formatLocalCalendarDayIso } from '@/utils/calendarDate';
-
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
+import { weekdayLabel } from '@/utils/weekdayLabel';
 
 export function coachDayLabel(day: Date): string {
-  return `${formatLocalCalendarDayIso(day)} ${WEEKDAYS[day.getDay()]}`;
+  return `${formatLocalCalendarDayIso(day)} ${weekdayLabel(day.getDay())}`;
 }

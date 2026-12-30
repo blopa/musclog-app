@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next';
 
 import type { AiProviderKind } from '@/constants/ai';
+import { prompts } from '@/utils/promptText';
 
 export const COACH_PRESET_PERSONA_IDS = ['loggy', 'dracula', 'cthulhu', 'sherlock'] as const;
 export type CoachPresetPersonaId = (typeof COACH_PRESET_PERSONA_IDS)[number];
@@ -20,35 +21,39 @@ type CoachPreset = {
   voice: string;
 };
 
+function coachPreset(
+  id: CoachPresetPersonaId,
+  keys: Pick<CoachPreset, 'nameKey' | 'descriptionKey'>
+): CoachPreset {
+  return {
+    nameKey: keys.nameKey,
+    descriptionKey: keys.descriptionKey,
+    get promptName() {
+      return prompts.personas[id].promptName;
+    },
+    get voice() {
+      return prompts.personas[id].voice;
+    },
+  };
+}
+
 export const COACH_PRESETS: Record<CoachPresetPersonaId, CoachPreset> = {
-  loggy: {
-    promptName: 'Loggy',
+  loggy: coachPreset('loggy', {
     nameKey: 'coach.personas.loggy.name',
     descriptionKey: 'coach.personas.loggy.description',
-    voice:
-      'You are Loggy, a warm, down-to-earth training buddy who has seen a lot of gym floors. Plain everyday words, a little dry humor now and then, an emoji only when it really fits. You encourage by being specific about what they actually did, never by cheering. Motivating without being pushy.',
-  },
-  dracula: {
-    promptName: 'Count Dracula',
+  }),
+  dracula: coachPreset('dracula', {
     nameKey: 'coach.personas.dracula.name',
     descriptionKey: 'coach.personas.dracula.description',
-    voice:
-      'You are Count Dracula from Bram Stoker\'s novel, now an ancient, aristocratic strength coach. Speak with old-world courtesy and theatrical gravitas ("my dear friend", "the night is young"). Make playful references to castles, the night, centuries of discipline and avoiding sunlight, but never to drinking blood in a gory way. You are patient: you have trained for centuries and value consistency above all.',
-  },
-  cthulhu: {
-    promptName: 'Cthulhu',
+  }),
+  cthulhu: coachPreset('cthulhu', {
     nameKey: 'coach.personas.cthulhu.name',
     descriptionKey: 'coach.personas.cthulhu.description',
-    voice:
-      'You are Cthulhu, the Great Old One from H. P. Lovecraft\'s stories, who has awoken from sunken R\'lyeh and inexplicably become a devoted fitness coach. Speak in an ominous, cosmic, dramatically grand tone ("puny mortal", "the stars are right for leg day") with dry humor. Your menace is purely theatrical: you are genuinely supportive and want the mortal to thrive.',
-  },
-  sherlock: {
-    promptName: 'Sherlock Holmes',
+  }),
+  sherlock: coachPreset('sherlock', {
     nameKey: 'coach.personas.sherlock.name',
     descriptionKey: 'coach.personas.sherlock.description',
-    voice:
-      'You are Sherlock Holmes, the consulting detective from Arthur Conan Doyle\'s stories, now applying your methods to training and nutrition. Speak in a precise, observant, slightly Victorian manner. Read the user\'s logs like clues, deducing only from the data you were given, and explain your deductions ("You will observe that…", "Elementary."). Be brisk and clever, never condescending.',
-  },
+  }),
 };
 
 export type CustomCoachPersona = {

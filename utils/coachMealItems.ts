@@ -26,7 +26,7 @@ import {
   getMealItemListPrompt,
   getSavedItemMatchFunctions,
   getSavedItemMatchPrompt,
-  SAVED_ITEM_MATCH_REQUEST,
+  getSavedItemMatchRequest,
 } from './mealItemPrompts';
 import {
   buildCandidateList,
@@ -108,7 +108,7 @@ async function matchByModel(
 
   const raw = await generateMealStructured<unknown>(config, {
     systemPrompt,
-    text: SAVED_ITEM_MATCH_REQUEST,
+    text: getSavedItemMatchRequest(),
     images: [],
     schema: schemaOfFunction(getSavedItemMatchFunctions()),
     schemaName: 'matchSavedItems',

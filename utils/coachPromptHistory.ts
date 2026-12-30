@@ -11,8 +11,11 @@ import {
   wallClockDateInTimezone,
 } from '@/utils/calendarDate';
 import type { CoachContextSource } from '@/utils/coachContext/contextSources';
+import { prompts, promptText } from '@/utils/promptText';
+import { promptUnit } from '@/utils/promptUnit';
 import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnit } from '@/utils/units';
+import { weekdayLabel } from '@/utils/weekdayLabel';
 import { isWorkingSet } from '@/utils/workoutSetCompletion';
 
 const NUTRITION_LOG_HISTORY_MAX_ENTRIES = 250;
@@ -61,14 +64,12 @@ type WorkoutHistoryEntry = {
   item: WorkoutHistoryItem;
 };
 
-const WEEKDAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
-
 function formatNutritionLogDayKey(dayKeyMs: number): string {
   const d = new Date(dayKeyMs);
   const yyyy = String(d.getUTCFullYear()).padStart(4, '0');
   const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
   const dd = String(d.getUTCDate()).padStart(2, '0');
-  return `${yyyy}-${mm}-${dd} ${WEEKDAY_NAMES[d.getUTCDay()]}`;
+  return `${yyyy}-${mm}-${dd} ${weekdayLabel(d.getUTCDay())}`;
 }
 
 function formatNutritionLogTime(ms: number, timezone?: string): string {
@@ -83,13 +84,13 @@ function formatLocalDayLabel(ms: number): string {
   const yyyy = String(d.getFullYear()).padStart(4, '0');
   const mm = String(d.getMonth() + 1).padStart(2, '0');
   const dd = String(d.getDate()).padStart(2, '0');
-  return `${yyyy}-${mm}-${dd} ${WEEKDAY_NAMES[d.getDay()]}`;
+  return `${yyyy}-${mm}-${dd} ${weekdayLabel(d.getDay())}`;
 }
 
 function formatWorkoutWeight(kg: number, units: Units): string {
   const display = kgToDisplay(kg, units);
   const rounded = Math.round(display * 10) / 10;
-  return `${rounded}${getWeightUnit(units)}`;
+  return `${rounded}${promptUnit(getWeightUnit(units))}`;
 }
 
 function renderWorkoutDayLines(entries: WorkoutHistoryEntry[]): string[] {
@@ -104,7 +105,13 @@ function renderWorkoutDayLines(entries: WorkoutHistoryEntry[]): string[] {
   for (const [dayKey, items] of byDay) {
     lines.push(dayKey);
     for (const item of items) {
-      lines.push(`- ${item.name}, ${item.duration}, volume ${item.volume}`);
+      lines.push(
+        promptText(prompts.history.promptHistory.workoutLine, {
+          name: item.name,
+          duration: item.duration,
+          volume: item.volume,
+        })
+      );
       for (const exercise of item.exercises) {
         const sets = exercise.sets.map((set) => `${set.weight} x${set.reps}`).join(', ');
         lines.push(`  ${exercise.name}: ${sets}`);
@@ -165,9 +172,9 @@ function groupNutritionHistory(
     grouped[formatNutritionLogDayKey(dayKey)] = dayEntries.map((entry) => ({
       name: entry.name,
       kcal: Math.round(entry.calories),
-      p: `${Math.round(entry.protein)}g`,
-      c: `${Math.round(entry.carbs)}g`,
-      f: `${Math.round(entry.fat)}g`,
+      p: `${Math.round(entry.protein)}${promptUnit('g')}`,
+      c: `${Math.round(entry.carbs)}${promptUnit('g')}`,
+      f: `${Math.round(entry.fat)}${promptUnit('g')}`,
       time: formatNutritionLogTime(entry.timestamp, entry.timezone),
     }));
   }
@@ -190,7 +197,7 @@ async function buildWorkoutHistoryEntry(
         continue;
       }
 
-      const name = exercise.name ?? 'Unknown';
+      const name = exercise.name ?? prompts.history.promptHistory.unknownExercise;
       if (!exercisesByName.has(name)) {
         exercisesByName.set(name, []);
       }
@@ -213,7 +220,7 @@ async function buildWorkoutHistoryEntry(
       dayKey: formatLocalDayLabel(workoutLog.startedAt),
       item: {
         name: workoutLog.workoutName,
-        duration: `${durationMin}min`,
+        duration: `${durationMin}${promptUnit('min')}`,
         volume: formatWorkoutWeight(workoutLog.totalVolume ?? 0, units),
         exercises: Array.from(exercisesByName.entries()).map(([name, exSets]) => ({
           name,
@@ -264,8 +271,7 @@ export const nutritionHistorySection = async (): Promise<PromptSection | null> =
 
     return {
       text: [
-        "The user's recent nutrition log history, grouped by day (YYYY-MM-DD Ddd, oldest first). " +
-          'kcal=calories, p=protein, c=carbs (includes fiber), f=fat, time=24h local time logged.',
+        prompts.history.promptHistory.nutritionIntro,
         '```json',
         JSON.stringify(grouped),
         '```',
@@ -324,9 +330,7 @@ export const workoutHistorySection = async (): Promise<PromptSection | null> => 
 
     return {
       text: [
-        "The user's recent workout history, oldest first. Each workout: name, duration, total " +
-          'volume, then exercises with sets as weight x reps. ' +
-          `Weights are in the user's preferred unit (${getWeightUnit(units)}).`,
+        promptText(prompts.history.promptHistory.workoutIntro, { unit: getWeightUnit(units) }),
         ...renderWorkoutDayLines(entries),
       ].join('\n'),
       sources: [
@@ -369,9 +373,9 @@ export const recentWorkoutsSection = async (
 
     return {
       text: [
-        "The user's most recent workouts, oldest first. Each workout: name, duration, total " +
-          'volume, then exercises with sets as weight x reps. ' +
-          `Weights are in the user's preferred unit (${getWeightUnit(units)}).`,
+        promptText(prompts.history.promptHistory.recentWorkoutsIntro, {
+          unit: getWeightUnit(units),
+        }),
         ...renderWorkoutDayLines(entries),
       ].join('\n'),
       sources: [{ kind: 'recentWorkouts', count: entries.length }],

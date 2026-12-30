@@ -282,6 +282,7 @@
       "alreadyActive": "Tu as déjà une séance en cours. Reprends-la ou abandonne-la d’abord."
     },
     "unnamed": "Sans nom",
+    "repRangeNote": "Objectif : {{min}}–{{max}} répétitions",
     "previewWorkout": "Aperçu de {{name}}",
     "history": {
       "title": "Historique des séances",

@@ -115,6 +115,8 @@
       "workouts": "Bu dönemde kayıtlı antrenman yok."
     },
     "workoutVolume": "Antrenman hacmi",
+    "avgHeartRate": "Ortalama nabız",
+    "chartTotal": "Toplam",
     "workoutVolumeSubtitle": "Antrenman başına toplam hacim",
     "setsPerMuscleGroup": "Kas grubu başına set",
     "setsPerMuscleGroupSubtitle": "Dönem için toplam set",

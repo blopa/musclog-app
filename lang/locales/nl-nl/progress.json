@@ -115,6 +115,8 @@
       "workouts": "Geen trainingen gelogd in deze periode."
     },
     "workoutVolume": "Workoutvolume",
+    "avgHeartRate": "Gem. hartslag",
+    "chartTotal": "Totaal",
     "workoutVolumeSubtitle": "Totaal volume per workout",
     "setsPerMuscleGroup": "Sets per spiergroep",
     "setsPerMuscleGroupSubtitle": "Totaal aantal sets voor de periode",

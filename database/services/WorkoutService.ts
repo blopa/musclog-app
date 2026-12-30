@@ -190,7 +190,7 @@ export class WorkoutService {
   }
 
   static async startFreeWorkout(
-    workoutName: string = 'Free Training',
+    workoutName: string,
     externalId?: string,
     startedAt?: number
   ): Promise<WorkoutLog> {
@@ -456,7 +456,7 @@ export class WorkoutService {
                 weight: s.weight ?? 0,
               }));
               return {
-                exerciseName: exercise?.name ?? 'Exercise',
+                exerciseName: exercise?.name ?? i18n.t('exerciseGoals.creation.exerciseLabel'),
                 totalReps,
                 sets: setsData,
               };

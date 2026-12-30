@@ -282,6 +282,7 @@
       "alreadyActive": "Zaten devam eden bir antrenmanın var. Önce devam et ya da vazgeç."
     },
     "unnamed": "İsimsiz",
+    "repRangeNote": "Hedef: {{min}}–{{max}} tekrar",
     "previewWorkout": "{{name}} önizle",
     "history": {
       "title": "Antrenman geçmişi",

@@ -1,9 +1,11 @@
-import { Apple, ChevronRight, Dumbbell, Mic, Settings2 } from 'lucide-react-native';
+import { Apple, ChevronRight, Dumbbell, Languages, Mic, Settings2 } from 'lucide-react-native';
 import { ChevronIndicator } from 'platework/src/components/ChevronIndicator';
 import { IconBadge } from 'platework/src/components/IconBadge';
+import { ListGroup } from 'platework/src/components/ListGroup';
 import NewNumericalInput from 'platework/src/components/NewNumericalInput';
 import { SectionLabel } from 'platework/src/components/SectionLabel';
 import { SegmentedControl } from 'platework/src/components/SegmentedControl';
+import { SettingsCard } from 'platework/src/components/SettingsCard';
 import { ToggleInput } from 'platework/src/components/ToggleInput';
 import { SkinBox, SkinPressable } from 'platework/src/skin/SkinBox';
 import { useEffect } from 'react';
@@ -16,14 +18,22 @@ import {
 } from '@/components/ai/AiContextAndOcrControls';
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { ThinkingLevelPicker } from '@/components/ai/ThinkingLevelPicker';
+import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
 import { CoachPersonaPicker } from '@/components/coach/CoachPersonaPicker';
+import { PromptLanguageConfirmModal } from '@/components/settings/PromptLanguageConfirmModal';
 import { VoiceAutoSendPicker } from '@/components/settings/VoiceAutoSendPicker';
 import { VoiceToolsSheet } from '@/components/settings/VoiceToolsSheet';
+import {
+  DEFAULT_PROMPT_LANGUAGE,
+  PROMPT_LANGUAGE_NAMES,
+  PROMPT_LANGUAGES,
+  type PromptLanguage,
+} from '@/constants/promptLanguages';
 import { AI_MEAL_CAMERA_FLOWS, type AiMealCameraFlow } from '@/constants/settings';
 import { useDebouncedSettings } from '@/hooks/useDebouncedSettings';
 import { useSettings } from '@/hooks/useSettings';
 import { useSpeechAvailability } from '@/hooks/useSpeechAvailability';
-import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
+import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { AI_IMAGE_TIER_ORDER, type AiImageTier } from '@/utils/aiImagePlan';
 import { inBackground } from '@/utils/inBackground';
@@ -76,6 +86,12 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
   const { aiProvider, isAiConfigured } = useSettings();
   const speechAvailability = useSpeechAvailability();
   const [isSpeechSettingsVisible, setIsSpeechSettingsVisible] = useSubModalVisibility(visible);
+  const [isPromptLanguageMenuVisible, setIsPromptLanguageMenuVisible] =
+    useSubModalVisibility(visible);
+  const [pendingPromptLanguage, setPendingPromptLanguage] = useSubModalState<PromptLanguage | null>(
+    visible,
+    null
+  );
   const showVoiceSection = isSpeechReady(speechAvailability);
   const showSpeechSetup =
     !showVoiceSection && speechCanBeSetUp(speechAvailability) && Platform.OS !== 'web';
@@ -89,6 +105,7 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
     thinkingLevel: debouncedThinkingLevel,
     aiImageQuality: debouncedAiImageQuality,
     aiMealCameraFlow: debouncedAiMealCameraFlow,
+    promptLanguage: debouncedPromptLanguage,
     maxAiMemories: debouncedMaxAiMemories,
     nutritionLogHistoryDays: debouncedNutritionLogHistoryDays,
     workoutHistoryDays: debouncedWorkoutHistoryDays,
@@ -101,6 +118,24 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
       inBackground(flushAllPendingChanges(), 'AIBehaviorSettingsModal.flushAllPendingChanges');
     }
   }, [visible, flushAllPendingChanges]);
+
+  const promptLanguageMenuItems: BottomPopUpMenuItem[] = PROMPT_LANGUAGES.map((language) => ({
+    icon: Languages,
+    selected: language === debouncedPromptLanguage,
+    title: PROMPT_LANGUAGE_NAMES[language],
+    description: language,
+    onPress: () => {
+      if (
+        debouncedPromptLanguage === DEFAULT_PROMPT_LANGUAGE &&
+        language !== DEFAULT_PROMPT_LANGUAGE
+      ) {
+        setPendingPromptLanguage(language);
+        return;
+      }
+
+      handleChange('promptLanguage', language);
+    },
+  }));
 
   const insightsItems = [
     {
@@ -340,6 +375,20 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
         ) : null}
 
         <View>
+          <ListGroup>
+            <SettingsCard
+              title={t('settings.aiSettings.promptLanguage.title')}
+              subtitle={PROMPT_LANGUAGE_NAMES[debouncedPromptLanguage]}
+              onPress={() => setIsPromptLanguageMenuVisible(true)}
+              icon={<Languages size={theme.iconSize.xl} color={theme.colors.text.primary} />}
+            />
+          </ListGroup>
+          <Text className="mt-2 px-1 text-xs text-text-secondary">
+            {t('settings.aiSettings.promptLanguage.description')}
+          </Text>
+        </View>
+
+        <View>
           <SectionLabel className="mb-2 px-1">
             {t('settings.aiSettings.customPrompts')}
           </SectionLabel>
@@ -390,6 +439,18 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
       <VoiceToolsSheet
         visible={isVoiceToolsVisible}
         onClose={() => setIsVoiceToolsVisible(false)}
+      />
+      <BottomPopUpMenu
+        visible={isPromptLanguageMenuVisible}
+        onClose={() => setIsPromptLanguageMenuVisible(false)}
+        title={t('settings.aiSettings.promptLanguage.title')}
+        items={promptLanguageMenuItems}
+      />
+      <PromptLanguageConfirmModal
+        language={pendingPromptLanguage}
+        isOnDevice={isOnDeviceActive}
+        onConfirm={(language) => handleChange('promptLanguage', language)}
+        onClose={() => setPendingPromptLanguage(null)}
       />
     </FullScreenModal>
   );

@@ -222,6 +222,15 @@ describe('journal and record ownership', () => {
   });
 });
 describe('external CSV wizard', () => {
+  it('recognizes column headers written in another app language', () => {
+    const detected = detectImportColumns('Fecha de inicio,Sangrado,Notas\n2024-01-02,,ok\n');
+    expect(detected.mapping).toMatchObject({
+      date: 'Fecha de inicio',
+      flow: 'Sangrado',
+      note: 'Notas',
+      periods: true,
+    });
+  });
   it('maps user-selected columns and day-first dates without inventing end dates', () => {
     const text = 'period start,notes,bbt\n01/02/2024,old history,36.4\n';
     const detected = detectImportColumns(text);

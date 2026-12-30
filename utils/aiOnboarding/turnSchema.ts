@@ -10,6 +10,7 @@ import {
   type OnboardingAnswersDraft,
 } from '@/utils/aiOnboarding/contract';
 import { isRecord } from '@/utils/isRecord';
+import { prompts, promptText, type PromptTexts, type PromptVariables } from '@/utils/promptText';
 import type { StructuredDialect } from '@/utils/structuredDialect';
 
 type PatchField = {
@@ -18,71 +19,46 @@ type PatchField = {
   enum?: readonly string[];
 };
 
+type PatchFieldKey = keyof PromptTexts['setup']['turnSchema']['patchFields'];
+
+function patchField<const T>(key: PatchFieldKey, field: T, variables: PromptVariables = {}) {
+  return {
+    get description() {
+      return promptText(prompts.setup.turnSchema.patchFields[key], variables);
+    },
+    ...field,
+  };
+}
+
 export const TURN_PATCH_FIELDS = {
-  fullName: { type: 'string', description: 'First name or nickname, only if the person gave one.' },
-  units: {
-    type: 'string',
-    enum: CONTRACT_ENUMS.units,
-    description: 'The unit system the person prefers.',
-  },
-  gender: {
-    type: 'string',
-    enum: CONTRACT_ENUMS.gender,
-    description: 'Used for calorie formulas; "other" if they prefer not to say.',
-  },
-  birthDate: { type: 'string', description: 'Birth date as YYYY-MM-DD.' },
-  ageYears: {
-    type: 'integer',
-    description: `Age in whole years (${AGE_MIN}-${AGE_MAX}), only when they do not give a birth date.`,
-  },
-  heightCm: { type: 'number', description: 'Height in centimetres, when given in centimetres.' },
-  heightFeet: { type: 'integer', description: 'Feet part of a height given as feet and inches.' },
-  heightInches: {
-    type: 'number',
-    description: 'Inches part of a height given as feet and inches.',
-  },
-  weightValue: { type: 'number', description: 'Body weight exactly as the person said it.' },
-  weightUnit: { type: 'string', enum: ['kg', 'lb'], description: 'Unit of weightValue.' },
-  bodyFatPercent: { type: 'number', description: 'Body fat percentage, only if they know it.' },
-  liftingExperience: {
+  fullName: patchField('fullName', { type: 'string' }),
+  units: patchField('units', { type: 'string', enum: CONTRACT_ENUMS.units }),
+  gender: patchField('gender', { type: 'string', enum: CONTRACT_ENUMS.gender }),
+  birthDate: patchField('birthDate', { type: 'string' }),
+  ageYears: patchField('ageYears', { type: 'integer' }, { ageMin: AGE_MIN, ageMax: AGE_MAX }),
+  heightCm: patchField('heightCm', { type: 'number' }),
+  heightFeet: patchField('heightFeet', { type: 'integer' }),
+  heightInches: patchField('heightInches', { type: 'number' }),
+  weightValue: patchField('weightValue', { type: 'number' }),
+  weightUnit: patchField('weightUnit', { type: 'string', enum: ['kg', 'lb'] }),
+  bodyFatPercent: patchField('bodyFatPercent', { type: 'number' }),
+  liftingExperience: patchField('liftingExperience', {
     type: 'string',
     enum: CONTRACT_ENUMS.liftingExperience,
-    description: 'Lifting experience.',
-  },
-  activityLevel: {
-    type: 'integer',
-    description:
-      'Daily activity outside workouts: 1 mostly sitting, 2 light, 3 moderate, 4 very active, 5 extremely active.',
-  },
-  fitnessGoal: {
-    type: 'string',
-    enum: CONTRACT_ENUMS.fitnessGoal,
-    description: 'Main training focus.',
-  },
-  weightGoal: {
-    type: 'string',
-    enum: CONTRACT_ENUMS.weightGoal,
-    description: 'Whether they want to lose, gain or keep their weight.',
-  },
-  trainingLocation: {
+  }),
+  activityLevel: patchField('activityLevel', { type: 'integer' }),
+  fitnessGoal: patchField('fitnessGoal', { type: 'string', enum: CONTRACT_ENUMS.fitnessGoal }),
+  weightGoal: patchField('weightGoal', { type: 'string', enum: CONTRACT_ENUMS.weightGoal }),
+  trainingLocation: patchField('trainingLocation', {
     type: 'string',
     enum: CONTRACT_ENUMS.trainingLocation,
-    description: 'Where they train.',
-  },
-  trainingDaysPerWeek: {
-    type: 'integer',
-    description: 'Training days per week: 1, 2, 3 or 4 (4 means four or more).',
-  },
-  trainingAutonomy: {
+  }),
+  trainingDaysPerWeek: patchField('trainingDaysPerWeek', { type: 'integer' }),
+  trainingAutonomy: patchField('trainingAutonomy', {
     type: 'string',
     enum: CONTRACT_ENUMS.trainingAutonomy,
-    description: 'suggest = the app may adjust loads itself; manual = it leaves the numbers alone.',
-  },
-  breakLength: {
-    type: 'string',
-    enum: CONTRACT_ENUMS.breakLength,
-    description: 'Only if they are coming back after a break from training: how long it was.',
-  },
+  }),
+  breakLength: patchField('breakLength', { type: 'string', enum: CONTRACT_ENUMS.breakLength }),
 } as const satisfies Record<string, PatchField>;
 
 export type TurnPatchKey = keyof typeof TURN_PATCH_FIELDS;
@@ -127,22 +103,21 @@ export function buildTurnJsonSchema(dialect: StructuredDialect): object {
   return {
     type: 'object',
     properties: {
-      reply: { type: 'string', description: 'What to say to the person next. Plain text.' },
+      reply: { type: 'string', description: prompts.setup.turnSchema.reply },
       patch: {
         type: 'object',
-        description:
-          'Only what the person stated in their latest message. Null for everything else.',
+        description: prompts.setup.turnSchema.patch,
         properties: patchProperties,
         ...(strict ? { required: TURN_PATCH_KEYS, additionalProperties: false } : {}),
       },
       askedFields: {
         type: 'array',
-        description: 'The answers the reply asks about, so the app can offer quick choices.',
+        description: prompts.setup.turnSchema.askedFields,
         items: { type: 'string', enum: [...FIELD_KEYS] },
       },
       readyForReview: {
         type: 'boolean',
-        description: 'True only after the person confirmed the summary of their answers.',
+        description: prompts.setup.turnSchema.readyForReview,
       },
     },
     required: ['reply', 'patch', 'askedFields', 'readyForReview'],

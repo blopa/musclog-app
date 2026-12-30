@@ -10,7 +10,7 @@ import {
   requestNativeToolCall,
   requestStructured,
 } from '@/utils/coachAI';
-import { prepareChatText, wrapUserContent } from '@/utils/promptSanitizer';
+import { prepareChatText, sanitizeUserInput } from '@/utils/promptSanitizer';
 import {
   buildNativeVoiceTools,
   nativeVoiceExamples,
@@ -173,7 +173,7 @@ describe('interpretVoiceCommand', () => {
         task: 'extraction',
         history: [],
         systemPrompt: getVoiceCommandSystemPrompt(),
-        userMessage: wrapUserContent(TRANSCRIPT),
+        userMessage: sanitizeUserInput(TRANSCRIPT),
       })
     );
   });

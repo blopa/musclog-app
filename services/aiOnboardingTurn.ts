@@ -7,12 +7,10 @@ import { mergeAnswers } from '@/utils/aiOnboarding/merge';
 import { buildChatSystemPrompt } from '@/utils/aiOnboarding/prompts';
 import { buildTurnJsonSchema, parseAiTurn } from '@/utils/aiOnboarding/turnSchema';
 import type { CoachAIProvider } from '@/utils/coachAI';
+import { prompts } from '@/utils/promptText';
 import { sendStructuredChatTurn } from '@/utils/structuredChat';
 
 const COMPACT_PROVIDERS = new Set<CoachAIProvider>(['on-device', 'local']);
-
-const REPAIR_NOTE =
-  '\n\nYour previous reply could not be read. Reply again with ONLY a JSON object that matches the schema exactly.';
 
 export type OnboardingTurnInput = {
   provider: CoachAIProvider | null;
@@ -57,7 +55,7 @@ export async function runOnboardingTurn(
             compact: COMPACT_PROVIDERS.has(config.provider),
             today: new Date(),
             rejected: input.rejected,
-          }) + (repair ? REPAIR_NOTE : ''),
+          }) + (repair ? `\n\n${prompts.setup.repairNote}` : ''),
         history: toHistory(input.history),
         userMessage: input.message,
         buildSchema: buildTurnJsonSchema,

@@ -1,5 +1,5 @@
 import {
-  COACH_SNAPSHOT_HEADING,
+  coachSnapshotHeading,
   type CoachSnapshotInput,
   formatCoachSnapshot,
   type SnapshotMacros,
@@ -37,7 +37,7 @@ describe('formatCoachSnapshot', () => {
       });
 
       expect(text).toBe(
-        `${COACH_SNAPSHOT_HEADING}\n- Nutrition today (eaten/target): calories 1400/2200 kcal, protein 90/160 g, carbs 151/200 g, fat 40/70 g, fiber 21/30 g.`
+        `${coachSnapshotHeading()}\n- Nutrition today (eaten/target): calories 1400/2200 kcal, protein 90/160 g, carbs 151/200 g, fat 40/70 g, fiber 21/30 g.`
       );
     });
 
@@ -50,7 +50,7 @@ describe('formatCoachSnapshot', () => {
       });
 
       expect(text).toBe(
-        `${COACH_SNAPSHOT_HEADING}\n- Nutrition today: nothing logged yet. Targets: 2200 kcal, protein 160 g, carbs 200 g, fat 70 g, fiber 30 g.`
+        `${coachSnapshotHeading()}\n- Nutrition today: nothing logged yet. Targets: 2200 kcal, protein 160 g, carbs 200 g, fat 70 g, fiber 30 g.`
       );
     });
 
@@ -61,7 +61,7 @@ describe('formatCoachSnapshot', () => {
         loggedFoodToday: false,
       });
 
-      expect(text).toBe(`${COACH_SNAPSHOT_HEADING}\n- Nutrition today: nothing logged yet.`);
+      expect(text).toBe(`${coachSnapshotHeading()}\n- Nutrition today: nothing logged yet.`);
     });
 
     it('states eaten totals without a target when there is no goal (intuitive eating)', () => {
@@ -73,7 +73,7 @@ describe('formatCoachSnapshot', () => {
       });
 
       expect(text).toBe(
-        `${COACH_SNAPSHOT_HEADING}\n- Nutrition today: 900 kcal eaten so far (protein 60 g, carbs 80 g, fat 30 g, fiber 12 g).`
+        `${coachSnapshotHeading()}\n- Nutrition today: 900 kcal eaten so far (protein 60 g, carbs 80 g, fat 30 g, fiber 12 g).`
       );
     });
 
@@ -87,7 +87,7 @@ describe('formatCoachSnapshot', () => {
       });
 
       expect(text).not.toContain('Nutrition today');
-      expect(text).toBe(`${COACH_SNAPSHOT_HEADING}\n- Weight: down 1 kg over the last 7 days.`);
+      expect(text).toBe(`${coachSnapshotHeading()}\n- Weight: down 1 kg over the last 7 days.`);
     });
   });
 
@@ -98,7 +98,7 @@ describe('formatCoachSnapshot', () => {
         weightChange: { amount: -1.26, unit: 'kg', days: 14 },
       });
 
-      expect(text).toBe(`${COACH_SNAPSHOT_HEADING}\n- Weight: down 1.3 kg over the last 14 days.`);
+      expect(text).toBe(`${coachSnapshotHeading()}\n- Weight: down 1.3 kg over the last 14 days.`);
     });
 
     it('reports a rise', () => {
@@ -107,7 +107,7 @@ describe('formatCoachSnapshot', () => {
         weightChange: { amount: 0.7, unit: 'lbs', days: 7 },
       });
 
-      expect(text).toBe(`${COACH_SNAPSHOT_HEADING}\n- Weight: up 0.7 lbs over the last 7 days.`);
+      expect(text).toBe(`${coachSnapshotHeading()}\n- Weight: up 0.7 lbs over the last 7 days.`);
     });
 
     it('rounds to one decimal before deciding the direction', () => {
@@ -116,7 +116,7 @@ describe('formatCoachSnapshot', () => {
         weightChange: { amount: -2.34, unit: 'kg', days: 30 },
       });
 
-      expect(text).toBe(`${COACH_SNAPSHOT_HEADING}\n- Weight: down 2.3 kg over the last 30 days.`);
+      expect(text).toBe(`${coachSnapshotHeading()}\n- Weight: down 2.3 kg over the last 30 days.`);
     });
 
     it('reports unchanged when the change rounds to zero, in either direction', () => {
@@ -129,7 +129,7 @@ describe('formatCoachSnapshot', () => {
         weightChange: { amount: -0.04, unit: 'kg', days: 30 },
       });
 
-      expect(up).toBe(`${COACH_SNAPSHOT_HEADING}\n- Weight: unchanged over the last 30 days.`);
+      expect(up).toBe(`${coachSnapshotHeading()}\n- Weight: unchanged over the last 30 days.`);
       expect(down).toBe(up);
     });
   });
@@ -141,7 +141,7 @@ describe('formatCoachSnapshot', () => {
         workout: { name: 'Push A', completedToday: true, scheduled: true },
       });
 
-      expect(text).toBe(`${COACH_SNAPSHOT_HEADING}\n- Workout today: "Push A", already done.`);
+      expect(text).toBe(`${coachSnapshotHeading()}\n- Workout today: "Push A", already done.`);
     });
 
     it('says a scheduled workout is planned and not done yet', () => {
@@ -151,7 +151,7 @@ describe('formatCoachSnapshot', () => {
       });
 
       expect(text).toBe(
-        `${COACH_SNAPSHOT_HEADING}\n- Workout today: "Push A" is planned, not done yet.`
+        `${coachSnapshotHeading()}\n- Workout today: "Push A" is planned, not done yet.`
       );
     });
 
@@ -161,7 +161,7 @@ describe('formatCoachSnapshot', () => {
         workout: { name: 'Pull B', completedToday: false, scheduled: false },
       });
 
-      expect(text).toBe(`${COACH_SNAPSHOT_HEADING}\n- Next workout in their plan: "Pull B".`);
+      expect(text).toBe(`${coachSnapshotHeading()}\n- Next workout in their plan: "Pull B".`);
     });
   });
 
@@ -173,7 +173,7 @@ describe('formatCoachSnapshot', () => {
       });
 
       expect(text).toBe(
-        `${COACH_SNAPSHOT_HEADING}\n- Training week: they chose a lighter week in their Weekly Review (until 2026-11-29); loads and sets are deliberately reduced.`
+        `${coachSnapshotHeading()}\n- Training week: they chose a lighter week in their Weekly Review (until 2026-11-29); loads and sets are deliberately reduced.`
       );
     });
 
@@ -184,7 +184,7 @@ describe('formatCoachSnapshot', () => {
       });
 
       expect(text).toBe(
-        `${COACH_SNAPSHOT_HEADING}\n- Training week: they chose to repeat last week's targets in their Weekly Review (until 2026-11-29).`
+        `${coachSnapshotHeading()}\n- Training week: they chose to repeat last week's targets in their Weekly Review (until 2026-11-29).`
       );
     });
   });
@@ -196,9 +196,9 @@ describe('formatCoachSnapshot', () => {
       workout: { name: 'Legs', completedToday: false, scheduled: true },
     });
 
-    expect(text.startsWith(COACH_SNAPSHOT_HEADING)).toBe(true);
+    expect(text.startsWith(coachSnapshotHeading())).toBe(true);
     expect(text.split('\n')).toEqual([
-      COACH_SNAPSHOT_HEADING,
+      coachSnapshotHeading(),
       '- Weight: down 1 kg over the last 7 days.',
       '- Workout today: "Legs" is planned, not done yet.',
     ]);

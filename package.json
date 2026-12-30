@@ -1,6 +1,6 @@
 {
   "name": "musclog",
-  "version": "2.24.5",
+  "version": "2.24.6",
   "engines": {
     "node": "26.x"
   },
@@ -253,6 +253,7 @@
     "ml-array-min": "^2.0.0",
     "ml-pca": "^4.1.1",
     "ml-savitzky-golay": "^5.0.0",
+    "mustache": "4.2.0",
     "nativewind": "4.2.7",
     "openai": "7.82.1",
     "otsu": "^0.0.5",
@@ -313,6 +314,7 @@
     "@types/canvas-confetti": "^1.9.0",
     "@types/crypto-js": "4.2.2",
     "@types/jest": "30.0.0",
+    "@types/mustache": "4.2.6",
     "@types/react": "~19.3.4",
     "@types/react-dom": "~19.3.0",
     "chroma-js": "^3.3.1",

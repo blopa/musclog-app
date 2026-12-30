@@ -14,7 +14,7 @@ import {
   requestNativeToolCall,
   requestStructured,
 } from '@/utils/coachAI';
-import { prepareChatText, wrapUserContent } from '@/utils/promptSanitizer';
+import { prepareChatText, sanitizeUserInput } from '@/utils/promptSanitizer';
 import { providerPolicyFor } from '@/utils/providerPolicy';
 import {
   buildNativeVoiceTools,
@@ -74,7 +74,7 @@ async function requestCommands(
     schemaName: 'voice_command',
     systemPrompt: getVoiceCommandSystemPrompt(offered, chosen),
     history: [],
-    userMessage: wrapUserContent(transcript),
+    userMessage: sanitizeUserInput(transcript),
     buildSchema: (dialect) => buildVoiceCommandSchema(dialect, offered, chosen),
     task: 'extraction',
     redactDump: true,

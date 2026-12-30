@@ -261,6 +261,7 @@ export const FOOD_DIARY_GROUPING_SETTING_TYPE = 'food_diary_grouping';
 export const FOOD_QUICK_ACTIONS_SETTING_TYPE = 'food_quick_actions';
 
 export const AI_MEAL_CAMERA_FLOW_SETTING_TYPE = 'ai_meal_camera_flow';
+export const AI_PROMPT_LANGUAGE_SETTING_TYPE = 'ai_prompt_language';
 
 export const HOME_ACTIONS_SETTING_TYPE = 'home_actions';
 

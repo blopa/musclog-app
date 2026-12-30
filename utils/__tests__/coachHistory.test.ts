@@ -1,3 +1,6 @@
+import { PROMPT_LANGUAGES } from '@/constants/promptLanguages';
+import { setPromptLanguage } from '@/utils/promptLanguage';
+
 import {
   describePause,
   formatLocalDateTime,
@@ -102,6 +105,15 @@ describe('tagTurnsWithTime', () => {
 });
 
 describe('stripLeadingTimeTags', () => {
+  it.each(PROMPT_LANGUAGES)('strips a tag written with %s weekday names', (language) => {
+    setPromptLanguage(language);
+    const tag = timeTag(NOW, NOW - 21 * DAY);
+
+    expect(stripLeadingTimeTags(`${tag} Hi`)).toBe('Hi');
+    expect(streamableReplyText(tag.slice(0, -1))).toBe('');
+    setPromptLanguage('en-US');
+  });
+
   it('removes the tag the app puts on user turns when a reply starts with it', () => {
     expect(stripLeadingTimeTags('[2026-12-05 Sat 00:58] The numbers show it.')).toBe(
       'The numbers show it.'

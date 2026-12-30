@@ -115,6 +115,8 @@
       "workouts": "No workouts logged in this period."
     },
     "workoutVolume": "Workout volume",
+    "avgHeartRate": "Avg heart rate",
+    "chartTotal": "Total",
     "workoutVolumeSubtitle": "Total volume per workout",
     "setsPerMuscleGroup": "Sets per muscle group",
     "setsPerMuscleGroupSubtitle": "Total sets for the period",

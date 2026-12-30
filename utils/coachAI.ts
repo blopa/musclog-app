@@ -81,7 +81,8 @@ import {
   getChatMessagePromptContent,
   getFoundationFoodsPrompt,
 } from './prompts';
-import { prepareChatText, wrapUserContent } from './promptSanitizer';
+import { prepareChatText, sanitizeUserInput } from './promptSanitizer';
+import { prompts, promptText } from './promptText';
 import { contextCharsFor, providerPolicyFor } from './providerPolicy';
 import { isTruncatedStop, type StopSignal } from './replyTruncation';
 import type { MealSchemaDialect, StructuredDialect } from './structuredDialect';
@@ -775,27 +776,15 @@ export type ParsedWorkout = {
   }[];
 };
 
-const baseSchemaProperties = {
-  msg4User: {
-    type: 'string',
-    description: 'The full response to display to the user in the chat.',
-  },
-};
-
-const rememberMeProperty = {
-  remember_me: {
-    type: 'string',
-    description:
-      'A short neutral fact worth keeping about the user for months (an injury, a preference, equipment, a schedule, a goal). An empty string when there is nothing.',
-  },
-};
-
 const CHAT_PROPERTY_ORDER = ['msg4User', 'remember_me'];
 
 function buildResponseSchema() {
   return {
     type: 'object',
-    properties: { ...baseSchemaProperties, ...rememberMeProperty },
+    properties: {
+      msg4User: { type: 'string', description: prompts.requests.chatSchema.msg4User },
+      remember_me: { type: 'string', description: prompts.requests.chatSchema.rememberMe },
+    },
     required: ['msg4User', 'remember_me'],
   };
 }
@@ -1139,7 +1128,9 @@ export function followUpOf<R extends { history: ChatHistoryEntry[]; userMessage:
 }
 
 function withLanguageNote(systemPrompt: string, config: CoachAIConfig): string {
-  return `${systemPrompt}\n\nRespond in the following language/locale: ${config.language ?? DEFAULT_LANG}.`;
+  const language = config.language ?? DEFAULT_LANG;
+
+  return `${systemPrompt}\n\n${promptText(prompts.requests.languageLine, { language })}`;
 }
 
 async function requestPlainText(
@@ -1432,7 +1423,7 @@ export async function generateStructured<T>(
       operation: 'generateStructured',
       task,
       schemaName,
-      systemPrompt: `${systemPrompt}\n\nRespond in the following language/locale: ${lang}. All user-facing content in the structured output (e.g. titles, descriptions) must be in this language.`,
+      systemPrompt: `${systemPrompt}\n\n${promptText(prompts.requests.languageLine, { language: lang })} ${prompts.requests.structuredLanguageNoteWithExamples}`,
       history: [],
       userMessage,
       buildSchema: () => schema,
@@ -1515,12 +1506,10 @@ export async function generateWithImagesStructured<T>(
   const images = prepared ? [...rawImages] : await prepareMealImages(config, rawImages);
 
   const sanitizedSuffix = userMessageSuffix?.trim()
-    ? wrapUserContent(userMessageSuffix.trim())
+    ? sanitizeUserInput(userMessageSuffix.trim())
     : '';
   const userMessage =
-    (images.length > 1
-      ? 'Analyze these images and return the structured data.'
-      : 'Analyze this image and return the structured data.') +
+    (images.length > 1 ? prompts.requests.analyzeImages : prompts.requests.analyzeImage) +
     (sanitizedSuffix ? `\n\n${sanitizedSuffix}` : '');
 
   const original: StructuredRequest = {
@@ -1730,7 +1719,6 @@ async function failedCoachReply(
 
   return {
     msg4User: i18n.t('errors.aiProcessingError'),
-    sumMsg: i18n.t('errors.aiProcessingErrorTitle'),
     providerFailed: true,
   };
 }
@@ -1795,7 +1783,7 @@ export async function generateInsight(
   const original = {
     systemPrompt: hasHistory ? systemPrompt : withLanguageNote(systemPrompt, config),
     history: recentConversation ?? [],
-    userMessage: wrapUserContent(userMessage),
+    userMessage: sanitizeUserInput(userMessage),
   };
   const send = async (
     request: typeof original,

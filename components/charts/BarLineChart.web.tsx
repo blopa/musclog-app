@@ -1,5 +1,6 @@
 import type { MouseEvent } from 'react';
 import { useEffect, useId, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { ViewProps } from 'react-native';
 import { Text, View } from 'react-native';
 import { VictoryAxis, VictoryBar, VictoryChart, VictoryLine, VictoryScatter } from 'victory';
@@ -53,8 +54,8 @@ const DEFAULT_RIGHT_LABELS = ['60', '80', '100', '120', '140'];
 export function BarLineChart({
   title,
   subtitle,
-  barSeriesLabel = 'Steps Taken',
-  lineSeriesLabel = 'Avg Heart Rate',
+  barSeriesLabel: barLabel,
+  lineSeriesLabel: lineLabel,
   data,
   height = 256,
   barColor,
@@ -70,6 +71,9 @@ export function BarLineChart({
   className,
 }: BarLineChartProps) {
   const theme = useTheme();
+  const { t: translate } = useTranslation();
+  const barSeriesLabel = barLabel ?? translate('home.dailyStats.steps');
+  const lineSeriesLabel = lineLabel ?? translate('progress.avgHeartRate');
   const chartSkin = chartSkinStyle(theme);
   const { formatInteger } = useFormatAppNumber();
   const resolvedStepsFormatter = stepsFormatter ?? ((v: number) => formatInteger(Math.round(v)));

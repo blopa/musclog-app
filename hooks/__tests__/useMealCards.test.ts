@@ -151,4 +151,34 @@ describe('useMealCards', () => {
       tags: expect.arrayContaining([{ id: 'breakfast', label: 'meals.tags.breakfast' }]),
     });
   });
+
+  it.each([
+    ['Haferbrei mit Beeren', 'breakfast'],
+    ['Petit-déjeuner salé', 'breakfast'],
+    ['Café da manhã', 'breakfast'],
+    ['Обед в офисе', 'lunch'],
+    ['Insalata di riso', 'dinner'],
+    ['Huevos revueltos', 'vegetarian'],
+  ])('tags %s', async (name, tag) => {
+    const meals = [fakeMeal('1', name)];
+    const { result } = renderHook(() => useMealCards(meals, false));
+
+    await waitFor(() => expect(result.current.mealCardsData).toHaveLength(1));
+    expect(result.current.mealCardsData[0].tags.map(({ id }) => id)).toContain(tag);
+  });
+
+  it.each([
+    'Egg and beef bowl',
+    'Ham and eggs',
+    'Huevos con chorizo',
+    'Rührei mit Kochschinken',
+    'Яичница с беконом',
+    'Eggplant lasagna',
+  ])('does not tag %s as vegetarian', async (name) => {
+    const meals = [fakeMeal('1', name)];
+    const { result } = renderHook(() => useMealCards(meals, false));
+
+    await waitFor(() => expect(result.current.mealCardsData).toHaveLength(1));
+    expect(result.current.mealCardsData[0].tags.map(({ id }) => id)).not.toContain('vegetarian');
+  });
 });

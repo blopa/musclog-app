@@ -19,6 +19,7 @@ import {
   mealEstimateProgressLine,
 } from '@/utils/mealEstimateProgress';
 import { prepareMealPlan, summarizeMealPlanMeal } from '@/utils/nutritionAI';
+import { prompts, promptText } from '@/utils/promptText';
 import { prepareWorkoutPlan } from '@/utils/workoutAI';
 
 export type IntentionRun =
@@ -67,7 +68,7 @@ export async function runMealPlanIntention(
         count: draft.meals.length,
         description: draft.description,
       }),
-      sumMsg: 'Suggested a meal plan',
+      sumMsg: prompts.history.unseenTurns.mealPlanSummary,
     },
     payloadJson: JSON.stringify(payload),
   };
@@ -105,7 +106,7 @@ export async function runWorkoutPlanIntention(
         description,
         planName,
       }),
-      sumMsg: 'Suggested a workout plan',
+      sumMsg: prompts.history.unseenTurns.workoutPlanSummary,
     },
     payloadJson: JSON.stringify(payload),
   };
@@ -168,8 +169,11 @@ export async function runTrackMealIntention(
             calories: formatEnergy(totalCalories),
           }),
       sumMsg: intuitive
-        ? `Analyzed ${meals.length} meal(s)`
-        : `Analyzed ${meals.length} meal(s) (${totalCalories} kcal total)`,
+        ? promptText(prompts.history.unseenTurns.mealsAnalyzed, { count: meals.length })
+        : promptText(prompts.history.unseenTurns.mealsAnalyzedWithTotal, {
+            count: meals.length,
+            calories: totalCalories,
+          }),
     },
     payloadJson: JSON.stringify(payload),
   };

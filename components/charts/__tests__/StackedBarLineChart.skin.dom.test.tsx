@@ -34,7 +34,7 @@ describe('StackedBarLineChart skin', () => {
 
     expect(container.innerHTML).toContain(theme.colors.accent.primary);
     expect(getByText('Total')).toBeTruthy();
-    expect(getByText('Avg Heart Rate')).toBeTruthy();
+    expect(getByText('Avg heart rate')).toBeTruthy();
   });
 
   it('draws the tone and outline', () => {
@@ -57,7 +57,7 @@ describe('StackedBarLineChart skin', () => {
       )
     ).toBeTruthy();
     expect(getByText('Total')).toBeTruthy();
-    expect(getByText('Avg Heart Rate')).toBeTruthy();
+    expect(getByText('Avg heart rate')).toBeTruthy();
   });
   it('keeps macro colours distinct across charts', () => {
     const theme = THEMES['kinetic-retro'];
@@ -96,6 +96,6 @@ describe('StackedBarLineChart skin', () => {
       />
     );
 
-    expect(getByText('Avg Heart Rate')).toBeTruthy();
+    expect(getByText('Avg heart rate')).toBeTruthy();
   });
 });

@@ -282,6 +282,7 @@
       "alreadyActive": "You already have a workout in progress. Resume or discard it first."
     },
     "unnamed": "Unnamed",
+    "repRangeNote": "Target {{min}}–{{max}} reps",
     "previewWorkout": "Preview {{name}}",
     "history": {
       "title": "Workout history",

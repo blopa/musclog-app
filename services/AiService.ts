@@ -17,6 +17,7 @@ import { handleError } from '@/utils/handleError';
 import { effectiveUseMusclogGateway } from '@/utils/musclogGatewayAvailability';
 import { PREMIUM_CONSENT_VERSION } from '@/utils/premium/premiumConsent';
 import { isPremiumUiEnabled } from '@/utils/premium/premiumUiFlag';
+import { setPromptLanguage } from '@/utils/promptLanguage';
 
 async function currentModel(
   provider: ListedAiProvider,
@@ -165,6 +166,16 @@ const PROVIDER_PROBES: Record<CoachAIProvider, () => Promise<ProviderBuilder | n
   },
 };
 
+async function requestLanguage(): Promise<string> {
+  const [language, promptLanguage] = await Promise.all([
+    SettingsService.getLanguage(),
+    SettingsService.get(SETTINGS.promptLanguage),
+  ]);
+  setPromptLanguage(promptLanguage);
+
+  return language;
+}
+
 export class AiService {
   static async getAiConfig(): Promise<CoachAIConfig | null> {
     try {
@@ -172,7 +183,7 @@ export class AiService {
         Promise.all(AI_PROVIDER_KINDS.map((provider) => PROVIDER_PROBES[provider]())),
         SettingsService.get(SETTINGS.aiProviderOrder),
         SettingsService.get(SETTINGS.aiFallback),
-        SettingsService.getLanguage(),
+        requestLanguage(),
       ]);
       const builders = new Map(AI_PROVIDER_KINDS.map((kind, index) => [kind, probed[index]]));
       const usable = parseAiProviderOrder(order).flatMap((provider) => {
@@ -203,10 +214,7 @@ export class AiService {
 
   static async getAiConfigForProvider(provider: CoachAIProvider): Promise<CoachAIConfig | null> {
     try {
-      const [build, language] = await Promise.all([
-        PROVIDER_PROBES[provider](),
-        SettingsService.getLanguage(),
-      ]);
+      const [build, language] = await Promise.all([PROVIDER_PROBES[provider](), requestLanguage()]);
 
       return build ? await build(language) : null;
     } catch (error) {

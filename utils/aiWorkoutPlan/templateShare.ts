@@ -1,3 +1,4 @@
+import i18n from '@/lang/lang';
 import { distributeWeekDays } from '@/utils/comeback/comebackSchedule';
 import { exerciseSlugFromId } from '@/utils/exerciseImage';
 import { buildOpenHttpsUrl, OPEN_LINK_SUGGESTED_MAX_CHARS } from '@/utils/openLink';
@@ -203,7 +204,7 @@ export function buildPlanExport(
   ownExercisePolicy: OwnExercisePolicy
 ): PlanExport | null {
   const losses = new Set<ExportLoss>();
-  const title = text(plan.name, TITLE_MAX) ?? 'Workout';
+  const title = text(plan.name, TITLE_MAX) ?? i18n.t('workouts.unnamed');
   const description = text(plan.description, DESCRIPTION_MAX);
   const difficulty = (PLAN_DIFFICULTIES as readonly unknown[]).includes(plan.difficulty)
     ? (plan.difficulty as PlanDifficulty)

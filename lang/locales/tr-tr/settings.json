@@ -437,6 +437,17 @@
         "detailedHint": "Her fotoğraftan sonra en fazla 5 fotoğrafı gözden geçirip tahmin etmeden önce isteğe bağlı ayrıntı (ad, not, nereden geldiği) ekleyebilirsiniz.",
         "quickHint": "Fotoğrafı çektikten hemen sonra tahmin edin. Çekimden önce bağlamı mesaj düğmesiyle ekleyin."
       },
+      "promptLanguage": {
+        "title": "İstem dili",
+        "description": "Musclog'un yapay zekâya gönderdiği talimatların dili. Uygulama dilinden bağımsızdır.",
+        "confirmTitle": "İstem dili değiştirilsin mi?",
+        "confirmMessage": "Yapay zekâ modelleri en iyi İngilizce talimatlarla çalışır. Diğer dillerde yanıtlar daha az doğru olabilir ve yapay zekâ talimatlara daha az uyabilir. Ne yaptığını biliyorsan devam et.",
+        "confirm": "Dili değiştir",
+        "onDeviceTitle": "Cihazdaki yapay zekâ için önerilmez",
+        "onDeviceMessage": "Cihazdaki yapay zekâyı kullanıyorsun. Bu küçük modeller İngilizce olmayan talimatlarda zorlanır ve bu değişikliği gerçekten önermiyoruz. Belirgin şekilde daha kötü sonuçlar bekle.",
+        "onDeviceConfirm": "Yine de değiştir",
+        "keepEnglish": "İngilizce kalsın"
+      },
       "customPrompts": "Özel sistem istemleri",
       "customPromptsSubtitle": "Tüm yapay zekâ özelliklerine kendi talimatlarını ekle",
       "manageCustomPrompts": "Özel istemleri yönet",

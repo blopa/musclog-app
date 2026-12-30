@@ -1,5 +1,5 @@
 import type { LabelEnergyUnitChoice } from '@/constants/settings';
-import i18n, { DEFAULT_LANG } from '@/lang/lang';
+import { DEFAULT_LANG } from '@/lang/lang';
 import {
   type DiaryScope,
   getDiaryCritiquePrompt,
@@ -63,10 +63,9 @@ import {
   getWorkoutVolumeInsightsPrompt,
   withCustomPrompts,
 } from './prompts';
-import { prepareChatText, wrapUserContent } from './promptSanitizer';
+import { prepareChatText, sanitizeUserInput } from './promptSanitizer';
+import { prompts, promptText } from './promptText';
 import { providerPolicyFor } from './providerPolicy';
-
-const INSIGHTS_USER_MESSAGE = 'Based on the data above, provide your analysis and insights.';
 
 async function generatePlan<T>(
   config: CoachAIConfig,
@@ -111,8 +110,8 @@ async function userFacing<T>(name: string, run: () => Promise<T | null>): Promis
 
 function remarksMessage(userRemarks?: string): string {
   return userRemarks?.trim()
-    ? `User's remarks before analysis: ${userRemarks.trim()}\n\nProvide your analysis.`
-    : INSIGHTS_USER_MESSAGE;
+    ? promptText(prompts.requests.insightsWithRemarks, { remarks: userRemarks.trim() })
+    : prompts.requests.insights;
 }
 
 export type CoachReview = { text: string; sources: CoachContextSource[] };
@@ -130,7 +129,7 @@ async function runReview(
     const text = await generateInsight(
       config,
       prompt,
-      options.userMessage ?? INSIGHTS_USER_MESSAGE,
+      options.userMessage ?? prompts.requests.insights,
       options.recent,
       options.stream
     );
@@ -142,7 +141,9 @@ async function runReview(
 function conversationTranscript(history: readonly ChatHistoryEntry[]): string {
   return history
     .map((entry) =>
-      entry.role === 'user' ? `User: ${prepareChatText(entry.content)}` : `Coach: ${entry.content}`
+      entry.role === 'user'
+        ? promptText(prompts.requests.transcriptUser, { message: prepareChatText(entry.content) })
+        : promptText(prompts.requests.transcriptCoach, { message: entry.content })
     )
     .join('\n\n');
 }
@@ -202,7 +203,7 @@ async function generateMealPlanJob(
       context,
       foundation
     );
-    const userMessage = `${conversationTranscript(history)}\n\nGenerate the meal plan.`;
+    const userMessage = `${conversationTranscript(history)}\n\n${prompts.requests.generateMealPlan}`;
     const schema = schemaOfFunction(
       getGenerateMealPlanFunctions(foundation !== null, mealSchemaDialect(config))
     );
@@ -236,11 +237,8 @@ async function generateWorkoutPlanJob(
     const systemPrompt = await createWorkoutPlanPrompt(lang, undefined, context);
     const userMessage =
       history.length > 0
-        ? `${conversationTranscript(history)}\n\n${i18n.t(
-            'coach.aiInstructions.generateWorkoutPlanWithHistory',
-            { lng: lang }
-          )}`
-        : i18n.t('coach.aiInstructions.generateWorkoutPlanDefault', { lng: lang });
+        ? `${conversationTranscript(history)}\n\n${prompts.requests.generateWorkoutPlanWithHistory}`
+        : prompts.requests.generateWorkoutPlanDefault;
     const schema = schemaOfFunction(getGenerateWorkoutPlanFunctions());
 
     return generatePlan<GenerateWorkoutPlanResponse>(
@@ -445,7 +443,7 @@ export type LabelHint = {
 };
 
 const formatLabelNote = (note: string): string =>
-  note.trim() ? `Note about this label: ${note.trim()}` : '';
+  note.trim() ? promptText(prompts.requests.labelNote, { note: note.trim() }) : '';
 
 async function readLabel(
   config: CoachAIConfig,
@@ -511,8 +509,8 @@ async function extractMacrosFromLabelTextJob(
     }
 
     const systemPrompt = await withCustomPrompts(getExtractMacrosFromLabelTextPrompt(energyUnit));
-    const userMessage = wrapUserContent(
-      (ocrText.trim() || 'No text extracted from the label.') + (noteText ? `\n\n${noteText}` : '')
+    const userMessage = sanitizeUserInput(
+      (ocrText.trim() || prompts.requests.noLabelText) + (noteText ? `\n\n${noteText}` : '')
     );
 
     const label = { text: ocrText, rows: ocrRowsText({ blocks }) };
@@ -545,7 +543,7 @@ async function parsePastWorkoutsJob(
       (followUp) =>
         generateStructured<{ pastWorkouts: ParsedWorkout[] }>(config, {
           systemPrompt,
-          userMessage: i18n.t('coach.aiInstructions.parseWorkouts', { lng: lang }),
+          userMessage: prompts.requests.parseWorkouts,
           schema,
           schemaName: 'parsePastWorkouts',
           followUp,

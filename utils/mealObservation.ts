@@ -1,3 +1,5 @@
+import { prompts, promptText } from './promptText';
+
 export type MealObservationItem = {
   name: string;
   portion: string;
@@ -114,55 +116,51 @@ const safe = (text: string): string => text.replace(/[<>]/g, ' ').replace(/\s+/g
 
 /** The block appended to the recipe request. No angle brackets: model output sits between word markers. */
 export function formatMealObservation(obs: MealObservation): string {
-  const lines = [
-    'These are notes from a first look at the meal. Where the photo or description disagrees with them, the photo or description wins. Use the container, how big it is and the setting to judge how large each portion is.',
-    '--- FIRST LOOK ---',
-  ];
+  const text = prompts.mealReview.observation.notes;
+  const lines = [promptText(text.intro)];
 
   if (obs.scene) {
-    lines.push(`Scene: ${safe(obs.scene)}`);
+    lines.push(promptText(text.scene, { scene: safe(obs.scene) }));
   }
 
   if (obs.setting) {
-    lines.push(`Setting: ${safe(obs.setting)}`);
+    lines.push(promptText(text.setting, { setting: safe(obs.setting) }));
   }
 
-  if (obs.container) {
+  if (obs.container && obs.containerSize) {
     lines.push(
-      `Container: ${safe(obs.container)}${obs.containerSize ? ` (${safe(obs.containerSize)})` : ''}`
+      promptText(text.containerWithSize, {
+        container: safe(obs.container),
+        size: safe(obs.containerSize),
+      })
     );
+  } else if (obs.container) {
+    lines.push(promptText(text.container, { container: safe(obs.container) }));
   } else if (obs.containerSize) {
-    lines.push(`Container size: ${safe(obs.containerSize)}`);
+    lines.push(promptText(text.containerSize, { size: safe(obs.containerSize) }));
   }
 
   if (obs.mealCount > 1) {
-    lines.push(`Separate meals shown: ${obs.mealCount}`);
+    lines.push(promptText(text.mealCount, { count: obs.mealCount }));
   }
 
   for (const item of obs.items) {
     const details = [
       safe(item.portion),
       item.preparation ? safe(item.preparation) : '',
-      `${item.confidence} confidence`,
+      promptText(text.confidence, { level: item.confidence }),
     ].filter((part) => part.length > 0);
 
     lines.push(`- ${safe(item.name)}: ${details.join(', ')}`);
   }
 
-  const sections: [string, string[]][] = [
-    ['Scale cues', obs.scaleCues],
-    ['Added fats, sauces and drinks', obs.addedFats],
-    ['Extras', obs.extras],
-    ['Uncertain', obs.uncertain],
-  ];
-
-  for (const [label, list] of sections) {
-    if (list.length > 0) {
-      lines.push(`${label}: ${list.map(safe).join('; ')}`);
+  for (const section of ['scaleCues', 'addedFats', 'extras', 'uncertain'] as const) {
+    if (obs[section].length > 0) {
+      lines.push(promptText(text[section], { items: obs[section].map(safe).join('; ') }));
     }
   }
 
-  lines.push('--- END OF FIRST LOOK ---');
+  lines.push(text.end);
 
   return lines.join('\n');
 }

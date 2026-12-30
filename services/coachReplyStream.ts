@@ -88,7 +88,7 @@ export async function persistCoachReply(params: {
 
   if (reply.rememberMe?.trim()) {
     await AiCustomPromptService.createPrompt(
-      `Memory from ${formatLocalCalendarDayIso(new Date())}`,
+      i18n.t('coach.seeded.memoryTitle', { date: formatLocalCalendarDayIso(new Date()) }),
       reply.rememberMe.trim(),
       true,
       context,

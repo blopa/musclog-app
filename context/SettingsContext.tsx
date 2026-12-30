@@ -64,6 +64,7 @@ import { parseAiProviderOrder, usableProvidersInOrder } from '@/utils/aiProvider
 import { setHapticFeedbackEnabled } from '@/utils/feedbackHaptics';
 import { effectiveUseMusclogGateway } from '@/utils/musclogGatewayAvailability';
 import { isPremiumUiEnabled } from '@/utils/premium/premiumUiFlag';
+import { setPromptLanguage } from '@/utils/promptLanguage';
 import {
   getSettingsMirror,
   type MirroredSettings,
@@ -265,6 +266,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
           next: (settings) => {
             const next = deriveStateFromMap(buildSettingsMap(settings));
             recordSettingsMirror(mirroredSettingsOf(next));
+            setPromptLanguage(next.promptLanguage);
             setState((prev) => {
               const keys = Object.keys(next) as (keyof SettingsState)[];
               const hasChanged = keys.some((k) => prev[k] !== next[k]);

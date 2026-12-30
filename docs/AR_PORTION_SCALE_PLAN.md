@@ -133,7 +133,7 @@ export function measurePortionScale(
   region?: PhotoRegion
 ): PortionScale | null;
 
-/** English, AI-facing, like every prompt in utils/prompts.ts. Null when there is nothing usable. */
+/** English, AI-facing, its text in data/en-US/prompts.json. Null when there is nothing usable. */
 export function portionScalePromptSection(scale: PortionScale | null): string | null;
 ```
 
@@ -183,7 +183,7 @@ Check: `npx jest --selectProjects node --runTestsByPath utils/__tests__/portionS
 ## Phase 2: prompt wiring
 
 The measurement is an app-measured fact, not user text, so it must not go through
-`wrapUserContent`/the user description suffix. Today:
+`sanitizeUserInput`/the user description suffix. Today:
 
 - `estimateNutritionFromPhoto(config, base64Image, context)` (`utils/coachAI.ts`) has two branches:
   thinking mode (`trackMealVerified` → `extractRecipe` → `generateWithImageStructured` with the

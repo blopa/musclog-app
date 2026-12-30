@@ -1,6 +1,5 @@
 import type { ContextText } from '@/utils/coachContext/types';
-
-const HEADING = 'How the Musclog app works (help text from the app):';
+import { prompts } from '@/utils/promptText';
 
 export function formatAppHelp(
   snippets: readonly { id: string; text: string }[],
@@ -11,8 +10,10 @@ export function formatAppHelp(
     .filter((text) => text.length > 0)
     .map((text) => `- ${text}`);
 
+  const { heading } = prompts.coachContext.appHelp;
+
   return {
-    short: [HEADING, ...lines.slice(0, shortCount)].join('\n'),
-    long: [HEADING, ...lines].join('\n'),
+    short: [heading, ...lines.slice(0, shortCount)].join('\n'),
+    long: [heading, ...lines].join('\n'),
   };
 }

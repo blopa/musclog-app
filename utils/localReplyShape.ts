@@ -1,6 +1,7 @@
 import { jsonrepair } from 'jsonrepair';
 
 import { validateAgainstSchema } from './aiSchemaValidate';
+import { prompts, promptText } from './promptText';
 
 const TEMPLATE_HEADER =
   /<\|(?:im_start|start_header_id|start_of_turn)\|>\s*(?:(?:assistant|model)\b)?/gi;
@@ -128,15 +129,11 @@ export function repairReplyJson(text: string): unknown {
 export const MAX_JSON_REPAIR_INPUT_CHARS = 2000;
 
 export function jsonRepairPrompt(schema: object): string {
-  return [
-    'You repair one malformed JSON reply. Return only the corrected JSON, with no other text.',
-    `It must match this JSON Schema: ${JSON.stringify(schema)}`,
-    'Keep every value that can be read. Do not invent values or change amounts. Drop any item that cannot be read.',
-  ].join('\n');
+  return promptText(prompts.jsonRepair.system, { schema: JSON.stringify(schema) });
 }
 
 export function jsonRepairMessage(broken: string): string {
-  return `Malformed JSON:\n${broken}`;
+  return promptText(prompts.jsonRepair.message, { broken });
 }
 
 export type StructuredResult<T = unknown> =

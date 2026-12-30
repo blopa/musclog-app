@@ -1,7 +1,9 @@
+import { DEFAULT_PROMPT_LANGUAGE, PROMPT_LANGUAGES } from '@/constants/promptLanguages';
 import { buildFoodLogInstructions } from '@/utils/aiFoodLog/instructions';
 import { buildExternalInstructions } from '@/utils/aiOnboarding/instructions';
 import { buildMealPlanPrompt } from '@/utils/mealPlanExchange';
 import { isAssistantInstructions } from '@/utils/openLinkInstructions';
+import { setPromptLanguage } from '@/utils/promptLanguage';
 import { buildWorkoutPlanInstructions } from '@/utils/aiWorkoutPlan/instructions';
 
 describe('isAssistantInstructions', () => {
@@ -12,6 +14,21 @@ describe('isAssistantInstructions', () => {
     ['meal plan', () => buildMealPlanPrompt('en-US')],
   ])('recognises the %s prompt builder output', (_name, build) => {
     expect(isAssistantInstructions(build())).toBe(true);
+  });
+
+  it.each(PROMPT_LANGUAGES)('recognises every builder written in %s', (language) => {
+    setPromptLanguage(language);
+
+    for (const text of [
+      buildFoodLogInstructions({ language }),
+      buildWorkoutPlanInstructions({ language }),
+      buildExternalInstructions({ language }),
+      buildMealPlanPrompt(language),
+    ]) {
+      expect(isAssistantInstructions(text)).toBe(true);
+    }
+
+    setPromptLanguage(DEFAULT_PROMPT_LANGUAGE);
   });
 
   it('is false for a JSON document', () => {

@@ -19,7 +19,9 @@ import { isCardioActivity } from './cardioEnergy';
 import { formatDistance, formatPace } from './cardioFormat';
 import { getDateFnsLocale } from './dateFnsLocale';
 import { formatEnergyAmount } from './energyUnit';
+import { normalizeExerciseText } from './exerciseSearch';
 import { type HistoryPeriod, historyPeriodRange } from './historyPeriod';
+import { spokenWords } from './textTokens';
 import type { Translate } from './translate';
 import { kgToDisplay } from './unitConversion';
 import { getWeightUnitI18nKey } from './units';
@@ -127,11 +129,29 @@ const WORKOUT_TYPE_BY_STORED_TYPE: Readonly<Record<string, WorkoutType>> = {
   other: 'strength',
 };
 
-const WORKOUT_TYPE_NAME_PATTERNS: readonly (readonly [RegExp, WorkoutType])[] = [
-  [/\b(run|running|cardio|walk|walking|cycle|cycling)\b/, 'cardio'],
-  [/\bhiit\b|\bintervals?\b/, 'hiit'],
-  [/\byoga\b|\bstretch(?:ing)?\b/, 'yoga'],
-];
+const WORKOUT_TYPE_NAME_WORDS: readonly (readonly [ReadonlySet<string>, WorkoutType])[] = (
+  [
+    [
+      'run running cardio walk walking cycle cycling jog jogging ' +
+        'correr carrera caminar caminata trotar ciclismo corrida caminhada caminhar pedalada ' +
+        'hardlopen rennen wandelen wandeling fietsen lauf laufen joggen radfahren spaziergang wandern ' +
+        'courir footing marche vélo cyclisme corsa correre camminata camminare ' +
+        'bieg bieganie spacer marsz rower kardio бег пробежка ходьба прогулка кардио велосипед ' +
+        'koşu koşusu yürüyüş yürüyüşü bisiklet kardiyo',
+      'cardio',
+    ],
+    [
+      'hiit tabata interval intervals intervalos intervall intervalle intervalltraining fractionné ' +
+        'intervalli interwały interwał интервалы интервальная интервальный aralıklı',
+      'hiit',
+    ],
+    [
+      'yoga stretch stretching estiramiento estiramientos alongamento alongamentos stretchen rekken ' +
+        'dehnen dehnung étirement étirements allungamento joga rozciąganie йога растяжка esneme',
+      'yoga',
+    ],
+  ] as const
+).map(([words, type]) => [spokenWords(normalizeExerciseText(words)), type]);
 
 export function getWorkoutTypeFromName(
   name: string,
@@ -142,8 +162,10 @@ export function getWorkoutTypeFromName(
     return stored;
   }
 
-  const nameLower = name.toLowerCase();
-  const byName = WORKOUT_TYPE_NAME_PATTERNS.find(([pattern]) => pattern.test(nameLower));
+  const nameWords = normalizeExerciseText(name).split(' ');
+  const byName = WORKOUT_TYPE_NAME_WORDS.find(([words]) =>
+    nameWords.some((word) => words.has(word))
+  );
 
   return byName ? byName[1] : 'strength';
 }
