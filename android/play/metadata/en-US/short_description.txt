@@ -1,1 +1,1 @@
-Log lifts and meals offline. Suggests your next weight. No account needed.
+Progressive overload tracker and food log. Works offline, no account needed.

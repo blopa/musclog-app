@@ -68,6 +68,9 @@
     ],
     "sources": {
       "openpowerlifting": "OpenPowerlifting, public powerlifting results"
+    },
+    "articles": {
+      "standards": "Strength standards: what a good bench, squat and deadlift is for your body weight"
     }
   }
 }

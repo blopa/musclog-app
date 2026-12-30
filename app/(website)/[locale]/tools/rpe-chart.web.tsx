@@ -69,7 +69,7 @@ export default function RpeChartToolPage() {
       sources={[
         { label: t('sources.zourdos'), href: 'https://doi.org/10.1519/JSC.0000000000001049' },
       ]}
-      related={['oneRepMax', 'warmUpCalculator']}
+      related={['oneRepMax', 'strengthLevel', 'warmUpCalculator']}
     >
       <div className="flex flex-col gap-6">
         <ToolPanel title={t('chart.title')}>

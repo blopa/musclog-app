@@ -68,6 +68,9 @@
     ],
     "sources": {
       "openpowerlifting": "OpenPowerlifting, açık powerlifting sonuçları"
+    },
+    "articles": {
+      "standards": "Güç standartları: vücut ağırlığına göre iyi bir bench press, squat ve deadlift nedir"
     }
   }
 }

@@ -43,7 +43,7 @@ export default function PlateCalculatorToolPage() {
       title={t('title')}
       intro={t('intro')}
       sections={sections}
-      related={['warmUpCalculator', 'oneRepMax']}
+      related={['warmUpCalculator', 'oneRepMax', 'strengthLevel']}
     >
       <div className="grid gap-6 lg:grid-cols-[minmax(0,380px)_1fr]">
         <ToolPanel>

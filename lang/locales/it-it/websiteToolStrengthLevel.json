@@ -68,6 +68,9 @@
     ],
     "sources": {
       "openpowerlifting": "OpenPowerlifting, risultati pubblici di powerlifting"
+    },
+    "articles": {
+      "standards": "Standard di forza: quali sono buoni valori di panca, squat e stacco per il tuo peso"
     }
   }
 }

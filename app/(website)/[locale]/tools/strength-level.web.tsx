@@ -102,6 +102,9 @@ export default function StrengthLevelToolPage() {
       sources={[
         { label: t('sources.openpowerlifting'), href: 'https://www.openpowerlifting.org/' },
       ]}
+      articles={[
+        { label: t('articles.standards'), href: '/blog/2026/11/strength-standards-by-body-weight' },
+      ]}
       related={['oneRepMax', 'rpeChart', 'warmUpCalculator']}
     >
       <div className="grid gap-6 lg:grid-cols-[minmax(0,380px)_1fr]">

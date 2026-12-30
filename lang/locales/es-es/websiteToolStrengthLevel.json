@@ -68,6 +68,9 @@
     ],
     "sources": {
       "openpowerlifting": "OpenPowerlifting, resultados públicos de powerlifting"
+    },
+    "articles": {
+      "standards": "Estándares de fuerza: qué es un buen press de banca, sentadilla y peso muerto para tu peso"
     }
   }
 }

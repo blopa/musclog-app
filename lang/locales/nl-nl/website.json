@@ -28,7 +28,7 @@
       "keywords": "Musclog, fitness tracker, workout tracker, voeding tracker, macro tracker, open source fitness app, local-first app",
       "routes": {
         "home": {
-          "title": "Musclog - Lift, Log, Repeat",
+          "title": "Musclog: gratis workout- en calorieënteller",
           "description": "Een gratis, open-source en local-first fitness- en voedingstracker met workouts, AI-maaltijden, voortgangsanalyses en private data op je apparaat."
         },
         "download": {
