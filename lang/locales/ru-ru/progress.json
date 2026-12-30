@@ -115,6 +115,8 @@
       "workouts": "Нет тренировок за этот период."
     },
     "workoutVolume": "Объём тренировок",
+    "avgHeartRate": "Средний пульс",
+    "chartTotal": "Всего",
     "workoutVolumeSubtitle": "Общий объём за тренировку",
     "setsPerMuscleGroup": "Подходов на группу мышц",
     "setsPerMuscleGroupSubtitle": "Общее количество подходов за период",

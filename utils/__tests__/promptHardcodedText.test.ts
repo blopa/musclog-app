@@ -7,10 +7,29 @@ const ROOT = path.join(__dirname, '../..');
 const WRITES_FOR_MODELS =
   /from '[^']*\/(promptText|promptUnit|weekdayLabel|coachAI|coachNutritionTypes|prompts|structuredChat)'/;
 
-const PROSE = /(^|[\s("'])\p{L}{2,}[,:;.!?]?\s+\p{L}{2,}([\s,:;.!?)"']|$)/u;
+const PROSE = /(^|[\s("'-])\p{L}{2,}[,:;.!?]?\s+\p{L}{2,}([\s,:;.!?)"'-]|$)/u;
 const LABEL_AROUND_A_VALUE = /(^\s*\(?\p{L}{3,}\s)|(\s\p{L}{3,}[:)]?\s*$)|\(\p{L}{3,}\s$/u;
 
-const NEVER_SENT = /^(console\.\w+|report\w+|handleError|capture\w+|require)$/;
+const CLASS_CHARACTERS = /^[\sa-z0-9[\]()#%.:/_!&>~=,'*+-]*$/u;
+const LONE_LABEL = /^[\s#*-]*\p{Lu}\p{Ll}+\s?:\s*$/u;
+const LONE_WORD = /^\p{Lu}\p{Ll}{2,}$/u;
+
+const NEVER_SENT = /^(console\.\w+|report\w+|handleError|capture\w+|require|t|i18n\.t)$/;
+const PRESENTATION_ATTRIBUTE = /className|style|testID/i;
+
+const NOT_SOURCE = ['__tests__', 'node_modules'];
+
+const SCANNED = [
+  'app',
+  'components',
+  'constants',
+  'context',
+  'database',
+  'hooks',
+  'services',
+  'utils',
+  'widgets',
+];
 
 const ALLOWED: Record<string, { reason: string; texts: string[] }> = {
   'utils/aiErrors.ts': {
@@ -38,6 +57,161 @@ const ALLOWED: Record<string, { reason: string; texts: string[] }> = {
     texts: ['banana', 'Banana', 'Nutella hazelnut spread'],
   },
 };
+
+const DEV_SCREENS = 'app/app/test/';
+
+const NOT_FOR_MODELS: { reason: string; paths: string[] }[] = [
+  { reason: 'development screens, stubbed out of a release', paths: [DEV_SCREENS] },
+  {
+    reason: 'the website, which calls no model',
+    paths: [
+      'app/(website)/',
+      'components/website/',
+      'app/+html.tsx',
+      'utils/blogMarkdownGallery.ts',
+      'utils/blogPosts.server.ts',
+    ],
+  },
+  {
+    reason: 'demo, fixture and bench data',
+    paths: [
+      'database/seeders/',
+      'constants/debugShortcuts.ts',
+      'components/premium/premiumFixtureStates.ts',
+      'components/supporter/supporterFixtureStates.ts',
+      'utils/decodeGameBoySave.demo.ts',
+      'utils/localAiBench.ts',
+      'utils/optical/bench.ts',
+    ],
+  },
+  {
+    reason: 'SQL and database errors',
+    paths: [
+      'database/migrations/',
+      'database/dbBootCoordinator.ts',
+      'database/dbDurability.ts',
+      'database/exportDbCore.ts',
+      'database/importDb.ts',
+      'database/preMigrationCapture.ts',
+      'database/retryOnResetError.ts',
+      'database/schemaToZod.ts',
+      'database/verify.ts',
+      'database/services/DatabaseRepairService.ts',
+      'database/services/MigrationService.ts',
+      'database/services/MigrationService.web.ts',
+      'utils/legacyV1Backup.ts',
+    ],
+  },
+  {
+    reason: 'error and log messages',
+    paths: [
+      'components/camera/useLabelScanSession.ts',
+      'components/camera/useMealPhotoEstimate.ts',
+      'components/camera/useMealTextEstimate.ts',
+      'components/cameraShutter.ts',
+      'components/cameraWarmUp.ts',
+      'components/modals/GenericEditModal/useEditRecord.ts',
+      'database/services/AppExerciseCatalogueService.ts',
+      'database/services/DebugDumpService.ts',
+      'hooks/useActiveWorkout.ts',
+      'hooks/useChartCapture.web.ts',
+      'hooks/useEmpiricalTDEE.ts',
+      'hooks/useFoodPortions.ts',
+      'hooks/useFoodProductDetails.ts',
+      'hooks/useGalleryCaptureFlow.ts',
+      'hooks/useOldDatabaseMigration.ts',
+      'hooks/usePaginatedDataLog.ts',
+      'hooks/useRecentFoodHistory.ts',
+      'hooks/useRequestSequence.ts',
+      'hooks/useWorkoutSessionState.ts',
+      'hooks/useWorkoutTemplateDetails.ts',
+      'hooks/useWorkoutTemplates.ts',
+      'services/cnf/cnfCatalogueStore.ts',
+      'services/localModels/modelDownload.ts',
+      'services/localModels/modelInstall.ts',
+      'services/mealPrep.ts',
+      'services/premium/',
+      'services/scales/liveSession.ts',
+      'utils/aiReplyReport.ts',
+      'utils/aiSchemaValidate.ts',
+      'utils/cnf/cnfDataset.ts',
+      'utils/freshStart/state.ts',
+      'utils/hostedAiError.ts',
+      'utils/llmUsage.ts',
+      'utils/localModels/install.ts',
+      'utils/optical/gzip.ts',
+      'utils/premium/hostedClient.ts',
+      'utils/promptSanitizer.ts',
+      'utils/rules/',
+      'utils/segmentAndScorePipeline.ts',
+      'utils/share/shareEnvelope.ts',
+      'utils/shortSession.ts',
+      'utils/whatsNew/schema.ts',
+    ],
+  },
+  {
+    reason: 'word lists that read what a person says or a file holds',
+    paths: [
+      'utils/coachContext/dateLexicon.ts',
+      'utils/cycle/externalImport.ts',
+      'utils/nutritionCalculator.ts',
+      'utils/painMention.ts',
+      'utils/shoppingUnits.ts',
+      'utils/voiceCommand/mealWords.ts',
+      'utils/voiceCommand/spokenCardio.ts',
+      'utils/voiceCommand/spokenMeasurement.ts',
+      'utils/voiceCommand/spokenMeasurementWords.ts',
+      'utils/voiceCommand/spokenNumbers.ts',
+      'utils/voiceCommand/workoutWords.ts',
+      'utils/workoutImport/exerciseMatch.ts',
+      'utils/workoutImport/foreignExerciseNames.ts',
+      'utils/workoutImport/rows.ts',
+      'utils/workoutImport/sources.ts',
+      'utils/workoutVoice/spokenWorkout.ts',
+    ],
+  },
+  {
+    reason: 'stored values, product names, formats and fixed wire text',
+    paths: [
+      'constants/localModels.ts',
+      'constants/speechModels.ts',
+      'components/modals/DatePickerModal.tsx',
+      'components/modals/ExerciseGoalCreationModal.tsx',
+      'components/modals/exercisePicker/exercisePickerModel.ts',
+      'components/settings/OwnKeyProviderSection.tsx',
+      'services/healthConnectConstants.ts',
+      'services/localModels/localToolMessages.ts',
+      'services/scales/adapterRegistry.ts',
+      'components/ConfettiOverlay.web.tsx',
+      'hooks/useBlogGalleries.ts',
+      'utils/cycle/appointmentSummary.ts',
+      'utils/appVersionLabel.ts',
+      'utils/calendarDate.ts',
+      'utils/feedbackLinks.ts',
+      'utils/onboardingTraining.ts',
+      'utils/optical/gameBoyExport.ts',
+      'utils/scales/broadcast/',
+      'utils/workout.ts',
+    ],
+  },
+  {
+    reason: 'the titles of published studies, cited as published',
+    paths: ['components/health/calculationSources.ts'],
+  },
+  {
+    reason: 'what a widget holds before the app first writes it in the app language',
+    paths: ['widgets/'],
+  },
+  {
+    reason: 'an error class, a shared-record label and a health record title no screen translates',
+    paths: [
+      'database/services/WorkoutService.ts',
+      'database/services/ProgressService.ts',
+      'database/share/buildWorkoutShare.ts',
+      'services/healthConnectWorkout.ts',
+    ],
+  },
+];
 
 const SEEN_BY_THE_PERSON: { reason: string; keys: string[] }[] = [
   {
@@ -76,11 +250,37 @@ function sourceFiles(dir: string): string[] {
   return fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((entry) => {
     const file = `${dir}/${entry.name}`;
     if (entry.isDirectory()) {
-      return entry.name === '__tests__' ? [] : sourceFiles(file);
+      return NOT_SOURCE.includes(entry.name) || file === 'services/premium-worker'
+        ? []
+        : sourceFiles(file);
     }
 
     return /\.tsx?$/.test(entry.name) ? [file] : [];
   });
+}
+
+function isClassList(text: string): boolean {
+  const names = text.split(/\s+/).filter(Boolean);
+
+  return (
+    CLASS_CHARACTERS.test(text) &&
+    !names.some((name) => name.endsWith(':')) &&
+    names.filter((name) => /[-:[]/.test(name)).length * 2 >= names.length
+  );
+}
+
+const isProse = (text: string) => (PROSE.test(text) || LONE_LABEL.test(text)) && !isClassList(text);
+
+function isFallbackWord(node: ts.StringLiteralLike): boolean {
+  const { parent } = node;
+
+  return (
+    LONE_WORD.test(node.text) &&
+    ts.isBinaryExpression(parent) &&
+    parent.right === node &&
+    (parent.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken ||
+      parent.operatorToken.kind === ts.SyntaxKind.BarBarToken)
+  );
 }
 
 function sentencesIn(file: string, source: string): { line: number; text: string }[] {
@@ -102,8 +302,12 @@ function sentencesIn(file: string, source: string): { line: number; text: string
       return;
     }
 
+    if (ts.isJsxAttribute(node) && PRESENTATION_ATTRIBUTE.test(node.name.getText())) {
+      return;
+    }
+
     if (ts.isStringLiteralLike(node)) {
-      if (PROSE.test(node.text)) {
+      if (isProse(node.text) || isFallbackWord(node)) {
         add(node, node.text);
       }
 
@@ -112,7 +316,11 @@ function sentencesIn(file: string, source: string): { line: number; text: string
 
     if (ts.isTemplateExpression(node)) {
       const parts = [node.head.text, ...node.templateSpans.map((span) => span.literal.text)];
-      if (parts.some((part) => PROSE.test(part) || LABEL_AROUND_A_VALUE.test(part))) {
+      if (
+        parts.some(
+          (part) => isProse(part) || (LABEL_AROUND_A_VALUE.test(part) && !isClassList(part))
+        )
+      ) {
         add(node, node.getText());
       }
 
@@ -190,17 +398,25 @@ function languageProblemsIn(file: string, source: string): string[] {
   return problems;
 }
 
-const found = ['constants', 'hooks', 'services', 'utils']
-  .flatMap(sourceFiles)
-  .map((file) => ({ file, source: fs.readFileSync(path.join(ROOT, file), 'utf8') }))
-  .filter(({ source }) => WRITES_FOR_MODELS.test(source))
-  .flatMap(({ file, source }) =>
-    sentencesIn(file, source).map((sentence) => ({ file, ...sentence }))
-  );
+const sources = SCANNED.flatMap(sourceFiles).map((file) => ({
+  file,
+  source: fs.readFileSync(path.join(ROOT, file), 'utf8'),
+}));
+
+const found = sources.flatMap(({ file, source }) =>
+  sentencesIn(file, source).map((sentence) => ({ file, ...sentence }))
+);
+
+const isUnder = (file: string, entry: string) =>
+  entry.endsWith('/') ? file.startsWith(entry) : file === entry;
+
+const isExempt = (file: string) =>
+  NOT_FOR_MODELS.some(({ paths }) => paths.some((entry) => isUnder(file, entry)));
 
 describe('code that writes for a model', () => {
   it('holds no sentence or label of its own: those go in data/<language>/prompts.json', () => {
     const hardcoded = found
+      .filter(({ file }) => !isExempt(file))
       .filter(({ file, text }) => !ALLOWED[file]?.texts.some((allowed) => text.includes(allowed)))
       .map(({ file, line, text }) => `${file}:${line} ${text}`);
 
@@ -217,28 +433,35 @@ describe('code that writes for a model', () => {
     expect(unused).toEqual([]);
   });
 
-  it('catches a sentence and a label wrapped around a value', () => {
-    const source = 'const a = "Answer in short sentences."; const b = `${name} (Day ${day})`;';
+  it('exempts no file that writes for a model, and nothing that no longer needs it', () => {
+    const entries = NOT_FOR_MODELS.flatMap(({ paths }) => paths);
+    const writers = sources
+      .filter(
+        ({ file, source }) =>
+          isExempt(file) && !file.startsWith(DEV_SCREENS) && WRITES_FOR_MODELS.test(source)
+      )
+      .map(({ file }) => file);
+    const unused = entries.filter((entry) => !found.some((one) => isUnder(one.file, entry)));
 
-    expect(sentencesIn('sample.ts', source)).toHaveLength(2);
+    expect(writers).toEqual([]);
+    expect(unused).toEqual([]);
+  });
+
+  it.each([
+    ["const a = 'Answer in short sentences.';", 1],
+    ['const b = `${name} (Day ${day})`;', 1],
+    ["const c = 'Today:';", 1],
+    ["const d = name ?? 'Unknown';", 1],
+    ["const e = 'use whole-number grams';", 1],
+    ["const f = 'flex-row items-center gap-2';", 0],
+    ["const g = { kind: 'Gemini' };", 0],
+    ["const h = t('errors.something went wrong');", 0],
+  ])('reads %s', (source, count) => {
+    expect(sentencesIn('sample.ts', source)).toHaveLength(count);
   });
 });
 
 describe('the language of a text', () => {
-  const sources = [
-    'app',
-    'components',
-    'constants',
-    'context',
-    'database',
-    'hooks',
-    'services',
-    'utils',
-    'widgets',
-  ]
-    .flatMap(sourceFiles)
-    .map((file) => ({ file, source: fs.readFileSync(path.join(ROOT, file), 'utf8') }));
-
   it('is the prompt language for what only a model reads, the app language for what a person sees', () => {
     expect(sources.flatMap(({ file, source }) => languageProblemsIn(file, source))).toEqual([]);
   });

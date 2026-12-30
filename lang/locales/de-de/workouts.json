@@ -282,6 +282,7 @@
       "alreadyActive": "Du hast bereits ein Training laufen. Setze es zuerst fort oder verwirf es."
     },
     "unnamed": "Ohne Namen",
+    "repRangeNote": "Ziel: {{min}}–{{max}} Wiederholungen",
     "previewWorkout": "{{name}} ansehen",
     "history": {
       "title": "Trainingsverlauf",

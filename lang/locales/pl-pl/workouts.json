@@ -282,6 +282,7 @@
       "alreadyActive": "Masz już trening w toku. Najpierw wznów go lub odrzuć."
     },
     "unnamed": "Bez nazwy",
+    "repRangeNote": "Cel: {{min}}–{{max}} powtórzeń",
     "previewWorkout": "Podgląd: {{name}}",
     "history": {
       "title": "Historia treningów",

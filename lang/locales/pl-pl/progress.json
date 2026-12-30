@@ -115,6 +115,8 @@
       "workouts": "Brak zapisanych treningów w tym okresie."
     },
     "workoutVolume": "Objętość treningu",
+    "avgHeartRate": "Średnie tętno",
+    "chartTotal": "Łącznie",
     "workoutVolumeSubtitle": "Łączna objętość na trening",
     "setsPerMuscleGroup": "Serie na grupę mięśni",
     "setsPerMuscleGroupSubtitle": "Łączna liczba serii w okresie",

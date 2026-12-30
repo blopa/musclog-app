@@ -33,8 +33,8 @@ describe('BarLineChart skin', () => {
     );
 
     expect(container.innerHTML).toContain(theme.colors.accent.primary);
-    expect(getByText('Steps Taken')).toBeTruthy();
-    expect(getByText('Avg Heart Rate')).toBeTruthy();
+    expect(getByText('Steps')).toBeTruthy();
+    expect(getByText('Avg heart rate')).toBeTruthy();
   });
 
   it('draws the tone and outline', () => {
@@ -56,8 +56,8 @@ describe('BarLineChart skin', () => {
         `[style*="stroke: ${theme.skin.outlineColor}"][style*="stroke-width: ${theme.skin.outline.regular}"]`
       )
     ).toBeTruthy();
-    expect(getByText('Steps Taken')).toBeTruthy();
-    expect(getByText('Avg Heart Rate')).toBeTruthy();
+    expect(getByText('Steps')).toBeTruthy();
+    expect(getByText('Avg heart rate')).toBeTruthy();
   });
 
   it.each(THEME_IDS)('draws %s with the plated style switched on', (themeId) => {
@@ -72,6 +72,6 @@ describe('BarLineChart skin', () => {
       />
     );
 
-    expect(getByText('Avg Heart Rate')).toBeTruthy();
+    expect(getByText('Avg heart rate')).toBeTruthy();
   });
 });

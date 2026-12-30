@@ -43,7 +43,11 @@ data blocks come from the `units` group (`promptUnit`).
 A stored value that reaches a prompt (gender, goals, eating phase, meal type, muscle) is named through a
 table in the same file (`promptLabel`), never sent as its raw key. Keys, enum values and tool names the
 reply is read back by stay English. `utils/__tests__/promptHardcodedText.test.ts` fails on a sentence or
-label written in code that builds prompts; an exception goes in its list with a reason.
+label written anywhere in the app's code. One text that no model reads goes in its `ALLOWED` table; a
+whole file of them (a word list, SQL, error messages) goes in `NOT_FOR_MODELS`, which refuses a file
+that imports the prompt or AI modules. Both need a reason. A listed file is no longer read, so keep the
+text a model sees out of it. A lone word is only caught as a label (`'Today:'`) or a fallback
+(`?? 'Unknown'`).
 
 **Whoever reads a text decides its language.** Text the person can see (a message the app writes into a
 chat, a generated meal's name, a memory title) is a locale key in the app language, even though a model

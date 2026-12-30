@@ -5,6 +5,7 @@ import { WorkoutService } from '@/database/services/WorkoutService';
 import { DEFAULT_LANG } from '@/lang/lang';
 import { attempt } from '@/utils/attempt';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
+import { prompts } from '@/utils/promptText';
 import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnit } from '@/utils/units';
 import { isWorkingSet, type WorkoutSetCompletionStatus } from '@/utils/workoutSetCompletion';
@@ -42,7 +43,7 @@ export function buildWorkoutSummaryFromDetails(
       continue;
     }
 
-    const name = exercise.name ?? 'Unknown';
+    const name = exercise.name ?? prompts.history.promptHistory.unknownExercise;
     if (!exercisesByName.has(name)) {
       exercisesByName.set(name, []);
     }

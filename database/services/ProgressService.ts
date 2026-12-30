@@ -13,6 +13,7 @@ import WorkoutLogSet from '@/database/models/WorkoutLogSet';
 import { withFastedZeroDays } from '@/database/nutritionDayCoverage';
 import { fetchByIds } from '@/database/queryByIds';
 import { CycleRepository, readPeriods } from '@/database/repositories/CycleRepository';
+import i18n from '@/lang/lang';
 import { calculationProfile } from '@/utils/calculationProfile';
 import {
   dayKeyRange,
@@ -476,7 +477,7 @@ export class ProgressService {
           (metricSupplementId ? supplementNameById.get(metricSupplementId) : undefined) ||
           trimmedNote ||
           metricSupplementId ||
-          'Supplement';
+          i18n.t('bodyMetrics.metrics.supplement');
         const supplementId =
           metricSupplementId ||
           (trimmedNote ? `legacy:${trimmedNote.toLowerCase()}` : `legacy:${metric.id}`);

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 import { CartesianChart, Line, Scatter, StackedBar } from 'victory-native';
 
@@ -48,8 +49,8 @@ function sumSegments(d: StackedBarLineChartDatum): number {
 export function StackedBarLineChart({
   title,
   subtitle,
-  barSeriesLabel = 'Total',
-  lineSeriesLabel = 'Avg Heart Rate',
+  barSeriesLabel: barLabel,
+  lineSeriesLabel: lineLabel,
   data,
   height = 256,
   stackColors,
@@ -66,6 +67,9 @@ export function StackedBarLineChart({
   className,
 }: StackedBarLineChartProps) {
   const theme = useTheme();
+  const { t: translate } = useTranslation();
+  const barSeriesLabel = barLabel ?? translate('progress.chartTotal');
+  const lineSeriesLabel = lineLabel ?? translate('progress.avgHeartRate');
   const chartSkin = chartSkinStyle(theme);
 
   const DEFAULT_STACK_COLORS = [

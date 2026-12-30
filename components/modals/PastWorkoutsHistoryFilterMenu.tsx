@@ -82,14 +82,14 @@ export function PastWorkoutsHistoryFilterMenu({
 
   const workoutTypes = useMemo(
     () => [
-      { id: 'all', label: t('pastWorkoutHistory.filters.workoutTypes.all') || 'All Types' },
+      { id: 'all', label: t('pastWorkoutHistory.filters.workoutTypes.all') },
       {
         id: 'strength',
-        label: t('pastWorkoutHistory.filters.workoutTypes.strength') || 'Strength',
+        label: t('pastWorkoutHistory.filters.workoutTypes.strength'),
       },
-      { id: 'cardio', label: t('pastWorkoutHistory.filters.workoutTypes.cardio') || 'Cardio' },
-      { id: 'hiit', label: t('pastWorkoutHistory.filters.workoutTypes.hiit') || 'HIIT' },
-      { id: 'yoga', label: t('pastWorkoutHistory.filters.workoutTypes.yoga') || 'Yoga' },
+      { id: 'cardio', label: t('pastWorkoutHistory.filters.workoutTypes.cardio') },
+      { id: 'hiit', label: t('pastWorkoutHistory.filters.workoutTypes.hiit') },
+      { id: 'yoga', label: t('pastWorkoutHistory.filters.workoutTypes.yoga') },
     ],
     [t]
   );
@@ -105,18 +105,18 @@ export function PastWorkoutsHistoryFilterMenu({
 
   const muscleGroups = useMemo(
     () => [
-      { id: 'chest', label: t('pastWorkoutHistory.filters.muscleGroups.chest') || 'Chest' },
-      { id: 'back', label: t('pastWorkoutHistory.filters.muscleGroups.back') || 'Back' },
-      { id: 'legs', label: t('pastWorkoutHistory.filters.muscleGroups.legs') || 'Legs' },
+      { id: 'chest', label: t('pastWorkoutHistory.filters.muscleGroups.chest') },
+      { id: 'back', label: t('pastWorkoutHistory.filters.muscleGroups.back') },
+      { id: 'legs', label: t('pastWorkoutHistory.filters.muscleGroups.legs') },
       {
         id: 'shoulders',
-        label: t('pastWorkoutHistory.filters.muscleGroups.shoulders') || 'Shoulders',
+        label: t('pastWorkoutHistory.filters.muscleGroups.shoulders'),
       },
-      { id: 'arms', label: t('pastWorkoutHistory.filters.muscleGroups.arms') || 'Arms' },
-      { id: 'core', label: t('pastWorkoutHistory.filters.muscleGroups.core') || 'Core' },
+      { id: 'arms', label: t('pastWorkoutHistory.filters.muscleGroups.arms') },
+      { id: 'core', label: t('pastWorkoutHistory.filters.muscleGroups.core') },
       {
         id: 'full-body',
-        label: t('pastWorkoutHistory.filters.muscleGroups.fullBody') || 'Full Body',
+        label: t('pastWorkoutHistory.filters.muscleGroups.fullBody'),
       },
     ],
     [t]
@@ -166,7 +166,7 @@ export function PastWorkoutsHistoryFilterMenu({
     <BottomPopUp
       visible={visible}
       onClose={onClose}
-      title={t('pastWorkoutHistory.filters.title') || 'Filter Workouts'}
+      title={t('pastWorkoutHistory.filters.title')}
       maxHeight="90%"
       footer={
         <View
@@ -177,14 +177,14 @@ export function PastWorkoutsHistoryFilterMenu({
           }}
         >
           <Button
-            label={t('pastWorkoutHistory.filters.reset') || 'Reset'}
+            label={t('pastWorkoutHistory.filters.reset')}
             variant="outline"
             width="flex-1"
             size="sm"
             onPress={handleReset}
           />
           <Button
-            label={t('pastWorkoutHistory.filters.applyFilters') || 'Apply Filters'}
+            label={t('pastWorkoutHistory.filters.applyFilters')}
             variant="gradientCta"
             width="flex-2"
             size="sm"
@@ -221,7 +221,7 @@ export function PastWorkoutsHistoryFilterMenu({
               marginBottom: theme.spacing.padding.base,
             }}
           >
-            {t('pastWorkoutHistory.filters.workoutType') || 'WORKOUT TYPE'}
+            {t('pastWorkoutHistory.filters.workoutType')}
           </Text>
           <ScrollableChipRow
             tabs={workoutTypes}
@@ -240,7 +240,7 @@ export function PastWorkoutsHistoryFilterMenu({
               marginBottom: theme.spacing.padding.base,
             }}
           >
-            {t('pastWorkoutHistory.filters.dateRange.title') || 'DATE RANGE'}
+            {t('pastWorkoutHistory.filters.dateRange.title')}
           </Text>
           <ScrollableChipRow
             tabs={dateRangeTabs}
@@ -259,7 +259,7 @@ export function PastWorkoutsHistoryFilterMenu({
               marginBottom: theme.spacing.padding.base,
             }}
           >
-            {t('pastWorkoutHistory.filters.muscleGroups.title') || 'MUSCLE GROUP (MULTI-SELECT)'}
+            {t('pastWorkoutHistory.filters.muscleGroups.title')}
           </Text>
           <View
             style={{
@@ -316,7 +316,7 @@ export function PastWorkoutsHistoryFilterMenu({
                 color: theme.colors.text.secondary,
               }}
             >
-              {t('pastWorkoutHistory.filters.minDuration') || 'MIN. DURATION'}
+              {t('pastWorkoutHistory.filters.minDuration')}
             </Text>
             <Text
               style={{

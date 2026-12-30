@@ -128,11 +128,11 @@ export function WorkoutSessionHistoryModal({
 
   const workoutName = useMemo(() => {
     if (isPreview && workoutTemplate) {
-      return workoutTemplate.name || 'Workout';
+      return workoutTemplate.name || t('workout.workout');
     }
 
-    return workoutLog?.workoutName || 'Workout';
-  }, [isPreview, workoutTemplate, workoutLog]);
+    return workoutLog?.workoutName || t('workout.workout');
+  }, [isPreview, workoutTemplate, workoutLog, t]);
 
   const exerciseDataList = useMemo(() => {
     if (isPreview) {

@@ -282,6 +282,7 @@
       "alreadyActive": "Você já tem um treino em andamento. Retome ou descarte-o primeiro."
     },
     "unnamed": "Sem nome",
+    "repRangeNote": "Meta: {{min}}–{{max}} repetições",
     "previewWorkout": "Pré-visualizar {{name}}",
     "history": {
       "title": "Histórico de treinos",

@@ -107,7 +107,9 @@ function formatSegmentBreakdown(
         })
         .join(', ');
 
-      const valueStr = setStr ? setStr : `${formatAppInteger(locale, item.totalReps)} reps`;
+      const valueStr = setStr
+        ? setStr
+        : i18n.t('progression.repsShort', { reps: formatAppInteger(locale, item.totalReps) });
       return i18n.t('common.labelColonValue', {
         label: item.exerciseName,
         value: valueStr,

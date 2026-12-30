@@ -282,6 +282,7 @@
       "alreadyActive": "Je hebt al een training bezig. Hervat of verwijder die eerst."
     },
     "unnamed": "Naamloos",
+    "repRangeNote": "Doel: {{min}}–{{max}} herhalingen",
     "previewWorkout": "Voorbeeld van {{name}}",
     "history": {
       "title": "Trainingsgeschiedenis",
