@@ -60,6 +60,7 @@ import {
   type FoundationFoodList,
 } from './foundationFoodList';
 import { describePromptBlocks } from './llmUsage';
+import { promptLabel } from './promptLabel';
 import { sanitizeUserInput } from './promptSanitizer';
 import { kgToDisplay, storedWeightToKg } from './unitConversion';
 import { getWeightUnit } from './units';
@@ -244,7 +245,11 @@ export const getUserDetailsPrompt = async (
   const parts: string[] = [];
 
   if (eatingPhase) {
-    parts.push(promptText(prompts.userProfile.eatingPhase, { eatingPhase }));
+    parts.push(
+      promptText(prompts.userProfile.eatingPhase, {
+        eatingPhase: promptLabel(prompts.userProfile.eatingPhaseLabels, eatingPhase),
+      })
+    );
   }
 
   const birthday = asBirthday(user?.dateOfBirth);
@@ -257,7 +262,7 @@ export const getUserDetailsPrompt = async (
   }
 
   if (user?.gender) {
-    parts.push(`${user.gender}`);
+    parts.push(promptLabel(prompts.userProfile.genderLabels, user.gender));
   }
 
   if (user?.fitnessGoal) {
@@ -331,7 +336,7 @@ export const getMinimalUserStats = async (user: User | null): Promise<string> =>
   const parts: string[] = [];
 
   if (user.gender) {
-    parts.push(user.gender);
+    parts.push(promptLabel(prompts.userProfile.genderLabels, user.gender));
   }
 
   try {
@@ -354,7 +359,7 @@ export const getMinimalUserStats = async (user: User | null): Promise<string> =>
   } catch (error) {}
 
   if (user.fitnessGoal) {
-    parts.push(user.fitnessGoal);
+    parts.push(promptLabel(prompts.userProfile.fitnessGoalLabels, user.fitnessGoal));
   }
 
   return parts.join(', ');

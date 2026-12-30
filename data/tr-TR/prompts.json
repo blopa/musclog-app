@@ -135,7 +135,22 @@
       "intermediate": "Orta düzey",
       "advanced": "İleri düzey"
     },
-    "workoutSummary": "Kullanıcı {{date}} tarihinde \"{{workoutName}}\" antrenmanını bitirdi: {{volume}} hacim, {{exerciseCount}} egzersiz, {{setCount}} set."
+    "workoutSummary": "Kullanıcı {{date}} tarihinde \"{{workoutName}}\" antrenmanını bitirdi: {{volume}} hacim, {{exerciseCount}} egzersiz, {{setCount}} set.",
+    "genderLabels": {
+      "male": "erkek",
+      "female": "kadın",
+      "other": "diğer"
+    },
+    "weightGoalLabels": {
+      "lose": "kilo verme",
+      "gain": "kilo alma",
+      "maintain": "kilo koruma"
+    },
+    "eatingPhaseLabels": {
+      "cut": "definasyon",
+      "maintain": "koruma",
+      "bulk": "hacim"
+    }
   },
   "insights": {
     "nutrition": {
@@ -332,7 +347,14 @@
   },
   "coachContext": {
     "shared": {
-      "foodItem": "- {{mealType}}: {{name}}, {{calories}} kcal, protein {{protein}} g, karbonhidrat {{carbs}} g net, yağ {{fat}} g."
+      "foodItem": "- {{mealType}}: {{name}}, {{calories}} kcal, protein {{protein}} g, karbonhidrat {{carbs}} g net, yağ {{fat}} g.",
+      "mealTypes": {
+        "breakfast": "kahvaltı",
+        "lunch": "öğle yemeği",
+        "dinner": "akşam yemeği",
+        "snack": "atıştırmalık",
+        "other": "diğer"
+      }
     },
     "appHelp": {
       "heading": "Musclog uygulaması nasıl çalışır (uygulamadaki yardım metni):"
@@ -397,7 +419,32 @@
       "setsWithinRange": "bu hafta sayılan set: {{sets}}, {{min}} ile {{max}} arasında",
       "setsBelowRange": "bu hafta sayılan set: {{sets}}, {{min}} altında",
       "setsAboveRange": "bu hafta sayılan set: {{sets}}, {{max}} üstünde",
-      "muscleLine": "- {{muscle}}: {{level}}; {{sets}}."
+      "muscleLine": "- {{muscle}}: {{level}}; {{sets}}.",
+      "muscles": {
+        "abs": "karın",
+        "adductors": "adduktörler",
+        "ankles": "ayak bilekleri",
+        "biceps": "biseps",
+        "calves": "baldırlar",
+        "chest": "göğüs",
+        "deltoids": "omuzlar",
+        "feet": "ayaklar",
+        "forearm": "önkol",
+        "gluteal": "kalça",
+        "hamstring": "arka bacak",
+        "hands": "eller",
+        "hair": "saç",
+        "head": "baş",
+        "knees": "dizler",
+        "lower-back": "bel",
+        "neck": "boyun",
+        "obliques": "yan karın",
+        "quadriceps": "quadriceps",
+        "tibialis": "ön baldır",
+        "trapezius": "trapez",
+        "triceps": "triseps",
+        "upper-back": "üst sırt"
+      }
     },
     "plan": {
       "heading": "{{day}} için antrenman planı, uygulamadan (yalnızca gerçekler):",

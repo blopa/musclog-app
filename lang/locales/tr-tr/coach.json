@@ -253,7 +253,8 @@
       "workoutPlanSummary": "Antrenman planı önerildi",
       "mealsAnalyzed": "Analiz edilen öğün: {{count}}",
       "mealsAnalyzedWithTotal": "Analiz edilen öğün: {{count}} (toplam {{calories}} kcal)",
-      "memoryTitle": "{{date}} tarihli anı"
+      "memoryTitle": "{{date}} tarihli anı",
+      "mealPlanMealName": "{{name}} ({{day}}. gün)"
     }
   }
 }

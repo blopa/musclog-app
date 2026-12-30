@@ -1,5 +1,6 @@
 import { MealService } from '@/database/services/MealService';
 import { NutritionService } from '@/database/services/NutritionService';
+import i18n from '@/lang/lang';
 import { saveGeneratedMeal } from '@/services/generatedMealSaving';
 import type { GenerateMealPlanResponse, TrackMealIngredient } from '@/utils/coachNutritionTypes';
 
@@ -43,7 +44,7 @@ export async function prepareMealPlan(
 ): Promise<PreparedMealPlan> {
   const meals = await Promise.all(
     response.meals.map(async (meal) => ({
-      name: `${meal.name} (Day ${meal.day})`,
+      name: i18n.t('coach.seeded.mealPlanMealName', { name: meal.name, day: meal.day }),
       description: meal.description,
       ingredients: await NutritionService.normalizeAiMealIngredients(meal.ingredients),
     }))

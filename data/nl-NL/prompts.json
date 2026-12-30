@@ -135,7 +135,22 @@
       "intermediate": "Gevorderd",
       "advanced": "Expert"
     },
-    "workoutSummary": "Gebruiker heeft \"{{workoutName}}\" afgerond op {{date}}: {{volume}} volume, {{exerciseCount}} oefeningen, {{setCount}} sets."
+    "workoutSummary": "Gebruiker heeft \"{{workoutName}}\" afgerond op {{date}}: {{volume}} volume, {{exerciseCount}} oefeningen, {{setCount}} sets.",
+    "genderLabels": {
+      "male": "man",
+      "female": "vrouw",
+      "other": "anders"
+    },
+    "weightGoalLabels": {
+      "lose": "afvallen",
+      "gain": "aankomen",
+      "maintain": "onderhouden"
+    },
+    "eatingPhaseLabels": {
+      "cut": "droogtrainen",
+      "maintain": "onderhoud",
+      "bulk": "bulk"
+    }
   },
   "insights": {
     "nutrition": {
@@ -332,7 +347,14 @@
   },
   "coachContext": {
     "shared": {
-      "foodItem": "- {{mealType}}: {{name}}, {{calories}} kcal, eiwit {{protein}} g, koolhydraten {{carbs}} g netto, vet {{fat}} g."
+      "foodItem": "- {{mealType}}: {{name}}, {{calories}} kcal, eiwit {{protein}} g, koolhydraten {{carbs}} g netto, vet {{fat}} g.",
+      "mealTypes": {
+        "breakfast": "ontbijt",
+        "lunch": "lunch",
+        "dinner": "avondeten",
+        "snack": "snack",
+        "other": "overig"
+      }
     },
     "appHelp": {
       "heading": "Hoe de Musclog-app werkt (hulptekst uit de app):"
@@ -397,7 +419,32 @@
       "setsWithinRange": "meegetelde sets deze week: {{sets}}, binnen {{min}} tot {{max}}",
       "setsBelowRange": "meegetelde sets deze week: {{sets}}, onder {{min}}",
       "setsAboveRange": "meegetelde sets deze week: {{sets}}, boven {{max}}",
-      "muscleLine": "- {{muscle}}: {{level}}; {{sets}}."
+      "muscleLine": "- {{muscle}}: {{level}}; {{sets}}.",
+      "muscles": {
+        "abs": "buikspieren",
+        "adductors": "adductoren",
+        "ankles": "enkels",
+        "biceps": "biceps",
+        "calves": "kuiten",
+        "chest": "borst",
+        "deltoids": "schouders",
+        "feet": "voeten",
+        "forearm": "onderarmen",
+        "gluteal": "billen",
+        "hamstring": "hamstrings",
+        "hands": "handen",
+        "hair": "haar",
+        "head": "hoofd",
+        "knees": "knieën",
+        "lower-back": "onderrug",
+        "neck": "nek",
+        "obliques": "schuine buikspieren",
+        "quadriceps": "quadriceps",
+        "tibialis": "scheenbeenspier",
+        "trapezius": "kappen",
+        "triceps": "triceps",
+        "upper-back": "bovenrug"
+      }
     },
     "plan": {
       "heading": "Trainingsplan voor {{day}}, uit de app (alleen feiten):",

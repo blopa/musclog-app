@@ -1,5 +1,6 @@
 import type { ContextText } from '@/utils/coachContext/types';
 import { MUSCLE_LOAD_WINDOW_DAYS, WEEKLY_SETS_RANGE } from '@/utils/muscleLoad';
+import { promptLabel } from '@/utils/promptLabel';
 import { prompts, promptText } from '@/utils/promptText';
 
 export type MuscleLoadLine = {
@@ -48,7 +49,7 @@ function setsWord(weeklySets: number): string {
 
 function line(entry: MuscleLoadLine): string {
   return promptText(prompts.coachContext.muscleLoad.muscleLine, {
-    muscle: entry.slug.replace(/-/g, ' '),
+    muscle: promptLabel(prompts.coachContext.muscleLoad.muscles, entry.slug),
     level: levelWord(entry.level),
     sets: setsWord(entry.weeklySets),
   });

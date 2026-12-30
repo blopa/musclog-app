@@ -135,7 +135,22 @@
       "intermediate": "Fortgeschritten",
       "advanced": "Profi"
     },
-    "workoutSummary": "Die Person hat \"{{workoutName}}\" am {{date}} beendet: {{volume}} Volumen, {{exerciseCount}} Übungen, {{setCount}} Sätze."
+    "workoutSummary": "Die Person hat \"{{workoutName}}\" am {{date}} beendet: {{volume}} Volumen, {{exerciseCount}} Übungen, {{setCount}} Sätze.",
+    "genderLabels": {
+      "male": "männlich",
+      "female": "weiblich",
+      "other": "divers"
+    },
+    "weightGoalLabels": {
+      "lose": "Abnehmen",
+      "gain": "Zunehmen",
+      "maintain": "Halten"
+    },
+    "eatingPhaseLabels": {
+      "cut": "Diät",
+      "maintain": "Erhaltung",
+      "bulk": "Aufbau"
+    }
   },
   "insights": {
     "nutrition": {
@@ -332,7 +347,14 @@
   },
   "coachContext": {
     "shared": {
-      "foodItem": "- {{mealType}}: {{name}}, {{calories}} kcal, Protein {{protein}} g, Netto-Kohlenhydrate {{carbs}} g, Fett {{fat}} g."
+      "foodItem": "- {{mealType}}: {{name}}, {{calories}} kcal, Protein {{protein}} g, Netto-Kohlenhydrate {{carbs}} g, Fett {{fat}} g.",
+      "mealTypes": {
+        "breakfast": "Frühstück",
+        "lunch": "Mittagessen",
+        "dinner": "Abendessen",
+        "snack": "Snack",
+        "other": "Sonstiges"
+      }
     },
     "appHelp": {
       "heading": "So funktioniert die Musclog-App (Hilfetext aus der App):"
@@ -397,7 +419,32 @@
       "setsWithinRange": "gezählte Sätze diese Woche: {{sets}}, im Bereich von {{min}} bis {{max}}",
       "setsBelowRange": "gezählte Sätze diese Woche: {{sets}}, unter {{min}}",
       "setsAboveRange": "gezählte Sätze diese Woche: {{sets}}, über {{max}}",
-      "muscleLine": "- {{muscle}}: {{level}}; {{sets}}."
+      "muscleLine": "- {{muscle}}: {{level}}; {{sets}}.",
+      "muscles": {
+        "abs": "Bauch",
+        "adductors": "Adduktoren",
+        "ankles": "Sprunggelenke",
+        "biceps": "Bizeps",
+        "calves": "Waden",
+        "chest": "Brust",
+        "deltoids": "Schultern",
+        "feet": "Füße",
+        "forearm": "Unterarme",
+        "gluteal": "Gesäß",
+        "hamstring": "Beinbeuger",
+        "hands": "Hände",
+        "hair": "Haare",
+        "head": "Kopf",
+        "knees": "Knie",
+        "lower-back": "Unterer Rücken",
+        "neck": "Nacken",
+        "obliques": "seitlicher Bauch",
+        "quadriceps": "Quadrizeps",
+        "tibialis": "Schienbeinmuskel",
+        "trapezius": "Trapezmuskel",
+        "triceps": "Trizeps",
+        "upper-back": "Oberer Rücken"
+      }
     },
     "plan": {
       "heading": "Trainingsplan für {{day}}, aus der App (nur Fakten):",

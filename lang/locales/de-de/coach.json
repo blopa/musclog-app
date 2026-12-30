@@ -253,7 +253,8 @@
       "workoutPlanSummary": "Trainingsplan vorgeschlagen",
       "mealsAnalyzed": "Analysierte Mahlzeiten: {{count}}",
       "mealsAnalyzedWithTotal": "Analysierte Mahlzeiten: {{count}} (insgesamt {{calories}} kcal)",
-      "memoryTitle": "Erinnerung vom {{date}}"
+      "memoryTitle": "Erinnerung vom {{date}}",
+      "mealPlanMealName": "{{name}} (Tag {{day}})"
     }
   }
 }

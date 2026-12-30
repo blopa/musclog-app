@@ -253,7 +253,8 @@
       "workoutPlanSummary": "Trainingsschema voorgesteld",
       "mealsAnalyzed": "Geanalyseerde maaltijden: {{count}}",
       "mealsAnalyzedWithTotal": "Geanalyseerde maaltijden: {{count}} (totaal {{calories}} kcal)",
-      "memoryTitle": "Herinnering van {{date}}"
+      "memoryTitle": "Herinnering van {{date}}",
+      "mealPlanMealName": "{{name}} (dag {{day}})"
     }
   }
 }

@@ -253,7 +253,8 @@
       "workoutPlanSummary": "Предложен план тренировок",
       "mealsAnalyzed": "Проанализировано приёмов пищи: {{count}}",
       "mealsAnalyzedWithTotal": "Проанализировано приёмов пищи: {{count}} (всего {{calories}} ккал)",
-      "memoryTitle": "Воспоминание от {{date}}"
+      "memoryTitle": "Воспоминание от {{date}}",
+      "mealPlanMealName": "{{name}} (день {{day}})"
     }
   }
 }

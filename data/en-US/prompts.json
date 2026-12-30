@@ -135,7 +135,22 @@
       "intermediate": "Intermediate",
       "advanced": "Advanced"
     },
-    "workoutSummary": "User finished \"{{workoutName}}\" on {{date}}: {{volume}} volume, {{exerciseCount}} exercises, {{setCount}} sets."
+    "workoutSummary": "User finished \"{{workoutName}}\" on {{date}}: {{volume}} volume, {{exerciseCount}} exercises, {{setCount}} sets.",
+    "genderLabels": {
+      "male": "male",
+      "female": "female",
+      "other": "other"
+    },
+    "weightGoalLabels": {
+      "lose": "lose",
+      "gain": "gain",
+      "maintain": "maintain"
+    },
+    "eatingPhaseLabels": {
+      "cut": "cut",
+      "maintain": "maintain",
+      "bulk": "bulk"
+    }
   },
   "insights": {
     "nutrition": {
@@ -332,7 +347,14 @@
   },
   "coachContext": {
     "shared": {
-      "foodItem": "- {{mealType}}: {{name}}, {{calories}} kcal, protein {{protein}} g, carbs {{carbs}} g net, fat {{fat}} g."
+      "foodItem": "- {{mealType}}: {{name}}, {{calories}} kcal, protein {{protein}} g, carbs {{carbs}} g net, fat {{fat}} g.",
+      "mealTypes": {
+        "breakfast": "breakfast",
+        "lunch": "lunch",
+        "dinner": "dinner",
+        "snack": "snack",
+        "other": "other"
+      }
     },
     "appHelp": {
       "heading": "How the Musclog app works (help text from the app):"
@@ -397,7 +419,32 @@
       "setsWithinRange": "counted sets this week: {{sets}}, within {{min}} to {{max}}",
       "setsBelowRange": "counted sets this week: {{sets}}, below {{min}}",
       "setsAboveRange": "counted sets this week: {{sets}}, above {{max}}",
-      "muscleLine": "- {{muscle}}: {{level}}; {{sets}}."
+      "muscleLine": "- {{muscle}}: {{level}}; {{sets}}.",
+      "muscles": {
+        "abs": "abs",
+        "adductors": "adductors",
+        "ankles": "ankles",
+        "biceps": "biceps",
+        "calves": "calves",
+        "chest": "chest",
+        "deltoids": "deltoids",
+        "feet": "feet",
+        "forearm": "forearm",
+        "gluteal": "gluteal",
+        "hamstring": "hamstring",
+        "hands": "hands",
+        "hair": "hair",
+        "head": "head",
+        "knees": "knees",
+        "lower-back": "lower back",
+        "neck": "neck",
+        "obliques": "obliques",
+        "quadriceps": "quadriceps",
+        "tibialis": "tibialis",
+        "trapezius": "trapezius",
+        "triceps": "triceps",
+        "upper-back": "upper back"
+      }
     },
     "plan": {
       "heading": "Workout plan for {{day}}, from the app (facts only):",

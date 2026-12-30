@@ -2,6 +2,7 @@ import { roundToDecimalPlaces } from 'platework/src/utils/roundDecimal';
 
 import type { Units } from '@/constants/settings';
 import type { ContextText } from '@/utils/coachContext/types';
+import { promptLabel } from '@/utils/promptLabel';
 import { prompts, promptText } from '@/utils/promptText';
 import { promptUnit } from '@/utils/promptUnit';
 import { kgToDisplay } from '@/utils/unitConversion';
@@ -61,18 +62,26 @@ function shortLines(input: GoalsInput): string[] {
 
   if (input.eatingPhase) {
     lines.push(
-      promptText(prompts.coachContext.goals.eatingPhase, { eatingPhase: input.eatingPhase })
+      promptText(prompts.coachContext.goals.eatingPhase, {
+        eatingPhase: promptLabel(prompts.userProfile.eatingPhaseLabels, input.eatingPhase),
+      })
     );
   }
 
   if (input.fitnessGoal) {
     lines.push(
-      promptText(prompts.coachContext.goals.fitnessGoal, { fitnessGoal: input.fitnessGoal })
+      promptText(prompts.coachContext.goals.fitnessGoal, {
+        fitnessGoal: promptLabel(prompts.userProfile.fitnessGoalLabels, input.fitnessGoal),
+      })
     );
   }
 
   if (input.weightGoal) {
-    lines.push(promptText(prompts.coachContext.goals.weightGoal, { weightGoal: input.weightGoal }));
+    lines.push(
+      promptText(prompts.coachContext.goals.weightGoal, {
+        weightGoal: promptLabel(prompts.userProfile.weightGoalLabels, input.weightGoal),
+      })
+    );
   }
 
   if (input.bodyTargets) {

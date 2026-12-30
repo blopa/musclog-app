@@ -135,7 +135,22 @@
       "intermediate": "Средний уровень",
       "advanced": "Продвинутый"
     },
-    "workoutSummary": "Пользователь завершил «{{workoutName}}» {{date}}: объём {{volume}}, упражнений: {{exerciseCount}}, подходов: {{setCount}}."
+    "workoutSummary": "Пользователь завершил «{{workoutName}}» {{date}}: объём {{volume}}, упражнений: {{exerciseCount}}, подходов: {{setCount}}.",
+    "genderLabels": {
+      "male": "мужской",
+      "female": "женский",
+      "other": "другой"
+    },
+    "weightGoalLabels": {
+      "lose": "снижение веса",
+      "gain": "набор веса",
+      "maintain": "поддержание веса"
+    },
+    "eatingPhaseLabels": {
+      "cut": "сушка",
+      "maintain": "поддержание",
+      "bulk": "набор массы"
+    }
   },
   "insights": {
     "nutrition": {
@@ -332,7 +347,14 @@
   },
   "coachContext": {
     "shared": {
-      "foodItem": "- {{mealType}}: {{name}}, {{calories}} kcal, белок {{protein}} g, чистые углеводы {{carbs}} g, жиры {{fat}} g."
+      "foodItem": "- {{mealType}}: {{name}}, {{calories}} kcal, белок {{protein}} g, чистые углеводы {{carbs}} g, жиры {{fat}} g.",
+      "mealTypes": {
+        "breakfast": "завтрак",
+        "lunch": "обед",
+        "dinner": "ужин",
+        "snack": "перекус",
+        "other": "другое"
+      }
     },
     "appHelp": {
       "heading": "Как работает приложение Musclog (текст справки из приложения):"
@@ -397,7 +419,32 @@
       "setsWithinRange": "засчитанных подходов на этой неделе: {{sets}}, в пределах от {{min}} до {{max}}",
       "setsBelowRange": "засчитанных подходов на этой неделе: {{sets}}, ниже {{min}}",
       "setsAboveRange": "засчитанных подходов на этой неделе: {{sets}}, выше {{max}}",
-      "muscleLine": "- {{muscle}}: {{level}}; {{sets}}."
+      "muscleLine": "- {{muscle}}: {{level}}; {{sets}}.",
+      "muscles": {
+        "abs": "пресс",
+        "adductors": "приводящие мышцы",
+        "ankles": "голеностопы",
+        "biceps": "бицепс",
+        "calves": "икры",
+        "chest": "грудь",
+        "deltoids": "дельтовидные",
+        "feet": "стопы",
+        "forearm": "предплечья",
+        "gluteal": "ягодицы",
+        "hamstring": "задняя поверхность бедра",
+        "hands": "кисти",
+        "hair": "волосы",
+        "head": "голова",
+        "knees": "колени",
+        "lower-back": "поясница",
+        "neck": "шея",
+        "obliques": "косые мышцы",
+        "quadriceps": "квадрицепсы",
+        "tibialis": "передняя большеберцовая",
+        "trapezius": "трапеции",
+        "triceps": "трицепс",
+        "upper-back": "верх спины"
+      }
     },
     "plan": {
       "heading": "План тренировки на {{day}}, из приложения (только факты):",

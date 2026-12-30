@@ -1,5 +1,6 @@
 import { coachDayLabel } from '@/utils/coachContext/dayLabel';
 import type { ContextText, FoodItem } from '@/utils/coachContext/types';
+import { promptLabel } from '@/utils/promptLabel';
 import { prompts, promptText } from '@/utils/promptText';
 
 export type FoodHistoryDay = {
@@ -35,7 +36,7 @@ function totalsText(
 
 function itemLine(item: FoodItem): string {
   return promptText(prompts.coachContext.shared.foodItem, {
-    mealType: item.mealType,
+    mealType: promptLabel(prompts.coachContext.shared.mealTypes, item.mealType),
     name: item.name,
     calories: whole(item.calories),
     protein: whole(item.protein),

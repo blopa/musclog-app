@@ -135,7 +135,22 @@
       "intermediate": "Średniozaawansowany",
       "advanced": "Zaawansowany"
     },
-    "workoutSummary": "Użytkownik ukończył „{{workoutName}}” dnia {{date}}: objętość {{volume}}, ćwiczeń: {{exerciseCount}}, serii: {{setCount}}."
+    "workoutSummary": "Użytkownik ukończył „{{workoutName}}” dnia {{date}}: objętość {{volume}}, ćwiczeń: {{exerciseCount}}, serii: {{setCount}}.",
+    "genderLabels": {
+      "male": "mężczyzna",
+      "female": "kobieta",
+      "other": "inna"
+    },
+    "weightGoalLabels": {
+      "lose": "redukcja wagi",
+      "gain": "przybieranie na wadze",
+      "maintain": "utrzymanie wagi"
+    },
+    "eatingPhaseLabels": {
+      "cut": "redukcja",
+      "maintain": "utrzymanie",
+      "bulk": "masa"
+    }
   },
   "insights": {
     "nutrition": {
@@ -332,7 +347,14 @@
   },
   "coachContext": {
     "shared": {
-      "foodItem": "- {{mealType}}: {{name}}, {{calories}} kcal, białko {{protein}} g, węglowodany {{carbs}} g netto, tłuszcz {{fat}} g."
+      "foodItem": "- {{mealType}}: {{name}}, {{calories}} kcal, białko {{protein}} g, węglowodany {{carbs}} g netto, tłuszcz {{fat}} g.",
+      "mealTypes": {
+        "breakfast": "śniadanie",
+        "lunch": "obiad",
+        "dinner": "kolacja",
+        "snack": "przekąska",
+        "other": "inne"
+      }
     },
     "appHelp": {
       "heading": "Jak działa aplikacja Musclog (tekst pomocy z aplikacji):"
@@ -397,7 +419,32 @@
       "setsWithinRange": "liczone serie w tym tygodniu: {{sets}}, w zakresie od {{min}} do {{max}}",
       "setsBelowRange": "liczone serie w tym tygodniu: {{sets}}, poniżej {{min}}",
       "setsAboveRange": "liczone serie w tym tygodniu: {{sets}}, powyżej {{max}}",
-      "muscleLine": "- {{muscle}}: {{level}}; {{sets}}."
+      "muscleLine": "- {{muscle}}: {{level}}; {{sets}}.",
+      "muscles": {
+        "abs": "brzuch",
+        "adductors": "przywodziciele",
+        "ankles": "kostki",
+        "biceps": "biceps",
+        "calves": "łydki",
+        "chest": "klatka piersiowa",
+        "deltoids": "barki",
+        "feet": "stopy",
+        "forearm": "przedramiona",
+        "gluteal": "pośladki",
+        "hamstring": "dwugłowe uda",
+        "hands": "dłonie",
+        "hair": "włosy",
+        "head": "głowa",
+        "knees": "kolana",
+        "lower-back": "dolna część pleców",
+        "neck": "szyja",
+        "obliques": "skośne brzucha",
+        "quadriceps": "czworogłowe",
+        "tibialis": "mięsień piszczelowy",
+        "trapezius": "czworoboczne",
+        "triceps": "triceps",
+        "upper-back": "górna część pleców"
+      }
     },
     "plan": {
       "heading": "Plan treningowy na {{day}}, z aplikacji (tylko fakty):",

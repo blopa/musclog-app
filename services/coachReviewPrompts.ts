@@ -22,6 +22,7 @@ import {
   periodReviewLimits,
   periodReviewStart,
 } from '@/utils/periodReviewRange';
+import { promptLabel } from '@/utils/promptLabel';
 import {
   getPersonaSystemPrompt,
   getUserDetailsPrompt,
@@ -106,7 +107,12 @@ export const getDiaryCritiquePrompt = async (
   const meals = MEAL_TYPE_ORDER.flatMap((mealType) => {
     const inMeal = foods.filter((food) => food.mealType === mealType);
 
-    return inMeal.length === 0 ? [] : [`${mealType}:`, ...inMeal.map((food) => food.line)];
+    return inMeal.length === 0
+      ? []
+      : [
+          `${promptLabel(prompts.coachContext.shared.mealTypes, mealType)}:`,
+          ...inMeal.map((food) => food.line),
+        ];
   });
 
   const { diary } = prompts.reviews;
@@ -126,7 +132,10 @@ export const getDiaryCritiquePrompt = async (
   const prompt = [
     await getPersonaSystemPrompt(language, context, provider),
     meal
-      ? promptText(diary.requestMeal, { mealType: meal.mealType, date })
+      ? promptText(diary.requestMeal, {
+          mealType: promptLabel(prompts.coachContext.shared.mealTypes, meal.mealType),
+          date,
+        })
       : promptText(diary.requestDay, { date }),
     inProgress ? diary.dayInProgress : '',
     ...(userDetails ? [userDetails] : []),
