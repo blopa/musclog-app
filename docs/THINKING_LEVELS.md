@@ -30,11 +30,26 @@ looping, and every loop has a fixed upper limit.** A level can make a job slower
 
 ## Where the prompt text lives
 
-Every English text the app writes for a model (system prompts, request lines, schema field
+Every text the app writes for a model (system prompts, request lines, schema field
 descriptions, the labels around app data) and the instructions it hands to ChatGPT or Claude are in
-one file, `data/en-US/prompts.json`, grouped by job. `utils/promptText.ts` is its only reader and exports
-`prompts` (the texts) and `promptText(text, variables)`.
+one file per language, `data/en-US/prompts.json` and `data/es-ES/prompts.json`, grouped by job.
+`utils/promptText.ts` is their only reader and exports `prompts` (the texts) and
+`promptText(text, variables)`.
 
+- **The person picks the language** in AI behavior → Prompt language (`SETTINGS.promptLanguage`, stored
+  as `ai_prompt_language`, English by default). It never follows or changes the app language, which
+  still decides `{{language}}`, the language a prompt asks the answer to be in.
+- **`prompts` gives the texts of the language set right now** (`utils/promptLanguage.ts`), so read it
+  inside a function or a getter. A constant filled while a module loads would keep the first
+  language, and the test refuses one. In an object with a spread, the getter goes before the
+  spread: Babel compiles `{ ...a, get b() {} }` into a call that runs the getter at once
+  (`utils/__tests__/promptLanguageTables.test.ts`). `AiService` sets the language with every AI config and
+  `SettingsContext` whenever the setting changes.
+- **The published hand-off files stay English**: the schemas and the exercise catalogue in `public/`
+  are built from `englishPrompts`, whatever the setting says.
+- **A new language** is a `data/<language>/prompts.json` with the same keys, order and variables as the
+  English one, an entry in `constants/promptLanguages.ts` and one in `utils/promptText.ts`. Only the
+  English texts were measured (`docs/RESEARCH.md`).
 - **A text is a string, or a list of lines** joined with a line break. No string holds a line break.
 - **Variables are Mustache tags, `{{name}}`, and nothing else**: no sections, no partials, no triple
   braces. Values go in as they are (no HTML escaping), and a missing value throws instead of sending a
@@ -46,8 +61,8 @@ one file, `data/en-US/prompts.json`, grouped by job. `utils/promptText.ts` is it
 - **The order of some groups counts**: `nutrients.labels` and the voice tool slots set the order of
   schema fields.
 - `scripts/generate-ai-resources.js` loads the hand-off texts through `jiti`, which does not resolve
-  `@/` for a JSON file, so only `utils/promptText.ts` imports it, by a relative path. After changing a
-  hand-off text run `npm run generate-ai-resources`.
+  `@/` for a JSON file, so only `utils/promptText.ts` loads the files, by a relative path. After changing an
+  English hand-off text run `npm run generate-ai-resources`.
 
 Not in the file: text that is also shown to the person and so is translated (`coach.aiInstructions.*`
 and the other keys in `lang/locales`), the exercise and food catalogues, `data/coachAppHelp.json`,
@@ -662,7 +677,7 @@ Voice commands are the exception: the two models are shown the tools differently
 | change what counts as an impossible meal number               | the constants in `utils/mealPlausibility.ts`                                                                                                                 |
 | change when Tokenmaxxing stops early                          | `earlyExit` and `EXTRACTION_FIRST_READINGS` in `utils/aiThinkingLevel.ts`; `mealStageIsSettled`, `MEAL_AGREEMENT_KCAL_TOLERANCE` in `utils/mealConsensus.ts` |
 | change what a cut-off reply does                              | `structuredReplies` in `utils/providerPolicy.ts`; `isTruncatedStop` in `utils/replyTruncation.ts`                                                            |
-| change the wording of a prompt                                | `data/en-US/prompts.json` (see Where the prompt text lives)                                                                                                  |
+| change the wording of a prompt                                | `data/<language>/prompts.json` (see Where the prompt text lives)                                                                                             |
 | change the provider order                                     | `AI_PROVIDER_KINDS` in `constants/ai.ts` (and `PROVIDER_PROBES` in `services/AiService.ts`)                                                                  |
 
 Tests: `utils/__tests__/{coachAITruncatedReplies,replyTruncation,aiThinkingLevel,aiPasses,mealConsensus,mealObservation,coachAIMealLooks,mealReview,extractionConsensus,numberGrounding,planFindings,coachAIExtractionConsensus,coachAIReviewPasses,coachAIStreaming,coachAITrackMealThinking,aiEffort,coachAIEffort,llmRetry,llmRetryOwner,coachAIMatchOwnFoods,localFoodPhoto,chatReviewInstruction}.test.ts`.

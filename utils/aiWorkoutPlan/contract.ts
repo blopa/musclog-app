@@ -7,7 +7,7 @@ import {
   trimmedText,
 } from '@/utils/externalDocument';
 import { isRecord } from '@/utils/isRecord';
-import { prompts, promptText } from '@/utils/promptText';
+import { englishPrompts, promptText } from '@/utils/promptText';
 import { LB_TO_KG, parseImportNumber } from '@/utils/workoutImport/parseNumber';
 
 export const PLAN_SCHEMA_ID = 'musclog-workout-plan';
@@ -55,7 +55,7 @@ const exerciseSchema = z.strictObject({
     .min(1)
     .max(SLUG_MAX)
     .describe(
-      promptText(prompts.workoutPlanHandoff.schema.fields.exerciseSlug, {
+      promptText(englishPrompts.workoutPlanHandoff.schema.fields.exerciseSlug, {
         catalogueUrl: EXERCISE_CATALOGUE_URL,
       })
     ),
@@ -64,49 +64,49 @@ const exerciseSchema = z.strictObject({
     .int()
     .min(SETS_RANGE[0])
     .max(SETS_RANGE[1])
-    .describe(prompts.workoutPlanHandoff.schema.fields.sets),
+    .describe(englishPrompts.workoutPlanHandoff.schema.fields.sets),
   reps: z
     .number()
     .int()
     .min(REPS_RANGE[0])
     .max(REPS_RANGE[1])
-    .describe(prompts.workoutPlanHandoff.schema.fields.reps),
+    .describe(englishPrompts.workoutPlanHandoff.schema.fields.reps),
   minReps: z
     .number()
     .int()
     .min(REPS_RANGE[0])
     .max(REPS_RANGE[1])
-    .describe(prompts.workoutPlanHandoff.schema.fields.minReps)
+    .describe(englishPrompts.workoutPlanHandoff.schema.fields.minReps)
     .optional(),
   weightKg: z
     .number()
     .positive()
     .max(WEIGHT_KG_MAX)
-    .describe(prompts.workoutPlanHandoff.schema.fields.weightKg)
+    .describe(englishPrompts.workoutPlanHandoff.schema.fields.weightKg)
     .optional(),
   weightLb: z
     .number()
     .positive()
     .max(WEIGHT_LB_MAX)
-    .describe(prompts.workoutPlanHandoff.schema.fields.weightLb)
+    .describe(englishPrompts.workoutPlanHandoff.schema.fields.weightLb)
     .optional(),
   restSeconds: z
     .number()
     .int()
     .min(REST_SECONDS_RANGE[0])
     .max(REST_SECONDS_RANGE[1])
-    .describe(prompts.workoutPlanHandoff.schema.fields.restSeconds)
+    .describe(englishPrompts.workoutPlanHandoff.schema.fields.restSeconds)
     .optional(),
   notes: z
     .string()
     .max(NOTES_MAX)
-    .describe(prompts.workoutPlanHandoff.schema.fields.notes)
+    .describe(englishPrompts.workoutPlanHandoff.schema.fields.notes)
     .optional(),
   supersetGroup: z
     .string()
     .min(1)
     .max(SUPERSET_GROUP_MAX)
-    .describe(prompts.workoutPlanHandoff.schema.fields.supersetGroup)
+    .describe(englishPrompts.workoutPlanHandoff.schema.fields.supersetGroup)
     .optional(),
 });
 
@@ -121,14 +121,17 @@ const workoutSchema = z.strictObject({
 export const planDocumentSchema = z.strictObject({
   schema: z.literal(PLAN_SCHEMA_ID),
   version: z.literal(PLAN_MAJOR),
-  source: z.literal('musclog').describe(prompts.workoutPlanHandoff.schema.fields.source).optional(),
+  source: z
+    .literal('musclog')
+    .describe(englishPrompts.workoutPlanHandoff.schema.fields.source)
+    .optional(),
   title: z.string().min(1).max(TITLE_MAX),
   description: z.string().max(DESCRIPTION_MAX).optional(),
   difficulty: z.enum(PLAN_DIFFICULTIES).optional(),
   weekdays: z
     .array(z.enum(PLAN_WEEKDAYS))
     .max(7)
-    .describe(prompts.workoutPlanHandoff.schema.fields.weekdays)
+    .describe(englishPrompts.workoutPlanHandoff.schema.fields.weekdays)
     .optional(),
   workouts: z.array(workoutSchema).min(1).max(MAX_WORKOUTS),
 });

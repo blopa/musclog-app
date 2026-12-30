@@ -17,8 +17,6 @@ export type ReviewStateInput = {
   comeback: ReviewComeback | null;
 };
 
-const HEADING = prompts.coachContext.reviewState.heading;
-
 function round1(value: number): number {
   return Math.round(value * 10) / 10;
 }
@@ -65,8 +63,10 @@ export function formatReviewState(input: ReviewStateInput): ContextText | null {
   const ramp = input.comeback?.ramp ?? null;
   const long = ramp ? [...shared, rampLine(ramp)] : shared;
 
+  const { heading } = prompts.coachContext.reviewState;
+
   return {
-    short: [HEADING, ...shared].join('\n'),
-    long: [HEADING, ...long].join('\n'),
+    short: [heading, ...shared].join('\n'),
+    long: [heading, ...long].join('\n'),
   };
 }

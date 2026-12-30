@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { prompts } from '@/utils/promptText';
+import { englishPrompts } from '@/utils/promptText';
 
 /* eslint-disable no-relative-import-paths/no-relative-import-paths -- jiti, which loads this file for scripts/generate-ai-resources.js, does not apply the @/ alias to a .json import */
 import exercisesData from '../../data/exercisesData.json';
@@ -78,7 +78,7 @@ export function buildPlanJsonSchema(): Record<string, unknown> {
     ...generated,
     $schema: 'https://json-schema.org/draft/2020-12/schema',
     $id: PLAN_SCHEMA_URL,
-    title: prompts.workoutPlanHandoff.schema.title,
+    title: englishPrompts.workoutPlanHandoff.schema.title,
     properties,
     examples: [PLAN_EXAMPLE],
   };
@@ -115,7 +115,7 @@ export function buildExerciseCatalogueText(): string {
   const header = {
     schema: EXERCISE_CATALOGUE_ID,
     version: EXERCISE_CATALOGUE_VERSION,
-    about: prompts.workoutPlanHandoff.catalogueAbout,
+    about: englishPrompts.workoutPlanHandoff.catalogueAbout,
     count: rows.length,
   };
 

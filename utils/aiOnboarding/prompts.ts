@@ -24,17 +24,14 @@ export type ChatPromptInput = {
   rejected?: FieldIssue[];
 };
 
-const ISSUE_TEXT: Record<FieldIssue['code'], string> = prompts.setup.chat.issueText;
-
-const REQUIRED_NOTES: Record<(typeof REQUIRED_FIELDS)[number], string> =
-  prompts.setup.chat.requiredNotes;
-
 export function buildChatSystemPrompt(input: ChatPromptInput): string {
   const { mode, language, draft, compact, today, rejected = [] } = input;
   const known = JSON.stringify(flatToDocument(draft));
   const missing = missingRequiredFields(draft);
 
   const text = prompts.setup.chat;
+  const issueText: Record<FieldIssue['code'], string> = text.issueText;
+  const requiredNotes: Record<(typeof REQUIRED_FIELDS)[number], string> = text.requiredNotes;
 
   const lines = [promptText(text.opening, { date: formatLocalCalendarDayIso(today), language })];
 
@@ -43,7 +40,7 @@ export function buildChatSystemPrompt(input: ChatPromptInput): string {
   } else {
     lines.push(
       promptText(text.required, {
-        fields: REQUIRED_FIELDS.map((field) => REQUIRED_NOTES[field]).join('; '),
+        fields: REQUIRED_FIELDS.map((field) => requiredNotes[field]).join('; '),
       })
     );
   }
@@ -82,7 +79,7 @@ export function buildChatSystemPrompt(input: ChatPromptInput): string {
   if (rejected.length > 0) {
     lines.push(
       promptText(text.rejected, {
-        issues: rejected.map((issue) => `${issue.field} (${ISSUE_TEXT[issue.code]})`).join(', '),
+        issues: rejected.map((issue) => `${issue.field} (${issueText[issue.code]})`).join(', '),
       })
     );
   }

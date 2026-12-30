@@ -6,7 +6,7 @@ import { prompts, promptText } from '@/utils/promptText';
 
 import type { MealSchemaDialect } from './structuredDialect';
 
-export const SAVED_ITEM_MATCH_REQUEST = prompts.mealItems.savedMatch.request;
+export const getSavedItemMatchRequest = (): string => prompts.mealItems.savedMatch.request;
 
 export const getMealItemListPrompt = ({
   language,

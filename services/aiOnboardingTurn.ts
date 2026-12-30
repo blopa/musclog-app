@@ -12,8 +12,6 @@ import { sendStructuredChatTurn } from '@/utils/structuredChat';
 
 const COMPACT_PROVIDERS = new Set<CoachAIProvider>(['on-device', 'local']);
 
-const REPAIR_NOTE = `\n\n${prompts.setup.repairNote}`;
-
 export type OnboardingTurnInput = {
   provider: CoachAIProvider | null;
   mode: AiOnboardingMode;
@@ -57,7 +55,7 @@ export async function runOnboardingTurn(
             compact: COMPACT_PROVIDERS.has(config.provider),
             today: new Date(),
             rejected: input.rejected,
-          }) + (repair ? REPAIR_NOTE : ''),
+          }) + (repair ? `\n\n${prompts.setup.repairNote}` : ''),
         history: toHistory(input.history),
         userMessage: input.message,
         buildSchema: buildTurnJsonSchema,

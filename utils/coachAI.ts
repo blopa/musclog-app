@@ -776,26 +776,15 @@ export type ParsedWorkout = {
   }[];
 };
 
-const baseSchemaProperties = {
-  msg4User: {
-    type: 'string',
-    description: prompts.requests.chatSchema.msg4User,
-  },
-};
-
-const rememberMeProperty = {
-  remember_me: {
-    type: 'string',
-    description: prompts.requests.chatSchema.rememberMe,
-  },
-};
-
 const CHAT_PROPERTY_ORDER = ['msg4User', 'remember_me'];
 
 function buildResponseSchema() {
   return {
     type: 'object',
-    properties: { ...baseSchemaProperties, ...rememberMeProperty },
+    properties: {
+      msg4User: { type: 'string', description: prompts.requests.chatSchema.msg4User },
+      remember_me: { type: 'string', description: prompts.requests.chatSchema.rememberMe },
+    },
     required: ['msg4User', 'remember_me'],
   };
 }

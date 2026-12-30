@@ -92,8 +92,12 @@ export const NATIVE_VOICE_PROFILES: Record<NativeVoiceModel, NativeVoiceProfile>
       'go_to',
       'log_measurement',
     ],
-    legacyInstruction: prompts.voice.native.legacyInstruction,
-    wording: prompts.voice.native.wording,
+    get legacyInstruction() {
+      return prompts.voice.native.legacyInstruction;
+    },
+    get wording() {
+      return prompts.voice.native.wording;
+    },
   },
 };
 

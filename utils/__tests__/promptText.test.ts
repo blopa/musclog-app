@@ -3,7 +3,13 @@ import Mustache from 'mustache';
 import path from 'path';
 import ts from 'typescript';
 
-import { prompts, promptText, promptVariableNames } from '@/utils/promptText';
+import {
+  DEFAULT_PROMPT_LANGUAGE,
+  PROMPT_LANGUAGES,
+  type PromptLanguage,
+} from '@/constants/promptLanguages';
+import { setPromptLanguage } from '@/utils/promptLanguage';
+import { englishPrompts, prompts, promptText, promptVariableNames } from '@/utils/promptText';
 
 const ROOT = path.join(__dirname, '../..');
 
@@ -40,11 +46,36 @@ function sourceFiles(dir: string): string[] {
 const promptUsers = ['app', 'components', 'constants', 'hooks', 'services', 'utils']
   .flatMap(sourceFiles)
   .map((file) => ({ file, source: fs.readFileSync(path.join(ROOT, file), 'utf8') }))
-  .filter(({ source }) => /import \{[^}]*\bprompts\b[^}]*\} from '[^']*promptText'/.test(source))
+  .filter(({ source }) =>
+    /import \{[^}]*\b(?:prompts|englishPrompts)\b[^}]*\} from '[^']*promptText'/.test(source)
+  )
   .map(({ file, source }) => ({
     file,
     tree: ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true),
   }));
+
+const textsIn = (language: PromptLanguage): unknown =>
+  JSON.parse(fs.readFileSync(path.join(ROOT, `data/${language}/prompts.json`), 'utf8'));
+
+type Shape = { path: string; kind: string; variables: string };
+
+function shapeOf(value: unknown, at = ''): Shape[] {
+  if (isTemplate(value)) {
+    return [
+      {
+        path: at,
+        kind: Array.isArray(value) ? 'lines' : 'text',
+        variables: [...new Set(promptVariableNames(value))].sort().join(),
+      },
+    ];
+  }
+
+  return Object.entries(value as object).flatMap(([key, child]) =>
+    shapeOf(child, at ? `${at}.${key}` : key)
+  );
+}
+
+afterEach(() => setPromptLanguage(DEFAULT_PROMPT_LANGUAGE));
 
 describe('promptText', () => {
   it('fills variables and joins a list of lines', () => {
@@ -64,9 +95,51 @@ describe('promptText', () => {
   });
 });
 
-describe('data/en-US/prompts.json', () => {
+describe('the prompt language', () => {
+  it('is English until another one is set', () => {
+    expect({ ...prompts }).toEqual(textsIn('en-US'));
+  });
+
+  it.each(PROMPT_LANGUAGES)('reads every text in %s once it is set', (language) => {
+    setPromptLanguage(language);
+    expect({ ...prompts }).toEqual(textsIn(language));
+    expect(englishPrompts).toEqual(textsIn('en-US'));
+  });
+
+  it.each(PROMPT_LANGUAGES)(
+    'has the same texts and variables in %s, in the same order',
+    (language) => {
+      expect(shapeOf(textsIn(language))).toEqual(shapeOf(englishPrompts));
+    }
+  );
+
+  it('is never fixed by a text read while a module loads', () => {
+    const frozen: string[] = [];
+    for (const { file, tree } of promptUsers) {
+      const visit = (node: ts.Node): void => {
+        if (ts.isImportDeclaration(node) || ts.isFunctionLike(node)) {
+          return;
+        }
+
+        if (ts.isIdentifier(node) && node.text === 'prompts') {
+          const { line } = tree.getLineAndCharacterOfPosition(node.getStart());
+          frozen.push(`${file}:${line + 1}`);
+        }
+
+        ts.forEachChild(node, visit);
+      };
+      visit(tree);
+    }
+
+    expect(frozen).toEqual([]);
+  });
+});
+
+describe.each(PROMPT_LANGUAGES)('data/%s/prompts.json', (language) => {
+  const texts = textsIn(language);
+
   it('uses plain {{variables}} only, so the logic stays in the code', () => {
-    const wrong = leavesOf(prompts, '').filter(({ text }) => {
+    const wrong = leavesOf(texts, '').filter(({ text }) => {
       const tags = Mustache.parse(text).filter(([type]) => type !== 'text');
       const written = text.match(/\{\{[a-z][A-Za-z0-9]*\}\}/g) ?? [];
 
@@ -80,15 +153,20 @@ describe('data/en-US/prompts.json', () => {
   });
 
   it('has no line break inside a string: a text of several lines is a list', () => {
-    expect(leavesOf(prompts, '').filter(({ text }) => text.includes('\n'))).toEqual([]);
+    expect(leavesOf(texts, '').filter(({ text }) => text.includes('\n'))).toEqual([]);
   });
+});
 
+describe('the code that reads the prompts', () => {
   it('gives every text it names exactly the variables that text has', () => {
     const problems: string[] = [];
     let checked = 0;
 
     for (const { file, tree } of promptUsers) {
-      const aliases = new Map<string, unknown>([['prompts', prompts]]);
+      const aliases = new Map<string, unknown>([
+        ['prompts', prompts],
+        ['englishPrompts', englishPrompts],
+      ]);
       const resolve = (node: ts.Expression): unknown => {
         if (ts.isIdentifier(node)) {
           return aliases.get(node.text);

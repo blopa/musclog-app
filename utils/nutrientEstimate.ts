@@ -12,7 +12,7 @@ import { nutritionRules } from '@/utils/rules/nutrition';
 
 import { plausibleMicrosPer100g } from './aiMicros';
 import { normalizeFoodName } from './foodName';
-import { prompts, promptText } from './promptText';
+import { englishPrompts, prompts, promptText } from './promptText';
 import type { MealSchemaDialect } from './structuredDialect';
 
 export type FoodToEstimate = {
@@ -26,11 +26,9 @@ export type FoodToEstimate = {
 
 export type EstimatedNutrientKey = 'saturatedFat' | 'sugar' | 'sodium' | CoreMicroKey;
 
-const NUTRIENT_LABELS: Record<EstimatedNutrientKey, string> = prompts.nutrients.labels;
-
-export const ESTIMATED_NUTRIENT_KEYS = Object.keys(NUTRIENT_LABELS) as EstimatedNutrientKey[];
-
-const UNIT_NAMES: Record<MicroUnit, string> = prompts.nutrients.units;
+export const ESTIMATED_NUTRIENT_KEYS = Object.keys(
+  englishPrompts.nutrients.labels
+) as EstimatedNutrientKey[];
 
 const WIRE_SUFFIX: Record<MicroUnit, string> = { g: 'G', mg: 'Mg', mcg: 'Mcg' };
 
@@ -39,11 +37,15 @@ export const nutrientWireKey = (key: EstimatedNutrientKey): string =>
 
 export const NUTRIENT_WIRE_KEYS = ESTIMATED_NUTRIENT_KEYS.map(nutrientWireKey);
 
-export const describeNutrient = (key: EstimatedNutrientKey): string =>
-  promptText(prompts.nutrients.amountOf, {
-    unit: UNIT_NAMES[MICRO_DISPLAY_UNIT[key]],
-    nutrient: NUTRIENT_LABELS[key],
+export const describeNutrient = (key: EstimatedNutrientKey): string => {
+  const labels: Record<EstimatedNutrientKey, string> = prompts.nutrients.labels;
+  const unitNames: Record<MicroUnit, string> = prompts.nutrients.units;
+
+  return promptText(prompts.nutrients.amountOf, {
+    unit: unitNames[MICRO_DISPLAY_UNIT[key]],
+    nutrient: labels[key],
   });
+};
 
 export function readStatedNutrients(reply: Record<string, unknown>): MicrosData | undefined {
   return definedMicros(

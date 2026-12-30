@@ -10,7 +10,7 @@ import {
   type OnboardingAnswersDraft,
 } from '@/utils/aiOnboarding/contract';
 import { isRecord } from '@/utils/isRecord';
-import { prompts, promptText } from '@/utils/promptText';
+import { prompts, promptText, type PromptTexts, type PromptVariables } from '@/utils/promptText';
 import type { StructuredDialect } from '@/utils/structuredDialect';
 
 type PatchField = {
@@ -19,80 +19,46 @@ type PatchField = {
   enum?: readonly string[];
 };
 
+type PatchFieldKey = keyof PromptTexts['setup']['turnSchema']['patchFields'];
+
+function patchField<const T>(key: PatchFieldKey, field: T, variables: PromptVariables = {}) {
+  return {
+    get description() {
+      return promptText(prompts.setup.turnSchema.patchFields[key], variables);
+    },
+    ...field,
+  };
+}
+
 export const TURN_PATCH_FIELDS = {
-  fullName: { type: 'string', description: prompts.setup.turnSchema.patchFields.fullName },
-  units: {
-    type: 'string',
-    enum: CONTRACT_ENUMS.units,
-    description: prompts.setup.turnSchema.patchFields.units,
-  },
-  gender: {
-    type: 'string',
-    enum: CONTRACT_ENUMS.gender,
-    description: prompts.setup.turnSchema.patchFields.gender,
-  },
-  birthDate: { type: 'string', description: prompts.setup.turnSchema.patchFields.birthDate },
-  ageYears: {
-    type: 'integer',
-    description: promptText(prompts.setup.turnSchema.patchFields.ageYears, {
-      ageMin: AGE_MIN,
-      ageMax: AGE_MAX,
-    }),
-  },
-  heightCm: { type: 'number', description: prompts.setup.turnSchema.patchFields.heightCm },
-  heightFeet: { type: 'integer', description: prompts.setup.turnSchema.patchFields.heightFeet },
-  heightInches: {
-    type: 'number',
-    description: prompts.setup.turnSchema.patchFields.heightInches,
-  },
-  weightValue: { type: 'number', description: prompts.setup.turnSchema.patchFields.weightValue },
-  weightUnit: {
-    type: 'string',
-    enum: ['kg', 'lb'],
-    description: prompts.setup.turnSchema.patchFields.weightUnit,
-  },
-  bodyFatPercent: {
-    type: 'number',
-    description: prompts.setup.turnSchema.patchFields.bodyFatPercent,
-  },
-  liftingExperience: {
+  fullName: patchField('fullName', { type: 'string' }),
+  units: patchField('units', { type: 'string', enum: CONTRACT_ENUMS.units }),
+  gender: patchField('gender', { type: 'string', enum: CONTRACT_ENUMS.gender }),
+  birthDate: patchField('birthDate', { type: 'string' }),
+  ageYears: patchField('ageYears', { type: 'integer' }, { ageMin: AGE_MIN, ageMax: AGE_MAX }),
+  heightCm: patchField('heightCm', { type: 'number' }),
+  heightFeet: patchField('heightFeet', { type: 'integer' }),
+  heightInches: patchField('heightInches', { type: 'number' }),
+  weightValue: patchField('weightValue', { type: 'number' }),
+  weightUnit: patchField('weightUnit', { type: 'string', enum: ['kg', 'lb'] }),
+  bodyFatPercent: patchField('bodyFatPercent', { type: 'number' }),
+  liftingExperience: patchField('liftingExperience', {
     type: 'string',
     enum: CONTRACT_ENUMS.liftingExperience,
-    description: prompts.setup.turnSchema.patchFields.liftingExperience,
-  },
-  activityLevel: {
-    type: 'integer',
-    description: prompts.setup.turnSchema.patchFields.activityLevel,
-  },
-  fitnessGoal: {
-    type: 'string',
-    enum: CONTRACT_ENUMS.fitnessGoal,
-    description: prompts.setup.turnSchema.patchFields.fitnessGoal,
-  },
-  weightGoal: {
-    type: 'string',
-    enum: CONTRACT_ENUMS.weightGoal,
-    description: prompts.setup.turnSchema.patchFields.weightGoal,
-  },
-  trainingLocation: {
+  }),
+  activityLevel: patchField('activityLevel', { type: 'integer' }),
+  fitnessGoal: patchField('fitnessGoal', { type: 'string', enum: CONTRACT_ENUMS.fitnessGoal }),
+  weightGoal: patchField('weightGoal', { type: 'string', enum: CONTRACT_ENUMS.weightGoal }),
+  trainingLocation: patchField('trainingLocation', {
     type: 'string',
     enum: CONTRACT_ENUMS.trainingLocation,
-    description: prompts.setup.turnSchema.patchFields.trainingLocation,
-  },
-  trainingDaysPerWeek: {
-    type: 'integer',
-    description: prompts.setup.turnSchema.patchFields.trainingDaysPerWeek,
-  },
-  trainingAutonomy: {
+  }),
+  trainingDaysPerWeek: patchField('trainingDaysPerWeek', { type: 'integer' }),
+  trainingAutonomy: patchField('trainingAutonomy', {
     type: 'string',
     enum: CONTRACT_ENUMS.trainingAutonomy,
-    description: prompts.setup.turnSchema.patchFields.trainingAutonomy,
-  },
-  breakLength: {
-    type: 'string',
-    enum: CONTRACT_ENUMS.breakLength,
-    description: prompts.setup.turnSchema.patchFields.breakLength,
-  },
+  }),
+  breakLength: patchField('breakLength', { type: 'string', enum: CONTRACT_ENUMS.breakLength }),
 } as const satisfies Record<string, PatchField>;
 
 export type TurnPatchKey = keyof typeof TURN_PATCH_FIELDS;

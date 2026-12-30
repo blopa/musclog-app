@@ -19,6 +19,11 @@ import { ThinkingLevelPicker } from '@/components/ai/ThinkingLevelPicker';
 import { CoachPersonaPicker } from '@/components/coach/CoachPersonaPicker';
 import { VoiceAutoSendPicker } from '@/components/settings/VoiceAutoSendPicker';
 import { VoiceToolsSheet } from '@/components/settings/VoiceToolsSheet';
+import {
+  PROMPT_LANGUAGE_NAMES,
+  PROMPT_LANGUAGES,
+  type PromptLanguage,
+} from '@/constants/promptLanguages';
 import { AI_MEAL_CAMERA_FLOWS, type AiMealCameraFlow } from '@/constants/settings';
 import { useDebouncedSettings } from '@/hooks/useDebouncedSettings';
 import { useSettings } from '@/hooks/useSettings';
@@ -89,6 +94,7 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
     thinkingLevel: debouncedThinkingLevel,
     aiImageQuality: debouncedAiImageQuality,
     aiMealCameraFlow: debouncedAiMealCameraFlow,
+    promptLanguage: debouncedPromptLanguage,
     maxAiMemories: debouncedMaxAiMemories,
     nutritionLogHistoryDays: debouncedNutritionLogHistoryDays,
     workoutHistoryDays: debouncedWorkoutHistoryDays,
@@ -338,6 +344,25 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
             </View>
           </View>
         ) : null}
+
+        <View>
+          <SectionLabel className="mb-1 px-1">
+            {t('settings.aiSettings.promptLanguage.title')}
+          </SectionLabel>
+          <Text className="mb-2 px-1 text-xs text-text-secondary">
+            {t('settings.aiSettings.promptLanguage.description')}
+          </Text>
+          <SegmentedControl
+            variant="pill"
+            fullWidth
+            value={debouncedPromptLanguage}
+            onValueChange={(value) => handleChange('promptLanguage', value as PromptLanguage)}
+            options={PROMPT_LANGUAGES.map((language) => ({
+              value: language,
+              label: PROMPT_LANGUAGE_NAMES[language],
+            }))}
+          />
+        </View>
 
         <View>
           <SectionLabel className="mb-2 px-1">

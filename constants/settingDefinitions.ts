@@ -6,6 +6,7 @@ import {
   parseCustomPersona,
   serializeCustomPersona,
 } from '@/constants/coachPersonas';
+import { parsePromptLanguage, type PromptLanguage } from '@/constants/promptLanguages';
 import { DEFAULT_REST_SECONDS } from '@/constants/restTimer';
 import {
   ACTIVE_GYM_ID_SETTING_TYPE,
@@ -14,6 +15,7 @@ import {
   AI_FALLBACK_SETTING_TYPE,
   AI_IMAGE_QUALITY_SETTING_TYPE,
   AI_MEAL_CAMERA_FLOW_SETTING_TYPE,
+  AI_PROMPT_LANGUAGE_SETTING_TYPE,
   AI_PROVIDER_ORDER_SETTING_TYPE,
   type AiMealCameraFlow,
   ALL_IN_ONE_CAMERA_SETTING_TYPE,
@@ -317,6 +319,10 @@ export const SETTINGS = {
   aiFallback: booleanSetting(AI_FALLBACK_SETTING_TYPE, false),
   thinkingLevel: choiceSetting<ThinkingLevel>(USE_THINKING_MODE_SETTING_TYPE, parseThinkingLevel),
   aiImageQuality: choiceSetting<AiImageTier>(AI_IMAGE_QUALITY_SETTING_TYPE, parseAiImageTier),
+  promptLanguage: choiceSetting<PromptLanguage>(
+    AI_PROMPT_LANGUAGE_SETTING_TYPE,
+    parsePromptLanguage
+  ),
   onDeviceEngine: choiceSetting<OnDeviceEngineChoice>(
     ON_DEVICE_ENGINE_SETTING_TYPE,
     parseOnDeviceEngineChoice

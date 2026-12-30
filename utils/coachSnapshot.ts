@@ -16,7 +16,7 @@ export type CoachSnapshotInput = {
   trainingWeek: { decision: 'repeat' | 'lighter'; untilDay: string } | null;
 };
 
-export const COACH_SNAPSHOT_HEADING = prompts.snapshot.heading;
+export const coachSnapshotHeading = (): string => prompts.snapshot.heading;
 
 function whole(value: number): number {
   return Math.round(value);
@@ -112,5 +112,5 @@ export function formatCoachSnapshot(input: CoachSnapshotInput): string {
     trainingWeekLine(input.trainingWeek),
   ].filter((line): line is string => line != null);
 
-  return lines.length > 0 ? [COACH_SNAPSHOT_HEADING, ...lines].join('\n') : '';
+  return lines.length > 0 ? [coachSnapshotHeading(), ...lines].join('\n') : '';
 }

@@ -21,31 +21,39 @@ type CoachPreset = {
   voice: string;
 };
 
+function coachPreset(
+  id: CoachPresetPersonaId,
+  keys: Pick<CoachPreset, 'nameKey' | 'descriptionKey'>
+): CoachPreset {
+  return {
+    nameKey: keys.nameKey,
+    descriptionKey: keys.descriptionKey,
+    get promptName() {
+      return prompts.personas[id].promptName;
+    },
+    get voice() {
+      return prompts.personas[id].voice;
+    },
+  };
+}
+
 export const COACH_PRESETS: Record<CoachPresetPersonaId, CoachPreset> = {
-  loggy: {
-    promptName: prompts.personas.loggy.promptName,
+  loggy: coachPreset('loggy', {
     nameKey: 'coach.personas.loggy.name',
     descriptionKey: 'coach.personas.loggy.description',
-    voice: prompts.personas.loggy.voice,
-  },
-  dracula: {
-    promptName: prompts.personas.dracula.promptName,
+  }),
+  dracula: coachPreset('dracula', {
     nameKey: 'coach.personas.dracula.name',
     descriptionKey: 'coach.personas.dracula.description',
-    voice: prompts.personas.dracula.voice,
-  },
-  cthulhu: {
-    promptName: prompts.personas.cthulhu.promptName,
+  }),
+  cthulhu: coachPreset('cthulhu', {
     nameKey: 'coach.personas.cthulhu.name',
     descriptionKey: 'coach.personas.cthulhu.description',
-    voice: prompts.personas.cthulhu.voice,
-  },
-  sherlock: {
-    promptName: prompts.personas.sherlock.promptName,
+  }),
+  sherlock: coachPreset('sherlock', {
     nameKey: 'coach.personas.sherlock.name',
     descriptionKey: 'coach.personas.sherlock.description',
-    voice: prompts.personas.sherlock.voice,
-  },
+  }),
 };
 
 export type CustomCoachPersona = {

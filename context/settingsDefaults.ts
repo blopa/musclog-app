@@ -26,6 +26,7 @@ export const REGISTERED_SETTINGS = [
   'aiFallback',
   'aiImageQuality',
   'aiMealCameraFlow',
+  'promptLanguage',
   'onDeviceEngine',
   'premiumConsentVersion',
   'cycleShowPredictions',

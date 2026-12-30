@@ -39,8 +39,6 @@ export type GoalsInput = {
 
 export const MAX_EXERCISE_GOAL_LINES = 3;
 
-const HEADING = prompts.coachContext.goals.heading;
-
 function whole(value: number): number {
   return Math.round(value);
 }
@@ -141,8 +139,10 @@ export function formatGoals(input: GoalsInput): ContextText | null {
     return null;
   }
 
+  const { heading } = prompts.coachContext.goals;
+
   return {
-    short: [HEADING, ...(short.length > 0 ? short : extra)].join('\n'),
-    long: [HEADING, ...short, ...extra].join('\n'),
+    short: [heading, ...(short.length > 0 ? short : extra)].join('\n'),
+    long: [heading, ...short, ...extra].join('\n'),
   };
 }

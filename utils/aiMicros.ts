@@ -15,8 +15,6 @@ const { massToleranceShare: MASS_TOLERANCE_SHARE, massSlackG: MASS_SLACK_G } =
 
 const { maxPer100g: MAX_PER_100G } = nutritionRules.nutrientEstimates;
 
-const PRINTED_MICRO_DESCRIPTIONS = prompts.foodSchemas.printedMicros;
-
 export function printedMicroSchemaProperties(dialect: MealSchemaDialect): {
   properties: Record<string, object>;
   required: string[];
@@ -25,9 +23,11 @@ export function printedMicroSchemaProperties(dialect: MealSchemaDialect): {
     return { properties: {}, required: [] };
   }
 
+  const descriptions = prompts.foodSchemas.printedMicros;
+
   return {
     properties: Object.fromEntries(
-      Object.entries(PRINTED_MICRO_DESCRIPTIONS).map(([key, description]) => [
+      Object.entries(descriptions).map(([key, description]) => [
         key,
         optionalSchemaProperty(
           dialect,
@@ -37,7 +37,7 @@ export function printedMicroSchemaProperties(dialect: MealSchemaDialect): {
         ),
       ])
     ),
-    required: dialect === 'openai' ? Object.keys(PRINTED_MICRO_DESCRIPTIONS) : [],
+    required: dialect === 'openai' ? Object.keys(descriptions) : [],
   };
 }
 

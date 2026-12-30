@@ -7,7 +7,7 @@ import {
   type MealPlanV1,
   mealPlanV1Schema,
 } from '@/utils/mealPlanContract';
-import { prompts } from '@/utils/promptText';
+import { englishPrompts } from '@/utils/promptText';
 
 export const MEAL_PLAN_EXAMPLE: MealPlanV1 = {
   schema: 'musclog-meal-plan',
@@ -48,8 +48,8 @@ export function buildMealPlanPublicResources(): { path: string; content: string 
   const schema = {
     ...z.toJSONSchema(mealPlanV1Schema),
     $id: MEAL_PLAN_SCHEMA_URL,
-    title: prompts.mealPlanHandoff.schema.title,
-    description: prompts.mealPlanHandoff.schema.description,
+    title: englishPrompts.mealPlanHandoff.schema.title,
+    description: englishPrompts.mealPlanHandoff.schema.description,
   };
   const json = (value: unknown) => JSON.stringify(value, null, 2) + '\n';
   return [

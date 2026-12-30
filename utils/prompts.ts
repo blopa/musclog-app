@@ -65,8 +65,6 @@ import { getWeightUnit } from './units';
 import { buildWorkoutPlanExerciseSection } from './workoutPlanPrompt';
 import { isWorkingSet } from './workoutSetCompletion';
 
-export const BE_CONCISE_PROMPT = prompts.chat.beConcise;
-
 export type NutritionHistoryEntry = {
   log: {
     date?: number;
@@ -931,7 +929,7 @@ export const getRecipeExtractionPrompt = async (
     sections.push(foundationPrompt);
   }
 
-  sections.push(ENGLISH_NAME_PROMPT_NOTE);
+  sections.push(getEnglishNamePromptNote());
 
   if (language) {
     sections.push(promptText(prompts.foods.responseLanguage, { language }));
@@ -1030,7 +1028,7 @@ export const getMealAnalysisPrompt = async (
     sections.push(foundationPrompt);
   }
 
-  sections.push(ENGLISH_NAME_PROMPT_NOTE, prompts.foods.macroCalorieNote);
+  sections.push(getEnglishNamePromptNote(), prompts.foods.macroCalorieNote);
 
   if (language) {
     sections.push(promptText(prompts.foods.responseLanguage, { language }));
@@ -1041,14 +1039,12 @@ export const getMealAnalysisPrompt = async (
   return sections.join('\n');
 };
 
-const LABEL_ENERGY_TO_COPY: Record<LabelEnergyUnitChoice, string> = {
-  '': prompts.labels.energyToCopy.automatic,
-  kcal: prompts.labels.energyToCopy.kcal,
-  kj: prompts.labels.energyToCopy.kj,
-};
+const getLabelEnergyInstruction = (energyUnit: LabelEnergyUnitChoice): string => {
+  const { automatic, kcal, kj } = prompts.labels.energyToCopy;
+  const energyToCopy: Record<LabelEnergyUnitChoice, string> = { '': automatic, kcal, kj };
 
-const getLabelEnergyInstruction = (energyUnit: LabelEnergyUnitChoice): string =>
-  promptText(prompts.labels.energyInstruction, { energy: LABEL_ENERGY_TO_COPY[energyUnit] });
+  return promptText(prompts.labels.energyInstruction, { energy: energyToCopy[energyUnit] });
+};
 
 export const getExtractMacrosFromLabelPrompt = (energyUnit: LabelEnergyUnitChoice): string => {
   return [
@@ -1160,7 +1156,7 @@ export const getCalculateNextWorkoutVolumeFunctions = ():
             description: promptText(
               prompts.workouts.functions.calculateNextWorkoutVolume.fields.messageToUser,
               {
-                concise: BE_CONCISE_PROMPT,
+                concise: prompts.chat.beConcise,
               }
             ),
           },
@@ -1296,4 +1292,4 @@ export const getParsePastWorkoutsFunctions = ():
   ];
 };
 
-export const ENGLISH_NAME_PROMPT_NOTE = prompts.foods.englishNameNote;
+export const getEnglishNamePromptNote = (): string => prompts.foods.englishNameNote;

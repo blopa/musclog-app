@@ -38,6 +38,7 @@ const baseSettings = {
   useOcrBeforeAi: false,
   aiImageQuality: 'medium',
   aiMealCameraFlow: 'detailed',
+  promptLanguage: 'en-US',
 };
 
 const setSettings = (overrides: Record<string, unknown> = {}) => {
@@ -190,6 +191,18 @@ describe('useDebouncedSettings', () => {
 
     expect(SettingsService.setAnonymousBugReport).toHaveBeenCalledWith(false);
     expect(SettingsService.set).not.toHaveBeenCalled();
+  });
+
+  it('saves the prompt language and leaves the app language alone', async () => {
+    const { result } = renderHook(() => useDebouncedSettings());
+
+    act(() => result.current.handleChange('promptLanguage', 'es-ES'));
+    expect(result.current.promptLanguage).toBe('es-ES');
+    await act(() => result.current.flushAllPendingChanges());
+
+    expect(SettingsService.set).toHaveBeenCalledTimes(1);
+    expect(SettingsService.set).toHaveBeenCalledWith(SETTINGS.promptLanguage, 'es-ES');
+    expect(SettingsService.setLanguage).not.toHaveBeenCalled();
   });
 
   it('debounces and flushes aiImageQuality and aiMealCameraFlow through SettingsService.set', async () => {

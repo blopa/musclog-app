@@ -437,6 +437,10 @@
         "detailedHint": "Na elke foto bekijk je tot 5 foto's en voeg je optionele details toe (naam, notities, herkomst) voordat er geschat wordt.",
         "quickHint": "Schat meteen na het maken van de foto. Voeg context toe vóór de opname met de berichtknop."
       },
+      "promptLanguage": {
+        "title": "Taal van de prompts",
+        "description": "De taal van de instructies die Musclog naar de AI stuurt. Dit staat los van de taal van de app."
+      },
       "customPrompts": "Aangepaste systeem-prompts",
       "customPromptsSubtitle": "Voeg je eigen instructies toe aan alle AI-functies",
       "manageCustomPrompts": "Aangepaste prompts beheren",

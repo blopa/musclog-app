@@ -437,6 +437,10 @@
         "detailedHint": "Depois de cada foto, revise até 5 fotos e adicione detalhes opcionais (nome, observações, de onde vem) antes de estimar.",
         "quickHint": "Estime logo depois de tirar a foto. Adicione contexto antes do clique com o botão de mensagem."
       },
+      "promptLanguage": {
+        "title": "Idioma dos prompts",
+        "description": "O idioma das instruções que o Musclog envia para a IA. É independente do idioma do app."
+      },
       "customPrompts": "Prompts de Sistema Personalizados",
       "customPromptsSubtitle": "Adicione suas próprias instruções a todos os recursos de IA",
       "manageCustomPrompts": "Gerenciar Prompts Personalizados",

@@ -1,5 +1,6 @@
 import commonFoods from '@/data/common_foundation_foods.json';
 import usdaFoods from '@/data/usda_foundation_foods.json';
+import { DEFAULT_PROMPT_LANGUAGE, PROMPT_LANGUAGES } from '@/constants/promptLanguages';
 import { FoodService } from '@/database/services/FoodService';
 import { type CoachAIConfig } from '@/utils/coachAI';
 import { extractRecipe } from '@/utils/coachMealSteps';
@@ -11,6 +12,7 @@ import {
   HOSTED_CUSTOM_PROMPT_ALLOWANCE_BYTES,
 } from '@/utils/premium/hostedImagePlan';
 import { getMultiPhotoMealNote } from '@/utils/mealPassPrompts';
+import { setPromptLanguage } from '@/utils/promptLanguage';
 
 const mockCreate = jest.fn();
 
@@ -89,29 +91,35 @@ describe('hosted request body overhead', () => {
     mockCreate.mockResolvedValue({ choices: [{ message: { content: '{"meals":[]}' } }] });
   });
 
-  it('fits the largest non-photo part of a five-photo request inside the overhead', async () => {
-    const context = formatMealPhotoContext({
-      name: text(80),
-      description: text(400),
-      tags: Array.from({ length: 10 }, () => text(30)),
-      origin: 'restaurant',
-      addedFat: 'lots',
-    });
-    const userMessage = `${getMultiPhotoMealNote(MAX_MEAL_IMAGES)}\n${context}`;
-    const images = Array.from({ length: MAX_MEAL_IMAGES }, () => ({
-      base64: '',
-      mimeType: 'image/jpeg',
-    }));
+  afterEach(() => setPromptLanguage(DEFAULT_PROMPT_LANGUAGE));
 
-    await extractRecipe(hosted, userMessage, images, LONG_OBSERVATION);
+  it.each(PROMPT_LANGUAGES)(
+    'fits the largest non-photo part of a five-photo request inside the overhead in %s',
+    async (language) => {
+      setPromptLanguage(language);
+      const context = formatMealPhotoContext({
+        name: text(80),
+        description: text(400),
+        tags: Array.from({ length: 10 }, () => text(30)),
+        origin: 'restaurant',
+        addedFat: 'lots',
+      });
+      const userMessage = `${getMultiPhotoMealNote(MAX_MEAL_IMAGES)}\n${context}`;
+      const images = Array.from({ length: MAX_MEAL_IMAGES }, () => ({
+        base64: '',
+        mimeType: 'image/jpeg',
+      }));
 
-    expect(formatMealObservation(LONG_OBSERVATION).length).toBeGreaterThan(1000);
-    const body = mockCreate.mock.calls[0][0];
-    const measured = new TextEncoder().encode(JSON.stringify(body)).length;
+      await extractRecipe(hosted, userMessage, images, LONG_OBSERVATION);
 
-    console.info(`[hostedBodyOverhead] measured non-photo bytes: ${measured}`);
-    expect(measured + HOSTED_CUSTOM_PROMPT_ALLOWANCE_BYTES).toBeLessThanOrEqual(
-      HOSTED_BODY_OVERHEAD_BYTES
-    );
-  });
+      expect(formatMealObservation(LONG_OBSERVATION).length).toBeGreaterThan(1000);
+      const body = mockCreate.mock.calls[0][0];
+      const measured = new TextEncoder().encode(JSON.stringify(body)).length;
+
+      console.info(`[hostedBodyOverhead] measured non-photo bytes (${language}): ${measured}`);
+      expect(measured + HOSTED_CUSTOM_PROMPT_ALLOWANCE_BYTES).toBeLessThanOrEqual(
+        HOSTED_BODY_OVERHEAD_BYTES
+      );
+    }
+  );
 });

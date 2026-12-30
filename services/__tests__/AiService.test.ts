@@ -13,6 +13,7 @@ import {
 } from '@/constants/settings';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { applyDownloadedAiModelList, BUNDLED_AI_MODEL_LIST } from '@/utils/aiModelList';
+import { getPromptLanguage, setPromptLanguage } from '@/utils/promptLanguage';
 
 import AiService from '../AiService';
 
@@ -86,6 +87,20 @@ function setSettings(
   mockSettings.getUseOnDeviceAi = jest.fn().mockResolvedValue(useOnDeviceAi);
   mockSettings.getLanguage = jest.fn().mockResolvedValue('en-US');
 }
+
+describe('AiService prompt language', () => {
+  afterEach(() => setPromptLanguage('en-US'));
+
+  it.each([
+    ['getAiConfig', () => AiService.getAiConfig()],
+    ['getAiConfigForProvider', () => AiService.getAiConfigForProvider('gemini')],
+  ])('%s sets the stored prompt language and keeps the app language', async (_name, load) => {
+    setSettings({ enableGoogleGemini: true, googleGeminiApiKey: 'g', promptLanguage: 'es-ES' });
+
+    await expect(load()).resolves.toMatchObject({ provider: 'gemini', language: 'en-US' });
+    expect(getPromptLanguage()).toBe('es-ES');
+  });
+});
 
 describe('AiService.getAiConfig stored models', () => {
   afterEach(() => {

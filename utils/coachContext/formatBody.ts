@@ -18,8 +18,6 @@ export type BodyInput = {
   bodyFatPercent: BodyReading | null;
 };
 
-const HEADING = prompts.coachContext.body.heading;
-
 function oneDecimal(value: number): number {
   return Math.round(value * 10) / 10;
 }
@@ -64,8 +62,10 @@ export function formatBody(input: BodyInput): ContextText | null {
     readings.length > 0 ? [`- ${readings.map((reading) => reading.summary).join('; ')}.`] : [];
   const details = readings.map((reading) => `- ${reading.summary}, ${reading.timing}.`);
 
+  const { heading } = prompts.coachContext.body;
+
   return {
-    short: [HEADING, ...weightLines, ...condensed].join('\n'),
-    long: [HEADING, ...weightLines, ...details].join('\n'),
+    short: [heading, ...weightLines, ...condensed].join('\n'),
+    long: [heading, ...weightLines, ...details].join('\n'),
   };
 }

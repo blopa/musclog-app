@@ -9,10 +9,6 @@ export type MealPhotoContext = {
   addedFat?: AddedFat | null;
 };
 
-const ORIGIN_LINES: Record<MealOrigin, string> = prompts.mealPhoto.origins;
-
-const FAT_LINES: Record<AddedFat, string> = prompts.mealPhoto.addedFats;
-
 export function mealPhotoContextFromDraft(draft: MealPhotoDraft): MealPhotoContext {
   return {
     description: draft.description.trim(),
@@ -30,6 +26,8 @@ export function formatMealPhotoContext(
     return undefined;
   }
 
+  const originLines: Record<MealOrigin, string> = prompts.mealPhoto.origins;
+  const fatLines: Record<AddedFat, string> = prompts.mealPhoto.addedFats;
   const lines: string[] = [];
   const name = context.name?.trim();
   const description = context.description?.trim();
@@ -43,13 +41,13 @@ export function formatMealPhotoContext(
 
   if (context.origin) {
     lines.push(
-      promptText(prompts.mealPhoto.context.origin, { origin: ORIGIN_LINES[context.origin] })
+      promptText(prompts.mealPhoto.context.origin, { origin: originLines[context.origin] })
     );
   }
 
   if (context.addedFat) {
     lines.push(
-      promptText(prompts.mealPhoto.context.addedFat, { addedFat: FAT_LINES[context.addedFat] })
+      promptText(prompts.mealPhoto.context.addedFat, { addedFat: fatLines[context.addedFat] })
     );
   }
 
