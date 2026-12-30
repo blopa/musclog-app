@@ -28,6 +28,7 @@ import {
   type InsightPromptOptions,
   nutritionPeriodLines,
 } from '@/utils/prompts';
+import { prompts, promptText } from '@/utils/promptText';
 import type { ProviderPolicy } from '@/utils/providerPolicy';
 
 type ReviewPromptOptions = Pick<InsightPromptOptions, 'context' | 'provider'>;
@@ -35,7 +36,13 @@ type ReviewPromptOptions = Pick<InsightPromptOptions, 'context' | 'provider'>;
 function macroLine(language: string, macros: FoodTotals): string {
   const amount = (value: number) => formatAppInteger(language, Math.round(value));
 
-  return `Calories ${amount(macros.calories)} kcal | Protein ${amount(macros.protein)}g | Net carbs ${amount(macros.carbs)}g | Fat ${amount(macros.fat)}g | Fiber ${amount(macros.fiber)}g`;
+  return promptText(prompts.reviews.macroLine, {
+    calories: amount(macros.calories),
+    protein: amount(macros.protein),
+    carbs: amount(macros.carbs),
+    fat: amount(macros.fat),
+    fiber: amount(macros.fiber),
+  });
 }
 
 async function targetMacroLine(
@@ -99,31 +106,35 @@ export const getDiaryCritiquePrompt = async (
     return inMeal.length === 0 ? [] : [`${mealType}:`, ...inMeal.map((food) => food.line)];
   });
 
-  const scope = meal ? 'meal' : 'whole day of eating';
+  const { diary } = prompts.reviews;
+  const scope = meal ? diary.scopeMeal : diary.scopeDay;
   const targetsLine =
     !intuitiveEatingMode && nutritionGoal
-      ? `Daily targets: ${await targetMacroLine(language, nutritionGoal, dateObj)}`
+      ? promptText(diary.dailyTargets, {
+          macros: await targetMacroLine(language, nutritionGoal, dateObj),
+        })
       : '';
   const inProgress = !meal && date === formatLocalCalendarDayIso(new Date());
-  const instruction = intuitiveEatingMode
-    ? `Please give concise, constructive qualitative feedback on this ${scope}: variety, balance, satiety and habits, without mentioning calorie or macro figures, and 1–2 practical suggestions. Be encouraging.`
-    : `Please give concise, constructive feedback on this ${scope}: how it sits against the daily targets, its balance, and 1–2 practical suggestions that fit the user's goal. Be encouraging.`;
+  const instruction = promptText(
+    intuitiveEatingMode ? diary.instructionIntuitive : diary.instructionMacros,
+    { scope }
+  );
 
   const prompt = [
     await getPersonaSystemPrompt(language, context, provider),
     meal
-      ? `The user wants feedback on the ${meal.mealType} they logged on ${date}.`
-      : `The user wants feedback on everything they logged on ${date}.`,
-    inProgress
-      ? 'That day is today and is not over, so do not treat what is still missing as a shortfall.'
-      : '',
+      ? promptText(diary.requestMeal, { mealType: meal.mealType, date })
+      : promptText(diary.requestDay, { date }),
+    inProgress ? diary.dayInProgress : '',
     ...(userDetails ? [userDetails] : []),
     targetsLine,
-    'Logged food:',
+    diary.loggedFood,
     ...meals,
     intuitiveEatingMode
       ? ''
-      : `${meal ? 'Meal' : 'Day'} totals: ${macroLine(language, sumNutrients(counted))}`,
+      : promptText(meal ? diary.mealTotals : diary.dayTotals, {
+          macros: macroLine(language, sumNutrients(counted)),
+        }),
     instruction,
   ]
     .filter(Boolean)
@@ -154,9 +165,12 @@ export const getPeriodReviewPrompt = async (
   ]);
   const userDetails = await getUserDetailsPrompt(user, nutritionGoal?.eatingPhase ?? undefined);
 
+  const { period } = prompts.reviews;
   const targetsLine =
     areas.nutrition && !intuitiveEatingMode && nutritionGoal
-      ? `Current daily targets: ${await targetMacroLine(language, nutritionGoal, new Date())}`
+      ? promptText(period.currentTargets, {
+          macros: await targetMacroLine(language, nutritionGoal, new Date()),
+        })
       : '';
 
   const sources: CoachContextSource[] = [{ kind: 'profile' }];
@@ -170,8 +184,8 @@ export const getPeriodReviewPrompt = async (
     );
     workouts = [
       cappedAt
-        ? `Workouts (only the ${maxWorkouts} most recent, back to ${cappedAt}; there are earlier workouts in the range that are not listed, so do not count those days as missed):`
-        : 'Workouts (every workout in the range):',
+        ? promptText(period.cappedWorkouts, { count: maxWorkouts, cappedAt })
+        : period.allWorkouts,
       '```json',
       workoutsJson,
       '```',
@@ -188,16 +202,16 @@ export const getPeriodReviewPrompt = async (
     sources.push({ kind: 'foodDays', from, to: endDate, days: null }, { kind: 'body' });
   }
 
-  const subject = [areas.training ? 'training' : null, areas.nutrition ? 'eating' : null]
-    .filter(Boolean)
-    .join(' and ');
+  const subjects = [
+    areas.training ? period.subjectTraining : null,
+    areas.nutrition ? period.subjectEating : null,
+  ].filter(Boolean);
+  const subject = subjects.length > 1 ? period.subjectBoth : subjects.join('');
 
   const prompt = [
     await getPersonaSystemPrompt(language, context, provider),
-    `Please review the user's ${subject} from ${from} to ${endDate}: what went well, what stands out, and 1–3 practical next steps that fit their goal. A day missing from the data was not logged; it does not mean nothing was eaten or done. A day marked fasted was an intentional fast.`,
-    from === startDate
-      ? ''
-      : `The user is looking at a longer period; only the days from ${from} are included, so say which days your review covers.`,
+    promptText(period.request, { subject, from, to: endDate }),
+    from === startDate ? '' : promptText(period.clamped, { from }),
     ...(userDetails ? [userDetails] : []),
     targetsLine,
     ...workouts,

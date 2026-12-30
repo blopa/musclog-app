@@ -1,3 +1,5 @@
+import { prompts, promptText } from '@/utils/promptText';
+
 export const VERBATIM_TURNS = 12;
 
 export const HISTORY_WINDOW_TURNS = 30;
@@ -21,27 +23,32 @@ export function formatLocalDateTime(ms: number): string {
 }
 
 export function describePause(ms: number): string {
-  const plural = (n: number, unit: string) => `${n} ${unit}${n === 1 ? '' : 's'}`;
+  const { pause } = prompts.history;
+  const plural = (count: number, one: string, many: string) =>
+    promptText(count === 1 ? one : many, { count });
   if (ms < 2 * MS_PER_DAY) {
-    return plural(Math.max(1, Math.round(ms / MS_PER_HOUR)), 'hour');
+    return plural(Math.max(1, Math.round(ms / MS_PER_HOUR)), pause.oneHour, pause.manyHours);
   }
 
   const days = Math.round(ms / MS_PER_DAY);
   if (days < 14) {
-    return plural(days, 'day');
+    return plural(days, pause.oneDay, pause.manyDays);
   }
 
   if (days < 60) {
-    return plural(Math.round(days / 7), 'week');
+    return plural(Math.round(days / 7), pause.oneWeek, pause.manyWeeks);
   }
 
-  return plural(Math.round(days / 30), 'month');
+  return plural(Math.round(days / 30), pause.oneMonth, pause.manyMonths);
 }
 
 export function timeTag(at: number, previousAt?: number | null): string {
   const base = formatLocalDateTime(at);
   if (previousAt != null && at - previousAt >= LONG_PAUSE_MS) {
-    return `[${base} · ${describePause(at - previousAt)} since the last message]`;
+    return promptText(prompts.history.pause.timeTag, {
+      time: base,
+      pause: describePause(at - previousAt),
+    });
   }
 
   return `[${base}]`;

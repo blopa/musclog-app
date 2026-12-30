@@ -1,4 +1,5 @@
 import type { GymSnapshot } from './gym';
+import { prompts, promptText } from './promptText';
 
 interface PromptExercise {
   id: string;
@@ -20,19 +21,22 @@ export function buildWorkoutPlanExerciseSection({
     2
   );
 
+  const { exerciseSection } = prompts.workouts;
+
   return [
-    'You MUST only use exercises from the list below. For each exercise in your plan, return the exact "id" from this list (do not invent IDs).',
+    exerciseSection.useList,
     ...(gym && gym.equipment.length > 0
       ? [
-          `The user trains at ${gym.name ? `"${gym.name}"` : 'a gym'}, which has: ${gym.equipment.join(', ')} (bodyweight exercises are always possible). The list below already contains only exercises they can do there.`,
+          promptText(exerciseSection.gym, {
+            gym: gym.name ? `"${gym.name}"` : exerciseSection.unnamedGym,
+            equipment: gym.equipment.join(', '),
+          }),
         ]
       : []),
     ...(dislikedNames.length > 0
-      ? [
-          `The user dislikes these exercises, so prefer others unless one is clearly the best choice: ${dislikedNames.join(', ')}.`,
-        ]
+      ? [promptText(exerciseSection.disliked, { dislikedNames: dislikedNames.join(', ') })]
       : []),
-    'Available exercises (id, name):',
+    exerciseSection.listHeading,
     '```json',
     list,
     '```',

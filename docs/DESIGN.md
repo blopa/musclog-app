@@ -879,7 +879,7 @@ domain is only soft-hidden (always reachable from the account menu, with all his
   marker are icons sized and tinted from theme tokens, and data strings (such as an exercise row's
   description) stay plain text, with a flag like `hasNotes` telling the UI which icon to draw.
   Translations carry no emoji either, and shared text (the workout summary) uses translated
-  labels. Coach messages (`coach.json`, `utils/prompts.ts`) and user-authored text keep theirs.
+  labels. Coach messages (`coach.json`, `data/prompts.json`) and user-authored text keep theirs.
 - Decorative loops are not allowed. An infinite animation is a progress indicator (a spinner, a
   skeleton) and runs on the UI thread; a pulsing glow, a floating trophy or a pulsing "live"
   dot is removed rather than moved to another thread. The hold-to-talk overlay's

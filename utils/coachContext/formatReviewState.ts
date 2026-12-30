@@ -2,6 +2,7 @@ import type { ContextText } from '@/utils/coachContext/types';
 import type { CoachSnapshotInput } from '@/utils/coachSnapshot';
 import { trainingWeekLine } from '@/utils/coachSnapshot';
 import type { ComebackPhase, WorkoutRamp } from '@/utils/comeback/comebackProgram';
+import { prompts, promptText } from '@/utils/promptText';
 
 export type ReviewComeback = {
   phase: ComebackPhase;
@@ -16,7 +17,7 @@ export type ReviewStateInput = {
   comeback: ReviewComeback | null;
 };
 
-const HEADING = 'Training and review state, from the app (facts only):';
+const HEADING = prompts.coachContext.reviewState.heading;
 
 function round1(value: number): number {
   return Math.round(value * 10) / 10;
@@ -24,31 +25,36 @@ function round1(value: number): number {
 
 function comebackLine(comeback: ReviewComeback): string | null {
   if (comeback.phase === 'ramp' && comeback.week !== null) {
-    return `- Comeback: week ${comeback.week} of ${comeback.rampWeeks} of their return-to-training ramp.`;
+    return promptText(prompts.coachContext.reviewState.comebackWeek, {
+      week: comeback.week,
+      rampWeeks: comeback.rampWeeks,
+    });
   }
 
   if (comeback.phase === 'graduated') {
-    return `- Comeback: the ${comeback.rampWeeks}-week ramp is finished.`;
+    return promptText(prompts.coachContext.reviewState.comebackFinished, {
+      rampWeeks: comeback.rampWeeks,
+    });
   }
 
   return null;
 }
 
 function rampLine(ramp: WorkoutRamp): string {
-  const load = `loads about ${round1(ramp.loadFactor * 100)}% of their pre-break load`;
-  const rir = `target ${ramp.targetRir} reps in reserve`;
-  const sets =
-    ramp.maxWorkingSets === null
-      ? ''
-      : `, at most ${ramp.maxWorkingSets} working sets per exercise`;
+  const values = { load: round1(ramp.loadFactor * 100), rir: ramp.targetRir };
 
-  return `- Comeback targets this week: ${load}, ${rir}${sets}.`;
+  return ramp.maxWorkingSets === null
+    ? promptText(prompts.coachContext.reviewState.rampTargets, values)
+    : promptText(prompts.coachContext.reviewState.rampTargetsWithSetCap, {
+        ...values,
+        sets: ramp.maxWorkingSets,
+      });
 }
 
 export function formatReviewState(input: ReviewStateInput): ContextText | null {
   const shared = [
     trainingWeekLine(input.trainingWeek),
-    input.reviewWaiting ? '- Weekly Review: a review of a past week is waiting for them.' : null,
+    input.reviewWaiting ? prompts.coachContext.reviewState.reviewWaiting : null,
     input.comeback ? comebackLine(input.comeback) : null,
   ].filter((line): line is string => line !== null);
 

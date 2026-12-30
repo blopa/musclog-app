@@ -4195,6 +4195,12 @@
       "copyright": "Copyright (c) Phil Pluckthun,"
     },
     {
+      "name": "mustache",
+      "version": "4.2.0",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2009 Chris Wanstrath (Ruby)"
+    },
+    {
       "name": "nanoid",
       "version": "3.3.20",
       "license": "MIT",

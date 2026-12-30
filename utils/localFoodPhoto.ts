@@ -1,6 +1,7 @@
 import { median } from 'simple-statistics';
 
 import { normalizeFoodName } from './foodName';
+import { prompts, promptText } from './promptText';
 import { truncateCodePoints } from './truncateCodePoints';
 
 export const MAX_IDENTIFIED_FOODS = 12;
@@ -122,17 +123,13 @@ export const LOCAL_FOOD_IDENTIFY_SCHEMA = {
 } as const;
 
 export function localFoodIdentifyPrompt(): string {
-  return [
-    'You look at one photo of a meal and list each distinct food or drink you can see.',
-    // No example foods here: a 450M model copies them. With "grilled chicken breast", "white rice"
-    // and "orange juice" as examples it answered with them on 8 of 10 Nutrition5k plates, most of
-    // which held neither (docs/ON_DEVICE_AI_PLAN.md, P7 notes).
-    'Name each item with a short, common food name in English. One item per food; do not group a plate into one item.',
-    'Leave "englishName" out unless "name" is not in English; then give the plain English food name there.',
-    `For each item give "grams": your best guess of its weight on the plate, a whole number between ${MIN_IDENTIFIED_GRAMS} and ${MAX_IDENTIFIED_GRAMS}.`,
-    'Never give calories or nutrients. If you cannot see any food, return an empty list.',
-    'Reply with JSON only.',
-  ].join('\n');
+  // No example foods here: a 450M model copies them. With "grilled chicken breast", "white rice"
+  // and "orange juice" as examples it answered with them on 8 of 10 Nutrition5k plates, most of
+  // which held neither (docs/ON_DEVICE_AI_PLAN.md, P7 notes).
+  return promptText(prompts.mealPhoto.onDevice.identify, {
+    minGrams: MIN_IDENTIFIED_GRAMS,
+    maxGrams: MAX_IDENTIFIED_GRAMS,
+  });
 }
 
 const clampGrams = (value: unknown): number => {

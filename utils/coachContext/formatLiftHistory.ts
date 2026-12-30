@@ -1,5 +1,6 @@
 import { coachDayLabel } from '@/utils/coachContext/dayLabel';
 import type { ContextText } from '@/utils/coachContext/types';
+import { prompts, promptText } from '@/utils/promptText';
 
 export type LiftSet = { weight: number; reps: number; rir: number | null };
 
@@ -22,9 +23,11 @@ function oneDecimal(value: number): string {
 function setText(set: LiftSet, input: LiftHistoryInput): string {
   const work = input.loaded
     ? `${oneDecimal(set.weight)} ${input.unit} x ${set.reps}`
-    : `${set.reps} reps`;
+    : promptText(prompts.coachContext.liftHistory.repsOnly, { reps: set.reps });
 
-  return set.rir === null ? work : `${work} @RIR ${set.rir}`;
+  return set.rir === null
+    ? work
+    : promptText(prompts.coachContext.liftHistory.setWithRir, { work, rir: set.rir });
 }
 
 function topSet(sets: LiftSet[]): LiftSet {
@@ -38,24 +41,33 @@ export function formatLiftHistory(input: LiftHistoryInput): ContextText | null {
     return null;
   }
 
-  const heading = `Recent sessions of ${input.exerciseName} (from the app, newest first):`;
-  const summary = [`- Completed sessions of this exercise: ${input.totalSessions}.`];
+  const heading = promptText(prompts.coachContext.liftHistory.heading, {
+    exerciseName: input.exerciseName,
+  });
+  const summary = [
+    promptText(prompts.coachContext.liftHistory.completedSessions, { count: input.totalSessions }),
+  ];
   if (input.loaded && input.bestE1rm !== null) {
     summary.push(
-      `- Best estimated 1RM in the sessions above: ${oneDecimal(input.bestE1rm)} ${input.unit}.`
+      promptText(prompts.coachContext.liftHistory.bestE1rm, {
+        weight: oneDecimal(input.bestE1rm),
+        unit: input.unit,
+      })
     );
   }
 
-  const longLines = input.sessions.map(
-    (session) =>
-      `- ${coachDayLabel(session.day)}: ${session.sets.map((set) => setText(set, input)).join(', ')}.`
+  const longLines = input.sessions.map((session) =>
+    promptText(prompts.coachContext.liftHistory.sessionLine, {
+      day: coachDayLabel(session.day),
+      sets: session.sets.map((set) => setText(set, input)).join(', '),
+    })
   );
-  const shortLines = input.sessions
-    .slice(0, input.shortCount)
-    .map(
-      (session) =>
-        `- ${coachDayLabel(session.day)}: top set ${setText(topSet(session.sets), input)}.`
-    );
+  const shortLines = input.sessions.slice(0, input.shortCount).map((session) =>
+    promptText(prompts.coachContext.liftHistory.topSetLine, {
+      day: coachDayLabel(session.day),
+      set: setText(topSet(session.sets), input),
+    })
+  );
 
   return {
     short: [heading, ...summary, ...shortLines].join('\n'),

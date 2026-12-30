@@ -30,6 +30,7 @@ import type { MealEstimateProgressListener } from './mealEstimateProgress';
 import type { MealImage } from './mealImages';
 import { formatMealPhotoContext, type MealPhotoContext } from './mealPhotoContext';
 import { wrapUserContent } from './promptSanitizer';
+import { prompts, promptText } from './promptText';
 
 const OPERATION = 'estimateNutritionFromPhoto';
 
@@ -53,8 +54,8 @@ export async function estimateMealFromPhotoOnDevice(
   const formattedContext = formatMealPhotoContext(context);
   const details = formattedContext ? wrapUserContent(formattedContext) : '';
   const userMessage = details
-    ? `What foods are in this photo?\nMeal notes: ${details}`
-    : 'What foods are in this photo?';
+    ? `${prompts.mealPhoto.onDevice.question}\n${promptText(prompts.mealPhoto.onDevice.notes, { details })}`
+    : prompts.mealPhoto.onDevice.question;
 
   const readPhoto = async (
     image: MealImage,

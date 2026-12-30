@@ -2,6 +2,7 @@ import type { GenerateMealPlanResponse } from '@/utils/coachNutritionTypes';
 
 import type { CalculateVolumeResponse, GenerateWorkoutPlanResponse } from './coachAI';
 import { ingredientMacroProblems } from './mealPlausibility';
+import { prompts, promptText } from './promptText';
 
 const MAX_SETS = 10;
 const MAX_REPS = 50;
@@ -14,35 +15,58 @@ export function workoutPlanFindings(plan: GenerateWorkoutPlanResponse): string[]
   const findings: string[] = [];
   const workouts = plan.workoutPlan ?? [];
   if (workouts.length === 0) {
-    findings.push('The plan has no workouts.');
+    findings.push(prompts.planFindings.noWorkouts);
   }
 
   workouts.forEach((workout, index) => {
-    const label = workout.title?.trim() ? `"${workout.title.trim()}"` : `Workout ${index + 1}`;
+    const label = workout.title?.trim()
+      ? `"${workout.title.trim()}"`
+      : promptText(prompts.planFindings.workoutLabel, { number: index + 1 });
     const exercises = workout.exercises ?? [];
     if (exercises.length === 0) {
-      findings.push(`${label} has no exercises.`);
+      findings.push(promptText(prompts.planFindings.noExercises, { label }));
     }
 
     const seen = new Set<string>();
     for (const exercise of exercises) {
       if (seen.has(exercise.exerciseId)) {
-        findings.push(`${label} lists exercise ${exercise.exerciseId} more than once.`);
+        findings.push(
+          promptText(prompts.planFindings.duplicateExercise, {
+            label,
+            exerciseId: String(exercise.exerciseId),
+          })
+        );
       }
 
       seen.add(exercise.exerciseId);
       if (!isCount(exercise.sets, MAX_SETS)) {
-        findings.push(`${label}: exercise ${exercise.exerciseId} has ${exercise.sets} sets.`);
+        findings.push(
+          promptText(prompts.planFindings.exerciseSets, {
+            label,
+            exerciseId: String(exercise.exerciseId),
+            sets: String(exercise.sets),
+          })
+        );
       }
 
       if (!isCount(exercise.reps, MAX_REPS)) {
-        findings.push(`${label}: exercise ${exercise.exerciseId} has ${exercise.reps} reps.`);
+        findings.push(
+          promptText(prompts.planFindings.exerciseReps, {
+            label,
+            exerciseId: String(exercise.exerciseId),
+            reps: String(exercise.reps),
+          })
+        );
       }
 
       const percentage = exercise.oneRepMaxPercentage;
       if (typeof percentage === 'number' && (percentage < 0 || percentage > 100)) {
         findings.push(
-          `${label}: exercise ${exercise.exerciseId} is at ${percentage}% of one-rep max.`
+          promptText(prompts.planFindings.exercisePercentage, {
+            label,
+            exerciseId: String(exercise.exerciseId),
+            percentage,
+          })
         );
       }
     }
@@ -60,20 +84,29 @@ export function mealPlanFindings(
   const findings: string[] = [];
   const meals = plan.meals ?? [];
   if (meals.length === 0) {
-    findings.push('The plan has no meals.');
+    findings.push(prompts.planFindings.noMeals);
   }
 
   const days = new Map<number, { calories: number; protein: number }>();
   for (const meal of meals) {
     const ingredients = meal.ingredients ?? [];
     if (ingredients.length === 0) {
-      findings.push(`Day ${meal.day}, "${meal.name}" has no ingredients.`);
+      findings.push(
+        promptText(prompts.planFindings.noIngredients, {
+          day: String(meal.day),
+          meal: String(meal.name),
+        })
+      );
     }
 
     for (const ingredient of ingredients) {
       if (ingredientMacroProblems(ingredient).length > 0) {
         findings.push(
-          `Day ${meal.day}, "${meal.name}": the numbers of ${ingredient.name} do not add up.`
+          promptText(prompts.planFindings.ingredientNumbers, {
+            day: String(meal.day),
+            meal: String(meal.name),
+            ingredient: String(ingredient.name),
+          })
         );
       }
     }
@@ -93,7 +126,16 @@ export function mealPlanFindings(
         const target = targets[key];
         if (target > 0 && Math.abs(totals[key] - target) > MEAL_PLAN_TARGET_SHARE * target) {
           findings.push(
-            `Day ${day} has ${Math.round(totals[key])} ${key === 'calories' ? 'kcal' : 'g protein'}; the target is ${Math.round(target)}.`
+            promptText(
+              key === 'calories'
+                ? prompts.planFindings.dayCalories
+                : prompts.planFindings.dayProtein,
+              {
+                day: String(day),
+                total: Math.round(totals[key]),
+                target: Math.round(target),
+              }
+            )
           );
         }
       }
@@ -108,19 +150,36 @@ export function workoutVolumeFindings(volume: CalculateVolumeResponse): string[]
   for (const exercise of volume.workoutVolume ?? []) {
     const sets = exercise.sets ?? [];
     if (sets.length === 0) {
-      findings.push(`Exercise ${exercise.exerciseId} has no sets.`);
+      findings.push(
+        promptText(prompts.planFindings.volumeNoSets, { exerciseId: String(exercise.exerciseId) })
+      );
     } else if (sets.length > MAX_SETS) {
-      findings.push(`Exercise ${exercise.exerciseId} has ${sets.length} sets.`);
+      findings.push(
+        promptText(prompts.planFindings.volumeSets, {
+          exerciseId: String(exercise.exerciseId),
+          sets: sets.length,
+        })
+      );
     }
 
     for (const set of sets) {
       if (!isCount(set.reps, MAX_REPS)) {
-        findings.push(`Exercise ${exercise.exerciseId}, set ${set.setId} has ${set.reps} reps.`);
+        findings.push(
+          promptText(prompts.planFindings.volumeReps, {
+            exerciseId: String(exercise.exerciseId),
+            setId: String(set.setId),
+            reps: String(set.reps),
+          })
+        );
       }
 
       if (typeof set.weight !== 'number' || !Number.isFinite(set.weight) || set.weight < 0) {
         findings.push(
-          `Exercise ${exercise.exerciseId}, set ${set.setId} has a weight of ${set.weight}.`
+          promptText(prompts.planFindings.volumeWeight, {
+            exerciseId: String(exercise.exerciseId),
+            setId: String(set.setId),
+            weight: String(set.weight),
+          })
         );
       }
     }

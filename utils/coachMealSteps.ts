@@ -75,6 +75,7 @@ import {
   withCustomPrompts,
 } from './prompts';
 import { wrapUserContent } from './promptSanitizer';
+import { prompts, promptText } from './promptText';
 import { providerPolicyFor } from './providerPolicy';
 
 export async function generateMealStructured<T>(
@@ -183,7 +184,7 @@ export async function estimateMissingIngredients(
 
   return generateStructured<MissingIngredientMacrosResponse>(config, {
     systemPrompt,
-    userMessage: `Estimate macros for the missing ingredients in "${mealName}".`,
+    userMessage: promptText(prompts.requests.estimateMissingIngredients, { mealName }),
     schema,
     schemaName: 'estimateMissingIngredients',
   });

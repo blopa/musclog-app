@@ -1,6 +1,7 @@
 import type { ContextText } from '@/utils/coachContext/types';
+import { prompts } from '@/utils/promptText';
 
-const HEADING = 'How the Musclog app works (help text from the app):';
+const HEADING = prompts.coachContext.appHelp.heading;
 
 export function formatAppHelp(
   snippets: readonly { id: string; text: string }[],

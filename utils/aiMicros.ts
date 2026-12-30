@@ -1,6 +1,7 @@
 import type { MicrosData } from '@/database/models/Food';
 import { microCeilingGrams } from '@/utils/microCeilings';
 import { definedMicros } from '@/utils/nutrientUnits';
+import { prompts } from '@/utils/promptText';
 import { nutritionRules } from '@/utils/rules/nutrition';
 
 import {
@@ -14,12 +15,7 @@ const { massToleranceShare: MASS_TOLERANCE_SHARE, massSlackG: MASS_SLACK_G } =
 
 const { maxPer100g: MAX_PER_100G } = nutritionRules.nutrientEstimates;
 
-const PRINTED_MICRO_DESCRIPTIONS = {
-  saturatedFat: 'Saturated fat in grams',
-  sugar: 'Sugars in grams',
-  salt: 'Salt in grams, only when the label prints "salt"',
-  sodiumMg: 'Sodium in milligrams, only when the label prints "sodium"',
-};
+const PRINTED_MICRO_DESCRIPTIONS = prompts.foodSchemas.printedMicros;
 
 export function printedMicroSchemaProperties(dialect: MealSchemaDialect): {
   properties: Record<string, object>;
@@ -33,7 +29,12 @@ export function printedMicroSchemaProperties(dialect: MealSchemaDialect): {
     properties: Object.fromEntries(
       Object.entries(PRINTED_MICRO_DESCRIPTIONS).map(([key, description]) => [
         key,
-        optionalSchemaProperty(dialect, 'number', description, 'when it is not printed.'),
+        optionalSchemaProperty(
+          dialect,
+          'number',
+          description,
+          prompts.foodSchemas.printedMicroMissing
+        ),
       ])
     ),
     required: dialect === 'openai' ? Object.keys(PRINTED_MICRO_DESCRIPTIONS) : [],

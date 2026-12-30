@@ -1,5 +1,6 @@
 import { coachDayLabel } from '@/utils/coachContext/dayLabel';
 import type { ContextText, FoodItem } from '@/utils/coachContext/types';
+import { prompts, promptText } from '@/utils/promptText';
 
 export type FoodHistoryDay = {
   day: Date;
@@ -25,42 +26,56 @@ function whole(value: number): number {
 function totalsText(
   day: FoodHistoryDay | { calories: number; protein: number; carbs: number }
 ): string {
-  return `${whole(day.calories)} kcal, protein ${whole(day.protein)} g, carbs ${whole(day.carbs)} g net`;
+  return promptText(prompts.coachContext.foodHistory.totals, {
+    calories: whole(day.calories),
+    protein: whole(day.protein),
+    carbs: whole(day.carbs),
+  });
 }
 
 function itemLine(item: FoodItem): string {
-  return `- ${item.mealType}: ${item.name}, ${whole(item.calories)} kcal, protein ${whole(item.protein)} g, carbs ${whole(item.carbs)} g net, fat ${whole(item.fat)} g.`;
+  return promptText(prompts.coachContext.shared.foodItem, {
+    mealType: item.mealType,
+    name: item.name,
+    calories: whole(item.calories),
+    protein: whole(item.protein),
+    carbs: whole(item.carbs),
+    fat: whole(item.fat),
+  });
 }
 
 function dayScope(input: FoodHistoryInput): ContextText {
-  const heading = `Food eaten on ${coachDayLabel(input.from)}, from the app (use only these numbers):`;
+  const heading = promptText(prompts.coachContext.foodHistory.dayHeading, {
+    day: coachDayLabel(input.from),
+  });
   const [day] = input.days;
   if (!day) {
-    const empty = [heading, '- Nothing logged on this day.'].join('\n');
+    const empty = [heading, prompts.coachContext.foodHistory.nothingLoggedOnDay].join('\n');
     return { short: empty, long: empty };
   }
 
-  const short = [heading, `- Total: ${totalsText(day)}.`].join('\n');
+  const total = promptText(prompts.coachContext.foodHistory.dayTotal, { totals: totalsText(day) });
+  const short = [heading, total].join('\n');
   const omitted =
     input.omittedItemCount > 0
       ? [
-          `- ${input.omittedItemCount} earlier entries are not listed; the total above includes them.`,
+          promptText(prompts.coachContext.foodHistory.omittedEntries, {
+            count: input.omittedItemCount,
+          }),
         ]
       : [];
-  const long = [
-    heading,
-    `- Total: ${totalsText(day)}.`,
-    ...input.items.map(itemLine),
-    ...omitted,
-  ].join('\n');
+  const long = [heading, total, ...input.items.map(itemLine), ...omitted].join('\n');
 
   return { short, long };
 }
 
 function rangeScope(input: FoodHistoryInput): ContextText {
-  const heading = `Food history, ${coachDayLabel(input.from)} to ${coachDayLabel(input.to)}, from the app (use only these numbers):`;
+  const heading = promptText(prompts.coachContext.foodHistory.rangeHeading, {
+    from: coachDayLabel(input.from),
+    to: coachDayLabel(input.to),
+  });
   if (input.days.length === 0 || input.averageDayCount <= 0) {
-    const empty = [heading, '- No food logged in these days.'].join('\n');
+    const empty = [heading, prompts.coachContext.foodHistory.nothingLoggedInRange].join('\n');
     return { short: empty, long: empty };
   }
 
@@ -77,9 +92,21 @@ function rangeScope(input: FoodHistoryInput): ContextText {
     protein: totals.protein / input.averageDayCount,
     carbs: totals.carbs / input.averageDayCount,
   };
-  const averageLine = `- Average per day over ${input.averageDayCount} ${input.averageDayCount === 1 ? 'day' : 'days'} with food: ${totalsText(average)}.`;
+  const averageTemplate =
+    input.averageDayCount === 1
+      ? prompts.coachContext.foodHistory.averageOneDay
+      : prompts.coachContext.foodHistory.averageManyDays;
+  const averageLine = promptText(averageTemplate, {
+    count: input.averageDayCount,
+    totals: totalsText(average),
+  });
   const short = [heading, averageLine].join('\n');
-  const dayLines = input.days.map((day) => `- ${coachDayLabel(day.day)}: ${totalsText(day)}.`);
+  const dayLines = input.days.map((day) =>
+    promptText(prompts.coachContext.foodHistory.dayLine, {
+      day: coachDayLabel(day.day),
+      totals: totalsText(day),
+    })
+  );
   const long = [heading, averageLine, ...dayLines].join('\n');
 
   return { short, long };

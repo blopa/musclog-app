@@ -12,6 +12,7 @@ import {
   truncateHistoryByBudget,
 } from '@/utils/coachAI';
 import { type StructuredResult } from '@/utils/localReplyShape';
+import { prompts, promptText } from '@/utils/promptText';
 import { contextCharsFor } from '@/utils/providerPolicy';
 import type { StructuredDialect } from '@/utils/structuredDialect';
 
@@ -32,7 +33,8 @@ export async function sendStructuredChatTurn(
 ): Promise<StructuredResult> {
   const lang = config.language ?? DEFAULT_LANG;
   const userMessage = request.userMessage.trim().slice(0, STRUCTURED_TURN_MAX_USER_CHARS);
-  const systemPrompt = `${request.systemPrompt}\n\nRespond in the following language/locale: ${lang}. All user-facing content in the structured output must be in this language.`;
+  const languageLine = promptText(prompts.requests.languageLine, { language: lang });
+  const systemPrompt = `${request.systemPrompt}\n\n${languageLine} ${prompts.requests.structuredLanguageNote}`;
 
   const budget = contextCharsFor(config) - systemPrompt.length - userMessage.length;
   const history = normalizeHistory(

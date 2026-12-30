@@ -24,6 +24,7 @@ import { MAX_MEAL_IMAGES, type MealImage, toMealImage, toMealImages } from './me
 import { getMultiPhotoMealNote } from './mealPassPrompts';
 import { formatMealPhotoContext, type MealPhotoContext } from './mealPhotoContext';
 import { getMealAnalysisPrompt, withCustomPrompts } from './prompts';
+import { prompts } from './promptText';
 
 type MealEstimateRequest = {
   text: string;
@@ -53,7 +54,8 @@ async function estimateMeal(
         return estimateInOneRequest(config, input, images, onProgress);
       }
 
-      const lead = images.length > 1 ? 'Analyze these meal photos.' : 'Analyze this meal photo.';
+      const lead =
+        images.length > 1 ? prompts.mealPhoto.analyzeSeveral : prompts.mealPhoto.analyzeOne;
 
       return trackMealThinking(
         config,

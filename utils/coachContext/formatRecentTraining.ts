@@ -1,5 +1,6 @@
 import { coachDayLabel } from '@/utils/coachContext/dayLabel';
 import type { ContextText } from '@/utils/coachContext/types';
+import { prompts, promptText } from '@/utils/promptText';
 
 export type RecentWorkoutExercise = {
   name: string;
@@ -31,21 +32,45 @@ function exerciseText(exercise: RecentWorkoutExercise, unit: string): string {
   }
 
   const { weight, reps } = exercise.topSet;
-  const top = exercise.loaded ? `${oneDecimal(weight)} ${unit} x ${reps}` : `${reps} reps`;
+  const top = exercise.loaded
+    ? `${oneDecimal(weight)} ${unit} x ${reps}`
+    : promptText(prompts.coachContext.recentTraining.repsOnly, { reps });
 
-  return `${exercise.name} top set ${top}`;
+  return promptText(prompts.coachContext.recentTraining.exerciseTopSet, {
+    name: exercise.name,
+    set: top,
+  });
 }
 
 function shortLine(workout: RecentWorkout, unit: string): string {
-  return `- ${coachDayLabel(workout.day)}, ${workout.name}: volume ${Math.round(workout.volume)} ${unit}.`;
+  return promptText(prompts.coachContext.recentTraining.shortLine, {
+    day: coachDayLabel(workout.day),
+    name: workout.name,
+    volume: Math.round(workout.volume),
+    unit,
+  });
 }
 
 function longLine(workout: RecentWorkout, unit: string): string {
-  const duration = workout.durationMinutes === null ? '' : `, ${workout.durationMinutes} min`;
+  const duration =
+    workout.durationMinutes === null
+      ? ''
+      : promptText(prompts.coachContext.recentTraining.duration, {
+          minutes: workout.durationMinutes,
+        });
   const exercises = workout.exercises.map((exercise) => exerciseText(exercise, unit)).join('; ');
-  const detail = exercises ? ` Exercises: ${exercises}.` : '';
+  const detail = exercises
+    ? promptText(prompts.coachContext.recentTraining.exercises, { exercises })
+    : '';
 
-  return `- ${coachDayLabel(workout.day)}, ${workout.name} (volume ${Math.round(workout.volume)} ${unit}${duration}).${detail}`;
+  return promptText(prompts.coachContext.recentTraining.longLine, {
+    day: coachDayLabel(workout.day),
+    name: workout.name,
+    volume: Math.round(workout.volume),
+    unit,
+    duration,
+    exercises: detail,
+  });
 }
 
 export function formatRecentTraining(input: RecentTrainingInput): ContextText | null {
@@ -53,7 +78,7 @@ export function formatRecentTraining(input: RecentTrainingInput): ContextText | 
     return null;
   }
 
-  const heading = 'Recent completed workouts (from the app, newest first):';
+  const heading = prompts.coachContext.recentTraining.heading;
 
   return {
     short: [

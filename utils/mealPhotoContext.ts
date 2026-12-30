@@ -1,4 +1,5 @@
 import type { AddedFat, MealOrigin, MealPhotoDraft } from './mealPhotoDraft';
+import { prompts, promptText } from './promptText';
 
 export type MealPhotoContext = {
   description: string;
@@ -8,18 +9,9 @@ export type MealPhotoContext = {
   addedFat?: AddedFat | null;
 };
 
-const ORIGIN_LINES: Record<MealOrigin, string> = {
-  home: 'home cooked',
-  restaurant: 'restaurant (restaurant portions are usually larger than home portions)',
-  takeaway: 'takeaway (takeaway portions are usually larger than home portions)',
-  packaged: 'packaged product',
-};
+const ORIGIN_LINES: Record<MealOrigin, string> = prompts.mealPhoto.origins;
 
-const FAT_LINES: Record<AddedFat, string> = {
-  none: 'none',
-  some: 'some',
-  lots: 'a lot',
-};
+const FAT_LINES: Record<AddedFat, string> = prompts.mealPhoto.addedFats;
 
 export function mealPhotoContextFromDraft(draft: MealPhotoDraft): MealPhotoContext {
   return {
@@ -42,23 +34,27 @@ export function formatMealPhotoContext(
   const name = context.name?.trim();
   const description = context.description?.trim();
   if (name) {
-    lines.push(`Meal name: ${name}`);
+    lines.push(promptText(prompts.mealPhoto.context.name, { name }));
   }
 
   if (description) {
-    lines.push(`User description: ${description}`);
+    lines.push(promptText(prompts.mealPhoto.context.description, { description }));
   }
 
   if (context.origin) {
-    lines.push(`Where it's from: ${ORIGIN_LINES[context.origin]}`);
+    lines.push(
+      promptText(prompts.mealPhoto.context.origin, { origin: ORIGIN_LINES[context.origin] })
+    );
   }
 
   if (context.addedFat) {
-    lines.push(`Added fat (oil, butter): ${FAT_LINES[context.addedFat]}`);
+    lines.push(
+      promptText(prompts.mealPhoto.context.addedFat, { addedFat: FAT_LINES[context.addedFat] })
+    );
   }
 
   if (context.tags.length > 0) {
-    lines.push(`Tags: ${context.tags.join(', ')}`);
+    lines.push(promptText(prompts.mealPhoto.context.tags, { tags: context.tags.join(', ') }));
   }
 
   return lines.length > 0 ? lines.join('\n') : undefined;

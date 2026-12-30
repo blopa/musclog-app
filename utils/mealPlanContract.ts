@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { MEAL_TYPE_ORDER } from '@/utils/mealTypes';
+import { prompts } from '@/utils/promptText';
 
 export const MEAL_PLAN_SCHEMA_ID = 'musclog-meal-plan';
 export const MEAL_PLAN_VERSION = 1;
@@ -21,20 +22,16 @@ const text = (max: number) => z.string().min(1).max(max).regex(/\S/);
 const recipeId = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$/);
 
 export const mealPlanNutritionSchema = z.strictObject({
-  calories: z.number().min(0).max(1000).describe('Energy in kcal per 100 g.'),
-  protein: z.number().min(0).max(100).describe('Protein in grams per 100 g.'),
-  carbs: z
-    .number()
-    .min(0)
-    .max(100)
-    .describe('Total carbohydrate, including fiber, in g per 100 g.'),
-  fat: z.number().min(0).max(100).describe('Fat in grams per 100 g.'),
-  fiber: z.number().min(0).max(100).describe('Fiber in grams per 100 g, included in total carbs.'),
+  calories: z.number().min(0).max(1000).describe(prompts.mealPlanHandoff.schema.fields.calories),
+  protein: z.number().min(0).max(100).describe(prompts.mealPlanHandoff.schema.fields.protein),
+  carbs: z.number().min(0).max(100).describe(prompts.mealPlanHandoff.schema.fields.carbs),
+  fat: z.number().min(0).max(100).describe(prompts.mealPlanHandoff.schema.fields.fat),
+  fiber: z.number().min(0).max(100).describe(prompts.mealPlanHandoff.schema.fields.fiber),
 });
 
 const ingredientFields = {
   name: text(120),
-  grams: z.number().min(0.01).max(25000).describe('Ingredient weight for the whole recipe.'),
+  grams: z.number().min(0.01).max(25000).describe(prompts.mealPlanHandoff.schema.fields.grams),
   nutritionPer100g: mealPlanNutritionSchema,
 };
 
@@ -45,7 +42,7 @@ const ingredient = z.discriminatedUnion('source', [
     externalId: z
       .string()
       .regex(/^[1-9][0-9]{0,9}$/)
-      .describe('USDA FoodData Central FDC ID.'),
+      .describe(prompts.mealPlanHandoff.schema.fields.usdaId),
   }),
   z.strictObject({
     ...ingredientFields,
@@ -53,12 +50,12 @@ const ingredient = z.discriminatedUnion('source', [
     externalId: z
       .string()
       .regex(/^[0-9]{4,24}$/)
-      .describe('Exact OFF barcode; keep leading zeros.'),
+      .describe(prompts.mealPlanHandoff.schema.fields.offId),
   }),
   z.strictObject({
     ...ingredientFields,
     source: z.literal('ai'),
-    externalId: z.null().describe('AI estimates do not have a verified external identifier.'),
+    externalId: z.null().describe(prompts.mealPlanHandoff.schema.fields.aiId),
   }),
 ]);
 
@@ -87,7 +84,7 @@ export const mealPlanV1Schema = z.strictObject({
           .int()
           .min(1)
           .max(MEAL_PLAN_MAX_DAYS)
-          .describe('Day 1 is the chosen start date.'),
+          .describe(prompts.mealPlanHandoff.schema.fields.day),
         mealType: z.enum(MEAL_PLAN_MEAL_TYPES),
         recipeId,
         servings: z.number().min(0.05).max(20),

@@ -2,6 +2,7 @@ import { roundToDecimalPlaces } from 'platework/src/utils/roundDecimal';
 
 import type { Units } from '@/constants/settings';
 import type { ContextText } from '@/utils/coachContext/types';
+import { prompts, promptText } from '@/utils/promptText';
 import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnit } from '@/utils/units';
 
@@ -38,7 +39,7 @@ export type GoalsInput = {
 
 export const MAX_EXERCISE_GOAL_LINES = 3;
 
-const HEADING = 'Goals, from the app (use only these numbers and goals):';
+const HEADING = prompts.coachContext.goals.heading;
 
 function whole(value: number): number {
   return Math.round(value);
@@ -49,36 +50,53 @@ function shortLines(input: GoalsInput): string[] {
   if (input.targets) {
     const t = input.targets;
     lines.push(
-      `- Nutrition targets per day: ${whole(t.calories)} kcal, protein ${whole(t.protein)} g, carbs ${whole(t.carbs)} g net, fat ${whole(t.fat)} g, fiber ${whole(t.fiber)} g.`
+      promptText(prompts.coachContext.goals.nutritionTargets, {
+        calories: whole(t.calories),
+        protein: whole(t.protein),
+        carbs: whole(t.carbs),
+        fat: whole(t.fat),
+        fiber: whole(t.fiber),
+      })
     );
   }
 
   if (input.eatingPhase) {
-    lines.push(`- Eating phase: ${input.eatingPhase}.`);
+    lines.push(
+      promptText(prompts.coachContext.goals.eatingPhase, { eatingPhase: input.eatingPhase })
+    );
   }
 
   if (input.fitnessGoal) {
-    lines.push(`- Fitness goal: ${input.fitnessGoal}.`);
+    lines.push(
+      promptText(prompts.coachContext.goals.fitnessGoal, { fitnessGoal: input.fitnessGoal })
+    );
   }
 
   if (input.weightGoal) {
-    lines.push(`- Weight goal: ${input.weightGoal}.`);
+    lines.push(promptText(prompts.coachContext.goals.weightGoal, { weightGoal: input.weightGoal }));
   }
 
   if (input.bodyTargets) {
     const { weightKg, bodyFatPercent, date } = input.bodyTargets;
     if (weightKg != null) {
       lines.push(
-        `- Target body weight: ${roundToDecimalPlaces(kgToDisplay(weightKg, input.units), 1)} ${getWeightUnit(input.units)}.`
+        promptText(prompts.coachContext.goals.targetBodyWeight, {
+          weight: roundToDecimalPlaces(kgToDisplay(weightKg, input.units), 1),
+          unit: getWeightUnit(input.units),
+        })
       );
     }
 
     if (bodyFatPercent != null) {
-      lines.push(`- Target body fat: ${roundToDecimalPlaces(bodyFatPercent, 1)}%.`);
+      lines.push(
+        promptText(prompts.coachContext.goals.targetBodyFat, {
+          bodyFat: roundToDecimalPlaces(bodyFatPercent, 1),
+        })
+      );
     }
 
     if (date != null) {
-      lines.push(`- Nutrition goal deadline: ${date}.`);
+      lines.push(promptText(prompts.coachContext.goals.nutritionDeadline, { date }));
     }
   }
 
@@ -89,16 +107,29 @@ function exerciseGoalLines(input: GoalsInput): string[] {
   const oneRm = input.oneRmGoals.map((goal) => {
     const target =
       goal.targetWeightKg == null
-        ? 'no target weight set'
-        : `to ${whole(kgToDisplay(goal.targetWeightKg, input.units))} ${getWeightUnit(input.units)}`;
-    const date = goal.targetDate ? `, by ${goal.targetDate}` : '';
+        ? prompts.coachContext.goals.noTargetWeight
+        : promptText(prompts.coachContext.goals.targetWeight, {
+            weight: whole(kgToDisplay(goal.targetWeightKg, input.units)),
+            unit: getWeightUnit(input.units),
+          });
+    const date = goal.targetDate
+      ? promptText(prompts.coachContext.goals.byDate, { date: goal.targetDate })
+      : '';
 
-    return `- 1RM goal: ${goal.exercise}, ${target}${date}.`;
+    return promptText(prompts.coachContext.goals.oneRmGoal, {
+      exercise: goal.exercise,
+      target,
+      date,
+    });
   });
   const consistency =
     input.consistencySessionsPerWeek == null
       ? []
-      : [`- Consistency goal: ${input.consistencySessionsPerWeek} sessions per week.`];
+      : [
+          promptText(prompts.coachContext.goals.consistencyGoal, {
+            sessions: input.consistencySessionsPerWeek,
+          }),
+        ];
 
   return [...oneRm, ...consistency].slice(0, MAX_EXERCISE_GOAL_LINES);
 }

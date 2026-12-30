@@ -11,6 +11,7 @@ import {
   wallClockDateInTimezone,
 } from '@/utils/calendarDate';
 import type { CoachContextSource } from '@/utils/coachContext/contextSources';
+import { prompts, promptText } from '@/utils/promptText';
 import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnit } from '@/utils/units';
 import { isWorkingSet } from '@/utils/workoutSetCompletion';
@@ -104,7 +105,13 @@ function renderWorkoutDayLines(entries: WorkoutHistoryEntry[]): string[] {
   for (const [dayKey, items] of byDay) {
     lines.push(dayKey);
     for (const item of items) {
-      lines.push(`- ${item.name}, ${item.duration}, volume ${item.volume}`);
+      lines.push(
+        promptText(prompts.history.promptHistory.workoutLine, {
+          name: item.name,
+          duration: item.duration,
+          volume: item.volume,
+        })
+      );
       for (const exercise of item.exercises) {
         const sets = exercise.sets.map((set) => `${set.weight} x${set.reps}`).join(', ');
         lines.push(`  ${exercise.name}: ${sets}`);
@@ -190,7 +197,7 @@ async function buildWorkoutHistoryEntry(
         continue;
       }
 
-      const name = exercise.name ?? 'Unknown';
+      const name = exercise.name ?? prompts.history.promptHistory.unknownExercise;
       if (!exercisesByName.has(name)) {
         exercisesByName.set(name, []);
       }
@@ -264,8 +271,7 @@ export const nutritionHistorySection = async (): Promise<PromptSection | null> =
 
     return {
       text: [
-        "The user's recent nutrition log history, grouped by day (YYYY-MM-DD Ddd, oldest first). " +
-          'kcal=calories, p=protein, c=carbs (includes fiber), f=fat, time=24h local time logged.',
+        prompts.history.promptHistory.nutritionIntro,
         '```json',
         JSON.stringify(grouped),
         '```',
@@ -324,9 +330,7 @@ export const workoutHistorySection = async (): Promise<PromptSection | null> => 
 
     return {
       text: [
-        "The user's recent workout history, oldest first. Each workout: name, duration, total " +
-          'volume, then exercises with sets as weight x reps. ' +
-          `Weights are in the user's preferred unit (${getWeightUnit(units)}).`,
+        promptText(prompts.history.promptHistory.workoutIntro, { unit: getWeightUnit(units) }),
         ...renderWorkoutDayLines(entries),
       ].join('\n'),
       sources: [
@@ -369,9 +373,9 @@ export const recentWorkoutsSection = async (
 
     return {
       text: [
-        "The user's most recent workouts, oldest first. Each workout: name, duration, total " +
-          'volume, then exercises with sets as weight x reps. ' +
-          `Weights are in the user's preferred unit (${getWeightUnit(units)}).`,
+        promptText(prompts.history.promptHistory.recentWorkoutsIntro, {
+          unit: getWeightUnit(units),
+        }),
         ...renderWorkoutDayLines(entries),
       ].join('\n'),
       sources: [{ kind: 'recentWorkouts', count: entries.length }],

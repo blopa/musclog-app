@@ -10,6 +10,7 @@ import {
   type OnboardingAnswersDraft,
 } from '@/utils/aiOnboarding/contract';
 import { isRecord } from '@/utils/isRecord';
+import { prompts, promptText } from '@/utils/promptText';
 import type { StructuredDialect } from '@/utils/structuredDialect';
 
 type PatchField = {
@@ -19,69 +20,78 @@ type PatchField = {
 };
 
 export const TURN_PATCH_FIELDS = {
-  fullName: { type: 'string', description: 'First name or nickname, only if the person gave one.' },
+  fullName: { type: 'string', description: prompts.setup.turnSchema.patchFields.fullName },
   units: {
     type: 'string',
     enum: CONTRACT_ENUMS.units,
-    description: 'The unit system the person prefers.',
+    description: prompts.setup.turnSchema.patchFields.units,
   },
   gender: {
     type: 'string',
     enum: CONTRACT_ENUMS.gender,
-    description: 'Used for calorie formulas; "other" if they prefer not to say.',
+    description: prompts.setup.turnSchema.patchFields.gender,
   },
-  birthDate: { type: 'string', description: 'Birth date as YYYY-MM-DD.' },
+  birthDate: { type: 'string', description: prompts.setup.turnSchema.patchFields.birthDate },
   ageYears: {
     type: 'integer',
-    description: `Age in whole years (${AGE_MIN}-${AGE_MAX}), only when they do not give a birth date.`,
+    description: promptText(prompts.setup.turnSchema.patchFields.ageYears, {
+      ageMin: AGE_MIN,
+      ageMax: AGE_MAX,
+    }),
   },
-  heightCm: { type: 'number', description: 'Height in centimetres, when given in centimetres.' },
-  heightFeet: { type: 'integer', description: 'Feet part of a height given as feet and inches.' },
+  heightCm: { type: 'number', description: prompts.setup.turnSchema.patchFields.heightCm },
+  heightFeet: { type: 'integer', description: prompts.setup.turnSchema.patchFields.heightFeet },
   heightInches: {
     type: 'number',
-    description: 'Inches part of a height given as feet and inches.',
+    description: prompts.setup.turnSchema.patchFields.heightInches,
   },
-  weightValue: { type: 'number', description: 'Body weight exactly as the person said it.' },
-  weightUnit: { type: 'string', enum: ['kg', 'lb'], description: 'Unit of weightValue.' },
-  bodyFatPercent: { type: 'number', description: 'Body fat percentage, only if they know it.' },
+  weightValue: { type: 'number', description: prompts.setup.turnSchema.patchFields.weightValue },
+  weightUnit: {
+    type: 'string',
+    enum: ['kg', 'lb'],
+    description: prompts.setup.turnSchema.patchFields.weightUnit,
+  },
+  bodyFatPercent: {
+    type: 'number',
+    description: prompts.setup.turnSchema.patchFields.bodyFatPercent,
+  },
   liftingExperience: {
     type: 'string',
     enum: CONTRACT_ENUMS.liftingExperience,
-    description: 'Lifting experience.',
+    description: prompts.setup.turnSchema.patchFields.liftingExperience,
   },
   activityLevel: {
     type: 'integer',
-    description:
-      'Daily activity outside workouts: 1 mostly sitting, 2 light, 3 moderate, 4 very active, 5 extremely active.',
+    description: prompts.setup.turnSchema.patchFields.activityLevel,
   },
   fitnessGoal: {
     type: 'string',
     enum: CONTRACT_ENUMS.fitnessGoal,
-    description: 'Main training focus.',
+    description: prompts.setup.turnSchema.patchFields.fitnessGoal,
   },
   weightGoal: {
     type: 'string',
     enum: CONTRACT_ENUMS.weightGoal,
-    description: 'Whether they want to lose, gain or keep their weight.',
+    description: prompts.setup.turnSchema.patchFields.weightGoal,
   },
   trainingLocation: {
     type: 'string',
     enum: CONTRACT_ENUMS.trainingLocation,
-    description: 'Where they train.',
+    description: prompts.setup.turnSchema.patchFields.trainingLocation,
   },
   trainingDaysPerWeek: {
     type: 'integer',
-    description: 'Training days per week: 1, 2, 3 or 4 (4 means four or more).',
+    description: prompts.setup.turnSchema.patchFields.trainingDaysPerWeek,
   },
   trainingAutonomy: {
     type: 'string',
     enum: CONTRACT_ENUMS.trainingAutonomy,
-    description: 'suggest = the app may adjust loads itself; manual = it leaves the numbers alone.',
+    description: prompts.setup.turnSchema.patchFields.trainingAutonomy,
   },
   breakLength: {
     type: 'string',
     enum: CONTRACT_ENUMS.breakLength,
-    description: 'Only if they are coming back after a break from training: how long it was.',
+    description: prompts.setup.turnSchema.patchFields.breakLength,
   },
 } as const satisfies Record<string, PatchField>;
 
@@ -127,22 +137,21 @@ export function buildTurnJsonSchema(dialect: StructuredDialect): object {
   return {
     type: 'object',
     properties: {
-      reply: { type: 'string', description: 'What to say to the person next. Plain text.' },
+      reply: { type: 'string', description: prompts.setup.turnSchema.reply },
       patch: {
         type: 'object',
-        description:
-          'Only what the person stated in their latest message. Null for everything else.',
+        description: prompts.setup.turnSchema.patch,
         properties: patchProperties,
         ...(strict ? { required: TURN_PATCH_KEYS, additionalProperties: false } : {}),
       },
       askedFields: {
         type: 'array',
-        description: 'The answers the reply asks about, so the app can offer quick choices.',
+        description: prompts.setup.turnSchema.askedFields,
         items: { type: 'string', enum: [...FIELD_KEYS] },
       },
       readyForReview: {
         type: 'boolean',
-        description: 'True only after the person confirmed the summary of their answers.',
+        description: prompts.setup.turnSchema.readyForReview,
       },
     },
     required: ['reply', 'patch', 'askedFields', 'readyForReview'],

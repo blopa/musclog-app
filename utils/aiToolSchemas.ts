@@ -1,6 +1,8 @@
 import { FunctionDeclaration } from '@google/genai';
 import OpenAI from 'openai';
 
+import { prompts } from '@/utils/promptText';
+
 import { printedMicroSchemaProperties } from './aiMicros';
 import {
   isCloudDialect,
@@ -19,8 +21,8 @@ export function foodLookupProperties(
     properties.foodId = optionalSchemaProperty(
       dialect,
       'string',
-      'The reference number (the digits before "|") of the matching line in the foundation foods list',
-      'when no line matches.'
+      prompts.foodSchemas.fields.foodId,
+      prompts.foodSchemas.fields.foodIdMissing
     );
     if (dialect === 'openai') {
       required.push('foodId');
@@ -30,8 +32,7 @@ export function foodLookupProperties(
   if (options.englishName) {
     properties.englishName = {
       type: 'string',
-      description:
-        'The plain English name of this food (for example "broccoli", "chicken breast"), used only to look it up in a food database and never shown. The same as "name" when that is already English.',
+      description: prompts.foodSchemas.fields.englishName,
     };
     if (isCloudDialect(dialect)) {
       required.push('englishName');
@@ -66,28 +67,31 @@ export const getGenerateMealPlanFunctions = (
   return [
     {
       name: 'generateMealPlan',
-      description: 'Generates a 3-day meal plan with 4 meals per day',
+      description: prompts.foodSchemas.mealPlan.description,
       parameters: {
         type: 'object',
         properties: {
           description: {
             type: 'string',
-            description: 'A brief encouraging description of the meal plan',
+            description: prompts.foodSchemas.mealPlan.planDescription,
           },
           meals: {
             type: 'array',
-            description: 'List of meals for the 3-day plan',
+            description: prompts.foodSchemas.mealPlan.meals,
             minItems: 1,
             items: {
               type: 'object',
               properties: {
-                day: { type: 'number', description: 'Day number (1, 2, or 3)' },
+                day: { type: 'number', description: prompts.foodSchemas.mealPlan.day },
                 mealType: {
                   type: 'string',
                   enum: ['breakfast', 'lunch', 'dinner', 'snack'],
                 },
-                name: { type: 'string', description: 'Name of the meal' },
-                description: { type: 'string', description: 'Brief description of the meal' },
+                name: { type: 'string', description: prompts.foodSchemas.fields.mealName },
+                description: {
+                  type: 'string',
+                  description: prompts.foodSchemas.mealPlan.mealDescription,
+                },
                 ingredients: {
                   type: 'array',
                   minItems: 1,
@@ -115,14 +119,14 @@ export const getTrackMealFunctions = (
   const ingredientProperties: Record<string, object> = {
     name: {
       type: 'string',
-      description: 'Name of the ingredient (e.g., "Basmati Rice", "Chicken Breast")',
+      description: prompts.foodSchemas.fields.ingredientNameExample,
     },
-    kcal: { type: 'number', description: 'Kilocalories' },
-    carbs: { type: 'number', description: 'Carbohydrates in grams' },
-    fat: { type: 'number', description: 'Fat in grams' },
-    protein: { type: 'number', description: 'Protein in grams' },
-    fiber: { type: 'number', description: 'Fiber in grams' },
-    grams: { type: 'number', description: 'Estimated weight of this ingredient in grams' },
+    kcal: { type: 'number', description: prompts.foodSchemas.fields.kilocalories },
+    carbs: { type: 'number', description: prompts.foodSchemas.fields.carbohydratesGrams },
+    fat: { type: 'number', description: prompts.foodSchemas.fields.fatGrams },
+    protein: { type: 'number', description: prompts.foodSchemas.fields.proteinGrams },
+    fiber: { type: 'number', description: prompts.foodSchemas.fields.fiberGrams },
+    grams: { type: 'number', description: prompts.foodSchemas.fields.ingredientEstimatedGrams },
   };
 
   const ingredientRequired = ['name', 'kcal', 'carbs', 'fat', 'protein', 'fiber', 'grams'];
@@ -143,14 +147,13 @@ export const getTrackMealFunctions = (
   return [
     {
       name: 'trackMeal',
-      description:
-        'Break down one or more meals into their ingredients and estimate macronutrients. Group ingredients by meal type.',
+      description: prompts.foodSchemas.trackMeal.description,
       parameters: {
         type: 'object',
         properties: {
           meals: {
             type: 'array',
-            description: 'List of meals identified in the message. Use one entry per meal type.',
+            description: prompts.foodSchemas.trackMeal.meals,
             minItems: 1,
             items: {
               type: 'object',
@@ -158,16 +161,15 @@ export const getTrackMealFunctions = (
                 mealType: {
                   type: 'string',
                   enum: ['breakfast', 'lunch', 'dinner', 'snack'],
-                  description: 'Type of meal',
+                  description: prompts.foodSchemas.fields.mealType,
                 },
                 mealName: {
                   type: 'string',
-                  description:
-                    'The name of the dish or meal (e.g. "Butter Chicken", "Caesar Salad"). Use the specific dish name, not the meal type.',
+                  description: prompts.foodSchemas.fields.dishMealName,
                 },
                 ingredients: {
                   type: 'array',
-                  description: 'List of ingredients in this meal',
+                  description: prompts.foodSchemas.trackMeal.ingredients,
                   minItems: 1,
                   items: ingredientSchema,
                 },
@@ -187,8 +189,8 @@ export const getRecipeExtractionFunctions = (
   dialect: MealSchemaDialect = 'gemini'
 ): FunctionDeclaration[] | OpenAI.Chat.ChatCompletionCreateParams.Function[] => {
   const ingredientProperties: Record<string, object> = {
-    name: { type: 'string', description: 'Name of the ingredient' },
-    grams: { type: 'number', description: 'Estimated weight in grams' },
+    name: { type: 'string', description: prompts.foodSchemas.fields.ingredientName },
+    grams: { type: 'number', description: prompts.foodSchemas.fields.estimatedGrams },
   };
   const ingredientRequired = ['name', 'grams'];
 
@@ -202,7 +204,7 @@ export const getRecipeExtractionFunctions = (
   return [
     {
       name: 'extractRecipe',
-      description: 'Break down a meal into its ingredients with estimated gram amounts.',
+      description: prompts.foodSchemas.recipe.description,
       parameters: {
         type: 'object',
         properties: {
@@ -215,12 +217,11 @@ export const getRecipeExtractionFunctions = (
                 mealType: {
                   type: 'string',
                   enum: ['breakfast', 'lunch', 'dinner', 'snack'],
-                  description: 'Type of meal',
+                  description: prompts.foodSchemas.fields.mealType,
                 },
                 mealName: {
                   type: 'string',
-                  description:
-                    'The name of the dish or meal (e.g. "Butter Chicken", "Caesar Salad"). Use the specific dish name, not the meal type.',
+                  description: prompts.foodSchemas.fields.dishMealName,
                 },
                 ingredients: {
                   type: 'array',
@@ -247,8 +248,7 @@ export const getEstimateMissingIngredientsFunctions = ():
   return [
     {
       name: 'estimateMissingIngredients',
-      description:
-        'Estimate macronutrients for a list of ingredients that have known gram weights.',
+      description: prompts.foodSchemas.missingIngredients.description,
       parameters: {
         type: 'object',
         properties: {
@@ -258,13 +258,16 @@ export const getEstimateMissingIngredientsFunctions = ():
             items: {
               type: 'object',
               properties: {
-                name: { type: 'string', description: 'Name of the ingredient' },
-                kcal: { type: 'number', description: 'Kilocalories' },
-                protein: { type: 'number', description: 'Protein in grams' },
-                carbs: { type: 'number', description: 'Carbohydrates in grams' },
-                fat: { type: 'number', description: 'Fat in grams' },
-                fiber: { type: 'number', description: 'Fiber in grams' },
-                grams: { type: 'number', description: 'Weight of this ingredient in grams' },
+                name: { type: 'string', description: prompts.foodSchemas.fields.ingredientName },
+                kcal: { type: 'number', description: prompts.foodSchemas.fields.kilocalories },
+                protein: { type: 'number', description: prompts.foodSchemas.fields.proteinGrams },
+                carbs: {
+                  type: 'number',
+                  description: prompts.foodSchemas.fields.carbohydratesGrams,
+                },
+                fat: { type: 'number', description: prompts.foodSchemas.fields.fatGrams },
+                fiber: { type: 'number', description: prompts.foodSchemas.fields.fiberGrams },
+                grams: { type: 'number', description: prompts.foodSchemas.fields.ingredientGrams },
               },
               required: ['name', 'kcal', 'protein', 'carbs', 'fat', 'fiber', 'grams'],
             },
@@ -279,48 +282,51 @@ export const getEstimateMissingIngredientsFunctions = ():
 export const getEstimateMacrosFunctions = (
   dialect: MealSchemaDialect
 ): FunctionDeclaration[] | OpenAI.Chat.ChatCompletionCreateParams.Function[] => {
-  const barcodeDescription =
-    'Product barcode (EAN/UPC), only if its digits are printed on the label. Never guess or make one up.';
   const isStrict = dialect === 'openai';
   const printed = printedMicroSchemaProperties(dialect);
   const properties = {
     name: {
       type: 'string',
-      description: 'Name of the food item',
+      description: prompts.foodSchemas.fields.foodItemName,
     },
     energyText: {
       type: 'string',
-      description: 'The energy copied exactly as printed on the label, with its unit',
+      description: prompts.foodSchemas.fields.energyText,
     },
     carbs: {
       type: 'number',
-      description: 'Carbohydrates in grams',
+      description: prompts.foodSchemas.fields.carbohydratesGrams,
     },
     fat: {
       type: 'number',
-      description: 'Fat in grams',
+      description: prompts.foodSchemas.fields.fatGrams,
     },
     protein: {
       type: 'number',
-      description: 'Protein in grams',
+      description: prompts.foodSchemas.fields.proteinGrams,
     },
     fiber: {
       type: 'number',
-      description: 'Fiber in grams',
+      description: prompts.foodSchemas.fields.fiberGrams,
     },
     grams: {
       type: 'number',
-      description: 'Total weight of the food item',
+      description: prompts.foodSchemas.fields.totalGrams,
     },
     ...printed.properties,
-    barcode: optionalSchemaProperty(dialect, 'string', barcodeDescription, 'when none is.'),
+    barcode: optionalSchemaProperty(
+      dialect,
+      'string',
+      prompts.foodSchemas.fields.barcode,
+      prompts.foodSchemas.fields.barcodeMissing
+    ),
   };
   const required = ['name', 'energyText', 'carbs', 'fat', 'protein', 'fiber', 'grams'];
 
   return [
     {
       name: 'estimateMacros',
-      description: 'Estimates macronutrients for a food item',
+      description: prompts.foodSchemas.estimateMacros.description,
       parameters: {
         type: 'object',
         properties,

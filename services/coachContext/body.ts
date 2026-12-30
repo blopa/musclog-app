@@ -8,16 +8,10 @@ import {
   formatBody,
 } from '@/utils/coachContext/formatBody';
 import type { Retriever } from '@/utils/coachContext/types';
+import { prompts } from '@/utils/promptText';
 import { storedHeightToCm, storedWeightToKg } from '@/utils/unitConversion';
 
-const MEASUREMENTS = [
-  ['waist', 'Waist'],
-  ['chest', 'Chest'],
-  ['hips', 'Hips'],
-  ['arms', 'Arms'],
-  ['thighs', 'Thighs'],
-  ['neck', 'Neck'],
-] as const;
+const MEASUREMENTS = ['waist', 'chest', 'hips', 'arms', 'thighs', 'neck'] as const;
 
 type Stored = { value: number; unit: string | undefined; day: Date };
 
@@ -42,14 +36,18 @@ async function latestWeight(): Promise<{ kg: number; day: Date } | null> {
 
 async function latestMeasurements(): Promise<BodyMeasurementReading[]> {
   const readings = await Promise.all(
-    MEASUREMENTS.map(([type, label]) =>
+    MEASUREMENTS.map((type) =>
       attempt<BodyMeasurementReading | null>(
         `body.${type}`,
         async () => {
           const stored = await latestStored(type);
 
           return stored
-            ? { label, value: storedHeightToCm(stored.value, stored.unit), day: stored.day }
+            ? {
+                label: prompts.coachContext.body.measurementLabels[type],
+                value: storedHeightToCm(stored.value, stored.unit),
+                day: stored.day,
+              }
             : null;
         },
         null

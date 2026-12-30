@@ -1,6 +1,7 @@
 import { coachDayLabel } from '@/utils/coachContext/dayLabel';
 import type { ContextText, FoodItem } from '@/utils/coachContext/types';
 import { type CoachSnapshotInput, nutritionLine } from '@/utils/coachSnapshot';
+import { prompts, promptText } from '@/utils/promptText';
 
 export type TodayFoodInput = {
   day: Date;
@@ -14,7 +15,14 @@ function whole(value: number): number {
 }
 
 function itemLine(item: FoodItem): string {
-  return `- ${item.mealType}: ${item.name}, ${whole(item.calories)} kcal, protein ${whole(item.protein)} g, carbs ${whole(item.carbs)} g net, fat ${whole(item.fat)} g.`;
+  return promptText(prompts.coachContext.shared.foodItem, {
+    mealType: item.mealType,
+    name: item.name,
+    calories: whole(item.calories),
+    protein: whole(item.protein),
+    carbs: whole(item.carbs),
+    fat: whole(item.fat),
+  });
 }
 
 export function formatTodayFood(input: TodayFoodInput): ContextText | null {
@@ -27,12 +35,16 @@ export function formatTodayFood(input: TodayFoodInput): ContextText | null {
     return null;
   }
 
-  const heading = `Food eaten on ${coachDayLabel(input.day)}, from the app (so far today; use only these numbers):`;
+  const heading = promptText(prompts.coachContext.todayFood.heading, {
+    day: coachDayLabel(input.day),
+  });
   const short = [heading, summary].join('\n');
   const omitted =
     input.omittedItemCount > 0
       ? [
-          `- ${input.omittedItemCount} earlier entries are not listed; the totals above include them.`,
+          promptText(prompts.coachContext.todayFood.omittedEntries, {
+            count: input.omittedItemCount,
+          }),
         ]
       : [];
   const long = [heading, summary, ...input.items.map(itemLine), ...omitted].join('\n');

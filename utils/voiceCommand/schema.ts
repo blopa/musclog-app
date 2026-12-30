@@ -1,3 +1,4 @@
+import { prompts } from '@/utils/promptText';
 import type { StructuredDialect } from '@/utils/structuredDialect';
 import { VOICE_TOOLS } from '@/utils/voiceCommand/tools';
 import {
@@ -31,62 +32,62 @@ export const SLOTS = {
     field: 'meal',
     kind: 'choice',
     choices: VOICE_MEALS,
-    description: 'The meal it goes into.',
+    description: prompts.voice.slots.meal,
   },
-  day: { field: 'day', kind: 'choice', choices: VOICE_DAYS, description: 'The day it happens on.' },
+  day: { field: 'day', kind: 'choice', choices: VOICE_DAYS, description: prompts.voice.slots.day },
   from_meal: {
     field: 'fromMeal',
     kind: 'choice',
     choices: VOICE_MEALS,
-    description: 'copy_meal: the meal copied.',
+    description: prompts.voice.slots.from_meal,
   },
   from_day: {
     field: 'fromDay',
     kind: 'choice',
     choices: VOICE_SOURCE_DAYS,
-    description: 'copy_meal: the day copied from.',
+    description: prompts.voice.slots.from_day,
   },
   food: {
     field: 'food',
     kind: 'text',
     maxChars: MAX_VOICE_FOOD_CHARS,
-    description: 'search_food: the food name only.',
+    description: prompts.voice.slots.food,
   },
   weight: {
     field: 'weight',
     kind: 'number',
     maxChars: MAX_VOICE_WEIGHT_CHARS,
-    description: 'log_weight: the body weight said, digits only.',
+    description: prompts.voice.slots.weight,
   },
   text: {
     field: 'text',
     kind: 'text',
     maxChars: MAX_VOICE_NOTE_CHARS,
-    description: 'add_note: the words of the note.',
+    description: prompts.voice.slots.text,
   },
   screen: {
     field: 'screen',
     kind: 'choice',
     choices: VOICE_SCREENS,
-    description: 'go_to: the screen to open.',
+    description: prompts.voice.slots.screen,
   },
   activity: {
     field: 'activity',
     kind: 'choice',
     choices: VOICE_ACTIVITIES,
-    description: 'log_cardio: walk or run.',
+    description: prompts.voice.slots.activity,
   },
   body_part: {
     field: 'bodyPart',
     kind: 'choice',
     choices: VOICE_MEASUREMENT_PARTS,
-    description: 'log_measurement: the body part measured.',
+    description: prompts.voice.slots.body_part,
   },
   camera_mode: {
     field: 'cameraMode',
     kind: 'choice',
     choices: VOICE_CAMERA_MODES,
-    description: 'open_camera: what the camera is for.',
+    description: prompts.voice.slots.camera_mode,
   },
 } as const satisfies Record<string, Slot>;
 
@@ -141,7 +142,7 @@ export function buildVoiceCommandSchema(
             ...VOICE_ACTION_TOOLS.filter((tool) => offered.includes(tool)),
             ...VOICE_NON_ACTION_TOOLS,
           ],
-      description: 'The tool to run.',
+      description: prompts.voice.slots.tool,
     },
     ...Object.fromEntries(slotKeys.map((key) => [key, slotProperty(key, dialect)])),
   };

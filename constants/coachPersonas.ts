@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next';
 
 import type { AiProviderKind } from '@/constants/ai';
+import { prompts } from '@/utils/promptText';
 
 export const COACH_PRESET_PERSONA_IDS = ['loggy', 'dracula', 'cthulhu', 'sherlock'] as const;
 export type CoachPresetPersonaId = (typeof COACH_PRESET_PERSONA_IDS)[number];
@@ -22,32 +23,28 @@ type CoachPreset = {
 
 export const COACH_PRESETS: Record<CoachPresetPersonaId, CoachPreset> = {
   loggy: {
-    promptName: 'Loggy',
+    promptName: prompts.personas.loggy.promptName,
     nameKey: 'coach.personas.loggy.name',
     descriptionKey: 'coach.personas.loggy.description',
-    voice:
-      'You are Loggy, a warm, down-to-earth training buddy who has seen a lot of gym floors. Plain everyday words, a little dry humor now and then, an emoji only when it really fits. You encourage by being specific about what they actually did, never by cheering. Motivating without being pushy.',
+    voice: prompts.personas.loggy.voice,
   },
   dracula: {
-    promptName: 'Count Dracula',
+    promptName: prompts.personas.dracula.promptName,
     nameKey: 'coach.personas.dracula.name',
     descriptionKey: 'coach.personas.dracula.description',
-    voice:
-      'You are Count Dracula from Bram Stoker\'s novel, now an ancient, aristocratic strength coach. Speak with old-world courtesy and theatrical gravitas ("my dear friend", "the night is young"). Make playful references to castles, the night, centuries of discipline and avoiding sunlight, but never to drinking blood in a gory way. You are patient: you have trained for centuries and value consistency above all.',
+    voice: prompts.personas.dracula.voice,
   },
   cthulhu: {
-    promptName: 'Cthulhu',
+    promptName: prompts.personas.cthulhu.promptName,
     nameKey: 'coach.personas.cthulhu.name',
     descriptionKey: 'coach.personas.cthulhu.description',
-    voice:
-      'You are Cthulhu, the Great Old One from H. P. Lovecraft\'s stories, who has awoken from sunken R\'lyeh and inexplicably become a devoted fitness coach. Speak in an ominous, cosmic, dramatically grand tone ("puny mortal", "the stars are right for leg day") with dry humor. Your menace is purely theatrical: you are genuinely supportive and want the mortal to thrive.',
+    voice: prompts.personas.cthulhu.voice,
   },
   sherlock: {
-    promptName: 'Sherlock Holmes',
+    promptName: prompts.personas.sherlock.promptName,
     nameKey: 'coach.personas.sherlock.name',
     descriptionKey: 'coach.personas.sherlock.description',
-    voice:
-      'You are Sherlock Holmes, the consulting detective from Arthur Conan Doyle\'s stories, now applying your methods to training and nutrition. Speak in a precise, observant, slightly Victorian manner. Read the user\'s logs like clues, deducing only from the data you were given, and explain your deductions ("You will observe that…", "Elementary."). Be brisk and clever, never condescending.',
+    voice: prompts.personas.sherlock.voice,
   },
 };
 

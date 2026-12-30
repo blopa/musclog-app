@@ -24,9 +24,38 @@ one place a level can be lowered).
 ## There are no tools and no agent loops
 
 Every LLM request in Musclog is a plain question. The answer is either free text or JSON in a fixed
-shape (a schema; the "function declarations" in `utils/prompts.ts` are only used as schemas, the
+shape (a schema; the "function declarations" in `utils/aiToolSchemas.ts` are only used as schemas, the
 model never "calls" anything). The model never chooses to go again. **The app's code does all the
 looping, and every loop has a fixed upper limit.** A level can make a job slower, never endless. A voice command is the same: the model answers with a flat command in a fixed shape (the downloaded model with a call in its own tool-call format) and the code runs it (`utils/voiceCommand/`).
+
+## Where the prompt text lives
+
+Every English text the app writes for a model (system prompts, request lines, schema field
+descriptions, the labels around app data) and the instructions it hands to ChatGPT or Claude are in
+one file, `data/prompts.json`, grouped by job. `utils/promptText.ts` is its only reader and exports
+`prompts` (the texts) and `promptText(text, variables)`.
+
+- **A text is a string, or a list of lines** joined with a line break. No string holds a line break.
+- **Variables are Mustache tags, `{{name}}`, and nothing else**: no sections, no partials, no triple
+  braces. Values go in as they are (no HTML escaping), and a missing value throws instead of sending a
+  text with a hole in it. A value is never rendered a second time, so braces a person typed stay text.
+- **The logic stays in the code.** A text that depends on something is several entries, and the builder
+  (`utils/prompts.ts` and its siblings) picks one.
+- **Changing a text changes what the model reads.** Several were tuned by measurement
+  (`docs/RESEARCH.md`), above all the ones for the models on the phone, so measure those again.
+- **The order of some groups counts**: `nutrients.labels` and the voice tool slots set the order of
+  schema fields.
+- `scripts/generate-ai-resources.js` loads the hand-off texts through `jiti`, which does not resolve
+  `@/` for a JSON file, so only `utils/promptText.ts` imports it, by a relative path. After changing a
+  hand-off text run `npm run generate-ai-resources`.
+
+Not in the file: text that is also shown to the person and so is translated (`coach.aiInstructions.*`
+and the other keys in `lang/locales`), the exercise and food catalogues, `data/coachAppHelp.json`,
+the example documents of the hand-off contracts (typed objects, checked by their own schema), and
+`Target 8–12 reps` (`utils/aiWorkoutPlan/repRangeNote.ts`), a format the app also reads back.
+
+`utils/__tests__/promptText.test.ts` checks the tags, that every call gives a text exactly the
+variables it has, and that no group is unused; `agentInstructionDrift.test.ts` checks for shouting.
 
 ## The words used below
 
@@ -633,6 +662,7 @@ Voice commands are the exception: the two models are shown the tools differently
 | change what counts as an impossible meal number               | the constants in `utils/mealPlausibility.ts`                                                                                                                 |
 | change when Tokenmaxxing stops early                          | `earlyExit` and `EXTRACTION_FIRST_READINGS` in `utils/aiThinkingLevel.ts`; `mealStageIsSettled`, `MEAL_AGREEMENT_KCAL_TOLERANCE` in `utils/mealConsensus.ts` |
 | change what a cut-off reply does                              | `structuredReplies` in `utils/providerPolicy.ts`; `isTruncatedStop` in `utils/replyTruncation.ts`                                                            |
+| change the wording of a prompt                                | `data/prompts.json` (see Where the prompt text lives)                                                                                                        |
 | change the provider order                                     | `AI_PROVIDER_KINDS` in `constants/ai.ts` (and `PROVIDER_PROBES` in `services/AiService.ts`)                                                                  |
 
 Tests: `utils/__tests__/{coachAITruncatedReplies,replyTruncation,aiThinkingLevel,aiPasses,mealConsensus,mealObservation,coachAIMealLooks,mealReview,extractionConsensus,numberGrounding,planFindings,coachAIExtractionConsensus,coachAIReviewPasses,coachAIStreaming,coachAITrackMealThinking,aiEffort,coachAIEffort,llmRetry,llmRetryOwner,coachAIMatchOwnFoods,localFoodPhoto,chatReviewInstruction}.test.ts`.

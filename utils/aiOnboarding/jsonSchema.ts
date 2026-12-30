@@ -5,6 +5,7 @@ import {
   CONTRACT_SCHEMA_ID,
   contractDocumentSchema,
 } from '@/utils/aiOnboarding/contract';
+import { prompts } from '@/utils/promptText';
 
 export function buildContractJsonSchema(): Record<string, unknown> {
   const generated = z.toJSONSchema(contractDocumentSchema, { io: 'input' }) as Record<
@@ -19,7 +20,7 @@ export function buildContractJsonSchema(): Record<string, unknown> {
     ...generated,
     $schema: 'https://json-schema.org/draft/2020-12/schema',
     $id: `https://musclog.app/schemas/onboarding/v${CONTRACT_MAJOR}.json`,
-    title: 'Musclog onboarding',
+    title: prompts.setup.schemaTitle,
     properties,
   };
 }

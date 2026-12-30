@@ -4,6 +4,7 @@ import type {
   LocalToolDefinition,
 } from '@/services/localModels/llamaRuntime';
 import { isRecord } from '@/utils/isRecord';
+import { prompts, promptText } from '@/utils/promptText';
 import { slotChoices, SLOTS, type VoiceSlotKey } from '@/utils/voiceCommand/schema';
 import { isVoiceActionTool, VOICE_TOOLS, type VoiceExample } from '@/utils/voiceCommand/tools';
 import {
@@ -91,21 +92,8 @@ export const NATIVE_VOICE_PROFILES: Record<NativeVoiceModel, NativeVoiceProfile>
       'go_to',
       'log_measurement',
     ],
-    legacyInstruction:
-      'Call a tool only when the sentence asks the app to log, copy, open or write something. ' +
-      'Otherwise reply "Okay." and call no tool. A greeting, thanks or a question is not a request.',
-    wording: {
-      copy_meal: {
-        description:
-          'Log the same meal as on an earlier day, such as "same as yesterday" or "repeat Friday\'s lunch". from_day is the day named.',
-        slots: {
-          meal: 'The meal.',
-          from_day: 'The day named, such as yesterday or monday.',
-          from_meal: 'Only for "as": the meal eaten before.',
-          day: 'Only for tomorrow.',
-        },
-      },
-    },
+    legacyInstruction: prompts.voice.native.legacyInstruction,
+    wording: prompts.voice.native.wording,
   },
 };
 
@@ -137,18 +125,19 @@ export function buildNativeVoiceTools(
 
 function refusal(offered: readonly VoiceActionTool[]): string {
   return offered.every((name) => VOICE_TOOLS[name].native.logsFood)
-    ? 'I can only log food.'
-    : 'I can only do things in the app.';
+    ? prompts.voice.preamble.foodRefusal
+    : prompts.voice.preamble.appRefusal;
 }
 
 function examplePreamble(offered: readonly VoiceActionTool[]): LocalChatMessage[] {
   const asksCoach = offered.includes('ask_coach');
+  const { preamble } = prompts.voice;
 
   return [
-    { role: 'user', content: 'Hi, my name is Anna' },
-    { role: 'assistant', content: 'Hi Anna!' },
-    { role: 'user', content: asksCoach ? 'I slept badly last night' : 'What did I eat on Monday?' },
-    { role: 'assistant', content: asksCoach ? 'Sorry to hear that.' : refusal(offered) },
+    { role: 'user', content: preamble.greeting },
+    { role: 'assistant', content: preamble.greetingReply },
+    { role: 'user', content: asksCoach ? preamble.statement : preamble.pastQuestion },
+    { role: 'assistant', content: asksCoach ? preamble.statementReply : refusal(offered) },
   ];
 }
 
@@ -164,8 +153,8 @@ function exampleTurns(
       content: '',
       toolCalls: [{ id: callId, name, arguments: callArguments }],
     },
-    { role: 'tool', toolCallId: callId, content: 'ok' },
-    { role: 'assistant', content: 'Done.' },
+    { role: 'tool', toolCallId: callId, content: prompts.voice.preamble.toolResult },
+    { role: 'assistant', content: prompts.voice.preamble.done },
   ];
 }
 
@@ -188,19 +177,29 @@ function textInstruction(offered: readonly VoiceActionTool[]): string {
     return profile.legacyInstruction;
   }
 
+  const {
+    appRequest,
+    coachRequest,
+    instruction,
+    question,
+    requestSeparator,
+    statement,
+    verbList,
+    verbs: verbWords,
+  } = prompts.voice.native;
   const offeredVerbs = new Set(offered.map((tool) => profile.textVerbs[tool]));
-  const verbs = TEXT_VERBS.filter((verb) => offeredVerbs.has(verb));
+  const verbs = TEXT_VERBS.filter((verb) => offeredVerbs.has(verb)).map((verb) => verbWords[verb]);
   const last = verbs.pop();
-  const actions = verbs.length ? `${verbs.join(', ')} or ${last}` : last;
-  const requests = [
-    actions && `asks the app to ${actions} something`,
-    coach && 'asks a question or asks for advice',
-  ].filter(Boolean);
-
-  return (
-    `Call a tool only when the sentence ${requests.join(', or ')}. Otherwise reply "Okay." and call no tool. ` +
-    `A greeting, thanks or a ${coach ? 'statement' : 'question'} is not a request.`
+  const actions =
+    last && verbs.length ? promptText(verbList, { verbs: verbs.join(', '), last }) : last;
+  const requests = [actions && promptText(appRequest, { actions }), coach && coachRequest].filter(
+    Boolean
   );
+
+  return promptText(instruction, {
+    requests: requests.join(requestSeparator),
+    otherSpeech: coach ? statement : question,
+  });
 }
 
 export function nativeVoiceMessages(

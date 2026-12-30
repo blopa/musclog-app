@@ -1,3 +1,4 @@
+import { prompts, promptText } from '@/utils/promptText';
 export type SnapshotMacros = {
   calories: number;
   protein: number;
@@ -15,11 +16,20 @@ export type CoachSnapshotInput = {
   trainingWeek: { decision: 'repeat' | 'lighter'; untilDay: string } | null;
 };
 
-export const COACH_SNAPSHOT_HEADING =
-  'Right now, read from the app (today so far; use only these numbers, never invent others):';
+export const COACH_SNAPSHOT_HEADING = prompts.snapshot.heading;
 
 function whole(value: number): number {
   return Math.round(value);
+}
+
+function wholeMacros(macros: SnapshotMacros): SnapshotMacros {
+  return {
+    calories: whole(macros.calories),
+    protein: whole(macros.protein),
+    carbs: whole(macros.carbs),
+    fat: whole(macros.fat),
+    fiber: whole(macros.fiber),
+  };
 }
 
 export function nutritionLine(
@@ -32,24 +42,26 @@ export function nutritionLine(
 
   if (!loggedFoodToday) {
     return targets
-      ? `- Nutrition today: nothing logged yet. Targets: ${whole(targets.calories)} kcal, protein ${whole(targets.protein)} g, carbs ${whole(targets.carbs)} g, fat ${whole(targets.fat)} g, fiber ${whole(targets.fiber)} g.`
-      : '- Nutrition today: nothing logged yet.';
+      ? promptText(prompts.snapshot.nothingLoggedWithTargets, wholeMacros(targets))
+      : prompts.snapshot.nothingLogged;
   }
 
   if (!targets) {
-    return `- Nutrition today: ${whole(eatenToday.calories)} kcal eaten so far (protein ${whole(eatenToday.protein)} g, carbs ${whole(eatenToday.carbs)} g, fat ${whole(eatenToday.fat)} g, fiber ${whole(eatenToday.fiber)} g).`;
+    return promptText(prompts.snapshot.eatenWithoutTargets, wholeMacros(eatenToday));
   }
 
-  const pair = (label: string, eaten: number, target: number, unit: string) =>
-    `${label} ${whole(eaten)}/${whole(target)}${unit}`;
-
-  return `- Nutrition today (eaten/target): ${[
-    pair('calories', eatenToday.calories, targets.calories, ' kcal'),
-    pair('protein', eatenToday.protein, targets.protein, ' g'),
-    pair('carbs', eatenToday.carbs, targets.carbs, ' g'),
-    pair('fat', eatenToday.fat, targets.fat, ' g'),
-    pair('fiber', eatenToday.fiber, targets.fiber, ' g'),
-  ].join(', ')}.`;
+  return promptText(prompts.snapshot.eatenAgainstTargets, {
+    caloriesEaten: whole(eatenToday.calories),
+    caloriesTarget: whole(targets.calories),
+    proteinEaten: whole(eatenToday.protein),
+    proteinTarget: whole(targets.protein),
+    carbsEaten: whole(eatenToday.carbs),
+    carbsTarget: whole(targets.carbs),
+    fatEaten: whole(eatenToday.fat),
+    fatTarget: whole(targets.fat),
+    fiberEaten: whole(eatenToday.fiber),
+    fiberTarget: whole(targets.fiber),
+  });
 }
 
 export function weightLine(change: CoachSnapshotInput['weightChange']): string | null {
@@ -59,10 +71,12 @@ export function weightLine(change: CoachSnapshotInput['weightChange']): string |
 
   const rounded = Math.round(Math.abs(change.amount) * 10) / 10;
   if (rounded === 0) {
-    return `- Weight: unchanged over the last ${change.days} days.`;
+    return promptText(prompts.snapshot.weightUnchanged, { days: change.days });
   }
 
-  return `- Weight: ${change.amount < 0 ? 'down' : 'up'} ${rounded} ${change.unit} over the last ${change.days} days.`;
+  const direction = change.amount < 0 ? prompts.snapshot.weightDown : prompts.snapshot.weightUp;
+
+  return promptText(direction, { amount: rounded, unit: change.unit, days: change.days });
 }
 
 function workoutLine(workout: CoachSnapshotInput['workout']): string | null {
@@ -71,12 +85,12 @@ function workoutLine(workout: CoachSnapshotInput['workout']): string | null {
   }
 
   if (workout.completedToday) {
-    return `- Workout today: "${workout.name}", already done.`;
+    return promptText(prompts.snapshot.workoutDone, { name: workout.name });
   }
 
-  return workout.scheduled
-    ? `- Workout today: "${workout.name}" is planned, not done yet.`
-    : `- Next workout in their plan: "${workout.name}".`;
+  const line = workout.scheduled ? prompts.snapshot.workoutPlanned : prompts.snapshot.workoutNext;
+
+  return promptText(line, { name: workout.name });
 }
 
 export function trainingWeekLine(week: CoachSnapshotInput['trainingWeek']): string | null {
@@ -84,9 +98,10 @@ export function trainingWeekLine(week: CoachSnapshotInput['trainingWeek']): stri
     return null;
   }
 
-  return week.decision === 'lighter'
-    ? `- Training week: they chose a lighter week in their Weekly Review (until ${week.untilDay}); loads and sets are deliberately reduced.`
-    : `- Training week: they chose to repeat last week's targets in their Weekly Review (until ${week.untilDay}).`;
+  const line =
+    week.decision === 'lighter' ? prompts.snapshot.lighterWeek : prompts.snapshot.repeatWeek;
+
+  return promptText(line, { untilDay: week.untilDay });
 }
 
 export function formatCoachSnapshot(input: CoachSnapshotInput): string {

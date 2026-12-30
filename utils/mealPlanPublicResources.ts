@@ -7,6 +7,7 @@ import {
   type MealPlanV1,
   mealPlanV1Schema,
 } from '@/utils/mealPlanContract';
+import { prompts } from '@/utils/promptText';
 
 export const MEAL_PLAN_EXAMPLE: MealPlanV1 = {
   schema: 'musclog-meal-plan',
@@ -47,9 +48,8 @@ export function buildMealPlanPublicResources(): { path: string; content: string 
   const schema = {
     ...z.toJSONSchema(mealPlanV1Schema),
     $id: MEAL_PLAN_SCHEMA_URL,
-    title: 'Musclog meal plan v1',
-    description:
-      'Offline-importable meal plan. Nothing is logged as eaten. Recipe IDs must be unique; every meal must reference an included recipe. No duplicate (day, mealType, recipeId) slots. Maximum 120 ingredient rows total. Values are per 100 grams, not per recipe or per 100 mL. Fiber is included in total carbs.',
+    title: prompts.mealPlanHandoff.schema.title,
+    description: prompts.mealPlanHandoff.schema.description,
   };
   const json = (value: unknown) => JSON.stringify(value, null, 2) + '\n';
   return [
