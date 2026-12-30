@@ -635,7 +635,7 @@ export function useChatMessages(
                     volumeStr: payload.volume ?? '0',
                     durationStr: payload.duration ?? '0m',
                     personalRecords: payload.personalRecords ?? 0,
-                    weightUnit: payload.weightUnit ?? 'kg',
+                    weightUnit: payload.weightUnit ?? 'kg', // TODO: maybe instead of doing this, we make sure we always have unit?
                     format: 'json',
                   }),
                 };
@@ -644,6 +644,7 @@ export function useChatMessages(
               return {
                 role: 'user',
                 at,
+                // TODO; use i18n here, and all messages seeded into the chat should also be translated to the app language
                 content: `I completed the workout "${payload.workoutName}" (${payload.duration ?? '0m'}, ${payload.volume ?? '0'}, ${payload.personalRecords ?? 0} personal records).`,
               };
             }

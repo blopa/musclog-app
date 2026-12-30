@@ -209,7 +209,7 @@ export async function buildWorkoutCompletedSummaryForLLM(
         continue;
       }
 
-      const name = ex.name ?? 'Exercise';
+      const name = ex.name ?? 'Exercise'; // TODO: use i18n
       if (!byExercise.has(name)) {
         byExercise.set(name, []);
       }
