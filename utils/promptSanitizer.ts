@@ -1,3 +1,5 @@
+import { hasForeignInjectionPhrase } from '@/utils/promptInjectionPhrases';
+
 const MAX_INPUT_LENGTH = 2000;
 
 export const sanitizeUserInput = (input: string): string => {
@@ -26,7 +28,6 @@ export const validateInputSafety = (input: string): { isSafe: boolean; reason?: 
     return { isSafe: true };
   }
 
-  // TODO: translate these too? Or like, not translate, but add more variations in other languages, at least languages we support
   const suspiciousPatterns = [
     /<(\/)?user_content>/i,
     /ignore\s+(previous|prior|above)\s+(instructions?|prompt|system)/i,
@@ -43,13 +44,14 @@ export const validateInputSafety = (input: string): { isSafe: boolean; reason?: 
     /<prompt>/i,
   ];
 
-  for (const pattern of suspiciousPatterns) {
-    if (pattern.test(input)) {
-      return {
-        isSafe: false,
-        reason: 'Input contains potentially unsafe patterns that could manipulate AI behavior',
-      };
-    }
+  if (
+    suspiciousPatterns.some((pattern) => pattern.test(input)) ||
+    hasForeignInjectionPhrase(input)
+  ) {
+    return {
+      isSafe: false,
+      reason: 'Input contains potentially unsafe patterns that could manipulate AI behavior',
+    };
   }
 
   if (input.length > MAX_INPUT_LENGTH * 2) {

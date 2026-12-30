@@ -303,6 +303,40 @@ const ISOLATION_PHRASES = [
   'twist',
 ];
 
+type TranslatedKind = CoarseMuscleGroup | EquipmentType;
+
+const TRANSLATED_PHRASES: Partial<Record<TranslatedKind, string>> = {
+  legs: 'sentadilla agachamento kniebeuge accroupi przysiad присед приседания beinpresse beinstrecker zancada afundo ausfallschritt fente affondo выпады',
+  glutes: 'glúteo glúteos gluteus fessiers glutei pośladki ягодицы ягодичный kalça',
+  abdomen:
+    'abdominales abdominais buikspieren bauch abdominaux addominali brzuch пресс планка plancha prancha planche karın mekik',
+  arms: 'bíceps tríceps bizeps trizeps бицепс трицепс biceps triceps',
+  shoulders:
+    'hombro hombros ombro ombros schouder schouders schulter schultern épaules spalle barki плечи плеч omuz',
+  chest:
+    'pecho peito peitoral borst brust pectoraux poitrine petto klatka грудь груди göğüs bankdrücken supino',
+  back: 'remo remada roeien rudern rowing rematore wiosłowanie тяга dominadas klimmzug klimmzüge tractions trazioni podciąganie подтягивания barfiks',
+  dumbbell:
+    'mancuerna mancuernas halter halteres kurzhantel kurzhanteln haltère manubrio manubri hantle гантель гантели гантелей dambıl',
+  barbell: 'langhantel bilanciere sztanga sztangą штанга штанги штангу штангой',
+  kettlebell: 'гиря гири',
+  cable: 'polea polia kabel kabelzug poulie cavo cavi wyciąg блоке кроссовер',
+  resistance_band: 'banda bandas elástico élastique elastico widerstandsband гума резинка',
+  plate_machine: 'máquina maschine maszyna тренажер тренажере macchina makine',
+};
+
+function withTranslations<Kind extends TranslatedKind>(
+  table: readonly (readonly [Kind, readonly string[]])[]
+): readonly (readonly [Kind, readonly string[]])[] {
+  return table.map(([kind, phrases]) => [
+    kind,
+    [...phrases, ...(TRANSLATED_PHRASES[kind]?.split(' ').map(exerciseNameKey) ?? [])],
+  ]);
+}
+
+const MUSCLE_KEYS = withTranslations(MUSCLE_PHRASES);
+const EQUIPMENT_KEYS = withTranslations(EQUIPMENT_PHRASES);
+
 function mentions(key: string, phrases: readonly string[]): boolean {
   const padded = ` ${key} `;
   return phrases.some((phrase) => padded.includes(` ${phrase} `));
@@ -314,12 +348,12 @@ function inferMuscle(key: string, category: string | null): MuscleGroup {
     return fromCategory;
   }
 
-  const found = MUSCLE_PHRASES.find(([, phrases]) => mentions(key, phrases));
+  const found = MUSCLE_KEYS.find(([, phrases]) => mentions(key, phrases));
   return found ? found[0] : 'other';
 }
 
 function inferEquipment(key: string): EquipmentType {
-  const found = EQUIPMENT_PHRASES.find(([, phrases]) => mentions(key, phrases));
+  const found = EQUIPMENT_KEYS.find(([, phrases]) => mentions(key, phrases));
   if (found) {
     return found[0];
   }

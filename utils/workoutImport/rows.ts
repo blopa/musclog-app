@@ -1,4 +1,6 @@
 import type { CardioActivity } from '@/utils/cardioEnergy';
+import { normalizeExerciseText } from '@/utils/exerciseSearch';
+import { spokenWords } from '@/utils/textTokens';
 
 import { parseDateText } from './parseDate';
 import {
@@ -102,7 +104,7 @@ export function mapRow(cells: readonly string[], line: number, ctx: MappingConte
 }
 
 export function cardioActivityFor(name: string): CardioActivity | null {
-  const words = new Set(foldUnitText(name).split(' '));
+  const words = new Set(normalizeExerciseText(name).split(' '));
   if (STRENGTH_WALK_WORDS.some((word) => words.has(word))) {
     return null;
   }
@@ -118,41 +120,25 @@ export function cardioActivityFor(name: string): CardioActivity | null {
   return null;
 }
 
-const STRENGTH_WALK_WORDS = [
-  'lunge',
-  'lunges',
-  'farmer',
-  'farmers',
-  'carry',
-  'carries',
-  'sled',
-  'yoke',
-  'bear',
-  'crab',
-  'duck',
-  'plank',
-];
+const activityWords = (words: string) => [...spokenWords(normalizeExerciseText(words))];
 
-const WALK_WORDS = [
-  'walk',
-  'walking',
-  'hike',
-  'hiking',
-  'caminhada',
-  'caminar',
-  'caminata',
-  'wandelen',
-];
-const RUN_WORDS = [
-  'run',
-  'running',
-  'jog',
-  'jogging',
-  'treadmill',
-  'corrida',
-  'correr',
-  'hardlopen',
-];
+const STRENGTH_WALK_WORDS = activityWords(
+  'lunge lunges farmer farmers carry carries sled yoke bear crab duck plank ' +
+    'zancada zancadas granjero plancha oso afundo afundos avanço fazendeiro prancha urso ' +
+    'uitvalspas uitvalspassen fente fentes fermier planche ours affondo affondi contadino orso ' +
+    'wykroki farmera выпады фермера фермерская планка медвежья hamle çiftçi'
+);
+
+const WALK_WORDS = activityWords(
+  'walk walking hike hiking caminhada caminhar caminar caminata wandelen wandeling ' +
+    'gehen spazieren spaziergang wandern marche marcher camminata camminare ' +
+    'spacer marsz chodzenie ходьба прогулка yürüyüş'
+);
+const RUN_WORDS = activityWords(
+  'run running jog jogging treadmill corrida correr hardlopen ' +
+    'lauf laufen joggen laufband course courir footing corsa correre ' +
+    'bieg bieganie bieżnia бег пробежка koşu'
+);
 
 function mapStrong(cells: readonly string[], line: number, ctx: MappingContext): RowDraft {
   const get = (key: string): string => cellAt(cells, ctx.map, key);

@@ -160,6 +160,14 @@ describe('proposeExerciseMatches', () => {
 });
 
 describe('inferCustomExercise', () => {
+  it.each([
+    ['Sentadilla con mancuernas', 'legs', 'dumbbell'],
+    ['Тяга штанги в наклоне', 'back', 'barbell'],
+    ['Kniebeuge an der Maschine', 'legs', 'plate_machine'],
+  ])('reads %s', (name, muscleGroup, equipmentType) => {
+    expect(inferCustomExercise(name, null)).toMatchObject({ muscleGroup, equipmentType });
+  });
+
   it('reads the FitNotes category first', () => {
     expect(inferCustomExercise('Mystery Movement', 'Chest')).toMatchObject({
       muscleGroup: 'chest',

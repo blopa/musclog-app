@@ -10,13 +10,41 @@ export interface ImportColumns {
   dateOrder: 'iso' | 'dmy' | 'mdy';
   periods: boolean;
 }
+const PERIOD_START_HEADERS = [
+  ...['fecha de inicio', 'data de início', 'startdatum', 'date de début', 'data di inizio'],
+  ...['data rozpoczęcia', 'дата начала', 'başlangıç tarihi'],
+];
+
 const ALIASES = {
-  date: ['date', 'start_date', 'start date', 'period_start', 'period start'],
-  end: ['end_date', 'end date', 'period_end'],
-  flow: ['bleeding', 'flow', 'menstrual flow'],
-  temperature: ['temperature', 'temperature_c', 'basal_body_temperature', 'bbt'],
-  symptoms: ['symptoms', 'symptom'],
-  note: ['note', 'notes'],
+  date: [
+    ...['date', 'start_date', 'start date', 'period_start', 'period start'],
+    ...['fecha', 'data', 'datum', 'дата', 'tarih'],
+    ...PERIOD_START_HEADERS,
+  ],
+  end: [
+    ...['end_date', 'end date', 'period_end'],
+    ...['fecha de fin', 'data de fim', 'einddatum', 'enddatum', 'date de fin'],
+    ...['data di fine', 'data zakończenia', 'дата окончания', 'bitiş tarihi'],
+  ],
+  flow: [
+    ...['bleeding', 'flow', 'menstrual flow'],
+    ...['sangrado', 'flujo', 'sangramento', 'fluxo', 'bloeding', 'blutung', 'saignement'],
+    ...['flux', 'flusso', 'sanguinamento', 'krwawienie', 'кровотечение', 'выделения', 'kanama'],
+  ],
+  temperature: [
+    ...['temperature', 'temperature_c', 'basal_body_temperature', 'bbt'],
+    ...['temperatura', 'temperatuur', 'temperatur', 'température', 'температура', 'sıcaklık'],
+  ],
+  symptoms: [
+    ...['symptoms', 'symptom'],
+    ...['síntomas', 'sintomas', 'symptomen', 'symptome', 'symptômes', 'sintomi'],
+    ...['objawy', 'симптомы', 'belirtiler'],
+  ],
+  note: [
+    ...['note', 'notes'],
+    ...['nota', 'notas', 'notitie', 'notities', 'notiz', 'notizen', 'notatka', 'notatki'],
+    ...['заметка', 'заметки', 'notlar'],
+  ],
 };
 export function detectImportColumns(text: string): {
   columns: string[];
@@ -42,7 +70,11 @@ export function detectImportColumns(text: string): {
       symptoms: pick('symptoms'),
       note: pick('note'),
       dateOrder: 'iso',
-      periods: columns.some((c) => /period.?start|start.?date/i.test(c)),
+      periods: columns.some(
+        (c) =>
+          /period.?start|start.?date/i.test(c) ||
+          PERIOD_START_HEADERS.includes(c.trim().toLowerCase())
+      ),
     },
   };
 }
