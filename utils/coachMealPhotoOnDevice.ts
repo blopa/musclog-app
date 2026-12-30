@@ -29,7 +29,7 @@ import { checkStructuredShape, type StructuredResult } from './localReplyShape';
 import type { MealEstimateProgressListener } from './mealEstimateProgress';
 import type { MealImage } from './mealImages';
 import { formatMealPhotoContext, type MealPhotoContext } from './mealPhotoContext';
-import { wrapUserContent } from './promptSanitizer';
+import { sanitizeUserInput } from './promptSanitizer';
 import { prompts, promptText } from './promptText';
 
 const OPERATION = 'estimateNutritionFromPhoto';
@@ -52,7 +52,7 @@ export async function estimateMealFromPhotoOnDevice(
 
   const systemPrompt = localFoodIdentifyPrompt();
   const formattedContext = formatMealPhotoContext(context);
-  const details = formattedContext ? wrapUserContent(formattedContext) : '';
+  const details = formattedContext ? sanitizeUserInput(formattedContext) : '';
   const userMessage = details
     ? `${prompts.mealPhoto.onDevice.question}\n${promptText(prompts.mealPhoto.onDevice.notes, { details })}`
     : prompts.mealPhoto.onDevice.question;

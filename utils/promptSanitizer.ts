@@ -1,8 +1,6 @@
-import { prompts, promptText } from '@/utils/promptText';
-
 const MAX_INPUT_LENGTH = 2000;
 
-const sanitizeUserInput = (input: string): string => {
+export const sanitizeUserInput = (input: string): string => {
   if (!input || typeof input !== 'string') {
     return '';
   }
@@ -23,21 +21,12 @@ const sanitizeUserInput = (input: string): string => {
   return sanitized;
 };
 
-export const wrapUserContent = (content: string, wrap: boolean = false): string => {
-  const sanitized = sanitizeUserInput(content);
-
-  if (!wrap) {
-    return sanitized;
-  }
-
-  return promptText(prompts.sanitizer.untrustedContent, { content: sanitized });
-};
-
 export const validateInputSafety = (input: string): { isSafe: boolean; reason?: string } => {
   if (!input || typeof input !== 'string') {
     return { isSafe: true };
   }
 
+  // TODO: translate these too?
   const suspiciousPatterns = [
     /<(\/)?user_content>/i,
     /ignore\s+(previous|prior|above)\s+(instructions?|prompt|system)/i,
@@ -91,7 +80,7 @@ export const sanitizeForPrompt = (
   }
 
   return {
-    sanitized: wrapUserContent(input),
+    sanitized: sanitizeUserInput(input),
     isSafe: true,
   };
 };

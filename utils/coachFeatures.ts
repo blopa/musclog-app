@@ -63,7 +63,7 @@ import {
   getWorkoutVolumeInsightsPrompt,
   withCustomPrompts,
 } from './prompts';
-import { prepareChatText, wrapUserContent } from './promptSanitizer';
+import { prepareChatText, sanitizeUserInput } from './promptSanitizer';
 import { prompts, promptText } from './promptText';
 import { providerPolicyFor } from './providerPolicy';
 
@@ -512,7 +512,7 @@ async function extractMacrosFromLabelTextJob(
     }
 
     const systemPrompt = await withCustomPrompts(getExtractMacrosFromLabelTextPrompt(energyUnit));
-    const userMessage = wrapUserContent(
+    const userMessage = sanitizeUserInput(
       (ocrText.trim() || prompts.requests.noLabelText) + (noteText ? `\n\n${noteText}` : '')
     );
 

@@ -60,7 +60,7 @@ import {
   type FoundationFoodList,
 } from './foundationFoodList';
 import { describePromptBlocks } from './llmUsage';
-import { wrapUserContent } from './promptSanitizer';
+import { sanitizeUserInput } from './promptSanitizer';
 import { kgToDisplay, storedWeightToKg } from './unitConversion';
 import { getWeightUnit } from './units';
 import { buildWorkoutPlanExerciseSection } from './workoutPlanPrompt';
@@ -874,7 +874,7 @@ export const getParsePastWorkoutsPrompt = async (
   exerciseNames: string[],
   language: string = DEFAULT_LANG
 ): Promise<string> => {
-  const sanitizedUserMessage = wrapUserContent(userMessage);
+  const sanitizedUserMessage = sanitizeUserInput(userMessage);
 
   return [
     await getBaseSystemPrompt(language),

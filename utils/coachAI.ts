@@ -81,7 +81,7 @@ import {
   getChatMessagePromptContent,
   getFoundationFoodsPrompt,
 } from './prompts';
-import { prepareChatText, wrapUserContent } from './promptSanitizer';
+import { prepareChatText, sanitizeUserInput } from './promptSanitizer';
 import { prompts, promptText } from './promptText';
 import { contextCharsFor, providerPolicyFor } from './providerPolicy';
 import { isTruncatedStop, type StopSignal } from './replyTruncation';
@@ -1506,7 +1506,7 @@ export async function generateWithImagesStructured<T>(
   const images = prepared ? [...rawImages] : await prepareMealImages(config, rawImages);
 
   const sanitizedSuffix = userMessageSuffix?.trim()
-    ? wrapUserContent(userMessageSuffix.trim())
+    ? sanitizeUserInput(userMessageSuffix.trim())
     : '';
   const userMessage =
     (images.length > 1 ? prompts.requests.analyzeImages : prompts.requests.analyzeImage) +
@@ -1784,7 +1784,7 @@ export async function generateInsight(
   const original = {
     systemPrompt: hasHistory ? systemPrompt : withLanguageNote(systemPrompt, config),
     history: recentConversation ?? [],
-    userMessage: wrapUserContent(userMessage),
+    userMessage: sanitizeUserInput(userMessage),
   };
   const send = async (
     request: typeof original,

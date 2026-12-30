@@ -190,7 +190,7 @@ export class WorkoutService {
   }
 
   static async startFreeWorkout(
-    workoutName: string = 'Free Training',
+    workoutName: string,
     externalId?: string,
     startedAt?: number
   ): Promise<WorkoutLog> {

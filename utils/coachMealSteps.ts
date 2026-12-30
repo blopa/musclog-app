@@ -74,7 +74,7 @@ import {
   getRecipeExtractionPrompt,
   withCustomPrompts,
 } from './prompts';
-import { wrapUserContent } from './promptSanitizer';
+import { sanitizeUserInput } from './promptSanitizer';
 import { prompts, promptText } from './promptText';
 import { providerPolicyFor } from './providerPolicy';
 
@@ -108,7 +108,7 @@ export async function generateMealStructured<T>(
 
   return generateStructured<T>(config, {
     systemPrompt,
-    userMessage: wrapUserContent(text),
+    userMessage: sanitizeUserInput(text),
     schema,
     schemaName,
     task,
