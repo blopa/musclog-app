@@ -1269,7 +1269,7 @@
       "notes": {
         "intro": [
           "To są notatki z pierwszego spojrzenia na posiłek. Tam, gdzie zdjęcie lub opis nie zgadza się z nimi, wygrywa zdjęcie lub opis. Użyj pojemnika, jego wielkości i miejsca, by ocenić, jak duża jest każda porcja.",
-          "--- FIRST LOOK ---"
+          "--- PIERWSZE SPOJRZENIE ---"
         ],
         "scene": "Scena: {{scene}}",
         "setting": "Miejsce: {{setting}}",
@@ -1282,7 +1282,7 @@
         "addedFats": "Dodane tłuszcze, sosy i napoje: {{items}}",
         "extras": "Dodatki: {{items}}",
         "uncertain": "Niepewne: {{items}}",
-        "end": "--- END OF FIRST LOOK ---"
+        "end": "--- KONIEC PIERWSZEGO SPOJRZENIA ---"
       }
     },
     "multiPhotoNote": "Zdjęcia ({{photoCount}}) pokazują JEDEN posiłek: różne kąty, części lub zbliżenia tego samego jedzenia. Zdjęcie może pokazywać menu, etykietę lub paragon zamiast jedzenia; traktuj je jako informację o posiłku. Policz każdy produkt raz, nawet gdy pojawia się na kilku zdjęciach, a jego ilość oceń na podstawie zdjęcia, które pokazuje go najlepiej."

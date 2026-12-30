@@ -152,10 +152,12 @@ const NOT_FOR_MODELS: { reason: string; paths: string[] }[] = [
   {
     reason: 'word lists that read what a person says or a file holds',
     paths: [
+      'hooks/useMealCards.ts',
       'utils/coachContext/dateLexicon.ts',
       'utils/cycle/externalImport.ts',
       'utils/nutritionCalculator.ts',
       'utils/painMention.ts',
+      'utils/promptInjectionPhrases.ts',
       'utils/shoppingUnits.ts',
       'utils/voiceCommand/mealWords.ts',
       'utils/voiceCommand/spokenCardio.ts',
@@ -163,6 +165,7 @@ const NOT_FOR_MODELS: { reason: string; paths: string[] }[] = [
       'utils/voiceCommand/spokenMeasurementWords.ts',
       'utils/voiceCommand/spokenNumbers.ts',
       'utils/voiceCommand/workoutWords.ts',
+      'utils/workoutHistory.ts',
       'utils/workoutImport/exerciseMatch.ts',
       'utils/workoutImport/foreignExerciseNames.ts',
       'utils/workoutImport/rows.ts',
