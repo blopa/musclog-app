@@ -32,6 +32,12 @@
       "reason": "The pattern 'gacha' matches inside the Portuguese 'agachamento' (squat) and the Spanish 'agachado'/'agachar' in the exercise catalogue and locale data (data/exercises*.json, data/exerciseCatalogue.ts). There is no loot box or random reward: the in-app purchases are the Musclog Iron subscription and the supporter purchases (not sold in the iOS build), which each give the same stated thing."
     },
     {
+      "id": "BOTH-LOOTBOX-ODDS",
+      "file": "utils/workoutImport/exerciseMatch.ts",
+      "checked": "2026-12-31",
+      "reason": "The pattern 'gacha' matches inside the Portuguese 'agachamento' (squat) in the translated exercise keywords that match imported exercise names. There is no loot box or random reward. The guard reports only the first file it matches and that order differs between machines, so this sits beside the data/ entry."
+    },
+    {
       "id": "RN-OTA-UNDECLARED",
       "file": "package.json",
       "checked": "2026-12-03",
