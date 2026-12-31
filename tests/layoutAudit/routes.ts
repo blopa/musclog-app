@@ -288,6 +288,12 @@ export const AUDIT_ONLY_MODAL_BUTTONS = [
   'Open Photo Choice Sheet',
   'Open Camera Mode Menu',
   'Open Calculation Sources Sheet',
+  'Open Cloud Modal (Off)',
+  'Open Cloud Modal (On)',
+  'Open Cloud Modal (Lapsed)',
+  'Open Cloud Modal (Paused)',
+  'Open Cloud Modal (Phone Limit)',
+  'Open Cloud Modal (Other Sign In)',
 ];
 
 export const MODAL_AUDIT_BUTTONS: string[] = [
@@ -343,6 +349,7 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   },
   'components/modals/AINotConfiguredModal.tsx': { fixture: 'Open AI Not Configured Modal' },
   'components/modals/PremiumModal.tsx': { fixture: 'Open Premium Modal (Loading)' },
+  'components/modals/CloudSettingsModal.tsx': { fixture: 'Open Cloud Modal (Off)' },
   'components/modals/SupporterModal.tsx': { fixture: 'Open Supporter Modal (Loading)' },
   'components/camera/MealPhotoDetailsModal.tsx': { fixture: 'Open Meal Photo Details Modal' },
   'components/modals/MealPhotoCaptureModal.tsx': {

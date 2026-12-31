@@ -1,0 +1,208 @@
+import * as Clipboard from 'expo-clipboard';
+import { Copy, KeyRound, MessageSquare, Smartphone } from 'lucide-react-native';
+import { Button } from 'platework/src/components/Button';
+import { ListGroup } from 'platework/src/components/ListGroup';
+import { ListRow } from 'platework/src/components/ListRow';
+import { TextButton } from 'platework/src/components/TextButton';
+import { useTranslation } from 'react-i18next';
+import { ActivityIndicator, Text, View } from 'react-native';
+
+import { CloudActionRow } from '@/components/cloud/CloudActionRow';
+import { providerName } from '@/components/cloud/cloudCopy';
+import type { CloudDialog } from '@/components/cloud/cloudDialogs';
+import { CloudSyncStatus } from '@/components/cloud/CloudSyncStatus';
+import { useSnackbar } from '@/context/SnackbarContext';
+import { useCloudDates } from '@/hooks/useCloudDates';
+import { useTheme } from '@/hooks/useTheme';
+import { assistantAddress } from '@/services/cloud/cloudAccount';
+import type { CloudState } from '@/services/cloud/cloudState';
+import { syncNow } from '@/services/cloud/cloudSync';
+import type { CloudAccount, CloudAssistant, CloudPhone } from '@/utils/cloud/apiContract';
+import { inBackground } from '@/utils/inBackground';
+
+type CloudAccountPanelProps = {
+  state: CloudState;
+  account: CloudAccount | undefined;
+  isLoading: boolean;
+  isBusy: boolean;
+  offeredProviders: string[];
+  onAsk: (dialog: CloudDialog) => void;
+  onAddSignIn: () => void;
+};
+
+type AskProps = Pick<CloudAccountPanelProps, 'onAsk' | 'isBusy'>;
+
+function Phones({ phones, onAsk, isBusy }: AskProps & { phones: CloudPhone[] }) {
+  const { t } = useTranslation();
+  const { formatUtcDay } = useCloudDates();
+
+  return (
+    <ListGroup title={t('cloud.phones.title')}>
+      {phones.map((phone) => (
+        <CloudActionRow
+          key={phone.id}
+          icon={Smartphone}
+          title={phone.label}
+          subtitle={
+            phone.is_this_phone
+              ? t('cloud.phones.thisPhone')
+              : t('cloud.phones.lastSeen', { date: formatUtcDay(phone.last_seen_day) })
+          }
+          action={
+            phone.is_this_phone
+              ? null
+              : {
+                  label: t('cloud.phones.remove'),
+                  accessibilityLabel: t('cloud.phones.removeLabel', { phone: phone.label }),
+                  tone: 'danger',
+                  disabled: isBusy,
+                  onPress: () => onAsk({ name: 'removePhone', phone }),
+                }
+          }
+        />
+      ))}
+    </ListGroup>
+  );
+}
+
+function Assistants({
+  assistants,
+  canConnect,
+  onAsk,
+  isBusy,
+}: AskProps & { assistants: CloudAssistant[]; canConnect: boolean }) {
+  const { t } = useTranslation();
+  const { formatDay } = useCloudDates();
+  const { showSnackbar } = useSnackbar();
+  const address = assistantAddress();
+  const copyAddress = async () => {
+    await Clipboard.setStringAsync(address);
+    showSnackbar('success', t('cloud.assistants.copied'));
+  };
+
+  return (
+    <View className="gap-3">
+      <ListGroup title={t('cloud.assistants.title')}>
+        {assistants.length === 0 ? (
+          <ListRow
+            variant="grouped"
+            icon={MessageSquare}
+            title={t('cloud.assistants.none')}
+            trailing={null}
+          />
+        ) : (
+          assistants.map((assistant) => (
+            <CloudActionRow
+              key={assistant.id}
+              icon={MessageSquare}
+              title={assistant.name}
+              subtitle={t('cloud.assistants.connectedOn', {
+                date: formatDay(assistant.connected_at),
+              })}
+              action={{
+                label: t('cloud.assistants.disconnect'),
+                accessibilityLabel: t('cloud.assistants.disconnectLabel', {
+                  assistant: assistant.name,
+                }),
+                tone: 'danger',
+                disabled: isBusy,
+                onPress: () => onAsk({ name: 'disconnect', assistant }),
+              }}
+            />
+          ))
+        )}
+      </ListGroup>
+      {canConnect ? (
+        <View className="gap-3 px-1">
+          <Text className="text-sm text-text-secondary">{t('cloud.assistants.howTo')}</Text>
+          <Text selectable className="text-base font-semibold text-text-primary">
+            {address}
+          </Text>
+          <Button
+            label={t('cloud.assistants.copyAddress')}
+            icon={Copy}
+            variant="outline"
+            width="full"
+            onPress={() => inBackground(copyAddress(), 'cloud.copyAddress')}
+          />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+export function CloudAccountPanel({
+  state,
+  account,
+  isLoading,
+  isBusy,
+  offeredProviders,
+  onAsk,
+  onAddSignIn,
+}: CloudAccountPanelProps) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const missing = offeredProviders.filter((id) => !account?.sign_in_methods.includes(id));
+
+  return (
+    <View className="gap-8">
+      <CloudSyncStatus
+        state={state}
+        deletedOn={account?.deleted_on ?? null}
+        onSync={() => inBackground(syncNow(), 'cloud.syncNow')}
+      />
+      {isLoading ? <ActivityIndicator color={colors.accent.primary} /> : null}
+      {account ? (
+        <>
+          {state.hasLapsed && account.assistants.length === 0 ? null : (
+            <Assistants
+              assistants={account.assistants}
+              canConnect={!state.hasLapsed}
+              onAsk={onAsk}
+              isBusy={isBusy}
+            />
+          )}
+          <Phones phones={account.phones} onAsk={onAsk} isBusy={isBusy} />
+          <View className="gap-3">
+            <ListGroup title={t('cloud.signIn.title')} footer={t('cloud.signIn.footer')}>
+              {account.sign_in_methods.map((id) => (
+                <ListRow
+                  key={id}
+                  variant="grouped"
+                  icon={KeyRound}
+                  title={providerName(id)}
+                  trailing={null}
+                />
+              ))}
+            </ListGroup>
+            {missing.length > 0 ? (
+              <View className="px-1">
+                <TextButton
+                  label={t('cloud.signIn.add', { provider: missing.map(providerName).join(', ') })}
+                  disabled={isBusy}
+                  onPress={onAddSignIn}
+                />
+              </View>
+            ) : null}
+          </View>
+        </>
+      ) : null}
+      <View className="gap-5">
+        <Button
+          label={t('cloud.turnOff.action')}
+          variant="outline"
+          width="full"
+          disabled={isBusy}
+          onPress={() => onAsk({ name: 'turnOff' })}
+        />
+        <TextButton
+          label={t('cloud.delete.action')}
+          tone="danger"
+          align="center"
+          disabled={isBusy}
+          onPress={() => onAsk({ name: 'delete' })}
+        />
+      </View>
+    </View>
+  );
+}

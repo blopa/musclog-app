@@ -16,6 +16,7 @@ import { AIBehaviorSettingsModal } from '@/components/modals/AIBehaviorSettingsM
 import { AISettingsModal } from '@/components/modals/AISettingsModal';
 import { AppLockSettingsModal } from '@/components/modals/AppLockSettingsModal';
 import { BasicSettingsModal } from '@/components/modals/BasicSettingsModal';
+import { CloudSettingsModal } from '@/components/modals/CloudSettingsModal';
 import { CycleSettingsModal } from '@/components/modals/CycleSettingsModal';
 import { DataSettingsModal } from '@/components/modals/DataSettingsModal';
 import { NotificationsSettingsModal } from '@/components/modals/NotificationsSettingsModal';
@@ -27,8 +28,10 @@ import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { COMEBACK_ROUTE } from '@/constants/comebackRoute';
 import { DEVICES_ROUTE } from '@/constants/devicesRoute';
 import { YEAR_IN_REVIEW_ROUTE } from '@/constants/yearInReviewRoute';
+import { useCloudSummary } from '@/hooks/useCloudSummary';
 import { useSavedDevices } from '@/hooks/useSavedDevices';
 import { useTheme } from '@/hooks/useTheme';
+import { isCloudAvailable } from '@/services/cloud/cloudAvailability';
 import { areSensorsSupportedHere } from '@/services/devices/transport';
 import { isAppLockSupported } from '@/utils/appLock';
 import { yearReviewSeason } from '@/utils/yearInReview/season';
@@ -61,6 +64,8 @@ export default function SettingsScreen() {
   const [isNotificationsSettingsVisible, setNotificationsSettingsVisible] = useState(false);
   const [isAppLockVisible, setAppLockVisible] = useState(false);
   const [isWorkoutSettingsVisible, setWorkoutSettingsVisible] = useState(false);
+  const [isCloudVisible, setCloudVisible] = useState(false);
+  const cloudSummary = useCloudSummary();
   const [isSpeechSettingsVisible, setSpeechSettingsVisible] = useState(false);
 
   const row = (icon: MaterialIconName, title: string, subtitle: string, onPress: () => void) => (
@@ -184,6 +189,9 @@ export default function SettingsScreen() {
             </ListGroup>
 
             <ListGroup title={t('settings.groups.data')}>
+              {isCloudAvailable()
+                ? row('cloud-queue', t('cloud.title'), cloudSummary, () => setCloudVisible(true))
+                : null}
               {row(
                 'sd-storage',
                 t('settings.advancedSettings.title'),
@@ -216,6 +224,7 @@ export default function SettingsScreen() {
         visible={isBasicSettingsVisible}
         onClose={() => setBasicSettingsVisible(false)}
       />
+      <CloudSettingsModal visible={isCloudVisible} onClose={() => setCloudVisible(false)} />
       <DataSettingsModal
         visible={isDataSettingsVisible}
         onClose={() => setDataSettingsVisible(false)}

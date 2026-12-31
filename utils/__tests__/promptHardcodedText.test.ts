@@ -93,6 +93,7 @@ const NOT_FOR_MODELS: { reason: string; paths: string[] }[] = [
       'database/exportDbCore.ts',
       'database/importDb.ts',
       'database/preMigrationCapture.ts',
+      'database/quietWrites.ts',
       'database/retryOnResetError.ts',
       'database/schemaToZod.ts',
       'database/verify.ts',
@@ -182,6 +183,8 @@ const NOT_FOR_MODELS: { reason: string; paths: string[] }[] = [
       'components/modals/ExerciseGoalCreationModal.tsx',
       'components/modals/exercisePicker/exercisePickerModel.ts',
       'components/settings/OwnKeyProviderSection.tsx',
+      'components/cloud/cloudCopy.ts',
+      'services/cloud/cloudClient.ts',
       'services/healthConnectConstants.ts',
       'services/localModels/localToolMessages.ts',
       'services/scales/adapterRegistry.ts',
@@ -253,7 +256,9 @@ function sourceFiles(dir: string): string[] {
   return fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((entry) => {
     const file = `${dir}/${entry.name}`;
     if (entry.isDirectory()) {
-      return NOT_SOURCE.includes(entry.name) || file === 'services/premium-worker'
+      return NOT_SOURCE.includes(entry.name) ||
+        file === 'services/premium-worker' ||
+        file === 'services/cloud-worker'
         ? []
         : sourceFiles(file);
     }
