@@ -1,5 +1,6 @@
-import type { MicrosData } from '@/database/models/Food';
-import { MILLIGRAMS_PER_GRAM, VITAMIN_D_IU_PER_GRAM } from '@/utils/nutrientUnits';
+import { MILLIGRAMS_PER_GRAM, VITAMIN_D_IU_PER_GRAM } from './gramUnits';
+
+type StoredMicros = Record<string, number | undefined>;
 
 export type FoundationFoodSeedRow = Record<string, string | undefined>;
 
@@ -15,10 +16,10 @@ export interface FoundationFoodSeed {
   carbs: number;
   fat: number;
   fiber: number;
-  micros: MicrosData;
+  micros: StoredMicros;
 }
 
-const SEED_MICRO_COLUMNS: Readonly<Record<string, keyof MicrosData>> = {
+const SEED_MICRO_COLUMNS: Readonly<Record<string, string>> = {
   magnesium: 'magnesium',
   sodium: 'sodium',
   sugar: 'sugar',
@@ -46,7 +47,7 @@ export function parseFoundationFoodSeed(
   row: FoundationFoodSeedRow,
   catalogue: FoundationCatalogue
 ): FoundationFoodSeed {
-  const micros: MicrosData = {};
+  const micros: StoredMicros = {};
   for (const [column, key] of Object.entries(SEED_MICRO_COLUMNS)) {
     const value = seedNumber(row[column]);
     if (value > 0) {
@@ -78,11 +79,11 @@ export function hasCatalogueOnlyExternalId(food: {
 }
 
 export function repairUsdaSeedMicros(
-  stored: MicrosData,
+  stored: StoredMicros,
   row: FoundationFoodSeedRow
-): MicrosData | undefined {
+): StoredMicros | undefined {
   const seed = parseFoundationFoodSeed(row, 'usda');
-  const micros: MicrosData = { ...stored };
+  const micros: StoredMicros = { ...stored };
   let changed = false;
 
   for (const [column, key] of Object.entries(SEED_MICRO_COLUMNS)) {

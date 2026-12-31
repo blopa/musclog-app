@@ -1,14 +1,10 @@
 import type { LabelEnergyUnitChoice } from '@/constants/settings';
 import type { MacroEstimate } from '@/utils/coachNutritionTypes';
 import type { ProductNutritionPer100g } from '@/utils/externalFoodProduct';
+import { MILLIGRAMS_PER_GRAM, SALT_G_PER_SODIUM_G } from '@/utils/gramUnits';
 import { toFiniteMacro } from '@/utils/inferCaloriesFromMacros';
-import {
-  amountPer100g,
-  definedMicros,
-  MILLIGRAMS_PER_GRAM,
-  SALT_G_PER_SODIUM_G,
-  statedNonNegativeNumber,
-} from '@/utils/nutrientUnits';
+import { definedMicros, statedNonNegativeNumber } from '@/utils/nutrientUnits';
+import { amountPer100g } from '@/utils/per100g';
 
 import { plausibleMicrosPer100g } from './aiMicros';
 import { totalCarbsForFoodSource } from './carbsConvention';

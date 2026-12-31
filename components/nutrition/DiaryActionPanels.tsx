@@ -16,7 +16,8 @@ import {
 import { timeOfDayMsInTimezone } from '@/utils/calendarDate';
 import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { handleError } from '@/utils/handleError';
-import { getTimezoneAt, parseTimezoneOffsetMinutes } from '@/utils/timezone';
+import { getTimezoneAt } from '@/utils/timezone';
+import { parseTimezoneOffsetMinutes } from '@/utils/timezoneOffset';
 
 import {
   DIARY_SCOPE_COPY,

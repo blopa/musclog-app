@@ -15,7 +15,7 @@ import { CycleDayLogService } from '@/database/services/CycleDayLogService';
 import { CyclePeriodService } from '@/database/services/CyclePeriodService';
 import { localDayStartMs } from '@/utils/calendarDate';
 import { blankDayLog } from '@/utils/cycle/dayLog';
-import { offsetMinutesToTimezone } from '@/utils/timezone';
+import { offsetMinutesToTimezone } from '@/utils/timezoneOffset';
 
 const YEAR = new Date().getFullYear() - 1;
 const HONOLULU = -600;

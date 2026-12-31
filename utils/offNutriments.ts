@@ -4,7 +4,8 @@ import type {
   SearchResultProduct,
   SuccessFoodProductState,
 } from '@/types/openFoodFacts';
-import { SALT_G_PER_SODIUM_G, statedNonNegativeNumber } from '@/utils/nutrientUnits';
+import { SALT_G_PER_SODIUM_G } from '@/utils/gramUnits';
+import { statedNonNegativeNumber } from '@/utils/nutrientUnits';
 
 const withSuffixes = (bases: readonly string[], suffixes: readonly string[]): string[] =>
   bases.flatMap((base) => suffixes.map((suffix) => `${base}${suffix}`));

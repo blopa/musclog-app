@@ -32,7 +32,7 @@ import {
   followTodayAfterRollover,
   hasTimeOfDay,
 } from '@/utils/calendarDate';
-import { offsetMinutesToTimezone } from '@/utils/timezone';
+import { offsetMinutesToTimezone } from '@/utils/timezoneOffset';
 
 describe('calendarDate', () => {
   it('parseLocalCalendarDate: yyyy-MM-dd matches local start of that calendar day', () => {

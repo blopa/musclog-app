@@ -7,9 +7,10 @@ import { components } from '@/types/usda-types';
 import { totalCarbsForFoodSource } from './carbsConvention';
 import { formatEnergyWithUnitLabel } from './energyLabel';
 import { per100gDisplayAmount } from './foodDescriptionAmount';
+import { VITAMIN_D_IU_PER_GRAM } from './gramUnits';
 import { resolveRoundedPer100gCaloriesForDisplay } from './inferCaloriesFromMacros';
 import { dropImpossibleMicros } from './microCeilings';
-import { DIVISOR_BY_UNIT, statedNonNegativeNumber, VITAMIN_D_IU_PER_GRAM } from './nutrientUnits';
+import { DIVISOR_BY_UNIT, statedNonNegativeNumber } from './nutrientUnits';
 import { getMassUnitI18nKey } from './units';
 
 export type USDAFood = components['schemas']['SearchResultFood'];

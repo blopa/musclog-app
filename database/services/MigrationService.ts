@@ -36,7 +36,7 @@ import { isProduction } from '@/utils/app';
 import { legacyConsumedDateTime, localDayStartFromUtcMs } from '@/utils/calendarDate';
 import { decryptDatabaseValue } from '@/utils/encryption';
 import { handleError } from '@/utils/handleError';
-import { amountPer100g } from '@/utils/nutrientUnits';
+import { amountPer100g } from '@/utils/per100g';
 import { getCurrentTimezone } from '@/utils/timezone';
 import { parseWorkoutInsightsType } from '@/utils/workoutInsightsType';
 

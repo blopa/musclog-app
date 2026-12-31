@@ -3,7 +3,7 @@ import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
 import { sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
 import { type IngredientDraft, portionNutrition } from '@/utils/ingredientDraft';
 import type { MealPlanNutritionPer100g } from '@/utils/mealPlanContract';
-import { amountPer100g } from '@/utils/nutrientUnits';
+import { amountPer100g } from '@/utils/per100g';
 
 export type ReviewOrigin = { foodId?: string; mealId?: string };
 
