@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 import { useHasCamera } from '@/components/CameraView';
 import { VoiceToolsSheet } from '@/components/settings/VoiceToolsSheet';
@@ -43,10 +43,14 @@ function renderSheet() {
 }
 
 async function renderLoaded() {
-  renderSheet();
-  await waitFor(() => expect(screen.getAllByRole('checkbox')[0].textContent).toContain('search'));
+  await act(async () => {
+    renderSheet();
+  });
 
-  return screen.getAllByRole('checkbox');
+  const rows = screen.getAllByRole('checkbox');
+  expect(rows[0].textContent).toContain('search');
+
+  return rows;
 }
 
 describe('VoiceToolsSheet', () => {
