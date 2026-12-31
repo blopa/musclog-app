@@ -280,6 +280,31 @@ describe('FoodMealDetailsModal edit', () => {
     expect(screen.getByText('accordion:false')).toBeTruthy();
   });
 
+  it('shows the barcode of the logged food', () => {
+    const entry = {
+      ...makeFoodEntry(),
+      food: { barcode: '3017620425035' },
+    } as unknown as React.ComponentProps<typeof FoodMealDetailsModal>['entry'];
+    render(<FoodMealDetailsModal visible onClose={jest.fn()} onSaved={jest.fn()} entry={entry} />);
+
+    expect(screen.getByText('food.foodDetails.barcode')).toBeTruthy();
+    expect(screen.getByLabelText('3017620425035')).toBeTruthy();
+  });
+
+  it.each([
+    ['no food', null],
+    ['no barcode', { barcode: null }],
+    ['a wrong check digit', { barcode: '3017620425036' }],
+  ])('shows no barcode for %s', (_case, food) => {
+    const entry = {
+      ...makeFoodEntry(),
+      food,
+    } as unknown as React.ComponentProps<typeof FoodMealDetailsModal>['entry'];
+    render(<FoodMealDetailsModal visible onClose={jest.fn()} onSaved={jest.fn()} entry={entry} />);
+
+    expect(screen.queryByText('food.foodDetails.barcode')).toBeNull();
+  });
+
   it('closes the edit sheet without saving or closing the modal', () => {
     const onClose = jest.fn();
     const onSaved = jest.fn();

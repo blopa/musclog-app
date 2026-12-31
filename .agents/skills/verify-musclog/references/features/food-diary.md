@@ -37,6 +37,7 @@ sources:
   - hooks/useCopyPortionRows.ts
   - components/modals/IncreasePortionSheet.tsx
   - components/modals/FoodBarcodeSheet.tsx
+  - components/nutrition/BarcodeImage.tsx
   - utils/barcodeSymbol.ts
   - utils/portionIncrease.ts
   - components/nutrition/BulkFoodActions.tsx
@@ -125,7 +126,7 @@ The Food tab's main view: one page per day listing every food the person logged,
 - Daily summary card menu (its menu button; testID `daily-summary-menu`) holds the day-level actions.
 - A meal section's menu → "Move to another day", "Copy to another day", "Copy a previous day" (the last opens `CopyDayFromHistoryModal`).
 - A food's, a meal section's and a grouped meal's menus also hold "Send to another phone" and "Share link" (see [sharing-and-transfer](sharing-and-transfer.md)). A link that someone shared with you opens "Shared with you" on this screen.
-- A food's ⋮ menu → "Show barcode" opens a sheet with the food's barcode, black on white with its digits, for another phone or app to scan. Offered only when the food has a valid EAN-13, UPC-A or EAN-8 code.
+- A food's ⋮ menu → "Show barcode" opens a sheet with the food's barcode, black on white with its digits, for another phone or app to scan. Offered only when the food has a valid EAN-13, UPC-A or EAN-8 code. A logged food's details screen shows the same barcode under its nutrition information (see [food logging](food-logging.md)).
 - A food's ⋮ menu → "Increase portion" (right under Edit; shown when the entry has an amount to add to). Inside a grouped meal's details, each ingredient row has a + button (accessibility label "Increase portion of <name>") that opens the same sheet.
 - Long-press a diary card to start selection; the selection bar shows "Cancel selection" (accessibility label) and "Actions".
 - Bulk actions sheet titles: "Copy to another day", "Move to another day", "Change portion", "Combine into meal", "Create meal", "Delete selected".
