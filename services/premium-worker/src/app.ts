@@ -61,6 +61,15 @@ export function loadConfig(env: Parameters<typeof parseConfig>[0]): ReturnType<t
   return cached.result;
 }
 
+export function buildCtx(
+  env: Env,
+  exec: ExecutionContext,
+  config: AiConfig,
+  makeDeps: MakeDeps
+): Ctx {
+  return { env, config, deps: makeDeps(env, config), exec };
+}
+
 /** The answer while hosted AI is off or its config is invalid: the config route gets its own body. */
 function disabledResponse(pathname: string): Response {
   if (pathname === '/v1/config') return handleConfigDisabled();
@@ -89,7 +98,7 @@ export function createApp(makeDeps: MakeDeps = defaultDeps): ExportedHandler<Env
       const config: AiConfig = parsed.config;
       if (env.HOSTED_AI_ENABLED !== 'true') return disabledResponse(url.pathname);
 
-      const ctx: Ctx = { env, config, deps: makeDeps(env, config), exec };
+      const ctx = buildCtx(env, exec, config, makeDeps);
       try {
         return await route.handler(request, ctx);
       } catch (e) {
@@ -114,7 +123,7 @@ export function createApp(makeDeps: MakeDeps = defaultDeps): ExportedHandler<Env
         return;
       }
       // The kill switch does not stop the cron: sweeps and checks keep running.
-      const ctx: Ctx = { env, config: parsed.config, deps: makeDeps(env, parsed.config), exec };
+      const ctx = buildCtx(env, exec, parsed.config, makeDeps);
       if (controller.cron === DAILY_CRON) await runDaily(ctx);
       else await runQuarterHourly(ctx);
     },

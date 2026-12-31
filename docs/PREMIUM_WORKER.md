@@ -6,6 +6,8 @@ Operating guide for `services/premium-worker/` (the hosted-AI backend). Design: 
 
 A Cloudflare Worker (Free plan, D1 database, two cron triggers) that checks a RevenueCat subscription, keeps a spend ledger and proxies requests to OpenRouter. It is a separate npm package, not part of the app: `tsconfig.json`, ESLint, the Metro `blockList`, the Jest ignore patterns and `.easignore` all list `services/premium-worker`; `infra/` is excluded from `tsconfig.json` and EAS uploads.
 
+It also has one internal entrypoint, `CloudEntitlements` (a named export of `src/index.ts`, logic in `src/cloudEntitlements.ts`), which only Musclog Cloud (`services/cloud-worker`) calls over a service binding; it has no URL. `verifySession(token)` checks an Iron session token and `checkLineage(lineageKey)` asks RevenueCat again. Both answer only the status (`active`, `lapsed` or `unavailable`) and, when active, the lineage key and valid until. They keep working while `HOSTED_AI_ENABLED` is off, and an unreachable RevenueCat is `unavailable`, never `lapsed`.
+
 ## Tests and local development
 
 - Tests (offline; OpenRouter and RevenueCat are injected fakes): `npm --prefix services/premium-worker install && npm --prefix services/premium-worker test`.
