@@ -7,7 +7,8 @@
       "syncing": "Synchronisation…",
       "synced": "Synchronisé {{date}}",
       "lapsed": "En pause, car Musclog Iron s'est terminé",
-      "newAccess": "Un nouvel accès à ton compte"
+      "newAccess": "Un nouvel accès à ton compte",
+      "needsConsent": "En pause jusqu’à ta vérification"
     },
     "intro": {
       "headline": "Un seul journal sur tous tes téléphones",
@@ -136,6 +137,11 @@
       "title": "Un nouvel accès",
       "body": "Un téléphone, une connexion ou un assistant a été ajouté à ton compte. Vérifie les listes ci-dessous et supprime ce que tu ne reconnais pas.",
       "dismiss": "Compris"
+    },
+    "consentUpdate": {
+      "title": "Vérifie ce qui a changé",
+      "body": "Ce que Musclog Cloud fait de tes données a changé. La synchro est en pause sur ce téléphone tant que tu n’as pas accepté.",
+      "cta": "Vérifier et accepter"
     }
   }
 }

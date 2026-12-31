@@ -14,6 +14,7 @@ import {
   type CloudState,
   getCloudState,
   isCloudOn,
+  needsCloudConsent,
   saveCloudState,
   setCloudActivity,
   subscribeCloudState,
@@ -128,7 +129,9 @@ async function run(): Promise<void> {
 let running: Promise<void> | null = null;
 
 export function syncNow(): Promise<void> {
-  if (!isCloudOn()) {
+  const state = getCloudState();
+
+  if (!state || needsCloudConsent(state)) {
     return Promise.resolve();
   }
 

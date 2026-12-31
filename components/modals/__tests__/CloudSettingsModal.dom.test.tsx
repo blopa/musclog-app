@@ -7,6 +7,7 @@ import { useCloudAiBlockedForAge } from '@/hooks/useCloudAiAge';
 import { useCloudState, useIsCloudSyncing } from '@/hooks/useCloudState';
 import { usePremium } from '@/hooks/usePremium';
 import {
+  agreeToCloudConsent,
   deleteCloudAccount,
   removeCloudPhone,
   removeSignInMethod,
@@ -29,6 +30,7 @@ jest.mock('@/hooks/usePremium', () => ({ usePremium: jest.fn() }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
 jest.mock('@/services/cloud/cloudAccount', () => ({
   addSignInMethod: jest.fn(),
+  agreeToCloudConsent: jest.fn(),
   assistantAddress: () => 'https://cloud.example/mcp',
   connectPhone: jest.fn(),
   deleteCloudAccount: jest.fn(),
@@ -48,7 +50,9 @@ jest.mock('@/services/cloud/cloudState', () => ({
     writesHealth: false,
     accessChangedAt: 0,
     accessSeenAt: 0,
+    consentVersion: 1,
   },
+  needsCloudConsent: ({ consentVersion }: CloudState) => consentVersion < 1,
   hasNewAccess: ({ accessChangedAt, accessSeenAt }: CloudState) => accessChangedAt > accessSeenAt,
   saveCloudState: jest.fn(async () => undefined),
 }));
@@ -259,6 +263,21 @@ describe('CloudSettingsModal', () => {
       expect(
         screen.queryByRole('button', { name: 'cloud.phones.removeLabel:{"phone":"Pixel 9"}' })
       ).toBeNull();
+    });
+
+    it('stops to ask again when the notice changed', async () => {
+      setUp({ state: { ...SYNCED, consentVersion: 0 } });
+
+      expect(screen.getByRole('alert').textContent).toContain('cloud.consentUpdate.title');
+
+      await press('cloud.consentUpdate.cta');
+
+      expect(agreeToCloudConsent).not.toHaveBeenCalled();
+
+      await press('cloud.consent.confirm');
+
+      expect(agreeToCloudConsent).toHaveBeenCalledTimes(1);
+      expect(signInToCloud).not.toHaveBeenCalled();
     });
 
     it('removes another phone only after asking', async () => {

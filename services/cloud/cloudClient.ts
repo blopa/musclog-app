@@ -119,6 +119,11 @@ export const cloudClient = {
     call<{ deleted: true }>('DELETE', `/v1/phones/${encodeURIComponent(id)}`, { token }),
   disconnectAssistant: (token: string, id: string) =>
     call<{ deleted: true }>('DELETE', `/v1/assistants/${encodeURIComponent(id)}`, { token }),
+  agreeToConsent: (token: string, consentVersion: number) =>
+    call<{ agreed: true }>('POST', '/v1/consent', {
+      token,
+      body: { consent_version: consentVersion },
+    }),
   deleteAccount: (token: string) => call<{ deleted: true }>('DELETE', '/v1/account', { token }),
   sync: (token: string, body: SyncRequest, signal: AbortSignal) =>
     call<SyncResponse>('POST', '/v1/sync', { token, body, signal }),

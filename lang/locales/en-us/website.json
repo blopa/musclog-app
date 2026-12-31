@@ -788,7 +788,7 @@
           "items": [
             "With the providers You choose: food searches go to the food database You select, and AI requests go to the AI provider You configure.",
             "With Hugging Face, if You choose to download the on-device AI model or an offline speech recognition model: like any file download, the request tells Hugging Face Your device's IP address. The model then runs on Your device, and what You ask it, or say to it, stays on Your device.",
-            "With Service Providers that run parts of the Service for Us: Sentry (crash reports, reports You send about AI replies, and error reports from Musclog Iron's service that contain no message content or identifiers), OpenRouter and Google (the free Musclog AI option), Cloudflare, OpenRouter or Otari, and RevenueCat (Musclog Iron), Cloudflare (Musclog Cloud), RevenueCat (supporter purchases), Cloudflare (hosting the website), and Google Analytics (the website, only after You accept analytics).",
+            "With Service Providers that run parts of the Service for Us: Sentry (crash reports, reports You send about AI replies, and error reports from Musclog Iron's and Musclog Cloud's services that contain no message content or identifiers), OpenRouter and Google (the free Musclog AI option), Cloudflare, OpenRouter or Otari, and RevenueCat (Musclog Iron), Cloudflare (Musclog Cloud), RevenueCat (supporter purchases), Cloudflare (hosting the website), and Google Analytics (the website, only after You accept analytics).",
             "When required by law, as described in \"Disclosure of Your Personal Data\".",
             "With Your consent, for example when You export or share data yourself.",
             "We do not sell Your data or share it with advertisers or data brokers.",

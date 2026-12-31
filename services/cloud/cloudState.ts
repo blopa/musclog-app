@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { CLOUD_STATE } from '@/constants/misc';
-import type { PushOutcome } from '@/utils/cloud/apiContract';
+import { CLOUD_CONSENT_VERSION, type PushOutcome } from '@/utils/cloud/apiContract';
 import { createListeners } from '@/utils/createListeners';
 import { isRecord } from '@/utils/isRecord';
 import { createSerialQueue } from '@/utils/serialQueue';
@@ -19,6 +19,7 @@ export interface CloudState {
   writesHealth: boolean;
   accessChangedAt: number;
   accessSeenAt: number;
+  consentVersion: number;
 }
 
 export const NEW_CLOUD_STATE: CloudState = {
@@ -34,6 +35,7 @@ export const NEW_CLOUD_STATE: CloudState = {
   writesHealth: false,
   accessChangedAt: 0,
   accessSeenAt: 0,
+  consentVersion: CLOUD_CONSENT_VERSION,
 };
 
 const { subscribe, notify } = createListeners();
@@ -74,11 +76,15 @@ export function parseCloudState(raw: string | null): CloudState | null {
     writesHealth: stored.writesHealth === true,
     accessChangedAt: typeof stored.accessChangedAt === 'number' ? stored.accessChangedAt : 0,
     accessSeenAt: typeof stored.accessSeenAt === 'number' ? stored.accessSeenAt : 0,
+    consentVersion: typeof stored.consentVersion === 'number' ? stored.consentVersion : 1,
   };
 }
 
 export const hasNewAccess = ({ accessChangedAt, accessSeenAt }: CloudState): boolean =>
   accessChangedAt > accessSeenAt;
+
+export const needsCloudConsent = ({ consentVersion }: CloudState): boolean =>
+  consentVersion < CLOUD_CONSENT_VERSION;
 
 const publish = (next: CloudState | null): void => {
   state = next;

@@ -7,7 +7,8 @@
       "syncing": "Syncing…",
       "synced": "Synced {{date}}",
       "lapsed": "Paused, because Musclog Iron has ended",
-      "newAccess": "Something new has access to your account"
+      "newAccess": "Something new has access to your account",
+      "needsConsent": "Paused until you review what changed"
     },
     "intro": {
       "headline": "One log on all your phones",
@@ -136,6 +137,11 @@
       "title": "Something new has access",
       "body": "A phone, a sign-in or an assistant was added to your account. Check the lists below and remove anything you don’t recognise.",
       "dismiss": "Got it"
+    },
+    "consentUpdate": {
+      "title": "Please review what changed",
+      "body": "What Musclog Cloud does with your data has changed. Syncing is paused on this phone until you agree.",
+      "cta": "Review and agree"
     }
   }
 }

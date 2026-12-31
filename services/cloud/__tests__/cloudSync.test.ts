@@ -87,6 +87,15 @@ describe('syncNow', () => {
     expect(readCloudCredential).not.toHaveBeenCalled();
   });
 
+  it('waits for the person to agree to a newer notice', async () => {
+    await startCloudState();
+    await saveCloudState({ consentVersion: 0 });
+
+    await syncNow();
+
+    expect(runSync).not.toHaveBeenCalled();
+  });
+
   it('runs once more, not twice, for calls made while running', async () => {
     await startCloudState();
     let finish = () => {};

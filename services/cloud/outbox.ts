@@ -17,6 +17,7 @@ import {
   EATEN_GRAMS,
   type GoneReason,
   isRowId,
+  isSendableRow,
   type KnownColumns,
   type SyncRow,
 } from '@/utils/cloud/documentRows';
@@ -468,6 +469,11 @@ export class Outbox {
       }
 
       const wire = toWireRow(spec, columnsOf(table), translated);
+
+      if (!isSendableRow(wire)) {
+        return null;
+      }
+
       const portion =
         row.snapshot_basis === 'per_serving' ? undefined : portions.get(String(row.portion_id));
 

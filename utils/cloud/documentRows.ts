@@ -1,3 +1,5 @@
+import { isNestedTooDeep } from './boundedJson';
+
 export type SyncValue = string | number | boolean | null;
 
 export const GONE_REASONS = ['deleted', 'destroyed', 'moved'] as const;
@@ -17,6 +19,33 @@ export type KnownColumns = Record<string, readonly string[]>;
 
 const ROW_ID = /^[\x21-\x7e]{1,160}$/;
 export const isRowId = (id: string): boolean => ROW_ID.test(id);
+
+export const MAX_COLUMNS = 80;
+export const MAX_TEXT_LENGTH = 100_000;
+
+export const isReservedName = (name: string): boolean => name in Object.prototype;
+
+function isSendableValue(value: unknown): boolean {
+  if (typeof value === 'string') {
+    const isJson = value.startsWith('{') || value.startsWith('[');
+    return value.length <= MAX_TEXT_LENGTH && !(isJson && isNestedTooDeep(value));
+  }
+
+  if (typeof value === 'number') {
+    return Math.abs(value) <= Number.MAX_SAFE_INTEGER;
+  }
+
+  return value === null || typeof value === 'boolean';
+}
+
+export function isSendableRow(row: object): boolean {
+  const entries = Object.entries(row);
+
+  return (
+    entries.length <= MAX_COLUMNS &&
+    entries.every(([column, value]) => !isReservedName(column) && isSendableValue(value))
+  );
+}
 
 export interface MergeOutcome {
   rows: DocumentRows;

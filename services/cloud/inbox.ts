@@ -10,7 +10,7 @@ import { markSynced, markUnsynced, prepareQuietWrite, readRows } from '@/databas
 import { UserService } from '@/database/services/UserService';
 import type { PulledDocument } from '@/utils/cloud/apiContract';
 import { FOODS } from '@/utils/cloud/documentKeys';
-import type { SyncRow } from '@/utils/cloud/documentRows';
+import { isSendableRow, type SyncRow } from '@/utils/cloud/documentRows';
 import { collectJsonIds, emptyIdSets, type IdMaps, replaceJsonIds } from '@/utils/cloud/jsonIds';
 import { decidePull, type Preference, type PullDecision } from '@/utils/cloud/pullDecision';
 import { isSharedFoodId } from '@/utils/cloud/sharedFoods';
@@ -24,6 +24,7 @@ import {
 } from '@/utils/cloud/syncedTables';
 import { keepOnThisPhone, referencedIds, sentColumns } from '@/utils/cloud/wireRow';
 import { yieldToUi } from '@/utils/flushLoadingPaint';
+import { reportMessage } from '@/utils/sentry';
 
 import { documentName, type Ledger, type LedgerEntry, NOWHERE } from './ledger';
 import { newestPerKey } from './rowRules';
@@ -112,10 +113,16 @@ export class Inbox {
     departures: ReadonlySet<string>
   ): Promise<AppliedRow[]> {
     const spec = syncedTable(table) as SyncedTable;
-    const present = rows.filter((row) => row.gone !== 'moved' && isWelcome(table, row));
+    const sound = rows.filter(isSendableRow);
+
+    if (sound.length < rows.length) {
+      reportMessage(`cloud-row-refused: ${table}`);
+    }
+
+    const present = sound.filter((row) => row.gone !== 'moved' && isWelcome(table, row));
     await this.noteDepartures(
       table,
-      rows.filter(({ gone }) => gone === 'moved'),
+      sound.filter(({ gone }) => gone === 'moved'),
       document
     );
     const localIds = await this.localIds(table, present);

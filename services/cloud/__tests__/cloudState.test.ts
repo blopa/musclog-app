@@ -29,6 +29,7 @@ const FULL: CloudState = {
   writesHealth: true,
   accessChangedAt: 2000,
   accessSeenAt: 1000,
+  consentVersion: 2,
 };
 
 beforeEach(async () => {

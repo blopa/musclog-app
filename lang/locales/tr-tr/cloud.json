@@ -7,7 +7,8 @@
       "syncing": "Eşitleniyor…",
       "synced": "{{date}} tarihinde eşitlendi",
       "lapsed": "Musclog Iron sona erdiği için duraklatıldı",
-      "newAccess": "Hesabına yeni bir erişim var"
+      "newAccess": "Hesabına yeni bir erişim var",
+      "needsConsent": "Değişiklikleri inceleyene kadar duraklatıldı"
     },
     "intro": {
       "headline": "Tüm telefonlarınızda tek günlük",
@@ -136,6 +137,11 @@
       "title": "Yeni erişim",
       "body": "Hesabına bir telefon, giriş yöntemi veya asistan eklendi. Aşağıdaki listeleri kontrol et ve tanımadıklarını kaldır.",
       "dismiss": "Anladım"
+    },
+    "consentUpdate": {
+      "title": "Değişiklikleri gözden geçir",
+      "body": "Musclog Cloud'un verilerinle ne yaptığı değişti. Sen kabul edene kadar bu telefonda eşitleme duraklatıldı.",
+      "cta": "İncele ve kabul et"
     }
   }
 }

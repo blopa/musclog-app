@@ -1,3 +1,4 @@
+import { parseBoundedJson } from './boundedJson';
 import type { ReferencedTable } from './syncedTables';
 
 export type IdMaps = Partial<Record<ReferencedTable, ReadonlyMap<string, string>>>;
@@ -36,23 +37,15 @@ function visit(value: unknown, change: (table: ReferencedTable, id: string) => s
   );
 }
 
-function parse(text: string): unknown {
-  try {
-    return JSON.parse(text);
-  } catch {
-    return undefined;
-  }
-}
-
 export function collectJsonIds(text: string, into: IdSets): void {
-  visit(parse(text), (table, id) => {
+  visit(parseBoundedJson(text), (table, id) => {
     into[table].add(id);
     return id;
   });
 }
 
 export function replaceJsonIds(text: string, maps: IdMaps): string {
-  const document = parse(text);
+  const document = parseBoundedJson(text);
   let changed = false;
   const translated = visit(document, (table, id) => {
     const next = maps[table]?.get(id) ?? id;
