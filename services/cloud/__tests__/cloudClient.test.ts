@@ -1,4 +1,8 @@
+import { handleError } from '@/utils/handleError';
+
 import { cloudClient, CloudError } from '../cloudClient';
+
+jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 
 const BASE = 'https://cloud.example';
 const fetchMock = jest.fn();
@@ -62,9 +66,10 @@ describe('cloudClient requests', () => {
   });
 
   it('sends neither header nor body when there is none', async () => {
-    fetchMock.mockResolvedValue(answer(200, '{}'));
+    const status = { accepting: true, providers: [] };
+    fetchMock.mockResolvedValue(answer(200, JSON.stringify(status)));
 
-    await expect(cloudClient.status()).resolves.toEqual({});
+    await expect(cloudClient.status()).resolves.toEqual(status);
 
     expect(fetchMock.mock.calls[0][1]).toMatchObject({ headers: {}, body: undefined });
   });
@@ -78,7 +83,15 @@ describe('cloudClient requests', () => {
   });
 
   it('carries the code, phones and provider of a server error', async () => {
-    const phones = [{ id: 'p1' }];
+    const phones = [
+      {
+        id: 'p1',
+        label: 'Pixel',
+        last_seen_day: '2026-12-30',
+        is_this_phone: false,
+        writes_health: true,
+      },
+    ];
     fetchMock.mockResolvedValue(
       answer(409, JSON.stringify({ error: { code: 'device_limit', phones, provider: 'google' } }))
     );
@@ -106,6 +119,38 @@ describe('cloudClient requests', () => {
     fetchMock.mockResolvedValue(answer(502, '<html>Bad gateway</html>'));
 
     expect((await failureOf(cloudClient.status())).failure).toBe('unavailable');
+  });
+
+  it('refuses an answer that lacks something, and says what without repeating a value', async () => {
+    fetchMock.mockResolvedValue(answer(200, '{"accepting":"secret value"}'));
+
+    expect((await failureOf(cloudClient.status())).failure).toBe('unavailable');
+    expect(handleError).toHaveBeenCalledWith(
+      new Error('unexpected answer: accepting'),
+      'cloud.unexpectedAnswer',
+      { showSnackbar: false }
+    );
+  });
+
+  it('accepts what a newer server adds and what an older one does not say yet', async () => {
+    const sync = {
+      seq: 4,
+      more: false,
+      documents: [{ kind: 'notes_month', key: '2026-12', seq: 4, rows: { notes: [{ id: 'n' }] } }],
+      push: 'stored',
+      too_large: [],
+      documents_left_today: 100,
+      assistant_connected: false,
+      writes_health: false,
+      epoch: '1',
+      access_changed_at: 0,
+    };
+    fetchMock.mockResolvedValue(answer(200, JSON.stringify({ ...sync, weather: 'sunny' })));
+    const request = { since: 0, time_zone: 'UTC', known_columns: {}, documents: [] };
+
+    await expect(
+      cloudClient.sync('secret', request, new AbortController().signal)
+    ).resolves.toEqual({ ...sync, refused: [] });
   });
 
   it('reads a network failure as offline', async () => {

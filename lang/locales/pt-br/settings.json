@@ -345,6 +345,23 @@
         "confirming": "Substituindo…",
         "authPrompt": "Confirme a substituição de todos os dados deste celular",
         "success": "Seus dados foram restaurados."
+      },
+      "damagedBackup": {
+        "title": "Parte deste backup está danificada",
+        "message": "O Musclog pode restaurar todo o resto. Nada foi alterado neste celular ainda.",
+        "missing": "Estes dados vão faltar",
+        "lost": {
+          "workouts": "Treinos",
+          "templates": "Treinos salvos",
+          "plans": "Planos de treino",
+          "meals": "Refeições salvas",
+          "diary": "Registros do diário alimentar",
+          "measurements": "Medidas corporais",
+          "other": "Outros registros"
+        },
+        "repaired": "Registros restaurados sem um detalhe danificado",
+        "question": "Restaurar o restante?",
+        "confirm": "Restaurar o restante"
       }
     },
     "chatMessages": {

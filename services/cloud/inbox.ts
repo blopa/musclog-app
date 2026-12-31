@@ -8,9 +8,9 @@ import { sealRow, type TableRow } from '@/database/portableRows';
 import { chunked, fetchMapByIds, fetchRawByIds, MAX_BATCH_OPERATIONS } from '@/database/queryByIds';
 import { markSynced, markUnsynced, prepareQuietWrite, readRows } from '@/database/quietWrites';
 import { UserService } from '@/database/services/UserService';
-import type { PulledDocument } from '@/utils/cloud/apiContract';
+import type { PushedDocument, ReceivedDocument } from '@/utils/cloud/apiContract';
 import { FOODS } from '@/utils/cloud/documentKeys';
-import { isSendableRow, type SyncRow } from '@/utils/cloud/documentRows';
+import type { DocumentRows, SyncRow } from '@/utils/cloud/documentRows';
 import { collectJsonIds, emptyIdSets, type IdMaps, replaceJsonIds } from '@/utils/cloud/jsonIds';
 import { decidePull, type Preference, type PullDecision } from '@/utils/cloud/pullDecision';
 import { isSharedFoodId } from '@/utils/cloud/sharedFoods';
@@ -24,6 +24,7 @@ import {
 } from '@/utils/cloud/syncedTables';
 import { keepOnThisPhone, referencedIds, sentColumns } from '@/utils/cloud/wireRow';
 import { yieldToUi } from '@/utils/flushLoadingPaint';
+import { checkRows } from '@/utils/rows/checkRows';
 import { reportMessage } from '@/utils/sentry';
 
 import { documentName, type Ledger, type LedgerEntry, NOWHERE } from './ledger';
@@ -69,6 +70,32 @@ const isWelcome = (table: SyncedTableName, row: SyncRow): boolean => {
 
 const isTouched = (row: TableRow): boolean => !isUntouched(row);
 
+type PulledDocument = PushedDocument & { seq: number };
+
+function checked(documents: readonly ReceivedDocument[]): PulledDocument[] {
+  const placed = documents.flatMap(({ rows }, document) =>
+    Object.entries(rows)
+      .filter(([table]) => syncedTable(table))
+      .flatMap(([table, tableRows]) => tableRows.map((row) => ({ document, table, row })))
+  );
+  const { rows, tablesAtFault, mended } = checkRows(placed, { source: 'sync', mends: true });
+  const sound = documents.map((): DocumentRows => ({}));
+
+  placed.forEach(({ document, table }, index) => {
+    const row = rows[index];
+
+    if (row) {
+      (sound[document][table] ??= []).push(row as SyncRow);
+    }
+  });
+  tablesAtFault.forEach((table) => reportMessage(`cloud-row-refused: ${table}`));
+  new Set(mended.map(({ index }) => placed[index].table)).forEach((table) =>
+    reportMessage(`cloud-pulled-row-mended: ${table}`)
+  );
+
+  return documents.map((document, index) => ({ ...document, rows: sound[index] }));
+}
+
 export class Inbox {
   constructor(
     private readonly ledger: Ledger,
@@ -76,7 +103,8 @@ export class Inbox {
     private readonly isJoining: boolean
   ) {}
 
-  async apply(documents: readonly PulledDocument[]): Promise<AppliedRow[]> {
+  async apply(received: readonly ReceivedDocument[]): Promise<AppliedRow[]> {
+    const documents = checked(received);
     const departures = new Set(
       documents.flatMap(({ kind, key, rows }) =>
         Object.entries(rows).flatMap(([table, tableRows]) =>
@@ -95,11 +123,9 @@ export class Inbox {
       const document = documentName({ kind, key } as Parameters<typeof documentName>[0]);
 
       for (const [table, tableRows] of Object.entries(rows)) {
-        if (syncedTable(table)) {
-          applied.push(
-            ...(await this.applyRows(table as SyncedTableName, tableRows, document, departures))
-          );
-        }
+        applied.push(
+          ...(await this.applyRows(table as SyncedTableName, tableRows, document, departures))
+        );
       }
     }
 
@@ -113,16 +139,10 @@ export class Inbox {
     departures: ReadonlySet<string>
   ): Promise<AppliedRow[]> {
     const spec = syncedTable(table) as SyncedTable;
-    const sound = rows.filter(isSendableRow);
-
-    if (sound.length < rows.length) {
-      reportMessage(`cloud-row-refused: ${table}`);
-    }
-
-    const present = sound.filter((row) => row.gone !== 'moved' && isWelcome(table, row));
+    const present = rows.filter((row) => row.gone !== 'moved' && isWelcome(table, row));
     await this.noteDepartures(
       table,
-      sound.filter(({ gone }) => gone === 'moved'),
+      rows.filter(({ gone }) => gone === 'moved'),
       document
     );
     const localIds = await this.localIds(table, present);

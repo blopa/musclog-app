@@ -66,6 +66,18 @@ describe('markSyncedSql', () => {
   });
 });
 
+describe('a row set aside', () => {
+  it('is no longer waiting to be sent, and can be told from a sent one until it is', () => {
+    insert('a', 'created');
+
+    run(markSyncedSql(TABLE, { id: 'a', updated_at: 10 }, 'setAside'));
+    expect(rows()).toEqual([{ id: 'a', updated_at: 10, _status: 'synced', _changed: 'setAside' }]);
+
+    markUnsyncedSql(TABLE, ['a']).forEach(run);
+    expect(rows()).toEqual([{ id: 'a', updated_at: 10, _status: 'created', _changed: '' }]);
+  });
+});
+
 describe('markUnsyncedSql', () => {
   beforeEach(() => {
     insert('a', 'synced');

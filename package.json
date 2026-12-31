@@ -67,6 +67,7 @@
     "generate-lang": "node scripts/generateLangFile.js",
     "generate-exercises-data": "node scripts/generate-exercises-data.js",
     "generate-exercise-locales": "node scripts/generate-exercise-locales.js",
+    "generate-database-columns": "node scripts/generate-database-columns.js",
     "generate-food-densities": "node scripts/generate-food-densities.js",
     "generate-foundation-food-locales": "node scripts/generate-foundation-food-locales.js",
     "generate-cnf-dataset": "node scripts/generate-cnf-dataset.js",

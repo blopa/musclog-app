@@ -1,11 +1,16 @@
 jest.mock('@/widgets/resetWidgets', () => ({ resetWidgets: jest.fn(async () => {}) }));
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 
 import { database } from '@/database/database-instance';
 import { restoreDatabase } from '@/database/importDb';
+import { createPreRestoreBackup } from '@/database/preMigrationBackup';
 import { leaveCloud } from '@/services/cloud/leaveCloud';
 import { reloadApp } from '@/utils/app';
+import { goodRow } from '@/utils/rows/__tests__/wholeDatabase';
+
+const askToContinue = jest.fn(async () => false);
 
 const mockUnsafeResetDatabase = jest.fn(async () => {});
 const mockBatch = jest.fn(async () => {});
@@ -28,9 +33,6 @@ jest.mock('@/database/database-instance', () => ({
 }));
 
 jest.mock('@/services/cloud/leaveCloud', () => ({ leaveCloud: jest.fn(async () => {}) }));
-jest.mock('@/database/schemaToZod', () => ({
-  validateExportDump: (data: unknown) => ({ data, success: true }),
-}));
 jest.mock('@/database/prepareLocalCreateFromRaw', () => ({
   prepareLocalCreateFromRaw: jest.fn((_: unknown, raw: unknown) => ({ _raw: raw })),
 }));
@@ -104,7 +106,7 @@ describe('restoreDatabase fixes', () => {
       _exportPlatform: 'android',
       _exportVersion: 26,
       nutrition_logs: [
-        {
+        goodRow('nutrition_logs', {
           amount: 250,
           created_at: 1000,
           date: 2000,
@@ -120,8 +122,8 @@ describe('restoreDatabase fixes', () => {
           logged_protein: 8,
           type: 'breakfast',
           updated_at: 1000,
-        },
-        {
+        }),
+        goodRow('nutrition_logs', {
           amount: 100,
           created_at: 1000,
           date: 2000,
@@ -135,11 +137,13 @@ describe('restoreDatabase fixes', () => {
           logged_protein: 0,
           type: 'snack',
           updated_at: 1000,
-        },
+        }),
       ],
     });
 
-    await restoreDatabase(dump);
+    await restoreDatabase(dump, { askToContinue });
+
+    expect(askToContinue).not.toHaveBeenCalled();
 
     const batched = mockBatch.mock.calls[0]?.[0] as Record<string, unknown>[];
     const log1 = batched.find((rec) => (rec._raw as { id?: string }).id === 'log-1');
@@ -179,7 +183,7 @@ describe('restoreDatabase fixes', () => {
       users: [],
     });
 
-    await restoreDatabase(dump);
+    await restoreDatabase(dump, { askToContinue });
 
     expect(saveDatabase).toHaveBeenCalledTimes(1);
     expect(callOrder).toEqual(['saveDatabase', 'reloadApp']);
@@ -187,12 +191,65 @@ describe('restoreDatabase fixes', () => {
 
   it('leaves Cloud before wiping the database, so an old backup cannot overwrite newer data', async () => {
     await restoreDatabase(
-      JSON.stringify({ _exportPlatform: 'android', _exportVersion: 26, users: [] })
+      JSON.stringify({ _exportPlatform: 'android', _exportVersion: 26, users: [] }),
+      { askToContinue }
     );
 
     expect(leaveCloud).toHaveBeenCalledTimes(1);
     expect(jest.mocked(leaveCloud).mock.invocationCallOrder[0]).toBeLessThan(
       mockUnsafeResetDatabase.mock.invocationCallOrder[0]
     );
+  });
+});
+
+const DAMAGED_DUMP = JSON.stringify({
+  _async_storage_: { currentUserSyncId: 'imported-user' },
+  _exportPlatform: 'android',
+  _exportVersion: 26,
+  notes: [goodRow('notes', { id: 'good' }), goodRow('notes', { id: 'bad', body: 5 })],
+});
+
+describe('restoreDatabase with a damaged backup', () => {
+  beforeEach(async () => {
+    jest.clearAllMocks();
+    (database as any).adapter = {};
+    await AsyncStorage.clear();
+    await AsyncStorage.setItem('currentUserSyncId', 'local-user');
+  });
+
+  it('changes nothing when the person declines', async () => {
+    const decline = jest.fn(async () => false);
+
+    await expect(restoreDatabase(DAMAGED_DUMP, { askToContinue: decline })).resolves.toBe(false);
+
+    expect(decline).toHaveBeenCalledWith({ lost: { other: 1 }, repaired: 0 });
+    expect(createPreRestoreBackup).not.toHaveBeenCalled();
+    expect(leaveCloud).not.toHaveBeenCalled();
+    expect(mockUnsafeResetDatabase).not.toHaveBeenCalled();
+    expect(mockBatch).not.toHaveBeenCalled();
+    expect(reloadApp).not.toHaveBeenCalled();
+    expect(await AsyncStorage.getItem('currentUserSyncId')).toBe('local-user');
+  });
+
+  it('restores only the good rows when the person accepts', async () => {
+    const accept = jest.fn(async () => true);
+
+    await expect(restoreDatabase(DAMAGED_DUMP, { askToContinue: accept })).resolves.toBe(true);
+
+    const batched = mockBatch.mock.calls[0]?.[0] as { _raw: { id?: string } }[];
+    expect(batched.map((record) => record._raw.id).filter(Boolean)).toEqual(['good']);
+    expect(await AsyncStorage.getItem('currentUserSyncId')).toBe('imported-user');
+  });
+
+  it('never asks about a healthy backup', async () => {
+    const healthy = JSON.stringify({
+      _exportPlatform: 'android',
+      _exportVersion: 26,
+      notes: [goodRow('notes')],
+    });
+
+    await expect(restoreDatabase(healthy, { askToContinue })).resolves.toBe(true);
+
+    expect(askToContinue).not.toHaveBeenCalled();
   });
 });

@@ -91,7 +91,9 @@ export const TABLE_RULES = {
   ai_custom_prompts: { syncs: { place: profile } },
 
   nutrition_goals: { syncs: { place: goals } },
-  nutrition_target_periods: { syncs: { place: goals } },
+  nutrition_target_periods: {
+    syncs: { place: goals, heldBy: { table: 'nutrition_goals', column: 'nutrition_goal_id' } },
+  },
   exercise_goals: { syncs: { place: goals } },
 
   foods: { syncs: { place: by(food, 'id') } },
@@ -213,6 +215,7 @@ export const TABLE_RULES = {
     syncs: {
       parent: { table: 'user_metrics', column: 'user_metric_id' },
       place: (_, parent) => parent && bodyMonth(parent, 'date'),
+      heldBy: { table: 'user_metrics', column: 'user_metric_id' },
     },
   },
   scale_readings: { syncs: { place: (row) => bodyMonth(row, 'measured_at') } },
@@ -226,6 +229,7 @@ export const TABLE_RULES = {
     syncs: {
       place: by(kitchen, 'group_id'),
       references: { food_id: 'foods', portion_id: 'food_portions' },
+      heldBy: { table: 'saved_for_later_groups', column: 'group_id' },
     },
   },
   meal_prep_records: {

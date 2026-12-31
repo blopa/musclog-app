@@ -345,6 +345,23 @@
         "confirming": "Wird ersetzt…",
         "authPrompt": "Ersetzen aller Daten auf diesem Handy bestätigen",
         "success": "Deine Daten wurden wiederhergestellt."
+      },
+      "damagedBackup": {
+        "title": "Ein Teil dieses Backups ist beschädigt",
+        "message": "Musclog kann alles andere wiederherstellen. Auf diesem Handy hat sich noch nichts verändert.",
+        "missing": "Diese Daten fehlen dann",
+        "lost": {
+          "workouts": "Trainings",
+          "templates": "Gespeicherte Trainings",
+          "plans": "Trainingspläne",
+          "meals": "Gespeicherte Mahlzeiten",
+          "diary": "Einträge im Ernährungstagebuch",
+          "measurements": "Körpermaße",
+          "other": "Andere Einträge"
+        },
+        "repaired": "Einträge ohne ein beschädigtes Detail wiederhergestellt",
+        "question": "Den Rest wiederherstellen?",
+        "confirm": "Den Rest wiederherstellen"
       }
     },
     "chatMessages": {

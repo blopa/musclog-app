@@ -345,6 +345,23 @@
         "confirming": "Zastępowanie…",
         "authPrompt": "Potwierdź zastąpienie wszystkich danych na tym telefonie",
         "success": "Twoje dane zostały przywrócone."
+      },
+      "damagedBackup": {
+        "title": "Część tej kopii zapasowej jest uszkodzona",
+        "message": "Musclog może przywrócić całą resztę. Na tym telefonie nic jeszcze nie zostało zmienione.",
+        "missing": "Tych danych zabraknie",
+        "lost": {
+          "workouts": "Treningi",
+          "templates": "Zapisane treningi",
+          "plans": "Plany treningowe",
+          "meals": "Zapisane posiłki",
+          "diary": "Wpisy z dziennika posiłków",
+          "measurements": "Pomiary ciała",
+          "other": "Inne zapisy"
+        },
+        "repaired": "Zapisy przywrócone bez jednego uszkodzonego szczegółu",
+        "question": "Przywrócić resztę?",
+        "confirm": "Przywróć resztę"
       }
     },
     "chatMessages": {

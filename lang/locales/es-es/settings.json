@@ -345,6 +345,23 @@
         "confirming": "Reemplazando…",
         "authPrompt": "Confirma el reemplazo de todos los datos de este móvil",
         "success": "Tus datos se han restaurado."
+      },
+      "damagedBackup": {
+        "title": "Una parte de esta copia de seguridad está dañada",
+        "message": "Musclog puede restaurar todo lo demás. Todavía no se ha cambiado nada en este móvil.",
+        "missing": "Faltarán estos datos",
+        "lost": {
+          "workouts": "Entrenamientos",
+          "templates": "Entrenamientos guardados",
+          "plans": "Planes de entrenamiento",
+          "meals": "Comidas guardadas",
+          "diary": "Entradas del diario de comidas",
+          "measurements": "Medidas corporales",
+          "other": "Otros registros"
+        },
+        "repaired": "Registros restaurados sin un detalle dañado",
+        "question": "¿Restaurar el resto?",
+        "confirm": "Restaurar el resto"
       }
     },
     "chatMessages": {

@@ -87,6 +87,7 @@ describe('importDatabase', () => {
   const mockPick = DocumentPicker.getDocumentAsync as jest.Mock;
   const mockRestore = restoreDatabase as jest.Mock;
   const mockRead = readAsStringAsync as jest.Mock;
+  const askToContinue = jest.fn(async () => true);
 
   beforeEach(() => {
     mockPick.mockReset();
@@ -97,16 +98,26 @@ describe('importDatabase', () => {
   it('resolves false and restores nothing when the picker is cancelled', async () => {
     mockPick.mockResolvedValue({ canceled: true, assets: null });
 
-    await expect(importDatabase()).resolves.toBe(false);
+    await expect(importDatabase({ askToContinue })).resolves.toBe(false);
     expect(mockRestore).not.toHaveBeenCalled();
   });
 
   it('resolves true after restoring the picked file', async () => {
     mockPick.mockResolvedValue({ canceled: false, assets: [{ uri: 'file:///backup.json' }] });
     mockRead.mockResolvedValue('{"dump":true}');
+    mockRestore.mockResolvedValue(true);
+    const options = { decryptionPhrase: 'phrase', askToContinue };
 
-    await expect(importDatabase('phrase')).resolves.toBe(true);
-    expect(mockRestore).toHaveBeenCalledWith('{"dump":true}', 'phrase');
+    await expect(importDatabase(options)).resolves.toBe(true);
+    expect(mockRestore).toHaveBeenCalledWith('{"dump":true}', options);
+  });
+
+  it('resolves false when the restore was declined', async () => {
+    mockPick.mockResolvedValue({ canceled: false, assets: [{ uri: 'file:///backup.json' }] });
+    mockRead.mockResolvedValue('x');
+    mockRestore.mockResolvedValue(false);
+
+    await expect(importDatabase({ askToContinue })).resolves.toBe(false);
   });
 
   it('rethrows restore failures', async () => {
@@ -115,6 +126,6 @@ describe('importDatabase', () => {
     mockRead.mockResolvedValue('x');
     mockRestore.mockRejectedValue(failure);
 
-    await expect(importDatabase()).rejects.toBe(failure);
+    await expect(importDatabase({ askToContinue })).rejects.toBe(failure);
   });
 });

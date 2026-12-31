@@ -12,6 +12,7 @@ import {
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { damageCopy, damageText } from '@/components/modals/backupDamageCopy';
 import { localeStaticParams } from '@/components/website/localeStaticParams';
 import {
   BODY_TEXT,
@@ -41,6 +42,7 @@ import type {
   ProgressData,
   TimeAggregation,
 } from '@/database/services/ProgressService';
+import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useProgressData } from '@/hooks/useProgressData';
 import { useSettings } from '@/hooks/useSettings';
 import {
@@ -678,6 +680,7 @@ function EmptyState({
 export default function ProgressWebsitePage() {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { formatInteger } = useFormatAppNumber();
   const fileInputId = useId();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { units } = useSettings();
@@ -747,7 +750,16 @@ export default function ProgressWebsitePage() {
 
     try {
       const dump = await file.text();
-      await restoreDatabase(dump, decryptionPhrase.trim() || undefined);
+      const isRestored = await restoreDatabase(dump, {
+        decryptionPhrase,
+        askToContinue: async (damage) =>
+          window.confirm(damageText(damageCopy(damage, t, formatInteger), t)),
+      });
+
+      if (!isRestored) {
+        return;
+      }
+
       await refresh();
       setHasImportedData(true);
       window.location.reload();

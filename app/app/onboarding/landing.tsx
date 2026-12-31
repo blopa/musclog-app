@@ -42,6 +42,7 @@ import { CURRENT_ONBOARDING_VERSION } from '@/constants/misc';
 import { type TrackingFocus } from '@/constants/trackingFocus';
 import { useConfettiInteractions } from '@/context/ConfettiInteractionsContext';
 import { useSnackbar } from '@/context/SnackbarContext';
+import type { AskToContinue } from '@/database/importDb';
 import { seedDevData } from '@/database/seeders/dev';
 import { seedProductionData } from '@/database/seeders/prod';
 import SettingsService from '@/database/services/SettingsService';
@@ -370,28 +371,34 @@ export default function LandingScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleImportConfirm = useCallback(async () => {
-    setLoading(true);
-    try {
-      const imported = await importDatabase(decryptionPhrase || undefined);
-      if (!imported) {
-        return false;
-      }
+  const handleImportConfirm = useCallback(
+    async (askToContinue: AskToContinue) => {
+      setLoading(true);
+      try {
+        const imported = await importDatabase({
+          decryptionPhrase: decryptionPhrase || undefined,
+          askToContinue,
+        });
+        if (!imported) {
+          return false;
+        }
 
-      await setOnboardingCompleted(undefined, { markAnnouncementsSeen: false });
-      setImportModalVisible(false);
-      setDecryptionPhrase('');
-      showSnackbar('success', t('settings.advancedSettings.restoreConfirm.success'));
-      router.replace('/app');
-      return true;
-    } catch (err) {
-      console.error('Import failed:', err);
-      showSnackbar('error', t('settings.advancedSettings.importFailedMessage'));
-      return false;
-    } finally {
-      setLoading(false);
-    }
-  }, [decryptionPhrase, router, showSnackbar, t]);
+        await setOnboardingCompleted(undefined, { markAnnouncementsSeen: false });
+        setImportModalVisible(false);
+        setDecryptionPhrase('');
+        showSnackbar('success', t('settings.advancedSettings.restoreConfirm.success'));
+        router.replace('/app');
+        return true;
+      } catch (err) {
+        console.error('Import failed:', err);
+        showSnackbar('error', t('settings.advancedSettings.importFailedMessage'));
+        return false;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [decryptionPhrase, router, showSnackbar, t]
+  );
 
   const handleSelectFocus = useCallback(
     async (focus: TrackingFocus) => {

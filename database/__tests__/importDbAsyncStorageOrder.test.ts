@@ -4,6 +4,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { restoreDatabase } from '@/database/importDb';
 import { createPreRestoreBackup } from '@/database/preMigrationBackup';
 
+const askToContinue = jest.fn(async () => false);
+
 const mockUnsafeResetDatabase = jest.fn(async () => {});
 const mockBatch = jest.fn(async () => {});
 
@@ -24,9 +26,6 @@ jest.mock('@/database/database-instance', () => ({
   },
 }));
 
-jest.mock('@/database/schemaToZod', () => ({
-  validateExportDump: (data: unknown) => ({ data, success: true }),
-}));
 jest.mock('@/database/prepareLocalCreateFromRaw', () => ({
   prepareLocalCreateFromRaw: jest.fn(() => ({})),
 }));
@@ -96,7 +95,7 @@ describe('restoreDatabase AsyncStorage ordering', () => {
       keysAtBackup = await storedKeys();
     });
 
-    await restoreDatabase(DUMP);
+    await restoreDatabase(DUMP, { askToContinue });
 
     expect(keysAtBackup).toContain('onboardingCompleted');
     expect(keysAtBackup).toContain('seeding_complete');
@@ -105,7 +104,7 @@ describe('restoreDatabase AsyncStorage ordering', () => {
   it('leaves onboarding and seeding metadata intact when the restore fails mid-way', async () => {
     mockBatch.mockRejectedValueOnce(new Error('restore blew up'));
 
-    await expect(restoreDatabase(DUMP)).rejects.toThrow('restore blew up');
+    await expect(restoreDatabase(DUMP, { askToContinue })).rejects.toThrow('restore blew up');
 
     expect(await AsyncStorage.getItem('onboardingCompleted')).toBe('true');
     expect(await AsyncStorage.getItem('seeding_complete')).toBe('true');
@@ -114,14 +113,14 @@ describe('restoreDatabase AsyncStorage ordering', () => {
   it('wipes nothing when the pre-restore backup cannot be made', async () => {
     jest.mocked(createPreRestoreBackup).mockRejectedValueOnce(new Error('disk full'));
 
-    await expect(restoreDatabase(DUMP)).rejects.toThrow('disk full');
+    await expect(restoreDatabase(DUMP, { askToContinue })).rejects.toThrow('disk full');
 
     expect(mockUnsafeResetDatabase).not.toHaveBeenCalled();
     expect(await AsyncStorage.getItem('currentUserSyncId')).toBe('local-user');
   });
 
   it('swaps the snapshot in and prunes keys the backup does not carry', async () => {
-    await restoreDatabase(DUMP);
+    await restoreDatabase(DUMP, { askToContinue });
 
     expect(await AsyncStorage.getItem('currentUserSyncId')).toBe('imported-user');
     expect(await storedKeys()).toEqual([
@@ -148,7 +147,7 @@ describe('restoreDatabase and the local backup list', () => {
   });
 
   it('keeps the live list when the backup carries none', async () => {
-    await restoreDatabase(DUMP);
+    await restoreDatabase(DUMP, { askToContinue });
 
     expect(await AsyncStorage.getItem(LIST_KEY)).toBe(LIVE_LIST);
   });
@@ -158,7 +157,8 @@ describe('restoreDatabase and the local backup list', () => {
       JSON.stringify({
         ...JSON.parse(DUMP),
         _async_storage_: { ...JSON.parse(DUMP)._async_storage_, [LIST_KEY]: OLD_LIST },
-      })
+      }),
+      { askToContinue }
     );
 
     expect(await AsyncStorage.getItem(LIST_KEY)).toBe(LIVE_LIST);
@@ -198,7 +198,7 @@ describe('restoreDatabase and the supporter record', () => {
       users: [],
     });
 
-    await restoreDatabase(dump);
+    await restoreDatabase(dump, { askToContinue });
 
     expect(await AsyncStorage.getItem(SUPPORTER_KEY)).toBe(LOCAL_SUPPORTER);
     expect(await AsyncStorage.getItem('currentUserSyncId')).toBe('imported-user');
@@ -232,7 +232,7 @@ describe('restoreDatabase and ASYNC_STORAGE_EXCLUDED_KEYS', () => {
       users: [],
     });
 
-    await restoreDatabase(dump);
+    await restoreDatabase(dump, { askToContinue });
 
     expect(await AsyncStorage.getItem('encryptionKey')).toBe('local-secret-key');
     expect(await AsyncStorage.getItem('premiumDeviceState')).toBe('{"active":true}');

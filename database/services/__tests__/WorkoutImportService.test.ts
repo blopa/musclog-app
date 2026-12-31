@@ -17,7 +17,7 @@ import { WorkoutAnalytics } from '@/database/services/WorkoutAnalytics';
 import { WorkoutProgressionService } from '@/database/services/WorkoutProgressionService';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import { WorkoutImportService } from '@/database/services/WorkoutImportService';
-import { validateExportDump } from '@/database/schemaToZod';
+import { readBackup } from '@/database/backupFile';
 import { appExerciseId } from '@/utils/exerciseImage';
 import { type ExerciseResolution, sessionStartedAt } from '@/utils/workoutImport/commitPlan';
 import { proposeExerciseMatches } from '@/utils/workoutImport/exerciseMatch';
@@ -26,6 +26,8 @@ import type {
   ImportedSession,
   ImportedSet,
 } from '@/utils/workoutImport/types';
+
+const askToContinue = jest.fn(async () => false);
 
 jest.mock('@/database/adapter', () => {
   const Loki = jest.requireActual('@nozbe/watermelondb/adapters/lokijs').default;
@@ -596,7 +598,7 @@ describe('WorkoutImportService set notes', () => {
     );
     const dump = await dumpDatabase();
 
-    await restoreDatabase(dump);
+    await restoreDatabase(dump, { askToContinue });
 
     const [log] = await liveLogs();
     const [exercise] = await logExercisesOf(log.id);
@@ -812,7 +814,7 @@ describe('imported workouts through backups and undo', () => {
     const imported = rows.find((row) => row.import_key === 'bk');
     expect(imported).toMatchObject({ import_source: 'strong', import_key: 'bk' });
     expect(typeof imported?.import_batch_id).toBe('string');
-    expect(validateExportDump(dump).success).toBe(true);
+    expect(readBackup(dump)).toMatchObject({ damage: null });
 
     const older = JSON.parse(JSON.stringify(dump)) as Record<string, unknown>;
     for (const row of older.workout_logs as Record<string, unknown>[]) {
@@ -820,7 +822,7 @@ describe('imported workouts through backups and undo', () => {
       delete row.import_key;
       delete row.import_batch_id;
     }
-    expect(validateExportDump(older).success).toBe(true);
+    expect(readBackup(older)).toMatchObject({ damage: null });
   });
 
   it('after a real dump and restore, re-importing the same file adds nothing', async () => {
@@ -831,7 +833,7 @@ describe('imported workouts through backups and undo', () => {
     await commit(sessions, [['Barbell Squat', existing(squatId)]]);
     const dump = await dumpDatabase();
 
-    await restoreDatabase(dump);
+    await restoreDatabase(dump, { askToContinue });
     expect(await liveLogs()).toHaveLength(2);
 
     const again = await commit(sessions, [['Barbell Squat', existing(squatId)]]);

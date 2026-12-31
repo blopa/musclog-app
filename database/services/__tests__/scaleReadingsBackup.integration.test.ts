@@ -11,6 +11,8 @@ import type UserMetric from '@/database/models/UserMetric';
 import * as encryption from '@/utils/encryption';
 import { decryptDatabaseValue, encryptDatabaseValue } from '@/utils/encryption';
 
+const askToContinue = jest.fn(async () => false);
+
 const READING_JSON = JSON.stringify({ weightKg: 81.4, bodyFatPct: 17.2 });
 const READING_ID = 'scale-reading-1';
 const METRIC_ID = 'metric-1';
@@ -66,7 +68,7 @@ describe('scale readings in the JSON backup', () => {
     const dump = await dumpDatabase();
 
     await database.write(() => database.unsafeResetDatabase());
-    await restoreDatabase(dump);
+    await restoreDatabase(dump, { askToContinue });
 
     const [reading] = await database.get<ScaleReading>('scale_readings').query().fetch();
     expect(reading.payload).not.toContain('81.4');
@@ -85,7 +87,7 @@ describe('scale readings in the JSON backup', () => {
     parsed.user_metrics[0].scale_reading_id = null;
 
     await database.write(() => database.unsafeResetDatabase());
-    await expect(restoreDatabase(JSON.stringify(parsed))).resolves.not.toThrow();
+    await expect(restoreDatabase(JSON.stringify(parsed), { askToContinue })).resolves.toBe(true);
 
     expect(await database.get('scale_readings').query().fetchCount()).toBe(0);
     const [metric] = await database.get<UserMetric>('user_metrics').query().fetch();

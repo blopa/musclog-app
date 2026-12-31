@@ -3,6 +3,9 @@ import { join } from 'node:path';
 
 import { restoreDatabase } from '@/database/importDb';
 import { prepareLocalCreateFromRaw } from '@/database/prepareLocalCreateFromRaw';
+import { goodRow } from '@/utils/rows/__tests__/wholeDatabase';
+
+const askToContinue = jest.fn(async () => false);
 
 jest.mock('@/widgets/resetWidgets', () => ({ resetWidgets: jest.fn(async () => {}) }));
 jest.mock('@/database/database-instance', () => ({
@@ -20,9 +23,6 @@ jest.mock('@/database/database-instance', () => ({
     unsafeResetDatabase: jest.fn(async () => {}),
     write: async (work: () => Promise<void>) => work(),
   },
-}));
-jest.mock('@/database/schemaToZod', () => ({
-  validateExportDump: (data: unknown) => ({ data, success: true }),
 }));
 jest.mock('@/database/prepareLocalCreateFromRaw', () => ({
   prepareLocalCreateFromRaw: jest.fn(() => ({})),
@@ -59,14 +59,14 @@ const DUMP = JSON.stringify({
   _exportPlatform: 'android',
   _exportVersion: 26,
   settings: [
-    { id: 'hosted-1', type: 'use_hosted_ai', value: 'true' },
-    { id: 'claude-1', type: 'enable_claude', value: 'true' },
+    goodRow('settings', { id: 'hosted-1', type: 'use_hosted_ai', value: 'true' }),
+    goodRow('settings', { id: 'claude-1', type: 'enable_claude', value: 'true' }),
   ],
 });
 
 describe('restoreDatabase and use_hosted_ai', () => {
   it('never restores a use_hosted_ai row, but keeps other settings', async () => {
-    await restoreDatabase(DUMP);
+    await restoreDatabase(DUMP, { askToContinue });
 
     const restoredTypes = jest
       .mocked(prepareLocalCreateFromRaw)

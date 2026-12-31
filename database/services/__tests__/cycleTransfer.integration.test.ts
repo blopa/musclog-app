@@ -24,6 +24,8 @@ import { CycleTrackingService } from '@/database/services/CycleTrackingService';
 
 import { MS_PER_SOLAR_DAY } from '@/utils/calendarDate';
 
+const askToContinue = jest.fn(async () => false);
+
 const D = MS_PER_SOLAR_DAY;
 
 describe('cycle-only merge', () => {
@@ -115,7 +117,7 @@ describe('cycle-only merge', () => {
       2
     );
     const exported = await dumpDatabase();
-    await restoreDatabase(exported);
+    await restoreDatabase(exported, { askToContinue });
     const restored = await database.get<MenstrualCycle>('menstrual_cycles').find(id);
     expect(await readCycleConfig(restored)).toMatchObject({
       goals: ['record'],

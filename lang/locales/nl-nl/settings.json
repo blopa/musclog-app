@@ -345,6 +345,23 @@
         "confirming": "Bezig met vervangen…",
         "authPrompt": "Bevestig het vervangen van alle gegevens op deze telefoon",
         "success": "Je gegevens zijn hersteld."
+      },
+      "damagedBackup": {
+        "title": "Een deel van deze back-up is beschadigd",
+        "message": "Musclog kan al het andere herstellen. Er is op deze telefoon nog niets veranderd.",
+        "missing": "Deze gegevens ontbreken",
+        "lost": {
+          "workouts": "Trainingen",
+          "templates": "Opgeslagen trainingen",
+          "plans": "Trainingsschema's",
+          "meals": "Opgeslagen maaltijden",
+          "diary": "Dagboekitems voeding",
+          "measurements": "Lichaamsmetingen",
+          "other": "Overige gegevens"
+        },
+        "repaired": "Gegevens hersteld zonder een beschadigd onderdeel",
+        "question": "De rest herstellen?",
+        "confirm": "De rest herstellen"
       }
     },
     "chatMessages": {

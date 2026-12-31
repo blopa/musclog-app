@@ -16,7 +16,7 @@ import { ShareOutcomeView } from '@/components/optical/ShareOutcomeView';
 import { SmartCameraTopActions } from '@/components/SmartCameraActions';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { localizeFoundationFood } from '@/data/foundationFoodCatalogue';
-import { restoreDatabase } from '@/database/importDb';
+import { type AskToContinue, restoreDatabase } from '@/database/importDb';
 import {
   importShareEnvelope,
   type ShareImportRequest,
@@ -130,26 +130,32 @@ export function OpticalReceiveModal({
     onClose();
   }, [onClose, receiver, setPendingReplace]);
 
-  const handleRestore = useCallback(async () => {
-    const json = receiver.takeJson();
-    if (!json) {
-      return;
-    }
+  const handleRestore = useCallback(
+    async (askToContinue: AskToContinue) => {
+      const json = receiver.takeJson();
+      if (!json) {
+        return;
+      }
 
-    setRestoring(true);
+      setRestoring(true);
 
-    try {
-      await restoreDatabase(json);
-      setRestored(true);
-      showSnackbar('success', t('settings.advancedSettings.restoreConfirm.success'));
-    } catch (error) {
-      handleError(error, 'OpticalReceiveModal.handleRestore', {
-        snackbarMessage: t('opticalTransfer.receive.restoreFailed'),
-      });
-    } finally {
-      setRestoring(false);
-    }
-  }, [receiver, showSnackbar, t]);
+      try {
+        if (!(await restoreDatabase(json, { askToContinue }))) {
+          return;
+        }
+
+        setRestored(true);
+        showSnackbar('success', t('settings.advancedSettings.restoreConfirm.success'));
+      } catch (error) {
+        handleError(error, 'OpticalReceiveModal.handleRestore', {
+          snackbarMessage: t('opticalTransfer.receive.restoreFailed'),
+        });
+      } finally {
+        setRestoring(false);
+      }
+    },
+    [receiver, showSnackbar, t]
+  );
 
   const handleScanAgain = useCallback(() => {
     setPassphrase('');

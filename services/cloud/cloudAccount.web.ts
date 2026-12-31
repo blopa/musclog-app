@@ -1,4 +1,9 @@
-import type { CloudAccount, CloudPhone, CloudStatus } from '@/utils/cloud/apiContract';
+import {
+  CLOUD_CONSENT_VERSION,
+  type CloudAccount,
+  type CloudPhone,
+  type CloudStatus,
+} from '@/utils/cloud/apiContract';
 
 import { CloudError } from './cloudClient';
 import { type CloudSimulation, readCloudSimulation, startCloudSimulation } from './cloudSimulation';
@@ -106,6 +111,11 @@ export async function connectPhone(
 
 export const loadCloudAccount = (_signal?: AbortSignal): Promise<CloudAccount> =>
   answerSoon(simulatedAccount());
+
+export async function agreeToCloudConsent(): Promise<void> {
+  await answerSoon(null);
+  await saveCloudState({ consentVersion: CLOUD_CONSENT_VERSION });
+}
 
 async function change(patch: Partial<CloudAccount>): Promise<void> {
   account = { ...simulatedAccount(), ...patch };

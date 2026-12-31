@@ -345,6 +345,23 @@
         "confirming": "Remplacement…",
         "authPrompt": "Confirme le remplacement de toutes les données de ce téléphone",
         "success": "Tes données ont été restaurées."
+      },
+      "damagedBackup": {
+        "title": "Une partie de cette sauvegarde est endommagée",
+        "message": "Musclog peut restaurer tout le reste. Rien n'a encore changé sur ce téléphone.",
+        "missing": "Ces données manqueront",
+        "lost": {
+          "workouts": "Séances",
+          "templates": "Séances enregistrées",
+          "plans": "Programmes d'entraînement",
+          "meals": "Repas enregistrés",
+          "diary": "Entrées du journal alimentaire",
+          "measurements": "Mesures corporelles",
+          "other": "Autres enregistrements"
+        },
+        "repaired": "Enregistrements restaurés sans un détail endommagé",
+        "question": "Restaurer le reste ?",
+        "confirm": "Restaurer le reste"
       }
     },
     "chatMessages": {

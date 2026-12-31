@@ -26,6 +26,8 @@ import {
 } from '../mealPrep';
 import { prepareRecord, validateMealPrepDiaryRestore } from '../mealPrepLedger';
 
+const askToContinue = jest.fn(async () => false);
+
 const cookDate = '2026-12-20';
 const mealDate = new Date(2026, 11, 20, 12, 40);
 const liveLogs = () =>
@@ -202,7 +204,7 @@ describe('meal prep batch and diary integration', () => {
     const raw = await database.get('meal_prep_records').query().unsafeFetchRaw();
     expect(JSON.stringify(raw)).not.toContain('Rice bowl');
     const data = await dumpDatabase();
-    await restoreDatabase(data);
+    await restoreDatabase(data, { askToContinue });
     expect((await mealPrep.list()).batches[0]).toMatchObject({ remaining: 3.25, unassigned: 2.25 });
     expect(await liveLogs()).toHaveLength(1);
   });

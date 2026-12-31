@@ -13,6 +13,8 @@ import { FoodService } from '@/database/services/FoodService';
 import { MealService } from '@/database/services/MealService';
 import { nutritionRules } from '@/utils/rules/nutrition';
 
+const askToContinue = jest.fn(async () => false);
+
 const food = (name: string, nutritionBasis?: 'per_serving') =>
   database.write(() =>
     database.get<Food>('foods').create((record) => {
@@ -134,7 +136,7 @@ describe('FoodAliasService', () => {
     const dump = await dumpDatabase();
 
     await database.write(() => database.unsafeResetDatabase());
-    await restoreDatabase(dump);
+    await restoreDatabase(dump, { askToContinue });
 
     await expect(FoodAliasService.findFoodIds(['brown rice'])).resolves.toEqual(
       new Map([['brown rice', rice.id]])
@@ -202,7 +204,7 @@ describe('FoodAliasService', () => {
       const dump = await dumpDatabase();
 
       await database.write(() => database.unsafeResetDatabase());
-      await restoreDatabase(dump);
+      await restoreDatabase(dump, { askToContinue });
 
       await expect(FoodAliasService.findPicks(['pizza backup'])).resolves.toEqual(
         new Map([['pizza backup', { kind: 'meal', id: pizza.id }]])
@@ -218,7 +220,7 @@ describe('FoodAliasService', () => {
     dump._exportVersion = 38;
 
     await database.write(() => database.unsafeResetDatabase());
-    await expect(restoreDatabase(JSON.stringify(dump))).resolves.toBeUndefined();
+    await expect(restoreDatabase(JSON.stringify(dump), { askToContinue })).resolves.toBe(true);
 
     const restored = await database.get<Food>('foods').query(Q.where('name', 'Rice F')).fetch();
     expect(restored).toHaveLength(1);
@@ -552,7 +554,7 @@ describe('FoodAliasService names and targets', () => {
     const dump = await dumpDatabase();
 
     await database.write(() => database.unsafeResetDatabase());
-    await restoreDatabase(dump);
+    await restoreDatabase(dump, { askToContinue });
 
     await expect(FoodAliasService.listFor({ foodId: rice.id })).resolves.toEqual(
       expect.objectContaining({
@@ -572,7 +574,7 @@ describe('FoodAliasService names and targets', () => {
     });
 
     await database.write(() => database.unsafeResetDatabase());
-    await restoreDatabase(JSON.stringify(dump));
+    await restoreDatabase(JSON.stringify(dump), { askToContinue });
 
     await expect(FoodAliasService.listFor({ foodId: rice.id })).resolves.toEqual(
       expect.objectContaining({

@@ -87,6 +87,29 @@ const dayShare = (): NutritionDayShareEnvelope => ({
   },
 });
 
+const workoutShare = () => ({
+  _musclogShare: MUSCLOG_SHARE_ENVELOPE_VERSION,
+  createdAtMs: 1_754_000_000_000,
+  kind: 'workoutPlan',
+  kindVersion: 1,
+  rootId: 'plan-1',
+  rootTable: 'workout_plans',
+  records: {
+    exercises: [{ id: 'ex-1', name: 'Squat' }],
+    workout_plan_templates: [
+      { id: 'm-1', plan_id: 'plan-1', position: 0, template_id: 'tpl-1' },
+      { id: 'm-2', plan_id: 'plan-1', position: 1, template_id: 'tpl-1' },
+    ],
+    workout_plans: [{ id: 'plan-1', name: 'ABA' }],
+    workout_template_exercises: [{ exercise_id: 'ex-1', id: 'te-1', template_id: 'tpl-1' }],
+    workout_templates: [{ id: 'tpl-1', name: 'Full Body' }],
+  },
+  summary: {
+    name: 'ABA',
+    workouts: [{ exerciseCount: 1, name: 'Full Body' }],
+  },
+});
+
 function expectCode(fn: () => unknown, code: MusclogShareError['code']): void {
   try {
     fn();
@@ -122,6 +145,80 @@ describe('parseShareEnvelope', () => {
     expect(parsed).toEqual(share);
     expect(Object.hasOwn(parsed.summary, 'servingGrams')).toBe(false);
     expect(Object.hasOwn(parsed.summary.ingredients[0], 'portionName')).toBe(false);
+  });
+
+  it('reads an explicit null as absent in every other optional field', () => {
+    const share = dayShare();
+    const day = parseShareEnvelope(
+      JSON.stringify({
+        ...share,
+        assets: null,
+        summary: {
+          ...share.summary,
+          entries: [{ ...share.summary.entries[0], portionName: null }],
+          timesUnknown: null,
+        },
+      })
+    ) as NutritionDayShareEnvelope;
+    const workout = parseShareEnvelope(
+      JSON.stringify({
+        ...workoutShare(),
+        summary: { ...workoutShare().summary, description: null },
+      })
+    );
+    const food = parseShareEnvelope(
+      JSON.stringify({
+        ...foodShare(),
+        summary: {
+          ...foodShare().summary,
+          description: null,
+          portions: [{ ...foodShare().summary.portions[0], gramWeight: null }],
+        },
+      })
+    ) as FoodShareEnvelope;
+
+    expect(Object.hasOwn(day, 'assets')).toBe(false);
+    expect(Object.hasOwn(day.summary, 'timesUnknown')).toBe(false);
+    expect(Object.hasOwn(day.summary.entries[0], 'portionName')).toBe(false);
+    expect(Object.hasOwn(workout.summary, 'description')).toBe(false);
+    expect(Object.hasOwn(food.summary, 'description')).toBe(false);
+    expect(Object.hasOwn(food.summary.portions[0], 'gramWeight')).toBe(false);
+  });
+
+  it('accepts and keeps unknown keys in a summary', () => {
+    const share = mealShare();
+    const extended = {
+      ...share,
+      summary: {
+        ...share.summary,
+        fromTheFuture: 1,
+        ingredients: [{ ...share.summary.ingredients[0], alsoNew: 'yes' }],
+      },
+    };
+
+    expect(parseShareEnvelope(JSON.stringify(extended))).toEqual(extended);
+  });
+
+  it('refuses a wrongly typed ingredient without repeating payload values', () => {
+    const share = mealShare();
+    const broken = {
+      ...share,
+      summary: {
+        ...share.summary,
+        ingredients: [{ ...share.summary.ingredients[0], amount: 'secret amount' }],
+      },
+    };
+
+    let thrown: unknown;
+    try {
+      parseShareEnvelope(JSON.stringify(broken));
+    } catch (error) {
+      thrown = error;
+    }
+
+    expect(thrown).toMatchObject({ code: 'malformed' });
+    expect((thrown as MusclogShareError).message).toContain('ingredients.0.amount');
+    expect((thrown as MusclogShareError).message).not.toMatch(/secret|Rice/);
   });
 
   it('round-trips a food share', () => {
@@ -191,28 +288,7 @@ describe('parseShareEnvelope', () => {
   });
 
   it('allows a workout plan to reference the same template more than once', () => {
-    const plan = {
-      _musclogShare: MUSCLOG_SHARE_ENVELOPE_VERSION,
-      createdAtMs: 1_754_000_000_000,
-      kind: 'workoutPlan',
-      kindVersion: 1,
-      rootId: 'plan-1',
-      rootTable: 'workout_plans',
-      records: {
-        exercises: [{ id: 'ex-1', name: 'Squat' }],
-        workout_plan_templates: [
-          { id: 'm-1', plan_id: 'plan-1', position: 0, template_id: 'tpl-1' },
-          { id: 'm-2', plan_id: 'plan-1', position: 1, template_id: 'tpl-1' },
-        ],
-        workout_plans: [{ id: 'plan-1', name: 'ABA' }],
-        workout_template_exercises: [{ exercise_id: 'ex-1', id: 'te-1', template_id: 'tpl-1' }],
-        workout_templates: [{ id: 'tpl-1', name: 'Full Body' }],
-      },
-      summary: {
-        name: 'ABA',
-        workouts: [{ exerciseCount: 1, name: 'Full Body' }],
-      },
-    };
+    const plan = workoutShare();
 
     expect(parseShareEnvelope(JSON.stringify(plan)).kind).toBe('workoutPlan');
   });

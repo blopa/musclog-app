@@ -1,22 +1,16 @@
-import {
-  CLOUD_ERROR_CODES,
-  type CloudAccount,
-  type CloudErrorBody,
-  type CloudErrorCode,
-  type CloudPhone,
-  type CloudStatus,
-  type FinishLinkRequest,
-  type FinishLinkResponse,
-  type FinishSignInMethodRequest,
-  type FinishSignInMethodResponse,
-  type StartLinkRequest,
-  type StartLinkResponse,
-  type SyncRequest,
-  type SyncResponse,
+import type { z } from 'zod';
+
+import type {
+  CloudErrorCode,
+  CloudPhone,
+  FinishLinkRequest,
+  FinishSignInMethodRequest,
+  StartLinkRequest,
+  SyncRequest,
 } from '@/utils/cloud/apiContract';
+import * as schemas from '@/utils/cloud/apiSchemas';
 import { cloudBaseUrl } from '@/utils/cloud/cloudBaseUrl';
 import { handleError } from '@/utils/handleError';
-import { isRecord } from '@/utils/isRecord';
 
 const TIMEOUT_MS = 30_000;
 
@@ -43,9 +37,14 @@ export function asCloudError(error: unknown, context: string): CloudError {
 }
 
 function errorFrom(body: unknown): CloudError {
-  const { error } = (isRecord(body) ? body : {}) as Partial<CloudErrorBody>;
-  const code = CLOUD_ERROR_CODES.find((known) => known === error?.code) ?? 'unavailable';
-  return new CloudError(code, error?.phones, error?.provider ?? null);
+  const { success, data } = schemas.errorResponse.safeParse(body);
+
+  if (!success) {
+    return new CloudError('unavailable');
+  }
+
+  const { code, phones, provider } = data.error;
+  return new CloudError(code, phones, provider);
 }
 
 function parsed(text: string): unknown {
@@ -56,11 +55,12 @@ function parsed(text: string): unknown {
   }
 }
 
-async function call<T>(
+async function call<Answer extends z.ZodType>(
+  answers: Answer,
   method: 'GET' | 'POST' | 'DELETE',
   path: string,
   { token, body, signal }: { token?: string; body?: unknown; signal?: AbortSignal } = {}
-): Promise<T> {
+): Promise<z.infer<Answer>> {
   const baseUrl = cloudBaseUrl();
 
   if (!baseUrl) {
@@ -98,33 +98,43 @@ async function call<T>(
     throw errorFrom(answer);
   }
 
-  return answer as T;
+  const { success, data, error } = answers.safeParse(answer);
+
+  if (!success) {
+    const where = error.issues[0].path.filter((part) => typeof part === 'string').join('.');
+    throw asCloudError(new Error(`unexpected answer: ${where}`), 'cloud.unexpectedAnswer');
+  }
+
+  return data;
 }
 
 export const cloudClient = {
-  status: (signal?: AbortSignal) => call<CloudStatus>('GET', '/v1/status', { signal }),
+  status: (signal?: AbortSignal) => call(schemas.cloudStatus, 'GET', '/v1/status', { signal }),
   startLink: (ironToken: string, body: StartLinkRequest) =>
-    call<StartLinkResponse>('POST', '/v1/link', { token: ironToken, body }),
+    call(schemas.startLinkResponse, 'POST', '/v1/link', { token: ironToken, body }),
   finishLink: (body: FinishLinkRequest) =>
-    call<FinishLinkResponse>('POST', '/v1/link/finish', { body }),
+    call(schemas.finishLinkResponse, 'POST', '/v1/link/finish', { body }),
   account: (token: string, signal?: AbortSignal) =>
-    call<CloudAccount>('GET', '/v1/account', { token, signal }),
+    call(schemas.cloudAccount, 'GET', '/v1/account', { token, signal }),
   startSignInMethod: (token: string, language: string) =>
-    call<StartLinkResponse>('POST', '/v1/sign-in-methods', { token, body: { language } }),
+    call(schemas.startLinkResponse, 'POST', '/v1/sign-in-methods', { token, body: { language } }),
   finishSignInMethod: (token: string, body: FinishSignInMethodRequest) =>
-    call<FinishSignInMethodResponse>('POST', '/v1/sign-in-methods/finish', { token, body }),
+    call(schemas.finishSignInMethodResponse, 'POST', '/v1/sign-in-methods/finish', { token, body }),
   removeSignInMethod: (token: string, id: string) =>
-    call<{ deleted: true }>('DELETE', `/v1/sign-in-methods/${encodeURIComponent(id)}`, { token }),
+    call(schemas.deletedResponse, 'DELETE', `/v1/sign-in-methods/${encodeURIComponent(id)}`, {
+      token,
+    }),
   removePhone: (token: string, id: string) =>
-    call<{ deleted: true }>('DELETE', `/v1/phones/${encodeURIComponent(id)}`, { token }),
+    call(schemas.deletedResponse, 'DELETE', `/v1/phones/${encodeURIComponent(id)}`, { token }),
   disconnectAssistant: (token: string, id: string) =>
-    call<{ deleted: true }>('DELETE', `/v1/assistants/${encodeURIComponent(id)}`, { token }),
+    call(schemas.deletedResponse, 'DELETE', `/v1/assistants/${encodeURIComponent(id)}`, { token }),
   agreeToConsent: (token: string, consentVersion: number) =>
-    call<{ agreed: true }>('POST', '/v1/consent', {
+    call(schemas.agreedResponse, 'POST', '/v1/consent', {
       token,
       body: { consent_version: consentVersion },
     }),
-  deleteAccount: (token: string) => call<{ deleted: true }>('DELETE', '/v1/account', { token }),
+  deleteAccount: (token: string) =>
+    call(schemas.deletedResponse, 'DELETE', '/v1/account', { token }),
   sync: (token: string, body: SyncRequest, signal: AbortSignal) =>
-    call<SyncResponse>('POST', '/v1/sync', { token, body, signal }),
+    call(schemas.syncResponse, 'POST', '/v1/sync', { token, body, signal }),
 };

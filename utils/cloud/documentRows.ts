@@ -1,5 +1,3 @@
-import { isNestedTooDeep, parseBoundedJson } from './boundedJson';
-
 export type SyncValue = string | number | boolean | null;
 
 export const GONE_REASONS = ['deleted', 'destroyed', 'moved'] as const;
@@ -19,56 +17,6 @@ export type KnownColumns = Record<string, readonly string[]>;
 
 const ROW_ID = /^[\x21-\x7e]{1,160}$/;
 export const isRowId = (id: string): boolean => ROW_ID.test(id);
-
-export const MAX_COLUMNS = 80;
-export const MAX_TEXT_LENGTH = 100_000;
-
-export const isReservedName = (name: string): boolean => name in Object.prototype;
-
-const DATE_COLUMN = /(^date|_at|_date|_until|_start|_end|_birth)$/;
-const FIRST_DATE_MS = Date.UTC(1900, 0);
-const END_OF_DATES_MS = Date.UTC(10_000, 0);
-
-const isSensibleNumber = (column: string, value: number): boolean =>
-  DATE_COLUMN.test(column)
-    ? value >= FIRST_DATE_MS && value < END_OF_DATES_MS
-    : value >= 0 && value <= Number.MAX_SAFE_INTEGER;
-
-function hasNegativeNutrient(json: string): boolean {
-  const nutrients = parseBoundedJson(json);
-
-  return (
-    typeof nutrients === 'object' &&
-    nutrients !== null &&
-    Object.values(nutrients).some((amount) => typeof amount === 'number' && amount < 0)
-  );
-}
-
-function isSendableValue(column: string, value: unknown): boolean {
-  if (typeof value === 'string') {
-    const isJson = value.startsWith('{') || value.startsWith('[');
-    return (
-      value.length <= MAX_TEXT_LENGTH &&
-      !(isJson && isNestedTooDeep(value)) &&
-      !(column.endsWith('micros_json') && hasNegativeNutrient(value))
-    );
-  }
-
-  if (typeof value === 'number') {
-    return isSensibleNumber(column, value);
-  }
-
-  return value === null || typeof value === 'boolean';
-}
-
-export function isSendableRow(row: object): boolean {
-  const entries = Object.entries(row);
-
-  return (
-    entries.length <= MAX_COLUMNS &&
-    entries.every(([column, value]) => !isReservedName(column) && isSendableValue(column, value))
-  );
-}
 
 export interface MergeOutcome {
   rows: DocumentRows;

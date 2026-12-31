@@ -12,7 +12,6 @@ jest.mock('../settle', () => ({
 jest.mock('../ledger', () => ({ Ledger: jest.fn() }));
 jest.mock('../wireIds', () => ({ WireIds: jest.fn() }));
 jest.mock('../startOver', () => ({ startOver: jest.fn() }));
-jest.mock('@/utils/sentry', () => ({ reportMessage: jest.fn() }));
 
 const RESPONSE = {
   seq: 1,
@@ -20,6 +19,7 @@ const RESPONSE = {
   documents: [],
   push: 'stored',
   too_large: [],
+  refused: [],
   documents_left_today: 100,
   assistant_connected: false,
   writes_health: false,
@@ -51,7 +51,9 @@ describe('a phone that joins', () => {
       return { apply: jest.fn(async () => (joining.push(isJoining), [])) } as never;
     });
 
-    await runSync(session(jest.fn(async () => ({ ...RESPONSE, documents: [], too_large: [] }))));
+    await runSync(
+      session(jest.fn(async () => ({ ...RESPONSE, documents: [], too_large: [], refused: [] })))
+    );
 
     expect(joining).toEqual([true, false]);
   });
