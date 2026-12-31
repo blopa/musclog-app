@@ -3,9 +3,9 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleShortVersionString</key>
-	<string>2.24.6</string>
+	<string>2.24.7</string>
 	<key>CFBundleVersion</key>
-	<string>460</string>
+	<string>461</string>
 	<key>ExpoWidgetsAppGroupIdentifier</key>
 	<string>group.com.werules.logger</string>
 	<key>NSExtension</key>
