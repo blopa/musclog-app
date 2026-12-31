@@ -62,6 +62,7 @@ function programPdfFile(slug, localePrefix, size) {
 
 // Manrope, the PDF's embedded font, has no Chinese glyphs. Share the English download.
 function programPdfPrefix(localePrefix) {
+  // TODO: add font that can write with chinese glyphs
   return localePrefix === 'zh-cn' ? 'en' : localePrefix;
 }
 
