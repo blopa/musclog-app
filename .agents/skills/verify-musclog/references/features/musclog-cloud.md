@@ -111,7 +111,7 @@ Musclog keeps everything on the phone. Musclog Cloud is the opt-in exception, in
 
 - Intended: the copy is encrypted with a key Musclog holds. It is not end-to-end encrypted, and the copy says so everywhere.
 - Intended: what an assistant logs is saved without a review in the app, because the person confirmed it in the chat. It is the one exception to the rule that imported data is reviewed first.
-- Intended: an entry that is too long, nested too deep or holds an impossible number is left on the phone and not synced; one arriving like that is ignored.
+- Intended: an entry that is too long, nested too deep, or has a negative number or a date before 1900, is left on the phone and not synced; one arriving like that is ignored.
 - Intended: a workout is sent once it is finished, so another phone never shows half a session.
 - Intended: calories a watch or phone counted stay on that phone. With Cloud on, the steps of a finished day never go down.
 - Intended: only one phone copies assistant entries to Apple Health or Health Connect, so they are not counted twice. The server picks it.

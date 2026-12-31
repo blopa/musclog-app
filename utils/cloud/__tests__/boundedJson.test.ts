@@ -30,6 +30,14 @@ describe('a row that may travel', () => {
   });
 
   it.each([
+    ['a date in the year 3000', { date: Date.UTC(3000, 0) }],
+    ['a birthday before 1970', { date_of_birth: Date.UTC(1950, 4, 2) }],
+    ['zero', { calories: 0, micros_json: '{"iron":0}' }],
+  ])('accepts %s', (_, columns) => {
+    expect(isSendableRow({ ...row, ...columns })).toBe(true);
+  });
+
+  it.each([
     ['a text that is too long', { name: 'a'.repeat(MAX_TEXT_LENGTH + 1) }],
     ['JSON nested too deep', { micros_json: nested(MAX_JSON_DEPTH + 1) }],
     ['an infinite number', { calories: Infinity }],
@@ -37,6 +45,10 @@ describe('a row that may travel', () => {
     ['not a number', { calories: NaN }],
     ['a nested value', { extra: { a: 1 } }],
     ['a reserved column', { constructor: 'x' }],
+    ['negative calories', { calories: -1 }],
+    ['a negative nutrient in a list', { logged_micros_json: '{"iron":-2}' }],
+    ['a date before 1900', { date: Date.UTC(-3000, 0) }],
+    ['a date past the year 9999', { started_at: Date.UTC(10_000, 0) }],
     ['too many columns', Object.fromEntries(Array.from({ length: 90 }, (_, i) => [`c${i}`, i]))],
   ])('refuses %s', (_, columns) => {
     expect(isSendableRow({ ...row, ...columns })).toBe(false);
