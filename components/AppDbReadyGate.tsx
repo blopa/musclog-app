@@ -2,7 +2,6 @@ import { ReactNode, useEffect, useState } from 'react';
 
 import { ErrorFallbackScreen } from '@/components/ErrorFallbackScreen';
 import { SplashLoading } from '@/components/SplashLoading';
-import { isStaticExport } from '@/constants/platform';
 import { getDbReadyError, waitForDbReady } from '@/database/dbReady';
 import i18n from '@/lang/lang';
 import { resolveInstallTheme } from '@/services/installTheme';
@@ -25,14 +24,10 @@ async function applyMirroredLanguage(): Promise<void> {
 }
 
 export function AppDbReadyGate({ children }: { children: ReactNode }) {
-  const [ready, setReady] = useState(isStaticExport);
+  const [ready, setReady] = useState(false);
   const [error, setError] = useState<unknown>(() => getDbReadyError());
 
   useEffect(() => {
-    if (isStaticExport) {
-      return;
-    }
-
     let cancelled = false;
 
     const waitForCompletedUserDb = async () => {
