@@ -1,5 +1,12 @@
 import * as Clipboard from 'expo-clipboard';
-import { AlertTriangle, Copy, KeyRound, MessageSquare, Smartphone } from 'lucide-react-native';
+import {
+  AlertTriangle,
+  Copy,
+  KeyRound,
+  MessageSquare,
+  Plug,
+  Smartphone,
+} from 'lucide-react-native';
 import { Button } from 'platework/src/components/Button';
 import { InfoCard } from 'platework/src/components/InfoCard';
 import { ListGroup } from 'platework/src/components/ListGroup';
@@ -24,11 +31,12 @@ import {
   saveCloudState,
 } from '@/services/cloud/cloudState';
 import { syncNow } from '@/services/cloud/cloudSync';
-import type {
-  CloudAccount,
-  CloudAssistant,
-  CloudPhone,
-  CloudSignInMethod,
+import {
+  type CloudAccount,
+  type CloudAssistant,
+  type CloudPhone,
+  type CloudSignInMethod,
+  CONNECT_WINDOW_MINUTES,
 } from '@/utils/cloud/apiContract';
 import { inBackground } from '@/utils/inBackground';
 
@@ -38,12 +46,20 @@ type CloudAccountPanelProps = {
   isLoading: boolean;
   isBusy: boolean;
   offeredProviders: string[];
+  isConnectOpen: boolean;
+  onConnectApp: () => void;
   onAsk: (dialog: CloudDialog) => void;
   onReviewConsent: () => void;
   onAddSignIn: () => void;
 };
 
 type AskProps = Pick<CloudAccountPanelProps, 'onAsk' | 'isBusy'>;
+
+type AssistantsProps = AskProps &
+  Pick<CloudAccountPanelProps, 'isConnectOpen' | 'onConnectApp'> & {
+    assistants: CloudAssistant[];
+    canConnect: boolean;
+  };
 
 function Phones({ phones, onAsk, isBusy }: AskProps & { phones: CloudPhone[] }) {
   const { t } = useTranslation();
@@ -78,20 +94,44 @@ function Phones({ phones, onAsk, isBusy }: AskProps & { phones: CloudPhone[] }) 
   );
 }
 
-function Assistants({
-  assistants,
-  canConnect,
-  onAsk,
-  isBusy,
-}: AskProps & { assistants: CloudAssistant[]; canConnect: boolean }) {
+function ConnectAddress() {
   const { t } = useTranslation();
-  const { formatDay } = useCloudDates();
   const { showSnackbar } = useSnackbar();
   const address = assistantAddress();
   const copyAddress = async () => {
     await Clipboard.setStringAsync(address);
     showSnackbar('success', t('cloud.assistants.copied'));
   };
+
+  return (
+    <>
+      <Text className="text-sm text-text-secondary">
+        {t('cloud.assistants.howTo', { count: CONNECT_WINDOW_MINUTES })}
+      </Text>
+      <Text selectable className="text-base font-semibold text-text-primary">
+        {address}
+      </Text>
+      <Button
+        label={t('cloud.assistants.copyAddress')}
+        icon={Copy}
+        variant="outline"
+        width="full"
+        onPress={() => inBackground(copyAddress(), 'cloud.copyAddress')}
+      />
+    </>
+  );
+}
+
+function Assistants({
+  assistants,
+  canConnect,
+  isConnectOpen,
+  onConnectApp,
+  onAsk,
+  isBusy,
+}: AssistantsProps) {
+  const { t } = useTranslation();
+  const { formatDay } = useCloudDates();
 
   return (
     <View className="gap-3">
@@ -127,17 +167,21 @@ function Assistants({
       </ListGroup>
       {canConnect ? (
         <View className="gap-3 px-1">
-          <Text className="text-sm text-text-secondary">{t('cloud.assistants.howTo')}</Text>
-          <Text selectable className="text-base font-semibold text-text-primary">
-            {address}
-          </Text>
-          <Button
-            label={t('cloud.assistants.copyAddress')}
-            icon={Copy}
-            variant="outline"
-            width="full"
-            onPress={() => inBackground(copyAddress(), 'cloud.copyAddress')}
-          />
+          {isConnectOpen ? (
+            <ConnectAddress />
+          ) : (
+            <>
+              <Text className="text-sm text-text-secondary">{t('cloud.assistants.intro')}</Text>
+              <Button
+                label={t('cloud.assistants.connect')}
+                icon={Plug}
+                variant="outline"
+                width="full"
+                disabled={isBusy}
+                onPress={onConnectApp}
+              />
+            </>
+          )}
         </View>
       ) : null}
     </View>
@@ -275,12 +319,15 @@ export function CloudAccountPanel({
   isLoading,
   isBusy,
   offeredProviders,
+  isConnectOpen,
+  onConnectApp,
   onAsk,
   onReviewConsent,
   onAddSignIn,
 }: CloudAccountPanelProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const canConnect = !state.hasLapsed && !needsCloudConsent(state);
 
   return (
     <View className="gap-8">
@@ -297,7 +344,9 @@ export function CloudAccountPanel({
           {state.hasLapsed && account.assistants.length === 0 ? null : (
             <Assistants
               assistants={account.assistants}
-              canConnect={!state.hasLapsed}
+              canConnect={canConnect}
+              isConnectOpen={isConnectOpen}
+              onConnectApp={onConnectApp}
               onAsk={onAsk}
               isBusy={isBusy}
             />

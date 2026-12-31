@@ -2,7 +2,7 @@
   "cloud": {
     "title": "Musclog Cloud",
     "row": {
-      "off": "Synchronise tes téléphones et saisis depuis ChatGPT ou Claude",
+      "off": "Synchronise tes téléphones et saisis depuis ton appli d'IA",
       "on": "Activé pour ce téléphone",
       "syncing": "Synchronisation…",
       "synced": "Synchronisé {{date}}",
@@ -13,7 +13,7 @@
     },
     "intro": {
       "headline": "Un seul journal sur tous tes téléphones",
-      "body": "Musclog Cloud garde une copie de tes données sur notre serveur et maintient jusqu'à {{count}} téléphones à jour. Tu peux aussi connecter ChatGPT ou Claude, leur dire ce que tu as mangé et leur demander comment s'est passée ta semaine.",
+      "body": "Musclog Cloud garde une copie de tes données sur notre serveur et maintient jusqu'à {{count}} téléphones à jour. Tu peux aussi connecter une appli d'IA compatible MCP, comme Claude, ChatGPT ou Open WebUI, lui dire ce que tu as mangé et lui demander comment s'est passée ta semaine.",
       "uploaded": {
         "title": "Ce qui part sur le serveur",
         "description": "Aliments, repas, séances, mesures corporelles, humeur, objectifs, notes, conversations avec le coach, ton profil et la plupart des préférences."
@@ -94,9 +94,11 @@
       "removeBody": "Elle ne pourra plus ouvrir ton compte. Tes données restent."
     },
     "assistants": {
-      "title": "ChatGPT et Claude",
+      "title": "Applis d'IA",
       "none": "Aucun connecté",
-      "howTo": "Dans ChatGPT ou Claude, ajoute un connecteur personnalisé avec cette adresse et connecte-toi de la même façon qu'ici. Tu choisis ensuite ce qu'il peut voir. ChatGPT peut demander une offre professionnelle pour en ajouter un.",
+      "intro": "Connecte n'importe quelle appli d'IA compatible MCP, comme Claude, ChatGPT ou Open WebUI. Certaines demandent une offre payante pour cela.",
+      "connect": "Connecter une appli",
+      "howTo": "Dans ton appli d'IA, ajoute un connecteur personnalisé (un serveur MCP distant) avec cette adresse et connecte-toi de la même façon qu'ici. Tu choisis ensuite ce qu'elle peut voir. Cela reste ouvert pendant {{count}} minutes et pour une seule appli.",
       "copyAddress": "Copier l'adresse",
       "copied": "Adresse copiée",
       "connectedOn": "Connecté {{date}}",

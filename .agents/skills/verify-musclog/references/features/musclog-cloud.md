@@ -1,11 +1,11 @@
 ---
 id: musclog-cloud
 title: Musclog Cloud
-summary: "Opt-in part of Musclog Iron: sign in, keep up to three phones in sync, and let ChatGPT or Claude read and log what you allow."
+summary: "Opt-in part of Musclog Iron: sign in, keep up to three phones in sync, and let an AI app read and log what you allow."
 area: integrations
 platforms: [android, ios]
 status: gated
-keywords: [cloud, sync, account, sign in, google, apple, second phone, mcp, chatgpt, claude, connector, assistant, delete account]
+keywords: [cloud, sync, account, sign in, google, apple, second phone, mcp, chatgpt, claude, open webui, ai app, connector, assistant, delete account]
 gates: [EXPO_PUBLIC_CLOUD_BASE_URL, isPremiumUiEnabled]
 sources:
   - components/modals/CloudSettingsModal.tsx
@@ -18,6 +18,7 @@ sources:
   - hooks/boot/useCloudSync.ts
   - services/cloud/
   - utils/cloud/
+  - utils/cloudConnections.ts
   - utils/rows/
   - database/portableRows.ts
   - database/quietWrites.ts
@@ -25,6 +26,7 @@ sources:
 tests:
   - components/modals/__tests__/CloudSettingsModal.dom.test.tsx
   - hooks/__tests__/useCloudLink.test.ts
+  - hooks/__tests__/useCloudAccount.test.ts
   - services/cloud/__tests__/
   - utils/cloud/__tests__/
   - utils/rows/__tests__/
@@ -38,7 +40,7 @@ runtime: []
 
 ## Overview
 
-Musclog keeps everything on the phone. Musclog Cloud is the opt-in exception, included in Musclog Iron: a person signs in with Google or Apple, a copy of their data is kept on Musclog's server, up to three phones stay in step, and they can connect ChatGPT or Claude. They can then write "I had two eggs" there and find it in the diary, or ask how their week went. Nobody who leaves it off sends anything.
+Musclog keeps everything on the phone. Musclog Cloud is the opt-in exception, included in Musclog Iron: a person signs in with Google or Apple, a copy of their data is kept on Musclog's server, up to three phones stay in step, and they can connect an AI app that supports MCP, such as Claude, ChatGPT or Open WebUI. They can then write "I had two eggs" there and find it in the diary, or ask how their week went. Nobody who leaves it off sends anything.
 
 ## Availability
 
@@ -51,7 +53,7 @@ Musclog keeps everything on the phone. Musclog Cloud is the opt-in exception, in
 
 ## Sub-features
 
-- `row`: Settings → "Musclog Cloud", with "Sync your phones, and log from ChatGPT or Claude", "Syncing…", "Synced {{date}}" or "Paused, because Musclog Iron has ended".
+- `row`: Settings → "Musclog Cloud", with "Sync your phones, and log from your AI app", "Syncing…", "Synced {{date}}" or "Paused, because Musclog Iron has ended".
 - `intro`: what goes to the server, what stays, who can read it, what happens when you stop, and "Turn on Musclog Cloud" (without Iron: "See Musclog Iron" and "I already use Musclog Cloud").
 - `consent`: "Keep a copy on our server?" with "I agree" and "Not now". Its version is stored with each phone.
 - `consent-update`: when the notice changes, a connected phone stops syncing and shows "Review" in the account panel (the Settings row says it too) until the person agrees again. The server refuses an older agreement as well, and pauses assistants.
@@ -59,7 +61,7 @@ Musclog keeps everything on the phone. Musclog Cloud is the opt-in exception, in
 - `sign-in`: the phone's browser sheet opens Musclog's own page with Google and Apple.
 - `phone-limit`: with three phones connected, choose the one this phone replaces.
 - `status`: "Combining your data…", "Up to date", "The rest follows tomorrow", "Your cloud storage is full" or "Musclog Iron has ended", and "Sync now".
-- `assistants`: the address to paste into ChatGPT or Claude, what is connected, and "Disconnect".
+- `assistants` ("AI apps"): "Connect an app", then the address to paste into the AI app; what is connected, each with its name and web address, and "Disconnect".
 - `phones`, `sign-in-methods`: remove a phone; add the other sign-in after confirming with the current one; remove an added one (not the one the account was made with).
 - `new-access`: a notice in the modal and on the Settings row after another phone added a sign-in method or an assistant.
 - `turn-off`, `delete`: stop on this phone and keep the copy, or delete the copy and the account.
@@ -70,7 +72,7 @@ Musclog keeps everything on the phone. Musclog Cloud is the opt-in exception, in
 
 - Settings → "Musclog Cloud", the first row of the Data group, above Backups and data. Also from the What's new page of its release ("See Musclog Cloud") and named as a benefit on the Musclog Iron paywall.
 - Leave with the header's back button. A sync goes on in the background.
-- An assistant is connected from its own settings, not from Musclog: the person pastes the address there, signs in on Musclog's page and ticks food, body weight or workouts.
+- An AI app is connected in two steps. In Musclog, "Connect an app" opens ten minutes for one app and shows the address. In the AI app the person adds it as a custom connector, signs in on Musclog's page and ticks food, body weight or workouts.
 - No route of its own. The sign-in ends on a page with a link to `https://musclog.app/cloud-link`, which the browser sheet hands back to the app (iOS 17.4 or newer). `public/cloud-link.html` is what shows if the system opens it in a browser instead.
 
 ## User journeys
@@ -80,11 +82,12 @@ Musclog keeps everything on the phone. Musclog Cloud is the opt-in exception, in
 3. Second phone. The same steps with the same sign-in; without its own Iron, start from "I already use Musclog Cloud". Both histories are combined; for the profile and preferences the account's version wins. A sign-in with no account says so and creates nothing.
 4. Fourth phone. "You have 3 phones connected" → "Replace" next to one. That phone stops syncing and keeps its data.
 5. Wrong sign-in. "Your subscription already has a Musclog Cloud account. Sign in with Apple instead."
-6. Log from an assistant. "I had two eggs" there; with the app open a message says "Your assistant added 1 food." with Undo. A closed app has it the next time it opens.
-7. Offline. Logging works as always. Changes are sent once there is a connection.
-8. Disconnect an assistant, remove a phone or turn it off: each asks first and says what stays.
-9. Delete. "Delete my cloud data" → "Delete" → "Your cloud data was deleted." Phones keep everything. Musclog Iron goes on.
-10. Restoring a backup, importing a 1.x backup or clearing app data turns Musclog Cloud off on that phone, so old data cannot overwrite newer data.
+6. Connect an AI app. Settings → "Musclog Cloud" → "Connect an app" → "Copy address" → add it in the AI app → sign in → tick → "Connect". The app appears in the list and the address is put away. Without the tap, or after ten minutes, Musclog's page says to start in Musclog first.
+7. Log from an assistant. "I had two eggs" there; with the app open a message says "Your assistant added 1 food." with Undo. A closed app has it the next time it opens.
+8. Offline. Logging works as always. Changes are sent once there is a connection.
+9. Disconnect an assistant, remove a phone or turn it off: each asks first and says what stays.
+10. Delete. "Delete my cloud data" → "Delete" → "Your cloud data was deleted." Phones keep everything. Musclog Iron goes on.
+11. Restoring a backup, importing a 1.x backup or clearing app data turns Musclog Cloud off on that phone, so old data cannot overwrite newer data.
 
 ## Programmatic interaction
 
@@ -120,7 +123,9 @@ Musclog keeps everything on the phone. Musclog Cloud is the opt-in exception, in
 - Intended: calories a watch or phone counted stay on that phone. With Cloud on, the steps of a finished day never go down.
 - Intended: only one phone copies assistant entries to Apple Health or Health Connect, so they are not counted twice. The server picks it.
 - Intended: notes, coach chats and AI memories are copied as written, also when they mention the cycle. The consent says so.
-- Observed: ChatGPT may allow custom connectors only on business plans until Musclog is in its directory.
+- Intended: there is no list of allowed apps. The tap in Musclog is what lets one in, and the name an app gives itself is shown beside the address it uses, which it cannot make up.
+- Intended: the address of an app on another computer must be https.
+- Observed: some AI apps allow custom connectors only on paid plans.
 
 ## Verification status
 

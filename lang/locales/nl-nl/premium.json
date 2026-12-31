@@ -92,7 +92,7 @@
         },
         "cloud": {
           "title": "Je telefoons gesynchroniseerd",
-          "desc": "Musclog Cloud houdt tot {{count}} telefoons gesynchroniseerd en laat ChatGPT of Claude loggen wat je hebt gegeten. Het staat uit totdat je het aanzet in Instellingen."
+          "desc": "Musclog Cloud houdt tot {{count}} telefoons gesynchroniseerd en laat je AI-app loggen wat je hebt gegeten. Het staat uit totdat je het aanzet in Instellingen."
         }
       },
       "compare": {

@@ -2,7 +2,7 @@
   "cloud": {
     "title": "Musclog Cloud",
     "row": {
-      "off": "Synchronisiere deine Telefone und protokolliere über ChatGPT oder Claude",
+      "off": "Synchronisiere deine Telefone und protokolliere aus deiner KI-App",
       "on": "Für dieses Telefon eingeschaltet",
       "syncing": "Synchronisiere…",
       "synced": "Synchronisiert {{date}}",
@@ -13,7 +13,7 @@
     },
     "intro": {
       "headline": "Ein Protokoll auf allen deinen Telefonen",
-      "body": "Musclog Cloud bewahrt eine Kopie deiner Daten auf unserem Server auf und hält bis zu {{count}} Telefone auf dem gleichen Stand. Du kannst auch ChatGPT oder Claude verbinden, ihnen sagen, was du gegessen hast, und fragen, wie deine Woche lief.",
+      "body": "Musclog Cloud bewahrt eine Kopie deiner Daten auf unserem Server auf und hält bis zu {{count}} Telefone auf dem gleichen Stand. Du kannst auch eine KI-App verbinden, die MCP unterstützt, etwa Claude, ChatGPT oder Open WebUI, ihr sagen, was du gegessen hast, und fragen, wie deine Woche lief.",
       "uploaded": {
         "title": "Was auf den Server geht",
         "description": "Essen, Mahlzeiten, Trainings, Körpermaße, Stimmung, Ziele, Notizen, Coach-Chats, dein Profil und die meisten Einstellungen."
@@ -94,9 +94,11 @@
       "removeBody": "Damit lässt sich dein Konto nicht mehr öffnen. Deine Daten bleiben erhalten."
     },
     "assistants": {
-      "title": "ChatGPT und Claude",
+      "title": "KI-Apps",
       "none": "Keiner verbunden",
-      "howTo": "Füge in ChatGPT oder Claude einen eigenen Connector mit dieser Adresse hinzu und melde dich genauso an wie hier. Danach wählst du, was er sehen darf. ChatGPT verlangt eventuell einen Business-Tarif, um einen hinzuzufügen.",
+      "intro": "Verbinde jede KI-App, die MCP unterstützt, etwa Claude, ChatGPT oder Open WebUI. Manche brauchen dafür einen kostenpflichtigen Tarif.",
+      "connect": "App verbinden",
+      "howTo": "Füge in deiner KI-App einen eigenen Connector (einen entfernten MCP-Server) mit dieser Adresse hinzu und melde dich genauso an wie hier. Danach wählst du, was sie sehen darf. Dies bleibt {{count}} Minuten lang und für eine App geöffnet.",
       "copyAddress": "Adresse kopieren",
       "copied": "Adresse kopiert",
       "connectedOn": "Verbunden {{date}}",

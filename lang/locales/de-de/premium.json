@@ -92,7 +92,7 @@
         },
         "cloud": {
           "title": "Deine Telefone synchron",
-          "desc": "Musclog Cloud hält bis zu {{count}} Telefone auf demselben Stand und lässt ChatGPT oder Claude protokollieren, was du gegessen hast. Es ist ausgeschaltet, bis du es in den Einstellungen einschaltest."
+          "desc": "Musclog Cloud hält bis zu {{count}} Telefone auf demselben Stand und lässt deine KI-App protokollieren, was du gegessen hast. Es ist ausgeschaltet, bis du es in den Einstellungen einschaltest."
         }
       },
       "compare": {

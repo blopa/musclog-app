@@ -176,6 +176,10 @@ export async function removeCloudPhone(id: string): Promise<void> {
   await cloudClient.removePhone(await cloudToken(), id);
 }
 
+export async function openConnectWindow(): Promise<void> {
+  await cloudClient.openConnectWindow(await cloudToken());
+}
+
 export async function disconnectAssistant(id: string): Promise<void> {
   await cloudClient.disconnectAssistant(await cloudToken(), id);
 }

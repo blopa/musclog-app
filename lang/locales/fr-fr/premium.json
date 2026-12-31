@@ -92,7 +92,7 @@
         },
         "cloud": {
           "title": "Tes téléphones synchronisés",
-          "desc": "Musclog Cloud synchronise jusqu'à {{count}} téléphones et permet à ChatGPT ou Claude de noter ce que tu as mangé. Il est désactivé tant que tu ne l'actives pas dans les réglages."
+          "desc": "Musclog Cloud synchronise jusqu'à {{count}} téléphones et permet à ton appli d'IA de noter ce que tu as mangé. Il est désactivé tant que tu ne l'actives pas dans les réglages."
         }
       },
       "compare": {

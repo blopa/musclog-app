@@ -92,7 +92,7 @@
         },
         "cloud": {
           "title": "Telefonlarınız eşitlenmiş",
-          "desc": "Musclog Cloud en fazla {{count}} telefonu eşitlenmiş tutar ve ChatGPT veya Claude’un yediklerinizi kaydetmesini sağlar. Ayarlar’dan açana kadar kapalıdır."
+          "desc": "Musclog Cloud en fazla {{count}} telefonu eşitlenmiş tutar ve yapay zekâ uygulamanızın yediklerinizi kaydetmesine izin verir. Ayarlar’dan açana kadar kapalıdır."
         }
       },
       "compare": {

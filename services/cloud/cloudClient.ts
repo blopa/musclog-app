@@ -127,6 +127,8 @@ export const cloudClient = {
     }),
   removePhone: (token: string, id: string) =>
     call(schemas.deletedResponse, 'DELETE', `/v1/phones/${encodeURIComponent(id)}`, { token }),
+  openConnectWindow: (token: string) =>
+    call(schemas.openedResponse, 'POST', '/v1/assistants/window', { token }),
   disconnectAssistant: (token: string, id: string) =>
     call(schemas.deletedResponse, 'DELETE', `/v1/assistants/${encodeURIComponent(id)}`, { token }),
   agreeToConsent: (token: string, consentVersion: number) =>

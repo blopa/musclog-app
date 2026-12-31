@@ -2,7 +2,7 @@
   "cloud": {
     "title": "Musclog Cloud",
     "row": {
-      "off": "Sincronizza i tuoi telefoni e registra da ChatGPT o Claude",
+      "off": "Sincronizza i tuoi telefoni e registra dalla tua app AI",
       "on": "Attivo per questo telefono",
       "syncing": "Sincronizzazione…",
       "synced": "Sincronizzato {{date}}",
@@ -13,7 +13,7 @@
     },
     "intro": {
       "headline": "Un solo diario su tutti i tuoi telefoni",
-      "body": "Musclog Cloud conserva una copia dei tuoi dati sul nostro server e tiene allineati fino a {{count}} telefoni. Puoi anche collegare ChatGPT o Claude, dirgli cosa hai mangiato e chiedergli com'è andata la tua settimana.",
+      "body": "Musclog Cloud conserva una copia dei tuoi dati sul nostro server e tiene allineati fino a {{count}} telefoni. Puoi anche collegare un'app AI che supporta MCP, come Claude, ChatGPT o Open WebUI, dirle cosa hai mangiato e chiederle com'è andata la tua settimana.",
       "uploaded": {
         "title": "Cosa va sul server",
         "description": "Cibo, pasti, allenamenti, misure corporee, umore, obiettivi, note, chat con il coach, il tuo profilo e la maggior parte delle preferenze."
@@ -94,9 +94,11 @@
       "removeBody": "Non potrà più aprire il tuo account. I tuoi dati restano."
     },
     "assistants": {
-      "title": "ChatGPT e Claude",
+      "title": "App AI",
       "none": "Nessuno collegato",
-      "howTo": "In ChatGPT o Claude, aggiungi un connettore personalizzato con questo indirizzo e accedi nello stesso modo usato qui. Poi scegli cosa può vedere. ChatGPT potrebbe chiedere un piano business per aggiungerne uno.",
+      "intro": "Collega qualsiasi app AI che supporta MCP, come Claude, ChatGPT o Open WebUI. Alcune richiedono un piano a pagamento per farlo.",
+      "connect": "Collega un'app",
+      "howTo": "Nella tua app AI, aggiungi un connettore personalizzato (un server MCP remoto) con questo indirizzo e accedi nello stesso modo usato qui. Poi scegli cosa può vedere. Resta aperto per {{count}} minuti e per una sola app.",
       "copyAddress": "Copia indirizzo",
       "copied": "Indirizzo copiato",
       "connectedOn": "Collegato {{date}}",

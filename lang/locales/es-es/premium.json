@@ -92,7 +92,7 @@
         },
         "cloud": {
           "title": "Tus teléfonos sincronizados",
-          "desc": "Musclog Cloud mantiene sincronizados hasta {{count}} teléfonos y permite que ChatGPT o Claude registren lo que comiste. Está desactivado hasta que lo activas en Ajustes."
+          "desc": "Musclog Cloud mantiene sincronizados hasta {{count}} teléfonos y permite que tu app de IA registre lo que comiste. Está desactivado hasta que lo actives en Ajustes."
         }
       },
       "compare": {

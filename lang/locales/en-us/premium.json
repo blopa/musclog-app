@@ -92,7 +92,7 @@
         },
         "cloud": {
           "title": "Your phones in sync",
-          "desc": "Musclog Cloud keeps up to {{count}} phones in step and lets ChatGPT or Claude log what you ate. It is off until you turn it on in Settings."
+          "desc": "Musclog Cloud keeps up to {{count}} phones in step and lets your AI app log what you ate. It is off until you turn it on in Settings."
         }
       },
       "compare": {

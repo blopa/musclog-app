@@ -21,20 +21,24 @@ import { useCloudAccount, useCloudStatus } from '@/hooks/useCloudAccount';
 import { useCloudAiBlockedForAge } from '@/hooks/useCloudAiAge';
 import { useCloudLink } from '@/hooks/useCloudLink';
 import { useCloudState } from '@/hooks/useCloudState';
+import { useCountdown } from '@/hooks/useCountdown';
 import { usePremium } from '@/hooks/usePremium';
-import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
+import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import {
   addSignInMethod,
   agreeToCloudConsent,
   deleteCloudAccount,
   disconnectAssistant,
+  openConnectWindow,
   removeCloudPhone,
   removeSignInMethod,
 } from '@/services/cloud/cloudAccount';
 import { asCloudError, type CloudError } from '@/services/cloud/cloudClient';
 import { leaveCloud } from '@/services/cloud/leaveCloud';
 import { MINIMUM_CLOUD_AI_AGE } from '@/utils/ageGate';
+import { CONNECT_WINDOW_MINUTES } from '@/utils/cloud/apiContract';
+import { connectionKeys, hasNewConnection } from '@/utils/cloudConnections';
 import { inBackground } from '@/utils/inBackground';
 
 type CloudSettingsModalProps = {
@@ -51,7 +55,9 @@ export function CloudSettingsModal({ visible, onClose }: CloudSettingsModalProps
   const isOn = state !== null;
   const { step, failure: linkFailure, start, connect } = useCloudLink();
   const status = useCloudStatus(visible);
-  const account = useCloudAccount(visible && isOn);
+  const [awaitedSince, setAwaitedSince] = useSubModalState<string[] | null>(visible, null);
+  const account = useCloudAccount(visible && isOn, awaitedSince);
+  const isConnectOpen = awaitedSince !== null && !hasNewConnection(account.data, awaitedSince);
   const premium = usePremium({ load: visible });
   const isUnderAge = useCloudAiBlockedForAge(visible);
   const [isDialogOpen, setDialogOpen] = useSubModalVisibility(visible);
@@ -88,6 +94,14 @@ export function CloudSettingsModal({ visible, onClose }: CloudSettingsModalProps
       setBusy(false);
     }
   };
+
+  useCountdown(CONNECT_WINDOW_MINUTES * 60, isConnectOpen, () => setAwaitedSince(null));
+
+  const connectApp = () =>
+    act('cloud.connectApp', async () => {
+      await openConnectWindow();
+      setAwaitedSince(connectionKeys(account.data));
+    });
 
   const confirm = () => {
     switch (dialog.name) {
@@ -193,6 +207,8 @@ export function CloudSettingsModal({ visible, onClose }: CloudSettingsModalProps
           isLoading={account.isLoading}
           isBusy={isBusy}
           offeredProviders={status.data?.providers.map(({ id }) => id) ?? []}
+          isConnectOpen={isConnectOpen}
+          onConnectApp={() => inBackground(connectApp(), 'cloud.connectApp')}
           onAsk={ask}
           onReviewConsent={() => ask({ name: 'consent' })}
           onAddSignIn={() => inBackground(addSignIn(), 'cloud.addSignIn')}

@@ -663,15 +663,15 @@
       "v2_25_0": {
         "cloud": {
           "title": "Un solo diario su tutti i tuoi telefoni",
-          "description": "Musclog Iron ora include Musclog Cloud. Attivalo e i tuoi telefoni restano allineati, e puoi dire a ChatGPT o Claude cosa hai mangiato.",
+          "description": "Musclog Iron ora include Musclog Cloud. Attivalo e i tuoi telefoni restano allineati, e puoi dire alla tua app AI cosa hai mangiato.",
           "items": {
             "phones": {
               "label": "Fino a tre telefoni",
               "description": "Registra su uno e ritrovalo sugli altri: cibo, allenamenti, peso, obiettivi e note."
             },
             "assistants": {
-              "label": "ChatGPT e Claude",
-              "description": "Scrivi lì «Ho mangiato due uova» e finisce nel tuo diario. Scegli tu cosa può vedere ciascuno."
+              "label": "La tua app AI",
+              "description": "Scrivi lì «Ho mangiato due uova» e finisce nel tuo diario. Scegli tu cosa può vedere ciascuna."
             },
             "private": {
               "label": "Ciclo e foto restano qui",

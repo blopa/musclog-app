@@ -92,7 +92,7 @@
         },
         "cloud": {
           "title": "I tuoi telefoni sincronizzati",
-          "desc": "Musclog Cloud tiene allineati fino a {{count}} telefoni e permette a ChatGPT o Claude di registrare cosa hai mangiato. È disattivato finché non lo attivi nelle Impostazioni."
+          "desc": "Musclog Cloud tiene allineati fino a {{count}} telefoni e permette alla tua app AI di registrare cosa hai mangiato. È disattivato finché non lo attivi nelle Impostazioni."
         }
       },
       "compare": {

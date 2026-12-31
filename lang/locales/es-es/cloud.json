@@ -2,7 +2,7 @@
   "cloud": {
     "title": "Musclog Cloud",
     "row": {
-      "off": "Sincroniza tus teléfonos y registra desde ChatGPT o Claude",
+      "off": "Sincroniza tus teléfonos y registra desde tu app de IA",
       "on": "Activado en este teléfono",
       "syncing": "Sincronizando…",
       "synced": "Sincronizado {{date}}",
@@ -13,7 +13,7 @@
     },
     "intro": {
       "headline": "Un solo registro en todos tus teléfonos",
-      "body": "Musclog Cloud guarda una copia de tus datos en nuestro servidor y mantiene sincronizados hasta {{count}} teléfonos. También puedes conectar ChatGPT o Claude, contarle qué comiste y preguntarle cómo fue tu semana.",
+      "body": "Musclog Cloud guarda una copia de tus datos en nuestro servidor y mantiene sincronizados hasta {{count}} teléfonos. También puedes conectar una app de IA compatible con MCP, como Claude, ChatGPT u Open WebUI, contarle qué comiste y preguntarle cómo fue tu semana.",
       "uploaded": {
         "title": "Qué se envía al servidor",
         "description": "Alimentos, comidas, entrenamientos, medidas corporales, estado de ánimo, objetivos, notas, chats con el entrenador, tu perfil y la mayoría de tus preferencias."
@@ -94,9 +94,11 @@
       "removeBody": "Ya no podrá abrir tu cuenta. Tus datos se conservan."
     },
     "assistants": {
-      "title": "ChatGPT y Claude",
+      "title": "Apps de IA",
       "none": "Ninguno conectado",
-      "howTo": "En ChatGPT o Claude, añade un conector personalizado con esta dirección e inicia sesión igual que aquí. Después eliges lo que puede ver. ChatGPT puede pedir un plan de empresa para añadir uno.",
+      "intro": "Conecta cualquier app de IA compatible con MCP, como Claude, ChatGPT u Open WebUI. Algunas necesitan un plan de pago para ello.",
+      "connect": "Conectar una app",
+      "howTo": "En tu app de IA, añade un conector personalizado (un servidor MCP remoto) con esta dirección e inicia sesión igual que aquí. Después eliges lo que puede ver. Esto queda abierto durante {{count}} minutos y para una sola app.",
       "copyAddress": "Copiar dirección",
       "copied": "Dirección copiada",
       "connectedOn": "Conectado {{date}}",

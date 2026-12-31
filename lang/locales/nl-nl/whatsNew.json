@@ -663,14 +663,14 @@
       "v2_25_0": {
         "cloud": {
           "title": "Eén logboek op al je telefoons",
-          "description": "Musclog Iron bevat nu Musclog Cloud. Zet het aan en je telefoons blijven gesynchroniseerd, en je kunt ChatGPT of Claude vertellen wat je hebt gegeten.",
+          "description": "Musclog Iron bevat nu Musclog Cloud. Zet het aan en je telefoons blijven gesynchroniseerd, en je kunt je AI-app vertellen wat je hebt gegeten.",
           "items": {
             "phones": {
               "label": "Tot drie telefoons",
               "description": "Log op de ene en vind het terug op de andere: voeding, workouts, gewicht, doelen en notities."
             },
             "assistants": {
-              "label": "ChatGPT en Claude",
+              "label": "Je AI-app",
               "description": "Schrijf daar “Ik heb twee eieren gegeten” en het komt in je dagboek terecht. Jij kiest wat elk mag zien."
             },
             "private": {

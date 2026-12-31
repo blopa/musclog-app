@@ -81,7 +81,7 @@
       "body": "Musclog Iron also includes Musclog Cloud. It is off until you turn it on, and Musclog works without it.",
       "items": [
         "Up to three phones stay in step: food, workouts, body measurements, goals, notes and preferences.",
-        "Connect ChatGPT or Claude and write \"I had two eggs\". It lands in your diary, and you can ask how your week went. You choose what each assistant may see.",
+        "Connect an AI app that supports MCP, such as Claude, ChatGPT or Open WebUI, and write \"I had two eggs\". It lands in your diary, and you can ask how your week went. You choose what each app may see.",
         "Cycle records and photos stay on your phone. The copy is stored in the European Union and encrypted with a key that Musclog holds.",
         "You sign in with Google or Apple. You can delete the copy at any time, and it is deleted 30 days after Musclog Iron ends."
       ]

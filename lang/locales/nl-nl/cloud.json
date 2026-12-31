@@ -2,7 +2,7 @@
   "cloud": {
     "title": "Musclog Cloud",
     "row": {
-      "off": "Synchroniseer je telefoons en log vanuit ChatGPT of Claude",
+      "off": "Synchroniseer je telefoons en log vanuit je AI-app",
       "on": "Aan voor deze telefoon",
       "syncing": "Synchroniseren…",
       "synced": "Gesynchroniseerd {{date}}",
@@ -13,7 +13,7 @@
     },
     "intro": {
       "headline": "Eén logboek op al je telefoons",
-      "body": "Musclog Cloud bewaart een kopie van je gegevens op onze server en houdt tot {{count}} telefoons gelijk. Je kunt ook ChatGPT of Claude koppelen, vertellen wat je hebt gegeten en vragen hoe je week ging.",
+      "body": "Musclog Cloud bewaart een kopie van je gegevens op onze server en houdt tot {{count}} telefoons gelijk. Je kunt ook een AI-app koppelen die MCP ondersteunt, zoals Claude, ChatGPT of Open WebUI, hem vertellen wat je hebt gegeten en vragen hoe je week ging.",
       "uploaded": {
         "title": "Wat er naar de server gaat",
         "description": "Voedingsmiddelen, maaltijden, workouts, lichaamsmetingen, stemming, doelen, notities, coachgesprekken, je profiel en de meeste voorkeuren."
@@ -94,9 +94,11 @@
       "removeBody": "Hiermee kan je account niet meer worden geopend. Je gegevens blijven."
     },
     "assistants": {
-      "title": "ChatGPT en Claude",
+      "title": "AI-apps",
       "none": "Geen gekoppeld",
-      "howTo": "Voeg in ChatGPT of Claude een eigen connector toe met dit adres en log op dezelfde manier in als hier. Daarna kies je wat hij mag zien. ChatGPT vraagt misschien om een zakelijk abonnement om er een toe te voegen.",
+      "intro": "Koppel elke AI-app die MCP ondersteunt, zoals Claude, ChatGPT of Open WebUI. Sommige hebben daarvoor een betaald abonnement nodig.",
+      "connect": "Een app koppelen",
+      "howTo": "Voeg in je AI-app een eigen connector (een externe MCP-server) toe met dit adres en log op dezelfde manier in als hier. Daarna kies je wat hij mag zien. Dit blijft {{count}} minuten open en voor één app.",
       "copyAddress": "Adres kopiëren",
       "copied": "Adres gekopieerd",
       "connectedOn": "Gekoppeld op {{date}}",

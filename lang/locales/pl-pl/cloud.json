@@ -2,7 +2,7 @@
   "cloud": {
     "title": "Musclog Cloud",
     "row": {
-      "off": "Synchronizuj telefony i zapisuj z ChatGPT lub Claude",
+      "off": "Synchronizuj telefony i zapisuj z aplikacji AI",
       "on": "Włączone na tym telefonie",
       "syncing": "Synchronizacja…",
       "synced": "Zsynchronizowano {{date}}",
@@ -13,7 +13,7 @@
     },
     "intro": {
       "headline": "Jeden dziennik na wszystkich telefonach",
-      "body": "Musclog Cloud przechowuje kopię Twoich danych na naszym serwerze i utrzymuje w zgodzie do {{count}} telefonów. Możesz też połączyć ChatGPT lub Claude, powiedzieć mu, co było na talerzu, i zapytać, jak minął tydzień.",
+      "body": "Musclog Cloud przechowuje kopię Twoich danych na naszym serwerze i utrzymuje w zgodzie do {{count}} telefonów. Możesz też połączyć aplikację AI obsługującą MCP, np. Claude, ChatGPT lub Open WebUI, powiedzieć jej, co było na talerzu, i zapytać, jak minął tydzień.",
       "uploaded": {
         "title": "Co trafia na serwer",
         "description": "Jedzenie, posiłki, treningi, pomiary ciała, nastrój, cele, notatki, profil i większość preferencji."
@@ -94,9 +94,11 @@
       "removeBody": "Nie będzie można już nim otworzyć konta. Dane zostają."
     },
     "assistants": {
-      "title": "ChatGPT i Claude",
+      "title": "Aplikacje AI",
       "none": "Brak podłączonych",
-      "howTo": "W ChatGPT lub Claude dodaj własny konektor z tym adresem i zaloguj się tak samo jak tutaj. Potem wybierasz, co może zobaczyć. ChatGPT może wymagać planu Business, żeby dodać konektor.",
+      "intro": "Połącz dowolną aplikację AI obsługującą MCP, np. Claude, ChatGPT lub Open WebUI. Niektóre wymagają do tego płatnego planu.",
+      "connect": "Połącz aplikację",
+      "howTo": "W swojej aplikacji AI dodaj własny konektor (zdalny serwer MCP) z tym adresem i zaloguj się tak samo jak tutaj. Potem wybierasz, co może zobaczyć. Pozostaje to otwarte przez {{count}} minut i tylko dla jednej aplikacji.",
       "copyAddress": "Kopiuj adres",
       "copied": "Adres skopiowany",
       "connectedOn": "Podłączono {{date}}",

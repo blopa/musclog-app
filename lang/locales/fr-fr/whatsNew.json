@@ -663,15 +663,15 @@
       "v2_25_0": {
         "cloud": {
           "title": "Un seul journal sur tous tes téléphones",
-          "description": "Musclog Iron inclut désormais Musclog Cloud. Active-le et tes téléphones restent synchronisés, et tu peux dire à ChatGPT ou Claude ce que tu as mangé.",
+          "description": "Musclog Iron inclut désormais Musclog Cloud. Active-le et tes téléphones restent synchronisés, et tu peux dire à ton appli d'IA ce que tu as mangé.",
           "items": {
             "phones": {
               "label": "Jusqu’à trois téléphones",
               "description": "Saisis sur l’un et retrouve tout sur les autres : aliments, séances, poids, objectifs et notes."
             },
             "assistants": {
-              "label": "ChatGPT et Claude",
-              "description": "Écris-y « J’ai mangé deux œufs » et ça arrive dans ton journal. Tu choisis ce que chacun peut voir."
+              "label": "Ton appli d'IA",
+              "description": "Écris-y « J’ai mangé deux œufs » et ça arrive dans ton journal. Tu choisis ce que chacune peut voir."
             },
             "private": {
               "label": "Cycle et photos restent ici",

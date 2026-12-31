@@ -2,7 +2,7 @@
   "cloud": {
     "title": "Musclog Cloud",
     "row": {
-      "off": "Sync your phones, and log from ChatGPT or Claude",
+      "off": "Sync your phones, and log from your AI app",
       "on": "On for this phone",
       "syncing": "Syncing…",
       "synced": "Synced {{date}}",
@@ -13,7 +13,7 @@
     },
     "intro": {
       "headline": "One log on all your phones",
-      "body": "Musclog Cloud keeps a copy of your data on our server and keeps up to {{count}} phones in step. You can also connect ChatGPT or Claude, tell it what you ate and ask how your week went.",
+      "body": "Musclog Cloud keeps a copy of your data on our server and keeps up to {{count}} phones in step. You can also connect an AI app that supports MCP, such as Claude, ChatGPT or Open WebUI, tell it what you ate and ask how your week went.",
       "uploaded": {
         "title": "What goes to the server",
         "description": "Food, meals, workouts, body measurements, mood, goals, notes, coach chats, your profile and most preferences."
@@ -94,9 +94,11 @@
       "removeBody": "It can no longer open your account. Your data stays."
     },
     "assistants": {
-      "title": "ChatGPT and Claude",
+      "title": "AI apps",
       "none": "None connected",
-      "howTo": "In ChatGPT or Claude, add a custom connector with this address and sign in the same way as here. You then choose what it may see. ChatGPT may ask for a business plan to add one.",
+      "intro": "Connect any AI app that supports MCP, such as Claude, ChatGPT or Open WebUI. Some need a paid plan for it.",
+      "connect": "Connect an app",
+      "howTo": "In your AI app, add a custom connector (a remote MCP server) with this address and sign in the same way as here. You then choose what it may see. This stays open for {{count}} minutes and for one app.",
       "copyAddress": "Copy address",
       "copied": "Address copied",
       "connectedOn": "Connected {{date}}",

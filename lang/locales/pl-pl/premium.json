@@ -92,7 +92,7 @@
         },
         "cloud": {
           "title": "Telefony zsynchronizowane",
-          "desc": "Musclog Cloud synchronizuje maksymalnie {{count}} telefony i pozwala ChatGPT lub Claude zapisywać to, co zjesz. Jest wyłączony, dopóki nie włączysz go w Ustawieniach."
+          "desc": "Musclog Cloud synchronizuje maksymalnie {{count}} telefony i pozwala Twojej aplikacji AI zapisywać to, co zjesz. Jest wyłączony, dopóki nie włączysz go w Ustawieniach."
         }
       },
       "compare": {

@@ -2,7 +2,7 @@
   "cloud": {
     "title": "Musclog Cloud",
     "row": {
-      "off": "Telefonlarınızı eşitleyin ve ChatGPT veya Claude’dan kayıt yapın",
+      "off": "Telefonlarınızı eşitleyin ve bir yapay zekâ uygulamasından kayıt yapın",
       "on": "Bu telefonda açık",
       "syncing": "Eşitleniyor…",
       "synced": "{{date}} tarihinde eşitlendi",
@@ -13,7 +13,7 @@
     },
     "intro": {
       "headline": "Tüm telefonlarınızda tek günlük",
-      "body": "Musclog Cloud, verilerinizin bir kopyasını sunucumuzda tutar ve en fazla {{count}} telefonu senkron tutar. ChatGPT veya Claude’u da bağlayabilir, ona ne yediğinizi anlatabilir ve haftanızın nasıl geçtiğini sorabilirsiniz.",
+      "body": "Musclog Cloud, verilerinizin bir kopyasını sunucumuzda tutar ve en fazla {{count}} telefonu senkron tutar. MCP destekleyen bir yapay zekâ uygulamasını, örneğin Claude, ChatGPT veya Open WebUI’yi de bağlayabilir, ona ne yediğinizi anlatabilir ve haftanızın nasıl geçtiğini sorabilirsiniz.",
       "uploaded": {
         "title": "Sunucuya giden veriler",
         "description": "Yiyecekler, öğünler, antrenmanlar, vücut ölçümleri, ruh hali, hedefler, notlar, profiliniz ve tercihlerin çoğu."
@@ -94,9 +94,11 @@
       "removeBody": "Artık hesabını açamaz. Verilerin kalır."
     },
     "assistants": {
-      "title": "ChatGPT ve Claude",
+      "title": "Yapay zekâ uygulamaları",
       "none": "Bağlı değil",
-      "howTo": "ChatGPT veya Claude’da bu adresle özel bir bağlayıcı ekleyin ve burada yaptığınız gibi giriş yapın. Ardından neleri görebileceğini siz seçersiniz. ChatGPT, bir bağlayıcı eklemek için Business planı isteyebilir.",
+      "intro": "MCP destekleyen her yapay zekâ uygulamasını, örneğin Claude, ChatGPT veya Open WebUI’yi bağlayın. Bazıları bunun için ücretli plan ister.",
+      "connect": "Uygulama bağla",
+      "howTo": "Yapay zekâ uygulamanızda bu adresle özel bir bağlayıcı (uzak bir MCP sunucusu) ekleyin ve burada yaptığınız gibi giriş yapın. Ardından neleri görebileceğini siz seçersiniz. Bu, {{count}} dakika ve yalnızca bir uygulama için açık kalır.",
       "copyAddress": "Adresi kopyala",
       "copied": "Adres kopyalandı",
       "connectedOn": "{{date}} tarihinde bağlandı",

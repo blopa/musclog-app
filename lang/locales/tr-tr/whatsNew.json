@@ -663,14 +663,14 @@
       "v2_25_0": {
         "cloud": {
           "title": "Tüm telefonlarında tek günlük",
-          "description": "Musclog Iron artık Musclog Cloud’u içeriyor. Aç, telefonların eşitlenmiş kalsın; ne yediğini de ChatGPT veya Claude’a söyleyebilirsin.",
+          "description": "Musclog Iron artık Musclog Cloud’u içeriyor. Aç, telefonların eşitlenmiş kalsın; ne yediğini de yapay zekâ uygulamana söyleyebilirsin.",
           "items": {
             "phones": {
               "label": "En fazla üç telefon",
               "description": "Birinde kaydet, diğerlerinde bul: yiyecekler, antrenmanlar, kilo, hedefler ve notlar."
             },
             "assistants": {
-              "label": "ChatGPT ve Claude",
+              "label": "Yapay zekâ uygulaman",
               "description": "Oraya “iki yumurta yedim” yaz, günlüğüne düşsün. Her birinin neleri görebileceğini sen seçersin."
             },
             "private": {

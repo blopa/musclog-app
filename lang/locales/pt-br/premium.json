@@ -92,7 +92,7 @@
         },
         "cloud": {
           "title": "Seus celulares sincronizados",
-          "desc": "O Musclog Cloud mantém até {{count}} celulares sincronizados e permite que o ChatGPT ou o Claude registrem o que você comeu. Ele fica desligado até você ativá-lo em Configurações."
+          "desc": "O Musclog Cloud mantém até {{count}} celulares sincronizados e permite que o seu app de IA registre o que você comeu. Ele fica desligado até você ativá-lo em Configurações."
         }
       },
       "compare": {
