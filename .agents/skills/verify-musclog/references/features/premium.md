@@ -35,7 +35,7 @@ tests:
   - utils/supporter/__tests__/supporterAvailability.test.ts
   - services/__tests__/AiService.premiumOff.test.ts
 settings: [use_hosted_ai, premium_consent_version]
-related: [ai-providers, ai-coach, voice-commands, on-device-ai, whats-new, website, settings, data-management]
+related: [ai-providers, ai-coach, voice-commands, on-device-ai, whats-new, website, settings, data-management, musclog-cloud]
 runtime: []
 ---
 
@@ -59,6 +59,7 @@ Musclog Iron is the paid plan for hosted AI. You subscribe in the store, and Mus
 - `iron-card`: the "Musclog Iron" card in AI providers. Its subtitle shows the state: "Private hosted AI, no key to set up", "{{pct}}% used · shared by all your devices", "Allowance used up for this period", "Removed from this subscription", or "Musclog Iron is not active".
 - `paywall`: `PremiumModal` with the headline "Log faster with AI, nothing to set up", the benefits, a comparison of the free tier and Iron, and one filled button "Subscribe for {{price}} a month" (it reads "Subscribe" when the store price is not known yet).
 - `notices`: messages under the card or paywall for states the service reports: "This device was removed from this subscription because many newer devices were added. Restore purchases adds this device again.", "Musclog Iron is no longer active for this subscription.", "Musclog Iron is at capacity until tomorrow (UTC).", "Musclog Iron is unavailable right now. Try again later.", "Musclog Iron is not taking new subscribers right now.", "Musclog Iron isn't available in this store right now." and, near the limit, "You have used most of this period's Musclog Iron allowance." While a request runs the sheet may say "Musclog Iron is still working…" or "Musclog Iron is busy, retrying…".
+- `cloud-benefit`: in a build with [Musclog Cloud](musclog-cloud.md), the paywall also names it as a benefit and its subhead mentions it. Without the Cloud address both are absent.
 - `paywall-terms`: the paywall also shows the auto-renew disclosure, Terms and Privacy links, "One subscription and one allowance, shared by all your devices." and "iOS and Android subscriptions are separate."
 - `restore`: "Restore purchases" (a quiet button on the paywall) re-enrolls this device after a reinstall or on another phone.
 - `use-for-ai`: the switch "Use Musclog Iron for my AI" turns the hosted provider on or off. Turning it on asks for consent first.

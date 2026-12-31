@@ -430,6 +430,8 @@ The source of truth for user-facing features that ship today, grouped by area.
 ## Privacy & Data
 
 - Local-first storage — all data lives on-device via WatermelonDB, no cloud sync required
+- **Musclog Cloud (built, not released; hidden until a build has `EXPO_PUBLIC_CLOUD_BASE_URL`, not yet verified on a device)**: an opt-in part of Musclog Iron, for adults, in Settings → Musclog Cloud. After a consent the person signs in with Google or Apple, and food, body data, workouts, goals, notes, coach chats, profile and preferences sync with Musclog's server and between up to three phones. Cycle records, photos, API keys and settings that belong to one phone never leave it. The copy is encrypted but not end to end, and is stored in the EU. Turning it off keeps the copy or deletes it, a deleted account can also be removed in a browser, and the copy goes 30 days after Iron ends. Restoring a backup or clearing the data turns it off on that phone
+  - **ChatGPT and Claude**: the same screen gives an address to add there as a connector. On Musclog's page the person chooses food, body weight and workouts separately, and can disconnect at any time. The assistant can find foods, log, correct and delete food and weigh-ins, and read a day, a summary of up to 31 days and workouts. What it logs is saved without a review in the app; with the app open, a message says what was added and offers Undo
 - Sensitive metrics (weight, body fat), nutrition logs and cycle records encrypted at rest with AES (notes and chat history are not)
 - Fully offline — core features work without internet
 - Full data export (encrypted JSON or Excel) and import for portability

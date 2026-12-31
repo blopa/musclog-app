@@ -5,7 +5,7 @@
 <h1 align="center">Musclog – Lift, Log, Repeat</h1>
 
 <p align="center">
-  <strong>A free, open-source workout and nutrition tracker. No account, no ads, works offline.</strong>
+  <strong>A free, open-source workout and nutrition tracker. No account needed, no ads, works offline.</strong>
 </p>
 
 <p align="center">
@@ -43,10 +43,11 @@ Musclog has been in development since March 2024. The 1.x app was written by han
 
 ### What leaves your device
 
-Nothing is uploaded to a Musclog server. Some features contact third parties only when you use them:
+Nothing is uploaded to a Musclog server unless you turn on an option that says so. Some features contact third parties only when you use them:
 
 - Food search: independently enable Open Food Facts, USDA, the Canadian Nutrient File (Health Canada, English and French, downloaded once and searched offline), and the Musclog barcode database in Settings → Basic settings. USDA requires an API key in the build (`EXPO_PUBLIC_USDA_API_KEY`); turning all sources off leaves local foods available.
 - AI coach and photo analysis: nothing is sent until you choose a provider. Your own Google Gemini, OpenAI or Anthropic Claude key sends requests to that provider; a local or self-hosted server sends them to the address you give; AI on your phone (Apple Intelligence on iOS 26, or a downloaded model) answers on the device and needs the network only for the one-time model download. There is also an opt-in Musclog free tier that forwards requests through OpenRouter to Google AI Studio's free Gemma model (Google may use what is sent to improve its products); it asks for consent before it is turned on. Musclog Iron (formerly Musclog Premium), an optional monthly subscription for a hosted AI allowance (no key needed), sends requests through Musclog's own service and an AI gateway (OpenRouter or Otari) to zero-data-retention providers only, and shows by default on native builds (the `EXPO_PUBLIC_HIDE_PREMIUM_UI=1` EAS variable hides it); everything else in the app stays free.
+- Musclog Cloud (built, not released yet): an opt-in part of Musclog Iron. If you turn it on, you sign in with Google or Apple and a copy of your data is kept on Musclog's server, to sync up to three phones and to let ChatGPT or Claude read and log what you allow. Cycle records, photos and API keys are never part of it. The copy is encrypted, but not end to end: the server can read it.
 - Supporter purchases: opening the Support Musclog screen, or buying or restoring there, contacts RevenueCat and the app store with an identifier made on the device.
 - Crash reports (Sentry): on by default and sent only if the build includes a Sentry DSN; they start with the app, so a crash right after opening it is reported too, and you can turn them off under Settings → Tracking preferences → Privacy & diagnostics ("Anonymous bug report"). A report holds the error and where it happened, the app version and the device model; no name, email, workouts, food or body data.
 
@@ -136,6 +137,7 @@ Licensed under [GPL-3.0](LICENSE). Bundled exercise data is CC0 (free-exercise-d
 - **Thinking levels**: Off, Medium, High and Tokenmaxxing set how hard the AI thinks and how many requests a job makes. Higher levels read a meal's recipe and confirm its foods against your own, review and fact-check answers, and read labels and imports several times and compare them. There are no tools and no agent loops: the app's code decides every extra request and whether a second answer replaces the first. See [THINKING_LEVELS.md](docs/THINKING_LEVELS.md) for every request each level makes
 - **Workout Generation**: AI-generated workout plans tailored to your goals; exercises you restricted are swapped or dropped, and weights come from your own history
 - **Bring your own assistant**: build a workout plan, convert one you already have or log food in ChatGPT or Claude and bring it into Musclog with a link, pasted JSON or a file, no AI provider needed; saved workouts and plans export as the same JSON
+- **Musclog Cloud** (built, not released yet): an MCP server, so ChatGPT or Claude can log food and weight and answer questions about your diary and workouts, with sync between up to three phones. Opt-in, part of Musclog Iron
 - **Custom System Prompts**: Create and toggle multiple context-specific prompts (general, nutrition, exercise)
 - **Flexible Config**: Choose model, configure API keys, set insight frequency, control conversation history length and photo quality
 
@@ -161,7 +163,7 @@ Licensed under [GPL-3.0](LICENSE). Bundled exercise data is CC0 (free-exercise-d
 
 ### 🔒 Privacy & Security
 
-- All data stored locally on-device via WatermelonDB
+- All data stored locally on-device via WatermelonDB; a copy goes to a server only if you turn on Musclog Cloud
 - Sensitive fields (nutrition logs, user metrics) encrypted at rest with AES
 - AI features are fully optional — app works offline without them
 - **Optical Transfer**: move your whole profile, an individual food, a saved meal, a named meal in

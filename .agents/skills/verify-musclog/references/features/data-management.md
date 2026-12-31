@@ -84,7 +84,7 @@ tests:
   - database/services/__tests__/scaleReadingsBackup.integration.test.ts
 settings: [require_export_encryption, advanced_data_management]
 tables: [workout_logs, workout_log_sets, nutrition_logs, user_metrics, settings, scale_readings]
-related: [settings, sharing-and-transfer, workout-history, cycle-tracking, onboarding, widgets]
+related: [settings, sharing-and-transfer, workout-history, cycle-tracking, onboarding, widgets, musclog-cloud]
 runtime: []
 ---
 
@@ -174,6 +174,7 @@ Everything Musclog knows is stored on the phone. This feature is where a person 
 - Intended: form drafts (`formDraft.*`) are never part of a backup and a restore removes them; draft photos under `drafts/` count as your photos in Storage.
 - Intended: the record editors in Settings → Data (`DataLogModal`) open `GenericEditModal`, except the food library, whose Edit opens the Edit food form (`CreateCustomFoodModal` with a stored food, see [food-database](food-database.md)); closing one after a change asks "Discard your changes?" ("What you typed here has not been saved."), with "Keep editing" or "Discard". The check is `useDiscardGuard` over `isFormDirty` (undefined, null and "" are the same blank; 0 and false are real values) and the confirmation is `DiscardChangesModal`. Saving never asks.
 - Intended: a restore or clear always writes a safety copy first (`createPreRestoreBackup` throws if it cannot, and the restore stops).
+- Intended: a restore, a 1.x import or a clear turns [Musclog Cloud](musclog-cloud.md) off on this phone, so old data cannot overwrite the newer copy on the server. What Cloud knows about this phone (`cloud_rows`, its sign-in) is never in a backup.
 - Intended: safety copies are written to the documents directory, not the cache the system may empty.
 - Intended: a passphrase is optional unless the setting requires one; a backup without one is not private.
 - Intended: encryption keys and API keys are never in a backup; a restored phone needs them entered again.

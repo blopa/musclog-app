@@ -73,7 +73,7 @@ settings:
   - write_health_workouts
   - health_nutrition_takeovers
 tables: [user_metrics, nutrition_logs, nutrition_health_ownership]
-related: [onboarding, workout-session, nutrition-goals, body-metrics, home, devices-bluetooth, data-management]
+related: [onboarding, workout-session, nutrition-goals, body-metrics, home, devices-bluetooth, data-management, musclog-cloud]
 runtime: []
 ---
 

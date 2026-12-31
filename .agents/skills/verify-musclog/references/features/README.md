@@ -65,6 +65,7 @@ The block between the markers is generated from page frontmatter by `npm run fea
 
 - [devices-bluetooth](devices-bluetooth.md): Pair a WitMotion motion sensor that records how a set moves, and read smart scale weigh-ins over Bluetooth LE. (android + ios only; experimental) Also: bluetooth, sensor, witmotion, motion sensor, smart scale, ble, devices.
 - [health-integrations](health-integrations.md): Sync weight, body measurements, steps and nutrition between Musclog and Health Connect (Android) or HealthKit (iOS), with local logs kept as the authority. (android + ios only) Also: health connect, healthkit, apple health, steps, sync, permissions.
+- [musclog-cloud](musclog-cloud.md): Opt-in part of Musclog Iron: sign in, keep up to three phones in sync, and let ChatGPT or Claude read and log what you allow. (android + ios only; gated) Also: cloud, sync, account, sign in, google, apple, second phone, mcp, chatgpt, claude, connector, assistant, delete account.
 - [widgets](widgets.md): Seven home screen widgets for nutrition in two widths, camera and food log shortcuts, an activity heatmap, the cycle day and the balance scores. (android + ios only) Also: widget, home screen, launcher, nutrition widget, log food widget, cycle widget, heatmap, balance score widget, shortcut.
 
 ### Settings, data and system

@@ -30,7 +30,7 @@ tests:
   - components/whatsNew/__tests__/WhatsNewThemePreview.dom.test.tsx
   - hooks/__tests__/useThemePreview.dom.test.ts
 settings: [tracking_focus, theme_plated, theme_background]
-related: [tracking-focus, home, settings, onboarding, premium, appearance, meal-prep]
+related: [tracking-focus, home, settings, onboarding, premium, appearance, meal-prep, musclog-cloud]
 runtime: []
 ---
 
@@ -45,7 +45,7 @@ After an app update, Musclog shows a short tour of what changed: an intro page a
 - Platforms: the tour is the same modal on Android, iOS and web.
 - The automatic tour runs only on Home, once per JavaScript session, after the database is ready and onboarding is complete. It is not shown while Home is unfocused or in a session that started the camera from the widget (`components/camera/CameraLaunch.tsx`).
 - The stored record is the version the person has seen through (`whatsNewSeenThroughVersion`). It only moves forward.
-- A page may be gated by a condition: `cycleTracking` (cycle tracking on), `premium` (`isPremiumUiEnabled()`, see [premium](premium.md)) or `dietBalance` (food tracking on and intuitive eating off, so the Diet Balance card can show). A gated page is left out when its condition does not hold.
+- A page may be gated by a condition: `cycleTracking` (cycle tracking on), `premium` (`isPremiumUiEnabled()`, see [premium](premium.md)) or `dietBalance` (food tracking on and intuitive eating off, so the Diet Balance card can show) or `cloud` (`isCloudAvailable()`, see [musclog-cloud](musclog-cloud.md)). A gated page is left out when its condition does not hold.
 - Experimental status: none. Release content is data; no separate release-note screen exists.
 
 ## Sub-features
@@ -56,6 +56,7 @@ After an app update, Musclog shows a short tour of what changed: an intro page a
 - `feature-pages`: one page per feature with an icon, Loggy pose, phrases, steps, choice blocks, or a hero banner. Release `2.20.16` (`data/whatsNew/2.20.16.json`) introduces Tracking focus with an `info` block and a `choice` block bound to `trackingFocus`. Each choice option has a description of what changes for that focus, and Nutrition uses the `utensils` icon (`WHATS_NEW_ICONS` in `utils/whatsNew/catalog.ts`, drawn by `components/whatsNew/whatsNewIcons.ts`). The page text names Settings → Appearance and home → What you track. Release `2.20.19` (`data/whatsNew/2.20.19.json`) adds the `themeStyle` page with an `info` block and two boolean `choice` blocks bound to `themePlated` and `themeBackground`, toggling the plated card style and patterned background.
 - `theme-preview`: the Retro Dark page (2.20.2) shows a poster drawn in Retro Dark whatever theme is active, with a "Try the Retro Dark theme" switch. On changes the app's theme at once; off restores the theme used before, remembered across tour replays and restarts, or System when none was remembered. The launcher icon changes once, when the tour is closed with a different theme than it opened with.
 - `actions`: a page button can open a screen or a sheet (for example a Supporter or workout import sheet). Release `2.22.2` (`data/whatsNew/2.22.2.json`) introduces Meal planning on two pages: `mealPlanning` (an `info` block, a primary "Open food" button on the `openFood` route action, and a `featureList` of planning days, tracking batches and shopping from cooks) and `mealIdeas` (suggestions, meal budgets and the ChatGPT or Claude hand-off). The button opens Food by route rather than the planner in place, so the nutrition lock still covers it; see [meal-prep](meal-prep.md). The third page, `foodQuickActions`, shows noninteractive examples of Scan barcode, Search food, and My meals in the active theme, and describes configuring them in Settings → Appearance and home → Food diary; see [food-logging](food-logging.md). Release `2.22.18` (`data/whatsNew/2.22.18.json`) has one page, `allInOneCamera`, with the All-in-one camera `choice` block bound to `allInOneCamera` (off on an upgraded install until switched on; the same setting as Settings → Tracking preferences → Nutrition).
+- `cloud-page`: release `2.25.0` (`data/whatsNew/2.25.0.json`) has one page, gated by `cloud`, whose "See Musclog Cloud" button opens `CloudSettingsModal` inside the tour through the `openCloud` action.
 - `debug`: Debug page → "What's new" section to show the record, clear it, set it, or preview a release.
 
 ## User navigation
@@ -89,7 +90,7 @@ After an app update, Musclog shows a short tour of what changed: an intro page a
 - After a version upgrade (or after "Clear record" in debug), reaching Home shows the tour once.
 - After finishing or skipping, the stored `whatsNewSeenThroughVersion` equals the newest shown release version, and the tour does not reopen on the next launch.
 - Settings replay does not change the stored record.
-- A release with a gated page (premium, cycle tracking) hides that page when the condition is false.
+- A release with a gated page (premium, cycle tracking, Musclog Cloud) hides that page when the condition is false.
 - On the Retro Dark page, the switch state matches the theme in Settings → Appearance and home → Appearance.
 - Dragging a page sideways changes the page as described under User navigation, and a short or mostly vertical drag does not.
 - Tests cover the flow, schema, storage, version rules, the theme switch, swipe paging and modal behavior (see the frontmatter list).

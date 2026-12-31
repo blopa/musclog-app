@@ -27,7 +27,7 @@ tests:
   - components/modals/__tests__/LogMealModal.dom.test.tsx
   - components/modals/__tests__/EditMealModal.dom.test.tsx
 tables: [nutrition_logs, foods, food_aliases]
-related: [food-logging, food-diary, meals, ai-providers, sharing-and-transfer]
+related: [food-logging, food-diary, meals, ai-providers, sharing-and-transfer, musclog-cloud]
 runtime: [web]
 ---
 
