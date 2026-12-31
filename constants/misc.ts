@@ -26,6 +26,7 @@ export const CURRENT_USER_SYNC_ID = 'currentUserSyncId';
 export const UNREAD_CHAT_MESSAGES_COUNT = 'unreadChatMessages';
 
 export const COACH_REPLY_JOURNAL = 'coachReplyJournal';
+export const CLOUD_STATE = 'cloudState';
 
 export const LOCAL_MODEL_DOWNLOAD_STATE = 'localModelDownloadState';
 export const LOCAL_TEXT_MODEL_DOWNLOAD_STATE = 'localTextModelDownloadState';

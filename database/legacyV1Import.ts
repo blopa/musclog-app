@@ -1,6 +1,7 @@
 import { Q } from '@nozbe/watermelondb';
 import { openDatabaseAsync, type SQLiteDatabase } from 'expo-sqlite';
 
+import { leaveCloud } from '@/services/cloud/leaveCloud';
 import { reloadApp } from '@/utils/app';
 import {
   legacyCreateTableSql,
@@ -57,6 +58,7 @@ export async function restoreLegacyV1Database(dump: LegacyV1Dump): Promise<void>
     // A reset under a running boot migration throws (see docs/FIXES.md).
     await waitForBootMigrations();
     await createPreRestoreBackup();
+    await leaveCloud();
 
     await database.write(async () => {
       await database.unsafeResetDatabase();

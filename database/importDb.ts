@@ -8,6 +8,7 @@ import {
 } from '@/constants/exportImport';
 import { getExportPlatform, isSameExportPlatform } from '@/constants/platform';
 import { UNITS_SETTING_TYPE } from '@/constants/settings';
+import { leaveCloud } from '@/services/cloud/leaveCloud';
 import { reloadApp } from '@/utils/app';
 import { decrypt } from '@/utils/encryption';
 import { handleError } from '@/utils/handleError';
@@ -224,6 +225,7 @@ export async function restoreDatabase(dump: string, decryptionPhrase?: string): 
   await waitForBootMigrations();
 
   await createPreRestoreBackup();
+  await leaveCloud();
 
   // Phase 2: Wipe the database completely before restoring.
   // unsafeResetDatabase() clears both the underlying adapter (LokiJS on web, SQLite on

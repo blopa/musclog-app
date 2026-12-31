@@ -101,3 +101,14 @@ describe('share links', () => {
     expect(takePendingOpenLink('share')).toEqual({ kind: 'share', payload: PAYLOAD });
   });
 });
+
+describe('cloud sign-in return link', () => {
+  it.each([
+    [false, null],
+    [true, '/app'],
+  ])('is left to the sign-in sheet (initial=%s)', async (initial, expected) => {
+    await expect(
+      redirectSystemPath({ path: 'com.werules.logger://cloud-link?code=x', initial })
+    ).resolves.toBe(expected);
+  });
+});

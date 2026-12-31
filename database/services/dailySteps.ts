@@ -4,6 +4,7 @@ import { commitPrepared } from '@/database/commitPrepared';
 import { database } from '@/database/database-instance';
 import { decryptNumber, encryptUserMetricFields } from '@/database/encryptionHelpers';
 import type UserMetric from '@/database/models/UserMetric';
+import { isCloudOn } from '@/services/cloud/cloudState';
 import { HealthDataTransformer, MetricType } from '@/services/healthDataTransform';
 import { localDayStartMs } from '@/utils/calendarDate';
 
@@ -13,10 +14,14 @@ export type DailyStepsCounts = { totalRead: number; written: number; updated: nu
 // Finish asynchronous encryption before preparing any cached WatermelonDB records.
 async function encryptChangedDays(stepsByDay: ReadonlyMap<number, number>, existing: UserMetric[]) {
   const existingByDay = new Map(existing.map((metric) => [metric.date, metric]));
+  const today = localDayStartMs(new Date());
   const changes = [];
   for (const [day, steps] of stepsByDay) {
     const current = existingByDay.get(day);
-    if (current && (await decryptNumber(current.valueRaw)) === steps) {
+    const stored = current ? await decryptNumber(current.valueRaw) : null;
+    const isAnotherPhonesTotal = stored !== null && stored > steps && day < today && isCloudOn();
+
+    if (stored === steps || isAnotherPhonesTotal) {
       continue;
     }
 

@@ -13,6 +13,7 @@ const SKIPPED_DIRECTORIES = new Set([
   'docs',
   'scripts',
   'premium-worker',
+  'cloud-worker',
   'infra',
   'gameboy',
   'tiny-decision-model',
@@ -23,7 +24,12 @@ const SKIPPED_DIRECTORIES = new Set([
   '__tests__',
 ]);
 
-const SKIPPED_PATHS = new Set(['services/premium-worker', 'services/premium-worker/']);
+const SKIPPED_PATHS = new Set([
+  'services/premium-worker',
+  'services/premium-worker/',
+  'services/cloud-worker',
+  'services/cloud-worker/',
+]);
 
 const ENGINE_TARGETS = [
   'services/scales/',
@@ -121,7 +127,7 @@ function allowedEngineImport(importer: string, target: string): boolean {
     return target === 'services/devices/radioArbiter';
   }
 
-  if (importer === 'database/services/weighInTwins.ts') {
+  if (importer === 'database/services/weighInTwins.ts' || importer === 'services/cloud/settle.ts') {
     return target === 'utils/scales/weighInMatch';
   }
 

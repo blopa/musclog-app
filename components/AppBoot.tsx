@@ -1,3 +1,4 @@
+import { useCloudSync } from '@/hooks/boot/useCloudSync';
 import { useComebackReconciliation } from '@/hooks/boot/useComebackReconciliation';
 import { useCurrentRouteTracking } from '@/hooks/boot/useCurrentRouteTracking';
 import { useDatabaseBoot } from '@/hooks/boot/useDatabaseBoot';
@@ -16,6 +17,7 @@ export function AppBoot() {
   useNotificationResponses();
   useRecentMealTypeWatch();
   useComebackReconciliation();
+  useCloudSync();
 
   return null;
 }

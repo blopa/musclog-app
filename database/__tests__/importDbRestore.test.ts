@@ -4,6 +4,7 @@ import { Platform } from 'react-native';
 
 import { database } from '@/database/database-instance';
 import { restoreDatabase } from '@/database/importDb';
+import { leaveCloud } from '@/services/cloud/leaveCloud';
 import { reloadApp } from '@/utils/app';
 
 const mockUnsafeResetDatabase = jest.fn(async () => {});
@@ -26,11 +27,12 @@ jest.mock('@/database/database-instance', () => ({
   },
 }));
 
+jest.mock('@/services/cloud/leaveCloud', () => ({ leaveCloud: jest.fn(async () => {}) }));
 jest.mock('@/database/schemaToZod', () => ({
   validateExportDump: (data: unknown) => ({ data, success: true }),
 }));
 jest.mock('@/database/prepareLocalCreateFromRaw', () => ({
-  prepareLocalCreateFromRaw: jest.fn(() => ({})),
+  prepareLocalCreateFromRaw: jest.fn((_: unknown, raw: unknown) => ({ _raw: raw })),
 }));
 jest.mock('@/database/preMigrationBackup', () => ({
   createPreRestoreBackup: jest.fn(async () => {}),
@@ -143,9 +145,14 @@ describe('restoreDatabase fixes', () => {
     const log1 = batched.find((rec) => (rec._raw as { id?: string }).id === 'log-1');
     const log2 = batched.find((rec) => (rec._raw as { id?: string }).id === 'log-2');
 
-    expect(log1).toMatchObject({ enteredAmount: 1, enteredUnit: 'cup' });
-    expect(log2?.enteredAmount).toBeUndefined();
-    expect(log2?.enteredUnit).toBeUndefined();
+    expect(log1?._raw).toMatchObject({
+      entered_amount: 1,
+      entered_unit: 'cup',
+      logged_calories: 'enc-cal',
+      logged_food_name: 'enc-name',
+    });
+    expect(log2?._raw).not.toHaveProperty('entered_amount');
+    expect(log2?._raw).not.toHaveProperty('entered_unit');
   });
 
   it('flushes LokiJS via underlyingAdapter._driver.loki on web before reloadApp', async () => {
@@ -176,5 +183,16 @@ describe('restoreDatabase fixes', () => {
 
     expect(saveDatabase).toHaveBeenCalledTimes(1);
     expect(callOrder).toEqual(['saveDatabase', 'reloadApp']);
+  });
+
+  it('leaves Cloud before wiping the database, so an old backup cannot overwrite newer data', async () => {
+    await restoreDatabase(
+      JSON.stringify({ _exportPlatform: 'android', _exportVersion: 26, users: [] })
+    );
+
+    expect(leaveCloud).toHaveBeenCalledTimes(1);
+    expect(jest.mocked(leaveCloud).mock.invocationCallOrder[0]).toBeLessThan(
+      mockUnsafeResetDatabase.mock.invocationCallOrder[0]
+    );
   });
 });
