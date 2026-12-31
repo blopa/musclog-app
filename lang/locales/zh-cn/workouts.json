@@ -1,0 +1,342 @@
+{
+  "workouts": {
+    "title": "我的训练",
+    "filters": {
+      "all": "全部",
+      "strength": "力量",
+      "cardio": "有氧",
+      "flexibility": "柔韧性",
+      "archived": "已归档"
+    },
+    "plans": {
+      "title": "训练计划",
+      "savePlan": "保存计划",
+      "unplanned": "未计划",
+      "unscheduled": "未安排",
+      "defaultDayName": "第 {{day}} 天",
+      "defaultAiPlanName": "AI 训练计划",
+      "addToPlan": "加入计划",
+      "addToPlanDescription": "选择包含此训练的计划",
+      "createTitle": "新建训练计划",
+      "editTitle": "编辑训练计划",
+      "createDescription": "将训练整理为每周或轮换计划",
+      "editDescription": "更改此计划中的训练和日程",
+      "archiveTitle": "归档计划",
+      "archiveDescription": "隐藏此计划并暂停安排",
+      "archiveSuccess": "训练计划已归档",
+      "archiveError": "归档训练计划失败",
+      "restoreTitle": "恢复计划",
+      "restoreDescription": "恢复此计划及其安排",
+      "restoreSuccess": "训练计划已恢复",
+      "restoreError": "恢复训练计划失败",
+      "deleteTitle": "删除计划",
+      "deleteDescription": "删除计划，但保留其中训练",
+      "nameLabel": "计划名称",
+      "namePlaceholder": "例如：推拉腿",
+      "descriptionLabel": "说明",
+      "descriptionPlaceholder": "描述此计划的目标",
+      "iconLabel": "计划图标",
+      "membersLabel": "此计划中的训练",
+      "selectorLabel": "添加或移除训练",
+      "membersEmpty": "暂无训练。勾选上方的训练以添加到此计划。",
+      "removeMember": "从计划中移除",
+      "workoutCount": "{{count}} 次训练",
+      "cycleType": {
+        "label": "安排类型",
+        "weekly": "每周",
+        "rotating": "轮换"
+      },
+      "picker": {
+        "title": "选择训练计划",
+        "save": "保存计划",
+        "description": "计划",
+        "create": "创建新计划",
+        "exerciseCount": "{{count}} 个动作"
+      },
+      "schedule": {
+        "clearTitle": "切换为轮换计划？",
+        "clearMessage": "此计划中的每周安排会被清除。切换回来时不会恢复。",
+        "clearConfirm": "切换并清除训练日"
+      },
+      "validation": {
+        "nameRequired": "请输入计划名称"
+      },
+      "saveError": "保存训练计划失败",
+      "loadError": "无法加载此计划",
+      "deleteError": "删除训练计划失败",
+      "deleteConfirmation": {
+        "title": "删除训练计划？",
+        "message": "删除“{{name}}”？不会删除其中的训练。"
+      },
+      "shareTitle": "分享计划",
+      "shareDescription": "发送或复制为 JSON"
+    },
+    "archive": "归档",
+    "archiveSuccess": "训练已归档",
+    "archiveError": "归档训练失败",
+    "unarchive": "取消归档",
+    "unarchiveSuccess": "训练已取消归档",
+    "unarchiveError": "取消归档训练失败",
+    "duplicateError": "复制训练失败",
+    "shareOpenLink": "在 Musclog 中打开：",
+    "deleteError": "删除训练失败",
+    "deleteSuccess": "训练已删除",
+    "searchPlaceholder": "搜索训练…",
+    "noSearchResults": "没有找到训练",
+    "noSearchResultsDescription": "没有匹配“{{query}}”的训练",
+    "noSearchResultsButtonLabel": "清空搜索",
+    "exercises": "动作",
+    "exerciseCountLabel_one": "{{formattedCount}} 个动作",
+    "exerciseCountLabel_other": "{{formattedCount}} 个动作",
+    "exerciseCountLabel_few": "{{formattedCount}} 个动作",
+    "exerciseCountLabel_many": "{{formattedCount}} 个动作",
+    "addExercise": {
+      "createNamed": "创建“{{name}}”",
+      "title": "添加动作",
+      "targetMuscle": "目标肌群",
+      "searchPlaceholder": "搜索 {{muscle}} 个动作…",
+      "createSet": "创建训练组",
+      "bodyweight": "自重",
+      "sets": "组数",
+      "reps": "次数",
+      "weight": "重量",
+      "addToWorkout": "添加到训练",
+      "restTime": "休息时间",
+      "seconds": "秒",
+      "setType": {
+        "label": "训练组类型",
+        "normal": "普通",
+        "warmup": "热身",
+        "failure": "力竭",
+        "drop_set": "递减组",
+        "myo_rep": "Myo-rep 组"
+      },
+      "notes": "笔记",
+      "notesPlaceholder": "器械设置、握法变化等。",
+      "muscleGroups": {
+        "all": "全部",
+        "frequent": "常用",
+        "chest": "胸部",
+        "back": "背部",
+        "legs": "腿部",
+        "arms": "手臂"
+      },
+      "searchPlaceholderAll": "搜索动作…",
+      "noExercisesFound": "没有找到匹配“{{query}}”的动作",
+      "noExercisesAvailable": "没有适用于 {{muscle}} 的动作",
+      "noFrequentExercises": "完成训练后，常用动作会显示在这里。",
+      "exerciseDescription": "{{sets}} 组 × {{reps}} 次",
+      "exerciseDescriptionWithWeight": "{{sets}} 组 × {{reps}} 次，每组 {{weight}}{{unit}}",
+      "exerciseDescriptionLead": "{{sets}} 组 × {{reps}} 次 @"
+    },
+    "createWorkoutOptions": {
+      "generateWithAi": "使用 AI 生成",
+      "generateWithAiSubtitle": "Musclog 会根据你的目标和器械制定个性化计划。",
+      "createFromEmptyTemplate": "从空白模板创建",
+      "createFromEmptyTemplateSubtitle": "从头开始设计自己的训练计划，逐个添加动作。",
+      "browseTemplates": "浏览模板",
+      "browseTemplatesSubtitle": "浏览专家制定的计划和社区热门内容。",
+      "externalAi": "用 ChatGPT 或 Claude 制定计划",
+      "externalAiSubtitle": "使用 Musclog 以外的助手设计计划，或导入已有训练安排。"
+    },
+    "browseTemplatesModal": {
+      "title": "浏览模板",
+      "searchPlaceholder": "搜索专家计划…",
+      "templateName": "模板 {{number}}",
+      "tabs": {
+        "all": "全部",
+        "beginner": "初学者",
+        "intermediate": "中级",
+        "advanced": "高级",
+        "strength": "力量",
+        "hypertrophy": "增肌",
+        "cardio": "有氧"
+      },
+      "stats": {
+        "duration": "时长",
+        "exercises": "动作",
+        "exercisesQty": "{{count}} 个动作",
+        "exercisesQty_one": "{{count}} 个动作",
+        "exercisesQty_other": "{{count}} 个动作",
+        "sets": "组数",
+        "setsQty": "{{count}} 组",
+        "setsQty_one": "{{count}} 组",
+        "setsQty_other": "{{count}} 组"
+      }
+    },
+    "manageWorkoutTemplateData": {
+      "deleteTemplateWarning": "确定要删除此模板吗？此操作无法撤销。",
+      "title": "管理训练模板数据",
+      "searchPlaceholder": "搜索模板…",
+      "noTemplates": "暂无训练模板",
+      "noTemplatesDesc": "创建训练模板后即可在此查看",
+      "endOfHistory": "模板历史结束",
+      "templateOptions": "模板选项",
+      "editTemplate": "编辑模板",
+      "editTemplateDesc": "修改模板名称和动作",
+      "duplicateTemplate": "复制模板",
+      "duplicateTemplateDesc": "创建此模板的副本",
+      "deleteTemplate": "删除模板",
+      "deleteTemplateDesc": "永久移除此模板",
+      "noDescription": "暂无描述",
+      "unknownTemplate": "未知模板"
+    },
+    "createTemplate": {
+      "title": "创建训练模板",
+      "description": "创建可重复使用的训练计划"
+    },
+    "createWorkoutOptionsModal": {
+      "header": "创建训练",
+      "title": "你想如何创建训练计划？",
+      "subtitle": "选择今天创建训练计划的方式。"
+    },
+    "createFromTemplate": {
+      "message": "这会为计划中的每一天分别创建训练模板。每个训练会包含指定的动作、组数和次数。",
+      "confirm": "创建训练"
+    },
+    "externalPlan": {
+      "title": "用 ChatGPT 或 Claude 制定计划",
+      "intro": "ChatGPT 或 Claude 可以与你一起设计新计划，也可以将你已有的训练安排（笔记、表格、照片或其他应用中的内容）转换为 Musclog 计划。你检查之前不会保存任何内容。",
+      "steps": {
+        "one": "打开 ChatGPT 或 Claude。指令会自动复制；如果输入框为空，请粘贴指令。",
+        "two": "说出你的需求，或粘贴、附加训练安排。最终内容会包含“在 Musclog 中打开”链接和 JSON 格式计划。",
+        "three": "在这部手机上点链接。若未打开 Musclog，请粘贴 JSON 或链接，也可以导入文件。"
+      },
+      "backSection": "第 2 步：导入计划",
+      "importFile": "导入计划文件",
+      "noFile": "链接没打开？粘贴 JSON 或链接，也可以导入文件。",
+      "paste": {
+        "title": "粘贴计划 JSON",
+        "subtitle": "粘贴助手给你的 JSON 或链接。",
+        "placeholder": "在这里粘贴 JSON"
+      },
+      "errors": {
+        "newerVersion": "此计划由较新版本的 Musclog 创建。请更新应用后再导入。",
+        "notJson": "这看起来不像计划文件。请选择助手提供的 musclog-workout-plan.json 文件，或粘贴其中的 JSON。",
+        "tooLarge": "此文件太大，无法作为计划文件导入。",
+        "wrongSchema": "此文件不是 Musclog 计划文件。请确认你选择的是助手创建的文件。",
+        "invalidPlan": "此文件不包含可用计划。请让助手重新生成。",
+        "noExercises": "无法读取此文件中的任何动作。请让助手重新生成。"
+      },
+      "match": {
+        "intro": "这些动作不在 Musclog 中。请选择自己的动作或创建新动作。未添加的动作会被跳过。",
+        "continue": "继续",
+        "continueWithout_one": "继续，不添加 {{count}} 个动作",
+        "continueWithout_few": "继续，不添加 {{count}} 个动作",
+        "continueWithout_many": "继续，不添加 {{count}} 个动作",
+        "continueWithout_other": "继续，不添加 {{count}} 个动作"
+      },
+      "review": {
+        "intro": "添加前请检查计划。点按创建前不会保存任何内容。",
+        "weeklyOn": "每周 {{days}}",
+        "rotating": "轮换训练，不固定安排日期",
+        "tooFewDays": "文件中的训练日（{{days}}）少于训练数量，因此未设置固定日期。",
+        "setsReps": "{{sets}} × {{reps}}",
+        "setsRepsRange": "{{sets}} × {{min}}–{{max}}",
+        "unmatched_one": "文件中的 {{count}} 个动作不在 Musclog 中，将跳过：{{names}}",
+        "unmatched_few": "文件中的 {{count}} 个动作不在 Musclog 中，将跳过：{{names}}",
+        "unmatched_many": "文件中的 {{count}} 个动作不在 Musclog 中，将跳过：{{names}}",
+        "unmatched_other": "文件中的 {{count}} 个动作不在 Musclog 中，将跳过：{{names}}",
+        "skipped_one": "无法读取文件中的 {{count}} 个动作，已跳过",
+        "skipped_few": "无法读取文件中的 {{count}} 个动作，已跳过",
+        "skipped_many": "无法读取文件中的 {{count}} 个动作，已跳过",
+        "skipped_other": "无法读取文件中的 {{count}} 个动作，已跳过",
+        "create": "创建计划",
+        "differentFile": "改用其他文件"
+      },
+      "linkError": "无法读取助手的链接。{{reason}} 请改为粘贴对话中的 JSON 代码块。",
+      "files": {
+        "open": "助手无法打开网页链接？",
+        "title": "提供给助手的文件",
+        "subtitle": "如果助手无法打开网页链接，请将两个文件都附加到聊天中。",
+        "exercises": "分享动作列表",
+        "exercisesDescription": "所有 Musclog 动作及计划中使用的对应代码",
+        "schema": "分享计划格式",
+        "schemaDescription": "计划必须遵循的 JSON 结构",
+        "copySchema": "复制计划格式",
+        "copySchemaDescription": "作为文本粘贴到聊天中",
+        "schemaCopied": "计划格式已复制"
+      }
+    },
+    "aiGeneration": {
+      "title": "使用 AI 生成",
+      "subtitle": "告诉我们你的目标，我们会制定个性化训练计划",
+      "preferencesLabel": "你的偏好",
+      "preferencesPlaceholder": "例如：我想增肌，每周训练 4 天，有完整健身房器械，是中级训练者……",
+      "generateButton": "生成计划",
+      "requirement": "至少输入 {{count}} 个字符才能继续。",
+      "errorMessage": "无法生成计划，请重试。",
+      "aiNotConfigured": "尚未配置 AI 功能，请在设置中添加 Gemini 或 OpenAI 的 API 密钥。",
+      "reviewIntro": "阅读计划并确认适合自己。点按“保存计划”前不会保存任何内容。",
+      "saveButton": "保存计划",
+      "discardButton": "放弃"
+    },
+    "interruptedSession": {
+      "description": "有一节训练正在进行。",
+      "resume": "继续",
+      "discard": "放弃",
+      "discardConfirmTitle": "丢弃训练？",
+      "discardConfirmMessage": "这会永久删除正在进行的训练及所有已记录组数。",
+      "discardConfirm": "放弃",
+      "discardCancel": "保留训练",
+      "alreadyActive": "有一节训练正在进行。请先继续或丢弃。"
+    },
+    "unnamed": "未命名",
+    "repRangeNote": "目标 {{min}}–{{max}} 次",
+    "previewWorkout": "预览 {{name}}",
+    "history": {
+      "title": "训练历史",
+      "description": "查看你完成的每一节训练"
+    },
+    "shareSheet": {
+      "title": "分享",
+      "message": "发送为消息",
+      "messageWithLink": "动作列表及可在 Musclog 中打开它们的链接",
+      "messageWithoutLink": "以文本格式复制动作列表",
+      "copyJson": "复制为 JSON",
+      "copyJsonDescription": "粘贴到 ChatGPT 或 Claude 中进行修改",
+      "jsonFile": "分享 JSON 文件",
+      "jsonFileDescription": "可保存、编辑或稍后导入的副本",
+      "jsonCopied": "JSON 已复制",
+      "notIncluded": "JSON 中不包含：{{items}}。",
+      "losses": {
+        "weights": "重量",
+        "warmups": "热身组",
+        "setDetails": "各组之间的差异",
+        "progression": "进阶规则",
+        "weekDays": "每周训练日",
+        "workoutDescriptions": "训练说明",
+        "extraWorkouts": "第七节之后的训练"
+      },
+      "skipped_one": "无法包含 {{count}} 个动作。",
+      "skipped_few": "无法包含 {{count}} 个动作。",
+      "skipped_many": "无法包含 {{count}} 个动作。",
+      "skipped_other": "无法包含 {{count}} 个动作。",
+      "ownExercises": "你创建的动作会按名称列出。",
+      "nothingToExport": "没有可放入 JSON 文件的动作。"
+    },
+    "planReview": {
+      "tapHint": "点按动作可更改组数或次数、替换动作或移除动作。",
+      "suggestedWeight": "{{weight}}（推荐）",
+      "remove": "从计划中移除",
+      "emptyTitle": "你的计划为空",
+      "emptyHint": "添加训练并选择首个动作，即可开始重新安排计划。",
+      "emptyWorkoutHint": "添加动作以开始此训练。",
+      "addWorkout": "添加训练",
+      "addExercise": "添加动作",
+      "newWorkoutHint": "选择训练名称和第一个动作。之后还可以添加更多动作。",
+      "workoutCount_one": "{{formattedCount}} 个训练",
+      "workoutCount_other": "{{formattedCount}} 个训练",
+      "exerciseCount_one": "{{formattedCount}} 个动作",
+      "exerciseCount_other": "{{formattedCount}} 个动作",
+      "setCount_one": "{{formattedCount}} 组",
+      "setCount_other": "{{formattedCount}} 组",
+      "workoutCount_few": "{{formattedCount}} 个训练",
+      "workoutCount_many": "{{formattedCount}} 个训练",
+      "exerciseCount_few": "{{formattedCount}} 个动作",
+      "exerciseCount_many": "{{formattedCount}} 个动作",
+      "setCount_few": "{{formattedCount}} 组",
+      "setCount_many": "{{formattedCount}} 组"
+    }
+  }
+}

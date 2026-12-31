@@ -1,0 +1,26 @@
+{
+  "workoutSummary": {
+    "totalTime": "总时长",
+    "volume": "估算训练量",
+    "duration": "时长",
+    "personalRecords": "个人纪录",
+    "newPRs": "新纪录",
+    "goHome": "返回首页",
+    "youCrushedIt": "训练完成",
+    "shareText": "我刚完成了一次训练。",
+    "sharePersonalRecords_one": "个人纪录：{{count}}",
+    "sharePersonalRecords_other": "个人纪录：{{count}}",
+    "shareSummary": "分享摘要",
+    "workoutCompleted": "训练已完成",
+    "viewDetails": "查看详情",
+    "viewMuscles": "查看肌群",
+    "getFeedback": "获取 AI 反馈",
+    "gettingFeedback": "正在获取反馈…",
+    "completedMessage": "你已完成 {{workoutName}} 训练",
+    "completedSummary": "训练已完成：{{workoutName}}",
+    "caloriesBurned": "消耗卡路里",
+    "workoutSaved": "训练已保存。以下是下次训练的变化。",
+    "goalTitle": "{{name}} 目标",
+    "goalProgress": "已完成 {{percent}}%"
+  }
+}

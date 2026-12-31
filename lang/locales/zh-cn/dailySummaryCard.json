@@ -1,0 +1,28 @@
+{
+  "dailySummaryCard": {
+    "alcohol": "酒精",
+    "alcoholLabel": "你还摄入了以下营养素",
+    "carbs": "碳水",
+    "fiber": "膳食纤维",
+    "fiberShort": "纤",
+    "carbsShort": "碳",
+    "carbsNet": "净碳水",
+    "carbsNetShort": "净碳",
+    "carbsTotal": "碳水",
+    "dailySummary": "每日概览",
+    "eaten": "已摄入",
+    "fats": "脂肪",
+    "fatsShort": "脂",
+    "goalExceeded": "已超过目标",
+    "goalReached": "已达目标",
+    "over": "超出",
+    "protein": "蛋白质",
+    "proteinShort": "蛋",
+    "remaining": "剩余",
+    "setGoals": "设置目标",
+    "setGoalsToTrack": "设置目标后开始跟踪",
+    "finishSetupNote": "补充个人资料后即可获得每日目标。",
+    "today": "今天",
+    "weeklyAvg": "周平均"
+  }
+}

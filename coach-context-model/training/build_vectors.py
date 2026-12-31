@@ -47,6 +47,7 @@ LANGUAGE_FILES = {
     "pt-BR": "exercisesPtBr.json",
     "ru-RU": "exercisesRuRu.json",
     "tr-TR": "exercisesTrTr.json",
+    "zh-CN": "exercisesZhCn.json",
 }
 
 

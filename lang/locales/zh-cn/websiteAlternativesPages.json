@@ -1,0 +1,77 @@
+{
+  "websiteAlternativesPages": {
+    "shared": {
+      "title": "Musclog 与 {{name}} 对比",
+      "allComparisons": "所有替代方案",
+      "checked": "有关 {{name}} 的信息已于 {{date}} 核对。免费版限制可能变化，决定前请查看每一行中的来源。",
+      "colTopic": "主题",
+      "colMusclog": "Musclog",
+      "source": "来源",
+      "chooseTitle": "哪个更适合你",
+      "importTitle": "迁移训练历史",
+      "otherApps": "其他比较",
+      "nonAffiliation": "Musclog 与 {{name}} 无关联。产品名称属于其所有者。"
+    },
+    "apps": {
+      "strong": {
+        "intro": "Strong 是一款训练记录应用。Musclog 也能记录训练，还能在一款免费开源应用中追踪饮食。",
+        "facts": [
+          {
+            "topic": "免费版",
+            "them": "训练次数不限，但自定义计划最多 3 个。",
+            "musclog": "计划数量不限，所有追踪功能均免费。"
+          },
+          {
+            "topic": "付费方案",
+            "them": "Strong PRO 可取消计划数量限制：每月 4.99 美元或每年 29.99 美元（美国 App Store 价格）。",
+            "musclog": "免费开源（GPL-3.0）。付费选项包括可选的 Musclog Iron 月度订阅（使用托管 AI）和不增加功能的一次性支持者购买。"
+          }
+        ],
+        "import": "Musclog 支持导入 Strong CSV 导出文件：进入“设置”→“备份和数据”→“导入训练”。系统会将动作名称与动作库匹配，并询问无法匹配的动作；保存前会显示检查页面。重复导入不会生成重复记录，也可以撤销导入。",
+        "chooseThem": "如果你已经在使用 Strong，且 3 个自定义计划够用，可以继续使用。",
+        "chooseMusclog": "如果你想要不限计划、在同一应用中记录饮食，并让数据留在设备上，可以试试 Musclog。"
+      },
+      "hevy": {
+        "intro": "Hevy 是一款拥有免费版和付费 Pro 版的训练记录应用。Musclog 可在一款免费开源应用中记录训练和饮食。",
+        "facts": [
+          {
+            "topic": "免费版限制",
+            "them": "免费版最多支持 4 个计划和 7 个自定义动作。",
+            "musclog": "计划数和自定义动作数均无限制。"
+          },
+          {
+            "topic": "热身计算器",
+            "them": "热身计算器属于 Hevy Pro，不包含在免费版中。",
+            "musclog": "热身组内置且免费。你也可以在本网站试用热身计算器。"
+          },
+          {
+            "topic": "训练历史",
+            "them": "免费版仅保留 3 个月的数据历史；Hevy Pro 则会完整保留。",
+            "musclog": "所有历史记录都保留在你的设备上，没有时间限制。"
+          }
+        ],
+        "import": "Musclog 支持导入 Hevy CSV 导出文件：进入“设置”→“备份和数据”→“导入训练”。系统会将动作名称与动作库匹配，并询问无法匹配的动作；保存前会显示检查页面。重复导入不会生成重复记录，也可以撤销导入。",
+        "chooseThem": "如果你已经在使用 Hevy，且免费版限制没有影响到你，可以继续使用。",
+        "chooseMusclog": "如果你想要不限计划和动作、在同一应用中记录饮食，并让数据留在设备上，可以试试 Musclog。"
+      },
+      "myFitnessPal": {
+        "intro": "MyFitnessPal 是一款饮食和卡路里追踪应用。Musclog 也能追踪饮食，还能在一款免费开源应用中记录训练。",
+        "facts": [
+          {
+            "topic": "扫描条形码",
+            "them": "据 MyFitnessPal 自己的公告，从 2022 年 10 月 1 日起，扫描条形码成为 Premium 付费功能。",
+            "musclog": "免费扫描条形码。"
+          },
+          {
+            "topic": "当前条形码扫描功能",
+            "them": "MyFitnessPal 自己的帮助页面仍表示只有 Premium 订阅用户才能使用条形码扫描。",
+            "musclog": "免费扫描条形码。"
+          }
+        ],
+        "import": "",
+        "chooseThem": "如果你已在使用 MyFitnessPal、依赖其食物数据库并且满意免费版，可以继续使用。",
+        "chooseMusclog": "如果你想免费扫描条形码、在一个应用中记录饮食和训练，并让数据留在设备上，可以试试 Musclog。"
+      }
+    }
+  }
+}

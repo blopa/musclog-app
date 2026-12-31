@@ -43,11 +43,12 @@ describe('website locales', () => {
       'it',
       'pl',
       'tr',
+      'zh-cn',
     ]);
     expect(DEFAULT_LOCALE_PREFIX).toBe('en');
   });
 
-  it('tells search engines Portuguese is the Brazilian one and the rest are language-wide', () => {
+  it('uses regional hreflang tags for Brazilian Portuguese and Simplified Chinese', () => {
     expect(WEBSITE_LOCALES.map((locale) => locale.hreflang)).toEqual([
       'en',
       'es',
@@ -59,6 +60,7 @@ describe('website locales', () => {
       'it',
       'pl',
       'tr',
+      'zh-CN',
     ]);
   });
 
@@ -67,6 +69,7 @@ describe('website locales', () => {
     expect(localeForLanguage('ru-RU').prefix).toBe('ru');
     expect(localeForLanguage('es').prefix).toBe('es');
     expect(localeForLanguage('de-DE').prefix).toBe('de');
+    expect(localeForLanguage('zh-CN')).toMatchObject({ prefix: 'zh-cn', ogLocale: 'zh_CN' });
     expect(localeForLanguage('ja-JP').prefix).toBe('en');
     expect(localeForLanguage(undefined).prefix).toBe('en');
   });
@@ -144,7 +147,7 @@ describe('locale scope', () => {
     expect(premium.path).toBe('/premium');
     expect(premium.robots).toContain('noindex');
     expect(premium.llms).toBeUndefined();
-    expect(localePrefixesFor('/premium')).toHaveLength(10);
+    expect(localePrefixesFor('/premium')).toHaveLength(11);
   });
 
   it('publishes a translated route in every locale', () => {
@@ -159,6 +162,7 @@ describe('locale scope', () => {
       'it',
       'pl',
       'tr',
+      'zh-cn',
     ]);
     expect(localePrefixesFor('/blog')).toEqual(['en']);
     expect(localePrefixesFor('/open')).toEqual([]);
@@ -178,6 +182,7 @@ describe('hreflangAlternatePaths', () => {
       ['it', '/it/tools/rpe-chart'],
       ['pl', '/pl/tools/rpe-chart'],
       ['tr', '/tr/tools/rpe-chart'],
+      ['zh-CN', '/zh-cn/tools/rpe-chart'],
       ['x-default', '/en/tools/rpe-chart'],
     ]);
   });

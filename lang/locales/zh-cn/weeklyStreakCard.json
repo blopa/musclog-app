@@ -1,0 +1,10 @@
+{
+  "weeklyStreakCard": {
+    "workoutsThisWeek": "本周训练次数",
+    "dayStreak": "连续训练天数",
+    "days": "{{value}} 天",
+    "bestStreak": "最长连续记录",
+    "setWeeklyGoal": "设定目标",
+    "activeDays": "活跃天数"
+  }
+}

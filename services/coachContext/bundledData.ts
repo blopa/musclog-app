@@ -46,6 +46,7 @@ const APP_HELP_BY_LANGUAGE = lazyRecord({
   'pt-BR': () => require('@/data/pt-BR/appHelp.json') as TranslatedAppHelp,
   'ru-RU': () => require('@/data/ru-RU/appHelp.json') as TranslatedAppHelp,
   'tr-TR': () => require('@/data/tr-TR/appHelp.json') as TranslatedAppHelp,
+  'zh-CN': () => require('@/data/zh-CN/appHelp.json') as TranslatedAppHelp,
 } satisfies Record<PromptLanguage, () => TranslatedAppHelp>);
 
 export const appHelpTextInPromptLanguage = (id: string, english: string): string =>

@@ -1,0 +1,58 @@
+{
+  "ai": {
+    "settings": {
+      "notConfigured": "尚未配置 AI，请在 AI 设置中选择服务商。"
+    },
+    "notConfiguredModal": {
+      "title": "尚未设置 AI",
+      "subtitle": "请先设置 AI 服务商，再与教练对话。",
+      "tipApiKey": "前往 AI 设置，使用自己的 OpenAI、Google Gemini 或 Claude API 密钥，也可以选本地模型。",
+      "tipFeatures": "配置后，消息将发送给你选择的模型。",
+      "openSettings": "打开 AI 设置",
+      "notNow": "暂不",
+      "premium": "订阅 Musclog Iron"
+    },
+    "providers": {
+      "openAIGemini": "OpenAI、Google Gemini 或 Claude"
+    },
+    "icons": {
+      "Dumbbell": "哑铃",
+      "Target": "目标",
+      "Zap": "闪电",
+      "Trophy": "奖杯",
+      "Activity": "活动",
+      "Heart": "爱心",
+      "Flame": "火焰"
+    },
+    "chat": {
+      "message": "消息",
+      "typeYourMessage": "输入消息…"
+    },
+    "outputNotice": {
+      "chat": "教练由 AI 模拟，经常会出错。回复不能代替医疗建议。",
+      "estimate": "AI 估算可能有较大偏差，请核对食物和份量后再记录。",
+      "mealSave": "AI 估算可能有较大偏差，请核对食物和份量后再保存。",
+      "plan": "内容由 AI 生成，请先确认适合自己再开始训练。",
+      "insight": "AI 生成的内容可能有误，不构成医疗、营养或训练建议。",
+      "import": "AI 读取结果，请逐项核对后再保存。",
+      "settings": "AI 是可选功能，且经常出错。请核实回答。"
+    },
+    "disclaimer": {
+      "title": "AI 可能出错",
+      "subtitle": "采用 AI 的回答前，请留意以下事项",
+      "openHint": "查看使用 AI 回答时的注意事项",
+      "points": {
+        "optional": "AI 为可选功能。不开启也能正常使用 Musclog，启用前不会向 AI 发送数据。",
+        "mistakes": "AI 回答由模型生成，未经人工预审，常会出错。例如热量和营养素估算偏差很大、食物或份量识别错误、推荐的动作不适合你，或语气笃定但内容有误。所有选项都可能出现这些情况，包括 Musclog Iron。",
+        "notAdvice": "Loggy 和其他教练均为 AI 角色，不具备医生、营养师或持证教练的资质。其回答不构成医疗、营养或训练建议。",
+        "health": "如有疼痛、伤病、进食障碍，或正在孕期或用药，请先咨询有资质的专业人士再采纳 AI 回答。运动时如感到疼痛，请停止。",
+        "check": "记录、执行或分享前，请核对所有估算、计划和建议，更正或删除错误内容。保留的内容将成为你的个人记录。",
+        "edits": "设备上的对话记录可以编辑、新增和删除，包括 AI 的消息。聊天记录、导出文件或截图可能与 AI 原文不同。Musclog 不保留可供比对的副本。",
+        "liability": "在法律允许的范围内，Musclog 不对 AI 的回答或你据此采取的行动负责。详情请参阅条款。"
+      },
+      "readTerms": "阅读条款",
+      "editHint": "此更改仅影响本机记录。修改或新增的教练消息不能代表 AI 原始回复。",
+      "consent": "AI 回答经常有误，不构成医疗、营养或训练建议。Musclog 不对 AI 的回答负责。采取行动前，请核实重要信息。同意即表示你接受以上说明和条款中的 AI 相关内容。"
+    }
+  }
+}

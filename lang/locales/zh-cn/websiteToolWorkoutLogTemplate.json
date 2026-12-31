@@ -1,0 +1,74 @@
+{
+  "websiteToolWorkoutLogTemplate": {
+    "title": "免费可打印训练日志",
+    "intro": "可下载打印版训练日志，或在电脑上填写电子表格。两者都免费，无需注册。电子表格可另存为 CSV，供 Musclog 应用导入。",
+    "downloads": {
+      "title": "下载文件",
+      "pdfA4": "打印版训练日志（A4）",
+      "pdfA4Note": "PDF 共 4 页，适合 A4 纸横向打印。",
+      "pdfLetter": "打印版训练日志（美式信纸）",
+      "pdfLetterNote": "PDF 共 4 页，适合美式信纸横向打印。",
+      "xlsx": "电子表格模板",
+      "xlsxNote": "Excel 文件（.xlsx），也能用 Google 表格、Numbers 和 LibreOffice 打开。内含 Log（日志）和 Read me（说明）工作表。",
+      "csv": "CSV 模板",
+      "csvNote": "纯文本格式，列名和顺序相同，适用于各类电子表格或本应用。",
+      "english": "无论本页使用哪种语言，下载的文件均为英文。"
+    },
+    "check": {
+      "title": "检查填好的 CSV",
+      "intro": "选择文件，预览 Musclog 能读到哪些内容。浏览器会使用和应用相同的读取程序，文件不会上传。",
+      "file": "CSV 文件",
+      "unitLabel": "文件中的重量单位",
+      "kg": "千克",
+      "lb": "磅",
+      "result": "Musclog 将读入 {{workouts}} 和 {{sets}}。",
+      "workoutCount_one": "{{formattedCount}} 个训练",
+      "workoutCount_few": "{{formattedCount}} 个训练",
+      "workoutCount_many": "{{formattedCount}} 个训练",
+      "workoutCount_other": "{{formattedCount}} 个训练",
+      "setCount_one": "{{formattedCount}} 组",
+      "setCount_few": "{{formattedCount}} 组",
+      "setCount_many": "{{formattedCount}} 组",
+      "setCount_other": "{{formattedCount}} 组",
+      "skipped_one": "已跳过 {{formattedCount}} 行。可能缺少日期、日期在未来、未填动作名称或没有测量数据。",
+      "skipped_few": "已跳过 {{formattedCount}} 行。可能缺少日期、日期在未来、未填动作名称或没有测量数据。",
+      "skipped_many": "已跳过 {{formattedCount}} 行。可能缺少日期、日期在未来、未填动作名称或没有测量数据。",
+      "skipped_other": "已跳过 {{formattedCount}} 行。可能缺少日期、日期在未来、未填动作名称或没有测量数据。",
+      "problems": {
+        "empty": "文件为空。",
+        "tooLarge": "文件太大，无法在此检查。",
+        "unreadable": "这似乎不是训练日志。请保留模板原有的表头。",
+        "noRows": "文件只有表头，没有训练组数据。",
+        "read": "无法读取文件。"
+      },
+      "exampleWarning": "导入前请删除模板中的示例行，否则它会被当成真实的一组训练。"
+    },
+    "sections": [
+      {
+        "title": "纸质训练日志包含哪些内容",
+        "body": [
+          "每页记录一次训练。页首填写日期、训练名称、体重和训练重量单位（千克或磅）。下方有 12 行动作，每行可记录 5 组，每组分别填写重量和次数。备注栏可以记录每组的用力感受或疼痛情况。",
+          "PDF 共 4 页，一次打印约够一两周使用。可按需多打印几份。表内没有预设计划，每行内容由你决定。"
+        ]
+      },
+      {
+        "title": "如何填写电子表格",
+        "body": [
+          "每组一行，填写日期、训练名称、动作、组序号、重量和次数。RPE 与备注选填。重量按常用单位填写纯数字。计时组的次数留空。RPE 10 表示没有余力，9 表示还能做 1 次，8 表示还能做 2 次。",
+          "列的排列符合 Musclog 的导入格式，无需转换。将 Log 工作表另存为 CSV 文件，在应用中依次打开“设置”“备份与数据”“导入训练”。Musclog 会将动作名称与动作库匹配，在保存任何训练前先让你核对。"
+        ]
+      },
+      {
+        "title": "纸笔、电子表格和应用怎么选",
+        "body": [
+          "纸笔不用电，也无需账号，记一组只要几秒。回顾记录需要自己翻出上周的表格，决定今天用什么重量。",
+          "设好公式后，电子表格能统计训练量、绘制动作进展图。Musclog 还会根据上次训练推算下次重量并说明原因。无论用哪种方式，记录都由你掌握。应用免费、开源，数据保留在你的设备上，也能导入上面的电子表格数据。"
+        ]
+      }
+    ],
+    "articles": {
+      "trackProgress": "新手如何记录健身进展",
+      "importHistory": "从 Strong、Hevy 或 FitNotes 迁移训练历史"
+    }
+  }
+}

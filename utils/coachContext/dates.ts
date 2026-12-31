@@ -36,6 +36,7 @@ const PRIMARY_LANGUAGE_CODES = new Map<string, DateLexiconCode>([
   ['it', 'it-it'],
   ['pl', 'pl-pl'],
   ['tr', 'tr-tr'],
+  ['zh', 'zh-cn'],
 ]);
 const LEXICON_CODES = Object.keys(DATE_LEXICONS) as DateLexiconCode[];
 const DAYS_AGO_PLACEHOLDER = '{n}';
@@ -61,7 +62,8 @@ function foldTokens(text: string): string[] {
     .replace(/ß/g, 'ss')
     .replace(/ł/g, 'l')
     .replace(/ı/g, 'i')
-    .replace(/[^a-z0-9Ѐ-ӿ]+/g, ' ')
+    .replace(/[\u3400-\u9fff]/g, ' $& ')
+    .replace(/[^a-z0-9Ѐ-ӿ\u3400-\u9fff]+/g, ' ')
     .trim()
     .split(' ')
     .filter((token) => token.length > 0);
@@ -133,6 +135,15 @@ function containsPhrase(tokens: Tokens, phrase: Tokens): boolean {
 
 function containsAny(tokens: Tokens, phrases: Tokens[]): boolean {
   return phrases.some((phrase) => containsPhrase(tokens, phrase));
+}
+
+function withoutPhrases(tokens: Tokens, phrases: Tokens[]): Tokens {
+  return tokens.filter(
+    (_, index) =>
+      !phrases.some((phrase) =>
+        phrase.some((__, offset) => matchesAt(tokens, index - offset, phrase))
+      )
+  );
 }
 
 function daysAgoValues(tokens: Tokens, templates: DaysAgoTemplate[]): number[] {
@@ -215,7 +226,7 @@ function resolveWith(tokens: Tokens, lexicon: CompiledLexicon, now: Date): DateR
   }
 
   const hasLast = containsAny(tokens, lexicon.last);
-  const hasWeek = containsAny(tokens, lexicon.week);
+  const hasWeek = containsAny(withoutPhrases(tokens, lexicon.weekdays.flat()), lexicon.week);
   const monday = localCalendarDayPlusDays(today, -mondayFirstOffset(today));
   if (hasWeek && hasLast) {
     return {

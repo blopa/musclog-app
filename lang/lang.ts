@@ -13,6 +13,7 @@ import { pl as localePl } from 'date-fns/locale/pl';
 import { ptBR as localePtBR } from 'date-fns/locale/pt-BR';
 import { ru as localeRu } from 'date-fns/locale/ru';
 import { tr as localeTr } from 'date-fns/locale/tr';
+import { zhCN as localeZhCN } from 'date-fns/locale/zh-CN';
 import * as Localization from 'expo-localization';
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
@@ -22,6 +23,7 @@ import { lazyRecord } from '@/utils/lazyRecord';
 import { buildEnUsTranslation } from './enUsResources';
 // untranslated
 import untranslated from './locales/untranslated.json';
+import { resolveDeviceLanguage } from './resolveDeviceLanguage';
 
 export const DE_DE = 'de-DE';
 export const EN_US = 'en-US';
@@ -33,6 +35,7 @@ export const PL_PL = 'pl-PL';
 export const PT_BR = 'pt-BR';
 export const RU_RU = 'ru-RU';
 export const TR_TR = 'tr-TR';
+export const ZH_CN = 'zh-CN';
 export const DEFAULT_LANG = EN_US;
 
 // Exercise exports
@@ -57,6 +60,8 @@ export const EXERCISES_JSON = lazyRecord({
     require('../data/exercisesRuRu.json') as typeof import('../data/exercisesRuRu.json'),
   [TR_TR]: () =>
     require('../data/exercisesTrTr.json') as typeof import('../data/exercisesTrTr.json'),
+  [ZH_CN]: () =>
+    require('../data/exercisesZhCn.json') as typeof import('../data/exercisesZhCn.json'),
 });
 
 // Workout template copy exports
@@ -81,6 +86,8 @@ export const WORKOUT_TEMPLATE_COPIES_BY_LOCALE = lazyRecord({
     require('../data/workoutTemplatesRuRu.json') as typeof import('../data/workoutTemplatesRuRu.json'),
   [TR_TR]: () =>
     require('../data/workoutTemplatesTrTr.json') as typeof import('../data/workoutTemplatesTrTr.json'),
+  [ZH_CN]: () =>
+    require('../data/workoutTemplatesZhCn.json') as typeof import('../data/workoutTemplatesZhCn.json'),
 });
 
 // Foundation food copy exports
@@ -103,6 +110,8 @@ export const FOUNDATION_FOOD_COPIES_BY_LOCALE = lazyRecord({
     require('../data/foundationFoodsRuRu.json') as typeof import('../data/foundationFoodsRuRu.json'),
   [TR_TR]: () =>
     require('../data/foundationFoodsTrTr.json') as typeof import('../data/foundationFoodsTrTr.json'),
+  [ZH_CN]: () =>
+    require('../data/foundationFoodsZhCn.json') as typeof import('../data/foundationFoodsZhCn.json'),
 });
 
 const resources = lazyRecord({
@@ -1144,6 +1153,121 @@ const resources = lazyRecord({
       ...require('./locales/tr-tr/yearInReview.json'),
     },
   }),
+  [ZH_CN]: () => ({
+    translation: {
+      ...untranslated,
+      ...require('./locales/zh-cn/access_token.json'),
+      ...require('./locales/zh-cn/addMeal.json'),
+      ...require('./locales/zh-cn/ai.json'),
+      ...require('./locales/zh-cn/aiOnboarding.json'),
+      ...require('./locales/zh-cn/bleWorkoutData.json'),
+      ...require('./locales/zh-cn/bodyMetrics.json'),
+      ...require('./locales/zh-cn/body_fat.json'),
+      ...require('./locales/zh-cn/camera.json'),
+      ...require('./locales/zh-cn/cardio.json'),
+      ...require('./locales/zh-cn/coach.json'),
+      ...require('./locales/zh-cn/comeback.json'),
+      ...require('./locales/zh-cn/common.json'),
+      ...require('./locales/zh-cn/createWorkout.json'),
+      ...require('./locales/zh-cn/currentGoalsCard.json'),
+      ...require('./locales/zh-cn/cycle.json'),
+      ...require('./locales/zh-cn/dailySummaryCard.json'),
+      ...require('./locales/zh-cn/datePicker.json'),
+      ...require('./locales/zh-cn/devices.json'),
+      ...require('./locales/zh-cn/dietBalance.json'),
+      ...require('./locales/zh-cn/eatingPhaseBadge.json'),
+      ...require('./locales/zh-cn/editFitnessDetails.json'),
+      ...require('./locales/zh-cn/editPersonalInfo.json'),
+      ...require('./locales/zh-cn/emptyStates.json'),
+      ...require('./locales/zh-cn/endWorkout.json'),
+      ...require('./locales/zh-cn/errors.json'),
+      ...require('./locales/zh-cn/exerciseGoals.json'),
+      ...require('./locales/zh-cn/exercises.json'),
+      ...require('./locales/zh-cn/expires_in.json'),
+      ...require('./locales/zh-cn/focus.json'),
+      ...require('./locales/zh-cn/food.json'),
+      ...require('./locales/zh-cn/foodSearch.json'),
+      ...require('./locales/zh-cn/food_food_portions.json'),
+      ...require('./locales/zh-cn/freeTraining.json'),
+      ...require('./locales/zh-cn/freshStart.json'),
+      ...require('./locales/zh-cn/goalHistoryCard.json'),
+      ...require('./locales/zh-cn/goalsManagement.json'),
+      ...require('./locales/zh-cn/healthConnect.json'),
+      ...require('./locales/zh-cn/heightPicker.json'),
+      ...require('./locales/zh-cn/home.json'),
+      ...require('./locales/zh-cn/imageViewer.json'),
+      ...require('./locales/zh-cn/lock.json'),
+      ...require('./locales/zh-cn/meal_foods.json'),
+      ...require('./locales/zh-cn/meals.json'),
+      ...require('./locales/zh-cn/muscleLoad.json'),
+      ...require('./locales/zh-cn/notes.json'),
+      ...require('./locales/zh-cn/notifications.json'),
+      ...require('./locales/zh-cn/nutrition.json'),
+      ...require('./locales/zh-cn/nutritionGoals.json'),
+      ...require('./locales/zh-cn/nutrition_logs.json'),
+      ...require('./locales/zh-cn/onDeviceAi.json'),
+      ...require('./locales/zh-cn/onboarding.json'),
+      ...require('./locales/zh-cn/opticalTransfer.json'),
+      ...require('./locales/zh-cn/optionsSelector.json'),
+      ...require('./locales/zh-cn/pastWorkoutHistory.json'),
+      ...require('./locales/zh-cn/portionSizes.json'),
+      ...require('./locales/zh-cn/premium.json'),
+      ...require('./locales/zh-cn/profile.json'),
+      ...require('./locales/zh-cn/progress.json'),
+      ...require('./locales/zh-cn/replaceExercise.json'),
+      ...require('./locales/zh-cn/sessionFeedback.json'),
+      ...require('./locales/zh-cn/settings.json'),
+      ...require('./locales/zh-cn/snackbar.json'),
+      ...require('./locales/zh-cn/speechRecognition.json'),
+      ...require('./locales/zh-cn/spiderChart.json'),
+      ...require('./locales/zh-cn/startWorkout.json'),
+      ...require('./locales/zh-cn/strengthLevels.json'),
+      ...require('./locales/zh-cn/supporter.json'),
+      ...require('./locales/zh-cn/timePicker.json'),
+      ...require('./locales/zh-cn/token_type.json'),
+      ...require('./locales/zh-cn/trainingBalance.json'),
+      ...require('./locales/zh-cn/userMenu.json'),
+      ...require('./locales/zh-cn/voiceInput.json'),
+      ...require('./locales/zh-cn/website.json'),
+      ...require('./locales/zh-cn/websiteAlternativesPages.json'),
+      ...require('./locales/zh-cn/websitePremium.json'),
+      ...require('./locales/zh-cn/websitePrograms.json'),
+      ...require('./locales/zh-cn/websiteToolCalorieDeficit.json'),
+      ...require('./locales/zh-cn/websiteToolDeloadCalculator.json'),
+      ...require('./locales/zh-cn/websiteToolNetCarbs.json'),
+      ...require('./locales/zh-cn/websiteToolNutritionLogTemplate.json'),
+      ...require('./locales/zh-cn/websiteToolOneRepMax.json'),
+      ...require('./locales/zh-cn/websiteToolPlateCalculator.json'),
+      ...require('./locales/zh-cn/websiteToolProgressiveOverload.json'),
+      ...require('./locales/zh-cn/websiteToolProteinCalculator.json'),
+      ...require('./locales/zh-cn/websiteToolRpeChart.json'),
+      ...require('./locales/zh-cn/websiteToolStrengthLevel.json'),
+      ...require('./locales/zh-cn/websiteToolWarmUpCalculator.json'),
+      ...require('./locales/zh-cn/websiteToolWorkoutBuilder.json'),
+      ...require('./locales/zh-cn/websiteToolWorkoutLogTemplate.json'),
+      ...require('./locales/zh-cn/websiteTools.json'),
+      ...require('./locales/zh-cn/weeklyStreakCard.json'),
+      ...require('./locales/zh-cn/whatsNew.json'),
+      ...require('./locales/zh-cn/widgets.json'),
+      ...require('./locales/zh-cn/workTimer.json'),
+      ...require('./locales/zh-cn/workout.json'),
+      ...require('./locales/zh-cn/workoutDetail.json'),
+      ...require('./locales/zh-cn/workoutDetails.json'),
+      ...require('./locales/zh-cn/workoutHistory.json'),
+      ...require('./locales/zh-cn/workoutImport.json'),
+      ...require('./locales/zh-cn/workoutLog.json'),
+      ...require('./locales/zh-cn/workoutOptions.json'),
+      ...require('./locales/zh-cn/workoutReminder.json'),
+      ...require('./locales/zh-cn/workoutSession.json'),
+      ...require('./locales/zh-cn/workoutSettings.json'),
+      ...require('./locales/zh-cn/workoutSummary.json'),
+      ...require('./locales/zh-cn/workout_log_sets.json'),
+      ...require('./locales/zh-cn/workout_logs.json'),
+      ...require('./locales/zh-cn/workout_template_sets.json'),
+      ...require('./locales/zh-cn/workouts.json'),
+      ...require('./locales/zh-cn/yearInReview.json'),
+    },
+  }),
 });
 
 export type LanguageKeys = keyof typeof resources;
@@ -1159,11 +1283,10 @@ export const LOCALE_MAP = {
   [PT_BR]: localePtBR,
   [RU_RU]: localeRu,
   [TR_TR]: localeTr,
+  [ZH_CN]: localeZhCN,
 };
 
 export const AVAILABLE_LANGUAGES = Object.keys(resources) as LanguageKeys[];
-
-const systemLocales = Localization.getLocales();
 
 void i18n.use(initReactI18next).init({
   // compatibilityJSON: 'v3',
@@ -1172,9 +1295,7 @@ void i18n.use(initReactI18next).init({
   interpolation: {
     escapeValue: false,
   },
-  lng:
-    systemLocales.find((locale) => AVAILABLE_LANGUAGES.includes(locale.languageTag as LanguageKeys))
-      ?.languageTag || DEFAULT_LANG,
+  lng: resolveDeviceLanguage(Localization.getLocales(), AVAILABLE_LANGUAGES, DEFAULT_LANG),
   resources,
 });
 
@@ -1189,6 +1310,7 @@ export const languageLabels: Record<string, string> = {
   [PT_BR]: i18n.t('untranslated.pt-br.name'),
   [RU_RU]: i18n.t('untranslated.ru-ru.name'),
   [TR_TR]: i18n.t('untranslated.tr-tr.name'),
+  [ZH_CN]: i18n.t('untranslated.zh-cn.name'),
 };
 
 export const LANDING_LANGUAGE_STORAGE_KEY = 'musclog_lang';
@@ -1204,6 +1326,7 @@ export const LANGUAGE_MULTIPLIERS: Record<string, number> = {
   'pt-BR': 1.2,
   'ru-RU': 0.95,
   'tr-TR': 1.2,
+  'zh-CN': 0.55,
 };
 
 // Mirror the active language to localStorage so the static landing panel

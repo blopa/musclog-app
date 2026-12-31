@@ -1,0 +1,430 @@
+{
+  "onboarding": {
+    "skip": "跳过",
+    "back": "返回",
+    "next": "下一步",
+    "getStarted": "开始使用",
+    "steps": {
+      "step1": {
+        "title": "几秒钟即可追踪",
+        "description": "告别笔记本。几秒钟即可记录组数、次数和重量，并随时间查看力量增长。"
+      },
+      "step2": {
+        "title": "智能营养",
+        "description": "通过 AI 扫描或大型数据库几秒钟记录餐食。了解摄入情况是达到最佳表现的关键。"
+      },
+      "step3": {
+        "title": "一个应用，全面掌控",
+        "description": "将饮食和力量训练联系起来。通过统一的进度图表，清楚了解营养如何支持力量增长。"
+      },
+      "step4": {
+        "title": "来了解你的情况",
+        "description": "回答几个训练经历相关的问题，帮助我们设置切合实际的初始目标。"
+      }
+    },
+    "fitnessInfo": {
+      "physicalTitle": "身体数据",
+      "goalsTitle": "健身目标",
+      "maybeLater": "稍后再说",
+      "save": "保存",
+      "next": "下一步",
+      "continue": "继续",
+      "errorSaving": "保存出错"
+    },
+    "personalInfo": {
+      "title": "设置个人信息",
+      "errorSaving": "保存出错",
+      "finish": "完成",
+      "trackCycle": "追踪月经周期？",
+      "trackCycleDescription": "根据激素周期同步查看训练表现和营养情况。"
+    },
+    "cycleSetup": {
+      "title": "周期追踪设置",
+      "description": "随着你的追踪逐步了解周期，因此无需预先知道平均值。",
+      "anchor": {
+        "title": "上次月经",
+        "description": "上次月经什么时候开始？大致估计即可，之后可以更新。",
+        "tapToSelect": "点按选择日期",
+        "iDontKnow": "不清楚 / 跳过",
+        "skipInstead": "清除日期（不确定）"
+      },
+      "length": {
+        "cycleLength": "周期长度",
+        "cycleLengthLabel": "周期",
+        "periodDurationLabel": "经期"
+      },
+      "birthControl": {
+        "title": "避孕方式",
+        "description": "你目前是否在使用避孕措施？激素类方法可能会改变周期状况。",
+        "none": "无",
+        "noneDescription": "未使用避孕措施。",
+        "pill": "避孕药",
+        "pillDescription": "每日口服避孕药。",
+        "iud": "宫内节育器（类型未设定）",
+        "iudDescription": "选择激素型或铜制以指定类型。",
+        "implant": "植入剂",
+        "implantDescription": "皮下激素植入剂。",
+        "other": "其他",
+        "otherDescription": "其他避孕方式。",
+        "hormonalIud": "激素型宫内节育器",
+        "hormonalIudDescription": "释放激素的宫内装置。",
+        "copperIud": "铜制宫内节育器",
+        "copperIudDescription": "不含激素的宫内装置。",
+        "patch": "避孕贴片",
+        "patchDescription": "激素皮肤贴片。",
+        "ring": "阴道环",
+        "ringDescription": "激素阴道环。",
+        "shot": "注射剂",
+        "shotDescription": "激素避孕注射剂。",
+        "combinedPill": "复方口服避孕药",
+        "combinedPillDescription": "每日服用的雌激素和孕激素复方药片。",
+        "progestinPill": "单孕激素避孕药",
+        "progestinPillDescription": "不含雌激素的每日药片。"
+      },
+      "lifeStage": {
+        "title": "周期情况",
+        "regular": "没有异常",
+        "regularDescription": "我的周期大致规律。",
+        "pcos": "多囊卵巢综合征 / 周期不规律",
+        "pcosDescription": "我的周期通常不规律或难以预测。",
+        "perimenopause": "围绝经期",
+        "perimenopauseDescription": "我的周期最近变得更不规律。",
+        "postpartum": "产后",
+        "postpartumDescription": "我在过去一年内生过孩子。",
+        "postPill": "近期停止避孕",
+        "postPillDescription": "我最近停止了激素避孕，周期可能还在调整。",
+        "noBleeding": "无出血追踪",
+        "noBleedingDescription": "我没有月经（例如手术后或使用抑制激素），但想追踪身体感受。"
+      },
+      "pastPeriods": {
+        "title": "以往经期（可选）",
+        "description": "添加以往经期开始日期，有助于应用了解你的周期长度并立即提供更准确的预测。",
+        "addPastPeriod": "添加以往经期",
+        "duplicate": "该日期已在列表中。",
+        "remove": "移除此经期"
+      },
+      "errors": {
+        "futureDate": "经期日期不能晚于今天。",
+        "overlappingPeriods": "应用持续时间后，这些经期日期会重叠。请移除一个或拉开日期间隔。"
+      }
+    },
+    "healthConnect": {
+      "connectYour": "连接你的",
+      "health": "健康数据",
+      "description": "将健身数据同步到 Musclog，以进行高级进度追踪并获取个性化健康洞察。",
+      "categories": {
+        "nutrition": "营养",
+        "weight": "体重",
+        "sleep": "睡眠",
+        "bodyComposition": "身体成分"
+      },
+      "allowHealthAccess": "允许访问健康数据",
+      "reviewHealthAccess": "查看健康数据访问权限",
+      "connectedCount": "已连接 {{granted}}/{{total}}",
+      "accessCount": "已请求访问 {{granted}}/{{total}}",
+      "connectedTypes": "已连接：{{types}}",
+      "requestedTypes": "已请求：{{types}}",
+      "permissionTypes": {
+        "height": "身高",
+        "weight": "体重",
+        "bodyFat": "体脂",
+        "nutrition": "营养",
+        "totalCalories": "总热量",
+        "basalMetabolicRate": "基础代谢",
+        "exerciseSession": "训练",
+        "leanBodyMass": "瘦体重",
+        "steps": "步数",
+        "distance": "距离"
+      },
+      "maybeLater": "稍后再说",
+      "privacyStatement": "Musclog 重视你的隐私。数据经过加密，仅用于个人分析。",
+      "initializing": "正在初始化 Health Connect…",
+      "syncing": "正在同步健康数据…",
+      "processing": "正在处理…",
+      "continue": "继续",
+      "primingIos": "Apple 健康 会询问要共享哪些数据。询问共享时间范围时，请选择完整历史记录，避免较早趋势数据为空。",
+      "primingAndroid": "Health Connect 会询问要共享哪些数据。Musclog 将其用于体重、食物、步数和训练，你可以随时更改权限。",
+      "installHealthConnect": "安装 Health Connect",
+      "openHealthConnectSettings": "打开 Health Connect 设置",
+      "promptLocked": "Android 在权限页面被关闭两次后不再显示。请打开 Health Connect 设置以允许访问。"
+    },
+    "landing": {
+      "getStarted": "开始使用",
+      "termsAndPrivacy": "继续即表示你确认自己已满 16 岁并同意我们的服务条款。隐私政策说明了我们如何处理你的数据。",
+      "appName": "Musclog",
+      "tagline": "免费使用，完全属于你",
+      "description": "追踪训练和营养。无需账号。除可选的 Musclog Iron 额度外，所有功能免费。",
+      "viewTerms": "查看条款",
+      "preparingApp": "正在为你准备应用…",
+      "setupFailed": "设置未完成。请重新加载 Musclog 并重试。",
+      "migratingPreamble": "正在从旧版 Musclog 升级。正在迁移你的数据。",
+      "migratingData": "正在迁移数据…",
+      "migratingStep": "正在迁移{{step}}…",
+      "migrationSteps": {
+        "preparing": "正在准备",
+        "downloading": "正在下载",
+        "processing": "正在处理",
+        "finalizing": "正在完成",
+        "fitness_goals": "营养目标",
+        "user_metrics": "身体指标",
+        "users": "个人资料",
+        "foods": "食物",
+        "nutrition_logs": "营养记录",
+        "exercises": "动作",
+        "workouts": "训练模板",
+        "workout_logs": "训练历史",
+        "workout_template_sets": "训练模板组",
+        "workout_log_sets": "训练记录组",
+        "validating": "数据"
+      },
+      "importData": "导入数据",
+      "importOptically": "从另一部手机导入数据",
+      "personalizedSetup": "个性化设置",
+      "quickSetup": "快速设置",
+      "quickSetupSubtitle": "基础设置，之后可再个性化调整",
+      "aiSetup": "使用 AI 设置",
+      "aiSetupSubtitle": "与 AI 聊天，或让 ChatGPT、Claude 采访你",
+      "viewPrivacy": "查看隐私政策",
+      "focusTitle": "你想追踪什么？",
+      "focusWorkouts": "训练",
+      "focusWorkoutsSubtitle": "计划、实时训练、力量和进度",
+      "focusNutrition": "营养",
+      "focusNutritionSubtitle": "热量、三大营养素、饮食日记和条码扫描",
+      "focusBoth": "训练与营养",
+      "focusBothSubtitle": "完整 Musclog 体验",
+      "focusNote": "随时可在设置中更改。你的历史记录会保留。",
+      "skipSetup": "暂时跳过设置"
+    },
+    "quickPreferences": {
+      "title": "开始吧",
+      "subtitle": "设置测量单位和显示偏好。",
+      "unitSystem": "单位制",
+      "metric": "公制",
+      "imperial": "英制",
+      "gender": "性别",
+      "genderNote": "我们的热量和三大营养素公式来自只识别两类人群的早期研究，因此无法反映所有人。请选择最符合你当前身体和激素状况的选项（例如正在接受激素治疗时），也可以选择“其他”以使用平均值。",
+      "male": "男性",
+      "female": "女性",
+      "other": "其他 / 不愿透露",
+      "continue": "继续"
+    },
+    "quickGoals": {
+      "title": "你的目标是什么？",
+      "subtitle": "我们会根据这些信息定制你的体验。",
+      "fitnessFocus": "健身重点",
+      "buildMuscle": "增肌",
+      "strength": "力量",
+      "endurance": "耐力",
+      "general": "通用",
+      "weightGoal": "体重目标",
+      "lose": "减重",
+      "maintain": "保持",
+      "gain": "增重",
+      "continue": "继续",
+      "weightLoss": "减重"
+    },
+    "quickBodyStats": {
+      "title": "你的身体数据",
+      "subtitle": "用于计算热量需求和追踪进度。",
+      "height": "身高",
+      "weight": "体重",
+      "birthday": "生日",
+      "birthdayHelper": "可选。填写后热量估算会更准确。",
+      "bodyFat": "体脂百分比",
+      "bodyFatHelper": "如果知道此数据，可帮助计算热量",
+      "continue": "继续",
+      "birthdayEstimated": "根据年龄估算。如果知道生日，请选择生日。",
+      "health": {
+        "titleApple": "使用 Apple 健康",
+        "subtitleApple": "自动填写体重、身高和个人资料",
+        "titleAndroid": "使用 Health Connect",
+        "subtitleAndroid": "自动填写体重和身高",
+        "foundHeightOnly": "已找到身高。请添加体重。",
+        "foundWeightOnly": "已找到体重。请添加身高。",
+        "staleWeight": "已找到身高和{{date}}的体重。如有变化请更新。",
+        "noDataApple": "Apple 健康 中未找到体重或身高。请在下方输入。",
+        "noDataAndroid": "Health Connect 中未找到体重或身高。请在下方输入。",
+        "deniedApple": "无法读取 Apple 健康。请在下方输入你的详情。",
+        "deniedAndroid": "无法读取 Health Connect。请在下方输入你的详情。"
+      }
+    },
+    "personalizedPreferences": {
+      "nameLabel": "我们该怎么称呼你？",
+      "namePlaceholder": "输入姓名（可选）"
+    },
+    "personalizedExperience": {
+      "title": "你的经验如何？",
+      "subtitle": "这有助于我们根据你的水平调整训练建议。",
+      "experienceLabel": "训练经验",
+      "activityLevelLabel": "活动水平",
+      "beginner": "初学者",
+      "beginnerDesc": "训练经验不足 1 年",
+      "intermediate": "中级",
+      "intermediateDesc": "坚持训练 1–3 年",
+      "advanced": "高级",
+      "advancedDesc": "认真训练 3 年以上",
+      "sedentary": "久坐",
+      "sedentaryDesc": "很少或没有运动",
+      "lightlyActive": "轻度活跃",
+      "lightlyActiveDesc": "每周轻度运动 1–3 天",
+      "moderatelyActive": "中度活跃",
+      "moderatelyActiveDesc": "每周中等强度运动 3–5 天",
+      "veryActive": "非常活跃",
+      "veryActiveDesc": "每周高强度运动 6–7 天",
+      "extremelyActive": "极度活跃",
+      "extremelyActiveDesc": "高强度运动或从事体力工作",
+      "continue": "继续"
+    },
+    "personalizedCycle": {
+      "title": "再回答一个问题",
+      "subtitle": "这有助于为你提供更个性化的洞察。",
+      "continue": "继续"
+    },
+    "musclogApi": {
+      "heading": "用 AI 加快追踪？",
+      "intro": "即使不用 AI，Musclog 也能完整使用。启用后，你可以描述餐食来记录、与教练聊天，还能生成专属训练计划。",
+      "choicesLabel": "AI 选项",
+      "options": {
+        "premium": {
+          "title": "Musclog Iron",
+          "price": "每月 {{price}}",
+          "priceUnknown": "月度订阅",
+          "points": {
+            "private": "AI 服务商不会保留你发送的内容",
+            "allowance": "你自己的每月额度",
+            "noSetup": "无需设置密钥或账号"
+          }
+        },
+        "free": {
+          "title": "免费 AI",
+          "price": "免费",
+          "points": {
+            "noSetup": "无需设置密钥或账号",
+            "limit": "所有用户共享每日限额，可能当天较早时就用完",
+            "privacy": "不具备隐私性：Google 可能保留并审核你发送的内容"
+          }
+        },
+        "none": {
+          "title": "暂时不用 AI",
+          "points": {
+            "works": "记录、计划和图表均可照常使用",
+            "later": "随时可在设置中启用 AI，使用 Musclog Iron 或自己的 Gemini、OpenAI、Claude 密钥"
+          }
+        }
+      },
+      "cta": {
+        "premium": "继续使用 Musclog Iron",
+        "free": "启用免费 AI",
+        "none": "不使用 AI 继续"
+      }
+    },
+    "setGoals": {
+      "title": "智能目标",
+      "calculation": "计算方式",
+      "description": "我们使用 Mifflin–St Jeor 和 Katch–McArdle 公式估算代谢，再根据活动水平和目标设置热量及三大营养素目标。",
+      "personalizedMacros": "个性化三大营养素",
+      "dynamicAdjustments": "动态调整",
+      "calculateForMe": "帮我计算",
+      "setThemMyself": "我自行设置",
+      "missingData": "请先填写健身详情，以便我们计算计划。"
+    },
+    "trainingSetup": {
+      "title": "你如何训练？",
+      "subtitle": "回答几个简单问题，设置你的健身房和首次训练。",
+      "locationLabel": "训练地点",
+      "location": {
+        "gym": "健身房",
+        "gymDesc": "杠铃、器械和拉力器",
+        "home": "居家",
+        "homeDesc": "哑铃、弹力带和自重训练",
+        "minimal": "简洁",
+        "minimalDesc": "仅用自身体重，也可以使用弹力带"
+      },
+      "experienceLabel": "经验",
+      "experience": {
+        "beginner": "初学者",
+        "intermediate": "中级",
+        "advanced": "高级"
+      },
+      "daysLabel": "每周天数",
+      "daysMax": "{{count}}+",
+      "helpLabel": "负重建议",
+      "help": {
+        "suggest": "建议我的重量",
+        "suggestDesc": "达到目标次数后逐步增加目标，应用也会说明原因",
+        "manual": "我来决定",
+        "manualDesc": "按原样复制计划，不自动更改"
+      },
+      "changeLater": "之后可在训练设置中更改所有这些内容。",
+      "continue": "继续",
+      "skip": "跳过，我只想追踪营养",
+      "gymNames": {
+        "gym": "我的健身房",
+        "home": "家庭健身房",
+        "minimal": "自重训练"
+      },
+      "comingBackLabel": "休息后重新开始训练？",
+      "comingBack": "休息后重新开始训练",
+      "comingBackDesc": "我们会降低最初几周的训练强度，并将饮食目标设为维持体重。",
+      "breakLengthLabel": "休息了多久？"
+    },
+    "firstWorkout": {
+      "title": "你的首次训练",
+      "subtitlePlan": "根据你的回答，这份计划适合作为起点。你随时可以编辑。",
+      "subtitleEmpty": "你可以从空白训练开始，并在训练过程中添加动作。",
+      "days": "每周天数：{{count}}",
+      "exercises": "动作：{{count}}",
+      "minutes": "约 {{count}} 分钟",
+      "editHint": "你可以随时更改动作、组数或规则。",
+      "emptyTitle": "从空白训练开始",
+      "emptyDescription": "库中的计划围绕健身房器械设计，因此这里会跳过。你可以边练边添加动作，或稍后浏览计划。",
+      "addPlan": "添加计划",
+      "dayLabel": "第 {{day}} 天",
+      "dayExercises": "{{count}} 个动作",
+      "startEmpty": "开始空白训练",
+      "notNow": "暂不",
+      "howTitle": "使用方法",
+      "stepAddTitle": "添加动作",
+      "stepAddBody": "训练时搜索动作库并添加动作。",
+      "stepLogTitle": "记录训练组",
+      "stepLogBody": "输入重量和次数，休息计时器会自动启动。",
+      "stepNextTitle": "下一次建议重量",
+      "stepNextBody": "我们会记住你的数据并建议下次使用的重量。",
+      "planHint": "点按“{{action}}”将此计划添加到个人资料，或点按“{{later}}”以后自行选择训练。",
+      "reviewPlan": "检查动作"
+    },
+    "coachPersona": {
+      "title": "选择你的教练",
+      "subtitle": "谁来担任你的 AI 教练？随时可以在 AI 设置中更改。",
+      "continue": "继续",
+      "keepLoggy": "保留 Loggy"
+    },
+    "setupMethod": {
+      "title": "你想如何设置？",
+      "subtitle": "选择适合你的节奏",
+      "steps_one": "{{count}} 步",
+      "steps_few": "{{count}} 步",
+      "steps_many": "{{count}} 步",
+      "steps_other": "{{count}} 步",
+      "personalizedNote": {
+        "both": "准确的 TDEE、三大营养素和训练建议",
+        "workout": "根据你的训练、经验和身体数据，定制合适的计划",
+        "nutrition": "准确的 TDEE、热量和三大营养素"
+      }
+    },
+    "setupNudge": {
+      "food": {
+        "title": "需要每日目标吗？",
+        "message": "餐食已记录。添加体重、身高和目标后，Musclog 会计算你的每日热量和三大营养素。"
+      },
+      "workout": {
+        "title": "需要适合你的重量建议吗？",
+        "message": "训练已保存。添加体重和身高，Musclog 就能建议起始重量并估算消耗的热量。"
+      },
+      "notNow": "暂不"
+    },
+    "quickSetup": {
+      "moreOptions": "更多设置选项"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "portionSizes": {
+    "addNew": "新增",
+    "noResults": "无结果",
+    "searchPlaceholder": "搜索份量…",
+    "selectTitle": "选择份量",
+    "portionWithValueUnit": "{{name}} ({{value}} {{unit}})",
+    "loadMore": "加载更多",
+    "loadingMore": "正在加载更多…"
+  }
+}

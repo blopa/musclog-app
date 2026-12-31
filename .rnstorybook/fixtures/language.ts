@@ -8,6 +8,7 @@ import { pl as localePl } from 'date-fns/locale/pl';
 import { ptBR as localePtBR } from 'date-fns/locale/pt-BR';
 import { ru as localeRu } from 'date-fns/locale/ru';
 import { tr as localeTr } from 'date-fns/locale/tr';
+import { zhCN as localeZhCN } from 'date-fns/locale/zh-CN';
 import { createInstance } from 'i18next';
 
 import { enUsResources } from '@/lang/enUsResources';
@@ -21,6 +22,7 @@ export const PL_PL = 'pl-PL';
 export const PT_BR = 'pt-BR';
 export const RU_RU = 'ru-RU';
 export const TR_TR = 'tr-TR';
+export const ZH_CN = 'zh-CN';
 export const DEFAULT_LANG = EN_US;
 
 const i18n = createInstance();
@@ -43,6 +45,7 @@ export const LOCALE_MAP = {
   [PT_BR]: localePtBR,
   [RU_RU]: localeRu,
   [TR_TR]: localeTr,
+  [ZH_CN]: localeZhCN,
 };
 
 export const LANGUAGE_MULTIPLIERS: Record<string, number> = {
@@ -55,6 +58,7 @@ export const LANGUAGE_MULTIPLIERS: Record<string, number> = {
   'pt-BR': 1.2,
   'ru-RU': 0.95,
   'tr-TR': 1.2,
+  'zh-CN': 0.55,
 };
 
 export type LanguageKeys = keyof typeof LOCALE_MAP;
@@ -70,6 +74,7 @@ export const languageLabels: Record<string, string> = {
   'pt-BR': 'Português',
   'ru-RU': 'Русский',
   'tr-TR': 'Türkçe',
+  'zh-CN': '简体中文',
 };
 export const LANDING_LANGUAGE_STORAGE_KEY = 'musclog-storybook-lang';
 // Catalogue rows are synthetic; use local English text only when code asks for fixture lookup.

@@ -132,6 +132,7 @@ const LOCALES = [
   'pt-br',
   'ru-ru',
   'tr-tr',
+  'zh-cn',
 ];
 
 describe('ViewExerciseModal average frequency', () => {
@@ -142,6 +143,6 @@ describe('ViewExerciseModal average frequency', () => {
     const card = (await screen.findByText('3.5')).parentElement;
 
     expect(card?.textContent?.match(/3\.5/g)).toHaveLength(1);
-    expect(card?.textContent).toMatch(/^3\.5x \/ /);
+    expect(card?.textContent).toMatch(locale === 'zh-cn' ? /^3\.5次 \/ 周$/ : /^3\.5x \/ /);
   });
 });

@@ -1,5 +1,15 @@
 export type DateLexiconCode =
-  'en-us' | 'es-es' | 'nl-nl' | 'pt-br' | 'ru-ru' | 'de-de' | 'fr-fr' | 'it-it' | 'pl-pl' | 'tr-tr';
+  | 'en-us'
+  | 'es-es'
+  | 'nl-nl'
+  | 'pt-br'
+  | 'ru-ru'
+  | 'de-de'
+  | 'fr-fr'
+  | 'it-it'
+  | 'pl-pl'
+  | 'tr-tr'
+  | 'zh-cn';
 
 export type DateLexiconData = {
   today: readonly string[];
@@ -207,5 +217,24 @@ export const DATE_LEXICONS: Record<DateLexiconCode, DateLexiconData> = {
     last: ['geçen', 'önceki'],
     thisWord: ['bu'],
     week: ['hafta'],
+  },
+  'zh-cn': {
+    today: ['今天', '今日'],
+    yesterday: ['昨天', '昨日', '昨晚'],
+    dayBeforeYesterday: ['前天'],
+    tomorrow: ['明天', '明日'],
+    daysAgo: ['{n}天前', '{n}天之前'],
+    weekdays: [
+      ['周一', '星期一', '礼拜一'],
+      ['周二', '星期二', '礼拜二'],
+      ['周三', '星期三', '礼拜三'],
+      ['周四', '星期四', '礼拜四'],
+      ['周五', '星期五', '礼拜五'],
+      ['周六', '星期六', '礼拜六'],
+      ['周日', '周天', '星期日', '星期天', '礼拜天', '礼拜日'],
+    ],
+    last: ['上周', '上星期', '上礼拜', '上个星期', '上个礼拜', '上个周'],
+    thisWord: ['这', '本'],
+    week: ['周', '星期', '礼拜'],
   },
 };

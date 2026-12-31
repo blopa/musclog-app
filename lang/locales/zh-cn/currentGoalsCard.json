@@ -1,0 +1,20 @@
+{
+  "currentGoalsCard": {
+    "dailyTarget": "每日目标",
+    "protein": "蛋白质",
+    "proteinShort": "蛋",
+    "carbs": "碳水",
+    "carbsShort": "碳",
+    "fats": "脂肪",
+    "fatsShort": "脂",
+    "targetWeight": "目标体重",
+    "bodyFat": "体脂",
+    "ffmi": "FFMI",
+    "bmi": "BMI",
+    "g": "克",
+    "kg": "千克",
+    "lbs": "磅",
+    "percent": "%",
+    "dynamicNote": "根据目标设置自动计算今日目标"
+  }
+}

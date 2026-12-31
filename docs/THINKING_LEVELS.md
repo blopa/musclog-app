@@ -32,7 +32,7 @@ looping, and every loop has a fixed upper limit.** A level can make a job slower
 
 Every text the app writes for a model (system prompts, request lines, schema field
 descriptions, the labels around app data) and the instructions it hands to ChatGPT or Claude are in
-one file per language, `data/<language>/prompts.json` for each of the ten app languages (`de-DE`, `en-US`, `es-ES`, `fr-FR`, `it-IT`, `nl-NL`, `pl-PL`, `pt-BR`, `ru-RU`, `tr-TR`), grouped by job.
+one file per language, `data/<language>/prompts.json` for each of the eleven app languages (`de-DE`, `en-US`, `es-ES`, `fr-FR`, `it-IT`, `nl-NL`, `pl-PL`, `pt-BR`, `ru-RU`, `tr-TR`, `zh-CN`), grouped by job.
 `utils/promptText.ts` is their only reader and exports `prompts` (the texts) and
 `promptText(text, variables)`.
 
@@ -302,7 +302,7 @@ falls back to estimating everything; a failed estimate fails the request.
   message it answers as the turn before), and the instruction is just the checklist, so a small model
   has no marker lines to copy back into its answer.
 - **Pain and injuries, on-device.** When the person's message mentions pain or an injury
-  (`utils/painMention.ts`, a word list in the ten app languages), the downloaded 450M is not asked:
+  (`utils/painMention.ts`, a word list in the eleven app languages), the downloaded 450M is not asked:
   the coach answers with a fixed, translated reply (`coach.onDevicePainReply`,
   `ProviderPolicy.answersPainWithFixedReply`, set only while the 1.2B is not installed). With the
   1.2B, or Apple's engine, the model answers with a safety line in its closing reminder

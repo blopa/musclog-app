@@ -1,0 +1,19 @@
+{
+  "camera": {
+    "title": "相机",
+    "processing": {
+      "checkingPhoto": "正在检查照片…",
+      "aiAnalyzingMeal": "AI 正在分析这餐…",
+      "aiAnalyzingFood": "AI 正在分析食物…",
+      "processingNutrients": "正在处理营养成分",
+      "analyzingImage": "正在分析条形码…",
+      "processingData": "正在处理数据"
+    },
+    "unavailable": {
+      "title": "相机不可用",
+      "body": "这部手机无法启动相机。",
+      "bodyWithGallery": "这部手机无法启动相机，仍可从相册选择照片。",
+      "retry": "重试"
+    }
+  }
+}

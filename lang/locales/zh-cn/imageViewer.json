@@ -1,0 +1,9 @@
+{
+  "imageViewer": {
+    "open": "打开照片",
+    "close": "关闭",
+    "save": "保存或分享照片",
+    "shareFailed": "无法分享照片。",
+    "shareUnavailable": "此设备不支持分享。"
+  }
+}

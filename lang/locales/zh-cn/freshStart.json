@@ -1,0 +1,57 @@
+{
+  "freshStart": {
+    "card": {
+      "title": "新年，~~全新~~更好的自己",
+      "bodyTraining": "选择每周能坚持训练的次数。坚持几周，比制定一个很快放弃的大计划更有效。",
+      "bodyFood": "选择每周能坚持记录饮食的天数。坚持几周，比制定一个很快放弃的大计划更有效。",
+      "bodyBoth": "选择每周能坚持训练的次数，以及能记录饮食的天数。坚持几周，比制定一个很快放弃的大计划更有效。",
+      "open": "规划我的每周安排",
+      "dismiss": "本季隐藏此内容",
+      "edit": "编辑计划"
+    },
+    "joined": {
+      "training": "本周训练 {{done}} / {{target}} 次",
+      "food_one": "本周已记录饮食 {{done}} / {{count}} 天",
+      "food_other": "本周已记录饮食 {{done}} / {{count}} 天",
+      "stripWorkouts": "训练",
+      "stripFood": "食物",
+      "rest": "~~不休息~~休息日也是计划的一部分",
+      "behind": "~~一天也不能漏~~漏了一天？这周还没结束",
+      "lastDay": "~~不成功便成仁~~每周都做一点",
+      "totalsTraining_one": "开始以来训练了 {{count}} 次。",
+      "totalsTraining_other": "开始以来训练了 {{count}} 次。",
+      "totalsFood_one": "开始以来有 {{count}} 天记录饮食。",
+      "totalsFood_other": "开始以来有 {{count}} 天记录饮食。",
+      "stripWorkoutDay": "训练",
+      "stripFoodDay": "已记录食物",
+      "stripNone": "未记录内容"
+    },
+    "sheet": {
+      "title": "量力而行，~~不做就回家~~",
+      "intro": "选择大多数周都能做到的安排。你随时可以更改。",
+      "start": "开始",
+      "save": "保存计划",
+      "includeTraining": "规划训练",
+      "includeFood": "规划饮食记录",
+      "trainingTitle": "训练",
+      "trainingPerWeek": "每周训练次数",
+      "trainingFromHistory_one": "你曾经一周训练过 {{count}} 次。",
+      "trainingFromHistory_other": "你曾经一周训练过 {{count}} 次。",
+      "trainingReplaces_one": "这会替换你当前每周训练 {{count}} 次的目标。",
+      "trainingReplaces_other": "这会替换你当前每周训练 {{count}} 次的目标。",
+      "trainingDays": "你通常训练的日期（可选）",
+      "foodTitle": "饮食记录",
+      "foodPerWeek": "每周记录饮食的天数",
+      "remind": "提醒我",
+      "remindHint": "在这些日期发送简短通知。训练后当天不会再提醒。",
+      "remindTime": "提醒时间",
+      "remindNeedsDays": "至少选择一天接收提醒。",
+      "permissionDenied": "Musclog 的通知已关闭，因此目前不会提醒。请在手机设置中启用通知。",
+      "saveFailed": "无法保存计划。请重试。"
+    },
+    "notification": {
+      "title": "今天已列入计划",
+      "body": "尽力而为，也算完成。"
+    }
+  }
+}

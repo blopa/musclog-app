@@ -1,0 +1,23 @@
+{
+  "workoutDetails": {
+    "subtitle": "管理此训练",
+    "preview": "预览训练",
+    "previewDescription": "查看完整训练详情",
+    "edit": "编辑训练",
+    "editDescription": "修改动作和组数",
+    "duplicate": "复制",
+    "duplicateDescription": "创建此训练的副本",
+    "share": "分享",
+    "shareDescription": "发送或复制为 JSON",
+    "archive": "归档",
+    "archiveDescription": "从当前训练列表中隐藏",
+    "unarchive": "取消归档",
+    "unarchiveDescription": "恢复到当前训练列表",
+    "delete": "删除",
+    "deleteDescription": "永久移除此训练",
+    "deleteConfirmTitle": "删除此训练？",
+    "deleteConfirmMessage": "此操作会从历史记录中删除该训练及其训练组，且无法撤销。",
+    "getFeedback": "获取 AI 反馈",
+    "getFeedbackDescription": "向教练询问本次训练"
+  }
+}

@@ -188,6 +188,7 @@ describe('iOS privacy configuration', () => {
       .filter((d) => d !== 'untranslated.json');
     const base = (tag: string) => tag.toLowerCase().split('-')[0];
 
+    expect(declared).toContain('zh-Hans');
     expect(declared.map(base).sort()).toEqual(shipped.map(base).sort());
     const plist = read(INFO_PLIST);
     const block =

@@ -1,0 +1,90 @@
+{
+  "notifications": {
+    "channels": {
+      "default": "默认",
+      "activeWorkout": "训练进行中",
+      "cycle": "周期提醒",
+      "restTimer": "休息计时器",
+      "workoutReminders": "训练提醒",
+      "restTimerQuiet": "休息计时器（无声音）"
+    },
+    "types": {
+      "activeWorkout": {
+        "title": "训练：{{workoutName}}",
+        "body": "{{totalTime}} - {{currentExercise}}",
+        "bodyNoExercise": "{{totalTime}}",
+        "titleMinimal": "训练进行中"
+      },
+      "workoutReminderMorning": {
+        "title": "训练提醒",
+        "body": "今天有 {{workoutName}} 训练。"
+      },
+      "nutritionOverview": {
+        "title": "每日营养概览",
+        "body": "查看今天的营养摄入与目标是否相符。",
+        "leftBoth": "今天还差 {{calories}} 和 {{protein}} 克蛋白质。",
+        "leftProteinMet": "今天还差 {{calories}}。蛋白质目标已达成。",
+        "overProteinLeft": "今天超出热量目标 {{calories}}。还差 {{protein}} 克蛋白质。",
+        "overProteinMet": "今天超出热量目标 {{calories}}。蛋白质目标已达成。"
+      },
+      "nutritionCheckin": {
+        "title": "每周进度回顾",
+        "body": "该进行每周营养回顾了！来看看本周进展如何。"
+      },
+      "periodPrediction": {
+        "title": "经期预测",
+        "body": "根据近期周期，你的经期可能会在几天后开始。"
+      },
+      "fertileWindow": {
+        "title": "易孕期",
+        "body": "预计易孕期可能即将开始。这是日历估算，并不代表确认排卵。"
+      },
+      "restTimerAlert": {
+        "title": "休息结束",
+        "body": "休息时间到。开始下一组吧。"
+      },
+      "workoutDurationWarning": {
+        "title": "还在训练吗？",
+        "body": "本次训练已持续 5 小时。记得在 Musclog 中结束训练。"
+      },
+      "cycleDiscreet": {
+        "title": "Musclog",
+        "body": "你有一条更新。"
+      },
+      "unfinishedWorkout": {
+        "title": "结束训练？",
+        "body": "{{workoutName}}仍未结束。训练完成后请结束并记录。"
+      },
+      "goalAtRisk": {
+        "title": "每周目标可能无法完成",
+        "body": "达到每周目标还需训练 {{count}} 次。"
+      },
+      "restTimerHeadsUp": {
+        "title": "即将结束",
+        "body": "还剩 {{seconds}} 秒休息时间。"
+      },
+      "workTimerAlert": {
+        "title": "时间到",
+        "body": "定时组已完成。"
+      },
+      "comebackWelcome": {
+        "title": "准备好时再开始",
+        "body": "不用着急。如果你想慢慢恢复训练，可以轻松地开始。"
+      }
+    },
+    "actions": {
+      "addRest": "休息 +{{seconds}} 秒",
+      "nextSet": "下一组",
+      "snooze": "延后 1 小时",
+      "done": "完成",
+      "later": "稍后",
+      "skip": "跳过"
+    },
+    "restPrompt": {
+      "title": "启用休息计时器提醒？",
+      "message": "休息计时器正在运行。锁定手机或切换应用时，是否希望收到提醒？",
+      "confirm": "启用提醒",
+      "cancel": "暂不"
+    }
+  }
+}

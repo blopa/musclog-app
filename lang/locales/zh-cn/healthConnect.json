@@ -1,0 +1,10 @@
+{
+  "healthConnect": {
+    "initializeFirst": "请先初始化 Health Connect",
+    "openSettings": "打开设置",
+    "permissionsDenied": "Health Connect 权限被拒绝",
+    "workoutCaloriesNote": "热量 {{calories}}",
+    "workoutVolumeNote": "训练总量 {{volume}} {{unit}}",
+    "repsWeightFormat": "{{reps}}×{{weight}} {{unit}}"
+  }
+}

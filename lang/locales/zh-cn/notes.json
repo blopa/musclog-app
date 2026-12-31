@@ -1,0 +1,35 @@
+{
+  "notes": {
+    "title": "笔记",
+    "sections": {
+      "latest": "最新",
+      "earlier": "更早"
+    },
+    "noteMenu": {
+      "title": "笔记选项",
+      "edit": "编辑",
+      "editDescription": "更改标题或正文",
+      "duplicate": "复制",
+      "duplicateDescription": "复制到列表顶部",
+      "track": "追踪此项",
+      "trackDescription": "发送给教练以记录餐食",
+      "delete": "删除",
+      "deleteDescription": "永久删除此笔记"
+    },
+    "form": {
+      "createTitle": "新建笔记",
+      "editTitle": "编辑笔记",
+      "titleLabel": "标题（可选）",
+      "titlePlaceholder": "例如：午餐准备",
+      "bodyLabel": "备注",
+      "bodyPlaceholder": "例如：70 克西兰花、120 克鸡胸肉",
+      "bodyRequired": "保存前请先写点内容",
+      "submit": "保存备注"
+    },
+    "createError": "无法保存笔记",
+    "updateError": "无法更新笔记",
+    "duplicateError": "无法复制笔记",
+    "deleteSuccess": "笔记已删除",
+    "deleteError": "无法删除笔记"
+  }
+}

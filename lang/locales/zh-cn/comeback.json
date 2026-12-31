@@ -1,0 +1,419 @@
+{
+  "comeback": {
+    "title": "重新开始",
+    "settings": {
+      "title": "制定重新开始计划",
+      "subtitle": "循序渐进地恢复训练和饮食"
+    },
+    "offer": {
+      "title": "欢迎回来",
+      "bodyWorkout": "距离你上次训练已有{{count}}天。想循序渐进地恢复吗？",
+      "bodyWorkout_one": "距离你上次训练已有{{count}}天。想循序渐进地恢复吗？",
+      "bodyWorkout_other": "距离你上次训练已有{{count}}天。想循序渐进地恢复吗？",
+      "bodyFood": "距离你上次记录饮食已有{{count}}天。想循序渐进地恢复吗？",
+      "bodyFood_one": "距离你上次记录饮食已有{{count}}天。想循序渐进地恢复吗？",
+      "bodyFood_other": "距离你上次记录饮食已有{{count}}天。想循序渐进地恢复吗？",
+      "bodyBoth": "距离你上次训练或记录饮食已有{{count}}天。想循序渐进地恢复吗？",
+      "bodyBoth_one": "距离你上次训练或记录饮食已有{{count}}天。想循序渐进地恢复吗？",
+      "bodyBoth_other": "距离你上次训练或记录饮食已有{{count}}天。想循序渐进地恢复吗？",
+      "start": "温和地重新开始",
+      "notNow": "暂不",
+      "bodyWorkout_few": "距离你上次训练已有{{count}}天。想循序渐进地恢复吗？",
+      "bodyWorkout_many": "距离你上次训练已有{{count}}天。想循序渐进地恢复吗？",
+      "bodyFood_few": "距离你上次记录饮食已有{{count}}天。想循序渐进地恢复吗？",
+      "bodyFood_many": "距离你上次记录饮食已有{{count}}天。想循序渐进地恢复吗？",
+      "bodyBoth_few": "距离你上次训练或记录饮食已有{{count}}天。想循序渐进地恢复吗？",
+      "bodyBoth_many": "距离你上次训练或记录饮食已有{{count}}天。想循序渐进地恢复吗？"
+    },
+    "card": {
+      "week": "重新开始计划，第{{week}}周／共{{total}}周",
+      "sessions": "本周完成{{done}}／{{target}}次训练",
+      "minimum": "今天完成最低目标",
+      "minimumDone": "今天已完成最低目标",
+      "minimumHint": "散步10分钟或好好吃一顿都算。由你决定。",
+      "checkpointWaiting": "每周回顾中有待完成的签到",
+      "open": "打开重新开始计划",
+      "stalledTitle": "从上次进度继续",
+      "stalledBody": "有段时间没练了。除非你想重新开始，否则不用从头来。",
+      "stalledContinue": "从上次进度继续",
+      "stalledRestart": "重新开始第1周",
+      "setupDone": "你的重新开始计划已就绪",
+      "setupPartial": "你的重新开始计划已启动，但有些步骤未完成。可在重新开始页面调整。",
+      "tailor": "定制计划（回答3个简短问题）"
+    },
+    "summary": {
+      "week": "重新开始第{{week}}周／共{{total}}周。轻松一点。",
+      "graduated": "你已完成重新开始阶段，接下来会继续渐进训练。"
+    },
+    "checkpoint": {
+      "feel": {
+        "easy": "太轻松",
+        "right": "正合适",
+        "hard": "太难"
+      }
+    },
+    "screen": {
+      "thisWeek": "本周",
+      "graduatedTitle": "重新开始阶段已完成",
+      "graduatedBody": "你已完成适应阶段。接下来会根据你目前使用的重量继续渐进训练。",
+      "endsOn": "适应阶段将在{{date}}左右结束",
+      "weightChange": "与第 1 天相比，体重变化 {{change}} {{unit}}",
+      "finish": "结束重新开始阶段",
+      "endConfirm": "结束重新开始模式？历史会保留，训练将恢复正常渐进安排。",
+      "endConfirmYes": "结束重新开始",
+      "endConfirmNo": "继续",
+      "ended": "重新开始阶段已结束",
+      "end": "结束重新开始",
+      "startPlan": "制定重新开始计划",
+      "endedBody": "你的重新开始阶段已结束。随时可以开始新的计划。",
+      "notStartedBody": "休息一段时间后回来？短期温和计划能让恢复训练更容易。",
+      "checkpointTitle": "第{{week}}周签到",
+      "checkpointBody": "在每周回顾中回答。",
+      "program": "计划内容",
+      "programFootnote": "训练负重以休息前最近几次训练为参考。感觉不合适时可随时调整。",
+      "sinceTitle": "恢复以来",
+      "sinceWorkouts": "{{count}} 次训练",
+      "sinceWorkouts_one": "{{count}} 次训练",
+      "sinceWorkouts_other": "{{count}} 次训练",
+      "sinceFood": "记录饮食{{count}}天",
+      "sinceFood_one": "记录饮食{{count}}天",
+      "sinceFood_other": "记录饮食{{count}}天",
+      "sinceMinimum": "达到最低目标{{count}}天",
+      "sinceMinimum_one": "达到最低目标{{count}}天",
+      "sinceMinimum_other": "达到最低目标{{count}}天",
+      "sinceFootnote": "以恢复后的第一周为基准，而非之前的最高水平。",
+      "eatingTitle": "饮食",
+      "toggleMealsOnly": "目前只记录餐食",
+      "toggleMealsOnlyHint": "准备好之前先隐藏数值。",
+      "toggleProteinOnly": "只显示蛋白质",
+      "toggleProteinOnlyHint": "先专注一个数字。",
+      "edit": "编辑我的回答",
+      "sinceWorkouts_few": "{{count}} 次训练",
+      "sinceWorkouts_many": "{{count}} 次训练",
+      "sinceFood_few": "记录饮食{{count}}天",
+      "sinceFood_many": "记录饮食{{count}}天",
+      "sinceMinimum_few": "达到最低目标{{count}}天",
+      "sinceMinimum_many": "达到最低目标{{count}}天"
+    },
+    "plan": {
+      "programTitle": "重新开始阶段安排",
+      "weekLabel": "第{{week}}周",
+      "weekRow": "{{count}} 个正式组，保留约 {{rir}} 次余力，使用原负重的{{percent}}%",
+      "weekRow_one": "{{count}} 个正式组，保留约 {{rir}} 次余力，使用原负重的{{percent}}%",
+      "weekRow_other": "{{count}} 个正式组，保留约 {{rir}} 次余力，使用原负重的{{percent}}%",
+      "weekRowPlanSets": "按计划做组，保留约 {{rir}} 次余力，使用原负重的{{percent}}%",
+      "sessions": "每周{{count}}次训练",
+      "sessions_one": "每周{{count}}次训练",
+      "sessions_other": "每周{{count}}次训练",
+      "cueTitle": "如果-那么提示",
+      "cue": "如果{{days}}点到了{{time}}，我就穿上训练服开始热身。",
+      "missTitle": "如果错过一天",
+      "missRule": "接着做下一次。不要加倍补练。",
+      "maintenanceFirst": "前两周按维持热量饮食。之后会提供小幅热量缺口选项，只有你点击后才会应用。",
+      "setGoal": "将每周训练目标设为{{count}}次",
+      "setGoal_one": "将每周训练目标设为{{count}}次",
+      "setGoal_other": "将每周训练目标设为{{count}}次",
+      "switchDiary": "调整我的饮食记录",
+      "longBreakNote": "长时间休息后，如果出现胸痛、昏厥或已知心脏病，恢复训练前先咨询医生。",
+      "partialFailure": "有些步骤未完成。可在重新开始页面调整。",
+      "weekRow_few": "{{count}} 个正式组，保留约 {{rir}} 次余力，使用原负重的{{percent}}%",
+      "weekRow_many": "{{count}} 个正式组，保留约 {{rir}} 次余力，使用原负重的{{percent}}%",
+      "sessions_few": "每周{{count}}次训练",
+      "sessions_many": "每周{{count}}次训练",
+      "setGoal_few": "将每周训练目标设为{{count}}次",
+      "setGoal_many": "将每周训练目标设为{{count}}次"
+    },
+    "setup": {
+      "step": "第{{current}}步／共{{total}}步",
+      "skip": "跳过",
+      "save": "保存",
+      "startCta": "开始重新开始计划",
+      "breakLength": {
+        "under1m": "不到一个月",
+        "1to3m": "1至3个月",
+        "3to6m": "3至6个月",
+        "over6m": "超过6个月"
+      },
+      "intro": {
+        "title": "欢迎回来",
+        "subtitle": "回答几个简短问题。想跳过也可以。",
+        "workoutGap": "你上次训练是{{count}}天前。",
+        "workoutGap_one": "你上次训练是{{count}}天前。",
+        "workoutGap_other": "你上次训练是{{count}}天前。",
+        "foodGap": "你上次记录饮食是{{count}}天前。",
+        "foodGap_one": "你上次记录饮食是{{count}}天前。",
+        "foodGap_other": "你上次记录饮食是{{count}}天前。",
+        "body": "休息很正常。我们会从小目标开始，按适合你的节奏逐步恢复。",
+        "howLong": "这次休息大约有多久？",
+        "workoutGap_few": "你上次训练是{{count}}天前。",
+        "workoutGap_many": "你上次训练是{{count}}天前。",
+        "foodGap_few": "你上次记录饮食是{{count}}天前。",
+        "foodGap_many": "你上次记录饮食是{{count}}天前。"
+      },
+      "track": {
+        "title": "你想恢复哪些习惯？",
+        "subtitle": "之后可以更改。",
+        "workout": "训练",
+        "nutrition": "饮食",
+        "both": "两者都要"
+      },
+      "where": {
+        "title": "你会在哪里训练？",
+        "subtitle": "据此选择适合你器材的计划。",
+        "gym": "健身房",
+        "home": "在家，有一些器材",
+        "minimal": "没有器材"
+      },
+      "days": {
+        "title": "每周训练几天？",
+        "subtitle": "一开始安排得比你想象中少一些。",
+        "one": "每周1天",
+        "two": "每周2天",
+        "three": "3 天",
+        "four": "每周4天",
+        "recommended": "建议从这里开始",
+        "pickDays": "选哪些日子？",
+        "pickTime": "几点开始？"
+      },
+      "start": {
+        "title": "你想怎样开始？",
+        "subtitle": "选择最容易恢复的方式。",
+        "ownPlan": "循序渐进地恢复自己的计划",
+        "ownPlanHint": "继续你平常的训练，先用较轻重量。",
+        "shortPlan": "给我制定一个短计划",
+        "shortPlanHint": "根据你的器材安排两次短时全身训练。",
+        "chooseLater": "之后再选",
+        "chooseLaterHint": "目前只调整训练负重。"
+      },
+      "eating": {
+        "title": "你平时怎么吃？",
+        "subtitle": "据此定制饮食记录提示。",
+        "cook": "主要自己做饭",
+        "mix": "两者都有",
+        "out": "主要在外就餐",
+        "varies": "看情况"
+      },
+      "tracking": {
+        "title": "你想记录多少？",
+        "subtitle": "一开始少记一些也可以。",
+        "full": "所有内容",
+        "fullHint": "热量和所有三大营养素。",
+        "caloriesProtein": "只记录热量和蛋白质",
+        "caloriesProteinHint": "只关注两个数值。",
+        "mealsOnly": "先记录餐食，暂不看数值",
+        "mealsOnlyHint": "先养成习惯。"
+      },
+      "goal": {
+        "title": "目前的饮食目标是什么？",
+        "subtitle": "首先规律饮食。",
+        "regular": "先规律饮食",
+        "regularHint": "维持热量，优先关注蛋白质。",
+        "loseSlowly": "缓慢减脂",
+        "loseSlowlyHint": "维持两周，然后小幅减少热量。",
+        "rebuild": "增肌",
+        "rebuildHint": "维持热量并摄入充足蛋白质。",
+        "keep": "保留当前目标",
+        "keepHint": "目标不会有任何变化。",
+        "weightTitle": "你的初始体重",
+        "latestWeight": "{{weight}} {{unit}}，{{count}}天前记录",
+        "latestWeight_one": "{{weight}} {{unit}}，{{count}}天前记录",
+        "latestWeight_other": "{{weight}} {{unit}}，{{count}}天前记录",
+        "weightLabel": "今天的体重",
+        "weightHint": "选填。若填写，将作为第1天。",
+        "latestWeight_few": "{{weight}} {{unit}}，{{count}}天前记录",
+        "latestWeight_many": "{{weight}} {{unit}}，{{count}}天前记录"
+      },
+      "energy": {
+        "title": "最近精力如何？",
+        "subtitle": "精力较低时，开始阶段会更加轻松。",
+        "plenty": "很充足",
+        "plentyHint": "准备好了。",
+        "some": "一般",
+        "someHint": "时好时坏。",
+        "low": "很少",
+        "lowHint": "前几周会安排得特别轻松。",
+        "support": "如果最近感觉很吃力，找人聊聊会有帮助"
+      },
+      "plan": {
+        "title": "你的计划",
+        "subtitle": "按自己的节奏来。错过的周会重复，不会丢失。"
+      }
+    },
+    "deficit": {
+      "title": "准备好开始小幅热量缺口了吗？",
+      "body": "你已按维持热量饮食两周。愿意的话，现在可以改为温和的热量缺口。",
+      "numbers": "每天{{from}}至{{to}}，蛋白质{{protein}}克",
+      "accept": "应用热量缺口",
+      "decline": "保持维持热量",
+      "applied": "你的目标已更新",
+      "changedSince": "设置后目标发生了变化，因此没有覆盖任何目标"
+    },
+    "tips": {
+      "snapMeal": {
+        "title": "拍下这餐",
+        "body": "拍摄餐厅餐食照片，让 AI 估算营养。",
+        "action": "打开相机"
+      },
+      "snapMealBasic": {
+        "title": "拍下这餐",
+        "body": "使用免费 Musclog AI、Gemini 或 OpenAI 密钥，照片估算效果更好。当前服务商对餐厅餐食的识别可能不够准确。",
+        "action": "打开相机"
+      },
+      "describeMeal": {
+        "title": "描述你吃了什么",
+        "body": "告诉教练你吃了什么，它会帮你记录餐食。",
+        "action": "告诉教练"
+      },
+      "describeMealBasic": {
+        "title": "描述你吃了什么",
+        "body": "告诉教练你吃了什么。使用免费 Musclog AI、Gemini 或 OpenAI 密钥，估算会更准确。",
+        "action": "告诉教练"
+      },
+      "setupAi": {
+        "title": "设置 AI 餐食记录",
+        "body": "拍照和描述会让外食记录轻松得多。",
+        "action": "打开 AI 设置"
+      },
+      "proteinFirstDish": {
+        "title": "选择优先含蛋白质的菜品",
+        "body": "外出就餐时，选择以蛋白质为主的菜品并大致记录即可。不必完全精确。"
+      },
+      "savedMeals": {
+        "title": "重用已保存的餐食",
+        "body": "经常吃同样的东西？保存一次，以后点一下就能记录。",
+        "action": "打开我的餐食"
+      },
+      "scanBarcode": {
+        "title": "扫描条码",
+        "body": "包装食品扫描条码是最快的记录方式。",
+        "action": "扫描条形码"
+      },
+      "sameAsYesterday": {
+        "title": "和昨天一样",
+        "body": "复制你已记录的一天，再修改不同之处。",
+        "action": "复制一天"
+      },
+      "copyPreviousDay": {
+        "title": "复制过去一天的记录",
+        "body": "每天都不同，但很多情况会重复。先从与今天相似的一天开始。",
+        "action": "复制一天"
+      }
+    },
+    "adaptive": {
+      "workouts": "完成{{done}}／{{target}}次训练",
+      "foodDays": "记录饮食{{done}}／{{target}}天",
+      "advance": "你已达到目标并取得进展。如果感觉太难，之后的训练可以轻松一些。",
+      "creditKept": "你已取得的进步会保留。",
+      "repeat": "每一次努力都算数。重新开始计划会重复本周，预计结束日期顺延7天。",
+      "feel": "这周感觉如何？",
+      "acknowledge": "继续"
+    },
+    "quick": {
+      "start": "快速开始重新训练",
+      "choose": "选择一次快速训练",
+      "hint": "忙碌或精力不足时，最多做四个动作，每个动作做一组正式组。也算完成一次训练。",
+      "sessionName": "快速：{{name}}",
+      "unavailable": "这次训练没有合适的正式组。请选择其他训练。"
+    },
+    "milestones": {
+      "title": "坚持里程碑",
+      "body": "每次训练都算数。错过的周不会抹掉已取得的进步。",
+      "workoutTotal": "恢复以来训练{{total}}次",
+      "foodTotal": "恢复以来记录饮食{{total}}天",
+      "attendanceTotal": "达到每周出勤目标{{total}}周",
+      "workoutGoal_one": "{{count}} 次训练",
+      "workoutGoal_other": "{{count}} 次训练",
+      "workoutGoal_few": "{{count}} 次训练",
+      "workoutGoal_many": "{{count}} 次训练",
+      "foodGoal_one": "记录饮食{{count}}天",
+      "foodGoal_other": "记录饮食{{count}}天",
+      "foodGoal_few": "记录饮食{{count}}天",
+      "foodGoal_many": "记录饮食{{count}}天",
+      "weekGoal_one": "达成目标{{count}}周",
+      "weekGoal_other": "达成目标{{count}}周",
+      "weekGoal_few": "达成目标{{count}}周",
+      "weekGoal_many": "达成目标{{count}}周",
+      "programProgress": "完成计划第{{done}}／{{total}}周",
+      "earned": "已达成：{{label}}",
+      "upcoming": "即将达成：{{label}}"
+    },
+    "support": {
+      "pause": "暂停重新开始计划",
+      "paused": "重新开始计划已暂停",
+      "pausedBody": "你的进度会保留。暂停的日子不计为错过训练。",
+      "resume": "我准备好恢复了",
+      "resumeSafety": "准备好时再回来。如果有胸痛、昏厥、异常气短、心悸或未痊愈的疾病，恢复训练前请咨询医生。必要时从更轻松的训练开始。",
+      "maintenanceTitle": "维持阶段 · 第{{week}}／{{total}}周",
+      "maintenanceBody": "保持适合你的日常安排。仍可缩短训练并调整计划；额外支持会逐渐减少。",
+      "review": "打开每周回顾",
+      "dismiss": "结束维持期支持",
+      "open": "打开重新开始计划",
+      "barrierTitle": "是什么妨碍了你？（选填）",
+      "skip": "跳过",
+      "change": "选择其他原因",
+      "barriers": {
+        "time": "时间不够",
+        "motivation": "缺乏动力",
+        "soreness": "酸痛太严重",
+        "energy": "精力不足",
+        "schedule": "日程冲突",
+        "boredom": "觉得无聊",
+        "illness": "生病或受伤",
+        "travel": "出行",
+        "elsewhere": "在 Musclog 之外训练"
+      },
+      "coping": {
+        "time": "试试训练计划中的短时训练。",
+        "motivation": "快速训练或调整安排都可以，不需要补偿。",
+        "soreness": "可以减少组数并增加恢复时间。不要忍痛训练。",
+        "energy": "选择轻松一点的训练，或者需要休息时推迟训练。",
+        "schedule": "调整训练日以适应本周安排。",
+        "boredom": "选择你喜欢的动作变式。",
+        "illness": "可以暂停。如果症状严重或持续不退，请咨询医护人员。",
+        "travel": "暂停，或选择适合现有器材的训练。",
+        "elsewhere": "你的应用记录可能没有反映所有训练。可以将训练补记到历史中。"
+      },
+      "loggedWorkouts": "已记录{{done}}／{{target}}次训练",
+      "loggedShortfall": "记录的活动少于计划。如果这反映了你本周的情况，当前阶段会重复。无需补做错过的训练。",
+      "externalMet": "我在 Musclog 之外完成了训练目标",
+      "externalConfirmed": "出勤目标已确认（已记录{{done}}次训练）",
+      "lighter": "让接下来的训练轻松一些",
+      "reduceGoal_one": "将重新开始计划目标改为每周{{count}}次训练",
+      "reduceGoal_other": "将重新开始计划目标改为每周{{count}}次训练",
+      "reduceGoal_few": "将重新开始计划目标改为每周{{count}}次训练",
+      "reduceGoal_many": "将重新开始计划目标改为每周{{count}}次训练"
+    },
+    "budget": {
+      "title": "时间不够？",
+      "minutes": "{{minutes}} 分钟",
+      "hint": "预计可用时长。保留重要动作和规定热身，减少组数，不改动训练模板。高强度举重前请热身，并按需休息；训练不会自动结束。",
+      "sessionName": "{{name}} · {{minutes}}分钟"
+    },
+    "graduation": {
+      "title": "你的重新开始历程",
+      "body": "看看你已经走了多远。每次训练都在为坚持习惯积累成果。",
+      "workouts_one": "完成{{count}}次训练",
+      "workouts_other": "完成{{count}}次训练",
+      "workouts_few": "完成{{count}}次训练",
+      "workouts_many": "完成{{count}}次训练",
+      "short_one": "缩短训练{{count}}次",
+      "short_other": "缩短训练{{count}}次",
+      "short_few": "缩短训练{{count}}次",
+      "short_many": "缩短训练{{count}}次",
+      "minutes_one": "投入训练{{count}}分钟",
+      "minutes_other": "投入训练{{count}}分钟",
+      "minutes_few": "投入训练{{count}}分钟",
+      "minutes_many": "投入训练{{count}}分钟",
+      "food_one": "记录饮食{{count}}天",
+      "food_other": "记录饮食{{count}}天",
+      "food_few": "记录饮食{{count}}天",
+      "food_many": "记录饮食{{count}}天",
+      "weeks_one": "达成所选目标{{count}}周",
+      "weeks_other": "达成所选目标{{count}}周",
+      "weeks_few": "达成所选目标{{count}}周",
+      "weeks_many": "达成所选目标{{count}}周",
+      "preview": "预览分享摘要",
+      "share": "分享摘要"
+    }
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "nutrition": {
+    "title": "营养",
+    "food": {
+      "title": "食物"
+    },
+    "calories": "热量",
+    "carbs": "碳水",
+    "confirmAndSave": "确认并保存",
+    "createCustom": "自定义创建",
+    "createCustomDesc": "手动填写营养成分",
+    "dailyTotals": "全天合计",
+    "entriesCount": "条目",
+    "fat": "脂肪",
+    "fiber": "膳食纤维",
+    "foodNotFound": "未找到食物",
+    "foodNotFoundDescription": "未找到与条形码匹配的食物，请核对包装上的号码。",
+    "protein": "蛋白质",
+    "review": "回顾",
+    "lookupFailedTitle": "条形码查询失败",
+    "lookupFailedDescription": "请检查网络连接后重试。",
+    "tryAgainDesc": "重新查询此条形码",
+    "noBarcodeDescription": "无法识别照片中的条形码。",
+    "barcodeLabel": "条形码",
+    "readLabel": "读取标签",
+    "readLabelDesc": "从营养成分表获取数值",
+    "checkin": {
+      "title": "每周回顾",
+      "noCheckinFound": "暂无待完成的回顾。",
+      "currentStatus": "当前状态",
+      "onTrack": "符合计划",
+      "ahead": "超前",
+      "behind": "滞后",
+      "noCheckinFoundDesc": "今天没有安排回顾。请在下个回顾日再来。",
+      "headline": {
+        "onTrack": "符合计划",
+        "ahead": "进度超前",
+        "behind": "还有进步空间"
+      },
+      "subtext": {
+        "onTrack": "这周节奏稳定，继续朝目标前进。",
+        "ahead": "体重进度领先于计划，你坚持得很好！",
+        "behind": "本周数据有所波动。坚持记录，更容易看清趋势。"
+      },
+      "weightTrend": "体重趋势",
+      "target": "目标",
+      "targetShort": "目标 {{value}}%",
+      "weeklyBreakdown": "每周明细",
+      "weekProgress": "第 {{current}} 周，共 {{total}} 周",
+      "summaryIntro": "你的目标是每天 {{target}}，实际日均",
+      "summaryOutro": "尽管如此，你仍完成了",
+      "workoutsCount": "次训练",
+      "noWorkouts": "没有训练",
+      "withHighIntensity": "，强度较高。",
+      "avgIntake": "平均摄入",
+      "consistency": "坚持情况",
+      "rate": "比率",
+      "avgBodyFat": "平均体脂率",
+      "activeMinutes": "活动分钟数",
+      "vsLastWeek": "比上周 {{prefix}}{{value}}%",
+      "adherence": "本周完成情况",
+      "summary": "目标是每天 {{targetKcal}}，实际日均 {{actualKcal}}。本周共完成 {{workouts}} 次训练。",
+      "weightComparison": "体重 {{actual}} / {{target}} {{unit}}",
+      "insufficientData": "本周体重记录不足 4 次，平均值可能不够准确。",
+      "keepMacros": "保持当前营养素目标",
+      "readjust": "重新调整计划",
+      "nextMilestones": "下一个阶段目标",
+      "history": "历史记录",
+      "weekTitle": "第 {{number}} 周回顾",
+      "prepareNow": "现在准备",
+      "noMilestones": "暂无待办回顾。请先完成营养目标设置。",
+      "noHistory": "尚未完成过回顾。",
+      "selectYear": "按年份筛选",
+      "notEnoughDataWarning": "本周记录不足，结果可能不准确。",
+      "sparseTrendWarning": "已有趋势数据，但称重或饮食记录不足，暂时无法可靠地评估本周情况。",
+      "status": {
+        "pending": "待完成",
+        "ahead": "超前",
+        "onTrack": "符合计划",
+        "behind": "滞后",
+        "descriptions": {
+          "pending": "尚未完成回顾",
+          "ahead": "进度领先于目标",
+          "onTrack": "进度符合目标",
+          "behind": "进度落后于目标"
+        }
+      }
+    },
+    "createMeal": {
+      "estimated": "估算值",
+      "totalNutrition": "营养合计"
+    },
+    "macros": {
+      "protein": "蛋白质",
+      "carbs": "碳水",
+      "fat": "脂肪"
+    },
+    "mealEstimation": {
+      "title": "餐食估算",
+      "identifiedItems": "识别结果",
+      "addItem": "添加条目",
+      "confirmAndLog": "确认并记录这餐",
+      "retake": "重新拍摄",
+      "logError": "无法记录这餐，请重试。"
+    },
+    "index": {
+      "handleSaveCustomFood": "已保存自定义食物。"
+    },
+    "manageFoodData": {
+      "title": "饮食记录",
+      "searchPlaceholder": "搜索饮食记录…",
+      "noLogs": "暂无饮食记录",
+      "noLogsDesc": "记录餐食后，就能在这里看到。",
+      "endOfHistory": "已显示全部饮食记录",
+      "foodOptions": "食物选项",
+      "editFoodEntry": "编辑饮食记录",
+      "editFoodEntryDesc": "修改食物详情",
+      "duplicateEntry": "复制记录",
+      "duplicateEntryDesc": "创建这条记录的副本",
+      "deleteEntry": "删除记录",
+      "deleteEntryDesc": "移除此饮食记录"
+    }
+  }
+}

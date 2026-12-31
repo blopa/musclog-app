@@ -1,0 +1,13 @@
+{
+  "addMeal": {
+    "createMeal": "创建餐食",
+    "createMealDesc": "在“我的餐食”中保存新餐食",
+    "generateMealAI": "用 AI 生成餐食",
+    "generateMealAIDesc": "根据偏好让 AI 推荐一餐",
+    "manageCategories": "管理餐次",
+    "manageCategoriesDesc": "整理早餐、午餐等餐次",
+    "importFromPhone": "从另一部手机导入",
+    "importFromPhoneDesc": "扫描另一部手机分享的餐食",
+    "title": "添加餐食"
+  }
+}

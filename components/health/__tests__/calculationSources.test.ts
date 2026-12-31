@@ -21,7 +21,7 @@ describe('calculation sources', () => {
       entry.isDirectory()
     );
 
-    expect(locales).toHaveLength(10);
+    expect(locales).toHaveLength(11);
     locales.forEach(({ name: locale }) => {
       const { common } = JSON.parse(
         readFileSync(path.join(localesDir, locale, 'common.json'), 'utf8')

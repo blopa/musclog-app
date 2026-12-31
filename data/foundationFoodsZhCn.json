@@ -1,0 +1,1741 @@
+[
+  {
+    "externalId": "1703909",
+    "name": "春日混合沙拉菜（嫩生菜和绿叶菜）",
+    "description": "绿叶生菜（生）"
+  },
+  { "externalId": "2122593", "name": "甜玉米", "description": "新鲜黄白双色甜玉米粒（生）" },
+  { "externalId": "2679290", "name": "快熟燕麦", "description": "钢切全谷燕麦" },
+  { "externalId": "2543214", "name": "番茄", "description": "成熟红番茄丁罐头" },
+  { "externalId": "2447532", "name": "熟透的香蕉", "description": "过熟香蕉（生）" },
+  { "externalId": "2448098", "name": "野生去皮去骨鲯鳅鱼柳", "description": "野生捕捞的冷冻鲯鳅" },
+  {
+    "externalId": "2447559",
+    "name": "葡萄汁",
+    "description": "浓缩还原白葡萄汁，添加维生素 C，可常温保存"
+  },
+  { "externalId": "2406586", "name": "脐橙", "description": "新鲜脐橙" },
+  { "externalId": "2410361", "name": "樱桃萝卜", "description": "红皮小萝卜（生）" },
+  { "externalId": "2445907", "name": "小红薯", "description": "去皮橙心红薯（生）" },
+  { "externalId": "2134133", "name": "橡果南瓜", "description": "橡果南瓜（冬南瓜，生）" },
+  {
+    "externalId": "2062204",
+    "name": "牛奶",
+    "description": "低脂液态奶，乳脂含量 1%，添加维生素 A 和 D"
+  },
+  { "externalId": "2062212", "name": "酪乳", "description": "低脂酪乳" },
+  { "externalId": "2071280", "name": "印度薄饼粉（Bhakri）", "description": "漂白强化通用小麦粉" },
+  { "externalId": "2667585", "name": "鸡肉", "description": "去骨去皮鸡胸肉（生）" },
+  { "externalId": "2495161", "name": "杏鲍菇", "description": "杏鲍菇" },
+  { "externalId": "2406124", "name": "美式南方卷心菜胡萝卜丁沙拉", "description": "紫甘蓝（生）" },
+  {
+    "externalId": "2406125",
+    "name": "美式南方卷心菜、甜椒和洋葱丁沙拉",
+    "description": "绿甘蓝（生）"
+  },
+  { "externalId": "2476441", "name": "平菇", "description": "平菇" },
+  { "externalId": "1899988", "name": "松子", "description": "生松子仁" },
+  {
+    "externalId": "1633846",
+    "name": "意式番茄意面酱",
+    "description": "即食意大利面番茄酱（Marinara）"
+  },
+  {
+    "externalId": "1919968",
+    "name": "甜豌豆罐头",
+    "description": "加钠加糖的甜青豌豆罐头，已沥干并冲洗"
+  },
+  {
+    "externalId": "2675810",
+    "name": "阿拉斯加野生鳕鱼柳",
+    "description": "野生捕捞的冷冻太平洋鳕鱼（阿拉斯加鳕鱼）"
+  },
+  { "externalId": "2135417", "name": "猴头菇", "description": "猴头菇" },
+  { "externalId": "2064619", "name": "菠菜", "description": "成熟菠菜" },
+  { "externalId": "2192156", "name": "核桃", "description": "生核桃仁（普通核桃，半仁）" },
+  { "externalId": "2594852", "name": "红鲑鱼", "description": "野生捕捞的红鲑鱼（生）" },
+  { "externalId": "2120877", "name": "食盐", "description": "加碘食盐" },
+  {
+    "externalId": "1996978",
+    "name": "牛肉汉堡肉饼",
+    "description": "生牛肉馅，瘦肉占 80%，脂肪占 20%"
+  },
+  {
+    "externalId": "2618005",
+    "name": "香草味扁桃仁奶",
+    "description": "无糖原味扁桃仁奶，可常温保存"
+  },
+  { "externalId": "2039105", "name": "原味豆奶", "description": "冷藏加糖原味豆奶" },
+  { "externalId": "2083628", "name": "西梅汁", "description": "可常温保存的西梅汁" },
+  { "externalId": "2423124", "name": "带皮鸡小腿", "description": "鸡小腿肉连皮（生）" },
+  {
+    "externalId": "2433643",
+    "name": "番茄汁",
+    "description": "含其他配料的浓缩还原番茄汁，可常温保存"
+  },
+  { "externalId": "2390768", "name": "浓缩番茄酱", "description": "无添加盐的浓缩番茄酱罐头" },
+  {
+    "externalId": "2092649",
+    "name": "牛奶",
+    "description": "全脂牛奶，乳脂含量 3.25%，添加维生素 D"
+  },
+  { "externalId": "2477312", "name": "有机羽衣甘蓝和绿叶甘蓝", "description": "绿叶甘蓝（生）" },
+  { "externalId": "2518353", "name": "Egg Beaters 鸡蛋液", "description": "A级大号鸡蛋的蛋清" },
+  { "externalId": "2388443", "name": "葡萄", "description": "新鲜无籽青葡萄" },
+  { "externalId": "1934154", "name": "新鲜甜菜根", "description": "甜菜根（生）" },
+  { "externalId": "2121377", "name": "茅屋奶酪", "description": "全脂茅屋奶酪（大粒或小粒凝乳）" },
+  { "externalId": "2071650", "name": "苹果", "description": "带皮澳洲青苹果（生）" },
+  { "externalId": "522090", "name": "土豆", "description": "去皮褐皮土豆（生）" },
+  { "externalId": "1859625", "name": "阿博里奥米", "description": "未经营养强化的长粒白米（生）" },
+  { "externalId": "2062594", "name": "花生", "description": "生花生" },
+  { "externalId": "2467894", "name": "盐味干烤扁桃仁", "description": "加盐干烤扁桃仁" },
+  { "externalId": "2054492", "name": "面包店面包", "description": "市售全麦面包" },
+  { "externalId": "2185701", "name": "脱脂原味酸奶", "description": "原味脱脂酸奶" },
+  { "externalId": "2139087", "name": "火腿", "description": "预包装熟食火腿片（加水，96% 无脂）" },
+  { "externalId": "2430401", "name": "中段猪排", "description": "中段猪排（生）" },
+  { "externalId": "2425912", "name": "火腿风味黑眼豆", "description": "干黑眼豆" },
+  { "externalId": "2081296", "name": "盒装牛肉高汤", "description": "牛肉高汤（未经烹煮）" },
+  { "externalId": "2632582", "name": "糯米粉", "description": "糯米磨成的粉" },
+  { "externalId": "2667706", "name": "马铃薯粉", "description": "马铃薯全粉" },
+  { "externalId": "2404942", "name": "卡姆小麦全谷石磨粉", "description": "干呼罗珊小麦粒（生）" },
+  { "externalId": "2397511", "name": "大麦粉", "description": "大麦磨成的粉" },
+  { "externalId": "2161852", "name": "特清淡橄榄油", "description": "风味特清淡的橄榄油" },
+  { "externalId": "2596170", "name": "经典鹰嘴豆泥", "description": "市售鹰嘴豆泥" },
+  { "externalId": "2008895", "name": "番茄泥", "description": "加盐番茄酱罐头" },
+  { "externalId": "2619273", "name": "番茄泥", "description": "番茄泥罐头" },
+  { "externalId": "2009491", "name": "无糖苹果泥", "description": "添加维生素 C 的无糖苹果泥" },
+  { "externalId": "2575996", "name": "胡萝卜", "description": "成熟胡萝卜（生）" },
+  {
+    "externalId": "2601209",
+    "name": "100% 蔓越莓汁",
+    "description": "未经营养强化的浓缩还原蔓越莓汁，可常温保存"
+  },
+  { "externalId": "2621245", "name": "西兰花丝沙拉", "description": "西兰花（生）" },
+  { "externalId": "2621263", "name": "芜菁", "description": "芜菁（生）" },
+  {
+    "externalId": "2576392",
+    "name": "煮熟的冷冻羽衣甘蓝",
+    "description": "冷冻羽衣甘蓝，不加盐水煮后沥干"
+  },
+  { "externalId": "2596270", "name": "蜜脆苹果", "description": "带皮蜜脆苹果（生）" },
+  { "externalId": "2431290", "name": "小扁豆", "description": "干小扁豆" },
+  {
+    "externalId": "1869031",
+    "name": "速调墨西哥玉米饼粉",
+    "description": "碱煮白玉米或黄玉米制成的干粉（未烹调）"
+  },
+  { "externalId": "2629570", "name": "未熟大蕉", "description": "尚未成熟的大蕉（生）" },
+  { "externalId": "2467328", "name": "剑鱼排", "description": "野生捕捞的冷冻剑鱼" },
+  { "externalId": "1901707", "name": "调味黑眼豆", "description": "加钠黑眼豆罐头，已沥干并冲洗" },
+  { "externalId": "2021609", "name": "糖", "description": "白砂糖" },
+  { "externalId": "2021632", "name": "芒果", "description": "去皮阿塔尔福芒果（生）" },
+  {
+    "externalId": "2475001",
+    "name": "牛奶",
+    "description": "减脂液态奶，乳脂含量 2%，添加维生素 A 和 D"
+  },
+  { "externalId": "2023830", "name": "面包粉", "description": "细磨杜兰小麦粉" },
+  { "externalId": "578455", "name": "鸡蛋", "description": "经巴氏杀菌的冷冻生全蛋液" },
+  { "externalId": "2387087", "name": "红菊苣", "description": "红菊苣（生）" },
+  {
+    "externalId": "2275517",
+    "name": "葡萄汁",
+    "description": "浓缩还原紫葡萄汁，添加维生素 C，可常温保存"
+  },
+  { "externalId": "2672968", "name": "斑豆罐头", "description": "加钠斑豆罐头，已沥干并冲洗" },
+  { "externalId": "2577482", "name": "亚麻籽粉", "description": "磨碎的亚麻籽" },
+  { "externalId": "569064", "name": "酸樱桃汁", "description": "浓缩还原酸樱桃汁，可常温保存" },
+  { "externalId": "2105045", "name": "布格麦和藜麦混合谷物", "description": "干布格麦（未烹调）" },
+  { "externalId": "2158186", "name": "绿芦笋", "description": "绿芦笋（生）" },
+  { "externalId": "2633820", "name": "网纹甜瓜", "description": "新鲜网纹甜瓜" },
+  { "externalId": "2678631", "name": "皇后橄榄", "description": "填有红甜椒的曼萨尼亚青橄榄" },
+  { "externalId": "2487241", "name": "白蘑菇", "description": "白色双孢蘑菇" },
+  { "externalId": "2056092", "name": "牛肉", "description": "上西冷牛排（生）" },
+  { "externalId": "1728651", "name": "蟹味菇", "description": "真姬菇（蟹味菇）" },
+  { "externalId": "2375018", "name": "小葱", "description": "去根小葱，含葱白和葱叶（生）" },
+  { "externalId": "2428441", "name": "冷冻龙虾肉", "description": "野生捕捞的冷冻龙虾尾肉" },
+  { "externalId": "2502452", "name": "树莓", "description": "新鲜树莓" },
+  { "externalId": "2567726", "name": "红洋葱", "description": "红洋葱（生）" },
+  { "externalId": "2253421", "name": "熟香蕉", "description": "成熟或略熟的香蕉（生）" },
+  {
+    "externalId": "2180044",
+    "name": "大北白豆罐头",
+    "description": "加钠大北白豆罐头，已沥干并冲洗"
+  },
+  {
+    "externalId": "1891048",
+    "name": "白高粱粉",
+    "description": "去皮白高粱干粉，未经营养强化或烹调"
+  },
+  { "externalId": "2679700", "name": "白高粱米", "description": "全谷白高粱干粒（生）" },
+  { "externalId": "2083070", "name": "酸奶油", "description": "全脂酸奶油" },
+  { "externalId": "2010041", "name": "酱料", "description": "即食莎莎酱" },
+  { "externalId": "1909135", "name": "牛奶", "description": "脱脂液态奶，添加维生素 A 和 D" },
+  { "externalId": "2066269", "name": "葡萄番茄", "description": "葡萄形小番茄（生）" },
+  { "externalId": "2063073", "name": "烤扁桃仁酱", "description": "细滑型扁桃仁酱" },
+  { "externalId": "2063079", "name": "花生酱", "description": "细滑型花生酱" },
+  { "externalId": "1943184", "name": "大西洋鳕鱼", "description": "野生捕捞的大西洋鳕鱼（生）" },
+  { "externalId": "2016892", "name": "奶酪", "description": "切达奶酪" },
+  { "externalId": "2623495", "name": "有机菰米", "description": "干菰米（生）" },
+  {
+    "externalId": "2125901",
+    "name": "有机金色糙米",
+    "description": "未经营养强化的长粒糙米（生）"
+  },
+  {
+    "externalId": "2398274",
+    "name": "四季豆罐头",
+    "description": "普通装四季豆罐头，沥干后只取固形物"
+  },
+  { "externalId": "1460133", "name": "笛鲷鱼柳", "description": "野生捕捞的冷冻笛鲷" },
+  { "externalId": "1457743", "name": "雪蟹腿肉", "description": "冷冻雪蟹腿肉" },
+  { "externalId": "2072221", "name": "阿博里奥米", "description": "未经营养强化的干红米（生）" },
+  { "externalId": "2603491", "name": "干鹰嘴豆", "description": "干鹰嘴豆（鸡豆、孟加拉豆）" },
+  { "externalId": "1900839", "name": "生扁桃仁", "description": "整粒生扁桃仁" },
+  {
+    "externalId": "2616830",
+    "name": "Thumann's 法兰克福香肠（3 磅）",
+    "description": "牛肉法兰克福香肠（未加热）"
+  },
+  {
+    "externalId": "2676314",
+    "name": "熟意式香肠",
+    "description": "平底锅煎熟的温和口味意式猪肉香肠"
+  },
+  {
+    "externalId": "1938429",
+    "name": "熟西班牙辣肠",
+    "description": "平底锅煎熟的西班牙猪肉辣肠（整根或绞碎）"
+  },
+  { "externalId": "2146840", "name": "小白菜", "description": "小白菜（生）" },
+  { "externalId": "1888254", "name": "橘子", "description": "去皮无籽橘子（生）" },
+  { "externalId": "2152206", "name": "巴梨", "description": "新鲜巴梨" },
+  { "externalId": "2042179", "name": "巴西坚果", "description": "生巴西坚果" },
+  { "externalId": "2096464", "name": "全蛋粉", "description": "干燥全蛋制品" },
+  { "externalId": "2549919", "name": "菠萝汁浸菠萝小块", "description": "新鲜菠萝" },
+  {
+    "externalId": "2401594",
+    "name": "番茄汁浸整颗番茄",
+    "description": "加盐整颗番茄罐头，含果肉和汤汁"
+  },
+  {
+    "externalId": "2634454",
+    "name": "野生智利海鲈鱼柳",
+    "description": "野生捕捞的冷冻智利海鲈鱼"
+  },
+  {
+    "externalId": "2634455",
+    "name": "野生太平洋大比目鱼柳",
+    "description": "野生捕捞的冷冻大比目鱼"
+  },
+  { "externalId": "2505655", "name": "羽衣甘蓝", "description": "羽衣甘蓝（生）" },
+  { "externalId": "2660646", "name": "鸡小腿", "description": "鸡翅肉连皮（生）" },
+  { "externalId": "2661756", "name": "带皮鸡胸肉", "description": "鸡胸肉连皮（生）" },
+  { "externalId": "2178032", "name": "胡萝卜条", "description": "迷你胡萝卜（生）" },
+  { "externalId": "2115066", "name": "烘烤荞麦", "description": "全谷荞麦" },
+  { "externalId": "2060308", "name": "塞拉诺辣椒", "description": "去籽塞拉诺辣椒（生）" },
+  { "externalId": "2060309", "name": "新鲜黄皮西葫芦", "description": "带皮黄色夏南瓜（生）" },
+  { "externalId": "2626300", "name": "茄子", "description": "茄子（生）" },
+  { "externalId": "2396166", "name": "打发奶油奶酪", "description": "块状全脂奶油奶酪" },
+  { "externalId": "2422848", "name": "猪肉馅", "description": "生猪肉馅" },
+  { "externalId": "2423541", "name": "黑莓", "description": "新鲜黑莓" },
+  { "externalId": "2641766", "name": "未腌制火腿", "description": "餐厅供应的火腿片" },
+  { "externalId": "2129494", "name": "葵花籽", "description": "生葵花籽仁" },
+  {
+    "externalId": "2102195",
+    "name": "整切洋葱圈",
+    "description": "裹面包糠、预炸后冷冻的洋葱圈，已用烤箱加热"
+  },
+  { "externalId": "2094460", "name": "鱿鱼圈", "description": "冷冻鱿鱼筒（不含头须）" },
+  { "externalId": "2423382", "name": "压碎的牛油果", "description": "去皮哈斯牛油果（生）" },
+  { "externalId": "2194474", "name": "奇亚籽", "description": "干奇亚籽（生）" },
+  { "externalId": "1133958", "name": "深色甜樱桃", "description": "新鲜深红色甜樱桃" },
+  { "externalId": "576920", "name": "土豆", "description": "去皮红皮土豆（生）" },
+  { "externalId": "2642169", "name": "黑李子", "description": "带皮新鲜黑李子" },
+  { "externalId": "2455279", "name": "早餐牛肉肠", "description": "预熟早餐牛肉肠，未进一步烹调" },
+  { "externalId": "2475934", "name": "希腊酸奶", "description": "原味脱脂希腊酸奶" },
+  { "externalId": "2181695", "name": "去骨去皮鸡腿肉", "description": "去骨去皮鸡大腿肉（生）" },
+  { "externalId": "2430237", "name": "蓝莓", "description": "新鲜蓝莓" },
+  { "externalId": "2430317", "name": "椰子油", "description": "椰子油" },
+  {
+    "externalId": "1925845",
+    "name": "有机红宝石葡萄柚汁",
+    "description": "冷藏红葡萄柚汁，非浓缩还原，未经营养强化"
+  },
+  { "externalId": "2637169", "name": "金黄土豆", "description": "去皮金黄土豆（生）" },
+  { "externalId": "1905344", "name": "抱子甘蓝", "description": "抱子甘蓝（生）" },
+  { "externalId": "2665752", "name": "甜菜叶", "description": "甜菜叶（生）" },
+  { "externalId": "2507462", "name": "番茄泥", "description": "碎番茄罐头" },
+  { "externalId": "2489170", "name": "纯鸡蛋", "description": "经巴氏杀菌的冷冻生蛋清" },
+  { "externalId": "2096008", "name": "北大西洋海扇贝", "description": "野生捕捞的冷冻海扇贝" },
+  { "externalId": "1664271", "name": "无花果", "description": "无花果干（未烹调）" },
+  {
+    "externalId": "2089873",
+    "name": "Pickle O'Pete 辣味腌黄瓜",
+    "description": "莳萝酸黄瓜或犹太风味莳萝酸黄瓜"
+  },
+  {
+    "externalId": "2642882",
+    "name": "Pacific 冰山生菜（2 棵装）",
+    "description": "罗马生菜（生）"
+  },
+  { "externalId": "2525374", "name": "饮用型酸奶", "description": "原味全脂酸奶" },
+  {
+    "externalId": "2666557",
+    "name": "蒸粗麦粉风格的福尼奥米",
+    "description": "干福尼奥米粒（生）"
+  },
+  { "externalId": "579494", "name": "有机欧洲防风根", "description": "欧洲防风根（生）" },
+  { "externalId": "1970280", "name": "咸香腌蘑菇", "description": "褐色双孢蘑菇" },
+  { "externalId": "2384535", "name": "大白菜", "description": "去梗大白菜叶（生）" },
+  { "externalId": "1960704", "name": "燕麦葡萄干软曲奇", "description": "含葡萄干的燕麦软曲奇" },
+  { "externalId": "2009472", "name": "奶酪", "description": "块状墨西哥鲜奶酪（Queso Fresco）" },
+  {
+    "externalId": "2151413",
+    "name": "啤酒节风味火鸡肉饼",
+    "description": "生火鸡肉馅，瘦肉占 93%，脂肪占 7%"
+  },
+  { "externalId": "2105474", "name": "混合甜瓜", "description": "新鲜蜜露甜瓜" },
+  { "externalId": "1935836", "name": "原味扁桃仁奶", "description": "冷藏无糖原味扁桃仁奶" },
+  { "externalId": "2508901", "name": "全谷法罗麦", "description": "去皮法罗麦干粒（生）" },
+  { "externalId": "2135930", "name": "猪肉", "description": "去骨猪里脊肉（生）" },
+  { "externalId": "2167314", "name": "碧根果", "description": "生碧根果仁（半仁）" },
+  { "externalId": "1548924", "name": "桃子", "description": "新鲜黄桃" },
+  { "externalId": "2460077", "name": "墨西哥酸浆", "description": "去外壳的墨西哥酸浆（生）" },
+  { "externalId": "2369392", "name": "西瓜", "description": "新鲜无籽西瓜，只取果肉" },
+  { "externalId": "2604043", "name": "冷冻胡萝卜", "description": "冷冻胡萝卜（未烹调）" },
+  { "externalId": "2593092", "name": "狭鳕鱼", "description": "狭鳕鱼（生）" },
+  {
+    "externalId": "1917372",
+    "name": "橙汁",
+    "description": "冷藏无果肉浓缩还原橙汁，未经营养强化"
+  },
+  {
+    "externalId": "2642990",
+    "name": "混合瓜块（切成四瓣）",
+    "description": "带皮绿色西葫芦（生）"
+  },
+  { "externalId": "2664361", "name": "咖啡师专用燕麦奶", "description": "冷藏无糖原味燕麦奶" },
+  { "externalId": "2554236", "name": "番茄沙司", "description": "餐厅供应的番茄沙司" },
+  { "externalId": "2095090", "name": "奶酪", "description": "冷藏帕玛森奶酪碎" },
+  {
+    "externalId": "2608614",
+    "name": "有机古谷物单粒小麦全麦螺旋面",
+    "description": "单粒小麦干麦粒（生）"
+  },
+  { "externalId": "2631071", "name": "特大扇贝", "description": "野生捕捞的冷冻巴塔哥尼亚湾扇贝" },
+  { "externalId": "2403289", "name": "花椰菜小朵", "description": "菜花（生）" },
+  { "externalId": "2274736", "name": "南瓜派用小南瓜", "description": "去皮去籽的派用南瓜（生）" },
+  { "externalId": "2423081", "name": "三色甜椒拼盘", "description": "青甜椒（生）" },
+  { "externalId": "2159863", "name": "绿安茹梨", "description": "带皮绿安茹梨（生）" },
+  {
+    "externalId": "2466144",
+    "name": "牛肉馅（90% 瘦肉）",
+    "description": "生牛肉馅，瘦肉占 90%，脂肪占 10%"
+  },
+  { "externalId": "2466495", "name": "芹菜", "description": "芹菜（生）" },
+  { "externalId": "2452675", "name": "红葱头", "description": "去皮去根的红葱头鳞茎（生）" },
+  {
+    "externalId": "2369909",
+    "name": "苹果汁",
+    "description": "浓缩还原苹果汁，添加维生素 C，可常温保存"
+  },
+  { "externalId": "2652552", "name": "草莓", "description": "新鲜草莓" },
+  { "externalId": "2291370", "name": "芜菁甘蓝", "description": "去皮芜菁甘蓝（生）" },
+  { "externalId": "2464657", "name": "燕麦粉", "description": "传统压片全谷燕麦" },
+  { "externalId": "2640507", "name": "球茎茴香", "description": "茴香球茎（生）" },
+  { "externalId": "2665288", "name": "小米粉", "description": "全谷小米" },
+  {
+    "externalId": "2545121",
+    "name": "Lumi 晨曦葡萄柚青柠汁",
+    "description": "罐装或瓶装无糖白葡萄柚汁"
+  },
+  { "externalId": "464109", "name": "希腊酸奶", "description": "草莓味脱脂希腊酸奶" },
+  {
+    "externalId": "1882390",
+    "name": "Blue Print 冷压果蔬汁（芝麻菜、羽衣甘蓝、苹果、罗马生菜、芹菜、黄瓜、柠檬和姜）",
+    "description": "Blue Print 芝麻菜羽衣甘蓝冷压果蔬汁"
+  },
+  { "externalId": "2061880", "name": "奶酪", "description": "瑞士奶酪" },
+  { "externalId": "2484651", "name": "生虾", "description": "养殖虾（生）" },
+  { "externalId": "1983090", "name": "红葡萄", "description": "新鲜无籽红葡萄" },
+  { "externalId": "2652057", "name": "四季豆", "description": "四季豆（生）" },
+  { "externalId": "1903929", "name": "油桃片", "description": "新鲜油桃" },
+  { "externalId": "1889459", "name": "罗非鱼", "description": "养殖罗非鱼（生）" },
+  {
+    "externalId": "2069211",
+    "name": "早餐火鸡肉肠",
+    "description": "温和口味的早餐火鸡小香肠（生）"
+  },
+  { "externalId": "2474515", "name": "成熟大蕉", "description": "成熟大蕉（生）" },
+  { "externalId": "1897135", "name": "斯佩耳特小麦全麦粉", "description": "全谷斯佩耳特小麦粉" },
+  { "externalId": "2402948", "name": "芒果", "description": "去皮汤米·阿特金斯芒果（生）" },
+  {
+    "externalId": "2421200",
+    "name": "精选野生金枪鱼",
+    "description": "野生捕捞的冷冻阿希金枪鱼或黄鳍金枪鱼"
+  },
+  { "externalId": "2396424", "name": "美洲野牛肉馅", "description": "生美洲野牛肉馅" },
+  { "externalId": "1759691", "name": "黄甜椒", "description": "黄甜椒（生）" },
+  { "externalId": "2062044", "name": "精选杏子", "description": "带皮鲜杏" },
+  { "externalId": "1889936", "name": "米加面包", "description": "市售白面包" },
+  { "externalId": "1915143", "name": "蓝泳蟹", "description": "冷藏块状蓝泳蟹肉，已巴氏杀菌" },
+  { "externalId": "475535", "name": "猕猴桃", "description": "去皮绿心猕猴桃（生）" },
+  { "externalId": "2671029", "name": "大蒜", "description": "大蒜（生）" },
+  { "externalId": "578159", "name": "纯天然羊肉馅", "description": "生羔羊肉馅" },
+  { "externalId": "2089626", "name": "奶酪", "description": "块状蒙特雷杰克奶酪" },
+  { "externalId": "2640901", "name": "无糖豆奶", "description": "无糖原味豆奶，可常温保存" },
+  {
+    "externalId": "2183065",
+    "name": "Marazul 葵花籽油浸鳀鱼柳（78 克）",
+    "description": "加盐橄榄油浸鳀鱼罐头，已沥干"
+  },
+  {
+    "externalId": "common:pizza-margherita",
+    "name": "玛格丽特披萨",
+    "description": "配番茄酱、马苏里拉奶酪和罗勒的意式披萨"
+  },
+  {
+    "externalId": "common:pizza-quattro-formaggi",
+    "name": "四种奶酪披萨",
+    "description": "用四种奶酪制作的意式披萨"
+  },
+  {
+    "externalId": "common:pepperoni-pizza",
+    "name": "美式辣香肠披萨",
+    "description": "配番茄酱、马苏里拉奶酪和辣香肠的美式披萨"
+  },
+  {
+    "externalId": "common:hawaiian-pizza",
+    "name": "夏威夷披萨",
+    "description": "配火腿、菠萝、番茄酱和奶酪的披萨"
+  },
+  {
+    "externalId": "common:bbq-chicken-pizza",
+    "name": "烧烤鸡肉披萨",
+    "description": "配烧烤酱、鸡肉、洋葱和奶酪的披萨"
+  },
+  {
+    "externalId": "common:vegetarian-pizza",
+    "name": "素食披萨",
+    "description": "配多种蔬菜、番茄酱和奶酪的披萨"
+  },
+  {
+    "externalId": "common:mushroom-pizza",
+    "name": "蘑菇披萨",
+    "description": "配蘑菇、番茄酱和马苏里拉奶酪的披萨"
+  },
+  {
+    "externalId": "common:prosciutto-pizza",
+    "name": "意式生火腿披萨",
+    "description": "配生火腿、马苏里拉奶酪和番茄酱的意式披萨"
+  },
+  {
+    "externalId": "common:calzone",
+    "name": "意式半月披萨",
+    "description": "将饼皮对折，包入奶酪和其他馅料的意式披萨"
+  },
+  {
+    "externalId": "common:garlic-bread",
+    "name": "蒜香面包",
+    "description": "涂上蒜蓉黄油烤制的面包"
+  },
+  {
+    "externalId": "common:cheeseburger",
+    "name": "芝士牛肉汉堡",
+    "description": "汉堡面包夹牛肉饼、芝士和配菜"
+  },
+  {
+    "externalId": "common:hamburger",
+    "name": "汉堡包",
+    "description": "汉堡面包夹牛肉饼和经典配菜"
+  },
+  {
+    "externalId": "common:double-cheeseburger",
+    "name": "双层芝士牛肉汉堡",
+    "description": "夹两块牛肉饼和芝士的汉堡"
+  },
+  {
+    "externalId": "common:bacon-cheeseburger",
+    "name": "培根芝士牛肉汉堡",
+    "description": "配培根、芝士和配菜的牛肉汉堡"
+  },
+  {
+    "externalId": "common:chicken-burger",
+    "name": "鸡肉汉堡",
+    "description": "夹鸡肉饼或烤鸡肉的汉堡"
+  },
+  {
+    "externalId": "common:crispy-chicken-sandwich",
+    "name": "香脆炸鸡堡",
+    "description": "汉堡面包夹炸鸡和酱汁"
+  },
+  {
+    "externalId": "common:veggie-burger",
+    "name": "素汉堡",
+    "description": "汉堡面包夹植物肉饼和配菜"
+  },
+  {
+    "externalId": "common:fish-burger",
+    "name": "鱼肉汉堡",
+    "description": "汉堡面包夹裹面包糠的鱼柳，配酱汁"
+  },
+  { "externalId": "common:hot-dog", "name": "热狗", "description": "长面包夹香肠，配调味酱" },
+  { "externalId": "common:corn-dog", "name": "玉米热狗棒", "description": "裹面糊的香肠串" },
+  { "externalId": "common:french-fries", "name": "炸薯条", "description": "切条后油炸的土豆" },
+  {
+    "externalId": "common:sweet-potato-fries",
+    "name": "炸红薯条",
+    "description": "切条后油炸的红薯"
+  },
+  { "externalId": "common:onion-rings", "name": "炸洋葱圈", "description": "裹面糊油炸的洋葱圈" },
+  {
+    "externalId": "common:chicken-nuggets",
+    "name": "炸鸡块",
+    "description": "裹面包糠油炸的鸡肉块"
+  },
+  { "externalId": "common:chicken-wings", "name": "鸡翅", "description": "配酱汁的炸鸡翅或烤鸡翅" },
+  {
+    "externalId": "common:buffalo-wings",
+    "name": "水牛城辣鸡翅",
+    "description": "裹上水牛城风味辣酱的鸡翅"
+  },
+  {
+    "externalId": "common:mozzarella-sticks",
+    "name": "炸马苏里拉奶酪条",
+    "description": "裹面包糠油炸的马苏里拉奶酪条"
+  },
+  {
+    "externalId": "common:mac-and-cheese",
+    "name": "芝士通心粉",
+    "description": "拌入浓滑奶酪酱的通心粉"
+  },
+  {
+    "externalId": "common:grilled-cheese-sandwich",
+    "name": "烤芝士三明治",
+    "description": "夹有融化芝士的烤三明治"
+  },
+  {
+    "externalId": "common:club-sandwich",
+    "name": "总汇三明治",
+    "description": "夹火鸡肉、培根、生菜和番茄的多层三明治"
+  },
+  {
+    "externalId": "common:blt-sandwich",
+    "name": "培根生菜番茄三明治（BLT）",
+    "description": "夹培根、生菜和番茄的三明治"
+  },
+  {
+    "externalId": "common:ham-and-cheese-sandwich",
+    "name": "火腿芝士三明治",
+    "description": "面包片夹火腿和芝士"
+  },
+  {
+    "externalId": "common:tuna-salad-sandwich",
+    "name": "金枪鱼沙拉三明治",
+    "description": "以金枪鱼沙拉为馅的三明治"
+  },
+  {
+    "externalId": "common:egg-salad-sandwich",
+    "name": "鸡蛋沙拉三明治",
+    "description": "以鸡蛋沙拉为馅的三明治"
+  },
+  {
+    "externalId": "common:chicken-salad-sandwich",
+    "name": "鸡肉沙拉三明治",
+    "description": "以鸡肉沙拉为馅的三明治"
+  },
+  {
+    "externalId": "common:philly-cheesesteak",
+    "name": "费城芝士牛肉三明治",
+    "description": "夹牛肉片、芝士和洋葱的三明治"
+  },
+  {
+    "externalId": "common:meatball-sub",
+    "name": "肉丸潜艇堡",
+    "description": "长面包夹肉丸、番茄酱和芝士"
+  },
+  {
+    "externalId": "common:falafel-wrap",
+    "name": "中东炸豆丸卷饼",
+    "description": "卷入炸豆丸、蔬菜和芝麻酱的薄饼"
+  },
+  {
+    "externalId": "common:chicken-caesar-wrap",
+    "name": "凯撒鸡肉卷",
+    "description": "卷入鸡肉、罗马生菜、帕玛森奶酪和凯撒酱的薄饼"
+  },
+  {
+    "externalId": "common:shawarma-wrap",
+    "name": "中东沙威玛烤肉卷",
+    "description": "卷入调味烤肉和蒜酱的中东薄饼"
+  },
+  {
+    "externalId": "common:gyro",
+    "name": "希腊烤肉夹饼",
+    "description": "皮塔饼夹烤肉片、蔬菜和希腊黄瓜酸奶酱"
+  },
+  {
+    "externalId": "common:doner-kebab",
+    "name": "土耳其旋转烤肉夹饼",
+    "description": "土耳其薄饼或皮塔饼夹削下的烤肉片和沙拉"
+  },
+  {
+    "externalId": "common:burrito",
+    "name": "墨西哥卷饼",
+    "description": "墨西哥薄饼卷入米饭、豆类、肉和配菜"
+  },
+  {
+    "externalId": "common:chicken-burrito",
+    "name": "墨西哥鸡肉卷饼",
+    "description": "卷入鸡肉、米饭、豆类和莎莎酱的墨西哥薄饼"
+  },
+  {
+    "externalId": "common:burrito-bowl",
+    "name": "墨西哥卷饼饭碗",
+    "description": "米饭配豆类、肉或蔬菜、莎莎酱和其他配料"
+  },
+  {
+    "externalId": "common:beef-taco",
+    "name": "牛肉塔可",
+    "description": "墨西哥夹饼配调味牛肉、生菜、奶酪和莎莎酱"
+  },
+  {
+    "externalId": "common:chicken-taco",
+    "name": "鸡肉塔可",
+    "description": "墨西哥夹饼配鸡肉、莎莎酱和蔬菜"
+  },
+  {
+    "externalId": "common:fish-taco",
+    "name": "鱼肉塔可",
+    "description": "墨西哥夹饼配鱼肉、卷心菜丝沙拉和酱汁"
+  },
+  {
+    "externalId": "common:carnitas-taco",
+    "name": "慢炖猪肉塔可",
+    "description": "墨西哥夹饼配慢炖猪肉和其他配料"
+  },
+  {
+    "externalId": "common:quesadilla",
+    "name": "墨西哥芝士烤饼",
+    "description": "夹有融化奶酪的墨西哥烤薄饼"
+  },
+  {
+    "externalId": "common:nachos",
+    "name": "芝士玉米片",
+    "description": "玉米脆片上铺奶酪、莎莎酱和其他配料"
+  },
+  {
+    "externalId": "common:loaded-nachos",
+    "name": "什锦芝士玉米片",
+    "description": "玉米脆片配肉、豆类、奶酪、莎莎酱和酸奶油"
+  },
+  {
+    "externalId": "common:enchiladas",
+    "name": "墨西哥焗卷饼",
+    "description": "将墨西哥薄饼卷起，淋酱并撒上奶酪焗烤"
+  },
+  {
+    "externalId": "common:chicken-enchiladas",
+    "name": "墨西哥焗鸡肉卷饼",
+    "description": "包入鸡肉、淋上酱汁的墨西哥焗卷饼"
+  },
+  {
+    "externalId": "common:fajitas",
+    "name": "墨西哥铁板法希塔",
+    "description": "铁板肉或蔬菜配墨西哥薄饼"
+  },
+  {
+    "externalId": "common:chicken-fajitas",
+    "name": "墨西哥铁板鸡肉法希塔",
+    "description": "鸡肉、甜椒和洋葱配墨西哥薄饼"
+  },
+  {
+    "externalId": "common:chili-con-carne",
+    "name": "辣味牛肉炖豆",
+    "description": "用香辛料调味的牛肉炖豆"
+  },
+  {
+    "externalId": "common:guacamole",
+    "name": "墨西哥牛油果酱",
+    "description": "用牛油果泥、青柠和调味料制成的蘸酱"
+  },
+  {
+    "externalId": "common:salsa-and-chips",
+    "name": "莎莎酱配玉米片",
+    "description": "玉米脆片配番茄莎莎酱"
+  },
+  {
+    "externalId": "common:tacos-al-pastor",
+    "name": "墨西哥牧羊人塔可",
+    "description": "墨西哥夹饼配腌猪肉、菠萝、洋葱和香菜"
+  },
+  {
+    "externalId": "common:carne-asada-tacos",
+    "name": "烤牛排塔可",
+    "description": "墨西哥夹饼配烤牛排、洋葱、香菜和莎莎酱"
+  },
+  {
+    "externalId": "common:chiles-rellenos",
+    "name": "墨西哥酿辣椒",
+    "description": "辣椒填入奶酪或肉馅，配酱汁"
+  },
+  {
+    "externalId": "common:pozole",
+    "name": "墨西哥玉米粒汤",
+    "description": "用碱煮玉米粒和猪肉或鸡肉熬成的墨西哥汤，另配佐料"
+  },
+  {
+    "externalId": "common:tamales",
+    "name": "墨西哥玉米粽",
+    "description": "用玉米面团包入肉、奶酪或蔬菜后蒸制"
+  },
+  {
+    "externalId": "common:sopes",
+    "name": "墨西哥厚玉米饼",
+    "description": "厚玉米饼上铺豆类、肉、莎莎酱和奶酪"
+  },
+  {
+    "externalId": "common:tostadas",
+    "name": "墨西哥脆饼",
+    "description": "酥脆薄饼上铺豆类、肉、蔬菜和莎莎酱"
+  },
+  {
+    "externalId": "common:mole-poblano",
+    "name": "普埃布拉式莫莱酱鸡肉",
+    "description": "墨西哥鸡肉或火鸡肉配浓郁的辣椒巧克力莫莱酱"
+  },
+  {
+    "externalId": "common:poke-bowl-chicken",
+    "name": "夏威夷鸡肉波奇饭",
+    "description": "鸡肉、蔬菜和酱汁搭配的夏威夷风味盖饭"
+  },
+  {
+    "externalId": "common:poke-bowl-salmon",
+    "name": "夏威夷三文鱼波奇饭",
+    "description": "三文鱼、蔬菜和酱汁搭配的夏威夷风味盖饭"
+  },
+  {
+    "externalId": "common:poke-bowl-tuna",
+    "name": "夏威夷金枪鱼波奇饭",
+    "description": "金枪鱼、蔬菜和酱汁搭配的夏威夷风味盖饭"
+  },
+  {
+    "externalId": "common:poke-bowl-tofu",
+    "name": "夏威夷豆腐波奇饭",
+    "description": "豆腐、蔬菜和酱汁搭配的夏威夷风味盖饭"
+  },
+  {
+    "externalId": "common:sushi-salmon-nigiri",
+    "name": "三文鱼握寿司",
+    "description": "日式寿司醋饭上铺三文鱼片"
+  },
+  {
+    "externalId": "common:california-roll",
+    "name": "加州卷",
+    "description": "卷入蟹肉或鱼糜、牛油果和黄瓜的寿司卷"
+  },
+  {
+    "externalId": "common:spicy-tuna-roll",
+    "name": "香辣金枪鱼卷",
+    "description": "用香辣金枪鱼和米饭制作的寿司卷"
+  },
+  {
+    "externalId": "common:salmon-avocado-roll",
+    "name": "三文鱼牛油果卷",
+    "description": "卷入三文鱼和牛油果的寿司卷"
+  },
+  {
+    "externalId": "common:vegetable-sushi-roll",
+    "name": "蔬菜寿司卷",
+    "description": "卷入黄瓜、牛油果和其他蔬菜的寿司卷"
+  },
+  { "externalId": "common:salmon-sashimi", "name": "三文鱼刺身", "description": "日式生三文鱼片" },
+  { "externalId": "common:tuna-sashimi", "name": "金枪鱼刺身", "description": "日式生金枪鱼片" },
+  {
+    "externalId": "common:chicken-teriyaki",
+    "name": "照烧鸡肉",
+    "description": "配甜味酱油照烧汁的日式鸡肉"
+  },
+  { "externalId": "common:beef-teriyaki", "name": "照烧牛肉", "description": "配照烧汁的日式牛肉" },
+  {
+    "externalId": "common:teriyaki-salmon",
+    "name": "照烧三文鱼",
+    "description": "表面裹有照烧汁的三文鱼"
+  },
+  {
+    "externalId": "common:chicken-katsu",
+    "name": "日式炸鸡排",
+    "description": "裹面包糠油炸的日式鸡排"
+  },
+  {
+    "externalId": "common:pork-tonkatsu",
+    "name": "日式炸猪排",
+    "description": "裹面包糠油炸的日式猪排"
+  },
+  { "externalId": "common:ramen", "name": "日式拉面", "description": "配高汤和浇头的日式汤面" },
+  {
+    "externalId": "common:miso-ramen",
+    "name": "味噌拉面",
+    "description": "以味噌汤为底的日式拉面"
+  },
+  {
+    "externalId": "common:shoyu-ramen",
+    "name": "酱油拉面",
+    "description": "以酱油高汤为底的日式拉面"
+  },
+  {
+    "externalId": "common:udon-noodle-soup",
+    "name": "乌冬汤面",
+    "description": "用高汤煮的日式粗小麦面"
+  },
+  {
+    "externalId": "common:yakisoba",
+    "name": "日式炒面",
+    "description": "加蔬菜和酱汁炒制的日式面条"
+  },
+  {
+    "externalId": "common:fried-rice",
+    "name": "炒饭",
+    "description": "用鸡蛋、蔬菜和调味料炒制的米饭"
+  },
+  {
+    "externalId": "common:chicken-fried-rice",
+    "name": "鸡肉炒饭",
+    "description": "加鸡肉、鸡蛋和蔬菜的炒饭"
+  },
+  {
+    "externalId": "common:shrimp-fried-rice",
+    "name": "虾仁炒饭",
+    "description": "加虾仁、鸡蛋和蔬菜的炒饭"
+  },
+  { "externalId": "common:chow-mein", "name": "中式炒面", "description": "加蔬菜炒制的中式面条" },
+  {
+    "externalId": "common:chicken-chow-mein",
+    "name": "鸡肉炒面",
+    "description": "加鸡肉和蔬菜炒制的中式面条"
+  },
+  {
+    "externalId": "common:lo-mein",
+    "name": "中式捞面",
+    "description": "用酱汁和蔬菜拌匀的中式面条"
+  },
+  {
+    "externalId": "common:orange-chicken",
+    "name": "美式橙味鸡",
+    "description": "美式中餐炸鸡块，裹上橙汁酱"
+  },
+  {
+    "externalId": "common:general-tso-chicken",
+    "name": "左宗棠鸡",
+    "description": "美式中餐炸鸡块，裹上甜辣酱"
+  },
+  {
+    "externalId": "common:sweet-and-sour-chicken",
+    "name": "糖醋鸡",
+    "description": "裹糖醋汁的中式炸鸡块"
+  },
+  {
+    "externalId": "common:kung-pao-chicken",
+    "name": "宫保鸡丁",
+    "description": "用花生和辣椒炒制的中式鸡丁"
+  },
+  {
+    "externalId": "common:beef-and-broccoli",
+    "name": "西兰花炒牛肉",
+    "description": "牛肉和西兰花加酱汁翻炒的中式菜肴"
+  },
+  {
+    "externalId": "common:mapo-tofu",
+    "name": "麻婆豆腐",
+    "description": "用麻辣酱汁烹制的川味豆腐"
+  },
+  {
+    "externalId": "common:spring-rolls",
+    "name": "春卷",
+    "description": "包入蔬菜等馅料的炸春卷或鲜春卷"
+  },
+  {
+    "externalId": "common:egg-rolls",
+    "name": "美式中餐炸春卷",
+    "description": "包入卷心菜等馅料的中式炸卷"
+  },
+  { "externalId": "common:dumplings", "name": "饺子", "description": "包馅后蒸熟或煎熟的饺子" },
+  {
+    "externalId": "common:pork-dumplings",
+    "name": "猪肉饺子",
+    "description": "包入调味猪肉馅的饺子"
+  },
+  {
+    "externalId": "common:chicken-dumplings",
+    "name": "鸡肉饺子",
+    "description": "包入调味鸡肉馅的饺子"
+  },
+  {
+    "externalId": "common:pad-thai",
+    "name": "泰式炒河粉",
+    "description": "加鸡蛋、花生和酱汁炒制的泰式米粉"
+  },
+  {
+    "externalId": "common:chicken-pad-thai",
+    "name": "泰式鸡肉炒河粉",
+    "description": "加鸡肉和花生炒制的泰式河粉"
+  },
+  {
+    "externalId": "common:pad-see-ew",
+    "name": "泰式酱油炒宽粉",
+    "description": "用酱油炒制的泰式宽河粉"
+  },
+  {
+    "externalId": "common:thai-red-curry",
+    "name": "泰式红咖喱",
+    "description": "用红咖喱酱和椰奶烹制的泰式咖喱"
+  },
+  {
+    "externalId": "common:tom-yum-soup",
+    "name": "冬阴功汤",
+    "description": "加入香草的泰式酸辣汤"
+  },
+  {
+    "externalId": "common:tom-kha-gai",
+    "name": "泰式椰奶鸡汤",
+    "description": "用椰奶烹制的泰式鸡汤"
+  },
+  { "externalId": "common:chicken-satay", "name": "沙嗲鸡肉串", "description": "烤鸡肉串配花生酱" },
+  { "externalId": "common:pho-bo", "name": "越南牛肉河粉", "description": "越南风味牛肉汤河粉" },
+  { "externalId": "common:pho-ga", "name": "越南鸡肉河粉", "description": "越南风味鸡汤河粉" },
+  {
+    "externalId": "common:banh-mi",
+    "name": "越南法棍三明治",
+    "description": "法棍面包夹肉和腌蔬菜"
+  },
+  {
+    "externalId": "common:bun-cha",
+    "name": "越南烤肉米粉",
+    "description": "越式烤猪肉配米粉和香草"
+  },
+  {
+    "externalId": "common:vietnamese-spring-rolls",
+    "name": "越南春卷",
+    "description": "用米纸包裹香草、米粉和其他馅料的鲜春卷"
+  },
+  {
+    "externalId": "common:bibimbap",
+    "name": "韩式拌饭",
+    "description": "米饭配蔬菜、鸡蛋和韩式拌饭酱"
+  },
+  {
+    "externalId": "common:korean-fried-chicken",
+    "name": "韩式炸鸡",
+    "description": "酥脆炸鸡配韩式酱汁"
+  },
+  {
+    "externalId": "common:kimchi-fried-rice",
+    "name": "泡菜炒饭",
+    "description": "加泡菜和鸡蛋的韩式炒饭"
+  },
+  {
+    "externalId": "common:tteokbokki",
+    "name": "韩式辣炒年糕",
+    "description": "用辣酱烹制的韩式年糕"
+  },
+  {
+    "externalId": "common:kimbap",
+    "name": "紫菜包饭",
+    "description": "裹入多种馅料的韩式紫菜饭卷"
+  },
+  {
+    "externalId": "common:butter-chicken",
+    "name": "印度黄油鸡",
+    "description": "用浓滑番茄酱汁烹制的印度咖喱鸡"
+  },
+  {
+    "externalId": "common:chicken-tikka-masala",
+    "name": "印度玛莎拉烤鸡咖喱",
+    "description": "用香料番茄奶油酱烹制的印度风味鸡肉咖喱"
+  },
+  {
+    "externalId": "common:chicken-curry",
+    "name": "咖喱鸡",
+    "description": "用香料咖喱酱烹制的鸡肉"
+  },
+  {
+    "externalId": "common:vegetable-curry",
+    "name": "蔬菜咖喱",
+    "description": "用咖喱酱烹制的多种蔬菜"
+  },
+  {
+    "externalId": "common:chana-masala",
+    "name": "印度鹰嘴豆咖喱",
+    "description": "印度风味咖喱炖鹰嘴豆"
+  },
+  {
+    "externalId": "common:dal-tadka",
+    "name": "印度香料油炝扁豆",
+    "description": "用热油爆香香料后浇在小扁豆上的印度菜"
+  },
+  {
+    "externalId": "common:palak-paneer",
+    "name": "印度菠菜奶酪咖喱",
+    "description": "用菠菜和印度鲜奶酪烹制的咖喱"
+  },
+  {
+    "externalId": "common:biryani",
+    "name": "印度香料焖饭",
+    "description": "用香料搭配肉或蔬菜焖制的米饭"
+  },
+  {
+    "externalId": "common:vegetable-biryani",
+    "name": "印度蔬菜香料焖饭",
+    "description": "加入多种蔬菜的印度香料饭"
+  },
+  { "externalId": "common:naan", "name": "印度烤馕", "description": "用印度泥炉烤制的薄饼" },
+  {
+    "externalId": "common:garlic-naan",
+    "name": "蒜香烤馕",
+    "description": "涂有蒜蓉黄油的印度薄饼"
+  },
+  {
+    "externalId": "common:samosa",
+    "name": "印度咖喱角",
+    "description": "包入香料土豆馅或肉馅的油炸酥点"
+  },
+  {
+    "externalId": "common:tandoori-chicken",
+    "name": "印度泥炉烤鸡",
+    "description": "用香料调味后放入印度泥炉烤制的鸡肉"
+  },
+  {
+    "externalId": "common:spaghetti-bolognese",
+    "name": "博洛尼亚肉酱意面",
+    "description": "配番茄肉酱的意大利面"
+  },
+  {
+    "externalId": "common:spaghetti-carbonara",
+    "name": "卡邦尼意面",
+    "description": "配鸡蛋、奶酪、意式腌五花肉和胡椒的意大利面"
+  },
+  {
+    "externalId": "common:pasta-alfredo",
+    "name": "阿尔弗雷多奶酪意面",
+    "description": "配浓滑帕玛森奶酪酱的意大利面"
+  },
+  {
+    "externalId": "common:penne-arrabbiata",
+    "name": "辣番茄酱斜管面",
+    "description": "配辣味番茄酱的意大利面"
+  },
+  {
+    "externalId": "common:pasta-pesto",
+    "name": "罗勒青酱意面",
+    "description": "配罗勒青酱的意大利面"
+  },
+  {
+    "externalId": "common:lasagna",
+    "name": "意式千层面",
+    "description": "面皮与肉酱、奶酪和白酱交叠铺成的千层面"
+  },
+  {
+    "externalId": "common:vegetable-lasagna",
+    "name": "蔬菜千层面",
+    "description": "面皮与蔬菜、酱汁和奶酪交叠铺成的千层面"
+  },
+  { "externalId": "common:ravioli", "name": "意大利饺子", "description": "配酱汁的意式包馅面食" },
+  {
+    "externalId": "common:gnocchi",
+    "name": "意式土豆团子",
+    "description": "配酱汁的意大利土豆面疙瘩"
+  },
+  { "externalId": "common:risotto", "name": "意式烩饭", "description": "口感绵滑的意大利烩饭" },
+  {
+    "externalId": "common:mushroom-risotto",
+    "name": "意式蘑菇烩饭",
+    "description": "加入蘑菇、口感绵滑的意大利烩饭"
+  },
+  {
+    "externalId": "common:chicken-parmesan",
+    "name": "帕玛森芝士鸡排",
+    "description": "裹面包糠的鸡排配番茄酱和融化的奶酪"
+  },
+  {
+    "externalId": "common:eggplant-parmesan",
+    "name": "帕玛森芝士茄子",
+    "description": "裹面包糠的茄子配番茄酱和奶酪"
+  },
+  {
+    "externalId": "common:caprese-salad",
+    "name": "卡普里沙拉",
+    "description": "由番茄、马苏里拉奶酪和罗勒做成的意式沙拉"
+  },
+  {
+    "externalId": "common:focaccia",
+    "name": "佛卡夏面包",
+    "description": "用橄榄油、香草和盐调味的意式扁面包"
+  },
+  {
+    "externalId": "common:pasta-amatriciana",
+    "name": "阿马特里恰纳意面",
+    "description": "配番茄酱、腌猪肉和佩科里诺羊奶酪的意大利面"
+  },
+  {
+    "externalId": "common:pasta-cacio-e-pepe",
+    "name": "黑胡椒羊奶酪意面",
+    "description": "配佩科里诺羊奶酪和黑胡椒的意大利面"
+  },
+  {
+    "externalId": "common:osso-buco",
+    "name": "意式炖小牛膝",
+    "description": "用蔬菜和葡萄酒焖炖的意式小牛腱"
+  },
+  {
+    "externalId": "common:saltimbocca",
+    "name": "意式生火腿裹肉排",
+    "description": "小牛肉或鸡肉配意式生火腿、鼠尾草和葡萄酒酱汁"
+  },
+  {
+    "externalId": "common:arancini",
+    "name": "意式炸饭团",
+    "description": "包入奶酪、肉或酱汁的意式油炸饭团"
+  },
+  {
+    "externalId": "common:panna-cotta",
+    "name": "意式奶冻",
+    "description": "冷藏定型的意式奶油甜点，常配水果酱"
+  },
+  {
+    "externalId": "common:chicken-caesar-salad",
+    "name": "鸡肉凯撒沙拉",
+    "description": "铺上鸡肉的凯撒沙拉"
+  },
+  {
+    "externalId": "common:greek-salad",
+    "name": "希腊沙拉",
+    "description": "黄瓜、番茄、橄榄和菲达奶酪配沙拉汁"
+  },
+  {
+    "externalId": "common:chef-salad",
+    "name": "厨师沙拉",
+    "description": "用肉、奶酪、鸡蛋和蔬菜制作的什锦沙拉"
+  },
+  {
+    "externalId": "common:tuna-salad",
+    "name": "金枪鱼沙拉",
+    "description": "金枪鱼和蔬菜配沙拉汁"
+  },
+  { "externalId": "common:quinoa-salad", "name": "藜麦沙拉", "description": "藜麦和蔬菜配沙拉汁" },
+  { "externalId": "common:pasta-salad", "name": "意面沙拉", "description": "冷意面和蔬菜配沙拉汁" },
+  {
+    "externalId": "common:coleslaw",
+    "name": "卷心菜丝沙拉",
+    "description": "卷心菜丝配浓滑沙拉酱或醋汁"
+  },
+  {
+    "externalId": "common:potato-salad",
+    "name": "土豆沙拉",
+    "description": "冷土豆配蛋黄酱或油醋汁"
+  },
+  { "externalId": "common:roast-chicken", "name": "烤鸡", "description": "用烤箱烤制的整鸡或鸡块" },
+  {
+    "externalId": "common:grilled-chicken-breast",
+    "name": "烤鸡胸肉",
+    "description": "烤制的低脂鸡胸肉"
+  },
+  {
+    "externalId": "common:chicken-schnitzel",
+    "name": "德式炸鸡排",
+    "description": "裹面包糠油炸的鸡排"
+  },
+  {
+    "externalId": "common:pork-schnitzel",
+    "name": "德式炸猪排",
+    "description": "裹面包糠油炸的猪排"
+  },
+  { "externalId": "common:steak", "name": "牛排", "description": "烤制或用平底锅煎制的牛排" },
+  { "externalId": "common:ribeye-steak", "name": "肋眼牛排", "description": "烤制的肋眼牛排" },
+  { "externalId": "common:roast-beef", "name": "烤牛肉", "description": "用烤箱烤熟后切片的牛肉" },
+  { "externalId": "common:pork-chop", "name": "猪排", "description": "烤制或用平底锅煎制的猪排" },
+  { "externalId": "common:bbq-ribs", "name": "烧烤排骨", "description": "猪肋排或牛肋排配烧烤酱" },
+  {
+    "externalId": "common:pulled-pork",
+    "name": "手撕猪肉",
+    "description": "慢炖后撕成丝的猪肉，配酱汁"
+  },
+  {
+    "externalId": "common:grilled-salmon",
+    "name": "煎烤三文鱼",
+    "description": "烤制或用平底锅煎制的三文鱼柳"
+  },
+  {
+    "externalId": "common:baked-salmon",
+    "name": "烤箱烤三文鱼",
+    "description": "用烤箱烤制的三文鱼柳"
+  },
+  {
+    "externalId": "common:fish-and-chips",
+    "name": "炸鱼薯条",
+    "description": "裹面糊炸制的鱼配薯条"
+  },
+  { "externalId": "common:fish-sticks", "name": "炸鱼条", "description": "裹面包糠油炸的鱼肉条" },
+  {
+    "externalId": "common:shrimp-scampi",
+    "name": "蒜香黄油虾",
+    "description": "用大蒜、黄油和柠檬烹制的虾"
+  },
+  {
+    "externalId": "common:grilled-shrimp",
+    "name": "烤虾",
+    "description": "调味后串烤或用平底锅煎烤的虾"
+  },
+  {
+    "externalId": "common:paella",
+    "name": "西班牙烩饭",
+    "description": "用海鲜、肉或蔬菜制作的西班牙风味米饭"
+  },
+  {
+    "externalId": "common:seafood-paella",
+    "name": "西班牙海鲜饭",
+    "description": "用海鲜和藏红花制作的西班牙风味米饭"
+  },
+  {
+    "externalId": "common:patatas-bravas",
+    "name": "西班牙辣酱炸土豆",
+    "description": "西班牙炸土豆配辣酱"
+  },
+  {
+    "externalId": "common:gazpacho",
+    "name": "西班牙冷汤",
+    "description": "以番茄和其他蔬菜制作的西班牙冷汤"
+  },
+  {
+    "externalId": "common:croquetas",
+    "name": "西班牙炸白酱丸子",
+    "description": "加入火腿、鸡肉或鱼肉的西班牙油炸白酱丸子"
+  },
+  {
+    "externalId": "common:pan-con-tomate",
+    "name": "西班牙番茄烤面包",
+    "description": "烤面包擦上番茄，配橄榄油和盐"
+  },
+  {
+    "externalId": "common:gambas-al-ajillo",
+    "name": "西班牙蒜香虾",
+    "description": "用大蒜、橄榄油和辣椒烹制的西班牙风味虾"
+  },
+  {
+    "externalId": "common:pulpo-a-la-gallega",
+    "name": "加利西亚风味章鱼",
+    "description": "西班牙章鱼配土豆、橄榄油和红椒粉"
+  },
+  {
+    "externalId": "common:fabada-asturiana",
+    "name": "阿斯图里亚斯炖白豆",
+    "description": "用猪肉、香肠和红椒粉炖制的西班牙白豆"
+  },
+  {
+    "externalId": "common:pisto",
+    "name": "西班牙烩蔬菜",
+    "description": "用番茄、甜椒、西葫芦和鸡蛋烹制的西班牙烩菜"
+  },
+  {
+    "externalId": "common:churros",
+    "name": "西班牙油条",
+    "description": "西班牙油炸面点，常配巧克力"
+  },
+  {
+    "externalId": "common:empanadas",
+    "name": "西式馅饼（Empanada）",
+    "description": "包入肉、奶酪或蔬菜的面点"
+  },
+  {
+    "externalId": "common:arepa",
+    "name": "南美玉米饼（Arepa）",
+    "description": "夹入咸味馅料或铺上咸味配料的玉米粉饼"
+  },
+  {
+    "externalId": "common:ceviche",
+    "name": "拉美酸橘汁腌海鲜",
+    "description": "用柑橘类果汁腌制的拉美风味海鲜"
+  },
+  {
+    "externalId": "common:feijoada",
+    "name": "巴西黑豆炖肉",
+    "description": "用猪肉或牛肉炖制的巴西黑豆"
+  },
+  {
+    "externalId": "common:moqueca",
+    "name": "巴西椰奶炖鱼",
+    "description": "加椰奶炖制的巴西风味鱼"
+  },
+  { "externalId": "common:picanha", "name": "巴西烤牛臀盖肉", "description": "巴西风味烤牛臀盖肉" },
+  {
+    "externalId": "common:coxinha",
+    "name": "巴西炸鸡肉包",
+    "description": "包入鸡肉丝的巴西油炸面点"
+  },
+  {
+    "externalId": "common:pao-de-queijo",
+    "name": "巴西奶酪面包",
+    "description": "用木薯淀粉制作的巴西奶酪面包"
+  },
+  {
+    "externalId": "common:farofa",
+    "name": "巴西炒木薯粉",
+    "description": "用炒香的木薯粉做成的巴西配菜"
+  },
+  {
+    "externalId": "common:baiao-de-dois",
+    "name": "巴西豆饭",
+    "description": "加入奶酪、香草和肉干的巴西豆饭"
+  },
+  {
+    "externalId": "common:pastel",
+    "name": "巴西炸馅饼",
+    "description": "包入肉、奶酪或蔬菜的巴西油炸面点"
+  },
+  {
+    "externalId": "common:brigadeiro",
+    "name": "巴西巧克力炼乳球",
+    "description": "用巧克力和炼乳制成的巴西松露巧克力球"
+  },
+  {
+    "externalId": "common:romeu-e-julieta",
+    "name": "罗密欧与朱丽叶（番石榴糕配奶酪）",
+    "description": "番石榴糕搭配奶酪的巴西甜点"
+  },
+  {
+    "externalId": "common:hummus",
+    "name": "鹰嘴豆泥",
+    "description": "用鹰嘴豆和芝麻酱制成的中东蘸酱"
+  },
+  {
+    "externalId": "common:tabbouleh",
+    "name": "中东欧芹碎麦沙拉",
+    "description": "用欧芹和布格麦制成的中东沙拉"
+  },
+  {
+    "externalId": "common:baba-ganoush",
+    "name": "中东烤茄泥",
+    "description": "用烤茄子制成的中东蘸酱"
+  },
+  {
+    "externalId": "common:shakshuka",
+    "name": "北非番茄炖蛋",
+    "description": "在香料番茄酱汁中煮熟的荷包蛋"
+  },
+  {
+    "externalId": "common:kofta",
+    "name": "中东肉丸（Kofta）",
+    "description": "用调味肉馅制成的烤肉串或肉饼"
+  },
+  { "externalId": "common:lamb-kebab", "name": "烤羊肉串", "description": "调味后串烤的羊肉" },
+  {
+    "externalId": "common:couscous",
+    "name": "北非小米（蒸粗麦粉）",
+    "description": "蒸熟的杜兰小麦粗粉粒配蔬菜或肉"
+  },
+  {
+    "externalId": "common:chicken-tagine",
+    "name": "摩洛哥塔吉锅炖鸡",
+    "description": "加香料炖制的摩洛哥风味鸡肉"
+  },
+  {
+    "externalId": "common:moussaka",
+    "name": "希腊茄子肉酱焗菜",
+    "description": "用茄子和肉烤制的希腊风味焗菜"
+  },
+  {
+    "externalId": "common:spanakopita",
+    "name": "希腊菠菜奶酪派",
+    "description": "包入菠菜和菲达奶酪的希腊酥皮点心"
+  },
+  {
+    "externalId": "common:souvlaki",
+    "name": "希腊烤肉串",
+    "description": "希腊风味烤肉串配皮塔饼或沙拉"
+  },
+  {
+    "externalId": "common:full-english-breakfast",
+    "name": "全套英式早餐",
+    "description": "包括鸡蛋、香肠、培根、豆子和吐司的早餐"
+  },
+  {
+    "externalId": "common:stamppot",
+    "name": "荷兰蔬菜土豆泥",
+    "description": "混入蔬菜的荷兰土豆泥配烟熏香肠"
+  },
+  {
+    "externalId": "common:hutspot",
+    "name": "荷兰胡萝卜洋葱土豆泥",
+    "description": "荷兰风味土豆泥配胡萝卜、洋葱和肉"
+  },
+  {
+    "externalId": "common:erwtensoep",
+    "name": "荷兰豌豆汤",
+    "description": "用去皮豌豆瓣、猪肉和烟熏香肠熬制的荷兰汤"
+  },
+  {
+    "externalId": "common:bitterballen",
+    "name": "荷兰炸牛肉丸",
+    "description": "裹入烩牛肉馅的荷兰炸丸子，配芥末酱"
+  },
+  { "externalId": "common:kroket", "name": "荷兰炸肉卷", "description": "包入烩肉馅的荷兰炸肉卷" },
+  {
+    "externalId": "common:kibbeling",
+    "name": "荷兰炸鱼块",
+    "description": "裹面糊炸制的荷兰鱼块配酱汁"
+  },
+  {
+    "externalId": "common:poffertjes",
+    "name": "荷兰迷你松饼",
+    "description": "荷兰小松饼配黄油和糖粉"
+  },
+  {
+    "externalId": "common:pancakes",
+    "name": "美式松饼",
+    "description": "在煎板上烙制的早餐松饼，配糖浆或其他配料"
+  },
+  {
+    "externalId": "common:waffles",
+    "name": "华夫饼",
+    "description": "表面有格纹的早餐饼，配各式浇料"
+  },
+  {
+    "externalId": "common:french-toast",
+    "name": "法式吐司",
+    "description": "浸过蛋液后煎制的面包片"
+  },
+  { "externalId": "common:omelette", "name": "煎蛋卷", "description": "打散鸡蛋，加入馅料煎制" },
+  { "externalId": "common:cheese-omelette", "name": "芝士蛋卷", "description": "包入芝士的煎蛋卷" },
+  {
+    "externalId": "common:vegetable-omelette",
+    "name": "蔬菜蛋卷",
+    "description": "加多种蔬菜的煎蛋卷"
+  },
+  {
+    "externalId": "common:scrambled-eggs",
+    "name": "炒鸡蛋",
+    "description": "鸡蛋打散后炒至嫩滑或凝实"
+  },
+  { "externalId": "common:fried-eggs", "name": "煎鸡蛋", "description": "用平底锅煎制的鸡蛋" },
+  {
+    "externalId": "common:boiled-eggs",
+    "name": "水煮蛋",
+    "description": "带壳放入沸水中煮熟的鸡蛋"
+  },
+  {
+    "externalId": "common:eggs-benedict",
+    "name": "班尼迪克蛋",
+    "description": "水波蛋配火腿、英式麦芬和荷兰酱"
+  },
+  {
+    "externalId": "common:breakfast-burrito",
+    "name": "墨西哥早餐卷饼",
+    "description": "墨西哥薄饼卷入鸡蛋、奶酪、肉和土豆"
+  },
+  {
+    "externalId": "common:avocado-toast",
+    "name": "牛油果吐司",
+    "description": "抹上牛油果泥的烤面包片"
+  },
+  {
+    "externalId": "common:bagel-with-cream-cheese",
+    "name": "奶油奶酪贝果",
+    "description": "涂有奶油奶酪的贝果"
+  },
+  {
+    "externalId": "common:lox-bagel",
+    "name": "烟熏三文鱼贝果",
+    "description": "贝果夹烟熏三文鱼、奶油奶酪和其他配料"
+  },
+  { "externalId": "common:oatmeal", "name": "燕麦粥", "description": "用燕麦煮成的粥" },
+  {
+    "externalId": "common:overnight-oats",
+    "name": "隔夜燕麦",
+    "description": "用牛奶或酸奶浸泡一夜的燕麦"
+  },
+  {
+    "externalId": "common:granola-bowl",
+    "name": "格兰诺拉麦片碗",
+    "description": "烘烤麦片配酸奶或牛奶，再加水果"
+  },
+  {
+    "externalId": "common:smoothie-bowl",
+    "name": "果昔碗",
+    "description": "搅打成浓稠果昔后盛入碗中，铺上配料"
+  },
+  {
+    "externalId": "common:protein-smoothie",
+    "name": "蛋白果昔",
+    "description": "将蛋白粉搭配水果或牛奶搅打成的饮品"
+  },
+  {
+    "externalId": "common:fruit-smoothie",
+    "name": "水果果昔",
+    "description": "将水果搭配果汁、牛奶或酸奶搅打成的饮品"
+  },
+  {
+    "externalId": "common:green-smoothie",
+    "name": "绿色果蔬昔",
+    "description": "将绿叶蔬菜和水果搅打成的饮品"
+  },
+  {
+    "externalId": "common:chicken-rice-bowl",
+    "name": "鸡肉盖饭",
+    "description": "米饭配鸡肉、蔬菜和酱汁"
+  },
+  {
+    "externalId": "common:beef-rice-bowl",
+    "name": "牛肉盖饭",
+    "description": "米饭配牛肉、蔬菜和酱汁"
+  },
+  {
+    "externalId": "common:salmon-rice-bowl",
+    "name": "三文鱼盖饭",
+    "description": "米饭配三文鱼、蔬菜和酱汁"
+  },
+  {
+    "externalId": "common:tofu-rice-bowl",
+    "name": "豆腐盖饭",
+    "description": "米饭配豆腐、蔬菜和酱汁"
+  },
+  {
+    "externalId": "common:mediterranean-bowl",
+    "name": "地中海风味谷物碗",
+    "description": "谷物配蔬菜、鹰嘴豆泥、菲达奶酪和富含蛋白质的食材"
+  },
+  {
+    "externalId": "common:buddha-bowl",
+    "name": "素食能量碗（佛陀碗）",
+    "description": "以谷物、蔬菜和酱汁搭配的植物性餐食"
+  },
+  {
+    "externalId": "common:chicken-noodle-soup",
+    "name": "鸡汤面",
+    "description": "用鸡肉、面条、蔬菜和高汤煮成的汤"
+  },
+  { "externalId": "common:tomato-soup", "name": "番茄汤", "description": "用番茄和调味料煮成的汤" },
+  {
+    "externalId": "common:minestrone-soup",
+    "name": "意式蔬菜汤",
+    "description": "加入豆类或意大利面的意式蔬菜汤"
+  },
+  {
+    "externalId": "common:split-pea-soup",
+    "name": "豌豆浓汤",
+    "description": "用去皮豌豆瓣熬成的浓汤"
+  },
+  {
+    "externalId": "common:clam-chowder",
+    "name": "蛤蜊浓汤",
+    "description": "加入蛤蜊和土豆的奶油浓汤"
+  },
+  {
+    "externalId": "common:french-onion-soup",
+    "name": "法式洋葱汤",
+    "description": "盖有面包和融化奶酪的洋葱汤"
+  },
+  {
+    "externalId": "common:beef-stew",
+    "name": "炖牛肉",
+    "description": "牛肉搭配蔬菜和肉汁慢炖而成"
+  },
+  {
+    "externalId": "common:chicken-pot-pie",
+    "name": "美式鸡肉派",
+    "description": "包入鸡肉、蔬菜和奶油酱的咸派"
+  },
+  {
+    "externalId": "common:shepherds-pie",
+    "name": "牧羊人派",
+    "description": "肉和蔬菜铺上土豆泥后焗烤"
+  },
+  {
+    "externalId": "common:cottage-pie",
+    "name": "牛肉土豆泥派",
+    "description": "牛肉馅铺上土豆泥后焗烤"
+  },
+  {
+    "externalId": "common:baked-potato",
+    "name": "整颗烤土豆",
+    "description": "整颗烤熟的土豆配各式配料"
+  },
+  {
+    "externalId": "common:roasted-potatoes",
+    "name": "烤土豆",
+    "description": "拌入油和调味料烤制的土豆"
+  },
+  {
+    "externalId": "common:hash-browns",
+    "name": "香煎薯饼",
+    "description": "将土豆切丝或切丁后煎炸"
+  },
+  {
+    "externalId": "common:macaroni-salad",
+    "name": "通心粉沙拉",
+    "description": "冷通心粉配浓滑沙拉酱"
+  },
+  {
+    "externalId": "common:baked-beans",
+    "name": "焗豆",
+    "description": "用咸甜酱汁焗烤或慢煮的豆子"
+  },
+  {
+    "externalId": "common:rice-and-beans",
+    "name": "米饭配豆子",
+    "description": "由米饭和豆子搭配而成的简餐"
+  },
+  {
+    "externalId": "common:jambalaya",
+    "name": "卡真什锦饭",
+    "description": "加入肉、海鲜和蔬菜的卡真风味米饭"
+  },
+  {
+    "externalId": "common:gumbo",
+    "name": "路易斯安那浓汤（Gumbo）",
+    "description": "用油炒面糊、蔬菜和肉或海鲜炖制的路易斯安那风味浓汤"
+  },
+  {
+    "externalId": "common:chicken-and-waffles",
+    "name": "炸鸡华夫饼",
+    "description": "炸鸡配华夫饼"
+  },
+  { "externalId": "common:fried-chicken", "name": "炸鸡", "description": "裹粉或裹浆后油炸的鸡块" },
+  {
+    "externalId": "common:chicken-tenders",
+    "name": "香脆鸡柳",
+    "description": "裹面包糠油炸的鸡肉条"
+  },
+  { "externalId": "common:cornbread", "name": "玉米面包", "description": "用玉米粉烤制的面包" },
+  {
+    "externalId": "common:sloppy-joe",
+    "name": "美式肉酱汉堡（Sloppy Joe）",
+    "description": "汉堡面包夹酱汁浓郁的牛肉馅"
+  },
+  {
+    "externalId": "common:reuben-sandwich",
+    "name": "鲁本三明治",
+    "description": "夹盐腌牛肉、酸菜、瑞士奶酪和调味酱的美式三明治"
+  },
+  {
+    "externalId": "common:lobster-roll",
+    "name": "龙虾堡",
+    "description": "从顶部切开的长面包夹龙虾肉，源自新英格兰"
+  },
+  {
+    "externalId": "common:biscuits-and-gravy",
+    "name": "美式松饼配肉汁",
+    "description": "浇上香肠肉汁的美式比司吉松饼"
+  },
+  {
+    "externalId": "common:chili-cheese-dog",
+    "name": "辣肉酱芝士热狗",
+    "description": "热狗上铺辣肉酱、芝士和洋葱"
+  },
+  {
+    "externalId": "common:chicken-fried-steak",
+    "name": "美式酥炸牛排",
+    "description": "裹面包糠炸制的美式牛排配肉汁"
+  },
+  {
+    "externalId": "common:hush-puppies",
+    "name": "美式南方炸玉米丸",
+    "description": "美国南方风味的油炸玉米粉丸子"
+  },
+  {
+    "externalId": "common:peach-cobbler",
+    "name": "美式烤桃子馅饼",
+    "description": "桃子铺上比司吉面团或面糊后烤成的美式甜点"
+  },
+  {
+    "externalId": "common:tuna-pasta-bake",
+    "name": "金枪鱼焗意面",
+    "description": "金枪鱼和酱汁搭配意大利面焗烤"
+  },
+  {
+    "externalId": "common:casserole",
+    "name": "什锦焗菜",
+    "description": "将富含蛋白质的食材、淀粉类食物和酱汁混合焗烤"
+  },
+  {
+    "externalId": "common:quiche-lorraine",
+    "name": "洛林咸派",
+    "description": "用鸡蛋、奶油、培根和奶酪制作的咸派"
+  },
+  {
+    "externalId": "common:vegetable-quiche",
+    "name": "蔬菜咸蛋派",
+    "description": "加入蔬菜和奶酪的咸味蛋派"
+  },
+  {
+    "externalId": "common:croissant",
+    "name": "可颂",
+    "description": "黄油味浓郁的法式新月形酥皮点心"
+  },
+  {
+    "externalId": "common:pain-au-chocolat",
+    "name": "法式巧克力酥",
+    "description": "包入巧克力馅的法式酥皮点心"
+  },
+  { "externalId": "common:muffin", "name": "麦芬蛋糕", "description": "快速烤制的小份甜面包" },
+  {
+    "externalId": "common:blueberry-muffin",
+    "name": "蓝莓麦芬",
+    "description": "加入蓝莓的麦芬蛋糕"
+  },
+  {
+    "externalId": "common:banana-bread",
+    "name": "香蕉面包",
+    "description": "用香蕉制作的甜味条形面包"
+  },
+  {
+    "externalId": "common:chocolate-chip-cookie",
+    "name": "巧克力豆曲奇",
+    "description": "加入巧克力豆的曲奇饼干"
+  },
+  { "externalId": "common:brownie", "name": "布朗尼", "description": "口感扎实的巧克力烘焙甜点" },
+  { "externalId": "common:cheesecake", "name": "芝士蛋糕", "description": "带饼底的奶油奶酪甜点" },
+  { "externalId": "common:apple-pie", "name": "苹果派", "description": "包入苹果和香料馅的派" },
+  {
+    "externalId": "common:pumpkin-pie",
+    "name": "南瓜派",
+    "description": "以香料调味的南瓜蛋奶糊为馅的派"
+  },
+  {
+    "externalId": "common:tiramisu",
+    "name": "提拉米苏",
+    "description": "用咖啡浸过的手指饼干和马斯卡彭奶酪制成的意式甜点"
+  },
+  {
+    "externalId": "common:creme-brulee",
+    "name": "法式焦糖布丁",
+    "description": "表面覆有脆焦糖层的蛋奶布丁"
+  },
+  { "externalId": "common:ice-cream", "name": "冰淇淋", "description": "用乳制品制成的冷冻甜点" },
+  {
+    "externalId": "common:chocolate-ice-cream",
+    "name": "巧克力冰淇淋",
+    "description": "巧克力味冷冻乳制甜点"
+  },
+  {
+    "externalId": "common:vanilla-ice-cream",
+    "name": "香草冰淇淋",
+    "description": "香草味冷冻乳制甜点"
+  },
+  { "externalId": "common:frozen-yogurt", "name": "冻酸奶", "description": "用酸奶制成的冷冻甜点" },
+  {
+    "externalId": "common:gelato",
+    "name": "意式冰淇淋",
+    "description": "意大利风味的冷冻乳制甜点"
+  },
+  { "externalId": "common:sorbet", "name": "水果雪葩", "description": "不含乳制品的冷冻水果甜点" },
+  {
+    "externalId": "common:bubble-tea",
+    "name": "珍珠奶茶",
+    "description": "加入木薯珍珠的奶茶或果味茶"
+  },
+  {
+    "externalId": "common:cappuccino",
+    "name": "卡布奇诺",
+    "description": "浓缩咖啡配蒸汽加热的牛奶和奶泡"
+  }
+]

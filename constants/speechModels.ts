@@ -1,4 +1,5 @@
 import type { LocalModelManifest } from '@/constants/localModels';
+import type { BaseLanguage } from '@/lang/baseLanguage';
 
 export const SPEECH_MODEL_IDS = ['tiny', 'base', 'small'] as const;
 export type SpeechModelId = (typeof SPEECH_MODEL_IDS)[number];
@@ -14,7 +15,8 @@ export const SPEECH_LANGUAGES = [
   'it',
   'pl',
   'tr',
-] as const;
+  'zh',
+] as const satisfies readonly BaseLanguage[];
 
 const WHISPER_REPOSITORY = 'ggerganov/whisper.cpp';
 const WHISPER_REVISION = '5359861c739e955e79d9a303bcbc70fb988958b1';

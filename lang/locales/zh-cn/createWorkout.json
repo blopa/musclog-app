@@ -1,0 +1,58 @@
+{
+  "createWorkout": {
+    "title": "创建新训练",
+    "save": "保存训练",
+    "workoutIcon": "训练图标",
+    "essentials": "基础信息",
+    "workoutTitle": "训练名称",
+    "workoutTitlePlaceholder": "例如：腿部训练",
+    "description": "说明",
+    "descriptionPlaceholder": "重点练股四头肌和小腿……",
+    "workoutType": "训练类型",
+    "types": {
+      "strength": "力量",
+      "cardio": "有氧",
+      "flexibility": "柔韧性",
+      "calisthenics": "徒手训练",
+      "other": "其他"
+    },
+    "intelligence": "智力",
+    "workoutInsight": {
+      "title": "训练洞察",
+      "description": "选择 Musclog 为下次训练生成建议的方式。启用 AI 后会根据恢复数据调整。",
+      "none": "无",
+      "algorithm": "算法",
+      "ai": "AI"
+    },
+    "routine": "计划",
+    "plan": {
+      "label": "训练计划",
+      "none": "不属于计划",
+      "scheduleHint": "每个训练计划单独设置训练日。"
+    },
+    "standaloneSchedule": {
+      "label": "独立安排",
+      "description": "仅在此训练不属于计划时使用。"
+    },
+    "weekly": "每周",
+    "exercises": "动作",
+    "exercisesInWorkout": "训练中的动作",
+    "addExerciseError": "添加动作失败",
+    "editTitle": "编辑训练",
+    "loadError": "加载失败",
+    "noExercisesPlaceholder": "没有动作",
+    "saveError": "保存失败",
+    "validation": {
+      "titleRequiredMessage": "请输入训练名称"
+    },
+    "editExercise": {
+      "title": "编辑动作",
+      "setNumber": "第 {{number}} 组",
+      "addSet": "添加一组",
+      "removeSet": "移除此组",
+      "swap": "替换动作",
+      "swapHint": "组数、次数和休息时间会保留。负重和进阶方式将清除。",
+      "tapHint": "点按动作可编辑组数、替换动作或选择进阶方式。"
+    }
+  }
+}

@@ -10,6 +10,7 @@ import pl from '@/lang/locales/pl-pl/website.json';
 import pt from '@/lang/locales/pt-br/website.json';
 import ru from '@/lang/locales/ru-ru/website.json';
 import tr from '@/lang/locales/tr-tr/website.json';
+import zh from '@/lang/locales/zh-cn/website.json';
 
 import { blogListingPath, blogTagPath } from './blogRoutes';
 import {
@@ -49,6 +50,7 @@ const translations = {
   'it-it': it.website,
   'pl-pl': pl.website,
   'tr-tr': tr.website,
+  'zh-cn': zh.website,
 };
 const OG_LOCALES = WEBSITE_LOCALES.map((locale) => locale.ogLocale);
 

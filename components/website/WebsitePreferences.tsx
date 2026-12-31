@@ -56,6 +56,7 @@ const LANGUAGE_LABELS: Record<string, { badge: string; label: string }> = {
   it: { badge: 'IT', label: 'Italiano' },
   pl: { badge: 'PL', label: 'Polski' },
   tr: { badge: 'TR', label: 'Türkçe' },
+  'zh-cn': { badge: 'ZH', label: '简体中文' },
 };
 
 export function languageName(language: string) {

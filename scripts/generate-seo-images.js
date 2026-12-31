@@ -30,22 +30,18 @@ const path = require('path');
 const vm = require('vm');
 
 const { WEBSITE_LOCALES } = require('../components/website/localeRoutes');
+const { ALL_WEBSITE_FONTS, websiteFonts } = require('./lib/websiteFonts');
 
 const ROOT = path.join(__dirname, '..');
 const OUTPUT_DIR = path.join(ROOT, 'public', 'images', 'seo');
 const SCREENSHOTS_DIR = path.join(ROOT, 'screenshots', 'google-play', 'phone');
 const HOME_SCREENSHOT = '01-home.png';
 const FALLBACK_LANGUAGE = 'en-US';
-const FONT_DIR = path.join(ROOT, 'assets', 'fonts', 'manrope');
-const FONTS = {
-  bold: { family: 'Manrope ExtraBold', file: path.join(FONT_DIR, 'Manrope-ExtraBold.ttf') },
-  regular: { family: 'Manrope SemiBold', file: path.join(FONT_DIR, 'Manrope-SemiBold.ttf') },
-};
 
 let sharpInstance;
 let fontsRegistered = false;
 
-// Both Manrope weights are made known to fontconfig through a throw-away config that also includes
+// The bundled fonts are made known to fontconfig through a throw-away config that also includes
 // the machine's own, lazily before sharp first draws text (a `fontfile` option holds one file per
 // text input, and the second weight was then drawn in a fallback font).
 function ensureBundledFonts() {
@@ -59,7 +55,10 @@ function ensureBundledFonts() {
     config,
     `<?xml version="1.0"?>\n<!DOCTYPE fontconfig SYSTEM "fonts.dtd">\n<fontconfig>\n` +
       `  <include ignore_missing="yes">/etc/fonts/fonts.conf</include>\n` +
-      `  <dir>${FONT_DIR}</dir>\n</fontconfig>\n`
+      [...new Set(ALL_WEBSITE_FONTS.map(({ file }) => path.dirname(file)))]
+        .map((directory) => `  <dir>${directory}</dir>\n`)
+        .join('') +
+      `</fontconfig>\n`
   );
   process.env.FONTCONFIG_FILE = config;
   process.on('exit', () => fs.rmSync(path.dirname(config), { recursive: true, force: true }));
@@ -266,8 +265,8 @@ function iconTile(name, scale) {
  * The headline wrapped to the same number of lines as at full width, but as narrow as that allows,
  * so a short headline does not leave one word alone on its second line.
  */
-async function balancedHeadline(text, size, width) {
-  const options = { font: FONTS.bold, size, color: INK, leading: 0.06 };
+async function balancedHeadline(text, size, width, font) {
+  const options = { font, size, color: INK, leading: 0.06 };
   const full = await textBlock(text, { ...options, width });
   for (let share = 0.5; share < 1; share += 0.05) {
     const block = await textBlock(text, { ...options, width: Math.round(width * share) });
@@ -283,7 +282,7 @@ async function balancedHeadline(text, size, width) {
  * Lays the text column out at one scale, starting at y = 0. Returns the pieces with their offsets
  * and the column's height; the caller centres it.
  */
-async function layoutText(copy, scale) {
+async function layoutText(copy, scale, fonts) {
   const width = TEXT_RIGHT - TEXT_LEFT;
   const px = (name) => Math.round(SIZES[name] * scale);
   const gap = (name) => Math.round(GAPS[name] * scale);
@@ -292,9 +291,9 @@ async function layoutText(copy, scale) {
   const textWidth = TEXT_RIGHT - textLeft;
 
   const [headline, subline, rows] = await Promise.all([
-    balancedHeadline(copy.headline, px('headline'), width),
+    balancedHeadline(copy.headline, px('headline'), width, fonts.bold),
     textBlock(copy.subline, {
-      font: FONTS.regular,
+      font: fonts.regular,
       size: px('subline'),
       color: MUTED,
       width,
@@ -305,14 +304,14 @@ async function layoutText(copy, scale) {
         const item = copy.items[key];
         const [title, description] = await Promise.all([
           textBlock(item.title, {
-            font: FONTS.bold,
+            font: fonts.bold,
             size: px('itemTitle'),
             color: INK,
             width: textWidth,
             leading: 0.1,
           }),
           textBlock(item.description, {
-            font: FONTS.regular,
+            font: fonts.regular,
             size: px('itemDescription'),
             color: MUTED,
             width: textWidth,
@@ -361,7 +360,7 @@ async function layoutText(copy, scale) {
 async function fitText(copy, language) {
   const room = TEXT_MAX_BOTTOM - TEXT_MIN_TOP;
   for (let scale = 1; scale >= MIN_SCALE - 1e-9; scale -= SCALE_STEP) {
-    const layout = await layoutText(copy, scale);
+    const layout = await layoutText(copy, scale, websiteFonts(language));
     if (layout.height <= room) {
       const top = TEXT_MIN_TOP + Math.round((room - layout.height) / 2);
       return {
@@ -549,7 +548,7 @@ async function renderSeoImage({ language, copy, screenshotFile }) {
 }
 
 async function main(argv = process.argv.slice(2)) {
-  const required = [...Object.values(FONTS).map((font) => font.file), FRAME_FILE];
+  const required = [...ALL_WEBSITE_FONTS.map((font) => font.file), FRAME_FILE];
   for (const file of required) {
     if (!fs.existsSync(file)) {
       fail(`missing ${path.relative(ROOT, file)}`);

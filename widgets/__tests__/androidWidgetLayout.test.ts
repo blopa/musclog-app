@@ -30,6 +30,9 @@ import ruWidgets from '@/lang/locales/ru-ru/widgets.json';
 import trDietBalance from '@/lang/locales/tr-tr/dietBalance.json';
 import trTrainingBalance from '@/lang/locales/tr-tr/trainingBalance.json';
 import trWidgets from '@/lang/locales/tr-tr/widgets.json';
+import zhDietBalance from '@/lang/locales/zh-cn/dietBalance.json';
+import zhTrainingBalance from '@/lang/locales/zh-cn/trainingBalance.json';
+import zhWidgets from '@/lang/locales/zh-cn/widgets.json';
 import { resolveTheme } from '@/theme';
 
 import { buildActivityWidgetSnapshot, INITIAL_ACTIVITY_SNAPSHOT } from '../activityWidgetSnapshot';
@@ -965,6 +968,7 @@ describe('Android balance scores layout', () => {
     'pt-br': [ptWidgets, ptTrainingBalance, ptDietBalance],
     'ru-ru': [ruWidgets, ruTrainingBalance, ruDietBalance],
     'tr-tr': [trWidgets, trTrainingBalance, trDietBalance],
+    'zh-cn': [zhWidgets, zhTrainingBalance, zhDietBalance],
   } as const;
   const slots = [
     [146, 80],

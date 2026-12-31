@@ -1,0 +1,93 @@
+{
+  "workout": {
+    "title": "训练",
+    "workouts": {
+      "title": "训练"
+    },
+    "import": {
+      "characters": "字符数",
+      "emptyData": "请粘贴或输入训练数据。",
+      "formatInfo": "粘贴或输入训练记录（例如来自笔记或其他应用）。AI 会读取内容，你可以检查结果后再保存。",
+      "importWorkouts": "导入训练",
+      "instructions": "在下方粘贴训练数据。支持普通文本、项目符号列表或结构化记录。",
+      "pasteWorkoutDataPlaceholder": "粘贴训练数据…",
+      "processing": "正在处理…",
+      "processingFailed": "无法处理数据。请检查格式后重试。",
+      "supportedFormats": "支持的格式"
+    },
+    "sessionOverview": "训练概览",
+    "startWorkout": "开始训练",
+    "resumeSession": "继续训练",
+    "workout": "训练",
+    "inProgress": "进行中",
+    "type": {
+      "strength": "力量",
+      "cardio": "有氧",
+      "flexibility": "柔韧性",
+      "calisthenics": "徒手训练",
+      "other": "其他",
+      "free": "自由训练"
+    },
+    "exercises": "{{count}} 个动作",
+    "workoutSequence": "训练顺序",
+    "skipped": "已跳过",
+    "startFromExercise": {
+      "title": "从动作开始",
+      "message": "要从 {{exerciseName}} 开始训练吗？",
+      "confirm": "从此处开始",
+      "cancel": "取消"
+    },
+    "summary": {
+      "failedToLoad": "加载失败",
+      "noWorkoutId": "没有训练 ID",
+      "unableToLoad": "无法加载",
+      "failedToGetFeedback": "无法获取反馈，请重试。",
+      "healthPrompt": {
+        "title": "连接你的健康数据？",
+        "message": "训练结束后，Musclog 可以读取和写入步数、体重和训练等健康数据。",
+        "confirm": "连接",
+        "later": "稍后再说"
+      }
+    },
+    "muscleGroups": {
+      "chest": "胸部",
+      "back": "背部",
+      "legs": "腿部",
+      "shoulders": "肩部",
+      "arms": "手臂",
+      "core": "核心",
+      "abdomen": "腹部",
+      "glutes": "臀部",
+      "fullBody": "全身",
+      "biceps": "肱二头肌",
+      "triceps": "肱三头肌",
+      "forearms": "前臂",
+      "abs": "腹肌",
+      "quads": "股四头肌",
+      "hamstrings": "腘绳肌",
+      "calves": "小腿",
+      "full_body": "全身",
+      "cardio": "有氧",
+      "other": "其他"
+    },
+    "exerciseTypes": {
+      "compound": "复合动作",
+      "isolation": "孤立动作",
+      "bodyweight": "自重训练",
+      "machine": "器械",
+      "dumbbell": "哑铃",
+      "barbell": "杠铃",
+      "cable": "滑轮",
+      "kettlebell": "壶铃",
+      "resistance_band": "弹力带",
+      "medicine_ball": "药球",
+      "smith_machine": "史密斯机",
+      "plate_machine": "挂片式器械",
+      "cardio": "有氧",
+      "stretching": "拉伸",
+      "plyometric": "增强式训练",
+      "mobility": "灵活性",
+      "other": "其他"
+    }
+  }
+}

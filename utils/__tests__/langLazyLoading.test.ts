@@ -1,7 +1,7 @@
 type LangModule = typeof import('@/lang/lang');
 type I18n = LangModule['default'];
 
-const LOCALE_FILES = ['de-de/common.json', 'ru-ru/common.json'] as const;
+const LOCALE_FILES = ['de-de/common.json', 'ru-ru/common.json', 'zh-cn/common.json'] as const;
 const DATA_FILES = [
   'data/exercisesDeDe.json',
   'data/workoutTemplatesDeDe.json',
@@ -12,6 +12,11 @@ const DATA_FILES = [
 ] as const;
 
 let loadedFiles: string[];
+let mockLanguageTags: string[];
+
+jest.mock('expo-localization', () => ({
+  getLocales: () => mockLanguageTags.map((languageTag) => ({ languageTag })),
+}));
 
 function registerCountingMocks() {
   for (const file of LOCALE_FILES) {
@@ -44,6 +49,7 @@ function loadLang(): LangModule {
 beforeEach(() => {
   jest.resetModules();
   loadedFiles = [];
+  mockLanguageTags = ['en-US'];
 });
 
 afterEach(() => {
@@ -63,7 +69,7 @@ describe('lang lazy loading with mocked locale files', () => {
     expect(loadedFiles).toEqual([]);
   });
 
-  it('lists all ten languages without loading any of them', () => {
+  it('lists all languages without loading any of them', () => {
     let languages: LangModule['AVAILABLE_LANGUAGES'] = [];
     jest.isolateModules(() => {
       languages = loadLang().AVAILABLE_LANGUAGES;
@@ -80,8 +86,21 @@ describe('lang lazy loading with mocked locale files', () => {
       'pt-BR',
       'ru-RU',
       'tr-TR',
+      'zh-CN',
     ]);
     expect(loadedFiles).toEqual([]);
+  });
+
+  it('lists Simplified Chinese and its date locale before loading its translations', () => {
+    jest.isolateModules(() => {
+      const { default: i18n, languageLabels, LOCALE_MAP, ZH_CN } = loadLang();
+
+      expect(languageLabels[ZH_CN]).toBe('简体中文');
+      expect(LOCALE_MAP[ZH_CN].code).toBe('zh-CN');
+      expect(loadedFiles).toEqual([]);
+      expect(i18n.t('common.cancel', { lng: ZH_CN })).toBe('取消');
+      expect(loadedFiles).toEqual(['lang/locales/zh-cn/common.json']);
+    });
   });
 
   it('loads only the German locale file when a German key is translated', () => {
@@ -140,6 +159,22 @@ describe('lang lazy loading with mocked locale files', () => {
 describe('lang with real locale files', () => {
   beforeEach(() => {
     unregisterMocks();
+  });
+
+  it.each([
+    { tags: ['zh-CN'], expected: 'zh-CN' },
+    { tags: ['zh-Hans'], expected: 'zh-CN' },
+    { tags: ['zh-Hans-CN', 'en-US'], expected: 'zh-CN' },
+    { tags: ['fr-FR', 'zh-Hans-SG'], expected: 'fr-FR' },
+    { tags: ['zh-SG'], expected: 'zh-CN' },
+    { tags: ['zh-Hant-SG', 'de-DE'], expected: 'de-DE' },
+    { tags: ['zh-Hant-TW', 'zh-TW', 'zh', 'de-DE'], expected: 'de-DE' },
+    { tags: ['zh-Hant', 'zh-HK', 'es-MX'], expected: 'en-US' },
+  ])('starts in $expected for device locales $tags', ({ tags, expected }) => {
+    mockLanguageTags = tags;
+    jest.isolateModules(() => {
+      expect(loadLang().default.language).toBe(expected);
+    });
   });
 
   it('resolves a real German string', () => {

@@ -1,0 +1,990 @@
+{
+  "settings": {
+    "title": "设置",
+    "groups": {
+      "you": "你",
+      "app": "应用",
+      "training": "训练",
+      "nutritionHealth": "营养与健康",
+      "ai": "AI",
+      "data": "数据",
+      "about": "关于"
+    },
+    "basicSettings": {
+      "title": "个人资料与单位",
+      "subtitle": "个人资料、单位和偏好",
+      "localization": "本地化",
+      "language": "语言",
+      "languageSubtitle": "选择偏好语言",
+      "translateFoods": "翻译食物",
+      "translateFoodsSubtitle": "将内置食物重命名为{{language}}",
+      "translateFoodsMessage": "此设备上的内置食物将重命名为{{language}}。你修改过的名称和说明会保留，你自己的食物也会保留。过去的饮食记录仍显示记录时的名称。",
+      "translateFoodsDone": "已翻译食物：{{total}}",
+      "translateFoodsNothing": "食物已是此语言",
+      "translateFoodsFailed": "无法翻译食物",
+      "translateExercises": "翻译动作",
+      "translateExercisesSubtitle": "将内置动作重命名为{{language}}",
+      "translateExercisesMessage": "此设备上的内置动作将重命名为{{language}}。你修改过的名称和说明会保留，你自己的动作也会保留。",
+      "translateExercisesDone": "已翻译动作：{{total}}",
+      "translateExercisesNothing": "动作已是此语言",
+      "translateExercisesFailed": "无法翻译动作",
+      "translateCatalogueConfirm": "翻译",
+      "integrations": "集成",
+      "connectHealthData": "连接健康数据",
+      "readHealthData": "读取健康数据",
+      "writeHealthData": "写入健康数据",
+      "healthData": "健康数据",
+      "healthDataSubtitle": "同步训练和身体指标",
+      "healthDataPrivacy": "健康数据保存在此设备上。只有启用 AI 选项时才会发送到其他地方。",
+      "syncNow": "立即同步",
+      "syncing": "正在同步…",
+      "foodSearchSource": "食物搜索来源",
+      "foodSearchLocalAlways": "本地食物始终可用。关闭所有来源后将只搜索本地食物。",
+      "foodSearchUSDAKeyRequired": "此应用版本需要 USDA API 密钥。",
+      "foodSearchBoth": "全部",
+      "foodSearchBothDescription": "搜索 Open Food Facts、USDA 和 Musclog",
+      "foodSearchOpenFoodFacts": "Open Food Facts",
+      "foodSearchOpenFoodFactsDescription": "开放食物数据库",
+      "foodSearchUSDA": "USDA",
+      "foodSearchUSDADescription": "美国农业部数据库",
+      "foodSearchMusclog": "Musclog",
+      "foodSearchMusclogDescription": "基于荷兰超市商品信息建立的条码数据库（仅用于扫描条码）",
+      "foodSearchCnf": "加拿大营养成分数据库",
+      "foodSearchCnfDescription": "加拿大健康部食物成分数据，提供英语和法语。下载一次（{{size}}），之后在手机上搜索。",
+      "foodSearchCnfNotDownloaded": "尚未下载",
+      "foodSearchCnfDownloading": "正在下载…",
+      "foodSearchCnfReady": "可离线使用：{{count}} 种食物",
+      "foodSearchCnfFailed": "下载失败。检查网络连接后重试。",
+      "foodSearchCnfUpdateAvailable": "有新版本可用",
+      "cnfDownload": "下载",
+      "cnfRetry": "重试",
+      "cnfUpdate": "更新",
+      "cnfRemove": "移除下载内容",
+      "foodSearchNone": "无",
+      "foodSearchNoneDescription": "仅搜索本地数据库",
+      "energyUnit": "能量单位",
+      "energyUnitKcal": "千卡",
+      "energyUnitKj": "千焦",
+      "energyUnitHint": "更改能量的显示和输入方式。数据仍以千卡保存。",
+      "healthSync": {
+        "appIos": "Apple 健康",
+        "appAndroid": "Health Connect",
+        "lastSynced": "上次同步：{{time}}",
+        "neverSynced": "尚未同步",
+        "staleHint": "上次同步已超过一天。点按“立即同步”以补齐数据。",
+        "batteryTip": "如果应用关闭时同步停止，请在手机设置中将 Musclog 和 Health Connect 的电池用量设为“不受限制”。",
+        "scopesHint": "导入会将数据带入 Musclog；导出会将你在 Musclog 记录的内容发送到{{app}}。如果体重秤或手表应用已将某类数据写入{{app}}，请关闭此处对应的导出，避免重复记录。",
+        "readBodyMetrics": "导入身体测量数据",
+        "readBodyMetricsSubtitle": "体重、身高、体脂和瘦体重",
+        "writeBodyMetrics": "导出身体测量数据",
+        "writeBodyMetricsSubtitle": "你在此记录的称重和测量数据",
+        "readNutrition": "导入食物",
+        "readNutritionSubtitle": "其他应用写入{{app}}的餐食",
+        "writeNutrition": "导出食物",
+        "writeNutritionSubtitle": "你记录的餐食",
+        "writeWorkouts": "导出训练",
+        "writeWorkoutsSubtitle": "你记录的步行和跑步。每条有氧记录也有独立开关，任何训练都可从菜单保存。",
+        "manageAccess": "管理访问权限",
+        "manageAccessSubtitleIos": "如何更改 Musclog 在 Apple 健康 中的读取权限",
+        "manageAccessSubtitleAndroid": "打开 Health Connect 以更改 Musclog 可用的数据",
+        "doubleCounting": "修复重复计数",
+        "doubleCountingSubtitle": "两个来源的步数或热量可能会被重复相加",
+        "pauseVsRevokeIos": "关闭同步只会暂停 Musclog。{{app}} 仍会显示 Musclog 有权限，直到你在那里关闭对应类别；已写入{{app}}的数据也会保留，除非你将其删除（健康 App > 个人资料 > 隐私 > App > Musclog > 删除 Musclog 的所有数据）。",
+        "pauseVsRevokeAndroid": "关闭同步只会暂停 Musclog。Musclog 会继续获准访问{{app}}，直到你在那里移除权限；已写入的数据也会保留，除非移除权限时选择“同时删除 Musclog 数据”。",
+        "missingAccess": "部分数据类型未与 Musclog 共享。打开“管理访问权限”进行更改。",
+        "promptLocked": "Android 在权限页面被关闭两次后不再显示该页面。打开“管理访问权限”以允许 Health Connect 访问。",
+        "installHealthConnect": "安装 Health Connect",
+        "installBody": "此手机未安装 Health Connect，或需要更新。",
+        "iosEmptyHint": "Apple 健康 不会告知 Musclog 你允许访问哪些数据，因此空结果可能表示没有记录，也可能是权限已关闭。请打开“设置”>“隐私与安全性”>“健康”>“Musclog”，或健康 App > 个人资料 > 隐私 > App > Musclog 查看。",
+        "limitedHistory": "Apple 健康 只与 Musclog 共享了部分历史数据（从{{date}}开始），因此较早的图表会为空。若要共享更多数据，请打开健康 App > 个人资料 > 隐私 > App > Musclog。",
+        "help": {
+          "manage": {
+            "title": "在 Apple 健康 中更改访问权限",
+            "bodyIos": "Apple 不允许应用打开健康权限页面，请手动前往。\n\n打开健康 App，点按个人资料图片，然后选择“隐私”>“App”>“Musclog”。也可以打开“设置”>“隐私与安全性”>“健康”>“Musclog”。\n\n在这里开启或关闭数据类型，或选择“关闭所有”来移除访问权限。若要删除 Musclog 写入的数据，请在同一页面使用“删除 Musclog 的所有数据”。"
+          },
+          "doubleCounting": {
+            "title": "修复重复计数",
+            "bodyIos": "当两个来源记录相同的步数或热量（例如手机和手表）时，Apple 健康 会优先使用排名靠前的来源。\n\n若要更改顺序，请打开健康 App > 浏览，选择类别（例如“步数”）>“数据来源与访问权限”>“编辑”，然后拖动来源。新连接的 App 会添加到最上方，连接后请检查顺序。",
+            "bodyAndroid": "当两个来源记录相同的步数或睡眠时，Health Connect 会优先使用排名靠前的来源。\n\n若要更改顺序，请打开 Health Connect > 管理数据 > 数据来源和优先级，选择类别并拖动来源。从列表中移除应用只会让它不再计入总量；在移除访问权限前，它仍可写入数据。\n\n心率、营养和训练不会按优先级合并，因此每种数据只允许一个应用写入。"
+          },
+          "confirmIos": "打开设置",
+          "confirmAndroid": "打开 Health Connect"
+        }
+      }
+    },
+    "migration": {
+      "title": "数据迁移",
+      "description": "将旧数据库中的数据导入新的 WatermelonDB",
+      "checkMigrationData": "检查迁移数据",
+      "migrating": "正在迁移…",
+      "importData": "导入数据",
+      "summary": "迁移摘要：",
+      "records": "条记录",
+      "migrated": "已迁移",
+      "tablesFound": "发现的表：",
+      "successful": "迁移完成",
+      "failed": "迁移失败",
+      "error": "错误：{{error}}",
+      "clickToCheck": "点按“检查迁移数据”查看可迁移内容",
+      "resetMigration": "重置迁移",
+      "summaryItems": {
+        "fitnessGoals": "健身目标",
+        "userMetrics": "用户指标",
+        "users": "用户",
+        "foods": "食物",
+        "nutritionLogs": "饮食记录",
+        "exercises": "动作",
+        "workouts": "训练",
+        "workoutLogs": "训练记录",
+        "templateSets": "模板组",
+        "logSets": "记录组"
+      }
+    },
+    "advancedSettings": {
+      "allInOneCamera": "全能相机",
+      "allInOneCameraSubtitle": "对准食物、标签或条码，相机会识别内容",
+      "title": "备份与数据",
+      "subtitle": "数据导出、集成和缓存",
+      "dataPortability": "数据可携带性",
+      "exportFitnessData": "导出健身数据",
+      "exportFitnessDataSubtitle": "下载完整备份（JSON）",
+      "importFitnessData": "导入健身数据",
+      "importFitnessDataSubtitle": "从备份文件恢复",
+      "manageLocalBackups": "管理本地备份",
+      "manageLocalBackupsSubtitle": "查看并恢复自动安全备份",
+      "localBackups": {
+        "title": "本地备份",
+        "noBackups": "未找到本地备份",
+        "noBackupsDesc": "执行可能破坏数据的数据库更改前会自动创建备份",
+        "backupFromTo": "迁移：v{{from}} 到 v{{to}}",
+        "preRestoreBackup": "数据库恢复前",
+        "exerciseCatalogueBackup": "动作目录更新前",
+        "automaticBackup": "自动数据库备份",
+        "backupDate": "创建时间：{{date}}",
+        "export": "导出备份",
+        "exportDisabled": "导出已禁用：需要加密或数据库不可用",
+        "restore": "恢复数据库",
+        "delete": "删除备份",
+        "deleteConfirmTitle": "删除备份？",
+        "deleteConfirmMessage": "确定要删除此备份文件吗？此操作无法撤销。",
+        "cycleEncryptionBackup": "周期数据加密前"
+      },
+      "confirmExport": "确认导出",
+      "confirmImport": "确认导入",
+      "exportConfirmationSubtitle": "可选择使用口令保护文件。留空则不加密。",
+      "exportPhotosNotIncluded": "设备上存储的照片不会包含在备份中。",
+      "exportConfirmationSubtitleRequired": "必须填写加密口令。请输入口令以保护备份。",
+      "importConfirmationSubtitle": "如果备份已加密，请输入导出时使用的相同口令。",
+      "enterEncryptionPhrase": "加密口令（可选）",
+      "enterEncryptionPhraseRequired": "加密口令（必填）",
+      "enterDecryptionPhrase": "解密口令（可选）",
+      "encryptionPhrasePlaceholder": "留空则导出未加密文件",
+      "encryptionPhrasePlaceholderRequired": "输入口令以加密备份",
+      "decryptionPhrasePlaceholder": "如果备份已加密，请输入口令",
+      "encryptionPhraseRequired": "导出需要加密口令。请输入口令。",
+      "includeDeletedRecords": "包含已删除记录",
+      "requireExportEncryption": "导出时必须加密",
+      "requireExportEncryptionSubtitle": "导出数据时始终要求输入加密口令",
+      "disableEncryptionConfirmTitle": "关闭加密要求？",
+      "disableEncryptionConfirmSubtitle": "这会降低数据导出的安全性。",
+      "disableEncryptionWarning": "关闭此设置后，你可以导出未加密的数据。如果导出文件被截获或被未授权人员访问，你的数据将面临风险。",
+      "disableEncryptionInputLabel": "输入上方口令以确认",
+      "disableEncryptionConfirmPhrase": "让我的数据不安全",
+      "disableEncryptionHint": "必须准确输入上方口令才能继续。",
+      "biometricAuthPrompt": "验证身份以关闭加密要求",
+      "exportFailedMessage": "导出时发生错误。请重试。",
+      "importFailedMessage": "无法导入备份。请检查口令或选择有效的备份文件，然后重试。",
+      "privacyDiagnostics": "隐私与诊断",
+      "anonymousBugReport": "匿名错误报告",
+      "anonymousBugReportSubtitle": "发送崩溃日志以帮助改进 Musclog",
+      "reminders": "提醒",
+      "dailyMoodPrompt": "每日心情提示",
+      "dailyMoodPromptSubtitle": "如果今天尚未记录，在主屏幕显示心情选择器",
+      "dailyWaterPrompt": "每日饮水提示",
+      "dailyWaterPromptSubtitle": "晚上 8 点后在主屏幕显示夜间饮水提醒",
+      "dailySupplementPrompt": "每日补剂提示",
+      "dailySupplementPromptSubtitle": "在主屏幕显示每日补剂提醒",
+      "manageSupplements": "管理补剂",
+      "manageSupplementsSubtitle": "添加补剂并选择哪些补剂需要提醒",
+      "manageSupplementsEmpty": "尚未添加补剂。",
+      "manageSupplementsEmptyDescription": "添加你服用的补剂，以便每天追踪。",
+      "supplementNameLabel": "补剂名称",
+      "supplementNamePlaceholder": "例如：肌酸",
+      "addSupplement": "添加补剂",
+      "saveSupplement": "保存补剂",
+      "editSupplement": "编辑补剂",
+      "editSupplementDescription": "更改名称或提醒设置",
+      "deleteSupplementDescription": "永久移除此补剂",
+      "alwaysAllowFoodEditing": "始终允许编辑食物",
+      "alwaysAllowFoodEditingSubtitle": "即使食物来自 API，也强制允许编辑详情",
+      "showFoodWeightUnits": "显示克和盎司",
+      "showFoodWeightUnitsSubtitle": "记录食物时选择克或盎司。",
+      "showWeightPrediction": "显示体重预测",
+      "showWeightPredictionSubtitle": "连续 4 天未记录体重时，在个人资料页面显示预测体重卡片",
+      "showDietBalance": "显示饮食平衡",
+      "showDietBalanceSubtitle": "在进度页面显示 7 天营养平衡摘要",
+      "showTrainingBalance": "显示训练平衡",
+      "showTrainingBalanceSubtitle": "在进度页面根据近期训练显示训练平衡摘要",
+      "intuitiveEatingMode": "直觉追踪模式",
+      "intuitiveEatingModeSubtitle": "在每日摘要卡片中隐藏追踪数量，用 ?? 代替具体数值",
+      "nutrition": "营养",
+      "disableMinimumCalories": "停用最低热量限制",
+      "disableMinimumCaloriesSubtitle": "允许热量目标低于默认下限 1200 / 1500 千卡",
+      "useBfForCalculations": "使用体脂进行计算",
+      "useBfForCalculationsSubtitle": "在热量和三大营养素计算中使用体脂百分比",
+      "includeFiberInCarbs": "碳水包含膳食纤维",
+      "includeFiberInCarbsSubtitle": "手动录入食物时，将碳水字段视为总碳水（包含膳食纤维，美式标签）。如果标签显示净碳水（不含纤维，欧式标签），请关闭此项。",
+      "enableFastedDay": "禁食日",
+      "enableFastedDaySubtitle": "允许将未进食的日期标记为禁食日。禁食日会作为真实的 0 千卡日期计入 TDEE、平均值和连续记录；未标记的空白日期会跳过，避免漏记影响统计。",
+      "disableMinimumCaloriesConfirmTitle": "停用最低热量限制？",
+      "disableMinimumCaloriesConfirmMessage": "这将移除 Musclog 默认的最低热量保护，目标可以低至 0 千卡。",
+      "disableMinimumCaloriesWarning": "低于最低热量需求可能不安全，也不建议这样做。启用此项即表示你自行承担责任；Musclog 不建议低于这些下限，并且你已了解相关风险。",
+      "disableMinimumCaloriesConfirmButton": "我已了解",
+      "charts": "图表",
+      "chartTooltipLeft": "提示框靠左",
+      "chartTooltipLeftSubtitle": "将图表数据提示框显示在左上角，而不是右上角",
+      "workouts": "训练",
+      "progressionModeWeightFirst": "优先增加重量",
+      "progressionModeWeightFirstSubtitle": "RIR 较高时直接增加重量，而不是增加次数",
+      "enableAdvancedDataManagement": "启用高级数据管理",
+      "enableAdvancedDataManagementSubtitle": "允许直接访问应用原始数据（仅限高级用户）",
+      "enableAdvancedDataManagementConfirmTitle": "仅限高级用户",
+      "enableAdvancedDataManagementConfirmMessage": "此功能仅面向高级用户。在这里随意更改数据可能导致应用无法修复地崩溃。请仅在你清楚自己在做什么时使用。",
+      "dataManagement": "数据管理",
+      "manageFoodData": "管理食物数据",
+      "manageFoodDataSubtitle": "查看、编辑或删除自定义食物",
+      "manageNutritionLogsData": "管理营养记录数据",
+      "manageNutritionLogsDataSubtitle": "查看和修改每日营养记录",
+      "manageMealsData": "管理餐食数据",
+      "manageMealsDataSubtitle": "整理和调整已保存的餐食",
+      "managePortionsData": "管理分量数据",
+      "managePortionsDataSubtitle": "处理各种食物的自定义分量",
+      "manageWorkoutsData": "管理训练数据",
+      "manageWorkoutsDataSubtitle": "编辑或删除个性化训练计划",
+      "manageWorkoutsLogData": "管理训练记录数据",
+      "manageWorkoutsLogDataSubtitle": "访问并修改过往训练记录",
+      "manageMetricsData": "管理指标数据",
+      "manageMetricsDataSubtitle": "追踪和调整身体指标及进度",
+      "manageExercisesData": "管理动作数据",
+      "manageExercisesDataSubtitle": "维护自定义动作列表和详情",
+      "manageGoalsData": "管理营养目标",
+      "manageGoalsDataSubtitle": "查看和管理营养及身体成分目标历史",
+      "manageCheckinsData": "营养回顾",
+      "manageCheckinsDataSubtitle": "查看和管理进度回顾",
+      "clearAppData": "清除应用数据",
+      "clearAppDataSubtitle": "永久删除数据库记录、设置、缓存文件和已保存的应用媒体",
+      "clearAppDataConfirmTitle": "删除所有应用数据？",
+      "clearAppDataConfirmMessage": "这将从此设备中删除训练、营养记录、目标、指标、聊天记录、设置、本地备份、缓存文件和已保存图片。",
+      "clearAppDataWarning": "此操作无法撤销。除非你已创建外部备份，否则无法恢复这些数据。",
+      "clearAppDataConfirmButton": "全部删除",
+      "clearAppDataAuthPrompt": "验证身份以删除所有应用数据",
+      "clearAppDataFailedMessage": "清除应用数据时发生错误。请重试。",
+      "openSettingsFailedMessage": "无法打开应用设置。请手动打开。",
+      "dangerZone": "危险区域",
+      "opticalTransfer": "光学传输",
+      "opticalTransferSubtitle": "快速将数据移至另一部手机",
+      "storage": {
+        "title": "存储空间",
+        "total": "Musclog 占用",
+        "units": {
+          "b": "B",
+          "kb": "KB",
+          "mb": "MB",
+          "gb": "GB"
+        },
+        "categories": {
+          "database": {
+            "name": "数据库",
+            "description": "你的记录、目标和设置"
+          },
+          "photos": {
+            "name": "你的照片",
+            "description": "食物、餐食和自定义动作的照片"
+          },
+          "sensorRecordings": {
+            "name": "传感器录制",
+            "description": "连接的训练传感器保存的数据"
+          },
+          "recoveryPoints": {
+            "name": "安全备份",
+            "description": "更新和恢复前创建的自动备份。在“本地备份”中管理"
+          },
+          "exerciseImages": {
+            "name": "动作图片",
+            "description": "已下载的演示图片。需要时会重新下载"
+          },
+          "localAiModels": {
+            "name": "设备端 AI 模型",
+            "description": "下载到此手机上运行的 AI 模型。可在 AI 设置中重新下载"
+          },
+          "temporary": {
+            "name": "临时文件",
+            "description": "导出、分享和照片编辑留下的文件"
+          }
+        },
+        "clear": "清除",
+        "clearTitle": "清除{{name}}？",
+        "clearMessage": {
+          "exerciseImages": "下次显示动作时会重新下载图片。你的数据不会受影响。",
+          "localAiModels": "在 AI 设置中重新下载模型前，设备端 AI 将无法使用。你的数据不会受影响。",
+          "temporary": "删除一小时前遗留的文件。你的数据和安全备份不会受影响。"
+        },
+        "freed": "已释放 {{size}}",
+        "nothingToClear": "没有可清除的内容",
+        "clearFailed": "无法清除存储空间",
+        "unavailable": "目前无法读取存储空间。",
+        "retry": "重试"
+      },
+      "storageSubtitle": "查看 Musclog 在此设备上保存的内容并释放空间",
+      "backupReminder": "你的数据只保存在此设备上。如果设备丢失或卸载 Musclog，数据就会丢失。请定期导出备份。",
+      "restoreConfirm": {
+        "title": "替换此手机上的所有数据？",
+        "message": "此手机上 Musclog 中的所有内容都会被删除，并替换为此备份中的数据。",
+        "warning": "此处无法撤销此操作。当前数据的副本会先保存到“本地备份”。",
+        "confirm": "替换我的数据",
+        "confirming": "正在替换…",
+        "authPrompt": "确认替换此手机上的所有数据",
+        "success": "数据已恢复。"
+      }
+    },
+    "chatMessages": {
+      "title": "聊天消息",
+      "subtitle": "查看并编辑对话记录"
+    },
+    "aiSettings": {
+      "title": "AI 服务商",
+      "save": "保存",
+      "saved": "已保存",
+      "googleGeminiIntegration": "Google Gemini 集成",
+      "googleGeminiApiKey": "Google Gemini API 密钥",
+      "apiKeyPlaceholder": "在此粘贴 API 密钥",
+      "apiKeyHelper": "使用 Google Gemini 需要 Gemini API 密钥。请从 Google AI Studio 获取。",
+      "claudeIntegration": "Claude 集成",
+      "claudeApiKey": "Claude API 密钥",
+      "enableClaude": "启用 Claude",
+      "claudeModel": "Claude 模型",
+      "selectClaudeModel": "选择 Claude 模型",
+      "selectClaudeModelSubtitle": "选择所有 AI 功能使用的模型",
+      "openAiIntegration": "OpenAI 集成",
+      "openAiApiKey": "OpenAI API 密钥",
+      "insightsAlerts": "洞察与提醒",
+      "enableGoogleGemini": "启用 Google Gemini",
+      "dailyNutritionInsights": "每日营养洞察",
+      "dailyNutritionInsightsSubtitle": "每天一次，将最近 7 天的餐食发送给 AI",
+      "workoutInsights": "训练洞察",
+      "workoutInsightsSubtitle": "每天一次，将最近 7 天的训练发送给 AI",
+      "enableOpenAi": "启用 OpenAI",
+      "localLlmIntegration": "本地大语言模型集成",
+      "enableLocalLlm": "启用本地大语言模型",
+      "localLlmBaseUrl": "本地大语言模型基础 URL",
+      "localLlmModel": "本地大语言模型",
+      "localLlmApiKey": "本地大语言模型 API 密钥（可选）",
+      "localLlmApiKeyHelper": "大多数本地大语言模型不需要 API 密钥，但需要时可以设置。",
+      "localLlmHelp": "需要帮助？查看官方指南",
+      "customHeaders": {
+        "title": "自定义标头（可选）",
+        "helper": "每次请求都会发送到你的服务器，例如用于通过代理登录。标头会加密保存，且不会包含在备份中。",
+        "add": "添加标头",
+        "name": "标头名称",
+        "value": "数值",
+        "remove": "移除标头",
+        "errorName": "标头名称不能为空，也不能包含空格、冒号或类似符号。",
+        "errorReserved": "应用会自行设置此标头，因此无法更改。",
+        "errorRepeated": "每个标头名称只能使用一次。",
+        "errorValue": "标头值不能为空，且只能包含基本拉丁字符。"
+      },
+      "geminiModel": "Gemini 模型",
+      "openAiModel": "OpenAI 模型",
+      "selectModel": "选择模型",
+      "selectGeminiModel": "选择 Gemini 模型",
+      "selectGeminiModelSubtitle": "选择所有 AI 功能使用的模型",
+      "selectOpenAiModel": "选择 OpenAI 模型",
+      "selectOpenAiModelSubtitle": "选择所有 AI 功能使用的模型",
+      "subtitle": "由谁提供 AI 回答：Musclog、你自己的密钥或手机",
+      "imageProcessing": "图像处理",
+      "useOcrBeforeAi": "发送给 AI 前使用 OCR",
+      "useOcrBeforeAiSubtitle": "在本地使用 OCR 处理图片，并改为发送文字",
+      "useOcrBeforeAiOnDeviceSubtitle": "Apple Intelligence 需要此项。OCR 会先将图片转换成文字再发送。",
+      "sendFoundationFoodsToLlm": "向 AI 发送基础食物数据",
+      "sendFoundationFoodsToLlmSubtitle": "使用基础食物数据库改善食材匹配",
+      "photoQuality": {
+        "title": "照片画质",
+        "intro": "照片发送给任何服务商的 AI 时保留多少细节。清晰度越高越容易识别，但会消耗更多令牌：占用更多 Musclog Iron 额度，或按你的密钥计费，并且处理稍慢。",
+        "tier": {
+          "low": {
+            "label": "低",
+            "hint": "最小尺寸照片。令牌消耗最少，因此额度或 API 用量最低，处理最快。小字可能模糊。"
+          },
+          "medium": {
+            "label": "中",
+            "hint": "默认选项。对大多数餐食而言，细节和令牌消耗比较均衡。"
+          },
+          "high": {
+            "label": "高",
+            "hint": "适合混合餐盘和标签，细节更多。令牌消耗高于“中”。"
+          },
+          "max": {
+            "label": "最高",
+            "hint": "最清晰，适合小字和内容复杂的餐盘。令牌消耗最多，因此额度或 API 用量最高，处理最慢。"
+          }
+        }
+      },
+      "mealCameraFlow": {
+        "title": "AI 餐食相机",
+        "description": "拍摄餐食时相机的工作方式。",
+        "detailed": "详细",
+        "quick": "快速",
+        "detailedHint": "每次拍照后，可查看最多 5 张照片，并在估算前添加可选说明（名称、备注、来源）。",
+        "quickHint": "拍摄后立即估算。可在拍摄前通过消息按钮添加上下文。"
+      },
+      "promptLanguage": {
+        "title": "提示词语言",
+        "description": "Musclog 向 AI 发送指令时使用的语言，可与应用的显示语言分开设置。",
+        "confirmTitle": "更改提示词语言？",
+        "confirmMessage": "AI 模型通常最擅长理解英文指令。使用其他语言时，回答的准确性和遵循指令的能力都可能下降。如果你了解这些影响，可以继续更改。",
+        "confirm": "更改语言",
+        "onDeviceTitle": "不建议在使用设备端 AI 时更改",
+        "onDeviceMessage": "你正在使用设备端 AI。这类小模型较难理解非英文指令，更改后效果可能会明显变差，强烈建议保留英文。",
+        "onDeviceConfirm": "仍要更改",
+        "keepEnglish": "保留英文"
+      },
+      "customPrompts": "自定义系统提示",
+      "customPromptsSubtitle": "为所有 AI 功能添加自定义指令",
+      "manageCustomPrompts": "管理自定义提示",
+      "addPrompt": "添加提示",
+      "editPrompt": "编辑提示",
+      "savePrompt": "保存提示",
+      "promptName": "提示名称",
+      "promptContent": "提示内容",
+      "promptIsActive": "使用中",
+      "promptNamePlaceholder": "例如：严格的教练",
+      "promptContentPlaceholder": "在此输入自定义指令…",
+      "deletePrompt": "删除提示",
+      "deletePromptConfirm": "确定要删除此提示吗？",
+      "noPrompts": "尚未添加自定义提示。",
+      "noPromptsDescription": "添加提示，告诉 AI 你的饮食、训练或偏好。",
+      "promptContext": "上下文",
+      "promptContextGeneral": "通用",
+      "promptContextNutrition": "营养",
+      "promptContextExercise": "动作",
+      "memorySettings": "记忆设置",
+      "thinkingLevel": {
+        "label": "思考等级",
+        "freeTierNote": "免费层级无需额外思考即可回答：每日额度由所有人共享。",
+        "onDeviceNote": "更高等级会在手机上进行更多检查，因此回答更慢。",
+        "levels": {
+          "off": {
+            "name": "关闭",
+            "description": "快速回答。每项任务按需思考。"
+          },
+          "medium": {
+            "name": "中",
+            "description": "更深入思考，并在估算前将餐食中的食物与数据库核对。"
+          },
+          "high": {
+            "name": "高",
+            "description": "中等思考，并复查餐食、洞察和计划，还会对标签和导入内容读取两遍。"
+          },
+          "tokenmaxxing": {
+            "name": "令牌拉满",
+            "description": "对比多个独立回答，然后最多复查两次。最慢，也最谨慎。"
+          }
+        },
+        "ironNote": {
+          "medium": "会多占用少量每月 Musclog Iron 额度。",
+          "high": "会占用更多每月 Musclog Iron 额度。",
+          "tokenmaxxing": "可能会以数倍速度消耗每月 Musclog Iron 额度。"
+        },
+        "confirmHigh": {
+          "title": "使用高等级思考？",
+          "message": "高等级会为大多数回答额外发送一次检查请求，因此会占用更多每月 Musclog Iron 额度。你随时可以切回。",
+          "confirm": "继续"
+        },
+        "confirmTokenmaxxing": {
+          "title": "使用令牌拉满？",
+          "message": "令牌拉满会为每个回答发送多个请求，因此可能以数倍速度消耗每月 Musclog Iron 额度。费用不会超过你的订阅价格：本期额度用完后，会在下一个周期续期。",
+          "confirm": "继续",
+          "authPrompt": "验证身份以启用令牌拉满"
+        }
+      },
+      "localLlmThinkingEnabled": "思考模式已开启，因为本地模型不会产生额外费用。可在 AI 设置中关闭。",
+      "maxAiMemories": "AI 记忆上限",
+      "maxAiMemoriesSubtitle": "对话中记住的历史消息数量",
+      "nutritionLogHistoryDays": "发送给云端 AI 的营养历史",
+      "nutritionLogHistoryDaysSubtitle": "教练消息中允许云端 AI 接收多少天的过往饮食记录。手机上的 AI 不受此限制：它读取的内容不会离开手机。天数越多，令牌消耗越多。",
+      "nutritionLogHistoryDaysNone": "无",
+      "nutritionLogHistoryDays7": "7 天",
+      "nutritionLogHistoryDays30": "30 天",
+      "nutritionLogHistoryDays60": "60 天",
+      "nutritionLogHistoryDays90": "90 天",
+      "nutritionLogHistoryDaysNoneDescription": "不向云端 AI 发送过往饮食记录",
+      "nutritionLogHistoryDaysOptionDescription": "向云端 AI 发送最近 {{days}} 天的饮食记录",
+      "workoutHistoryDays": "发送给云端 AI 的训练历史",
+      "workoutHistoryDaysSubtitle": "教练消息中允许云端 AI 接收多少天的过往训练记录。始终会包含最近几次训练。手机上的 AI 不受此限制：它读取的内容不会离开手机。天数越多，令牌消耗越多。",
+      "workoutHistoryDaysNone": "无",
+      "workoutHistoryDays7": "7 天",
+      "workoutHistoryDays30": "30 天",
+      "workoutHistoryDays60": "60 天",
+      "workoutHistoryDays90": "90 天",
+      "workoutHistoryDaysNoneDescription": "只向云端 AI 发送最近几次训练",
+      "workoutHistoryDaysOptionDescription": "向云端 AI 发送最近 {{days}} 天的训练记录",
+      "onDeviceAi": {
+        "sectionTitle": "Apple 智能",
+        "toggle": "使用 Apple 智能",
+        "toggleSubtitle": "使用 Apple Foundation Models 在设备上处理 AI 请求。无需 API 密钥。",
+        "toggleSubtitleNotReady": "此设备不支持 Apple 智能。需要 iPhone 15 Pro 或更新机型、iOS 26，并启用 Apple 智能。",
+        "privacyNote": "你的数据保留在设备上，绝不会发送到外部服务器。",
+        "foundationFoodsDisabled": "为节省内存，设备端 AI 不注入基础食物数据。"
+      },
+      "musclogFreeTier": {
+        "sectionTitle": "Musclog 免费层级",
+        "toggle": "使用 Musclog 免费层级大语言模型",
+        "toggleSubtitle": "通过 Google 免费层级运行，你发送的内容可能会被使用。所有用户共享每日限额。",
+        "activeNote": "免费层级已启用。不会使用你自己的 API 密钥。",
+        "consentTitle": "与 Google 共享数据？",
+        "consentBody": "使用 AI 功能时，所需内容（例如训练、餐食、身体测量数据，包括从 Health Connect 或 Apple 健康 导入的数据，以及聊天消息）会通过 OpenRouter 发送给 Google AI Studio 免费层级，以生成回复。Google 可能会保留这些内容、用于改进产品，并让人工审核（已移除身份信息），因此免费层级不具备隐私性：请勿输入个人或敏感信息。免费层级仅供成年人使用；同意即确认你已年满 18 岁。如果你不能接受，请保持关闭。只有使用 AI 功能时才会发送数据，启用每日洞察后也包括在内。所有免费层级用户共享每日限额，因此可能当天较早时就用完，免费层级也可能暂时不可用。",
+        "consentConfirm": "同意并启用"
+      },
+      "testKey": "测试密钥",
+      "testingKey": "正在测试…",
+      "premium": {
+        "activeNote": "Musclog Iron 正在处理你的 AI 请求。启用期间不会使用自己的密钥或免费层级。"
+      },
+      "providerConsent": {
+        "title": "将数据发送给{{provider}}？",
+        "body": "使用 AI 功能时，所需内容会通过你自己的 API 密钥发送给{{provider}}：你的消息和餐食照片，以及年龄、性别、体重、体脂、训练和餐食等详情，包括从 Health Connect 或 Apple 健康 导入的数据。{{provider}} 会依据自己的条款和隐私政策处理这些内容，并适用其年龄规定。",
+        "localBody": "使用 AI 功能时，所需内容会发送到你设置的服务器地址：你的消息和餐食照片，以及年龄、性别、体重、体脂、训练和餐食等详情，包括从 Health Connect 或 Apple 健康 导入的数据。服务器运营者可以看到这些内容。以 http:// 开头的地址不会加密传输。",
+        "confirm": "同意并使用"
+      },
+      "order": {
+        "title": "优先使用的服务",
+        "description": "你启用的第一个服务会处理 AI 请求。上下移动服务可更改顺序。",
+        "moveUp": "将{{provider}}上移",
+        "moveDown": "将{{provider}}下移",
+        "reset": "恢复默认顺序",
+        "providers": {
+          "hosted": "Musclog Iron",
+          "gateway": "Musclog 免费层级",
+          "on-device": "设备端 AI",
+          "local": "本地服务器",
+          "gemini": "Google Gemini",
+          "openai": "OpenAI",
+          "claude": "Claude"
+        }
+      },
+      "fallback": {
+        "toggle": "失败时尝试下一个",
+        "toggleSubtitle": "如果第一个服务无法回答（无网络、超时或额度用完），同一请求会发送给列表中的下一个服务。你的文字和照片会改发给该服务。只会使用已启用的服务，计划绝不会交给设备端 AI 处理。",
+        "used": "{{from}}未能回答，因此由{{to}}回答。"
+      },
+      "modelList": {
+        "toggle": "自动更新 AI 模型列表",
+        "toggleSubtitle": "使用自己的密钥时，每天会检查 musclog.app 是否有新的 Gemini、OpenAI 和 Claude 模型。不发送个人数据。"
+      }
+    },
+    "visualSettings": {
+      "title": "外观与主屏幕",
+      "subtitle": "自定义应用界面",
+      "sectionTitle": "导航栏",
+      "sectionSubtitle": "选择底部栏中显示的快捷入口。主页和中间按钮始终保留。",
+      "slot1Label": "位置 1（中间按钮左侧）",
+      "slot2Label": "位置 2（中间按钮右侧）",
+      "slot3Label": "位置 3（最右侧）",
+      "selectItem": "为此位置选择快捷入口",
+      "currentlyInSlot": "当前位于位置{{slot}}（将交换）",
+      "navItems": {
+        "workouts": "训练",
+        "food": "食物",
+        "profile": "个人资料",
+        "coach": "教练",
+        "cycle": "生理周期",
+        "settings": "设置",
+        "progress": "进度",
+        "checkin": "回顾",
+        "notes": "笔记"
+      },
+      "centerButton": {
+        "label": "中间按钮",
+        "popupTitle": "中间按钮",
+        "popupSubtitle": "选择底部栏中央大按钮的功能。也可以按住并向侧边滑动来切换。",
+        "options": {
+          "auto": {
+            "label": "自动",
+            "description": "为你自动选择：仅追踪训练且语音可用时使用语音，否则使用相机。"
+          },
+          "camera": {
+            "label": "相机",
+            "description": "打开智能相机扫描条码、标签和餐食照片。按住并上滑即可语音输入。"
+          },
+          "voice": {
+            "label": "语音转文字",
+            "description": "按住并说话：语音会在手机上离线识别并转成文字。",
+            "descriptionWeb": "按住并说话：浏览器会将语音转成文字。"
+          }
+        }
+      }
+    },
+    "nutritionDisplay": {
+      "sectionTitle": "营养显示",
+      "sectionSubtitle": "选择营养摘要中显示哪些三大营养素。",
+      "label": "显示的三大营养素",
+      "popupTitle": "显示的三大营养素",
+      "popupSubtitle": "切换显示的三大营养素",
+      "allSelected": "全部三大营养素",
+      "selected": "{{count}} 种营养素",
+      "carbs": "碳水化合物",
+      "protein": "蛋白质",
+      "fats": "脂肪",
+      "fiber": "膳食纤维",
+      "alcohol": "酒精"
+    },
+    "loggy": {
+      "sectionTitle": "Loggy",
+      "sectionSubtitle": "选择吉祥物的显示方式。",
+      "show": {
+        "title": "显示 Loggy",
+        "description": "吉祥物会出现在欢迎页、空白页和庆祝画面。关闭后会在所有位置隐藏。你的 AI 教练仍会显示头像。"
+      },
+      "animated": {
+        "title": "动态 Loggy",
+        "description": "Loggy 出现时会稍微动一动。关闭后始终保持静止。"
+      }
+    },
+    "haptics": {
+      "sectionTitle": "触觉反馈",
+      "sectionSubtitle": "使用应用时的振动反馈。",
+      "feedback": {
+        "title": "触觉反馈",
+        "description": "记录一组、保存条目、更改设置或删除内容时短暂振动。休息计时器振动可在训练设置中单独关闭，手机系统的触觉设置也会生效。"
+      }
+    },
+    "foodDiary": {
+      "sectionTitle": "饮食日记",
+      "sectionSubtitle": "选择饮食日记的布局和分组方式。",
+      "compact": {
+        "title": "紧凑视图",
+        "description": "隐藏空餐食并显示更紧凑的条目。点按条目查看三大营养素。"
+      },
+      "grouping": {
+        "popupTitle": "食物分组方式",
+        "popupSubtitle": "只影响日记的显示方式，不会更改餐食或营养数据。",
+        "options": {
+          "categories": {
+            "label": "餐食类型",
+            "description": "早餐、午餐、晚餐、零食和其他。"
+          },
+          "time": {
+            "label": "一天中的时段",
+            "description": "按进食时间分小时显示。"
+          }
+        }
+      },
+      "quickActions": {
+        "title": "食物快捷操作",
+        "description": "选择食物页面中显示的操作及顺序。有可用操作时才会显示快捷入口。",
+        "slot": "按钮{{number}}"
+      }
+    },
+    "notificationsSettings": {
+      "title": "通知",
+      "subtitle": "训练、营养和周期提醒",
+      "mainToggle": "启用通知",
+      "mainToggleSubtitle": "开启或关闭所有应用通知",
+      "workoutReminders": "训练提醒",
+      "workoutRemindersSubtitle": "在计划训练日收到通知",
+      "activeWorkout": "训练进行中",
+      "activeWorkoutSubtitle": "在持续显示的通知中显示计时器和动作",
+      "nutritionOverview": "每日营养概览",
+      "nutritionOverviewSubtitle": "每日摄入量和目标摘要",
+      "menstrualCycle": "月经周期提醒",
+      "menstrualCycleSubtitle": "经期预测和易孕期提醒",
+      "restTimer": "休息计时器提醒",
+      "restTimerSubtitle": "休息结束时收到通知",
+      "workoutDuration": "长时间训练警告",
+      "workoutDurationSubtitle": "训练时长超过 5 小时时提醒",
+      "restTimerRepeat": "重复休息提醒",
+      "restTimerRepeatSubtitle": "如果一分钟后还没开始下一组，再提醒一次",
+      "unfinishedWorkout": "未完成训练提醒",
+      "unfinishedWorkoutSubtitle": "如果忘记结束训练，在最后一组 45 分钟后提醒",
+      "goalAtRisk": "每周目标可能无法完成",
+      "goalAtRiskSubtitle": "每周训练目标进度落后时提醒",
+      "weeklyReview": "每周回顾",
+      "weeklyReviewSubtitle": "每周回顾准备就绪时提醒",
+      "lockScreen": "锁屏详情",
+      "lockScreenOptions": {
+        "full": "完整详情",
+        "minimal": "简洁"
+      },
+      "sections": {
+        "session": "训练期间",
+        "plan": "你的训练计划",
+        "reports": "报告与食物",
+        "quiet": "安静时段与暂停",
+        "delivery": "提醒方式"
+      },
+      "accountability": {
+        "structured": "明确",
+        "gentle": "温和",
+        "flexible": "灵活"
+      },
+      "accountabilityHints": {
+        "structured": "在计划训练日提醒我。",
+        "gentle": "只有每周目标进度落后时才提醒我。",
+        "flexible": "不要提醒我，只显示接下来要做什么。"
+      },
+      "reminderLead": "训练前提醒我",
+      "leadOnTime": "准时",
+      "leadMinutes": "{{minutes}} 分钟",
+      "quietHours": "安静时段",
+      "quietHoursSubtitle": "此时段内不发送提醒",
+      "quietExempt": "休息提醒和正在进行的训练不会静音。",
+      "quietFrom": "开始时间",
+      "quietUntil": "结束时间",
+      "pause": "暂停提醒",
+      "pauseOptions": {
+        "off": "关闭",
+        "days3": "3 天",
+        "week": "1 周"
+      },
+      "deliveryStatus": "权限：{{permission}} · 已安排 {{pending}} 项",
+      "permission": {
+        "granted": "已允许",
+        "denied": "已阻止",
+        "undetermined": "尚未询问",
+        "unsupported": "不支持"
+      },
+      "testAlert": "发送测试休息提醒",
+      "exactAlarmsHint": "允许 Musclog 使用“闹钟和提醒”后，Android 可能才会准时发送休息提醒。",
+      "allowExactAlarms": "允许准时发送休息提醒",
+      "openSystemSettings": "打开系统通知设置",
+      "updateInterval": "每隔多久更新训练计时器",
+      "updateIntervalOption": "{{seconds}} 秒",
+      "hiddenByFocus": {
+        "nutrition": "由于你正在专注营养，训练提醒已隐藏。",
+        "workout": "由于你正在专注训练，营养提醒已隐藏。"
+      }
+    },
+    "supportProject": {
+      "title": "支持项目"
+    },
+    "notifications": "通知",
+    "termsOfService": "服务条款",
+    "privacyPolicy": "隐私政策",
+    "appBehaviorSettings": {
+      "title": "追踪偏好",
+      "subtitle": "训练、营养和图表偏好"
+    },
+    "homeActions": {
+      "sectionTitle": "主屏幕操作",
+      "sectionSubtitle": "选择主屏幕上的快捷操作按钮。",
+      "popupTitle": "主屏幕操作",
+      "popupSubtitle": "选择 {{min}} 到 {{max}} 项操作",
+      "editActions": "编辑操作",
+      "chosenCount": "{{chosen}}/{{max}}",
+      "hintOrder": "按选择顺序显示。",
+      "hintAtMin": "主屏幕上至少保留 {{min}} 项。",
+      "hintAtMax": "已达到上限。移除一项后才能添加其他操作。"
+    },
+    "homeSummaryCard": {
+      "sectionTitle": "主屏幕摘要卡片",
+      "sectionSubtitle": "选择主屏幕顶部显示的卡片。",
+      "popupTitle": "主屏幕摘要卡片",
+      "popupSubtitle": "选择要显示的卡片",
+      "options": {
+        "daily_summary": {
+          "label": "每日摘要",
+          "description": "当天的热量和三大营养素"
+        },
+        "weekly_streak": {
+          "label": "每周连续记录",
+          "description": "本周训练和追踪连续记录"
+        }
+      }
+    },
+    "homeDailyStats": {
+      "showHomeSteps": {
+        "title": "显示步数",
+        "description": "在主屏幕显示每日步数和能量平衡。"
+      }
+    },
+    "theme": {
+      "sectionTitle": "外观",
+      "popupTitle": "外观",
+      "popupSubtitle": "选择主题",
+      "picker": {
+        "title": "选择主题",
+        "subtitle": "应用前预览外观。",
+        "demoLabel": "预览示例",
+        "previous": "上一个主题",
+        "next": "下一个主题",
+        "position": "{{current}} / {{total}}",
+        "browse": "浏览所有主题",
+        "hideGallery": "隐藏所有主题",
+        "apply": "使用{{theme}}",
+        "sampleToday": "今天",
+        "sampleNutrition": "营养",
+        "sampleProgress": "目标的 62%",
+        "sampleEnergy": "1,640 / 2,650 千卡",
+        "sampleWorkout": "开始训练",
+        "applyError": "无法保存外观。请重试。"
+      },
+      "options": {
+        "system": {
+          "label": "系统",
+          "description": "跟随设备设置"
+        },
+        "kinetic-depth": {
+          "label": "动感深邃",
+          "description": "深色表面搭配翡翠绿点缀"
+        },
+        "kinetic-light": {
+          "label": "动感明亮",
+          "description": "明亮表面搭配翡翠绿点缀"
+        },
+        "kinetic-shock": {
+          "label": "动感冲击",
+          "description": "近黑色表面搭配粉色点缀"
+        },
+        "kinetic-volt": {
+          "label": "动感电光",
+          "description": "近黑色表面搭配亮黄色点缀"
+        },
+        "kinetic-blush": {
+          "label": "动感柔粉",
+          "description": "明亮表面搭配树莓色点缀"
+        },
+        "kinetic-varia": {
+          "label": "动感变化",
+          "description": "近黑色表面搭配橙色遮罩点缀"
+        },
+        "kinetic-scope": {
+          "label": "Scope",
+          "description": "近黑色表面搭配克制的青柠绿点缀"
+        },
+        "kinetic-retro": {
+          "label": "复古深色",
+          "description": "近黑色表面，搭配亮色卡片、粗边框和硬投影"
+        },
+        "kinetic-retro-light": {
+          "label": "复古明亮",
+          "description": "明亮色块和醒目边框，背景为浅色"
+        }
+      },
+      "iconAppliesLater": "离开应用后，应用图标会更改。",
+      "plated": {
+        "title": "餐盘风格",
+        "description": "粗边框、硬投影面板和醒目的展示标题"
+      },
+      "background": {
+        "title": "背景图案",
+        "description": "屏幕和弹窗后方的细微几何纹理"
+      }
+    },
+    "workoutSettings": {
+      "title": "训练设置",
+      "subtitle": "健身房、杠铃片和需要避开的动作"
+    },
+    "helpAndFeedback": {
+      "title": "帮助与反馈",
+      "subtitle": "报告问题、建议功能或联系我们",
+      "reportBug": "报告问题",
+      "requestFeature": "申请功能",
+      "githubHint": "打开 GitHub（需要账号）。版本和设备信息已预填。",
+      "community": "加入社区",
+      "communityHint": "与其他 Musclog 用户交流",
+      "email": "电子邮件支持",
+      "emailHint": "无需账号。版本和设备信息会添加到邮件中。",
+      "rate": "为 Musclog 评分",
+      "rateHint": "在 Google Play 评分有助于其他人找到此应用。",
+      "openFailed": "无法打开该链接。"
+    },
+    "homeHeatmaps": {
+      "sectionTitle": "主屏幕热力图",
+      "sectionSubtitle": "在主屏幕显示近期活动日历。",
+      "popupTitle": "主屏幕热力图",
+      "popupSubtitle": "选择要显示的热力图",
+      "options": {
+        "none": {
+          "label": "关闭",
+          "description": "主屏幕不显示热力图"
+        },
+        "workouts": {
+          "label": "训练",
+          "description": "训练日期"
+        },
+        "nutrition": {
+          "label": "营养",
+          "description": "记录餐食的日期"
+        },
+        "both": {
+          "label": "训练和营养",
+          "description": "两张热力图"
+        }
+      },
+      "layout": {
+        "popupTitle": "热力图布局",
+        "popupSubtitle": "选择两张热力图如何排列在主屏幕上",
+        "options": {
+          "full": {
+            "label": "全宽",
+            "description": "上下排列"
+          },
+          "side_by_side": {
+            "label": "并排",
+            "description": "一行显示两张紧凑卡片"
+          },
+          "compact": {
+            "label": "紧凑",
+            "description": "最近 30 天，每项各显示一行"
+          }
+        }
+      }
+    },
+    "homeBalanceScores": {
+      "sectionTitle": "主屏幕平衡评分",
+      "sectionSubtitle": "在主屏幕显示平衡评分。",
+      "popupTitle": "主屏幕平衡评分",
+      "popupSubtitle": "选择要显示的评分",
+      "options": {
+        "none": {
+          "label": "关闭",
+          "description": "主屏幕不显示评分"
+        },
+        "training": {
+          "label": "训练",
+          "description": "训练平衡评分"
+        },
+        "diet": {
+          "label": "饮食",
+          "description": "饮食平衡评分"
+        },
+        "both": {
+          "label": "训练和饮食",
+          "description": "两项平衡评分"
+        }
+      }
+    },
+    "aiBehavior": {
+      "title": "AI 行为",
+      "subtitle": "思考、记忆、照片、个性和提示"
+    },
+    "trackingFocus": {
+      "sectionTitle": "追踪内容",
+      "sectionSubtitle": "影响主页、快捷入口和提醒。所有内容仍可从菜单访问，历史记录不会被更改。",
+      "options": {
+        "both": {
+          "label": "训练与营养",
+          "description": "训练和饮食追踪的完整主页"
+        },
+        "workout": {
+          "label": "训练",
+          "description": "今日训练、每周进度和近期训练"
+        },
+        "nutrition": {
+          "label": "营养",
+          "description": "每日热量、三大营养素和近期食物"
+        }
+      }
+    }
+  }
+}

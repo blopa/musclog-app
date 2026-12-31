@@ -1,0 +1,18 @@
+{
+  "sessionFeedback": {
+    "title": "训练反馈",
+    "subtitle": "评价你的表现",
+    "difficulty": "难度",
+    "exhaustion": "疲惫程度",
+    "enjoyment": "愉悦程度",
+    "easy": "轻松",
+    "extreme": "极难",
+    "fresh": "精力充沛",
+    "drained": "筋疲力尽",
+    "disliked": "不喜欢",
+    "loved": "很喜欢",
+    "submit": "提交反馈",
+    "notes": "笔记",
+    "notesPlaceholder": "练得怎么样？下次有什么要记住的？"
+  }
+}

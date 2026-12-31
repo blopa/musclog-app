@@ -1,0 +1,10 @@
+{
+  "heightPicker": {
+    "cancel": "取消",
+    "confirmHeight": "确认身高",
+    "feet": "英尺",
+    "inches": "英寸",
+    "selectedHeight": "已选身高",
+    "selectHeight": "选择身高"
+  }
+}

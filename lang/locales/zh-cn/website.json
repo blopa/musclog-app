@@ -1,0 +1,1899 @@
+{
+  "website": {
+    "seo": {
+      "siteName": "Musclog",
+      "imageAlt": "Musclog 应用预览，展示私密的健身、营养和进度追踪功能。",
+      "image": {
+        "headline": "更科学地训练，更合理地饮食",
+        "subline": "集训练记录与营养追踪于一体的私密开源应用。",
+        "items": {
+          "workouts": {
+            "title": "训练追踪",
+            "description": "几秒钟记录组数、次数和重量。"
+          },
+          "food": {
+            "title": "餐食追踪",
+            "description": "扫描条码或拍摄餐食照片即可记录。"
+          },
+          "progress": {
+            "title": "进度图表",
+            "description": "查看体重、力量和营养趋势。"
+          },
+          "privacy": {
+            "title": "隐私优先设计",
+            "description": "你的数据保存在设备上。"
+          }
+        }
+      },
+      "keywords": "Musclog、健身追踪器、训练追踪器、营养追踪器、三大营养素追踪器、开源健身应用、本地优先应用",
+      "routes": {
+        "home": {
+          "title": "Musclog：免费训练与热量追踪应用",
+          "description": "免费、开源、本地优先的健身与营养追踪应用，支持训练记录、AI 餐食追踪、进度分析，以及设备端私密数据存储。"
+        },
+        "download": {
+          "title": "下载 Musclog",
+          "description": "下载安卓版 Musclog，或加入 iOS TestFlight，开始追踪训练、营养和进度，数据会私密地保存在设备上。"
+        },
+        "open": {
+          "title": "在 Musclog 中打开",
+          "description": "在 Musclog 应用中打开 AI 助手提供的训练计划或食物记录。"
+        },
+        "exercises": {
+          "title": "Musclog 动作库",
+          "description": "浏览 Musclog 动作库，查看肌群、器械、动作机制、说明和 GIF 风格示意图，打造更好的训练。"
+        },
+        "gameboy": {
+          "title": "在 Game Boy 上玩 Musclog",
+          "description": "在浏览器中体验精简的 Game Boy Color 版 Musclog，还可下载 ROM，重温掌上健身追踪。"
+        },
+        "progress": {
+          "title": "Musclog 进度导入",
+          "description": "在浏览器中本地导入 Musclog JSON 导出文件，在桌面仪表盘中查看体重、营养、训练、心情和测量趋势。"
+        },
+        "repMarker": {
+          "title": "次数标记工具 ｜ Musclog",
+          "description": "上传次数录制、标记时间段、预览动作图表，并导出用于 Musclog 次数统计工具的已标注训练数据。"
+        },
+        "calculator": {
+          "title": "健身与三大营养素计算器 ｜ Musclog",
+          "description": "使用 Musclog 健身计算器估算热量、三大营养素、BMI、FFMI 和目标值，然后在应用中使用计划。"
+        },
+        "premium": {
+          "title": "Musclog Iron：无需 API 密钥的 AI",
+          "description": "Musclog 始终免费且开源。Musclog Iron 是可选的月度订阅服务，可为你运行 AI 功能，无需设置 API 密钥。"
+        },
+        "faq": {
+          "title": "Musclog 常见问题",
+          "description": "了解 Musclog 的隐私模式、营养计算、训练追踪、AI 功能和开源健身方法。"
+        },
+        "contact": {
+          "title": "联系 Musclog",
+          "description": "联系 Musclog 获取支持、咨询问题、报告错误，或就私密健身与营养追踪进行开源协作。"
+        },
+        "privacy": {
+          "title": "Musclog 隐私政策",
+          "description": "了解 Musclog 如何处理应用数据、网站分析、可选 AI 服务商、本地优先存储、加密、权限和隐私选择。"
+        },
+        "terms": {
+          "title": "Musclog 条款与条件",
+          "description": "查看 Musclog 使用条款，包括服务范围、责任、保证、适用法律和联系方式。"
+        },
+        "test": {
+          "title": "调试图表上传器 ｜ Musclog",
+          "description": "用于开发的 noindex 路由，可上传和预览次数图表数据，以构建 Musclog 训练记录工具。"
+        },
+        "alternatives": {
+          "title": "Musclog 与其他应用对比 —— 客观比较",
+          "description": "查看 Musclog 与 MyFitnessPal、MacroFactor、Cronometer、Bevel、Lifesum、Hevy 等应用在隐私、营养、训练和整体健康追踪方面的差异。"
+        },
+        "blog": {
+          "title": "Musclog 博客 —— 开源健身与科技",
+          "description": "阅读有关 Musclog、开源开发、隐私、健身科技和应用理念的文章。"
+        },
+        "blogCategories": {
+          "title": "博客分类 ｜ Musclog 博客",
+          "description": "按训练、营养、工程、产品更新等类别浏览 Musclog 博客文章。"
+        },
+        "blogTags": {
+          "title": "博客标签 ｜ Musclog 博客",
+          "description": "浏览 Musclog 博客使用的所有标签。标签越大，相关文章越多。"
+        },
+        "tools": {
+          "title": "免费举重工具和计算器 ｜ Musclog",
+          "description": "为力量训练者提供免费计算器：单次最大重量、杠铃片配置、热身组、RPE、蛋白质、热量缺口和净碳水。计算方式与 Musclog 应用相同。"
+        },
+        "toolOneRepMax": {
+          "title": "单次最大重量计算器 ｜ Musclog",
+          "description": "根据 1 到 10 次的任意一组训练，估算单次最大重量，并提供储备次数和 1RM 百分比表。计算方式与 Musclog 应用相同。"
+        },
+        "toolPlateCalculator": {
+          "title": "杠铃片计算器：杠铃该加多少片 ｜ Musclog",
+          "description": "输入目标重量和健身房配备的杠铃片，即可计算杠铃两侧应加的杠铃片，支持千克或磅，也可自定义杠铃杆重量。"
+        },
+        "toolStrengthLevel": {
+          "title": "按体重评估力量水平 ｜ Musclog",
+          "description": "根据体重和性别，查看深蹲、卧推、硬拉或其他动作所处的力量水平区间。提供范围，不给百分位排名。"
+        },
+        "toolWarmUpCalculator": {
+          "title": "热身组计算器 ｜ Musclog",
+          "description": "根据正式组重量生成热身组，先从空杆开始，并确保每组重量都能用现有杠铃片组合。"
+        },
+        "toolRpeChart": {
+          "title": "RPE 和 RIR 图表与负重计算器 ｜ Musclog",
+          "description": "查看 RPE 和剩余次数图表，并使用计算器根据已完成的一组，估算不同次数和 RPE 目标对应的重量。"
+        },
+        "toolProteinCalculator": {
+          "title": "蛋白质计算器：每日应摄入多少蛋白质 ｜ Musclog",
+          "description": "根据目标，按每千克体重计算每日蛋白质克数，并以参考体重为上限，避免高体重导致摄入量虚高。"
+        },
+        "toolCalorieDeficit": {
+          "title": "热量缺口与目标日期计算器 ｜ Musclog",
+          "description": "计算在指定日期前达到目标体重所需的每日热量，并提供合理范围；速度过快时会提醒你。"
+        },
+        "toolNetCarbs": {
+          "title": "净碳水与总碳水换算器 ｜ Musclog",
+          "description": "美国标签会将膳食纤维计入碳水，欧盟标签则不会。可双向换算净碳水和总碳水。"
+        },
+        "toolProgressiveOverload": {
+          "title": "渐进超负荷计算器 ｜ Musclog",
+          "description": "输入上次训练的重量和次数，按照 Musclog 应用使用的规则，获取下次训练建议：加重量、加一次、重复或减轻重量。"
+        },
+        "toolDeloadCalculator": {
+          "title": "减量训练计算器：减多少重量、持续多久 ｜ Musclog",
+          "description": "输入正式组重量和组数，生成减量周方案：减轻后的重量、保留的组数、训练强度和持续时间。"
+        },
+        "toolWorkoutLogTemplate": {
+          "title": "免费可打印训练记录表（PDF）和电子表格 ｜ Musclog",
+          "description": "下载可打印的 A4 或美式信纸训练记录表，以及 Excel 和 CSV 模板。电子表格可导入 Musclog 应用。"
+        },
+        "toolNutritionLogTemplate": {
+          "title": "免费可打印饮食日记（PDF）和电子表格 ｜ Musclog",
+          "description": "下载可打印的 A4 或美式信纸饮食日记：可选已计算好三大营养素的版本，或每 100 克版本供你计算。另附自动计算的电子表格。"
+        },
+        "toolWorkoutBuilder": {
+          "title": "免费训练创建器与计划制作工具 ｜ Musclog",
+          "description": "在浏览器中创建训练或计划，并通过二维码发送到 Musclog 应用。无需账号。"
+        },
+        "programs": {
+          "title": "免费训练计划 ｜ Musclog",
+          "description": "免费训练计划：推拉腿、上下肢、全身等。每一天的动作、组数和次数均有列出，还可在 Musclog 中打开。"
+        },
+        "alternativesStrong": {
+          "title": "Musclog 对比 Strong ｜ Musclog",
+          "description": "Musclog 与 Strong 对比：Strong 免费版最多只能创建 3 个自定义训练计划。了解 Musclog 的不同之处，以及如何导入 Strong 历史记录。事实均标注日期并附来源。"
+        },
+        "alternativesHevy": {
+          "title": "Musclog 对比 Hevy ｜ Musclog",
+          "description": "Musclog 与 Hevy 对比：Hevy 免费计划限制训练计划和自定义动作数量。了解 Musclog 的不同之处，以及如何导入 Hevy 历史记录。事实均标注日期并附来源。"
+        },
+        "alternativesMyFitnessPal": {
+          "title": "Musclog 对比 MyFitnessPal ｜ Musclog",
+          "description": "Musclog 与 MyFitnessPal 对比：MyFitnessPal 仅向高级版用户开放条码扫描，而 Musclog 免费提供。事实均标注日期并附来源。"
+        }
+      }
+    },
+    "landing": {
+      "title": "Musclog 网页演示",
+      "cta": "立即体验",
+      "f1": "智能训练追踪",
+      "f2": "AI 照片营养记录",
+      "f3": "详细进度图表",
+      "f4": "你的数据保存在设备上",
+      "tagline": "健身与营养追踪，AI 可选——免费且开源。",
+      "qrcode_title": "下载应用",
+      "qrcode_text": "扫描下载 Musclog"
+    },
+    "hero": {
+      "badge1": "免费且开源",
+      "badge2": "无需账号",
+      "title1": "掌握你的",
+      "title2": "健身数据",
+      "subheading": "记录训练、餐食和身体测量。你的数据保存在设备上，应用也可离线使用。",
+      "github": "在 GitHub 查看",
+      "demoEyebrow": "即时预览",
+      "demoTitle": "体验网页演示",
+      "demoDescription": "打开基于浏览器的应用预览，下载前先体验各项功能。",
+      "demoButton": "打开网页演示",
+      "carousel": {
+        "eyebrow": "应用预览",
+        "title": "快速了解 Musclog",
+        "description": "滑动浏览几张应用实景页面，查看营养、训练和进度流程。",
+        "prev": "上一张截图",
+        "next": "下一张截图",
+        "goToSlide": "显示截图 {{index}}",
+        "slides": {
+          "nutrition": {
+            "title": "营养仪表盘",
+            "description": "一目了然地追踪热量、三大营养素和快捷操作。",
+            "alt": "Musclog 营养仪表盘截图"
+          },
+          "home": {
+            "title": "主页概览",
+            "description": "在一处查看当天情况、近期食物和训练快捷入口。",
+            "alt": "Musclog 主页概览截图"
+          },
+          "restTimer": {
+            "title": "休息计时器",
+            "description": "专注的休息倒计时，助你顺畅完成各组训练。",
+            "alt": "Musclog 休息计时器截图"
+          },
+          "mealLogging": {
+            "title": "餐食记录",
+            "description": "以营养追踪为核心，记录餐食和份量。",
+            "alt": "Musclog 餐食记录截图"
+          },
+          "progress": {
+            "title": "进度洞察",
+            "description": "查看身体指标和趋势，更容易发现变化。",
+            "alt": "Musclog 进度洞察截图"
+          },
+          "workouts": {
+            "title": "训练库",
+            "description": "在一处浏览并开始训练计划。",
+            "alt": "Musclog 训练库截图"
+          }
+        }
+      },
+      "screenshotAlt": "Musclog 应用截图"
+    },
+    "screenshots": {
+      "title": "应用内实景",
+      "description": "Musclog 的真实页面。横向滚动浏览，或点按查看大图。",
+      "openSlide": "打开截图",
+      "modalAriaLabel": "Musclog 截图预览",
+      "close": "关闭",
+      "previous": "上一张截图",
+      "next": "下一张截图",
+      "slides": {
+        "home": {
+          "title": "主页概览",
+          "description": "在一处查看每日概览、近期食物和训练快捷入口。",
+          "alt": "Musclog 主页概览截图"
+        },
+        "restTimer": {
+          "title": "休息计时器",
+          "description": "组间专注倒计时。",
+          "alt": "Musclog 休息计时器截图"
+        },
+        "completeSet": {
+          "title": "完成此组",
+          "description": "完成这一组，直接进入下一项操作。",
+          "alt": "Musclog 完成训练组截图"
+        },
+        "mealLogging": {
+          "title": "餐食记录",
+          "description": "以营养追踪为核心，记录餐食和份量。",
+          "alt": "Musclog 餐食记录截图"
+        },
+        "chatCoach": {
+          "title": "教练聊天",
+          "description": "向 Loggy 咨询三大营养素、训练或餐食灵感。",
+          "alt": "Musclog 教练聊天截图"
+        },
+        "chatCoach2": {
+          "title": "教练训练建议",
+          "description": "从 AI 教练获取个性化动作建议和恢复提示。",
+          "alt": "Musclog 教练训练建议截图"
+        },
+        "bodyMetrics": {
+          "title": "身体指标",
+          "description": "查看体重趋势和身体成分洞察。",
+          "alt": "Musclog 身体指标截图"
+        },
+        "workouts": {
+          "title": "训练库",
+          "description": "在一处浏览并开始训练计划。",
+          "alt": "Musclog 训练库截图"
+        },
+        "createWorkout": {
+          "title": "创建训练",
+          "description": "从零开始或使用 AI 创建训练计划。",
+          "alt": "Musclog 创建训练截图"
+        },
+        "today": {
+          "title": "今日营养",
+          "description": "一目了然地查看当天热量和三大营养素。",
+          "alt": "Musclog 今日营养截图"
+        },
+        "settings": {
+          "title": "本地数据设置",
+          "description": "管理导出、导入和本地数据控制。",
+          "alt": "Musclog 本地数据设置截图"
+        }
+      }
+    },
+    "themes": {
+      "title": "选择你的主题",
+      "description": "挑选适合训练风格的配色。所有页面都会采用该主题，包括图表、相机覆盖层和标签栏。",
+      "footnote": "随时可在设置中切换。如果你不想自行选择，Musclog 也会跟随设备的明暗主题设置。"
+    },
+    "featureGrid": {
+      "title": "Musclog 的功能",
+      "description": "记录、计划和回顾工具。AI 功能均为可选。",
+      "items": {
+        "aiCoach": {
+          "title": "AI 教练",
+          "description": "与 Loggy 讨论训练和饮食，或根据照片估算餐食。可选使用自己的 Gemini、OpenAI 或 Claude 密钥、Musclog Iron、免费选项、本地模型或手机上的 AI。AI 回答可能有误，请核实后再依赖。"
+        },
+        "barcode": {
+          "title": "条码扫描器",
+          "description": "扫描商品后，即可从 Open Food Facts 记录；商品有相关信息时会显示 Nutri-Score 和 NOVA。"
+        },
+        "checkins": {
+          "title": "每周回顾",
+          "description": "每周查看饮食、体重和训练进展，并选择接受或跳过目标调整建议。"
+        },
+        "analytics": {
+          "title": "进度图表",
+          "description": "查看体重、体脂和力量训练图表，并根据你自己的记录估算热量消耗。"
+        },
+        "cycle": {
+          "title": "周期追踪",
+          "description": "记录经期和症状，并查看个人记录中的规律。除非你主动开启，否则不会显示预测。"
+        },
+        "templates": {
+          "title": "训练计划",
+          "description": "从 800 多个动作的库中创建推拉腿、上下肢等训练计划。"
+        },
+        "healthConnect": {
+          "title": "Health Connect",
+          "description": "与 Google Health Connect 同步，在 Android 上与其他健康和健身应用共享数据。"
+        },
+        "encryption": {
+          "title": "加密存储",
+          "description": "体重、体脂和饮食记录会在设备上加密。随时可导出为 JSON 或 Excel。"
+        }
+      }
+    },
+    "loggy": {
+      "title": "认识 Loggy",
+      "description": "Loggy 是 Musclog 的吉祥物：一根拿着铅笔和夹板的木头。他会在一些时刻出现，例如你首次记录餐食、完成训练或回顾年度情况；他也是 AI 教练的默认形象。",
+      "setting": "不喜欢他？关闭一个设置即可让他在应用中处处隐藏。"
+    },
+    "cta": {
+      "title": "获取 Musclog",
+      "description": "在自己的设备上保存训练和饮食记录。免费且开源。",
+      "download": "立即下载",
+      "close": "关闭",
+      "sourceCode": "查看源代码"
+    },
+    "navigation": {
+      "appName": "Musclog",
+      "appTagline": "举重、记录、重复",
+      "features": "功能",
+      "progress": "进度",
+      "github": "GitHub",
+      "download": "下载",
+      "calculator": "计算器",
+      "exercises": "动作",
+      "gameboy": "Game Boy",
+      "language": "语言",
+      "alternatives": "对比",
+      "blog": "博客",
+      "menu": "菜单",
+      "openMenu": "打开菜单",
+      "closeMenu": "关闭菜单",
+      "preferences": "偏好",
+      "theme": "主题",
+      "tools": "工具"
+    },
+    "blog": {
+      "title": "Musclog 博客",
+      "description": "分享构建私密开源健身应用的心得，从产品决策到背后的技术。",
+      "empty": "尚未发布文章。",
+      "listLabel": "博客文章",
+      "tagsLabel": "文章标签",
+      "readArticle": "阅读文章",
+      "backToBlog": "返回所有文章",
+      "backToCategories": "返回所有分类",
+      "browseCategories": "按分类浏览",
+      "backToTags": "返回所有标签",
+      "browseTags": "按标签浏览",
+      "englishOnlyNotice": "抱歉，博客文章目前仅提供英文版本。",
+      "share": {
+        "title": "分享此文章",
+        "shareOn": "分享到 {{network}}"
+      },
+      "paginationLabel": "博客分页",
+      "previousPage": "上一页",
+      "nextPage": "下一页",
+      "pageStatus": "第 {{current}} / {{total}} 页",
+      "pageLabel": "第 {{page}} 页",
+      "categoryPage": {
+        "title": "{{category}} 篇文章",
+        "description": "Musclog 博客中归入{{category}}的所有文章。",
+        "empty": "在{{category}}中没有找到文章。",
+        "listLabel": "{{category}} 篇博客文章"
+      },
+      "tagPage": {
+        "title": "带有 {{tag}} 标签的文章",
+        "description": "所有带有 {{tag}} 标签的 Musclog 博客文章。",
+        "empty": "没有找到带有 {{tag}} 标签的文章。",
+        "listLabel": "{{tag}} 篇博客文章"
+      },
+      "highlightedPosts": "从这里开始",
+      "tagsPage": {
+        "title": "博客标签",
+        "description": "Musclog 博客使用的所有标签。标签越大，相关文章越多。",
+        "listLabel": "博客标签",
+        "postCount_one": "{{count}} 篇文章",
+        "postCount_few": "{{count}} 篇文章",
+        "postCount_many": "{{count}} 篇文章",
+        "postCount_other": "{{count}} 篇文章"
+      },
+      "categoriesPage": {
+        "title": "博客分类",
+        "description": "Musclog 博客涵盖的所有主题，从训练和营养到工程和产品更新。",
+        "listLabel": "博客分类",
+        "postCount_one": "{{count}} 篇文章",
+        "postCount_few": "{{count}} 篇文章",
+        "postCount_many": "{{count}} 篇文章",
+        "postCount_other": "{{count}} 篇文章"
+      },
+      "categories": {
+        "product-updates": "产品更新",
+        "web-development": "网页开发",
+        "engineering": "工程",
+        "retro": "复古",
+        "machine-learning": "机器学习",
+        "guides": "指南",
+        "training": "训练",
+        "nutrition": "营养"
+      }
+    },
+    "gameboy": {
+      "pageTitle": "在 Game Boy 上玩 Musclog",
+      "eyebrow": "轻松趣味",
+      "title": "Game Boy 上的 Musclog",
+      "subtitle": "我们制作了精简版 Game Boy Color Musclog。点击播放，即可在浏览器中体验。",
+      "playButton": "播放",
+      "loading": "加载中…",
+      "errorLoad": "无法加载游戏。请重试。",
+      "controlsHint": "电脑：使用方向键或 WASD 移动，X = A，Z = B，Enter = Start，Shift = Select。触屏设备请使用屏幕上的按键。",
+      "up": "上",
+      "down": "下",
+      "left": "左",
+      "right": "右",
+      "aButton": "A 键",
+      "bButton": "B 键",
+      "start": "开始",
+      "select": "选择",
+      "downloadRom": "下载 ROM",
+      "downloadManual": "下载说明书",
+      "notAffiliated": "Game Boy 和 Game Boy Color 是 Nintendo 的商标。Musclog 与 Nintendo 无关，也未获其认可。"
+    },
+    "progress": {
+      "metaTitle": "Musclog 进度导入",
+      "loading": "正在加载本地进度数据库…",
+      "hero": {
+        "eyebrow": "桌面进度查看器",
+        "title": "在此导入从 Musclog 应用导出的数据",
+        "description": "导入 Musclog JSON 导出文件，即可打开基于浏览器的进度仪表盘，在大屏幕上查看体重趋势、营养模式、训练量和关键关联。",
+        "points": {
+          "weight": {
+            "title": "体重和身体成分",
+            "description": "集中查看体重趋势、体脂变化、FFMI 和身体测量数据。"
+          },
+          "nutrition": {
+            "title": "营养和 TDEE",
+            "description": "查看热量摄入、三大营养素平衡，以及导入记录中的平均摄入快照。"
+          },
+          "training": {
+            "title": "训练和关联",
+            "description": "在更宽的桌面界面中比较训练量、心情和恢复相关数据。"
+          }
+        }
+      },
+      "importCard": {
+        "badge": "本地导入",
+        "title": "将应用导出文件导入此浏览器",
+        "description": "选择从 Musclog 手机应用导出的 JSON 文件。导入仅在浏览器本地存储中进行，不会离开你的设备。",
+        "passphraseLabel": "解密口令",
+        "passphrasePlaceholder": "仅当导出文件已加密时填写",
+        "cta": "选择 JSON 导出文件",
+        "importing": "正在导入数据…",
+        "hint": "支持格式：Musclog JSON 导出文件",
+        "selectedFile": "所选文件：{{fileName}}",
+        "genericError": "无法导入此文件。请确认它是有效的 Musclog 导出文件。",
+        "localOnlyTitle": "默认私密",
+        "localOnlyDescription": "此页面仅将导出文件读入本地网页数据库，因此你可以查看进度数据，而无需上传到服务器。"
+      },
+      "dashboard": {
+        "eyebrow": "导入的分析数据",
+        "title": "重新设计的 Musclog 桌面网页进度界面",
+        "description": "此仪表盘与应用使用相同的本地数据库和进度计算方式，但采用宽敞的桌面布局，便于浏览趋势和比较模式。",
+        "replaceData": "替换导入的数据",
+        "localStorageHint": "数据保存在浏览器的本地 Musclog 数据库中。"
+      },
+      "stats": {
+        "weightHint": "所选时间范围内的最近体重。",
+        "caloriesHint": "最近 {{count}} 个营养记录日的平均热量。",
+        "workoutsHint": "当前时间范围内已完成的训练条目。",
+        "tdeeHint": "根据现有数据估算的当前维持热量。"
+      },
+      "sections": {
+        "bodyComposition": {
+          "title": "身体成分概览",
+          "description": "优先显示主要身体指标，让显著变化一目了然。"
+        },
+        "nutrition": {
+          "title": "营养趋势",
+          "description": "每日热量总量和近期三大营养素平衡，有助于将摄入与观察到的结果联系起来。",
+          "macroSplit": "近期三大营养素热量占比"
+        },
+        "training": {
+          "title": "训练输出",
+          "description": "各肌群的训练量和组数，显示你的训练精力实际投入在哪里。"
+        },
+        "correlations": {
+          "title": "关联视图",
+          "description": "这些桌面散点图便于查看摄入变化是否与身体成分变化同步。"
+        },
+        "mood": {
+          "title": "心情快照",
+          "description": "心情记录以轻量方式呈现，作为身体和训练趋势旁的准备状态参考。",
+          "summaryTitle": "心情摘要",
+          "totalEntries": "追踪周期",
+          "averageScore": "平均评分"
+        },
+        "reminders": {
+          "title": "提醒完成情况",
+          "description": "饮水和补剂提醒现在会以完成趋势显示，方便你将规律性与其他恢复信号一并查看。",
+          "supplementsTitle": "补剂提醒"
+        },
+        "measurements": {
+          "title": "测量数据",
+          "description": "存在围度记录时，会在此以精简趋势卡片显示。",
+          "empty": "导入的时间范围内没有身体测量数据。"
+        }
+      }
+    },
+    "storeButtons": {
+      "googleTitle": "获取应用",
+      "googleStore": "Google Play",
+      "appleTitle": "加入",
+      "appleStore": "TestFlight",
+      "comingSoon": "App Store 即将推出！",
+      "qrButton": "显示二维码",
+      "qrTitle": "二维码",
+      "qrDescription": "直接在手机上打开 Android 或 iOS 安装页面。",
+      "qrGoogleLabel": "Android 安装页",
+      "qrAppleLabel": "iOS 安装页",
+      "qrGoogleAlt": "Google Play 二维码",
+      "qrAppleAlt": "TestFlight 二维码",
+      "close": "关闭"
+    },
+    "download": {
+      "pageTitle": "下载 Musclog",
+      "eyebrow": "今天就开始追踪",
+      "title": "下载 Musclog",
+      "subtitle": "立即下载 Musclog，在一个私密空间中记录训练、营养和进度。",
+      "googleLabel": "在 Google Play 下载 Musclog",
+      "appleLabel": "通过 TestFlight 加入 Musclog"
+    },
+    "open": {
+      "title": "在 Musclog 中打开",
+      "descriptionWorkout": "你的训练计划已准备就绪。在保存任何内容前，可先在 Musclog 中打开并查看。",
+      "descriptionMealPlan": "你的餐食计划已准备就绪。在保存任何内容前，可先在 Musclog 中打开并查看。",
+      "descriptionFood": "你的食物记录已准备就绪。在保存任何内容前，可先在 Musclog 中打开并查看。",
+      "descriptionShare": "有人与你分享了餐食或食物。打开 Musclog 即可在保存前查看。",
+      "descriptionEmpty": "此链接没有可导入的数据。请返回聊天并再次点按该链接。",
+      "openButton": "在 Musclog 中打开",
+      "countdown": "正在 {{seconds}} 中打开 Musclog…",
+      "forwarded": "如果 Musclog 没有打开，请点按下方按钮。",
+      "installHint": "还没有安装 Musclog？",
+      "installLink": "下载 Musclog",
+      "webHint": "没有安装应用？在此浏览器中打开网页版本。",
+      "webButton": "在网页应用中打开"
+    },
+    "forwarding": {
+      "title": "正在带你前往正确页面",
+      "description": "Musclog 页面现已按语言分类，因此我们正在将你带到英文版。请稍等片刻。",
+      "fallback": "没有反应？",
+      "link": "打开页面"
+    },
+    "footer": {
+      "privacyPolicy": "隐私政策",
+      "terms": "条款",
+      "github": "Github",
+      "contact": "联系",
+      "license": "许可证",
+      "copyright": "免费开源软件。",
+      "latestBuild": "最新构建：{{version}}"
+    },
+    "cookieConsent": {
+      "ariaLabel": "Cookie 同意",
+      "description": "我们使用 Google Analytics 了解访客如何使用网站。仅在你同意后才会设置分析 Cookie。请阅读我们的",
+      "privacyLink": "隐私政策",
+      "accept": "接受",
+      "reject": "拒绝",
+      "cookieSettings": "Cookie 设置"
+    },
+    "privacy": {
+      "titleStart": "隐私",
+      "titleHighlight": "政策",
+      "lastUpdated": "最后更新：2026 年 12 月 28 日",
+      "highlights": {
+        "dataProtection": {
+          "title": "数据保护",
+          "description": "体重、体脂、饮食记录和周期记录会在设备上加密；向 Musclog 服务和 AI 服务商发出的请求均使用 HTTPS。"
+        },
+        "localFirst": {
+          "title": "本地优先存储",
+          "description": "你的数据保存在设备上。Musclog 没有账号系统，也没有云同步。"
+        },
+        "security": {
+          "title": "由你掌控",
+          "description": "记录保存在设备上。应用会通过互联网进行食物搜索、获取动作图片、使用可选 AI、更新 AI 模型列表、检查 Musclog Iron、下载模型和发送崩溃报告。"
+        }
+      },
+      "intro": "本隐私政策说明我们在你使用 Musclog 时对信息的收集、使用、存储和披露政策及流程。它同时适用于 Musclog 应用和网站，但两种场景所处理的数据类别不同。本隐私政策还说明你的隐私权以及法律如何保护你。",
+      "sections": {
+        "scope": {
+          "title": "本隐私政策的适用范围",
+          "content": "Musclog 通过应用和公开网站提供服务。由于两项服务的运行方式不同，下文分别概述各自适用的隐私做法，并在本隐私政策其余部分详细说明。"
+        },
+        "interpretation": {
+          "title": "解释与定义",
+          "content": "首字母大写的词语具有以下条件中定义的含义。无论以单数还是复数形式出现，下列定义的含义均相同。"
+        },
+        "definitions": {
+          "title": "定义",
+          "items": {
+            "application": {
+              "term": "应用",
+              "def": "指 Musclog 提供的软件程序。"
+            },
+            "company": {
+              "term": "公司",
+              "def": "在本协议中称为“Musclog”、“我们”或“我们的”，指由荷兰阿姆斯特丹 Jubinganga Supply 发布的 Musclog。"
+            },
+            "device": {
+              "term": "设备",
+              "def": "指任何可访问服务的设备，例如电脑、手机或平板电脑。"
+            },
+            "personalData": {
+              "term": "个人数据",
+              "def": "指与已识别或可识别个人有关的任何信息。"
+            },
+            "service": {
+              "term": "服务",
+              "def": "除非相关章节另有说明，指 Musclog 应用和 Musclog 网站。"
+            },
+            "serviceProvider": {
+              "term": "服务提供商",
+              "def": "指代表 Musclog 处理数据的任何自然人或法人。"
+            },
+            "usageData": {
+              "term": "使用数据",
+              "def": "指使用服务时自动收集的数据，例如浏览器类型、设备型号或诊断数据。"
+            },
+            "you": {
+              "term": "你",
+              "def": "指访问或使用服务的个人、Musclog，或代表该个人访问或使用服务的其他法人实体（视具体情况而定）。"
+            }
+          }
+        },
+        "collecting": {
+          "title": "收集和使用你的个人数据",
+          "content": "Musclog 的设计目标是在不收集个人数据的情况下运行。本节说明数据离开你设备的有限情况。",
+          "typesCollected": {
+            "title": "收集的数据类型",
+            "content": "Musclog 不要求你创建账号，也不会索取姓名、电子邮箱地址或电话号码。只有在以下情况下，数据才会离开你的设备：",
+            "items": [
+              "匿名崩溃报告（开启时；见下文“匿名崩溃报告”）。",
+              "食物搜索和扫描的条码会发送到你选择的食物数据库（见下文“食物数据库”）。",
+              "你提交给可选 AI 功能的请求会发送到你选择的服务商、Musclog AI 免费选项或 Musclog Iron（见下文“可选 AI 功能”）。",
+              "由你自行导出、备份、分享或转移到其他设备的数据。",
+              "访问网站时产生的使用数据（见下文“网站分析”）。",
+              "应用显示动作图片时，会从 musclog.app 加载图片。与任何网页请求一样，网站服务器会收到你的 IP 地址。",
+              "应用显示搜索或扫描找到的食物时，会从图片托管服务器加载商品图片（Open Food Facts 食物使用其自己的图片服务器）。与任何网页请求一样，该服务器会收到你的 IP 地址。",
+              "你选择发送的 AI 回复报告（见下文“匿名崩溃报告”）。",
+              "打开“支持 Musclog”页面、购买或恢复支持者权益时会联系 RevenueCat 和你的应用商店（见下文“支持者购买”）。"
+            ]
+          },
+          "usageData": {
+            "title": "使用数据",
+            "content": "网站会按下文“网站分析”所述自动收集使用数据。Musclog 应用不会收集使用数据，匿名崩溃报告中包含的应用版本和设备型号除外。"
+          },
+          "appPermissions": {
+            "title": "使用应用时收集的信息",
+            "content": "为提供功能，应用可能会请求以下权限。除非本隐私政策另有说明，通过这些权限取得的数据会保留在你的设备上：",
+            "items": [
+              "相机：用于扫描食物条码和营养标签、拍摄餐食照片，以及通过二维码接收另一台设备的数据。",
+              "麦克风：仅在你按住麦克风按钮时使用，将语音转换为文字。Musclog 会请求设备自带的语音识别功能离线工作。如果设备上没有 Musclog 可用的识别器，你可以选择下载离线语音识别模型，在设备上将语音转换为文字。Musclog 绝不会保存或发送音频，也不会在手机上使用在线语音识别服务。如果已设置 AI 功能，识别出的文字（而非音频）会像你输入的消息一样发送给所选 AI，以确定如何处理。使用设备端 AI 时，内容会留在设备上。网页版本会由浏览器进行语音识别；浏览器可能会将音频发送到其开发方的服务器（例如 Chrome 的 Google 服务器）来完成识别。Musclog 会在首次使用前告知你，并且绝不会接收或存储音频。",
+              "Health Connect 或 Apple 健康：见上文“Health Connect 与 Apple 健康”。",
+              "通知、精确闹钟和开机完成：用于准时显示训练、休息计时器、营养和周期提醒，包括设备重启后。",
+              "生物识别（指纹或面容）：在你开启时，用于锁定应用或其中的部分区域。",
+              "蓝牙，以及旧版 Android 要求进行蓝牙扫描时使用的位置权限：用于连接受支持的次数追踪传感器。Musclog 不会使用或保存你的位置。",
+              "互联网：用于食物搜索、可选 AI 功能和崩溃报告。",
+              "振动和唤醒锁：用于触觉反馈，并在训练和计时器运行时保持屏幕开启。"
+            ]
+          },
+          "modelList": {
+            "title": "AI 模型列表更新",
+            "content": "使用自己的 Google Gemini、OpenAI 或 Anthropic Claude 密钥时，应用每天会从 Musclog 网站下载一次可用 AI 模型列表，让新模型自动出现、退役模型自动移除，无需更新应用。请求不会发送有关你或记录的任何信息；与任何下载一样，我们的网页托管服务会收到你的 IP 地址和请求的基本技术详情。此功能默认开启，可在应用的“AI 服务商”设置中关闭。应用也自带一份模型列表副本，每次更新应用时都会刷新。"
+          },
+          "optionalAi": {
+            "title": "可选 AI 功能",
+            "content1": "除食物搜索、动作图片、可选 AI 功能、模型下载和崩溃报告外，Musclog 应用可离线使用。除非你使用下文所述的 Musclog AI 免费选项或 Musclog Iron，否则 Musclog 不会将你的训练、营养、健康或个人资料数据发送到我们的服务器。",
+            "content2": "Musclog 提供可选 AI 功能。只有在你选择服务商后才会启用：你自己的 OpenAI、Anthropic Claude 或 Google Gemini API 密钥；iOS 上的 Apple Intelligence 等设备端模型；本地或自托管大语言模型接口；Musclog AI 免费选项；或可选月度订阅 Musclog Iron。",
+            "content3": "如果你选择使用 AI 功能，你决定提交的数据会发送到所配置的服务商或接口。如果你使用自己控制的自托管本地模型，数据可能留在自己的环境中。如果你使用第三方托管接口（包括托管的本地模型服务），该服务商可能会依照自己的条款和隐私做法处理数据。Musclog 无法控制外部服务商如何处理你发送的数据。有些功能发送的内容会超过你输入的文字，有些还会在无需再次点按的情况下继续发送请求。为了复用你已保存的内容，应用可能会将已保存的餐食和食物名称与描述或拍摄的餐食一起发送。AI 估算餐食并由你记录后，应用可能会将其中食物的名称、热量和三大营养素发给同一 AI，以估算维生素、矿物质和其他营养素。设备端 AI 不会执行这两种操作。",
+            "content4": "如果你选择 Musclog AI 免费选项，你的请求会通过 AI 路由服务 OpenRouter，使用 Musclog 管理的 API 密钥发送到 Google AI Studio（Gemma 模型）。请求仅包含你提交给 AI 功能的内容，例如聊天消息、餐食照片，或该功能所需的训练、营养和身体信息，其中可能包括从 Health Connect 或 Apple 健康 导入的记录；若启用每日洞察，也包括相关内容。除下文所述的儿童性虐待材料筛查外，OpenRouter 不会存储请求内容，但会保留请求大小和时间等详情。Google 根据 Gemini API 免费使用条款处理这些请求：Google 可能存储请求和回复，用于改进产品和机器学习技术，并让人工审核人员阅读。人工审核前，Google 会移除账号等身份标识；但请勿在 Musclog AI 免费选项中输入个人或敏感信息，也不要提交任何你不希望 Google 看到的内容。Musclog AI 免费选项仅限成年人（18 岁及以上）使用，因为负责传递请求的 OpenRouter 要求服务用户为成年人。Musclog Iron 则不同：只使用设为零数据保留的服务商。免费选项有所有用户共享的每日限额，受 Google 免费额度限制，有时可能无法使用。",
+            "contentPremium": "如果你订阅 Musclog Iron，AI 请求会发送到 Musclog 自有服务（运行于 Cloudflare Workers），再经由 OpenRouter 或 Otari（由 Mozilla.ai，即 MZL.AI, PBC 运营）这两个 AI 网关之一转发。它们只会将请求发送给承诺零数据保留且不使用你的数据进行训练的 AI 服务商。Musclog 会选择使用哪个网关，应用中的同意涵盖两者。使用 Otari 时，每个请求只会指定一个获准的服务商，不会切换到其他服务商。请求只包含你提交给 AI 功能的内容，例如聊天消息、该功能所需的训练、营养和身体信息，以及餐食照片。Musclog 服务不会存储请求内容或回复，只会保存设备上密钥生成的标识符、使用次数和每个请求的短指纹，以避免重试请求被重复计数。与任何互联网请求一样，每个请求都会向负责交付和保护服务的 Cloudflare 显示你的 IP 地址；Musclog 服务不会保存该地址。每次请求都会向网关发送与你订阅相关的假名代码，用于检测滥用，不会发送你的标识符、姓名或电子邮箱地址；Otari 还会收到应用名称和请求类型标签，不包含个人或设备信息。RevenueCat 会收到你的标识符、商店购买状态以及应用订阅服务所需的技术数据（例如 IP 地址），用来确认订阅有效。Musclog 不会收到你的姓名、电子邮箱地址或付款信息：付款由 Apple 或 Google 处理。OpenRouter 会在处理期间筛查所有经由它传递的请求（包括发给零保留服务商的请求）是否含有儿童性虐待材料，并可能保留被标记的请求，以便在法律要求时进行审核、报告和依法保存。Otari 表示不会接收或存储请求或回复内容；它会在美国服务器上保留模型、服务商、令牌数、费用和状态等请求详情。Musclog Iron 与 Musclog AI 免费选项相互独立，只有在你同意后才会启用。",
+            "accuracy": "AI 功能可能出错，其回答不属于医疗、营养或训练建议。请把生成内容（包括热量、三大营养素、维生素和矿物质）视为需要核实的粗略估算。《条款与条件》中的“AI 功能与 AI 输出”一节说明了你可以如何使用这些功能，以及 Musclog 对此承担的责任。",
+            "content5": "请查看你所选服务商以及 Musclog 所用服务的隐私政策和条款，包括：",
+            "cloudflarePrivacyPolicy": "Cloudflare 隐私政策",
+            "openaiPrivacyPolicy": "OpenAI 隐私政策",
+            "anthropicPrivacyPolicy": "Anthropic 隐私政策",
+            "googlePrivacyPolicy": "Google 隐私政策",
+            "applePrivacyPolicy": "Apple 隐私政策",
+            "and": "以及"
+          },
+          "healthConnect": {
+            "title": "Health Connect 与 Apple 健康",
+            "content": "如果你将 Musclog 连接到 Health Connect（Android）或 Apple 健康（iOS），应用会在你授予的权限范围内读取和写入设备上的健康数据：",
+            "items": [
+              "设置期间，应用可从 Apple 健康 读取体重、身高、体脂、瘦体重、营养、步数、消耗热量、基础代谢率、出生日期和生理性别；如果你使用周期追踪并选择导入，还可读取月经周期数据。",
+              "应用可写入体重、身高、体脂、瘦体重、营养、训练、步行或跑步距离；如果你选择，还可写入月经周期数据。",
+              "从 Health Connect 或 Apple 健康 读取的健康数据会保存在设备上。Musclog 不会出售这些数据，也不会用于广告。如果开启 AI 选项，导入的体重、体脂和营养记录可能会作为内容发送给 AI，详情见“可选 AI 功能”。",
+              "健康数据仅用于提供应用的健身、营养和身体追踪功能。",
+              "你可以随时在 Health Connect 或健康 App 中撤销这些权限。"
+            ]
+          },
+          "foodData": {
+            "title": "食物数据库",
+            "content": "搜索食物或扫描条码时，搜索文本或条码会发送到应用设置中选择的食物数据库：Open Food Facts、USDA FoodData Central 数据库，或 Musclog 自有食物数据库（包含荷兰超市的商品信息）。这些请求不会附带账号、姓名或其他个人信息，但与任何互联网请求一样，接收服务会看到你的 IP 地址及设备随请求附带的技术详情；根据设备不同，详情可能包括操作系统和应用版本。应用显示搜索或扫描找到的食物时，会直接从图片托管服务器加载商品图片（Open Food Facts 食物使用其自己的图片服务器），因此该服务器也会看到你的 IP 地址。Open Food Facts 和 USDA 独立于 Musclog 运营：Musclog 无法控制它们记录或保存的内容，其各自隐私政策适用于收到的数据。如果启用加拿大营养成分文件，应用会从 Musclog 网站一次性下载加拿大健康部的食物数据，之后在设备上搜索，因此搜索内容不会发送到其他地方。你也可以选择仅搜索设备上保存的食物。"
+          },
+          "supporter": {
+            "title": "支持者购买",
+            "content": "在应用中打开“支持 Musclog”页面、购买或恢复支持者权益时，应用会根据保存在设备上的密钥（与 Musclog Iron 使用的密钥相同）生成标识符，并联系 RevenueCat，以显示商店价格并确认购买。RevenueCat 会处理此标识符、商店购买状态以及应用购买服务所需的技术数据（例如 IP 地址）。如果购买仍在等待结果，应用会在启动或你返回应用时再次检查。Musclog 不会收到姓名、电子邮箱地址或付款信息：付款由 Apple 或 Google 处理。支持者徽章保存在设备上，不包含在备份中。删除应用内所有数据时徽章会保留，因为它代表已完成的购买；卸载应用则会从设备中移除徽章。"
+          }
+        },
+        "trainingData": {
+          "title": "自愿贡献训练数据",
+          "content1": "如果你拥有 WT9011DCL BLE 传感器设备，将其连接到应用并用于追踪次数，Musclog 会在设备上生成本地传感器录制文件。只有在这台特定设备实际用于次数追踪时才会创建这些文件。文件只保存在设备上，绝不会自动上传、同步或传输到任何服务器；没有加入或退出开关，也不会以任何方式自动共享数据。",
+          "content2": "如果你愿意贡献数据来帮助改进 Musclog 的健身追踪模型，可以手动分享这些文件，例如通过电子邮件或 Google Drive 等云存储服务。应用中没有相关机制；是否分享完全由你主动决定。",
+          "content3": "你自愿分享的数据可能会用于训练、测试和改进机器学习模型。生成的模型可能会作为开源软件公开发布。选择分享即表示你知晓这些数据可能成为公开数据集的一部分，并允许在模型开发过程中复制、存储、处理和分发这些数据。请仅分享你有权分享且愿意公开的数据。"
+        },
+        "useOfData": {
+          "title": "个人数据的用途",
+          "items": [
+            "在设备上运行的应用功能（例如训练、营养和身体追踪）。",
+            "回应你发起的食物搜索和可选 AI 请求，并检查你的 Musclog Iron 订阅是否有效。",
+            "在匿名崩溃报告开启时，使用报告来发现和修复崩溃及错误。",
+            "按照“网站分析”一节所述，了解访客如何使用网站。",
+            "回应你发来的联系信息。",
+            "Musclog 不会出售你的数据、不显示广告，也不会将你的数据用于广告或用户画像。"
+          ]
+        },
+        "sharing": {
+          "title": "共享你的个人数据",
+          "items": [
+            "与你选择的服务商共享：食物搜索会发送到你选定的食物数据库，AI 请求会发送到你配置的 AI 服务商。",
+            "如果你选择下载设备端 AI 模型或离线语音识别模型，会与 Hugging Face 共享：与任何文件下载一样，请求会向 Hugging Face 透露设备 IP 地址。随后模型会在设备上运行，你输入或说给模型的内容会留在设备上。",
+            "与代表我们运营部分服务的服务商共享：Sentry（崩溃报告、你提交的 AI 回复报告，以及 Musclog Iron 服务产生的不含消息内容或标识符的错误报告）；OpenRouter 和 Google（Musclog AI 免费选项）；Cloudflare、OpenRouter 或 Otari，以及 RevenueCat（Musclog Iron）；RevenueCat（支持者购买）；Cloudflare（网站托管）；Google Analytics（仅在你同意分析后用于网站）。",
+            "法律要求时，按照“披露你的个人数据”一节所述进行共享。",
+            "经你同意后共享，例如你自行导出或分享数据。",
+            "我们不会出售你的数据，也不会与广告商或数据经纪商共享。"
+          ]
+        },
+        "retention": {
+          "title": "个人数据的保留",
+          "content": "应用中的数据会留在设备上，直到你删除或卸载应用。Sentry 会在有限期限内保留匿名崩溃报告，之后将其删除。OpenRouter 不会存储通过 Musclog AI 免费选项发送的请求内容；Google 可能会按照“可选 AI 功能”一节所述保存这些内容。对于 Musclog Iron，除“可选 AI 功能”一节所述的 OpenRouter 筛查外，OpenRouter 和 Otari 均不会存储请求内容。Musclog Iron 服务会在请求得到答复后保留请求指纹 7 天；在所属账单周期结束后保留使用次数 60 天；设备标识符则会一直保留，直到你要求我们将其删除（见下文“删除你的个人数据”：请通过电子邮件联系我们）。服务不会保留消息或照片内容。支持者购买记录由 RevenueCat 和你的应用商店依照各自政策保存。网站分析数据按照“网站分析”一节所述保存。"
+        },
+        "transfer": {
+          "title": "你的个人数据传输",
+          "content": "崩溃报告、食物搜索、AI 请求、订阅和购买检查以及网站分析，会由本隐私政策中列出的服务处理。这些服务可能位于你所在国家/地区及欧洲经济区以外（例如 Cloudflare、OpenRouter、Otari、RevenueCat 和 Sentry），当地数据保护法律可能与你所在司法管辖区不同。在这种情况下，我们依赖各服务提供商提供的保障措施，例如欧盟-美国数据隐私框架或欧盟委员会的标准合同条款。Musclog 会采取合理措施，确保这些数据得到安全处理并符合本隐私政策。"
+        },
+        "deletion": {
+          "title": "删除你的个人数据",
+          "content": "由于你的数据存储在你的设备上，你可以随时删除：删除单条记录、在应用的数据设置中删除所有数据，或卸载应用。Musclog 没有可供删除的账户，Musclog Iron 也不需要账户：在应用中选择“重置 Musclog Iron”会清除此设备的 Musclog Iron 注册状态和设备密钥，但不会取消你的订阅；订阅由你在应用商店账户中管理。如果你希望我们协助删除崩溃报告或离开你设备的其他数据（包括 Musclog Iron 和支持者购买使用的设备标识符），请通过电子邮件联系我们；我们会在一个月内处理此类请求。"
+        },
+        "disclosure": {
+          "title": "披露你的个人数据",
+          "content": "Musclog 可能基于善意判断，认为以下情况有必要时披露你的个人数据：",
+          "items": [
+            "履行法律义务",
+            "保护和维护 Musclog 的权利或财产",
+            "预防或调查与服务相关的可能不当行为",
+            "保护服务用户或公众的人身安全",
+            "承担法律责任"
+          ]
+        },
+        "security": {
+          "title": "个人数据安全",
+          "content": "Musclog 会在你的设备上加密最敏感的记录：体重、体脂、饮食日志和月经周期记录。其他记录（例如训练、备注和聊天历史）不会由应用加密。向 Musclog 服务和 AI 服务商发送请求时使用 HTTPS；你自行设置的本地服务器可能使用普通 HTTP。你还可以使用设备的生物识别或 PIN 锁定整个应用或其中部分内容。电子存储或互联网传输都无法做到百分之百安全，因此我们无法保证绝对安全。"
+        },
+        "childrenPrivacy": {
+          "title": "儿童隐私",
+          "content": "Musclog 面向16岁及以上人士，我们不会故意收集未满16岁人士的个人数据。Musclog Iron 和免费版 Musclog AI 仅面向成年人（18岁及以上）。如果你认为未达到这些年龄的人向我们发送了个人数据（例如通过电子邮件），请联系我们，我们会将其删除。"
+        },
+        "links": {
+          "title": "其他网站链接",
+          "content": "我们的服务可能包含由第三方运营的网站链接。点击第三方链接后，你会进入该第三方网站。我们强烈建议你查看所访问网站的隐私政策。我们无法控制任何第三方网站或服务的内容、隐私政策或做法，也不对此承担责任。"
+        },
+        "changes": {
+          "title": "本隐私政策的变更",
+          "content": "我们可能会不时更新本隐私政策。新版本会发布在此页面，并更新顶部的“最后更新”日期。重大变更也可能在应用中公告。变更自发布到此页面时生效。"
+        },
+        "googlePlay": {
+          "title": "Google Play 商店数据安全标签",
+          "content": "Musclog 在 Google Play 上架页面的“数据安全”部分描述的做法与本隐私政策一致。如发现两者有差异，请告知我们。"
+        },
+        "crashReports": {
+          "title": "匿名崩溃报告",
+          "content": "应用可以向错误跟踪服务 Sentry 发送匿名崩溃报告，帮助我们发现并修复问题。此功能默认开启，你可以随时在“设置 → 追踪偏好”中关闭“匿名错误报告”。关闭后，应用不会发送任何崩溃报告，包括数据库故障报告。报告包含错误及其发生位置、应用版本和设备型号，不包含姓名、账户或电子邮件地址。报告不应包含你记录的训练、食物或身体数据；应用会在发送前移除错误消息中的密钥、电子邮件地址和引用文字，但消息仍可能包含正在处理内容的一小段。关于原生崩溃的报告可能包含 Sentry 为此次安装创建的随机标识符，该标识符不会与你关联。和任何互联网请求一样，报告会向 Sentry 显示你的 IP 地址；我们不会用它来识别你。另外，如果你选择在聊天中报告 AI 回复，应用会在你确认后向 Sentry 发送该回复以及应用版本、平台和语言，无论崩溃报告是否开启。"
+        },
+        "analytics": {
+          "title": "网站分析",
+          "content1": "网站托管在 Cloudflare Pages。与任何网站服务器一样，Cloudflare 会处理每次请求携带的技术数据（IP 地址、浏览器和请求页面），以提供页面并防止滥用。网站本身不会设置 Cookie，也不会在你同意前使用分析功能。",
+          "content2": "本网站还使用 Google LLC 提供的 Google Analytics 4（GA4）收集访问者与网站互动方式的匿名数据。只有在你点击 Cookie 横幅中的“接受”明确同意后，才会设置分析 Cookie。",
+          "content3": "同意使用 GA4 后，Google Analytics 可能会收集：",
+          "items": [
+            "访问页面和每页停留时间",
+            "大致地理位置（国家或城市级别，不是精确位置）",
+            "浏览器类型、设备类型和操作系统",
+            "引荐网站或搜索引擎",
+            "匿名互动事件（例如点击链接）",
+            "你访问时链接所带的营销活动标签（utm_source、utm_medium、utm_campaign），并附加到 Google Play、App Store 和演示版点击"
+          ],
+          "content4": "GA4 的法律依据：同意（GDPR 第6(1)(a)条）。你可以随时点击页面页脚的“Cookie 设置”撤回同意。撤回后不会再收集数据，也不影响撤回前处理行为的合法性。",
+          "content5": "Google Analytics 会保留事件级数据两个月，之后删除；由此汇总生成的报告不包含个人数据。Google 根据数据处理协议作为数据处理方。有关 Google 如何处理数据，请参阅",
+          "googlePrivacyPolicy": "Google 隐私政策",
+          "content6": "你的同意选择会保存在浏览器本地（localStorage），绝不会发送到我们的服务器。它仅用于记住你在不同访问期间的偏好。",
+          "content7": "如果你访问的链接包含营销活动标签（例如 ?utm_source=reddit），网站会将其保存在浏览器的会话存储中，直到你关闭标签页，以便了解哪篇帖子或公告带来了访问。只有你同意分析后，这些标签才会发送给 Google Analytics。你从本网站打开 Google Play 时，同样的标签也会作为安装来源标记添加到商店链接，这样我们就能在 Google Play Console 中查看每项营销活动带来的安装量；Google Play 是因为你点击了该链接而收到标签，并非来自浏览器存储。如果你访问时没有营销活动标签，商店链接会改为携带固定标签，说明访问来自 musclog.app，所有访问者都相同。这些标签描述的是链接，而不是你本人，不包含个人数据。"
+        },
+        "controller": {
+          "title": "谁负责处理你的数据",
+          "content": "Musclog 由 Jubinganga Supply 发布，该企业是在荷兰注册的个体经营企业（KVK 72255145，VAT NL005078897B86）。该企业是本隐私政策所述个人数据的控制者。联系方式：support@musclog.app，PO Box 69307, 1060 CJ Amsterdam, the Netherlands，+31 6 5882 8627。"
+        },
+        "legalBasis": {
+          "title": "我们处理数据的原因（法律依据）",
+          "content": "在适用 GDPR 的情况下，我们基于以下法律依据处理个人数据：",
+          "items": [
+            "检查你的 Musclog Iron 订阅，并保留其设备标识符和使用次数：履行我们与你之间的合同（第6(1)(b)条），以及我们防止滥用和失控成本的合法利益（第6(1)(f)条）。",
+            "显示支持者购买价格、确认购买并恢复购买：履行你所要求的合同（第6(1)(b)条）。",
+            "将你的请求发送给免费版 Musclog AI、Musclog Iron 或你配置的服务商：你的同意（第6(1)(a)条），在发送任何内容前于应用中作出。如果请求包含健康相关数据（例如身体围度、营养或训练数据），则属于你的明确同意（第9(2)(a)条）。关闭相应功能即可撤回同意。",
+            "匿名崩溃报告：我们发现和修复问题的合法利益（第6(1)(f)条）。你可以关闭报告以提出反对。",
+            "下载可用 AI 模型列表：我们维持 AI 功能正常运行的合法利益（第6(1)(f)条）。关闭此功能即可提出反对。",
+            "网站分析：你的同意（第6(1)(a)条），详见“网站分析”。"
+          ]
+        },
+        "rights": {
+          "title": "你的隐私权",
+          "content": "根据 GDPR 和类似法律，你可能有权：",
+          "items": [
+            "询问我们是否持有你的个人数据并获得副本。对于 Musclog Iron，数据包括设备标识符和订阅使用次数。",
+            "更正不准确的个人数据并要求删除。",
+            "限制处理你的个人数据，或反对相关处理，包括基于我们合法利益的处理。",
+            "以可携带的形式接收你提供给我们的个人数据。训练、营养和身体数据存储在你的设备上，应用可以导出这些数据。",
+            "随时撤回你给予的同意，且不影响撤回前已发生的处理。",
+            "向监管机构投诉。在荷兰，监管机构是 Autoriteit Persoonsgegevens（autoriteitpersoonsgegevens.nl）；你也可以联系你居住国家/地区的监管机构。"
+          ],
+          "how": "如需行使权利，请发送电子邮件至 support@musclog.app。我们会在一个月内回复。由于我们不持有姓名或电子邮件地址，可能会请你提供 Musclog Iron 页面上显示的标识符，以便查找你的设备记录。Musclog 不会用你的数据进行画像分析，也不会据此对你作出具有法律效力的决定。"
+        }
+      },
+      "appVsWebsite": {
+        "app": {
+          "title": "在 Musclog 应用中",
+          "summary": "Musclog 应用主要采用本地优先设计。大多数用户数据都保存在你的设备上，不会传输到我们的服务器。",
+          "items": [
+            "你输入应用的所有数据都保存在你的设备本地。",
+            "应用不要求账户，也不提供云同步。",
+            "除非你选择通过免费版 Musclog AI 或 Musclog Iron 发送数据，否则我们无法访问你的训练、营养、健康或周期数据。",
+            "体重、体脂、饮食日志和月经周期记录会使用 AES 加密存储。备注和聊天历史不会加密。"
+          ]
+        },
+        "website": {
+          "title": "在本网站",
+          "summary": "网站处理的数据范围较窄，主要涉及网站运行、语言偏好、分析以及 Cookie 同意管理。",
+          "items": [
+            "网站托管在 Cloudflare Pages，Cloudflare 会处理标准请求数据（例如 IP 地址）以提供页面。",
+            "本网站只有在你通过 Cookie 横幅明确同意后才会使用 Google Analytics 4。",
+            "你的语言偏好保存在浏览器本地，不会发送到我们的服务器。",
+            "你的 Cookie 同意选择保存在浏览器本地，不会发送到我们的服务器。"
+          ]
+        }
+      },
+      "contact": {
+        "title": "联系我们",
+        "content": "如对本隐私政策有任何疑问，请发送电子邮件联系我们："
+      },
+      "pageTitle": "隐私政策｜Musclog"
+    },
+    "terms": {
+      "titleStart": "条款与",
+      "conditions": "条件",
+      "lastUpdated": "最后更新：2026 年 12 月 28 日",
+      "highlights": {
+        "agreement": {
+          "title": "用户协议",
+          "description": "使用 Musclog 时适用本条款。"
+        },
+        "liability": {
+          "title": "责任限制",
+          "description": "对于使用本应用或其 AI 功能作出的健康决定，我们不承担责任。"
+        },
+        "warranty": {
+          "title": "你的权利",
+          "description": "本应用按“现状”提供，你作为消费者享有的权利仍然有效。"
+        }
+      },
+      "intro": "使用 Musclog 应用前，请仔细阅读本条款与条件。访问或使用我们的服务，即表示你同意受本条款约束。",
+      "sections": {
+        "interpretation": {
+          "title": "释义与定义",
+          "content1": "首字母大写的词语具有以下条件中定义的含义。无论以单数还是复数形式出现，下列定义的含义均相同。",
+          "content2": "就本条款与条件而言："
+        },
+        "definitions": {
+          "application": {
+            "term": "应用",
+            "def": "指 Musclog 提供并供你下载到任何电子设备上的软件程序，名称为 Musclog。"
+          },
+          "company": {
+            "term": "公司",
+            "def": "指 Musclog，即此开源应用的开发者和维护者，由 Jubinganga Supply 发布（KVK 72255145），地址为 PO Box 69307, 1060 CJ Amsterdam, the Netherlands。"
+          },
+          "device": {
+            "term": "设备",
+            "def": "指任何能够访问服务的设备，例如智能手机或平板电脑。"
+          },
+          "service": {
+            "term": "服务",
+            "def": "指该应用程序。"
+          },
+          "you": {
+            "term": "你",
+            "def": "指访问或使用服务的个人。"
+          }
+        },
+        "acknowledgment": {
+          "title": "确认",
+          "content1": "本条款与条件规定了本服务的使用规则，以及你与本公司之间的协议。访问或使用本服务即表示你同意受本条款与条件约束。",
+          "content2": "你访问和使用本服务还须接受并遵守本公司的隐私政策。",
+          "content3": "Musclog 是一款本地优先的开源健身记录应用。无需账户。你的记录存储在设备上；应用仅会为我们的隐私政策列明的用途使用互联网。"
+        },
+        "links": {
+          "title": "其他网站链接",
+          "content": "我们的服务可能包含不属于本公司所有或控制的第三方网站或服务链接。我们无法控制任何第三方网站或服务的内容、隐私政策或做法，也不对此承担责任。"
+        },
+        "subscription": {
+          "title": "Musclog Iron 订阅",
+          "content1": "Musclog Iron 是可选的月度订阅，可通过 Musclog 托管服务处理 AI 请求，因此你无需自备密钥。Musclog 的其他所有功能均免费；免费版 Musclog AI 和你自己的密钥无需订阅也可继续使用。Musclog 托管服务会通过 AI 网关 OpenRouter 或 Otari（Mozilla.ai）将你的请求转发给 AI 模型服务商。相关服务如何处理你的请求，详见我们的隐私政策以及下方链接的服务商隐私政策和条款。",
+          "content2": "订阅由 Apple 或 Google 销售和收费，而非我们。购买前，应用会以你的货币显示价格。确认购买后，费用将从你的商店账户扣除；除非你在当前周期结束前至少24小时取消，否则订阅每月自动续订。你可以在商店账户设置中管理或取消订阅。退款由商店按其政策处理。",
+          "content3": "Musclog Iron 提供有限的 AI 请求额度，应用会显示剩余额度。额度用完后，托管 AI 会暂停，直到额度续期；你自己的密钥和免费版仍可继续使用。在应用中恢复购买后，登录购买该订阅的商店账户的设备即可重新启用 Musclog Iron。",
+          "content4": "如有正当理由（例如法律变更或所依赖服务商发生变化），我们可能会更改 Musclog Iron。如果更改会明显降低你的使用体验，我们会提前通知你；你可以在变更生效前免费取消。如果我们终止该服务，会在应用和本网站公告，并优先停止新增订阅。对于你已付费但无法使用的周期，你可以向商店申请退款，我们会协助处理。",
+          "content5": "如果你居住在欧盟或欧洲经济区，可以在订阅之日起14天内无理由撤销订阅。撤销时，请通过 support@musclog.app 或下方邮寄地址明确告知我们，也可以通过你订阅时使用的商店申请退款；同时请在该商店取消订阅，以免续订。如果你要求我们在这14天内开始提供服务，可能需要为已提供的部分付费。你可以使用以下措辞：“我撤销 Musclog Iron 订阅。订阅日期：…… 商店：…… 姓名：……”。"
+        },
+        "termination": {
+          "title": "终止",
+          "content": "如有正当理由（例如违反本条款与条件或滥用服务，如自动化流量，或将访问权限分享给你自己的设备以外的人），我们可能暂停或终止你使用 Musclog Iron 的权限。应用的其他功能仍可在你的设备上使用。终止后，你使用 Musclog Iron 的权利立即失效。本条款不限制你依据适用消费者法律享有的权利。"
+        },
+        "liability": {
+          "title": "责任限制",
+          "content1": "在适用法律允许的最大范围内，本公司不对间接、特殊、后果性或惩罚性损害，或利润、业务、商誉损失承担责任。如果你是消费者，这不影响法律赋予你的任何权利，包括因缺陷导致数据损失或损坏时享有的权利。",
+          "content2": "本应用（包括其 AI 功能）不是医疗器械，也不提供医疗建议。依据本应用数据或 AI 输出作出健康或健身决定前，请务必咨询合格的医护专业人员。",
+          "content3": "本条款中的任何内容均不排除或限制适用法律规定不得排除或限制的责任，包括因过失造成死亡或人身伤害的责任、故意或重大过失的责任，或强制性产品责任规则下的责任。"
+        },
+        "disclaimer": {
+          "title": "免责声明",
+          "content1": "除法律要求外，本服务按“现状”和“可用状态”提供。如果你是消费者，数字内容和数字服务必须符合约定的法定保证仍然适用，本条款不会限制该保证。",
+          "content2": "在不限制上述内容的前提下，本公司不提供任何保证或承诺，也不声明本服务会满足你的要求、实现任何预期结果，或与其他软件、应用、系统或服务兼容或协同运行。",
+          "content3": "特别是，AI 输出不附带任何关于准确、完整、可靠、最新或适用于任何用途的保证（见“AI 功能与 AI 输出”）。",
+          "content4": "应用中显示的食物和产品信息来自第三方数据库（例如由贡献者维护的 Open Food Facts、USDA FoodData Central）、你本人或 AI 功能作出的估算，以及其他来源。加拿大卫生部的 Canadian Nutrient File 也是一种来源，其经四舍五入的副本内置于应用中。应用会按名称将食物与这些数据库进行匹配，可能匹配到错误的食物。本公司不会核实这些信息；除法律要求外，也不保证其准确、完整或最新。如果这对你很重要（例如你有过敏情况或医疗饮食要求），请检查产品标签。"
+        },
+        "governingLaw": {
+          "title": "适用法律",
+          "content1": "本条款以及你对本服务的使用受荷兰法律管辖，但不适用其法律冲突规则。",
+          "content2": "你所在地的消费者保护法律可能赋予你其他权利。本条款不影响你依据适用法律作为消费者享有的任何权利。"
+        },
+        "changes": {
+          "title": "本条款的变更",
+          "content": "如有正当理由（例如法律、本服务或其依赖的服务商发生变化），我们可能会修改本条款。对于对你不利的变更，我们至少会提前30天通知。变更生效前，你可以停止使用本服务，或免费取消 Musclog Iron。"
+        },
+        "aiOutput": {
+          "title": "AI 功能与 AI 输出",
+          "content1": "Musclog 中的 AI 功能均为可选。即使不使用 AI，应用也能完整运行；只有你选择并启用 AI 选项后，才会发送请求或生成内容。本节适用于所有 AI 选项：Musclog Iron、免费版 Musclog AI、设备端 AI、本地或自托管模型，以及你自己的 OpenAI、Anthropic Claude 或 Google Gemini 密钥。也适用于你从 ChatGPT 或 Claude 等外部 AI 助手导入应用的内容。",
+          "content2": "“AI 输出”指 AI 功能生成或协助生成的任何内容，包括教练（Loggy 或其他教练形象）的回复、根据照片、描述或标签估算的热量、三大营养素和其他营养素、餐食建议和膳食计划、训练计划和动作建议、洞察和摘要、语音指令，以及 AI 从文件、照片或粘贴文字中读取的数据。",
+          "items": [
+            "AI 输出由第三方构建和运行的 AI 模型自动生成。你看到内容之前，Musclog 没有人撰写、审核或批准这些内容，我们也无法控制模型说什么。",
+            "AI 输出经常出错，可能不完整、过时或不准确：热量和三大营养素估算可能偏差很大，食物或分量可能识别错误，动作或负重可能不适合你，听起来很确定的陈述也可能是假的。任何 AI 选项、订阅或思考等级都不能让结果变得可靠。请把所有内容（包括维生素、矿物质以及与食物数据库条目匹配的食物）当作需要核实的粗略估算，而不是事实；匹配结果也可能是错误食物。",
+            "Loggy 和其他教练形象都是 AI 角色，不是真人。他们不是医生、营养师、物理治疗师、心理学家或认证教练。AI 输出仅提供一般信息，不构成医疗、营养、饮食、心理或专业训练建议、诊断或治疗，也不能替代合格专业人员的建议。",
+            "不要依赖 AI 输出来作出有关健康或安全的决定。如果你有疼痛、受伤、疾病、饮食失调或会受饮食或运动影响的健康状况，如果你怀孕或正在哺乳，或正在服药，在根据 AI 输出采取行动前请咨询合格的专业人员。若你感到疼痛、头晕、胸痛或气短，请停止运动并寻求帮助。遇到紧急情况，请拨打当地急救电话。",
+            "你自行决定是否以及如何使用 AI 输出。在记录、遵循或分享之前，请核实每个数值、食物、动作和计划；发现错误时请更正或删除。这也包括 AI 功能替你保存的结果，例如教练创建的训练计划或教练记住的关于你的信息。还包括你记录餐食后、未经单独审核便添加的数值：由 AI 估算的维生素、矿物质和其他营养素，或使用设备端 AI 时应用从食物数据库中最接近的食物条目获取的数值。你保留在应用中的记录属于你自己的记录。",
+            "聊天历史仅保存在你的设备上。应用允许你编辑或删除其中任何消息（包括 AI 撰写的消息），也允许你添加看起来像是教练发送的消息。因此，应用、导出文件或屏幕截图中显示的消息，可能并非 AI 实际撰写的内容。Musclog Iron 和免费版 Musclog AI 都不会保留我们能够访问的消息副本，因此我们无法确认消息最初的内容。对于被编辑或添加的消息，以及消息在应用外显示时的内容，我们不承担责任。",
+            "使用自己的密钥、设备端 AI 或本地模型时，AI 输出来自相应服务商或模型，并受其自身条款约束。Musclog 会将你的请求传给它并显示回答。无论使用哪种 AI 选项，你还同意遵守提供回答的服务商和模型的使用规则，不使用 AI 功能违法或生成有害内容。",
+            "Musclog Iron 和免费版 Musclog AI 会在各自额度范围内提供 AI 处理服务，但不保证 AI 输出准确、完整、最新或适合你；错误或无用的回答不构成 Musclog Iron 或本服务的缺陷。启用 Musclog Iron 或免费版 Musclog AI 前，应用会要求你接受这一点。",
+            "在适用法律允许的最大范围内，并受“责任限制”最后一段约束，本公司不对因 AI 输出、被编辑或添加的消息，或你使用或依赖 AI 输出而造成的任何损失或损害承担责任，包括因依据估算、计划或回复采取行动而导致的受伤、患病、体重或身体成分变化或其他损失。",
+            "如果 AI 输出似乎可能造成伤害，请停止使用，并通过本条款末尾的地址告知我们。"
+          ]
+        },
+        "eligibility": {
+          "title": "年龄",
+          "content": "使用 Musclog 必须年满16岁。Musclog Iron 和免费版 Musclog AI 仅供18岁及以上人士使用。你通过自己的密钥连接的 AI 服务商有各自的年龄规定。"
+        },
+        "supporter": {
+          "title": "支持者购买",
+          "content1": "Musclog 提供三种金额的可选一次性支持者购买，以帮助资助开发。每种金额都会获得相同的感谢礼：个人资料和应用图标上的支持者徽章。购买不增加任何功能，不是 Musclog Iron 订阅，也不包含托管 AI。即使不购买，Musclog 的所有功能也完全相同。",
+          "content2": "支持者购买由 Apple 或 Google 销售和收费，而非我们。购买前，应用会以你的货币显示价格。你只需支付一次，不会续费。退款由商店按其政策处理。",
+          "content3": "购买归购买时使用的商店账户所有。在应用中选择“恢复购买”，即可在登录该账户的设备上恢复徽章。购买无法在不同应用商店之间转移。",
+          "content4": "如果你居住在欧盟或欧洲经济区，可以在购买之日起14天内无理由撤销购买。撤销时，请通过 support@musclog.app 或下方邮寄地址明确告知我们，也可以通过购买时使用的商店申请退款。本节不限制你依据消费者法律享有的任何权利。"
+        }
+      },
+      "contact": {
+        "title": "联系我们",
+        "content": "如对本条款与条件有任何疑问，请通过以下方式联系我们："
+      },
+      "pageTitle": "条款与条件｜Musclog"
+    },
+    "contact": {
+      "titleStart": "联系",
+      "titleHighlight": "我们",
+      "description": "有疑问、发现错误，或想参与贡献？欢迎联系我们。",
+      "form": {
+        "fullName": "姓名",
+        "email": "电子邮件地址",
+        "subject": "主题",
+        "message": "消息",
+        "submit": "发送消息",
+        "mailto": "在邮件应用中打开",
+        "startOver": "再发一条消息",
+        "helpText": "点击上方按钮，在默认邮件应用中打开消息。",
+        "placeholders": {
+          "fullName": "张三",
+          "email": "john@example.com",
+          "subject": "你想说什么？",
+          "message": "告诉我们如何帮你…"
+        }
+      },
+      "connect": {
+        "title": "联系我们",
+        "follow": "关注我们",
+        "github": {
+          "title": "GitHub 代码库",
+          "description": "在 GitHub 上报告错误、提出功能请求或直接贡献代码。"
+        },
+        "discord": {
+          "title": "社区 Discord",
+          "description": "加入社区，与其他用户和维护者交流。"
+        },
+        "email": {
+          "title": "支持邮箱",
+          "description": "需要帮助？给我们发邮件，我们会尽快回复。"
+        }
+      },
+      "privacy": {
+        "title": "隐私优先",
+        "description": "此表单不会向我们的服务器发送任何内容：它会打开你的邮件应用。我们会像处理普通电子邮件一样收到并保留你的消息，以便回复。"
+      },
+      "pageTitle": "联系方式｜Musclog",
+      "operator": "Musclog 由 Jubinganga Supply 发布，该企业是在荷兰注册的个体经营企业（KVK 72255145，VAT NL005078897B86）。地址：PO Box 69307, 1060 CJ Amsterdam, the Netherlands。电话：+31 6 5882 8627。"
+    },
+    "calculator": {
+      "pageTitle": "TDEE 计算器｜Musclog",
+      "titleStart": "每日总消耗",
+      "titleHighlight": "计算器",
+      "subtitle": "估算静息和每日能量消耗，并设置热量与三大营养素目标。",
+      "form": {
+        "title": "健身资料",
+        "age": "年龄",
+        "gender": "性别",
+        "male": "男性",
+        "female": "女性",
+        "other": "其他",
+        "genderNote": "这些公式来自较早期的研究，当时只承认两类人群，因此无法代表所有人。请选择最符合你当前身体和激素状况的选项（例如正在接受激素治疗时），或选择“其他”以使用平均值。",
+        "weight": "体重（千克）",
+        "height": "身高（厘米）",
+        "bodyFat": "体脂率",
+        "experience": "经验水平",
+        "beginner": "初学者",
+        "intermediate": "中级",
+        "advanced": "高级",
+        "activityLevel": "活动水平",
+        "activity1": "久坐（很少或没有运动）",
+        "activity2": "轻度活动（每周1–3天）",
+        "activity3": "中等活动（每周3–5次）",
+        "activity4": "高度活动（每周6–7天）",
+        "activity5": "极高活动（体力工作 + 训练）",
+        "weightGoal": "体重目标",
+        "cut": "减脂",
+        "maintain": "保持",
+        "bulk": "增肌",
+        "trainingFocus": "训练重点",
+        "hypertrophy": "肌肉增长",
+        "hypertrophyDesc": "增加肌肉围度与线条",
+        "strength": "力量",
+        "strengthDesc": "举起更重的重量并提升力量",
+        "endurance": "耐力",
+        "enduranceDesc": "提升心肺健康",
+        "weightLoss": "减重",
+        "weightLossDesc": "减脂并改善体型",
+        "general": "综合健身",
+        "generalDesc": "整体健康与身心状态",
+        "realtime": "结果实时更新"
+      },
+      "results": {
+        "bmr": "基础代谢率（BMR）",
+        "bmrDesc": "基础代谢率：静息时消耗的能量。",
+        "tdee": "每日总消耗",
+        "tdeeDesc": "根据活动水平估算每日总能量消耗。",
+        "target": "目标",
+        "bmi": "BMI",
+        "bmiDesc": "身体质量指数：身高与体重的标准化比值。",
+        "ffmi": "FFMI",
+        "ffmiDesc": "去脂体重指数：肌肉量指标。",
+        "macroProfile": "三大营养素配置",
+        "protein": "蛋白质",
+        "fats": "脂肪",
+        "carbs": "碳水化合物",
+        "kcal": "千卡",
+        "metabolicVelocity": "代谢速度",
+        "velocityMaintain": "检测到最佳表现范围。",
+        "velocityCut": "已针对减脂进程优化。",
+        "velocityBulk": "已为增加瘦体重做好准备。",
+        "dailyTarget": "每日热量目标",
+        "maintenance": "维持热量",
+        "calorieSurplus": "热量盈余",
+        "calorieDeficit": "热量缺口"
+      },
+      "disclaimer": "这些只是估算，不是医疗建议。如果你怀孕或正在哺乳、有饮食失调史或当前患有饮食失调，或有健康状况，请在改变饮食前咨询医生。",
+      "underAge": "此计算器面向{{age}}岁及以上人士。"
+    },
+    "exercises": {
+      "eyebrow": "动作库",
+      "pageTitle": "探索所有动作",
+      "pageDescription": "浏览完整动作库，可按肌群、动作类型筛选或按名称搜索。",
+      "customNote": "这些动作随应用内置提供。你也可以直接在 Musclog 中创建自定义动作。",
+      "searchPlaceholder": "搜索动作…",
+      "filterAll": "全部",
+      "clearFilters": "清除筛选条件",
+      "noResults": "没有动作符合筛选条件。",
+      "showing": "显示{{count}}个动作",
+      "sourceCredit": "这些动作及照片来自",
+      "sourceCreditSuffix": "，这是以 CC0 协议发布的公有领域项目。",
+      "stat": {
+        "exercises": "动作",
+        "muscleGroups": "肌群",
+        "equipment": "器材类型"
+      }
+    },
+    "faq": {
+      "pageTitle": "常见问题与科学依据｜Musclog",
+      "badge": "循证",
+      "titlePrefix": "常见问题与",
+      "titleHighlight": "科学依据",
+      "description": "Musclog 显示的每个数值都来自经同行评审的研究。本页介绍每项计算所依据的模型、公式和研究，并附原始资料链接。",
+      "sources": "参考资料",
+      "questionsCount_one": "{{count}}个问题",
+      "questionsCount_other": "{{count}}个问题",
+      "footer": {
+        "text": "发现不准确之处，或有更新的研究取代了这些来源？",
+        "linkText": "请告诉我们",
+        "suffix": "——科学不断发展，Musclog 也在不断进步。"
+      },
+      "categories": {
+        "general": {
+          "label": "通用",
+          "items": [
+            {
+              "question": "Musclog 是什么？",
+              "answer": "Musclog 是一款用于记录训练、营养和身体成分的健身应用。记录保存在你的设备上。应用会通过互联网搜索食物、获取动作图片、使用可选 AI 功能、检查 Musclog Iron、下载模型和发送崩溃报告；崩溃报告默认开启，可以关闭。"
+            },
+            {
+              "question": "Musclog 怎么读？",
+              "answer": "发音是“Muscle Log”。名称来自“muscle log”，意为记录训练和肌肉进展的应用。后来我发现有人会把它读成“mus-clog”，而我当然不希望名字让人想到“clog”（堵塞）。所以我回到了最初的想法：读作“Muscle Log”。我们的宣传中也会这样读。"
+            },
+            {
+              "question": "应用无需联网也能使用吗？",
+              "answer": "可以。所有核心功能——记录训练、跟踪餐食、查看进度和使用营养计算器——都可完全离线运行。只有可选 AI 功能（餐食识别、AI 教练）、外部食物数据库查询以及 Health Connect／HealthKit 同步需要联网。"
+            },
+            {
+              "question": "营养计算有多准确？",
+              "answer": "计算器采用经过广泛验证的公式，用 Katch-McArdle 或 Mifflin-St Jeor 公式估算基础代谢率（BMR），用 Hall 2008 身体成分模型预测变化。公式对每个人的适用程度不同，BMR 的估算误差通常在 ±10% 左右。连续记录 2–4 周后，Musclog 就能根据你实际摄入的热量和体重变化，估算更符合你个人情况的每日总能量消耗（TDEE）。"
+            },
+            {
+              "question": "应用支持哪些单位？",
+              "answer": "数据库始终以公制单位存储数值（千克、厘米、克、千卡）。你随时可以在设置中切换为英制单位（磅、英寸、盎司），应用会自动转换所有显示数值。体脂率、BMI 和 FFMI 均无单位，不会转换。"
+            },
+            {
+              "question": "Musclog 有订阅吗？",
+              "answer": "Musclog 可以免费使用。记录、计划、查看历史和图表、导入导出以及免费 AI 功能都不收费。你可以按月订阅 Musclog Iron，获得托管 AI 额度，无需自备密钥。也可以选择一次性付费支持开发，获得一枚徽章，没有其他额外权益。两者都不购买也能使用应用。"
+            },
+            {
+              "question": "可以相信 AI 的回答吗？",
+              "answer": "使用前先核实。AI 功能是可选的，而且经常会出错：照片估算的热量可能相差很大，训练计划可能不适合你，教练也可能说得很肯定但仍然错误。请把每个 AI 回答当作起点，而非医疗、营养或训练建议；任何影响健康的事项都应咨询合格专业人员。你可以更正或删除 AI 生成的内容，包括教练消息，因此聊天历史可能无法反映 AI 实际撰写的内容。"
+            }
+          ]
+        },
+        "nutrition": {
+          "label": "营养科学",
+          "items": [
+            {
+              "question": "我的基础代谢率（BMR）如何计算？",
+              "answer": "根据你是否提供体脂率，Musclog 会使用两种方程之一。",
+              "bullets": [
+                "Katch-McArdle（有体脂率时优先使用）：BMR = 370 + 21.6 × 去脂体重（千克）。该方程不考虑代谢活动很低的脂肪量，因此对运动员和身体成分不典型的人更准确。",
+                "Mifflin-St Jeor（默认，无需体脂率）：BMR = 10 × 体重 + 6.25 × 身高 − 5 × 年龄 ± 性别常数（男性+5，女性−161）。多项荟萃分析验证，该方程是一般人群中最准确的 BMR 方程。"
+              ],
+              "citations": [
+                {
+                  "label": "Katch-McArdle（1996）",
+                  "url": "https://en.wikipedia.org/wiki/Basal_metabolic_rate#cite_note-27"
+                },
+                {
+                  "label": "Mifflin 等（1990）",
+                  "url": "https://pubmed.ncbi.nlm.nih.gov/2305711/"
+                },
+                {
+                  "label": "Frankenfield 等荟萃分析（2005）",
+                  "url": "https://pubmed.ncbi.nlm.nih.gov/15883556/"
+                }
+              ]
+            },
+            {
+              "question": "我的每日总能量消耗（TDEE）如何估算？",
+              "answer": "Musclog 提供两种模式，并会根据你的数据自动选择更合适的一种。",
+              "bullets": [
+                "统计估算（新用户）：TDEE = BMR × 活动系数。活动系数从1.2（久坐）到1.9（高活动量并从事体力工作），基于 Harris-Benedict／Mifflin-St Jeor 量表。",
+                "经验／观察所得 TDEE（优先使用，需至少2周饮食和体重数据）：直接应用热力学第一定律。TDEE =（摄入热量 − 储存在组织中的能量）／天数。脂肪组织分解时每千克储存7,730千卡，合成时需要8,840千卡；肌肉每千克储存1,250千卡，合成时需要3,900千卡。这些不对称数值反映了热力学合成效率。",
+                "TDEE 漂移校正：经验性 TDEE 代表测量期间的平均值。为了将其推算到当前身体状态，会叠加三项调整：（1）静息组织消耗变化——瘦组织每天约消耗13千卡／千克，脂肪约4.5千卡／千克（Elia 1992）；（2）活动量相关消耗变化——移动的机械成本随体重变化；（3）适应性产热调整——每减轻1千克体重每天扣除20千卡，以反映 NEAT 下降和激素适应（瘦素、甲状腺）。"
+              ],
+              "citations": [
+                {
+                  "label": "Hall（2008）——单位体重减轻所需能量",
+                  "url": "https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1000045"
+                },
+                {
+                  "label": "Elia（1992）——静息代谢率组织系数",
+                  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4192648/"
+                },
+                {
+                  "label": "Müller 等（2022）——适应性产热",
+                  "url": "https://pubmed.ncbi.nlm.nih.gov/36863769/"
+                },
+                {
+                  "label": "Hall 等（NIH）——动态能量平衡",
+                  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3880593/"
+                }
+              ]
+            },
+            {
+              "question": "提供体脂率如何改善计算？",
+              "answer": "输入有效体脂率（5–60%）后，会有三项变化：",
+              "bullets": [
+                "BMR 会切换为 Katch-McArdle 方程，该方程考虑身体成分，且不计入代谢活动低的脂肪量。",
+                "体重变化中的脂肪／瘦体重比例会根据 Forbes 曲线（Hall 2007）并通过 Lambert W 函数解析求解。关键在于：身体越瘦，每千克减重中瘦体重所占比例越高，因为身体会更积极地保护脂肪储备。体脂率为12%的人，每千克组织变化的能量约为5,800–6,200千卡，远低于假定减掉的全是脂肪的传统“每千克7,700千卡”规则。",
+                "±4%的不确定性范围（BIA／皮褶测量的常见误差）会生成较符合实际的最低／最高热量范围，而不是单一数值，以体现体脂测量固有的不精确性。"
+              ],
+              "formula": "有效千卡／千克 = 9,440 × 脂肪比例 + 1,820 × 瘦体重比例",
+              "formulaCaption": "Hall（2008）混合能量密度——脂肪比例由 Forbes 曲线／Lambert W 函数确定",
+              "citations": [
+                {
+                  "label": "Forbes（1987）——《身体成分：生长、衰老、营养与活动》",
+                  "url": "https://link.springer.com/book/10.1007/978-1-4612-4654-1"
+                },
+                {
+                  "label": "Hall（2007）——预测代谢适应、体重和体脂变化",
+                  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2376748/"
+                },
+                {
+                  "label": "Hall（2008）——单位体重减轻所需能量缺口",
+                  "url": "https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1000045"
+                }
+              ]
+            },
+            {
+              "question": "我的推荐热量缺口或盈余如何设定？",
+              "answer": "Musclog 会根据你的体重调整热量，而不是固定使用±500千卡，并将调整幅度限制在有研究依据的安全范围内。",
+              "bullets": [
+                "减脂（减重）：默认建议每周减重0.5%体重。已知体脂率时，会根据 ACE 临床阈值进一步调整——体脂较低的人（男性低于10%／女性低于20%）采用较保守的每周0.35%，以保护肌肉；体脂较高者在安全情况下可达到每周0.65%。每日热量缺口限制在250–750千卡，以避免严重代谢适应。",
+                "增重（增肌）：目标为每周增加约0.25%体重，在支持肌肉蛋白质合成的同时尽量减少多余脂肪。每日热量盈余限制在150–400千卡。",
+                "最低热量值：女性每天1,200千卡，男性每天1,500千卡，且绝不低于 BMR 的80%，符合 IOM／美国国家科学院指南。"
+              ],
+              "citations": [
+                {
+                  "label": "Garthe 等（2011）——减重速度与身体成分",
+                  "url": "https://pubmed.ncbi.nlm.nih.gov/21558571/"
+                },
+                {
+                  "label": "Iraki 等（2019）——自然健美运动员的营养建议",
+                  "url": "https://pubmed.ncbi.nlm.nih.gov/31247944/"
+                },
+                {
+                  "label": "ACE——体脂率分类",
+                  "url": "https://www.acefitness.org/about-ace/press-room/in-the-news/8602/body-fat-percentage-charting-averages-in-men-and-women-very-well-health/"
+                }
+              ]
+            },
+            {
+              "question": "体重预测模型如何运作？",
+              "answer": "预测模型分两个阶段，准确预测90天体重变化。",
+              "bullets": [
+                "前期阶段——糖原消耗：全身糖原储备约为每千克体重（干重）15克，每克糖原结合约3克水，含水糖原总量约占体重6%。只有累计热量缺口中能够由糖原能量储备（干重约4,206千卡／千克）抵消的部分，才会导致早期“水重”下降。这样可以避免严重高估激进热量缺口下的早期减重。",
+                "稳态阶段：其余热量缺口会按照 Hall／Forbes 模型中考虑身体成分的能量密度，推动脂肪／瘦体重减少。报告中的“每周速度”始终反映稳态数值，即用户在头几天后体验到的速度。",
+                "热量盈余预测：假设糖原储备已满，因此全部盈余会根据经验水平对应的合成成本转化为脂肪／瘦组织（新手每增加1千克约需5,300千卡；中级约6,370千卡；高级约7,430千卡）。"
+              ],
+              "citations": [
+                {
+                  "label": "Hall（2008）——减重组织的能量密度",
+                  "url": "https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1000045"
+                },
+                {
+                  "label": "Schoenfeld 等——训练者与未训练者的肌肉增长效应量",
+                  "url": "https://pubmed.ncbi.nlm.nih.gov/33497853/"
+                }
+              ]
+            },
+            {
+              "question": "我的每日三大营养素如何计算？",
+              "answer": "三大营养素比例根据健身目标制定，以 IOM 可接受宏量营养素分布范围（AMDR）为框架，并根据 ISSN／ACSM 的运动专项研究加以调整。",
+              "table": {
+                "head": ["目标", "碳水", "蛋白质", "脂肪", "理由"],
+                "rows": [
+                  [
+                    "减重",
+                    "40 %",
+                    "30 %",
+                    "30 %",
+                    "热量缺口期间提高蛋白质摄入，以保留肌肉（ISSN／Helms 2014）"
+                  ],
+                  [
+                    "增肌",
+                    "45 %",
+                    "30 %",
+                    "25 %",
+                    "蛋白质支持肌肉蛋白质合成；碳水化合物支持训练量"
+                  ],
+                  ["力量", "50 %", "30 %", "20 %", "为高强度复合动作提供糖酵解所需碳水化合物"],
+                  [
+                    "耐力",
+                    "55 %",
+                    "20 %",
+                    "25 %",
+                    "优先补充糖原（ACSM 建议每天每千克体重摄入6–10克）"
+                  ],
+                  ["通用", "45 %", "25 %", "30 %", "处于 IOM 一般健身 AMDR 范围的中间位置"]
+                ]
+              },
+              "answer2": "对于减重和肌肉增长目标，已知体脂率时，蛋白质目标会从百分比调整为按去脂体重计算的绝对目标（减重为每千克去脂体重2.7克；增肌为2.0克），剩余热量再按比例分配给碳水化合物和脂肪。",
+              "citations": [
+                {
+                  "label": "IOM 膳食参考摄入量（2005）——AMDR",
+                  "url": "https://doi.org/10.17226/10490"
+                },
+                {
+                  "label": "Jäger 等（2017）——ISSN 蛋白质与运动立场文件",
+                  "url": "https://pubmed.ncbi.nlm.nih.gov/28642676/"
+                },
+                {
+                  "label": "Helms 等（2014）——循证健美营养建议",
+                  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4033492/"
+                },
+                {
+                  "label": "Thomas 等（2016）——ACSM／ADA／DC 联合立场文件",
+                  "url": "https://pubmed.ncbi.nlm.nih.gov/26891166/"
+                }
+              ]
+            },
+            {
+              "question": "训练经验如何影响增肌计算？",
+              "answer": "增重中的瘦体重与脂肪比例，很大程度上取决于训练经历。未训练者的增肌潜力远高于已接近遗传肌肉上限的进阶训练者。",
+              "bullets": [
+                "新手：每增加1千克体重，约60%为瘦体重、40%为脂肪。有效合成成本约为每千克5,304千卡。",
+                "中级：约50%瘦体重／50%脂肪。有效合成成本约为每千克6,370千卡。",
+                "高级：约40%瘦体重／60%脂肪。有效合成成本约为每千克7,434千卡。",
+                "这些比例使用热力学合成成本：脂肪每千克8,840千卡，肌肉每千克3,900千卡；反映脂肪合成效率约87%、肌肉合成效率约32%（大部分肌肉合成能量会以热量散失）。"
+              ],
+              "citations": [
+                {
+                  "label": "Schoenfeld 等——阻力训练负荷荟萃分析",
+                  "url": "https://pubmed.ncbi.nlm.nih.gov/33497853/"
+                },
+                {
+                  "label": "《运动医学》（2023）——阻力训练中的肌肉增长平台期",
+                  "url": "https://pubmed.ncbi.nlm.nih.gov/37787845/"
+                },
+                {
+                  "label": "NCBI（2022）——肌肉蛋白质合成的热力学效率",
+                  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8775074/"
+                }
+              ]
+            },
+            {
+              "question": "肥胖或年龄较大时，RMR 如何调整？",
+              "answer": "静息代谢率组织系数（瘦体重：每天每千克13千卡；脂肪：每天每千克4.5千卡）会应用两项有研究依据的惩罚系数：",
+              "bullets": [
+                "BMI > 30（肥胖）：瘦体重和脂肪组织系数均降低2%，反映肥胖人士线粒体功能受损（Müller 2013）。",
+                "年龄 > 50：降低3%，反映细胞更新速度下降（St-Onge 与 Gallagher 2010）。",
+                "适用时两项惩罚会累加（例如，50岁以上且肥胖者合计降低5%）。"
+              ],
+              "citations": [
+                {
+                  "label": "Müller 等（2013）——热量限制下的代谢适应",
+                  "url": "https://pubmed.ncbi.nlm.nih.gov/26399868/"
+                },
+                {
+                  "label": "St-Onge 与 Gallagher（2010）——衰老过程中的身体成分变化",
+                  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2880224/"
+                }
+              ]
+            }
+          ]
+        },
+        "workout": {
+          "label": "训练科学",
+          "items": [
+            {
+              "question": "单次最大重量（1RM）如何估算？",
+              "answer": "Musclog 会使用七种已发表公式的组合计算 1RM，并取结果平均值。由于每种公式对不同重复次数范围的准确性各异，取平均值可以减少单一公式产生的系统误差。",
+              "table": {
+                "head": ["公式", "方程", "适用范围"],
+                "rows": [
+                  ["Brzycki（1993）", "w / (1.0278 − 0.0278 × r)", "2–10次；使用最广泛"],
+                  ["Epley（1985）", "w × (1 + r / 30)", "通用；结果略保守"],
+                  ["Lander（1985）", "w / (1.013 − 0.0267 × r)", "中等重复次数范围"],
+                  ["Lombardi（1989）", "w × r^0.1", "低次数范围"],
+                  [
+                    "Mayhew 等（1992）",
+                    "w / (0.522 + 0.419 × e^{−0.055r})",
+                    "宽次数范围；指数模型"
+                  ],
+                  ["O'Connor 等（1989）", "w × (1 + 0.025 × r)", "线性；较保守"],
+                  ["Wathen（1994）", "w / (0.488 + 0.539 × e^{−0.035r})", "较高次数范围"]
+                ]
+              },
+              "answer2": "RIR（储备次数）会加到实际次数上，再代入公式（调整次数 = 次数 + RIR）。这会将未力竭训练换算成接近全力训练的次数，因此 8 次、保留 2 次的训练组，在估算 1RM 时相当于力竭状态下完成 10 次。",
+              "citations": [
+                {
+                  "label": "Brzycki（1993）",
+                  "url": "https://doi.org/10.1080/07303084.1993.10606684"
+                },
+                {
+                  "label": "Epley（1985）",
+                  "url": "https://en.wikipedia.org/wiki/One-repetition_maximum#cite_note-7"
+                },
+                {
+                  "label": "Lander（1985）",
+                  "url": "https://www.vcalc.com/wiki/landers-formula"
+                },
+                {
+                  "label": "Lombardi（1989）",
+                  "url": "https://www.vcalc.com/wiki/lombardi-one-1-rep-maximum"
+                },
+                {
+                  "label": "Mayhew 等（1992）",
+                  "url": "https://pubmed.ncbi.nlm.nih.gov/18714230/"
+                },
+                {
+                  "label": "O'Connor 等（1989）",
+                  "url": "https://www.vcalc.com/wiki/oconner-et-al"
+                },
+                {
+                  "label": "Wathen（1994）",
+                  "url": "https://www.vcalc.com/wiki/wathen-formula"
+                }
+              ]
+            },
+            {
+              "question": "训练量如何计算？",
+              "answer": "Musclog 以每组的平均 1RM 估算值作为训练量单位，而不是直接使用总吨数（重量 × 次数）。这样衡量更有意义，因为 1RM 会校正高次数训练组相较于重量数字所代表的额外训练量。",
+              "bullets": [
+                "自重动作计算 1RM 时，会将用户当前体重加到杠铃重量上。",
+                "训练总量 = 本次训练中所有训练组的平均 1RM 估算值之和。",
+                "渐进超负荷追踪会比较同一动作在不同训练中的数值。"
+              ]
+            },
+            {
+              "question": "如何根据每日步数计算消耗的卡路里？",
+              "answer": "Musclog 使用 ACSM 代谢步行方程，根据步数计算净卡路里消耗（而非总消耗）。采用净消耗可避免与已经计入基础代谢率 / 每日总消耗的部分重复计算。",
+              "formula": "净卡路里 = (0.1 × 距离_米 × 体重_千克) / 200",
+              "formulaCaption": "根据 ACSM 摄氧量步行方程推导。时间可以约掉：速度（米/分钟）× 时长（分钟）= 距离（米）。1 升氧气 ≈ 5 千卡，因此 ÷1000 × 5 = ÷200。",
+              "bullets": [
+                "根据身高和性别对应的经验比例估算步幅：男性为 0.415 × 身高（厘米）/100，女性为 0.413。",
+                "距离 = 步数 × 步幅。",
+                "该推导无需知道步频，从而消除了“步频悖论”：相同步数下，走得更快看起来却和走得更慢一样。"
+              ],
+              "citations": [
+                {
+                  "label": "ACSM 代谢方程 — 步行 VO₂",
+                  "url": "https://www.scribd.com/document/811373428/ecuaciones-acsm"
+                },
+                {
+                  "label": "Pratama 等（2012）— 步幅估算",
+                  "url": "https://www.mdpi.com/2072-4292/11/1/55"
+                },
+                {
+                  "label": "元分析 — 步幅与身高比例",
+                  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8235531/"
+                }
+              ]
+            },
+            {
+              "question": "如何计算目标 RIR 下的重量和次数？",
+              "answer": "需要求解两个反向 1RM 问题：",
+              "bullets": [
+                "目标 RIR 对应重量：七个 1RM 公式都对重量呈线性关系（1RM = 重量 × f(次数, RIR)），因此重量 = 1RM / f(次数, RIR)。通过让组合模型的重量为 1 来计算乘数 f。",
+                "目标重量对应次数：组合模型的平均值没有闭式反解，因此应用使用二分搜索。由于 1RM 估算会随次数单调递增，实际次数范围（1–50）内约 6 次迭代即可收敛。RIR 自我调节的研究依据参见 Helms 等（2016）。"
+              ],
+              "citations": [
+                {
+                  "label": "Helms 等（2016）— RPE 和 RIR 自我调节",
+                  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4961270/"
+                }
+              ]
+            }
+          ]
+        },
+        "methodology": {
+          "label": "方法",
+          "items": [
+            {
+              "question": "为什么显示的是卡路里范围，而不是单个数字？",
+              "answer": "体脂率测量（无论是生物电阻抗、皮褶卡尺还是 DEXA）通常有 ±3–5% 的测量误差。Musclog 使用 ±4% 的范围（较保守的中间值），并根据你输入的体脂率上下浮动重新计算基础代谢率、每日总消耗和目标卡路里。",
+              "bullets": [
+                "最低目标卡路里 = 体脂率 + 4% 时的计算结果（脂肪更多 → 瘦体重更少 → 基础代谢率更低）。",
+                "最高目标卡路里 = 体脂率 − 4% 时的计算结果（脂肪更少 → 瘦体重更多 → 基础代谢率更高）。",
+                "中间的单个“目标”是直接使用你输入的体脂率得出的最佳估算值。",
+                "此范围体现了实际的不确定性，帮助你理解对个人而言“正确”的数字可能落在范围内的任意位置。"
+              ]
+            },
+            {
+              "question": "什么是 Forbes 曲线？为什么重要？",
+              "answer": "Gilbert Forbes 于 1987 年提出 Forbes 曲线，Kevin Hall 于 2007 年进一步形式化。曲线描述了体重变化在脂肪量和瘦体重之间的分配方式，并揭示了一个关键且反直觉的结论：",
+              "bullets": [
+                "体脂较低的人每减掉 1 千克体重，会损失更多瘦体重；当脂肪储备较低时，身体会更积极地保护脂肪。",
+                "相反，体脂较高的人每减掉 1 千克体重时，脂肪占比更高，其有效能量密度也更接近经典的 7,700 千卡 / 千克规则。",
+                "曲线通过常数 C 参数化（男性约 13.8，女性约 10.4），使用 Lambert W 函数（主分支）求解。Musclog 通过牛顿法数值实现求解器，无需任何库依赖。",
+                "没有此模型时，对体脂较低者的减脂估算会系统性偏低；经典规则将所有减重都视为脂肪，因此会高估实际减掉的脂肪。"
+              ],
+              "citations": [
+                {
+                  "label": "Forbes（1987）— 人体成分",
+                  "url": "https://link.springer.com/book/10.1007/978-1-4612-4654-1"
+                },
+                {
+                  "label": "Hall（2007）— PMC2376748 — Forbes 曲线形式化",
+                  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2376748/"
+                }
+              ]
+            },
+            {
+              "question": "什么是适应性产热？应用如何处理？",
+              "answer": "适应性产热（AT）是指持续限制热量摄入后，身体能量消耗下降幅度超过仅由体重变化所能解释的现象。其成因包括：",
+              "bullets": [
+                "激素抑制：随着脂肪减少，瘦素水平下降，交感神经活动和甲状腺激素分泌减少。",
+                "非运动活动产热（NEAT）下降：身体会不自觉地减少小动作、姿势变化和自发活动。",
+                "线粒体效率变化：细胞每消耗一千卡能量可产生更多 ATP。",
+                "Musclog 将适应性产热建模为每减掉 1 千克总体重，每日消耗减少 20 千卡（取 Hall 等人研究中每日每千克 20–30 千卡范围的中点）。该数值会用于基于实际追踪数据计算每日总消耗漂移校正，也会用于 90 天预测，以展示较真实的减重轨迹，而非线性轨迹。"
+              ],
+              "citations": [
+                {
+                  "label": "Müller 等（2022）— 临床试验中的适应性产热幅度",
+                  "url": "https://pubmed.ncbi.nlm.nih.gov/36863769/"
+                },
+                {
+                  "label": "Hall 等（NIH）— 动态能量平衡模型（20–30 千卡/千克范围）",
+                  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3880593/"
+                }
+              ]
+            },
+            {
+              "question": "“今日消耗卡路里”估算是如何计算的？",
+              "answer": "实时卡路里消耗估算使用昼夜节律加权模型，而非将每日总消耗简单平均分到 24 小时。代谢舱和昼夜节律研究表明，能量消耗并非全天均匀；它会随着内部生物钟、姿势、进餐时间（食物热效应，TEF）和自发身体活动（NEAT）呈现明显的 24 小时周期。",
+              "table": {
+                "head": ["时间段", "每日总消耗占比", "主要影响因素"],
+                "rows": [
+                  [
+                    "晚上 11 点 – 凌晨 3 点",
+                    "~9.5 %",
+                    "入睡、交感神经活动减弱、睡眠代谢率为基础代谢率的 85–95%"
+                  ],
+                  [
+                    "凌晨 3 点 – 早上 7 点",
+                    "~8.5 %",
+                    "昼夜节律低谷（约凌晨 5 点），核心体温和静息能量消耗最低"
+                  ],
+                  [
+                    "早上 7 点 – 上午 11 点",
+                    "~19.5 %",
+                    "醒来后姿势改变导致代谢上升（+10%），晨间食物热效应达到峰值"
+                  ],
+                  [
+                    "上午 11 点 – 下午 3 点",
+                    "~22.5 %",
+                    "午餐食物热效应、白天非运动活动产热及工作活动"
+                  ],
+                  [
+                    "下午 3 点 – 晚上 7 点",
+                    "~25 %",
+                    "昼夜节律静息能量消耗峰值（约下午 5 点），核心体温达到峰值"
+                  ],
+                  ["晚上 7 点 – 11 点", "~15 %", "晚间逐步放松，晚餐食物热效应减弱，核心体温下降"]
+                ]
+              },
+              "answer2": "每个时段为四小时（240 分钟）。由于晚上 11 点至凌晨 3 点的时段跨越午夜，应用将其拆分为两个连续片段（00:00–03:00 和 23:00–24:00），使计算始终以当地午夜为准。今日当前累计卡路里 = Σ（每个已完成或部分经过片段的已过分钟数 × 时段消耗率 × 每日总消耗）。当前代谢阶段标签（例如“昼夜节律峰值”）对应此刻正在进行的时段。",
+              "citations": [
+                {
+                  "label": "Bo 等（2015）— 进餐时间与饮食诱导产热 — IJO",
+                  "url": "https://doi.org/10.1038/ijo.2015.138"
+                },
+                {
+                  "label": "Manini（2010）— 能量消耗与衰老 — Ageing Res Rev",
+                  "url": "https://doi.org/10.1016/j.arr.2009.08.002"
+                },
+                {
+                  "label": "Morris 等（2015）— 昼夜节律系统与晨晚食物热效应差异 — Obesity",
+                  "url": "https://doi.org/10.1002/oby.21189"
+                },
+                {
+                  "label": "Poggiogalle 等（2018）— 能量代谢的昼夜节律调控 — Metabolism",
+                  "url": "https://doi.org/10.1016/j.metabol.2017.11.017"
+                },
+                {
+                  "label": "Ruddick-Collins 等（2021）— 静息代谢率的昼夜节律与食物热效应 — JCEM",
+                  "url": "https://doi.org/10.1210/clinem/dgab654"
+                },
+                {
+                  "label": "Sharma 和 Kavuru（2010）— 睡眠与代谢综述 — Int J Endocrinol",
+                  "url": "https://doi.org/10.1155/2010/270832"
+                }
+              ]
+            },
+            {
+              "question": "每日饮水建议量如何计算？",
+              "answer": "饮水建议量按每日总消耗的 0.75 毫升/千卡线性计算。该数值来自两项相互印证的指南：",
+              "bullets": [
+                "美国食品与营养委员会（1945 年）：“每消耗 1 千卡摄入 1 毫升水”（Musclog 使用 0.75 毫升表示饮料部分，因为约 25% 的水来自食物）。",
+                "饮食调查显示，成年人总饮水量中约有 70–80% 来自饮料（Gandy 等，2016）。"
+              ],
+              "citations": [
+                {
+                  "label": "PMC7692653 — 饮料与食物中的饮水量",
+                  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7692653/#:~:text=In%201945%2C%20the%20U.S.%20Food"
+                },
+                {
+                  "label": "PMC5946122 — 饮料提供的饮水比例",
+                  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5946122/"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "repMarker": {
+      "title": "次数标记工具",
+      "description": "上传训练视频和传感器 JSON，为每次动作标注起止点",
+      "uploadVideo": "上传视频",
+      "uploadJson": "上传传感器 JSON",
+      "dragDropVideo": "拖放视频文件或点按浏览",
+      "dragDropJson": "拖放 JSON 文件或点按浏览",
+      "videoLoaded": "视频已加载",
+      "jsonLoaded": "JSON 已加载",
+      "markStart": "标记开始",
+      "markEnd": "标记结束",
+      "undo": "撤销",
+      "clearAll": "全部清除",
+      "waitingEnd": "等待标记结束 — 动作结束时按 E 键",
+      "markerCount_one": "已标记 {{count}} 次",
+      "markerCount_other": "已标记 {{count}} 次",
+      "downloadJson": "下载 JSON",
+      "repNumber": "动作",
+      "startTime": "开始",
+      "endTime": "结束",
+      "duration": "时长",
+      "delete": "删除",
+      "noMarkers": "尚未标记动作。按 S 键标记动作开始。",
+      "invalidJson": "JSON 无效：缺少“samples”字段",
+      "seekHint": "点按图表跳转视频",
+      "keyboardHint": "S = 标记开始 · E = 标记结束 · 空格 = 播放/暂停",
+      "chartOrientationTitle": "方向",
+      "chartOrientationSubtitle": "设备角度 · 最适合旋转类动作",
+      "chartAccelerationTitle": "加速度",
+      "chartAccelerationSubtitle": "原始加速度 · 适用于所有动作"
+    },
+    "alternatives": {
+      "badge": "客观对比",
+      "titlePrefix": "Musclog 与",
+      "titleHighlight": "其他应用",
+      "description": "比较 Musclog 和热门营养健身应用在隐私、营养、训练与全面健康追踪方面的表现。评价标准重点关注功能广度、隐私、数据所有权、离线使用和整合能力。",
+      "featureColumn": "功能",
+      "asOf": "此比较依据截至 2026 年 7 月 24 日可查阅的官方产品文档。Musclog 信息来自其官方网站和代码库；竞品信息来自其官方网站和帮助中心。",
+      "disclaimer": "产品名称和商标属于各自所有者。详情经常变化，决定前请查看服务商官方网站上的最新信息。",
+      "legend": {
+        "title": "图例",
+        "full": "支持完善，内置",
+        "partial": "部分支持、基础支持、依赖集成或付费功能",
+        "none": "未记录为核心功能"
+      },
+      "notes": {
+        "fullApp": "完整应用",
+        "basic": "基础",
+        "trialOnly": "仅试用",
+        "trackingFree": "免费追踪",
+        "strongBasic": "基础功能强",
+        "limited": "功能有限",
+        "strongCore": "核心功能完善",
+        "appleEcosystem": "苹果生态系统",
+        "appleHealthCentric": "以 Apple 健康 为中心",
+        "offlineDiarySync": "离线日记同步",
+        "notLocalFirst": "并非本地优先",
+        "trackingDependent": "依赖追踪",
+        "cloudAccount": "云端账户",
+        "internetRequired": "需要联网",
+        "workoutCaching": "训练缓存",
+        "applePlatform": "苹果平台",
+        "serverEncryption": "服务器加密",
+        "premiumExport": "付费导出",
+        "exportGeneric": "导出",
+        "healthExport": "健康数据导出",
+        "exportReports": "导出 / 报告",
+        "fullExportViaSupport": "需联系支持进行完整导出",
+        "workoutsMeasurements": "训练 / 测量数据",
+        "mobile": "移动应用",
+        "appleOnly": "仅苹果平台",
+        "fullAppMobileOnly": "仅支持移动应用",
+        "upTo84": "最多 84",
+        "paid": "付费",
+        "paidVoice": "付费语音功能",
+        "gold": "Gold",
+        "goldVoice": "Gold / 语音功能",
+        "premium": "Premium",
+        "curatedSources": "精选来源",
+        "verifiedDatabases": "经过验证的数据库",
+        "aiGuidance": "AI 指导",
+        "ai": "AI",
+        "nutritionAdvice": "营养建议",
+        "fastingFeature": "断食功能",
+        "timer": "计时器",
+        "plansTimer": "计划 / 计时器",
+        "logging": "记录",
+        "journal": "日记",
+        "basicExercise": "基础动作",
+        "exerciseEntries": "动作记录",
+        "exerciseHabits": "训练习惯",
+        "aiCoach": "AI 教练",
+        "separateApp": "独立应用",
+        "periodLogging": "经期记录",
+        "bestHere": "本项最佳",
+        "biometrics": "生物指标",
+        "wearables": "可穿戴设备",
+        "integrations": "集成",
+        "watches": "手表",
+        "algorithmic": "算法",
+        "workoutCoach": "训练教练",
+        "pro": "专业版",
+        "nutrition": "营养",
+        "personalitiesFiles": "个性化角色 / 文件",
+        "gpl3": "GPL-3.0",
+        "jsonDbExcel": "JSON、数据库、Excel",
+        "micros40": "40+",
+        "yes": "是",
+        "no": "否",
+        "some": "一般"
+      },
+      "sections": {
+        "privacy": {
+          "title": "隐私、数据所有权与定价",
+          "footnote": "Lifesum 表示没有网络连接就无法保存更改，数据保存在公司服务器上。MyFitnessPal 允许离线更改部分饮食日记，之后会同步至其账户系统。Musclog 使用本地 WatermelonDB 数据库作为核心存储层。",
+          "rows": {
+            "freeVersion": "实用的免费版本",
+            "openSource": "开源",
+            "noProprietaryAccount": "无需专有账户",
+            "localFirst": "本地优先的数据模型",
+            "fullyOffline": "核心功能完全离线",
+            "localEncryption": "敏感字段在本地加密",
+            "rawDbAccess": "可直接访问原始数据库",
+            "migrationBackups": "迁移备份与数据库修复",
+            "completeBackup": "可自行完成完整备份",
+            "platforms": "支持 Android、iOS 和网页",
+            "adsInFree": "免费版含广告"
+          }
+        },
+        "nutrition": {
+          "title": "营养和能量指导",
+          "footnote": "MacroFactor 和 Musclog 在实测能量消耗估算方面表现最佳。Cronometer 的微量营养素数据尤其丰富；MyFitnessPal、Lifesum、Bevel、MacroFactor 和 Cronometer 现在都提供某种 AI 辅助饮食记录功能。",
+          "rows": {
+            "caloriesMacros": "热量和三大营养素",
+            "micronutrients": "详细微量营养素",
+            "barcode": "扫描条形码",
+            "customFoods": "自定义食物和份量",
+            "savedMeals": "已保存餐食和食谱",
+            "aiPhoto": "AI 照片识别餐食",
+            "naturalLanguage": "自然语言记录饮食",
+            "labelOcr": "识别营养标签文字",
+            "foodDbSelection": "从 Open Food Facts 和 USDA 选择",
+            "netCarbs": "总碳水 / 净碳水模式",
+            "empiricalTdee": "根据摄入和体重实测每日总消耗",
+            "autoTarget": "自动调整热量目标",
+            "weeklyCheckins": "每周目标检查",
+            "intuitiveEating": "隐藏数字的直觉饮食模式",
+            "fastedDays": "主动记录空腹日",
+            "supplements": "补剂与提醒",
+            "qualityInsights": "营养质量洞察"
+          }
+        },
+        "workouts": {
+          "title": "训练与进度",
+          "footnote": "MacroFactor Workouts 和 Hevy 是认真进行力量训练用户最接近的竞品。Hevy 文档提到组数、重量、超级组、RPE、计时器、个人纪录、计划和详细进度统计；MacroFactor Workouts 更侧重动态规划。关键区别是 MacroFactor 将营养和训练拆分为不同产品，而 Musclog 将二者整合在一个本地数据集中。",
+          "rows": {
+            "strengthLogging": "详细记录力量训练",
+            "setsRepsWeights": "组数、次数和重量",
+            "rpeRir": "支持 RPE / RIR",
+            "supersets": "超级组",
+            "prDetection": "自动检测个人纪录",
+            "restTimers": "休息计时器",
+            "customExercises": "自定义动作",
+            "templates": "训练模板和计划",
+            "aiPlans": "AI 生成训练计划",
+            "pasteParse": "粘贴训练记录并使用 AI 解析",
+            "editHistorical": "编辑历史训练",
+            "exerciseGoals": "动作专属目标",
+            "sharing": "分享训练 / 深层链接",
+            "nutritionAndLifting": "营养与力量训练结合",
+            "offlineRecovery": "离线恢复训练"
+          }
+        },
+        "wholeHealth": {
+          "title": "全面健康、AI 与集成",
+          "footnote": "可穿戴设备提供的恢复、睡眠、压力和准备度分析方面，Bevel 是最强竞品。Musclog 在本地数据所有权、Android 支持、详细营养控制、实测每日总消耗、自托管 AI、直接蓝牙低功耗工作流和数据库工具方面更强。",
+          "rows": {
+            "bodyMeasurements": "体重和身体测量",
+            "bodyFatBmiFfmi": "体脂率、BMI 和 FFMI",
+            "correlationCharts": "跨领域关联图表",
+            "menstrualCycle": "生理周期记录",
+            "phaseAware": "按周期阶段调整训练 / 营养洞察",
+            "moodRecovery": "情绪和恢复追踪",
+            "sleepReadiness": "专属睡眠 / 准备度评分",
+            "healthConnect": "Health Connect 集成",
+            "healthKit": "HealthKit 集成",
+            "historicalImport": "导入历史健康数据",
+            "bleManagement": "直接管理蓝牙低功耗设备",
+            "imuRepCounting": "本地 IMU 动作计数",
+            "aiCoachConfig": "可配置的对话式 AI 教练",
+            "aiContext": "AI 可读取营养和训练上下文",
+            "customPrompts": "自定义 AI 系统提示词",
+            "byoApiKey": "自备 API 密钥",
+            "localModels": "本地 / 自托管 AI 模型",
+            "gameboy": "Game Boy Color 版本"
+          }
+        }
+      },
+      "winners": {
+        "title": "各项功能谁更出色？",
+        "categoryHeader": "类别",
+        "winnerHeader": "最佳选择",
+        "rows": {
+          "overallCoverage": "功能覆盖最全面",
+          "privacyOwnership": "隐私与用户数据所有权最佳",
+          "freeOpenSource": "最佳免费 / 开源方案",
+          "nutritionLifting": "最适合同时记录营养和系统力量训练",
+          "configurableAi": "最灵活 / 本地运行的 AI",
+          "foodEcosystem": "商业食物数据库最大",
+          "dietCoaching": "最专业的自适应饮食指导",
+          "micronutrient": "最专业的微量营养素追踪",
+          "wearableRecovery": "最佳可穿戴恢复 / 准备度体验",
+          "socialLifting": "成熟度最高的社交力量训练体验",
+          "mealPlan": "最精致的生活方式餐食计划体验",
+          "liftingProgramme": "最专业的自动化力量训练计划",
+          "gameboy": "最好的 Game Boy Color 支持"
+        }
+      },
+      "conclusion": {
+        "title": "客观结论",
+        "quote": "在本次对比的应用中，只有 Musclog 将严肃的训练记录、全面营养追踪、实测能量指导、身体与周期分析、AI 教练、健康集成和连接设备支持整合到一起，同时保持免费、开源、本地优先，并且无需专有账户即可使用。",
+        "body": "这并不意味着 Musclog 已经在每项单独功能上都胜出。MyFitnessPal 的商业食物数据库更大，Cronometer 的营养素数据更深入，Bevel 的睡眠和准备度分析更强，Hevy 的社交训练网络更成熟。但想要这些功能的完整组合，通常需要：",
+        "stack": "MacroFactor + MacroFactor Workouts，或 Hevy + Bevel + 额外隐私 / 导出工具",
+        "bodyAfter": "Musclog 旨在通过一个应用提供完整功能组合。"
+      },
+      "cta": {
+        "title": "在一个应用里使用所有功能",
+        "description": "免费、开源，数据优先保存在本地。",
+        "button": "下载 Musclog"
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "optionsSelector": {
+    "link": "链接",
+    "unlink": "取消链接",
+    "edit": "编辑",
+    "done": "完成",
+    "deleteExercise": "删除动作",
+    "deleteExercises": "删除动作"
+  }
+}

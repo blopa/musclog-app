@@ -11,6 +11,7 @@ const WEBSITE_LOCALES = [
   { prefix: 'it', hreflang: 'it', language: 'it-IT', ogLocale: 'it_IT' },
   { prefix: 'pl', hreflang: 'pl', language: 'pl-PL', ogLocale: 'pl_PL' },
   { prefix: 'tr', hreflang: 'tr', language: 'tr-TR', ogLocale: 'tr_TR' },
+  { prefix: 'zh-cn', hreflang: 'zh-CN', language: 'zh-CN', ogLocale: 'zh_CN' },
 ];
 
 const DEFAULT_LOCALE_PREFIX = 'en';

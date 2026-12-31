@@ -1620,3 +1620,7 @@ Specification for the Progress screen's Training Balance card (`components/progr
 - The cut allowance is kindness more than physiology, which is why it is small: in Murphy and Koehler, _Scandinavian Journal of Medicine & Science in Sports_ 2022 (doi 10.1111/sms.14075), an energy deficit reduced lean mass gains from resistance training but strength gains were comparable; only the abstract was read.
 - The 150 minutes, with a running minute counted as two, is the CDC's adult guideline (pages "Adult Activity: An Overview" and "What Counts as Physical Activity for Adults" on cdc.gov, read 2026-12-29). The WHO physical activity fact sheet does not list the adult figures.
 - Watch workouts and cardio machines logged inside a normal workout are not counted.
+
+## Translating a new language
+
+A Haiku (`worker-lite`) translates chunks of about 40 KB well when it is given fixed terminology per language, a checker (placeholders, keys, plural keys, untranslated share) and the rule to write only the plural keys English has; run a value-only terminology pass afterwards (workers disagree on terms such as Workout/Training).

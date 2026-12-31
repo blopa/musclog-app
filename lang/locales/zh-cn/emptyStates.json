@@ -1,0 +1,29 @@
+{
+  "emptyStates": {
+    "workouts": {
+      "title": "还没有训练",
+      "description": "在这里规划训练并记录第一节训练。",
+      "buttonLabel": "创建第一个训练"
+    },
+    "foods": {
+      "title": "还没有饮食记录",
+      "description": "记录餐食，持续关注营养目标。身体会感谢你。",
+      "buttonLabel": "记录餐食"
+    },
+    "workout": {
+      "title": "还没有训练",
+      "description": "准备好开始第一次训练了吗？",
+      "button": "计划"
+    },
+    "food": {
+      "title": "今天还没有记录",
+      "description": "今天记录的餐食会显示在这里。",
+      "button": "记录"
+    },
+    "notes": {
+      "title": "还没有笔记",
+      "description": "写下正在准备的食材，比如 70 克西兰花，或记个食谱灵感，准备好后再记录。",
+      "buttonLabel": "写第一条笔记"
+    }
+  }
+}

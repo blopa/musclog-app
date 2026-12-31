@@ -1,0 +1,145 @@
+{
+  "bodyMetrics": {
+    "header": {
+      "title": "身体指标",
+      "newMetric": "新指标"
+    },
+    "metrics": {
+      "weight": "体重",
+      "bodyFat": "体脂",
+      "body_fat": "体脂",
+      "muscle_mass": "肌肉量",
+      "lean_body_mass": "瘦体重",
+      "basal_metabolic_rate": "基础代谢率",
+      "total_calories_burned": "总消耗热量",
+      "active_calories_burned": "活动消耗热量",
+      "bmi": "BMI",
+      "height": "身高",
+      "chest": "胸围",
+      "waist": "腰围",
+      "hips": "臀围",
+      "arms": "上臂围",
+      "thighs": "大腿围",
+      "calves": "小腿围",
+      "neck": "颈围",
+      "shoulders": "肩围",
+      "mood": "心情",
+      "water": "水",
+      "supplement": "补剂",
+      "ffmi": "FFMI",
+      "nutrition": "营养",
+      "exercise": "运动",
+      "other": "其他",
+      "daily_steps": "步数",
+      "descriptions": {
+        "weight": "随时间追踪体重",
+        "body_fat": "体脂重量百分比",
+        "muscle_mass": "骨骼肌总量",
+        "lean_body_mass": "体重减去脂肪重量",
+        "basal_metabolic_rate": "完全静息时消耗的热量",
+        "total_calories_burned": "每日总能量消耗",
+        "active_calories_burned": "活动消耗的热量",
+        "bmi": "根据身高和体重计算的身体质量指数",
+        "height": "站立身高",
+        "chest": "胸围测量值",
+        "waist": "腰围测量值",
+        "hips": "臀围测量值",
+        "arms": "上臂围测量值",
+        "thighs": "大腿围测量值",
+        "calves": "小腿围测量值",
+        "neck": "颈围测量值",
+        "shoulders": "肩围测量值",
+        "mood": "整体心情和身心状态",
+        "water": "每日饮水提醒完成情况",
+        "ffmi": "去脂体重指数",
+        "nutrition": "每日营养摄入记录",
+        "exercise": "身体活动和运动记录",
+        "other": "其他身体指标测量值",
+        "daily_steps": "手机或手表记录的步数"
+      }
+    },
+    "current": {
+      "label": "当前值"
+    },
+    "history": {
+      "title": "历史记录",
+      "filter": "筛选",
+      "loadMore": "加载更多",
+      "loadingMore": "加载中…",
+      "notes": {
+        "baseline": "基线",
+        "noChange": "无变化",
+        "decreased": "降低",
+        "increased": "增加"
+      },
+      "filters": {
+        "title": "筛选历史记录",
+        "sortOrder": {
+          "title": "排序方式",
+          "newestFirst": "从新到旧",
+          "oldestFirst": "从旧到新"
+        },
+        "trend": {
+          "title": "趋势",
+          "all": "全部",
+          "increased": "增加",
+          "decreased": "降低",
+          "noChange": "无变化"
+        },
+        "reset": "重置",
+        "apply": "应用筛选"
+      }
+    },
+    "dateFormats": {
+      "today": "今天",
+      "yesterday": "昨天"
+    },
+    "noDataAvailable": "无可用数据",
+    "emptyPeriod": {
+      "title": "此时间段内没有条目",
+      "lastEntry": "最近记录：{{value}}，日期 {{date}}",
+      "lastEntryDateOnly": "最近记录日期：{{date}}"
+    },
+    "noHistoryDataAvailable": "没有可用的历史数据",
+    "manageMetricData": {
+      "title": "指标历史记录",
+      "searchPlaceholder": "按指标类型搜索…",
+      "noEntries": "尚无指标条目",
+      "noEntriesDesc": "添加身体指标条目后会显示在此处",
+      "endOfHistory": "已到指标历史记录末尾",
+      "metricOptions": "指标选项",
+      "editEntry": "编辑条目",
+      "editEntryDesc": "更改数值和日期",
+      "deleteEntry": "删除记录",
+      "deleteEntryDesc": "移除此指标条目"
+    },
+    "addEntry": {
+      "title": "添加条目",
+      "enterType": "输入类型",
+      "description": "记录新的身体指标测量值",
+      "enterWeight": "输入体重",
+      "enterBodyFat": "输入体脂",
+      "enterHeight": "输入身高",
+      "date": "日期",
+      "moodQuestion": "今天感觉如何？",
+      "supplementQuestion": "今天服补剂了吗？",
+      "supplementQuestionWithName": "今天服用{{name}}了吗？",
+      "waterQuestionWithAmount": "今天记得喝{{amount}}升水了吗？",
+      "moods": {
+        "0": "不好",
+        "1": "低",
+        "2": "还行",
+        "3": "不错",
+        "4": "很好"
+      },
+      "saveEntry": "保存条目",
+      "errorSaving": "保存出错",
+      "yes": "是",
+      "no": "否",
+      "taken": "已服用",
+      "notTaken": "未服用",
+      "note": "备注",
+      "notePlaceholder": "添加备注…"
+    }
+  }
+}

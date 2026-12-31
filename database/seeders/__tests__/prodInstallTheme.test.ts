@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getLocales } from 'expo-localization';
 
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { database } from '@/database/database-instance';
@@ -9,6 +10,11 @@ import { persistInstallTheme } from '@/services/installTheme';
 
 const mockHasOldDatabase = jest.fn(async () => false);
 const mockSetSetting = jest.fn(async () => undefined);
+const mockSetLanguage = jest.fn(async () => undefined);
+
+jest.mock('expo-localization', () => ({
+  getLocales: jest.fn(() => [{ languageTag: 'en-US', languageCode: 'en', regionCode: 'US' }]),
+}));
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
   getItem: jest.fn(async () => 'true'),
@@ -37,10 +43,15 @@ jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: new Proxy(
     {},
     {
-      get: (_, name) =>
-        name === 'set'
+      get: (_, name) => {
+        if (name === 'setLanguage') {
+          return mockSetLanguage;
+        }
+
+        return name === 'set'
           ? (...args: []) => mockSetSetting(...args)
-          : (jest.fn(async () => undefined) as unknown as () => Promise<void>),
+          : (jest.fn(async () => undefined) as unknown as () => Promise<void>);
+      },
     }
   ),
 }));
@@ -108,6 +119,16 @@ describe('seeding and the install theme', () => {
 
     expect(persistInstallTheme).toHaveBeenCalledWith({ freshInstall: false });
     expect(markDbReady).toHaveBeenCalled();
+  });
+
+  it('saves the Simplified Chinese app locale on a fresh install with a zh-Hans device', async () => {
+    jest.mocked(AsyncStorage.getItem).mockResolvedValue(null);
+    const [device] = getLocales();
+    jest.mocked(getLocales).mockReturnValueOnce([{ ...device, languageTag: 'zh-Hans-CN' }, device]);
+
+    await seedProductionData();
+
+    expect(mockSetLanguage).toHaveBeenCalledWith('zh-CN');
   });
 
   it('turns the all-in-one camera on for a fresh install', async () => {

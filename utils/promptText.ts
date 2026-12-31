@@ -22,6 +22,7 @@ const TEXTS_BY_LANGUAGE = lazyRecord({
   'pt-BR': () => require('../data/pt-BR/prompts.json') as PromptTexts,
   'ru-RU': () => require('../data/ru-RU/prompts.json') as PromptTexts,
   'tr-TR': () => require('../data/tr-TR/prompts.json') as PromptTexts,
+  'zh-CN': () => require('../data/zh-CN/prompts.json') as PromptTexts,
 } satisfies Record<PromptLanguage, () => PromptTexts>);
 
 export const prompts = Object.defineProperties(

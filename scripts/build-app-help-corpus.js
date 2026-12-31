@@ -21,6 +21,7 @@ const TRANSLATED_LANGUAGES = [
   'pt-BR',
   'ru-RU',
   'tr-TR',
+  'zh-CN',
 ];
 
 const MAX_LENGTH = 400;
@@ -305,7 +306,7 @@ function renderAppHelpSnippets(options) {
 }
 
 function splitInto(text, count) {
-  const sentences = text.split(/(?<=[.!?])\s+/).filter(Boolean);
+  const sentences = text.split(/(?<=[.!?]\s)|(?<=[。！？])/).filter(Boolean);
 
   return Array.from({ length: count }, (_, index) =>
     sentences
@@ -313,7 +314,8 @@ function splitInto(text, count) {
         Math.round((index * sentences.length) / count),
         Math.round(((index + 1) * sentences.length) / count)
       )
-      .join(' ')
+      .join('')
+      .trim()
   );
 }
 

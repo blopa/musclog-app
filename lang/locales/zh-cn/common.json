@@ -1,0 +1,308 @@
+{
+  "common": {
+    "clear": "清除",
+    "value": "数值",
+    "name": "名称",
+    "next": "下一步",
+    "context": "上下文",
+    "processing": "处理中…",
+    "bootMayTakeMinutes": "请保持应用打开，处理可能需要几分钟。即使进度条暂时不动，任务也仍在进行。",
+    "saveError": "保存更改失败",
+    "saveErrorSubtitle": "请重试",
+    "error_description": "发生意外错误，请重试。",
+    "back": "返回",
+    "select": "请选择…",
+    "today": "今天",
+    "none": "无",
+    "finishSetup": "完成设置",
+    "bodyRange": "请输入 {{min}} 至 {{max}} 之间的数值",
+    "guest": "访客",
+    "amount_kcal": "{{amount}}",
+    "duplicateFailed": "复制失败",
+    "yesterday": "昨天",
+    "daysAgo": "{{count}} 天前",
+    "oneWeekAgo": "1 周前",
+    "weeksAgo": "{{count}} 周前",
+    "monthsAgo": "{{count}} 个月前",
+    "monthsAgo_one": "{{count}} 个月前",
+    "monthsAgo_other": "{{count}} 个月前",
+    "yearsAgo": "{{count}} 年前",
+    "yearsAgo_one": "{{count}} 年前",
+    "yearsAgo_few": "{{count}} 年前",
+    "yearsAgo_many": "{{count}} 年前",
+    "yearsAgo_other": "{{count}} 年前",
+    "oneMonthFromNow": "1 个月后",
+    "monthsFromNow": "{{count}} 个月后",
+    "seeAll": "查看全部",
+    "kcal": "千卡",
+    "min": "分钟",
+    "cancel": "取消",
+    "discardChanges": {
+      "title": "放弃更改？",
+      "message": "这里填写的内容尚未保存。",
+      "discard": "放弃",
+      "keepEditing": "继续编辑"
+    },
+    "draft": {
+      "resume": "继续编辑草稿",
+      "discard": "放弃",
+      "restored": "已恢复草稿",
+      "startOver": "重新开始"
+    },
+    "tryAgain": "重试",
+    "photo": "照片",
+    "loading": "加载中…",
+    "saving": "保存中…",
+    "save": "保存",
+    "category": "类别",
+    "active": "启用中",
+    "edit": "编辑",
+    "status": "状态",
+    "timezone": "时区",
+    "timezonePlaceholder": "+00:00",
+    "invalidTimezone": "请输入时区偏移量，如 +00:00、+05:30 或 -04:00。",
+    "change": "更改",
+    "confirm": "确认",
+    "yes": "是",
+    "no": "否",
+    "decreaseValue": "减小数值",
+    "delete": "删除",
+    "error": "错误",
+    "loadMore": "加载更多",
+    "showAllTime": "显示所有时间",
+    "goHome": "返回首页",
+    "increaseValue": "增大数值",
+    "ok": "确定",
+    "deleteConfirmMessage": "确定要删除“{{name}}”吗？",
+    "deleteFailed": "删除失败",
+    "saveChanges": "保存更改",
+    "close": "关闭",
+    "install": "安装",
+    "createNew": "新建",
+    "heightFormatMetric": "{{value}} 厘米",
+    "heightFormatImperial": "{{feet}}' {{inches}}\"",
+    "weightFormatKg": "{{value}} 千克",
+    "weightFormatLbs": "{{value}} 磅",
+    "weightFormatG": "{{value}} 克",
+    "units": {
+      "g": "克",
+      "oz": "盎司"
+    },
+    "eatingPhase": "进食阶段",
+    "description": "说明",
+    "loadMultiplier": "负荷系数",
+    "notFound": "未找到",
+    "labelColonValue": "{{label}}：{{value}}",
+    "labelWithColon": "{{label}}：",
+    "time": {
+      "daily": "每天",
+      "weekly": "每周",
+      "monthly": "每月"
+    },
+    "appName": "MUSCLOG",
+    "selectIcon": "选择图标",
+    "selectIconLabel": "选择图标",
+    "icon": "图标",
+    "archived": "已归档",
+    "descriptions": {
+      "none": "无"
+    },
+    "duration": {
+      "hoursOnly": "{{hours}} 小时",
+      "hoursMinutes": "{{hours}} 小时 {{minutes}} 分钟",
+      "minutesOnly": "{{minutes}} 分钟",
+      "minutesShort": "{{minutes}} 分钟"
+    },
+    "days": {
+      "label": "天",
+      "letter": {
+        "sun": "日",
+        "mon": "一",
+        "tue": "二",
+        "wed": "三",
+        "thu": "四",
+        "fri": "五",
+        "sat": "六"
+      },
+      "short": {
+        "sun": "周日",
+        "mon": "周一",
+        "tue": "周二",
+        "wed": "周三",
+        "thu": "周四",
+        "fri": "周五",
+        "sat": "周六"
+      }
+    },
+    "hide": "隐藏",
+    "show": "显示",
+    "debugDetails": "调试详情",
+    "errorMessage": "错误信息",
+    "errorStack": "错误堆栈",
+    "componentStack": "组件堆栈",
+    "userAgent": "用户代理",
+    "app": {
+      "title": "Musclog · 健身与饮食记录"
+    },
+    "nutrition": {
+      "title": "Musclog · 营养",
+      "food": {
+        "title": "Musclog · 饮食记录"
+      }
+    },
+    "workout": {
+      "title": "Musclog · 训练",
+      "workouts": {
+        "title": "Musclog · 训练列表"
+      }
+    },
+    "progress": {
+      "title": "Musclog · 进度"
+    },
+    "profile": {
+      "title": "Musclog · 个人资料"
+    },
+    "settings": {
+      "title": "Musclog · 设置"
+    },
+    "cycle": {
+      "title": "Musclog · 生理周期"
+    },
+    "relativeTime": {
+      "now": "刚刚",
+      "minutes": "{{value}} 分钟前",
+      "hours": "{{value}} 小时前",
+      "days": "{{value}} 天前"
+    },
+    "a11y": {
+      "notifications": "通知",
+      "editProfile": "编辑个人资料",
+      "previousDay": "前一天",
+      "nextDay": "后一天",
+      "previousMonth": "上个月",
+      "nextMonth": "下个月",
+      "openCamera": "打开相机",
+      "chooseFromGallery": "从相册选择",
+      "takePhoto": "拍照",
+      "turnFlashOn": "打开闪光灯",
+      "turnFlashOff": "关闭闪光灯",
+      "increase": "增加",
+      "decrease": "减少",
+      "moreInfo": "更多信息",
+      "moreOptions": "更多选项",
+      "add": "添加",
+      "dismiss": "关闭",
+      "remove": "移除",
+      "scanBarcode": "扫条形码",
+      "send": "发送",
+      "attachFile": "添加附件",
+      "removeImage": "移除图片",
+      "choosePhoto": "选择照片",
+      "chooseIcon": "选择图标",
+      "moveUp": "上移",
+      "moveDown": "下移",
+      "filter": "筛选",
+      "clearSearch": "清空搜索",
+      "showValue": "显示数值",
+      "hideValue": "隐藏数值",
+      "scrollDown": "向下滚动",
+      "holdToSpeak": "按住说话",
+      "shareImage": "分享图片",
+      "downloadImage": "下载图片"
+    },
+    "externalAssistant": {
+      "copied": "提示词已复制",
+      "copiedPaste": "提示词已复制。若对话输入框为空，请粘贴进去。",
+      "copy": "复制",
+      "errors": {
+        "empty": "没有可导入的内容。",
+        "fileRead": "无法读取文件。请换个文件，或直接粘贴文本。"
+      },
+      "fallback": "无法打开应用或网站。提示词已复制，请手动打开 ChatGPT 或 Claude 并粘贴。",
+      "leaveSection": "第 1 步 · 询问 AI 助手",
+      "openChatgpt": "打开 ChatGPT",
+      "openClaude": "打开 Claude",
+      "pasteJson": "粘贴 JSON",
+      "privacy": "仅复制了提示词，不含个人信息或 API 密钥。",
+      "share": "分享"
+    },
+    "energyUnit": {
+      "kcal": "千卡",
+      "kj": "千焦"
+    },
+    "aiGateways": {
+      "intro": "Musclog Iron 会通过 OpenRouter 或 Otari 转发请求。",
+      "openrouterPrivacy": "OpenRouter 隐私政策",
+      "openrouterTerms": "OpenRouter 条款",
+      "otariPrivacy": "Otari 隐私声明",
+      "otariTerms": "Otari 条款"
+    },
+    "ageGate": {
+      "minimumApp": "Musclog 仅供年满 {{age}} 岁的用户使用。",
+      "cloudAi": "Musclog Iron 和免费 AI 功能仅供年满 {{age}} 岁的用户使用。"
+    },
+    "healthDisclaimer": "热量目标、重量和计划均根据估算得出，不能代替医疗建议。如果你正在孕期或哺乳期，有进食障碍或相关病史，或有伤病，请在执行前咨询医生或其他专业人士。",
+    "sources": {
+      "title": "参考资料",
+      "subtitle": "Musclog 各项估算所依据的研究。",
+      "link": "查看依据",
+      "topics": {
+        "energy": "热量消耗与目标",
+        "weightChange": "体重变化速度",
+        "macros": "蛋白质、脂肪、碳水与膳食纤维",
+        "bodyComposition": "身体质量指数与去脂体重指数",
+        "oneRepMax": "单次最大重量估算",
+        "dailyBurn": "一天内的能量消耗"
+      }
+    },
+    "joinBullet": "{{first}} • {{second}}",
+    "joinDot": "{{first}} · {{second}}",
+    "macroSummaryRich": "<protein>{{protein}}</protein><separator> · </separator><carbs>{{carbs}}</carbs><separator> · </separator><fat>{{fat}}</fat>",
+    "styledJoinDot": "<first>{{first}}</first> · <second>{{second}}</second>",
+    "copyName": "{{name}}（副本）",
+    "dataLogFilters": {
+      "title": "筛选条件",
+      "apply": "应用",
+      "reset": "重置",
+      "clearFilters": "清除筛选条件",
+      "buttonActive": "已启用 {{count}} 项筛选",
+      "removeFilter": "取消筛选“{{filter}}”",
+      "searchLoadedOnly": "当前仅搜索已加载的记录。点“加载更多”可搜索更早的内容。",
+      "favoritesOnly": "仅显示收藏",
+      "noResults": {
+        "title": "无结果",
+        "description": "没有符合搜索和筛选条件的内容，请减少一些条件。"
+      },
+      "sections": {
+        "dateRange": "日期范围",
+        "mealType": "餐次",
+        "source": "来源",
+        "muscleGroup": "肌群",
+        "equipment": "器械",
+        "workoutType": "训练类型"
+      },
+      "range": {
+        "all": "全部时间",
+        "7d": "近 7 天",
+        "30d": "近 30 天",
+        "90d": "近 90 天"
+      },
+      "foodSource": {
+        "user": "自定义",
+        "foundation": "内置",
+        "openfood": "Open Food Facts",
+        "usda": "USDA",
+        "cnf": "加拿大营养成分数据库",
+        "musclog": "Musclog",
+        "ai": "AI"
+      },
+      "exerciseSource": {
+        "app": "内置",
+        "user": "自定义"
+      }
+    },
+    "historyPeriod": {
+      "all": "全部"
+    }
+  }
+}

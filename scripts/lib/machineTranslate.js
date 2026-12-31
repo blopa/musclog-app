@@ -23,6 +23,7 @@ const LOCALE_SUFFIXES = {
   it: 'ItIt',
   pl: 'PlPl',
   tr: 'TrTr',
+  zh: 'ZhCn',
 };
 
 function marker(markerIndex, fieldNumber) {

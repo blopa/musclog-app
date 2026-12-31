@@ -1,0 +1,74 @@
+{
+  "home": {
+    "updateAvailable": {
+      "message": "可能有新版本可用。",
+      "view": "查看版本更新",
+      "dismiss": "关闭更新提示"
+    },
+    "accountMenu": "打开账号菜单",
+    "actions": {
+      "startWorkout": "开始\n训练",
+      "trackFood": "记录\n食物",
+      "scanBarcode": "扫描\n条码",
+      "aiPhoto": "AI\n拍照",
+      "myMeals": "我的\n餐食",
+      "addNote": "添加\n备注",
+      "logCardio": "记录\n步行/跑步"
+    },
+    "sections": {
+      "recentWorkouts": "近期训练",
+      "recentFoods": "近期食物",
+      "dailySummary": "每日摘要"
+    },
+    "navigation": {
+      "home": "首页",
+      "profile": "个人资料",
+      "workouts": "训练",
+      "food": "食物",
+      "coach": "聊天",
+      "focus": "专注",
+      "cycle": "生理周期",
+      "checkin": "回顾"
+    },
+    "dailyStats": {
+      "steps": "步数",
+      "burned": "消耗",
+      "eaten": "已摄入",
+      "deficit": "热量缺口",
+      "surplus": "热量盈余",
+      "even": "均衡",
+      "burnedHint": "估算方式"
+    },
+    "heatmaps": {
+      "lastWeeks_one": "上周",
+      "lastWeeks_few": "最近 {{count}} 周",
+      "lastWeeks_many": "最近 {{count}} 周",
+      "lastWeeks_other": "最近 {{count}} 周",
+      "lastDays_one": "前一天",
+      "lastDays_few": "最近 {{count}} 天",
+      "lastDays_many": "最近 {{count}} 天",
+      "lastDays_other": "最近 {{count}} 天",
+      "tapHint": "点按某天查看详情",
+      "less": "更少",
+      "more": "更多",
+      "earlierWeeks": "显示更早的周",
+      "laterWeeks": "显示更晚的周",
+      "workouts": {
+        "title": "训练",
+        "none": "无训练",
+        "count_one": "{{count}} 次训练",
+        "count_few": "{{count}} 次训练",
+        "count_many": "{{count}} 次训练",
+        "count_other": "{{count}} 次训练"
+      },
+      "nutrition": {
+        "title": "营养",
+        "none": "未记录内容",
+        "count_one": "已记录 {{count}} 餐",
+        "count_few": "已记录 {{count}} 餐",
+        "count_many": "已记录 {{count}} 餐",
+        "count_other": "已记录 {{count}} 餐"
+      }
+    }
+  }
+}

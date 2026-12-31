@@ -1,0 +1,109 @@
+{
+  "dietBalance": {
+    "title": "膳食均衡度",
+    "lastSevenDays": "过去 7 个完整日",
+    "outOf100": "/ {{max}}",
+    "viewDetails": "查看明细",
+    "detailsTitle": "膳食均衡度",
+    "detailsSubtitle": "过去 7 个完整日",
+    "bands": {
+      "strong": "非常均衡",
+      "solid": "较均衡",
+      "moderate": "均衡度一般",
+      "diversify": "可增加食物种类"
+    },
+    "coverage": {
+      "high": "覆盖度高",
+      "partial": "部分覆盖（已统计 {{judged}}/{{total}} 分）",
+      "estimated": "主要来自 AI 估算"
+    },
+    "aiEstimates": {
+      "included": "含 AI 估算值",
+      "share": "约 {{percent}}% 的热量来自由 AI 估算营养成分的食物。其中维生素和矿物质含量只是粗略估计。"
+    },
+    "trend": {
+      "up": "比上周高 {{points}}",
+      "down": "比上周低 {{points}}",
+      "similar": "与上周相近"
+    },
+    "daysCount_one": "{{count}} 天符合条件",
+    "daysCount_few": "{{count}} 天符合条件",
+    "daysCount_many": "{{count}} 天符合条件",
+    "daysCount_other": "{{count}} 天符合条件",
+    "notTracked": "未记录",
+    "pointsPair": "{{earned}} / {{max}}",
+    "componentsHeading": "明细",
+    "components": {
+      "fiber": "膳食纤维",
+      "micros": "维生素和矿物质",
+      "saturatedFat": "饱和脂肪",
+      "sodium": "钠",
+      "sugar": "总糖",
+      "protein": "蛋白质"
+    },
+    "componentTargets": {
+      "fiber": "{{value}} 克 / {{energy}} · 目标 ≥{{target}} 克",
+      "micros": "平均 {{value}}% · 已记录 {{tracked}}/{{total}}",
+      "saturatedFat": "供能占比 {{value}}% · 目标 ≤{{target}}%",
+      "sodium": "{{value}} 毫克 / {{energy}} · 目标 ≤{{target}} 毫克",
+      "sugar": "供能占比 {{value}}% · 目标 ≤{{target}}%",
+      "proteinPerKg": "{{value}} 克/千克 · 目标 {{target}} 克/千克",
+      "proteinPct": "供能占比 {{value}}% · 目标 {{target}}%"
+    },
+    "componentCoverage": "已标明此项的食物占总热量的 {{percent}}%",
+    "componentMicrosCoverage": "{{total}} 种核心营养素中，有 {{tracked}} 种的覆盖度达到 {{minPercent}}% 以上",
+    "opportunityPrefix": "最值得改善的方面",
+    "opportunities": {
+      "fiber": "多吃富含膳食纤维的食物，如豆类、燕麦、蔬菜和水果，最有助于改善这一项。",
+      "micros": "多选不同种类、营养丰富的天然食物，最有助于改善维生素和矿物质的均衡度。",
+      "saturatedFat": "用不饱和脂肪替代部分饱和脂肪，最有助于改善这一项。",
+      "sodium": "选择钠含量较低的主食或酱料，最有助于改善这一项。",
+      "sugar": "少喝含糖饮料或少吃甜点零食，最有助于改善这一项。",
+      "protein": "每餐适当搭配低脂蛋白质食物，最有助于改善这一项。"
+    },
+    "insufficientDays": {
+      "title": "记录天数还不够",
+      "progress": "{{required}} 天中有 {{current}} 天达到 {{minEnergy}} 以上",
+      "body": "膳食均衡度根据过去 7 个完整日（不含今天）的记录计算，其中至少要有 {{required}} 天的记录量达到 {{minEnergy}}。",
+      "knownSoFar": "目前已统计"
+    },
+    "insufficientCoverage": {
+      "title": "营养数据不足",
+      "progress": "已覆盖 {{judged}}/{{required}} 分",
+      "body": "许多饮食记录缺少营养成分详情，本周评分的依据不足。下方仍会显示已有数据。",
+      "missingNutrientsLabel": "缺少的详情",
+      "missingFoodsLabel": "缺少营养成分详情的食物",
+      "tip": "在 USDA 或加拿大营养成分数据库中查找食物，或编辑常吃的食物，补上标签中的数值。"
+    },
+    "detail": {
+      "howItWorksTitle": "膳食均衡度的计算方法",
+      "howItWorksBody": "根据过去 7 个完整日（不含今天）的记录，对比营养摄入量和公开的膳食参考范围。计算在本机完成，无需 AI。缺失值按未知处理，不会算成零。",
+      "scoredSummary": "根据 {{days}} 个完整日计算（已统计 {{judged}}/{{total}} 分）。",
+      "microsHeading": "核心微量营养素（已记录 {{tracked}}/{{total}}）",
+      "microsEmpty": "食物的维生素和矿物质数据至少覆盖总热量的 {{percent}}%，才会显示各项微量营养素。",
+      "microValue": "{{intake}} / {{target}} {{unit}} ({{percent}}%)",
+      "lowCalloutsHeading": "本周偏低",
+      "lowCalloutsNote": "在有记录的日期里，以下微量营养素的平均摄入量不足每日参考值的 {{percent}}%。",
+      "lowCalloutRow": "{{name}}平均达到参考值的 {{percent}}%（{{intake}} / {{target}} {{unit}}）。",
+      "hideHint": "可随时在“设置 → 记录偏好”中隐藏膳食均衡度。"
+    },
+    "microNames": {
+      "potassium": "钾",
+      "calcium": "钙",
+      "iron": "铁",
+      "magnesium": "镁",
+      "zinc": "锌",
+      "vitaminA": "维生素 A",
+      "vitaminC": "维生素 C",
+      "vitaminD": "维生素 D",
+      "vitaminE": "维生素 E",
+      "vitaminK": "维生素 K",
+      "vitaminB12": "维生素 B12",
+      "folate": "叶酸"
+    },
+    "units": {
+      "mg": "毫克",
+      "mcg": "微克"
+    }
+  }
+}

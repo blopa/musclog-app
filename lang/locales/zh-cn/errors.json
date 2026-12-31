@@ -1,0 +1,39 @@
+{
+  "errors": {
+    "connectionTimeout": {
+      "title": "连接超时",
+      "description": "无法连接 Musclog 服务器。请检查网络连接。",
+      "tryAgain": "重试"
+    },
+    "somethingWentWrong": "出了点问题",
+    "genericDescription": "发生意外错误。",
+    "reload": "重新加载",
+    "aiCreditsError": "AI 服务额度已用完。请检查 API 密钥或稍后重试。",
+    "aiProcessingError": "抱歉，处理请求时遇到问题。请稍后重试。",
+    "gatewayDailyLimitError": "AI 免费层级目前不可用（所有用户共享的每日限额可能已用完）。请稍后重试，或在 AI 设置中添加自己的 API 密钥。",
+    "gatewayDailyLimitErrorTitle": "免费层级不可用",
+    "databaseError": {
+      "title": "数据库错误",
+      "description": "发生数据库错误。已启用错误报告以帮助解决问题。"
+    },
+    "aiInvalidApiKey": "你的 {{provider}} API 密钥被拒绝。请在 AI 设置中检查。",
+    "aiTimeout": "耗时过长。请重试。",
+    "onDeviceNotReady": "设备端 AI 尚未就绪。请在 AI 设置中完成设置，或选择其他 AI。",
+    "onDevicePhotosNotInstalled": "若要离线使用餐食照片，请在 AI 设置中重新安装启用了照片理解的模型。",
+    "onDevicePhotosUnsupported": "Apple 智能无法在此处分析餐食照片。请在 AI 设置中选择支持照片的模型。",
+    "onDeviceLoadFailed": "设备端 AI 无法启动，通常是手机内存不足。请关闭其他应用后重试。",
+    "aiKeyTestOk": "密钥已接受",
+    "aiKeyTestRejected": "密钥被拒绝。请检查后重试。",
+    "aiKeyTestNetwork": "无法连接服务商。请检查网络连接。",
+    "hostedBudget": "本期 Musclog Iron 额度已用完，将于 {{date}} 续期。Musclog 仍可使用，你也可以使用自己的密钥或免费层级。",
+    "hostedBudgetNoDate": "本期 Musclog Iron 额度已用完。Musclog 仍可使用，你也可以使用自己的密钥或免费层级。",
+    "hostedSubscription": "此设备没有有效的 Musclog Iron 订阅。请在 Musclog Iron 设置中恢复购买或订阅。",
+    "hostedRemoved": "此设备已从你的 Musclog Iron 订阅中移除。请在 Musclog Iron 设置中恢复购买以重新添加。",
+    "hostedConsentRequired": "请在 Musclog Iron 设置中查看更新后的同意条款。",
+    "hostedUnavailable": "Musclog Iron 目前不可用。请稍后重试。",
+    "hostedDailyFull": "Musclog Iron 当前容量已满，将于明天（UTC）恢复。",
+    "hostedDailyLimit": "你已达到今天的 Musclog Iron 使用上限。上限会在午夜（UTC）重置。在此期间可以使用自己的密钥或免费层级。",
+    "hostedBusy": "Musclog Iron 正忙。请几秒后重试。",
+    "hostedAlreadyProcessed": "该请求已处理。请重新发送。"
+  }
+}

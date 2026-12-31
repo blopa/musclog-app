@@ -1,0 +1,10 @@
+{
+  "food_food_portions": "食物份量",
+  "createPortion": "创建份量",
+  "createFoodPortion": "创建食物份量",
+  "portionName": "份量名称",
+  "portionNamePlaceholder": "例如，杯、片、块",
+  "weightInUnit": "重量（{{unit}}）",
+  "selectIcon": "选择图标",
+  "chooseIcon": "选择图标"
+}

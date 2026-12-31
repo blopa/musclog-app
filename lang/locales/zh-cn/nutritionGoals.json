@@ -1,0 +1,153 @@
+{
+  "nutritionGoals": {
+    "title": "设置营养与身体目标",
+    "subtitle": "设置营养和身体成分目标。",
+    "dailyMacroTargets": "每日三大营养素目标",
+    "totalDailyCalories": "每日总热量",
+    "tdeeHint": "每日总能量消耗（TDEE）{{kcal}}",
+    "kcalPerKgTissueHint": "按每千克组织 {{kcal}} 计算（Hall，2008 与 Forbes，2007）",
+    "kcalPerLbTissueHint": "按每磅组织 {{kcal}} 计算（Hall，2008 与 Forbes，2007）",
+    "calorieDeficit": "缺口 −{{kcal}}",
+    "calorieSurplus": "盈余 +{{kcal}}",
+    "atMaintenance": "维持水平",
+    "targetBodyMetrics": "身体指标目标",
+    "macrosDistribution": "三大营养素比例",
+    "balance": "均衡",
+    "optimal": "最佳",
+    "protein": "蛋白质",
+    "carbohydrates": "碳水化合物",
+    "fats": "脂肪",
+    "targetWeight": "目标体重",
+    "targetBodyFat": "目标体脂率",
+    "targetBMI": "目标 BMI",
+    "targetFFMI": "目标 FFMI",
+    "targetDate": "目标日期",
+    "targetDateNotSet": "未设置",
+    "targetDateSublabel": "预计何时达到身体目标",
+    "targetDateClear": "清除",
+    "editTitle": "编辑目标",
+    "updateGoal": "更新目标",
+    "goalStartDate": "目标开始日期",
+    "goalStartDateSublabel": "本轮目标从哪天开始",
+    "goalStartDateToday": "今天",
+    "saveGoals": "保存目标",
+    "settingsNote": "随时可以在设置中修改这些数值。",
+    "sublabels": {
+      "targetWeight": "目标体重（{{unit}}）",
+      "targetBodyFat": "百分比（%）",
+      "targetBMI": "身体质量指数",
+      "targetFFMI": "去脂体重指数"
+    },
+    "acceptAndContinue": "接受并继续",
+    "adjustGoalsManually": "手动调整目标",
+    "continue": "继续",
+    "results": {
+      "aiCalculationComplete": "计算完成",
+      "your": "你的",
+      "nutritionPlan": "营养计划",
+      "aiDescription": "已根据身体指标和活动量调整每日目标。",
+      "manualDescription": "以下是你设置的营养目标。可以继续，也可以返回修改。",
+      "manualPlanBadge": "你的自定义计划",
+      "macroSplit": "三大营养素配比",
+      "manualTipsTitle": "已设置完成",
+      "manualTipsDescription": "开始记录饮食，跟踪进度。随时可以在设置中修改目标。",
+      "dailyCalorieTarget": "每日热量目标",
+      "protein": "蛋白质",
+      "carbs": "碳水",
+      "fats": "脂肪",
+      "estimatedWeightLoss": "预计减重",
+      "estimatedWeightGain": "预计增重",
+      "estimatedMaintenance": "预计维持水平",
+      "projectionTitle": "未来 {{days}} 天预测",
+      "projectionDescription": "按这些目标执行，预计 {{days}} 天后达到 {{value}} {{unit}}。",
+      "projectionMaintenanceTitle": "维持体重",
+      "projectionMaintenanceMuscleGain": "坚持训练并合理饮食，通常 {{days}} 天内可自然增肌 {{range}} {{unit}}，具体取决于遗传和训练经验。",
+      "calorieRange": "范围为 {{range}}",
+      "bodyFatUncertaintyNote": "此范围已考虑体脂测量误差（±4%）",
+      "dailyDeficit": "每日缺口 {{kcal}}",
+      "dailySurplus": "每日盈余 {{kcal}}",
+      "projectionFat": "脂肪 {{value}} {{unit}}",
+      "projectionLean": "去脂体重 {{value}} {{unit}}",
+      "leanMassClarification": "去脂体重包括肌肉、水分、糖原和其他非脂肪组织。",
+      "formulasBasedOn": "依据 Hall/Forbes 身体成分模型和可代谢能量（Int J Obes，2008；Br J Nutr，2007）。",
+      "macroSourcesNote": "营养素目标参考 IOM 的 AMDR、ISSN 立场声明（2017）、ACSM/ADA/DC 联合立场声明（2016）以及 Helms 等人（2014）的研究。",
+      "goalLabels": {
+        "weight_loss": "减重",
+        "muscle_gain": "增肌",
+        "maintenance": "维持",
+        "moderateWeightLoss": "温和减重方案",
+        "enduranceTraining": "耐力训练",
+        "generalFitness": "日常健身",
+        "leanBulk": "精益增肌方案",
+        "strengthSurplus": "力量训练热量盈余方案"
+      },
+      "healthSourceApple": "根据 Apple 健康 中的{{weight}}和{{height}}，{{date}}",
+      "healthSourceAndroid": "根据 Health Connect 中的{{weight}}和{{height}}，{{date}}",
+      "calculatedAsGender": "计算方式为 {{gender}}",
+      "changeGender": "更改"
+    },
+    "errorSaving": "保存出错",
+    "dietTypes": {
+      "keto": {
+        "title": "生酮",
+        "subtitle": "低碳水"
+      },
+      "lowCarb": {
+        "title": "低碳水",
+        "subtitle": "脂肪供能适应"
+      },
+      "highProteinMuscle": {
+        "title": "高蛋白",
+        "subtitle": "增肌"
+      },
+      "highProteinFatLoss": {
+        "title": "高蛋白",
+        "subtitle": "减脂"
+      },
+      "highCarb": {
+        "title": "高碳水",
+        "subtitle": "优先供能"
+      },
+      "balanced": {
+        "title": "均衡",
+        "subtitle": "最佳"
+      },
+      "moderateFat": {
+        "title": "适量脂肪",
+        "subtitle": "持续供能"
+      },
+      "lowFat": {
+        "title": "低脂",
+        "subtitle": "清淡饮食"
+      },
+      "custom": {
+        "title": "自定义",
+        "subtitle": "你的计划"
+      }
+    },
+    "goalMode": "目标模式",
+    "modeOptions": {
+      "manual": "手动",
+      "daily": "每天",
+      "weekly": "每周"
+    },
+    "modeHints": {
+      "manual": "自行设定目标，手动修改前保持不变。",
+      "daily": "每天根据你的数据和目标日期自动调整目标。",
+      "weekly": "每周核对并确认一次目标，两次回顾之间保持不变。"
+    },
+    "manual": "手动",
+    "dynamic": "动态",
+    "dynamicInfo": "每天根据最新数据和目标期限重新计算。当前热量目标为 {{kcal}}。",
+    "dynamicBadge": "动态",
+    "dynamicRequiredFields": "动态目标需要目标体重和目标日期。",
+    "dynamicNeedsBodyData": "Musclog 需要身高和体重数据才能每日调整目标。",
+    "keepCurrentTargets": "保留当前目标",
+    "perGram": "{{energy}}/克",
+    "safety": {
+      "belowMinimum": "低于 Musclog 为你建议的最低摄入量。采用这么低的摄入量之前，请咨询医生或营养师。",
+      "underweightCut": "你当前的体重偏低（BMI 低于 18.5）。Musclog 不建议减重，请咨询医生。",
+      "goalUnderweight": "此目标体重偏低（BMI 低于 18.5）。请提高目标体重或咨询医生。"
+    }
+  }
+}
