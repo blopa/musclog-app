@@ -229,18 +229,23 @@ Nothing is released before Phase 6, so nobody gets a half-synced account.
 
 In this order. Everything above works without these steps, but nobody can use it.
 
+A build without `EXPO_PUBLIC_CLOUD_BASE_URL` can ship before any of this: the app and the website show nothing of Cloud, apart from the privacy policy and the terms, which already describe it. Their link to `cloud.musclog.app/delete-account` answers only once the Worker is deployed. Do not give such a release version 2.25.0 or later without doing step 5 first.
+
 1. **Staging (0b):** `docs/CLOUD_WORKER.md` → First deploy. Confirm that the EU jurisdiction is accepted, measure CPU with `wrangler tail`, connect Claude, and run the chat under Verification.
 2. **A native build:** `expo-web-browser` is new, so `npm run prebuild`, then a build for each platform. Test on real phones, two of them on one account. Two iPhones that share one iCloud Health need their own test: both may import the same entries.
 3. **Legal check:** consent text, privacy policy, terms, impact assessment, and a look at the nine translations by native speakers.
 4. **Production deploy**, then `EXPO_PUBLIC_CLOUD_BASE_URL=https://cloud.musclog.app` as an EAS variable for the app and in the Cloudflare Pages build for the website. Never in an EAS profile, `app.json` or `package.json`.
 5. **What's new:** `data/whatsNew/2.25.0.json` must carry the version that launches it. Rename the file, its import and its keys if that is another one: a page that was hidden when its version came out is never shown later.
-6. **Store files**, not changed yet because they would be false until then:
+6. **Public text held back until launch:**
+   - The FAQ answer `website.faq.categories.general.items.0.answer`, in all ten languages, says the records are stored on the device and stops there. Add "unless you choose to sync them" back (`c35448b5a` has the wording), then regenerate the coach's app help, which is built from it.
+   - `README.md` does not mention Cloud. Its wording is in `f06766f4d`.
+7. **Store files**, not changed yet because they would be false until then:
    - **Play listing**, all ten languages: replace the first sentence of the Musclog Iron paragraph (`android/play/metadata/*/full_description.txt`) with the one below, then `scripts/appstore.sh from-listing` for the App Store. All fit in 4,000 characters today. The rest stays true: no account is needed, and logs are on the phone.
    - **Play data safety** (`android/play/data-safety.csv`, pushed as a whole): clear `PSL_ACM_NONE`, set `PSL_ACM_OAUTH` to TRUE and `PSL_ACCOUNT_DELETION_URL` to `https://cloud.musclog.app/delete-account`; clear `PSL_DATA_USAGE_EPHEMERAL` for health, fitness and other messages; add name, email address, user ids and other personal info (birthday, sex) as collected, optional, for app functionality and account management. What an assistant reads is shared because the person asks for it, which Google does not count as sharing.
    - **App Store privacy:** in `app.json` `privacyManifests` set Health, Fitness, Other User Content and User ID to linked, add Name and Email Address (linked, app functionality), run `npm run prebuild:ios`, and give the same answers in App Store Connect. `utils/__tests__/iosPrivacyConfig.test.ts` pins the list, `docs/APP_STORE.md` explains it.
    - **App Review notes** (`docs/APP_STORE.md`): item 1 says no account can be created. Say instead that Musclog Cloud is optional, where it is, that Sign in with Apple is offered next to Google, how to delete the account in the app, and give the reviewer code.
-7. **Directories (Phase 7):** the reviewer code and a demo phone (`docs/CLOUD_WORKER.md` → Access for reviewers).
-8. **Decide whether the Cloud Worker reports to Sentry**, as the Iron Worker does. Today its errors are only in the live log.
+8. **Directories (Phase 7):** the reviewer code and a demo phone (`docs/CLOUD_WORKER.md` → Access for reviewers).
+9. **Decide whether the Cloud Worker reports to Sentry**, as the Iron Worker does. Today its errors are only in the live log.
 
 | Listing | First sentence of the Musclog Iron paragraph                                                               |
 | ------- | ---------------------------------------------------------------------------------------------------------- |

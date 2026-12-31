@@ -1206,7 +1206,7 @@
           "items": [
             {
               "question": "Was ist Musclog?",
-              "answer": "Musclog ist eine Fitness-App zum Erfassen von Trainings, Ernährung und Körperzusammensetzung. Deine Einträge werden auf deinem Gerät gespeichert, sofern du dich nicht dafür entscheidest, sie zu synchronisieren. Die App nutzt das Internet für die Lebensmittelsuche, Übungsbilder, optionale KI-Funktionen, Prüfungen für Musclog Iron, Modell-Downloads und Absturzberichte. Diese sind standardmäßig aktiviert und lassen sich ausschalten."
+              "answer": "Musclog ist eine Fitness-App zum Erfassen von Trainings, Ernährung und Körperzusammensetzung. Deine Einträge werden auf deinem Gerät gespeichert. Die App nutzt das Internet für die Lebensmittelsuche, Übungsbilder, optionale KI-Funktionen, Prüfungen für Musclog Iron, Modell-Downloads und Absturzberichte. Diese sind standardmäßig aktiviert und lassen sich ausschalten."
             },
             {
               "question": "Wie spricht man Musclog aus?",

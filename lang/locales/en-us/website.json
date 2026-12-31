@@ -1206,7 +1206,7 @@
           "items": [
             {
               "question": "What is Musclog?",
-              "answer": "Musclog is a fitness app for tracking workouts, nutrition and body composition. Your records are stored on your device, unless you choose to sync them. The app uses the internet for food search, exercise pictures, optional AI features, Musclog Iron checks, model downloads and crash reports, which are on by default and can be turned off."
+              "answer": "Musclog is a fitness app for tracking workouts, nutrition and body composition. Your records are stored on your device. The app uses the internet for food search, exercise pictures, optional AI features, Musclog Iron checks, model downloads and crash reports, which are on by default and can be turned off."
             },
             {
               "question": "How do you pronounce Musclog?",

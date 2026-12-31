@@ -79,6 +79,27 @@ describe('Musclog Cloud in the privacy policy and the terms', () => {
     }
   });
 
+  it.each(locales)(
+    '%s names it elsewhere only where a build without it shows nothing',
+    (locale) => {
+      const { privacy, terms, faq, ...shown } = load(locale);
+      const { cloud: faqEntry, ...publicFaq } = faq;
+      const { cloud: premiumSection, ...publicPremium } = (
+        JSON.parse(readFileSync(join(LOCALES_DIR, locale, 'websitePremium.json'), 'utf8')) as {
+          websitePremium: { cloud: CloudSection };
+        }
+      ).websitePremium;
+
+      expect(JSON.stringify([shown, publicFaq, publicPremium])).not.toContain('Musclog Cloud');
+    }
+  );
+
+  it('the coach does not mention it in the app help that ships in every build', () => {
+    expect(readFileSync(join(ROOT, 'data', 'coachAppHelp.json'), 'utf8')).not.toContain(
+      'Musclog Cloud'
+    );
+  });
+
   it.each(['faq', 'premium'])('the %s page advertises it only in a build that has it', (name) => {
     expect(page(name)).toContain('cloudBaseUrl() === null');
   });
