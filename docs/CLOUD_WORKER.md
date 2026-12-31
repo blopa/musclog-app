@@ -157,7 +157,7 @@ A request by email gets the address of that page. There is no lookup by name or 
 
 - A document is never deleted alone: the next sequence number is the account's highest plus one, so a deleted entry stays in its document, marked as deleted.
 - Derive the account key once per request, and compress with the synchronous `node:zlib`. Both were measured (`docs/CLOUD_PLAN.md`, Phase 0a).
-- Every query names the account. A new table with personal data joins the batch that deletes an account, and its test.
+- Every query names the account. A new table with personal data joins the batch that deletes an account, and its test. An insert of an account's row checks in the same statement that the account still exists (`WHERE EXISTS (SELECT 1 FROM accounts …)`): a sync can be half way through while the account is deleted, and a row written after that batch is never removed (`test/deleteAccount.test.ts`).
 - A shared food never changes once written, and nobody gets another person's version of it.
 - **Signing in at a provider changes nothing by itself** for the phone flows: it only makes a one-time code (`src/identity/signInCode.ts`). The account is opened, or the extra sign-in added, when the phone that asked returns that code with its verifier or its own token. Otherwise somebody could send their own sign-in link to another person and have that person's Google account open the sender's cloud account (`signIn.test.ts`, "a sign-in page sent to somebody else").
 - A sign-in method is a module in `src/identity/providers/` that returns a verified `{ provider, subject }`. Accounts are never merged because two email addresses match.

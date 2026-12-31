@@ -1,10 +1,11 @@
 import { env } from 'cloudflare:test';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import type { DocumentRows } from '../../../utils/cloud/documentRows';
 import type { DocumentAddress } from '../src/documentCipher';
 import { DocumentStore } from '../src/documentStore';
 import { hex } from '../src/encoding';
+import { newAccount } from './fakes/accountRow';
 
 interface Place extends DocumentAddress {
   accountId: string;
@@ -13,8 +14,8 @@ interface Place extends DocumentAddress {
 const storeFor = ({ accountId }: Place, db = env.DB, secret = env.DOCUMENT_KEY_SECRET) =>
   new DocumentStore(db, secret, accountId);
 
-const newPlace = (key = '2026-01-15'): Place => ({
-  accountId: crypto.randomUUID(),
+const newPlace = async (key = '2026-01-15'): Promise<Place> => ({
+  accountId: await newAccount(),
   kind: 'diary_day',
   key,
 });
@@ -49,12 +50,12 @@ const copyRow = (from: Place, to: Place) =>
 
 describe('DocumentStore', () => {
   it('reads a missing document as empty', async () => {
-    const place = newPlace();
+    const place = await newPlace();
     expect(await storeFor(place).read([place])).toEqual([{}]);
   });
 
   it('reads several documents back in the order asked for', async () => {
-    const first = newPlace('2026-01-15');
+    const first = await newPlace('2026-01-15');
     const second = { ...first, key: '2026-01-16' };
     await add(first, 'oats');
     await add(second, 'milk');
@@ -65,7 +66,7 @@ describe('DocumentStore', () => {
   });
 
   it('counts versions and writes nothing when a revision leaves a document alone', async () => {
-    const place = newPlace();
+    const place = await newPlace();
     await add(place, 'oats');
     await add(place, 'milk');
     const before = await rowOf(place);
@@ -79,9 +80,9 @@ describe('DocumentStore', () => {
   });
 
   it('grows seq by one across the documents of one account, apart from other accounts', async () => {
-    const first = newPlace('2026-01-15');
+    const first = await newPlace('2026-01-15');
     const second = { ...first, key: '2026-01-16' };
-    const other = newPlace();
+    const other = await newPlace();
 
     await add(first, 'oats');
     await add(second, 'milk');
@@ -95,7 +96,7 @@ describe('DocumentStore', () => {
   });
 
   it('gives each document of one save its own seq and reports what it cost', async () => {
-    const first = newPlace('2026-01-15');
+    const first = await newPlace('2026-01-15');
     const second = { ...first, key: '2026-01-16' };
 
     const { outcomes, cost } = await storeFor(first).save(
@@ -112,7 +113,7 @@ describe('DocumentStore', () => {
   });
 
   it('keeps both of two concurrent first writes and of two concurrent changes', async () => {
-    const place = newPlace();
+    const place = await newPlace();
 
     await Promise.all([add(place, 'oats'), add(place, 'milk')]);
     expect(await read(place)).toEqual(['milk', 'oats']);
@@ -123,7 +124,7 @@ describe('DocumentStore', () => {
   });
 
   it('refuses a document that is too large and saves the others', async () => {
-    const small = newPlace('2026-01-15');
+    const small = await newPlace('2026-01-15');
     const large = { ...small, key: '2026-01-16' };
     const noise = Array.from({ length: 300 }, () =>
       hex(crypto.getRandomValues(new Uint8Array(1000)))
@@ -145,7 +146,7 @@ describe('DocumentStore', () => {
   });
 
   it('pages changes in order and says when there are more', async () => {
-    const accountId = crypto.randomUUID();
+    const accountId = await newAccount();
     const places = Array.from({ length: 30 }, (_, index) => ({
       accountId,
       kind: 'diary_day',
@@ -168,7 +169,7 @@ describe('DocumentStore', () => {
   });
 
   it('leaves out documents the phone already knows but moves past them', async () => {
-    const place = newPlace();
+    const place = await newPlace();
     await add(place, 'oats');
 
     const page = await storeFor(place).changedSince(0, new Set([`${place.kind}/${place.key}`]));
@@ -177,7 +178,7 @@ describe('DocumentStore', () => {
   });
 
   it('does not show a document to another account asking for the same kind and key', async () => {
-    const place = newPlace();
+    const place = await newPlace();
     await add(place, 'oats');
 
     expect(await read({ ...place, accountId: crypto.randomUUID() })).toEqual([]);
@@ -187,7 +188,7 @@ describe('DocumentStore', () => {
     ['the row of another account', { accountId: 'another-account' }],
     ['another key', { key: '2026-01-16' }],
   ])('cannot open a body copied onto %s', async (_, over) => {
-    const place = newPlace();
+    const place = await newPlace();
     await add(place, 'oats');
     const copy = { ...place, ...over };
     await copyRow(place, copy);
@@ -196,7 +197,7 @@ describe('DocumentStore', () => {
   });
 
   it('cannot open a body with another secret', async () => {
-    const place = newPlace();
+    const place = await newPlace();
     await add(place, 'oats');
 
     await expect(read(place, storeFor(place, env.DB, 'another-secret'))).rejects.toThrow();
@@ -212,14 +213,19 @@ describe('DocumentStore', () => {
       },
     } as unknown as D1Database;
 
-    await expect(add(newPlace(), 'oats', contended)).rejects.toMatchObject({ code: 'busy' });
+    await expect(add(await newPlace(), 'oats', contended)).rejects.toMatchObject({ code: 'busy' });
     expect(writes).toBe(5);
   });
 });
 
 describe('documents that are saved together', () => {
-  const first = newPlace('2026-01-15');
-  const second = { ...first, key: '2026-01-16' };
+  let first: Place;
+  let second: Place;
+
+  beforeEach(async () => {
+    first = await newPlace('2026-01-15');
+    second = { ...first, key: '2026-01-16' };
+  });
 
   const interruptedOnce = (interrupt: () => Promise<unknown>): D1Database => {
     let isInterrupted = false;

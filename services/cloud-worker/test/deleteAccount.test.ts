@@ -1,8 +1,13 @@
+import { env } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
 
+import { Accounts } from '../src/accounts';
+import { Assistants } from '../src/assistants/assistants';
 import { SignInError } from '../src/identity/provider';
+import { Phones } from '../src/phones';
 import { type Cloud, fakeProvider, newCloud, rowsIn } from './fakes/app';
 import { postForm } from './fakes/assistants';
+import { diary, diaryLog, TODAY } from './fakes/rows';
 
 const MINUTE_MS = 60_000;
 
@@ -154,5 +159,80 @@ describe('deleting an account on the web', () => {
 
     expect(await back.text()).toContain('Nothing was deleted');
     expect(await rowsIn('accounts')).toHaveLength(1);
+  });
+});
+
+function beforeFirstDocumentWrite(run: () => Promise<void>): D1Database {
+  let writing = false;
+  let done = false;
+
+  return new Proxy(env.DB, {
+    get(target, property) {
+      if (property === 'prepare') {
+        return (sql: string) => {
+          writing ||= sql.startsWith('INSERT INTO documents');
+          return target.prepare(sql);
+        };
+      }
+
+      if (property === 'batch') {
+        return async (statements: D1PreparedStatement[]) => {
+          if (writing && !done) {
+            done = true;
+            await run();
+          }
+
+          return target.batch(statements);
+        };
+      }
+
+      const value = Reflect.get(target, property);
+      return typeof value === 'function' ? value.bind(target) : value;
+    },
+  });
+}
+
+const ACCOUNT_TABLES = ['accounts', 'documents', 'phones', 'identities', 'assistants'];
+
+const rowsLeft = async () =>
+  Object.fromEntries(
+    await Promise.all(
+      ACCOUNT_TABLES.map(async (table) => [table, (await rowsIn(table)).length] as const)
+    )
+  );
+
+const NOTHING_LEFT = Object.fromEntries(ACCOUNT_TABLES.map((table) => [table, 0]));
+
+describe('writing while an account is being deleted', () => {
+  it('keeps nothing from a sync that was half way through', async () => {
+    let remove = async (): Promise<void> => undefined;
+    const cloud = newCloud({ DB: beforeFirstDocumentWrite(() => remove()) });
+    const phone = await cloud.linkPhone('ana');
+    remove = async () => {
+      expect((await phone.request('DELETE', '/v1/account')).status).toBe(200);
+    };
+
+    await phone.send({ documents: [diary(TODAY, diaryLog('late'))] });
+
+    expect(await rowsLeft()).toEqual(NOTHING_LEFT);
+  });
+
+  it('adds no phone, sign-in or assistant to an account that is gone', async () => {
+    const cloud = newCloud();
+    const phone = await cloud.linkPhone('ana', { provider: 'apple' });
+    const [account] = await rowsIn('accounts');
+    const id = account!.id as string;
+    await phone.request('DELETE', '/v1/account');
+
+    await new Phones(env.DB, cloud.now).link(id, { label: 'Late phone', consentVersion: 1 });
+    await new Accounts(cloud.ctx).addSignIn(id, {
+      provider: 'google',
+      identity: { subject: 'ana' },
+    });
+    await expect(new Assistants(env.DB, cloud.now).connect(id, 'Claude', ['food'])).rejects.toThrow(
+      'not_found'
+    );
+
+    expect(await rowsLeft()).toEqual(NOTHING_LEFT);
   });
 });

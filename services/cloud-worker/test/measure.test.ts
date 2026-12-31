@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { type DocumentAddress, DocumentCipher } from '../src/documentCipher';
 import { DocumentStore } from '../src/documentStore';
+import { newAccount } from './fakes/accountRow';
 import { countingDb } from './fakes/countingDb';
 import { diaryDay, Dice, workoutSession } from './fakes/history';
 
@@ -23,7 +24,7 @@ async function storedBytes(kind: string, contents: unknown[]): Promise<number> {
 
 async function rowsWritten(address: DocumentAddress): Promise<{ first: number; later: number }> {
   const counting = countingDb(env.DB);
-  const store = new DocumentStore(counting.db, env.DOCUMENT_KEY_SECRET, crypto.randomUUID());
+  const store = new DocumentStore(counting.db, env.DOCUMENT_KEY_SECRET, await newAccount());
   const write = (updatedAt: number) =>
     store.save([{ address, revise: () => ({ logs: [{ id: 'oats', updated_at: updatedAt }] }) }]);
 

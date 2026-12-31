@@ -1,4 +1,5 @@
 import type { CloudAssistant } from '../../../../utils/cloud/apiContract';
+import { ApiError } from '../http';
 
 const DAY_MS = 86_400_000;
 const CONNECTED_WHILE_USED_WITHIN_DAYS = 14;
@@ -30,10 +31,10 @@ export class Assistants {
     name: string,
     scopes: readonly AssistantScope[]
   ): Promise<string> {
-    return (await this.db
+    const id = await this.db
       .prepare(
         `INSERT INTO assistants (id, account_id, name, scopes, last_used_day, connected_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+         SELECT ?1, ?2, ?3, ?4, ?5, ?6 WHERE EXISTS (SELECT 1 FROM accounts WHERE id = ?2)
          ON CONFLICT (account_id, name) DO UPDATE SET
            scopes = excluded.scopes,
            last_used_day = excluded.last_used_day,
@@ -41,7 +42,13 @@ export class Assistants {
          RETURNING id`
       )
       .bind(crypto.randomUUID(), accountId, name, scopes.join(' '), this.dayBefore(0), this.now())
-      .first<string>('id'))!;
+      .first<string>('id');
+
+    if (id === null) {
+      throw new ApiError('not_found');
+    }
+
+    return id;
   }
 
   find(accountId: string, id: string): Promise<AssistantRow | null> {

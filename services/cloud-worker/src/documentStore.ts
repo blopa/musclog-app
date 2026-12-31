@@ -24,7 +24,8 @@ const READ_WORKOUTS = `SELECT kind, doc_key AS key, seq, hex(body) AS body FROM 
   ORDER BY day DESC, seq DESC LIMIT ?4`;
 
 const INSERT = `INSERT INTO documents (account_id, kind, doc_key, seq, version, body, day)
-  VALUES (?1, ?2, ?3, (${NEXT_SEQ}), 1, unhex(?4), ?5)
+  SELECT ?1, ?2, ?3, (${NEXT_SEQ}), 1, unhex(?4), ?5
+  WHERE EXISTS (SELECT 1 FROM accounts WHERE id = ?1)
   ON CONFLICT (account_id, kind, doc_key) DO NOTHING RETURNING seq`;
 
 const REPLACE = `UPDATE documents SET seq = (${NEXT_SEQ}), version = version + 1, body = unhex(?4), day = ?5

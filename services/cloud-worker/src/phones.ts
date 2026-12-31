@@ -86,7 +86,7 @@ export class Phones {
     const add = this.db
       .prepare(
         `INSERT INTO phones (id, account_id, token_hash, label, writes_health, last_seen_day, created_at, consent_version)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)`
+         SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8 WHERE EXISTS (SELECT 1 FROM accounts WHERE id = ?2)`
       )
       .bind(
         id,

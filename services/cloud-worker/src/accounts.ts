@@ -269,7 +269,7 @@ export class Accounts {
     await this.db
       .prepare(
         `INSERT INTO identities (provider, subject_hash, account_id, revocation_token, created_at)
-         VALUES (?1, ?2, ?3, ?4, ?5)
+         SELECT ?1, ?2, ?3, ?4, ?5 WHERE EXISTS (SELECT 1 FROM accounts WHERE id = ?3)
          ON CONFLICT (provider, subject_hash)
          DO UPDATE SET revocation_token = COALESCE(excluded.revocation_token, revocation_token)`
       )
