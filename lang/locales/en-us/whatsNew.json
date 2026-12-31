@@ -659,6 +659,34 @@
             }
           }
         }
+      },
+      "v2_25_0": {
+        "cloud": {
+          "title": "One log on all your phones",
+          "description": "Musclog Iron now includes Musclog Cloud. Turn it on and your phones stay in step, and you can tell ChatGPT or Claude what you ate.",
+          "items": {
+            "phones": {
+              "label": "Up to three phones",
+              "description": "Log on one and find it on the others: food, workouts, weight, goals and notes."
+            },
+            "assistants": {
+              "label": "ChatGPT and Claude",
+              "description": "Write \"I had two eggs\" there and it lands in your diary. You choose what each one may see."
+            },
+            "private": {
+              "label": "Cycle records and photos stay here",
+              "description": "The rest is copied to our server, encrypted. Musclog holds the key, so read the notice before you agree."
+            },
+            "optional": {
+              "label": "Off until you turn it on",
+              "description": "Without it nothing is copied, and Musclog works as before."
+            }
+          },
+          "action": {
+            "label": "See Musclog Cloud",
+            "description": "You find it later in Settings."
+          }
+        }
       }
     }
   }

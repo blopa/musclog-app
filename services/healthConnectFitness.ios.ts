@@ -1,3 +1,4 @@
+import { isCloudOn } from '@/services/cloud/cloudState';
 import {
   AuthorizationStatus,
   authorizationStatusFor,
@@ -320,7 +321,7 @@ export async function syncDailySteps(timeRange: {
     buckets.push({ startTime: dayStart.getTime(), steps: Math.round(sumQuantity.quantity) });
   }
 
-  return saveDailySteps(timeRange, buckets);
+  return saveDailySteps(timeRange, buckets, { keepsLargerPastDays: isCloudOn() });
 }
 
 async function syncMetricTypeWithRetry(

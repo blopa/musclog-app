@@ -1,0 +1,141 @@
+{
+  "cloud": {
+    "title": "Musclog Cloud",
+    "row": {
+      "off": "Synchroniseer je telefoons en log vanuit ChatGPT of Claude",
+      "on": "Aan voor deze telefoon",
+      "syncing": "Synchroniseren…",
+      "synced": "Gesynchroniseerd {{date}}",
+      "lapsed": "Gepauzeerd, omdat Musclog Iron is beëindigd",
+      "newAccess": "Iets nieuws heeft toegang tot je account"
+    },
+    "intro": {
+      "headline": "Eén logboek op al je telefoons",
+      "body": "Musclog Cloud bewaart een kopie van je gegevens op onze server en houdt tot {{count}} telefoons gelijk. Je kunt ook ChatGPT of Claude koppelen, vertellen wat je hebt gegeten en vragen hoe je week ging.",
+      "uploaded": {
+        "title": "Wat er naar de server gaat",
+        "description": "Voedingsmiddelen, maaltijden, workouts, lichaamsmetingen, stemming, doelen, notities, coachgesprekken, je profiel en de meeste voorkeuren."
+      },
+      "stays": {
+        "title": "Wat op deze telefoon blijft",
+        "description": "Cyclusgegevens, foto's, AI-sleutels, app-vergrendeling en meldingsinstellingen."
+      },
+      "readable": {
+        "title": "Wie het kan lezen",
+        "description": "De kopie is versleuteld op de server, maar Musclog heeft de sleutel, dus voor ons is ze niet verborgen. Een assistent ziet alleen wat je toestaat wanneer je die koppelt."
+      },
+      "ending": {
+        "title": "Als je stopt",
+        "description": "Je kunt de kopie op elk moment verwijderen. Als Musclog Iron stopt, wordt ze na {{count}} dagen verwijderd. Je telefoons houden alles."
+      },
+      "ironNote": "Musclog Cloud hoort bij Musclog Iron. Zonder Iron werkt Musclog op deze telefoon zoals nu.",
+      "cta": "Musclog Cloud aanzetten",
+      "getIron": "Bekijk Musclog Iron",
+      "noRoom": "Musclog Cloud zit nu vol, dus er kan niemand nieuw bij. Kijk over een paar weken nog eens."
+    },
+    "consent": {
+      "title": "Een kopie op onze server bewaren?",
+      "uploaded": "Dit wordt gekopieerd naar de server van Musclog: je profiel met je naam, geboortedatum en e-mailadres als je die hebt ingevoerd, voedingsmiddelen, maaltijden, workouts, lichaamsmetingen, stemming, doelen, notities, sportscholen, voorkeuren, AI-instructies en AI-herinneringen, en je gesprekken met de coach zoals ze zijn geschreven. Items die zijn geïmporteerd uit Health Connect of Apple Health zijn meegenomen.",
+      "cycle": "Cyclusgegevens en foto's worden niet gekopieerd. Als je in een chat, notitie of AI-herinnering over je cyclus hebt geschreven, dan wordt die tekst wel gekopieerd.",
+      "health": "Veel hiervan gaat over je gezondheid. Door akkoord te gaan geef je uitdrukkelijke toestemming dat Musclog het opslaat en gebruikt om je telefoons te synchroniseren en de assistenten die je koppelt antwoord te geven. Het is versleuteld, maar Musclog heeft de sleutel. Cloudflare slaat het op in de Europese Unie.",
+      "merge": "Als je al een Musclog Cloud-account hebt, worden de gegevens van deze telefoon en die van het account samengevoegd.",
+      "adults": "Musclog Cloud is voor volwassenen: door akkoord te gaan bevestig je dat je 18 jaar of ouder bent. Je kunt het op elk moment uitzetten of de kopie verwijderen in Instellingen.",
+      "confirm": "Ik ga akkoord",
+      "cancel": "Niet nu"
+    },
+    "link": {
+      "signingIn": "Wachten tot je bent ingelogd…",
+      "connecting": "Deze telefoon verbinden…"
+    },
+    "choosePhone": {
+      "title": "Je hebt {{count}} telefoons verbonden",
+      "body": "Dat is het maximum voor een account. Kies welke telefoon door deze wordt vervangen. Die stopt met synchroniseren en houdt zijn eigen gegevens.",
+      "replace": "Vervangen",
+      "replaceLabel": "{{phone}} vervangen"
+    },
+    "status": {
+      "firstSync": "Je gegevens worden samengevoegd…",
+      "firstSyncBody": "De eerste keer kan dit enkele minuten duren. Je kunt Musclog gewoon blijven gebruiken.",
+      "syncing": "Synchroniseren…",
+      "upToDate": "Up-to-date",
+      "lastSynced": "Laatst gesynchroniseerd {{date}}",
+      "notYet": "Nog niet gesynchroniseerd",
+      "syncNow": "Nu synchroniseren",
+      "paused": "De rest volgt morgen",
+      "pausedBody": "De uploadlimiet van vandaag is bereikt. Er gaat niets verloren, en wijzigingen van je andere telefoons komen nog steeds aan.",
+      "full": "Je cloudopslag zit vol",
+      "fullBody": "Nieuwe items blijven op deze telefoon en worden niet gekopieerd. Schrijf naar {{email}} en we kijken ernaar.",
+      "lapsed": "Musclog Iron is beëindigd",
+      "lapsedBody": "Synchroniseren is gestopt. De kopie op de server wordt op {{date}} verwijderd, en je telefoons houden alles.",
+      "lapsedBodyNoDate": "Synchroniseren is gestopt. De kopie op de server wordt {{count}} dagen nadat Musclog Iron is beëindigd verwijderd, en je telefoons houden alles."
+    },
+    "phones": {
+      "title": "Telefoons",
+      "thisPhone": "Deze telefoon",
+      "lastSeen": "Laatst gesynchroniseerd {{date}}",
+      "remove": "Verwijderen",
+      "removeLabel": "{{phone}} verwijderen",
+      "removeTitle": "{{phone}} verwijderen?",
+      "removeBody": "Die stopt met synchroniseren. Wat op die telefoon staat, blijft daar staan."
+    },
+    "signIn": {
+      "title": "Inloggen",
+      "footer": "Met een van deze opent je account op een nieuwe telefoon.",
+      "add": "{{provider}} toevoegen",
+      "added": "{{provider}} is toegevoegd.",
+      "first": "Hiermee is je account gemaakt",
+      "addedLater": "Later toegevoegd",
+      "remove": "Verwijderen",
+      "removeLabel": "Inloggen met {{provider}} verwijderen",
+      "removeTitle": "Inloggen met {{provider}} verwijderen?",
+      "removeBody": "Hiermee kan je account niet meer worden geopend. Je gegevens blijven."
+    },
+    "assistants": {
+      "title": "ChatGPT en Claude",
+      "none": "Geen gekoppeld",
+      "howTo": "Voeg in ChatGPT of Claude een eigen connector toe met dit adres en log op dezelfde manier in als hier. Daarna kies je wat hij mag zien. ChatGPT vraagt misschien om een zakelijk abonnement om er een toe te voegen.",
+      "copyAddress": "Adres kopiëren",
+      "copied": "Adres gekopieerd",
+      "connectedOn": "Gekoppeld op {{date}}",
+      "disconnect": "Ontkoppelen",
+      "disconnectLabel": "{{assistant}} ontkoppelen",
+      "disconnectTitle": "{{assistant}} ontkoppelen?",
+      "disconnectBody": "Hij kan niets meer lezen of toevoegen. Wat hij al heeft gelezen, kan in zijn gesprekken blijven staan.",
+      "added_one": "Je assistent heeft {{count}} voedingsmiddel toegevoegd.",
+      "added_other": "Je assistent heeft {{count}} voedingsmiddelen toegevoegd."
+    },
+    "turnOff": {
+      "action": "Uitzetten op deze telefoon",
+      "title": "Uitzetten op deze telefoon?",
+      "body": "Deze telefoon stopt met synchroniseren en houdt alles wat hij heeft. De kopie op de server blijft, voor je andere telefoons en voor als je dit weer aanzet.",
+      "confirm": "Uitzetten"
+    },
+    "delete": {
+      "action": "Mijn clouddata verwijderen",
+      "title": "Je clouddata verwijderen?",
+      "body": "De kopie op de server en je Musclog Cloud-account worden nu verwijderd, en elke telefoon en elke assistent wordt losgekoppeld. Je telefoons houden alles wat ze hebben. Dit kan niet ongedaan worden gemaakt. Musclog Iron wordt hiermee niet opgezegd.",
+      "confirm": "Verwijderen",
+      "done": "Je clouddata is verwijderd."
+    },
+    "errors": {
+      "title": "Dat is niet gelukt",
+      "offline": "Je bent offline. Controleer je verbinding en probeer het opnieuw.",
+      "subscription": "We konden geen actief Musclog Iron-abonnement vinden voor deze telefoon.",
+      "checking": "We konden je Musclog Iron-abonnement niet controleren. Probeer het over een minuut opnieuw.",
+      "noRoom": "Musclog Cloud zit nu vol. Kijk over een paar weken nog eens.",
+      "otherSignIn": "Je abonnement heeft al een Musclog Cloud-account. Log in met {{provider}}.",
+      "signInTaken": "Die inlog hoort al bij een ander Musclog Cloud-account.",
+      "signInExists": "Je account heeft al een {{provider}}-inlog.",
+      "expired": "Dat duurde te lang. Begin opnieuw.",
+      "removed": "Deze telefoon is niet meer verbonden met Musclog Cloud. Zet het weer aan om door te gaan met synchroniseren.",
+      "unavailable": "Musclog Cloud is nu niet beschikbaar. Probeer het later opnieuw.",
+      "wrongSignIn": "Die inlogmethode hoort niet bij je account. Bevestig eerst met een van je eigen methodes en kies daarna de nieuwe.",
+      "unsupportedSystem": "Inloggen bij Musclog Cloud vereist iOS 17.4 of nieuwer."
+    },
+    "access": {
+      "title": "Iets nieuws heeft toegang",
+      "body": "Er is een telefoon, inlogmethode of assistent aan je account toegevoegd. Controleer de lijsten hieronder en verwijder wat je niet herkent.",
+      "dismiss": "Begrepen"
+    }
+  }
+}

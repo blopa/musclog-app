@@ -13,10 +13,12 @@ import {
   NutritionService,
   scaleMealNutritionLogsToTotalGrams,
 } from '@/database/services/NutritionService';
+import { useCopyPortionRows } from '@/hooks/useCopyPortionRows';
 import { timeOfDayMsInTimezone } from '@/utils/calendarDate';
 import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { handleError } from '@/utils/handleError';
-import { getTimezoneAt, parseTimezoneOffsetMinutes } from '@/utils/timezone';
+import { getTimezoneAt } from '@/utils/timezone';
+import { parseTimezoneOffsetMinutes } from '@/utils/timezoneOffset';
 
 import {
   DIARY_SCOPE_COPY,
@@ -51,6 +53,9 @@ export function DiaryActionPanels({
 }: DiaryActionPanelsProps) {
   const { t } = useTranslation();
   const { showSnackbar } = useSnackbar();
+  const portionRows = useCopyPortionRows(
+    request?.panel === 'copy' ? request.selection.entries : null
+  );
 
   if (!request) {
     return null;
@@ -94,10 +99,17 @@ export function DiaryActionPanels({
 
   const confirmTransfer =
     (mode: DiaryTransferMode): ConfirmTransfer =>
-    async ({ targetDate, targetMealType: target, splitPercentage, targetTime }) => {
+    async ({ targetDate, targetMealType: target, splitPercentage, targetTime, amounts }) => {
       await attempt(`food.diary.${mode}`, t(DIARY_TRANSFER_ERROR_KEYS[mode]), () => {
         if (mode !== 'split') {
-          return NutritionService.transferNutritionLogs(logs, mode, targetDate, target, targetTime);
+          return NutritionService.transferNutritionLogs(
+            logs,
+            mode,
+            targetDate,
+            target,
+            targetTime,
+            amounts
+          );
         }
 
         if (target === KEEP_MEAL_TYPES || splitPercentage === undefined) {
@@ -167,6 +179,7 @@ export function DiaryActionPanels({
           sourceDate={selectedDate}
           sourceTime={sourceTime}
           keepEntryTimes={keepEntryTimes}
+          portionRows={portionRows}
         />
       );
     }

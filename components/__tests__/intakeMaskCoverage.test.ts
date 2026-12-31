@@ -26,6 +26,7 @@ const SETTING_READ_ALLOWED = new Set([
   'services/coachReviewPrompts.ts',
   'services/coachSnapshot.ts',
   'services/periodPromptData.ts',
+  'utils/cloud/syncedSettings.ts',
   'utils/prompts.ts',
   'utils/whatsNew/context.ts',
   'widgets/balanceWidgetData.ts',

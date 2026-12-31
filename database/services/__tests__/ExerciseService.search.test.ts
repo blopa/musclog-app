@@ -5,6 +5,7 @@ jest.mock('@nozbe/watermelondb', () => ({
   Q: {
     where: (field: string, condition: unknown) => ({ field, condition }),
     eq: (value: unknown) => value,
+    oneOf: (values: unknown[]) => values,
     sortBy: (field: string) => ({ kind: 'sortBy', field }),
     skip: (count: number) => ({ kind: 'skip', count }),
     take: (count: number) => ({ kind: 'take', count }),
@@ -205,6 +206,40 @@ describe('ExerciseService.backfillSearchText', () => {
     await ExerciseService.backfillSearchText();
 
     expect(database.batch.mock.calls.map((call) => call.length)).toEqual([500, 500, 200]);
+  });
+});
+
+describe('ExerciseService.refreshSearchText', () => {
+  it('rewrites only the named exercises, including their aliases', async () => {
+    const rows = ['user-1', 'user-2', 'user-3'].map((id) => {
+      const row: any = { id, name: 'Plank', searchText: 'stale' };
+      row.prepareUpdate = (updater: (r: any) => void) => {
+        updater(row);
+        return row;
+      };
+      return row;
+    });
+    const aliases = [
+      { exerciseId: 'user-2', alias: 'Front Bridge' },
+      { exerciseId: 'user-3', alias: 'Hover' },
+    ];
+    database.get.mockImplementation((table: string) => ({
+      query: jest.fn((clause: { condition: string[] }) => ({
+        fetch: jest.fn(async () =>
+          table === 'exercises'
+            ? rows.filter(({ id }) => clause.condition.includes(id))
+            : aliases.filter(({ exerciseId }) => clause.condition.includes(exerciseId))
+        ),
+      })),
+    }));
+
+    await ExerciseService.refreshSearchText(['user-1', 'user-2']);
+
+    expect(rows[0].searchText.split(' ')).toContain('plank');
+    expect(rows[0].searchText).not.toContain('bridge');
+    expect(rows[1].searchText.split(' ')).toEqual(expect.arrayContaining(['plank', 'bridge']));
+    expect(rows[2].searchText).toBe('stale');
+    expect(database.batch).toHaveBeenCalledWith(rows[0], rows[1]);
   });
 });
 

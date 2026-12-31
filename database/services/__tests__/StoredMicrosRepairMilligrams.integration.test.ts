@@ -4,7 +4,7 @@ import '@/database/services/__tests__/cycleTestSetup';
 import { database } from '@/database/database-instance';
 import { encryptJson, decryptJson } from '@/database/encryptionHelpers';
 import type Food from '@/database/models/Food';
-import type { MicrosData } from '@/database/models/Food';
+import type { MicrosData } from '@/utils/microsData';
 import type NutritionLog from '@/database/models/NutritionLog';
 import type SavedForLaterItem from '@/database/models/SavedForLaterItem';
 import { StoredMicrosRepair } from '@/database/services/StoredMicrosRepair';

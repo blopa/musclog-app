@@ -405,32 +405,45 @@ export class ExerciseService {
         return 0;
       }
 
-      const liveAliases = await database
-        .get<ExerciseAlias>('exercise_aliases')
-        .query(Q.where('deleted_at', Q.eq(null)))
-        .fetch();
-      const aliasesByExerciseId = new Map<string, string[]>();
-      for (const { exerciseId, alias } of liveAliases) {
-        aliasesByExerciseId.set(exerciseId, [
-          ...(aliasesByExerciseId.get(exerciseId) ?? []),
-          alias,
-        ]);
-      }
+      await ExerciseService.writeSearchText(missing);
 
-      const updates = missing.map((exercise) =>
-        exercise.prepareUpdate((record) => {
-          record.searchText = computeExerciseSearchText(
-            record,
-            aliasesByExerciseId.get(record.id) ?? []
-          );
-        })
-      );
-      for (let start = 0; start < updates.length; start += MAX_BATCH_OPERATIONS) {
-        await database.batch(...updates.slice(start, start + MAX_BATCH_OPERATIONS));
-      }
-
-      return updates.length;
+      return missing.length;
     });
+  }
+
+  static async refreshSearchText(exerciseIds: readonly string[]): Promise<void> {
+    await database.write(async () => {
+      await ExerciseService.writeSearchText(
+        await fetchByIds<Exercise>('exercises', 'id', exerciseIds)
+      );
+    });
+  }
+
+  private static async writeSearchText(exercises: readonly Exercise[]): Promise<void> {
+    const aliases = await fetchByIds<ExerciseAlias>(
+      'exercise_aliases',
+      'exercise_id',
+      exercises.map(({ id }) => id),
+      Q.where('deleted_at', Q.eq(null))
+    );
+    const aliasesByExerciseId = new Map<string, string[]>();
+
+    for (const { exerciseId, alias } of aliases) {
+      aliasesByExerciseId.set(exerciseId, [...(aliasesByExerciseId.get(exerciseId) ?? []), alias]);
+    }
+
+    for (const slice of chunked(exercises, MAX_BATCH_OPERATIONS)) {
+      await database.batch(
+        ...slice.map((exercise) =>
+          exercise.prepareUpdate((record) => {
+            record.searchText = computeExerciseSearchText(
+              record,
+              aliasesByExerciseId.get(record.id) ?? []
+            );
+          })
+        )
+      );
+    }
   }
 
   static async getFrequentlyUsedExercises(limit: number = 10): Promise<Exercise[]> {

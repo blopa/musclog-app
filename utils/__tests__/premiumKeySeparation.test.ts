@@ -13,7 +13,7 @@ const APP_DIRS = [
   'utils',
   'widgets',
 ];
-const SKIPPED = new Set(['node_modules', '__tests__', 'premium-worker']);
+const SKIPPED = new Set(['node_modules', '__tests__']);
 const FORBIDDEN = /OPENROUTER_API_KEY|EXPO_PUBLIC_\w*OPENROUTER/;
 
 function sources(dir: string): string[] {

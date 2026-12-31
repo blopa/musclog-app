@@ -763,9 +763,14 @@ describe('CreateMealModal names you use', () => {
 
 describe('CreateMealModal quick track diary fields and time', () => {
   beforeEach(() => {
+    jest.useFakeTimers({ now: new Date(2026, 11, 7, 9, 30, 30) });
     saveMeal.mockReset();
     logFoods.mockReset();
     logFoods.mockResolvedValue([]);
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
   });
 
   it('renders amount, meal type, date, and time in canonical order', async () => {

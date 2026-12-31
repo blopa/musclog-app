@@ -659,6 +659,34 @@
             }
           }
         }
+      },
+      "v2_25_0": {
+        "cloud": {
+          "title": "Ein Protokoll auf allen deinen Telefonen",
+          "description": "Musclog Iron enthält jetzt Musclog Cloud. Schalte es ein, und deine Telefone bleiben auf demselben Stand, und du kannst ChatGPT oder Claude sagen, was du gegessen hast.",
+          "items": {
+            "phones": {
+              "label": "Bis zu drei Telefone",
+              "description": "Erfasse auf einem und finde es auf den anderen: Essen, Trainings, Gewicht, Ziele und Notizen."
+            },
+            "assistants": {
+              "label": "ChatGPT und Claude",
+              "description": "Schreib dort „Ich habe zwei Eier gegessen“, und es landet in deinem Tagebuch. Du wählst, was jeder sehen darf."
+            },
+            "private": {
+              "label": "Zyklusdaten und Fotos bleiben hier",
+              "description": "Der Rest wird verschlüsselt auf unseren Server kopiert. Musclog hat den Schlüssel, also lies den Hinweis, bevor du zustimmst."
+            },
+            "optional": {
+              "label": "Aus, bis du es einschaltest",
+              "description": "Ohne es wird nichts kopiert, und Musclog funktioniert wie bisher."
+            }
+          },
+          "action": {
+            "label": "Musclog Cloud ansehen",
+            "description": "Du findest es später in den Einstellungen."
+          }
+        }
       }
     }
   }

@@ -16,7 +16,8 @@ import { WorkoutService } from '@/database/services/WorkoutService';
 import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
 import { localDayStartFromUtcMs } from '@/utils/calendarDate';
 import { mealLabelKey } from '@/utils/mealTypes';
-import { getCurrentTimezone, isTimezoneOffset } from '@/utils/timezone';
+import { getCurrentTimezone } from '@/utils/timezone';
+import { isTimezoneOffset } from '@/utils/timezoneOffset';
 import {
   displayToCm,
   displayToGrams,

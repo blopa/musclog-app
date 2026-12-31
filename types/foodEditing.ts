@@ -1,4 +1,4 @@
-import type { MicrosData } from '@/database/models';
+import type { MicrosData } from '@/utils/microsData';
 
 export type EditedFoodOverrides = {
   name?: string;

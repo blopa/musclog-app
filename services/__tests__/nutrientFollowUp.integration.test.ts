@@ -18,7 +18,7 @@ import '@/database/services/__tests__/cycleTestSetup';
 
 import { database } from '@/database/database-instance';
 import type Food from '@/database/models/Food';
-import type { MicrosData } from '@/database/models/Food';
+import type { MicrosData } from '@/utils/microsData';
 import type NutritionLog from '@/database/models/NutritionLog';
 import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
 

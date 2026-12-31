@@ -21,6 +21,7 @@ import {
   Share2,
   Shield,
   Shuffle,
+  Smartphone,
   Smile,
   Target,
   Timer,
@@ -63,4 +64,5 @@ export const whatsNewIcons: Record<WhatsNewIconName, LucideIcon> = {
   lock: Lock,
   trash: Trash2,
   utensils: Utensils,
+  smartphone: Smartphone,
 };

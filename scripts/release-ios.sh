@@ -203,7 +203,7 @@ cmd_submit() {
       *) die "submit: unknown option $1" ;;
     esac
   done
-  # TestFlight may hold a hand-uploaded premium-harness build (docs/PREMIUM_WORKER.md); submitting sends it to review.
+  # TestFlight may hold a hand-uploaded premium-harness build (../musclog-backend/docs/PREMIUM_WORKER.md); submitting sends it to review.
   [[ "$not_harness" -eq 1 || "$dry" -eq 1 ]] \
     || die "submit needs --confirm-not-harness: check that the build was made with the production EAS profile, not premium-harness."
   cmd_check

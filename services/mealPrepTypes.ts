@@ -1,5 +1,5 @@
-import type { MicrosData } from '@/database/models/Food';
 import type { MealType } from '@/database/models/NutritionLog';
+import type { MicrosData } from '@/utils/microsData';
 import type { MealNutrients } from '@/utils/recipeGraph';
 
 export type MealPrepIngredient = {

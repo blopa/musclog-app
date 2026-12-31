@@ -8,7 +8,7 @@
     },
     "free": {
       "title": "Tout le reste reste gratuit",
-      "body": "Le suivi des séances et de la nutrition, tes données sur ton propre appareil et toutes les autres fonctions de l'app ne nécessitent pas Musclog Iron. Les fonctions d'IA ont toujours eu des accès gratuits, et ils restent disponibles :",
+      "body": "Le suivi des séances et de la nutrition, tes données sur ton propre appareil et le reste de l'app ne nécessitent pas Musclog Iron. Les fonctions d'IA ont toujours eu des accès gratuits, et ils restent disponibles :",
       "items": [
         "Utilise ta propre clé d'API Google Gemini, OpenAI ou Anthropic Claude, et paie directement ce fournisseur.",
         "Utilise l'option gratuite Musclog AI.",
@@ -42,7 +42,7 @@
         "Il est facturé chaque mois par l'App Store ou Google Play, au prix affiché par ton store.",
         "Il se renouvelle automatiquement jusqu'à ce que tu le résilies dans ton compte store. Résilier arrête le prochain renouvellement.",
         "Les abonnements iOS et Android sont séparés : un abonnement acheté sur l'un ne passe pas sur l'autre.",
-        "Aucun compte Musclog n'est nécessaire. Ton abonnement est vérifié par ton store.",
+        "L'abonnement ne nécessite aucun compte Musclog. Il est vérifié par ton store.",
         "Musclog Iron est réservé aux personnes âgées de 18 ans et plus."
       ],
       "terms": "Conditions d'utilisation"
@@ -52,7 +52,7 @@
       "items": [
         {
           "q": "Musclog est-il toujours gratuit ?",
-          "a": "Oui. L'app est gratuite et open source. Musclog Iron est facultatif et ne sert qu'à faire tourner les fonctions d'IA pour toi."
+          "a": "Oui. L'app est gratuite et open source, et Musclog Iron est facultatif."
         },
         {
           "q": "Ai-je besoin de Musclog Iron pour utiliser les fonctions d'IA ?",
@@ -74,6 +74,16 @@
           "q": "Comment résilier ?",
           "a": "Dans les réglages d'abonnement de l'App Store ou de Google Play. L'app a un bouton Gérer l'abonnement qui ouvre la bonne page."
         }
+      ]
+    },
+    "cloud": {
+      "title": "Musclog Cloud : tes téléphones synchronisés",
+      "body": "Musclog Iron inclut aussi Musclog Cloud. Il est désactivé tant que tu ne l'actives pas, et Musclog fonctionne sans lui.",
+      "items": [
+        "Jusqu'à trois téléphones restent synchronisés : aliments, séances, mesures corporelles, objectifs, notes et préférences.",
+        "Connecte ChatGPT ou Claude et écris « J'ai mangé deux œufs ». Ça arrive dans ton journal, et tu peux demander comment s'est passée ta semaine. Tu choisis ce que chaque assistant peut voir.",
+        "Les enregistrements du cycle et les photos restent sur ton téléphone. La copie est stockée dans l'Union européenne et chiffrée avec une clé que détient Musclog.",
+        "Tu te connectes avec Google ou Apple. Tu peux supprimer la copie à tout moment, et elle est supprimée 30 jours après la fin de Musclog Iron."
       ]
     }
   }

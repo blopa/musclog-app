@@ -8,7 +8,7 @@
     },
     "free": {
       "title": "Everything else stays free",
-      "body": "Workout and nutrition tracking, your data on your own device, and every other feature of the app do not need Musclog Iron. The AI features have always had free ways in, and they still do:",
+      "body": "Workout and nutrition tracking, your data on your own device, and the rest of the app do not need Musclog Iron. The AI features have always had free ways in, and they still do:",
       "items": [
         "Use your own Google Gemini, OpenAI or Anthropic Claude API key, and pay that provider directly.",
         "Use the free Musclog AI option.",
@@ -42,7 +42,7 @@
         "It is billed monthly by the App Store or Google Play, at the price your store shows.",
         "It renews automatically until you cancel it in your store account. Cancelling stops the next renewal.",
         "iOS and Android subscriptions are separate, so a subscription bought on one does not move to the other.",
-        "No account with Musclog is needed. Your subscription is checked through your store.",
+        "The subscription needs no account with Musclog. It is checked through your store.",
         "Musclog Iron is for people aged 18 and over."
       ],
       "terms": "Terms of use"
@@ -52,7 +52,7 @@
       "items": [
         {
           "q": "Is Musclog still free?",
-          "a": "Yes. The app is free and open source. Musclog Iron is optional and only pays for running the AI features for you."
+          "a": "Yes. The app is free and open source, and Musclog Iron is optional."
         },
         {
           "q": "Do I need Musclog Iron to use the AI features?",
@@ -74,6 +74,16 @@
           "q": "How do I cancel?",
           "a": "In your App Store or Google Play subscription settings. The app has a Manage subscription button that opens the right page."
         }
+      ]
+    },
+    "cloud": {
+      "title": "Musclog Cloud: your phones in sync",
+      "body": "Musclog Iron also includes Musclog Cloud. It is off until you turn it on, and Musclog works without it.",
+      "items": [
+        "Up to three phones stay in step: food, workouts, body measurements, goals, notes and preferences.",
+        "Connect ChatGPT or Claude and write \"I had two eggs\". It lands in your diary, and you can ask how your week went. You choose what each assistant may see.",
+        "Cycle records and photos stay on your phone. The copy is stored in the European Union and encrypted with a key that Musclog holds.",
+        "You sign in with Google or Apple. You can delete the copy at any time, and it is deleted 30 days after Musclog Iron ends."
       ]
     }
   }

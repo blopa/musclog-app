@@ -1,5 +1,5 @@
 import { MS_PER_SOLAR_DAY } from '@/utils/calendarDate';
-import { parseTimezoneOffsetMinutes } from '@/utils/timezone';
+import { parseTimezoneOffsetMinutes } from '@/utils/timezoneOffset';
 import {
   type TrainingTimeBucket,
   YEAR_MEAL_TYPES,

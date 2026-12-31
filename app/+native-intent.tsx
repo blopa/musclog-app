@@ -1,4 +1,5 @@
 import { WIDGET_ACTIONS, type WidgetAction } from '@/constants/widgetDeepLinks';
+import { LINK_REDIRECT } from '@/utils/cloud/apiContract';
 import { isOnboardingCompleted } from '@/utils/onboardingService';
 import { OPEN_LINK_ROUTES, parseOpenLink } from '@/utils/openLink';
 import { setPendingOpenLink } from '@/utils/openLinkInbox';
@@ -26,6 +27,10 @@ const ACTION_ROUTES: Record<WidgetAction, () => string> = {
 
 export const redirectSystemPath = async ({ path, initial }: { path: string; initial: boolean }) => {
   try {
+    if (path.startsWith(LINK_REDIRECT)) {
+      return initial ? '/app' : null;
+    }
+
     const open = parseOpenLink(path);
     if (open.matches) {
       if (!(await isOnboardingCompleted())) {

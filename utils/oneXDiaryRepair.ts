@@ -1,5 +1,5 @@
-import type { MicrosData } from '@/database/models/Food';
-import { amountPer100g } from '@/utils/nutrientUnits';
+import type { MicrosData } from '@/utils/microsData';
+import { amountPer100g } from '@/utils/per100g';
 import { nutritionRules } from '@/utils/rules/nutrition';
 
 const { macroToleranceShare, macroSlackG } = nutritionRules.microRepair.oneXDiary;

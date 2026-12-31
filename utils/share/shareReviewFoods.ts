@@ -1,8 +1,8 @@
 import { randomUUID } from 'expo-crypto';
 
-import type { MicrosData } from '@/database/models/Food';
 import type { VolumeEntry } from '@/utils/foodVolume';
 import type { MealPlanNutritionPer100g } from '@/utils/mealPlanContract';
+import type { MicrosData } from '@/utils/microsData';
 import type { MealShareIngredient, ShareNutrients, ShareRow } from '@/utils/share/shareEnvelope';
 
 export type ShareRecords = Record<string, ShareRow[]>;

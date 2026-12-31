@@ -16,6 +16,10 @@ const MIRRORED_COLORS =
     ? themeColorSetsById[getThemeMirror()?.themeId ?? NEW_INSTALL_LOOK.themeId]
     : undefined;
 
+const SERVER_COLORS = themeColorSetsById[NEW_INSTALL_LOOK.themeId];
+
+const subscribeToNothing = () => () => {};
+
 export function useBootColors(): typeof darkColors {
   const systemScheme = useColorScheme();
   const settings = useSyncExternalStore(
@@ -23,10 +27,15 @@ export function useBootColors(): typeof darkColors {
     getSettingsMirror,
     getServerSettingsMirror
   );
+  const mirroredColors = useSyncExternalStore(
+    subscribeToNothing,
+    () => MIRRORED_COLORS,
+    () => SERVER_COLORS
+  );
   const systemColors = systemScheme === 'light' ? lightColors : darkColors;
 
   if (Platform.OS === 'web') {
-    return MIRRORED_COLORS ?? systemColors;
+    return mirroredColors ?? systemColors;
   }
 
   return settings ? themeColorSetsById[resolveThemeId(settings.theme, systemScheme)] : systemColors;

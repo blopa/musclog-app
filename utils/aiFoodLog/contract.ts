@@ -1,6 +1,5 @@
 import { z } from 'zod';
 
-import type { MicrosData } from '@/database/models/Food';
 import {
   type DocumentParseError,
   type NormalizerError,
@@ -9,6 +8,7 @@ import {
 } from '@/utils/externalDocument';
 import { isRecord } from '@/utils/isRecord';
 import { MEAL_TYPE_ORDER } from '@/utils/mealTypes';
+import type { MicrosData } from '@/utils/microsData';
 import { NUTRIENT_WIRE_KEYS, readStatedNutrients } from '@/utils/nutrientEstimate';
 
 export const FOOD_LOG_SCHEMA_ID = 'musclog-food-log';

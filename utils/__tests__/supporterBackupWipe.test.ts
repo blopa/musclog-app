@@ -8,6 +8,8 @@ import {
 } from '@/constants/exportImport';
 import { SUPPORTER_DEVICE_STATE } from '@/constants/misc';
 import { captureAsyncStorageDump } from '@/database/asyncStorageBackup';
+import { database } from '@/database/database-instance';
+import { leaveCloud } from '@/services/cloud/leaveCloud';
 import { clearAllAppData } from '@/utils/clearAppData';
 
 const root = path.resolve(__dirname, '../..');
@@ -28,6 +30,7 @@ jest.mock('@/database/database-instance', () => ({
     unsafeResetDatabase: jest.fn(async () => {}),
   },
 }));
+jest.mock('@/services/cloud/leaveCloud', () => ({ leaveCloud: jest.fn(async () => {}) }));
 jest.mock('@/database/dbReady', () => ({ waitForBootMigrations: jest.fn(async () => {}) }));
 jest.mock('@/utils/app', () => ({ reloadApp: () => mockReloadApp() }));
 jest.mock('@/utils/encryptionKeyStorage', () => ({
@@ -83,6 +86,19 @@ describe('clearAllAppData keeps the supporter record', () => {
     const supporterWrites = write.mock.calls.filter(([key]) => key === SUPPORTER_DEVICE_STATE);
     expect(supporterWrites).toHaveLength(0);
     expect(await AsyncStorage.getItem(SUPPORTER_DEVICE_STATE)).toBeNull();
+  });
+});
+
+describe('clearAllAppData and Cloud', () => {
+  it('leaves Cloud before wiping the database', async () => {
+    jest.clearAllMocks();
+
+    await clearAllAppData();
+
+    expect(leaveCloud).toHaveBeenCalledTimes(1);
+    expect(jest.mocked(leaveCloud).mock.invocationCallOrder[0]).toBeLessThan(
+      jest.mocked(database.unsafeResetDatabase).mock.invocationCallOrder[0]
+    );
   });
 });
 

@@ -32,6 +32,7 @@ import { BasicSettingsModal } from '@/components/modals/BasicSettingsModal';
 import BodyMetricsHistoryModal from '@/components/modals/BodyMetricsHistoryModal';
 import { BrowseTemplatesModal } from '@/components/modals/BrowseTemplatesModal';
 import { CenteredModal } from '@/components/modals/CenteredModal';
+import { CloudSettingsModal } from '@/components/modals/CloudSettingsModal';
 import { CoachModal } from '@/components/modals/CoachModal';
 import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
 import CreateCustomFoodModal from '@/components/modals/CreateCustomFoodModal';
@@ -106,6 +107,7 @@ import { WorkoutOptionsModal } from '@/components/modals/WorkoutOptionsModal';
 import { WorkoutPlanReviewModal } from '@/components/modals/WorkoutPlanReviewModal';
 import { WorkoutSessionHistoryModal } from '@/components/modals/WorkoutSessionHistoryModal';
 import WorkoutSessionOverviewModal from '@/components/modals/WorkoutSessionOverviewModal';
+import { FoodBarcodeSheet } from '@/components/modals/FoodBarcodeSheet';
 import { WorkoutShareSheet, type WorkoutShareTarget } from '@/components/modals/WorkoutShareSheet';
 import { type PrepReservation, TODAY } from '@/components/nutrition/mealPrep/mealPrepUi';
 import { PlanReviewAddModal } from '@/components/planReview/PlanReviewAddModal';
@@ -122,9 +124,12 @@ import { useMenstrualCycle } from '@/hooks/useMenstrualCycle';
 import { PremiumFixtureContext } from '@/hooks/usePremium';
 import { SupporterFixtureContext } from '@/hooks/useSupporter';
 import { useWorkoutTemplates } from '@/hooks/useWorkoutTemplates';
+import { type CloudSimulation, startCloudSimulation } from '@/services/cloud/cloudSimulation';
+import { barcodeSymbol } from '@/utils/barcodeSymbol';
 import { formatLocalCalendarDayIso, localDayStartMs } from '@/utils/calendarDate';
 import type { GenerateWorkoutPlanResponse } from '@/utils/coachAI';
 import type { FoodDayMeal } from '@/utils/foodDayReview';
+import { inBackground } from '@/utils/inBackground';
 import {
   EMPTY_MEAL_PHOTO_DRAFT,
   MAX_MEAL_PHOTOS,
@@ -269,6 +274,9 @@ const SHARE_DAY_LOGS = [
   { food: 'day-chicken', type: 'lunch', grams: 150 },
   { food: 'day-banana', type: 'snack', grams: 120 },
 ] as const;
+
+const CLOUD_PREMIUM_FIXTURE =
+  PREMIUM_FIXTURE_STATES.find((state) => state.id === 'active')?.build() ?? null;
 
 const FOOD_DAY_FIXTURE: FoodDayMeal[] = [
   {
@@ -526,6 +534,7 @@ export default function ModalsTestScreen() {
   const [isExternalWorkoutPlanVisible, setIsExternalWorkoutPlanVisible] = useState(false);
   const [isAssistantFilesVisible, setIsAssistantFilesVisible] = useState(false);
   const [workoutShareTarget, setWorkoutShareTarget] = useState<WorkoutShareTarget | null>(null);
+  const [isFoodBarcodeVisible, setIsFoodBarcodeVisible] = useState(false);
   const { templates: shareableTemplates } = useWorkoutTemplates();
   const [isExternalFoodLogVisible, setIsExternalFoodLogVisible] = useState(false);
   const [isFoodDayReviewVisible, setIsFoodDayReviewVisible] = useState(false);
@@ -555,6 +564,12 @@ export default function ModalsTestScreen() {
   });
   const [premiumFixtureId, setPremiumFixtureId] = useState<string | null>(null);
   const [supporterFixtureId, setSupporterFixtureId] = useState<string | null>(null);
+  const [isCloudVisible, setIsCloudVisible] = useState(false);
+  const openCloudFixture = (simulation: CloudSimulation) =>
+    inBackground(
+      startCloudSimulation(simulation).then(() => setIsCloudVisible(true)),
+      'test.openCloudFixture'
+    );
   const [sourcesFixtureVisible, setSourcesFixtureVisible] = useState(false);
 
   const [isReplaceExerciseVisible, setIsReplaceExerciseVisible] = useState(false);
@@ -1206,6 +1221,54 @@ export default function ModalsTestScreen() {
           </View>
 
           <View className="mb-6">
+            <Text className="mb-2 text-lg font-semibold text-text-primary">Cloud Modal</Text>
+            <Text className="mb-4 text-sm text-text-secondary">
+              Musclog Cloud as an Iron subscriber sees it. The server is simulated on the web only.
+            </Text>
+            <Button
+              label="Open Cloud Modal (Off)"
+              variant="outline"
+              width="full"
+              onPress={() => openCloudFixture('off')}
+            />
+            <View className="h-3" />
+            <Button
+              label="Open Cloud Modal (On)"
+              variant="outline"
+              width="full"
+              onPress={() => openCloudFixture('on')}
+            />
+            <View className="h-3" />
+            <Button
+              label="Open Cloud Modal (Lapsed)"
+              variant="outline"
+              width="full"
+              onPress={() => openCloudFixture('lapsed')}
+            />
+            <View className="h-3" />
+            <Button
+              label="Open Cloud Modal (Paused)"
+              variant="outline"
+              width="full"
+              onPress={() => openCloudFixture('paused')}
+            />
+            <View className="h-3" />
+            <Button
+              label="Open Cloud Modal (Phone Limit)"
+              variant="outline"
+              width="full"
+              onPress={() => openCloudFixture('phoneLimit')}
+            />
+            <View className="h-3" />
+            <Button
+              label="Open Cloud Modal (Other Sign In)"
+              variant="outline"
+              width="full"
+              onPress={() => openCloudFixture('otherSignIn')}
+            />
+          </View>
+
+          <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">Add Meal Modal</Text>
             <Text className="mb-4 text-sm text-text-secondary">
               Modal for creating or generating meals and managing categories.
@@ -1316,6 +1379,13 @@ export default function ModalsTestScreen() {
               variant="outline"
               width="full"
               onPress={() => setIsExternalWorkoutPlanVisible(true)}
+            />
+            <View className="h-3" />
+            <Button
+              label="Open Food Barcode Sheet"
+              variant="outline"
+              width="full"
+              onPress={() => setIsFoodBarcodeVisible(true)}
             />
             <View className="h-3" />
             <Button
@@ -2507,6 +2577,10 @@ export default function ModalsTestScreen() {
         />
       </SupporterFixtureContext.Provider>
 
+      <PremiumFixtureContext.Provider value={isCloudVisible ? CLOUD_PREMIUM_FIXTURE : null}>
+        <CloudSettingsModal visible={isCloudVisible} onClose={() => setIsCloudVisible(false)} />
+      </PremiumFixtureContext.Provider>
+
       <AddFoodModal
         visible={isAddFoodVisible}
         onClose={() => setIsAddFoodVisible(false)}
@@ -2625,6 +2699,14 @@ export default function ModalsTestScreen() {
         visible={isAssistantFilesVisible}
         onClose={() => setIsAssistantFilesVisible(false)}
       />
+
+      {isFoodBarcodeVisible ? (
+        <FoodBarcodeSheet
+          title="Nutella"
+          symbol={barcodeSymbol('3017620425035')!}
+          onClose={() => setIsFoodBarcodeVisible(false)}
+        />
+      ) : null}
 
       {workoutShareTarget ? (
         <WorkoutShareSheet

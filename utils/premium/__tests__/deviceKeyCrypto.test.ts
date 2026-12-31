@@ -15,12 +15,7 @@ import {
   verifyDeviceSignature,
 } from '../deviceKeyCrypto';
 
-const vectors = JSON.parse(
-  readFileSync(
-    join(__dirname, '../../../services/premium-worker/test/fixtures/crypto-vectors.json'),
-    'utf8'
-  )
-);
+const vectors = JSON.parse(readFileSync(join(__dirname, 'fixtures/crypto-vectors.json'), 'utf8'));
 const utf8 = (s: string) => new TextEncoder().encode(s);
 const sha = (b: Uint8Array) => createHash('sha256').update(b).digest('hex');
 

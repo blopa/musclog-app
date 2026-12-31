@@ -1,4 +1,3 @@
-import type { MicrosData } from '@/database/models';
 import { isSuccessFoodDetailProductState } from '@/types/guards/openFoodFacts';
 import type { ProductState } from '@/types/openFoodFacts';
 import { totalCarbsForFoodSource } from '@/utils/carbsConvention';
@@ -7,6 +6,7 @@ import { isCnfProduct } from '@/utils/cnf/cnfProduct';
 import type { CnfProduct } from '@/utils/cnf/cnfTypes';
 import type { FoodDisplayQuality } from '@/utils/foodDisplayQuality';
 import { toFiniteMacro } from '@/utils/inferCaloriesFromMacros';
+import type { MicrosData } from '@/utils/microsData';
 import {
   getMusclogDisplayQuality,
   getMusclogNutritionPer100g,

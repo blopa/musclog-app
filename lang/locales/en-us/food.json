@@ -133,6 +133,8 @@
       "rowA11y": "Increase portion of {{name}}"
     },
     "actions": {
+      "showBarcode": "Show barcode",
+      "showBarcodeDesc": "Scan it with another phone or app",
       "increasePortion": "Increase portion",
       "increasePortionDesc": "Add more to the amount you logged",
       "mealMenuSubtitle": "What would you like to do with this meal?",
@@ -1082,6 +1084,10 @@
       "subtitle": "AI analysis for {{date}}",
       "contextInputPlaceholder": "e.g. rest day, ate dinner out...",
       "loadingText": "Analyzing your day…"
+    },
+    "copyPortions": {
+      "title": "Portions",
+      "savedMealInfo": "You can change the total here. To change the foods inside this meal, edit it in My meals."
     }
   }
 }

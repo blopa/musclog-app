@@ -1,5 +1,5 @@
-import type { MicrosData } from '@/database/models/Food';
 import type { FoodEditUpdates } from '@/utils/foodEditForm';
+import type { MicrosData } from '@/utils/microsData';
 import type {
   FoodShareEnvelope,
   FoodSharePortion,

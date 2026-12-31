@@ -2,7 +2,7 @@ import '@/database/services/__tests__/cycleTestSetup';
 
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { localDayClosedRangeMaxMs, localDayStartMs } from '@/utils/calendarDate';
-import { offsetMinutesToTimezone } from '@/utils/timezone';
+import { offsetMinutesToTimezone } from '@/utils/timezoneOffset';
 
 const YEAR = new Date().getFullYear() - 1;
 const HONOLULU = -600;

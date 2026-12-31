@@ -119,6 +119,10 @@ jest.mock('@/components/modals/LogCardioModal', () => ({
   LogCardioModal: ({ onClose }: any) =>
     require('react').createElement('button', { onClick: onClose }, 'Close cardio'),
 }));
+jest.mock('@/components/modals/CloudSettingsModal', () => ({
+  CloudSettingsModal: ({ onClose }: any) =>
+    require('react').createElement('button', { onClick: onClose }, 'Close cloud'),
+}));
 jest.mock('@/components/modals/SupporterModal', () => ({
   SupporterModal: ({ onClose }: any) =>
     require('react').createElement('button', { onClick: onClose }, 'Close supporter'),

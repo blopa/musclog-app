@@ -144,8 +144,8 @@ The plan intentions keep the generated plan as a `draft` in the message payload.
 These are real code paths with no caller that sends a tool list today. Do not build on them without a new decision.
 
 - `configureBasicGenAI` (`utils/gemini.ts`) accepts a `tools` argument. Its only caller in the app passes none.
-- The Premium Worker's allowlist (`services/premium-worker/src/proxy/allowlist.ts`) accepts `tools`, `tool_choice` and `parallel_tool_calls` up to a `max_tools` limit. The app sends none of them.
-- `spikes/premium-p0/bench/` benchmarks tool calls against the Worker. It is not product code.
+- The Premium Worker's allowlist (`../musclog-backend/services/premium-worker/src/proxy/allowlist.ts`) accepts `tools`, `tool_choice` and `parallel_tool_calls` up to a `max_tools` limit. The app sends none of them.
+- `../musclog-backend/spikes/premium-p0/bench/` benchmarks tool calls against the Worker. It is not product code.
 
 ## Adding or changing a tool
 

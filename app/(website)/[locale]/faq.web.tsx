@@ -23,6 +23,7 @@ import { WebsiteLoggy } from '@/components/website/WebsiteLoggy';
 import { fixedMetadataFor } from '@/components/website/websiteMetadata';
 import { FaqPageJsonLd, type FaqPageJsonLdItem } from '@/components/website/WebsiteStructuredData';
 import { SUPPORT_MAILTO_URL } from '@/constants/misc';
+import { cloudBaseUrl } from '@/utils/cloud/cloudBaseUrl';
 ('use client');
 
 interface Citation {
@@ -260,10 +261,15 @@ export default function Faq() {
     { label: string; items: FaqItem[] }
   >;
 
+  const extraItems: Partial<Record<CategoryId, FaqItem[]>> =
+    cloudBaseUrl() === null
+      ? {}
+      : { general: [{ question: t('cloud.question'), answer: t('cloud.answer') }] };
+
   const faqCategories: FaqCategory[] = (Object.keys(CATEGORY_VISUAL_CONFIG) as CategoryId[]).map(
     (id) => ({
       id,
-      items: translatedCategories[id].items,
+      items: [...translatedCategories[id].items, ...(extraItems[id] ?? [])],
       label: translatedCategories[id].label,
       ...CATEGORY_VISUAL_CONFIG[id],
     })

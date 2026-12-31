@@ -5,13 +5,13 @@ import type { MicronutrientFormStrings } from '@/components/MicronutrientsExpand
 import { MICRONUTRIENT_FORM_KEYS } from '@/constants/micronutrientFormKeys';
 import type { EnergyUnit } from '@/constants/settings';
 import type Food from '@/database/models/Food';
-import type { MicrosData } from '@/database/models/Food';
 import {
   digestibleCarbs,
   manualEntryCarbsConvention,
   totalCarbsFromSource,
 } from '@/utils/carbsConvention';
 import { energyKcalAfterEdit, energyToDisplay } from '@/utils/energyUnit';
+import type { MicrosData } from '@/utils/microsData';
 import { microFromGrams, type MicronutrientKey, microToGrams } from '@/utils/nutrientUnits';
 
 export const MICRO_FIELD_DECIMALS = 3;

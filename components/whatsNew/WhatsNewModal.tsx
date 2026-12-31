@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { AccessibilityInfo, Platform, ScrollView, Text, View } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { CloudSettingsModal } from '@/components/modals/CloudSettingsModal';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
 import { LogCardioModal } from '@/components/modals/LogCardioModal';
 import { PremiumModal } from '@/components/modals/PremiumModal';
@@ -65,6 +66,8 @@ function renderActionModal(
       return <PremiumModal visible={visible} onClose={onClose} />;
     case 'openSupporter':
       return <SupporterModal visible={visible} onClose={onClose} />;
+    case 'openCloud':
+      return <CloudSettingsModal visible={visible} onClose={onClose} />;
     default:
       return unhandledModalAction(action);
   }

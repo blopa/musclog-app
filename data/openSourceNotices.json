@@ -3079,6 +3079,12 @@
       "copyright": "Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)"
     },
     {
+      "name": "expo-web-browser",
+      "version": "58.1.0",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)"
+    },
+    {
       "name": "expo-widgets",
       "version": "58.0.35",
       "license": "MIT",

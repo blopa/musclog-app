@@ -5,7 +5,7 @@ export type { DebugDumpDirection } from './DebugDump';
 export type { EquipmentType, ExerciseSource, MechanicType, MuscleGroup } from './Exercise';
 export { default as Exercise } from './Exercise';
 export type { ExerciseGoalType } from './ExerciseGoal';
-export type { FoodNutritionBasis, MicrosData } from './Food';
+export type { FoodNutritionBasis } from './Food';
 export { default as Food } from './Food';
 export { default as FoodFoodPortion } from './FoodFoodPortion';
 export { default as MealFood } from './MealFood';

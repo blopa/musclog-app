@@ -1,8 +1,8 @@
-import type { MicrosData } from '@/database/models/Food';
 import { plausibleMicrosPer100g } from '@/utils/aiMicros';
 import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
 import { CORE_MICRO_KEYS } from '@/utils/dietQuality/targets';
-import { amountPer100g } from '@/utils/nutrientUnits';
+import type { MicrosData } from '@/utils/microsData';
+import { amountPer100g } from '@/utils/per100g';
 
 import type { FoodLogFood } from './contract';
 

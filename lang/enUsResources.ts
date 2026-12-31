@@ -15,6 +15,7 @@ export function buildEnUsTranslation() {
     ...require('./locales/en-us/body_fat.json'),
     ...require('./locales/en-us/camera.json'),
     ...require('./locales/en-us/cardio.json'),
+    ...require('./locales/en-us/cloud.json'),
     ...require('./locales/en-us/coach.json'),
     ...require('./locales/en-us/comeback.json'),
     ...require('./locales/en-us/common.json'),

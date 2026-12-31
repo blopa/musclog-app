@@ -13,6 +13,7 @@ import {
 } from '@/components/website/websiteColors';
 import { fixedMetadataFor } from '@/components/website/websiteMetadata';
 import { FaqPageJsonLd } from '@/components/website/WebsiteStructuredData';
+import { cloudBaseUrl } from '@/utils/cloud/cloudBaseUrl';
 
 interface PremiumFaqItem {
   q: string;
@@ -27,6 +28,8 @@ export default function Premium() {
 
   const freeItems = t('free.items', { returnObjects: true }) as string[];
   const steps = t('how.steps', { returnObjects: true }) as string[];
+  const cloudItems =
+    cloudBaseUrl() === null ? [] : (t('cloud.items', { returnObjects: true }) as string[]);
   const subscriptionItems = t('subscription.items', { returnObjects: true }) as string[];
   const faqItems = t('faq.items', { returnObjects: true }) as PremiumFaqItem[];
 
@@ -95,6 +98,22 @@ export default function Premium() {
               {t('allowance.usedUp')}
             </p>
           </section>
+
+          {cloudItems.length > 0 ? (
+            <section className={SECTION_CLASS} style={{ borderColor: ink(0.1) }}>
+              <h2 className="mb-3 text-2xl font-bold" style={{ color: HEADING_TEXT }}>
+                {t('cloud.title')}
+              </h2>
+              <p className="mb-4 leading-relaxed" style={{ color: BODY_TEXT_SOFT }}>
+                {t('cloud.body')}
+              </p>
+              <ul className="list-disc space-y-2 pl-5" style={{ color: BODY_TEXT_SOFT }}>
+                {cloudItems.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
 
           <section className={SECTION_CLASS} style={{ borderColor: ink(0.1) }}>
             <h2 className="mb-3 text-2xl font-bold" style={{ color: HEADING_TEXT }}>

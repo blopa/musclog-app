@@ -12,7 +12,8 @@ import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useTheme } from '@/hooks/useTheme';
-import { MICRO_DISPLAY_UNIT, microFromGrams, SALT_G_PER_SODIUM_G } from '@/utils/nutrientUnits';
+import { SALT_G_PER_SODIUM_G } from '@/utils/gramUnits';
+import { MICRO_DISPLAY_UNIT, microFromGrams } from '@/utils/nutrientUnits';
 
 import { AdditionalNutritionCard } from './AdditionalNutritionCard';
 import { FoodInfoCard } from './FoodInfoCard';

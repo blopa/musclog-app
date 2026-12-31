@@ -8,7 +8,7 @@ const NEVER_REACHES_WEB_BUILD = [
   /^\.(agents|claude|codex)\//,
   /^\.github\/(?!workflows\/pr-checks\.yml$)/,
   /^(android|ios)\//,
-  /^(services\/premium-worker|infra|gameboy|tiny-decision-model|coach-context-model|spikes)\//,
+  /^(gameboy|tiny-decision-model|coach-context-model)\//,
   /(^|\/)__tests__\//,
   /^__mocks__\//,
   /^jest\.(config|setup|setup\.jsdom)\.js$/,

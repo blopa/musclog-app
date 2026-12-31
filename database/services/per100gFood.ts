@@ -2,10 +2,11 @@ import { Q } from '@nozbe/watermelondb';
 
 import { barcodeCondition, barcodeLookupCandidates } from '@/database/barcodeQuery';
 import { database } from '@/database/database-instance';
-import Food, { type MicrosData } from '@/database/models/Food';
+import Food from '@/database/models/Food';
 import FoodFoodPortion from '@/database/models/FoodFoodPortion';
 import FoodPortion from '@/database/models/FoodPortion';
 import type { EditedFoodOverrides } from '@/types/foodEditing';
+import type { MicrosData } from '@/utils/microsData';
 import { overrideText } from '@/utils/productIdentity';
 
 import { FoodPortionService } from './FoodPortionService';

@@ -29,7 +29,7 @@ import {
 } from '@/components/CameraErrorBoundary';
 import { captureWithSnapshotLadder } from '@/components/cameraShutter';
 import { runCameraWarmUp } from '@/components/cameraWarmUp';
-import { readHasCamera, usableCameraDevices } from '@/utils/cameraAvailability';
+import { isCameraRecovering, readHasCamera, usableCameraDevices } from '@/utils/cameraAvailability';
 import { toFileUri } from '@/utils/file';
 import { isQrCodeType } from '@/utils/imageCodes';
 import { inBackground } from '@/utils/inBackground';
@@ -120,6 +120,12 @@ const NativeCameraView = forwardRef<CameraViewRef, CameraViewProps>(
     const cameraRef = useRef<Camera>(null);
     const hasWarmedUpRef = useRef(false);
     const [runtimeError, setRuntimeError] = useState<CameraRuntimeError | null>(null);
+
+    const handleRuntimeError = useCallback((error: CameraRuntimeError) => {
+      if (!isCameraRecovering(error)) {
+        setRuntimeError(error);
+      }
+    }, []);
 
     // Resolves once the preview View has painted its first frame (Android: `onPreviewStarted`,
     // tied to CameraX's `PreviewView.StreamState.STREAMING`; iOS's video pipeline fills up on a
@@ -260,7 +266,7 @@ const NativeCameraView = forwardRef<CameraViewRef, CameraViewProps>(
           photoQualityBalance="speed"
           onInitialized={handleInitialized}
           onPreviewStarted={handlePreviewStarted}
-          onError={setRuntimeError}
+          onError={handleRuntimeError}
           codeScanner={onBarcodeScanned && codeTypes.length > 0 ? codeScanner : undefined}
         />
         {children}

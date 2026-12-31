@@ -1,6 +1,6 @@
 {
   "name": "musclog",
-  "version": "2.24.6",
+  "version": "2.24.8",
   "engines": {
     "node": "26.x"
   },
@@ -32,6 +32,7 @@
     "screenshots:all": "npm run screenshots:build && npm run screenshots:app-store:run && npm run screenshots:wrapped:run && npm run screenshots:premium:run && npm run screenshots:voice:run && npm run screenshots:recipes:run && npm run screenshots:devices:run && npm run screenshots:sync-legacy && npm run promo -- screenshots:website:run && npm run promo -- screenshots:website:sync",
     "screenshots-portrait": "npm run screenshots:build && npm run playwright-runner -- tests/screenshot-automation.spec.ts --project=portrait-6.7",
     "promo": "cd ../musclog-promotions && npm run",
+    "backend": "cd ../musclog-backend && npm run",
     "generate-seo-images": "node scripts/generate-seo-images.js",
     "generate-ai-resources": "node scripts/generate-ai-resources.js",
     "layout:scan": "node scripts/layout-risk-scan.js",
@@ -236,6 +237,7 @@
     "expo-store-review": "~58.0.3",
     "expo-system-ui": "~58.0.7",
     "expo-updates": "~58.0.25",
+    "expo-web-browser": "~58.1.0",
     "expo-widgets": "~58.0.35",
     "fflate": "^0.8.4",
     "glob": "15.0.19",

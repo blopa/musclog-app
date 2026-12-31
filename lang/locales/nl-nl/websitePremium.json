@@ -8,7 +8,7 @@
     },
     "free": {
       "title": "Al het andere blijft gratis",
-      "body": "Training- en voedingsregistratie, je gegevens op je eigen apparaat en elke andere functie van de app hebben geen Musclog Iron nodig. De AI-functies hebben altijd gratis manieren gehad, en die zijn er nog steeds:",
+      "body": "Training- en voedingsregistratie, je gegevens op je eigen apparaat en de rest van de app hebben geen Musclog Iron nodig. De AI-functies hebben altijd gratis manieren gehad, en die zijn er nog steeds:",
       "items": [
         "Gebruik je eigen API-sleutel van Google Gemini, OpenAI of Anthropic Claude, en betaal die aanbieder rechtstreeks.",
         "Gebruik de gratis Musclog AI-optie.",
@@ -42,7 +42,7 @@
         "Het wordt maandelijks gefactureerd door de App Store of Google Play, tegen de prijs die je store toont.",
         "Het verlengt zich automatisch tot je het opzegt in je storeaccount. Opzeggen stopt de volgende verlenging.",
         "iOS- en Android-abonnementen staan los van elkaar, dus een abonnement dat je op de ene kocht, gaat niet naar de andere.",
-        "Er is geen Musclog-account nodig. Je abonnement wordt via je store gecontroleerd.",
+        "Voor het abonnement is geen Musclog-account nodig. Het wordt via je store gecontroleerd.",
         "Musclog Iron is bedoeld voor mensen van 18 jaar en ouder."
       ],
       "terms": "Gebruiksvoorwaarden"
@@ -52,7 +52,7 @@
       "items": [
         {
           "q": "Is Musclog nog steeds gratis?",
-          "a": "Ja. De app is gratis en open source. Musclog Iron is optioneel en betaalt alleen voor het draaien van de AI-functies voor jou."
+          "a": "Ja. De app is gratis en open source, en Musclog Iron is optioneel."
         },
         {
           "q": "Heb ik Musclog Iron nodig om de AI-functies te gebruiken?",
@@ -74,6 +74,16 @@
           "q": "Hoe zeg ik op?",
           "a": "In je App Store- of Google Play-abonnementsinstellingen. De app heeft een knop Abonnement beheren die de juiste pagina opent."
         }
+      ]
+    },
+    "cloud": {
+      "title": "Musclog Cloud: je telefoons gesynchroniseerd",
+      "body": "Musclog Iron bevat ook Musclog Cloud. Het staat uit totdat je het aanzet, en Musclog werkt ook zonder.",
+      "items": [
+        "Tot drie telefoons blijven gesynchroniseerd: voeding, workouts, lichaamsmetingen, doelen, notities en voorkeuren.",
+        "Koppel ChatGPT of Claude en schrijf “Ik heb twee eieren gegeten”. Het komt in je dagboek terecht, en je kunt vragen hoe je week ging. Jij kiest wat elke assistent mag zien.",
+        "Cyclusgegevens en foto's blijven op je telefoon. De kopie wordt in de Europese Unie opgeslagen en is versleuteld met een sleutel die Musclog heeft.",
+        "Je logt in met Google of Apple. Je kunt de kopie op elk moment verwijderen, en ze wordt 30 dagen nadat Musclog Iron is beëindigd verwijderd."
       ]
     }
   }

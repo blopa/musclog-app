@@ -278,6 +278,7 @@ export const AUDIT_ONLY_MODAL_BUTTONS = [
   'Open Supporter Modal (Restore Only)',
   'Open Supporter Modal (Failed)',
   'Open AI Label Context Modal',
+  'Open Food Barcode Sheet',
   'Open Assistant Files Sheet',
   'Open Workout Share Sheet',
   'Open Long Confirmation',
@@ -288,6 +289,12 @@ export const AUDIT_ONLY_MODAL_BUTTONS = [
   'Open Photo Choice Sheet',
   'Open Camera Mode Menu',
   'Open Calculation Sources Sheet',
+  'Open Cloud Modal (Off)',
+  'Open Cloud Modal (On)',
+  'Open Cloud Modal (Lapsed)',
+  'Open Cloud Modal (Paused)',
+  'Open Cloud Modal (Phone Limit)',
+  'Open Cloud Modal (Other Sign In)',
 ];
 
 export const MODAL_AUDIT_BUTTONS: string[] = [
@@ -343,6 +350,7 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   },
   'components/modals/AINotConfiguredModal.tsx': { fixture: 'Open AI Not Configured Modal' },
   'components/modals/PremiumModal.tsx': { fixture: 'Open Premium Modal (Loading)' },
+  'components/modals/CloudSettingsModal.tsx': { fixture: 'Open Cloud Modal (Off)' },
   'components/modals/SupporterModal.tsx': { fixture: 'Open Supporter Modal (Loading)' },
   'components/camera/MealPhotoDetailsModal.tsx': { fixture: 'Open Meal Photo Details Modal' },
   'components/modals/MealPhotoCaptureModal.tsx': {
@@ -509,6 +517,7 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   'components/modals/MealPrepModal.tsx': { fixture: 'Open Meal Prep Modal' },
   'components/modals/PlannedMealsModal.tsx': { fixture: 'Open Planned Meals Modal' },
   'components/modals/AdjustBatchPortionSheet.tsx': { fixture: 'Open Adjust Batch Portion Sheet' },
+  'components/modals/FoodBarcodeSheet.tsx': { fixture: 'Open Food Barcode Sheet' },
   'components/modals/AssistantFilesSheet.tsx': { fixture: 'Open Assistant Files Sheet' },
   'components/modals/ExternalWorkoutPlanModal.tsx': { fixture: 'Open External Workout Plan Modal' },
   'components/modals/WorkoutShareSheet.tsx': { fixture: 'Open Workout Share Sheet' },

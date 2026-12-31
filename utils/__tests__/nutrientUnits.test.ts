@@ -1,4 +1,4 @@
-import { amountPer100g } from '@/utils/nutrientUnits';
+import { amountPer100g } from '@/utils/per100g';
 
 describe('amountPer100g', () => {
   it('scales an amount held by some grams to per 100 g', () => {

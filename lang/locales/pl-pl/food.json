@@ -133,6 +133,8 @@
       "rowA11y": "Zwiększ porcję: {{name}}"
     },
     "actions": {
+      "showBarcode": "Pokaż kod kreskowy",
+      "showBarcodeDesc": "Zeskanuj go innym telefonem lub aplikacją",
       "increasePortion": "Zwiększ porcję",
       "increasePortionDesc": "Dodaj więcej do zapisanej ilości",
       "mealMenuSubtitle": "Co chcesz zrobić z tym posiłkiem?",
@@ -1082,6 +1084,10 @@
       "subtitle": "Analiza AI dla {{date}}",
       "contextInputPlaceholder": "np. dzień wolny, kolacja na mieście...",
       "loadingText": "Analizuję twój dzień…"
+    },
+    "copyPortions": {
+      "title": "Porcje",
+      "savedMealInfo": "Tutaj możesz zmienić łączną ilość. Aby zmienić produkty w tym posiłku, edytuj go w Moich posiłkach."
     }
   }
 }

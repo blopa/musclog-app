@@ -99,7 +99,7 @@ Deviations from the plan below, on purpose: (1) the downloaded model lives in An
 - No checksum on any download today. `@noble/hashes` exists but hashing 300 MB in JS is too slow.
 - `Device.totalMemory` gate: `utils/tabKeepAlive.ts` (`LOW_MEMORY_DEVICE_BYTES` 3.3e9). iOS `memoryWarning` listener: `TabKeepAliveProvider` in `TabKeepAlive.tsx`.
 - Storage screen: `services/storageUsage.ts` + `utils/storageUsage.ts` + `StorageUsageModal`.
-- Bench precedents: `app/app/test/optical-bench.tsx` (on-device bench screen), `spikes/premium-p0/bench` + `docs/PHOTO_BENCHMARK.md` (photo set and manifest, Nutrition5k fetch).
+- Bench precedents: `app/app/test/optical-bench.tsx` (on-device bench screen), `../musclog-backend/spikes/premium-p0/bench` + `docs/PHOTO_BENCHMARK.md` (photo set and manifest, Nutrition5k fetch).
 - No third-party-licenses screen exists. The About group is at `app/app/(tabs)/settings.tsx:212`, with `components/cards/LegalLinksCard.tsx`.
 - Platform: RN 0.88.1, Expo ~58.0.26 (the request said SDK 55; it is 58), New Architecture on, iOS deployment target 17.0, Android minSdk 26. ABIs: armeabi-v7a, arm64-v8a, x86_64.
 
@@ -379,7 +379,7 @@ Rejected candidates:
 
 **Published vs ours**: every number in sections 4–6 is a vendor figure. None are on-phone measurements of ours. The doc keeps a two-column table (published / measured) that P7 fills.
 
-**P7 notes, first desktop run (2026-11-24).** The 10 Nutrition5k plates of `spikes/premium-p0/bench/data/manifest.json` through the pinned Q4_0 GGUF and projector in desktop `llama-server` (`scripts/dev-local-model-server.sh`), with the app's identify prompt and schema, 640×480 input, temperature 0. Not a phone measurement.
+**P7 notes, first desktop run (2026-11-24).** The 10 Nutrition5k plates of `../musclog-backend/spikes/premium-p0/bench/data/manifest.json` through the pinned Q4_0 GGUF and projector in desktop `llama-server` (`scripts/dev-local-model-server.sh`), with the app's identify prompt and schema, 640×480 input, temperature 0. Not a phone measurement.
 
 - The identify prompt used to name three example foods ("grilled chicken breast", "white rice", "orange juice"). The model copied them: "grilled chicken breast" on 7 of 10 plates and at least one example on 8, most of which held neither. The examples were removed (`localFoodIdentifyPrompt`, pinned by `localFoodPhoto.test.ts`); after that, names follow the plate (steak, green beans, salad, blueberries, spinach, corn) with mislabels (cherry tomatoes as red grapes, steak as meatloaf) and duplicates ("almonds" and "nuts").
 - Total grams after the fix: 5 of 10 plates within 15% of the weighed total; the others far off (125 g read as 20 g, 871 g as 45 g).

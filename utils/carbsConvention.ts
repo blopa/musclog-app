@@ -45,7 +45,7 @@ import {
   CALORIES_FOR_FIBER,
   CALORIES_FOR_PROTEIN,
 } from '@/constants/nutrition';
-import { amountPer100g } from '@/utils/nutrientUnits';
+import { amountPer100g } from '@/utils/per100g';
 
 export type CarbsConvention = 'total' | 'net' | 'off-mixed';
 

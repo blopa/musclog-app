@@ -1,7 +1,6 @@
 import { roundToDecimalPlaces } from 'platework/src/utils/roundDecimal';
 import { useCallback, useMemo } from 'react';
 
-import type { MicrosData } from '@/database/models';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import type { EditedFoodOverrides } from '@/types/foodEditing';
 import { microsFromNutrition, type ProductNutritionPer100g } from '@/utils/externalFoodProduct';
@@ -11,6 +10,7 @@ import {
   inferCaloriesFromMacrosPer100g,
   toFiniteMacro,
 } from '@/utils/inferCaloriesFromMacros';
+import type { MicrosData } from '@/utils/microsData';
 
 type UseEditableProductNutritionParams = {
   visible: boolean;

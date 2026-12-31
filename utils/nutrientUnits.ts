@@ -1,12 +1,6 @@
 import type { MICRONUTRIENT_FORM_KEYS } from '@/constants/micronutrientFormKeys';
-import type { MicrosData } from '@/database/models/Food';
-
-export const MILLIGRAMS_PER_GRAM = 1_000;
-export const MICROGRAMS_PER_GRAM = 1_000_000;
-export const SALT_G_PER_SODIUM_G = 2.5;
-export const IU_PER_MICROGRAM_VITAMIN_D = 40;
-export const VITAMIN_D_IU_PER_GRAM = IU_PER_MICROGRAM_VITAMIN_D * MICROGRAMS_PER_GRAM;
-export const amountPer100g = (amount: number, grams: number): number => (amount * 100) / grams;
+import { MICROGRAMS_PER_GRAM, MILLIGRAMS_PER_GRAM } from '@/utils/gramUnits';
+import type { MicrosData } from '@/utils/microsData';
 
 export const DIVISOR_BY_UNIT: Readonly<Record<string, number>> = {
   kilocalorie: 1,

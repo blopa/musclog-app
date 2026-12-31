@@ -70,6 +70,11 @@ jest.mock('@/database/dbReady', () => ({
     mockSteps.push('wait for boot migrations');
   }),
 }));
+jest.mock('@/services/cloud/leaveCloud', () => ({
+  leaveCloud: jest.fn(async () => {
+    mockSteps.push('leave cloud');
+  }),
+}));
 jest.mock('@/database/dbDurability', () => ({ updateNutritionLogCountBaseline: jest.fn() }));
 jest.mock('@/database/schemaToZod', () => ({ validateExportDump: jest.fn() }));
 jest.mock('@/widgets/resetWidgets', () => ({ resetWidgets: jest.fn(async () => {}) }));
@@ -97,13 +102,14 @@ describe('restoreLegacyV1Database', () => {
     ]);
   });
 
-  it('loads the backup, then backs up, then resets and migrates', async () => {
+  it('loads the backup, backs up, leaves Cloud, then resets and migrates', async () => {
     await restoreLegacyV1Database(LEGACY_DUMP);
 
     expect(mockSteps).toEqual([
       'load source',
       'wait for boot migrations',
       'backup',
+      'leave cloud',
       'reset',
       'seed + migrate',
       'close source',

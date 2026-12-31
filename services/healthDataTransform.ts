@@ -4,7 +4,8 @@ import type { RecordResult } from 'react-native-health-connect';
 
 import type { Units } from '@/constants/settings';
 import i18n from '@/lang/lang';
-import { getTimezoneAt, offsetMinutesToTimezone } from '@/utils/timezone';
+import { getTimezoneAt } from '@/utils/timezone';
+import { offsetMinutesToTimezone } from '@/utils/timezoneOffset';
 import { cmToDisplay, kgToDisplay } from '@/utils/unitConversion';
 
 import { HealthConnectError, HealthConnectErrorCode } from './healthConnectErrors';

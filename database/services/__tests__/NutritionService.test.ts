@@ -257,6 +257,26 @@ describe('NutritionService.transferNutritionLogs (copy, keeping meals)', () => {
     });
   });
 
+  it('gives a copy its changed portion and leaves the others as logged', async () => {
+    const { created } = captureCreatedRecords();
+
+    await NutritionService.transferNutritionLogs(
+      [mockLog({ id: 'a', amount: 100 }), mockLog({ id: 'b', amount: 100 })],
+      'copy',
+      new Date(2026, 7, 1),
+      KEEP_MEAL_TYPES,
+      undefined,
+      new Map([
+        [
+          'b',
+          { amount: 250, portionId: undefined, enteredUnit: undefined, enteredAmount: undefined },
+        ],
+      ])
+    );
+
+    expect(created.map((r) => r.amount)).toEqual([100, 250]);
+  });
+
   it('does not carry over externalId — a copy is not the same external record', async () => {
     const { created } = captureCreatedRecords();
 

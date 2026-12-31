@@ -89,6 +89,10 @@
         "openSource": {
           "title": "Mantém o Musclog funcionando",
           "desc": "O Musclog é código aberto. O Musclog Iron paga a IA hospedada e apoia o desenvolvimento."
+        },
+        "cloud": {
+          "title": "Seus celulares sincronizados",
+          "desc": "O Musclog Cloud mantém até {{count}} celulares sincronizados e permite que o ChatGPT ou o Claude registrem o que você comeu. Ele fica desligado até você ativá-lo em Configurações."
         }
       },
       "compare": {
@@ -113,7 +117,8 @@
       },
       "cta": "Assine por {{price}} por mês",
       "reassurance": "Renova todo mês. Cancele quando quiser na sua conta da loja.",
-      "accuracy": "O Musclog Iron executa a IA por você. Ele não torna as respostas da IA corretas: elas podem estar erradas, então confira antes de confiar nelas."
+      "accuracy": "O Musclog Iron executa a IA por você. Ele não torna as respostas da IA corretas: elas podem estar erradas, então confira antes de confiar nelas.",
+      "subheadWithCloud": "O Musclog Iron executa a IA para você, sem chave e só com provedores de IA com retenção zero de dados, e mantém seus celulares sincronizados. Todo o resto do Musclog continua gratuito."
     }
   }
 }

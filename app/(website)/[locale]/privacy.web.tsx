@@ -1,6 +1,7 @@
 import { Database, Globe, Lock, Mail, Shield, Smartphone } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 
+import { LinkedText } from '@/components/website/LinkedText';
 import { localeStaticParams } from '@/components/website/localeStaticParams';
 import {
   BODY_TEXT_SOFT,
@@ -58,6 +59,7 @@ export default function Privacy() {
   const appPermissionsItems = t('sections.collecting.appPermissions.items', {
     returnObjects: true,
   }) as string[];
+  const cloudItems = t('sections.collecting.cloud.items', { returnObjects: true }) as string[];
   const useOfDataItems = t('sections.useOfData.items', { returnObjects: true }) as string[];
   const legalBasisItems = t('sections.legalBasis.items', { returnObjects: true }) as string[];
   const rightsItems = t('sections.rights.items', { returnObjects: true }) as string[];
@@ -423,6 +425,32 @@ export default function Privacy() {
                       {t('sections.collecting.optionalAi.applePrivacyPolicy')}
                     </a>
                     .
+                  </p>
+                </div>
+
+                <div>
+                  <h3 className="mb-2 text-base font-semibold text-text-primary">
+                    {t('sections.collecting.cloud.title')}
+                  </h3>
+                  <p className="mb-4 text-sm leading-relaxed" style={{ color: BODY_TEXT_SOFT }}>
+                    {t('sections.collecting.cloud.content1')}
+                  </p>
+                  <ul className="mb-4 space-y-2 text-sm" style={{ color: BODY_TEXT_SOFT }}>
+                    {cloudItems.map((item) => (
+                      <li key={item} className="flex gap-2">
+                        <span className="mt-0.5 text-text-primary">›</span>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mb-4 text-sm leading-relaxed" style={{ color: BODY_TEXT_SOFT }}>
+                    {t('sections.collecting.cloud.content2')}
+                  </p>
+                  <p className="mb-4 text-sm leading-relaxed" style={{ color: BODY_TEXT_SOFT }}>
+                    {t('sections.collecting.cloud.content3')}
+                  </p>
+                  <p className="text-sm leading-relaxed" style={{ color: BODY_TEXT_SOFT }}>
+                    <LinkedText text={t('sections.collecting.cloud.content4')} />
                   </p>
                 </div>
               </div>

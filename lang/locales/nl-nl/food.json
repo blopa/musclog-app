@@ -133,6 +133,8 @@
       "rowA11y": "Portie van {{name}} verhogen"
     },
     "actions": {
+      "showBarcode": "Barcode tonen",
+      "showBarcodeDesc": "Scan hem met een andere telefoon of app",
       "increasePortion": "Portie verhogen",
       "increasePortionDesc": "Meer toevoegen aan de gelogde hoeveelheid",
       "mealMenuSubtitle": "Wat wilt u met deze maaltijd doen?",
@@ -1082,6 +1084,10 @@
       "subtitle": "AI-analyse voor {{date}}",
       "contextInputPlaceholder": "bijv. rustdag, uit eten geweest...",
       "loadingText": "Je dag wordt geanalyseerd…"
+    },
+    "copyPortions": {
+      "title": "Porties",
+      "savedMealInfo": "Hier kun je het totaal aanpassen. Wil je de producten in deze maaltijd wijzigen, bewerk haar dan in Mijn maaltijden."
     }
   }
 }

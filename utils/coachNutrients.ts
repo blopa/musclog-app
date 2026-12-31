@@ -1,4 +1,4 @@
-import type { MicrosData } from '@/database/models/Food';
+import type { MicrosData } from '@/utils/microsData';
 import { nutritionRules } from '@/utils/rules/nutrition';
 
 import {

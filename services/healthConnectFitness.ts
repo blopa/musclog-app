@@ -1,3 +1,4 @@
+import { isCloudOn } from '@/services/cloud/cloudState';
 import { Q } from '@nozbe/watermelondb';
 import type { RecordResult, RecordType } from 'react-native-health-connect';
 import { DeviceType, RecordingMethod } from 'react-native-health-connect';
@@ -295,7 +296,7 @@ export async function syncDailySteps(timeRange: {
     }
   }
 
-  return saveDailySteps(timeRange, buckets);
+  return saveDailySteps(timeRange, buckets, { keepsLargerPastDays: isCloudOn() });
 }
 
 async function syncMetricTypeWithRetry(

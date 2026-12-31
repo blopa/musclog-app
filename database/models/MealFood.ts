@@ -3,8 +3,9 @@ import { Model } from '@nozbe/watermelondb';
 import { field, relation, writer } from '@nozbe/watermelondb/decorators';
 
 import { handleError } from '@/utils/handleError';
+import type { MicrosData } from '@/utils/microsData';
 
-import Food, { type MicrosData } from './Food';
+import Food from './Food';
 import FoodPortion from './FoodPortion';
 import Meal from './Meal';
 

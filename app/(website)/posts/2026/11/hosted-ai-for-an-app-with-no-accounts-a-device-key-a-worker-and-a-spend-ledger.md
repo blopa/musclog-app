@@ -27,7 +27,7 @@ I also wanted people to be able to use the AI features without hunting for an AP
 
 The result is **Musclog Iron**, an optional monthly subscription that runs the AI for you. It took a Cloudflare Worker, a D1 database, OpenTofu, RevenueCat, OpenRouter, two store consoles, a few hundred tests and a new Loggy pose. This post is the whole build, in the order I would explain it to another developer: how a server knows who you are when there is no "you", how it keeps spending below what you paid, how it keeps your messages out of its own logs, how all of it is deployed, and what the two stores made me do. If you want the short, non-technical version, that is [a separate post](/blog/2026/11/meet-musclog-iron-ai-with-nothing-to-set-up-and-nothing-else-locked).
 
-Everything below is in the repository: the app side in `utils/premium/` and `services/premium/`, the server in `services/premium-worker/`, the infrastructure in `infra/`.
+Everything below was in the public repository when I wrote this: the app side in `utils/premium/` and `services/premium/`, the server in `services/premium-worker/`, the infrastructure in `infra/`. The app side still is. The server and the infrastructure have since moved to a private repository, and [the last public version](https://github.com/blopa/musclog-app/tree/995e2a35b33564b965d613b65b5b4ece6b01e8ee) still has them.
 
 ## The shape of it
 
@@ -381,4 +381,4 @@ He opens the one-time announcement tour that introduces Iron, and the tour tells
 - **Play's real-time notifications** are not connected yet.
 - **Native-speaker review.** The privacy text and Iron screens exist in ten languages, but nine of those are machine-translated and are waiting for people who speak them.
 
-If you want to read it rather than take my word for it, start with `services/premium-worker/src/proxy/chat.ts`, `utils/premium/premiumFlows.ts` and `infra/premium/`. The design document with the attack table is `docs/plans/musclog-premium.md`. And if you find a way to get a second budget out of one payment, I would genuinely like an email.
+If you want to read it rather than take my word for it, open [the last public version of the server](https://github.com/blopa/musclog-app/tree/995e2a35b33564b965d613b65b5b4ece6b01e8ee) and start with `services/premium-worker/src/proxy/chat.ts`, `utils/premium/premiumFlows.ts` and `infra/premium/`. The design document with the attack table is `docs/plans/musclog-premium.md`. And if you find a way to get a second budget out of one payment, I would genuinely like an email.

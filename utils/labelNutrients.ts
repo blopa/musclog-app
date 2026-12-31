@@ -7,10 +7,10 @@ import {
 } from '@/constants/nutrition';
 import type { LabelEnergyUnitChoice } from '@/constants/settings';
 import type { MacroEstimate } from '@/utils/coachNutritionTypes';
+import { MILLIGRAMS_PER_GRAM, SALT_G_PER_SODIUM_G } from '@/utils/gramUnits';
 import { isSamePrintedEnergy, printedEnergies, type PrintedEnergy } from '@/utils/labelEnergy';
 import { type LabelRow, type LabelTable, namesRow, readTable } from '@/utils/labelTable';
 import { columnWeights, printsWeight } from '@/utils/labelWeight';
-import { MILLIGRAMS_PER_GRAM, SALT_G_PER_SODIUM_G } from '@/utils/nutrientUnits';
 import { nutritionRules } from '@/utils/rules/nutrition';
 
 export type PrintedLabel = Partial<Omit<MacroEstimate, 'name' | 'barcode'>>;

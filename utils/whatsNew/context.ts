@@ -2,6 +2,7 @@ import { SETTINGS } from '@/constants/settingDefinitions';
 import { tracksNutrition, tracksWorkouts } from '@/constants/trackingFocus';
 import { CycleRepository } from '@/database/repositories/CycleRepository';
 import { SettingsService } from '@/database/services/SettingsService';
+import { isCloudAvailable } from '@/services/cloud/cloudAvailability';
 import { refreshOnDeviceStatus } from '@/services/localModels/onDeviceStatusStore';
 import { hasLocalAiOption } from '@/utils/onDeviceStatus';
 import { isPremiumUiEnabled } from '@/utils/premium/premiumUiFlag';
@@ -42,5 +43,6 @@ export async function loadWhatsNewContext(): Promise<WhatsNewContext> {
     supporter: isSupporterSellingEnabled(),
     dietBalance,
     trainingBalance,
+    cloud: isCloudAvailable(),
   };
 }

@@ -659,6 +659,34 @@
             }
           }
         }
+      },
+      "v2_25_0": {
+        "cloud": {
+          "title": "Un solo registro en todos tus teléfonos",
+          "description": "Musclog Iron ahora incluye Musclog Cloud. Actívalo y tus teléfonos se mantienen sincronizados, y puedes contarle a ChatGPT o Claude lo que comiste.",
+          "items": {
+            "phones": {
+              "label": "Hasta tres teléfonos",
+              "description": "Registra en uno y encuéntralo en los demás: alimentos, entrenamientos, peso, objetivos y notas."
+            },
+            "assistants": {
+              "label": "ChatGPT y Claude",
+              "description": "Escribe allí «He comido dos huevos» y llega a tu diario. Tú eliges lo que puede ver cada uno."
+            },
+            "private": {
+              "label": "El ciclo y las fotos se quedan aquí",
+              "description": "El resto se copia a nuestro servidor, cifrado. Musclog tiene la clave, así que lee el aviso antes de aceptar."
+            },
+            "optional": {
+              "label": "Desactivado hasta que lo actives",
+              "description": "Sin él no se copia nada, y Musclog funciona como antes."
+            }
+          },
+          "action": {
+            "label": "Ver Musclog Cloud",
+            "description": "Más tarde lo encontrarás en Ajustes."
+          }
+        }
       }
     }
   }

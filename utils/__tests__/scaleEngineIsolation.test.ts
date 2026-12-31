@@ -12,8 +12,6 @@ const SKIPPED_DIRECTORIES = new Set([
   '.expo',
   'docs',
   'scripts',
-  'premium-worker',
-  'infra',
   'gameboy',
   'tiny-decision-model',
   'coach-context-model',
@@ -22,8 +20,6 @@ const SKIPPED_DIRECTORIES = new Set([
   'tests',
   '__tests__',
 ]);
-
-const SKIPPED_PATHS = new Set(['services/premium-worker', 'services/premium-worker/']);
 
 const ENGINE_TARGETS = [
   'services/scales/',
@@ -44,8 +40,7 @@ const SPECIFIER_PATTERNS = [
 function sourceFiles(folder: string): string[] {
   return readdirSync(folder).flatMap((name) => {
     const path = join(folder, name);
-    const relativePath = relative(ROOT, path).split(sep).join('/');
-    if (SKIPPED_DIRECTORIES.has(name) || SKIPPED_PATHS.has(relativePath)) {
+    if (SKIPPED_DIRECTORIES.has(name)) {
       return [];
     }
 
@@ -121,7 +116,7 @@ function allowedEngineImport(importer: string, target: string): boolean {
     return target === 'services/devices/radioArbiter';
   }
 
-  if (importer === 'database/services/weighInTwins.ts') {
+  if (importer === 'database/services/weighInTwins.ts' || importer === 'services/cloud/settle.ts') {
     return target === 'utils/scales/weighInMatch';
   }
 

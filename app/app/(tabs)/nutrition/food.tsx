@@ -1,6 +1,7 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import {
   ArrowRight,
+  Barcode,
   Copy,
   GitMerge,
   Link2,
@@ -34,6 +35,7 @@ import { CopyDayFromHistoryModal } from '@/components/modals/CopyDayFromHistoryM
 import CreateCustomFoodModal from '@/components/modals/CreateCustomFoodModal';
 import { CreateMealModal } from '@/components/modals/CreateMealModal';
 import { ExternalMealPlanModal } from '@/components/modals/ExternalMealPlanModal';
+import { FoodBarcodeSheet } from '@/components/modals/FoodBarcodeSheet';
 import { FoodMealDetailsModal } from '@/components/modals/FoodMealDetailsModal';
 import { FoodMealTrackingDetailsModal } from '@/components/modals/FoodMealTrackingDetailsModal';
 import { FoodSearchModal } from '@/components/modals/FoodSearchModal';
@@ -127,6 +129,7 @@ import { useShareLink } from '@/hooks/useShareLink';
 import { useTheme } from '@/hooks/useTheme';
 import { useWeeklyReviewStatus } from '@/hooks/useWeeklyReviewStatus';
 import type { DiaryMeal } from '@/services/coachFeedback';
+import { type BarcodeSymbol, barcodeSymbol } from '@/utils/barcodeSymbol';
 import {
   calendarDateFromRecordDay,
   formatLocalCalendarDayIso,
@@ -311,6 +314,10 @@ export default function FoodScreen() {
   });
 
   const [shareTarget, setShareTarget] = useState<ShareSendTarget | null>(null);
+  const [shownBarcode, setShownBarcode] = useState<{
+    title: string;
+    symbol: BarcodeSymbol;
+  } | null>(null);
 
   useEffect(() => {
     setCurrentDate(selectedDate);
@@ -745,6 +752,16 @@ export default function FoodScreen() {
     }
   };
 
+  const selectedBarcode = barcodeSymbol(selectedFoodItem?.food?.barcode);
+
+  const handleShowBarcode = () => {
+    const title = selectedFoodItem?.displayName ?? t('food.generic');
+    closeFoodMenu(true);
+    if (selectedBarcode) {
+      setShownBarcode({ title, symbol: selectedBarcode });
+    }
+  };
+
   const sendToPhoneMenuItem = (descriptionKey: string, onPress: () => void) => ({
     icon: QrCode,
     iconColor: theme.colors.status.purple,
@@ -802,6 +819,17 @@ export default function FoodScreen() {
       description: t('food.actions.splitDesc'),
       onPress: () => requestFoodAction('split'),
     },
+    ...(selectedBarcode
+      ? [
+          {
+            icon: Barcode,
+            iconColor: theme.colors.status.purple,
+            title: t('food.actions.showBarcode'),
+            description: t('food.actions.showBarcodeDesc'),
+            onPress: handleShowBarcode,
+          },
+        ]
+      : []),
     ...(selectedFoodItem?.food
       ? [
           sendToPhoneMenuItem('food.actions.sendFoodToPhoneDesc', handleSendFoodToPhone),
@@ -1740,6 +1768,10 @@ export default function FoodScreen() {
         {/* Optical send. A screen-level sibling on purpose: the menu that opens it dismisses itself
           first, so a modal parked in its children would unmount before it could appear
           (docs/FIXES.md). */}
+        {shownBarcode ? (
+          <FoodBarcodeSheet {...shownBarcode} onClose={() => setShownBarcode(null)} />
+        ) : null}
+
         {shareTarget ? (
           <ShareOpticalSendModal
             onClose={() => setShareTarget(null)}

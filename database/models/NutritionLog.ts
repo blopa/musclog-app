@@ -9,8 +9,9 @@ import { dropUnstatedZeros, isExternalMicroSource } from '@/utils/foodMicrosPoli
 import { handleError } from '@/utils/handleError';
 import { inferCaloriesFromMacrosPer100g } from '@/utils/inferCaloriesFromMacros';
 import type { MealType } from '@/utils/mealTypes';
+import type { MicrosData } from '@/utils/microsData';
 
-import type { FoodNutritionBasis, MicrosData } from './Food';
+import type { FoodNutritionBasis } from './Food';
 import Food from './Food';
 import FoodPortion from './FoodPortion';
 

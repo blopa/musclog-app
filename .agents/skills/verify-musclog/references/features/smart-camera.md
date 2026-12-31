@@ -94,6 +94,7 @@ tests:
   - components/__tests__/cameraShutter.test.ts
   - components/__tests__/cameraWarmUp.test.ts
   - components/__tests__/CameraErrorBoundary.dom.test.tsx
+  - components/__tests__/cameraRecoverableError.dom.test.tsx
   - hooks/__tests__/useFormDraft.test.ts
   - utils/drafts/__tests__/draftStore.test.ts
   - hooks/__tests__/useBarcodeReader.test.ts
@@ -161,7 +162,7 @@ A full-screen camera sheet the person opens to put food into the diary without t
 5. Discard. In the "Your meal" sheet choose the close control: "Discard this meal?" with "Discard" or "Keep editing". Discard clears the draft.
 6. Error. A failed estimate shows "AI analysis failed. Please try again." and reopens the draft with its photos intact. If saving the reviewed meal fails, "Couldn't log the food. Try again." appears and the review stays open so it can be retried.
 7. No camera permission. The sheet shows "Requesting camera permission..." then "Grant permission"; denying leaves the gallery pick available where the mode has one.
-8. Camera failure. "Camera unavailable" with "Try again" (and "You can still choose a photo from your gallery." when the gallery works).
+8. Camera failure. "Camera unavailable" with "Try again" (and "You can still choose a photo from your gallery." when the gallery works). An error Android recovers from by itself (`session/recoverable-error`) shows nothing and leaves the preview up.
 9. All-in-one on. Settings → Tracking preferences → Nutrition → turn on "All-in-one camera" → Home → centre button (camera). Expected: the sheet opens with the title "Scan anything" and the "Auto" mode button.
 10. Label from gallery. With All-in-one on, the camera sheet → "Choose from gallery" → pick a photo of a nutrition label. Expected: the label review opens, not the meal flow; nothing is logged until the review is confirmed.
 11. Meal then Change. With All-in-one on, pick a meal photo from the gallery. Expected: it is read as a meal and the "Read as a meal" notice shows; "Change" opens the "What's in this photo?" sheet.

@@ -3,7 +3,8 @@ import '@/database/services/__tests__/cycleTestSetup';
 
 import usdaFoundationFoods from '@/data/usda_foundation_foods.json';
 import { database } from '@/database/database-instance';
-import Food, { type MicrosData } from '@/database/models/Food';
+import Food from '@/database/models/Food';
+import type { MicrosData } from '@/utils/microsData';
 import { FoodMicrosRepair } from '@/database/services/FoodMicrosRepair';
 
 const CREATED_AT = 1_700_000_000_000;

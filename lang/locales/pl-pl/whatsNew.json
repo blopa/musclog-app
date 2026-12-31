@@ -659,6 +659,34 @@
             }
           }
         }
+      },
+      "v2_25_0": {
+        "cloud": {
+          "title": "Jeden dziennik na wszystkich telefonach",
+          "description": "Musclog Iron zawiera teraz Musclog Cloud. Włącz go, a telefony pozostaną zsynchronizowane i możesz mówić ChatGPT lub Claude, co było na talerzu.",
+          "items": {
+            "phones": {
+              "label": "Maksymalnie trzy telefony",
+              "description": "Zapisz na jednym i znajdź na pozostałych: jedzenie, treningi, wagę, cele i notatki."
+            },
+            "assistants": {
+              "label": "ChatGPT i Claude",
+              "description": "Napisz tam „zjadłem dwa jajka”, a trafi to do Twojego dziennika. To Ty wybierasz, co każdy z nich może widzieć."
+            },
+            "private": {
+              "label": "Dane cyklu i zdjęcia zostają tutaj",
+              "description": "Reszta jest kopiowana na nasz serwer w postaci zaszyfrowanej. Klucz ma Musclog, więc przeczytaj informację, zanim wyrazisz zgodę."
+            },
+            "optional": {
+              "label": "Wyłączone, dopóki nie włączysz",
+              "description": "Bez niego nic nie jest kopiowane, a Musclog działa jak dotąd."
+            }
+          },
+          "action": {
+            "label": "Zobacz Musclog Cloud",
+            "description": "Później znajdziesz go w Ustawieniach."
+          }
+        }
       }
     }
   }

@@ -1,5 +1,5 @@
 import terms from '@/data/nutritionLabelTerms.json';
-import { MILLIGRAMS_PER_GRAM } from '@/utils/nutrientUnits';
+import { MILLIGRAMS_PER_GRAM } from '@/utils/gramUnits';
 import {
   foldLabelText,
   LABEL_LETTERS,

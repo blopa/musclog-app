@@ -161,3 +161,11 @@ storybook-static/
 # Generated website-only catalogue assets
 .rnstorybook/public/images/loggy/
 .rnstorybook/public/fonts/rubik/
+
+# The backend is the private ../musclog-backend. Its state and secrets must never be staged in this public repository.
+*.tfstate
+*.tfstate.*
+*.tfvars
+.terraform/
+.wrangler/
+.dev.vars

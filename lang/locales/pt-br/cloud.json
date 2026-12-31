@@ -1,0 +1,141 @@
+{
+  "cloud": {
+    "title": "Musclog Cloud",
+    "row": {
+      "off": "Sincronize seus celulares e registre pelo ChatGPT ou Claude",
+      "on": "Ativado neste celular",
+      "syncing": "Sincronizando…",
+      "synced": "Sincronizado {{date}}",
+      "lapsed": "Pausado, porque o Musclog Iron terminou",
+      "newAccess": "Algo novo tem acesso à sua conta"
+    },
+    "intro": {
+      "headline": "Um só registro em todos os seus celulares",
+      "body": "O Musclog Cloud guarda uma cópia dos seus dados no nosso servidor e mantém até {{count}} celulares sincronizados. Você também pode conectar o ChatGPT ou o Claude, contar o que comeu e perguntar como foi a sua semana.",
+      "uploaded": {
+        "title": "O que vai para o servidor",
+        "description": "Alimentos, refeições, treinos, medidas corporais, humor, metas, notas, conversas com o treinador, seu perfil e a maioria das preferências."
+      },
+      "stays": {
+        "title": "O que fica neste celular",
+        "description": "Registros de ciclo, fotos, chaves de IA, bloqueio do app e configurações de notificação."
+      },
+      "readable": {
+        "title": "Quem pode ler",
+        "description": "A cópia é criptografada no servidor, mas o Musclog guarda a chave, então ela não fica escondida de nós. Um assistente vê apenas o que você permitir ao conectá-lo."
+      },
+      "ending": {
+        "title": "Quando você parar",
+        "description": "Você pode apagar a cópia a qualquer momento. Se o Musclog Iron terminar, ela é apagada depois de {{count}} dias. Seus celulares mantêm tudo."
+      },
+      "ironNote": "O Musclog Cloud faz parte do Musclog Iron. Sem ele, o Musclog funciona neste celular como funciona hoje.",
+      "cta": "Ativar o Musclog Cloud",
+      "getIron": "Ver o Musclog Iron",
+      "noRoom": "O Musclog Cloud está cheio no momento, então ninguém novo pode entrar. Veja de novo daqui a algumas semanas."
+    },
+    "consent": {
+      "title": "Manter uma cópia no nosso servidor?",
+      "uploaded": "Isto é copiado para o servidor do Musclog: seu perfil com seu nome, sua data de nascimento e seu endereço de e-mail, se você os informou, alimentos, refeições, treinos, medidas corporais, humor, metas, notas, academias, preferências, instruções e memórias de IA, e suas conversas com o treinador como foram escritas. Os registros importados do Health Connect ou da Apple Health estão incluídos.",
+      "cycle": "Os registros de ciclo e as fotos não são copiados. Se você escreveu sobre o seu ciclo em uma conversa, uma nota ou uma memória de IA, esse texto é copiado.",
+      "health": "Grande parte disso é sobre a sua saúde. Ao concordar, você dá o seu consentimento explícito para que o Musclog armazene isso e use para sincronizar os seus celulares e responder aos assistentes que você conectar. É criptografado, mas o Musclog guarda a chave. A Cloudflare armazena isso na União Europeia.",
+      "merge": "Se você já tem uma conta do Musclog Cloud, os dados deste celular e os da conta são combinados.",
+      "adults": "O Musclog Cloud é para adultos: ao concordar, você confirma que tem 18 anos ou mais. Você pode desligar ou apagar a cópia a qualquer momento em Configurações.",
+      "confirm": "Concordo",
+      "cancel": "Agora não"
+    },
+    "link": {
+      "signingIn": "Aguardando você entrar…",
+      "connecting": "Conectando este celular…"
+    },
+    "choosePhone": {
+      "title": "Você tem {{count}} celulares conectados",
+      "body": "Esse é o máximo que uma conta pode ter. Escolha qual deles este celular substitui. Ele para de sincronizar e mantém os próprios dados.",
+      "replace": "Substituir",
+      "replaceLabel": "Substituir {{phone}}"
+    },
+    "status": {
+      "firstSync": "Combinando seus dados…",
+      "firstSyncBody": "Na primeira vez, isso pode levar alguns minutos. Você pode continuar usando o Musclog.",
+      "syncing": "Sincronizando…",
+      "upToDate": "Em dia",
+      "lastSynced": "Última sincronização {{date}}",
+      "notYet": "Ainda não sincronizado",
+      "syncNow": "Sincronizar agora",
+      "paused": "O restante fica para amanhã",
+      "pausedBody": "O limite de envio de hoje foi atingido. Nada se perde, e as mudanças dos seus outros celulares continuam chegando.",
+      "full": "Seu armazenamento na nuvem está cheio",
+      "fullBody": "Os novos registros ficam neste celular e não são copiados. Escreva para {{email}} e vamos verificar.",
+      "lapsed": "O Musclog Iron terminou",
+      "lapsedBody": "A sincronização foi interrompida. A cópia no servidor é apagada em {{date}}, e seus celulares mantêm tudo.",
+      "lapsedBodyNoDate": "A sincronização foi interrompida. A cópia no servidor é apagada {{count}} dias depois que o Musclog Iron terminou, e seus celulares mantêm tudo."
+    },
+    "phones": {
+      "title": "Celulares",
+      "thisPhone": "Este celular",
+      "lastSeen": "Última sincronização {{date}}",
+      "remove": "Remover",
+      "removeLabel": "Remover {{phone}}",
+      "removeTitle": "Remover {{phone}}?",
+      "removeBody": "Ele para de sincronizar. O que está nesse celular continua lá."
+    },
+    "signIn": {
+      "title": "Entrar",
+      "footer": "Qualquer uma dessas opções abre a sua conta em um celular novo.",
+      "add": "Adicionar {{provider}}",
+      "added": "{{provider}} foi adicionado.",
+      "first": "Criou sua conta",
+      "addedLater": "Adicionado depois",
+      "remove": "Remover",
+      "removeLabel": "Remover o login com {{provider}}",
+      "removeTitle": "Remover o login com {{provider}}?",
+      "removeBody": "Ele não poderá mais abrir sua conta. Seus dados permanecem."
+    },
+    "assistants": {
+      "title": "ChatGPT e Claude",
+      "none": "Nenhum conectado",
+      "howTo": "No ChatGPT ou no Claude, adicione um conector personalizado com este endereço e entre do mesmo jeito que aqui. Depois você escolhe o que ele pode ver. O ChatGPT pode pedir um plano Business para adicionar um.",
+      "copyAddress": "Copiar endereço",
+      "copied": "Endereço copiado",
+      "connectedOn": "Conectado em {{date}}",
+      "disconnect": "Desconectar",
+      "disconnectLabel": "Desconectar {{assistant}}",
+      "disconnectTitle": "Desconectar {{assistant}}?",
+      "disconnectBody": "Ele não pode mais ler nem adicionar nada. O que ele já leu pode continuar nas conversas dele.",
+      "added_one": "Seu assistente adicionou {{count}} alimento.",
+      "added_other": "Seu assistente adicionou {{count}} alimentos."
+    },
+    "turnOff": {
+      "action": "Desligar neste celular",
+      "title": "Desligar neste celular?",
+      "body": "Este celular para de sincronizar e mantém tudo o que tem. A cópia no servidor continua, para os seus outros celulares e para quando você ligar de novo.",
+      "confirm": "Desligar"
+    },
+    "delete": {
+      "action": "Apagar meus dados da nuvem",
+      "title": "Apagar seus dados da nuvem?",
+      "body": "A cópia no servidor e a sua conta do Musclog Cloud são apagadas agora, e todos os celulares e assistentes são desconectados. Seus celulares mantêm tudo o que têm. Isso não pode ser desfeito. Isso não cancela o Musclog Iron.",
+      "confirm": "Apagar",
+      "done": "Seus dados da nuvem foram apagados."
+    },
+    "errors": {
+      "title": "Algo não funcionou",
+      "offline": "Você está offline. Verifique sua conexão e tente de novo.",
+      "subscription": "Não encontramos uma assinatura ativa do Musclog Iron para este celular.",
+      "checking": "Não conseguimos verificar sua assinatura do Musclog Iron. Tente de novo em um minuto.",
+      "noRoom": "O Musclog Cloud está cheio no momento. Veja de novo daqui a algumas semanas.",
+      "otherSignIn": "Sua assinatura já tem uma conta do Musclog Cloud. Entre com {{provider}}.",
+      "signInTaken": "Esse login já pertence a outra conta do Musclog Cloud.",
+      "signInExists": "Sua conta já tem um login do {{provider}}.",
+      "expired": "Demorou demais. Comece de novo.",
+      "removed": "Este celular não está mais conectado ao Musclog Cloud. Ligue de novo para continuar sincronizando.",
+      "unavailable": "O Musclog Cloud não está disponível no momento. Tente mais tarde.",
+      "wrongSignIn": "Esse login não é da sua conta. Primeiro confirme com um dos seus e depois escolha o novo.",
+      "unsupportedSystem": "Entrar no Musclog Cloud exige iOS 17.4 ou mais recente."
+    },
+    "access": {
+      "title": "Algo novo tem acesso",
+      "body": "Um telefone, um login ou um assistente foi adicionado à sua conta. Confira as listas abaixo e remova o que você não reconhecer.",
+      "dismiss": "Entendi"
+    }
+  }
+}

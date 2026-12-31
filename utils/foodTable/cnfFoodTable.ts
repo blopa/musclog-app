@@ -1,4 +1,3 @@
-import type { MicrosData } from '@/database/models/Food';
 import i18n from '@/lang/lang';
 import {
   cnfFieldForCode,
@@ -6,6 +5,7 @@ import {
   cnfNutritionFromValues,
 } from '@/utils/cnf/cnfNutrients';
 import type { CnfNutrition } from '@/utils/cnf/cnfTypes';
+import type { MicrosData } from '@/utils/microsData';
 
 import { cnfFoodNames, foodTableLanguage } from './cnfFoodNames';
 import {

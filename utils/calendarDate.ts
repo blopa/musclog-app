@@ -2,7 +2,8 @@ import type { Locale } from 'date-fns';
 import { addDays, differenceInCalendarDays, format, getYear, parseISO, startOfDay } from 'date-fns';
 
 import { DEFAULT_LANG } from '@/lang/lang';
-import { getTimezoneAt, parseTimezoneOffsetMinutes } from '@/utils/timezone';
+import { getTimezoneAt } from '@/utils/timezone';
+import { parseTimezoneOffsetMinutes } from '@/utils/timezoneOffset';
 
 export const MS_PER_SOLAR_DAY = 24 * 60 * 60 * 1000;
 

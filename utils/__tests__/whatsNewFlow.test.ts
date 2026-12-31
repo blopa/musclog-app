@@ -434,3 +434,32 @@ describe('the bundled 2.19.0 supporter release', () => {
     expect(flow.pages).toEqual([]);
   });
 });
+
+describe('the bundled 2.25.0 Musclog Cloud release', () => {
+  const { whatsNewReleases } = jest.requireActual('@/data/whatsNew/releases') as {
+    whatsNewReleases: WhatsNewRelease[];
+  };
+  const input = {
+    releases: whatsNewReleases,
+    seenThrough: '2.24.6',
+    currentVersion: '2.25.0',
+  };
+
+  it('is one page whose main button opens Musclog Cloud', () => {
+    const flow = selectWhatsNewFlow({
+      ...input,
+      context: { ...EMPTY_WHATS_NEW_CONTEXT, cloud: true },
+    });
+
+    expect(isSinglePageTour(flow)).toBe(true);
+    const blocks = flow.pages[0].blocks;
+    expect(blocks.map((block) => block.type)).toEqual(['info', 'featureList', 'action']);
+    expect(blocks[2]).toMatchObject({ action: 'openCloud', primary: true });
+  });
+
+  it('says nothing in a build without Musclog Cloud', () => {
+    const flow = selectWhatsNewFlow({ ...input, context: EMPTY_WHATS_NEW_CONTEXT });
+
+    expect(flow.pages).toEqual([]);
+  });
+});

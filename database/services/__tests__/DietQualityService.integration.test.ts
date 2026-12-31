@@ -6,7 +6,8 @@ import {
   type NutritionLogSnapshotPlain,
 } from '@/database/encryptionHelpers';
 import type Food from '@/database/models/Food';
-import type { FoodNutritionBasis, MicrosData } from '@/database/models/Food';
+import type { FoodNutritionBasis } from '@/database/models/Food';
+import type { MicrosData } from '@/utils/microsData';
 import type FoodPortion from '@/database/models/FoodPortion';
 import type NutritionGoal from '@/database/models/NutritionGoal';
 import type NutritionLog from '@/database/models/NutritionLog';

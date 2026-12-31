@@ -20,7 +20,7 @@ import commonFoundationFoods from '@/data/common_foundation_foods.json';
 import usdaFoundationFoods from '@/data/usda_foundation_foods.json';
 import { database } from '@/database/database-instance';
 import type Food from '@/database/models/Food';
-import type { MicrosData } from '@/database/models/Food';
+import type { MicrosData } from '@/utils/microsData';
 import type NutritionLog from '@/database/models/NutritionLog';
 import { findFoodInTable } from '@/utils/foodTable/cnfFoodTable';
 import { handleError } from '@/utils/handleError';

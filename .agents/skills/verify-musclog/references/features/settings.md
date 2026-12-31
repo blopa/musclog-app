@@ -31,7 +31,7 @@ tests:
 testIds: [visual-settings-tracking-focus]
 settings: [tracking_focus, unit_system, energy_unit, language, include_fiber_in_carbs, disable_minimum_calories, show_food_weight_units, show_diet_balance, show_training_balance, theme, app_lock_mode, show_loggy, animated_loggy, anonymous_bug_report, progression_mode, all_in_one_camera]
 tables: [settings]
-related: [tracking-focus, appearance, app-lock, navigation, notifications, data-management, ai-providers, devices-bluetooth, cycle-tracking, whats-new, onboarding, smart-camera]
+related: [tracking-focus, appearance, app-lock, navigation, notifications, data-management, ai-providers, devices-bluetooth, cycle-tracking, whats-new, onboarding, smart-camera, musclog-cloud]
 runtime: []
 ---
 
@@ -56,7 +56,7 @@ Settings is the Settings tab: a single scrolling list of groups, each row openin
 - Group "Training": Workout settings (`WorkoutSettingsModal`), a comeback plan (route), the year review row (route), Devices (native only).
 - Group "Nutrition and health": Tracking preferences (`AdvancedSettingsModal`), Cycle settings (`CycleSettingsModal`).
 - Group "AI": AI providers, AI behavior, Speech recognition (modals).
-- Group "Data": Backups and data (`DataSettingsModal`).
+- Group "Data": Musclog Cloud (only in a build that has it, see [musclog-cloud](musclog-cloud.md)) and Backups and data (`DataSettingsModal`).
 - Group "About": Help & feedback (with a "Sources" row for the research behind the estimates, see [nutrition-goals](nutrition-goals.md)), What's new, and the legal links card.
 
 ## User navigation

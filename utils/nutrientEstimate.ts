@@ -1,6 +1,6 @@
-import type { MicrosData } from '@/database/models/Food';
 import { CORE_MICRO_KEYS } from '@/utils/dietQuality/targets';
 import type { CoreMicroKey } from '@/utils/dietQuality/types';
+import type { MicrosData } from '@/utils/microsData';
 import {
   definedMicros,
   MICRO_DISPLAY_UNIT,

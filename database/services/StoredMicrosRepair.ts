@@ -4,12 +4,12 @@ import { commitPrepared } from '@/database/commitPrepared';
 import { database } from '@/database/database-instance';
 import { decryptJson, decryptNumber, encryptJson } from '@/database/encryptionHelpers';
 import type Food from '@/database/models/Food';
-import type { MicrosData } from '@/database/models/Food';
 import type NutritionLog from '@/database/models/NutritionLog';
 import type SavedForLaterItem from '@/database/models/SavedForLaterItem';
 import { isUntouched } from '@/utils/bundledText';
 import { yieldToUi } from '@/utils/flushLoadingPaint';
 import { repairMilligramsAsGrams } from '@/utils/mgAsGrams';
+import type { MicrosData } from '@/utils/microsData';
 import {
   isOneXDiaryMicros,
   type OneXDiaryEntry,

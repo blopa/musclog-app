@@ -5,7 +5,6 @@ import { commitPrepared } from '@/database/commitPrepared';
 import { database } from '@/database/database-instance';
 import { decryptJson, encryptJson } from '@/database/encryptionHelpers';
 import type Food from '@/database/models/Food';
-import type { MicrosData } from '@/database/models/Food';
 import type NutritionLog from '@/database/models/NutritionLog';
 import { fetchByIds } from '@/database/queryByIds';
 import { FoodService } from '@/database/services/FoodService';
@@ -14,6 +13,7 @@ import { isUntouched } from '@/utils/bundledText';
 import { getEncryptionKey } from '@/utils/encryption';
 import { normalizeFoodName } from '@/utils/foodName';
 import { findFoodInTable } from '@/utils/foodTable/cnfFoodTable';
+import type { MicrosData } from '@/utils/microsData';
 import {
   type FoodToEstimate,
   lacksNutrients,

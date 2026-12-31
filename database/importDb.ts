@@ -8,8 +8,9 @@ import {
 } from '@/constants/exportImport';
 import { getExportPlatform, isSameExportPlatform } from '@/constants/platform';
 import { UNITS_SETTING_TYPE } from '@/constants/settings';
+import { leaveCloud } from '@/services/cloud/leaveCloud';
 import { reloadApp } from '@/utils/app';
-import { decrypt, encryptDatabaseValue } from '@/utils/encryption';
+import { decrypt } from '@/utils/encryption';
 import { handleError } from '@/utils/handleError';
 import { isLegacyV1Dump } from '@/utils/legacyV1Backup';
 import { parseDatabaseExportJson } from '@/utils/optical/gameBoyExport';
@@ -23,18 +24,10 @@ import { encryptCycleText } from './cyclePayload';
 import { database } from './database-instance';
 import { updateNutritionLogCountBaseline } from './dbDurability';
 import { waitForBootMigrations } from './dbReady';
-import {
-  decryptNutritionLogSnapshotRow,
-  encryptNutritionLogSnapshot,
-  encryptOptionalString,
-  encryptUserMetricFields,
-  type NutritionLogSnapshotPlain,
-  readPlainNutritionLogSnapshotRow,
-  readSavedForLaterGroupNote,
-} from './encryptionHelpers';
 import { flushWebDatabase } from './flushWebDatabase';
 import { findImportedCurrentUserSyncId, markImportedProfileOnboarded } from './importCurrentUser';
 import { restoreLegacyV1Database } from './legacyV1Import';
+import { openRow, sealRow, TABLES_KEPT_SEALED } from './portableRows';
 import { createPreRestoreBackup } from './preMigrationBackup';
 import { prepareLocalCreateFromRaw } from './prepareLocalCreateFromRaw';
 import { validateExportDump, type ValidationResult } from './schemaToZod';
@@ -63,80 +56,18 @@ const NUTRITION_SNAPSHOT_NUMBER_KEYS = [
   'logged_fiber',
 ] as const;
 
-function isPlainNutritionSnapshotRow(raw: ImportRow): boolean {
-  return NUTRITION_SNAPSHOT_NUMBER_KEYS.every((key) => typeof raw[key] === 'number');
-}
-
-async function prepareSavedForLaterGroupCreate(
-  collection: any,
-  raw: ImportRow,
-  oldId: string
-): Promise<any> {
-  const notePlain = await readSavedForLaterGroupNote(raw);
-  const noteRaw = await encryptOptionalString(notePlain);
-  return collection.prepareCreate((rec: any) => {
-    rec._raw.id = oldId;
-    rec.name = String(raw.name ?? '');
-    rec.noteRaw = noteRaw || undefined;
-    rec.originalMealType = String(raw.original_meal_type ?? 'other');
-    rec.originalDate = Number(raw.original_date);
-    rec.timezone = raw.timezone != null ? String(raw.timezone) : undefined;
-    rec.createdAt = Number(raw.created_at);
-    rec.updatedAt = Number(raw.updated_at);
-    if (raw.deleted_at != null) {
-      rec.deletedAt = Number(raw.deleted_at);
-    }
-  });
-}
-
-async function readSavedForLaterItemSnapshot(raw: ImportRow): Promise<NutritionLogSnapshotPlain> {
-  if (raw._decrypted === true || isPlainNutritionSnapshotRow(raw)) {
-    return readPlainNutritionLogSnapshotRow(raw);
+async function sealImportedRow(tableName: string, raw: ImportRow): Promise<ImportRow> {
+  if (TABLES_KEPT_SEALED.has(tableName) && raw._decrypted !== true) {
+    return raw;
   }
 
-  return decryptNutritionLogSnapshotRow(raw);
-}
+  const isSealed =
+    raw._decrypted !== true &&
+    (tableName === 'saved_for_later_groups' ||
+      (tableName === 'saved_for_later_items' &&
+        !NUTRITION_SNAPSHOT_NUMBER_KEYS.every((key) => typeof raw[key] === 'number')));
 
-async function prepareSavedForLaterItemCreate(
-  collection: any,
-  raw: ImportRow,
-  oldId: string
-): Promise<any> {
-  const snapshot = await readSavedForLaterItemSnapshot(raw);
-  const encrypted = await encryptNutritionLogSnapshot(snapshot);
-  return collection.prepareCreate((rec: any) => {
-    rec._raw.id = oldId;
-    rec.groupId = String(raw.group_id ?? '');
-    if (raw.food_id != null) {
-      rec.foodId = String(raw.food_id);
-    }
-
-    rec.amount = Number(raw.amount);
-    if (raw.portion_id != null) {
-      rec.portionId = String(raw.portion_id);
-    }
-
-    rec.loggedFoodNameRaw = encrypted.loggedFoodName;
-    rec.loggedCaloriesRaw = encrypted.loggedCalories;
-    rec.loggedProteinRaw = encrypted.loggedProtein;
-    rec.loggedCarbsRaw = encrypted.loggedCarbs;
-    rec.loggedFatRaw = encrypted.loggedFat;
-    rec.loggedFiberRaw = encrypted.loggedFiber;
-    rec.loggedMicrosRaw = encrypted.loggedMicrosJson;
-    if (raw.logged_meal_name != null) {
-      rec.loggedMealName = String(raw.logged_meal_name);
-    }
-
-    if (raw.original_group_id != null) {
-      rec.originalGroupId = String(raw.original_group_id);
-    }
-
-    rec.createdAt = Number(raw.created_at);
-    rec.updatedAt = Number(raw.updated_at);
-    if (raw.deleted_at != null) {
-      rec.deletedAt = Number(raw.deleted_at);
-    }
-  });
+  return sealRow(tableName, isSealed ? await openRow(tableName, raw) : raw);
 }
 
 const CYCLE_PAYLOAD_TABLES = new Set(['cycle_periods', 'cycle_day_logs', 'cycle_contexts']);
@@ -252,116 +183,6 @@ export async function restoreDatabase(dump: string, decryptionPhrase?: string): 
         delete raw.volumeCalculationType;
       }
 
-      if (tableName === 'user_metrics') {
-        const value = Number(raw.value);
-        const unit = raw.unit != null ? String(raw.unit) : '';
-        const date = Number(raw.date);
-        const supplementId = raw.supplement_id != null ? String(raw.supplement_id) : undefined;
-        const encrypted = await encryptUserMetricFields({ value, unit, date });
-        createOperations.push(
-          collection.prepareCreate((rec: any) => {
-            rec._raw.id = oldId;
-            rec.type = raw.type;
-            if (raw.external_id != null) {
-              rec.externalId = String(raw.external_id);
-            }
-
-            rec.supplementId = supplementId;
-            if (raw.scale_reading_id != null) {
-              rec.scaleReadingId = String(raw.scale_reading_id);
-            }
-
-            rec.valueRaw = encrypted.value;
-            rec.unitRaw = encrypted.unit;
-            rec.date = date;
-            rec.timezone = raw.timezone != null ? String(raw.timezone) : '';
-            rec.createdAt = Number(raw.created_at);
-            rec.updatedAt = Number(raw.updated_at);
-            if (raw.deleted_at != null) {
-              rec.deletedAt = Number(raw.deleted_at);
-            }
-          })
-        );
-        continue;
-      }
-
-      if (tableName === 'nutrition_logs') {
-        const foodId = raw.food_id as string;
-        const portionId = raw.portion_id != null ? (raw.portion_id as string) : undefined;
-        const snapshot = readPlainNutritionLogSnapshotRow(raw);
-        const encrypted = await encryptNutritionLogSnapshot(snapshot);
-        createOperations.push(
-          collection.prepareCreate((rec: any) => {
-            rec._raw.id = oldId;
-            rec.foodId = foodId;
-            rec.type = raw.type;
-            rec.amount = Number(raw.amount);
-            rec.portionId = portionId;
-            if (raw.entered_unit != null) {
-              rec.enteredUnit = String(raw.entered_unit);
-            }
-
-            if (raw.entered_amount != null) {
-              rec.enteredAmount = Number(raw.entered_amount);
-            }
-
-            rec.loggedFoodNameRaw = encrypted.loggedFoodName;
-            rec.loggedCaloriesRaw = encrypted.loggedCalories;
-            rec.loggedProteinRaw = encrypted.loggedProtein;
-            rec.loggedCarbsRaw = encrypted.loggedCarbs;
-            rec.loggedFatRaw = encrypted.loggedFat;
-            rec.loggedFiberRaw = encrypted.loggedFiber;
-            rec.loggedMicrosRaw = encrypted.loggedMicrosJson;
-            rec.date = Number(raw.date);
-            rec.timezone = raw.timezone != null ? String(raw.timezone) : undefined;
-            if (raw.group_id != null) {
-              rec.groupId = String(raw.group_id);
-            }
-
-            if (raw.logged_meal_name != null) {
-              rec.loggedMealName = String(raw.logged_meal_name);
-            }
-
-            if (raw.external_id != null) {
-              rec.externalId = String(raw.external_id);
-            }
-
-            if (raw.snapshot_basis != null) {
-              rec.snapshotBasis = String(raw.snapshot_basis);
-            }
-
-            if (raw.logged_nutriscore != null) {
-              rec.loggedNutriscore = String(raw.logged_nutriscore);
-            }
-
-            if (raw.logged_ecoscore != null) {
-              rec.loggedEcoscore = String(raw.logged_ecoscore);
-            }
-
-            if (raw.logged_nova_group != null) {
-              rec.loggedNovaGroup = Number(raw.logged_nova_group);
-            }
-
-            rec.createdAt = Number(raw.created_at);
-            rec.updatedAt = Number(raw.updated_at);
-            if (raw.deleted_at != null) {
-              rec.deletedAt = Number(raw.deleted_at);
-            }
-          })
-        );
-        continue;
-      }
-
-      if (tableName === 'saved_for_later_groups') {
-        createOperations.push(await prepareSavedForLaterGroupCreate(collection, raw, oldId));
-        continue;
-      }
-
-      if (tableName === 'saved_for_later_items') {
-        createOperations.push(await prepareSavedForLaterItemCreate(collection, raw, oldId));
-        continue;
-      }
-
       if (tableName === 'nutrition_checkins' && dbData._exportVersion < 2) {
         raw.completed = false;
       }
@@ -371,18 +192,15 @@ export async function restoreDatabase(dump: string, decryptionPhrase?: string): 
           raw.payload = await encryptCycleText(raw.payload);
         } else if (tableName === 'menstrual_cycles' && typeof raw.config === 'string') {
           raw.config = await encryptCycleText(raw.config);
-        } else if (
-          (tableName === 'scale_readings' || tableName === 'meal_prep_records') &&
-          typeof raw.payload === 'string'
-        ) {
-          raw.payload = await encryptDatabaseValue(raw.payload);
         }
       }
 
       // These rows have already passed schema-derived Zod validation and use physical database
       // column names. Raw creation sanitizes against the collection schema, so model property
       // aliases and computed getters are deliberately bypassed.
-      createOperations.push(prepareLocalCreateFromRaw(collection, raw));
+      createOperations.push(
+        prepareLocalCreateFromRaw(collection, await sealImportedRow(tableName, raw))
+      );
     }
   }
 
@@ -405,6 +223,7 @@ export async function restoreDatabase(dump: string, decryptionPhrase?: string): 
   await waitForBootMigrations();
 
   await createPreRestoreBackup();
+  await leaveCloud();
 
   // Phase 2: Wipe the database completely before restoring.
   // unsafeResetDatabase() clears both the underlying adapter (LokiJS on web, SQLite on

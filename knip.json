@@ -18,8 +18,6 @@
     ".rnstorybook/fixtures/**",
     "gameboy/**",
     "modules/**",
-    "services/premium-worker/**",
-    "spikes/**",
     "vendor/**"
   ],
   "metro": {

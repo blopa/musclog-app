@@ -220,6 +220,8 @@ musclog-app/
 └── widgets/                    # Android/iOS Nutrition, Smart Camera, Log Food, Activity Heatmap and Cycle widgets
 ```
 
+The servers behind Musclog Iron and Musclog Cloud are not in this repository. They live in a private one, `musclog-backend`, which the maintainer clones beside this one (`../musclog-backend`). The app never imports from it: everything here builds, runs and passes its tests without it.
+
 ---
 
 ## Getting Started
@@ -309,7 +311,7 @@ npm run screenshots:devices       # Build web and capture only the Devices (Blue
 npm run start-clear               # Start Expo with a cleared cache
 ```
 
-The unused-code report uses Knip. It reports candidates, including exported functions, not proof that code is safe to remove: check dynamic imports, platform-specific files, routes, native code, and external consumers before deleting anything. Non-exported functions are covered by ESLint's unused-variable checks. The report includes test references, and the separate services/premium-worker package is outside its scope.
+The unused-code report uses Knip. It reports candidates, including exported functions, not proof that code is safe to remove: check dynamic imports, platform-specific files, routes, native code, and external consumers before deleting anything. Non-exported functions are covered by ESLint's unused-variable checks. The report includes test references.
 
 Screenshot runs default to `kinetic-depth`. Select a palette with an environment variable:
 

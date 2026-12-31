@@ -1,6 +1,6 @@
 import { ONE_X_UNUSED_FOOD_MICROS } from '@/constants/oneXFoodMicros';
-import type { MicrosData } from '@/database/models/Food';
 import { microCeilingGrams } from '@/utils/microCeilings';
+import type { MicrosData } from '@/utils/microsData';
 import { type MicronutrientKey, microToGrams } from '@/utils/nutrientUnits';
 import { nutritionRules } from '@/utils/rules/nutrition';
 

@@ -3,8 +3,11 @@
     "details": [
       {
         "appIDs": ["PVG62J652G.com.werules.logger"],
-        "components": [{ "/": "/open" }]
+        "components": [{ "/": "/open" }, { "/": "/cloud-link" }]
       }
     ]
+  },
+  "webcredentials": {
+    "apps": ["PVG62J652G.com.werules.logger"]
   }
 }

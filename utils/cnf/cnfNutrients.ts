@@ -1,5 +1,5 @@
 import cnfNutrientTable from '@/data/cnfNutrients.json';
-import type { MicrosData } from '@/database/models/Food';
+import type { MicrosData } from '@/utils/microsData';
 import { DIVISOR_BY_UNIT } from '@/utils/nutrientUnits';
 
 import { CNF_NUTRIENT_FIELDS, type CnfNutrientField, type CnfNutrition } from './cnfTypes';

@@ -1,8 +1,9 @@
 import { type FoodLabels } from '@/database/models/Food';
 import { totalCarbsForFoodSource } from '@/utils/carbsConvention';
 import type { FoodDisplayQuality } from '@/utils/foodDisplayQuality';
+import { MILLIGRAMS_PER_GRAM } from '@/utils/gramUnits';
 import { dropImpossibleMicros } from '@/utils/microCeilings';
-import { MILLIGRAMS_PER_GRAM, parseStatedNonNegativeNumber } from '@/utils/nutrientUnits';
+import { parseStatedNonNegativeNumber } from '@/utils/nutrientUnits';
 
 type NumericLike = number | string | null | undefined;
 

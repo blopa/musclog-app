@@ -1,5 +1,5 @@
-import type { MicrosData } from '@/database/models/Food';
-import { MILLIGRAMS_PER_GRAM, VITAMIN_D_IU_PER_GRAM } from '@/utils/nutrientUnits';
+import { MILLIGRAMS_PER_GRAM, VITAMIN_D_IU_PER_GRAM } from './gramUnits';
+import type { MicrosData } from './microsData';
 
 export type FoundationFoodSeedRow = Record<string, string | undefined>;
 

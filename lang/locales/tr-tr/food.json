@@ -133,6 +133,8 @@
       "rowA11y": "{{name}} porsiyonunu artır"
     },
     "actions": {
+      "showBarcode": "Barkodu göster",
+      "showBarcodeDesc": "Başka bir telefon veya uygulamayla okutun",
       "increasePortion": "Porsiyonu artır",
       "increasePortionDesc": "Kaydedilen miktara daha fazla ekle",
       "mealMenuSubtitle": "Bu öğünle ne yapmak istersin?",
@@ -1082,6 +1084,10 @@
       "subtitle": "{{date}} için yapay zekâ analizi",
       "contextInputPlaceholder": "ör. dinlenme günü, akşam yemeğini dışarıda yedim...",
       "loadingText": "Günün analiz ediliyor…"
+    },
+    "copyPortions": {
+      "title": "Porsiyonlar",
+      "savedMealInfo": "Toplam miktarı buradan değiştirebilirsin. Bu öğündeki yiyecekleri değiştirmek için Öğünlerim bölümünden düzenle."
     }
   }
 }

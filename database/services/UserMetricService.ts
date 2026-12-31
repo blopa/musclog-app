@@ -15,7 +15,8 @@ import {
   utcNormalizedDayKey,
 } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
-import { ianaZoneToTimezoneAt, isTimezoneOffset } from '@/utils/timezone';
+import { ianaZoneToTimezoneAt } from '@/utils/timezone';
+import { isTimezoneOffset } from '@/utils/timezoneOffset';
 import { storedWeightToKg } from '@/utils/unitConversion';
 
 import { withRepair } from './DatabaseRepairService';

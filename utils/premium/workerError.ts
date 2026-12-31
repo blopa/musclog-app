@@ -1,6 +1,6 @@
 // What the app knows about the Premium Worker's error envelope, in one place: the codes it reacts
 // to and the one reader of the body. Relative imports only (the Worker's tests load this file too);
-// `services/premium-worker/test/errorContract.test.ts` fails when a code here is not a Worker code.
+// `../musclog-backend/services/premium-worker/test/errorContract.test.ts` fails when a code here is not a Worker code.
 // eslint-disable-next-line no-relative-import-paths/no-relative-import-paths -- the Worker's Vitest run cannot resolve the `@/` alias, so this file must stay relative.
 import { isRecord } from '../isRecord';
 

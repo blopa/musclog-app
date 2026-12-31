@@ -11,6 +11,7 @@ import { DATABASE_NAME, ENCRYPTION_KEY } from '@/constants/database';
 import { SUPPORTER_DEVICE_STATE } from '@/constants/misc';
 import { database } from '@/database/database-instance';
 import { waitForBootMigrations } from '@/database/dbReady';
+import { leaveCloud } from '@/services/cloud/leaveCloud';
 import { reloadApp } from '@/utils/app';
 import { deleteStoredEncryptionKey } from '@/utils/encryptionKeyStorage';
 import { resetWidgets } from '@/widgets/resetWidgets';
@@ -49,6 +50,7 @@ async function deleteDirectoryContents(
 
 export async function clearAllAppData(): Promise<void> {
   await waitForBootMigrations();
+  await leaveCloud();
   await resetWidgets();
   await database.write(async () => {
     await database.unsafeResetDatabase();

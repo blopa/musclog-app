@@ -133,6 +133,8 @@
       "rowA11y": "Aumentar porção de {{name}}"
     },
     "actions": {
+      "showBarcode": "Mostrar código de barras",
+      "showBarcodeDesc": "Escaneie com outro celular ou app",
       "increasePortion": "Aumentar porção",
       "increasePortionDesc": "Adicionar mais à quantidade registrada",
       "mealMenuSubtitle": "O que você gostaria de fazer com esta refeição?",
@@ -1082,6 +1084,10 @@
       "subtitle": "Análise de IA para {{date}}",
       "contextInputPlaceholder": "ex.: dia de descanso, jantei fora...",
       "loadingText": "Analisando seu dia…"
+    },
+    "copyPortions": {
+      "title": "Porções",
+      "savedMealInfo": "Aqui você pode mudar o total. Para mudar os alimentos desta refeição, edite-a em Minhas Refeições."
     }
   }
 }

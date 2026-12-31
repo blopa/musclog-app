@@ -15,7 +15,8 @@ import NutritionLog, { type MealType } from '@/database/models/NutritionLog';
 import Setting from '@/database/models/Setting';
 import { FoodPortionService } from '@/database/services/FoodPortionService';
 import { handleError } from '@/utils/handleError';
-import { getTimezoneAt, offsetMinutesToTimezone } from '@/utils/timezone';
+import { getTimezoneAt } from '@/utils/timezone';
+import { offsetMinutesToTimezone } from '@/utils/timezoneOffset';
 
 import { healthConnectService, HealthConnectStatus } from './healthConnect';
 import { HC_SENTINEL_FOOD_NAME, HC_SENTINEL_FOOD_SOURCE } from './healthConnectConstants';

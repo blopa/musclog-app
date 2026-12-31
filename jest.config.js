@@ -9,14 +9,6 @@ const baseConfig = {
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/$1',
   },
-  // spikes/ holds standalone feasibility packages, and services/premium-worker/ is the Premium
-  // Cloudflare Worker: both have their own node_modules and test runners (Vitest).
-  modulePathIgnorePatterns: ['<rootDir>/spikes/', '<rootDir>/services/premium-worker/'],
-  testPathIgnorePatterns: [
-    '/node_modules/',
-    '<rootDir>/spikes/',
-    '<rootDir>/services/premium-worker/',
-  ],
   collectCoverageFrom: [
     'utils/**/*.ts',
     'hooks/**/*.ts',

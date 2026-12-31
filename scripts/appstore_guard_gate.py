@@ -60,8 +60,6 @@ EXCLUDED_TOP = {
     "tests": "Playwright suites",
     ".rnstorybook": "development-only component catalogue and its fixtures",
     "storybook-static": "generated development-only catalogue export",
-    "spikes": "standalone feasibility projects, excluded from EAS uploads",
-    "infra": "separate deployment infrastructure, excluded from EAS uploads",
     "coach-context-model": "model training and evaluation sentences, never in the app",
     "tiny-decision-model": "model training and evaluation sentences, never in the app",
 }
@@ -82,7 +80,6 @@ EXCLUDED_FILES = {
 # (whose dependency names are matched as if they were calls).
 EXCLUDED_PREFIXES = (
     "app/(website)/", "components/website/", "lang/locales/", "__mocks__/", "eslint-rules/", "package-lock.json",
-    "services/premium-worker/",  # independent Cloudflare Worker, excluded from EAS uploads
 )
 # ... except what the guard looks for as proof: the Universal Links / App Links association files.
 KEPT_PREFIXES = ("public/.well-known/",)
