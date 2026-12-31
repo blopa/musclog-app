@@ -63,14 +63,22 @@ const CAMERA_REFUSED_BY_DEVICE_CODES: ReadonlySet<string> = new Set([
   'system/camera-is-restricted',
 ]);
 
-export function isCameraRefusedByDevice(error: unknown): boolean {
+function hasCameraErrorCode(error: unknown, codes: ReadonlySet<string>): boolean {
   if (typeof error !== 'object' || error === null) {
     return false;
   }
 
   const { code, name } = error as { code?: unknown; name?: unknown };
 
-  return [code, name].some(
-    (value) => typeof value === 'string' && CAMERA_REFUSED_BY_DEVICE_CODES.has(value)
-  );
+  return [code, name].some((value) => typeof value === 'string' && codes.has(value));
+}
+
+export function isCameraRefusedByDevice(error: unknown): boolean {
+  return hasCameraErrorCode(error, CAMERA_REFUSED_BY_DEVICE_CODES);
+}
+
+const CAMERA_RECOVERING_CODES: ReadonlySet<string> = new Set(['session/recoverable-error']);
+
+export function isCameraRecovering(error: unknown): boolean {
+  return hasCameraErrorCode(error, CAMERA_RECOVERING_CODES);
 }

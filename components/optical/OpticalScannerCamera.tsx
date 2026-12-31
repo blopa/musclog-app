@@ -43,6 +43,7 @@ import {
 } from '@/components/CameraErrorBoundary';
 import { useUsableCameraDevice } from '@/components/CameraView';
 import { SmartCameraFrameOverlay } from '@/components/SmartCameraFrame';
+import { isCameraRecovering } from '@/utils/cameraAvailability';
 import { inBackground } from '@/utils/inBackground';
 
 const QR_ONLY: CodeType[] = ['qr'];
@@ -129,6 +130,10 @@ function ScannerCamera({
 
   const handleRuntimeError = useCallback(
     (error: CameraRuntimeError) => {
+      if (isCameraRecovering(error)) {
+        return;
+      }
+
       onError?.(error);
       setRuntimeError(error);
     },

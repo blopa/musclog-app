@@ -3,6 +3,22 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## A camera that was about to recover showed "Camera unavailable" (2026-12-31)
+
+**Symptom:** the camera area switched to the unavailable screen with Try again (Sentry WORKOUT-NT, `session/recoverable-error`, Pixel 10 Pro, once).
+
+**Cause:** the code is CameraX's `ERROR_OTHER_RECOVERABLE_ERROR`: CameraX is already reopening the camera. `CameraView` and `OpticalScannerCamera` rethrew every vision-camera error into `CameraErrorBoundary`, which unmounts the camera. Found from the report; the error was not reproduced on a device.
+
+**Fix:** both ignore it (`isCameraRecovering`, `utils/cameraAvailability.ts`) and report nothing. Pinned by `components/__tests__/cameraRecoverableError.dom.test.tsx`.
+
+## Saving anything failed: "Native crypto module could not be used" (2026-12-31)
+
+**Symptom:** on Android, adding food failed, and every other encrypted write in that app session would too (Sentry WORKOUT-NS, first seen on 2.24.4). Restarting could make it go away until the next time.
+
+**Cause:** `crypto-js` looks for a random source once, when it is first evaluated, and keeps the answer for the whole session. Phones have none until `react-native-get-random-values` installs it. `database/services/dietQualityCache.ts` (Home's balance scores, since 2.24.3) imported `crypto-js` without it, and native Metro's `inlineRequires` evaluates a module at first use, so whenever the scores hashed their fingerprint before anything had loaded `utils/encryption`, encryption was broken until the app was closed. Reading still worked, because decrypting needs no random numbers.
+
+**Fix:** that file imports the polyfill itself. **Rule:** every file that imports `crypto-js` has `import 'react-native-get-random-values';` above it. Pinned by `utils/__tests__/cryptoRandomSource.test.ts`.
+
 ## Android widgets showed yesterday's figures until the app was opened (2026-12-30)
 
 **Symptom:** after midnight the Nutrition, Nutrition Compact, Activity Heatmap and Cycle widgets still drew the previous day. The Cycle widget's bare day number read as today's. Found by reading the code.
