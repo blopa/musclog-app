@@ -9,6 +9,7 @@ type CameraModeControlProps = {
   isSmallScreen: boolean;
   isAiEnabled: boolean;
   isAIVisionEnabled: boolean;
+  canReadLabel: boolean;
   onModeChange: (newMode: CameraSelection, barcodeForLabel?: string) => void;
   onOpenMenu: () => void;
 };
@@ -20,12 +21,14 @@ export function CameraModeControl({
   isSmallScreen,
   isAiEnabled,
   isAIVisionEnabled,
+  canReadLabel,
   onModeChange,
   onOpenMenu,
 }: CameraModeControlProps) {
   if (isAllInOne) {
     return (
       <CameraModeButton
+        isAiEnabled={isAiEnabled}
         selection={cameraMode}
         disabled={disabled}
         isSmallScreen={isSmallScreen}
@@ -34,7 +37,7 @@ export function CameraModeControl({
     );
   }
 
-  if (cameraMode === 'auto' || !isAiEnabled) {
+  if (cameraMode === 'auto' || !canReadLabel) {
     return null;
   }
 
@@ -42,6 +45,7 @@ export function CameraModeControl({
     <SmartCameraModePicker
       cameraMode={cameraMode}
       disabled={disabled}
+      isAiEnabled={isAiEnabled}
       isAIVisionEnabled={isAIVisionEnabled}
       isSmallScreen={isSmallScreen}
       onModeChange={onModeChange}

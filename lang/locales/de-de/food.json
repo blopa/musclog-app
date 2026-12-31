@@ -515,6 +515,7 @@
     "aiCamera": {
       "autoTitle": "Alles scannen",
       "autoInstruction": "Ein Barcode, ein Nährwertetikett oder eine Mahlzeit",
+      "autoInstructionNoMeal": "Ein Barcode oder ein Nährwertetikett",
       "autoHint": "Barcodes werden automatisch erkannt",
       "modeMenuTitle": "Kameramodus",
       "modeButtonLabel": "Kameramodus: {{mode}}",
@@ -536,13 +537,15 @@
         "auto": "Automatisch",
         "mealPhoto": "KI-Mahlzeit",
         "labelScan": "KI-Etikett",
-        "barcodeScan": "Barcode"
+        "barcodeScan": "Barcode",
+        "liveLabelScan": "Etikett scannen"
       },
       "modeDescriptions": {
         "auto": "Erkennt, was auf dem Foto ist",
         "barcode": "Einen Produkt-Barcode scannen",
         "label": "Ein Nährwertetikett lesen",
-        "meal": "Eine Mahlzeit anhand von Fotos schätzen"
+        "meal": "Eine Mahlzeit anhand von Fotos schätzen",
+        "liveLabel": "Liest die Werte aus einer Nährwerttabelle ab"
       },
       "closeScanner": "Scanner schließen",
       "galleryError": "Bild konnte nicht aus der Galerie geladen werden",
@@ -561,7 +564,25 @@
       "aiNotConfigured": "KI ist nicht eingerichtet. Füge in den Einstellungen einen Gemini- oder OpenAI-Schlüssel hinzu.",
       "onDeviceNotSupported": "Die Analyse von Mahlzeitfotos ist mit Apple Intelligence nicht verfügbar. Richte bitte OpenAI oder Gemini in den Einstellungen ein.",
       "mealLoggedSuccess": "Mahlzeit erfasst.",
-      "mealLoggingFailed": "Mahlzeit konnte nicht erfasst werden. Bitte versuche es noch einmal."
+      "mealLoggingFailed": "Mahlzeit konnte nicht erfasst werden. Bitte versuche es noch einmal.",
+      "liveLabel": {
+        "title": "Etikett lesen",
+        "preparing": "Die Texterkennung wird vorbereitet. Das passiert nur einmal.",
+        "point": "Richte die Kamera auf die Nährwerttabelle",
+        "looking": "Ruhig halten. Sucht nach: {{missing}}",
+        "unchecked": "Ruhig halten. Die Werte werden geprüft.",
+        "checked": "Passt zur aufgedruckten Energie",
+        "checkedPerServing": "Passt zusammen. Das sind Werte pro Portion.",
+        "stuck": "Noch kein Erfolg. Mehr Licht probieren oder die Verpackung kippen.",
+        "stuckAi": "Noch kein Erfolg. Tippe auf den Auslöser, dann liest die KI es.",
+        "stuckPartial": "Tippe auf das Häkchen, um den Rest selbst einzutragen.",
+        "check": "Diese Werte übernehmen",
+        "nothingRead": "Aus diesem Foto konnten keine Werte gelesen werden.",
+        "noteChecked": "Von deinem Foto gelesen. Passt zur aufgedruckten Energie.",
+        "notePerServing": "Von deinem Foto als Werte pro Portion gelesen, nicht pro 100 g. Prüfe sie vor dem Speichern.",
+        "noteUnchecked": "Von deinem Foto gelesen, aber nicht geprüft. Vergleiche die Werte.",
+        "fillWithAi": "Mit KI ausfüllen"
+      }
     },
     "aiProgress": {
       "reading": "Deine Beschreibung wird gelesen…",

@@ -28,6 +28,7 @@ jest.mock('@/hooks/useEnergyUnit', () => ({
     energyUnit: 'kcal',
     unitLabel: 'kcal',
     fromDisplay: (value: number) => value,
+    toDisplay: (value: number) => value,
     formatEnergyWithUnit: (value: number) => `${value}`,
   }),
 }));
@@ -47,6 +48,9 @@ jest.mock('@/hooks/useNestedModalGuard', () => ({
   NestedModalScope: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   useCloseAfterNestedModals: (onClose: () => void) => ({ closeAfterNested: onClose }),
 }));
+jest.mock('@/components/ZoomableThumbnail', () => ({
+  ZoomableThumbnail: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
 jest.mock('@/components/modals/useBarcodeCameraModal', () => ({
   useBarcodeCameraModal: () => ({ openScanner: jest.fn(), scanner: null }),
 }));
@@ -55,12 +59,14 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
     visible,
     title,
     children,
+    fixedContent,
     footer,
     onClose,
   }: {
     visible: boolean;
     title: string;
     children: React.ReactNode;
+    fixedContent?: React.ReactNode;
     footer?: React.ReactNode;
     onClose: () => void;
   }) =>
@@ -68,6 +74,7 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
       <div>
         <h2>{title}</h2>
         <button onClick={onClose}>screen-close</button>
+        {fixedContent}
         {children}
         {footer}
       </div>
@@ -428,5 +435,71 @@ describe('CreateCustomFoodModal trackFoodAfterSave', () => {
     expect(screen.getByTestId('tracking-details').getAttribute('data-initial-date')).toBe(
       selectedDay.toISOString()
     );
+  });
+});
+
+describe('CreateCustomFoodModal live label reading', () => {
+  const liveLabelCapture = {
+    values: { kcal: 365, protein: 12, carbs: 61, fat: 6.4, fiber: 6.7 },
+    checked: { kcal: 365, protein: 12, carbs: 61, fat: 6.4, fiber: 6.7, grams: 100 },
+    photo: { uri: 'file:///frame.jpg', isPreview: false },
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('prefills the nutrition fields from the captured label', async () => {
+    render(<CreateCustomFoodModal visible onClose={jest.fn()} labelCapture={liveLabelCapture} />);
+    await act(async () => {});
+
+    expect((screen.getByLabelText('food.newCustomFood.calories') as HTMLInputElement).value).toBe(
+      '365'
+    );
+    expect((screen.getByLabelText('food.newCustomFood.protein') as HTMLInputElement).value).toBe(
+      '12'
+    );
+    expect((screen.getByLabelText('food.newCustomFood.fat') as HTMLInputElement).value).toBe('6.4');
+    expect((screen.getByLabelText(/food\.newCustomFood\.carbs/) as HTMLInputElement).value).toBe(
+      '61'
+    );
+  });
+
+  it('opens a per serving reading as per serving and says so', async () => {
+    render(
+      <CreateCustomFoodModal
+        visible
+        onClose={jest.fn()}
+        labelCapture={{ ...liveLabelCapture, isPerServing: true }}
+      />
+    );
+    await act(async () => {});
+
+    expect(screen.getByText('food.aiCamera.liveLabel.notePerServing')).toBeTruthy();
+    expect(screen.getByLabelText('food.foodDetails.servingName')).toBeTruthy();
+  });
+
+  it('hands the frame to the AI reader when the fill button is pressed', async () => {
+    const onReadLabelWithAi = jest.fn();
+    render(
+      <CreateCustomFoodModal
+        visible
+        onClose={jest.fn()}
+        labelCapture={liveLabelCapture}
+        onReadLabelWithAi={onReadLabelWithAi}
+      />
+    );
+    await act(async () => {});
+
+    fireEvent.click(screen.getByText('food.aiCamera.liveLabel.fillWithAi'));
+
+    expect(onReadLabelWithAi).toHaveBeenCalledWith('file:///frame.jpg');
+  });
+
+  it('shows no AI fill button without onReadLabelWithAi', async () => {
+    render(<CreateCustomFoodModal visible onClose={jest.fn()} labelCapture={liveLabelCapture} />);
+    await act(async () => {});
+
+    expect(screen.queryByText('food.aiCamera.liveLabel.fillWithAi')).toBeNull();
   });
 });

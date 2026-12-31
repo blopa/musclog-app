@@ -53,7 +53,26 @@ jest.mock('@/utils/barcodeScanner', () => ({
 jest.mock('@/services/OcrService', () => ({
   recognizeText: (uri: string) => mockRecognizeText(uri),
 }));
-jest.mock('@/utils/feedbackHaptics', () => ({ mediumImpactHaptic: jest.fn() }));
+jest.mock('@/utils/feedbackHaptics', () => ({
+  confirmHaptic: jest.fn(),
+  mediumImpactHaptic: jest.fn(),
+}));
+jest.mock('@/components/camera/useLiveLabelReader', () => ({
+  isLiveLabelSupported: true,
+  useLiveLabelReader: () => ({
+    reading: { values: {} },
+    status: { kind: 'point' },
+    hasMacro: false,
+    capture: jest.fn(),
+    reset: jest.fn(),
+  }),
+  useStillLabelReader: () => jest.fn(),
+}));
+jest.mock('@/components/camera/LiveLabelPanel', () => ({
+  LiveLabelStatusLine: mockNull,
+  LiveLabelTiles: mockNull,
+}));
+jest.mock('@/hooks/useGalleryCaptureFlow', () => ({ useGalleryCaptureFlow: () => ({}) }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 jest.mock('@/utils/sentry', () => ({ reportMessage: jest.fn() }));
 jest.mock('@/utils/modalTelemetry', () => ({ reportModalEvent: jest.fn() }));

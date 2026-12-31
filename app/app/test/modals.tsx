@@ -2356,6 +2356,7 @@ export default function ModalsTestScreen() {
         <CameraModeMenu
           visible
           selection="auto"
+          isAiEnabled
           canReadLabel
           canReadMeal
           onSelect={() => setCameraFixture(null)}

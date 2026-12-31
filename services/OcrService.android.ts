@@ -8,6 +8,8 @@
 
 import { recognizeText as mlkitRecognizeText } from 'rn-mlkit-ocr';
 
+import { restoreCyrillicOcr } from '@/utils/cyrillicLookalikes';
+
 import type { OcrResult } from './OcrService';
 
 export async function recognizeText(imageUri: string, _language?: string): Promise<OcrResult> {
@@ -15,7 +17,7 @@ export async function recognizeText(imageUri: string, _language?: string): Promi
 
   const result = await mlkitRecognizeText(imageUri);
 
-  return {
+  return restoreCyrillicOcr({
     text: result.text,
     blocks: result.blocks.map((b) => ({
       text: b.text,
@@ -23,5 +25,5 @@ export async function recognizeText(imageUri: string, _language?: string): Promi
       lines: b.lines,
     })),
     processingTimeMs: Date.now() - startTime,
-  };
+  });
 }

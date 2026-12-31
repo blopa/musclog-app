@@ -11,14 +11,15 @@ export type BottomSlot =
 export function getSafeCameraMode(
   mode: CameraSelection,
   isAiEnabled: boolean,
-  isAIVisionEnabled: boolean
+  isAIVisionEnabled: boolean,
+  canReadLive: boolean
 ): CameraSelection {
   if (mode === 'auto') {
     return 'auto';
   }
 
   if (!isAiEnabled) {
-    return 'barcode-scan';
+    return mode === 'ai-label-scan' && canReadLive ? mode : 'barcode-scan';
   }
 
   if (!isAIVisionEnabled && mode === 'ai-meal-photo') {

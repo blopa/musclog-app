@@ -515,6 +515,7 @@
     "aiCamera": {
       "autoTitle": "Scan alles",
       "autoInstruction": "Een barcode, een voedingsetiket of een maaltijd",
+      "autoInstructionNoMeal": "Een barcode of een voedingsetiket",
       "autoHint": "Barcodes worden automatisch herkend",
       "modeMenuTitle": "Cameramodus",
       "modeButtonLabel": "Cameramodus: {{mode}}",
@@ -536,13 +537,15 @@
         "auto": "Auto",
         "mealPhoto": "AI Maaltijd",
         "labelScan": "AI Etiket",
-        "barcodeScan": "Barcode"
+        "barcodeScan": "Barcode",
+        "liveLabelScan": "Etiketscan"
       },
       "modeDescriptions": {
         "auto": "Bepaalt wat er op de foto staat",
         "barcode": "Scan de barcode van een product",
         "label": "Lees een voedingsetiket",
-        "meal": "Schat een maaltijd op basis van foto's"
+        "meal": "Schat een maaltijd op basis van foto's",
+        "liveLabel": "Lees de waarden van een voedingstabel af"
       },
       "closeScanner": "Scanner sluiten",
       "galleryError": "Kon afbeelding niet laden uit galerij",
@@ -561,7 +564,25 @@
       "aiNotConfigured": "AI is niet geconfigureerd. Voeg een Gemini- of OpenAI API-sleutel toe bij de instellingen.",
       "onDeviceNotSupported": "Maaltijdfotoanalyse is niet beschikbaar met Apple Intelligence. Configureer OpenAI of Gemini in de Instellingen.",
       "mealLoggedSuccess": "Maaltijd bijgehouden.",
-      "mealLoggingFailed": "Bijhouden van maaltijd mislukt. Probeer het opnieuw."
+      "mealLoggingFailed": "Bijhouden van maaltijd mislukt. Probeer het opnieuw.",
+      "liveLabel": {
+        "title": "Lees een etiket",
+        "preparing": "De tekstlezer wordt klaargezet. Dit gebeurt maar één keer.",
+        "point": "Richt op de voedingstabel",
+        "looking": "Houd stil. Zoekt naar: {{missing}}",
+        "unchecked": "Houd stil. De waarden worden gecontroleerd.",
+        "checked": "Klopt met de opgedrukte energie",
+        "checkedPerServing": "Klopt. Dit zijn waarden per portie.",
+        "stuck": "Nog geen resultaat. Probeer meer licht of kantel de verpakking.",
+        "stuckAi": "Nog geen resultaat. Tik op de ontspanknop en AI leest het.",
+        "stuckPartial": "Tik op het vinkje om de rest zelf in te vullen.",
+        "check": "Deze waarden gebruiken",
+        "nothingRead": "Er konden geen waarden van die foto worden gelezen.",
+        "noteChecked": "Gelezen van je foto. Het klopt met de opgedrukte energie.",
+        "notePerServing": "Van je foto gelezen als waarden per portie, niet per 100 g. Controleer ze voor je opslaat.",
+        "noteUnchecked": "Gelezen van je foto maar niet gecontroleerd. Vergelijk de waarden.",
+        "fillWithAi": "Vul het in met AI"
+      }
     },
     "aiProgress": {
       "reading": "Je beschrijving lezen…",

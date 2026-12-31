@@ -407,6 +407,7 @@ const SPARKLES_ALLOWLIST = [
   'components/modals/PastWorkoutBottomMenu.tsx',
   'components/modals/SmartCameraShell.tsx',
   'components/nutrition/FoodQuickActions.tsx',
+  'components/nutrition/LabelCapturePanel.tsx',
   'components/nutrition/foodQuickActionOptions.ts',
 ];
 const PROPER_NOUNS =

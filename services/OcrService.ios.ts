@@ -10,6 +10,8 @@
 
 import Ocr from '@gutenye/ocr-react-native';
 
+import { restoreCyrillicOcr } from '@/utils/cyrillicLookalikes';
+
 import type { OcrResult } from './OcrService';
 
 let ocrInstance: Awaited<ReturnType<typeof Ocr.create>> | null = null;
@@ -35,7 +37,7 @@ export async function recognizeText(imageUri: string, _language?: string): Promi
   const text = lines.map((l) => l.text).join('\n');
   const avgScore = lines.length > 0 ? lines.reduce((sum, l) => sum + l.score, 0) / lines.length : 0;
 
-  return {
+  return restoreCyrillicOcr({
     text,
     confidence: avgScore,
     blocks: lines.map((l) => ({
@@ -44,5 +46,5 @@ export async function recognizeText(imageUri: string, _language?: string): Promi
       frame: { x: l.frame.left, y: l.frame.top, width: l.frame.width, height: l.frame.height },
     })),
     processingTimeMs: Date.now() - startTime,
-  };
+  });
 }

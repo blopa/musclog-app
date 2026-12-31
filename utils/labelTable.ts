@@ -52,6 +52,21 @@ const TERM = new RegExp(
   'g'
 );
 
+const NAME_WORD_PAIRS = new Set(
+  [...ROW_BY_TERM.keys()].flatMap((term) => {
+    const words = term.split(' ');
+
+    return words.slice(1).map((word, index) => `${words[index]} ${word}`);
+  })
+);
+const WORDS_ACROSS_LINES = new RegExp(
+  `([${LABEL_LETTERS}]+)[ \t]*\n(?=[ \t]*([${LABEL_LETTERS}]+))`,
+  'g'
+);
+
+const joinWrappedName = (broken: string, head: string, tail: string) =>
+  NAME_WORD_PAIRS.has(`${head} ${tail}`) ? `${head} ` : broken;
+
 const GROUPED_MILLIGRAMS = '[1-9]\\d{0,2}(?:[.,]\\d{3})+(?=\\s*(?:mg|мг))';
 const FIGURE = new RegExp(
   `(?<![\\d%${LABEL_LETTERS}])(?<![${LABEL_LETTERS}]-)(${GROUPED_MILLIGRAMS}|\\d{1,3}(?:[.,]\\d+)?(?!\\d))(\\s*(?:%|[${LABEL_LETTERS}µ°]+))?`,
@@ -154,7 +169,7 @@ function linesOf(text: string): string[] {
   const folded = REWRITES.reduce(
     (current, [printed, meant]) => current.replace(printed, meant),
     foldLabelText(text)
-  );
+  ).replace(WORDS_ACROSS_LINES, joinWrappedName);
   const hasUnitColumn = (folded.match(UNIT_COLUMN)?.length ?? 0) >= MIN_UNIT_COLUMN_ROWS;
 
   const unitless = hasUnitColumn ? folded.replace(UNIT_COLUMN, '') : folded;
@@ -194,11 +209,16 @@ export function readTable(text: string): LabelTable {
 
   return toTable(
     lines.flatMap(({ line, names }, index) => {
-      const isHeading = new Set(names.map(rowOf)).size >= MIN_HEADING_NAMES;
+      const sameLine = names.map((name, position) =>
+        amountsIn(line.slice(name.index + name[0].length, names[position + 1]?.index))
+      );
+      const isHeading =
+        new Set(names.map(rowOf)).size >= MIN_HEADING_NAMES &&
+        sameLine.every((amounts) => amounts.length === 0);
 
       return names.map((name, position): NamedAmounts => {
         const next = names[position + 1];
-        const amounts = amountsIn(line.slice(name.index + name[0].length, next?.index));
+        const amounts = sameLine[position];
         const following = lines[index + 1];
         if (amounts.length > 0 || next || !following || isHeading) {
           return { row: rowOf(name), amounts };

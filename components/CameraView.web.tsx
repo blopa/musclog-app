@@ -14,8 +14,11 @@ export function useHasCamera(): boolean {
   return true;
 }
 
+export type CameraFrame = { uri: string; width?: number; height?: number };
+
 export type CameraViewRef = {
   takePictureAsync: () => Promise<{ uri: string }>;
+  captureFrameAsync: () => Promise<CameraFrame>;
 };
 
 type CameraViewProps = {
@@ -47,6 +50,7 @@ const WebCameraView = forwardRef<CameraViewRef, CameraViewProps>(function WebCam
     forwardedRef,
     () => ({
       takePictureAsync: () => captureFrameFromVideo(ref.current as HTMLVideoElement | null),
+      captureFrameAsync: () => captureFrameFromVideo(ref.current as HTMLVideoElement | null),
     }),
     [ref]
   );

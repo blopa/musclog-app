@@ -56,18 +56,19 @@ function originalStill(mode: CameraSelection, addingToDraft: boolean) {
 }
 
 describe('getSafeCameraMode', () => {
-  it.each<[CameraSelection, boolean, boolean, CameraSelection]>([
-    ['auto', false, false, 'auto'],
-    ['auto', true, true, 'auto'],
-    ['barcode-scan', false, true, 'barcode-scan'],
-    ['ai-meal-photo', false, true, 'barcode-scan'],
-    ['ai-label-scan', false, false, 'barcode-scan'],
-    ['ai-meal-photo', true, false, 'ai-label-scan'],
-    ['ai-meal-photo', true, true, 'ai-meal-photo'],
-    ['ai-label-scan', true, false, 'ai-label-scan'],
-    ['barcode-scan', true, false, 'barcode-scan'],
-  ])('%s with ai=%s vision=%s becomes %s', (mode, ai, vision, expected) => {
-    expect(getSafeCameraMode(mode, ai, vision)).toBe(expected);
+  it.each<[CameraSelection, boolean, boolean, boolean, CameraSelection]>([
+    ['auto', false, false, false, 'auto'],
+    ['auto', true, true, true, 'auto'],
+    ['barcode-scan', false, true, true, 'barcode-scan'],
+    ['ai-meal-photo', false, true, true, 'barcode-scan'],
+    ['ai-label-scan', false, false, false, 'barcode-scan'],
+    ['ai-label-scan', false, false, true, 'ai-label-scan'],
+    ['ai-meal-photo', true, false, true, 'ai-label-scan'],
+    ['ai-meal-photo', true, true, true, 'ai-meal-photo'],
+    ['ai-label-scan', true, false, false, 'ai-label-scan'],
+    ['barcode-scan', true, false, true, 'barcode-scan'],
+  ])('%s with ai=%s vision=%s live=%s becomes %s', (mode, ai, vision, live, expected) => {
+    expect(getSafeCameraMode(mode, ai, vision, live)).toBe(expected);
   });
 });
 

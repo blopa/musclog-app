@@ -1,5 +1,6 @@
 import { createWorker } from 'tesseract.js';
 
+import { restoreCyrillicOcr } from '@/utils/cyrillicLookalikes';
 import { mapAppLanguageToOcrLanguage } from '@/utils/ocr';
 
 import { type OcrResult } from './OcrService';
@@ -12,7 +13,11 @@ export async function recognizeText(imageUri: string, language?: string): Promis
     const {
       data: { text },
     } = await worker.recognize(imageUri);
-    return { text: text.trim(), blocks: [], processingTimeMs: Date.now() - startTime };
+    return restoreCyrillicOcr({
+      text: text.trim(),
+      blocks: [],
+      processingTimeMs: Date.now() - startTime,
+    });
   } finally {
     await worker.terminate();
   }

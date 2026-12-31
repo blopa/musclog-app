@@ -30,8 +30,22 @@ const MODE_DESCRIPTION_KEYS = {
   'ai-meal-photo': 'food.aiCamera.modeDescriptions.meal',
 } as const satisfies Record<CameraSelection, string>;
 
+const LABEL_WITHOUT_AI_KEYS = {
+  label: 'food.aiCamera.modes.liveLabelScan',
+  description: 'food.aiCamera.modeDescriptions.liveLabel',
+} as const;
+
+const modeLabelKey = (mode: CameraSelection, isAiEnabled: boolean) =>
+  mode === 'ai-label-scan' && !isAiEnabled ? LABEL_WITHOUT_AI_KEYS.label : MODE_LABEL_KEYS[mode];
+
+const modeDescriptionKey = (mode: CameraSelection, isAiEnabled: boolean) =>
+  mode === 'ai-label-scan' && !isAiEnabled
+    ? LABEL_WITHOUT_AI_KEYS.description
+    : MODE_DESCRIPTION_KEYS[mode];
+
 type CameraModeButtonProps = {
   selection: CameraSelection;
+  isAiEnabled: boolean;
   disabled: boolean;
   onPress: () => void;
   isSmallScreen?: boolean;
@@ -69,13 +83,14 @@ function PlatedModeButtonFace({ label }: { label: string }) {
 
 export function CameraModeButton({
   selection,
+  isAiEnabled,
   disabled,
   onPress,
   isSmallScreen = false,
 }: CameraModeButtonProps) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const label = t(MODE_LABEL_KEYS[selection]);
+  const label = t(modeLabelKey(selection, isAiEnabled));
 
   return (
     <View className={isSmallScreen ? 'mb-3 items-center' : 'mb-6 items-center'}>
@@ -110,6 +125,7 @@ export function CameraModeButton({
 type CameraModeMenuProps = {
   visible: boolean;
   selection: CameraSelection;
+  isAiEnabled: boolean;
   canReadLabel: boolean;
   canReadMeal: boolean;
   onSelect: (mode: CameraSelection) => void;
@@ -119,6 +135,7 @@ type CameraModeMenuProps = {
 export function CameraModeMenu({
   visible,
   selection,
+  isAiEnabled,
   canReadLabel,
   canReadMeal,
   onSelect,
@@ -139,8 +156,8 @@ export function CameraModeMenu({
     .map((entry) => ({
       icon: entry.icon,
       iconColor: theme.colors.text.secondary,
-      title: t(MODE_LABEL_KEYS[entry.mode]),
-      description: t(MODE_DESCRIPTION_KEYS[entry.mode]),
+      title: t(modeLabelKey(entry.mode, isAiEnabled)),
+      description: t(modeDescriptionKey(entry.mode, isAiEnabled)),
       selected: entry.mode === selection,
       testID: `camera-mode-${entry.mode}`,
       onPress: () => onSelect(entry.mode),

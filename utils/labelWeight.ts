@@ -12,6 +12,9 @@ const WEIGHT = `(?<![\\d.,])(\\d{1,3}(?:[.,]\\d+)?)\\s*(?:gr?|ml|г|мл)(?![${L
 const SERVING =
   '(?:serving|portion|porcion|racion|portie|porcao|dose|porzione|porcj|порци|porsiyon)';
 const SERVING_WEIGHT = new RegExp(`${SERVING}[^\\n]{0,30}?${WEIGHT}`);
+const NAMES_SERVING = new RegExp(SERVING);
+
+export type ColumnWeight = { grams: number; isPerServing: boolean };
 
 const isAbout = (value: number, target: number) =>
   Math.abs(value / target - 1) <= nutritionRules.labelCheck.servingRatioTolerance;
@@ -22,20 +25,29 @@ const weightsIn = (folded: string) =>
 export const printsWeight = (text: string, grams: number): boolean =>
   weightsIn(foldLabelText(text)).includes(grams);
 
+const namesOnlyServings = (folded: string): boolean =>
+  !PER_100.test(folded) && NAMES_SERVING.test(folded);
+
+export const printsOnlyServings = (text: string): boolean => namesOnlyServings(foldLabelText(text));
+
 export function columnWeights(
   text: string,
   energies: PrintedEnergy[]
-): (columnKcal: number) => number {
+): (columnKcal: number, column: number) => ColumnWeight {
   const folded = foldLabelText(text);
   if (!PER_100.test(folded)) {
-    const serving = toLabelNumber(SERVING_WEIGHT.exec(folded)?.[1] ?? '') || 100;
+    const serving = toLabelNumber(SERVING_WEIGHT.exec(folded)?.[1] ?? '');
+    const weight = {
+      grams: serving || 100,
+      isPerServing: !serving && namesOnlyServings(folded),
+    };
 
-    return () => serving;
+    return () => weight;
   }
 
   const servings = weightsIn(folded).filter((weight) => weight > 0 && weight !== 100);
 
-  return (columnKcal) => {
+  return (columnKcal, column) => {
     const ratios = energies
       .filter(({ kcal }) => kcal > 0 && !isAbout(kcal, columnKcal))
       .map(({ kcal }) => columnKcal / kcal);
@@ -44,6 +56,8 @@ export function columnWeights(
     );
     const serving = servings.find((weight) => ratios.some((ratio) => isAbout(ratio, weight / 100)));
 
-    return isPer100 ? 100 : (serving ?? 100);
+    const isPortionColumn = !isPer100 && serving === undefined && column > 0 && ratios.length > 0;
+
+    return { grams: isPer100 ? 100 : (serving ?? 100), isPerServing: isPortionColumn };
   };
 }

@@ -384,5 +384,25 @@
       "калорийности",
       "калорий"
     ]
-  }
+  },
+  "cyrillicLookalikes": [
+    { "seen": "[kx]{2}a[nal]l?", "printed": "ккал", "isProof": true },
+    { "seen": "[kx][ail1]{1,2}b?[xkw]", "printed": "кдж", "isProof": true },
+    { "seen": "[6b5]e(?:[na]|mn)[oa]?k[a-z0-9]{0,3}", "printed": "белки", "isProof": true },
+    { "seen": "[yv][rt][nm]e[b8s][a-zņ0-9]{1,8}", "printed": "углеводы", "isProof": true },
+    { "seen": "caxap[a-z]{0,3}", "printed": "сахара", "isProof": true },
+    { "seen": "hacb[a-z]{4,12}", "printed": "насыщенные", "isProof": true },
+    {
+      "seen": "(?:[a-z]{4,10} )?b[o0]n[o0]k[a-z]{1,3}",
+      "printed": "пищевые волокна",
+      "isProof": true
+    },
+    { "seen": "[xk][hmnuw]p[a-z0-9]{0,3}", "printed": "жиры" },
+    { "seen": "hatp[a-z]{1,4}", "printed": "натрий" },
+    { "seen": "conb", "printed": "соль" },
+    { "seen": "(?<=\\d ?)mr", "printed": "мг" },
+    { "seen": "(?<=\\d ?)r", "printed": "г" },
+    { "seen": "ha(?= ?100)", "printed": "на" },
+    { "seen": "b(?= ?100)", "printed": "в" }
+  ]
 }

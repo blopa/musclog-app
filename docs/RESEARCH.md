@@ -247,7 +247,8 @@ server that reads the label as text are corrected by code, in four steps:
    unreadable, or all three, never two. Of several that fit, fewest model values wins, then the 100 g
    column. A sum is refused when fat, protein and the larger of carbs and fiber weigh more than the
    column holds (`mealPlausibility` mass tolerance): a phone read "5,7g" of protein as 579, and 57 g
-   passed the energy check because fiber may be subtracted.
+   passed the energy check because fiber may be subtracted. A zero energy is ignored when the label
+   also prints a real one: stray zeros once added up to a label of all zeros.
 4. **The weight** (`columnWeights`, `utils/labelWeight.ts`) follows from which energy column fitted, so
    the model's own weight is not used.
 
@@ -288,6 +289,71 @@ were not used to build the reader, except for one misread noticed there ("every 
   reading amounts in order (nothing gained on the labels used for building).
 - **Limits.** Carbs and protein both count 4 kcal/g, so a swap passes the sum. Labels with alcohol do
   not add up, and curved or creased packs often read nothing. Not measured: a custom local server.
+- **Since 2027-01-01** (each line's slope weighted by the square root of its length, names that wrap
+  onto the next line, stray zero energies ignored), the aside labels read 58 of 73 (450M) and 53 of 65
+  (1.2B); none that was right stopped being so. Plain length weighting lost three of them: long text
+  on a curved part of the pack outvoted the table rows.
+
+### Live label reading (2026-12-31)
+
+The label mode of the smart camera reads the preview before any photo is taken, on Android and iOS
+(the web recogniser gives no positions, which the table reader needs).
+
+- **Loop** (`useLiveLabelReader`): a snapshot of the preview, the phone's own text recognition,
+  `readLabelFrame`, then a 400 ms pause (900 ms in Auto, which keeps only text that looks like a
+  table). Snapshots, not photos: they are fast, silent and need no crop.
+- **Only code, no model.** A frame is read with the rules above and no model values, so nothing is
+  sent anywhere and it works with no AI set up.
+- **Two agreeing reads.** `combineLabelFrames` keeps the last reads and marks a reading as checked
+  when the same figures add up in two of them; the tiles show each value's most frequent read.
+  The numbers are in `data/rules/nutrition.json` → `liveLabel`.
+- **The check button** exists because the sum needs all three macros and an energy figure: a label
+  with one unreadable line would otherwise give nothing, although the rest was read.
+- **A reading handed to the form is forgotten** at the next read, so a second pack never shows the
+  first one's numbers beside its own photo. The same label does not reopen the form by itself.
+- **First use on Android**: Google Play services downloads ML Kit's recognizer the first time it is
+  asked. Reads fail until then; the status line says so and nothing is reported.
+- **The whole preview is read.** The frame on screen is only for aiming; text outside it is read too.
+- **Not measured:** how often pooling reads across frames beats one photo, recognition time on a
+  full preview (152 ms median on app-size crops and 220 ms on larger ones, Pixel 6), and anything on
+  iOS. The single-photo code-only figure (12 of 20 kitchen labels, none wrong) is the only accuracy
+  number there is.
+
+### Label languages (2026-12-31)
+
+One reader serves all ten app languages and never asks which one the app is in: the nutrient names in
+`data/nutritionLabelTerms.json` are one list, and `readLabelFrame` takes no language. What differs is
+the text recognizer.
+
+- **Android** (ML Kit, Latin script) reads no Cyrillic. It spells Russian with look-alikes, steadily
+  enough to undo: "KKan" is ккал, "6enku" белки, "yrneBoAbl" углеводы. `restoreCyrillic`
+  (`utils/cyrillicLookalikes.ts`, the spellings in the terms file) puts the words back in the three
+  OCR services, and only when two different giveaway words are found, so Latin-script labels are
+  untouched (none of the 42 kitchen-label texts changed). A second script or recognizer would be a
+  larger download; this costs nothing.
+- **iOS** runs a Chinese and English model, also without Cyrillic. It gets the same step, untested.
+- **Web** picks the Tesseract pack by app language (`utils/ocr.ts`; Italian, Polish and Turkish use
+  English), so a Russian label reads there only with the app in Russian. It has no live reading.
+
+**Measured** on a Pixel 6, one photo per label, code alone:
+
+- A table and a paragraph drawn in each of the ten languages: all 20 read in full (the recognized
+  text is `utils/__tests__/fixtures/labelLanguages.json`).
+- 497 Open Food Facts label photos, whole pictures, neither cropped to the table nor checked for
+  being readable, scored per 100 g against the values people entered: 149 (30%) give a checked reading
+  that matches, 40 (8%) one that does not, 6 (1%) one marked per serving, the rest nothing. By language the matches run from 18% to
+  45%. Russian went from 2 of 33 matching to 7 with the step above, with no mismatches, and from 14%
+  of its four main values seen to 45%. It stays weak: the recognizer also loses digits and decimal
+  commas in Cyrillic text.
+- **A portion is not 100 g.** Each column adds up on its own, so the sum cannot tell them apart. A
+  reading is marked per serving, and the form opens per serving with the figures unscaled, when a
+  label names servings, no 100 g and no readable serving weight, or when a second column adds up and
+  no ratio of the printed energies says what it weighs. The 6 marked photos came out as per 100 g and
+  wrong before (5 hold exactly one serving's figures; the sixth also reads kJ as kcal and loses a
+  comma); no matching reading became per serving. In the two mismatches left where every value
+  is off by the same ratio, the database is wrong. Still unmarked: a portion column printed first, or
+  one whose 100 g energy was not read. Only code-only readings use the mark; the on-device AI path
+  (`readLabel`) still files its reading per 100 g.
 
 ## Reactive WatermelonDB data
 

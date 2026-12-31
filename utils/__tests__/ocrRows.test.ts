@@ -70,6 +70,69 @@ describe('ocrRowsText', () => {
     expect(result).toBe('Fat 2 g\nProtein 5 g');
   });
 
+  it('stays straight when only the short amounts look slanted by a letter with a tail', () => {
+    const words = (parts: [string, number, number, number, number][]) => {
+      const elements = parts.map(([text, x, y, width, height]) => ({
+        text,
+        frame: { x, y, width, height },
+      }));
+      const [first, last] = [elements[0].frame, elements[elements.length - 1].frame];
+
+      return {
+        text: parts.map(([text]) => text).join(' '),
+        frame: { x: first.x, y: first.y, width: last.x + last.width - first.x, height: 34 },
+        elements,
+      };
+    };
+    const lines = [
+      words([
+        ['of', 50, 40, 40, 34],
+        ['saturates', 200, 40, 160, 34],
+      ]),
+      words([
+        ['Fat', 50, 270, 50, 30],
+        ['total', 120, 270, 90, 30],
+      ]),
+      words([
+        ['6,4', 946, 270, 55, 32],
+        ['g', 1008, 278, 18, 30],
+      ]),
+      words([['Protein', 50, 344, 130, 30]]),
+      words([
+        ['1,2', 946, 344, 55, 32],
+        ['g', 1008, 352, 18, 30],
+      ]),
+      words([
+        ['12', 946, 418, 40, 32],
+        ['g', 1008, 426, 18, 30],
+      ]),
+    ];
+
+    expect(ocrRowsText({ blocks: [{ text: '', lines }] })).toBe(
+      'of saturates\nFat total 6,4 g\nProtein 1,2 g\n12 g'
+    );
+  });
+
+  it('does not let long curved text under the table outvote its straight rows', () => {
+    const across = (text: string, top: number, width: number, slope: number) => ({
+      text,
+      frame: { x: 0, y: top, width, height: 20 },
+      elements: [
+        { text, frame: { x: 0, y: top, width: 20, height: 20 } },
+        { text, frame: { x: width - 20, y: top + slope * (width - 20), width: 20, height: 20 } },
+      ],
+    });
+    const names = ['Fat', 'Saturates', 'Carbs', 'Sugars', 'Protein', 'Salt'];
+    const lines = [
+      ...names.map((name, index) => across(name, 30 * index, 220, 0)),
+      ...names.map((name, index) => line(`${index} g`, 600, 30 * index)),
+      across('Best before the date on the lid', 600, 1200, 0.06),
+      across('Keep in a cool and dry place', 640, 1200, 0.06),
+    ];
+
+    expect(ocrRowsText({ blocks: [{ text: '', lines }] })).toContain('Fat 0 g\nSaturates 1 g');
+  });
+
   it('reads blocks that have no lines and are themselves the line', () => {
     const result = ocrRowsText({
       blocks: [

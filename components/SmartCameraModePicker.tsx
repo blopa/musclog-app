@@ -161,6 +161,7 @@ type SmartCameraModePickerProps = {
   cameraMode: CameraMode;
   disabled: boolean;
   isSmallScreen: boolean;
+  isAiEnabled: boolean;
   isAIVisionEnabled: boolean;
   onModeChange: (mode: CameraMode) => void;
 };
@@ -169,6 +170,7 @@ export function SmartCameraModePicker({
   cameraMode,
   disabled,
   isSmallScreen,
+  isAiEnabled,
   isAIVisionEnabled,
   onModeChange,
 }: SmartCameraModePickerProps) {
@@ -177,7 +179,11 @@ export function SmartCameraModePicker({
 
   const tabs: { mode: CameraMode; icon: LucideIcon; label: string }[] = [
     { icon: ScanBarcode, label: t('food.aiCamera.modes.barcodeScan'), mode: 'barcode-scan' },
-    { icon: FileText, label: t('food.aiCamera.modes.labelScan'), mode: 'ai-label-scan' },
+    {
+      icon: FileText,
+      label: t(isAiEnabled ? 'food.aiCamera.modes.labelScan' : 'food.aiCamera.modes.liveLabelScan'),
+      mode: 'ai-label-scan',
+    },
     ...(isAIVisionEnabled
       ? [
           {

@@ -18,12 +18,19 @@ import {
   cameraPhotoContextMeta,
   CameraPhotoContextSheet,
 } from '@/components/camera/CameraPhotoContext';
+import { LiveLabelStatusLine, LiveLabelTiles } from '@/components/camera/LiveLabelPanel';
 import { MealPhotoDetailsModal } from '@/components/camera/MealPhotoDetailsModal';
 import { PhotoChoiceSheet } from '@/components/camera/PhotoChoiceSheet';
 import { ReadAsMealNotice } from '@/components/camera/ReadAsMealNotice';
 import { type CameraOverlay, resolveCameraModal } from '@/components/camera/resolveCameraModal';
 import { useCameraAiProcessing } from '@/components/camera/useCameraAiProcessing';
 import { useLabelScanSession } from '@/components/camera/useLabelScanSession';
+import {
+  isLiveLabelSupported,
+  type LabelCapture,
+  useLiveLabelReader,
+  useStillLabelReader,
+} from '@/components/camera/useLiveLabelReader';
 import { useMealCameraSession } from '@/components/camera/useMealCameraSession';
 import { usePhotoRouting } from '@/components/camera/usePhotoRouting';
 import { CameraView, type CameraViewRef, type PermissionResponse } from '@/components/CameraView';
@@ -43,12 +50,15 @@ import {
   useCameraCaptureFlow,
 } from '@/hooks/useCameraCaptureFlow';
 import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
+import { useGalleryCaptureFlow } from '@/hooks/useGalleryCaptureFlow';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import type { TrackedMeal } from '@/services/trackedMealLogging';
 import type { AiLabelProduct } from '@/utils/aiLabelProduct';
 import { formatLocalCalendarDayIso } from '@/utils/calendarDate';
+import { confirmHaptic } from '@/utils/feedbackHaptics';
+import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import { showSnackbar } from '@/utils/snackbarService';
 import { singleFoodOf } from '@/utils/trackedMealTotals';
@@ -101,8 +111,9 @@ export default function SmartCameraModal({
   const { triggerConfetti, showConfetti } = useConfettiTrigger();
   const router = useRouter();
   const [flashEnabled, setFlashEnabled] = useState(false);
+  const canReadLabel = isAiEnabled || isLiveLabelSupported;
   const [cameraMode, setCameraMode] = useKeyedState<CameraSelection>(
-    () => getSafeCameraMode(mode, isAiEnabled, isAIVisionEnabled),
+    () => getSafeCameraMode(mode, isAiEnabled, isAIVisionEnabled, isLiveLabelSupported),
     [mode, isAiEnabled, isAIVisionEnabled]
   );
   const [pendingBarcode, setPendingBarcode] = useSubModalState<string | undefined>(
@@ -149,14 +160,28 @@ export default function SmartCameraModal({
   });
   const nested = useCloseAfterNestedModals(onClose);
 
+  const openLabelReading = useCallback(
+    (labelCapture: LabelCapture) => {
+      setActiveOverlay({ kind: 'newCustomFood', barcode: pendingBarcode, labelCapture });
+    },
+    [setActiveOverlay, pendingBarcode]
+  );
+  const showLabelReading = (labelCapture: LabelCapture) => {
+    confirmHaptic();
+    openLabelReading(labelCapture);
+  };
+
+  const readStillLabel = useStillLabelReader(showLabelReading);
+  const readLabelStill = isAiEnabled ? label.takePhoto : readStillLabel;
+
   const routing = usePhotoRouting({
     visible,
-    canReadLabel: isAiEnabled,
+    canReadLabel,
     canReadMeal: isAIVisionEnabled,
     meal,
     onBarcode: barcode.lookUpBarcode,
     onOptical: barcode.offerOpticalReceiver,
-    onLabel: label.takePhoto,
+    onLabel: readLabelStill,
     onReadingMeal: forgetPendingBarcode,
   });
 
@@ -186,6 +211,43 @@ export default function SmartCameraModal({
     onFinished: handleClose,
   });
 
+  const activeModal = resolveCameraModal({
+    isReceivingOptical: opticalOffer.isReceiveVisible,
+    choice: routing.choice,
+    overlay: activeOverlay,
+    detectedBarcode: barcode.detectedBarcode,
+    missingProduct: barcode.missingProduct,
+    isMealSheetVisible: meal.isSheetVisible,
+    review: meal.review,
+  });
+
+  const isCameraActive =
+    visible &&
+    !nested.closing &&
+    !barcode.isSearchingBarcode &&
+    !ai.processing &&
+    !routing.isChecking &&
+    activeModal === null;
+
+  const readsLiveLabel = cameraMode === 'ai-label-scan' || cameraMode === 'auto';
+  const isReadingLabelLive =
+    isLiveLabelSupported &&
+    readsLiveLabel &&
+    isCameraActive &&
+    permissionGranted === true &&
+    !meal.controls.addingToDraft;
+  const live = useLiveLabelReader({
+    cameraRef,
+    isReading: isReadingLabelLive,
+    onlyLabels: cameraMode === 'auto',
+    onLocked: showLabelReading,
+  });
+  const showsLiveReadout =
+    isLiveLabelSupported &&
+    readsLiveLabel &&
+    !meal.controls.addingToDraft &&
+    (cameraMode === 'ai-label-scan' || live.hasMacro);
+
   useEffect(() => {
     if (!visible) {
       captureClaimRef.current = false;
@@ -193,13 +255,12 @@ export default function SmartCameraModal({
   }, [visible]);
 
   const { takePhoto: takeMealPhoto, clearError } = meal;
-  const { takePhoto: readLabelPhoto } = label;
 
   const processStill = {
     barcode: barcode.processBarcodeImage,
     route: routing.route,
     meal: takeMealPhoto,
-    label: readLabelPhoto,
+    label: readLabelStill,
   }[traits.still];
 
   const { takePicture, pickFromGallery } = useCameraCaptureFlow({
@@ -249,9 +310,31 @@ export default function SmartCameraModal({
     setFlashEnabled((prev) => !prev);
   }, []);
 
+  const { cropAndProcess: cropForAi } = useGalleryCaptureFlow({
+    quality: AI_PHOTO_QUALITY,
+    process: async (uri) => {
+      setActiveOverlay(null);
+      await (traits.still === 'route' ? routing.readLabelFrom(uri) : label.takePhoto(uri));
+    },
+  });
+
+  const handleReadLabelWithAi = (photoUri: string) =>
+    runCapture(async () => {
+      try {
+        await cropForAi(photoUri);
+      } catch (error) {
+        handleError(error, 'SmartCameraModal.readLabelWithAi', {
+          snackbarMessage: t('food.aiCamera.cameraError'),
+        });
+      }
+    }, 'SmartCameraModal.readLabelWithAi');
+
+  const handleConfirmReading = () => openLabelReading(live.capture());
+
   const handleModeChange = (newMode: CameraSelection, barcodeForLabel?: string) => {
     clearError();
     routing.reset();
+    live.reset();
     setCameraMode(newMode);
     setPendingBarcode(barcodeForLabel);
   };
@@ -364,6 +447,7 @@ export default function SmartCameraModal({
       isSmallScreen={isSmallScreen}
       isAiEnabled={isAiEnabled}
       isAIVisionEnabled={isAIVisionEnabled}
+      canReadLabel={canReadLabel}
       onModeChange={handleModeChange}
       onOpenMenu={() => setActiveOverlay({ kind: 'modeMenu' })}
     />
@@ -395,16 +479,6 @@ export default function SmartCameraModal({
     return meal.collectsPhotos ? null : mealGuessNotice;
   };
 
-  const activeModal = resolveCameraModal({
-    isReceivingOptical: opticalOffer.isReceiveVisible,
-    choice: routing.choice,
-    overlay: activeOverlay,
-    detectedBarcode: barcode.detectedBarcode,
-    missingProduct: barcode.missingProduct,
-    isMealSheetVisible: meal.isSheetVisible,
-    review: meal.review,
-  });
-
   const leaveChoiceFor = (next: () => void) => () => {
     routing.leave();
     next();
@@ -419,7 +493,8 @@ export default function SmartCameraModal({
           <CameraModeMenu
             visible={true}
             selection={cameraMode}
-            canReadLabel={isAiEnabled}
+            isAiEnabled={isAiEnabled}
+            canReadLabel={canReadLabel}
             canReadMeal={isAIVisionEnabled}
             onSelect={handleModeChange}
             onClose={() => setActiveOverlay((prev) => (prev?.kind === 'modeMenu' ? null : prev))}
@@ -430,7 +505,7 @@ export default function SmartCameraModal({
           <PhotoChoiceSheet
             visible={true}
             reason={modal.choice.reason}
-            canReadLabel={isAiEnabled}
+            canReadLabel={canReadLabel}
             canReadMeal={isAIVisionEnabled}
             onReadLabel={routing.chooseLabel}
             onReadMeal={routing.chooseMeal}
@@ -505,7 +580,7 @@ export default function SmartCameraModal({
             onRetry={modal.product.kind === 'lookupFailed' ? barcode.retryLookUp : undefined}
             visible={true}
             onClose={barcode.closeProduct}
-            onReadLabel={isAiEnabled ? readLabelForMissingProduct : undefined}
+            onReadLabel={canReadLabel ? readLabelForMissingProduct : undefined}
             onSearchByName={handleSearchFoodPress}
             onCreateCustom={() => handleCreateCustomFood(undefined, modal.product.barcode)}
           />
@@ -517,6 +592,9 @@ export default function SmartCameraModal({
             trackFoodAfterSave={true}
             initialName={modal.name}
             initialBarcode={modal.barcode}
+            labelCapture={modal.labelCapture}
+            onReadLabelWithAi={isAiEnabled ? handleReadLabelWithAi : undefined}
+            onFoodTracked={modal.labelCapture ? handleClose : undefined}
             onClose={handleNewCustomFoodClose}
             isAiEnabled={isAiEnabled}
             initialMealType={mealTypeForLog}
@@ -550,14 +628,6 @@ export default function SmartCameraModal({
     }
   };
 
-  const isCameraActive =
-    visible &&
-    !nested.closing &&
-    !barcode.isSearchingBarcode &&
-    !ai.processing &&
-    !routing.isChecking &&
-    activeModal === null;
-
   const isScanningForBarcode =
     traits.watchesCodes &&
     !traits.pausesProductCodes &&
@@ -567,7 +637,11 @@ export default function SmartCameraModal({
   useKeepScreenAwake(
     'smart-camera',
     visible &&
-      (ai.processing || routing.isChecking || barcode.isSearchingBarcode || isScanningForBarcode)
+      (ai.processing ||
+        routing.isChecking ||
+        barcode.isSearchingBarcode ||
+        isScanningForBarcode ||
+        isReadingLabelLive)
   );
 
   if (!visible) {
@@ -627,12 +701,25 @@ export default function SmartCameraModal({
         onFlashToggle={handleFlashToggle}
         onGalleryPress={handleGalleryPress}
         onShutterPress={shutterPress}
+        onConfirmPress={showsLiveReadout && live.hasMacro ? handleConfirmReading : undefined}
+        compactTitle={showsLiveReadout ? t('food.aiCamera.liveLabel.title') : undefined}
+        statusSlot={
+          showsLiveReadout ? (
+            <LiveLabelStatusLine status={live.status} isAi={isAiEnabled} />
+          ) : undefined
+        }
+        readoutSlot={
+          showsLiveReadout ? (
+            <LiveLabelTiles reading={live.reading} size={isSmallScreen ? 'md' : 'lg'} />
+          ) : null
+        }
         bottomRightControl={bottomRightControl}
         noticeSlot={barcodeNotice ?? cameraError ?? mealGuessNotice}
         renderModePicker={
           !hideCameraModePicker && meal.controls.canChangeMode ? renderModePicker : undefined
         }
         galleryWithoutCamera={isAllInOne}
+        readsMeals={isAIVisionEnabled}
       >
         <NestedModalScope closer={nested}>
           {activeModal ? renderActiveModal(activeModal) : null}

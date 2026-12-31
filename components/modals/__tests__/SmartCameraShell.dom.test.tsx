@@ -160,3 +160,20 @@ describe('SmartCameraShell mode picker', () => {
     expect(renderModePicker).toHaveBeenLastCalledWith(true);
   });
 });
+
+describe('SmartCameraShell Auto header', () => {
+  it('promises a meal only when a meal can be read', () => {
+    const { rerender } = render(
+      <SmartCameraShell {...baseProps} cameraMode="auto" permissionGranted />
+    );
+
+    expect(screen.getByText('food.aiCamera.autoInstruction')).toBeTruthy();
+
+    rerender(
+      <SmartCameraShell {...baseProps} cameraMode="auto" permissionGranted readsMeals={false} />
+    );
+
+    expect(screen.getByText('food.aiCamera.autoInstructionNoMeal')).toBeTruthy();
+    expect(screen.queryByText('food.aiCamera.autoInstruction')).toBeNull();
+  });
+});

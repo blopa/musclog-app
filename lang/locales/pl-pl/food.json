@@ -515,6 +515,7 @@
     "aiCamera": {
       "autoTitle": "Skanuj cokolwiek",
       "autoInstruction": "Kod kreskowy, etykietę z wartościami odżywczymi lub posiłek",
+      "autoInstructionNoMeal": "Kod kreskowy lub etykietę z wartościami odżywczymi",
       "autoHint": "Kody kreskowe są wykrywane automatycznie",
       "modeMenuTitle": "Tryb aparatu",
       "modeButtonLabel": "Tryb aparatu: {{mode}}",
@@ -536,13 +537,15 @@
         "auto": "Automatyczny",
         "mealPhoto": "Posiłek AI",
         "labelScan": "Etykieta AI",
-        "barcodeScan": "Kod kreskowy"
+        "barcodeScan": "Kod kreskowy",
+        "liveLabelScan": "Skan etykiety"
       },
       "modeDescriptions": {
         "auto": "Rozpoznaje, co jest na zdjęciu",
         "barcode": "Zeskanuj kod kreskowy produktu",
         "label": "Odczytaj etykietę wartości odżywczych",
-        "meal": "Oszacuj posiłek ze zdjęć"
+        "meal": "Oszacuj posiłek ze zdjęć",
+        "liveLabel": "Odczytuje wartości z tabeli wartości odżywczych"
       },
       "closeScanner": "Zamknij skaner",
       "galleryError": "Nie udało się wczytać zdjęcia z galerii",
@@ -561,7 +564,25 @@
       "aiNotConfigured": "AI nie jest skonfigurowane. Dodaj klucz API Gemini lub OpenAI w ustawieniach.",
       "onDeviceNotSupported": "Analiza zdjęć posiłków nie jest dostępna w Apple Intelligence. Skonfiguruj OpenAI lub Gemini w ustawieniach.",
       "mealLoggedSuccess": "Zapisano posiłek.",
-      "mealLoggingFailed": "Nie udało się zapisać posiłku. Spróbuj ponownie."
+      "mealLoggingFailed": "Nie udało się zapisać posiłku. Spróbuj ponownie.",
+      "liveLabel": {
+        "title": "Odczytaj etykietę",
+        "preparing": "Przygotowuję czytnik tekstu. To dzieje się tylko raz.",
+        "point": "Skieruj na tabelę wartości odżywczych",
+        "looking": "Trzymaj nieruchomo. Szukam: {{missing}}",
+        "unchecked": "Trzymaj nieruchomo. Sprawdzam wartości.",
+        "checked": "Zgadza się z nadrukowaną energią",
+        "checkedPerServing": "Zgadza się. To wartości na porcję.",
+        "stuck": "Na razie bez efektu. Dodaj światła albo przechyl opakowanie.",
+        "stuckAi": "Na razie bez efektu. Dotknij migawki, a AI odczyta.",
+        "stuckPartial": "Dotknij znacznika, aby uzupełnić resztę samodzielnie.",
+        "check": "Użyj tych wartości",
+        "nothingRead": "Nie udało się odczytać wartości z tego zdjęcia.",
+        "noteChecked": "Odczytane ze zdjęcia. Zgadza się z nadrukowaną energią.",
+        "notePerServing": "Odczytane ze zdjęcia jako wartości na porcję, nie na 100 g. Sprawdź je przed zapisaniem.",
+        "noteUnchecked": "Odczytane ze zdjęcia, ale nie sprawdzone. Porównaj wartości.",
+        "fillWithAi": "Uzupełnij przez AI"
+      }
     },
     "aiProgress": {
       "reading": "Czytamy twój opis…",

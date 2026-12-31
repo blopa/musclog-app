@@ -515,6 +515,7 @@
     "aiCamera": {
       "autoTitle": "Escaneie qualquer coisa",
       "autoInstruction": "Um código de barras, um rótulo nutricional ou uma refeição",
+      "autoInstructionNoMeal": "Um código de barras ou um rótulo nutricional",
       "autoHint": "Códigos de barras são detectados automaticamente",
       "modeMenuTitle": "Modo da câmera",
       "modeButtonLabel": "Modo da câmera: {{mode}}",
@@ -536,13 +537,15 @@
         "auto": "Automático",
         "mealPhoto": "IA Refeição",
         "labelScan": "IA Rótulo",
-        "barcodeScan": "Código de Barras"
+        "barcodeScan": "Código de Barras",
+        "liveLabelScan": "Escanear rótulo"
       },
       "modeDescriptions": {
         "auto": "Descobre o que há na foto",
         "barcode": "Escaneia o código de barras de um produto",
         "label": "Lê um rótulo nutricional",
-        "meal": "Estima uma refeição a partir de fotos"
+        "meal": "Estima uma refeição a partir de fotos",
+        "liveLabel": "Lê os valores de uma tabela nutricional"
       },
       "closeScanner": "Fechar Scanner",
       "galleryError": "Não foi possível carregar imagem da galeria",
@@ -561,7 +564,25 @@
       "aiNotConfigured": "A IA não está configurada. Adicione uma chave de API do Gemini ou OpenAI em Configurações.",
       "onDeviceNotSupported": "A análise de fotos de refeições não está disponível com Apple Intelligence. Por favor, configure OpenAI ou Gemini em Configurações.",
       "mealLoggedSuccess": "Refeição registrada.",
-      "mealLoggingFailed": "Falha ao registrar refeição. Por favor, tente novamente."
+      "mealLoggingFailed": "Falha ao registrar refeição. Por favor, tente novamente.",
+      "liveLabel": {
+        "title": "Leia um rótulo",
+        "preparing": "Preparando o leitor de texto. Isso acontece só uma vez.",
+        "point": "Aponte para a tabela nutricional",
+        "looking": "Segure firme. Procurando: {{missing}}",
+        "unchecked": "Segure firme. Conferindo os valores.",
+        "checked": "Bate com a energia impressa",
+        "checkedPerServing": "Bate. São valores por porção.",
+        "stuck": "Ainda não deu. Tente mais luz ou incline a embalagem.",
+        "stuckAi": "Ainda não deu. Toque no botão de captura e a IA lê.",
+        "stuckPartial": "Toque no botão de confirmar para preencher o resto.",
+        "check": "Usar estes valores",
+        "nothingRead": "Não foi possível ler nenhum valor dessa foto.",
+        "noteChecked": "Lido da sua foto. Bate com a energia impressa.",
+        "notePerServing": "Lido da sua foto como valores por porção, não por 100 g. Confira antes de salvar.",
+        "noteUnchecked": "Lido da sua foto, mas não conferido. Compare os valores.",
+        "fillWithAi": "Preencher com IA"
+      }
     },
     "aiProgress": {
       "reading": "Lendo sua descrição…",
