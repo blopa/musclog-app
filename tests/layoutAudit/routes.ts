@@ -297,6 +297,8 @@ export const AUDIT_ONLY_MODAL_BUTTONS = [
   'Open Cloud Modal (Other Sign In)',
   'Open Cloud Modal (Outdated)',
   'Open Cloud Modal (No Iron)',
+  'Open Premium Modal (Cloud Plan)',
+  'Open Premium Modal (Both Plans)',
 ];
 
 export const MODAL_AUDIT_BUTTONS: string[] = [

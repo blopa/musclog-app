@@ -6,7 +6,7 @@
       "on": "Activado en este teléfono",
       "syncing": "Sincronizando…",
       "synced": "Sincronizado {{date}}",
-      "lapsed": "En pausa, porque Musclog Iron ha terminado",
+      "lapsed": "En pausa, porque tu suscripción ha terminado",
       "newAccess": "Algo nuevo tiene acceso a tu cuenta",
       "needsConsent": "En pausa hasta que revises los cambios",
       "needsUpdate": "Actualiza Musclog para seguir sincronizando"
@@ -28,11 +28,13 @@
       },
       "ending": {
         "title": "Cuando lo dejas",
-        "description": "Puedes borrar la copia en cualquier momento. Si Musclog Iron termina, se borra después de {{count}} días. Tus teléfonos conservan todo."
+        "description": "Puedes borrar la copia en cualquier momento. Si tu suscripción termina, se borra después de {{count}} días. Tus teléfonos conservan todo."
       },
       "ironNote": "Musclog Cloud forma parte de Musclog Iron. Una suscripción basta para todos tus teléfonos. Sin ella, Musclog funciona en este teléfono como hasta ahora.",
+      "planNote": "Musclog Cloud viene con una suscripción a Musclog Cloud o a Musclog Iron. Basta una para todos tus teléfonos. Sin ella, Musclog funciona en este teléfono como ahora.",
       "cta": "Activar Musclog Cloud",
       "getIron": "Ver Musclog Iron",
+      "seePlans": "Ver planes",
       "signIn": "Ya uso Musclog Cloud",
       "noRoom": "Musclog Cloud está lleno en este momento, así que no puede entrar nadie nuevo. Vuelve a mirar dentro de unas semanas."
     },
@@ -68,9 +70,9 @@
       "pausedBody": "Se ha alcanzado el límite de subida de hoy. No se pierde nada, y los cambios de tus otros teléfonos siguen llegando.",
       "full": "Tu almacenamiento en la nube está lleno",
       "fullBody": "Los nuevos registros se quedan en este teléfono y no se copian. Escribe a {{email}} y lo revisaremos.",
-      "lapsed": "Musclog Iron ha terminado",
+      "lapsed": "Tu suscripción ha terminado",
       "lapsedBody": "La sincronización se ha detenido. La copia del servidor se borra el {{date}}, y tus teléfonos conservan todo.",
-      "lapsedBodyNoDate": "La sincronización se ha detenido. La copia del servidor se borra {{count}} días después de que terminara Musclog Iron, y tus teléfonos conservan todo."
+      "lapsedBodyNoDate": "La sincronización se ha detenido. La copia del servidor se borra {{count}} días después de que terminara tu suscripción, y tus teléfonos conservan todo."
     },
     "phones": {
       "title": "Teléfonos",
@@ -118,17 +120,17 @@
     "delete": {
       "action": "Borrar mis datos de la nube",
       "title": "¿Borrar tus datos de la nube?",
-      "body": "La copia del servidor y tu cuenta de Musclog Cloud se borran ahora, y se desconectan todos los teléfonos y asistentes. Tus teléfonos conservan todo lo que tienen. No se puede deshacer. No cancela Musclog Iron.",
+      "body": "La copia del servidor y tu cuenta de Musclog Cloud se borran ahora, y se desconectan todos los teléfonos y asistentes. Tus teléfonos conservan todo lo que tienen. No se puede deshacer. No cancela tu suscripción.",
       "confirm": "Borrar",
       "done": "Tus datos de la nube se han borrado."
     },
     "errors": {
       "title": "Algo no funcionó",
       "offline": "No tienes conexión. Revisa tu conexión e inténtalo de nuevo.",
-      "subscription": "No encontramos una suscripción activa de Musclog Iron para esta cuenta.",
-      "noAccount": "No hay ninguna cuenta de Musclog Cloud para ese inicio de sesión. Usa la que elegiste en tu otro teléfono, o consigue Musclog Iron aquí para crear una nueva.",
+      "subscription": "No encontramos una suscripción activa de Musclog Cloud ni de Musclog Iron para esta cuenta.",
+      "noAccount": "No hay ninguna cuenta de Musclog Cloud para ese inicio de sesión. Usa la que elegiste en tu otro teléfono, o suscríbete aquí para crear una nueva.",
       "updateApp": "Actualiza Musclog para usar Musclog Cloud. Esta versión es demasiado antigua para lo que se guarda ahora.",
-      "checking": "No pudimos comprobar tu suscripción de Musclog Iron. Inténtalo de nuevo en un minuto.",
+      "checking": "No pudimos comprobar tu suscripción. Inténtalo de nuevo en un minuto.",
       "noRoom": "Musclog Cloud está lleno en este momento. Vuelve a mirar dentro de unas semanas.",
       "otherSignIn": "Tu suscripción ya tiene una cuenta de Musclog Cloud. Inicia sesión con {{provider}}.",
       "signInTaken": "Ese inicio de sesión ya pertenece a otra cuenta de Musclog Cloud.",

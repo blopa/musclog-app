@@ -8,7 +8,7 @@ import { MAX_PHONES, RETENTION_DAYS } from '@/utils/cloud/apiContract';
 
 const LINE_HEIGHT = 1.45;
 
-export function CloudIntro() {
+export function CloudIntro({ hasCloudPlan }: { hasCloudPlan: boolean }) {
   const { t } = useTranslation();
   const { typography } = useTheme();
   const points = [
@@ -52,7 +52,9 @@ export function CloudIntro() {
         </Text>
       </View>
       <IconPointList points={points} />
-      <Text className="text-sm text-text-secondary">{t('cloud.intro.ironNote')}</Text>
+      <Text className="text-sm text-text-secondary">
+        {t(hasCloudPlan ? 'cloud.intro.planNote' : 'cloud.intro.ironNote')}
+      </Text>
     </View>
   );
 }

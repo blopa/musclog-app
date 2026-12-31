@@ -2,6 +2,7 @@ export type HarnessAction =
   | 'configure'
   | 'offerings'
   | 'buyMonthly'
+  | 'buyCloud'
   | 'supporterOffers'
   | 'buySupporter'
   | 'restore'

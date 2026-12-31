@@ -1,5 +1,6 @@
 import type {
   HostedConfig,
+  PremiumPlan,
   PremiumResult,
   PremiumStatus,
   SessionGrant,
@@ -15,6 +16,10 @@ export function hostedAiBaseUrl(): string | null {
 
 export async function getPremiumStatus(): Promise<PremiumStatus> {
   return 'not_enrolled';
+}
+
+export async function getPremiumPlan(): Promise<PremiumPlan | null> {
+  return null;
 }
 
 export const enrollThisDevice = () => unavailable<SessionGrant>();

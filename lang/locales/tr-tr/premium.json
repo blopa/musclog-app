@@ -7,7 +7,7 @@
       "store": "Mağaza bekleniyor…",
       "confirming": "Aboneliğiniz doğrulanıyor…",
       "slow": "Hâlâ doğrulanıyor, birkaç saniye sürebilir",
-      "reset": "Bu cihazda Musclog Iron sıfırlanıyor…",
+      "reset": "Bu cihazda abonelik sıfırlanıyor…",
       "toggle": "Yapay zeka ayarınız güncelleniyor…"
     },
     "wait": {
@@ -25,9 +25,9 @@
     "useForAi": "YZ’m için Musclog Iron’ı kullan",
     "useForAiHint": "İstekler Musclog Iron hizmetine gider ve oradan bir yapay zekâ ağ geçidi üzerinden, OpenRouter veya Otari’ye iletilir.",
     "manage": "Aboneliği yönet",
-    "reset": "Bu cihazda Musclog Iron’ı sıfırla",
-    "resetTitle": "Bu cihazda Musclog Iron sıfırlansın mı?",
-    "resetBody": "Bu, bu cihazın Musclog Iron kaydını unutur ve yeni bir cihaz anahtarı oluşturur. Aboneliğiniz iptal edilmez. Satın alımları geri yüklemek bu cihazı yeniden ekler.",
+    "reset": "Bu cihazda aboneliği sıfırla",
+    "resetTitle": "Bu cihazda abonelik sıfırlansın mı?",
+    "resetBody": "Bu, bu cihazın kaydını unutur ve yeni bir cihaz anahtarı oluşturur. Aboneliğiniz iptal edilmez. Satın alımları geri yüklemek bu cihazı yeniden ekler.",
     "resetConfirm": "Sıfırla",
     "consent": {
       "review": "Güncellenen onayı incele",
@@ -36,7 +36,7 @@
       "confirm": "Musclog Iron YZ’sini kullan",
       "cancel": "Şimdi değil"
     },
-    "renewalDisclosure": "Musclog Iron, otomatik yenilenen aylık bir aboneliktir. Ödeme, onaylandığında uygulama mağazası hesabınızdan tahsil edilir. Mevcut dönemin bitiminden en az 24 saat önce iptal etmezseniz abonelik yenilenir. Aboneliği mağaza hesabı ayarlarınızdan yönetebilir veya iptal edebilirsiniz. Gösterilen fiyat, mağazanın tahsil ettiği fiyattır.",
+    "renewalDisclosure": "{{plan}}, otomatik yenilenen aylık bir aboneliktir. Ödeme, onaylandığında uygulama mağazası hesabınızdan tahsil edilir. Mevcut dönemin bitiminden en az 24 saat önce iptal etmezseniz abonelik yenilenir. Aboneliği mağaza hesabı ayarlarınızdan yönetebilir veya iptal edebilirsiniz. Gösterilen fiyat, mağazanın tahsil ettiği fiyattır.",
     "devicesNote": "Tek bir abonelik ve tek bir hak, tüm cihazlarınızla paylaşılır.",
     "platformsNote": "Bir uygulama mağazasında alınan abonelik başka bir mağazaya aktarılmaz.",
     "terms": "Kullanım koşulları",
@@ -48,16 +48,18 @@
       "activeNoUsage": "Aktif · tüm cihazlarınızla paylaşılıyor",
       "exhausted": "Bu dönem için kota kullanıldı",
       "removed": "Bu aboneliden kaldırıldı",
-      "revoked": "Musclog Iron etkin değil"
+      "revoked": "Musclog Iron etkin değil",
+      "cloudPlan": "Musclog Cloud’unuz var. Musclog Iron, barındırılan yapay zekâyı ekler."
     },
     "notice": {
       "offline": "Çevrimdışısınız. Musclog Iron’ın aboneliğinizi kontrol etmesi için bağlantı gerekir.",
       "purchase_cancelled": "Satın alma iptal edildi. Hiçbir ücret alınmadı.",
       "purchase_failed": "Satın alma tamamlanamadı. Yeniden deneyin veya mağaza hesabınızı kontrol edin.",
-      "restore_nothing": "Bu mağaza hesabı için etkin bir Musclog Iron aboneliği bulunamadı.",
+      "restore_nothing": "Bu mağaza hesabı için etkin bir Musclog aboneliği bulunamadı.",
       "confirming": "Satın alımınız hâlâ onaylanıyor. Bir dakika sonra tekrar deneyin.",
       "removed": "Daha birçok yeni cihaz eklendiği için bu cihaz bu abonelikten kaldırıldı. Satın alımları geri yüklemek bu cihazı yeniden ekler.",
       "revoked": "Bu abonelik için Musclog Iron artık etkin değil.",
+      "revoked_cloud": "Musclog Cloud aboneliğiniz sona erdi.",
       "exhausted": "Bu dönemin Musclog Iron kotası kullanıldı. {{date}} tarihinde yenilenir. Musclog çalışmaya devam eder; kendi anahtarınızı veya ücretsiz katmanı kullanabilirsiniz.",
       "exhaustedNoDate": "Bu dönemin Musclog Iron kotası kullanıldı. Musclog çalışmaya devam eder; kendi anahtarınızı veya ücretsiz katmanı kullanabilirsiniz.",
       "at_capacity": "Musclog Iron yarına kadar (UTC) kapasitesinde.",
@@ -119,6 +121,50 @@
       "reassurance": "Her ay yenilenir. Mağaza hesabınızdan istediğiniz zaman iptal edin.",
       "accuracy": "Musclog Iron yapay zekâyı senin yerine çalıştırır. Ancak yapay zekâ yanıtlarını doğru yapmaz: yanlış olabilirler, bu yüzden onlara güvenmeden önce kontrol et.",
       "subheadWithCloud": "Musclog Iron yapay zekâyı sizin için anahtar gerektirmeden ve yalnızca sıfır veri saklamalı yapay zekâ sağlayıcılarıyla çalıştırır, ayrıca telefonlarınızı eşitlenmiş tutar. Musclog’un geri kalanı ücretsiz kalır."
+    },
+    "plans": {
+      "title": "Musclog planları",
+      "cloudDesc": "Telefonlarınız eşitli kalır ve yapay zekâ uygulamanızdan kayıt tutabilirsiniz. Barındırılan yapay zekâ yok.",
+      "ironDesc": "Musclog Cloud’daki her şey, üstüne kurulum gerektirmeyen yapay zekâ."
+    },
+    "cloudPlan": {
+      "benefit": "Telefonlarınız eşitli kalır ve yapay zekâ uygulamanız sizin için kayıt tutabilir. Musclog Iron, barındırılan yapay zekâyı ekler."
+    },
+    "cloudPaywall": {
+      "headline": "Tüm telefonlarınızda kaydınız",
+      "subhead": "Musclog Cloud, en fazla {{count}} telefonu eşitli tutar ve yapay zekâ uygulamanızın ne yediğinizi kaydetmesine izin verir. Musclog’un geri kalanı ücretsiz kalır.",
+      "devicesNote": "Tüm cihazlarınız için tek abonelik.",
+      "benefits": {
+        "sync": {
+          "title": "Telefonlarınız eşitli",
+          "desc": "Yiyecekler, antrenmanlar ve ölçümler en fazla {{count}} telefonda. Ayarlar’dan açana kadar kapalıdır."
+        },
+        "assistants": {
+          "title": "Yapay zekâ uygulamanızdan kayıt tutun",
+          "desc": "MCP destekleyen bir yapay zekâ uygulaması bağlayın, ne yediğinizi söyleyin ve haftanızın nasıl geçtiğini sorun. Bazı yapay zekâ uygulamaları bunun için ücretli plan gerektirir."
+        },
+        "private": {
+          "title": "Neyin dışarı çıkacağına siz karar verirsiniz",
+          "desc": "Döngü kayıtları ve fotoğraflar telefonunuzda kalır, sunucudaki kopyayı istediğiniz zaman silebilirsiniz."
+        },
+        "openSource": {
+          "title": "Musclog’un yaşamasını sağlar",
+          "desc": "Musclog açık kaynaklıdır. Musclog Cloud sunucunun parasını öder ve geliştirmesini destekler."
+        }
+      }
+    },
+    "upgrade": {
+      "action": "Musclog Iron’ı edinin",
+      "actionWithPrice": "Musclog Iron’ı ayda {{price}} karşılığında edinin",
+      "note": "Musclog Iron, Musclog Cloud’un yerini alır; ikisi için birden ödeme yapmazsınız."
+    },
+    "downgrade": {
+      "action": "Musclog Cloud’a geç",
+      "title": "Musclog Cloud’a geçilsin mi?",
+      "body": "Musclog Iron, ödediğiniz dönemin sonuna kadar devam eder. Sonrasında ayda {{price}} karşılığında Musclog Cloud’u ödersiniz ve barındırılan yapay zekâ durur.",
+      "bodyNoPrice": "Musclog Iron, ödediğiniz dönemin sonuna kadar devam eder. Sonrasında Musclog Cloud için ödeme yaparsınız ve barındırılan yapay zekâ durur.",
+      "confirm": "Geç",
+      "done": "Planınız Musclog Iron yenilendiğinde değişir."
     }
   }
 }

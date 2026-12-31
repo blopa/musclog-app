@@ -10,6 +10,7 @@ export const PREMIUM_NOTICES: Record<PremiumNotice, { key: string; tone: Premium
   confirming: { key: 'premium.notice.confirming', tone: 'info' },
   removed: { key: 'premium.notice.removed', tone: 'warning' },
   revoked: { key: 'premium.notice.revoked', tone: 'warning' },
+  revoked_cloud: { key: 'premium.notice.revoked_cloud', tone: 'warning' },
   exhausted: { key: 'premium.notice.exhausted', tone: 'warning' },
   at_capacity: { key: 'premium.notice.at_capacity', tone: 'info' },
   unavailable: { key: 'premium.notice.unavailable', tone: 'error' },

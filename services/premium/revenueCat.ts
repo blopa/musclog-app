@@ -1,11 +1,17 @@
 import { Platform } from 'react-native';
-import type { PurchasesOfferings, PurchasesPackage } from 'react-native-purchases';
+import type {
+  PurchasesOfferings,
+  PurchasesPackage,
+  StoreProductChangeInfo,
+} from 'react-native-purchases';
 
+import { PREMIUM_PRODUCT_IDS } from '@/constants/premiumPlans';
 import { SUPPORTER_PRODUCT_IDS, type SupporterProductId } from '@/constants/supporter';
 import { reportPremiumFailure } from '@/services/premium/premiumTelemetry';
 import { noteCustomerInfo } from '@/services/supporter/supporterStore';
 import { RC_ID_PATTERN } from '@/utils/premium/deviceKeyCrypto';
 import { summarizeCustomerInfo, summarizePurchase } from '@/utils/premium/harnessResult';
+import type { PremiumPlan } from '@/utils/premium/premiumState';
 
 const NOT_CONFIGURED = 'RevenueCat is not configured: call configure first';
 
@@ -60,22 +66,39 @@ export function storeErrorCodeOf(e: unknown): string | undefined {
   return code === undefined || code === null ? undefined : String(code);
 }
 
-export function findMonthlyPackage(offerings: PurchasesOfferings): PurchasesPackage | null {
-  const current = offerings.current?.monthly ?? null;
+/** Without Google Play's base plan. */
+function subscriptionIdOf(storeProductId: string): string {
+  return storeProductId.split(':')[0];
+}
 
-  if (current) {
-    return current;
+/**
+ * The package that sells a plan, by its store product: Iron is the offering's monthly package and
+ * Musclog Cloud a custom one. A monthly package with an unknown product still sells Iron.
+ */
+export function findPlanPackage(
+  offerings: PurchasesOfferings,
+  plan: PremiumPlan
+): PurchasesPackage | null {
+  const current = offerings.current;
+  const packages = [
+    ...(current?.monthly ? [current.monthly] : []),
+    ...(current?.availablePackages ?? []),
+    ...Object.values(offerings.all ?? {}).flatMap((offering) => offering.availablePackages),
+  ];
+  const productOf = (pkg: PurchasesPackage) => subscriptionIdOf(pkg.product.identifier);
+  const sold = packages.find((pkg) => productOf(pkg) === PREMIUM_PRODUCT_IDS[plan]);
+
+  if (sold || plan === 'cloud') {
+    return sold ?? null;
   }
 
-  for (const offering of Object.values(offerings.all ?? {})) {
-    const pkg = offering.availablePackages.find((p) => p.packageType === 'MONTHLY');
-
-    if (pkg) {
-      return pkg;
-    }
-  }
-
-  return null;
+  return (
+    packages.find(
+      (pkg) =>
+        (pkg === current?.monthly || pkg.packageType === 'MONTHLY') &&
+        productOf(pkg) !== PREMIUM_PRODUCT_IDS.cloud
+    ) ?? null
+  );
 }
 
 type ConfigureResult = {
@@ -149,12 +172,42 @@ export async function ensureRevenueCatIdentity(rcId: string): Promise<void> {
   }
 }
 
-export async function buyMonthly(): Promise<ReturnType<typeof summarizePurchase>> {
+/**
+ * Google Play sells the two plans as two subscriptions, so a change has to name the one it replaces
+ * or the person pays for both. The App Store does this itself inside one subscription group.
+ * A bigger plan starts at once; a smaller one when the paid period ends.
+ */
+async function planChangeInfo(plan: PremiumPlan): Promise<StoreProductChangeInfo | null> {
+  if (Platform.OS !== 'android') {
+    return null;
+  }
+
+  const other: PremiumPlan = plan === 'iron' ? 'cloud' : 'iron';
+  const { activeSubscriptions } = await purchasesSdk().getCustomerInfo();
+  const held = activeSubscriptions.map(subscriptionIdOf);
+
+  if (!held.includes(PREMIUM_PRODUCT_IDS[other])) {
+    return null;
+  }
+
+  const {
+    STORE_REPLACEMENT_MODE,
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+  }: typeof import('react-native-purchases') = require('react-native-purchases');
+
+  return {
+    oldProductIdentifier: PREMIUM_PRODUCT_IDS[other],
+    replacementMode:
+      plan === 'iron' ? STORE_REPLACEMENT_MODE.CHARGE_FULL_PRICE : STORE_REPLACEMENT_MODE.DEFERRED,
+  };
+}
+
+export async function buyPlan(plan: PremiumPlan): Promise<ReturnType<typeof summarizePurchase>> {
   requireConfigured();
 
   const Purchases = purchasesSdk();
   const offerings = await Purchases.getOfferings();
-  const pkg = findMonthlyPackage(offerings);
+  const pkg = findPlanPackage(offerings, plan);
 
   if (!pkg) {
     const found = Object.values(offerings.all ?? {})
@@ -164,10 +217,16 @@ export async function buyMonthly(): Promise<ReturnType<typeof summarizePurchase>
       )
       .join('; ');
 
-    throw new Error(`No monthly package found. Offerings: ${found || 'none'}`);
+    throw new Error(`No ${plan} package found. Offerings: ${found || 'none'}`);
   }
 
-  return summarizePurchase(await Purchases.purchasePackage(pkg));
+  const change = await planChangeInfo(plan);
+
+  return summarizePurchase(
+    change
+      ? await Purchases.purchasePackage(pkg, null, change)
+      : await Purchases.purchasePackage(pkg)
+  );
 }
 
 export async function restorePurchases(): Promise<ReturnType<typeof summarizeCustomerInfo>> {
@@ -211,18 +270,22 @@ function withStoreTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
   return Promise.race([work, timedOut]).finally(() => clearTimeout(timer));
 }
 
-export async function getMonthlyPriceString(rcId: string): Promise<string | null> {
+export type PlanPrices = Record<PremiumPlan, string | null>;
+
+export async function getPlanPrices(rcId: string): Promise<PlanPrices> {
   try {
-    const pkg = await withStoreTimeout(
+    const offerings = await withStoreTimeout(
       (async () => {
         await ensureRevenueCatIdentity(rcId);
 
-        return findMonthlyPackage(await purchasesSdk().getOfferings());
+        return purchasesSdk().getOfferings();
       })(),
       PRICE_LOOKUP_TIMEOUT_MS
     );
+    const priceOf = (plan: PremiumPlan) =>
+      findPlanPackage(offerings, plan)?.product.priceString ?? null;
 
-    return pkg?.product.priceString ?? null;
+    return { iron: priceOf('iron'), cloud: priceOf('cloud') };
   } catch (e) {
     const code = storeErrorCodeOf(e);
 
@@ -230,7 +293,7 @@ export async function getMonthlyPriceString(rcId: string): Promise<string | null
       storeErrorCode: code ?? 'none',
     });
 
-    return null;
+    return { iron: null, cloud: null };
   }
 }
 

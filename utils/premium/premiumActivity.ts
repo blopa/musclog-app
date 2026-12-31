@@ -14,7 +14,7 @@ export type PremiumBusyLine = PremiumActivityStage | 'reset' | 'toggle';
 export type PremiumActivity = { kind: PremiumActivityKind; stage: PremiumActivityStage | null };
 
 export type PremiumActivityOutcome =
-  { ok: true } | { ok: false; failure: PremiumActionFailure | null };
+  { ok: true; asksConsent?: boolean } | { ok: false; failure: PremiumActionFailure | null };
 
 export const SLOW_CONFIRM_MS = 6000;
 
@@ -121,7 +121,8 @@ export function endPremiumActivity(
 
   publish({
     activity: null,
-    consentPending: snapshot.consentPending || (isPurchase && outcome.ok),
+    consentPending:
+      snapshot.consentPending || (isPurchase && outcome.ok && outcome.asksConsent !== false),
     failure: outcome.ok ? null : outcome.failure,
   });
 }

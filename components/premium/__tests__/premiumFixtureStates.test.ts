@@ -24,6 +24,8 @@ describe('PREMIUM_FIXTURE_STATES', () => {
       'confirming',
       'confirming-slow',
       'resetting',
+      'cloud-plan',
+      'both-plans',
     ]);
   });
 

@@ -1,6 +1,7 @@
 import type { PurchasesOfferings, PurchasesPackage } from 'react-native-purchases';
 
 import type { SupporterProductId } from '@/constants/supporter';
+import type { PremiumPlan } from '@/utils/premium/premiumState';
 
 const UNAVAILABLE = 'RevenueCat is not available on web';
 
@@ -39,7 +40,10 @@ export function storeErrorCodeOf(e: unknown): string | undefined {
   return code === undefined || code === null ? undefined : String(code);
 }
 
-export function findMonthlyPackage(_offerings: PurchasesOfferings): PurchasesPackage | null {
+export function findPlanPackage(
+  _offerings: PurchasesOfferings,
+  _plan: PremiumPlan
+): PurchasesPackage | null {
   return null;
 }
 
@@ -53,7 +57,7 @@ export async function ensureRevenueCatIdentity(_rcId: string): Promise<void> {
   throw new Error(UNAVAILABLE);
 }
 
-export async function buyMonthly(): Promise<never> {
+export async function buyPlan(_plan: PremiumPlan): Promise<never> {
   throw new Error(UNAVAILABLE);
 }
 
@@ -65,8 +69,10 @@ export async function logInTo(_appUserId: string): Promise<never> {
   throw new Error(UNAVAILABLE);
 }
 
-export async function getMonthlyPriceString(_rcId: string): Promise<string | null> {
-  return null;
+export type PlanPrices = Record<PremiumPlan, string | null>;
+
+export async function getPlanPrices(_rcId: string): Promise<PlanPrices> {
+  return { iron: null, cloud: null };
 }
 
 export type SupporterOffer = { productId: SupporterProductId; priceString: string };

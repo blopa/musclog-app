@@ -4,18 +4,20 @@ import { recordAiConsent } from '@/services/aiConsentRecord';
 import { getOrCreateDeviceKey } from '@/services/premium/deviceKeyStore';
 import {
   fetchPremiumConfig,
+  getPremiumPlan,
   getPremiumStatus,
   purchaseAndEnroll,
   refreshPremiumUsage,
   resetPremium,
   restoreAndEnroll,
 } from '@/services/premium/premiumService';
-import { getMonthlyPriceString } from '@/services/premium/revenueCat';
+import { getPlanPrices, type PlanPrices } from '@/services/premium/revenueCat';
 import type { PremiumProgress } from '@/utils/premium/premiumActivity';
 import { needsPremiumConsent, PREMIUM_CONSENT_VERSION } from '@/utils/premium/premiumConsent';
 import type {
   HostedConfig,
   PremiumActionFailure,
+  PremiumPlan,
   PremiumResult,
   PremiumStatus,
   SessionGrant,
@@ -24,11 +26,40 @@ import type {
 
 export type PremiumOverview = {
   status: PremiumStatus;
+  plan: PremiumPlan | null;
   usage: UsageSnapshot | null;
   config: HostedConfig | null;
   configFailure: PremiumActionFailure | null;
   priceString: string | null;
+  cloudPriceString: string | null;
 };
+
+/** The prices of the plans this person can move to from where they are. */
+async function loadPrices(
+  status: PremiumStatus,
+  plan: PremiumPlan | null,
+  config: HostedConfig | null
+): Promise<PlanPrices> {
+  const isSubscriber = status === 'active' || status === 'exhausted';
+  const sellsIron =
+    config?.acceptingNew === true &&
+    (status === 'not_enrolled' || status === 'revoked' || (isSubscriber && plan === 'cloud'));
+  const sellsCloud =
+    config?.cloudPlan === true &&
+    (status === 'not_enrolled' || status === 'revoked' || (isSubscriber && plan === 'iron'));
+
+  if (!sellsIron && !sellsCloud) {
+    return { iron: null, cloud: null };
+  }
+
+  const key = await getOrCreateDeviceKey().catch(() => null);
+  const prices = key ? await getPlanPrices(key.rcId) : null;
+
+  return {
+    iron: sellsIron ? (prices?.iron ?? null) : null,
+    cloud: sellsCloud ? (prices?.cloud ?? null) : null,
+  };
+}
 
 export async function loadPremiumOverview(): Promise<PremiumOverview> {
   const [storedStatus, configResult] = await Promise.all([
@@ -48,15 +79,18 @@ export async function loadPremiumOverview(): Promise<PremiumOverview> {
     status = await getPremiumStatus();
   }
 
-  let priceString: string | null = null;
+  const plan = usage?.plan ?? (await getPremiumPlan());
+  const prices = await loadPrices(status, plan, config);
 
-  if ((status === 'not_enrolled' || status === 'revoked') && config?.acceptingNew === true) {
-    const key = await getOrCreateDeviceKey().catch(() => null);
-
-    priceString = key ? await getMonthlyPriceString(key.rcId) : null;
-  }
-
-  return { status, usage, config, configFailure, priceString };
+  return {
+    status,
+    plan,
+    usage,
+    config,
+    configFailure,
+    priceString: prices.iron,
+    cloudPriceString: prices.cloud,
+  };
 }
 
 async function switchOnWhenConsented(): Promise<void> {
@@ -72,7 +106,7 @@ async function enrollThenSwitchOn(
 ): Promise<PremiumResult<SessionGrant>> {
   const result = await enroll;
 
-  if (result.ok) {
+  if (result.ok && result.value.plan === 'iron') {
     await switchOnWhenConsented().catch(() => undefined);
   }
 
@@ -80,9 +114,13 @@ async function enrollThenSwitchOn(
 }
 
 export function subscribeToPremium(
+  plan: PremiumPlan,
   onProgress: (stage: PremiumProgress) => void
 ): Promise<PremiumResult<SessionGrant>> {
-  return enrollThenSwitchOn(purchaseAndEnroll(onProgress));
+  const enroll = purchaseAndEnroll(plan, onProgress);
+
+  // Buying Cloud never turns the hosted AI on, though a change from Iron still answers Iron.
+  return plan === 'cloud' ? enroll : enrollThenSwitchOn(enroll);
 }
 
 export function restorePremiumAccess(
@@ -101,8 +139,12 @@ export async function resetPremiumOnThisDevice(): Promise<void> {
   await SettingsService.set(SETTINGS.useHostedAi, false);
 }
 
-export async function disableHostedIfRemoved(status: PremiumStatus): Promise<boolean> {
-  if (status !== 'removed' && status !== 'revoked') {
+/** Turns hosted AI off where the subscription no longer gives it. */
+export async function disableHostedIfRemoved(
+  status: PremiumStatus,
+  plan: PremiumPlan | null = null
+): Promise<boolean> {
+  if (status !== 'removed' && status !== 'revoked' && plan !== 'cloud') {
     return false;
   }
 

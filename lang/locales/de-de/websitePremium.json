@@ -83,7 +83,8 @@
         "Bis zu drei Telefone bleiben auf demselben Stand: Essen, Trainings, Körpermaße, Ziele, Notizen und Einstellungen.",
         "Verbinde eine KI-App, die MCP unterstützt, etwa Claude, ChatGPT oder Open WebUI, und schreib „Ich habe zwei Eier gegessen“. Es landet in deinem Tagebuch, und du kannst fragen, wie deine Woche lief. Du wählst, was jede App sehen darf.",
         "Zyklusdaten und Fotos bleiben auf deinem Telefon. Die Kopie wird in der Europäischen Union gespeichert und ist mit einem Schlüssel verschlüsselt, den Musclog besitzt.",
-        "Du meldest dich mit Google oder Apple an. Du kannst die Kopie jederzeit löschen, und sie wird 30 Tage nach dem Ende von Musclog Iron gelöscht."
+        "Du meldest dich mit Google oder Apple an. Du kannst die Kopie jederzeit löschen, und sie wird 30 Tage nach dem Ende deines Abos gelöscht.",
+        "Wo es angeboten wird, kannst du Musclog Cloud auch allein abonnieren, ohne die gehostete KI."
       ]
     }
   }

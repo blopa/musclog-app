@@ -7,7 +7,7 @@
       "store": "Waiting for the store…",
       "confirming": "Confirming your subscription…",
       "slow": "Still confirming, this can take a few seconds",
-      "reset": "Resetting Musclog Iron on this device…",
+      "reset": "Resetting the subscription on this device…",
       "toggle": "Updating your AI setting…"
     },
     "wait": {
@@ -25,9 +25,9 @@
     "useForAi": "Use Musclog Iron for my AI",
     "useForAiHint": "Requests go to the Musclog Iron service, which forwards them through an AI gateway, OpenRouter or Otari.",
     "manage": "Manage subscription",
-    "reset": "Reset Musclog Iron on this device",
-    "resetTitle": "Reset Musclog Iron on this device?",
-    "resetBody": "This forgets this device's Musclog Iron enrollment and makes a new device key. Your subscription is not cancelled. Restore purchases adds this device back.",
+    "reset": "Reset the subscription on this device",
+    "resetTitle": "Reset the subscription on this device?",
+    "resetBody": "This forgets this device's enrollment and makes a new device key. Your subscription is not cancelled. Restore purchases adds this device back.",
     "resetConfirm": "Reset",
     "consent": {
       "review": "Review updated consent",
@@ -36,7 +36,7 @@
       "confirm": "Use Musclog Iron",
       "cancel": "Not now"
     },
-    "renewalDisclosure": "Musclog Iron is a monthly subscription that renews automatically. Payment is charged to your app store account at confirmation. It renews unless you cancel at least 24 hours before the current period ends. Manage or cancel it in your store account settings. The price shown is what the store charges.",
+    "renewalDisclosure": "{{plan}} is a monthly subscription that renews automatically. Payment is charged to your app store account at confirmation. It renews unless you cancel at least 24 hours before the current period ends. Manage or cancel it in your store account settings. The price shown is what the store charges.",
     "devicesNote": "One subscription and one allowance, shared by all your devices.",
     "platformsNote": "A subscription bought from one app store does not carry over to another.",
     "terms": "Terms of use",
@@ -48,16 +48,18 @@
       "activeNoUsage": "Active · shared by all your devices",
       "exhausted": "Allowance used up for this period",
       "removed": "Removed from this subscription",
-      "revoked": "Musclog Iron is not active"
+      "revoked": "Musclog Iron is not active",
+      "cloudPlan": "You have Musclog Cloud. Musclog Iron adds hosted AI."
     },
     "notice": {
       "offline": "You're offline. Musclog Iron needs a connection to check your subscription.",
       "purchase_cancelled": "Purchase cancelled. Nothing was charged.",
       "purchase_failed": "The purchase did not go through. Try again, or check your store account.",
-      "restore_nothing": "No active Musclog Iron subscription was found for this store account.",
+      "restore_nothing": "No active Musclog subscription was found for this store account.",
       "confirming": "Your purchase is still being confirmed. Try again in a minute.",
       "removed": "This device was removed from this subscription because many newer devices were added. Restore purchases adds this device again.",
       "revoked": "Musclog Iron is no longer active for this subscription.",
+      "revoked_cloud": "Your Musclog Cloud subscription has ended.",
       "exhausted": "This period's Musclog Iron allowance is used up. It renews on {{date}}. Musclog keeps working, and you can use your own key or the free tier.",
       "exhaustedNoDate": "This period's Musclog Iron allowance is used up. Musclog keeps working, and you can use your own key or the free tier.",
       "at_capacity": "Musclog Iron is at capacity until tomorrow (UTC).",
@@ -119,6 +121,50 @@
       "reassurance": "Renews monthly. Cancel any time in your store account.",
       "accuracy": "Musclog Iron runs the AI for you. It does not make AI answers right: they can be wrong, so check them before you rely on them.",
       "subheadWithCloud": "Musclog Iron runs the AI for you, with no key and only zero data retention AI providers, and keeps your phones in sync. Everything else in Musclog stays free."
+    },
+    "plans": {
+      "title": "Musclog plans",
+      "cloudDesc": "Your phones in sync, and logging from your AI app. No hosted AI.",
+      "ironDesc": "Everything in Musclog Cloud, plus AI with no key to set up."
+    },
+    "cloudPlan": {
+      "benefit": "Your phones are kept in step, and your AI app can log for you. Musclog Iron adds hosted AI."
+    },
+    "cloudPaywall": {
+      "headline": "Your log on all your phones",
+      "subhead": "Musclog Cloud keeps up to {{count}} phones in step and lets your AI app log what you ate. Everything else in Musclog stays free.",
+      "devicesNote": "One subscription for all your devices.",
+      "benefits": {
+        "sync": {
+          "title": "Your phones in sync",
+          "desc": "Food, workouts and measurements on up to {{count}} phones. It is off until you turn it on in Settings."
+        },
+        "assistants": {
+          "title": "Log from your AI app",
+          "desc": "Connect an AI app that supports MCP, tell it what you ate and ask how your week went. Some AI apps need a paid plan for it."
+        },
+        "private": {
+          "title": "You decide what leaves",
+          "desc": "Cycle records and photos stay on your phone, and you can delete the copy on the server at any time."
+        },
+        "openSource": {
+          "title": "Keeps Musclog going",
+          "desc": "Musclog is open source. Musclog Cloud pays for the server and supports its development."
+        }
+      }
+    },
+    "upgrade": {
+      "action": "Get Musclog Iron",
+      "actionWithPrice": "Get Musclog Iron for {{price}} a month",
+      "note": "Musclog Iron replaces Musclog Cloud, so you do not pay for both."
+    },
+    "downgrade": {
+      "action": "Switch to Musclog Cloud",
+      "title": "Switch to Musclog Cloud?",
+      "body": "Musclog Iron stays until the end of the period you paid for. After that you pay {{price}} a month for Musclog Cloud, and the hosted AI stops.",
+      "bodyNoPrice": "Musclog Iron stays until the end of the period you paid for. After that you pay for Musclog Cloud, and the hosted AI stops.",
+      "confirm": "Switch",
+      "done": "Your plan changes when Musclog Iron renews."
     }
   }
 }

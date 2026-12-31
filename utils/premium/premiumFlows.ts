@@ -111,13 +111,16 @@ export async function mintSession(deps: FlowDeps): Promise<FlowResult<SessionGra
 
 /**
  * Enroll right after a purchase or restore. RevenueCat's v2 API can lag, so an entitlement-lag
- * failure is retried (3 times, `ENROLL_RETRY_DELAYS_MS`); any other failure ends it at once.
+ * failure is retried (3 times, `ENROLL_RETRY_DELAYS_MS`); any other failure ends it at once. After
+ * a change to a bigger plan the lag shows as the old plan still answering, which `isBehind` names:
+ * that is retried too, and the last answer stands.
  */
 export async function enrollWithRetry(
   deps: FlowDeps & {
     sleep: (ms: number) => Promise<void>;
     delaysMs?: readonly number[];
     onProgress?: (stage: 'confirming') => void;
+    isBehind?: (grant: SessionGrant) => boolean;
   }
 ): Promise<FlowResult<SessionGrant>> {
   const delays = deps.delaysMs ?? ENROLL_RETRY_DELAYS_MS;
@@ -125,13 +128,20 @@ export async function enrollWithRetry(
   let result = await enrollDevice(deps);
 
   for (const delay of delays) {
-    if (result.ok || !isEntitlementLag(result.failure)) {
+    const isLagging = result.ok
+      ? deps.isBehind?.(result.value) === true
+      : isEntitlementLag(result.failure);
+
+    if (!isLagging) {
       return result;
     }
 
     await deps.sleep(delay);
     deps.onProgress?.('confirming');
-    result = await enrollDevice(deps);
+    const next = await enrollDevice(deps);
+
+    // A grant already held is not given up for a later failure.
+    result = next.ok || !result.ok ? next : result;
   }
 
   return result;

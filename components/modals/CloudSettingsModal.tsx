@@ -68,7 +68,8 @@ export function CloudSettingsModal({ visible, onClose }: CloudSettingsModalProps
   const scrollRef = useRef<KeyboardAwareScrollViewRef>(null);
   const isLinking = step.name === 'signingIn' || step.name === 'connecting';
   const { phase } = premium.view;
-  const hasIron = phase === 'active' || phase === 'exhausted';
+  const isSubscriber = phase === 'active' || phase === 'exhausted';
+  const canOfferCloud = premium.view.canSubscribeCloud && status.data?.accepting !== false;
   const accountFailure =
     account.error && !state?.hasLapsed ? asCloudError(account.error, 'cloud.account') : null;
   const failure = isOn ? (actionFailure ?? accountFailure) : linkFailure;
@@ -160,12 +161,12 @@ export function CloudSettingsModal({ visible, onClose }: CloudSettingsModalProps
       </View>
     ) : null;
 
-    if (!hasIron) {
+    if (!isSubscriber) {
       return (
         <View className="gap-3">
           {progress}
           <Button
-            label={t('cloud.intro.getIron')}
+            label={canOfferCloud ? t('cloud.intro.seePlans') : t('cloud.intro.getIron')}
             variant="accent"
             size="lg"
             width="full"
@@ -225,11 +226,11 @@ export function CloudSettingsModal({ visible, onClose }: CloudSettingsModalProps
       );
     }
 
-    return <CloudIntro />;
+    return <CloudIntro hasCloudPlan={premium.view.hasCloudPlan} />;
   };
 
   const { title, message, confirmLabel, cancelLabel, variant } = cloudDialogCopy(t, dialog);
-  const hasNoRoom = !isOn && hasIron && status.data?.accepting === false;
+  const hasNoRoom = !isOn && isSubscriber && status.data?.accepting === false;
 
   return (
     <FullScreenModal
@@ -265,7 +266,12 @@ export function CloudSettingsModal({ visible, onClose }: CloudSettingsModalProps
           isLoading={isBusy}
           scrollable
         />
-        <PremiumModal visible={isPremiumOpen} onClose={() => setPremiumOpen(false)} />
+        <PremiumModal
+          visible={isPremiumOpen}
+          onClose={() => setPremiumOpen(false)}
+          offerCloud={canOfferCloud}
+          initialPlan="cloud"
+        />
       </View>
     </FullScreenModal>
   );

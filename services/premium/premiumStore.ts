@@ -17,7 +17,7 @@ import {
   type PremiumProgress,
   reportPremiumProgress,
 } from '@/utils/premium/premiumActivity';
-import type { PremiumActionFailure } from '@/utils/premium/premiumState';
+import type { PremiumActionFailure, PremiumPlan } from '@/utils/premium/premiumState';
 
 let overview: PremiumOverview | null = null;
 let inFlight: Promise<void> | null = null;
@@ -45,7 +45,7 @@ export function refreshPremiumOverview({ force = false }: { force?: boolean } = 
 
         overview = next;
         notify();
-        await disableHostedIfRemoved(next.status);
+        await disableHostedIfRemoved(next.status, next.plan);
       })
       .catch(() => undefined)
       .finally(() => {
@@ -65,7 +65,7 @@ type ActionResult = { ok: true } | { ok: false; failure: PremiumActionFailure };
 export async function runPremiumAction(
   kind: PremiumActivityKind,
   action: (onProgress: (stage: PremiumProgress) => void) => Promise<ActionResult>,
-  { reload = true }: { reload?: boolean } = {}
+  { reload = true, asksConsent }: { reload?: boolean; asksConsent?: boolean } = {}
 ): Promise<boolean> {
   if (!beginPremiumActivity(kind)) {
     return false;
@@ -82,7 +82,7 @@ export async function runPremiumAction(
       return false;
     }
 
-    outcome = { ok: true };
+    outcome = { ok: true, asksConsent };
 
     if (reload) {
       await refreshPremiumOverview({ force: true });
@@ -94,7 +94,10 @@ export async function runPremiumAction(
   }
 }
 
-export const subscribePremium = () => runPremiumAction('subscribe', subscribeToPremium);
+export const subscribePremium = (plan: PremiumPlan) =>
+  runPremiumAction('subscribe', (onProgress) => subscribeToPremium(plan, onProgress), {
+    asksConsent: plan === 'iron',
+  });
 
 export const restorePremium = () => runPremiumAction('restore', restorePremiumAccess);
 

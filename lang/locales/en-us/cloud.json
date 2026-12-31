@@ -6,7 +6,7 @@
       "on": "On for this phone",
       "syncing": "Syncing…",
       "synced": "Synced {{date}}",
-      "lapsed": "Paused, because Musclog Iron has ended",
+      "lapsed": "Paused, because your subscription has ended",
       "newAccess": "Something new has access to your account",
       "needsConsent": "Paused until you review what changed",
       "needsUpdate": "Update Musclog to keep syncing"
@@ -28,11 +28,13 @@
       },
       "ending": {
         "title": "When you stop",
-        "description": "You can delete the copy at any time. If Musclog Iron ends, it is deleted after {{count}} days. Your phones keep everything."
+        "description": "You can delete the copy at any time. If your subscription ends, it is deleted after {{count}} days. Your phones keep everything."
       },
       "ironNote": "Musclog Cloud is part of Musclog Iron. One subscription is enough for all your phones. Without it, Musclog works on this phone as it does now.",
+      "planNote": "Musclog Cloud comes with a Musclog Cloud or a Musclog Iron subscription. One is enough for all your phones. Without it, Musclog works on this phone as it does now.",
       "cta": "Turn on Musclog Cloud",
       "getIron": "See Musclog Iron",
+      "seePlans": "See plans",
       "signIn": "I already use Musclog Cloud",
       "noRoom": "Musclog Cloud is full right now, so nobody new can join. Please look again in a few weeks."
     },
@@ -68,9 +70,9 @@
       "pausedBody": "Today's upload limit is reached. Nothing is lost, and changes from your other phones still arrive.",
       "full": "Your cloud storage is full",
       "fullBody": "New entries stay on this phone and are not copied. Write to {{email}} and we will look into it.",
-      "lapsed": "Musclog Iron has ended",
+      "lapsed": "Your subscription has ended",
       "lapsedBody": "Syncing has stopped. The copy on the server is deleted on {{date}}, and your phones keep everything.",
-      "lapsedBodyNoDate": "Syncing has stopped. The copy on the server is deleted {{count}} days after Musclog Iron ended, and your phones keep everything."
+      "lapsedBodyNoDate": "Syncing has stopped. The copy on the server is deleted {{count}} days after your subscription ended, and your phones keep everything."
     },
     "phones": {
       "title": "Phones",
@@ -118,17 +120,17 @@
     "delete": {
       "action": "Delete my cloud data",
       "title": "Delete your cloud data?",
-      "body": "The copy on the server and your Musclog Cloud account are deleted now, and every phone and assistant is disconnected. Your phones keep everything they have. This cannot be undone. It does not cancel Musclog Iron.",
+      "body": "The copy on the server and your Musclog Cloud account are deleted now, and every phone and assistant is disconnected. Your phones keep everything they have. This cannot be undone. It does not cancel your subscription.",
       "confirm": "Delete",
       "done": "Your cloud data was deleted."
     },
     "errors": {
       "title": "That didn't work",
       "offline": "You're offline. Check your connection and try again.",
-      "subscription": "We couldn't find an active Musclog Iron subscription for this account.",
-      "noAccount": "There is no Musclog Cloud account for that sign-in. Use the one you chose on your other phone, or get Musclog Iron here to make a new one.",
+      "subscription": "We couldn't find an active Musclog Cloud or Musclog Iron subscription for this account.",
+      "noAccount": "There is no Musclog Cloud account for that sign-in. Use the one you chose on your other phone, or subscribe here to make a new one.",
       "updateApp": "Update Musclog to use Musclog Cloud. This version is too old for what it stores now.",
-      "checking": "We couldn't check your Musclog Iron subscription. Try again in a minute.",
+      "checking": "We couldn't check your subscription. Try again in a minute.",
       "noRoom": "Musclog Cloud is full right now. Please look again in a few weeks.",
       "otherSignIn": "Your subscription already has a Musclog Cloud account. Sign in with {{provider}} instead.",
       "signInTaken": "That sign-in already belongs to another Musclog Cloud account.",

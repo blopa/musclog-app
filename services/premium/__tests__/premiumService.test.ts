@@ -8,7 +8,7 @@ import {
   signWithDeviceKey,
 } from '@/services/premium/deviceKeyStore';
 import {
-  buyMonthly,
+  buyPlan,
   configureRevenueCat,
   ensureRevenueCatIdentity,
   getConfiguredAppUserId,
@@ -19,6 +19,7 @@ import {
   hostedAiBaseUrl,
   fetchPremiumConfig,
   resetPremiumConfigCache,
+  getPremiumPlan,
   getPremiumStatus,
   getSessionGrant,
   enrollThisDevice,
@@ -59,7 +60,7 @@ jest.mock('@/services/premium/deviceKeyStore', () => ({
 jest.mock('@/services/premium/revenueCat', () => ({
   configureRevenueCat: jest.fn(),
   ensureRevenueCatIdentity: jest.fn(),
-  buyMonthly: jest.fn(),
+  buyPlan: jest.fn(),
   restorePurchases: jest.fn(),
   logInTo: jest.fn(),
   getConfiguredAppUserId: jest.fn(),
@@ -95,7 +96,7 @@ const keyStore = {
 const rc = {
   configureRevenueCat: configureRevenueCat as jest.Mock,
   ensureRevenueCatIdentity: ensureRevenueCatIdentity as jest.Mock,
-  buyMonthly: buyMonthly as jest.Mock,
+  buyPlan: buyPlan as jest.Mock,
   restorePurchases: restorePurchases as jest.Mock,
   logInTo: logInTo as jest.Mock,
   getConfiguredAppUserId: getConfiguredAppUserId as jest.Mock,
@@ -249,7 +250,7 @@ beforeEach(() => {
       await rc.logInTo(rcId);
     }
   });
-  rc.buyMonthly.mockImplementation(async () => {
+  rc.buyPlan.mockImplementation(async () => {
     order.push('buy');
 
     return {};
@@ -302,7 +303,7 @@ describe('module load', () => {
 
 describe('purchaseAndEnroll', () => {
   it('creates the key, configures RevenueCat for it, buys, then enrolls', async () => {
-    const result = await purchaseAndEnroll();
+    const result = await purchaseAndEnroll('iron');
 
     expect(result.ok).toBe(true);
     expect(rc.ensureRevenueCatIdentity).toHaveBeenCalledWith(keys.rcId);
@@ -310,12 +311,12 @@ describe('purchaseAndEnroll', () => {
     expect(order.slice(0, 3)).toEqual(['key', 'configure', 'buy']);
     expect(requestsTo('/v1/enroll')).toHaveLength(1);
     expect(fetchMock.mock.invocationCallOrder[0]).toBeGreaterThan(
-      rc.buyMonthly.mock.invocationCallOrder[0]
+      rc.buyPlan.mock.invocationCallOrder[0]
     );
   });
 
   it('saves the local enrollment on success', async () => {
-    await purchaseAndEnroll();
+    await purchaseAndEnroll('iron');
 
     expect(await loadPremiumLocalState()).toMatchObject({
       rcId: keys.rcId,
@@ -326,25 +327,23 @@ describe('purchaseAndEnroll', () => {
   });
 
   it('reports purchase_cancelled and makes no request when the user cancels', async () => {
-    rc.buyMonthly.mockRejectedValueOnce(
-      Object.assign(new Error('cancel'), { userCancelled: true })
-    );
+    rc.buyPlan.mockRejectedValueOnce(Object.assign(new Error('cancel'), { userCancelled: true }));
 
-    expect(await purchaseAndEnroll()).toEqual({ ok: false, failure: 'purchase_cancelled' });
+    expect(await purchaseAndEnroll('iron')).toEqual({ ok: false, failure: 'purchase_cancelled' });
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('reports purchase_failed for any other purchase error', async () => {
-    rc.buyMonthly.mockRejectedValueOnce(new Error('store down'));
+    rc.buyPlan.mockRejectedValueOnce(new Error('store down'));
 
-    expect(await purchaseAndEnroll()).toEqual({ ok: false, failure: 'purchase_failed' });
+    expect(await purchaseAndEnroll('iron')).toEqual({ ok: false, failure: 'purchase_failed' });
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('continues with a restore and enroll when the store says the product is already owned', async () => {
-    rc.buyMonthly.mockRejectedValueOnce(Object.assign(new Error('owned'), { code: 6 }));
+    rc.buyPlan.mockRejectedValueOnce(Object.assign(new Error('owned'), { code: 6 }));
 
-    const result = await purchaseAndEnroll();
+    const result = await purchaseAndEnroll('iron');
 
     expect(result.ok).toBe(true);
     expect(rc.restorePurchases).toHaveBeenCalledTimes(1);
@@ -353,10 +352,10 @@ describe('purchaseAndEnroll', () => {
   });
 
   it('reports restore_failed when the already-owned restore throws', async () => {
-    rc.buyMonthly.mockRejectedValueOnce(Object.assign(new Error('owned'), { code: '6' }));
+    rc.buyPlan.mockRejectedValueOnce(Object.assign(new Error('owned'), { code: '6' }));
     rc.restorePurchases.mockRejectedValueOnce(Object.assign(new Error('x'), { code: 9 }));
 
-    expect(await purchaseAndEnroll()).toEqual({ ok: false, failure: 'restore_failed' });
+    expect(await purchaseAndEnroll('iron')).toEqual({ ok: false, failure: 'restore_failed' });
     expect(report).toHaveBeenCalledWith('restore', 'restore_failed', { storeErrorCode: '9' });
   });
 
@@ -364,18 +363,18 @@ describe('purchaseAndEnroll', () => {
   it.each([10, 35])(
     'reads store code %s as a dropped connection and does not report it',
     async (code) => {
-      rc.buyMonthly.mockRejectedValueOnce(Object.assign(new Error('offline'), { code }));
+      rc.buyPlan.mockRejectedValueOnce(Object.assign(new Error('offline'), { code }));
 
-      expect(await purchaseAndEnroll()).toEqual({ ok: false, failure: 'network' });
+      expect(await purchaseAndEnroll('iron')).toEqual({ ok: false, failure: 'network' });
       expect(report).not.toHaveBeenCalled();
       expect(fetchMock).not.toHaveBeenCalled();
     }
   );
 
   it("does not call RevenueCat's own backend failing (code 16) offline, and hands its code to the report", async () => {
-    rc.buyMonthly.mockRejectedValueOnce(Object.assign(new Error('backend'), { code: 16 }));
+    rc.buyPlan.mockRejectedValueOnce(Object.assign(new Error('backend'), { code: 16 }));
 
-    expect(await purchaseAndEnroll()).toEqual({ ok: false, failure: 'purchase_failed' });
+    expect(await purchaseAndEnroll('iron')).toEqual({ ok: false, failure: 'purchase_failed' });
     expect(report).toHaveBeenCalledWith('purchase', 'purchase_failed', { storeErrorCode: '16' });
     expect(fetchMock).not.toHaveBeenCalled();
 
@@ -386,24 +385,24 @@ describe('purchaseAndEnroll', () => {
   });
 
   it('reads a dropped connection during the already-owned restore as network', async () => {
-    rc.buyMonthly.mockRejectedValueOnce(Object.assign(new Error('owned'), { code: 6 }));
+    rc.buyPlan.mockRejectedValueOnce(Object.assign(new Error('owned'), { code: 6 }));
     rc.restorePurchases.mockRejectedValueOnce(Object.assign(new Error('offline'), { code: 10 }));
 
-    expect(await purchaseAndEnroll()).toEqual({ ok: false, failure: 'network' });
+    expect(await purchaseAndEnroll('iron')).toEqual({ ok: false, failure: 'network' });
     expect(report).not.toHaveBeenCalled();
   });
 
   it('does not report a cancelled purchase', async () => {
-    rc.buyMonthly.mockRejectedValueOnce(Object.assign(new Error('c'), { code: 1 }));
+    rc.buyPlan.mockRejectedValueOnce(Object.assign(new Error('c'), { code: 1 }));
 
-    expect(await purchaseAndEnroll()).toEqual({ ok: false, failure: 'purchase_cancelled' });
+    expect(await purchaseAndEnroll('iron')).toEqual({ ok: false, failure: 'purchase_cancelled' });
     expect(report).not.toHaveBeenCalled();
   });
 
   it('reports a generic purchase error with its store error code', async () => {
-    rc.buyMonthly.mockRejectedValueOnce(Object.assign(new Error('x'), { code: 5 }));
+    rc.buyPlan.mockRejectedValueOnce(Object.assign(new Error('x'), { code: 5 }));
 
-    await purchaseAndEnroll();
+    await purchaseAndEnroll('iron');
 
     expect(report).toHaveBeenCalledWith('purchase', 'purchase_failed', { storeErrorCode: '5' });
   });
@@ -414,7 +413,7 @@ describe('purchaseAndEnroll', () => {
     });
     global.fetch = fetchMock as unknown as typeof fetch;
 
-    const result = await purchaseAndEnroll();
+    const result = await purchaseAndEnroll('iron');
 
     expect(result).toEqual({ ok: false, failure: 'subscription_required' });
     expect(report).toHaveBeenCalledWith('enroll', 'subscription_required', {
@@ -436,8 +435,45 @@ describe('purchaseAndEnroll', () => {
     });
     global.fetch = fetchMock as unknown as typeof fetch;
 
-    expect((await purchaseAndEnroll()).ok).toBe(true);
+    expect((await purchaseAndEnroll('iron')).ok).toBe(true);
     expect(requestsTo('/v1/enroll')).toHaveLength(2);
+  });
+});
+
+describe('the two plans', () => {
+  it('buys the Cloud plan and takes the Cloud grant as it comes', async () => {
+    fetchMock = workerFetch({
+      'POST /v1/enroll': () => jsonResponse(200, { ...grantBody(0), plan: 'cloud' }),
+    });
+    global.fetch = fetchMock as unknown as typeof fetch;
+
+    const result = await purchaseAndEnroll('cloud');
+
+    expect(rc.buyPlan).toHaveBeenCalledWith('cloud');
+    expect(result.ok && result.value.plan).toBe('cloud');
+    expect(requestsTo('/v1/enroll')).toHaveLength(1);
+    expect(await getPremiumPlan()).toBe('cloud');
+  });
+
+  it('asks again after buying Iron while the Worker still answers Cloud', async () => {
+    let attempts = 0;
+    fetchMock = workerFetch({
+      'POST /v1/enroll': () => {
+        attempts += 1;
+
+        return jsonResponse(200, { ...grantBody(), plan: attempts < 2 ? 'cloud' : 'iron' });
+      },
+    });
+    global.fetch = fetchMock as unknown as typeof fetch;
+
+    const result = await purchaseAndEnroll('iron');
+
+    expect(result.ok && result.value.plan).toBe('iron');
+    expect(requestsTo('/v1/enroll')).toHaveLength(2);
+  });
+
+  it('knows no plan on a device that never enrolled', async () => {
+    expect(await getPremiumPlan()).toBeNull();
   });
 });
 
@@ -484,7 +520,7 @@ describe('without a Worker URL', () => {
   it('returns not_available with no side effects', async () => {
     delete process.env.EXPO_PUBLIC_HOSTED_AI_BASE_URL;
 
-    expect(await purchaseAndEnroll()).toEqual({ ok: false, failure: 'not_available' });
+    expect(await purchaseAndEnroll('iron')).toEqual({ ok: false, failure: 'not_available' });
     expect(await restoreAndEnroll()).toEqual({ ok: false, failure: 'not_available' });
     expect(await enrollThisDevice()).toEqual({ ok: false, failure: 'not_available' });
     expect(await refreshPremiumUsage()).toEqual({ ok: false, failure: 'not_available' });
@@ -492,7 +528,7 @@ describe('without a Worker URL', () => {
 
     expect(keyStore.getOrCreateDeviceKey).not.toHaveBeenCalled();
     expect(rc.configureRevenueCat).not.toHaveBeenCalled();
-    expect(rc.buyMonthly).not.toHaveBeenCalled();
+    expect(rc.buyPlan).not.toHaveBeenCalled();
     expect(fetchMock).not.toHaveBeenCalled();
     expect(saved.size).toBe(0);
   });
@@ -595,6 +631,7 @@ describe('refreshPremiumUsage', () => {
         resetsAt: '2026-12-15T00:00:00.000Z',
         status: 'active',
         devices: { count: 1, max: 3 },
+        plan: 'iron',
       },
     });
     expect(await loadPremiumLocalState()).toMatchObject({
@@ -694,6 +731,7 @@ describe('fetchPremiumConfig', () => {
         reasoningEffort: false,
         image: null,
         minAppVersion: null,
+        cloudPlan: false,
       },
     });
   });
@@ -766,6 +804,7 @@ describe('a lapsed subscription', () => {
     jest.spyOn(Date, 'now').mockReturnValue(NOW + 2 * HOUR);
     fetchMock = workerFetch({
       'POST /v1/session': () => jsonResponse(403, REFUSED),
+      'POST /v1/enroll': () => jsonResponse(403, REFUSED),
     });
     global.fetch = fetchMock as unknown as typeof fetch;
 
@@ -786,6 +825,51 @@ describe('a lapsed subscription', () => {
     expect(await refreshPremiumUsage()).toEqual({ ok: false, failure: 'subscription_required' });
     expect(stateOf()).toMatchObject({ lastStatus: 'revoked', rcId: keys.rcId, removed: false });
     expect(await getPremiumStatus()).toBe('revoked');
+  });
+
+  it('enrolls again when the refused session finds the subscription moved to another plan', async () => {
+    jest.spyOn(Date, 'now').mockReturnValue(NOW);
+    await enrollThisDevice();
+
+    jest.spyOn(Date, 'now').mockReturnValue(NOW + 2 * HOUR);
+    fetchMock = workerFetch({
+      'POST /v1/session': () => jsonResponse(403, REFUSED),
+      'POST /v1/enroll': () => jsonResponse(200, { ...grantBody(0), plan: 'cloud' }),
+    });
+    global.fetch = fetchMock as unknown as typeof fetch;
+
+    const grant = await getSessionGrant();
+
+    expect(grant.ok && grant.value.plan).toBe('cloud');
+    expect(await getPremiumPlan()).toBe('cloud');
+    expect(await getPremiumStatus()).toBe('active');
+  });
+
+  it('asks usage again when the cached token names a subscription that moved', async () => {
+    await enrollThisDevice();
+
+    let usageCalls = 0;
+
+    fetchMock = workerFetch({
+      'GET /v1/usage': () =>
+        (usageCalls += 1) === 1
+          ? jsonResponse(403, REFUSED)
+          : jsonResponse(200, {
+              plan: 'cloud',
+              status: 'active',
+              used_pct: 0,
+              resets_at: grantBody(0).period.resets_at,
+              devices: grantBody(0).devices,
+            }),
+      'POST /v1/session': () => jsonResponse(403, REFUSED),
+      'POST /v1/enroll': () => jsonResponse(200, { ...grantBody(0), plan: 'cloud' }),
+    });
+    global.fetch = fetchMock as unknown as typeof fetch;
+
+    const usage = await refreshPremiumUsage();
+
+    expect(usage.ok && usage.value.plan).toBe('cloud');
+    expect(await getPremiumStatus()).toBe('active');
   });
 
   it('still reports removed (not revoked) for unknown_device on usage', async () => {
@@ -876,11 +960,11 @@ describe('resetPremium', () => {
   it('does not write the old id back when a reset happens during a purchase', async () => {
     let release: () => void = () => undefined;
 
-    rc.buyMonthly.mockImplementationOnce(
+    rc.buyPlan.mockImplementationOnce(
       () => new Promise<void>((resolve) => (release = resolve)) as never
     );
 
-    const pending = purchaseAndEnroll();
+    const pending = purchaseAndEnroll('iron');
 
     await Promise.resolve();
     await resetPremium();
@@ -956,9 +1040,9 @@ describe('supporter records from Musclog Iron purchases and restores', () => {
       activeEntitlementIds: ['supporter'],
       allPurchasedProductIdentifiers: [],
     };
-    rc.buyMonthly.mockResolvedValueOnce({ productIdentifier: 'x', customerInfo } as never);
+    rc.buyPlan.mockResolvedValueOnce({ productIdentifier: 'x', customerInfo } as never);
 
-    await purchaseAndEnroll();
+    await purchaseAndEnroll('iron');
 
     expect(noteCustomerInfo).toHaveBeenCalledWith(customerInfo);
   });

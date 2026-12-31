@@ -625,7 +625,7 @@
         },
         "security": {
           "title": "You Stay in Control",
-          "description": "Your records stay on your device unless you turn on Musclog Cloud. The app uses the internet for food search, exercise pictures, optional AI, the AI model list, Musclog Iron checks, model downloads and crash reports."
+          "description": "Your records stay on your device unless you turn on Musclog Cloud. The app uses the internet for food search, exercise pictures, optional AI, the AI model list, subscription checks, model downloads and crash reports."
         }
       },
       "intro": "This Privacy Policy describes Our policies and procedures on the collection, use, storage and disclosure of Your information when You use Musclog. It applies both to the Musclog application and to the Musclog website, although the categories of data processed in each context are different. This Privacy Policy also explains Your privacy rights and how the law protects You.",
@@ -753,16 +753,16 @@
           },
           "cloud": {
             "title": "Musclog Cloud",
-            "content1": "Musclog Cloud is an optional part of Musclog Iron, for adults only. It stays off until You agree to the notice in the application and sign in. It then keeps a copy of Your data on Our server, so that up to three phones stay in sync and assistants You connect can use what You allow.",
+            "content1": "Musclog Cloud is optional and for adults only. It comes with Musclog Iron and, where it is offered, with a Musclog Cloud subscription of its own. It stays off until You agree to the notice in the application and sign in. It then keeps a copy of Your data on Our server, so that up to three phones stay in sync and assistants You connect can use what You allow.",
             "items": [
               "Copied: the profile You filled in (such as Your name, birthday, sex and goals, and Your email address if You entered one), food, meals, workouts, body measurements, mood, goals, notes, gyms, most preferences, AI instructions and memories, and Your chats with the coach as they were written, whichever AI answered them. Entries imported from Health Connect or Apple Health are included.",
               "Not copied: menstrual cycle records, photos, AI keys, and app lock and notification settings. If You wrote about Your cycle in a note, a chat or an AI memory, that text is copied.",
               "Sign-in: You sign in with Google or Apple. We do not ask them for Your name or email address. We store only a code made from the identifier they give Us and, for Apple, an encrypted token that lets Us end the sign-in when You delete the account.",
-              "Kept with the account: a code for each Musclog Iron subscription used with the account and until when it is valid, Your time zone, the model of each connected phone and the day it last synced, the notice You agreed to, the assistants You connected, with the name each gives itself and the web address it uses, and what each may use, and how much You store."
+              "Kept with the account: a code for each subscription used with the account and until when it is valid, Your time zone, the model of each connected phone and the day it last synced, the notice You agreed to, the assistants You connected, with the name each gives itself and the web address it uses, and what each may use, and how much You store."
             ],
             "content2": "The copy is stored by Cloudflare in the European Union and is encrypted with a key that Musclog holds. That protects it if somebody else obtains the stored files, but it does not hide it from Us. We do not look at it unless You ask Us to help with a problem or the law requires it. Cloudflare may handle the connection itself in the country You are in. When You delete an entry in the application, its content is removed from the copy at the next sync.",
             "content3": "If You connect an AI app such as Claude or ChatGPT, You choose on Our page what it may use: food, body weight or workouts. It can then read that data and, for food and body weight, add, change and delete entries. What it reads goes to whoever runs that app and the AI behind it (for example OpenAI or Anthropic), who handle it under their own terms and privacy policy and may keep it in Your chats. Notes, coach chats, mood and Your profile are never offered to an AI app. You can disconnect it at any time in the application.",
-            "content4": "You can turn Musclog Cloud off on a phone, or delete the copy and the account, at any time under Settings, Musclog Cloud. If You can no longer open the application, You can delete the account in a browser at https://cloud.musclog.app/delete-account. When Your Musclog Iron subscription ends, syncing stops and the copy is deleted 30 days later. Your phones keep their own data in every case. Deleted data can remain in the database's restore points for up to 30 days."
+            "content4": "You can turn Musclog Cloud off on a phone, or delete the copy and the account, at any time under Settings, Musclog Cloud. If You can no longer open the application, You can delete the account in a browser at https://cloud.musclog.app/delete-account. When Your subscription ends, syncing stops and the copy is deleted 30 days later. Your phones keep their own data in every case. Deleted data can remain in the database's restore points for up to 30 days."
           }
         },
         "trainingData": {
@@ -775,7 +775,7 @@
           "title": "Use of Your Personal Data",
           "items": [
             "To provide the features of the application, such as workout, nutrition and body tracking, which run on Your Device.",
-            "To answer the food searches and optional AI requests that You make, and to check that Your Musclog Iron subscription is active.",
+            "To answer the food searches and optional AI requests that You make, and to check that Your Musclog Iron or Musclog Cloud subscription is active.",
             "To find and fix crashes and bugs, using anonymous crash reports while they are turned on.",
             "To understand how visitors use the website, as described in \"Website Analytics\".",
             "To respond to You when You contact Us.",
@@ -788,16 +788,16 @@
           "items": [
             "With the providers You choose: food searches go to the food database You select, and AI requests go to the AI provider You configure.",
             "With Hugging Face, if You choose to download the on-device AI model or an offline speech recognition model: like any file download, the request tells Hugging Face Your device's IP address. The model then runs on Your device, and what You ask it, or say to it, stays on Your device.",
-            "With Service Providers that run parts of the Service for Us: Sentry (crash reports, reports You send about AI replies, and error reports from Musclog Iron's and Musclog Cloud's services that contain no message content or identifiers), OpenRouter and Google (the free Musclog AI option), Cloudflare, OpenRouter or Otari, and RevenueCat (Musclog Iron), Cloudflare (Musclog Cloud), RevenueCat (supporter purchases), Cloudflare (hosting the website), and Google Analytics (the website, only after You accept analytics).",
+            "With Service Providers that run parts of the Service for Us: Sentry (crash reports, reports You send about AI replies, and error reports from Musclog Iron's and Musclog Cloud's services that contain no message content or identifiers), OpenRouter and Google (the free Musclog AI option), Cloudflare, OpenRouter or Otari, and RevenueCat (Musclog Iron), Cloudflare and RevenueCat (Musclog Cloud), RevenueCat (supporter purchases), Cloudflare (hosting the website), and Google Analytics (the website, only after You accept analytics).",
             "When required by law, as described in \"Disclosure of Your Personal Data\".",
             "With Your consent, for example when You export or share data yourself.",
             "We do not sell Your data or share it with advertisers or data brokers.",
-            "With the assistants You connect to Musclog Cloud, such as ChatGPT or Claude, limited to what You allowed each of them. Google or Apple learns that You signed in to Musclog Cloud, but not what You store there."
+            "With the AI apps You connect to Musclog Cloud, limited to what You allowed each of them. Google or Apple learns that You signed in to Musclog Cloud, but not what You store there."
           ]
         },
         "retention": {
           "title": "Retention of Your Personal Data",
-          "content": "Data in the application stays on Your Device until You delete it or uninstall the application. The copy in Musclog Cloud is kept until You delete it, or until 30 days after Your Musclog Iron subscription ended. Anonymous crash reports are kept by Sentry for a limited period and then deleted. OpenRouter does not store the content of requests sent through the free Musclog AI option; Google may keep them as described in \"Optional AI Features\". For Musclog Iron, neither OpenRouter nor Otari stores the content of requests, apart from OpenRouter's screening described in \"Optional AI Features\". Musclog Iron's service keeps the fingerprint of each request for 7 days after it is answered, usage counts for 60 days after the billing period they belong to ends, and the device identifier until You ask Us to remove it (see \"Delete Your Personal Data\" below: contact Us by email). It keeps no message or photo content. Records of supporter purchases are kept by RevenueCat and Your app store under their own policies. Website analytics data is kept as described in \"Website Analytics\"."
+          "content": "Data in the application stays on Your Device until You delete it or uninstall the application. The copy in Musclog Cloud is kept until You delete it, or until 30 days after Your subscription ended. Anonymous crash reports are kept by Sentry for a limited period and then deleted. OpenRouter does not store the content of requests sent through the free Musclog AI option; Google may keep them as described in \"Optional AI Features\". For Musclog Iron, neither OpenRouter nor Otari stores the content of requests, apart from OpenRouter's screening described in \"Optional AI Features\". Musclog Iron's service keeps the fingerprint of each request for 7 days after it is answered, usage counts for 60 days after the billing period they belong to ends, and the device identifier until You ask Us to remove it (see \"Delete Your Personal Data\" below: contact Us by email). It keeps no message or photo content. Records of supporter purchases are kept by RevenueCat and Your app store under their own policies. Website analytics data is kept as described in \"Website Analytics\"."
         },
         "transfer": {
           "title": "Transfer of Your Personal Data",
@@ -805,7 +805,7 @@
         },
         "deletion": {
           "title": "Delete Your Personal Data",
-          "content": "Data stored on Your Device can be deleted at any time: delete individual entries, delete all data from the application's data settings, or uninstall the application. If You use Musclog Cloud, that does not delete the copy on Our server: use \"Delete my cloud data\" under Settings, Musclog Cloud, or https://cloud.musclog.app/delete-account in a browser, which delete the copy and the account at once. Without Musclog Cloud there is no account to delete: \"Reset Musclog Iron\" in the application forgets this device's Musclog Iron enrollment and device key. Neither cancels Your subscription, which You manage in Your store account. If You would like Us to help delete a crash report or other data that left Your Device, including the device identifier used by Musclog Iron and supporter purchases, contact Us by email; We handle such requests within one month."
+          "content": "Data stored on Your Device can be deleted at any time: delete individual entries, delete all data from the application's data settings, or uninstall the application. If You use Musclog Cloud, that does not delete the copy on Our server: use \"Delete my cloud data\" under Settings, Musclog Cloud, or https://cloud.musclog.app/delete-account in a browser, which delete the copy and the account at once. Without Musclog Cloud there is no account to delete: \"Reset the subscription on this device\" in the application forgets this device's Musclog Iron or Musclog Cloud enrollment and device key. Neither cancels Your subscription, which You manage in Your store account. If You would like Us to help delete a crash report or other data that left Your Device, including the device identifier used by Musclog Iron and supporter purchases, contact Us by email; We handle such requests within one month."
         },
         "disclosure": {
           "title": "Disclosure of Your Personal Data",
@@ -869,7 +869,7 @@
           "title": "Why We Process Data (Legal Bases)",
           "content": "Where the GDPR applies, We process Personal Data on these legal bases:",
           "items": [
-            "To check Your Musclog Iron subscription and keep its device identifier and usage counts: performing Our contract with You (Art. 6(1)(b)), and Our legitimate interest in preventing abuse and uncontrolled costs (Art. 6(1)(f)).",
+            "To check Your Musclog Iron or Musclog Cloud subscription and keep its device identifier and, for Musclog Iron, usage counts: performing Our contract with You (Art. 6(1)(b)), and Our legitimate interest in preventing abuse and uncontrolled costs (Art. 6(1)(f)).",
             "To show the price of a supporter purchase, confirm it and restore it: performing the contract You ask for (Art. 6(1)(b)).",
             "To send Your requests to the free Musclog AI option, to Musclog Iron or to a provider You configure: Your consent (Art. 6(1)(a)), given in the application before anything is sent. Where those requests contain health-related data, such as body measurements, nutrition or workouts, this is Your explicit consent (Art. 9(2)(a)). You can withdraw it by turning the feature off.",
             "Anonymous crash reports: Our legitimate interest in finding and fixing bugs (Art. 6(1)(f)). You can object by turning them off.",
@@ -882,7 +882,7 @@
           "title": "Your Privacy Rights",
           "content": "Under the GDPR and similar laws You may have the right to:",
           "items": [
-            "Ask whether We hold Personal Data about You and receive a copy. For Musclog Iron that is the device identifier and the usage counts of Your subscription. For Musclog Cloud it is the copy of Your data and the account details listed under \"Musclog Cloud\".",
+            "Ask whether We hold Personal Data about You and receive a copy. For a subscription that is the device identifier and, for Musclog Iron, the usage counts. For Musclog Cloud it is also the copy of Your data and the account details listed under \"Musclog Cloud\".",
             "Have inaccurate Personal Data corrected and have it erased.",
             "Restrict the processing of Your Personal Data or object to it, including processing based on Our legitimate interests.",
             "Receive the Personal Data You gave Us in a portable form. Your workout, nutrition and body data is on Your Device, also when You use Musclog Cloud, and the application can export it.",
@@ -979,7 +979,7 @@
         },
         "subscription": {
           "title": "Musclog Iron Subscription",
-          "content1": "Musclog Iron is an optional monthly subscription that answers AI requests through Musclog's hosted service, so You do not need Your own key. Where Musclog Cloud is available, it is part of Musclog Iron too (see \"Musclog Cloud\"). Every other feature in Musclog is free, and the free Musclog AI option and Your own keys keep working without it. Musclog's hosted service forwards Your requests through an AI gateway, OpenRouter or Otari (from Mozilla.ai), to AI model providers. How they handle Your requests is described in Our Privacy Policy and in their own privacy policies and terms, linked below.",
+          "content1": "Musclog Iron is an optional monthly subscription that answers AI requests through Musclog's hosted service, so You do not need Your own key. Where Musclog Cloud is available, it is part of Musclog Iron too (see \"Musclog Cloud\"), and it may also be offered as a monthly subscription of its own, without the hosted AI. What this section says about billing, renewal, cancelling, changes and withdrawal applies to that subscription too, and moving from one to the other replaces the first, so You do not pay for both. Every other feature in Musclog is free, and the free Musclog AI option and Your own keys keep working without it. Musclog's hosted service forwards Your requests through an AI gateway, OpenRouter or Otari (from Mozilla.ai), to AI model providers. How they handle Your requests is described in Our Privacy Policy and in their own privacy policies and terms, linked below.",
           "content2": "The subscription is sold and billed by Apple or Google, not by Us. The price is shown in the application, in Your currency, before You buy. Payment is charged to Your store account at confirmation, and the subscription renews automatically every month unless You cancel at least 24 hours before the current period ends. You can manage or cancel it in Your store account settings, and refunds are handled by the store under its own policy.",
           "content3": "Musclog Iron includes a limited allowance of AI requests, and the application shows how much is left. When it is used up, hosted AI pauses until it renews, and Your own keys and the free option keep working. Restore purchases in the application turns Musclog Iron back on for a device signed in to the store account that bought it.",
           "content4": "We may change Musclog Iron for a valid reason, such as a change in the law or in the providers it relies on. If a change makes it noticeably worse for You, We will tell You in advance and You may cancel without cost before it takes effect. If We end it, We will announce it in the application and on this website and stop new subscriptions first. For any period You have paid for and cannot use, You can ask the store for a refund and We will support the request.",
@@ -1041,11 +1041,11 @@
         },
         "cloud": {
           "title": "Musclog Cloud",
-          "content1": "Musclog Cloud is an optional part of Musclog Iron. It keeps a copy of Your Musclog data on Our server, keeps up to three phones in sync and lets You connect assistants such as ChatGPT or Claude. There is a limit to how many people can use it, to how much each account can store and to how much can be synced in a day. While it is full, We may turn new accounts away.",
+          "content1": "Musclog Cloud is optional. It comes with a Musclog Iron subscription and, where it is offered, with a Musclog Cloud subscription of its own (see \"Musclog Iron Subscription\"). It keeps a copy of Your Musclog data on Our server, keeps up to three phones in sync and lets You connect AI apps that support MCP. There is a limit to how many people can use it, to how much each account can store and to how much can be synced in a day. While it is full, We may turn new accounts away.",
           "content2": "Your data stays Yours. You allow Us to store and process it only to provide Musclog Cloud. You are responsible for the Google or Apple account You sign in with, and for the phones and assistants You connect.",
           "content3": "An assistant You connect is run by someone else, under their terms. Where You allow it, it can add, change and delete food and weigh-ins, and it does so without a review in the application. What it writes is AI Output (see \"AI Features and AI Output\"): check it, and correct or delete what is wrong.",
           "content4": "Musclog Cloud keeps phones in sync. It is not a backup of earlier versions: when You change or delete an entry, the copy changes too. Export or back up Your data in the application from time to time.",
-          "content5": "You can delete the copy and the account in the application at any time. When Your Musclog Iron subscription ends, syncing and connected assistants stop, and the copy is deleted after 30 days. If We end Musclog Cloud, We will tell You at least 30 days before. Your phones keep their own data in every case."
+          "content5": "You can delete the copy and the account in the application at any time. When Your subscription ends, syncing and connected assistants stop, and the copy is deleted after 30 days. If We end Musclog Cloud, We will tell You at least 30 days before. Your phones keep their own data in every case."
         }
       },
       "contact": {

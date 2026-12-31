@@ -6,7 +6,7 @@
       "on": "Bu telefonda açık",
       "syncing": "Eşitleniyor…",
       "synced": "{{date}} tarihinde eşitlendi",
-      "lapsed": "Musclog Iron sona erdiği için duraklatıldı",
+      "lapsed": "Abonelik sona erdiği için duraklatıldı",
       "newAccess": "Hesabına yeni bir erişim var",
       "needsConsent": "Değişiklikleri inceleyene kadar duraklatıldı",
       "needsUpdate": "Eşitlemeye devam etmek için Musclog’u güncelleyin"
@@ -28,11 +28,13 @@
       },
       "ending": {
         "title": "Bıraktığınızda",
-        "description": "Kopyayı istediğiniz zaman silebilirsiniz. Musclog Iron sona ererse kopya {{count}} gün sonra silinir. Telefonlarınız her şeyi saklamaya devam eder."
+        "description": "Kopyayı istediğiniz zaman silebilirsiniz. Aboneliğiniz sona ererse kopya {{count}} gün sonra silinir. Telefonlarınız her şeyi saklamaya devam eder."
       },
       "ironNote": "Musclog Cloud, Musclog Iron’ın bir parçasıdır. Tüm telefonlarınız için tek bir abonelik yeterlidir. Onsuz Musclog, bu telefonda şimdiki gibi çalışır.",
+      "planNote": "Musclog Cloud, bir Musclog Cloud veya Musclog Iron aboneliğiyle gelir. Tüm telefonlarınız için bir abonelik yeterlidir. Abonelik olmadan Musclog bu telefonda şimdiki gibi çalışır.",
       "cta": "Musclog Cloud’u aç",
       "getIron": "Musclog Iron’ı gör",
+      "seePlans": "Planları gör",
       "signIn": "Musclog Cloud’u zaten kullanıyorum",
       "noRoom": "Musclog Cloud şu anda dolu, bu yüzden yeni kimse katılamaz. Birkaç hafta sonra tekrar bakın."
     },
@@ -68,9 +70,9 @@
       "pausedBody": "Bugünkü yükleme sınırına ulaşıldı. Hiçbir şey kaybolmadı ve diğer telefonlarınızdaki değişiklikler yine gelmeye devam eder.",
       "full": "Bulut depolamanız dolu",
       "fullBody": "Yeni kayıtlar bu telefonda kalır ve kopyalanmaz. {{email}} adresine yazın, konuyla ilgileneceğiz.",
-      "lapsed": "Musclog Iron sona erdi",
+      "lapsed": "Aboneliğiniz sona erdi",
       "lapsedBody": "Eşitleme durduruldu. Sunucudaki kopya {{date}} tarihinde silinecek, telefonlarınız her şeyi saklamaya devam edecek.",
-      "lapsedBodyNoDate": "Eşitleme durduruldu. Sunucudaki kopya, Musclog Iron sona erdikten {{count}} gün sonra silinecek, telefonlarınız her şeyi saklamaya devam edecek."
+      "lapsedBodyNoDate": "Eşitleme durduruldu. Sunucudaki kopya, aboneliğiniz sona erdikten {{count}} gün sonra silinecek, telefonlarınız her şeyi saklamaya devam edecek."
     },
     "phones": {
       "title": "Telefonlar",
@@ -118,17 +120,17 @@
     "delete": {
       "action": "Bulut verilerimi sil",
       "title": "Bulut verileriniz silinsin mi?",
-      "body": "Sunucudaki kopya ve Musclog Cloud hesabınız şimdi silinir, her telefon ve asistanın bağlantısı kesilir. Telefonlarınız sahip oldukları her şeyi saklar. Bu işlem geri alınamaz. Musclog Iron aboneliğini iptal etmez.",
+      "body": "Sunucudaki kopya ve Musclog Cloud hesabınız şimdi silinir, her telefon ve asistanın bağlantısı kesilir. Telefonlarınız sahip oldukları her şeyi saklar. Bu işlem geri alınamaz. Aboneliğinizi iptal etmez.",
       "confirm": "Sil",
       "done": "Bulut verileriniz silindi."
     },
     "errors": {
       "title": "Bu olmadı",
       "offline": "Çevrimdışısınız. Bağlantınızı kontrol edip yeniden deneyin.",
-      "subscription": "Bu hesap için etkin bir Musclog Iron aboneliği bulamadık.",
-      "noAccount": "Bu giriş için bir Musclog Cloud hesabı yok. Diğer telefonunuzda seçtiğinizi kullanın ya da yeni bir tane oluşturmak için Musclog Iron’ı buradan edinin.",
+      "subscription": "Bu hesap için etkin bir Musclog Cloud veya Musclog Iron aboneliği bulamadık.",
+      "noAccount": "Bu giriş için bir Musclog Cloud hesabı yok. Diğer telefonunuzda seçtiğinizi kullanın ya da yeni bir tane oluşturmak için buradan abone olun.",
       "updateApp": "Musclog Cloud’u kullanmak için Musclog’u güncelleyin. Bu sürüm, şimdi saklanan veriler için çok eski.",
-      "checking": "Musclog Iron aboneliğinizi kontrol edemedik. Bir dakika sonra yeniden deneyin.",
+      "checking": "Aboneliğinizi kontrol edemedik. Bir dakika sonra yeniden deneyin.",
       "noRoom": "Musclog Cloud şu anda dolu. Birkaç hafta sonra tekrar bakın.",
       "otherSignIn": "Aboneliğinizin zaten bir Musclog Cloud hesabı var. Bunun yerine {{provider}} ile giriş yapın.",
       "signInTaken": "Bu giriş zaten başka bir Musclog Cloud hesabına ait.",

@@ -15,7 +15,7 @@ import {
   signWithDeviceKey,
 } from '@/services/premium/deviceKeyStore';
 import {
-  buyMonthly,
+  buyPlan,
   buySupporterProduct,
   configureRevenueCat,
   getConfiguredAppUserId,
@@ -337,7 +337,12 @@ function RevenueCatSection({
       <Button
         label="Buy monthly"
         disabled={busy}
-        onPress={() => void run('buyMonthly', buyMonthly)}
+        onPress={() => void run('buyMonthly', () => buyPlan('iron'))}
+      />
+      <Button
+        label="Buy Cloud"
+        disabled={busy}
+        onPress={() => void run('buyCloud', () => buyPlan('cloud'))}
       />
       <Button
         label="Restore"

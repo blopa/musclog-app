@@ -6,7 +6,7 @@
       "on": "Aan voor deze telefoon",
       "syncing": "Synchroniseren…",
       "synced": "Gesynchroniseerd {{date}}",
-      "lapsed": "Gepauzeerd, omdat Musclog Iron is beëindigd",
+      "lapsed": "Gepauzeerd, omdat je abonnement is beëindigd",
       "newAccess": "Iets nieuws heeft toegang tot je account",
       "needsConsent": "Gepauzeerd tot je de wijzigingen bekijkt",
       "needsUpdate": "Werk Musclog bij om te blijven synchroniseren"
@@ -28,11 +28,13 @@
       },
       "ending": {
         "title": "Als je stopt",
-        "description": "Je kunt de kopie op elk moment verwijderen. Als Musclog Iron stopt, wordt ze na {{count}} dagen verwijderd. Je telefoons houden alles."
+        "description": "Je kunt de kopie op elk moment verwijderen. Als je abonnement eindigt, wordt ze na {{count}} dagen verwijderd. Je telefoons houden alles."
       },
       "ironNote": "Musclog Cloud hoort bij Musclog Iron. Eén abonnement is genoeg voor al je telefoons. Zonder dat abonnement werkt Musclog op deze telefoon zoals nu.",
+      "planNote": "Musclog Cloud hoort bij een Musclog Cloud- of Musclog Iron-abonnement. Eén abonnement is genoeg voor al je telefoons. Zonder dat abonnement werkt Musclog op deze telefoon zoals nu.",
       "cta": "Musclog Cloud aanzetten",
       "getIron": "Bekijk Musclog Iron",
+      "seePlans": "Bekijk de abonnementen",
       "signIn": "Ik gebruik al Musclog Cloud",
       "noRoom": "Musclog Cloud zit nu vol, dus er kan niemand nieuw bij. Kijk over een paar weken nog eens."
     },
@@ -68,9 +70,9 @@
       "pausedBody": "De uploadlimiet van vandaag is bereikt. Er gaat niets verloren, en wijzigingen van je andere telefoons komen nog steeds aan.",
       "full": "Je cloudopslag zit vol",
       "fullBody": "Nieuwe items blijven op deze telefoon en worden niet gekopieerd. Schrijf naar {{email}} en we kijken ernaar.",
-      "lapsed": "Musclog Iron is beëindigd",
+      "lapsed": "Je abonnement is beëindigd",
       "lapsedBody": "Synchroniseren is gestopt. De kopie op de server wordt op {{date}} verwijderd, en je telefoons houden alles.",
-      "lapsedBodyNoDate": "Synchroniseren is gestopt. De kopie op de server wordt {{count}} dagen nadat Musclog Iron is beëindigd verwijderd, en je telefoons houden alles."
+      "lapsedBodyNoDate": "Synchroniseren is gestopt. De kopie op de server wordt {{count}} dagen nadat je abonnement is beëindigd verwijderd, en je telefoons houden alles."
     },
     "phones": {
       "title": "Telefoons",
@@ -118,17 +120,17 @@
     "delete": {
       "action": "Mijn clouddata verwijderen",
       "title": "Je clouddata verwijderen?",
-      "body": "De kopie op de server en je Musclog Cloud-account worden nu verwijderd, en elke telefoon en elke assistent wordt losgekoppeld. Je telefoons houden alles wat ze hebben. Dit kan niet ongedaan worden gemaakt. Musclog Iron wordt hiermee niet opgezegd.",
+      "body": "De kopie op de server en je Musclog Cloud-account worden nu verwijderd, en elke telefoon en elke assistent wordt losgekoppeld. Je telefoons houden alles wat ze hebben. Dit kan niet ongedaan worden gemaakt. Je abonnement wordt hiermee niet opgezegd.",
       "confirm": "Verwijderen",
       "done": "Je clouddata is verwijderd."
     },
     "errors": {
       "title": "Dat is niet gelukt",
       "offline": "Je bent offline. Controleer je verbinding en probeer het opnieuw.",
-      "subscription": "We konden geen actief Musclog Iron-abonnement vinden voor dit account.",
-      "noAccount": "Er is geen Musclog Cloud-account voor die inlogmethode. Gebruik het account dat je op je andere telefoon hebt gekozen, of neem hier Musclog Iron om een nieuw account aan te maken.",
+      "subscription": "We konden geen actief Musclog Cloud- of Musclog Iron-abonnement voor dit account vinden.",
+      "noAccount": "Er is geen Musclog Cloud-account voor die inlogmethode. Gebruik het account dat je op je andere telefoon hebt gekozen, of neem hier een abonnement om een nieuw account aan te maken.",
       "updateApp": "Werk Musclog bij om Musclog Cloud te gebruiken. Deze versie is te oud voor wat er nu wordt opgeslagen.",
-      "checking": "We konden je Musclog Iron-abonnement niet controleren. Probeer het over een minuut opnieuw.",
+      "checking": "We konden je abonnement niet controleren. Probeer het over een minuut opnieuw.",
       "noRoom": "Musclog Cloud zit nu vol. Kijk over een paar weken nog eens.",
       "otherSignIn": "Je abonnement heeft al een Musclog Cloud-account. Log in met {{provider}}.",
       "signInTaken": "Die inlog hoort al bij een ander Musclog Cloud-account.",

@@ -1,4 +1,5 @@
 import { Button } from 'platework/src/components/Button';
+import { ChoiceList } from 'platework/src/components/ChoiceList';
 import { TextButton } from 'platework/src/components/TextButton';
 import { ToggleInput } from 'platework/src/components/ToggleInput';
 import { SkinBox } from 'platework/src/skin/SkinBox';
@@ -20,10 +21,11 @@ import {
 } from '@/components/premium/PremiumPaywall';
 import { formatRenewalDate, PremiumUsageBar } from '@/components/premium/PremiumUsageBar';
 import { AI_GATEWAY_LINKS } from '@/constants/aiGatewayLinks';
+import { useSnackbar } from '@/context/SnackbarContext';
 import { useCloudAiBlockedForAge } from '@/hooks/useCloudAiAge';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { usePremium } from '@/hooks/usePremium';
-import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
+import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import type { Theme } from '@/theme';
 import { MINIMUM_CLOUD_AI_AGE } from '@/utils/ageGate';
@@ -42,6 +44,7 @@ import {
   PREMIUM_PRIVACY_PATH,
   PREMIUM_TERMS_PATH,
 } from '@/utils/premium/premiumLinks';
+import type { PremiumPlan } from '@/utils/premium/premiumState';
 import { websitePageUrl } from '@/utils/websiteUrl';
 
 export const PREMIUM_BUSY_KEYS: Record<PremiumBusyLine, string> = {
@@ -64,17 +67,38 @@ function toneColor(tone: PremiumNoticeTone | null, theme: Theme): string {
   }
 }
 
-type PremiumDialog = 'consent' | 'reset';
+type PremiumDialog = 'consent' | 'reset' | 'downgrade';
+
+const PLAN_NAME_KEYS: Record<PremiumPlan, string> = {
+  iron: 'premium.title',
+  cloud: 'cloud.title',
+};
+
+const PLAN_DESCRIPTION_KEYS: Record<PremiumPlan, string> = {
+  iron: 'premium.plans.ironDesc',
+  cloud: 'premium.plans.cloudDesc',
+};
+
+const PLANS_BY_PRICE: readonly PremiumPlan[] = ['cloud', 'iron'];
 
 type PremiumModalProps = {
   visible: boolean;
   onClose: () => void;
+  /** Also sell Musclog Cloud on its own, where the screen is about Musclog Cloud. */
+  offerCloud?: boolean;
+  initialPlan?: PremiumPlan;
 };
 
-export function PremiumModal({ visible, onClose }: PremiumModalProps) {
+export function PremiumModal({
+  visible,
+  onClose,
+  offerCloud = false,
+  initialPlan = 'iron',
+}: PremiumModalProps) {
   const theme = useTheme();
   const { t, i18n } = useTranslation();
   const { formatInteger } = useFormatAppNumber();
+  const { showSnackbar } = useSnackbar();
   const premium = usePremium({ load: visible });
   const underAge = useCloudAiBlockedForAge(visible);
   const { view, busy, activity, consentNeeded } = premium;
@@ -88,8 +112,19 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
   // One ConfirmationModal serves both questions: two siblings would hit the iOS presenter bug.
   const [dialogOpen, setDialogOpen] = useSubModalVisibility(visible);
   const [dialog, setDialog] = useState<PremiumDialog>('consent');
+  const [selectedPlan, setSelectedPlan] = useSubModalState<PremiumPlan>(visible, initialPlan);
   const renewal = formatRenewalDate(view.resetsAt, locale);
   const manageUrl = manageSubscriptionUrl(Platform.OS);
+  const isPaywall = view.phase === 'not_subscribed' || view.phase === 'revoked';
+  const offersCloud = offerCloud && view.canSubscribeCloud;
+  const offersBoth = offersCloud && view.canSubscribe;
+  const paywallPlan: PremiumPlan =
+    offersCloud && (selectedPlan === 'cloud' || !view.canSubscribe) ? 'cloud' : 'iron';
+  const shownPlan: PremiumPlan = isPaywall ? paywallPlan : (view.plan ?? 'iron');
+  const prices: Record<PremiumPlan, string | null> = {
+    iron: premium.priceString,
+    cloud: premium.cloudPriceString,
+  };
 
   useEffect(() => {
     if (!visible) {
@@ -117,7 +152,7 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
           return;
         }
 
-        if (!underAge && consentNeeded(true)) {
+        if (!underAge && view.plan !== 'cloud' && consentNeeded(true)) {
           setDialog('consent');
           setDialogOpen(true);
         }
@@ -128,7 +163,7 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
     return () => {
       cancelled = true;
     };
-  }, [visible, consentPending, busy, underAge, consentNeeded, setDialogOpen]);
+  }, [visible, consentPending, busy, underAge, view.plan, consentNeeded, setDialogOpen]);
 
   const isActing = (kind: 'subscribe' | 'restore') => activity?.kind === kind;
 
@@ -151,7 +186,19 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
     await premium.reset();
   };
 
-  const notice = view.notice;
+  // Not awaited: the question closes before the store's own sheet opens.
+  const confirmDowngrade = () => {
+    inBackground(
+      premium.subscribe('cloud').then((done) => {
+        if (done) {
+          showSnackbar('success', t('premium.downgrade.done'));
+        }
+      }),
+      'PremiumModal.downgrade'
+    );
+  };
+
+  const notice = paywallPlan === 'cloud' && view.isIronOnlyNotice ? null : view.notice;
   const noticeTone = notice ? PREMIUM_NOTICES[notice].tone : null;
   const noticeColor = toneColor(noticeTone, theme);
 
@@ -253,7 +300,10 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
    * The button names the price, so what a tap costs is never only in the small print (3.1.2(c)).
    */
   const renderPaywallFooter = () => {
-    if (!view.canSubscribe && !view.canRestore) {
+    const canBuy = paywallPlan === 'cloud' ? offersCloud : view.canSubscribe;
+    const price = prices[paywallPlan];
+
+    if (!canBuy && !view.canRestore) {
       return null;
     }
 
@@ -263,7 +313,7 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
 
     let restoreAction: ReactNode = null;
 
-    if (view.canRestore && view.canSubscribe) {
+    if (view.canRestore && canBuy) {
       restoreAction = (
         <TextButton
           label={t('premium.restore')}
@@ -280,21 +330,17 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
 
     return (
       <View className="gap-2">
-        {view.canSubscribe ? (
+        {canBuy ? (
           <>
             <Button
-              label={
-                premium.priceString
-                  ? t('premium.paywall.cta', { price: premium.priceString })
-                  : t('premium.subscribe')
-              }
+              label={price ? t('premium.paywall.cta', { price }) : t('premium.subscribe')}
               variant="accent"
               size="lg"
               width="full"
               disabled={busy}
               loading={busy ? isActing('subscribe') : undefined}
               onPress={() => {
-                inBackground(premium.subscribe(), 'PremiumModal.premium.subscribe');
+                inBackground(premium.subscribe(paywallPlan), 'PremiumModal.premium.subscribe');
               }}
             />
             <Text
@@ -310,22 +356,64 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
     );
   };
 
-  const renderUsable = () => (
-    <View className="gap-4">
-      {view.showUsage && view.usedPct !== null ? (
-        <PremiumUsageBar usedPct={view.usedPct} resetsAt={view.resetsAt} />
-      ) : null}
-      {view.devices ? (
+  const renderPlanPicker = () =>
+    offersBoth ? (
+      <View
+        className="gap-3"
+        accessibilityRole="radiogroup"
+        accessibilityLabel={t('premium.plans.title')}
+      >
+        <ChoiceList
+          choices={PLANS_BY_PRICE.map((plan) => {
+            const price = prices[plan];
+            const description = t(PLAN_DESCRIPTION_KEYS[plan]);
+
+            return {
+              key: plan,
+              testID: `premium-plan-${plan}`,
+              title: t(PLAN_NAME_KEYS[plan]),
+              subtitle: price ? `${t('premium.price', { price })} · ${description}` : description,
+              selected: paywallPlan === plan,
+              disabled: busy,
+              onPress: () => setSelectedPlan(plan),
+            };
+          })}
+        />
+      </View>
+    ) : null;
+
+  const renderUpgrade = () => {
+    if (!view.canUpgrade || underAge) {
+      return null;
+    }
+
+    return (
+      <View className="gap-2">
+        <Button
+          label={
+            prices.iron
+              ? t('premium.upgrade.actionWithPrice', { price: prices.iron })
+              : t('premium.upgrade.action')
+          }
+          variant="accent"
+          width="full"
+          disabled={busy}
+          loading={busy ? isActing('subscribe') : undefined}
+          onPress={() => {
+            inBackground(premium.subscribe('iron'), 'PremiumModal.premium.upgrade');
+          }}
+        />
         <Text
           style={{ color: theme.colors.text.secondary, fontSize: theme.typography.fontSize.sm }}
         >
-          {t('premium.devices', {
-            count: formatInteger(view.devices.count),
-            max: formatInteger(view.devices.max),
-          })}
+          {t('premium.upgrade.note')}
         </Text>
-      ) : null}
-      {renderBusyLine()}
+      </View>
+    );
+  };
+
+  const renderHostedAiControls = () => (
+    <>
       <ToggleInput
         items={[
           {
@@ -350,6 +438,26 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
           onPress={() => openDialog('consent')}
         />
       ) : null}
+    </>
+  );
+
+  const renderUsable = () => (
+    <View className="gap-4">
+      {view.showUsage && view.usedPct !== null ? (
+        <PremiumUsageBar usedPct={view.usedPct} resetsAt={view.resetsAt} />
+      ) : null}
+      {view.devices ? (
+        <Text
+          style={{ color: theme.colors.text.secondary, fontSize: theme.typography.fontSize.sm }}
+        >
+          {t('premium.devices', {
+            count: formatInteger(view.devices.count),
+            max: formatInteger(view.devices.max),
+          })}
+        </Text>
+      ) : null}
+      {renderBusyLine()}
+      {shownPlan === 'cloud' ? renderUpgrade() : renderHostedAiControls()}
       {manageUrl ? (
         <Button
           label={t('premium.manage')}
@@ -358,6 +466,13 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
           onPress={() => {
             Linking.openURL(manageUrl).catch(() => undefined);
           }}
+        />
+      ) : null}
+      {view.canDowngrade ? (
+        <TextButton
+          label={t('premium.downgrade.action')}
+          disabled={busy}
+          onPress={() => openDialog('downgrade')}
         />
       ) : null}
       <TextButton
@@ -386,13 +501,20 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
       case 'revoked':
         return (
           <View className="gap-8">
-            <PremiumBenefitList />
-            <PremiumComparison priceString={premium.priceString} />
-            <Text
-              style={{ color: theme.colors.text.secondary, fontSize: theme.typography.fontSize.sm }}
-            >
-              {t('premium.paywall.accuracy')}
-            </Text>
+            <PremiumBenefitList plan={paywallPlan} />
+            {paywallPlan === 'iron' ? (
+              <>
+                <PremiumComparison priceString={premium.priceString} />
+                <Text
+                  style={{
+                    color: theme.colors.text.secondary,
+                    fontSize: theme.typography.fontSize.sm,
+                  }}
+                >
+                  {t('premium.paywall.accuracy')}
+                </Text>
+              </>
+            ) : null}
           </View>
         );
       case 'active':
@@ -411,44 +533,58 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
     }
   };
 
-  const dialogCopy =
-    dialog === 'consent'
-      ? {
-          title: t('premium.consent.title'),
-          message: withAiAccuracyConsent(t('premium.consent.body'), t(AI_ACCURACY_CONSENT_KEY)),
-          confirm: t('premium.consent.confirm'),
-          cancel: t('premium.consent.cancel'),
-          onConfirm: confirmConsent,
-          variant: 'primary' as const,
-        }
-      : {
-          title: t('premium.resetTitle'),
-          message: t('premium.resetBody'),
-          confirm: t('premium.resetConfirm'),
-          cancel: t('common.cancel'),
-          onConfirm: confirmReset,
-          variant: 'destructive' as const,
-        };
+  const dialogCopies = {
+    consent: () => ({
+      title: t('premium.consent.title'),
+      message: withAiAccuracyConsent(t('premium.consent.body'), t(AI_ACCURACY_CONSENT_KEY)),
+      confirm: t('premium.consent.confirm'),
+      cancel: t('premium.consent.cancel'),
+      onConfirm: confirmConsent,
+      variant: 'primary' as const,
+    }),
+    reset: () => ({
+      title: t('premium.resetTitle'),
+      message: t('premium.resetBody'),
+      confirm: t('premium.resetConfirm'),
+      cancel: t('common.cancel'),
+      onConfirm: confirmReset,
+      variant: 'destructive' as const,
+    }),
+    downgrade: () => ({
+      title: t('premium.downgrade.title'),
+      message: prices.cloud
+        ? t('premium.downgrade.body', { price: prices.cloud })
+        : t('premium.downgrade.bodyNoPrice'),
+      confirm: t('premium.downgrade.confirm'),
+      cancel: t('common.cancel'),
+      onConfirm: confirmDowngrade,
+      variant: 'primary' as const,
+    }),
+  } satisfies Record<PremiumDialog, () => unknown>;
+  const dialogCopy = dialogCopies[dialog]();
 
-  const isPaywall = view.phase === 'not_subscribed' || view.phase === 'revoked';
+  const title = offersBoth && isPaywall ? t('premium.plans.title') : t(PLAN_NAME_KEYS[shownPlan]);
 
   return (
     <FullScreenModal
       visible={visible}
       onClose={onClose}
-      title={t('premium.title')}
+      title={title}
       footer={isPaywall ? renderPaywallFooter() : undefined}
       scrollCue={isPaywall ? 'full' : 'subtle'}
       overlay={isPaywall ? renderBusyOverlay() : undefined}
     >
       <View className="gap-6 px-5 pb-6 pt-3">
         {isPaywall ? (
-          <PremiumPaywallHero />
+          <>
+            {renderPlanPicker()}
+            <PremiumPaywallHero plan={paywallPlan} />
+          </>
         ) : (
           <Text
             style={{ color: theme.colors.text.primary, fontSize: theme.typography.fontSize.base }}
           >
-            {t('premium.benefit')}
+            {t(shownPlan === 'cloud' ? 'premium.cloudPlan.benefit' : 'premium.benefit')}
           </Text>
         )}
 
@@ -460,12 +596,12 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
           <Text
             style={{ color: theme.colors.text.secondary, fontSize: theme.typography.fontSize.sm }}
           >
-            {t('premium.renewalDisclosure')}
+            {t('premium.renewalDisclosure', { plan: t(PLAN_NAME_KEYS[shownPlan]) })}
           </Text>
           <Text
             style={{ color: theme.colors.text.secondary, fontSize: theme.typography.fontSize.sm }}
           >
-            {t('premium.devicesNote')}
+            {t(shownPlan === 'cloud' ? 'premium.cloudPaywall.devicesNote' : 'premium.devicesNote')}
           </Text>
           <Text
             style={{ color: theme.colors.text.secondary, fontSize: theme.typography.fontSize.sm }}
@@ -488,22 +624,29 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
               }}
             />
           </View>
-          <Text
-            style={{ color: theme.colors.text.secondary, fontSize: theme.typography.fontSize.sm }}
-          >
-            {t('common.aiGateways.intro')}
-          </Text>
-          <View className="flex-row flex-wrap gap-4">
-            {AI_GATEWAY_LINKS.map((link) => (
-              <TextButton
-                key={link.id}
-                label={t(link.labelKey)}
-                onPress={() => {
-                  Linking.openURL(link.url).catch(() => undefined);
+          {shownPlan === 'iron' ? (
+            <>
+              <Text
+                style={{
+                  color: theme.colors.text.secondary,
+                  fontSize: theme.typography.fontSize.sm,
                 }}
-              />
-            ))}
-          </View>
+              >
+                {t('common.aiGateways.intro')}
+              </Text>
+              <View className="flex-row flex-wrap gap-4">
+                {AI_GATEWAY_LINKS.map((link) => (
+                  <TextButton
+                    key={link.id}
+                    label={t(link.labelKey)}
+                    onPress={() => {
+                      Linking.openURL(link.url).catch(() => undefined);
+                    }}
+                  />
+                ))}
+              </View>
+            </>
+          ) : null}
         </View>
 
         <ConfirmationModal

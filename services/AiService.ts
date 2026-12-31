@@ -83,7 +83,7 @@ const PROVIDER_PROBES: Record<CoachAIProvider, () => Promise<ProviderBuilder | n
       const grant = baseUrl ? await getSessionGrant() : null;
       const model = 'musclog-hosted';
 
-      if (baseUrl && grant?.ok) {
+      if (baseUrl && grant?.ok && grant.value.plan !== 'cloud') {
         const consentVersion = await SettingsService.get(SETTINGS.premiumConsentVersion);
         return {
           provider: 'hosted',
@@ -99,11 +99,13 @@ const PROVIDER_PROBES: Record<CoachAIProvider, () => Promise<ProviderBuilder | n
         };
       }
 
+      const refusal = grant?.ok ? 'subscription_required' : grant?.failure;
+
       return {
         provider: 'hosted',
         model,
         language,
-        hostedGrantFailure: grant && !grant.ok ? grant.failure : 'not_available',
+        hostedGrantFailure: refusal ?? 'not_available',
       };
     };
   },

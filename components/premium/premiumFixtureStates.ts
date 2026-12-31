@@ -4,6 +4,7 @@ import type { PremiumActivity } from '@/utils/premium/premiumActivity';
 import type {
   HostedConfig,
   PremiumActionFailure,
+  PremiumPlan,
   PremiumStatus,
   UsageSnapshot,
 } from '@/utils/premium/premiumState';
@@ -12,6 +13,7 @@ import { buildPremiumViewModel, type PremiumViewInput } from '@/utils/premium/pr
 export type PremiumFixtureState = {
   id: string;
   label: string;
+  offerCloud?: boolean;
   build(): UsePremium;
 };
 
@@ -22,12 +24,17 @@ const CONFIG_ON: HostedConfig = {
   reasoningEffort: true,
   image: null,
   minAppVersion: null,
+  cloudPlan: true,
 };
 
 const RESETS_AT = '2026-12-01T00:00:00.000Z';
 
-function usage(usedPct: number, status: UsageSnapshot['status'] = 'active'): UsageSnapshot {
-  return { usedPct, resetsAt: RESETS_AT, status, devices: { count: 2, max: 3 } };
+function usage(
+  usedPct: number,
+  status: UsageSnapshot['status'] = 'active',
+  plan: PremiumPlan = 'iron'
+): UsageSnapshot {
+  return { usedPct, resetsAt: RESETS_AT, status, devices: { count: 2, max: 3 }, plan };
 }
 
 type FixtureInput = {
@@ -39,7 +46,7 @@ type FixtureInput = {
   activity?: PremiumActivity | null;
 };
 
-function noopActions(): Omit<UsePremium, 'view' | 'priceString'> {
+function noopActions(): Omit<UsePremium, 'view' | 'priceString' | 'cloudPriceString'> {
   return {
     enabled: true,
     busy: false,
@@ -58,6 +65,7 @@ function noopActions(): Omit<UsePremium, 'view' | 'priceString'> {
 function premiumFor(input: FixtureInput, priceString: string | null = '€4.99'): UsePremium {
   const viewInput: PremiumViewInput = {
     status: input.status,
+    plan: input.usage?.plan ?? null,
     config: input.config ?? null,
     configFailure: null,
     usage: input.usage ?? null,
@@ -72,6 +80,7 @@ function premiumFor(input: FixtureInput, priceString: string | null = '€4.99')
     activity: input.activity ?? null,
     view: buildPremiumViewModel(viewInput),
     priceString,
+    cloudPriceString: priceString === null ? null : '€2.99',
   };
 }
 
@@ -159,5 +168,17 @@ export const PREMIUM_FIXTURE_STATES: readonly PremiumFixtureState[] = [
         usage: usage(40),
         activity: { kind: 'reset', stage: null },
       }),
+  },
+  {
+    id: 'cloud-plan',
+    label: 'Cloud Plan',
+    build: () =>
+      premiumFor({ status: 'active', config: CONFIG_ON, usage: usage(0, 'active', 'cloud') }),
+  },
+  {
+    id: 'both-plans',
+    label: 'Both Plans',
+    offerCloud: true,
+    build: () => premiumFor({ status: 'not_enrolled', config: CONFIG_ON }),
   },
 ];

@@ -11,7 +11,7 @@ import {
 } from '@/services/premium/premiumLocalState';
 import { reportPremiumFailure } from '@/services/premium/premiumTelemetry';
 import {
-  buyMonthly,
+  buyPlan,
   ensureRevenueCatIdentity,
   getConfiguredAppUserId,
   isStoreNetworkError,
@@ -47,6 +47,7 @@ import {
   parseHostedConfig,
   parseUsage,
   type PremiumActionFailure,
+  type PremiumPlan,
   type PremiumResult,
   type PremiumStatus,
   type SessionGrant,
@@ -168,6 +169,7 @@ async function remember(rcId: string, grant: SessionGrant, startedIn: number): P
     usedPct: grant.usedPct,
     resetsAt: grant.resetsAt,
     devices: grant.devices,
+    plan: grant.plan,
   });
 }
 
@@ -212,6 +214,13 @@ export async function getPremiumStatus(): Promise<PremiumStatus> {
     removed: enrolledHere && local.removed,
     lastStatus: local.lastStatus,
   });
+}
+
+/** The plan the Worker last named for this device. */
+export async function getPremiumPlan(): Promise<PremiumPlan | null> {
+  const { local, enrolledHere } = await loadEnrollment();
+
+  return enrolledHere ? local.plan : null;
 }
 
 async function enrollAndRemember(
@@ -269,10 +278,10 @@ async function restoreStep(rcId: string): Promise<PurchaseStepResult> {
   }
 }
 
-async function purchaseStep(rcId: string): Promise<PurchaseStepResult> {
+async function purchaseStep(rcId: string, plan: PremiumPlan): Promise<PurchaseStepResult> {
   try {
     await ensureRevenueCatIdentity(rcId);
-    const bought = await buyMonthly();
+    const bought = await buyPlan(plan);
 
     await noteCustomerInfo(bought?.customerInfo);
 
@@ -300,36 +309,61 @@ async function purchaseStep(rcId: string): Promise<PurchaseStepResult> {
 }
 
 function buyOrRestoreThenEnroll(
-  step: 'purchase' | 'restore',
+  purchase: PremiumPlan | null,
   onProgress?: (stage: PremiumProgress) => void
 ): Promise<PremiumResult<SessionGrant>> {
+  const step = purchase === null ? 'restore' : 'purchase';
+
   return withBaseUrl(step, async (baseUrl) => {
     const startedIn = session.begin();
 
     onProgress?.('store');
     const { rcId } = await getOrCreateDeviceKey();
-    const done = await (step === 'purchase' ? purchaseStep(rcId) : restoreStep(rcId));
+    const done = await (purchase === null ? restoreStep(rcId) : purchaseStep(rcId, purchase));
 
     if ('failure' in done) {
       return { ok: false, failure: done.failure };
     }
 
     return enrollAndRemember(done.rcId, startedIn, step, () =>
-      enrollWithRetry({ ...flowDeps(baseUrl), sleep, onProgress })
+      enrollWithRetry({
+        ...flowDeps(baseUrl),
+        sleep,
+        onProgress,
+        isBehind: purchase === 'iron' ? (grant) => grant.plan !== 'iron' : undefined,
+      })
     );
   });
 }
 
-export const purchaseAndEnroll = (onProgress?: (stage: PremiumProgress) => void) =>
-  buyOrRestoreThenEnroll('purchase', onProgress);
+export const purchaseAndEnroll = (
+  plan: PremiumPlan,
+  onProgress?: (stage: PremiumProgress) => void
+) => buyOrRestoreThenEnroll(plan, onProgress);
 
 export const restoreAndEnroll = (onProgress?: (stage: PremiumProgress) => void) =>
-  buyOrRestoreThenEnroll('restore', onProgress);
+  buyOrRestoreThenEnroll(null, onProgress);
+
+/**
+ * A change of plan in the store, or a new purchase there, can move this device's subscription: the
+ * one it is enrolled with has ended, and enrolling again finds the one that pays now.
+ */
+async function mintOrReenroll(baseUrl: string): Promise<FlowResult<SessionGrant>> {
+  const result = await mintSession(flowDeps(baseUrl));
+
+  if (result.ok || result.failure !== 'subscription_required') {
+    return result;
+  }
+
+  const enrolled = await enrollDevice(flowDeps(baseUrl));
+
+  return enrolled.ok ? enrolled : result;
+}
 
 function mintAndRemember(rcId: string): Promise<PremiumResult<SessionGrant>> {
   return withBaseUrl('session', async (baseUrl) => {
     const startedIn = session.begin();
-    const result = await mintSession(flowDeps(baseUrl));
+    const result = await mintOrReenroll(baseUrl);
 
     if (result.ok) {
       await remember(rcId, result.value, startedIn);
@@ -374,6 +408,12 @@ export async function getSessionGrant(): Promise<PremiumResult<SessionGrant>> {
 
 type GrantFailure = Extract<PremiumResult<SessionGrant>, { ok: false }>;
 
+/** A token outlives a renewal or a change of plan, so these two refusals are asked again with a new one. */
+const STALE_TOKEN_KINDS: ReadonlySet<PremiumActionFailure> = new Set([
+  'unauthorized',
+  'subscription_required',
+]);
+
 async function withSessionToken(
   call: (token: string) => Promise<HostedResult>
 ): Promise<{ ok: true; result: HostedResult } | { ok: false; grant: GrantFailure }> {
@@ -385,7 +425,7 @@ async function withSessionToken(
 
   let result = await call(grant.value.sessionToken);
 
-  if (!result.ok && failureKindOf(result) === 'unauthorized') {
+  if (!result.ok && STALE_TOKEN_KINDS.has(failureKindOf(result))) {
     session.invalidateToken();
 
     const again = await getSessionGrant();
@@ -437,6 +477,7 @@ export function refreshPremiumUsage(): Promise<PremiumResult<UsageSnapshot>> {
         usedPct: usage.usedPct,
         resetsAt: usage.resetsAt,
         devices: usage.devices,
+        plan: usage.plan,
       });
     }
 

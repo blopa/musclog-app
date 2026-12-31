@@ -83,7 +83,8 @@
         "En fazla üç telefon eşitlenmiş kalır: yiyecekler, antrenmanlar, vücut ölçümleri, hedefler, notlar ve tercihler.",
         "MCP destekleyen bir yapay zekâ uygulamasını, örneğin Claude, ChatGPT veya Open WebUI’yi bağla ve “iki yumurta yedim” yaz. Kayıt günlüğüne düşer; haftanın nasıl geçtiğini de sorabilirsin. Her uygulamanın neleri görebileceğini sen seçersin.",
         "Döngü kayıtları ve fotoğraflar telefonunda kalır. Kopya Avrupa Birliği’nde saklanır ve anahtarı Musclog’da olacak şekilde şifrelenir.",
-        "Google veya Apple ile giriş yaparsın. Kopyayı istediğin zaman silebilirsin; Musclog Iron sona erdikten 30 gün sonra da silinir."
+        "Google veya Apple ile giriş yaparsın. Kopyayı istediğin zaman silebilirsin; aboneliğin sona erdikten 30 gün sonra da silinir.",
+        "Sunulduğu yerlerde, Musclog Cloud’u barındırılan yapay zekâ olmadan tek başına da abone olarak edinebilirsin."
       ]
     }
   }

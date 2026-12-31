@@ -34,6 +34,7 @@ const ALL_NOTICES: PremiumNotice[] = [
   'confirming',
   'removed',
   'revoked',
+  'revoked_cloud',
   'exhausted',
   'at_capacity',
   'unavailable',

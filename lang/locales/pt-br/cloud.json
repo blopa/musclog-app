@@ -6,7 +6,7 @@
       "on": "Ativado neste celular",
       "syncing": "Sincronizando…",
       "synced": "Sincronizado {{date}}",
-      "lapsed": "Pausado, porque o Musclog Iron terminou",
+      "lapsed": "Pausado, porque sua assinatura terminou",
       "newAccess": "Algo novo tem acesso à sua conta",
       "needsConsent": "Pausado até você revisar o que mudou",
       "needsUpdate": "Atualize o Musclog para continuar sincronizando"
@@ -28,11 +28,13 @@
       },
       "ending": {
         "title": "Quando você parar",
-        "description": "Você pode apagar a cópia a qualquer momento. Se o Musclog Iron terminar, ela é apagada depois de {{count}} dias. Seus celulares mantêm tudo."
+        "description": "Você pode apagar a cópia a qualquer momento. Se sua assinatura terminar, ela é apagada depois de {{count}} dias. Seus celulares mantêm tudo."
       },
       "ironNote": "O Musclog Cloud faz parte do Musclog Iron. Uma assinatura basta para todos os seus celulares. Sem ela, o Musclog funciona neste celular como funciona hoje.",
+      "planNote": "O Musclog Cloud vem com uma assinatura do Musclog Cloud ou do Musclog Iron. Uma basta para todos os seus celulares. Sem ela, o Musclog funciona neste celular como funciona agora.",
       "cta": "Ativar o Musclog Cloud",
       "getIron": "Ver o Musclog Iron",
+      "seePlans": "Ver planos",
       "signIn": "Já uso o Musclog Cloud",
       "noRoom": "O Musclog Cloud está cheio no momento, então ninguém novo pode entrar. Veja de novo daqui a algumas semanas."
     },
@@ -68,9 +70,9 @@
       "pausedBody": "O limite de envio de hoje foi atingido. Nada se perde, e as mudanças dos seus outros celulares continuam chegando.",
       "full": "Seu armazenamento na nuvem está cheio",
       "fullBody": "Os novos registros ficam neste celular e não são copiados. Escreva para {{email}} e vamos verificar.",
-      "lapsed": "O Musclog Iron terminou",
+      "lapsed": "Sua assinatura terminou",
       "lapsedBody": "A sincronização foi interrompida. A cópia no servidor é apagada em {{date}}, e seus celulares mantêm tudo.",
-      "lapsedBodyNoDate": "A sincronização foi interrompida. A cópia no servidor é apagada {{count}} dias depois que o Musclog Iron terminou, e seus celulares mantêm tudo."
+      "lapsedBodyNoDate": "A sincronização foi interrompida. A cópia no servidor é apagada {{count}} dias depois que sua assinatura terminou, e seus celulares mantêm tudo."
     },
     "phones": {
       "title": "Celulares",
@@ -118,17 +120,17 @@
     "delete": {
       "action": "Apagar meus dados da nuvem",
       "title": "Apagar seus dados da nuvem?",
-      "body": "A cópia no servidor e a sua conta do Musclog Cloud são apagadas agora, e todos os celulares e assistentes são desconectados. Seus celulares mantêm tudo o que têm. Isso não pode ser desfeito. Isso não cancela o Musclog Iron.",
+      "body": "A cópia no servidor e a sua conta do Musclog Cloud são apagadas agora, e todos os celulares e assistentes são desconectados. Seus celulares mantêm tudo o que têm. Isso não pode ser desfeito. Isso não cancela sua assinatura.",
       "confirm": "Apagar",
       "done": "Seus dados da nuvem foram apagados."
     },
     "errors": {
       "title": "Algo não funcionou",
       "offline": "Você está offline. Verifique sua conexão e tente de novo.",
-      "subscription": "Não encontramos uma assinatura ativa do Musclog Iron para esta conta.",
-      "noAccount": "Não há uma conta do Musclog Cloud para esse login. Use a que você escolheu no outro celular ou assine o Musclog Iron aqui para criar uma nova.",
+      "subscription": "Não encontramos uma assinatura ativa do Musclog Cloud nem do Musclog Iron para esta conta.",
+      "noAccount": "Não há uma conta do Musclog Cloud para esse login. Use a que você escolheu no outro celular ou assine aqui para criar uma nova.",
       "updateApp": "Atualize o Musclog para usar o Musclog Cloud. Esta versão está antiga demais para o que é guardado agora.",
-      "checking": "Não conseguimos verificar sua assinatura do Musclog Iron. Tente de novo em um minuto.",
+      "checking": "Não conseguimos verificar sua assinatura. Tente de novo em um minuto.",
       "noRoom": "O Musclog Cloud está cheio no momento. Veja de novo daqui a algumas semanas.",
       "otherSignIn": "Sua assinatura já tem uma conta do Musclog Cloud. Entre com {{provider}}.",
       "signInTaken": "Esse login já pertence a outra conta do Musclog Cloud.",

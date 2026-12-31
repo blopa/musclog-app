@@ -569,6 +569,7 @@ export default function ModalsTestScreen() {
   const [supporterFixtureId, setSupporterFixtureId] = useState<string | null>(null);
   const [isCloudVisible, setIsCloudVisible] = useState(false);
   const [cloudPremium, setCloudPremium] = useState(CLOUD_PREMIUM_FIXTURE);
+  const premiumFixture = PREMIUM_FIXTURE_STATES.find((state) => state.id === premiumFixtureId);
   const openCloudFixture = (simulation: CloudSimulation, premium = CLOUD_PREMIUM_FIXTURE) =>
     inBackground(
       startCloudSimulation(simulation).then(() => {
@@ -1147,6 +1148,20 @@ export default function ModalsTestScreen() {
               variant="outline"
               width="full"
               onPress={() => setPremiumFixtureId('resetting')}
+            />
+            <View className="h-3" />
+            <Button
+              label="Open Premium Modal (Cloud Plan)"
+              variant="outline"
+              width="full"
+              onPress={() => setPremiumFixtureId('cloud-plan')}
+            />
+            <View className="h-3" />
+            <Button
+              label="Open Premium Modal (Both Plans)"
+              variant="outline"
+              width="full"
+              onPress={() => setPremiumFixtureId('both-plans')}
             />
           </View>
 
@@ -2570,17 +2585,11 @@ export default function ModalsTestScreen() {
         <DayShareFixtureModal envelope={shareDay} onClose={() => setShareDay(null)} />
       ) : null}
 
-      <PremiumFixtureContext.Provider
-        value={
-          premiumFixtureId === null
-            ? null
-            : (PREMIUM_FIXTURE_STATES.find((state) => state.id === premiumFixtureId)?.build() ??
-              null)
-        }
-      >
+      <PremiumFixtureContext.Provider value={premiumFixture?.build() ?? null}>
         <PremiumModal
           visible={premiumFixtureId !== null}
           onClose={() => setPremiumFixtureId(null)}
+          offerCloud={premiumFixture?.offerCloud}
         />
       </PremiumFixtureContext.Provider>
 

@@ -82,7 +82,13 @@ describe('parseSessionGrant', () => {
       usedPct: 42,
       resetsAt: '2026-12-15T00:00:00.000Z',
       devices: { count: 1, max: 3 },
+      plan: 'iron',
     });
+  });
+
+  it('reads the plan, and takes a Worker that names none, or an unknown one, as Iron', () => {
+    expect(parseSessionGrant({ ...GOOD_GRANT, plan: 'cloud' })?.plan).toBe('cloud');
+    expect(parseSessionGrant({ ...GOOD_GRANT, plan: 'gold' })?.plan).toBe('iron');
   });
 
   it.each([
@@ -115,7 +121,9 @@ describe('parseUsage', () => {
       resetsAt: '2026-12-15T00:00:00.000Z',
       status: 'exhausted',
       devices: { count: 2, max: 3 },
+      plan: 'iron',
     });
+    expect(parseUsage({ ...good, plan: 'cloud' })?.plan).toBe('cloud');
   });
 
   it('ignores unknown fields', () => {
@@ -150,7 +158,13 @@ describe('parseHostedConfig', () => {
       reasoningEffort: false,
       image: { maxPx: 1024, maxBytes: 500000, quality: 0.8, maxImages: 1, bodyMaxBytes: null },
       minAppVersion: '2.17.0',
+      cloudPlan: false,
     });
+  });
+
+  it('sells Cloud on its own only when the Worker says exactly true', () => {
+    expect(parseHostedConfig({ ...good, cloud_plan: true })?.cloudPlan).toBe(true);
+    expect(parseHostedConfig({ ...good, cloud_plan: 'true' })?.cloudPlan).toBe(false);
   });
 
   it('reads reasoning_effort only when it is exactly true', () => {

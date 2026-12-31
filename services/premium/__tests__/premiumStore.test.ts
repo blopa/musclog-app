@@ -3,7 +3,7 @@ const mockDisable = jest.fn(async (_status: string) => false);
 
 jest.mock('@/services/premium/premiumActions', () => ({
   loadPremiumOverview: (...args: unknown[]) => mockLoad(...args),
-  disableHostedIfRemoved: (status: string) => mockDisable(status),
+  disableHostedIfRemoved: (status: string, plan: string | null) => mockDisable(status, plan),
   resetPremiumOnThisDevice: jest.fn(async () => undefined),
   restorePremiumAccess: jest.fn(),
   subscribeToPremium: jest.fn(),
@@ -28,6 +28,7 @@ import {
 
 const OVERVIEW = {
   status: 'active',
+  plan: null,
   usage: null,
   config: null,
   configFailure: null,
@@ -79,7 +80,7 @@ describe('refreshPremiumOverview', () => {
 
     await refreshPremiumOverview();
 
-    expect(mockDisable).toHaveBeenCalledWith('removed');
+    expect(mockDisable).toHaveBeenCalledWith('removed', null);
   });
 
   it('does not throw when the load rejects, and asks again on the next call', async () => {
@@ -110,7 +111,7 @@ describe('refreshPremiumOverview', () => {
     await p1;
 
     expect(getPremiumOverview()).toEqual(freshOverview);
-    expect(mockDisable).not.toHaveBeenCalledWith('revoked');
+    expect(mockDisable).not.toHaveBeenCalledWith('revoked', null);
   });
 });
 

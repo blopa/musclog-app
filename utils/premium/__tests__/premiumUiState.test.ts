@@ -9,8 +9,10 @@ const OPEN: HostedConfig = {
   enabled: true,
   acceptingNew: true,
   visionEnabled: false,
+  reasoningEffort: false,
   image: null,
   minAppVersion: null,
+  cloudPlan: false,
 };
 
 const USAGE: UsageSnapshot = {
@@ -18,10 +20,12 @@ const USAGE: UsageSnapshot = {
   resetsAt: '2026-12-01T00:00:00Z',
   status: 'active',
   devices: { count: 1, max: 3 },
+  plan: 'iron',
 };
 
 const base: PremiumViewInput = {
   status: 'not_enrolled',
+  plan: null,
   config: OPEN,
   configFailure: null,
   usage: null,
@@ -176,5 +180,50 @@ describe('a revoked subscription can be bought again', () => {
 
     expect(v.canSubscribe).toBe(true);
     expect(v.canRestore).toBe(true);
+  });
+});
+
+describe('the two plans', () => {
+  const BOTH: HostedConfig = { ...OPEN, cloudPlan: true };
+  const cloud = (over: Partial<PremiumViewInput> = {}) =>
+    view({ status: 'active', plan: 'cloud', config: BOTH, usage: USAGE, ...over });
+
+  it('sells both to someone with neither', () => {
+    const v = view({ config: BOTH });
+
+    expect([v.canSubscribe, v.canSubscribeCloud, v.hasCloudPlan]).toEqual([true, true, true]);
+    expect([v.canUpgrade, v.canDowngrade]).toEqual([false, false]);
+  });
+
+  it('gives the Cloud plan no hosted AI and no allowance, only a way up', () => {
+    const v = cloud();
+
+    expect(v.canUseHosted).toBe(false);
+    expect([v.showUsage, v.usedPct]).toEqual([false, null]);
+    expect([v.canUpgrade, v.canDowngrade]).toEqual([true, false]);
+    expect(v.devices).toEqual(USAGE.devices);
+  });
+
+  it('offers Iron a way down where Cloud is sold', () => {
+    expect(view({ status: 'active', plan: 'iron', config: BOTH }).canDowngrade).toBe(true);
+    expect(view({ status: 'active', plan: 'iron' }).canDowngrade).toBe(false);
+  });
+
+  it('says nothing about the hosted AI to a Cloud subscriber', () => {
+    expect(cloud({ signal: 'daily_full' }).notice).toBeNull();
+    expect(cloud({ signal: 'exhausted' }).phase).toBe('active');
+  });
+
+  it('names the plan that ended', () => {
+    expect(cloud({ status: 'revoked' }).notice).toBe('revoked_cloud');
+    expect(view({ status: 'revoked', plan: 'iron' }).notice).toBe('revoked');
+  });
+
+  it('keeps selling Cloud while Iron takes nobody new, and marks that notice as about Iron', () => {
+    const v = view({ config: { ...BOTH, enabled: false, acceptingNew: false } });
+
+    expect([v.canSubscribe, v.canSubscribeCloud]).toEqual([false, true]);
+    expect([v.notice, v.isIronOnlyNotice]).toEqual(['unavailable', true]);
+    expect(view({ config: BOTH, lastActionFailure: 'unavailable' }).isIronOnlyNotice).toBe(false);
   });
 });

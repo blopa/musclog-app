@@ -19,6 +19,10 @@ function useCardSubtitle(view: PremiumViewModel): string {
     case 'not_subscribed':
       return t('premium.card.notSubscribed');
     case 'active':
+      if (view.plan === 'cloud') {
+        return t('premium.card.cloudPlan');
+      }
+
       if (view.usedPct !== null && view.devices) {
         return t('premium.card.active', {
           pct: formatInteger(Math.round(view.usedPct)),
