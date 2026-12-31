@@ -33,6 +33,8 @@ sources:
   - components/nutrition/diaryActions.ts
   - components/nutrition/DiaryActionPanels.tsx
   - components/modals/IncreasePortionSheet.tsx
+  - components/modals/FoodBarcodeSheet.tsx
+  - utils/barcodeSymbol.ts
   - utils/portionIncrease.ts
   - components/nutrition/BulkFoodActions.tsx
   - components/nutrition/FoodSelectionBar.tsx
@@ -58,6 +60,7 @@ tests:
   - components/nutrition/__tests__/foodDiarySelection.test.ts
   - components/nutrition/__tests__/diaryActions.test.ts
   - components/modals/__tests__/IncreasePortionSheet.dom.test.tsx
+  - utils/__tests__/barcodeSymbol.test.ts
   - utils/__tests__/portionIncrease.test.ts
   - database/services/__tests__/NutritionServiceIncreasePortion.integration.test.ts
   - components/modals/__tests__/CopyDayFromHistoryModal.dom.test.tsx
@@ -117,6 +120,7 @@ The Food tab's main view: one page per day listing every food the person logged,
 - Daily summary card menu (its menu button; testID `daily-summary-menu`) holds the day-level actions.
 - A meal section's menu → "Move to another day", "Copy to another day", "Copy a previous day" (the last opens `CopyDayFromHistoryModal`).
 - A food's, a meal section's and a grouped meal's menus also hold "Send to another phone" and "Share link" (see [sharing-and-transfer](sharing-and-transfer.md)). A link that someone shared with you opens "Shared with you" on this screen.
+- A food's ⋮ menu → "Show barcode" opens a sheet with the food's barcode, black on white with its digits, for another phone or app to scan. Offered only when the food has a valid EAN-13, UPC-A or EAN-8 code.
 - A food's ⋮ menu → "Increase portion" (right under Edit; shown when the entry has an amount to add to). Inside a grouped meal's details, each ingredient row has a + button (accessibility label "Increase portion of <name>") that opens the same sheet.
 - Long-press a diary card to start selection; the selection bar shows "Cancel selection" (accessibility label) and "Actions".
 - Bulk actions sheet titles: "Copy to another day", "Move to another day", "Change portion", "Combine into meal", "Create meal", "Delete selected".

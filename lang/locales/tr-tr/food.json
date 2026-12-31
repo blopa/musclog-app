@@ -133,6 +133,8 @@
       "rowA11y": "{{name}} porsiyonunu artır"
     },
     "actions": {
+      "showBarcode": "Barkodu göster",
+      "showBarcodeDesc": "Başka bir telefon veya uygulamayla okutun",
       "increasePortion": "Porsiyonu artır",
       "increasePortionDesc": "Kaydedilen miktara daha fazla ekle",
       "mealMenuSubtitle": "Bu öğünle ne yapmak istersin?",

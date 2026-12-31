@@ -133,6 +133,8 @@
       "rowA11y": "Increase portion of {{name}}"
     },
     "actions": {
+      "showBarcode": "Show barcode",
+      "showBarcodeDesc": "Scan it with another phone or app",
       "increasePortion": "Increase portion",
       "increasePortionDesc": "Add more to the amount you logged",
       "mealMenuSubtitle": "What would you like to do with this meal?",

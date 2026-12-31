@@ -133,6 +133,8 @@
       "rowA11y": "Aumentar porção de {{name}}"
     },
     "actions": {
+      "showBarcode": "Mostrar código de barras",
+      "showBarcodeDesc": "Escaneie com outro celular ou app",
       "increasePortion": "Aumentar porção",
       "increasePortionDesc": "Adicionar mais à quantidade registrada",
       "mealMenuSubtitle": "O que você gostaria de fazer com esta refeição?",

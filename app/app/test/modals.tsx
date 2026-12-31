@@ -107,6 +107,7 @@ import { WorkoutOptionsModal } from '@/components/modals/WorkoutOptionsModal';
 import { WorkoutPlanReviewModal } from '@/components/modals/WorkoutPlanReviewModal';
 import { WorkoutSessionHistoryModal } from '@/components/modals/WorkoutSessionHistoryModal';
 import WorkoutSessionOverviewModal from '@/components/modals/WorkoutSessionOverviewModal';
+import { FoodBarcodeSheet } from '@/components/modals/FoodBarcodeSheet';
 import { WorkoutShareSheet, type WorkoutShareTarget } from '@/components/modals/WorkoutShareSheet';
 import { type PrepReservation, TODAY } from '@/components/nutrition/mealPrep/mealPrepUi';
 import { PlanReviewAddModal } from '@/components/planReview/PlanReviewAddModal';
@@ -124,6 +125,7 @@ import { PremiumFixtureContext } from '@/hooks/usePremium';
 import { SupporterFixtureContext } from '@/hooks/useSupporter';
 import { useWorkoutTemplates } from '@/hooks/useWorkoutTemplates';
 import { type CloudSimulation, startCloudSimulation } from '@/services/cloud/cloudSimulation';
+import { barcodeSymbol } from '@/utils/barcodeSymbol';
 import { formatLocalCalendarDayIso, localDayStartMs } from '@/utils/calendarDate';
 import type { GenerateWorkoutPlanResponse } from '@/utils/coachAI';
 import type { FoodDayMeal } from '@/utils/foodDayReview';
@@ -532,6 +534,7 @@ export default function ModalsTestScreen() {
   const [isExternalWorkoutPlanVisible, setIsExternalWorkoutPlanVisible] = useState(false);
   const [isAssistantFilesVisible, setIsAssistantFilesVisible] = useState(false);
   const [workoutShareTarget, setWorkoutShareTarget] = useState<WorkoutShareTarget | null>(null);
+  const [isFoodBarcodeVisible, setIsFoodBarcodeVisible] = useState(false);
   const { templates: shareableTemplates } = useWorkoutTemplates();
   const [isExternalFoodLogVisible, setIsExternalFoodLogVisible] = useState(false);
   const [isFoodDayReviewVisible, setIsFoodDayReviewVisible] = useState(false);
@@ -1376,6 +1379,13 @@ export default function ModalsTestScreen() {
               variant="outline"
               width="full"
               onPress={() => setIsExternalWorkoutPlanVisible(true)}
+            />
+            <View className="h-3" />
+            <Button
+              label="Open Food Barcode Sheet"
+              variant="outline"
+              width="full"
+              onPress={() => setIsFoodBarcodeVisible(true)}
             />
             <View className="h-3" />
             <Button
@@ -2689,6 +2699,14 @@ export default function ModalsTestScreen() {
         visible={isAssistantFilesVisible}
         onClose={() => setIsAssistantFilesVisible(false)}
       />
+
+      {isFoodBarcodeVisible ? (
+        <FoodBarcodeSheet
+          title="Nutella"
+          symbol={barcodeSymbol('3017620425035')!}
+          onClose={() => setIsFoodBarcodeVisible(false)}
+        />
+      ) : null}
 
       {workoutShareTarget ? (
         <WorkoutShareSheet
