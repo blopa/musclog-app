@@ -19,6 +19,7 @@
     "gameboy/**",
     "modules/**",
     "services/premium-worker/**",
+    "services/cloud-worker/**",
     "spikes/**",
     "vendor/**"
   ],

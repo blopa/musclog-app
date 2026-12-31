@@ -83,6 +83,7 @@ EXCLUDED_FILES = {
 EXCLUDED_PREFIXES = (
     "app/(website)/", "components/website/", "lang/locales/", "__mocks__/", "eslint-rules/", "package-lock.json",
     "services/premium-worker/",  # independent Cloudflare Worker, excluded from EAS uploads
+    "services/cloud-worker/",  # independent Cloudflare Worker, excluded from EAS uploads
 )
 # ... except what the guard looks for as proof: the Universal Links / App Links association files.
 KEPT_PREFIXES = ("public/.well-known/",)

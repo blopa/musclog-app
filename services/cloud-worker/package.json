@@ -1,0 +1,26 @@
+{
+  "name": "musclog-cloud-worker",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Musclog Cloud Worker (docs/CLOUD_PLAN.md). Standalone package: own node_modules, never imported by the app.",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "dev": "wrangler dev --env local",
+    "migrations:local": "wrangler d1 migrations apply DB --local --env local"
+  },
+  "dependencies": {
+    "@cloudflare/workers-oauth-provider": "1.5.0",
+    "@modelcontextprotocol/server": "2.6.0",
+    "agents": "0.38.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.8.5",
+    "@cloudflare/workers-types": "^5.20261101.0",
+    "typescript": "~6.0.3",
+    "vitest": "4.1.12",
+    "wrangler": "4.165.0"
+  }
+}

@@ -21,6 +21,7 @@ describe('affectsWebBuild', () => {
     'android/app/build.gradle',
     'ios/MusclogLiftLogRepeat/Info.plist',
     'services/premium-worker/src/index.ts',
+    'services/cloud-worker/src/index.ts',
     'infra/premium/main.tf',
     'gameboy/src/main.c',
     'tiny-decision-model/README.md',

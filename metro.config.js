@@ -12,14 +12,17 @@ const { previewModules, fixtures } = storybookEnabled
 config.resolver.assetExts = [...(config.resolver.assetExts ?? []), 'wasm'];
 
 // spikes/ holds standalone feasibility experiments (docs/plans/musclog-premium.md) with their own
-// node_modules, and services/premium-worker/ is the Premium Cloudflare Worker (its own package,
-// never imported).
+// node_modules, and services/premium-worker/ and services/cloud-worker/ are Cloudflare Workers (own
+// packages, never imported).
 config.resolver.blockList = [
   ...[].concat(config.resolver.blockList ?? []),
   /^spikes$/,
   new RegExp(`^${path.join(__dirname, 'spikes').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\\\/]`),
   new RegExp(
     `^${path.join(__dirname, 'services', 'premium-worker').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\\\/]`
+  ),
+  new RegExp(
+    `^${path.join(__dirname, 'services', 'cloud-worker').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\\\/]`
   ),
 ];
 

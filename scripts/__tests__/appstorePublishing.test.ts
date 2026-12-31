@@ -129,6 +129,7 @@ describe('appstore_guard_gate.py', () => {
       'playwright.storybook.config.ts',
       'playwright.ingredient-review.config.ts',
       'services/premium-worker/wrangler.toml',
+      'services/cloud-worker/wrangler.toml',
       'spikes/local-app/app.ts',
       'infra/dev.json',
       'cors-server.js',

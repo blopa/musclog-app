@@ -221,6 +221,7 @@ module.exports = defineConfig([
       'spikes/**',
       'vendor/ble-scale-sync/**',
       'services/premium-worker/**',
+      'services/cloud-worker/**',
       '.claude/**',
       '.agents/**',
       '.rnstorybook/storybook.requires.ts',

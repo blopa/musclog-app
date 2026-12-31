@@ -37,6 +37,7 @@ const IGNORED_PREFIXES = [
   'gameboy/',
   'infra/',
   'ios/',
+  'services/cloud-worker/',
   'services/premium-worker/',
   'spikes/',
   'tests/',

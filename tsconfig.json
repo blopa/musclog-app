@@ -48,6 +48,7 @@
     "gameboy",
     "spikes",
     "services/premium-worker",
+    "services/cloud-worker",
     "infra",
     "training-data/.venv",
     "training-data/output",
