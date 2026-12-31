@@ -53,14 +53,20 @@ const language = (): string => i18n.resolvedLanguage ?? i18n.language;
 
 const phoneLabel = (): string => Device.modelName ?? (Platform.OS === 'ios' ? 'iPhone' : 'Android');
 
-async function ironToken(): Promise<string> {
+async function ironTokenIfPaying(): Promise<string | undefined> {
   const grant = await getSessionGrant();
 
   if (grant.ok) {
     return grant.value.sessionToken;
   }
 
-  throw new CloudError(IRON_FAILURES[grant.failure] ?? 'entitlement_unavailable');
+  const failure = IRON_FAILURES[grant.failure] ?? 'entitlement_unavailable';
+
+  if (failure === 'subscription_required') {
+    return undefined;
+  }
+
+  throw new CloudError(failure);
 }
 
 function requireHttpsReturn(): void {
@@ -112,7 +118,7 @@ export async function signInToCloud(): Promise<SignedIn | null> {
     Crypto.CryptoDigestAlgorithm.SHA256,
     new TextEncoder().encode(verifier)
   );
-  const { url } = await cloudClient.startLink(await ironToken(), {
+  const { url } = await cloudClient.startLink(await ironTokenIfPaying(), {
     code_challenge: toBase64Url(new Uint8Array(challenge)),
     phone_label: phoneLabel(),
     consent_version: CLOUD_CONSENT_VERSION,

@@ -20,6 +20,7 @@ import {
   type CloudState,
   hasNewAccess,
   needsCloudConsent,
+  needsCloudUpdate,
   saveCloudState,
 } from '@/services/cloud/cloudState';
 import { syncNow } from '@/services/cloud/cloudSync';
@@ -218,6 +219,56 @@ function NewAccessNotice({ state }: { state: CloudState }) {
   );
 }
 
+function SyncOrNotice({
+  state,
+  account,
+  isBusy,
+  onReviewConsent,
+}: Pick<CloudAccountPanelProps, 'state' | 'account' | 'isBusy' | 'onReviewConsent'>) {
+  const { t } = useTranslation();
+
+  if (needsCloudUpdate(state)) {
+    return (
+      <InfoCard
+        variant="warning"
+        icon={AlertTriangle}
+        label={t('cloud.appUpdate.title')}
+        message={t('cloud.appUpdate.body')}
+        expandable={false}
+      />
+    );
+  }
+
+  if (needsCloudConsent(state)) {
+    return (
+      <View className="gap-3">
+        <InfoCard
+          variant="warning"
+          icon={AlertTriangle}
+          label={t('cloud.consentUpdate.title')}
+          message={t('cloud.consentUpdate.body')}
+          expandable={false}
+        />
+        <Button
+          label={t('cloud.consentUpdate.cta')}
+          variant="accent"
+          width="full"
+          disabled={isBusy}
+          onPress={onReviewConsent}
+        />
+      </View>
+    );
+  }
+
+  return (
+    <CloudSyncStatus
+      state={state}
+      deletedOn={account?.deleted_on ?? null}
+      onSync={() => inBackground(syncNow(), 'cloud.syncNow')}
+    />
+  );
+}
+
 export function CloudAccountPanel({
   state,
   account,
@@ -233,30 +284,12 @@ export function CloudAccountPanel({
 
   return (
     <View className="gap-8">
-      {needsCloudConsent(state) ? (
-        <View className="gap-3">
-          <InfoCard
-            variant="warning"
-            icon={AlertTriangle}
-            label={t('cloud.consentUpdate.title')}
-            message={t('cloud.consentUpdate.body')}
-            expandable={false}
-          />
-          <Button
-            label={t('cloud.consentUpdate.cta')}
-            variant="accent"
-            width="full"
-            disabled={isBusy}
-            onPress={onReviewConsent}
-          />
-        </View>
-      ) : (
-        <CloudSyncStatus
-          state={state}
-          deletedOn={account?.deleted_on ?? null}
-          onSync={() => inBackground(syncNow(), 'cloud.syncNow')}
-        />
-      )}
+      <SyncOrNotice
+        state={state}
+        account={account}
+        isBusy={isBusy}
+        onReviewConsent={onReviewConsent}
+      />
       {hasNewAccess(state) ? <NewAccessNotice state={state} /> : null}
       {isLoading ? <ActivityIndicator color={colors.accent.primary} /> : null}
       {account ? (

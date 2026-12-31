@@ -44,7 +44,7 @@ Musclog keeps everything on the phone. Musclog Cloud is the opt-in exception, in
 
 - Platforms: Android and iOS. The web versions (`services/cloud/cloudAccount.web.ts`, `cloudSync.web.ts`) only answer a made-up account for development.
 - **Dark until launch.** `isCloudAvailable()` (`services/cloud/cloudAvailability.ts`) is true only when the build has `EXPO_PUBLIC_CLOUD_BASE_URL` and the Iron UI is on. Without it there is no Settings row, no paywall benefit, no What's new page, no website section and no request.
-- Subscription: an active Musclog Iron subscription. Without one the footer offers "See Musclog Iron". When it ends, syncing and assistants stop, and the server copy is deleted 30 days later.
+- Subscription: making an account takes an active Musclog Iron subscription, and one covers all of its phones. A phone without its own sees "See Musclog Iron" and, under it, "I already use Musclog Cloud", which only signs in to an account that exists. When the account's last subscription ends, syncing and assistants stop, and the server copy is deleted 30 days later.
 - Age: 18 or older (`useCloudAiBlockedForAge`), like all cloud AI. The consent asks for it too.
 - Room: the server takes a limited number of accounts. When it is full, the screen says so before anything is sent.
 - Never copied: cycle records, photos, AI keys, app lock and notification settings, how the app looks on this phone.
@@ -52,9 +52,10 @@ Musclog keeps everything on the phone. Musclog Cloud is the opt-in exception, in
 ## Sub-features
 
 - `row`: Settings → "Musclog Cloud", with "Sync your phones, and log from ChatGPT or Claude", "Syncing…", "Synced {{date}}" or "Paused, because Musclog Iron has ended".
-- `intro`: what goes to the server, what stays, who can read it, what happens when you stop, and "Turn on Musclog Cloud".
+- `intro`: what goes to the server, what stays, who can read it, what happens when you stop, and "Turn on Musclog Cloud" (without Iron: "See Musclog Iron" and "I already use Musclog Cloud").
 - `consent`: "Keep a copy on our server?" with "I agree" and "Not now". Its version is stored with each phone.
-- `consent-update`: when the notice changes, a connected phone stops syncing and shows "Review" in the account panel (the Settings row says it too) until the person agrees again.
+- `consent-update`: when the notice changes, a connected phone stops syncing and shows "Review" in the account panel (the Settings row says it too) until the person agrees again. The server refuses an older agreement as well, and pauses assistants.
+- `update-needed`: a phone whose app is too old to know the new notice shows "Update Musclog" and stops syncing; it asks the server again once each launch.
 - `sign-in`: the phone's browser sheet opens Musclog's own page with Google and Apple.
 - `phone-limit`: with three phones connected, choose the one this phone replaces.
 - `status`: "Combining your data…", "Up to date", "The rest follows tomorrow", "Your cloud storage is full" or "Musclog Iron has ended", and "Sync now".
@@ -76,7 +77,7 @@ Musclog keeps everything on the phone. Musclog Cloud is the opt-in exception, in
 
 1. Turn it on. Settings → "Musclog Cloud" → "Turn on Musclog Cloud" → read → "I agree" → sign in. "Connecting this phone…", then "Combining your data…", then "Up to date".
 2. Change your mind. "Not now", or closing the browser sheet, sends nothing and leaves the screen as it was.
-3. Second phone. The same steps with the same sign-in. Both histories are combined; for the profile and preferences the account's version wins.
+3. Second phone. The same steps with the same sign-in; without its own Iron, start from "I already use Musclog Cloud". Both histories are combined; for the profile and preferences the account's version wins. A sign-in with no account says so and creates nothing.
 4. Fourth phone. "You have 3 phones connected" → "Replace" next to one. That phone stops syncing and keeps its data.
 5. Wrong sign-in. "Your subscription already has a Musclog Cloud account. Sign in with Apple instead."
 6. Log from an assistant. "I had two eggs" there; with the app open a message says "Your assistant added 1 food." with Undo. A closed app has it the next time it opens.
@@ -88,8 +89,8 @@ Musclog keeps everything on the phone. Musclog Cloud is the opt-in exception, in
 ## Programmatic interaction
 
 - No `testID` values. Use the visible text above.
-- Without a server or an account: on the web, set localStorage `musclog_cloud_simulation` to `off`, `on`, `lapsed`, `paused`, `phoneLimit` or `otherSignIn` before loading, in a development or screenshot build. The Settings row and the whole modal then work against made-up answers.
-- `/app/test/modals` has "Open Cloud Modal (Off)" and one button for each other state. The layout audit covers them (`tests/layoutAudit/routes.ts`).
+- Without a server or an account: on the web, set localStorage `musclog_cloud_simulation` to `off`, `on`, `lapsed`, `paused`, `outdated`, `phoneLimit`, `otherSignIn` or `noAccount` before loading, in a development or screenshot build. The Settings row and the whole modal then work against made-up answers.
+- `/app/test/modals` has "Open Cloud Modal (Off)" and buttons for the other states, "No Iron" among them. The layout audit covers them (`tests/layoutAudit/routes.ts`).
 - The Worker runs locally with `npm --prefix ../musclog-backend/services/cloud-worker run dev` (`../musclog-backend/docs/CLOUD_WORKER.md`). Never drive a real account, store or provider.
 
 ## Verification

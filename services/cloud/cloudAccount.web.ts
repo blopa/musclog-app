@@ -86,6 +86,10 @@ export async function signInToCloud(): Promise<SignedIn | null> {
     throw new CloudError('account_exists', [], 'apple');
   }
 
+  if (readCloudSimulation() === 'noAccount') {
+    throw new CloudError('no_account');
+  }
+
   return { code: 'simulated', verifier: 'simulated' };
 }
 

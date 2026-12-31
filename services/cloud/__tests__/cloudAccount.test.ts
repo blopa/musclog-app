@@ -115,11 +115,18 @@ describe('signInToCloud', () => {
     await expect(signInToCloud()).rejects.toMatchObject({ failure: 'unavailable' });
   });
 
+  it.each(['not_enrolled', 'unknown_device', 'subscription_required'])(
+    'signs in without a token when this phone has no subscription (%s)',
+    async (failure) => {
+      grant.mockResolvedValue({ ok: false, failure } as never);
+
+      await expect(signInToCloud()).resolves.toMatchObject({ code: 'the-code' });
+      expect(client.startLink.mock.calls[0][0]).toBeUndefined();
+    }
+  );
+
   it.each([
     ['network', 'offline'],
-    ['not_enrolled', 'subscription_required'],
-    ['unknown_device', 'subscription_required'],
-    ['subscription_required', 'subscription_required'],
     ['server', 'entitlement_unavailable'],
   ])('maps the Iron failure %s to %s', async (failure, expected) => {
     grant.mockResolvedValue({ ok: false, failure } as never);

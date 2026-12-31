@@ -8,7 +8,8 @@
       "synced": "Synchronisiert {{date}}",
       "lapsed": "Pausiert, weil Musclog Iron beendet wurde",
       "newAccess": "Etwas Neues hat Zugriff auf dein Konto",
-      "needsConsent": "Pausiert, bis du die Änderungen prüfst"
+      "needsConsent": "Pausiert, bis du die Änderungen prüfst",
+      "needsUpdate": "Aktualisiere Musclog, damit die Synchronisierung weiterläuft"
     },
     "intro": {
       "headline": "Ein Protokoll auf allen deinen Telefonen",
@@ -29,9 +30,10 @@
         "title": "Wenn du aufhörst",
         "description": "Du kannst die Kopie jederzeit löschen. Wenn Musclog Iron endet, wird sie nach {{count}} Tagen gelöscht. Deine Telefone behalten alles."
       },
-      "ironNote": "Musclog Cloud ist Teil von Musclog Iron. Ohne Musclog Iron funktioniert Musclog auf diesem Telefon so wie jetzt.",
+      "ironNote": "Musclog Cloud ist Teil von Musclog Iron. Ein Abo reicht für alle deine Telefone. Ohne Musclog Iron funktioniert Musclog auf diesem Telefon so wie jetzt.",
       "cta": "Musclog Cloud einschalten",
       "getIron": "Musclog Iron ansehen",
+      "signIn": "Ich nutze schon Musclog Cloud",
       "noRoom": "Musclog Cloud ist im Moment voll, deshalb kann niemand Neues beitreten. Bitte schau in ein paar Wochen wieder vorbei."
     },
     "consent": {
@@ -121,7 +123,9 @@
     "errors": {
       "title": "Das hat nicht geklappt",
       "offline": "Du bist offline. Prüfe deine Verbindung und versuche es noch einmal.",
-      "subscription": "Wir konnten für dieses Telefon kein aktives Abo von Musclog Iron finden.",
+      "subscription": "Wir konnten für dieses Konto kein aktives Abo von Musclog Iron finden.",
+      "noAccount": "Zu dieser Anmeldung gibt es kein Musclog-Cloud-Konto. Nimm das, das du auf deinem anderen Telefon gewählt hast, oder hol dir hier Musclog Iron, um ein neues anzulegen.",
+      "updateApp": "Aktualisiere Musclog, um Musclog Cloud zu nutzen. Diese Version ist für das, was jetzt gespeichert wird, zu alt.",
       "checking": "Wir konnten dein Abo von Musclog Iron nicht prüfen. Versuche es in einer Minute noch einmal.",
       "noRoom": "Musclog Cloud ist im Moment voll. Bitte schau in ein paar Wochen wieder vorbei.",
       "otherSignIn": "Dein Abo hat bereits ein Konto bei Musclog Cloud. Melde dich stattdessen mit {{provider}} an.",
@@ -137,6 +141,10 @@
       "title": "Etwas Neues hat Zugriff",
       "body": "Deinem Konto wurde ein Telefon, eine Anmeldung oder ein Assistent hinzugefügt. Prüfe die Listen unten und entferne, was du nicht kennst.",
       "dismiss": "Verstanden"
+    },
+    "appUpdate": {
+      "title": "Musclog aktualisieren",
+      "body": "Was Musclog Cloud speichert, hat sich geändert. Die Synchronisierung ist pausiert, bis du die App aktualisierst. Deine Daten bleiben auf diesem Telefon."
     },
     "consentUpdate": {
       "title": "Bitte prüfe die Änderungen",

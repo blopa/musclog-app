@@ -8,7 +8,8 @@
       "synced": "Sincronizado {{date}}",
       "lapsed": "Pausado, porque o Musclog Iron terminou",
       "newAccess": "Algo novo tem acesso à sua conta",
-      "needsConsent": "Pausado até você revisar o que mudou"
+      "needsConsent": "Pausado até você revisar o que mudou",
+      "needsUpdate": "Atualize o Musclog para continuar sincronizando"
     },
     "intro": {
       "headline": "Um só registro em todos os seus celulares",
@@ -29,9 +30,10 @@
         "title": "Quando você parar",
         "description": "Você pode apagar a cópia a qualquer momento. Se o Musclog Iron terminar, ela é apagada depois de {{count}} dias. Seus celulares mantêm tudo."
       },
-      "ironNote": "O Musclog Cloud faz parte do Musclog Iron. Sem ele, o Musclog funciona neste celular como funciona hoje.",
+      "ironNote": "O Musclog Cloud faz parte do Musclog Iron. Uma assinatura basta para todos os seus celulares. Sem ela, o Musclog funciona neste celular como funciona hoje.",
       "cta": "Ativar o Musclog Cloud",
       "getIron": "Ver o Musclog Iron",
+      "signIn": "Já uso o Musclog Cloud",
       "noRoom": "O Musclog Cloud está cheio no momento, então ninguém novo pode entrar. Veja de novo daqui a algumas semanas."
     },
     "consent": {
@@ -121,7 +123,9 @@
     "errors": {
       "title": "Algo não funcionou",
       "offline": "Você está offline. Verifique sua conexão e tente de novo.",
-      "subscription": "Não encontramos uma assinatura ativa do Musclog Iron para este celular.",
+      "subscription": "Não encontramos uma assinatura ativa do Musclog Iron para esta conta.",
+      "noAccount": "Não há uma conta do Musclog Cloud para esse login. Use a que você escolheu no outro celular ou assine o Musclog Iron aqui para criar uma nova.",
+      "updateApp": "Atualize o Musclog para usar o Musclog Cloud. Esta versão está antiga demais para o que é guardado agora.",
       "checking": "Não conseguimos verificar sua assinatura do Musclog Iron. Tente de novo em um minuto.",
       "noRoom": "O Musclog Cloud está cheio no momento. Veja de novo daqui a algumas semanas.",
       "otherSignIn": "Sua assinatura já tem uma conta do Musclog Cloud. Entre com {{provider}}.",
@@ -137,6 +141,10 @@
       "title": "Algo novo tem acesso",
       "body": "Um telefone, um login ou um assistente foi adicionado à sua conta. Confira as listas abaixo e remova o que você não reconhecer.",
       "dismiss": "Entendi"
+    },
+    "appUpdate": {
+      "title": "Atualize o Musclog",
+      "body": "O que o Musclog Cloud guarda mudou. A sincronização fica pausada até você atualizar o app. Seus dados continuam neste celular."
     },
     "consentUpdate": {
       "title": "Veja o que mudou",

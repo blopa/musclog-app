@@ -2,9 +2,11 @@ import { useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle } from 'lucide-react-native';
 import { Button } from 'platework/src/components/Button';
 import { InfoCard } from 'platework/src/components/InfoCard';
-import { useState } from 'react';
+import { TextButton } from 'platework/src/components/TextButton';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, View } from 'react-native';
+import type { KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
 
 import { ChooseReplacedPhone } from '@/components/cloud/ChooseReplacedPhone';
 import { CloudAccountPanel } from '@/components/cloud/CloudAccountPanel';
@@ -57,6 +59,7 @@ export function CloudSettingsModal({ visible, onClose }: CloudSettingsModalProps
   const [isPremiumOpen, setPremiumOpen] = useSubModalVisibility(visible);
   const [isBusy, setBusy] = useState(false);
   const [actionFailure, setActionFailure] = useState<CloudError | null>(null);
+  const scrollRef = useRef<KeyboardAwareScrollViewRef>(null);
   const isLinking = step.name === 'signingIn' || step.name === 'connecting';
   const { phase } = premium.view;
   const hasIron = phase === 'active' || phase === 'exhausted';
@@ -69,6 +72,8 @@ export function CloudSettingsModal({ visible, onClose }: CloudSettingsModalProps
     setDialogOpen(true);
   };
 
+  const showTop = () => scrollRef.current?.scrollTo({ y: 0, animated: false });
+
   const act = async (context: string, action: () => Promise<void>) => {
     setActionFailure(null);
     setBusy(true);
@@ -78,6 +83,7 @@ export function CloudSettingsModal({ visible, onClose }: CloudSettingsModalProps
       await queryClient.invalidateQueries({ queryKey: ['cloud'] });
     } catch (error) {
       setActionFailure(asCloudError(error, context));
+      showTop();
     } finally {
       setBusy(false);
     }
@@ -86,9 +92,13 @@ export function CloudSettingsModal({ visible, onClose }: CloudSettingsModalProps
   const confirm = () => {
     switch (dialog.name) {
       case 'consent':
-        return isOn
-          ? act('cloud.agree', agreeToCloudConsent)
-          : inBackground(start(), 'cloud.start');
+        if (isOn) {
+          return act('cloud.agree', agreeToCloudConsent);
+        }
+
+        showTop();
+
+        return inBackground(start(), 'cloud.start');
       case 'removePhone':
         return act('cloud.removePhone', () => removeCloudPhone(dialog.phone.id));
       case 'disconnect':
@@ -127,32 +137,41 @@ export function CloudSettingsModal({ visible, onClose }: CloudSettingsModalProps
       );
     }
 
+    const progress = isLinking ? (
+      <View className="flex-row items-center justify-center gap-3" accessibilityLiveRegion="polite">
+        <ActivityIndicator color={theme.colors.accent.primary} />
+        <Text className="min-w-0 shrink text-sm text-text-secondary">
+          {step.name === 'signingIn' ? t('cloud.link.signingIn') : t('cloud.link.connecting')}
+        </Text>
+      </View>
+    ) : null;
+
     if (!hasIron) {
       return (
-        <Button
-          label={t('cloud.intro.getIron')}
-          variant="accent"
-          size="lg"
-          width="full"
-          loading={phase === 'loading'}
-          onPress={() => setPremiumOpen(true)}
-        />
+        <View className="gap-3">
+          {progress}
+          <Button
+            label={t('cloud.intro.getIron')}
+            variant="accent"
+            size="lg"
+            width="full"
+            loading={phase === 'loading'}
+            disabled={isLinking}
+            onPress={() => setPremiumOpen(true)}
+          />
+          <TextButton
+            label={t('cloud.intro.signIn')}
+            align="center"
+            disabled={isLinking || phase === 'loading'}
+            onPress={() => ask({ name: 'consent' })}
+          />
+        </View>
       );
     }
 
     return (
       <View className="gap-3">
-        {isLinking ? (
-          <View
-            className="flex-row items-center justify-center gap-3"
-            accessibilityLiveRegion="polite"
-          >
-            <ActivityIndicator color={theme.colors.accent.primary} />
-            <Text className="min-w-0 shrink text-sm text-text-secondary">
-              {step.name === 'signingIn' ? t('cloud.link.signingIn') : t('cloud.link.connecting')}
-            </Text>
-          </View>
-        ) : null}
+        {progress}
         <Button
           label={t('cloud.intro.cta')}
           variant="accent"
@@ -202,6 +221,7 @@ export function CloudSettingsModal({ visible, onClose }: CloudSettingsModalProps
       onClose={onClose}
       title={t('cloud.title')}
       footer={renderFooter()}
+      scrollViewRef={scrollRef}
     >
       <View className="gap-6 px-5 pb-6 pt-3">
         {failure ? (

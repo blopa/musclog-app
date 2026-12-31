@@ -1,7 +1,18 @@
+import { CLOUD_CONSENT_VERSION } from '@/utils/cloud/apiContract';
+
 import { saveCloudState, startCloudState, turnCloudOff } from './cloudState';
 
 const STORAGE_KEY = 'musclog_cloud_simulation';
-const SIMULATIONS = ['off', 'on', 'lapsed', 'paused', 'phoneLimit', 'otherSignIn'] as const;
+const SIMULATIONS = [
+  'off',
+  'on',
+  'lapsed',
+  'paused',
+  'outdated',
+  'phoneLimit',
+  'otherSignIn',
+  'noAccount',
+] as const;
 const SYNCED_AGO_MS = 5 * 60_000;
 
 export type CloudSimulation = (typeof SIMULATIONS)[number];
@@ -24,7 +35,7 @@ export function readCloudSimulation(): CloudSimulation | null {
 export async function startCloudSimulation(simulation: CloudSimulation): Promise<void> {
   window.localStorage.setItem(STORAGE_KEY, simulation);
 
-  if (simulation !== 'on' && simulation !== 'lapsed' && simulation !== 'paused') {
+  if (!['on', 'lapsed', 'paused', 'outdated'].includes(simulation)) {
     await turnCloudOff();
     return;
   }
@@ -35,5 +46,6 @@ export async function startCloudSimulation(simulation: CloudSimulation): Promise
     lastSyncedAt: Date.now() - SYNCED_AGO_MS,
     hasLapsed: simulation === 'lapsed',
     push: simulation === 'paused' ? 'paused' : 'stored',
+    requiredConsentVersion: CLOUD_CONSENT_VERSION + (simulation === 'outdated' ? 1 : 0),
   });
 }

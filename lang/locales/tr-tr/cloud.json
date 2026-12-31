@@ -8,7 +8,8 @@
       "synced": "{{date}} tarihinde eşitlendi",
       "lapsed": "Musclog Iron sona erdiği için duraklatıldı",
       "newAccess": "Hesabına yeni bir erişim var",
-      "needsConsent": "Değişiklikleri inceleyene kadar duraklatıldı"
+      "needsConsent": "Değişiklikleri inceleyene kadar duraklatıldı",
+      "needsUpdate": "Eşitlemeye devam etmek için Musclog’u güncelleyin"
     },
     "intro": {
       "headline": "Tüm telefonlarınızda tek günlük",
@@ -29,9 +30,10 @@
         "title": "Bıraktığınızda",
         "description": "Kopyayı istediğiniz zaman silebilirsiniz. Musclog Iron sona ererse kopya {{count}} gün sonra silinir. Telefonlarınız her şeyi saklamaya devam eder."
       },
-      "ironNote": "Musclog Cloud, Musclog Iron’ın bir parçasıdır. Onsuz Musclog, bu telefonda şimdiki gibi çalışır.",
+      "ironNote": "Musclog Cloud, Musclog Iron’ın bir parçasıdır. Tüm telefonlarınız için tek bir abonelik yeterlidir. Onsuz Musclog, bu telefonda şimdiki gibi çalışır.",
       "cta": "Musclog Cloud’u aç",
       "getIron": "Musclog Iron’ı gör",
+      "signIn": "Musclog Cloud’u zaten kullanıyorum",
       "noRoom": "Musclog Cloud şu anda dolu, bu yüzden yeni kimse katılamaz. Birkaç hafta sonra tekrar bakın."
     },
     "consent": {
@@ -121,7 +123,9 @@
     "errors": {
       "title": "Bu olmadı",
       "offline": "Çevrimdışısınız. Bağlantınızı kontrol edip yeniden deneyin.",
-      "subscription": "Bu telefon için etkin bir Musclog Iron aboneliği bulamadık.",
+      "subscription": "Bu hesap için etkin bir Musclog Iron aboneliği bulamadık.",
+      "noAccount": "Bu giriş için bir Musclog Cloud hesabı yok. Diğer telefonunuzda seçtiğinizi kullanın ya da yeni bir tane oluşturmak için Musclog Iron’ı buradan edinin.",
+      "updateApp": "Musclog Cloud’u kullanmak için Musclog’u güncelleyin. Bu sürüm, şimdi saklanan veriler için çok eski.",
       "checking": "Musclog Iron aboneliğinizi kontrol edemedik. Bir dakika sonra yeniden deneyin.",
       "noRoom": "Musclog Cloud şu anda dolu. Birkaç hafta sonra tekrar bakın.",
       "otherSignIn": "Aboneliğinizin zaten bir Musclog Cloud hesabı var. Bunun yerine {{provider}} ile giriş yapın.",
@@ -137,6 +141,10 @@
       "title": "Yeni erişim",
       "body": "Hesabına bir telefon, giriş yöntemi veya asistan eklendi. Aşağıdaki listeleri kontrol et ve tanımadıklarını kaldır.",
       "dismiss": "Anladım"
+    },
+    "appUpdate": {
+      "title": "Musclog’u güncelleyin",
+      "body": "Musclog Cloud’un sakladığı veriler değişti. Uygulamayı güncelleyene kadar eşitleme duraklatıldı. Verileriniz bu telefonda kalır."
     },
     "consentUpdate": {
       "title": "Değişiklikleri gözden geçir",

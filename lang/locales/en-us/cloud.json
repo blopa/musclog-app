@@ -8,7 +8,8 @@
       "synced": "Synced {{date}}",
       "lapsed": "Paused, because Musclog Iron has ended",
       "newAccess": "Something new has access to your account",
-      "needsConsent": "Paused until you review what changed"
+      "needsConsent": "Paused until you review what changed",
+      "needsUpdate": "Update Musclog to keep syncing"
     },
     "intro": {
       "headline": "One log on all your phones",
@@ -29,9 +30,10 @@
         "title": "When you stop",
         "description": "You can delete the copy at any time. If Musclog Iron ends, it is deleted after {{count}} days. Your phones keep everything."
       },
-      "ironNote": "Musclog Cloud is part of Musclog Iron. Without it, Musclog works on this phone as it does now.",
+      "ironNote": "Musclog Cloud is part of Musclog Iron. One subscription is enough for all your phones. Without it, Musclog works on this phone as it does now.",
       "cta": "Turn on Musclog Cloud",
       "getIron": "See Musclog Iron",
+      "signIn": "I already use Musclog Cloud",
       "noRoom": "Musclog Cloud is full right now, so nobody new can join. Please look again in a few weeks."
     },
     "consent": {
@@ -121,7 +123,9 @@
     "errors": {
       "title": "That didn't work",
       "offline": "You're offline. Check your connection and try again.",
-      "subscription": "We couldn't find an active Musclog Iron subscription for this phone.",
+      "subscription": "We couldn't find an active Musclog Iron subscription for this account.",
+      "noAccount": "There is no Musclog Cloud account for that sign-in. Use the one you chose on your other phone, or get Musclog Iron here to make a new one.",
+      "updateApp": "Update Musclog to use Musclog Cloud. This version is too old for what it stores now.",
       "checking": "We couldn't check your Musclog Iron subscription. Try again in a minute.",
       "noRoom": "Musclog Cloud is full right now. Please look again in a few weeks.",
       "otherSignIn": "Your subscription already has a Musclog Cloud account. Sign in with {{provider}} instead.",
@@ -137,6 +141,10 @@
       "title": "Something new has access",
       "body": "A phone, a sign-in or an assistant was added to your account. Check the lists below and remove anything you don’t recognise.",
       "dismiss": "Got it"
+    },
+    "appUpdate": {
+      "title": "Update Musclog",
+      "body": "What Musclog Cloud stores has changed. Syncing is paused until you update the app. Your data stays on this phone."
     },
     "consentUpdate": {
       "title": "Please review what changed",

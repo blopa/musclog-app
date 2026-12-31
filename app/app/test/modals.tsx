@@ -278,6 +278,9 @@ const SHARE_DAY_LOGS = [
 const CLOUD_PREMIUM_FIXTURE =
   PREMIUM_FIXTURE_STATES.find((state) => state.id === 'active')?.build() ?? null;
 
+const CLOUD_NO_IRON_FIXTURE =
+  PREMIUM_FIXTURE_STATES.find((state) => state.id === 'not-subscribed')?.build() ?? null;
+
 const FOOD_DAY_FIXTURE: FoodDayMeal[] = [
   {
     key: '0',
@@ -565,9 +568,13 @@ export default function ModalsTestScreen() {
   const [premiumFixtureId, setPremiumFixtureId] = useState<string | null>(null);
   const [supporterFixtureId, setSupporterFixtureId] = useState<string | null>(null);
   const [isCloudVisible, setIsCloudVisible] = useState(false);
-  const openCloudFixture = (simulation: CloudSimulation) =>
+  const [cloudPremium, setCloudPremium] = useState(CLOUD_PREMIUM_FIXTURE);
+  const openCloudFixture = (simulation: CloudSimulation, premium = CLOUD_PREMIUM_FIXTURE) =>
     inBackground(
-      startCloudSimulation(simulation).then(() => setIsCloudVisible(true)),
+      startCloudSimulation(simulation).then(() => {
+        setCloudPremium(premium);
+        setIsCloudVisible(true);
+      }),
       'test.openCloudFixture'
     );
   const [sourcesFixtureVisible, setSourcesFixtureVisible] = useState(false);
@@ -1223,7 +1230,7 @@ export default function ModalsTestScreen() {
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">Cloud Modal</Text>
             <Text className="mb-4 text-sm text-text-secondary">
-              Musclog Cloud as an Iron subscriber sees it. The server is simulated on the web only.
+              Musclog Cloud with and without Iron. The server is simulated on the web only.
             </Text>
             <Button
               label="Open Cloud Modal (Off)"
@@ -1265,6 +1272,20 @@ export default function ModalsTestScreen() {
               variant="outline"
               width="full"
               onPress={() => openCloudFixture('otherSignIn')}
+            />
+            <View className="h-3" />
+            <Button
+              label="Open Cloud Modal (Outdated)"
+              variant="outline"
+              width="full"
+              onPress={() => openCloudFixture('outdated')}
+            />
+            <View className="h-3" />
+            <Button
+              label="Open Cloud Modal (No Iron)"
+              variant="outline"
+              width="full"
+              onPress={() => openCloudFixture('noAccount', CLOUD_NO_IRON_FIXTURE)}
             />
           </View>
 
@@ -2577,7 +2598,7 @@ export default function ModalsTestScreen() {
         />
       </SupporterFixtureContext.Provider>
 
-      <PremiumFixtureContext.Provider value={isCloudVisible ? CLOUD_PREMIUM_FIXTURE : null}>
+      <PremiumFixtureContext.Provider value={isCloudVisible ? cloudPremium : null}>
         <CloudSettingsModal visible={isCloudVisible} onClose={() => setIsCloudVisible(false)} />
       </PremiumFixtureContext.Provider>
 

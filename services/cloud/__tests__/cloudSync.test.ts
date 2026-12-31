@@ -1,6 +1,7 @@
 import { AppState } from 'react-native';
 
 import { markUnsynced } from '@/database/quietWrites';
+import { CLOUD_CONSENT_VERSION } from '@/utils/cloud/apiContract';
 import { handleError } from '@/utils/handleError';
 
 import { cloudClient, CloudError } from '../cloudClient';
@@ -235,6 +236,27 @@ describe('syncNow', () => {
     expect(getCloudState()?.hasLapsed).toBe(false);
   });
 
+  it('stops asking while the server needs a newer app, and starts again once it answers', async () => {
+    await startCloudState();
+    runSyncMock.mockRejectedValueOnce(
+      new CloudError('consent_outdated', [], null, CLOUD_CONSENT_VERSION + 1)
+    );
+
+    await syncNow();
+    await syncNow();
+
+    expect(runSync).toHaveBeenCalledTimes(1);
+    expect(getCloudState()?.requiredConsentVersion).toBe(CLOUD_CONSENT_VERSION + 1);
+    expect(handleError).not.toHaveBeenCalled();
+
+    runSyncMock.mockImplementation(async ({ save }: SyncSession) => {
+      await save(AT_FIVE, { ...RESPONSE, documents: [], too_large: [], refused: [] });
+    });
+    await syncNow({ isAskingAnyway: true });
+
+    expect(getCloudState()?.requiredConsentVersion).toBe(CLOUD_CONSENT_VERSION);
+  });
+
   it('keeps quiet about being offline and reports anything unexpected', async () => {
     await startCloudState();
     runSyncMock.mockRejectedValueOnce(new CloudError('offline'));
@@ -337,6 +359,27 @@ describe('startCloudSync', () => {
     appState.currentState = 'background';
     await wait(40_000);
     expect(runSync).toHaveBeenCalledTimes(2);
+  });
+
+  it('tries again half a minute after being told it asks too much', async () => {
+    runSyncMock.mockRejectedValueOnce(new CloudError('busy'));
+    await wait(5_000);
+
+    await wait(29_999);
+    expect(runSync).toHaveBeenCalledTimes(1);
+
+    await wait(1);
+    expect(runSync).toHaveBeenCalledTimes(2);
+  });
+
+  it('drops a waiting retry on cleanup', async () => {
+    runSyncMock.mockRejectedValueOnce(new CloudError('busy'));
+    await wait(5_000);
+
+    stop();
+    await wait(60_000);
+
+    expect(runSync).toHaveBeenCalledTimes(1);
   });
 
   it('stops every trigger on cleanup', async () => {

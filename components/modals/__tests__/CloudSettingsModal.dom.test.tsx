@@ -51,8 +51,10 @@ jest.mock('@/services/cloud/cloudState', () => ({
     accessChangedAt: 0,
     accessSeenAt: 0,
     consentVersion: 1,
+    requiredConsentVersion: 1,
   },
   needsCloudConsent: ({ consentVersion }: CloudState) => consentVersion < 1,
+  needsCloudUpdate: ({ requiredConsentVersion }: CloudState) => requiredConsentVersion > 1,
   hasNewAccess: ({ accessChangedAt, accessSeenAt }: CloudState) => accessChangedAt > accessSeenAt,
   saveCloudState: jest.fn(async () => undefined),
 }));
@@ -74,14 +76,18 @@ jest.mock('react-i18next', () => ({
     i18n: { language: 'en-US', resolvedLanguage: 'en-US' },
   }),
 }));
+const mockScrollTo = jest.fn();
 jest.mock('@/components/modals/FullScreenModal', () => ({
-  FullScreenModal: ({ visible, children, footer }: any) =>
-    visible ? (
+  FullScreenModal: ({ visible, children, footer, scrollViewRef }: any) => {
+    scrollViewRef.current = { scrollTo: mockScrollTo };
+
+    return visible ? (
       <div>
         {children}
         {footer}
       </div>
-    ) : null,
+    ) : null;
+  },
 }));
 jest.mock('@/components/modals/PremiumModal', () => ({ PremiumModal: () => null }));
 jest.mock('@/components/modals/ConfirmationModal', () => ({
@@ -212,6 +218,18 @@ describe('CloudSettingsModal', () => {
       expect(screen.queryByText('cloud.intro.cta')).toBeNull();
     });
 
+    it('lets a phone without Iron sign in to an account that has it', async () => {
+      setUp({ phase: 'not_subscribed' });
+
+      await press('cloud.intro.signIn');
+
+      expect(signInToCloud).not.toHaveBeenCalled();
+
+      await press('cloud.consent.confirm');
+
+      expect(signInToCloud).toHaveBeenCalledTimes(1);
+    });
+
     it('asks for consent before anything is sent and sends it after agreeing', async () => {
       setUp();
 
@@ -223,6 +241,16 @@ describe('CloudSettingsModal', () => {
       await press('cloud.consent.confirm');
 
       expect(signInToCloud).toHaveBeenCalledTimes(1);
+    });
+
+    it('goes back to the top, where a failed sign-in is explained', async () => {
+      setUp({ phase: 'not_subscribed' });
+
+      await press('cloud.intro.signIn');
+      expect(mockScrollTo).not.toHaveBeenCalled();
+
+      await press('cloud.consent.confirm');
+      expect(mockScrollTo).toHaveBeenCalledWith({ y: 0, animated: false });
     });
 
     it('sends nothing when consent is declined', async () => {
@@ -278,6 +306,14 @@ describe('CloudSettingsModal', () => {
 
       expect(agreeToCloudConsent).toHaveBeenCalledTimes(1);
       expect(signInToCloud).not.toHaveBeenCalled();
+    });
+
+    it('asks for an update instead of syncing when the notice is newer than the app', () => {
+      setUp({ state: { ...SYNCED, requiredConsentVersion: 2 } });
+
+      expect(screen.getByRole('alert').textContent).toContain('cloud.appUpdate.title');
+      expect(screen.queryByText('cloud.status.upToDate')).toBeNull();
+      expect(screen.queryByRole('button', { name: 'cloud.consentUpdate.cta' })).toBeNull();
     });
 
     it('removes another phone only after asking', async () => {
@@ -376,6 +412,7 @@ describe('CloudSettingsModal', () => {
       await press('cloud.phones.remove');
 
       expect(screen.getByRole('alert').textContent).toContain('cloud.errors.offline');
+      expect(mockScrollTo).toHaveBeenCalledWith({ y: 0, animated: false });
     });
   });
 });

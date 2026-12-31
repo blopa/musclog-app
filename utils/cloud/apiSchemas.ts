@@ -137,5 +137,6 @@ export const errorResponse = z.object({
     retry_after: z.number().optional(),
     phones: z.array(cloudPhone).optional(),
     provider: z.string().optional(),
+    consent_version: z.number().optional(),
   }),
 });

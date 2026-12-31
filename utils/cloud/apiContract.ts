@@ -15,6 +15,8 @@ export const CLOUD_ERROR_CODES = [
   'cloud_full',
   'device_limit',
   'link_expired',
+  'no_account',
+  'consent_outdated',
   'busy',
   'not_found',
   'method_not_allowed',

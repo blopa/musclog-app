@@ -1,4 +1,5 @@
-export type CloudSimulation = 'off' | 'on' | 'lapsed' | 'paused' | 'phoneLimit' | 'otherSignIn';
+export type CloudSimulation =
+  'off' | 'on' | 'lapsed' | 'paused' | 'outdated' | 'phoneLimit' | 'otherSignIn' | 'noAccount';
 
 export const readCloudSimulation = (): CloudSimulation | null => null;
 

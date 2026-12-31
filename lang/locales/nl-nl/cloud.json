@@ -8,7 +8,8 @@
       "synced": "Gesynchroniseerd {{date}}",
       "lapsed": "Gepauzeerd, omdat Musclog Iron is beëindigd",
       "newAccess": "Iets nieuws heeft toegang tot je account",
-      "needsConsent": "Gepauzeerd tot je de wijzigingen bekijkt"
+      "needsConsent": "Gepauzeerd tot je de wijzigingen bekijkt",
+      "needsUpdate": "Werk Musclog bij om te blijven synchroniseren"
     },
     "intro": {
       "headline": "Eén logboek op al je telefoons",
@@ -29,9 +30,10 @@
         "title": "Als je stopt",
         "description": "Je kunt de kopie op elk moment verwijderen. Als Musclog Iron stopt, wordt ze na {{count}} dagen verwijderd. Je telefoons houden alles."
       },
-      "ironNote": "Musclog Cloud hoort bij Musclog Iron. Zonder Iron werkt Musclog op deze telefoon zoals nu.",
+      "ironNote": "Musclog Cloud hoort bij Musclog Iron. Eén abonnement is genoeg voor al je telefoons. Zonder dat abonnement werkt Musclog op deze telefoon zoals nu.",
       "cta": "Musclog Cloud aanzetten",
       "getIron": "Bekijk Musclog Iron",
+      "signIn": "Ik gebruik al Musclog Cloud",
       "noRoom": "Musclog Cloud zit nu vol, dus er kan niemand nieuw bij. Kijk over een paar weken nog eens."
     },
     "consent": {
@@ -121,7 +123,9 @@
     "errors": {
       "title": "Dat is niet gelukt",
       "offline": "Je bent offline. Controleer je verbinding en probeer het opnieuw.",
-      "subscription": "We konden geen actief Musclog Iron-abonnement vinden voor deze telefoon.",
+      "subscription": "We konden geen actief Musclog Iron-abonnement vinden voor dit account.",
+      "noAccount": "Er is geen Musclog Cloud-account voor die inlogmethode. Gebruik het account dat je op je andere telefoon hebt gekozen, of neem hier Musclog Iron om een nieuw account aan te maken.",
+      "updateApp": "Werk Musclog bij om Musclog Cloud te gebruiken. Deze versie is te oud voor wat er nu wordt opgeslagen.",
       "checking": "We konden je Musclog Iron-abonnement niet controleren. Probeer het over een minuut opnieuw.",
       "noRoom": "Musclog Cloud zit nu vol. Kijk over een paar weken nog eens.",
       "otherSignIn": "Je abonnement heeft al een Musclog Cloud-account. Log in met {{provider}}.",
@@ -137,6 +141,10 @@
       "title": "Iets nieuws heeft toegang",
       "body": "Er is een telefoon, inlogmethode of assistent aan je account toegevoegd. Controleer de lijsten hieronder en verwijder wat je niet herkent.",
       "dismiss": "Begrepen"
+    },
+    "appUpdate": {
+      "title": "Werk Musclog bij",
+      "body": "Wat Musclog Cloud opslaat, is veranderd. Synchroniseren ligt stil tot je de app bijwerkt. Je gegevens blijven op deze telefoon."
     },
     "consentUpdate": {
       "title": "Bekijk wat er is veranderd",
