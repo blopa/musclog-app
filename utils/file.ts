@@ -14,7 +14,7 @@ import * as ImageManipulator from 'expo-image-manipulator';
 import * as Sharing from 'expo-sharing';
 
 import { dumpDatabase } from '@/database/exportDb';
-import { restoreDatabase } from '@/database/importDb';
+import { restoreDatabase, type RestoreOptions } from '@/database/importDb';
 
 import { copyMealImageFile, removeMealImageFile } from './mealImageFiles';
 import { timestampSlug } from './timestampSlug';
@@ -73,7 +73,7 @@ export async function exportDatabase(
   }
 }
 
-export async function importDatabase(decryptionPhrase?: string): Promise<boolean> {
+export async function importDatabase(options: RestoreOptions): Promise<boolean> {
   try {
     const result = await DocumentPicker.getDocumentAsync({ type: 'application/json' });
     if (result.canceled || !result.assets?.[0]) {
@@ -82,9 +82,7 @@ export async function importDatabase(decryptionPhrase?: string): Promise<boolean
 
     const { uri } = result.assets[0];
     const dbDump = await readAsStringAsync(uri);
-    await restoreDatabase(dbDump, decryptionPhrase);
-
-    return true;
+    return await restoreDatabase(dbDump, options);
   } catch (error) {
     console.error('Error importing database:', error);
     throw error;

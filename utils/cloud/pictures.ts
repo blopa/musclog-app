@@ -1,5 +1,7 @@
 import { isRecord } from '@/utils/isRecord';
 
+import { parseBoundedJson } from './boundedJson';
+
 const PICTURE_KEYS: readonly string[] = ['image', 'mealImageUri', 'imageUri', 'avatar'];
 const LOCAL_PICTURE = /^(?:data|file|content|blob|ph|assets-library):/;
 
@@ -8,12 +10,8 @@ const isPicture = (key: string, value: unknown): boolean =>
   (LOCAL_PICTURE.test(value) || (PICTURE_KEYS.includes(key) && !value.startsWith('https://')));
 
 function parse(text: unknown): Record<string, unknown> | null {
-  try {
-    const value: unknown = JSON.parse(String(text));
-    return isRecord(value) ? value : null;
-  } catch {
-    return null;
-  }
+  const value = parseBoundedJson(String(text));
+  return isRecord(value) ? value : null;
 }
 
 const isOnlyAPicture = ({ type }: Record<string, unknown>): boolean => type === 'image';

@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useCloudDates } from '@/hooks/useCloudDates';
 import { useCloudState, useIsCloudSyncing } from '@/hooks/useCloudState';
-import { hasNewAccess } from '@/services/cloud/cloudState';
+import { hasNewAccess, needsCloudConsent } from '@/services/cloud/cloudState';
 
 export function useCloudSummary(): string {
   const { t } = useTranslation();
@@ -16,6 +16,10 @@ export function useCloudSummary(): string {
 
   if (state.hasLapsed) {
     return t('cloud.row.lapsed');
+  }
+
+  if (needsCloudConsent(state)) {
+    return t('cloud.row.needsConsent');
   }
 
   if (hasNewAccess(state)) {

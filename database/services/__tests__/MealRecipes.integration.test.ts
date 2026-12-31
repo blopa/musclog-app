@@ -17,6 +17,8 @@ import {
 } from '@/database/services/MealService';
 import { resolveMeals, withMealTotals } from '@/database/services/mealResolution';
 
+const askToContinue = jest.fn(async () => false);
+
 const food = (name: string, calories: number, protein = 0, carbs = 0, fat = 0) =>
   database.write(() =>
     database.get<Food>('foods').create((record) => {
@@ -269,7 +271,7 @@ describe('recipes: editable amounts, volume, nesting', () => {
     const dump = await dumpDatabase();
 
     await database.write(() => database.unsafeResetDatabase());
-    await restoreDatabase(dump);
+    await restoreDatabase(dump, { askToContinue });
 
     const restoredOil = await database.get<Food>('foods').find(oil.id);
     expect(restoredOil.gramsPerMl).toBe(0.91);

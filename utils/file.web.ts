@@ -1,7 +1,7 @@
 import type { OpenCropperOptions } from '@bsky.app/expo-image-crop-tool';
 
 import { dumpDatabase } from '@/database/exportDb';
-import { restoreDatabase } from '@/database/importDb';
+import { restoreDatabase, type RestoreOptions } from '@/database/importDb';
 import { getWebBackupContent } from '@/database/preMigrationBackup';
 
 import { downloadTextFile, downloadUrl } from './browserDownload';
@@ -73,7 +73,7 @@ export async function exportDatabase(
   downloadTextFile(getExportFileName(), dbDump, 'application/json');
 }
 
-export async function importDatabase(decryptionPhrase?: string): Promise<boolean> {
+export async function importDatabase(options: RestoreOptions): Promise<boolean> {
   return new Promise((resolve, reject) => {
     const input = document.createElement('input');
     input.type = 'file';
@@ -94,9 +94,9 @@ export async function importDatabase(decryptionPhrase?: string): Promise<boolean
         });
 
         await new Promise((resolve) => setTimeout(resolve, 50));
-        await restoreDatabase(dbDump, decryptionPhrase);
+        const isRestored = await restoreDatabase(dbDump, options);
         await new Promise((resolve) => setTimeout(resolve, 50));
-        resolve(true);
+        resolve(isRestored);
       } catch (error) {
         reject(error);
       }

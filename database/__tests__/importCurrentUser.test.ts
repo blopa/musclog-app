@@ -37,7 +37,7 @@ describe('import current-user fallback', () => {
     const importSource = readFileSync(join(repositoryRoot, 'database', 'importDb.ts'), 'utf8');
 
     expect(importSource).toContain(
-      'markImportedProfileOnboarded(findImportedCurrentUserSyncId(dbData))'
+      'markImportedProfileOnboarded(findImportedCurrentUserSyncId(dbData.tables))'
     );
   });
 });

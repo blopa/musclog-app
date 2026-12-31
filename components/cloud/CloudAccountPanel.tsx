@@ -16,7 +16,12 @@ import { useSnackbar } from '@/context/SnackbarContext';
 import { useCloudDates } from '@/hooks/useCloudDates';
 import { useTheme } from '@/hooks/useTheme';
 import { assistantAddress } from '@/services/cloud/cloudAccount';
-import { type CloudState, hasNewAccess, saveCloudState } from '@/services/cloud/cloudState';
+import {
+  type CloudState,
+  hasNewAccess,
+  needsCloudConsent,
+  saveCloudState,
+} from '@/services/cloud/cloudState';
 import { syncNow } from '@/services/cloud/cloudSync';
 import type {
   CloudAccount,
@@ -33,6 +38,7 @@ type CloudAccountPanelProps = {
   isBusy: boolean;
   offeredProviders: string[];
   onAsk: (dialog: CloudDialog) => void;
+  onReviewConsent: () => void;
   onAddSignIn: () => void;
 };
 
@@ -219,6 +225,7 @@ export function CloudAccountPanel({
   isBusy,
   offeredProviders,
   onAsk,
+  onReviewConsent,
   onAddSignIn,
 }: CloudAccountPanelProps) {
   const { t } = useTranslation();
@@ -226,11 +233,30 @@ export function CloudAccountPanel({
 
   return (
     <View className="gap-8">
-      <CloudSyncStatus
-        state={state}
-        deletedOn={account?.deleted_on ?? null}
-        onSync={() => inBackground(syncNow(), 'cloud.syncNow')}
-      />
+      {needsCloudConsent(state) ? (
+        <View className="gap-3">
+          <InfoCard
+            variant="warning"
+            icon={AlertTriangle}
+            label={t('cloud.consentUpdate.title')}
+            message={t('cloud.consentUpdate.body')}
+            expandable={false}
+          />
+          <Button
+            label={t('cloud.consentUpdate.cta')}
+            variant="accent"
+            width="full"
+            disabled={isBusy}
+            onPress={onReviewConsent}
+          />
+        </View>
+      ) : (
+        <CloudSyncStatus
+          state={state}
+          deletedOn={account?.deleted_on ?? null}
+          onSync={() => inBackground(syncNow(), 'cloud.syncNow')}
+        />
+      )}
       {hasNewAccess(state) ? <NewAccessNotice state={state} /> : null}
       {isLoading ? <ActivityIndicator color={colors.accent.primary} /> : null}
       {account ? (

@@ -1,4 +1,4 @@
-import { validateExportDump } from '@/database/schemaToZod';
+import { readBackup } from '@/database/backupFile';
 import gameBoyOpticalProtocol from '@/data/gameBoyOpticalProtocol.json';
 import { getTimezoneAt } from '@/utils/timezone';
 import {
@@ -58,9 +58,7 @@ const compactFixture = () => ({
 describe('Musclog GB compact database export', () => {
   it('expands into a regular import-valid full database dump', () => {
     const dump = gameBoyExportToDatabaseDump(parseGameBoyExport(compactFixture()));
-    const validation = validateExportDump(dump);
-
-    expect(validation.success).toBe(true);
+    expect(readBackup(dump)).toMatchObject({ damage: null });
     expect(dump).toMatchObject({
       _exportVersion: 26,
       users: [
@@ -162,9 +160,7 @@ describe('Musclog GB compact database export', () => {
 
   it('expands the serialized optical payload at the restore parsing boundary', () => {
     const parsed = parseDatabaseExportJson(JSON.stringify(compactFixture()));
-    const validation = validateExportDump(parsed);
-
-    expect(validation.success).toBe(true);
+    expect(readBackup(parsed)).toMatchObject({ damage: null });
     expect(parsed).toMatchObject({ _exportVersion: 26 });
     const foods = (parsed as { foods: unknown[] }).foods;
     expect(foods[0]).toEqual(expect.objectContaining({ id: 'gb-f-12', name: 'APPLE' }));
@@ -321,6 +317,6 @@ describe('Musclog GB compact database export', () => {
     expect(dump.workout_log_exercises).toEqual([
       expect.objectContaining({ exercise_id: `gb-e-${unknownIndex}` }),
     ]);
-    expect(validateExportDump(dump).success).toBe(true);
+    expect(readBackup(dump)).toMatchObject({ damage: null });
   });
 });

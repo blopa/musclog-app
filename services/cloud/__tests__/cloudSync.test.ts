@@ -54,6 +54,7 @@ const RESPONSE = {
   documents: [],
   push: 'paused',
   too_large: [],
+  refused: [],
   documents_left_today: 1,
   assistant_connected: true,
   writes_health: true,
@@ -87,6 +88,15 @@ describe('syncNow', () => {
     expect(readCloudCredential).not.toHaveBeenCalled();
   });
 
+  it('waits for the person to agree to a newer notice', async () => {
+    await startCloudState();
+    await saveCloudState({ consentVersion: 0 });
+
+    await syncNow();
+
+    expect(runSync).not.toHaveBeenCalled();
+  });
+
   it('runs once more, not twice, for calls made while running', async () => {
     await startCloudState();
     let finish = () => {};
@@ -111,7 +121,7 @@ describe('syncNow', () => {
     await startCloudState();
     await saveCloudState({ hasLapsed: true });
     runSyncMock.mockImplementation(async ({ save }: SyncSession) => {
-      await save(AT_FIVE, { ...RESPONSE, documents: [], too_large: [] });
+      await save(AT_FIVE, { ...RESPONSE, documents: [], too_large: [], refused: [] });
     });
 
     await syncNow();
@@ -132,7 +142,13 @@ describe('syncNow', () => {
     const answer =
       (access_changed_at: number) =>
       async ({ save }: SyncSession) => {
-        await save(AT_FIVE, { ...RESPONSE, documents: [], too_large: [], access_changed_at });
+        await save(AT_FIVE, {
+          ...RESPONSE,
+          documents: [],
+          too_large: [],
+          refused: [],
+          access_changed_at,
+        });
       };
 
     runSyncMock.mockImplementation(answer(2000));
@@ -213,7 +229,7 @@ describe('syncNow', () => {
     expect(getCloudState()?.hasLapsed).toBe(true);
 
     runSyncMock.mockImplementation(async ({ save }: SyncSession) => {
-      await save(AT_FIVE, { ...RESPONSE, documents: [], too_large: [] });
+      await save(AT_FIVE, { ...RESPONSE, documents: [], too_large: [], refused: [] });
     });
     await syncNow();
     expect(getCloudState()?.hasLapsed).toBe(false);

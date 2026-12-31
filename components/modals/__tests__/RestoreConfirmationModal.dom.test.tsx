@@ -8,6 +8,7 @@ import { join } from 'path';
 import { type ComponentProps, useState } from 'react';
 
 import { RestoreConfirmationModal } from '@/components/modals/RestoreConfirmationModal';
+import type { AskToContinue } from '@/database/importDb';
 import { authenticateForDangerousAction } from '@/utils/dangerousActionAuth';
 
 jest.mock('@/utils/dangerousActionAuth', () => ({ authenticateForDangerousAction: jest.fn() }));
@@ -144,6 +145,37 @@ describe('RestoreConfirmationModal', () => {
     await waitFor(() => expect(onConfirm).toHaveBeenCalledTimes(1));
 
     expect(authenticateForDangerousAction).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['confirming', 'settings.advancedSettings.damagedBackup.confirm', true],
+    ['cancelling', 'common.cancel', false],
+  ])('shows what will be missing, and %s answers the restore', async (_, button, answer) => {
+    jest.mocked(authenticateForDangerousAction).mockResolvedValue(true);
+    const answered = jest.fn();
+    const onConfirm = jest.fn(async (askToContinue: AskToContinue) => {
+      const continues = await askToContinue({ lost: { workouts: 2 }, repaired: 3 });
+      answered(continues);
+      return continues;
+    });
+    const onClose = jest.fn();
+    render(<Harness onConfirm={onConfirm} onClose={onClose} />);
+
+    fireEvent.click(screen.getByText(`${KEY}.confirm`));
+    await waitFor(() =>
+      expect(screen.getByText('settings.advancedSettings.damagedBackup.title')).toBeTruthy()
+    );
+
+    expect(screen.getByText('settings.advancedSettings.damagedBackup.lost.workouts')).toBeTruthy();
+    expect(screen.getByText('2')).toBeTruthy();
+    expect(screen.getByText('settings.advancedSettings.damagedBackup.repaired')).toBeTruthy();
+    expect(screen.getByText('3')).toBeTruthy();
+    expect(answered).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByText(button));
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+
+    expect(answered).toHaveBeenCalledWith(answer);
   });
 
   it.each([

@@ -1,5 +1,15 @@
+import { readBackup } from '@/database/backupFile';
 import { normalizeWorkoutSetCompletionForImport } from '@/database/workoutSetImportNormalization';
-import { validateExportDump } from '@/database/schemaToZod';
+
+function setsRead(dump: unknown) {
+  const reading = readBackup(dump);
+
+  if ('problems' in reading) {
+    throw new Error(reading.problems.join());
+  }
+
+  return { sets: reading.backup.tables.workout_log_sets, isDamaged: reading.damage !== null };
+}
 
 describe('normalizeWorkoutSetCompletionForImport', () => {
   it('uses workout relationships to distinguish imports from template placeholders', () => {
@@ -107,7 +117,7 @@ describe('normalizeWorkoutSetCompletionForImport', () => {
       completion_status: 'done',
       difficulty_level: 0,
     });
-    expect(validateExportDump(dump).success).toBe(false);
+    expect(setsRead(dump)).toEqual({ sets: undefined, isDamaged: true });
   });
 
   it('requires current-format rows to carry an explicit lifecycle status', () => {
@@ -131,7 +141,7 @@ describe('normalizeWorkoutSetCompletionForImport', () => {
 
     normalizeWorkoutSetCompletionForImport(dump);
 
-    expect(validateExportDump(dump).success).toBe(false);
+    expect(setsRead(dump)).toEqual({ sets: undefined, isDamaged: true });
   });
 
   it('does not crash on malformed legacy rows before schema validation', () => {
@@ -143,6 +153,6 @@ describe('normalizeWorkoutSetCompletionForImport', () => {
     };
 
     expect(() => normalizeWorkoutSetCompletionForImport(dump)).not.toThrow();
-    expect(validateExportDump(dump).success).toBe(false);
+    expect(setsRead(dump)).toEqual({ sets: undefined, isDamaged: true });
   });
 });

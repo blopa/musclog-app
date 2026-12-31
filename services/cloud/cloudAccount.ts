@@ -19,7 +19,7 @@ import type { PremiumActionFailure } from '@/utils/premium/premiumState';
 import { isCloudAvailable } from './cloudAvailability';
 import { cloudClient, CloudError, type CloudFailure } from './cloudClient';
 import { deleteCloudCredential, readCloudCredential, saveCloudCredential } from './cloudCredential';
-import { loadCloudState, startCloudState, turnCloudOff } from './cloudState';
+import { loadCloudState, saveCloudState, startCloudState, turnCloudOff } from './cloudState';
 import { syncNow } from './cloudSync';
 import { forgetCloudCredential } from './leaveCloud';
 import { startOver } from './startOver';
@@ -159,6 +159,12 @@ async function cloudToken(): Promise<string> {
 
 export const loadCloudAccount = async (signal?: AbortSignal): Promise<CloudAccount> =>
   cloudClient.account(await cloudToken(), signal);
+
+export async function agreeToCloudConsent(): Promise<void> {
+  await cloudClient.agreeToConsent(await cloudToken(), CLOUD_CONSENT_VERSION);
+  await saveCloudState({ consentVersion: CLOUD_CONSENT_VERSION });
+  void syncNow();
+}
 
 export async function removeCloudPhone(id: string): Promise<void> {
   await cloudClient.removePhone(await cloudToken(), id);

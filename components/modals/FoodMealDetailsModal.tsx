@@ -1,9 +1,10 @@
 import { Pencil } from 'lucide-react-native';
 import { Button } from 'platework/src/components/Button';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { FoodNutritionSectionCard } from '@/components/cards/FoodNutritionSectionCard';
+import { BarcodeImage } from '@/components/nutrition/BarcodeImage';
 import { FoodLogSummaryCard } from '@/components/nutrition/FoodLogSummaryCard';
 import type { ResolvedLogEntry } from '@/components/nutrition/foodTypes';
 import { getMealTypeLabel } from '@/components/nutrition/mealTypeOptions';
@@ -12,6 +13,7 @@ import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedMo
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
+import { barcodeSymbol } from '@/utils/barcodeSymbol';
 import type { MicrosData } from '@/utils/microsData';
 
 import { FoodMealTrackingDetailsModal } from './FoodMealTrackingDetailsModal';
@@ -80,6 +82,7 @@ export function FoodMealDetailsModal({
   const nutriScore = log.loggedNutriscore || food?.nutriscore;
   const ecoScore = log.loggedEcoscore || food?.ecoscore;
   const novaGroup = log.loggedNovaGroup ?? food?.novaGroup;
+  const barcode = barcodeSymbol(food?.barcode);
 
   const handleSaved = () => {
     onSaved();
@@ -125,6 +128,15 @@ export function FoodMealDetailsModal({
           protein={nutrients.protein}
           useQualityAccordion={false}
         />
+
+        {barcode ? (
+          <View className="mt-4 gap-3">
+            <Text className="text-sm font-semibold text-text-secondary">
+              {t('food.foodDetails.barcode')}
+            </Text>
+            <BarcodeImage symbol={barcode} />
+          </View>
+        ) : null}
       </View>
 
       <NestedModalScope closer={nested}>

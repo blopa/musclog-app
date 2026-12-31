@@ -45,6 +45,8 @@ import {
   useWeeklyProgressionDatabase,
 } from './weeklyProgressionHarness';
 
+const askToContinue = jest.fn(async () => false);
+
 useWeeklyProgressionDatabase();
 
 it('preview matches start with automatic suggestions off; undo survives recalculation and performed sets stay untouched', async () => {
@@ -433,7 +435,7 @@ it('round-trips progression, overrides, explicit zero effort, review decisions a
     accepted,
   });
   const dump = await dumpDatabase();
-  await restoreDatabase(dump);
+  await restoreDatabase(dump, { askToContinue });
   const block = await database.get<WorkoutLogExercise>('workout_log_exercises').find(w.block.id);
   expect(block.progressionJson).toBe(w.block.progressionJson);
   const sets = await block.sets.fetch();

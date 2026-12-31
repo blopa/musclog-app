@@ -2,7 +2,7 @@ import { Q } from '@nozbe/watermelondb';
 
 import { openRow, type TableRow } from '@/database/portableRows';
 import { chunked, fetchRawByIds } from '@/database/queryByIds';
-import { markSynced, readRows, type RowVersion } from '@/database/quietWrites';
+import { markSynced, readRows, type RowVersion, setAside } from '@/database/quietWrites';
 import { UserService } from '@/database/services/UserService';
 import { localDayStartMs } from '@/utils/calendarDate';
 import {
@@ -10,6 +10,8 @@ import {
   MAX_PUSHED_ROWS,
   MAX_SYNC_BODY_BYTES,
   type PushedDocument,
+  type SyncRequest,
+  type SyncResponse,
 } from '@/utils/cloud/apiContract';
 import { isDocumentKey } from '@/utils/cloud/documentKeys';
 import {
@@ -17,7 +19,6 @@ import {
   EATEN_GRAMS,
   type GoneReason,
   isRowId,
-  type KnownColumns,
   type SyncRow,
 } from '@/utils/cloud/documentRows';
 import { collectJsonIds, emptyIdSets, type IdMaps, replaceJsonIds } from '@/utils/cloud/jsonIds';
@@ -29,12 +30,14 @@ import {
 } from '@/utils/cloud/syncedTables';
 import { referencedIds, sentColumns, toWireRow } from '@/utils/cloud/wireRow';
 import { yieldToUi } from '@/utils/flushLoadingPaint';
+import { checkRows, type PlacedRow } from '@/utils/rows/checkRows';
 import { reportMessage } from '@/utils/sentry';
 import { utf8ByteLength } from '@/utils/textBytes';
 
 import { documentName, type Ledger, type LedgerEntry, NOWHERE, placeNamed } from './ledger';
 import { newestPerKey, type RuleContext, verdictOn } from './rowRules';
 import { columnsOf } from './tableColumns';
+import { bringBackChangedUnits } from './units';
 import { UPLOAD_ORDER } from './uploadPlan';
 import type { WireIds } from './wireIds';
 
@@ -60,12 +63,18 @@ interface Judged {
   skipped: number;
 }
 
+interface SentRow {
+  table: SyncedTableName;
+  version: RowVersion;
+  entry: LedgerEntry;
+  isNew: boolean;
+  isDestroyed: boolean;
+}
+
 export interface Shipment {
   documents: PushedDocument[];
-  knownColumns: KnownColumns;
-  sent: { table: SyncedTableName; version: RowVersion }[];
-  settled: LedgerEntry[];
-  destroyed: LedgerEntry[];
+  knownColumns: SyncRequest['known_columns'];
+  sent: SentRow[];
 }
 
 const idOf = (row: TableRow): string => String(row.id);
@@ -83,10 +92,21 @@ const entryOf = ({ table, row, wireId, document }: Candidate): LedgerEntry => ({
   document,
 });
 
+const namesSentOf = (table: SyncedTableName): string[] =>
+  sentColumns(columnsOf(table), syncedTable(table) as SyncedTable).map(({ name }) => name);
+
+function reportEach(event: string, tables: Iterable<string>): void {
+  for (const table of new Set(tables)) {
+    reportMessage(`${event}: ${table}`);
+  }
+}
+
 const documentsOf = ({ document, movedFrom }: Candidate): string[] =>
   movedFrom === null ? [document] : [document, movedFrom];
 
 export class Outbox {
+  private readonly lookedAt = new Set<readonly SyncedTableName[]>();
+
   constructor(
     private readonly ledger: Ledger,
     private readonly wireIds: WireIds
@@ -98,6 +118,11 @@ export class Outbox {
 
     for (const group of UPLOAD_ORDER) {
       let candidates: Candidate[];
+
+      if (!this.lookedAt.has(group)) {
+        this.lookedAt.add(group);
+        await bringBackChangedUnits(group);
+      }
 
       do {
         candidates = await this.candidates(group, context, openWorkouts);
@@ -118,10 +143,42 @@ export class Outbox {
     return null;
   }
 
-  async settle({ sent, settled, destroyed }: Shipment): Promise<void> {
-    await this.ledger.put(settled);
-    await this.markHandled(sent);
-    await this.ledger.forget(destroyed);
+  async settle(
+    { sent }: Shipment,
+    { too_large: tooLarge, refused }: Pick<SyncResponse, 'too_large' | 'refused'>
+  ): Promise<void> {
+    const fullDocuments = new Set(tooLarge.map(({ kind, key }) => `${kind}/${key}`));
+    const refusedRows = new Set(
+      refused.flatMap(({ kind, key, rows }) =>
+        Object.entries(rows).flatMap(([table, ids]) =>
+          ids.map((id) => `${kind}/${key}/${table}/${id}`)
+        )
+      )
+    );
+    const isTurnedAway = ({ entry: { document, table, wireId } }: SentRow): boolean =>
+      fullDocuments.has(document) || refusedRows.has(`${document}/${table}/${wireId}`);
+    const stored = sent.filter((row) => !isTurnedAway(row));
+    const turnedAway = sent.filter(isTurnedAway);
+
+    reportEach(
+      'cloud-document-too-large',
+      tooLarge.map(({ kind }) => kind)
+    );
+    reportEach(
+      'cloud-row-refused-by-server',
+      refused.flatMap(({ rows }) => Object.keys(rows))
+    );
+    await this.ledger.put([
+      ...stored.filter(({ isDestroyed }) => !isDestroyed).map(({ entry }) => entry),
+      ...turnedAway
+        .filter(({ isNew }) => isNew)
+        .map(({ entry }) => ({ ...entry, document: NOWHERE })),
+    ]);
+    await eachTable(stored, markSynced);
+    await eachTable(turnedAway, setAside);
+    await this.ledger.forget(
+      sent.filter(({ isDestroyed }) => isDestroyed).map(({ entry }) => entry)
+    );
   }
 
   private async ruleContext(): Promise<RuleContext> {
@@ -211,18 +268,33 @@ export class Outbox {
 
     do {
       const rows = await readRows(table, ...clauses, Q.sortBy(order, Q.desc), Q.take(window));
+      const orphans = await this.orphansIn(table, rows);
       isWindowFull = rows.length === window;
-      judged = await this.judge(table, rows, context);
+      judged = await this.judge(table, rows, context, orphans);
       await yieldToUi();
     } while (isWindowFull && judged.candidates.length === 0 && judged.skipped > 0);
 
     return judged.candidates;
   }
 
+  private async orphansIn(table: SyncedTableName, rows: TableRow[]): Promise<Set<TableRow>> {
+    const holder = syncedTable(table)?.heldBy;
+
+    if (!holder) {
+      return new Set();
+    }
+
+    const live = rows.filter(({ deleted_at }) => deleted_at == null);
+    const holderOf = (row: TableRow) => String(row[holder.column]);
+    await this.ledger.load(holder.table, live.map(holderOf));
+    return new Set(live.filter((row) => !this.ledger.get(holder.table, holderOf(row))?.document));
+  }
+
   private async judge(
     table: SyncedTableName,
     rows: TableRow[],
-    context: RuleContext
+    context: RuleContext,
+    orphans: ReadonlySet<TableRow> = new Set()
   ): Promise<Judged> {
     const spec = syncedTable(table) as SyncedTable;
     await this.ledger.load(table, rows.map(idOf));
@@ -238,7 +310,8 @@ export class Outbox {
       row,
       verdict: verdictOn(table, row, context, parentOf(row)),
     }));
-    const sendable = verdicts.filter(({ verdict }) => verdict === 'send').map(({ row }) => row);
+    const wanted = verdicts.filter(({ verdict }) => verdict === 'send').map(({ row }) => row);
+    const sendable = wanted.filter((row) => !orphans.has(row));
     const placed = await this.placeRows(table, spec, sendable, parentOf);
     const unplaced = placed.filter(({ document }) => document === NOWHERE);
 
@@ -246,15 +319,17 @@ export class Outbox {
       reportMessage(`cloud-row-without-document: ${table}`);
     }
 
-    const skipped = [
-      ...verdicts.filter(({ verdict }) => verdict === 'skip').map(({ row }) => row),
+    const unwanted = verdicts.filter(({ verdict }) => verdict === 'skip').map(({ row }) => row);
+    const homeless = [
+      ...wanted.filter((row) => orphans.has(row)),
       ...unplaced.map(({ row }) => row),
     ];
-    await markSynced(table, skipped.map(versionOf));
+    await markSynced(table, unwanted.map(versionOf));
+    await setAside(table, homeless.map(versionOf));
 
     return {
       candidates: placed.filter(({ document }) => document !== NOWHERE),
-      skipped: skipped.length,
+      skipped: unwanted.length + homeless.length,
     };
   }
 
@@ -291,11 +366,7 @@ export class Outbox {
       }
 
       const place = spec.place({ ...row, ...ids } as SyncRow, parentOf(row) as SyncRow | undefined);
-      const isValid =
-        place !== undefined &&
-        isDocumentKey(place.key) &&
-        isRowId(wireId) &&
-        Number.isFinite(row.updated_at);
+      const isValid = place !== undefined && isDocumentKey(place.key) && isRowId(wireId);
       const document = isValid ? documentName(place) : NOWHERE;
       const movedFrom = known !== null && known !== document ? known : null;
 
@@ -357,9 +428,42 @@ export class Outbox {
   }
 
   private async pack(chosen: Candidate[]): Promise<Shipment | null> {
+    const wire: PlacedRow[] = [];
+
+    for (const slice of chunked(chosen, ROWS_PER_SLICE)) {
+      wire.push(...(await this.wireRows(slice)));
+      await yieldToUi();
+    }
+
+    const { rows, tablesAtFault, mended } = checkRows(wire, {
+      source: 'sync',
+      mends: true,
+      expects: (table) => namesSentOf(table as SyncedTableName),
+    });
+    const leftOut = chosen.filter((_, index) => rows[index] === null);
+    reportEach('cloud-row-unsendable', tablesAtFault);
+    reportEach(
+      'cloud-row-mended',
+      mended.filter(({ wasAbsent }) => !wasAbsent).map(({ index }) => wire[index].table)
+    );
+    await eachTable(
+      leftOut.map(({ table, row }) => ({ table, version: versionOf(row) })),
+      setAside
+    );
+
+    return this.shipment(
+      chosen.flatMap((candidate, index) => {
+        const row = rows[index] as SyncRow | null;
+        return row ? [{ candidate, row }] : [];
+      })
+    );
+  }
+
+  private async shipment(
+    sendable: { candidate: Candidate; row: SyncRow }[]
+  ): Promise<Shipment | null> {
     const documents = new Map<string, DocumentRows>();
     const packed: Candidate[] = [];
-    const unsendable: Candidate[] = [];
     let bytes = 0;
 
     const add = (document: string, table: string, row: SyncRow) => {
@@ -368,71 +472,45 @@ export class Outbox {
       documents.set(document, rows);
     };
 
-    slices: for (const slice of chunked(chosen, ROWS_PER_SLICE)) {
-      const rows = await this.wireRows(slice);
+    for (const { candidate, row } of sendable) {
+      bytes += utf8ByteLength(JSON.stringify(row));
 
-      for (const [index, candidate] of slice.entries()) {
-        const row = rows[index];
-        const size = row ? utf8ByteLength(JSON.stringify(row)) : 0;
-
-        if (!row || size > MAX_ROW_BYTES) {
-          unsendable.push(candidate);
-          continue;
-        }
-
-        if (bytes + size > MAX_ROWS_BYTES) {
-          break slices;
-        }
-
-        bytes += size;
-        packed.push(candidate);
-        add(candidate.document, candidate.table, row);
-
-        if (candidate.movedFrom !== null) {
-          const { id, updated_at } = row;
-          add(candidate.movedFrom, candidate.table, { id, updated_at, gone: 'moved' });
-        }
+      if (bytes > MAX_ROWS_BYTES) {
+        break;
       }
 
-      await yieldToUi();
+      packed.push(candidate);
+      add(candidate.document, candidate.table, row);
+
+      if (candidate.movedFrom !== null) {
+        const { id, updated_at } = row;
+        add(candidate.movedFrom, candidate.table, { id, updated_at, gone: 'moved' });
+      }
     }
 
-    await this.giveUpOn(unsendable);
+    if (packed.length === 0) {
+      return null;
+    }
 
-    return packed.length > 0 ? this.shipment(packed, documents) : null;
-  }
-
-  private async shipment(
-    packed: Candidate[],
-    documents: Map<string, DocumentRows>
-  ): Promise<Shipment> {
-    const entries = packed.filter(({ gone }) => gone !== 'destroyed').map(entryOf);
-    await this.ledger.put(
-      entries.filter(({ table, localId }) => !this.ledger.get(table, localId)?.document)
-    );
-    const tables = [...new Set(packed.map(({ table }) => table))];
+    const sent = packed.map((candidate): SentRow => {
+      const entry = entryOf(candidate);
+      const isDestroyed = candidate.gone === 'destroyed';
+      const { table, row } = candidate;
+      const isNew = !isDestroyed && !this.ledger.get(table, entry.localId)?.document;
+      return { table, version: versionOf(row), entry, isNew, isDestroyed };
+    });
+    await this.ledger.put(sent.filter(({ isNew }) => isNew).map(({ entry }) => entry));
 
     return {
       documents: [...documents].map(([name, rows]) => ({ ...placeNamed(name), rows })),
       knownColumns: Object.fromEntries(
-        tables.map((table) => [
-          table,
-          [
-            'id',
-            EATEN_GRAMS,
-            ...sentColumns(columnsOf(table), syncedTable(table) as SyncedTable).map(
-              ({ name }) => name
-            ),
-          ],
-        ])
+        sent.map(({ table }) => [table, ['id', EATEN_GRAMS, ...namesSentOf(table)]])
       ),
-      sent: packed.map(({ table, row }) => ({ table, version: versionOf(row) })),
-      settled: entries,
-      destroyed: packed.filter(({ gone }) => gone === 'destroyed').map(entryOf),
+      sent,
     };
   }
 
-  private async wireRows(candidates: Candidate[]): Promise<(SyncRow | null)[]> {
+  private async wireRows(candidates: Candidate[]): Promise<PlacedRow[]> {
     const opened = await Promise.all(
       candidates.map(async ({ table, row, gone }) =>
         gone ? row : openRow(table, row).catch(() => null)
@@ -447,15 +525,18 @@ export class Outbox {
     const jsonMaps = await this.wireMaps(jsonIds);
     const portions = await this.portionsIn(candidates);
 
-    return candidates.map(({ table, wireId, ids, gone }, index) => {
+    return candidates.map(({ table, row: stored, wireId, ids, gone }, index): PlacedRow => {
       const row = opened[index];
 
       if (!row) {
-        return null;
+        return { table, row: { ...stored, ...ids }, isUnreadable: true };
       }
 
       if (gone) {
-        return { id: wireId, updated_at: Math.round(Number(row.updated_at)), gone };
+        return {
+          table,
+          row: { id: wireId, updated_at: Math.round(Number(row.updated_at)), gone },
+        };
       }
 
       const spec = syncedTable(table) as SyncedTable;
@@ -471,9 +552,15 @@ export class Outbox {
       const portion =
         row.snapshot_basis === 'per_serving' ? undefined : portions.get(String(row.portion_id));
 
-      return table === 'nutrition_logs' && portion !== undefined
-        ? { ...wire, [EATEN_GRAMS]: Number(row.amount) * portion }
-        : wire;
+      if (table === 'nutrition_logs' && portion !== undefined) {
+        wire[EATEN_GRAMS] = Number(row.amount) * portion;
+      }
+
+      return {
+        table,
+        row: wire,
+        isUnreadable: utf8ByteLength(JSON.stringify(wire)) > MAX_ROW_BYTES,
+      };
     });
   }
 
@@ -489,27 +576,17 @@ export class Outbox {
         .map((row) => [idOf(row), Number(row.gram_weight)])
     );
   }
+}
 
-  private async giveUpOn(candidates: Candidate[]): Promise<void> {
-    for (const table of new Set(candidates.map((candidate) => candidate.table))) {
-      reportMessage(`cloud-row-unsendable: ${table}`);
-    }
-
-    await this.markHandled(
-      candidates.map(({ table, row }) => ({ table, version: versionOf(row) }))
+async function eachTable(
+  rows: readonly { table: SyncedTableName; version: RowVersion }[],
+  mark: (table: string, versions: RowVersion[]) => Promise<void>
+): Promise<void> {
+  for (const table of new Set(rows.map((row) => row.table))) {
+    await mark(
+      table,
+      rows.filter((row) => row.table === table).map(({ version }) => version)
     );
-  }
-
-  private async markHandled(rows: Shipment['sent']): Promise<void> {
-    const byTable = new Map<SyncedTableName, RowVersion[]>();
-
-    for (const { table, version } of rows) {
-      byTable.set(table, [...(byTable.get(table) ?? []), version]);
-    }
-
-    for (const [table, versions] of byTable) {
-      await markSynced(table, versions);
-    }
   }
 }
 

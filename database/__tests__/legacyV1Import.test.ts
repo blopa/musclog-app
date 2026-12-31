@@ -9,6 +9,8 @@ import { MigrationService } from '@/database/services/MigrationService';
 import { SettingsService } from '@/database/services/SettingsService';
 import { reloadApp } from '@/utils/app';
 
+const askToContinue = jest.fn(async () => false);
+
 const mockSteps: string[] = [];
 const mockSourceSql: string[] = [];
 
@@ -76,7 +78,7 @@ jest.mock('@/services/cloud/leaveCloud', () => ({
   }),
 }));
 jest.mock('@/database/dbDurability', () => ({ updateNutritionLogCountBaseline: jest.fn() }));
-jest.mock('@/database/schemaToZod', () => ({ validateExportDump: jest.fn() }));
+jest.mock('@/database/backupFile', () => ({ readBackup: jest.fn() }));
 jest.mock('@/widgets/resetWidgets', () => ({ resetWidgets: jest.fn(async () => {}) }));
 jest.mock('@/utils/app', () => ({ reloadApp: jest.fn(async () => {}) }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
@@ -150,11 +152,14 @@ describe('restoreDatabase with a 1.x backup', () => {
   });
 
   it('routes it to the 1.x import instead of the 2.0 validation', async () => {
-    const { validateExportDump } = jest.requireMock('@/database/schemaToZod');
+    const { readBackup } = jest.requireMock('@/database/backupFile');
 
-    await restoreDatabase(JSON.stringify(LEGACY_DUMP));
+    await expect(restoreDatabase(JSON.stringify(LEGACY_DUMP), { askToContinue })).resolves.toBe(
+      true
+    );
 
-    expect(validateExportDump).not.toHaveBeenCalled();
+    expect(readBackup).not.toHaveBeenCalled();
+    expect(askToContinue).not.toHaveBeenCalled();
     expect(openDatabaseAsync).toHaveBeenCalledWith(':memory:');
     expect(createPreRestoreBackup).toHaveBeenCalled();
   });
@@ -163,7 +168,7 @@ describe('restoreDatabase with a 1.x backup', () => {
     const { encrypt } = jest.requireActual('@/utils/encryption');
     const encrypted = await encrypt(JSON.stringify(LEGACY_DUMP), 'hunter2');
 
-    await restoreDatabase(encrypted, 'hunter2');
+    await restoreDatabase(encrypted, { decryptionPhrase: 'hunter2', askToContinue });
 
     expect(openDatabaseAsync).toHaveBeenCalledWith(':memory:');
   });

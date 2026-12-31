@@ -15,6 +15,7 @@ const mockUnlock = jest.fn<Promise<boolean>, []>();
 let mockLockedScopes = new Set<AppLockScope>();
 
 const mockShowSnackbar = jest.fn();
+const mockAskToContinue = jest.fn(async () => true);
 const mockHandleChange = jest.fn();
 const mockFlushAllPendingChanges = jest.fn(async () => undefined);
 
@@ -45,10 +46,14 @@ jest.mock('@/components/modals/RestoreConfirmationModal', () => ({
     onConfirm,
   }: {
     visible: boolean;
-    onConfirm: () => void;
+    onConfirm: (askToContinue: () => Promise<boolean>) => void;
   }) =>
     visible ? (
-      <button type="button" data-testid="restore-confirmation" onClick={onConfirm}>
+      <button
+        type="button"
+        data-testid="restore-confirmation"
+        onClick={() => onConfirm(mockAskToContinue)}
+      >
         restore
       </button>
     ) : null,
@@ -257,6 +262,10 @@ describe('DataSettingsModal', () => {
     fireEvent.click(screen.getByText('settings.advancedSettings.importFitnessData'));
     fireEvent.click(screen.getByTestId('restore-confirmation'));
     await waitFor(() => expect(importDatabase).toHaveBeenCalledTimes(1));
+    expect(importDatabase).toHaveBeenCalledWith({
+      decryptionPhrase: undefined,
+      askToContinue: mockAskToContinue,
+    });
     expect(mockShowSnackbar).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByTestId('restore-confirmation'));

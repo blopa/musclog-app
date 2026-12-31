@@ -3,16 +3,26 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 import { useKeyboardState } from 'react-native-keyboard-controller';
 
+import type { AskToContinue } from '@/database/importDb';
+import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { authenticateForDangerousAction } from '@/utils/dangerousActionAuth';
+import type { Damage } from '@/utils/rows/damage';
 
+import { damageCopy } from './backupDamageCopy';
+import { BackupDamageList } from './BackupDamageList';
 import { ConfirmationModal } from './ConfirmationModal';
+
+interface DamageQuestion {
+  damage: Damage;
+  answer: (continues: boolean) => void;
+}
 
 type RestoreConfirmationModalProps = {
   visible: boolean;
   onClose: () => void;
-  onConfirm: () => boolean | void | Promise<boolean | void>;
+  onConfirm: (askToContinue: AskToContinue) => boolean | void | Promise<boolean | void>;
   isLoading?: boolean;
   passphrase?: string;
   onPassphraseChange?: (passphrase: string) => void;
@@ -32,6 +42,8 @@ export function RestoreConfirmationModal({
   const theme = useTheme();
   const keyboardHeight = useKeyboardState((state) => (state.isVisible ? state.height : 0));
   const [isConfirming, setIsConfirming] = useSubModalState(visible, false);
+  const [question, setQuestion] = useSubModalState<DamageQuestion | null>(visible, null);
+  const { formatInteger } = useFormatAppNumber();
   const isBusy = isLoading || isConfirming;
 
   const handleClose = () => {
@@ -40,6 +52,18 @@ export function RestoreConfirmationModal({
   };
 
   const handleConfirm = async () => {
+    let isDeclined = false;
+    const askToContinue: AskToContinue = (damage) =>
+      new Promise((resolve) => {
+        const answer = (continues: boolean) => {
+          isDeclined = !continues;
+          setQuestion(null);
+          resolve(continues);
+        };
+
+        setQuestion({ damage, answer });
+      });
+
     setIsConfirming(true);
     try {
       if (
@@ -52,13 +76,34 @@ export function RestoreConfirmationModal({
         return;
       }
 
-      if ((await onConfirm()) !== false) {
+      if ((await onConfirm(askToContinue)) !== false || isDeclined) {
         handleClose();
       }
     } finally {
       setIsConfirming(false);
     }
   };
+
+  if (question) {
+    const { damage, answer } = question;
+    const { title, message, lost, repaired } = damageCopy(damage, t, formatInteger);
+
+    return (
+      <ConfirmationModal
+        visible={visible}
+        onClose={() => answer(false)}
+        onConfirm={() => answer(true)}
+        closeOnConfirm={false}
+        title={title}
+        message={message}
+        confirmLabel={t('settings.advancedSettings.damagedBackup.confirm')}
+        variant={replacesData ? 'destructive' : 'primary'}
+        scrollable
+      >
+        <BackupDamageList lost={lost} repaired={repaired} />
+      </ConfirmationModal>
+    );
+  }
 
   let confirmLabel = t('common.confirm');
   if (replacesData) {

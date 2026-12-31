@@ -35,6 +35,8 @@ import { SettingsService } from '@/database/services/SettingsService';
 import { localDayStartMs, MS_PER_SOLAR_DAY } from '@/utils/calendarDate';
 import { PeriodRuleViolation } from '@/utils/cycle/periodRules';
 
+const askToContinue = jest.fn(async () => false);
+
 const D = MS_PER_SOLAR_DAY;
 
 const CIPHERTEXT = /^U2FsdGVkX1[A-Za-z0-9+/]+={0,2}$/;
@@ -490,7 +492,7 @@ describe('backup round trip', () => {
       fallbackPeriodDuration: 5,
     });
 
-    await restoreDatabase(dump);
+    await restoreDatabase(dump, { askToContinue });
 
     const [rawLog] = await database.get<CycleDayLog>('cycle_day_logs').query().fetch();
     expect(rawLog.payload).not.toContain('ouch');
@@ -575,7 +577,7 @@ describe('backup round trip', () => {
         },
       ],
     };
-    await restoreDatabase(JSON.stringify(legacy));
+    await restoreDatabase(JSON.stringify(legacy), { askToContinue });
 
     expect(await database.get('period_logs').query().fetchCount()).toBe(0);
     expect(await database.get('user_metrics').query().fetchCount()).toBe(0);
@@ -771,7 +773,7 @@ describe('deleted cycle text does not linger', () => {
     expect(portable.cycle_day_logs[0]._decrypted).toBe(true);
     expect(JSON.parse(portable.cycle_day_logs[0].payload)).toMatchObject({ note: 'only mine' });
 
-    await restoreDatabase(recoveryPoint);
+    await restoreDatabase(recoveryPoint, { askToContinue });
     const [log] = await readDayLogs(await CycleRepository.dayLogs().fetch());
     expect(log.note).toBe('only mine');
   });

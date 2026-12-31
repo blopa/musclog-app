@@ -1620,3 +1620,41 @@ Specification for the Progress screen's Training Balance card (`components/progr
 - The cut allowance is kindness more than physiology, which is why it is small: in Murphy and Koehler, _Scandinavian Journal of Medicine & Science in Sports_ 2022 (doi 10.1111/sms.14075), an energy deficit reduced lean mass gains from resistance training but strength gains were comparable; only the abstract was read.
 - The 150 minutes, with a running minute counted as two, is the CDC's adult guideline (pages "Adult Activity: An Overview" and "What Counts as Physical Activity for Adults" on cdc.gov, read 2026-12-29). The WHO physical activity fact sheet does not list the adult figures.
 - Watch workouts and cardio machines logged inside a normal workout are not counted.
+
+## Damaged data in backups and sync (2026-12-31)
+
+A backup, a share and a Cloud answer are text a person can edit, a disk can damage or another version of the app can write. The same question comes up each time: one row has a value that cannot be right, and other rows point at it. All of them now go through one set of Zod rules in `utils/rows/`, which the Cloud Worker also runs.
+
+### What others do
+
+Read on 2026-12-31. There is no single standard, but the parts agree.
+
+- **A bad record never blocks the queue.** PowerSync says to answer success with the reason, and optionally set the record aside ([docs](https://docs.powersync.com/handling-writes/handling-write-validation-errors)); Replicache marks it as processed ([docs](https://doc.replicache.dev/reference/server-push)).
+- **Records that depend on each other are one unit** (Fowler, [aggregate](https://martinfowler.com/bliki/DDD_Aggregate.html)). Google Ads advises against partial failure for operations that depend on each other ([docs](https://developers.google.com/google-ads/api/docs/best-practices/partial-failures)).
+- **A linked record that is missing during sync may just be late.** CloudKit requires every relationship to be optional ([docs](https://developer.apple.com/documentation/coredata/creating-a-core-data-model-for-cloudkit)).
+- **An import says what is wrong before it changes anything.** Bitwarden refuses the whole file and names the problems ([docs](https://bitwarden.com/help/import-data/)); Anki makes a backup first ([docs](https://docs.ankiweb.net/backups.html)).
+- **Unknown fields are ignored** (Fowler, [tolerant reader](https://martinfowler.com/bliki/TolerantReader.html)).
+
+No consumer app was found that documents leaving out bad rows during a restore, so asking first is our own choice, and so is repairing foods and exercises instead of dropping them.
+
+### The rules
+
+- **What a value may be** (`rowSchema.ts`): the column's type from `data/databaseColumns.json` (generated from `database/schema.ts`), no negative numbers, dates from 1900 to 9999 (a column is a date by its name: `date`, or ending in `_at`, `_date`, `_from`, `_until`, `_start`, `_end` or `_birth`), bounded text and JSON. A column nobody knows passes, because a newer app may have written it. Whether a value is plausible is not checked.
+- **What points at what** (`links.ts`): `partOf` (a set of its workout: they stay or go together), `needs` (a personal note on an exercise: it goes with the exercise, the exercise stays without it) and `mentions` (a session's template: the row stays).
+- **A wrong detail is cleared, a wrong necessity costs the row** (`checkRows.ts`). A required column that is absent gets the blank the app would show; one that holds nonsense does not, or a workout would come back with 0 kg in it. Foods, portions, exercises, muscles, the profile and the cycle itself are repaired whatever is wrong, because dropping one would take a history with it.
+- A link to a row that was left out is cleared in a restore, where the row is gone for good. In sync it stays, because the row may still arrive.
+- Rows that already pointed at nothing before the backup was made are left as they are.
+
+### Who does what with it
+
+| Where                                        | A wrong row                                                                                                                                 |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Restore (`database/backupFile.ts`)           | Repaired or left out, with what belongs to it. The person sees the count and decides before anything is replaced                            |
+| Share (`utils/share/shareEnvelope.ts`)       | The whole share is refused: it is one thing, and it can be sent again                                                                       |
+| Phone, sending (`services/cloud/outbox.ts`)  | Repaired in what is sent, or set aside with its whole unit. The unit is tried again once any part of it changes (`services/cloud/units.ts`) |
+| Phone, receiving (`services/cloud/inbox.ts`) | Repaired, or ignored with its whole unit                                                                                                    |
+| Cloud Worker (`syncRequest.ts`)              | Never repaired. The unit is left out and named in `refused`, the rest is stored                                                             |
+
+The Worker used to refuse the whole request. The phone then sent the same request again, forever, so one bad row would have stopped its sync.
+
+Weigh-ins and diary amounts are plain numbers in a backup. Text that was no number used to be restored as 0; it now counts as damage. Still open: a value the phone itself cannot decrypt reads as 0 in the app, and is exported and sent as 0.

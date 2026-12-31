@@ -1,6 +1,6 @@
 {
   "name": "musclog",
-  "version": "2.24.8",
+  "version": "2.24.9",
   "engines": {
     "node": "26.x"
   },
@@ -67,6 +67,7 @@
     "generate-lang": "node scripts/generateLangFile.js",
     "generate-exercises-data": "node scripts/generate-exercises-data.js",
     "generate-exercise-locales": "node scripts/generate-exercise-locales.js",
+    "generate-database-columns": "node scripts/generate-database-columns.js",
     "generate-food-densities": "node scripts/generate-food-densities.js",
     "generate-foundation-food-locales": "node scripts/generate-foundation-food-locales.js",
     "generate-cnf-dataset": "node scripts/generate-cnf-dataset.js",
@@ -259,7 +260,7 @@
     "nativewind": "4.2.7",
     "openai": "7.82.1",
     "otsu": "^0.0.5",
-    "platework": "github:blopa/platework#0.6.0",
+    "platework": "github:blopa/platework#0.6.2",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-i18next": "18.0.5",

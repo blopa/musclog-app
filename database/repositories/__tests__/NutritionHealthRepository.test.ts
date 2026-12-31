@@ -7,6 +7,8 @@ import { NutritionHealthRepository } from '@/database/repositories/NutritionHeal
 import { NutritionHealthOwnershipMigration } from '@/database/services/NutritionHealthOwnershipMigration';
 import { classifyHealthRecord, loadOwnershipContext } from '@/services/nutritionHealthOwnership';
 
+const askToContinue = jest.fn(async () => false);
+
 jest.mock('@/database/adapter', () => {
   const Loki = jest.requireActual('@nozbe/watermelondb/adapters/lokijs').default;
   return {
@@ -87,7 +89,7 @@ describe('NutritionHealthRepository', () => {
     }));
     const dump = await dumpDatabase();
 
-    await restoreDatabase(dump);
+    await restoreDatabase(dump, { askToContinue });
 
     expect(
       (await ownershipRows()).map((row) => ({

@@ -39,14 +39,32 @@ export interface RowVersion {
   updated_at: number;
 }
 
-export const markSyncedSql = (table: string, { id, updated_at }: RowVersion): SqlStatement => [
-  `UPDATE "${table}" SET "_status" = 'synced', "_changed" = '' WHERE "id" = ? AND IFNULL("updated_at", 0) = ? AND "_status" != 'deleted'`,
-  [id, updated_at],
+const SET_ASIDE = 'setAside';
+
+export const isSetAside = Q.where('_changed', SET_ASIDE);
+
+export const markSyncedSql = (
+  table: string,
+  { id, updated_at }: RowVersion,
+  changed = ''
+): SqlStatement => [
+  `UPDATE "${table}" SET "_status" = 'synced', "_changed" = ? WHERE "id" = ? AND IFNULL("updated_at", 0) = ? AND "_status" != 'deleted'`,
+  [changed, id, updated_at],
 ];
 
-export async function markSynced(table: string, versions: readonly RowVersion[]): Promise<void> {
+export const markSynced = (table: string, versions: readonly RowVersion[]): Promise<void> =>
+  markHandled(table, versions, '');
+
+export const setAside = (table: string, versions: readonly RowVersion[]): Promise<void> =>
+  markHandled(table, versions, SET_ASIDE);
+
+async function markHandled(
+  table: string,
+  versions: readonly RowVersion[],
+  changed: string
+): Promise<void> {
   if (!usesLoki()) {
-    return executeSql(versions.map((version) => markSyncedSql(table, version)));
+    return executeSql(versions.map((version) => markSyncedSql(table, version, changed)));
   }
 
   return executeLoki((loki) => {
@@ -56,7 +74,7 @@ export async function markSynced(table: string, versions: readonly RowVersion[])
       const row = collection.by('id', id);
 
       if (row && (row.updated_at ?? 0) === updated_at && row._status !== 'deleted') {
-        collection.update(Object.assign(row, { _status: 'synced', _changed: '' }));
+        collection.update(Object.assign(row, { _status: 'synced', _changed: changed }));
       }
     }
   });

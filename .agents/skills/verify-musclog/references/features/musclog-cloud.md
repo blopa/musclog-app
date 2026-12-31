@@ -18,6 +18,7 @@ sources:
   - hooks/boot/useCloudSync.ts
   - services/cloud/
   - utils/cloud/
+  - utils/rows/
   - database/portableRows.ts
   - database/quietWrites.ts
   - public/cloud-link.html
@@ -26,6 +27,7 @@ tests:
   - hooks/__tests__/useCloudLink.test.ts
   - services/cloud/__tests__/
   - utils/cloud/__tests__/
+  - utils/rows/__tests__/
   - components/website/__tests__/cloudDisclosure.test.ts
 tables: [cloud_rows]
 related: [premium, settings, data-management, sharing-and-transfer, external-food-log, health-integrations, whats-new, website]
@@ -52,6 +54,7 @@ Musclog keeps everything on the phone. Musclog Cloud is the opt-in exception, in
 - `row`: Settings → "Musclog Cloud", with "Sync your phones, and log from ChatGPT or Claude", "Syncing…", "Synced {{date}}" or "Paused, because Musclog Iron has ended".
 - `intro`: what goes to the server, what stays, who can read it, what happens when you stop, and "Turn on Musclog Cloud".
 - `consent`: "Keep a copy on our server?" with "I agree" and "Not now". Its version is stored with each phone.
+- `consent-update`: when the notice changes, a connected phone stops syncing and shows "Review" in the account panel (the Settings row says it too) until the person agrees again.
 - `sign-in`: the phone's browser sheet opens Musclog's own page with Google and Apple.
 - `phone-limit`: with three phones connected, choose the one this phone replaces.
 - `status`: "Combining your data…", "Up to date", "The rest follows tomorrow", "Your cloud storage is full" or "Musclog Iron has ended", and "Sync now".
@@ -110,6 +113,8 @@ Musclog keeps everything on the phone. Musclog Cloud is the opt-in exception, in
 
 - Intended: the copy is encrypted with a key Musclog holds. It is not end-to-end encrypted, and the copy says so everywhere.
 - Intended: what an assistant logs is saved without a review in the app, because the person confirmed it in the chat. It is the one exception to the rule that imported data is reviewed first.
+- Intended: an entry with a value that cannot be right (too long, nested too deep, a negative number, a date before 1900) stays on the phone, together with what it belongs to: one wrong set keeps the whole workout home, and everything else goes on syncing. It is sent again as soon as any part of that workout or meal changes. A food or exercise is sent without the wrong detail instead. The same goes for what arrives.
+- Intended: the server checks once more with the same rules. It stores the rest of the upload and names what it refused, so the phone never repeats one upload forever.
 - Intended: a workout is sent once it is finished, so another phone never shows half a session.
 - Intended: calories a watch or phone counted stay on that phone. With Cloud on, the steps of a finished day never go down.
 - Intended: only one phone copies assistant entries to Apple Health or Health Connect, so they are not counted twice. The server picks it.

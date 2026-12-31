@@ -37,6 +37,7 @@ sources:
   - hooks/useCopyPortionRows.ts
   - components/modals/IncreasePortionSheet.tsx
   - components/modals/FoodBarcodeSheet.tsx
+  - components/nutrition/BarcodeImage.tsx
   - utils/barcodeSymbol.ts
   - utils/portionIncrease.ts
   - components/nutrition/BulkFoodActions.tsx
@@ -125,7 +126,7 @@ The Food tab's main view: one page per day listing every food the person logged,
 - Daily summary card menu (its menu button; testID `daily-summary-menu`) holds the day-level actions.
 - A meal section's menu → "Move to another day", "Copy to another day", "Copy a previous day" (the last opens `CopyDayFromHistoryModal`).
 - A food's, a meal section's and a grouped meal's menus also hold "Send to another phone" and "Share link" (see [sharing-and-transfer](sharing-and-transfer.md)). A link that someone shared with you opens "Shared with you" on this screen.
-- A food's ⋮ menu → "Show barcode" opens a sheet with the food's barcode, black on white with its digits, for another phone or app to scan. Offered only when the food has a valid EAN-13, UPC-A or EAN-8 code.
+- A food's ⋮ menu → "Show barcode" opens a sheet with the food's barcode, black on white with its digits, for another phone or app to scan. Offered only when the food has a valid EAN-13, UPC-A, EAN-8 or UPC-E code. A logged food's details screen shows the same barcode under its nutrition information (see [food logging](food-logging.md)).
 - A food's ⋮ menu → "Increase portion" (right under Edit; shown when the entry has an amount to add to). Inside a grouped meal's details, each ingredient row has a + button (accessibility label "Increase portion of <name>") that opens the same sheet.
 - Long-press a diary card to start selection; the selection bar shows "Cancel selection" (accessibility label) and "Actions".
 - Bulk actions sheet titles: "Copy to another day", "Move to another day", "Change portion", "Combine into meal", "Create meal", "Delete selected".
@@ -182,6 +183,7 @@ The Food tab's main view: one page per day listing every food the person logged,
 - Intended: in intuitive eating mode the copy-a-day sheet shows foods and amounts without calories or macros, like the diary.
 - Carbs wording: the daily summary card (`components/cards/DailySummaryCard/DailySummaryCard.tsx`) and the intake card (`DailyIntakeCard.tsx`) label the daily carbs figure "Net carbs" (`dailySummaryCard.carbsNet`; a narrow window uses the short "Net C", `carbsNetShort`), because the daily goal counts digestible carbs (carbs minus fiber). The weekly-average tiles show raw carbs and say "Total carbs" (`dailySummaryCard.carbsTotal`; short form `carbsShort`). The meal section header (`components/MealSection.tsx`) and the food entries show total carbs including fiber, and the header's accessible name lists "Total carbs" (`food.macros.carbsTotal`).
 - Intended: opening the diary shows the skeleton, then the skeleton fades out over the content (about 220 ms), which is already at full opacity underneath; there is no blank frame between them and the content is never left dimmed (`foodScreenLoadingGate.test.ts`, `SkeletonCrossfade.dom.test.tsx`). Changing the day shows the skeleton on the first render of the new day (`useNutritionLogs.test.ts`); it never paints the previous day's logs as loaded under the new date. Not measured in a browser (`docs/FIXES.md`).
+- Intended: a saved barcode does not say which kind it was, so an 8-digit code starting with 0 whose check digit is right for UPC-E is drawn as UPC-E, even when it is also a valid EAN-8. Either way a scanner reads the same 8 digits.
 - Intended: a fasting day counts as 0 kcal in averages only when `enable_fasted_day` is on; with it off, `fasted_days` is not consulted at all.
 - Intended: exactly local midnight means "no usable time" in time grouping and goes to "No time", not to 00:00.
 - Intended: a copied day is added on top of the target's existing items, never replacing them.

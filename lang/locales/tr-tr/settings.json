@@ -345,6 +345,23 @@
         "confirming": "Değiştiriliyor…",
         "authPrompt": "Bu telefondaki tüm verilerin değiştirilmesini onayla",
         "success": "Verilerin geri yüklendi."
+      },
+      "damagedBackup": {
+        "title": "Bu yedeğin bir kısmı bozuk",
+        "message": "Musclog geri kalan her şeyi geri yükleyebilir. Bu telefonda henüz hiçbir şey değişmedi.",
+        "missing": "Bu veriler eksik kalacak",
+        "lost": {
+          "workouts": "Antrenmanlar",
+          "templates": "Kaydedilmiş antrenmanlar",
+          "plans": "Antrenman planları",
+          "meals": "Kaydedilmiş öğünler",
+          "diary": "Öğün günlüğü kayıtları",
+          "measurements": "Vücut ölçümleri",
+          "other": "Diğer kayıtlar"
+        },
+        "repaired": "Bozuk bir ayrıntısı olmadan geri yüklenen kayıtlar",
+        "question": "Geri kalanı geri yüklensin mi?",
+        "confirm": "Geri kalanı geri yükle"
       }
     },
     "chatMessages": {

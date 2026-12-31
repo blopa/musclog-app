@@ -1,4 +1,7 @@
-import type { DocumentRows, KnownColumns } from './documentRows';
+import type { z } from 'zod';
+
+import type * as schemas from './apiSchemas';
+import type { DocumentRows } from './documentRows';
 
 export const CLOUD_ERROR_CODES = [
   'invalid_request',
@@ -28,68 +31,24 @@ export const MAX_SYNC_BODY_BYTES = 512 * 1024;
 
 export const LINK_REDIRECT = 'https://musclog.app/cloud-link';
 
-export interface CloudStatus {
-  accepting: boolean;
-  providers: { id: string; label: string }[];
-}
+export type StartLinkRequest = z.infer<typeof schemas.startLinkRequest>;
+export type StartLinkResponse = z.infer<typeof schemas.startLinkResponse>;
+export type FinishLinkRequest = z.infer<typeof schemas.finishLinkRequest>;
+export type FinishLinkResponse = z.infer<typeof schemas.finishLinkResponse>;
+export type FinishSignInMethodRequest = z.infer<typeof schemas.finishSignInMethodRequest>;
+export type FinishSignInMethodResponse = z.infer<typeof schemas.finishSignInMethodResponse>;
 
-export interface StartLinkRequest {
-  code_challenge: string;
-  phone_label: string;
-  consent_version: number;
-  language: string;
-}
+export type CloudStatus = z.infer<typeof schemas.cloudStatus>;
+export type CloudAccount = z.infer<typeof schemas.cloudAccount>;
+export type CloudSignInMethod = CloudAccount['sign_in_methods'][number];
+export type CloudPhone = CloudAccount['phones'][number];
+export type CloudAssistant = CloudAccount['assistants'][number];
 
-export interface StartLinkResponse {
-  url: string;
-}
-
-export interface FinishLinkRequest {
-  code: string;
-  code_verifier: string;
-  replace_phone_id?: string;
-}
-
-export interface FinishSignInMethodRequest {
-  code: string;
-}
-
-export interface FinishSignInMethodResponse {
-  added: string;
-}
-
-export interface CloudSignInMethod {
-  id: string;
-  removable: boolean;
-}
-
-export interface CloudPhone {
-  id: string;
-  label: string;
-  last_seen_day: string;
-  is_this_phone: boolean;
-  writes_health: boolean;
-}
-
-export interface CloudAssistant {
-  id: string;
-  name: string;
-  connected_at: number;
-  scopes: string[];
-}
-
-export interface CloudAccount {
-  sign_in_methods: CloudSignInMethod[];
-  phones: CloudPhone[];
-  assistants: CloudAssistant[];
-  subscription: 'active' | 'lapsed';
-  deleted_on: number | null;
-}
-
-export interface FinishLinkResponse {
-  device_token: string;
-  account: CloudAccount;
-}
+export type SyncEnvelope = z.infer<typeof schemas.syncRequest>;
+export type SyncResponse = z.infer<typeof schemas.syncResponse>;
+export type PushOutcome = SyncResponse['push'];
+export type ReceivedDocument = SyncResponse['documents'][number];
+export type RefusedRows = SyncResponse['refused'][number];
 
 export interface PushedDocument {
   kind: string;
@@ -97,32 +56,8 @@ export interface PushedDocument {
   rows: DocumentRows;
 }
 
-export interface PulledDocument extends PushedDocument {
-  seq: number;
-}
-
-export interface SyncRequest {
-  since: number;
-  time_zone: string;
-  known_columns: KnownColumns;
+export interface SyncRequest extends SyncEnvelope {
   documents: PushedDocument[];
 }
 
-export type PushOutcome = 'stored' | 'paused' | 'full';
-
-export interface SyncResponse {
-  seq: number;
-  more: boolean;
-  documents: PulledDocument[];
-  push: PushOutcome;
-  too_large: { kind: string; key: string }[];
-  documents_left_today: number;
-  assistant_connected: boolean;
-  writes_health: boolean;
-  epoch: string;
-  access_changed_at: number;
-}
-
-export interface CloudErrorBody {
-  error: { code: CloudErrorCode; retry_after?: number; phones?: CloudPhone[]; provider?: string };
-}
+export type CloudErrorBody = z.infer<typeof schemas.errorResponse>;

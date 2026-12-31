@@ -14,11 +14,14 @@ import { decrypt } from '@/utils/encryption';
 import { handleError } from '@/utils/handleError';
 import { isLegacyV1Dump } from '@/utils/legacyV1Backup';
 import { parseDatabaseExportJson } from '@/utils/optical/gameBoyExport';
+import type { Damage } from '@/utils/rows/damage';
+import { reportMessage } from '@/utils/sentry';
 import { normalizeTimezoneToOffset } from '@/utils/timezone';
 import { parseWorkoutInsightsType } from '@/utils/workoutInsightsType';
 import { resetWidgets } from '@/widgets/resetWidgets';
 
 import { replaceAppAsyncStorage } from './asyncStorageReset';
+import { type BackupContents, readBackup } from './backupFile';
 import { normalizeCycleDataForImport } from './cycleImportNormalization';
 import { encryptCycleText } from './cyclePayload';
 import { database } from './database-instance';
@@ -30,17 +33,11 @@ import { restoreLegacyV1Database } from './legacyV1Import';
 import { openRow, sealRow, TABLES_KEPT_SEALED } from './portableRows';
 import { createPreRestoreBackup } from './preMigrationBackup';
 import { prepareLocalCreateFromRaw } from './prepareLocalCreateFromRaw';
-import { validateExportDump, type ValidationResult } from './schemaToZod';
 import { AppExerciseCatalogueService } from './services/AppExerciseCatalogueService';
 import { ExerciseService } from './services/ExerciseService';
 import { FoodPortionService } from './services/FoodPortionService';
 import { MuscleService } from './services/MuscleService';
 import { normalizeWorkoutSetCompletionForImport } from './workoutSetImportNormalization';
-
-export type ExportDump = {
-  _exportVersion: number;
-  [tableName: string]: unknown;
-};
 
 type ImportRow = Record<string, unknown>;
 
@@ -72,7 +69,59 @@ async function sealImportedRow(tableName: string, raw: ImportRow): Promise<Impor
 
 const CYCLE_PAYLOAD_TABLES = new Set(['cycle_periods', 'cycle_day_logs', 'cycle_contexts']);
 
-export async function restoreDatabase(dump: string, decryptionPhrase?: string): Promise<void> {
+const SET_TYPE_EXPORT_VERSION = 16;
+
+function normalizeSetTypesForImport(parsed: unknown): void {
+  if (
+    !isImportRow(parsed) ||
+    typeof parsed._exportVersion !== 'number' ||
+    parsed._exportVersion >= SET_TYPE_EXPORT_VERSION
+  ) {
+    return;
+  }
+
+  for (const table of ['workout_log_sets', 'workout_template_sets'] as const) {
+    const rows = parsed[table];
+
+    for (const row of Array.isArray(rows) ? rows.filter(isImportRow) : []) {
+      row.set_type ??= row.is_drop_set ? 'drop_set' : 'normal';
+      delete row.is_drop_set;
+    }
+  }
+}
+
+export type AskToContinue = (damage: Damage) => Promise<boolean>;
+
+export interface RestoreOptions {
+  decryptionPhrase?: string;
+  askToContinue: AskToContinue;
+}
+
+function readCurrentBackup(parsed: unknown): { backup: BackupContents; damage: Damage | null } {
+  normalizeWorkoutSetCompletionForImport(parsed);
+  normalizeCycleDataForImport(parsed);
+  normalizeSetTypesForImport(parsed);
+
+  const reading = readBackup(parsed);
+
+  if ('problems' in reading) {
+    const { problems } = reading;
+    const error = new Error(
+      [`This backup cannot be read (${problems.length} problems)`, ...problems.slice(0, 10)].join(
+        '\n'
+      )
+    );
+    handleError(error, 'importDb.readBackup');
+    throw error;
+  }
+
+  return reading;
+}
+
+export async function restoreDatabase(
+  dump: string,
+  { decryptionPhrase, askToContinue }: RestoreOptions
+): Promise<boolean> {
   let jsonString = dump;
   if (decryptionPhrase && decryptionPhrase.trim()) {
     jsonString = await decrypt(jsonString, decryptionPhrase.trim());
@@ -82,48 +131,19 @@ export async function restoreDatabase(dump: string, decryptionPhrase?: string): 
 
   if (isLegacyV1Dump(parsed)) {
     await restoreLegacyV1Database(parsed);
-    return;
+    return true;
   }
 
-  normalizeWorkoutSetCompletionForImport(parsed);
+  const { backup: dbData, damage } = readCurrentBackup(parsed);
 
-  normalizeCycleDataForImport(parsed);
+  if (damage) {
+    reportMessage('restore-damaged-backup');
 
-  if (
-    isImportRow(parsed) &&
-    typeof parsed._exportVersion === 'number' &&
-    parsed._exportVersion < 16
-  ) {
-    for (const table of ['workout_log_sets', 'workout_template_sets'] as const) {
-      const rows = parsed[table];
-      if (Array.isArray(rows)) {
-        for (const row of rows) {
-          if (!isImportRow(row)) {
-            continue;
-          }
-
-          if (row.set_type == null) {
-            row.set_type = row.is_drop_set ? 'drop_set' : 'normal';
-          }
-
-          delete row.is_drop_set;
-        }
-      }
+    if (!(await askToContinue(damage))) {
+      return false;
     }
   }
 
-  const validationResult: ValidationResult = validateExportDump(parsed);
-
-  if (!validationResult.success) {
-    const details = validationResult.details;
-    const errorMessage = `Export validation failed with ${details.length} error(s):\n${details.slice(0, 10).join('\n')}${details.length > 10 ? '\n...and more' : ''}`;
-
-    handleError(new Error(errorMessage), 'importDb.validateExport');
-
-    throw new Error(errorMessage);
-  }
-
-  const dbData: ExportDump = validationResult.data as ExportDump;
   const importBleDevices = isSameExportPlatform(dbData._exportPlatform, getExportPlatform());
 
   const asyncStorageData = dbData._async_storage_;
@@ -144,21 +164,8 @@ export async function restoreDatabase(dump: string, decryptionPhrase?: string): 
 
     const collection = database.get(tableName as any);
 
-    const rows = (dbData as Record<string, unknown>)[tableName];
-    if (!Array.isArray(rows)) {
-      continue;
-    }
-
-    for (const row of rows) {
-      const raw = { ...(row as Record<string, unknown>) };
-      const oldId = raw.id as string | undefined;
-      if (!oldId) {
-        continue;
-      }
-
-      if (raw._status === 'deleted') {
-        continue;
-      }
+    for (const row of dbData.tables[tableName] ?? []) {
+      const raw = { ...row };
 
       if (tableName === 'settings' && isRestoreForcedOffSetting(String(raw.type))) {
         continue;
@@ -204,9 +211,8 @@ export async function restoreDatabase(dump: string, decryptionPhrase?: string): 
     }
   }
 
-  const settingsRows = Array.isArray((dbData as any).settings) ? (dbData as any).settings : [];
-  const backupHasUnitSystem = settingsRows.some(
-    (row: any) => row.type === UNITS_SETTING_TYPE && row.deleted_at == null
+  const backupHasUnitSystem = (dbData.tables.settings ?? []).some(
+    (row) => row.type === UNITS_SETTING_TYPE && row.deleted_at == null
   );
   if (!backupHasUnitSystem) {
     const now = Date.now();
@@ -272,10 +278,8 @@ export async function restoreDatabase(dump: string, decryptionPhrase?: string): 
     }
   }
 
-  if (asyncStorageData && typeof asyncStorageData === 'object') {
-    const pairs: [string, string][] = Object.entries(
-      asyncStorageData as Record<string, string | null>
-    )
+  if (asyncStorageData) {
+    const pairs: [string, string][] = Object.entries(asyncStorageData)
       .filter(
         ([key, value]) =>
           value != null &&
@@ -285,7 +289,7 @@ export async function restoreDatabase(dump: string, decryptionPhrase?: string): 
       .map(([key, value]) => [key, value as string]);
     await replaceAppAsyncStorage(pairs, ASYNC_STORAGE_EXCLUDED_KEYS);
   } else {
-    await markImportedProfileOnboarded(findImportedCurrentUserSyncId(dbData));
+    await markImportedProfileOnboarded(findImportedCurrentUserSyncId(dbData.tables));
   }
 
   await flushWebDatabase();
@@ -294,4 +298,5 @@ export async function restoreDatabase(dump: string, decryptionPhrase?: string): 
 
   await resetWidgets();
   await reloadApp();
+  return true;
 }

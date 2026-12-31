@@ -38,6 +38,7 @@ import { LegalLinksCard } from '@/components/cards/LegalLinksCard';
 import { APP_LOCK_SCOPES } from '@/constants/settings';
 import { useAppLock } from '@/context/AppLockContext';
 import { useSnackbar } from '@/context/SnackbarContext';
+import type { AskToContinue } from '@/database/importDb';
 import { useDebouncedSettings } from '@/hooks/useDebouncedSettings';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
@@ -177,23 +178,31 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
     setEncryptionPhraseValue,
   ]);
 
-  const handleImportConfirm = useCallback(async () => {
-    setLoading(true);
-    try {
-      if (await importDatabase(decryptionPhrase || undefined)) {
-        showSnackbar('success', t('settings.advancedSettings.restoreConfirm.success'));
-      }
+  const handleImportConfirm = useCallback(
+    async (askToContinue: AskToContinue) => {
+      setLoading(true);
+      try {
+        const isRestored = await importDatabase({
+          decryptionPhrase: decryptionPhrase || undefined,
+          askToContinue,
+        });
 
-      return true;
-    } catch (err) {
-      handleError(err, 'AdvancedSettingsModal.handleImportConfirm', {
-        snackbarMessage: t('settings.advancedSettings.importFailedMessage'),
-      });
-      return false;
-    } finally {
-      setLoading(false);
-    }
-  }, [decryptionPhrase, showSnackbar, t]);
+        if (isRestored) {
+          showSnackbar('success', t('settings.advancedSettings.restoreConfirm.success'));
+        }
+
+        return true;
+      } catch (err) {
+        handleError(err, 'AdvancedSettingsModal.handleImportConfirm', {
+          snackbarMessage: t('settings.advancedSettings.importFailedMessage'),
+        });
+        return false;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [decryptionPhrase, showSnackbar, t]
+  );
 
   const handleClearAppDataConfirm = useCallback(async () => {
     const authenticated = await authenticateForDangerousAction(

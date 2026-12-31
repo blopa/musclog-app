@@ -24,6 +24,7 @@ import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import {
   addSignInMethod,
+  agreeToCloudConsent,
   deleteCloudAccount,
   disconnectAssistant,
   removeCloudPhone,
@@ -85,7 +86,9 @@ export function CloudSettingsModal({ visible, onClose }: CloudSettingsModalProps
   const confirm = () => {
     switch (dialog.name) {
       case 'consent':
-        return inBackground(start(), 'cloud.start');
+        return isOn
+          ? act('cloud.agree', agreeToCloudConsent)
+          : inBackground(start(), 'cloud.start');
       case 'removePhone':
         return act('cloud.removePhone', () => removeCloudPhone(dialog.phone.id));
       case 'disconnect':
@@ -172,6 +175,7 @@ export function CloudSettingsModal({ visible, onClose }: CloudSettingsModalProps
           isBusy={isBusy}
           offeredProviders={status.data?.providers.map(({ id }) => id) ?? []}
           onAsk={ask}
+          onReviewConsent={() => ask({ name: 'consent' })}
           onAddSignIn={() => inBackground(addSignIn(), 'cloud.addSignIn')}
         />
       );

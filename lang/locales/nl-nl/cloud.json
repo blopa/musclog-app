@@ -7,7 +7,8 @@
       "syncing": "Synchroniseren…",
       "synced": "Gesynchroniseerd {{date}}",
       "lapsed": "Gepauzeerd, omdat Musclog Iron is beëindigd",
-      "newAccess": "Iets nieuws heeft toegang tot je account"
+      "newAccess": "Iets nieuws heeft toegang tot je account",
+      "needsConsent": "Gepauzeerd tot je de wijzigingen bekijkt"
     },
     "intro": {
       "headline": "Eén logboek op al je telefoons",
@@ -136,6 +137,11 @@
       "title": "Iets nieuws heeft toegang",
       "body": "Er is een telefoon, inlogmethode of assistent aan je account toegevoegd. Controleer de lijsten hieronder en verwijder wat je niet herkent.",
       "dismiss": "Begrepen"
+    },
+    "consentUpdate": {
+      "title": "Bekijk wat er is veranderd",
+      "body": "Wat Musclog Cloud met je gegevens doet, is veranderd. Synchroniseren staat op deze telefoon stil tot je akkoord gaat.",
+      "cta": "Bekijken en akkoord gaan"
     }
   }
 }

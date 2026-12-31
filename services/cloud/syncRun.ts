@@ -3,7 +3,6 @@ import {
   type SyncRequest,
   type SyncResponse,
 } from '@/utils/cloud/apiContract';
-import { reportMessage } from '@/utils/sentry';
 
 import { type AppliedRow, Inbox } from './inbox';
 import { Ledger } from './ledger';
@@ -80,8 +79,7 @@ async function syncFrom(
     }
 
     if (shipment && response.push === 'stored') {
-      response.too_large.forEach(({ kind }) => reportMessage(`cloud-document-too-large: ${kind}`));
-      await outbox.settle(shipment);
+      await outbox.settle(shipment, response);
     }
 
     documentsLeft = response.push === 'full' ? 0 : response.documents_left_today;

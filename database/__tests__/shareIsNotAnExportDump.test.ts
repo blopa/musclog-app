@@ -1,4 +1,4 @@
-import { validateExportDump } from '@/database/schemaToZod';
+import { readBackup } from '@/database/backupFile';
 import {
   MUSCLOG_SHARE_ENVELOPE_VERSION,
   type MealShareEnvelope,
@@ -28,6 +28,6 @@ describe('share/export safety boundary', () => {
     const parsed = JSON.parse(JSON.stringify(share));
 
     expect(Object.hasOwn(parsed, '_exportVersion')).toBe(false);
-    expect(validateExportDump(parsed).success).toBe(false);
+    expect(readBackup(parsed)).toHaveProperty('problems');
   });
 });

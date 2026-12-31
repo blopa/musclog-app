@@ -11,7 +11,7 @@ import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPo
 import { LoadableContent } from '@/components/LoadableContent';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { useSnackbar } from '@/context/SnackbarContext';
-import { restoreDatabase } from '@/database/importDb';
+import { type AskToContinue, restoreDatabase } from '@/database/importDb';
 import {
   type BackupFileMeta,
   deleteBackup,
@@ -131,7 +131,7 @@ export function LocalBackupsModal({ visible, onClose }: LocalBackupsModalProps) 
     setRestoreModalVisible(true);
   };
 
-  const handleConfirmRestore = async () => {
+  const handleConfirmRestore = async (askToContinue: AskToContinue) => {
     if (!selectedBackup) {
       return;
     }
@@ -142,7 +142,11 @@ export function LocalBackupsModal({ visible, onClose }: LocalBackupsModalProps) 
         selectedBackup.format === 'sqlite'
           ? await convertSqliteBackupToJson(selectedBackup)
           : await readFileAsStringAsync(selectedBackup.uri);
-      await restoreDatabase(content);
+
+      if (!(await restoreDatabase(content, { askToContinue }))) {
+        return;
+      }
+
       showSnackbar('success', t('settings.advancedSettings.restoreConfirm.success'));
       setRestoreModalVisible(false);
       // eslint-disable-next-line @typescript-eslint/no-misused-promises
