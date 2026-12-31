@@ -65,16 +65,11 @@ describe('generate-program-pdfs', () => {
     afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
     it('returns exactly the files the program pages link to', () => {
-      const expected = new Set<string>();
+      const expected = [];
       for (const slug of PROGRAM_PDF_SLUGS) {
         for (const locale of WEBSITE_LOCALES) {
           for (const size of PROGRAM_PDF_SIZES) {
-            const prefix = locale.prefix === 'zh-cn' ? 'en' : locale.prefix;
-            const file = programPdfFile(slug, prefix, size);
-            expect(programPdfPath(slug, locale.prefix, size)).toBe(
-              `${PROGRAM_PDF_DIRECTORY}/${file}`
-            );
-            expected.add(file);
+            expected.push(programPdfFile(slug, locale.prefix, size));
           }
         }
       }

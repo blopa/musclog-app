@@ -4,7 +4,7 @@ export function resolveDeviceLanguage<Language extends string>(
   fallback: Language
 ): Language {
   for (const { languageTag } of locales) {
-    const tag = /^zh-Hans(?:-|$)/i.test(languageTag) ? 'zh-CN' : languageTag;
+    const tag = /^zh(?:-Hans(?:-|$)|-(?:CN|SG|MY)$)/i.test(languageTag) ? 'zh-CN' : languageTag;
     const match = supported.find((language) => language === tag);
     if (match) {
       return match;

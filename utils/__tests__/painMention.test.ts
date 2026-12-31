@@ -40,3 +40,19 @@ describe('mentionsPainOrInjury', () => {
     expect(mentionsPainOrInjury(text)).toBe(false);
   });
 });
+
+describe('mentionsPainOrInjury in Chinese', () => {
+  it.each(['我的膝盖很疼', '深蹲时腰痛', '昨天拉伤了肩膀', '手腕扭到了', '腰酸背痛'])(
+    'finds %s',
+    (message) => {
+      expect(mentionsPainOrInjury(message)).toBe(true);
+    }
+  );
+
+  it.each(['练完腿很酸痛', '今天练得很痛快', '我很心疼钱', '今天练胸'])(
+    'leaves %s alone',
+    (message) => {
+      expect(mentionsPainOrInjury(message)).toBe(false);
+    }
+  );
+});

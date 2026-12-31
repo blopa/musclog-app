@@ -166,6 +166,8 @@ describe('lang with real locale files', () => {
     { tags: ['zh-Hans'], expected: 'zh-CN' },
     { tags: ['zh-Hans-CN', 'en-US'], expected: 'zh-CN' },
     { tags: ['fr-FR', 'zh-Hans-SG'], expected: 'fr-FR' },
+    { tags: ['zh-SG'], expected: 'zh-CN' },
+    { tags: ['zh-Hant-SG', 'de-DE'], expected: 'de-DE' },
     { tags: ['zh-Hant-TW', 'zh-TW', 'zh', 'de-DE'], expected: 'de-DE' },
     { tags: ['zh-Hant', 'zh-HK', 'es-MX'], expected: 'en-US' },
   ])('starts in $expected for device locales $tags', ({ tags, expected }) => {

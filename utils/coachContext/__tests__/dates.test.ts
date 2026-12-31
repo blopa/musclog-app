@@ -220,3 +220,17 @@ describe('morning is not tomorrow', () => {
     });
   });
 });
+
+describe('parseDateReference in Chinese', () => {
+  it.each<[string, DateReference | null]>([
+    ['我昨天练了什么', day(12, 2)],
+    ['前天吃了什么', day(12, 1)],
+    ['3天前的训练', day(11, 30)],
+    ['上周一的训练', day(11, 30)],
+    ['上周的训练', range([11, 23], [11, 29])],
+    ['这周练了几次', range([11, 30], [12, 3])],
+    ['早上好', null],
+  ])('reads %s', (message, expected) => {
+    expect(parseDateReference(message, 'zh-CN', THURSDAY)).toEqual(expected);
+  });
+});

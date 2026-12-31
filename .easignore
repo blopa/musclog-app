@@ -189,3 +189,6 @@ sentry-issues
 
 # The vendored BLE Scale Sync fixtures and golden traces are only read by Jest.
 vendor/ble-scale-sync/tests
+
+# Website-only Chinese font for the PDFs and link-preview image.
+assets/fonts/noto-sans-sc

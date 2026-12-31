@@ -60,15 +60,8 @@ function programPdfFile(slug, localePrefix, size) {
   return `musclog-${slug}-${localePrefix}-${size}.pdf`;
 }
 
-// Manrope, the PDF's embedded font, has no Chinese glyphs. Share the English download.
-function programPdfPrefix(localePrefix) {
-  // TODO: add font that can write with chinese glyphs
-  return localePrefix === 'zh-cn' ? 'en' : localePrefix;
-}
-
 function programPdfPath(slug, localePrefix, size) {
-  const file = programPdfFile(slug, programPdfPrefix(localePrefix), size);
-  return `${PROGRAM_PDF_DIRECTORY}/${file}`;
+  return `${PROGRAM_PDF_DIRECTORY}/${programPdfFile(slug, localePrefix, size)}`;
 }
 
 module.exports = {
@@ -83,5 +76,4 @@ module.exports = {
   programPath,
   programPdfFile,
   programPdfPath,
-  programPdfPrefix,
 };

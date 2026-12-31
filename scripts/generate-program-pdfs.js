@@ -9,15 +9,13 @@ const {
   PROGRAM_PDF_SLUGS,
   PROGRAM_SLUGS_BY_TEMPLATE_TITLE,
   programPdfFile,
-  programPdfPrefix,
 } = require('../components/website/programRoutes');
+const { websiteFonts } = require('./lib/websiteFonts');
 
 const ROOT = path.join(__dirname, '..');
 const DATA_DIRECTORY = path.join(ROOT, 'data');
 const LOCALES_DIRECTORY = path.join(ROOT, 'lang', 'locales');
 const OUTPUT_DIRECTORY = path.join(ROOT, 'public', 'downloads', 'programs');
-const FONT_BODY = path.join(ROOT, 'assets', 'fonts', 'manrope', 'Manrope-SemiBold.ttf');
-const FONT_HEADING = path.join(ROOT, 'assets', 'fonts', 'manrope', 'Manrope-ExtraBold.ttf');
 
 const PAGE_SIZES = {
   a4: { width: 595.28, height: 841.89 },
@@ -125,8 +123,9 @@ function drawProgramPdf(sheet, copy, language, size) {
       CreationDate: new Date('2026-01-01T00:00:00Z'),
     },
   });
-  doc.registerFont('Body', FONT_BODY);
-  doc.registerFont('Heading', FONT_HEADING);
+  const fonts = websiteFonts(language);
+  doc.registerFont('Body', fonts.regular.file);
+  doc.registerFont('Heading', fonts.bold.file);
 
   const chunks = [];
   doc.on('data', (chunk) => chunks.push(chunk));
@@ -319,10 +318,6 @@ async function writeProgramPdfs(outputDirectory = OUTPUT_DIRECTORY) {
 
   for (const slug of PROGRAM_PDF_SLUGS) {
     for (const locale of WEBSITE_LOCALES) {
-      if (programPdfPrefix(locale.prefix) !== locale.prefix) {
-        continue;
-      }
-
       for (const size of PROGRAM_PDF_SIZES) {
         const file = programPdfFile(slug, locale.prefix, size);
         fs.writeFileSync(
