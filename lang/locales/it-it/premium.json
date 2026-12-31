@@ -89,6 +89,10 @@
         "openSource": {
           "title": "Fa crescere Musclog",
           "desc": "Musclog è open source. Musclog Iron finanzia l'IA ospitata e sostiene lo sviluppo."
+        },
+        "cloud": {
+          "title": "I tuoi telefoni sincronizzati",
+          "desc": "Musclog Cloud tiene allineati fino a {{count}} telefoni e permette a ChatGPT o Claude di registrare cosa hai mangiato. È disattivato finché non lo attivi nelle Impostazioni."
         }
       },
       "compare": {
@@ -113,7 +117,8 @@
       },
       "cta": "Abbonati a {{price}} al mese",
       "reassurance": "Si rinnova ogni mese. Annulla in qualsiasi momento dal tuo account dello store.",
-      "accuracy": "Musclog Iron fa funzionare l'IA per te. Questo non rende corrette le sue risposte: possono essere sbagliate, quindi controllale prima di fidarti."
+      "accuracy": "Musclog Iron fa funzionare l'IA per te. Questo non rende corrette le sue risposte: possono essere sbagliate, quindi controllale prima di fidarti.",
+      "subheadWithCloud": "Musclog Iron fa funzionare l'AI per Te, senza chiave e solo con provider AI con zero conservazione dei dati, e tiene sincronizzati i Tuoi telefoni. Tutto il resto di Musclog resta gratuito."
     }
   }
 }

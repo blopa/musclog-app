@@ -659,6 +659,34 @@
             }
           }
         }
+      },
+      "v2_25_0": {
+        "cloud": {
+          "title": "Tüm telefonlarında tek günlük",
+          "description": "Musclog Iron artık Musclog Cloud’u içeriyor. Aç, telefonların eşitlenmiş kalsın; ne yediğini de ChatGPT veya Claude’a söyleyebilirsin.",
+          "items": {
+            "phones": {
+              "label": "En fazla üç telefon",
+              "description": "Birinde kaydet, diğerlerinde bul: yiyecekler, antrenmanlar, kilo, hedefler ve notlar."
+            },
+            "assistants": {
+              "label": "ChatGPT ve Claude",
+              "description": "Oraya “iki yumurta yedim” yaz, günlüğüne düşsün. Her birinin neleri görebileceğini sen seçersin."
+            },
+            "private": {
+              "label": "Döngü kayıtları ve fotoğraflar burada kalır",
+              "description": "Geri kalanı şifrelenmiş olarak sunucumuza kopyalanır. Anahtar Musclog’da, bu yüzden kabul etmeden önce bildirimi oku."
+            },
+            "optional": {
+              "label": "Sen açana kadar kapalı",
+              "description": "O olmadan hiçbir şey kopyalanmaz ve Musclog eskisi gibi çalışır."
+            }
+          },
+          "action": {
+            "label": "Musclog Cloud'u gör",
+            "description": "Daha sonra Ayarlar’da bulursun."
+          }
+        }
       }
     }
   }

@@ -90,6 +90,7 @@ export function WhatsNewDebugSection() {
                   supporter: true,
                   dietBalance: true,
                   trainingBalance: true,
+                  cloud: true,
                 },
               })
             )

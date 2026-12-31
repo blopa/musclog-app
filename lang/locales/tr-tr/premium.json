@@ -89,6 +89,10 @@
         "openSource": {
           "title": "Musclog'un devamını sağlar",
           "desc": "Musclog açık kaynaklıdır. Musclog Iron barındırılan yapay zekâyı finanse eder ve geliştirmesini destekler."
+        },
+        "cloud": {
+          "title": "Telefonlarınız eşitlenmiş",
+          "desc": "Musclog Cloud en fazla {{count}} telefonu eşitlenmiş tutar ve ChatGPT veya Claude’un yediklerinizi kaydetmesini sağlar. Ayarlar’dan açana kadar kapalıdır."
         }
       },
       "compare": {
@@ -113,7 +117,8 @@
       },
       "cta": "Ayda {{price}} karşılığında abone ol",
       "reassurance": "Her ay yenilenir. Mağaza hesabınızdan istediğiniz zaman iptal edin.",
-      "accuracy": "Musclog Iron yapay zekâyı senin yerine çalıştırır. Ancak yapay zekâ yanıtlarını doğru yapmaz: yanlış olabilirler, bu yüzden onlara güvenmeden önce kontrol et."
+      "accuracy": "Musclog Iron yapay zekâyı senin yerine çalıştırır. Ancak yapay zekâ yanıtlarını doğru yapmaz: yanlış olabilirler, bu yüzden onlara güvenmeden önce kontrol et.",
+      "subheadWithCloud": "Musclog Iron yapay zekâyı sizin için anahtar gerektirmeden ve yalnızca sıfır veri saklamalı yapay zekâ sağlayıcılarıyla çalıştırır, ayrıca telefonlarınızı eşitlenmiş tutar. Musclog’un geri kalanı ücretsiz kalır."
     }
   }
 }

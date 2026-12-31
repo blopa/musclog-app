@@ -33,6 +33,7 @@ export const WHATS_NEW_ICONS = [
   'lock',
   'trash',
   'utensils',
+  'smartphone',
 ] as const;
 export type WhatsNewIconName = (typeof WHATS_NEW_ICONS)[number];
 
@@ -64,6 +65,7 @@ export const WHATS_NEW_CONDITIONS = [
   'supporter',
   'dietBalance',
   'trainingBalance',
+  'cloud',
 ] as const;
 export type WhatsNewCondition = (typeof WHATS_NEW_CONDITIONS)[number];
 export type WhatsNewContext = Record<WhatsNewCondition, boolean>;
@@ -74,6 +76,7 @@ export const EMPTY_WHATS_NEW_CONTEXT: WhatsNewContext = {
   supporter: false,
   dietBalance: false,
   trainingBalance: false,
+  cloud: false,
 };
 
 export const WHATS_NEW_SETTINGS = [
@@ -151,6 +154,7 @@ export const WHATS_NEW_ACTIONS = [
   'openPremium',
   'openOnDeviceAiSetup',
   'openSupporter',
+  'openCloud',
 ] as const;
 export type WhatsNewAction = (typeof WHATS_NEW_ACTIONS)[number];
 export const WHATS_NEW_ACTION_CATALOG = {
@@ -165,6 +169,7 @@ export const WHATS_NEW_ACTION_CATALOG = {
   openProgress: { kind: 'route', route: '/app/progress' },
   openPremium: { kind: 'modal' },
   openSupporter: { kind: 'modal' },
+  openCloud: { kind: 'modal' },
   openOnDeviceAiSetup: {
     kind: 'route',
     route: aiStepRoute(ON_DEVICE_AI_ROUTE, { nextRoute: '/app/settings' }),

@@ -6,6 +6,7 @@ import { PREMIUM_NOTICES } from '@/components/premium/premiumNotices';
 import { PREMIUM_BENEFITS } from '@/components/premium/PremiumPaywall';
 import { useCloudAiBlockedForAge } from '@/hooks/useCloudAiAge';
 import { usePremium } from '@/hooks/usePremium';
+import { isCloudAvailable } from '@/services/cloud/cloudAvailability';
 import {
   beginPremiumActivity,
   endPremiumActivity,
@@ -22,6 +23,7 @@ import {
 } from '@/utils/premium/premiumUiState';
 
 jest.mock('@/hooks/usePremium', () => ({ usePremium: jest.fn() }));
+jest.mock('@/services/cloud/cloudAvailability', () => ({ isCloudAvailable: jest.fn(() => false) }));
 jest.mock('@/hooks/useCloudAiAge', () => ({ useCloudAiBlockedForAge: jest.fn(() => false) }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
 jest.mock('@/hooks/useFormatAppNumber', () => ({
@@ -367,10 +369,28 @@ describe('PremiumModal', () => {
       renderModal();
 
       expect(screen.getByText('premium.paywall.headline')).toBeTruthy();
-      for (const { titleKey } of PREMIUM_BENEFITS) {
+      for (const { titleKey } of PREMIUM_BENEFITS.filter((benefit) => !benefit.needsCloud)) {
         expect(screen.getByText(titleKey)).toBeTruthy();
       }
       expect(screen.getByText('premium.paywall.compare.title')).toBeTruthy();
+    });
+
+    it.each([
+      [false, 'premium.paywall.subhead'],
+      [true, 'premium.paywall.subheadWithCloud'],
+    ])('names Musclog Cloud only in a build that has it (%s)', (available, subhead) => {
+      jest.mocked(isCloudAvailable).mockReturnValue(available);
+      mockUsePremium.mockReturnValue(
+        premiumWith(buildPremiumViewModel(input({ config: CONFIG_ON })))
+      );
+
+      renderModal();
+
+      expect(screen.getByText(subhead)).toBeTruthy();
+      expect(screen.queryAllByText('premium.paywall.benefits.cloud.title')).toHaveLength(
+        available ? 1 : 0
+      );
+      jest.mocked(isCloudAvailable).mockReturnValue(false);
     });
 
     it('labels the CTA with the price when the store gave one', () => {

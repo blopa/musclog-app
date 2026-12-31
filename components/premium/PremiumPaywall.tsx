@@ -3,6 +3,7 @@ import {
   HeartHandshake,
   KeyRound,
   type LucideIcon,
+  RefreshCw,
   ShieldCheck,
   Smartphone,
 } from 'lucide-react-native';
@@ -10,14 +11,20 @@ import { SkinBox, useSkinInk } from 'platework/src/skin/SkinBox';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { IconPointList } from '@/components/IconPointList';
 import { useTheme } from '@/hooks/useTheme';
+import { isCloudAvailable } from '@/services/cloud/cloudAvailability';
+import { MAX_PHONES } from '@/utils/cloud/apiContract';
 
-export const PREMIUM_BENEFITS: readonly {
+interface PremiumBenefit {
   id: string;
   icon: LucideIcon;
   titleKey: string;
   descKey: string;
-}[] = [
+  needsCloud?: boolean;
+}
+
+export const PREMIUM_BENEFITS: readonly PremiumBenefit[] = [
   {
     id: 'noSetup',
     icon: KeyRound,
@@ -41,6 +48,13 @@ export const PREMIUM_BENEFITS: readonly {
     icon: Smartphone,
     titleKey: 'premium.paywall.benefits.devices.title',
     descKey: 'premium.paywall.benefits.devices.desc',
+  },
+  {
+    id: 'cloud',
+    icon: RefreshCw,
+    titleKey: 'premium.paywall.benefits.cloud.title',
+    descKey: 'premium.paywall.benefits.cloud.desc',
+    needsCloud: true,
   },
   {
     id: 'openSource',
@@ -94,46 +108,25 @@ export function PremiumPaywallHero() {
           lineHeight: theme.typography.fontSize.base * 1.45,
         }}
       >
-        {t('premium.paywall.subhead')}
+        {t(isCloudAvailable() ? 'premium.paywall.subheadWithCloud' : 'premium.paywall.subhead')}
       </Text>
     </View>
   );
 }
 
 export function PremiumBenefitList() {
-  const theme = useTheme();
   const { t } = useTranslation();
+  const benefits = PREMIUM_BENEFITS.filter(({ needsCloud }) => !needsCloud || isCloudAvailable());
 
   return (
-    <View className="gap-5">
-      {PREMIUM_BENEFITS.map(({ id, icon: Icon, titleKey, descKey }) => (
-        <View key={id} className="flex-row items-start gap-4">
-          <View
-            className="h-11 w-11 shrink-0 items-center justify-center rounded-control"
-            style={{ backgroundColor: theme.colors.tint.primary10 }}
-          >
-            <Icon size={22} color={theme.colors.accent.primary} />
-          </View>
-          <View className="min-w-0 flex-1 gap-1">
-            <Text
-              className="font-semibold"
-              style={{ color: theme.colors.text.primary, fontSize: theme.typography.fontSize.base }}
-            >
-              {t(titleKey)}
-            </Text>
-            <Text
-              style={{
-                color: theme.colors.text.secondary,
-                fontSize: theme.typography.fontSize.sm,
-                lineHeight: theme.typography.fontSize.sm * 1.45,
-              }}
-            >
-              {t(descKey)}
-            </Text>
-          </View>
-        </View>
-      ))}
-    </View>
+    <IconPointList
+      points={benefits.map(({ id, icon, titleKey, descKey }) => ({
+        id,
+        icon,
+        title: t(titleKey),
+        description: t(descKey, { count: MAX_PHONES }),
+      }))}
+    />
   );
 }
 

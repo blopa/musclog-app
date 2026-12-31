@@ -10,6 +10,7 @@ jest.mock('@/database/repositories/CycleRepository', () => ({
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: { get: jest.fn() },
 }));
+jest.mock('@/services/cloud/cloudAvailability', () => ({ isCloudAvailable: () => true }));
 jest.mock('@/services/localModels/onDeviceStatusStore', () => ({
   refreshOnDeviceStatus: jest.fn(),
 }));
@@ -39,6 +40,7 @@ it('reads every fact about the person', async () => {
     supporter: true,
     dietBalance: true,
     trainingBalance: true,
+    cloud: true,
   });
 });
 

@@ -89,6 +89,10 @@
         "openSource": {
           "title": "Keeps Musclog going",
           "desc": "Musclog is open source. Musclog Iron pays for the hosted AI and supports its development."
+        },
+        "cloud": {
+          "title": "Your phones in sync",
+          "desc": "Musclog Cloud keeps up to {{count}} phones in step and lets ChatGPT or Claude log what you ate. It is off until you turn it on in Settings."
         }
       },
       "compare": {
@@ -113,7 +117,8 @@
       },
       "cta": "Subscribe for {{price}} a month",
       "reassurance": "Renews monthly. Cancel any time in your store account.",
-      "accuracy": "Musclog Iron runs the AI for you. It does not make AI answers right: they can be wrong, so check them before you rely on them."
+      "accuracy": "Musclog Iron runs the AI for you. It does not make AI answers right: they can be wrong, so check them before you rely on them.",
+      "subheadWithCloud": "Musclog Iron runs the AI for you, with no key and only zero data retention AI providers, and keeps your phones in sync. Everything else in Musclog stays free."
     }
   }
 }

@@ -89,6 +89,10 @@
         "openSource": {
           "title": "Houdt Musclog draaiende",
           "desc": "Musclog is open source. Musclog Iron betaalt de gehoste AI en steunt de ontwikkeling."
+        },
+        "cloud": {
+          "title": "Je telefoons gesynchroniseerd",
+          "desc": "Musclog Cloud houdt tot {{count}} telefoons gesynchroniseerd en laat ChatGPT of Claude loggen wat je hebt gegeten. Het staat uit totdat je het aanzet in Instellingen."
         }
       },
       "compare": {
@@ -113,7 +117,8 @@
       },
       "cta": "Abonneer je voor {{price}} per maand",
       "reassurance": "Wordt maandelijks verlengd. Zeg op wanneer je wilt in je accountinstellingen van de winkel.",
-      "accuracy": "Musclog Iron draait de AI voor je. Het maakt AI-antwoorden niet juist: ze kunnen onjuist zijn, dus controleer ze voordat je erop vertrouwt."
+      "accuracy": "Musclog Iron draait de AI voor je. Het maakt AI-antwoorden niet juist: ze kunnen onjuist zijn, dus controleer ze voordat je erop vertrouwt.",
+      "subheadWithCloud": "Musclog Iron draait de AI voor je, zonder sleutel en alleen met AI-aanbieders met zero data retention, en houdt je telefoons gesynchroniseerd. Al het andere in Musclog blijft gratis."
     }
   }
 }

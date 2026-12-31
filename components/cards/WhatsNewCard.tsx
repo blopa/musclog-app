@@ -12,6 +12,7 @@ import { useHidesIntake } from '@/hooks/useHidesIntake';
 import { useOnDeviceStatus } from '@/hooks/useOnDeviceStatus';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
+import { isCloudAvailable } from '@/services/cloud/cloudAvailability';
 import { getAppVersion } from '@/utils/appVersion';
 import { hasLocalAiOption } from '@/utils/onDeviceStatus';
 import { isPremiumUiEnabled } from '@/utils/premium/premiumUiFlag';
@@ -40,6 +41,7 @@ export function WhatsNewCard() {
           supporter: isSupporterSellingEnabled(),
           dietBalance: tracksNutrition(trackingFocus) && !hidesIntake,
           trainingBalance: tracksWorkouts(trackingFocus),
+          cloud: isCloudAvailable(),
         },
       }),
     [cycleTracking, onDeviceAiPossible, trackingFocus, hidesIntake]

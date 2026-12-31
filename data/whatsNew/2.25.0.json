@@ -1,0 +1,58 @@
+{
+  "version": "2.25.0",
+  "pages": [
+    {
+      "id": "cloud",
+      "requires": "cloud",
+      "blocks": [
+        {
+          "id": "cloud",
+          "type": "info",
+          "icon": "smartphone",
+          "pose": "writing",
+          "titleKey": "whatsNew.releases.v2_25_0.cloud.title",
+          "descriptionKey": "whatsNew.releases.v2_25_0.cloud.description"
+        },
+        {
+          "id": "highlights",
+          "type": "featureList",
+          "items": [
+            {
+              "id": "phones",
+              "icon": "smartphone",
+              "labelKey": "whatsNew.releases.v2_25_0.cloud.items.phones.label",
+              "descriptionKey": "whatsNew.releases.v2_25_0.cloud.items.phones.description"
+            },
+            {
+              "id": "assistants",
+              "icon": "bot",
+              "labelKey": "whatsNew.releases.v2_25_0.cloud.items.assistants.label",
+              "descriptionKey": "whatsNew.releases.v2_25_0.cloud.items.assistants.description"
+            },
+            {
+              "id": "private",
+              "icon": "lock",
+              "labelKey": "whatsNew.releases.v2_25_0.cloud.items.private.label",
+              "descriptionKey": "whatsNew.releases.v2_25_0.cloud.items.private.description"
+            },
+            {
+              "id": "optional",
+              "icon": "settings",
+              "labelKey": "whatsNew.releases.v2_25_0.cloud.items.optional.label",
+              "descriptionKey": "whatsNew.releases.v2_25_0.cloud.items.optional.description"
+            }
+          ]
+        },
+        {
+          "id": "open",
+          "type": "action",
+          "action": "openCloud",
+          "icon": "smartphone",
+          "primary": true,
+          "labelKey": "whatsNew.releases.v2_25_0.cloud.action.label",
+          "descriptionKey": "whatsNew.releases.v2_25_0.cloud.action.description"
+        }
+      ]
+    }
+  ]
+}
