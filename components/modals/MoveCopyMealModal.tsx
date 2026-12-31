@@ -7,6 +7,12 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
+import {
+  type CopiedAmounts,
+  copiedAmounts,
+  type CopyPortionRow,
+} from '@/components/nutrition/copyPortions';
+import { CopyPortions } from '@/components/nutrition/CopyPortions';
 import { MealTypeChipRow } from '@/components/nutrition/MealTypeChipRow';
 import type { MealType } from '@/database/models';
 import { KEEP_MEAL_TYPES, type MealTypeTarget } from '@/database/models/mealTypeTarget';
@@ -14,6 +20,7 @@ import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { combineLocalDateAndTime, localCalendarDayDate } from '@/utils/calendarDate';
+import type { FoodAmountValue } from '@/utils/foodAmountEntry';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
 
 import { DatePickerInput } from './DatePickerInput';
@@ -26,6 +33,7 @@ type TransferDraft = {
   targetMealType: MealTypeTarget;
   splitPercentage?: number;
   targetTime?: Date;
+  amounts?: CopiedAmounts;
 };
 
 type MoveCopyMealModalProps = {
@@ -40,6 +48,7 @@ type MoveCopyMealModalProps = {
   keepEntryTimes?: boolean;
   isLoading?: boolean;
   allowKeepMealTypes?: boolean;
+  portionRows?: readonly CopyPortionRow[] | null;
 };
 
 const SPLIT_PRESETS = [25, 33, 50, 75];
@@ -56,6 +65,7 @@ export function MoveCopyMealModal({
   keepEntryTimes = false,
   isLoading = false,
   allowKeepMealTypes = false,
+  portionRows,
 }: MoveCopyMealModalProps) {
   const theme = useTheme();
   const primaryInk = useSkinInk('primary');
@@ -86,6 +96,11 @@ export function MoveCopyMealModal({
     draftKeyDeps
   );
   const [isSubmitting, setIsSubmitting] = useSubModalVisibility(visible);
+  const [portionEdits, setPortionEdits] = useKeyedState<ReadonlyMap<string, FoodAmountValue>>(
+    (previous) => (previous === undefined || visible ? new Map() : previous.value),
+    draftKeyDeps
+  );
+  const rows = mode === 'copy' ? (portionRows ?? []) : [];
 
   const isBusy = isLoading || isSubmitting;
 
@@ -108,10 +123,12 @@ export function MoveCopyMealModal({
     setIsSubmitting(true);
     await flushLoadingPaint();
     try {
+      const amounts = copiedAmounts(rows, portionEdits);
       await onConfirm({
         targetDate,
         targetMealType,
         ...(mode === 'split' ? { splitPercentage } : { targetTime: editedTime }),
+        ...(amounts.size > 0 ? { amounts } : {}),
       });
       onClose();
     } catch {
@@ -124,8 +141,11 @@ export function MoveCopyMealModal({
     setSplitPercentage(preset);
   };
 
+  const hasEmptyPortion = [...portionEdits.values()].some(({ amount }) => !(amount > 0));
   const isConfirmDisabled =
-    isBusy || (mode === 'split' && (splitPercentage < 1 || splitPercentage > 99));
+    isBusy ||
+    hasEmptyPortion ||
+    (mode === 'split' && (splitPercentage < 1 || splitPercentage > 99));
 
   return (
     <BottomPopUp
@@ -259,6 +279,15 @@ export function MoveCopyMealModal({
             }
           />
         </View>
+
+        {rows.length > 0 ? (
+          <CopyPortions
+            rows={rows}
+            edits={portionEdits}
+            disabled={isBusy}
+            onChange={(key, value) => setPortionEdits((edits) => new Map(edits).set(key, value))}
+          />
+        ) : null}
       </View>
       <View pointerEvents="none" style={{ height: theme.spacing.margin['3xl'] }} />
 

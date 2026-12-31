@@ -1084,6 +1084,10 @@
       "subtitle": "AI analysis for {{date}}",
       "contextInputPlaceholder": "e.g. rest day, ate dinner out...",
       "loadingText": "Analyzing your day…"
+    },
+    "copyPortions": {
+      "title": "Portions",
+      "savedMealInfo": "You can change the total here. To change the foods inside this meal, edit it in My meals."
     }
   }
 }

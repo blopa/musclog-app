@@ -1084,6 +1084,10 @@
       "subtitle": "AI-analyse voor {{date}}",
       "contextInputPlaceholder": "bijv. rustdag, uit eten geweest...",
       "loadingText": "Je dag wordt geanalyseerd…"
+    },
+    "copyPortions": {
+      "title": "Porties",
+      "savedMealInfo": "Hier kun je het totaal aanpassen. Wil je de producten in deze maaltijd wijzigen, bewerk haar dan in Mijn maaltijden."
     }
   }
 }

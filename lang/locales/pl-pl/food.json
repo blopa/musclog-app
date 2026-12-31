@@ -1084,6 +1084,10 @@
       "subtitle": "Analiza AI dla {{date}}",
       "contextInputPlaceholder": "np. dzień wolny, kolacja na mieście...",
       "loadingText": "Analizuję twój dzień…"
+    },
+    "copyPortions": {
+      "title": "Porcje",
+      "savedMealInfo": "Tutaj możesz zmienić łączną ilość. Aby zmienić produkty w tym posiłku, edytuj go w Moich posiłkach."
     }
   }
 }

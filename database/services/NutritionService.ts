@@ -62,7 +62,7 @@ import type { VolumeEntry } from '@/utils/foodVolume';
 import { handleError } from '@/utils/handleError';
 import { invalidateMacroStreakCache } from '@/utils/macroStreakCache';
 import { isMealPrepGroupId } from '@/utils/mealPrepGroupId';
-import { planPortionIncrease } from '@/utils/portionIncrease';
+import { planPortionIncrease, type PortionIncreaseColumns } from '@/utils/portionIncrease';
 import { nutritionRules } from '@/utils/rules/nutrition';
 import { widgetEvents } from '@/utils/widgetEvents';
 
@@ -794,7 +794,8 @@ export class NutritionService {
     mode: 'copy' | 'move',
     targetDate: Date,
     target: MealTypeTarget,
-    targetTime?: Date
+    targetTime?: Date,
+    copiedAmounts?: ReadonlyMap<string, PortionIncreaseColumns>
   ): Promise<number> {
     if (logs.length === 0) {
       return 0;
@@ -840,10 +841,11 @@ export class NutritionService {
             record.date = consumed.timestamp;
             record.timezone = consumed.timezone;
             record.type = type;
-            record.amount = log.amount;
-            record.portionId = log.portionId;
-            record.enteredUnit = log.enteredUnit;
-            record.enteredAmount = log.enteredAmount;
+            const quantity = copiedAmounts?.get(log.id) ?? log;
+            record.amount = quantity.amount;
+            record.portionId = quantity.portionId;
+            record.enteredUnit = quantity.enteredUnit;
+            record.enteredAmount = quantity.enteredAmount;
             record.loggedFoodNameRaw = log.loggedFoodNameRaw;
             record.loggedCaloriesRaw = log.loggedCaloriesRaw;
             record.loggedProteinRaw = log.loggedProteinRaw;

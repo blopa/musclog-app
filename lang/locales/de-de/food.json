@@ -1084,6 +1084,10 @@
       "subtitle": "KI-Analyse für {{date}}",
       "contextInputPlaceholder": "z. B. Ruhetag, Abendessen auswärts...",
       "loadingText": "Dein Tag wird analysiert…"
+    },
+    "copyPortions": {
+      "title": "Portionen",
+      "savedMealInfo": "Hier kannst du die Gesamtmenge ändern. Um die Lebensmittel in dieser Mahlzeit zu ändern, bearbeite sie unter „Meine Mahlzeiten“."
     }
   }
 }

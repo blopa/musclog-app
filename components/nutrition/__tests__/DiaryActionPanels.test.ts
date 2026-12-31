@@ -31,6 +31,7 @@ jest.mock('@/context/SnackbarContext', () => ({
 }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn(async () => undefined) }));
 jest.mock('@/utils/feedbackHaptics', () => ({ confirmHaptic: jest.fn() }));
+jest.mock('@/hooks/useCopyPortionRows', () => ({ useCopyPortionRows: () => null }));
 jest.mock('@/database/services/NutritionService', () => ({
   NutritionService: {
     transferNutritionLogs: jest.fn(),
@@ -122,6 +123,7 @@ describe('DiaryActionPanels', () => {
       'copy',
       selectedDate,
       KEEP_MEAL_TYPES,
+      undefined,
       undefined
     );
     expect(mockShowSnackbar).toHaveBeenCalledWith(
@@ -157,7 +159,8 @@ describe('DiaryActionPanels', () => {
         mode,
         selectedDate,
         'snack',
-        targetTime
+        targetTime,
+        undefined
       );
     }
   );
@@ -177,7 +180,8 @@ describe('DiaryActionPanels', () => {
         mode,
         selectedDate,
         'snack',
-        targetTime
+        targetTime,
+        undefined
       );
     }
   );

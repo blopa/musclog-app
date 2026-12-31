@@ -1084,6 +1084,10 @@
       "subtitle": "Análisis de IA para {{date}}",
       "contextInputPlaceholder": "p. ej. día de descanso, cené fuera...",
       "loadingText": "Analizando tu día…"
+    },
+    "copyPortions": {
+      "title": "Porciones",
+      "savedMealInfo": "Aquí puedes cambiar el total. Para cambiar los alimentos de esta comida, edítala en Mis Comidas."
     }
   }
 }

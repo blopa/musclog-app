@@ -267,6 +267,11 @@ export class MealService {
     );
   }
 
+  static async getLiveMealIds(ids: string[]): Promise<ReadonlySet<string>> {
+    const meals = await fetchByIds<Meal>('meals', 'id', ids, Q.where('deleted_at', Q.eq(null)));
+    return new Set(meals.map((meal) => meal.id));
+  }
+
   static async getMealImageUrl(mealId: string): Promise<string | undefined> {
     try {
       const meal = await database.get<Meal>('meals').find(mealId);

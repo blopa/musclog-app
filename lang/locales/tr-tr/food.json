@@ -1084,6 +1084,10 @@
       "subtitle": "{{date}} için yapay zekâ analizi",
       "contextInputPlaceholder": "ör. dinlenme günü, akşam yemeğini dışarıda yedim...",
       "loadingText": "Günün analiz ediliyor…"
+    },
+    "copyPortions": {
+      "title": "Porsiyonlar",
+      "savedMealInfo": "Toplam miktarı buradan değiştirebilirsin. Bu öğündeki yiyecekleri değiştirmek için Öğünlerim bölümünden düzenle."
     }
   }
 }

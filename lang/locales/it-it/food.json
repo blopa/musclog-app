@@ -1084,6 +1084,10 @@
       "subtitle": "Analisi IA per {{date}}",
       "contextInputPlaceholder": "es. giorno di riposo, cena fuori...",
       "loadingText": "Analisi della giornata in corso…"
+    },
+    "copyPortions": {
+      "title": "Porzioni",
+      "savedMealInfo": "Qui puoi modificare il totale. Per cambiare gli alimenti di questo pasto, modificalo in I miei pasti."
     }
   }
 }
