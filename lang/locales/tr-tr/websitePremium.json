@@ -8,7 +8,7 @@
     },
     "free": {
       "title": "Geri kalan her şey ücretsiz kalır",
-      "body": "Antrenman ve beslenme takibi, verilerinin kendi cihazında olması ve uygulamanın diğer tüm özellikleri Musclog Iron gerektirmez. YZ özelliklerinin her zaman ücretsiz yolları oldu ve hâlâ var:",
+      "body": "Antrenman ve beslenme takibi, verilerinin kendi cihazında olması ve uygulamanın geri kalanı Musclog Iron gerektirmez. YZ özelliklerinin her zaman ücretsiz yolları oldu ve hâlâ var:",
       "items": [
         "Kendi Google Gemini, OpenAI ya da Anthropic Claude API anahtarını kullan ve ücreti doğrudan sağlayıcıya öde.",
         "Ücretsiz Musclog AI seçeneğini kullan.",
@@ -42,7 +42,7 @@
         "App Store ya da Google Play tarafından aylık olarak, mağazanın gösterdiği fiyatla tahsil edilir.",
         "Mağaza hesabındaki aboneliğini iptal edene kadar otomatik yenilenir. İptal etmek bir sonraki yenilemeyi durdurur.",
         "iOS ve Android abonelikleri ayrıdır; birinde satın alınan abonelik diğerine geçmez.",
-        "Musclog’da hesap gerekmez. Aboneliğin mağazan üzerinden doğrulanır.",
+        "Abonelik için Musclog’da hesap gerekmez. Mağazan üzerinden doğrulanır.",
         "Musclog Iron, 18 yaş ve üzeri insanlar içindir."
       ],
       "terms": "Kullanım koşulları"
@@ -52,7 +52,7 @@
       "items": [
         {
           "q": "Musclog hâlâ ücretsiz mi?",
-          "a": "Evet. Uygulama ücretsiz ve açık kaynaklıdır. Musclog Iron isteğe bağlıdır ve yalnızca YZ özelliklerini senin yerine çalıştırmanın maliyetini karşılar."
+          "a": "Evet. Uygulama ücretsiz ve açık kaynaklıdır. Musclog Iron ise isteğe bağlıdır."
         },
         {
           "q": "YZ özelliklerini kullanmak için Musclog Iron gerekli mi?",
@@ -74,6 +74,16 @@
           "q": "Nasıl iptal ederim?",
           "a": "App Store ya da Google Play abonelik ayarlarından. Uygulamada doğru sayfayı açan bir Aboneliği yönet düğmesi var."
         }
+      ]
+    },
+    "cloud": {
+      "title": "Musclog Cloud: telefonların eşitlenmiş",
+      "body": "Musclog Iron, Musclog Cloud’u da içerir. Sen açana kadar kapalıdır ve Musclog onsuz da çalışır.",
+      "items": [
+        "En fazla üç telefon eşitlenmiş kalır: yiyecekler, antrenmanlar, vücut ölçümleri, hedefler, notlar ve tercihler.",
+        "ChatGPT veya Claude’u bağla ve “iki yumurta yedim” yaz. Kayıt günlüğüne düşer; haftanın nasıl geçtiğini de sorabilirsin. Her asistanın neleri görebileceğini sen seçersin.",
+        "Döngü kayıtları ve fotoğraflar telefonunda kalır. Kopya Avrupa Birliği’nde saklanır ve anahtarı Musclog’da olacak şekilde şifrelenir.",
+        "Google veya Apple ile giriş yaparsın. Kopyayı istediğin zaman silebilirsin; Musclog Iron sona erdikten 30 gün sonra da silinir."
       ]
     }
   }

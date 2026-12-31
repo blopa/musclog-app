@@ -613,7 +613,7 @@
     "privacy": {
       "titleStart": "Datenschutz",
       "titleHighlight": "erklärung",
-      "lastUpdated": "Zuletzt aktualisiert: 28. Dezember 2026",
+      "lastUpdated": "Zuletzt aktualisiert: 31. Dezember 2026",
       "highlights": {
         "dataProtection": {
           "title": "Datenschutz",
@@ -621,11 +621,11 @@
         },
         "localFirst": {
           "title": "Lokale Speicherung",
-          "description": "Deine Daten werden auf deinem Gerät gespeichert. Musclog hat keine Konten und keine Cloud-Synchronisierung."
+          "description": "Deine Daten werden auf deinem Gerät gespeichert. Es gibt kein Konto und keine Cloud-Synchronisierung, es sei denn, du schaltest Musclog Cloud ein."
         },
         "security": {
           "title": "Du behältst die Kontrolle",
-          "description": "Deine Aufzeichnungen bleiben auf deinem Gerät. Die App nutzt das Internet für Lebensmittelsuche, Übungsbilder, optionale KI, die KI-Modellliste, Prüfungen von Musclog Iron, Modell-Downloads und Absturzberichte."
+          "description": "Deine Aufzeichnungen bleiben auf deinem Gerät, es sei denn, du schaltest Musclog Cloud ein. Die App nutzt das Internet für Lebensmittelsuche, Übungsbilder, optionale KI, die KI-Modellliste, Prüfungen von Musclog Iron, Modell-Downloads und Absturzberichte."
         }
       },
       "intro": "Diese Datenschutzerklärung beschreibt unsere Richtlinien und Verfahren zur Erhebung, Nutzung, Speicherung und Weitergabe deiner Informationen, wenn du Musclog verwendest. Sie gilt sowohl für die Musclog-App als auch für die Musclog-Website, auch wenn die Datenkategorien in beiden Fällen unterschiedlich sind. Diese Datenschutzerklärung erklärt außerdem deine Datenschutzrechte und wie das Gesetz dich schützt.",
@@ -680,7 +680,7 @@
           "content": "Musclog ist so gestaltet, dass es ohne Erhebung personenbezogener Daten funktioniert. Dieser Abschnitt erklärt die begrenzten Fälle, in denen Daten dein Gerät verlassen.",
           "typesCollected": {
             "title": "Erhobene Datenarten",
-            "content": "Musclog verlangt von dir keine Konto-Erstellung und fragt nicht nach deinem Namen, deiner E-Mail-Adresse oder Telefonnummer. Daten verlassen dein Gerät nur in diesen Fällen:",
+            "content": "Musclog funktioniert ohne Konto und braucht weder deinen Namen noch deine E-Mail-Adresse oder Telefonnummer. Nur Musclog Cloud, das optional ist, verwendet ein Konto. Daten verlassen dein Gerät nur in diesen Fällen:",
             "items": [
               "Anonyme Absturzberichte, solange sie eingeschaltet sind (siehe „Anonyme Absturzberichte“ weiter unten).",
               "Lebensmittelsuchen und gescannte Barcodes, die an die Lebensmitteldatenbank gesendet werden, die du wählst (siehe „Lebensmitteldatenbanken“ weiter unten).",
@@ -690,7 +690,8 @@
               "Anfragen für Übungsbilder, die die App von musclog.app lädt, wenn sie diese anzeigt. Wie jede Webanfrage verraten sie dem Webserver deine IP-Adresse.",
               "Anfragen für Produktbilder, die die App von dem Server lädt, der sie hostet (bei Lebensmitteln von Open Food Facts dessen eigener Bildserver), sobald sie ein Lebensmittel anzeigt, das du per Suche oder Scan gefunden hast. Wie jede Webanfrage verraten sie diesem Server deine IP-Adresse.",
               "Ein Bericht, den du senden möchtest, über eine KI-Antwort (siehe „Anonyme Absturzberichte“ weiter unten).",
-              "Das Öffnen des Bildschirms „Musclog unterstützen“ sowie das Kaufen oder Wiederherstellen eines Unterstützungskaufs, wodurch RevenueCat und dein App-Store kontaktiert werden (siehe „Unterstützungskäufe“ weiter unten)."
+              "Das Öffnen des Bildschirms „Musclog unterstützen“ sowie das Kaufen oder Wiederherstellen eines Unterstützungskaufs, wodurch RevenueCat und dein App-Store kontaktiert werden (siehe „Unterstützungskäufe“ weiter unten).",
+              "Die Kopie deiner Daten, die Musclog Cloud speichert, wenn du es einschaltest (siehe „Musclog Cloud“ weiter unten)."
             ]
           },
           "usageData": {
@@ -717,7 +718,7 @@
           },
           "optionalAi": {
             "title": "Optionale KI-Funktionen",
-            "content1": "Die Musclog-App kann offline genutzt werden, außer für Lebensmittelsuchen, Übungsbilder, optionale KI-Funktionen, Modell-Downloads und Absturzberichte. Musclog sendet deine Trainings-, Ernährungs-, Gesundheits- oder Profildaten nicht an unsere Server, außer wenn du die unten beschriebene kostenlose Option Musclog AI oder Musclog Iron nutzt.",
+            "content1": "Die Musclog-App kann offline genutzt werden, außer für Lebensmittelsuchen, Übungsbilder, optionale KI-Funktionen, Modell-Downloads, Musclog Cloud und Absturzberichte. Musclog sendet deine Trainings-, Ernährungs-, Gesundheits- oder Profildaten nicht an unsere Server, außer wenn du die unten beschriebene kostenlose Option Musclog AI oder Musclog Iron nutzt oder Musclog Cloud einschaltest.",
             "content2": "Musclog bietet optionale KI-Funktionen an. Sie bleiben ausgeschaltet, bis du einen Anbieter wählst: deinen eigenen OpenAI-, Anthropic-Claude- oder Google-Gemini-API-Schlüssel, ein Modell auf dem Gerät wie Apple Intelligence unter iOS, einen lokalen oder selbst gehosteten LLM-Endpunkt, den kostenlosen Musclog-KI-Zugang oder Musclog Iron, ein optionales monatliches Abo.",
             "content3": "Wenn du eine KI-Funktion nutzt, werden die Daten, die du absenden möchtest, an den Anbieter oder Endpunkt gesendet, den du konfigurierst. Wenn du ein selbst gehostetes lokales Modell unter eigener Kontrolle nutzt, können diese Daten in deiner eigenen Umgebung bleiben. Wenn du einen gehosteten Drittanbieter-Endpunkt nutzt, einschließlich eines gehosteten Dienstes für lokale Modelle, kann dieser Anbieter die Daten nach seinen eigenen Bedingungen und Datenschutzpraktiken verarbeiten. Musclog kontrolliert nicht, wie externe Anbieter die Daten verarbeiten, die du ihnen sendest. Manche Funktionen senden mehr als das, was du eingegeben hast, und manche senden eine weitere Anfrage, ohne dass du noch einmal tippst. Damit sie Gespeichertes wiederverwenden kann, kann die App die Namen deiner gespeicherten Mahlzeiten und Lebensmittel zusammen mit einer Mahlzeit senden, die du beschreibst oder fotografierst. Nachdem du eine von einer KI geschätzte Mahlzeit protokolliert hast, kann sie die Namen, Kalorien und Makronährstoffe ihrer Lebensmittel an dieselbe KI senden, um Vitamine, Mineralstoffe und andere Nährstoffe zu schätzen. Bei KI auf deinem Gerät passiert beides nicht.",
             "content4": "Wenn du die kostenlose Option Musclog AI wählst, werden deine Anfragen über OpenRouter, einen KI-Routingdienst, an Google AI Studio (ein Gemma-Modell) gesendet, mit einem API-Schlüssel, den Musclog verwaltet. Eine Anfrage enthält nur, was du an die KI-Funktion sendest, etwa Chatnachrichten, Mahlzeitenfotos oder die Trainings-, Ernährungs- und Körperdaten, die diese Funktion braucht; dazu können aus Health Connect oder Apple Health importierte Einträge und tägliche Auswertungen gehören, wenn du sie einschaltest. OpenRouter speichert den Inhalt von Anfragen nicht, außer bei der unten beschriebenen Prüfung auf Material mit sexuellem Kindesmissbrauch; es speichert Anfragedetails wie Größe und Zeitpunkt. Google beantwortet diese Anfragen nach den Gemini-API-Bedingungen für die kostenlose Nutzung: Google darf die Anfragen und Antworten speichern, sie zur Verbesserung seiner Produkte und Technologien für maschinelles Lernen nutzen und sie von menschlichen Prüfern lesen lassen. Google entfernt Kennungen wie dein Konto vor der menschlichen Prüfung, aber gib in der kostenlosen Option Musclog AI keine persönlichen oder sensiblen Informationen ein und nutze sie nicht für Dinge, die Google nicht sehen soll. Die kostenlose Option Musclog AI ist nur für Erwachsene (18 und älter), weil OpenRouter, das diese Anfragen weiterleitet, verlangt, dass sein Dienst nur von Erwachsenen genutzt wird. Musclog Iron ist anders: Es nutzt nur Anbieter mit Zero Data Retention. Die kostenlose Option hat ein Tageslimit, das alle ihre Nutzer teilen, hängt von Googles kostenlosen Limits ab und ist manchmal nicht verfügbar.",
@@ -737,7 +738,7 @@
             "items": [
               "Sie kann Gewicht, Größe, Körperfett, fettfreie Körpermasse, Ernährung, Schritte, verbrannte Kalorien und Grundumsatz, bei der Einrichtung das Geburtsdatum und das biologische Geschlecht aus Apple Health sowie, falls du die Zyklusverfolgung nutzt und den Import wählst, Menstruationszyklusdaten lesen.",
               "Sie kann Gewicht, Größe, Körperfett, fettfreie Körpermasse, Ernährung, Trainings sowie Geh- oder Laufstrecken schreiben und, falls du es wählst, Menstruationszyklusdaten.",
-              "Gesundheitsdaten, die aus Health Connect oder Apple Health gelesen werden, werden auf deinem Gerät gespeichert. Musclog verkauft sie nicht und nutzt sie nicht für Werbung. Wenn du eine KI-Option einschaltest, können die Gewichts-, Körperfett- und Ernährungseinträge, die du importiert hast, Teil dessen sein, was an diese KI gesendet wird, wie unter „Optionale KI-Funktionen“ beschrieben.",
+              "Gesundheitsdaten, die aus Health Connect oder Apple Health gelesen werden, werden auf deinem Gerät gespeichert und, wenn du Musclog Cloud einschaltest, auch in der Kopie auf unserem Server. Musclog verkauft sie nicht und nutzt sie nicht für Werbung. Wenn du eine KI-Option einschaltest, können die Gewichts-, Körperfett- und Ernährungseinträge, die du importiert hast, Teil dessen sein, was an diese KI gesendet wird, wie unter „Optionale KI-Funktionen“ beschrieben.",
               "Gesundheitsdaten werden nur genutzt, um die Fitness-, Ernährungs- und Körpertracking-Funktionen der App bereitzustellen.",
               "Du kannst diese Berechtigungen jederzeit in Health Connect oder in der Gesundheit-App widerrufen."
             ]
@@ -749,6 +750,20 @@
           "supporter": {
             "title": "Unterstützungskäufe",
             "content": "Wenn du den Bildschirm „Musclog unterstützen“ in der App öffnest oder einen Unterstützungskauf tätigst oder wiederherstellst, erstellt die App eine Kennung aus einem Schlüssel, der auf deinem Gerät bleibt (derselbe, den Musclog Iron verwendet), und kontaktiert RevenueCat, damit die Preise des Stores angezeigt und dein Kauf bestätigt werden können. RevenueCat verarbeitet diese Kennung, deinen Kaufstatus im Store und die technischen Daten, die ein Dienst für In-App-Käufe verarbeitet, etwa deine IP-Adresse. Solange ein Kauf noch auf ein Ergebnis wartet, prüft die App ihn erneut, wenn sie startet oder wenn du zu ihr zurückkehrst. Musclog erhält keinen Namen, keine E-Mail-Adresse und keine Zahlungsdaten: Die Zahlung erfolgt über Apple oder Google. Das Unterstützer-Abzeichen wird auf deinem Gerät gespeichert und ist nicht Teil von Backups. Das Löschen aller Daten in der App behält es, weil es einen Kauf festhält; das Deinstallieren der App entfernt es vom Gerät."
+          },
+          "cloud": {
+            "title": "Musclog Cloud",
+            "content1": "Musclog Cloud ist ein optionaler Teil von Musclog Iron, nur für Erwachsene. Es bleibt ausgeschaltet, bis du dem Hinweis in der App zustimmst und dich anmeldest. Dann speichert es eine Kopie deiner Daten auf unserem Server, damit bis zu drei Telefone synchron bleiben und Assistenten, die du verbindest, das nutzen können, was du erlaubst.",
+            "items": [
+              "Kopiert wird: das Profil, das du ausgefüllt hast (etwa dein Name, Geburtstag, Geschlecht und deine Ziele sowie deine E-Mail-Adresse, falls du eine eingegeben hast), Essen, Mahlzeiten, Trainings, Körpermaße, Stimmung, Ziele, Notizen, Fitnessstudios, die meisten Einstellungen, KI-Anweisungen und -Erinnerungen sowie deine Chats mit dem Coach, so wie sie geschrieben wurden, egal welche KI sie beantwortet hat. Einträge, die aus Health Connect oder Apple Health importiert wurden, sind enthalten.",
+              "Nicht kopiert wird: Menstruationszyklusdaten, Fotos, KI-Schlüssel sowie die Einstellungen für App-Sperre und Benachrichtigungen. Wenn du in einer Notiz, einem Chat oder einer KI-Erinnerung über deinen Zyklus geschrieben hast, wird dieser Text kopiert.",
+              "Anmeldung: Du meldest dich mit Google oder Apple an. Wir fragen dort nicht nach deinem Namen oder deiner E-Mail-Adresse. Wir speichern nur einen Code, der aus der Kennung erzeugt wird, die sie uns geben, und bei Apple zusätzlich ein verschlüsseltes Token, mit dem wir die Anmeldung beenden können, wenn du das Konto löschst.",
+              "Zusammen mit dem Konto gespeichert: ein Code für dein Abo von Musclog Iron und bis wann es gültig ist, deine Zeitzone, das Modell jedes verbundenen Telefons und der Tag, an dem es zuletzt synchronisiert hat, der Hinweis, dem du zugestimmt hast, die Assistenten, die du verbunden hast, und was jeder davon nutzen darf, sowie wie viel du speicherst.",
+              "Produkte aus öffentlichen Lebensmitteldatenbanken wie Open Food Facts werden einmal für alle gespeichert, so wie die Datenbank sie veröffentlicht, ohne festzuhalten, wer sie hinzugefügt hat."
+            ],
+            "content2": "Die Kopie wird von Cloudflare in der Europäischen Union gespeichert und ist mit einem Schlüssel verschlüsselt, den Musclog besitzt. Das schützt sie, falls jemand anderes an die gespeicherten Dateien gelangt, verbirgt sie aber nicht vor uns. Wir sehen sie uns nicht an, es sei denn, du bittest uns um Hilfe bei einem Problem oder das Gesetz verlangt es. Cloudflare kann die Verbindung selbst in dem Land verarbeiten, in dem du dich befindest. Wenn du in der App einen Eintrag löschst, wird sein Inhalt bei der nächsten Synchronisierung aus der Kopie entfernt.",
+            "content3": "Wenn du einen Assistenten wie ChatGPT oder Claude verbindest, wählst du auf unserer Seite, was er nutzen darf: Essen, Körpergewicht oder Trainings. Er kann diese Daten dann lesen und bei Essen und Körpergewicht Einträge hinzufügen, ändern und löschen. Was er liest, geht an das Unternehmen, das ihn betreibt (zum Beispiel OpenAI oder Anthropic), das es nach seinen eigenen Bedingungen und seiner eigenen Datenschutzerklärung verarbeitet und in deinen Chats behalten kann. Notizen, Coach-Chats, Stimmung und dein Profil werden einem Assistenten nie angeboten. Du kannst ihn jederzeit in der App trennen.",
+            "content4": "Du kannst Musclog Cloud jederzeit unter Einstellungen, Musclog Cloud, auf einem Telefon ausschalten oder die Kopie und das Konto löschen. Wenn du die App nicht mehr öffnen kannst, kannst du das Konto in einem Browser unter https://cloud.musclog.app/delete-account löschen. Wenn dein Abo von Musclog Iron endet, hört die Synchronisierung auf und die Kopie wird 30 Tage später gelöscht. Deine Telefone behalten in jedem Fall ihre eigenen Daten. Gelöschte Daten können bis zu 30 Tage in den Wiederherstellungspunkten der Datenbank verbleiben."
           }
         },
         "trainingData": {
@@ -765,7 +780,8 @@
             "Um Abstürze und Fehler zu finden und zu beheben, mithilfe anonymer Absturzberichte, solange sie eingeschaltet sind.",
             "Um zu verstehen, wie Besucher die Website nutzen, wie unter „Website-Analyse“ beschrieben.",
             "Um dir zu antworten, wenn du uns kontaktierst.",
-            "Musclog verkauft deine Daten nicht, zeigt keine Werbung und nutzt deine Daten weder für Werbung noch für Profilbildung."
+            "Musclog verkauft deine Daten nicht, zeigt keine Werbung und nutzt deine Daten weder für Werbung noch für Profilbildung.",
+            "Wenn du Musclog Cloud einschaltest: um deine Telefone synchron zu halten und den Assistenten zu antworten, die du verbindest."
           ]
         },
         "sharing": {
@@ -773,23 +789,24 @@
           "items": [
             "An die Anbieter, die du wählst: Lebensmittelsuchen gehen an die Lebensmitteldatenbank, die du auswählst, und KI-Anfragen an den KI-Anbieter, den du konfigurierst.",
             "Mit Hugging Face, wenn du das KI-Modell auf dem Gerät oder ein Offline-Spracherkennungsmodell herunterladen möchtest: Wie bei jedem Datei-Download teilt die Anfrage Hugging Face die IP-Adresse deines Geräts mit. Das Modell läuft danach auf deinem Gerät, und was du es fragst oder ihm sagst, bleibt auf deinem Gerät.",
-            "An Dienstleister, die Teile des Dienstes für uns betreiben: Sentry (Absturzberichte, Berichte, die du über KI-Antworten sendest, und Fehlerberichte des Dienstes von Musclog Iron, die keine Nachrichteninhalte oder Kennungen enthalten), OpenRouter und Google (die kostenlose Option Musclog AI), Cloudflare, OpenRouter oder Otari sowie RevenueCat (Musclog Iron), RevenueCat (Unterstützungskäufe), Cloudflare (Hosting der Website) und Google Analytics (die Website, nur nachdem du Analysen akzeptiert hast).",
+            "An Dienstleister, die Teile des Dienstes für uns betreiben: Sentry (Absturzberichte, Berichte, die du über KI-Antworten sendest, und Fehlerberichte des Dienstes von Musclog Iron, die keine Nachrichteninhalte oder Kennungen enthalten), OpenRouter und Google (die kostenlose Option Musclog AI), Cloudflare, OpenRouter oder Otari sowie RevenueCat (Musclog Iron), Cloudflare (Musclog Cloud), RevenueCat (Unterstützungskäufe), Cloudflare (Hosting der Website) und Google Analytics (die Website, nur nachdem du Analysen akzeptiert hast).",
             "Wenn es das Gesetz verlangt, wie unter „Offenlegung deiner personenbezogenen Daten“ beschrieben.",
             "Mit deiner Einwilligung, etwa wenn du Daten selbst exportierst oder teilst.",
-            "Wir verkaufen deine Daten nicht und geben sie nicht an Werbetreibende oder Datenhändler weiter."
+            "Wir verkaufen deine Daten nicht und geben sie nicht an Werbetreibende oder Datenhändler weiter.",
+            "An die Assistenten, die du mit Musclog Cloud verbindest, etwa ChatGPT oder Claude, beschränkt auf das, was du jedem von ihnen erlaubt hast. Google oder Apple erfahren, dass du dich bei Musclog Cloud angemeldet hast, aber nicht, was du dort speicherst."
           ]
         },
         "retention": {
           "title": "Speicherdauer deiner personenbezogenen Daten",
-          "content": "Daten in der App bleiben auf deinem Gerät, bis du sie löschst oder die App deinstallierst. Anonyme Absturzberichte werden von Sentry für eine begrenzte Zeit gespeichert und danach gelöscht. OpenRouter speichert den Inhalt von Anfragen über den kostenlosen Musclog-KI-Zugang nicht; Google kann sie wie unter „Optionale KI-Funktionen“ beschrieben speichern. Bei Musclog Iron speichern weder OpenRouter noch Otari den Inhalt von Anfragen, abgesehen von der Prüfung durch OpenRouter, die unter „Optionale KI-Funktionen“ beschrieben ist. Der Dienst von Musclog Iron speichert den Fingerabdruck jeder Anfrage 7 Tage nach deren Beantwortung, Nutzungszähler 60 Tage nach dem Ende des jeweiligen Abrechnungszeitraums und die Geräte-Kennung, bis du uns bittest, sie zu entfernen (siehe „Lösche deine personenbezogenen Daten“ weiter unten: kontaktiere uns per E-Mail). Er speichert keinen Nachrichten- oder Fotoinhalt. Aufzeichnungen über Unterstützungskäufe werden von RevenueCat und deinem App-Store nach deren eigenen Richtlinien aufbewahrt. Daten der Website-Analyse werden wie unter „Website-Analyse“ beschrieben aufbewahrt."
+          "content": "Daten in der App bleiben auf deinem Gerät, bis du sie löschst oder die App deinstallierst. Die Kopie in Musclog Cloud wird gespeichert, bis du sie löschst, oder bis 30 Tage nach dem Ende deines Abos von Musclog Iron. Anonyme Absturzberichte werden von Sentry für eine begrenzte Zeit gespeichert und danach gelöscht. OpenRouter speichert den Inhalt von Anfragen über den kostenlosen Musclog-KI-Zugang nicht; Google kann sie wie unter „Optionale KI-Funktionen“ beschrieben speichern. Bei Musclog Iron speichern weder OpenRouter noch Otari den Inhalt von Anfragen, abgesehen von der Prüfung durch OpenRouter, die unter „Optionale KI-Funktionen“ beschrieben ist. Der Dienst von Musclog Iron speichert den Fingerabdruck jeder Anfrage 7 Tage nach deren Beantwortung, Nutzungszähler 60 Tage nach dem Ende des jeweiligen Abrechnungszeitraums und die Geräte-Kennung, bis du uns bittest, sie zu entfernen (siehe „Lösche deine personenbezogenen Daten“ weiter unten: kontaktiere uns per E-Mail). Er speichert keinen Nachrichten- oder Fotoinhalt. Aufzeichnungen über Unterstützungskäufe werden von RevenueCat und deinem App-Store nach deren eigenen Richtlinien aufbewahrt. Daten der Website-Analyse werden wie unter „Website-Analyse“ beschrieben aufbewahrt."
         },
         "transfer": {
           "title": "Übermittlung deiner personenbezogenen Daten",
-          "content": "Absturzberichte, Lebensmittelsuchen, KI-Anfragen, Abo- und Kaufprüfungen und Website-Analysen werden von den in dieser Datenschutzerklärung genannten Diensten verarbeitet, die außerhalb deines Landes und außerhalb des Europäischen Wirtschaftsraums liegen können (zum Beispiel Cloudflare, OpenRouter, Otari, RevenueCat und Sentry), wo Datenschutzgesetze von denen deines Landes abweichen können. In diesem Fall stützen Wir uns auf die Garantien, die der jeweilige Anbieter bietet, etwa das EU-US Data Privacy Framework oder die Standardvertragsklauseln der Europäischen Kommission. Musclog unternimmt angemessene Schritte, um sicherzustellen, dass diese Daten sicher und in Übereinstimmung mit dieser Datenschutzerklärung behandelt werden."
+          "content": "Absturzberichte, Lebensmittelsuchen, KI-Anfragen, Abo- und Kaufprüfungen und Website-Analysen werden von den in dieser Datenschutzerklärung genannten Diensten verarbeitet, die außerhalb deines Landes und außerhalb des Europäischen Wirtschaftsraums liegen können (zum Beispiel Cloudflare, OpenRouter, Otari, RevenueCat und Sentry), wo Datenschutzgesetze von denen deines Landes abweichen können. Die Kopie in Musclog Cloud wird in der Europäischen Union gespeichert, aber was ein verbundener Assistent liest, geht in das Land, von dem aus sein Unternehmen arbeitet, etwa die Vereinigten Staaten. Wenn Daten in Unserem Auftrag den Europäischen Wirtschaftsraum verlassen, stützen Wir uns auf die Garantien, die der jeweilige Anbieter bietet, etwa das EU-US Data Privacy Framework oder die Standardvertragsklauseln der Europäischen Kommission. Musclog unternimmt angemessene Schritte, um sicherzustellen, dass diese Daten sicher und in Übereinstimmung mit dieser Datenschutzerklärung behandelt werden."
         },
         "deletion": {
           "title": "Lösche deine personenbezogenen Daten",
-          "content": "Da deine Daten auf deinem Gerät gespeichert sind, kannst du sie jederzeit löschen: einzelne Einträge entfernen, alle Daten über die Dateneinstellungen der App löschen oder die App deinstallieren. Musclog hat kein Konto, das gelöscht werden müsste, und Musclog Iron braucht keins: „Musclog Iron zurücksetzen“ in der App vergisst die Anmeldung dieses Geräts bei Musclog Iron und den Geräteschlüssel, kündigt aber dein Abo nicht; das verwaltest du in deinem Store-Konto. Wenn Wir dir helfen sollen, einen Absturzbericht oder andere Daten zu löschen, die dein Gerät verlassen haben, einschließlich der von Musclog Iron und Unterstützungskäufen verwendeten Gerätekennung, kontaktiere Uns per E-Mail; Wir bearbeiten solche Anfragen innerhalb eines Monats."
+          "content": "Daten, die auf deinem Gerät gespeichert sind, können jederzeit gelöscht werden: einzelne Einträge entfernen, alle Daten über die Dateneinstellungen der App löschen oder die App deinstallieren. Wenn du Musclog Cloud nutzt, wird dadurch die Kopie auf Unserem Server nicht gelöscht: Verwende „Meine Cloud-Daten löschen“ unter Einstellungen, Musclog Cloud, oder https://cloud.musclog.app/delete-account in einem Browser; beides löscht die Kopie und das Konto sofort. Ohne Musclog Cloud gibt es kein Konto, das gelöscht werden müsste: „Musclog Iron zurücksetzen“ in der App vergisst die Anmeldung dieses Geräts bei Musclog Iron und den Geräteschlüssel. Keines von beidem kündigt dein Abo; das verwaltest du in deinem Store-Konto. Wenn Wir dir helfen sollen, einen Absturzbericht oder andere Daten zu löschen, die dein Gerät verlassen haben, einschließlich der von Musclog Iron und Unterstützungskäufen verwendeten Gerätekennung, kontaktiere Uns per E-Mail; Wir bearbeiten solche Anfragen innerhalb eines Monats."
         },
         "disclosure": {
           "title": "Offenlegung deiner personenbezogenen Daten",
@@ -804,11 +821,11 @@
         },
         "security": {
           "title": "Sicherheit deiner personenbezogenen Daten",
-          "content": "Musclog verschlüsselt die sensibelsten Aufzeichnungen auf deinem Gerät: Gewicht, Körperfett, Ernährungstagebuch und Menstruationszyklusdaten. Andere Einträge, etwa Trainings, Notizen und Chatverlauf, verschlüsselt die App nicht. Anfragen an die Dienste von Musclog und an KI-Anbieter nutzen HTTPS; ein lokaler Server, den du selbst einrichtest, darf HTTP nutzen. Du kannst die App oder Teile davon außerdem mit der Biometrie oder PIN deines Geräts sperren. Keine Methode der elektronischen Speicherung oder Übertragung über das Internet ist zu 100 % sicher, deshalb können wir absolute Sicherheit nicht garantieren."
+          "content": "Musclog verschlüsselt die sensibelsten Aufzeichnungen auf deinem Gerät: Gewicht, Körperfett, Ernährungstagebuch und Menstruationszyklusdaten. Andere Einträge, etwa Trainings, Notizen und Chatverlauf, verschlüsselt die App nicht. Die Kopie in Musclog Cloud ist als Ganzes verschlüsselt, mit einem Schlüssel, den Musclog besitzt. Anfragen an die Dienste von Musclog und an KI-Anbieter nutzen HTTPS; ein lokaler Server, den du selbst einrichtest, darf HTTP nutzen. Du kannst die App oder Teile davon außerdem mit der Biometrie oder PIN deines Geräts sperren. Keine Methode der elektronischen Speicherung oder Übertragung über das Internet ist zu 100 % sicher, deshalb können wir absolute Sicherheit nicht garantieren."
         },
         "childrenPrivacy": {
           "title": "Datenschutz für Kinder",
-          "content": "Musclog ist für Menschen ab 16 Jahren gedacht, und wir sammeln wissentlich keine personenbezogenen Daten von jüngeren Personen. Musclog Iron und die kostenlose Option Musclog AI sind nur für Erwachsene (18 und älter). Wenn du glaubst, dass jemand unter diesen Altersgrenzen uns personenbezogene Daten geschickt hat, zum Beispiel per E-Mail, kontaktiere uns bitte, und wir werden sie löschen."
+          "content": "Musclog ist für Menschen ab 16 Jahren gedacht, und wir sammeln wissentlich keine personenbezogenen Daten von jüngeren Personen. Musclog Iron, Musclog Cloud und die kostenlose Option Musclog AI sind nur für Erwachsene (18 und älter). Wenn du glaubst, dass jemand unter diesen Altersgrenzen uns personenbezogene Daten geschickt hat, zum Beispiel per E-Mail, kontaktiere uns bitte, und wir werden sie löschen."
         },
         "links": {
           "title": "Links zu anderen Websites",
@@ -858,31 +875,32 @@
             "Um deine Anfragen an die kostenlose Option Musclog AI, an Musclog Iron oder an einen von dir konfigurierten Anbieter zu senden: deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du in der App erteilst, bevor etwas gesendet wird. Enthalten diese Anfragen Gesundheitsdaten, etwa Körpermaße, Ernährung oder Training, ist dies deine ausdrückliche Einwilligung (Art. 9 Abs. 2 lit. a DSGVO). Du kannst sie widerrufen, indem du die Funktion ausschaltest.",
             "Anonyme Absturzberichte: Unser berechtigtes Interesse, Fehler zu finden und zu beheben (Art. 6 Abs. 1 lit. f DSGVO). Du kannst widersprechen, indem du sie ausschaltest.",
             "Zum Herunterladen der Liste verfügbarer KI-Modelle: unser berechtigtes Interesse, die KI-Funktionen funktionsfähig zu halten (Art. 6 Abs. 1 lit. f DSGVO). Du kannst widersprechen, indem du es ausschaltest.",
-            "Website-Analyse: deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), wie unter „Website-Analyse“ beschrieben."
+            "Website-Analyse: deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), wie unter „Website-Analyse“ beschrieben.",
+            "Musclog Cloud: Erfüllung Unseres Vertrags mit dir (Art. 6 Abs. 1 lit. b DSGVO). Da die Kopie Daten über deine Gesundheit enthält, benötigen Wir außerdem deine ausdrückliche Einwilligung (Art. 9 Abs. 2 lit. a DSGVO), die du in der App erteilst, bevor etwas kopiert wird, und erneut für jeden Assistenten, den du verbindest. Du kannst sie jederzeit widerrufen, indem du die Kopie löschst oder den Assistenten trennst."
           ]
         },
         "rights": {
           "title": "Deine Datenschutzrechte",
           "content": "Nach der DSGVO und ähnlichen Gesetzen kannst du unter Umständen folgende Rechte haben:",
           "items": [
-            "Auskunft darüber zu verlangen, ob Wir personenbezogene Daten über dich speichern, und eine Kopie zu erhalten. Bei Musclog Iron sind das die Gerätekennung und die Nutzungszähler deines Abos.",
+            "Auskunft darüber zu verlangen, ob Wir personenbezogene Daten über dich speichern, und eine Kopie zu erhalten. Bei Musclog Iron sind das die Gerätekennung und die Nutzungszähler deines Abos. Bei Musclog Cloud sind es die Kopie deiner Daten und die unter „Musclog Cloud“ aufgeführten Kontoangaben.",
             "unrichtige personenbezogene Daten berichtigen und löschen zu lassen.",
             "die Verarbeitung deiner personenbezogenen Daten einschränken zu lassen oder ihr zu widersprechen, auch wenn sie auf Unseren berechtigten Interessen beruht.",
-            "die personenbezogenen Daten, die du Uns gegeben hast, in einem übertragbaren Format zu erhalten. Deine Trainings-, Ernährungs- und Körperdaten liegen auf deinem Gerät, und die App kann sie exportieren.",
+            "die personenbezogenen Daten, die du Uns gegeben hast, in einem übertragbaren Format zu erhalten. Deine Trainings-, Ernährungs- und Körperdaten liegen auf deinem Gerät, auch wenn du Musclog Cloud nutzt, und die App kann sie exportieren.",
             "eine erteilte Einwilligung jederzeit zu widerrufen, ohne dass dies die davor erfolgte Verarbeitung berührt.",
             "dich bei einer Aufsichtsbehörde zu beschweren. In den Niederlanden ist das die Autoriteit Persoonsgegevens (autoriteitpersoonsgegevens.nl); du kannst dich auch an die Behörde des Landes wenden, in dem du lebst."
           ],
-          "how": "Um ein Recht auszuüben, schreibe an support@musclog.app. Wir antworten innerhalb eines Monats. Da Wir weder Namen noch E-Mail-Adresse speichern, bitten Wir dich unter Umständen, die Kennung auf dem Bildschirm von Musclog Iron zu senden, damit Wir deinen Gerätedatensatz finden können. Musclog verwendet deine Daten nicht für Profiling oder für Entscheidungen mit rechtlichen Wirkungen für dich."
+          "how": "Um ein Recht auszuüben, schreibe an support@musclog.app. Wir antworten innerhalb eines Monats. Da Wir dich nicht anhand von Name oder E-Mail-Adresse nachschlagen können, bitten Wir dich unter Umständen, die Kennung auf dem Bildschirm von Musclog Iron zu senden, damit Wir deinen Datensatz finden können. Musclog verwendet deine Daten nicht für Profiling oder für Entscheidungen mit rechtlichen Wirkungen für dich."
         }
       },
       "appVsWebsite": {
         "app": {
           "title": "In der Musclog-App",
-          "summary": "Die Musclog-App ist in erster Linie als lokal gespeichertes Produkt konzipiert. Die meisten Nutzerdaten bleiben auf deinem Gerät gespeichert und werden nicht an unsere Server übertragen.",
+          "summary": "Die Musclog-App ist als lokal gespeichertes Produkt konzipiert. Solange du Musclog Cloud nicht einschaltest, bleiben die meisten Nutzerdaten auf deinem Gerät gespeichert und werden nicht an unsere Server übertragen.",
           "items": [
             "Alle Daten, die du in die App eingibst, werden lokal auf deinem Gerät gespeichert.",
-            "Die App verlangt kein Konto und bietet keine Cloud-Synchronisierung.",
-            "Wir haben keinen Zugriff auf deine Trainings-, Ernährungs-, Gesundheits- oder Zyklusdaten, außer dem, was du über den kostenlosen Musclog-KI-Zugang oder Musclog Iron sendest.",
+            "Die App funktioniert ohne Konto. Ein Konto und Cloud-Synchronisierung gibt es nur, wenn du Musclog Cloud einschaltest.",
+            "Wir haben keinen Zugriff auf deine Trainings-, Ernährungs-, Gesundheits- oder Zyklusdaten, außer dem, was du über den kostenlosen Musclog-KI-Zugang oder Musclog Iron sendest oder in Musclog Cloud kopierst.",
             "Gewicht, Körperfett, Ernährungstagebuch und Menstruationszyklusdaten werden mit AES im Ruhezustand verschlüsselt. Notizen und Chatverlauf sind es nicht."
           ]
         },
@@ -906,7 +924,7 @@
     "terms": {
       "titleStart": "Nutzungs-",
       "conditions": "bedingungen",
-      "lastUpdated": "Zuletzt aktualisiert: 28. Dezember 2026",
+      "lastUpdated": "Zuletzt aktualisiert: 31. Dezember 2026",
       "highlights": {
         "agreement": {
           "title": "Nutzungsvereinbarung",
@@ -954,7 +972,7 @@
           "title": "Anerkennung",
           "content1": "Dies sind die Nutzungsbedingungen, die die Nutzung dieses Dienstes und die Vereinbarung zwischen dir und dem Unternehmen regeln. Mit dem Zugriff auf den Dienst oder seiner Nutzung stimmst du diesen Nutzungsbedingungen zu und bist an sie gebunden.",
           "content2": "Dein Zugriff auf den Dienst und seine Nutzung setzt außerdem voraus, dass du der Datenschutzerklärung des Unternehmens zustimmst und sie einhältst.",
-          "content3": "Musclog ist ein quelloffener Fitness-Tracker, der auf lokale Speicherung ausgelegt ist. Es ist kein Konto erforderlich. Deine Aufzeichnungen werden auf deinem Gerät gespeichert; die App nutzt das Internet nur für die Zwecke, die in unserer Datenschutzerklärung aufgeführt sind."
+          "content3": "Musclog ist ein quelloffener Fitness-Tracker, der auf lokale Speicherung ausgelegt ist. Es ist kein Konto erforderlich, außer für die optionale Musclog Cloud. Deine Aufzeichnungen werden auf deinem Gerät gespeichert und, wenn du Musclog Cloud einschaltest, auch auf unserem Server; die App nutzt das Internet nur für die Zwecke, die in unserer Datenschutzerklärung aufgeführt sind."
         },
         "links": {
           "title": "Links zu anderen Websites",
@@ -962,7 +980,7 @@
         },
         "subscription": {
           "title": "Musclog-Iron-Abo",
-          "content1": "Musclog Iron ist ein optionales monatliches Abo, das KI-Anfragen über den gehosteten Dienst von Musclog beantwortet, sodass du keinen eigenen Schlüssel brauchst. Jede andere Funktion in Musclog ist kostenlos, und der kostenlose Musclog-KI-Zugang und deine eigenen Schlüssel funktionieren ohne es weiter. Der gehostete Dienst von Musclog leitet deine Anfragen über ein KI-Gateway, OpenRouter oder Otari (von Mozilla.ai), an KI-Modellanbieter weiter. Wie diese deine Anfragen behandeln, ist in unserer Datenschutzerklärung und in ihren eigenen Datenschutzerklärungen und Bedingungen beschrieben, die unten verlinkt sind.",
+          "content1": "Musclog Iron ist ein optionales monatliches Abo, das KI-Anfragen über den gehosteten Dienst von Musclog beantwortet, sodass du keinen eigenen Schlüssel brauchst. Wo Musclog Cloud verfügbar ist, gehört es ebenfalls zu Musclog Iron (siehe „Musclog Cloud“). Jede andere Funktion in Musclog ist kostenlos, und der kostenlose Musclog-KI-Zugang und deine eigenen Schlüssel funktionieren ohne es weiter. Der gehostete Dienst von Musclog leitet deine Anfragen über ein KI-Gateway, OpenRouter oder Otari (von Mozilla.ai), an KI-Modellanbieter weiter. Wie diese deine Anfragen behandeln, ist in unserer Datenschutzerklärung und in ihren eigenen Datenschutzerklärungen und Bedingungen beschrieben, die unten verlinkt sind.",
           "content2": "Das Abo wird von Apple oder Google verkauft und abgerechnet, nicht von uns. Der Preis wird vor dem Kauf in der App in deiner Währung angezeigt. Die Zahlung wird bei der Bestätigung deinem Store-Konto belastet, und das Abo verlängert sich jeden Monat automatisch, außer du kündigst mindestens 24 Stunden bevor der laufende Zeitraum endet. Du kannst es in deinen Store-Kontoeinstellungen verwalten oder kündigen; Erstattungen regelt der Store nach seinen eigenen Richtlinien.",
           "content3": "Musclog Iron umfasst ein begrenztes Kontingent an KI-Anfragen, und die App zeigt, wie viel noch übrig ist. Ist es aufgebraucht, pausiert die gehostete KI bis zur Erneuerung, und deine eigenen Schlüssel und die kostenlose Option funktionieren weiter. Käufe wiederherstellen in der App schaltet Musclog Iron für ein Gerät wieder ein, das mit dem Store-Konto angemeldet ist, mit dem gekauft wurde.",
           "content4": "Wir können Musclog Iron aus einem triftigen Grund ändern, etwa wegen einer Gesetzesänderung oder einer Änderung der Anbieter, auf die es sich stützt. Wenn eine Änderung es für dich spürbar verschlechtert, informieren wir dich vorab, und du kannst kostenlos kündigen, bevor sie wirksam wird. Wenn wir es einstellen, kündigen wir das in der App und auf dieser Website an und stoppen zuerst neue Abonnements. Für jeden Zeitraum, den du bezahlt hast und nicht nutzen kannst, kannst du beim Store eine Erstattung beantragen, und wir unterstützen diesen Antrag.",
@@ -996,7 +1014,7 @@
         },
         "aiOutput": {
           "title": "KI-Funktionen und KI-Ausgaben",
-          "content1": "Die KI-Funktionen in Musclog sind optional. Die App funktioniert vollständig ohne sie, und keine von ihnen sendet oder erzeugt etwas, bevor du eine KI-Option wählst und einschaltest. Dieser Abschnitt gilt für jede KI-Option: Musclog Iron, die kostenlose Option Musclog AI, KI auf deinem Gerät, ein lokales oder selbst gehostetes Modell sowie deinen eigenen Schlüssel für OpenAI, Anthropic Claude oder Google Gemini. Er gilt auch für Inhalte, die ein externer KI-Assistent wie ChatGPT oder Claude schreibt und die du in die App importierst.",
+          "content1": "Die KI-Funktionen in Musclog sind optional. Die App funktioniert vollständig ohne sie, und keine von ihnen sendet oder erzeugt etwas, bevor du eine KI-Option wählst und einschaltest. Dieser Abschnitt gilt für jede KI-Option: Musclog Iron, die kostenlose Option Musclog AI, KI auf deinem Gerät, ein lokales oder selbst gehostetes Modell sowie deinen eigenen Schlüssel für OpenAI, Anthropic Claude oder Google Gemini. Er gilt auch für Inhalte, die ein externer KI-Assistent wie ChatGPT oder Claude schreibt und die du in die App importierst oder die er über Musclog Cloud speichert.",
           "content2": "„KI-Ausgaben“ bezeichnet alles, was eine KI-Funktion erzeugt oder dabei hilft, es zu erzeugen, einschließlich Antworten des Coaches (Loggy oder einer anderen Coach-Persona), Schätzungen von Kalorien, Makronährstoffen und anderen Nährstoffen aus Fotos, Beschreibungen oder Etiketten, Mahlzeitenvorschlägen und Essensplänen, Trainingsplänen und Übungsvorschlägen, Erkenntnissen und Zusammenfassungen, Sprachbefehlen sowie Daten, die eine KI aus einer Datei, einem Foto oder eingefügtem Text liest.",
           "items": [
             "KI-Ausgaben werden automatisch von KI-Modellen erzeugt, die Dritte entwickeln und betreiben. Niemand bei Musclog schreibt, prüft oder genehmigt sie, bevor du sie siehst, und wir kontrollieren nicht, was ein Modell sagt.",
@@ -1013,7 +1031,7 @@
         },
         "eligibility": {
           "title": "Alter",
-          "content": "Du musst mindestens 16 Jahre alt sein, um Musclog zu nutzen. Musclog Iron und die kostenlose Option Musclog AI sind nur für Menschen ab 18 Jahren gedacht. Anbieter von KI-Optionen, die du mit deinem eigenen Schlüssel verbindest, haben ihre eigenen Altersregeln."
+          "content": "Du musst mindestens 16 Jahre alt sein, um Musclog zu nutzen. Musclog Iron, Musclog Cloud und die kostenlose Option Musclog AI sind nur für Menschen ab 18 Jahren gedacht. Anbieter von KI-Optionen, die du mit deinem eigenen Schlüssel verbindest, haben ihre eigenen Altersregeln."
         },
         "supporter": {
           "title": "Unterstützungskäufe",
@@ -1021,6 +1039,14 @@
           "content2": "Ein Unterstützungskauf wird von Apple oder Google verkauft und abgerechnet, nicht von Uns. Der Preis wird in der App in deiner Währung angezeigt, bevor du kaufst. Du zahlst einmal, und er verlängert sich nicht. Rückerstattungen werden vom Store nach dessen eigenen Richtlinien abgewickelt.",
           "content3": "Der Kauf gehört zu dem Store-Konto, mit dem er getätigt wurde. „Kauf wiederherstellen“ in der App bringt das Abzeichen auf einem Gerät zurück, das mit diesem Konto angemeldet ist. Er wird nicht zwischen App-Stores übertragen.",
           "content4": "Wenn du in der Europäischen Union oder im Europäischen Wirtschaftsraum lebst, hast du 14 Tage ab dem Tag deines Kaufs Zeit, ohne Angabe von Gründen vom Kauf zurückzutreten. Um zurückzutreten, teile Uns das klar an support@musclog.app oder an die unten genannte Postadresse mit, oder beantrage eine Rückerstattung über den Store, in dem du gekauft hast. Dieser Abschnitt schränkt keine Rechte ein, die du nach dem Verbraucherrecht hast."
+        },
+        "cloud": {
+          "title": "Musclog Cloud",
+          "content1": "Musclog Cloud ist ein optionaler Teil von Musclog Iron. Es speichert eine Kopie deiner Musclog-Daten auf unserem Server, hält bis zu drei Telefone synchron und lässt dich Assistenten wie ChatGPT oder Claude verbinden. Es ist begrenzt, wie viele Menschen es nutzen können, wie viel jedes Konto speichern kann und wie viel an einem Tag synchronisiert werden kann. Solange es voll ist, können wir neue Konten abweisen.",
+          "content2": "Deine Daten bleiben deine. Du erlaubst uns, sie zu speichern und zu verarbeiten, aber nur, um Musclog Cloud bereitzustellen. Du bist für das Google- oder Apple-Konto verantwortlich, mit dem du dich anmeldest, sowie für die Telefone und Assistenten, die du verbindest.",
+          "content3": "Ein Assistent, den du verbindest, wird von einem anderen Unternehmen zu dessen Bedingungen betrieben. Wo du es ihm erlaubst, kann er Essen und Gewichtseinträge hinzufügen, ändern und löschen, und er tut dies ohne Überprüfung in der App. Was er schreibt, ist KI-Ausgabe (siehe „KI-Funktionen und KI-Ausgaben“): Prüfe es und korrigiere oder lösche, was falsch ist.",
+          "content4": "Musclog Cloud hält Telefone synchron. Es ist keine Sicherung früherer Versionen: Wenn du einen Eintrag änderst oder löschst, ändert sich auch die Kopie. Exportiere oder sichere deine Daten von Zeit zu Zeit in der App.",
+          "content5": "Du kannst die Kopie und das Konto jederzeit in der App löschen. Wenn dein Abo von Musclog Iron endet, hören die Synchronisierung und verbundene Assistenten auf zu funktionieren, und die Kopie wird nach 30 Tagen gelöscht. Wenn wir Musclog Cloud einstellen, informieren wir dich mindestens 30 Tage vorher. Deine Telefone behalten in jedem Fall ihre eigenen Daten."
         }
       },
       "contact": {
@@ -1180,7 +1206,7 @@
           "items": [
             {
               "question": "Was ist Musclog?",
-              "answer": "Musclog ist eine Fitness-App zum Erfassen von Trainings, Ernährung und Körperzusammensetzung. Deine Einträge werden auf deinem Gerät gespeichert. Die App nutzt das Internet für die Lebensmittelsuche, Übungsbilder, optionale KI-Funktionen, Prüfungen für Musclog Iron, Modell-Downloads und Absturzberichte. Diese sind standardmäßig aktiviert und lassen sich ausschalten."
+              "answer": "Musclog ist eine Fitness-App zum Erfassen von Trainings, Ernährung und Körperzusammensetzung. Deine Einträge werden auf deinem Gerät gespeichert, sofern du dich nicht dafür entscheidest, sie zu synchronisieren. Die App nutzt das Internet für die Lebensmittelsuche, Übungsbilder, optionale KI-Funktionen, Prüfungen für Musclog Iron, Modell-Downloads und Absturzberichte. Diese sind standardmäßig aktiviert und lassen sich ausschalten."
             },
             {
               "question": "Wie spricht man Musclog aus?",
@@ -1680,6 +1706,10 @@
             }
           ]
         }
+      },
+      "cloud": {
+        "question": "Kann ich Musclog auf mehr als einem Telefon nutzen?",
+        "answer": "Ja. Du kannst jederzeit kostenlos alles auf ein anderes Telefon übertragen, mit einer Backup-Datei oder indem du QR-Codes von einem Telefon mit dem anderen scannst. Um Telefone synchron zu halten, enthält Musclog Iron auch Musclog Cloud: Es hält bis zu drei Telefone auf demselben Stand und lässt dich ChatGPT oder Claude verbinden, sodass du dort „Ich habe zwei Eier gegessen“ schreiben kannst und es in deinem Tagebuch findest. Es ist ausgeschaltet, bis du es einschaltest, und dann wird eine Kopie deiner Daten, ohne Zyklusdaten und Fotos, auf unserem Server gespeichert. Ohne Musclog Cloud bleiben deine Daten auf deinem Gerät."
       }
     },
     "repMarker": {

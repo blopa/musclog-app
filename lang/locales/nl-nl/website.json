@@ -613,7 +613,7 @@
     "privacy": {
       "titleStart": "Privacybeleid",
       "titleHighlight": "",
-      "lastUpdated": "Laatst bijgewerkt: 28 december 2026",
+      "lastUpdated": "Laatst bijgewerkt: 31 december 2026",
       "highlights": {
         "dataProtection": {
           "title": "Gegevensbescherming",
@@ -621,11 +621,11 @@
         },
         "localFirst": {
           "title": "Lokale opslag",
-          "description": "Uw gegevens worden op uw apparaat opgeslagen. Musclog heeft geen accounts en geen cloudsynchronisatie."
+          "description": "Uw gegevens worden op uw apparaat opgeslagen. Er is geen account en geen cloudsynchronisatie, tenzij u Musclog Cloud inschakelt."
         },
         "security": {
           "title": "U houdt de controle",
-          "description": "Je gegevens blijven op je apparaat. De app gebruikt internet voor het zoeken naar voeding, oefenfoto's, optionele AI, de lijst met AI-modellen, controles van Musclog Iron, modeldownloads en crashrapporten."
+          "description": "Je gegevens blijven op je apparaat, tenzij je Musclog Cloud inschakelt. De app gebruikt internet voor het zoeken naar voeding, oefenfoto's, optionele AI, de lijst met AI-modellen, controles van Musclog Iron, modeldownloads en crashrapporten."
         }
       },
       "intro": "Dit Privacybeleid beschrijft Ons beleid en onze procedures met betrekking tot het verzamelen, gebruiken, opslaan en openbaar maken van Uw informatie wanneer U Musclog gebruikt. Het is van toepassing op zowel de Musclog-applicatie als de Musclog-website, hoewel de categorieën gegevens die in elke context worden verwerkt verschillen. Dit Privacybeleid legt ook Uw privacyrechten uit en hoe de wet U beschermt.",
@@ -680,7 +680,7 @@
           "content": "Musclog is ontworpen om te werken zonder Persoonsgegevens te verzamelen. Deze sectie legt de beperkte gevallen uit waarin gegevens Uw Apparaat verlaten.",
           "typesCollected": {
             "title": "Soorten verzamelde gegevens",
-            "content": "Musclog vraagt u niet om een account aan te maken en vraagt niet om uw naam, e-mailadres of telefoonnummer. Gegevens verlaten Uw Apparaat alleen in de volgende gevallen:",
+            "content": "Musclog werkt zonder account en heeft Uw naam, e-mailadres of telefoonnummer niet nodig. Alleen Musclog Cloud, dat optioneel is, gebruikt een account. Gegevens verlaten Uw Apparaat alleen in de volgende gevallen:",
             "items": [
               "Anonieme crashrapporten, zolang deze zijn ingeschakeld (zie \"Anonieme crashrapporten\" hieronder).",
               "Zoekopdrachten naar voeding en gescande barcodes, verzonden naar de voedingsdatabase die u kiest (zie \"Voedingsdatabases\" hieronder).",
@@ -690,7 +690,8 @@
               "Verzoeken voor oefenfoto's, die de applicatie van musclog.app laadt wanneer ze worden getoond. Zoals elk webverzoek onthullen ze Uw IP-adres aan de webserver.",
               "Verzoeken voor productfoto's, die de applicatie laadt van de server die ze host (voor voedingsmiddelen van Open Food Facts: de eigen afbeeldingsserver van die dienst) wanneer ze een voedingsmiddel toont dat U hebt gevonden door te zoeken of te scannen. Zoals elk webverzoek onthullen ze Uw IP-adres aan die server.",
               "Een rapport dat U kiest te versturen over een AI-antwoord (zie “Anonieme crashrapporten” hieronder).",
-              "Het openen van het scherm „Steun Musclog“, of het kopen of herstellen van een steunaankoop, waarbij RevenueCat en Uw appwinkel worden benaderd (zie „Steunaankopen“ hieronder)."
+              "Het openen van het scherm „Steun Musclog“, of het kopen of herstellen van een steunaankoop, waarbij RevenueCat en Uw appwinkel worden benaderd (zie „Steunaankopen“ hieronder).",
+              "De kopie van Uw gegevens die Musclog Cloud bewaart, als U het inschakelt (zie \"Musclog Cloud\" hieronder)."
             ]
           },
           "usageData": {
@@ -717,7 +718,7 @@
           },
           "optionalAi": {
             "title": "Optionele AI-functies",
-            "content1": "De Musclog-applicatie kan offline worden gebruikt, met uitzondering van het zoeken naar voeding, oefenfoto's, optionele AI-functies, modeldownloads en crashrapporten. Musclog stuurt Uw trainings-, voedings-, gezondheids- of profielgegevens niet naar Onze servers, behalve wanneer U de hieronder beschreven gratis Musclog AI-optie of Musclog Iron gebruikt.",
+            "content1": "De Musclog-applicatie kan offline worden gebruikt, met uitzondering van het zoeken naar voeding, oefenfoto's, optionele AI-functies, modeldownloads, Musclog Cloud en crashrapporten. Musclog stuurt Uw trainings-, voedings-, gezondheids- of profielgegevens niet naar Onze servers, behalve wanneer U de hieronder beschreven gratis Musclog AI-optie of Musclog Iron gebruikt, of Musclog Cloud inschakelt.",
             "content2": "Musclog biedt optionele AI-functies. Ze blijven uitgeschakeld totdat u een provider kiest: uw eigen OpenAI-, Anthropic Claude- of Google Gemini-API-sleutel, een model op het apparaat zelf zoals Apple Intelligence op iOS, een lokale of zelfgehoste LLM-endpoint, de gratis Musclog AI-optie, of Musclog Iron, een optioneel maandelijks abonnement.",
             "content3": "Als u ervoor kiest een AI-functie te gebruiken, worden de gegevens die u besluit te verzenden doorgestuurd naar de provider of endpoint die u configureert. Als u een zelfgehost lokaal model onder uw eigen controle gebruikt, kunnen die gegevens binnen uw eigen omgeving blijven. Als u een door een derde gehoste endpoint gebruikt, waaronder een gehoste lokale-modeldienst, kan die provider de gegevens verwerken in overeenstemming met zijn eigen voorwaarden en privacypraktijken. Musclog heeft geen controle over de manier waarop externe providers de gegevens verwerken die u naar hen verzendt. Sommige functies verzenden meer dan wat u hebt getypt, en sommige verzenden een extra verzoek zonder dat u nog iets aantikt. Om te kunnen hergebruiken wat u al hebt opgeslagen, kan de applicatie de namen van uw opgeslagen maaltijden en voedingsmiddelen meesturen met een maaltijd die u beschrijft of fotografeert. Nadat u een door een AI geschatte maaltijd hebt geregistreerd, kan zij de namen, calorieën en macro's van de voedingsmiddelen daarin naar dezelfde AI sturen om hun vitamines, mineralen en andere voedingsstoffen te schatten. Geen van beide gebeurt bij AI op uw apparaat.",
             "content4": "Als U de gratis Musclog AI-optie kiest, worden Uw verzoeken via OpenRouter, een AI-routingdienst, naar Google AI Studio (een Gemma-model) gestuurd, met een API-sleutel die door Musclog wordt beheerd. Een verzoek bevat alleen wat U naar de AI-functie stuurt, zoals chatberichten, maaltijdfoto's, of de trainings-, voedings- en lichaamsgegevens die die functie nodig heeft, wat items kan omvatten die uit Health Connect of Apple Health zijn geïmporteerd, en dagelijkse inzichten als U die inschakelt. OpenRouter bewaart de inhoud van verzoeken niet, behalve de controle op materiaal met seksueel kindermisbruik die hieronder wordt beschreven; het bewaart verzoekgegevens zoals grootte en tijdstip. Google beantwoordt deze verzoeken volgens de Gemini API-voorwaarden voor gratis gebruik: Google mag de verzoeken en antwoorden bewaren, ze gebruiken om zijn producten en machine-learningtechnologieën te verbeteren, en menselijke beoordelaars laten meelezen. Google verwijdert identificaties zoals Uw account voordat menselijke beoordeling plaatsvindt, maar voer geen persoonlijke of gevoelige informatie in de gratis Musclog AI-optie in en gebruik die niet voor dingen die U niet aan Google wilt laten zien. De gratis Musclog AI-optie is alleen voor volwassenen (18 en ouder), omdat OpenRouter, dat deze verzoeken doorgeeft, vereist dat zijn dienst alleen door volwassenen wordt gebruikt. Musclog Iron is anders: het gebruikt alleen aanbieders die zero data retention hanteren. De gratis optie heeft een dagelijkse limiet die door alle gebruikers wordt gedeeld, is afhankelijk van de gratis limieten van Google en is soms niet beschikbaar.",
@@ -737,7 +738,7 @@
             "items": [
               "Ze kan gewicht, lengte, lichaamsvet, vetvrije massa, voeding, stappen, verbrande calorieën en basaal metabolisme, tijdens het instellen de geboortedatum en het biologisch geslacht uit Apple Health en, als u cyclustracking gebruikt en ervoor kiest om te importeren, gegevens over de menstruatiecyclus lezen.",
               "Ze kan gewicht, lengte, lichaamsvet, vetvrije massa, voeding, trainingen en loop- of hardloopafstand schrijven en, als u dat kiest, gegevens over de menstruatiecyclus.",
-              "Gezondheidsgegevens die uit Health Connect of Apple Health worden gelezen, worden op Uw Apparaat opgeslagen. Musclog verkoopt ze niet en gebruikt ze niet voor advertenties. Als U een AI-optie inschakelt, kunnen de gewicht-, lichaamsvet- en voedingsgegevens die U hebt geïmporteerd deel uitmaken van wat naar die AI wordt gestuurd, zoals beschreven onder “Optionele AI-functies”.",
+              "Gezondheidsgegevens die uit Health Connect of Apple Health worden gelezen, worden op Uw Apparaat opgeslagen, en in de kopie op Onze server als U Musclog Cloud inschakelt. Musclog verkoopt ze niet en gebruikt ze niet voor advertenties. Als U een AI-optie inschakelt, kunnen de gewicht-, lichaamsvet- en voedingsgegevens die U hebt geïmporteerd deel uitmaken van wat naar die AI wordt gestuurd, zoals beschreven onder “Optionele AI-functies”.",
               "Gezondheidsgegevens worden uitsluitend gebruikt om de fitness-, voedings- en lichaamstrackingfuncties van de applicatie te bieden.",
               "U kunt deze toestemmingen op elk moment intrekken in Health Connect of de Gezondheid-app."
             ]
@@ -749,6 +750,20 @@
           "supporter": {
             "title": "Steunaankopen",
             "content": "Als U het scherm „Steun Musclog“ in de applicatie opent, of een steunaankoop doet of herstelt, maakt de applicatie een identificatie aan uit een sleutel die op Uw Apparaat blijft (dezelfde die Musclog Iron gebruikt), en neemt contact op met RevenueCat, zodat de prijzen van de winkel getoond en Uw aankoop bevestigd kunnen worden. RevenueCat verwerkt die identificatie, Uw aankoopstatus bij de winkel en de technische gegevens die een app-aankoopdienst verwerkt, zoals Uw IP-adres. Zolang een aankoop nog op een resultaat wacht, controleert de applicatie die opnieuw wanneer ze start of wanneer U er naar terugkeert. Musclog ontvangt geen naam, e-mailadres of betaalgegevens: betalen gebeurt via Apple of Google. De steunbadge wordt op Uw Apparaat opgeslagen en maakt geen deel uit van back-ups. Het verwijderen van alle gegevens in de applicatie behoudt hem, omdat hij een aankoop vastlegt; het verwijderen van de applicatie haalt hem van het apparaat."
+          },
+          "cloud": {
+            "title": "Musclog Cloud",
+            "content1": "Musclog Cloud is een optioneel onderdeel van Musclog Iron, alleen voor volwassenen. Het blijft uit totdat U akkoord gaat met de kennisgeving in de applicatie en inlogt. Daarna bewaart het een kopie van Uw gegevens op Onze server, zodat tot drie telefoons gesynchroniseerd blijven en assistenten die U koppelt kunnen gebruiken wat U toestaat.",
+            "items": [
+              "Wordt gekopieerd: het profiel dat U hebt ingevuld (zoals Uw naam, geboortedatum, geslacht en doelen, en Uw e-mailadres als U er een hebt ingevoerd), voedingsmiddelen, maaltijden, workouts, lichaamsmetingen, stemming, doelen, notities, sportscholen, de meeste voorkeuren, AI-instructies en AI-herinneringen, en Uw gesprekken met de coach zoals ze zijn geschreven, welke AI ze ook beantwoordde. Items die uit Health Connect of Apple Health zijn geïmporteerd, zijn meegenomen.",
+              "Wordt niet gekopieerd: gegevens over de menstruatiecyclus, foto's, AI-sleutels, en de instellingen voor app-vergrendeling en meldingen. Als U in een notitie, chat of AI-herinnering over Uw cyclus hebt geschreven, dan wordt die tekst wel gekopieerd.",
+              "Inloggen: U logt in met Google of Apple. Wij vragen hun niet om Uw naam of e-mailadres. Wij bewaren alleen een code die is gemaakt van de identificatie die zij Ons geven en, bij Apple, een versleuteld token waarmee Wij de inlog kunnen beëindigen wanneer U het account verwijdert.",
+              "Bij het account wordt bewaard: een code voor Uw Musclog Iron-abonnement en tot wanneer het geldig is, Uw tijdzone, het model van elke verbonden telefoon en de dag waarop die voor het laatst synchroniseerde, de kennisgeving waarmee U akkoord ging, de assistenten die U hebt gekoppeld en wat elk mag gebruiken, en hoeveel U opslaat.",
+              "Producten uit openbare voedingsdatabases, zoals Open Food Facts, worden eenmaal voor iedereen opgeslagen, zoals de database ze publiceert, zonder vast te leggen wie ze heeft toegevoegd."
+            ],
+            "content2": "De kopie wordt door Cloudflare in de Europese Unie opgeslagen en is versleuteld met een sleutel die Musclog heeft. Dat beschermt haar als iemand anders de opgeslagen bestanden bemachtigt, maar verbergt haar niet voor Ons. Wij bekijken haar niet, tenzij U Ons vraagt te helpen met een probleem of de wet dat vereist. Cloudflare kan de verbinding zelf afhandelen in het land waarin U zich bevindt. Wanneer U een item in de applicatie verwijdert, wordt de inhoud ervan bij de volgende synchronisatie uit de kopie verwijderd.",
+            "content3": "Als U een assistent zoals ChatGPT of Claude koppelt, kiest U op Onze pagina wat die mag gebruiken: voeding, lichaamsgewicht of workouts. De assistent kan die gegevens dan lezen en, voor voeding en lichaamsgewicht, items toevoegen, wijzigen en verwijderen. Wat hij leest, gaat naar het bedrijf dat hem beheert (bijvoorbeeld OpenAI of Anthropic), dat het onder zijn eigen voorwaarden en privacybeleid verwerkt en het in Uw chats kan bewaren. Notities, coachgesprekken, stemming en Uw profiel worden nooit aan een assistent aangeboden. U kunt hem op elk moment in de applicatie ontkoppelen.",
+            "content4": "U kunt Musclog Cloud op een telefoon uitzetten, of de kopie en het account verwijderen, op elk moment onder Instellingen, Musclog Cloud. Als U de applicatie niet meer kunt openen, kunt U het account in een browser verwijderen via https://cloud.musclog.app/delete-account. Wanneer Uw Musclog Iron-abonnement eindigt, stopt het synchroniseren en wordt de kopie 30 dagen later verwijderd. Uw telefoons houden in alle gevallen hun eigen gegevens. Verwijderde gegevens kunnen nog tot 30 dagen in de herstelpunten van de database blijven staan."
           }
         },
         "trainingData": {
@@ -765,7 +780,8 @@
             "Om crashes en bugs te vinden en op te lossen met behulp van anonieme crashrapporten, zolang deze zijn ingeschakeld.",
             "Om te begrijpen hoe bezoekers de website gebruiken, zoals beschreven onder \"Website-analyse\".",
             "Om u te antwoorden wanneer u contact met Ons opneemt.",
-            "Musclog verkoopt uw gegevens niet, toont geen advertenties en gebruikt uw gegevens niet voor reclame of profilering."
+            "Musclog verkoopt uw gegevens niet, toont geen advertenties en gebruikt uw gegevens niet voor reclame of profilering.",
+            "Als U Musclog Cloud inschakelt: om Uw telefoons gesynchroniseerd te houden en om de assistenten die U koppelt te beantwoorden."
           ]
         },
         "sharing": {
@@ -773,23 +789,24 @@
           "items": [
             "Met de providers die u kiest: zoekopdrachten naar voeding gaan naar de voedingsdatabase die u selecteert en AI-verzoeken gaan naar de AI-provider die u configureert.",
             "Met Hugging Face, als u het AI-model op het apparaat of een offline spraakherkenningsmodel wilt downloaden: net als bij elk bestandsdownload vertelt het verzoek Hugging Face het IP-adres van uw apparaat. Het model draait daarna op uw apparaat, en wat u het vraagt of zegt blijft op uw apparaat.",
-            "Met Dienstverleners die delen van de Dienst voor Ons uitvoeren: Sentry (crashrapporten, rapporten die U over AI-antwoorden verstuurt, en foutrapporten van de dienst van Musclog Iron die geen berichtinhoud of identificaties bevatten), OpenRouter en Google (de gratis Musclog AI-optie), Cloudflare, OpenRouter of Otari, en RevenueCat (Musclog Iron), RevenueCat (steunaankopen), Cloudflare (hosting van de website) en Google Analytics (de website, alleen nadat U analyse heeft geaccepteerd).",
+            "Met Dienstverleners die delen van de Dienst voor Ons uitvoeren: Sentry (crashrapporten, rapporten die U over AI-antwoorden verstuurt, en foutrapporten van de dienst van Musclog Iron die geen berichtinhoud of identificaties bevatten), OpenRouter en Google (de gratis Musclog AI-optie), Cloudflare, OpenRouter of Otari, en RevenueCat (Musclog Iron), Cloudflare (Musclog Cloud), RevenueCat (steunaankopen), Cloudflare (hosting van de website) en Google Analytics (de website, alleen nadat U analyse heeft geaccepteerd).",
             "Wanneer de wet dit vereist, zoals beschreven onder \"Openbaarmaking van uw Persoonsgegevens\".",
             "Met uw toestemming, bijvoorbeeld wanneer u zelf gegevens exporteert of deelt.",
-            "Wij verkopen uw gegevens niet en delen ze niet met adverteerders of datahandelaren."
+            "Wij verkopen uw gegevens niet en delen ze niet met adverteerders of datahandelaren.",
+            "Met de assistenten die U aan Musclog Cloud koppelt, zoals ChatGPT of Claude, beperkt tot wat U elk van hen hebt toegestaan. Google of Apple komt te weten dat U bij Musclog Cloud bent ingelogd, maar niet wat U daar opslaat."
           ]
         },
         "retention": {
           "title": "Bewaring van uw Persoonsgegevens",
-          "content": "Gegevens in de applicatie blijven op Uw Apparaat totdat u ze verwijdert of de applicatie verwijdert. Anonieme crashrapporten worden door Sentry gedurende een beperkte periode bewaard en daarna verwijderd. OpenRouter bewaart de inhoud van verzoeken die via de gratis Musclog AI-optie worden verzonden niet; Google kan ze bewaren zoals beschreven onder \"Optionele AI-functies\". Bij Musclog Iron slaan noch OpenRouter noch Otari de inhoud van verzoeken op, behalve de controle door OpenRouter die onder \"Optionele AI-functies\" wordt beschreven. De dienst van Musclog Iron bewaart de vingerafdruk van elk verzoek 7 dagen nadat erop is geantwoord, de gebruiksaantallen 60 dagen nadat de factureringsperiode waartoe ze behoren is afgelopen, en de apparaatidentificatie totdat U Ons vraagt die te verwijderen (zie \"Uw Persoonsgegevens verwijderen\" hieronder: neem per e-mail contact met Ons op). Er wordt geen berichten- of fotogegevens bewaard. Gegevens over steunaankopen worden bewaard door RevenueCat en Uw appwinkel onder hun eigen beleid. Website-analysegegevens worden bewaard zoals beschreven onder \"Website-analyse\"."
+          "content": "Gegevens in de applicatie blijven op Uw Apparaat totdat u ze verwijdert of de applicatie verwijdert. De kopie in Musclog Cloud wordt bewaard totdat U die verwijdert, of tot 30 dagen nadat Uw Musclog Iron-abonnement is geëindigd. Anonieme crashrapporten worden door Sentry gedurende een beperkte periode bewaard en daarna verwijderd. OpenRouter bewaart de inhoud van verzoeken die via de gratis Musclog AI-optie worden verzonden niet; Google kan ze bewaren zoals beschreven onder \"Optionele AI-functies\". Bij Musclog Iron slaan noch OpenRouter noch Otari de inhoud van verzoeken op, behalve de controle door OpenRouter die onder \"Optionele AI-functies\" wordt beschreven. De dienst van Musclog Iron bewaart de vingerafdruk van elk verzoek 7 dagen nadat erop is geantwoord, de gebruiksaantallen 60 dagen nadat de factureringsperiode waartoe ze behoren is afgelopen, en de apparaatidentificatie totdat U Ons vraagt die te verwijderen (zie \"Uw Persoonsgegevens verwijderen\" hieronder: neem per e-mail contact met Ons op). Er wordt geen berichten- of fotogegevens bewaard. Gegevens over steunaankopen worden bewaard door RevenueCat en Uw appwinkel onder hun eigen beleid. Website-analysegegevens worden bewaard zoals beschreven onder \"Website-analyse\"."
         },
         "transfer": {
           "title": "Overdracht van uw Persoonsgegevens",
-          "content": "Crashrapporten, zoekopdrachten naar voeding, AI-verzoeken, abonnements- en aankoopcontroles en website-analyses worden verwerkt door de diensten die in dit Privacybeleid worden genoemd. Deze kunnen zich buiten Uw land en buiten de Europese Economische Ruimte bevinden (bijvoorbeeld Cloudflare, OpenRouter, Otari, RevenueCat en Sentry), waar de wetgeving inzake gegevensbescherming kan verschillen van die in Uw rechtsgebied. Wanneer dit gebeurt, vertrouwen Wij op de waarborgen die elke aanbieder biedt, zoals het EU-VS Data Privacy Framework of de standaardcontractbepalingen van de Europese Commissie. Musclog neemt redelijke maatregelen om ervoor te zorgen dat deze gegevens veilig en in overeenstemming met dit Privacybeleid worden behandeld."
+          "content": "Crashrapporten, zoekopdrachten naar voeding, AI-verzoeken, abonnements- en aankoopcontroles en website-analyses worden verwerkt door de diensten die in dit Privacybeleid worden genoemd. Deze kunnen zich buiten Uw land en buiten de Europese Economische Ruimte bevinden (bijvoorbeeld Cloudflare, OpenRouter, Otari, RevenueCat en Sentry), waar de wetgeving inzake gegevensbescherming kan verschillen van die in Uw rechtsgebied. De kopie in Musclog Cloud wordt in de Europese Unie opgeslagen, maar wat een gekoppelde assistent leest, gaat naar het land van waaruit zijn bedrijf werkt, zoals de Verenigde Staten. Wanneer gegevens voor Ons de Europese Economische Ruimte verlaten, vertrouwen Wij op de waarborgen die elke aanbieder biedt, zoals het EU-VS Data Privacy Framework of de standaardcontractbepalingen van de Europese Commissie. Musclog neemt redelijke maatregelen om ervoor te zorgen dat deze gegevens veilig en in overeenstemming met dit Privacybeleid worden behandeld."
         },
         "deletion": {
           "title": "Uw Persoonsgegevens verwijderen",
-          "content": "Omdat Uw gegevens op Uw Apparaat zijn opgeslagen, kunt U ze op elk moment verwijderen: verwijder afzonderlijke items, verwijder alle gegevens via de gegevensinstellingen van de applicatie, of verwijder de applicatie. Musclog heeft geen account dat verwijderd kan worden, en Musclog Iron heeft er ook geen nodig: \"Musclog Iron op dit apparaat resetten\" in de applicatie vergeet de Musclog Iron-registratie en apparaatsleutel van dit apparaat, maar zegt Uw abonnement niet op, dat U beheert in Uw account bij de appwinkel. Als U wilt dat Wij helpen bij het verwijderen van een crashrapport of andere gegevens die Uw Apparaat hebben verlaten, inclusief het apparaat-identificatienummer dat Musclog Iron en steunaankopen gebruiken, neem dan per e-mail contact met Ons op; Wij verwerken zulke verzoeken binnen één maand."
+          "content": "Gegevens die op Uw Apparaat zijn opgeslagen, kunt U op elk moment verwijderen: verwijder afzonderlijke items, verwijder alle gegevens via de gegevensinstellingen van de applicatie, of verwijder de applicatie. Als U Musclog Cloud gebruikt, verwijdert U daarmee niet de kopie op Onze server: gebruik \"Mijn clouddata verwijderen\" onder Instellingen, Musclog Cloud, of https://cloud.musclog.app/delete-account in een browser, waarmee de kopie en het account meteen worden verwijderd. Zonder Musclog Cloud is er geen account om te verwijderen: \"Musclog Iron op dit apparaat resetten\" in de applicatie vergeet de Musclog Iron-registratie en apparaatsleutel van dit apparaat. Geen van beide zegt Uw abonnement op, dat U beheert in Uw account bij de appwinkel. Als U wilt dat Wij helpen bij het verwijderen van een crashrapport of andere gegevens die Uw Apparaat hebben verlaten, inclusief het apparaat-identificatienummer dat Musclog Iron en steunaankopen gebruiken, neem dan per e-mail contact met Ons op; Wij verwerken zulke verzoeken binnen één maand."
         },
         "disclosure": {
           "title": "Openbaarmaking van uw Persoonsgegevens",
@@ -804,11 +821,11 @@
         },
         "security": {
           "title": "Beveiliging van uw Persoonsgegevens",
-          "content": "Musclog versleutelt de meest gevoelige gegevens op Uw Apparaat: gewicht, lichaamsvet, voedingslogboeken en menstruatiecyclusgegevens. Andere gegevens, zoals workouts, notities en chatgeschiedenis, worden door de applicatie niet versleuteld. Verzoeken aan de diensten van Musclog en aan AI-aanbieders gebruiken HTTPS; een lokale server die U zelf instelt, mag gewoon HTTP gebruiken. U kunt de applicatie of onderdelen ervan ook vergrendelen met de biometrie of pincode van Uw apparaat. Geen enkele methode van elektronische opslag of overdracht via internet is 100% veilig, dus Wij kunnen geen absolute beveiliging garanderen."
+          "content": "Musclog versleutelt de meest gevoelige gegevens op Uw Apparaat: gewicht, lichaamsvet, voedingslogboeken en menstruatiecyclusgegevens. Andere gegevens, zoals workouts, notities en chatgeschiedenis, worden door de applicatie niet versleuteld. De kopie in Musclog Cloud is als geheel versleuteld, met een sleutel die Musclog heeft. Verzoeken aan de diensten van Musclog en aan AI-aanbieders gebruiken HTTPS; een lokale server die U zelf instelt, mag gewoon HTTP gebruiken. U kunt de applicatie of onderdelen ervan ook vergrendelen met de biometrie of pincode van Uw apparaat. Geen enkele methode van elektronische opslag of overdracht via internet is 100% veilig, dus Wij kunnen geen absolute beveiliging garanderen."
         },
         "childrenPrivacy": {
           "title": "Privacy van kinderen",
-          "content": "Musclog is bedoeld voor mensen van 16 jaar en ouder, en Wij verzamelen niet bewust Persoonsgegevens van iemand die jonger is. Musclog Iron en de gratis Musclog AI-optie zijn alleen voor volwassenen (18 en ouder). Als U gelooft dat iemand onder deze leeftijden Ons Persoonsgegevens heeft gestuurd, bijvoorbeeld per e-mail, neem dan contact met Ons op en Wij zullen ze verwijderen."
+          "content": "Musclog is bedoeld voor mensen van 16 jaar en ouder, en Wij verzamelen niet bewust Persoonsgegevens van iemand die jonger is. Musclog Iron, Musclog Cloud en de gratis Musclog AI-optie zijn alleen voor volwassenen (18 en ouder). Als U gelooft dat iemand onder deze leeftijden Ons Persoonsgegevens heeft gestuurd, bijvoorbeeld per e-mail, neem dan contact met Ons op en Wij zullen ze verwijderen."
         },
         "links": {
           "title": "Links naar andere websites",
@@ -858,31 +875,32 @@
             "Om Uw verzoeken naar de gratis Musclog AI-optie, naar Musclog Iron of naar een door U ingestelde aanbieder te sturen: Uw toestemming (art. 6 lid 1 sub a AVG), gegeven in de applicatie voordat er iets wordt verzonden. Als die verzoeken gezondheidsgegevens bevatten, zoals lichaamsmaten, voeding of trainingen, is dit Uw uitdrukkelijke toestemming (art. 9 lid 2 sub a AVG). U kunt die intrekken door de functie uit te schakelen.",
             "Anonieme crashrapporten: Ons gerechtvaardigd belang om bugs te vinden en te verhelpen (art. 6 lid 1 sub f AVG). U kunt bezwaar maken door ze uit te schakelen.",
             "Om de lijst met beschikbare AI-modellen te downloaden: Ons gerechtvaardigd belang om de AI-functies werkend te houden (art. 6 lid 1 sub f AVG). U kunt bezwaar maken door het uit te schakelen.",
-            "Website-analyses: Uw toestemming (art. 6 lid 1 sub a AVG), zoals beschreven onder \"Website-analyses\"."
+            "Website-analyses: Uw toestemming (art. 6 lid 1 sub a AVG), zoals beschreven onder \"Website-analyses\".",
+            "Musclog Cloud: de uitvoering van Onze overeenkomst met U (art. 6 lid 1 sub b AVG). Omdat de kopie gegevens over Uw gezondheid bevat, hebben Wij ook Uw uitdrukkelijke toestemming nodig (art. 9 lid 2 sub a AVG), die U in de applicatie geeft voordat er iets wordt gekopieerd, en opnieuw voor elke assistent die U koppelt. U kunt die op elk moment intrekken door de kopie te verwijderen of de assistent te ontkoppelen."
           ]
         },
         "rights": {
           "title": "Uw privacyrechten",
           "content": "Op grond van de AVG en vergelijkbare wetgeving heeft U mogelijk het recht om:",
           "items": [
-            "Te vragen of Wij Persoonsgegevens over U bewaren en een kopie te ontvangen. Voor Musclog Iron zijn dat het apparaat-identificatienummer en de gebruiksaantallen van Uw abonnement.",
+            "Te vragen of Wij Persoonsgegevens over U bewaren en een kopie te ontvangen. Voor Musclog Iron zijn dat het apparaat-identificatienummer en de gebruiksaantallen van Uw abonnement. Voor Musclog Cloud zijn dat de kopie van Uw gegevens en de accountgegevens die onder \"Musclog Cloud\" staan vermeld.",
             "Onjuiste Persoonsgegevens te laten corrigeren en te laten wissen.",
             "De verwerking van Uw Persoonsgegevens te beperken of er bezwaar tegen te maken, ook als de verwerking is gebaseerd op Onze gerechtvaardigde belangen.",
-            "De Persoonsgegevens die U aan Ons heeft verstrekt in een draagbare vorm te ontvangen. Uw trainings-, voedings- en lichaamsgegevens staan op Uw Apparaat, en de applicatie kan ze exporteren.",
+            "De Persoonsgegevens die U aan Ons heeft verstrekt in een draagbare vorm te ontvangen. Uw trainings-, voedings- en lichaamsgegevens staan op Uw Apparaat, ook wanneer U Musclog Cloud gebruikt, en de applicatie kan ze exporteren.",
             "Een toestemming die U hebt gegeven, op elk moment in te trekken, zonder dat dit gevolgen heeft voor wat eerder is gebeurd.",
             "Een klacht in te dienen bij een toezichthoudende autoriteit. In Nederland is dit de Autoriteit Persoonsgegevens (autoriteitpersoonsgegevens.nl); U kunt ook contact opnemen met de autoriteit van het land waar U woont."
           ],
-          "how": "Om een recht uit te oefenen, mailt U naar support@musclog.app. Wij antwoorden binnen één maand. Omdat Wij geen naam of e-mailadres hebben, kunnen Wij U vragen de identificatie te sturen die op het scherm van Musclog Iron staat, zodat Wij Uw apparaatgegevens kunnen vinden. Musclog gebruikt Uw gegevens niet voor profilering of voor besluiten met rechtsgevolgen voor U."
+          "how": "Om een recht uit te oefenen, mailt U naar support@musclog.app. Wij antwoorden binnen één maand. Omdat Wij U niet op naam of e-mailadres kunnen opzoeken, kunnen Wij U vragen de identificatie te sturen die op het scherm van Musclog Iron staat, zodat Wij Uw gegevens kunnen vinden. Musclog gebruikt Uw gegevens niet voor profilering of voor besluiten met rechtsgevolgen voor U."
         }
       },
       "appVsWebsite": {
         "app": {
           "title": "Binnen de Musclog-applicatie",
-          "summary": "De Musclog-applicatie is in de eerste plaats ontworpen als een local-first product. De meeste gebruikersgegevens blijven op uw apparaat opgeslagen en worden niet naar onze servers verzonden.",
+          "summary": "De Musclog-applicatie is ontworpen als een local-first product. Tenzij u Musclog Cloud inschakelt, blijven de meeste gebruikersgegevens op uw apparaat opgeslagen en worden ze niet naar onze servers verzonden.",
           "items": [
             "Alle gegevens die u in de applicatie invoert, worden lokaal op uw apparaat opgeslagen.",
-            "De applicatie vereist geen account en biedt geen cloudsynchronisatie.",
-            "Wij hebben geen toegang tot uw trainings-, voedings-, gezondheids- of cyclusgegevens, behalve wat u zelf verstuurt via de gratis Musclog AI-optie of Musclog Iron.",
+            "De applicatie werkt zonder account. Een account en cloudsynchronisatie bestaan alleen als u Musclog Cloud inschakelt.",
+            "Wij hebben geen toegang tot uw trainings-, voedings-, gezondheids- of cyclusgegevens, behalve wat u zelf verstuurt via de gratis Musclog AI-optie of Musclog Iron, of naar Musclog Cloud kopieert.",
             "Gewicht, lichaamsvet, voedingslogboeken en menstruatiecyclusgegevens worden met AES versleuteld opgeslagen. Notities en chatgeschiedenis worden dat niet."
           ]
         },
@@ -906,7 +924,7 @@
     "terms": {
       "titleStart": "Algemene",
       "conditions": "Voorwaarden",
-      "lastUpdated": "Laatst bijgewerkt: 28 december 2026",
+      "lastUpdated": "Laatst bijgewerkt: 31 december 2026",
       "highlights": {
         "agreement": {
           "title": "Gebruikersovereenkomst",
@@ -954,7 +972,7 @@
           "title": "Erkenning",
           "content1": "Dit zijn de Algemene Voorwaarden die het gebruik van deze Service regelen en de overeenkomst die van kracht is tussen jou en het Bedrijf. Door de Service te gebruiken, ga je akkoord met deze Algemene Voorwaarden.",
           "content2": "Je toegang tot en gebruik van de Service is ook afhankelijk van je aanvaarding van en naleving van het Privacybeleid van het Bedrijf.",
-          "content3": "Musclog is een lokaal-eerst, open-source fitnesstracker. Er is geen account nodig. Uw gegevens worden op Uw apparaat opgeslagen; de applicatie gebruikt internet alleen voor de doeleinden die in Ons Privacybeleid worden genoemd."
+          "content3": "Musclog is een lokaal-eerst, open-source fitnesstracker. Er is geen account nodig, behalve voor het optionele Musclog Cloud. Uw gegevens worden op Uw apparaat opgeslagen, en ook op Onze server als U Musclog Cloud inschakelt; de applicatie gebruikt internet alleen voor de doeleinden die in Ons Privacybeleid worden genoemd."
         },
         "links": {
           "title": "Links naar andere websites",
@@ -962,7 +980,7 @@
         },
         "subscription": {
           "title": "Musclog Iron-abonnement",
-          "content1": "Musclog Iron is een optioneel maandelijks abonnement dat AI-verzoeken beantwoordt via de gehoste dienst van Musclog, zodat u uw eigen sleutel niet nodig hebt. Elke andere functie in Musclog is gratis, en de gratis Musclog AI-optie en uw eigen sleutels blijven zonder dit abonnement werken. De gehoste dienst van Musclog stuurt Uw verzoeken door via een AI-gateway, OpenRouter of Otari (van Mozilla.ai), naar AI-modelaanbieders. Hoe zij Uw verzoeken verwerken, wordt beschreven in Ons Privacybeleid en in hun eigen privacybeleid en voorwaarden, hieronder gelinkt.",
+          "content1": "Musclog Iron is een optioneel maandelijks abonnement dat AI-verzoeken beantwoordt via de gehoste dienst van Musclog, zodat u uw eigen sleutel niet nodig hebt. Waar Musclog Cloud beschikbaar is, maakt het ook deel uit van Musclog Iron (zie \"Musclog Cloud\"). Elke andere functie in Musclog is gratis, en de gratis Musclog AI-optie en uw eigen sleutels blijven zonder dit abonnement werken. De gehoste dienst van Musclog stuurt Uw verzoeken door via een AI-gateway, OpenRouter of Otari (van Mozilla.ai), naar AI-modelaanbieders. Hoe zij Uw verzoeken verwerken, wordt beschreven in Ons Privacybeleid en in hun eigen privacybeleid en voorwaarden, hieronder gelinkt.",
           "content2": "Het abonnement wordt verkocht en gefactureerd door Apple of Google, niet door Ons. De prijs wordt in de applicatie getoond, in uw valuta, voordat u koopt. De betaling wordt bij bevestiging van uw appwinkelaccount in rekening gebracht, en het abonnement wordt elke maand automatisch verlengd, tenzij u het minstens 24 uur voor het einde van de lopende periode opzegt. U kunt het beheren of opzeggen in de instellingen van uw appwinkelaccount, en terugbetalingen worden door de winkel afgehandeld volgens haar eigen beleid.",
           "content3": "Musclog Iron omvat een beperkt tegoed aan AI-verzoeken, en de applicatie toont hoeveel er nog over is. Wanneer het op is, wordt gehoste AI gepauzeerd tot het wordt vernieuwd, en uw eigen sleutels en de gratis optie blijven werken. Aankopen herstellen in de applicatie zet Musclog Iron weer aan voor een apparaat dat is aangemeld met het appwinkelaccount waarmee is gekocht.",
           "content4": "Wij kunnen Musclog Iron wijzigen om een geldige reden, zoals een wetswijziging of een wijziging bij de aanbieders waarop het steunt. Als een wijziging het voor U merkbaar slechter maakt, laten Wij het U vooraf weten en kunt U kosteloos opzeggen voordat ze ingaat. Als Wij het stopzetten, kondigen Wij dat aan in de applicatie en op deze website en stoppen Wij eerst met nieuwe abonnementen. Voor elke periode die U hebt betaald en niet kunt gebruiken, kunt U bij de winkel om terugbetaling vragen, en Wij ondersteunen dat verzoek.",
@@ -996,7 +1014,7 @@
         },
         "aiOutput": {
           "title": "AI-functies en AI-uitvoer",
-          "content1": "De AI-functies in Musclog zijn optioneel. De applicatie werkt volledig zonder deze functies, en geen enkele ervan verzendt of produceert iets totdat U een AI-optie kiest en die inschakelt. Deze sectie geldt voor elke AI-optie: Musclog Iron, de gratis Musclog AI-optie, AI op Uw apparaat, een lokaal of zelf gehost model, en Uw eigen sleutel van OpenAI, Anthropic Claude of Google Gemini. Ze geldt ook voor inhoud die is geschreven door een externe AI-assistent, zoals ChatGPT of Claude, die U in de applicatie importeert.",
+          "content1": "De AI-functies in Musclog zijn optioneel. De applicatie werkt volledig zonder deze functies, en geen enkele ervan verzendt of produceert iets totdat U een AI-optie kiest en die inschakelt. Deze sectie geldt voor elke AI-optie: Musclog Iron, de gratis Musclog AI-optie, AI op Uw apparaat, een lokaal of zelf gehost model, en Uw eigen sleutel van OpenAI, Anthropic Claude of Google Gemini. Ze geldt ook voor inhoud die is geschreven door een externe AI-assistent, zoals ChatGPT of Claude, die U in de applicatie importeert of die deze via Musclog Cloud opslaat.",
           "content2": "\"AI-uitvoer\" betekent alles wat een AI-functie produceert of helpt produceren, inclusief antwoorden van de coach (Loggy of een andere coachpersona), schattingen van calorieën, macro's en andere voedingsstoffen op basis van foto's, beschrijvingen of etiketten, maaltijdsuggesties en maaltijdplannen, trainingsplannen en oefeningsuggesties, inzichten en samenvattingen, spraakopdrachten, en gegevens die een AI leest uit een bestand, een foto of geplakte tekst.",
           "items": [
             "AI-uitvoer wordt automatisch geproduceerd door AI-modellen die derden bouwen en draaien. Niemand bij Musclog schrijft, controleert of keurt die uitvoer goed voordat U haar ziet, en Wij hebben geen controle over wat een model zegt.",
@@ -1013,7 +1031,7 @@
         },
         "eligibility": {
           "title": "Leeftijd",
-          "content": "U moet minstens 16 jaar oud zijn om Musclog te gebruiken. Musclog Iron en de gratis Musclog AI-optie zijn alleen voor mensen van 18 jaar en ouder. Aanbieders van AI-opties die U met Uw eigen sleutel verbindt, hebben hun eigen leeftijdsregels."
+          "content": "U moet minstens 16 jaar oud zijn om Musclog te gebruiken. Musclog Iron, Musclog Cloud en de gratis Musclog AI-optie zijn alleen voor mensen van 18 jaar en ouder. Aanbieders van AI-opties die U met Uw eigen sleutel verbindt, hebben hun eigen leeftijdsregels."
         },
         "supporter": {
           "title": "Steunaankopen",
@@ -1021,6 +1039,14 @@
           "content2": "Een steunaankoop wordt verkocht en gefactureerd door Apple of Google, niet door Ons. De prijs wordt in de applicatie, in Uw valuta, getoond voordat U koopt. U betaalt eenmalig en de aankoop wordt niet verlengd. Terugbetalingen worden door de winkel afgehandeld volgens diens eigen beleid.",
           "content3": "De aankoop hoort bij het winkelaccount waarmee hij is gedaan. „Aankoop herstellen“ in de applicatie zet de badge weer aan op een apparaat dat is aangemeld bij dat account. Hij wordt niet overgedragen tussen appwinkels.",
           "content4": "Als U in de Europese Unie of de Europese Economische Ruimte woont, heeft U 14 dagen vanaf de dag van aankoop om zonder opgave van reden van de aankoop af te zien. Om af te zien, laat U Ons dat duidelijk weten via support@musclog.app of op het hieronder genoemde postadres, of vraag een terugbetaling aan via de winkel waar U hebt gekocht. Niets in deze sectie beperkt een recht dat U hebt op grond van consumentenrecht."
+        },
+        "cloud": {
+          "title": "Musclog Cloud",
+          "content1": "Musclog Cloud is een optioneel onderdeel van Musclog Iron. Het bewaart een kopie van Uw Musclog-gegevens op Onze server, houdt tot drie telefoons gesynchroniseerd en laat U assistenten zoals ChatGPT of Claude koppelen. Er is een limiet op hoeveel mensen het kunnen gebruiken, op hoeveel elk account kan opslaan en op hoeveel er op een dag kan worden gesynchroniseerd. Zolang het vol is, kunnen Wij nieuwe accounts weigeren.",
+          "content2": "Uw gegevens blijven van U. U staat Ons toe ze op te slaan en te verwerken, uitsluitend om Musclog Cloud te leveren. U bent verantwoordelijk voor het Google- of Apple-account waarmee U inlogt, en voor de telefoons en assistenten die U koppelt.",
+          "content3": "Een assistent die U koppelt, wordt door een ander bedrijf beheerd, onder de voorwaarden van dat bedrijf. Waar U dat toestaat, kan hij voeding en wegingen toevoegen, wijzigen en verwijderen, en hij doet dat zonder controle in de applicatie. Wat hij schrijft, is AI-uitvoer (zie \"AI-functies en AI-uitvoer\"): controleer het, en corrigeer of verwijder wat niet klopt.",
+          "content4": "Musclog Cloud houdt telefoons gesynchroniseerd. Het is geen back-up van eerdere versies: wanneer U een item wijzigt of verwijdert, verandert de kopie mee. Exporteer Uw gegevens of maak er van tijd tot tijd een back-up van in de applicatie.",
+          "content5": "U kunt de kopie en het account op elk moment in de applicatie verwijderen. Wanneer Uw Musclog Iron-abonnement eindigt, stoppen het synchroniseren en de gekoppelde assistenten, en wordt de kopie na 30 dagen verwijderd. Als Wij met Musclog Cloud stoppen, laten Wij U dat minstens 30 dagen van tevoren weten. Uw telefoons houden in alle gevallen hun eigen gegevens."
         }
       },
       "contact": {
@@ -1180,7 +1206,7 @@
           "items": [
             {
               "question": "Wat is Musclog?",
-              "answer": "Musclog is een fitness-app voor het bijhouden van trainingen, voeding en lichaamssamenstelling. Je gegevens worden lokaal op je apparaat opgeslagen. De app gebruikt het internet voor voedselzoeken, oefenfoto's, optionele AI-functies, controles van Musclog Iron, modeldownloads en crashrapporten. Die staan standaard aan en kunnen worden uitgezet."
+              "answer": "Musclog is een fitness-app voor het bijhouden van trainingen, voeding en lichaamssamenstelling. Je gegevens worden lokaal op je apparaat opgeslagen, tenzij je ervoor kiest ze te synchroniseren. De app gebruikt het internet voor voedselzoeken, oefenfoto's, optionele AI-functies, controles van Musclog Iron, modeldownloads en crashrapporten. Die staan standaard aan en kunnen worden uitgezet."
             },
             {
               "question": "Hoe spreek je Musclog uit?",
@@ -1678,6 +1704,10 @@
             }
           ]
         }
+      },
+      "cloud": {
+        "question": "Kan ik Musclog op meer dan één telefoon gebruiken?",
+        "answer": "Ja. Je kunt altijd alles gratis naar een andere telefoon overzetten, met een back-upbestand of door QR-codes van de ene telefoon met de andere te scannen. Om telefoons gesynchroniseerd te houden, bevat Musclog Iron Musclog Cloud: het houdt tot drie telefoons gesynchroniseerd en laat je ChatGPT of Claude koppelen, zodat je daar “Ik heb twee eieren gegeten” kunt schrijven en dat in je dagboek terugvindt. Het staat uit totdat je het aanzet, en dan wordt een kopie van je gegevens, zonder cyclusgegevens en foto's, op onze server bewaard. Zonder Musclog Cloud blijven je gegevens op je apparaat."
       }
     },
     "repMarker": {

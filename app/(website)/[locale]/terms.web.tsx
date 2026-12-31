@@ -128,6 +128,28 @@ export default function Terms() {
       ),
     },
     {
+      title: t('sections.cloud.title'),
+      content: (
+        <>
+          <p className="mb-4 leading-relaxed" style={{ color: BODY_TEXT_SOFT }}>
+            {t('sections.cloud.content1')}
+          </p>
+          <p className="mb-4 leading-relaxed" style={{ color: BODY_TEXT_SOFT }}>
+            {t('sections.cloud.content2')}
+          </p>
+          <p className="mb-4 leading-relaxed" style={{ color: BODY_TEXT_SOFT }}>
+            {t('sections.cloud.content3')}
+          </p>
+          <p className="mb-4 leading-relaxed" style={{ color: BODY_TEXT_SOFT }}>
+            {t('sections.cloud.content4')}
+          </p>
+          <p className="leading-relaxed" style={{ color: BODY_TEXT_SOFT }}>
+            {t('sections.cloud.content5')}
+          </p>
+        </>
+      ),
+    },
+    {
       title: t('sections.supporter.title'),
       content: (
         <>
