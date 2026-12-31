@@ -1,17 +1,11 @@
 import { CURRENT_DATABASE_VERSION } from '@/constants/database';
 import { RESTORE_ORDER, SETTINGS_EXCLUDED_TYPES } from '@/constants/exportImport';
 import { getExportPlatform } from '@/constants/platform';
-import { decryptDatabaseValue, encrypt } from '@/utils/encryption';
+import { encrypt } from '@/utils/encryption';
 
 import type { AsyncStorageDump } from './asyncStorageBackup';
 import { decryptCycleText } from './cyclePayload';
-import {
-  decryptNumber,
-  decryptNutritionLogSnapshotRow,
-  decryptOptionalString,
-  nutritionLogSnapshotToExportFields,
-  readSavedForLaterGroupNote,
-} from './encryptionHelpers';
+import { hasEncryptedColumns, openRow, type TableRow } from './portableRows';
 
 export type ExportDump = {
   _exportVersion: number;
@@ -67,6 +61,20 @@ function addAsyncStorageDump(dbData: ExportDump, snapshot?: AsyncStorageDump): v
   dbData._async_storage_ = snapshot;
 }
 
+const TABLES_WITH_UNREADABLE_ROWS = new Set(['scale_readings', 'meal_prep_records']);
+
+async function openRowForExport(tableName: string, row: TableRow): Promise<TableRow> {
+  try {
+    return { ...(await openRow(tableName, row)), _decrypted: true };
+  } catch (error) {
+    if (TABLES_WITH_UNREADABLE_ROWS.has(tableName)) {
+      return row;
+    }
+
+    throw error;
+  }
+}
+
 export async function dumpRowsToJson(
   tableRows: CapturedTableRows,
   encryptionPhrase?: string,
@@ -88,48 +96,6 @@ export async function dumpRowsToJson(
       continue;
     }
 
-    if (tableName === 'user_metrics') {
-      const decryptedRows = await Promise.all(
-        rows.map(async (row) => {
-          const [value, unit] = await Promise.all([
-            decryptNumber(row.value as string | undefined),
-            decryptOptionalString(row.unit as string | undefined),
-          ]);
-
-          return { ...row, value, unit, _decrypted: true };
-        })
-      );
-      dbData.user_metrics = decryptedRows;
-      continue;
-    }
-
-    if (tableName === 'scale_readings') {
-      dbData.scale_readings = await Promise.all(
-        rows.map(async (row) => {
-          if (typeof row.payload !== 'string') {
-            return row;
-          }
-
-          try {
-            const text = await decryptDatabaseValue(row.payload);
-            if (!text.trim()) {
-              return row;
-            }
-
-            const payload: unknown = JSON.parse(text);
-            if (payload === null || typeof payload !== 'object' || Array.isArray(payload)) {
-              return row;
-            }
-
-            return { ...row, payload: text, _decrypted: true };
-          } catch {
-            return row;
-          }
-        })
-      );
-      continue;
-    }
-
     if (CYCLE_PAYLOAD_TABLES.has(tableName) || tableName === 'menstrual_cycles') {
       const column = tableName === 'menstrual_cycles' ? 'config' : 'payload';
       const live = rows.filter((row) => row.deleted_at == null);
@@ -148,45 +114,12 @@ export async function dumpRowsToJson(
       continue;
     }
 
-    if (tableName === 'meal_prep_records') {
-      // Portable exports use the user's backup encryption (if selected), not the
-      // source device's database key. Pre-migration capture stays device-local.
-      dbData[tableName] = options.keepCycleCiphertext
-        ? rows
-        : await Promise.all(
-            rows.map(async (row) => {
-              try {
-                const text = await decryptDatabaseValue(row.payload as string | undefined);
-                return text ? { ...row, payload: text, _decrypted: true } : row;
-              } catch {
-                return row;
-              }
-            })
-          );
-      continue;
-    }
-
-    if (tableName === 'nutrition_logs' || tableName === 'saved_for_later_items') {
-      const decryptedRows = await Promise.all(
-        rows.map(async (row) => ({
-          ...row,
-          ...nutritionLogSnapshotToExportFields(await decryptNutritionLogSnapshotRow(row)),
-        }))
-      );
-      dbData[tableName] = decryptedRows;
-      continue;
-    }
-
-    if (tableName === 'saved_for_later_groups') {
-      const decryptedRows = await Promise.all(
-        rows.map(async (row) => ({
-          ...row,
-          note: await readSavedForLaterGroupNote(row),
-          _decrypted: true,
-        }))
-      );
-
-      dbData.saved_for_later_groups = decryptedRows;
+    if (hasEncryptedColumns(tableName)) {
+      // A pre-migration capture stays on this device, so its Meal Prep records keep the device key.
+      dbData[tableName] =
+        tableName === 'meal_prep_records' && options.keepCycleCiphertext
+          ? rows
+          : await Promise.all(rows.map((row) => openRowForExport(tableName, row)));
       continue;
     }
 

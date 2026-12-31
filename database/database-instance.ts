@@ -4,6 +4,7 @@ import adapter from './adapter';
 import AiCustomPrompt from './models/AiCustomPrompt';
 import BleDevice from './models/BleDevice';
 import ChatMessage from './models/ChatMessage';
+import CloudRow from './models/CloudRow';
 import CycleContext from './models/CycleContext';
 import CycleDayLog from './models/CycleDayLog';
 import CyclePeriod from './models/CyclePeriod';
@@ -105,6 +106,7 @@ export const database = new Database({
     SavedForLaterItem,
     ScaleReading,
     ChatMessage,
+    CloudRow,
     DebugDump,
     Supplement,
   ],
