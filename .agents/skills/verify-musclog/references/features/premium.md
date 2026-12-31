@@ -95,7 +95,7 @@ Musclog Iron is the paid plan for hosted AI. You subscribe in the store, and Mus
 - No real account, real RevenueCat key, real store purchase or real Musclog Iron key can be used for verification. Do not try to buy or restore in a store.
 - Without an account, use the development fixtures: the modals fixture `/app/test/modals` renders `PremiumModal` and takes a `PremiumFixtureContext` state from `components/premium/premiumFixtureStates.ts`. That route is guarded in production (`app/app/test/_layout.tsx`); it is open only in development and screenshot builds.
 - The `/app/test/premium-harness` route needs the premium-harness build and a store sandbox. Do not use it for ordinary verification.
-- Existing automation: `tests/screenshot-premium.spec.ts` (`npm run screenshots` covers the paywall with fixtures; the sandbox matrix is in `docs/PREMIUM_WORKER.md`).
+- Existing automation: `tests/screenshot-premium.spec.ts` (`npm run screenshots` covers the paywall with fixtures; the sandbox matrix is in `../musclog-backend/docs/PREMIUM_WORKER.md`).
 
 ## Verification
 
@@ -114,7 +114,7 @@ Musclog Iron is the paid plan for hosted AI. You subscribe in the store, and Mus
 - Consent and age: `utils/premium/premiumConsent.ts`, `hooks/useCloudAiAge.ts`, `services/aiAccess.ts`.
 - Supporter: `components/modals/SupporterModal.tsx`, `services/supporter/supporterActions.ts`, `services/supporter/supporterService.ts`, `utils/supporter/supporterAvailability.ts`, `constants/supporter.ts`, entry `components/cards/HelpAndFeedbackCard.tsx`.
 - Harness: `app/app/test/premium-harness.tsx`, `utils/premium/harnessGuard.ts`.
-- Maintainer references: `docs/PREMIUM_APP.md`, `docs/PREMIUM_WORKER.md`, `docs/plans/musclog-premium.md`.
+- Maintainer references: `docs/PREMIUM_APP.md`, `../musclog-backend/docs/PREMIUM_WORKER.md`, `../musclog-backend/docs/plans/musclog-premium.md`.
 
 ## Gotchas
 
@@ -122,7 +122,7 @@ Musclog Iron is the paid plan for hosted AI. You subscribe in the store, and Mus
 - Intended: there is no silent fallback to another AI provider, because the data recipient would change. The opt-in "AI fallback" setting in AI behavior is a separate, visible choice.
 - Intended: Supporter buys give a badge and nothing else. They never change Iron's state, and Iron's offering and allowlist are unaffected.
 - Intended: "Reset Musclog Iron on this device" does not cancel the subscription; the store does that.
-- Observed: the iOS release Supporter selling switch is off by default (`SUPPORTER_IOS_SELLING_IN_RELEASE`); until the sandbox gate in `docs/PREMIUM_WORKER.md` passes, Supporter purchases are not shippable.
+- Observed: the iOS release Supporter selling switch is off by default (`SUPPORTER_IOS_SELLING_IN_RELEASE`); until the sandbox gate in `../musclog-backend/docs/PREMIUM_WORKER.md` passes, Supporter purchases are not shippable.
 - Never describe Iron as a rank, level or tier. The paywall says "Musclog Iron" in every locale.
 - `Observed:` the paywall says "zero data retention" for Iron's providers. That claim depends on the Worker's request rules (`zdr: true`, documented in `AGENTS.md`); I did not verify the Worker in this page.
 

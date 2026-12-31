@@ -36,8 +36,6 @@ describe('isBuildInput', () => {
       'android/app/build.gradle',
       'ios/Podfile',
       'screenshots/app-store/a.png',
-      'services/premium-worker/src/index.ts',
-      'services/cloud-worker/src/index.ts',
     ]) {
       expect(webBuild.isBuildInput(file)).toBe(false);
     }

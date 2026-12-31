@@ -154,7 +154,7 @@ cmd_upload() {
   fi
   rollout="${rollout:-1}"
   valid_fraction "$rollout" || die "--rollout must be a number above 0 and at most 1."
-  # A premium-harness build (docs/PREMIUM_WORKER.md) carries the identity test screen: only a bundle
+  # A premium-harness build (../musclog-backend/docs/PREMIUM_WORKER.md) carries the identity test screen: only a bundle
   # built with the production profile may reach the production track.
   if [[ "$track" == "production" && -n "$aab" && "$not_harness" -eq 0 ]]; then
     die "--file on the production track needs --confirm-not-harness: a premium-harness bundle must never go there. Pass it only for a bundle built with the production EAS profile, or let 'upload' build it."

@@ -18,7 +18,6 @@ sources:
   - hooks/boot/useCloudSync.ts
   - services/cloud/
   - utils/cloud/
-  - services/cloud-worker/src/
   - database/portableRows.ts
   - database/quietWrites.ts
   - public/cloud-link.html
@@ -27,7 +26,6 @@ tests:
   - hooks/__tests__/useCloudLink.test.ts
   - services/cloud/__tests__/
   - utils/cloud/__tests__/
-  - services/cloud-worker/test/
   - components/website/__tests__/cloudDisclosure.test.ts
 tables: [cloud_rows]
 related: [premium, settings, data-management, sharing-and-transfer, external-food-log, health-integrations, whats-new, website]
@@ -89,24 +87,24 @@ Musclog keeps everything on the phone. Musclog Cloud is the opt-in exception, in
 - No `testID` values. Use the visible text above.
 - Without a server or an account: on the web, set localStorage `musclog_cloud_simulation` to `off`, `on`, `lapsed`, `paused`, `phoneLimit` or `otherSignIn` before loading, in a development or screenshot build. The Settings row and the whole modal then work against made-up answers.
 - `/app/test/modals` has "Open Cloud Modal (Off)" and one button for each other state. The layout audit covers them (`tests/layoutAudit/routes.ts`).
-- The Worker runs locally with `npm --prefix services/cloud-worker run dev` (`docs/CLOUD_WORKER.md`). Never drive a real account, store or provider.
+- The Worker runs locally with `npm --prefix ../musclog-backend/services/cloud-worker run dev` (`../musclog-backend/docs/CLOUD_WORKER.md`). Never drive a real account, store or provider.
 
 ## Verification
 
 - In a normal build without the address the Settings row is absent and no request goes out.
 - With the simulation `off`: intro → consent → about a second later the account panel. `phoneLimit` and `otherSignIn` show their two answers after consent.
 - In the app's database, `cloud_rows` has one row for each entry that has been synced; it is empty while Cloud is off.
-- Two phones against the real Worker code, with offline edits, deletes, moved entries and duplicate weigh-ins: `services/cloud/__tests__/twoPhones.integration.test.ts`. The same file checks that no cycle data, key or photo is in any request.
-- What an assistant logs gives the same totals as the app: `services/cloud/__tests__/assistantEntries.integration.test.ts`.
-- The Worker (sign-in, limits, deletion, consent page, tools): `services/cloud-worker/test/`.
+- Two phones against the real Worker code, with offline edits, deletes, moved entries and duplicate weigh-ins: `../musclog-backend/tests/with-app/twoPhones.integration.test.ts` (`npm run backend -- test:with-app`). The same file checks that no cycle data, key or photo is in any request.
+- What an assistant logs gives the same totals as the app: `../musclog-backend/tests/with-app/assistantEntries.integration.test.ts`.
+- The Worker (sign-in, limits, deletion, consent page, tools): `../musclog-backend/services/cloud-worker/test/`.
 
 ## Implementation references
 
 - Screen: `components/modals/CloudSettingsModal.tsx`, `components/cloud/`, `hooks/useCloudLink.ts`, entry `app/app/(tabs)/settings.tsx`.
 - Engine: `services/cloud/cloudSync.ts` (when), `syncRun.ts` (one run), `inbox.ts` (what arrives), `outbox.ts` (what is sent), `ledger.ts` (what was sent before), `settle.ts` (things there may be only one of), `leaveCloud.ts`.
 - What syncs: `utils/cloud/syncedTables.ts` and `utils/cloud/syncedSettings.ts` classify every table and setting. A new one without an answer fails a test.
-- Server: `services/cloud-worker/src/`, with `sync/`, `identity/`, `assistants/` and `maintenance.ts`.
-- Documents: `docs/CLOUD_PLAN.md` (decisions, launch checklist), `docs/CLOUD_WORKER.md` (runbook).
+- Server: `../musclog-backend/services/cloud-worker/src/`, with `sync/`, `identity/`, `assistants/` and `maintenance.ts`.
+- Documents: `../musclog-backend/docs/CLOUD_PLAN.md` (decisions, launch checklist), `../musclog-backend/docs/CLOUD_WORKER.md` (runbook).
 
 ## Gotchas
 

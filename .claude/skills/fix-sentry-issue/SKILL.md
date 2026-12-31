@@ -32,7 +32,7 @@ Layout: `sentry-issues/<project>/<SHORT-ID>.json`, each file `{"issue": ..., "la
      runs messages through `scrubErrorText` (`[secret]`, `[email]`, `[text]`, `{…}`, cut at 300
      characters). The `context` tag is what the caller passed to `handleError`, and some reports add
      their own tags (`premium_stage`, `premium_failure`).
-   - **Worker** (`services/premium-worker/src/sentry.ts`): exception messages are blank and there is
+   - **Worker** (`../musclog-backend/services/premium-worker/src/sentry.ts`): exception messages are blank and there is
      no request. What identifies an event is the exception type, the stack and the tags `route`,
      `status`, `code`, `severity`, `upstream`. For a signal from `src/logReport.ts` the exception
      type is the log event's `code`.
@@ -49,7 +49,7 @@ Layout: `sentry-issues/<project>/<SHORT-ID>.json`, each file `{"issue": ..., "la
 3. **Locate the code** that produced the event. Grep for the `context` or `code` tag first, then the
    message text (without the variable parts and the scrub placeholders) and the function names. The
    `workout` project is the app and website (repo root); `musclog-premium-worker` is
-   `services/premium-worker/`. Frames may point into a bundle (`index.bundle`, wrangler's
+   `../musclog-backend/services/premium-worker/`. Frames may point into a bundle (`index.bundle`, wrangler's
    `index.js`) with line numbers that match no source file.
    Check the event against the code it ran:
    - App releases look like `com.werules.logger@<version>+<build>` (native) or
@@ -57,7 +57,7 @@ Layout: `sentry-issues/<project>/<SHORT-ID>.json`, each file `{"issue": ..., "la
      commit with `git log -S'"version": "<version>"' -- package.json` (the oldest hit added it).
    - Worker events may carry no release: compare `firstSeen`/`lastSeen` with the commit dates.
 4. **Decide the verdict**, from evidence in the code and git history (`git log -S'<text>'`,
-   `git log -- <file>`). `docs/FIXES.md`, `docs/PREMIUM_WORKER.md` and code comments are leads to
+   `git log -- <file>`). `docs/FIXES.md`, `../musclog-backend/docs/PREMIUM_WORKER.md` and code comments are leads to
    check, not proof:
    - **Real bug, not fixed**: fix it (see below).
    - **Already fixed**: a commit after the event's release touches this path and the failing case can
@@ -84,8 +84,8 @@ Layout: `sentry-issues/<project>/<SHORT-ID>.json`, each file `{"issue": ..., "la
    - Record a non-obvious production fix in `docs/FIXES.md`.
    - Validate: the relevant Jest suites, `npm run typecheck`, `npm run lint:eslint`,
      `npx prettier --check` on changed files, and the translation checks when copy changed. For the
-     Worker: `npm --prefix services/premium-worker test` and
-     `npm --prefix services/premium-worker run typecheck`. Never `npm run lint:all` (it runs
+     Worker: `npm --prefix ../musclog-backend/services/premium-worker test` and
+     `npm --prefix ../musclog-backend/services/premium-worker run typecheck`. Never `npm run lint:all` (it runs
      `git add .`). Say what you ran and what you could not run (a device, iOS).
    - Do not deploy the Worker, release or publish anything. Do not commit unless the user asks.
      Offer a commit message at the end.

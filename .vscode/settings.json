@@ -6,13 +6,7 @@
   "java.import.maven.enabled": false,
   "java.autobuild.enabled": false,
   "java.configuration.updateBuildConfiguration": "disabled",
-  "java.import.exclusions": [
-    "**/node_modules/**",
-    "**/android/**",
-    "**/ios/**",
-    "**/modules/**",
-    "**/spikes/**"
-  ],
+  "java.import.exclusions": ["**/node_modules/**", "**/android/**", "**/ios/**", "**/modules/**"],
   "gradle.autoDetect": "off",
   "gradle.nestedProjects": false,
 

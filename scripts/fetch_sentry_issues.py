@@ -38,7 +38,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 # Used when no --project is given (and --all-projects is not).
 DEFAULT_PROJECTS = [
     "workout",  # the app (app.json, @sentry/react-native/expo)
-    "musclog-premium-worker",  # services/premium-worker
+    "musclog-premium-worker",  # ../musclog-backend/services/premium-worker
 ]
 DEFAULT_ORG = "werules"
 
