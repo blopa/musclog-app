@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync, statSync } from 'fs';
+import { readdirSync, readFileSync, statSync } from 'fs';
 import { join } from 'path';
 
 const ROOT = join(__dirname, '..', '..', '..');
@@ -102,12 +102,5 @@ describe('Musclog Cloud in the privacy policy and the terms', () => {
 
   it.each(['faq', 'premium'])('the %s page advertises it only in a build that has it', (name) => {
     expect(page(name)).toContain('cloudBaseUrl() === null');
-  });
-
-  it('the address in the policy is the page the Worker serves', () => {
-    const app = join(ROOT, 'services', 'cloud-worker', 'src', 'app.ts');
-
-    expect(existsSync(app)).toBe(true);
-    expect(readFileSync(app, 'utf8')).toContain(new URL(DELETE_PAGE).pathname);
   });
 });

@@ -19,7 +19,6 @@ const SETTING_READ_ALLOWED = new Set([
   'hooks/useIntakeMask.ts',
   'hooks/useSetupNudge.ts',
   'services/NutritionNotificationService.ts',
-  'services/cloud-worker/src/assistants/preferences.ts',
   'services/nutritionOverviewBody.ts',
   'services/coachContext/foodHistory.ts',
   'services/coachContext/goals.ts',

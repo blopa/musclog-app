@@ -12,9 +12,6 @@ const SKIPPED_DIRECTORIES = new Set([
   '.expo',
   'docs',
   'scripts',
-  'premium-worker',
-  'cloud-worker',
-  'infra',
   'gameboy',
   'tiny-decision-model',
   'coach-context-model',
@@ -22,13 +19,6 @@ const SKIPPED_DIRECTORIES = new Set([
   'screenshots',
   'tests',
   '__tests__',
-]);
-
-const SKIPPED_PATHS = new Set([
-  'services/premium-worker',
-  'services/premium-worker/',
-  'services/cloud-worker',
-  'services/cloud-worker/',
 ]);
 
 const ENGINE_TARGETS = [
@@ -50,8 +40,7 @@ const SPECIFIER_PATTERNS = [
 function sourceFiles(folder: string): string[] {
   return readdirSync(folder).flatMap((name) => {
     const path = join(folder, name);
-    const relativePath = relative(ROOT, path).split(sep).join('/');
-    if (SKIPPED_DIRECTORIES.has(name) || SKIPPED_PATHS.has(relativePath)) {
+    if (SKIPPED_DIRECTORIES.has(name)) {
       return [];
     }
 

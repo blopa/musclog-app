@@ -1,18 +1,18 @@
 # Photo benchmark (gate G6): deferred, to run later
 
-**Status, 2026-11-23.** Hosted vision (photos through Musclog Iron) is **on**, and the benchmark that the plan made a precondition (`docs/plans/musclog-premium.md`, gate G6) has **not been run**. The maintainer chose to ship with an estimate and to run the benchmark another day. This file is that "another day": what is live now, what is still a guess, how to run it, and what to change with the answers.
+**Status, 2026-11-23.** Hosted vision (photos through Musclog Iron) is **on**, and the benchmark that the plan made a precondition (`../musclog-backend/docs/plans/musclog-premium.md`, gate G6) has **not been run**. The maintainer chose to ship with an estimate and to run the benchmark another day. This file is that "another day": what is live now, what is still a guess, how to run it, and what to change with the answers.
 
 ## 1. What is live now (and which parts are estimates)
 
-| Setting                                  | Value                                                                                      | Where                                                                | Measured?                                                                                                      |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `vision_enabled`                         | `true`                                                                                     | `AI_CONFIG_JSON` in `services/premium-worker/wrangler.toml` (4 envs) | n/a (a switch)                                                                                                 |
-| `image.tokens_max` (IMAGE_TOKENS_MAX)    | **4096**                                                                                   | same                                                                 | **No.** Estimate: 1568 x 1568 px / 750 is about 3,300 tokens, plus margin. Used only to bound the reservation. |
-| `image.max_px` / `max_bytes` / `quality` | 1568 / 400000 / 85                                                                         | same                                                                 | No. Ceilings the quality tiers are held to (the app clamps `max_bytes` to its 512 KB body cap).                |
-| `image.max_images`                       | 1                                                                                          | same                                                                 | n/a                                                                                                            |
-| Photo quality tiers (`ai_image_quality`) | low 512 px q0.70, **medium 768 px q0.75 (default)**, high 1024 px q0.80, max 1568 px q0.85 | `utils/aiImagePlan.ts` (`AI_IMAGE_TIERS`)                            | **No.** Chosen by judgement, not by accuracy results.                                                          |
-| Allowance a photo costs                  | about $0.0007 to $0.0009 (0.04% to 0.05% of a $1.75 monthly cap)                           | estimate in the 2026-11-23 session                                   | **No.** Assumes the model bills an image as roughly pixels / 750 input tokens and 1,050 output tokens.         |
-| Consent version                          | 3 (names meal photos)                                                                      | `utils/premium/premiumConsent.ts`                                    | n/a                                                                                                            |
+| Setting                                  | Value                                                                                      | Where                                                                                   | Measured?                                                                                                      |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `vision_enabled`                         | `true`                                                                                     | `AI_CONFIG_JSON` in `../musclog-backend/services/premium-worker/wrangler.toml` (4 envs) | n/a (a switch)                                                                                                 |
+| `image.tokens_max` (IMAGE_TOKENS_MAX)    | **4096**                                                                                   | same                                                                                    | **No.** Estimate: 1568 x 1568 px / 750 is about 3,300 tokens, plus margin. Used only to bound the reservation. |
+| `image.max_px` / `max_bytes` / `quality` | 1568 / 400000 / 85                                                                         | same                                                                                    | No. Ceilings the quality tiers are held to (the app clamps `max_bytes` to its 512 KB body cap).                |
+| `image.max_images`                       | 1                                                                                          | same                                                                                    | n/a                                                                                                            |
+| Photo quality tiers (`ai_image_quality`) | low 512 px q0.70, **medium 768 px q0.75 (default)**, high 1024 px q0.80, max 1568 px q0.85 | `utils/aiImagePlan.ts` (`AI_IMAGE_TIERS`)                                               | **No.** Chosen by judgement, not by accuracy results.                                                          |
+| Allowance a photo costs                  | about $0.0007 to $0.0009 (0.04% to 0.05% of a $1.75 monthly cap)                           | estimate in the 2026-11-23 session                                                      | **No.** Assumes the model bills an image as roughly pixels / 750 input tokens and 1,050 output tokens.         |
+| Consent version                          | 3 (names meal photos)                                                                      | `utils/premium/premiumConsent.ts`                                                       | n/a                                                                                                            |
 
 The photo quality picker and the resize step apply to **every** provider, not just Iron (`utils/aiImage.ts`, applied in `prepareMealImages` before `generateWithImagesStructured`). The benchmark below is about Iron's model, but its resolution findings also decide the default tier for own-key and free-tier photos.
 
@@ -26,7 +26,7 @@ The photo quality picker and the resize step apply to **every** provider, not ju
 
 An under-estimated `tokens_max` cannot silently overspend. The reservation is `(input tokens x $0.10 + max_tokens x $0.50 per million) x 1.1`, and a vision request has `max_tokens` 2000, so the output term alone is about $0.001 of headroom. A request is an **overrun** only when the actual cost exceeds the reservation, which here would take roughly **7,000 or more image tokens** on one 1568 px photo, far above any estimate. An overrun is charged in full and counted; **3 overruns in 24 hours open the breaker, which stops hosted AI for everyone** (plan 8.2, `breaker.overruns_24h`). So the failure mode of a bad estimate is not money, it is an outage, and it is unlikely.
 
-Watch for it: the Worker logs overrun lines at full rate (`overrun: true`, `services/premium-worker/src/log.ts`). If any appear after photos went live, raise `tokens_max` first.
+Watch for it: the Worker logs overrun lines at full rate (`overrun: true`, `../musclog-backend/services/premium-worker/src/log.ts`). If any appear after photos went live, raise `tokens_max` first.
 
 ## 4. Do this first: the device smoke test (free, 15 minutes)
 
@@ -41,7 +41,7 @@ These are not benchmark items; they were **not** verified before vision went on,
 
 ## 5. Preparing the photos
 
-The pass bar needs the **gold** macros of each photo, so the benchmark needs photos you can score. The format and the Nutrition5k set are in `spikes/premium-p0/bench/fetch-dataset.md`; the short version:
+The pass bar needs the **gold** macros of each photo, so the benchmark needs photos you can score. The format and the Nutrition5k set are in `../musclog-backend/spikes/premium-p0/bench/fetch-dataset.md`; the short version:
 
 - **Nutrition5k, plated cafeteria meals (free, no key):** `npx tsx scripts/fetch-nutrition5k.ts --n 60`. These are 640 x 480, so they cannot tell 768 from 1568 px apart.
 - **About 20 of your own photos** at the phone's native resolution, with `kind` and gold values added to `data/manifest.json` (`"image": "own/<file>"`):
@@ -53,7 +53,7 @@ The pass bar needs the **gold** macros of each photo, so the benchmark needs pho
 ## 6. Running it
 
 ```bash
-cd spikes/premium-p0/bench
+cd ../musclog-backend/spikes/premium-p0/bench
 npm install
 export OPENROUTER_API_KEY=...   # a throwaway key with a $5 limit, read from the environment only; never paste it into a chat or a file
 # Tier-aligned grid: 4 edges x 4 qualities (the app's tiers are the diagonal: 512@70, 768@75, 1024@80, 1568@85), plus full resolution
@@ -76,10 +76,10 @@ npx tsx scripts/bench-images.ts --live --max-usd 2 \
 | A tier's kcal or macro error is **more than 2 points worse than full resolution** | Raise that tier's `maxPx` or `quality` in `AI_IMAGE_TIERS` (`utils/aiImagePlan.ts`; the unit test checks the tiers still only go up). If `medium` is the one that fails, raise the default (`DEFAULT_AI_IMAGE_TIER`) too. |
 | Labels are not legible at `low` or `medium`                                       | Say so in that tier's hint (`settings.aiSettings.photoQuality.tier.*.hint`, ten locales) or raise the tier.                                                                                                               |
 | A tier is indistinguishable from the next one up                                  | Merge or retune the tiers, and keep the hints true.                                                                                                                                                                       |
-| Another model clearly beats luna on photos at similar cost                        | Photos use the model in `AI_CONFIG_JSON` (`model`), not a per-feature one; changing it affects chat as well. That is a decision for `docs/plans/musclog-premium.md` section 7.                                            |
+| Another model clearly beats luna on photos at similar cost                        | Photos use the model in `AI_CONFIG_JSON` (`model`), not a per-feature one; changing it affects chat as well. That is a decision for `../musclog-backend/docs/plans/musclog-premium.md` section 7.                         |
 | `max_bytes` is hit often at `max` (the loop steps quality down)                   | Lower the `max` tier's quality or raise `image.max_bytes` (it cannot go past the 512 KB body cap).                                                                                                                        |
 
-After changing anything: `npm --prefix services/premium-worker test` and `npx jest utils/__tests__/aiImagePlan.test.ts utils/__tests__/aiImage.test.ts`, then update section 1 of this file and the G6 row in `docs/plans/musclog-premium.md`, and mark the status line at the top "run on <date>".
+After changing anything: `npm --prefix ../musclog-backend/services/premium-worker test` and `npx jest utils/__tests__/aiImagePlan.test.ts utils/__tests__/aiImage.test.ts`, then update section 1 of this file and the G6 row in `../musclog-backend/docs/plans/musclog-premium.md`, and mark the status line at the top "run on <date>".
 
 ## 8. Known gaps that are not part of the benchmark
 

@@ -256,11 +256,7 @@ function sourceFiles(dir: string): string[] {
   return fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((entry) => {
     const file = `${dir}/${entry.name}`;
     if (entry.isDirectory()) {
-      return NOT_SOURCE.includes(entry.name) ||
-        file === 'services/premium-worker' ||
-        file === 'services/cloud-worker'
-        ? []
-        : sourceFiles(file);
+      return NOT_SOURCE.includes(entry.name) ? [] : sourceFiles(file);
     }
 
     return /\.tsx?$/.test(entry.name) ? [file] : [];

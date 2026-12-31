@@ -128,10 +128,6 @@ describe('appstore_guard_gate.py', () => {
       'playwright.config.ts',
       'playwright.storybook.config.ts',
       'playwright.ingredient-review.config.ts',
-      'services/premium-worker/wrangler.toml',
-      'services/cloud-worker/wrangler.toml',
-      'spikes/local-app/app.ts',
-      'infra/dev.json',
       'cors-server.js',
     ];
     const appSources = ['app/app/backend.ts', 'utils/playwright.storybook.config.ts'];

@@ -1,6 +1,0 @@
-{
-  "items": [
-    { "lookup_key": "premium", "display_name": "Premium" },
-    { "lookup_key": "supporter", "display_name": "Supporter" }
-  ]
-}

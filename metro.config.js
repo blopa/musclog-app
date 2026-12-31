@@ -11,21 +11,6 @@ const { previewModules, fixtures } = storybookEnabled
 
 config.resolver.assetExts = [...(config.resolver.assetExts ?? []), 'wasm'];
 
-// spikes/ holds standalone feasibility experiments (docs/plans/musclog-premium.md) with their own
-// node_modules, and services/premium-worker/ and services/cloud-worker/ are Cloudflare Workers (own
-// packages, never imported).
-config.resolver.blockList = [
-  ...[].concat(config.resolver.blockList ?? []),
-  /^spikes$/,
-  new RegExp(`^${path.join(__dirname, 'spikes').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\\\/]`),
-  new RegExp(
-    `^${path.join(__dirname, 'services', 'premium-worker').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\\\/]`
-  ),
-  new RegExp(
-    `^${path.join(__dirname, 'services', 'cloud-worker').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\\\/]`
-  ),
-];
-
 // `MUSCLOG_WEB_TARGET=app|website` (`npm run web:app` / `web:site`) keeps Metro from crawling the
 // other route tree: the two never import each other, so a dev session working on one of them
 // carries half the files, a smaller module graph and a smaller heap. Unset (plain `npm run web`,
@@ -39,7 +24,7 @@ if (webTarget && !(webTarget in WEB_TARGET_BLOCKED_TREE)) {
 
 if (webTarget) {
   config.resolver.blockList = [
-    ...[].concat(config.resolver.blockList),
+    ...[].concat(config.resolver.blockList ?? []),
     new RegExp(
       `^${path
         .join(__dirname, WEB_TARGET_BLOCKED_TREE[webTarget])
@@ -53,7 +38,7 @@ if (storybookEnabled) {
   // and website assets when loading a small set of component stories.
   const ignoredTree = path.join(__dirname, 'app').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   config.resolver.blockList = [
-    ...[].concat(config.resolver.blockList),
+    ...[].concat(config.resolver.blockList ?? []),
     new RegExp(`^${ignoredTree}[\\\\/]`),
   ];
 }
