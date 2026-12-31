@@ -1,0 +1,56 @@
+{
+  "profile": {
+    "header": {
+      "title": "个人资料"
+    },
+    "goal": "目标",
+    "currentStats": "当前数据",
+    "history": "历史记录",
+    "management": "管理",
+    "finishSetup": {
+      "title": "你的个人资料为空",
+      "body": "添加详情即可查看统计数据并获取每日热量和三大营养素目标。"
+    },
+    "syncing": {
+      "healthKit": "正在与 Apple 健康 同步…"
+    },
+    "bmiStatus": {
+      "underweight": "体重过轻",
+      "normal": "正常体重",
+      "overweight": "超重",
+      "obese": "肥胖"
+    },
+    "gender": {
+      "male": "男性",
+      "female": "女性",
+      "other": "其他"
+    },
+    "managementItems": {
+      "editPersonal": "编辑个人信息",
+      "editPersonalDesc": "更新姓名、头像和个人详情",
+      "editFitness": "编辑健身详情",
+      "editFitnessDesc": "更新健身目标和偏好",
+      "appPreferences": "应用偏好",
+      "appPreferencesDesc": "自定义应用设置和偏好",
+      "aiUpdate": "使用 AI 更新",
+      "aiUpdateDesc": "告诉 AI 有哪些变化，审核后再保存"
+    },
+    "stats": {
+      "weight": "体重",
+      "height": "身高",
+      "bodyFat": "体脂",
+      "bmi": "BMI",
+      "age": "年龄",
+      "gender": "性别"
+    },
+    "weightPrediction": {
+      "title": "预测体重",
+      "subtitle": "根据上次称重以来的 TDEE 和热量追踪估算"
+    },
+    "restGame": {
+      "title": "休息小游戏最高分",
+      "description": "单次休息小游戏的最长连续记录"
+    },
+    "logWeight": "记录体重"
+  }
+}

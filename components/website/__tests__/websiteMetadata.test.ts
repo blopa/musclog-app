@@ -59,6 +59,13 @@ describe('SDK 58 website metadata', () => {
     );
   });
 
+  it('uses Simplified Chinese copy on the zh-cn homepage', () => {
+    const metadata = fixedPageMetadata('home', 'zh-CN');
+    expect(metadata.title).toMatch(/[\u4e00-\u9fff]/);
+    expect(metadata.alternates?.canonical).toBe('https://musclog.app/zh-cn');
+    expect(metadata.openGraph?.locale).toBe('zh_CN');
+  });
+
   it('uses canonical pagination paths and distinct category page titles', () => {
     const category = Object.keys(websiteCopy().blog.categories)[0];
     expect(blogListingSeo(1, category).canonicalPath).toBe(`/blog/category/${category}`);

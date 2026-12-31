@@ -28,6 +28,7 @@ describe('bundledLocales', () => {
       'pt-BR',
       'ru-RU',
       'tr-TR',
+      'zh-CN',
     ]);
   });
 });

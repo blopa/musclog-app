@@ -1,0 +1,16 @@
+{
+  "userMenu": {
+    "greeting": "账号",
+    "profile": "个人资料",
+    "settings": "设置",
+    "progress": "进度",
+    "cycle": "生理周期",
+    "workouts": "训练",
+    "food": "食物",
+    "coach": "教练",
+    "checkin": "每周回顾",
+    "debugPage": "调试页面",
+    "debugShortcuts": "调试快捷入口",
+    "notes": "笔记"
+  }
+}

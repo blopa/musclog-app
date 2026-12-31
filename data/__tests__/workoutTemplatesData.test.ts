@@ -1,4 +1,5 @@
 import exercisesData from '@/data/exercisesData.json';
+import exercisesZhCn from '@/data/exercisesZhCn.json';
 import workoutTemplatesData from '@/data/workoutTemplatesData.json';
 import {
   applyWorkoutTemplateCopies,
@@ -15,6 +16,7 @@ import workoutTemplatesPlPl from '@/data/workoutTemplatesPlPl.json';
 import workoutTemplatesPtBr from '@/data/workoutTemplatesPtBr.json';
 import workoutTemplatesRuRu from '@/data/workoutTemplatesRuRu.json';
 import workoutTemplatesTrTr from '@/data/workoutTemplatesTrTr.json';
+import workoutTemplatesZhCn from '@/data/workoutTemplatesZhCn.json';
 import { WORKOUT_TEMPLATE_COPIES_BY_LOCALE } from '@/lang/lang';
 import { equipmentForLocation, SHORT_PLAN_TITLES } from '@/utils/onboardingTraining';
 
@@ -31,7 +33,20 @@ describe('workout template copies', () => {
       'it-IT': workoutTemplatesItIt,
       'pl-PL': workoutTemplatesPlPl,
       'tr-TR': workoutTemplatesTrTr,
+      'zh-CN': workoutTemplatesZhCn,
     });
+  });
+
+  it('provides Simplified Chinese copy for every exercise in the bundled programs', () => {
+    const bySlug = new Map(exercisesZhCn.map((entry) => [entry.exerciseSlug, entry]));
+    expect(bySlug.size).toBe(exercisesZhCn.length);
+    for (const { exercises } of workoutTemplatesData) {
+      for (const { exerciseSlug } of exercises ?? []) {
+        const copy = bySlug.get(exerciseSlug);
+        expect(copy?.name).toMatch(/\p{Script=Han}/u);
+        expect(copy?.description).toMatch(/\p{Script=Han}/u);
+      }
+    }
   });
 
   it('overlays localized copy without losing the workout definition', () => {
@@ -74,6 +89,7 @@ describe('workout template copies', () => {
     ['it-IT', workoutTemplatesItIt],
     ['pl-PL', workoutTemplatesPlPl],
     ['tr-TR', workoutTemplatesTrTr],
+    ['zh-CN', workoutTemplatesZhCn],
   ])('keeps the %s catalog aligned with the workout definitions', (_locale, copies) => {
     expect(copies).toHaveLength(workoutTemplates.length);
     expect(copies.every(({ title }) => title.trim().length > 0)).toBe(true);
@@ -97,6 +113,7 @@ describe('workout template copies', () => {
     ['it-IT', 'Split ipertrofia 5 giorni', 'Parte superiore A'],
     ['pl-PL', 'Podział hipertrofii na 5 dni', 'Góra A'],
     ['tr-TR', '5 Günlük Hipertrofi Bölümü', 'Üst A'],
+    ['zh-CN', '5 日增肌分化训练', '上肢 A'],
   ])('selects localized copies for %s', (locale, expectedTitle, expectedFirstDay) => {
     const templates = getWorkoutTemplates(locale);
 

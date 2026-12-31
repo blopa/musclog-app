@@ -1,0 +1,21 @@
+{
+  "widgets": {
+    "balance": {
+      "training": "训练",
+      "diet": "饮食",
+      "takingShape": "正在形成",
+      "easingBack": "逐步恢复中",
+      "cardioOnly": "跑步和步行",
+      "moreDays": "多记录几天",
+      "missingData": "缺少数据",
+      "tapToOpen": "点按打开"
+    },
+    "refresh": "打开 Musclog 刷新",
+    "smartCamera": "智能相机",
+    "cycle": {
+      "day": "天",
+      "privateCaption": "点按打开"
+    },
+    "logFood": "记录饮食"
+  }
+}

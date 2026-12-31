@@ -67,11 +67,23 @@ describe('languageTargets', () => {
     const targets = languageTargets('/tools/one-rep-max');
 
     expect(Object.keys(targets).sort()).toEqual(
-      ['de-de', 'es-es', 'fr-fr', 'it-it', 'nl-nl', 'pl-pl', 'pt-br', 'ru-ru', 'tr-tr'].sort()
+      [
+        'de-de',
+        'es-es',
+        'fr-fr',
+        'it-it',
+        'nl-nl',
+        'pl-pl',
+        'pt-br',
+        'ru-ru',
+        'tr-tr',
+        'zh-cn',
+      ].sort()
     );
     expect(targets['es-es']).toBe('/es/tools/one-rep-max');
     expect(targets['nl-nl']).toBe('/nl/tools/one-rep-max');
     expect(targets['pt-br']).toBe('/pt-br/tools/one-rep-max');
+    expect(targets['zh-cn']).toBe('/zh-cn/tools/one-rep-max');
     expect(targets).not.toHaveProperty('en-us');
   });
 

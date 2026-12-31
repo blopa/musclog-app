@@ -1,0 +1,12 @@
+{
+  "goalHistoryCard": {
+    "proteinPrefix": "蛋",
+    "carbsPrefix": "碳",
+    "fatPrefix": "脂",
+    "g": "克",
+    "kg": "千克",
+    "lbs": "磅",
+    "bf": "体脂",
+    "dynamic": "动态"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "eatingPhaseBadge": {
+    "cutting": "减脂期",
+    "maintenance": "维持",
+    "bulking": "增肌期",
+    "lean-bulk": "精益增肌期"
+  }
+}

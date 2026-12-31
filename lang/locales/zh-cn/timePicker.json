@@ -1,0 +1,18 @@
+{
+  "timePicker": {
+    "am": "上午",
+    "cancel": "取消",
+    "clearSelection": "清除选择",
+    "clearTime": "清除时间",
+    "confirm": "设置时间",
+    "confirmTime": "确认时间",
+    "hours": "小时",
+    "midnight": "午夜",
+    "minutes": "分钟",
+    "noon": "中午",
+    "now": "现在",
+    "pm": "下午",
+    "selectedStartTime": "已选开始时间",
+    "selectTime": "选择时间"
+  }
+}

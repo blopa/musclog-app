@@ -83,6 +83,7 @@ const LOCALES = [
   'pt-br',
   'ru-ru',
   'tr-tr',
+  'zh-cn',
 ];
 
 const localeJson = (locale: string, file: string): Record<string, unknown> =>

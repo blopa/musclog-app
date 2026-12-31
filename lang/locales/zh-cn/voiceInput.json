@@ -1,0 +1,183 @@
+{
+  "voiceInput": {
+    "listening": "正在聆听…",
+    "overlay": {
+      "releaseHint": "完成后松开",
+      "finishing": "正在处理…",
+      "slideUpToLock": "向上滑动以锁定",
+      "slideDownToCancel": "向下滑动以取消",
+      "lockedHint": "完成后点击发送",
+      "lockedHintAutoSend": "停止说话或完成后点击发送",
+      "send": "发送你说的内容",
+      "swipeSideToCamera": "横向滑动切换到相机"
+    },
+    "autoSend": {
+      "title": "停顿后发送",
+      "hint": "锁定录音后，如果停止说话这么久，内容会自动发送。按住按钮时，松开即发送。",
+      "off": "关闭",
+      "seconds": "{{seconds}}秒"
+    },
+    "holdMenu": {
+      "releaseForCamera": "松开以打开相机",
+      "swipeUpToSpeak": "向上滑动开始说话",
+      "swipeSideToVoice": "横向滑动切换到麦克风",
+      "actionRecord": "录下你说的话",
+      "actionSwitchToVoice": "将按钮切换为麦克风",
+      "actionSwitchToCamera": "将按钮切换为相机"
+    },
+    "switched": {
+      "camera": "中央按钮已切换为相机。",
+      "voice": "中央按钮已切换为麦克风。"
+    },
+    "holdHint": "说话时按住麦克风按钮，说完松开。",
+    "holdHintCamera": "按住相机按钮，向上滑动并说话。",
+    "resultTitle": "你说的内容",
+    "openSettings": "打开设置",
+    "downloadLanguage": "下载语言包",
+    "downloadDone": "已下载。按住麦克风按钮即可说话。",
+    "downloadDoneCamera": "已下载。按住相机按钮并向上滑动即可说话。",
+    "downloadScheduled": "下载已加入队列，稍后会完成，例如连接 Wi-Fi 时。",
+    "downloadFailed": "无法下载语言包。请稍后重试。",
+    "failure": {
+      "permission": {
+        "title": "麦克风权限已关闭",
+        "message": "Musclog 需要麦克风权限，才能将你说的话转换为文字。可以在手机设置中开启。",
+        "messageWeb": "Musclog 需要麦克风权限，才能将你说的话转换为文字。请在浏览器设置中为此网站开启权限。"
+      },
+      "languageMissing": {
+        "title": "尚未下载语言包",
+        "messageAndroid": "此手机尚未安装 Musclog 当前设置语言的语音识别。下载一次后即可离线使用。",
+        "messageIos": "此设备尚未安装 Musclog 当前设置语言的语音识别。请前往“设置 > 通用 > 键盘”开启该语言的听写功能，然后重试。",
+        "titleWeb": "不支持此语言",
+        "messageWeb": "你的浏览器无法识别 Musclog 当前设置的语言。"
+      },
+      "unavailable": {
+        "title": "离线语音识别不可用",
+        "message": "此手机无法在没有网络时将语音转换为文字。Musclog 只使用在手机上运行的语音识别。",
+        "titleWeb": "语音识别不可用",
+        "messageWeb": "浏览器无法将语音转换为文字。请检查网络连接，或尝试 Chrome、Edge 或 Safari。"
+      },
+      "nothingHeard": {
+        "title": "没有听到内容",
+        "message": "Musclog 没有听到内容。按住按钮说话，然后松开。",
+        "messageCamera": "Musclog 没有听到内容。按住相机按钮，向上滑动并说话，然后点击发送。"
+      },
+      "failed": {
+        "title": "聆听已停止",
+        "message": "语音识别被中断。请重试。"
+      },
+      "browserNotice": {
+        "title": "浏览器会将语音转换为文字",
+        "message": "在网页版中，浏览器负责识别你的语音。为此，它可能会把音频发送到浏览器厂商的服务器（Chrome 会发送给 Google）。Musclog 不会接收或存储音频。如果已设置 AI 功能，文字会发送给你选择的 AI，以判断要执行的操作。"
+      }
+    },
+    "command": {
+      "workingTitle": "正在判断要执行什么…",
+      "pickTitle": "你是指什么？",
+      "pickHint": "选择一项，Musclog 会重新尝试。",
+      "tool": {
+        "copyMeal": "复制一餐或某一天",
+        "searchFood": "搜索食物",
+        "logWeight": "记录体重",
+        "logMeasurement": "记录身体围度",
+        "logBodyFat": "记录体脂",
+        "logMeal": "记录一餐",
+        "addNote": "记笔记",
+        "goTo": "打开页面",
+        "askCoach": "询问教练",
+        "startWorkout": "开始训练",
+        "logCardio": "记录散步或跑步",
+        "openCamera": "打开相机"
+      },
+      "askCoach": "询问教练",
+      "wrongTask": "任务不对？试试更好的模型。",
+      "openAiSettings": "AI 设置",
+      "failed": "语音指令失败。请重试。",
+      "mealTitle": "这餐吃了什么",
+      "workoutTitle": "哪次训练？",
+      "workoutActive": "已有训练正在进行。",
+      "weight": {
+        "title": "记录体重",
+        "field": "体重",
+        "saved": "体重已保存",
+        "saveError": "无法保存体重"
+      },
+      "bodyFat": {
+        "title": "记录体脂",
+        "saved": "体脂已保存",
+        "saveError": "无法保存体脂"
+      },
+      "measurement": {
+        "title": "记录身体围度",
+        "hint": "保存前请检查数值。",
+        "empty": "没有从语音中识别到围度数据。请在下方添加。",
+        "add": "添加围度",
+        "remove": "移除{{part}}",
+        "saved_one": "围度已保存",
+        "saved_few": "已保存{{count}}项围度",
+        "saved_many": "已保存{{count}}项围度",
+        "saved_other": "已保存{{count}}项围度",
+        "saveError": "无法保存围度"
+      },
+      "capability": {
+        "copyMeal": "“我早餐和昨天一样”",
+        "searchFood": "“午餐帮我找燕麦”",
+        "logWeight": "“我体重82.4千克”",
+        "logMeasurement": "“我的腰围是84厘米”",
+        "logBodyFat": "“我的体脂率是18%”",
+        "logMeal": "“我吃了两个鸡蛋和吐司”",
+        "addNote": "“备注：再买些燕麦”",
+        "goTo": "“打开每周回顾”",
+        "askCoach": "“我需要多少蛋白质？”",
+        "startWorkout": "“开始练腿日”",
+        "logCardio": "“我跑了5公里，用时30分钟”",
+        "openCamera": "“扫描条码”"
+      }
+    },
+    "tools": {
+      "sectionTitle": "语音指令",
+      "rowTitle": "语音工具",
+      "rowDescription": "选择按住麦克风时可以执行的操作",
+      "sheetTitle": "语音工具",
+      "sheetSubtitle": "AI 会根据你说的话，从这些操作中选择。排在前面的操作会优先使用。",
+      "limitNote_one": "此 AI 每次在{{count}}个工具中选择。",
+      "limitNote_few": "此 AI 每次在{{count}}个工具中选择。",
+      "limitNote_many": "此 AI 每次在{{count}}个工具中选择。",
+      "limitNote_other": "此 AI 每次在{{count}}个工具中选择。",
+      "notUsed": "此 AI 不支持",
+      "useRecommended": "使用推荐顺序"
+    },
+    "workout": {
+      "holdToSpeak": "按住说话以发出训练指令",
+      "buttonLabel": "按住说话",
+      "couldNotParse": "无法理解该指令。没有进行任何更改。",
+      "noUnresolvedSet": "此动作的所有组都已完成。",
+      "lastExercise": "已经是最后一个动作。",
+      "noActiveRest": "当前没有休息计时器。",
+      "restStarted": "休息计时器已设置为{{duration}}。",
+      "restAdjusted": "休息计时器已更新为{{duration}}。",
+      "restSkipped": "已跳过休息计时。",
+      "logSet": {
+        "title": "记录一组",
+        "save": "保存一组",
+        "setSubtitle": "{{exercise}} · {{set}}"
+      },
+      "skipSet": {
+        "title": "跳过这一组？",
+        "message": "跳过{{set}}／{{exercise}}？",
+        "confirm": "跳过此组"
+      },
+      "nextExercise": {
+        "title": "切换到下一个动作？",
+        "message_one": "{{exercise}}还剩{{count}}组。仍要切换到{{nextExercise}}吗？",
+        "message_few": "{{exercise}}还剩{{count}}组。仍要切换到{{nextExercise}}吗？",
+        "message_many": "{{exercise}}还剩{{count}}组。仍要切换到{{nextExercise}}吗？",
+        "message_other": "{{exercise}}还剩{{count}}组。仍要切换到{{nextExercise}}吗？",
+        "confirm": "下一个动作",
+        "moved": "已切换到{{exercise}}。"
+      }
+    },
+    "allow": "允许",
+    "notNow": "暂不"
+  }
+}

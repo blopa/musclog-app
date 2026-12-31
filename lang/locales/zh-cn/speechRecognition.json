@@ -1,0 +1,85 @@
+{
+  "speechRecognition": {
+    "mic": {
+      "label": "尚未设置语音识别",
+      "hint": "双击设置语音输入"
+    },
+    "row": {
+      "setupTitle": "设置语音识别",
+      "setupDescription": "下载离线模型，或选择 Musclog 如何将语音转换为文字。"
+    },
+    "settings": {
+      "title": "语音识别",
+      "subtitle": "离线语音输入和模型"
+    },
+    "setup": {
+      "title": "设置语音识别",
+      "downloadMessage": "语音输入需要语音识别器，但此手机上没有 Musclog 可用的识别器。你可以下载一个小型离线模型（{{name}}，{{size}}）。这是可选的，无需联网即可使用，音频也不会离开手机。",
+      "languageMessage": "此手机的语音识别器尚未安装 Musclog 所用语言。下载一次后即可离线使用。",
+      "notNow": "暂不",
+      "settings": "语音设置",
+      "ready": "语音识别已就绪。按住麦克风按钮即可说话。"
+    },
+    "unavailable": {
+      "platform": "此处无法使用语音输入。",
+      "systemNoService": "此手机没有 Musclog 可用的语音识别服务。",
+      "systemNotOnDevice": "此手机的语音识别需要联网，而 Musclog 只使用在手机本地运行的识别功能。",
+      "localUnsupported": "此手机内存不足，无法运行离线语音模型。",
+      "localNotInstalled": "尚未安装离线语音模型。"
+    },
+    "status": {
+      "heading": "状态",
+      "ready": {
+        "system": "正在使用手机的语音识别功能。识别在手机本地运行。",
+        "browser": "正在使用浏览器的语音识别功能。",
+        "local": "正在此手机上使用 {{name}} 模型。可离线使用。"
+      },
+      "needsDownload": "此手机上没有可用的语音识别器。下载离线模型即可使用语音输入。",
+      "needsSystemLanguage": "此手机的语音识别器尚未安装 Musclog 所用语言。",
+      "unavailable": "此手机无法使用语音输入。"
+    },
+    "engine": {
+      "heading": "识别器",
+      "auto": "自动",
+      "system": "手机",
+      "local": "离线模型",
+      "autoHint": "可用时使用手机识别器；不可用时使用离线模型。",
+      "systemHint": "仅使用手机自带的识别器。手机没有识别器时将无法使用。",
+      "localHint": "始终使用下载的离线模型，即使手机已有自带识别器。"
+    },
+    "systemLanguage": {
+      "heading": "手机语言",
+      "description": "在手机的识别器中安装 Musclog 所用的语音语言。"
+    },
+    "models": {
+      "heading": "离线模型",
+      "description": "下载一次后，即使没有网络或 Google 服务也能进行语音输入。音频不会离开手机，模型来自 Hugging Face。",
+      "noneFit": "此手机内存不足，无法使用离线语音模型。",
+      "preferred": "首选模型",
+      "option": {
+        "auto": "自动",
+        "tiny": "超小型",
+        "base": "基础型",
+        "small": "小型"
+      },
+      "note": {
+        "tiny": "速度最快、体积最小，但准确度最低。",
+        "base": "推荐。速度和准确度比较均衡。",
+        "small": "准确度最高，但速度较慢，并且需要内存充足的手机。"
+      }
+    },
+    "model": {
+      "description": "在此手机上将语音转换为文字，支持 Musclog 的所有语言。",
+      "actions": {
+        "delete": "删除模型"
+      },
+      "delete": {
+        "title": "删除此语音模型？",
+        "message": "删除后，重新下载语音模型前，离线语音输入将无法使用。"
+      },
+      "state": {
+        "ready": "已就绪，可离线使用。"
+      }
+    }
+  }
+}

@@ -19,6 +19,7 @@ import plPlWebsite from '@/lang/locales/pl-pl/website.json';
 import ptBrWebsite from '@/lang/locales/pt-br/website.json';
 import ruRuWebsite from '@/lang/locales/ru-ru/website.json';
 import trTrWebsite from '@/lang/locales/tr-tr/website.json';
+import zhCnWebsite from '@/lang/locales/zh-cn/website.json';
 import { themePrepaintOptions } from '@/utils/themePrepaint';
 import { webDisplayFontCss } from '@/utils/webDisplayFont';
 import { withExpoBaseUrl } from '@/utils/withExpoBaseUrl';
@@ -50,6 +51,7 @@ const LANDING_TRANSLATIONS: Record<string, LandingCopy> = {
   'it-IT': itItWebsite.website.landing,
   'pl-PL': plPlWebsite.website.landing,
   'tr-TR': trTrWebsite.website.landing,
+  'zh-CN': zhCnWebsite.website.landing,
 };
 
 function landingI18nPatcher(

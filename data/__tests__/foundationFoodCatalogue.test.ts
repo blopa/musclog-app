@@ -46,7 +46,7 @@ describe('foundation food copies', () => {
   ) as (keyof typeof FOUNDATION_FOOD_COPIES_BY_LOCALE)[];
 
   it('has one copy file per non-English language, with exactly the seeded external ids in seed order', () => {
-    expect(locales).toHaveLength(9);
+    expect(locales).toHaveLength(10);
     expect(expectedIds).toHaveLength(527);
 
     for (const locale of locales) {
@@ -141,6 +141,14 @@ describe('localizeFoundationFood', () => {
     });
   });
 
+  it('returns the Simplified Chinese name and description and keeps the other fields', () => {
+    expect(localizeFoundationFood(seed, 'zh-CN')).toEqual({
+      ...seed,
+      name: '春日混合沙拉菜（嫩生菜和绿叶菜）',
+      description: '绿叶生菜（生）',
+    });
+  });
+
   it('returns the input object unchanged for en-US, an unknown locale and an unknown externalId', () => {
     expect(localizeFoundationFood(seed, 'en-US')).toBe(seed);
     expect(localizeFoundationFood(seed, 'xx-XX')).toBe(seed);
@@ -205,6 +213,13 @@ describe('getEnglishFoundationFoodText', () => {
 });
 
 describe('findFoundationFoodExternalIds', () => {
+  it('finds Chinese names in both the USDA and common food catalogues', () => {
+    expect(findFoundationFoodExternalIds('嫩生菜', { locale: 'zh-CN' })).toContain(LETTUCE_ID);
+    expect(findFoundationFoodExternalIds('玛格丽特披萨', { locale: 'zh-CN' })).toContain(
+      'common:pizza-margherita'
+    );
+  });
+
   it('finds a food by its English name while the locale is de-DE', () => {
     expect(findFoundationFoodExternalIds('Spring Mix', { locale: 'de-DE' })).toContain(LETTUCE_ID);
   });

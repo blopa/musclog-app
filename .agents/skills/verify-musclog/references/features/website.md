@@ -1,7 +1,7 @@
 ---
 id: website
 title: Public website
-summary: The musclog.app marketing site with calculators, exercise library, programs, blog, legal pages and an open-link bridge, in ten languages.
+summary: The musclog.app site with calculators, exercises, programs, blog, legal pages and an open-link bridge in eleven languages, including Simplified Chinese.
 area: website
 platforms: [web]
 status: shipped
@@ -101,7 +101,7 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 
 - Platforms: web only. Files under `app/(website)/` with a `.web.tsx` sibling are the real pages; the unsuffixed `.tsx` files are native stubs or redirects and are never shown.
 - No account, permission or subscription is needed to read the site.
-- Every public page lives under a language prefix (`/en/…`, `/es/…`, `/nl/…`, `/pt-br/…`, `/ru/…`, `/de/…`, `/fr/…`, `/it/…`, `/pl/…`, `/tr/…`). Home is `/en`. Exceptions: `/open` and `/test` are never prefixed (`locales: "none"`), and `/blog` and `/tools/workout-builder` are English only (`locales: "en"`).
+- Every public page lives under a language prefix (`/en/…`, `/es/…`, `/nl/…`, `/pt-br/…`, `/ru/…`, `/de/…`, `/fr/…`, `/it/…`, `/pl/…`, `/tr/…`, `/zh-cn/…`). The default home is `/en`. The Simplified Chinese home is `/zh-cn`. Exceptions: `/open` and `/test` are never prefixed (`locales: "none"`), and `/blog` and `/tools/workout-builder` are English only (`locales: "en"`).
 - The `/premium` page is unlisted and `noindex` until launch (`robots` in `websiteRoutes.json`).
 - Analytics only run after the visitor accepts the cookie banner (`AnalyticsConsent`).
 - Dev server: `npm run web:site` or `web:site:fast` (one up-front bundle; static rendering stays on, since SPA mode breaks the blog's loaders) (website only, `/app` routes absent) or `npm run web` (app and website together). For app routes always use `npm run web:app:fast` instead (one up-front bundle; the lazy `web` and `web:app` servers ran out of heap).
@@ -113,7 +113,7 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 - `download`: Google Play and TestFlight store buttons.
 - `faq`, `contact`, `privacy`, `terms`: static copy pages. The FAQ's General category explains that Musclog is pronounced “Muscle Log” and tells the story behind the name.
 - `exercises`: the exercise library. `/exercises?q=<name>` opens already searching.
-- `programs`: fifteen bundled workout programs, one page each at `/programs/<slug>`. Push Pull Legs and Upper/Lower 4-day end with a link to their English blog guide (`PROGRAM_GUIDE_POSTS` in `programRoutes.js`). Bro Split, PHUL and Arnold Split also carry a who-it-is-for, week, progression and FAQ section (with FAQ structured data) and a list of related programs (`about` in `websitePrograms.json`, `PROGRAM_RELATED`). Push Pull Legs also has a "Print it" section with two download links, the program as a PDF in A4 and US Letter (`PROGRAM_PDF_SLUGS`): one page per workout and four blank weight columns, drawn per language by `scripts/generate-program-pdfs.js` into the git-ignored `public/downloads/programs/` on every `npm run web` and `npm run build-android-web`.
+- `programs`: fifteen bundled workout programs, one page each at `/programs/<slug>`. Push Pull Legs and Upper/Lower 4-day end with a link to their English blog guide (`PROGRAM_GUIDE_POSTS` in `programRoutes.js`). Bro Split, PHUL and Arnold Split also carry a who-it-is-for, week, progression and FAQ section (with FAQ structured data) and a list of related programs (`about` in `websitePrograms.json`, `PROGRAM_RELATED`). Push Pull Legs also has a "Print it" section with two download links, the program as a PDF in A4 and US Letter (`PROGRAM_PDF_SLUGS`): one page per workout and four blank weight columns, drawn per language by `scripts/generate-program-pdfs.js` into the git-ignored `public/downloads/programs/` on every `npm run web` and `npm run build-android-web`. The Simplified Chinese page links to the English PDFs because the embedded Manrope fonts have no Chinese glyphs.
 - `tools`: calculators and printable logs under `/tools/<slug>`.
 - `workout-builder`: a public English editor for single workouts, weekly plans or rotating plans. It is a `tools` page (the standard tool layout, with the store buttons under it) whose route is English only. Drafts auto-save to the current browser and transfer by QR, a downloadable looping QR GIF or a compatible workout file without a Musclog account. Loads are typed in the kg or lb choice shared with the calculators.
 - `alternatives`: comparison pages for Strong, Hevy and MyFitnessPal, each with dated source links.
@@ -127,7 +127,7 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 - Header: Features, Progress, Calculator, Exercises, Game Boy, Alternatives, Blog, Download, and Language (the `WebsitePreferences` control). Below the large breakpoint these collapse into a `Menu` button (`MobileMenu`), with full-width icon-and-chevron rows of at least 48 CSS pixels, a current-page highlight, a separate Preferences button, and a vertically scrollable panel with store downloads.
 - Footer: Privacy Policy, Terms, Github, Contact, License. The footer carries only secondary and legal links.
 - Home hero: a link labelled "Open web demo" (`website.landing.demoButton`) goes to `/app`, the in-browser app preview, and runs the demo-start analytics tag.
-- Language: `WebsitePreferences` lists the ten languages as real links to the same page in each language and remembers the choice in `musclog_lang`.
+- Language: `WebsitePreferences` lists all eleven languages, including 简体中文 (Simplified Chinese), as real links to the same page in each language and remembers the choice in `musclog_lang`.
 - Tools index: `/tools` lists the tools that exist in the page's language, grouped as strength, training and nutrition. Only the English training list includes the Workout Builder.
 
 ## User journeys
@@ -156,7 +156,7 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 - SEO files: `public/robots.txt`, `public/sitemap.xml` and `public/llms.txt` are generated on every `npm run web` and `npm run build-android-web`. Never edit them. The sitemap lists only prefixed URLs, one `<url>` per language with `xhtml:link` alternates.
 - `<lastmod>` exists only on the deployed sitemap, never in `public/sitemap.xml`. After the export, `deploy-website.yml` runs `scripts/stamp-sitemap-lastmod.js`, which fingerprints each built page (title, meta description and `<main>` text; header, footer, markup, scripts and asset names do not count) and compares it with `https://musclog.app/sitemap-lastmod.json`, the manifest of the published build. A changed or new page gets the deploy date, an unchanged one keeps its date, and a page whose change date is unknown gets none, so the first deploy dates nothing. If the manifest cannot be read the deploy goes on without dates and starts over next time. Changing what is fingerprinted needs a new `FINGERPRINT_VERSION`, or every page would be dated at once.
 - Locale copy: `npm run check-translations` lists missing or unused keys. Website `*Key` strings in JSON are read by the scanner.
-- Guards: `components/website/__tests__/` (for example `websiteHrefs.test.ts` fails on a hard-coded internal link, `localeRoutes.test.ts` fails when a `[locale]` page lacks `generateStaticParams`, `WebsitePreferences.test.ts` pins the language picker), `components/website/tools/__tests__/toolPages.test.ts` (every tool has a route, SEO strings and copy in all ten locales) and `components/__tests__/deslopGuards.test.ts` ("Website: no decorative layers").
+- Guards: `components/website/__tests__/` (for example `websiteHrefs.test.ts` fails on a hard-coded internal link, `localeRoutes.test.ts` fails when a `[locale]` page lacks `generateStaticParams`, `WebsitePreferences.test.ts` pins the language picker), `components/website/tools/__tests__/toolPages.test.ts` (every tool has a route, SEO strings and copy in all eleven locales) and `components/__tests__/deslopGuards.test.ts` ("Website: no decorative layers").
 - Visible result: a page loads with its own language's text; the `<html lang>` matches the prefix after the export.
 - Calculators: a tool's number changes when an input changes and matches the app's own formula, because each model imports the app's function (see the Implementation references).
 - Print logs: the committed files in `public/downloads/` must match `npm run generate-workout-log` and `npm run generate-nutrition-log` output.
@@ -188,7 +188,7 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 - Intended: `/premium` is noindex until launch and is not linked from the navigation.
 - Intended: the website's own components have no decorative backgrounds, glows or gradient surfaces; `deslopGuards.test.ts` holds that at zero. Hard shadows come from the shared skin stylesheet (the plated and Retro skins), squiggles sit only on the home hero and closing block, and the background pattern is the app's, behind every page while Background pattern is on.
 - Intended: the homepage carries no invented statistics or testimonials.
-- Intended: the "Print it" section renders only for a slug in `PROGRAM_PDF_SLUGS`, and `generateProgramPdfs.test.ts` fails when a registered program lacks a file for any language or size, so the page never links a PDF the build did not draw.
+- Intended: the "Print it" section renders only for a slug in `PROGRAM_PDF_SLUGS`, and `generateProgramPdfs.test.ts` fails when any linked file is missing for a registered program or paper size, so the page never links a PDF the build did not draw.
 - Intended: a link to another website page is a plain anchor, not expo-router's `Link`, so the page paints at once.
 - Observed: the Home hero's "Open web demo" link goes to `/app`, but no app route file for the bare `/app` address was found; I could not confirm where it resolves. Check in a browser before relying on it.
 - Observed: the blog's language switch shows an English-only notice rather than changing the post language; this is by design, but the notice is transient.

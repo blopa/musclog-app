@@ -1,0 +1,42 @@
+{
+  "lock": {
+    "settings": {
+      "title": "应用锁",
+      "subtitle": "显示前要求指纹、面容或设备 PIN",
+      "hint": "显示你选择的区域前，要求使用指纹、面容或设备 PIN 验证。应用在后台运行 30 秒后会再次锁定。",
+      "note": "这是屏幕锁。你的数据仍保存在此手机上；导出的备份是由你管理的独立文件。",
+      "noCredential": "请先在设备上设置屏幕锁或生物识别。",
+      "coveredByApp": "整个应用锁定时也会受保护"
+    },
+    "areas": {
+      "app": {
+        "label": "整个应用",
+        "hint": "显示 Musclog 中的任何内容前都要求验证"
+      },
+      "cycle": {
+        "label": "周期追踪",
+        "hint": "经期、症状和预测",
+        "lockedTitle": "周期追踪已锁定",
+        "lockedDescription": "验证身份以查看周期记录。"
+      },
+      "workout": {
+        "label": "训练",
+        "hint": "计划、训练和训练历史",
+        "lockedTitle": "训练已锁定",
+        "lockedDescription": "验证身份以查看训练。"
+      },
+      "nutrition": {
+        "label": "营养",
+        "hint": "饮食日记、餐食和每周目标",
+        "lockedTitle": "营养已锁定",
+        "lockedDescription": "验证身份以查看营养数据。"
+      },
+      "progress": {
+        "label": "进度",
+        "hint": "图表、趋势和身体测量",
+        "lockedTitle": "进度已锁定",
+        "lockedDescription": "验证身份以查看进度。"
+      }
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "pastWorkoutHistory": {
+    "title": "训练历史",
+    "searchPlaceholder": "搜索训练记录…",
+    "noWorkoutsFound": "没有找到匹配的训练记录。",
+    "createNamed": "创建“{{name}}”",
+    "noWorkoutHistory": "暂无训练历史。",
+    "noWorkoutsInRange": "此日期范围内没有训练。请扩大筛选范围。",
+    "loadMore": "加载更多",
+    "loadingMore": "加载中…",
+    "stats": {
+      "duration": "时长",
+      "volume": "估算训练量",
+      "calories": "热量",
+      "distance": "距离",
+      "pace": "配速"
+    },
+    "prBadge": {
+      "singular": "{{count}} 项个人最佳",
+      "plural": "{{count}} 项个人最佳"
+    },
+    "filters": {
+      "title": "筛选训练",
+      "workoutType": "训练类型",
+      "minDuration": "最短时长",
+      "reset": "重置",
+      "applyFilters": "应用筛选",
+      "durationFormats": {
+        "zero": "0 分钟",
+        "minutesPlus": "至少 {{minutes}} 分钟",
+        "max": "至少 120 分钟"
+      },
+      "workoutTypes": {
+        "all": "全部类型",
+        "strength": "力量",
+        "cardio": "有氧",
+        "hiit": "高强度间歇训练",
+        "yoga": "瑜伽"
+      },
+      "dateRange": {
+        "title": "日期范围"
+      },
+      "muscleGroups": {
+        "title": "肌群（可多选）",
+        "chest": "胸部",
+        "back": "背部",
+        "legs": "腿部",
+        "shoulders": "肩部",
+        "arms": "手臂",
+        "core": "核心",
+        "fullBody": "全身"
+      }
+    }
+  }
+}

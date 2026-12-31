@@ -50,6 +50,7 @@ import plPrograms from '@/lang/locales/pl-pl/websitePrograms.json';
 import ptPrograms from '@/lang/locales/pt-br/websitePrograms.json';
 import ruPrograms from '@/lang/locales/ru-ru/websitePrograms.json';
 import trPrograms from '@/lang/locales/tr-tr/websitePrograms.json';
+import zhPrograms from '@/lang/locales/zh-cn/websitePrograms.json';
 import { withExpoBaseUrl } from '@/utils/withExpoBaseUrl';
 
 const PDF_SIZE_LABELS: Record<string, string> = { a4: 'A4', letter: 'US Letter' };
@@ -367,6 +368,7 @@ const PROGRAMS_COPY = {
   'it-it': itPrograms,
   'pl-pl': plPrograms,
   'tr-tr': trPrograms,
+  'zh-cn': zhPrograms,
 };
 
 export const generateMetadata: GenerateMetadataFunction = async (_request, params) => {

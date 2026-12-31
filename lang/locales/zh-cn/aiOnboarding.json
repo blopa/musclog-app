@@ -1,0 +1,234 @@
+{
+  "aiOnboarding": {
+    "chat": {
+      "greeting": "嗨！我会问几个简短问题，帮你设置 Musclog。选填问题可以跳过。保存前你会检查所有回答。打个招呼，或简单介绍一下自己。",
+      "notSent": "未发送",
+      "placeholder": "输入你的回答",
+      "review": "检查我的回答",
+      "send": "发送",
+      "stop": "停止",
+      "thinking": "正在思考…",
+      "title": "设置对话"
+    },
+    "common": {
+      "backToGuided": "改用设置表单",
+      "editManually": "手动编辑我的信息"
+    },
+    "external": {
+      "backSection": "第2步：带着设置结果回来",
+      "errors": {
+        "newerVersion": "此设置文件由较新版本的 Musclog 创建。请更新应用后重新导入。",
+        "notJson": "这看起来不像设置文件。请选择助手提供的 musclog-onboarding.json 文件，或粘贴其中的 JSON。",
+        "tooLarge": "此文件太大，不像设置文件。",
+        "wrongSchema": "这不是 Musclog 设置文件。请确认选择了助手生成的文件。"
+      },
+      "importFile": "导入设置文件",
+      "intro": "ChatGPT 或 Claude 可以代你回答问题，然后生成一个文件供你导入。你会暂时离开 Musclog；在此处检查前不会应用任何内容。",
+      "noFile": "没有文件？也可以粘贴 JSON，或返回设置表单。",
+      "paste": {
+        "fromClipboard": "从剪贴板粘贴",
+        "import": "导入",
+        "placeholder": "在这里粘贴 JSON",
+        "subtitle": "粘贴助手提供的 JSON。",
+        "title": "粘贴设置 JSON"
+      },
+      "steps": {
+        "one": "打开 ChatGPT 或 Claude，将已复制的提示词粘贴到对话里。",
+        "three": "返回 Musclog 并导入该文件，或粘贴文件内容。",
+        "two": "回答它的问题。最后会生成名为 musclog-onboarding.json 的文件。"
+      },
+      "title": "使用 ChatGPT 或 Claude"
+    },
+    "fields": {
+      "activityLevel": "活动水平",
+      "birthDate": "生日",
+      "bodyFat": "体脂",
+      "breakLength": "休息时长",
+      "fitnessGoal": "健身重点",
+      "fullName": "姓名",
+      "gender": "性别",
+      "height": "身高",
+      "liftingExperience": "训练经验",
+      "trainingAutonomy": "负重建议",
+      "trainingDays": "每周天数",
+      "trainingLocation": "训练地点",
+      "units": "单位",
+      "weight": "体重",
+      "weightGoal": "体重目标"
+    },
+    "hub": {
+      "chatSubtitle": "在 Musclog 内的聊天中回答几个问题。",
+      "chatTitle": "在此与 AI 对话",
+      "externalSubtitle": "在其他地方对话，然后将设置文件带回来。",
+      "externalTitle": "使用 ChatGPT 或 Claude",
+      "haveFile": "我已有设置文件",
+      "intro": "通过对话回答几个问题，无需填写表单。保存之前可以检查所有内容。",
+      "privacy": "你的回答会发送给你选择的 AI。API 密钥会保留在此设备上。",
+      "profileIntro": "告诉 AI 有哪些变化。保存前，你会看到每项变化与你当前信息的对比。",
+      "profileTitle": "使用 AI 更新",
+      "resumeBody": "有未完成的设置对话。",
+      "resumeContinue": "继续",
+      "resumeStartOver": "重新开始",
+      "resumeTitle": "从上次进度继续",
+      "title": "使用 AI 设置"
+    },
+    "provider": {
+      "checkKey": "检查密钥并继续",
+      "gatewayHint": "无需账户或密钥。所有用户共享每日限额。",
+      "intro": "选择负责提问的 AI。之后在 Musclog 中仍可使用你自己的密钥。",
+      "keyLabel": "API 密钥",
+      "keyNetwork": "无法连接{{provider}}来检查密钥。请检查网络连接后重试。",
+      "keyPlaceholder": "粘贴密钥",
+      "keyRejected": "{{provider}}不接受此密钥。请检查是否完整复制。",
+      "keySaved": "已保存密钥。点击即可使用或替换。",
+      "keyStorage": "密钥会加密保存在此设备上，供 Musclog 的 AI 功能使用。默认模型为 {{model}}，可在“设置 > AI”中更换模型或移除密钥。",
+      "keyTitle": "你的{{provider}}密钥",
+      "names": {
+        "claude": "Claude",
+        "gateway": "免费版 Musclog AI",
+        "gemini": "Google Gemini",
+        "local": "本地模型",
+        "onDevice": "Apple 智能",
+        "openai": "OpenAI",
+        "hosted": "Musclog Iron"
+      },
+      "openGemini": "打开 Google AI Studio",
+      "openClaude": "打开 Claude 密钥页面",
+      "openOpenAi": "打开 OpenAI 密钥页面",
+      "ownKey": "使用自己的密钥",
+      "problem": "出了点问题。请重试，或选择其他选项。",
+      "simpleHint": "在你的设备上运行。较简单的模型可能难以处理此聊天。",
+      "steps": {
+        "claude": {
+          "one": "打开 Claude Console 密钥页面并登录。",
+          "three": "复制密钥并粘贴到下方。",
+          "two": "创建新的 API 密钥。账户需要充值额度。"
+        },
+        "gemini": {
+          "one": "打开 Google AI Studio 并登录。",
+          "three": "复制密钥并粘贴到下方。",
+          "two": "创建 API 密钥。"
+        },
+        "openai": {
+          "one": "打开 OpenAI 密钥页面并登录。",
+          "three": "复制密钥并粘贴到下方。",
+          "two": "创建新的密钥。账户需要设置账单。"
+        }
+      },
+      "title": "选择 AI",
+      "useExternal": "改用 ChatGPT 或 Claude",
+      "useSaved": "使用已保存的密钥",
+      "premiumTitle": "Musclog Iron",
+      "premiumHint": "订阅即可使用的私有托管 AI，无需密钥"
+    },
+    "recovery": {
+      "actions": {
+        "continueGuided": "改用设置表单",
+        "ownKey": "使用自己的密钥",
+        "replaceKey": "替换密钥",
+        "retry": "重试",
+        "switchProvider": "选择其他 AI",
+        "useExternal": "使用 ChatGPT 或 Claude",
+        "renewPremium": "打开 Musclog Iron",
+        "restorePremium": "恢复购买"
+      },
+      "cancelled": {
+        "description": "你的消息已放回输入框。",
+        "title": "已停止"
+      },
+      "credits": {
+        "description": "服务商提示账户额度或配额不足。请充值，或选择其他方式获取回答。",
+        "title": "此 AI 额度已用完"
+      },
+      "gatewayLimit": {
+        "description": "所有免费版 Musclog AI 用户共享免费每日限额，目前已用完。请明天再试，使用自己的密钥，或选择其他方式。",
+        "title": "免费每日限额已达上限"
+      },
+      "invalidKey": {
+        "description": "服务商不再接受此密钥。请替换密钥或选择其他方式。",
+        "title": "密钥被拒绝"
+      },
+      "malformed": {
+        "description": "此模型无法提供 Musclog 可用的回答。请选择其他 AI 或其他方式。",
+        "title": "无法读取 AI 的回答"
+      },
+      "offline": {
+        "description": "消息未发送。请检查网络连接后重试。",
+        "title": "无网络连接"
+      },
+      "timeout": {
+        "description": "AI 未能及时回答。请重试或选择其他 AI。",
+        "title": "耗时过长"
+      },
+      "unavailable": {
+        "description": "此 AI 已关闭或密钥已移除。请选择其他 AI 或其他方式。",
+        "title": "此 AI 不可用"
+      },
+      "unknown": {
+        "description": "AI 无法回答。请重试或选择其他方式。",
+        "title": "出了点问题"
+      },
+      "hostedBudget": {
+        "title": "Musclog Iron 额度已用完",
+        "description": "额度将在下个周期恢复。在此期间可使用自己的密钥，或手动完成设置。"
+      },
+      "hostedSubscription": {
+        "title": "此设备未启用 Musclog Iron",
+        "description": "恢复购买、订阅 Musclog Iron，或使用自己的密钥。"
+      },
+      "hostedUnavailable": {
+        "title": "Musclog Iron 暂不可用",
+        "description": "目前无法连接 Musclog Iron。请重试或使用其他选项。"
+      },
+      "hostedBusy": {
+        "title": "Musclog Iron 正忙",
+        "description": "同时请求过多。请几秒后重试。"
+      }
+    },
+    "review": {
+      "apply": "应用",
+      "applyFailedBody": "没有内容丢失。你的回答仍在：请重试。",
+      "applyFailedTitle": "无法保存设置",
+      "applyOnboarding": "看起来没问题，继续",
+      "applyProfile": "应用更改",
+      "back": "返回",
+      "currentValue": "当前：{{value}}",
+      "errors": {
+        "invalid": "此数值无效。",
+        "outOfRange": "此数值超出允许范围。"
+      },
+      "ignored": "Musclog 不会使用，已忽略：{{keys}}",
+      "intro": "请检查回答。点击任意项即可更改。继续前不会保存任何内容。",
+      "missing": "仍需填写：{{fields}}",
+      "needed": "必填",
+      "notSet": "未设置",
+      "notes": {
+        "comebackNotStarted": "尚未启动休息后重新开始计划。可在“重新开始”中启动。",
+        "daysNotApplied": "无法在此处保存每周天数。",
+        "gymKept": "已有健身房，因此保留原设置。",
+        "recalculationSkipped": "个人资料缺少信息，无法重新计算目标。"
+      },
+      "openComeback": "打开“重新开始”",
+      "profileIntro": "每个回答都与当前信息并列显示。选择要应用的更改。",
+      "recalculate": "同时重新计算我的营养目标",
+      "recalculateHint": "保存前会显示新目标。之前的目标会保留在历史记录中。",
+      "remove": "移除",
+      "save": "保存",
+      "sections": {
+        "aboutYou": "关于你",
+        "body": "身体",
+        "experience": "经验",
+        "goals": "目标",
+        "training": "训练"
+      },
+      "skip": "跳过",
+      "title": "检查设置",
+      "warnings": {
+        "comebackStartsAtMaintenance": "由于你在休息后恢复，第一份营养计划会从维持热量开始。",
+        "dobAgeMismatch": "出生日期与年龄不符。已使用出生日期。",
+        "unusualBodyMeasurements": "你的身高和体重组合看起来不太寻常。请检查一下。",
+        "weightGoalConflictsFocus": "你的健身重点是减重，但体重目标并非减重。"
+      }
+    }
+  }
+}

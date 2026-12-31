@@ -1,0 +1,20 @@
+{
+  "datePicker": {
+    "cancel": "取消",
+    "clearDate": "清除日期",
+    "confirm": "确认",
+    "month": "月份",
+    "nextMonday": "下周一",
+    "selectDate": "选择日期",
+    "selectMonthYear": "选择年月",
+    "status": {
+      "fasted": "空腹",
+      "tracked": "已记录食物"
+    },
+    "today": "今天",
+    "tomorrow": "明天",
+    "year": "年份",
+    "xYearsAgo": "{{count}} 年前",
+    "yesterday": "昨天"
+  }
+}

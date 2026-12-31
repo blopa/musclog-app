@@ -1,0 +1,33 @@
+{
+  "cardio": {
+    "title": "记录步行或跑步",
+    "subtitle": "不开始训练，直接添加",
+    "menuItem": "记录步行或跑步",
+    "activity": "活动",
+    "walk": "步行",
+    "run": "跑步",
+    "treadmill": "跑步机上",
+    "distance": "距离",
+    "distanceInput": "距离（{{unit}}）",
+    "duration": "时长",
+    "hours": "小时",
+    "minutes": "分钟",
+    "seconds": "秒",
+    "pace": "配速",
+    "ended": "已完成",
+    "estimate": "预估卡路里",
+    "estimateValue": "{{kcal}}",
+    "estimateNoWeight": "在个人资料中添加体重以估算卡路里。",
+    "estimateHint": "根据你的速度和体重按平地估算。",
+    "watchCalories": "手表记录的卡路里（可选）",
+    "watchHint": "保持 0 以使用估算值。",
+    "save": "保存",
+    "saved": "已记录 {{activity}}",
+    "failed": "无法保存，请重试。",
+    "needsDistanceAndTime": "填写距离和时长后即可保存。",
+    "futureError": "时间设在未来了，请选择完成时间。",
+    "noPace": "—",
+    "exportToHealth": "导出到 {{app}}",
+    "exportToHealthSubtitle": "关闭后，此次记录不会计入 {{app}}，例如手表已记录时。"
+  }
+}

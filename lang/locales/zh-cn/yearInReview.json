@@ -1,0 +1,184 @@
+{
+  "yearInReview": {
+    "title": "你的 Musclog 年度回顾",
+    "empty": "今年还没有记录。随着训练和追踪，年度回顾会逐渐填充。",
+    "back": "返回",
+    "next": "下一步",
+    "done": "完成",
+    "stepOf": "{{current}} / {{total}}",
+    "shareButton": "分享",
+    "shareSheetTitle": "分享年度回顾",
+    "includeWeight": "包含体重变化",
+    "includeNutrition": "包含营养",
+    "shareHint": "这两项默认关闭，除非你主动开启。关闭时图片不会显示体重和饮食数据。",
+    "shareAction": "分享图片",
+    "intro": {
+      "body": "这是你的训练与追踪年度回顾。"
+    },
+    "sessions": {
+      "title": "训练",
+      "body_one": "训练已完成",
+      "body_few": "训练已完成",
+      "body_many": "训练已完成",
+      "body_other": "训练已完成"
+    },
+    "heatmap": {
+      "title": "训练天数",
+      "days_one": "训练日",
+      "days_few": "训练日",
+      "days_many": "训练日",
+      "days_other": "训练日",
+      "legend": {
+        "workout": "训练",
+        "food": "食物",
+        "both": "两者都有"
+      }
+    },
+    "streak": {
+      "title": "最长连续训练",
+      "body_one": "连续训练周",
+      "body_few": "连续训练周",
+      "body_many": "连续训练周",
+      "body_other": "连续训练周"
+    },
+    "volume": {
+      "title": "总举重",
+      "body": "正式训练组重量乘以次数的总和。",
+      "perWorkout": "每次训练 {{unit}}"
+    },
+    "topExercises": {
+      "title": "训练最多",
+      "sets_one": "{{n}} 组",
+      "sets_few": "{{n}} 组",
+      "sets_many": "{{n}} 组",
+      "sets_other": "{{n}} 组"
+    },
+    "records": {
+      "title": "个人纪录",
+      "body_one": "新增个人纪录",
+      "body_few": "新增个人纪录",
+      "body_many": "新增个人纪录",
+      "body_other": "新增个人纪录"
+    },
+    "busiestMonth": {
+      "title": "训练最频繁的月份",
+      "body_one": "该月训练 {{n}} 次。",
+      "body_few": "该月训练 {{n}} 次。",
+      "body_many": "该月训练 {{n}} 次。",
+      "body_other": "该月训练 {{n}} 次。"
+    },
+    "trainingTime": {
+      "title": "常见训练时间",
+      "hours": "根据有记录时长的训练计算，共训练 {{n}} 小时。",
+      "buckets": {
+        "morning": "早晨",
+        "afternoon": "下午",
+        "evening": "晚上",
+        "night": "夜间"
+      }
+    },
+    "nutrition": {
+      "title": "已记录食物",
+      "meals_one": "已记录餐食",
+      "meals_few": "已记录餐食",
+      "meals_many": "已记录餐食",
+      "meals_other": "已记录餐食",
+      "days_one": "有饮食记录",
+      "days_few": "有饮食记录",
+      "days_many": "有饮食记录",
+      "days_other": "有饮食记录"
+    },
+    "foodStreak": {
+      "title": "最长连续记录",
+      "body_one": "连续记录饮食",
+      "body_few": "连续记录饮食",
+      "body_many": "连续记录饮食",
+      "body_other": "连续记录饮食",
+      "chart": "按月份显示的饮食记录天数。"
+    },
+    "favouriteMeal": {
+      "title": "最常记录的餐食",
+      "days_one": "{{n}} 天",
+      "days_few": "{{n}} 天",
+      "days_many": "{{n}} 天",
+      "days_other": "{{n}} 天",
+      "captions": {
+        "breakfast": "每盒麦片都说早餐是一天中最重要的一餐。",
+        "lunch": "午间补充能量。",
+        "dinner": "一天结束时最丰盛的一餐。",
+        "snack": "两餐之间也算。",
+        "other": "不好归类，但好记录。"
+      }
+    },
+    "protein": {
+      "title": "蛋白质累计",
+      "caption": "蛋白质 {{unit}}",
+      "body": "把已记录每餐中的蛋白质按克数相加，不是食物重量。",
+      "compare": {
+        "wheyBag_one": "相当于 {{n}} 袋乳清蛋白。",
+        "wheyBag_few": "相当于 {{n}} 袋乳清蛋白。",
+        "wheyBag_many": "相当于 {{n}} 袋乳清蛋白。",
+        "wheyBag_other": "相当于 {{n}} 袋乳清蛋白。",
+        "cat_one": "相当于 {{n}} 只猫的重量。",
+        "cat_few": "相当于 {{n}} 只猫的重量。",
+        "cat_many": "相当于 {{n}} 只猫的重量。",
+        "cat_other": "相当于 {{n}} 只猫的重量。",
+        "bowlingBall_one": "相当于 {{n}} 个保龄球的重量。",
+        "bowlingBall_few": "相当于 {{n}} 个保龄球的重量。",
+        "bowlingBall_many": "相当于 {{n}} 个保龄球的重量。",
+        "bowlingBall_other": "相当于 {{n}} 个保龄球的重量。",
+        "barbell_one": "相当于 {{n}} 根奥运杠铃的重量。",
+        "barbell_few": "相当于 {{n}} 根奥运杠铃的重量。",
+        "barbell_many": "相当于 {{n}} 根奥运杠铃的重量。",
+        "barbell_other": "相当于 {{n}} 根奥运杠铃的重量。"
+      },
+      "chicken_one": "鸡胸肉的重量，不包括西兰花",
+      "chicken_few": "鸡胸肉的重量，不包括西兰花",
+      "chicken_many": "鸡胸肉的重量，不包括西兰花",
+      "chicken_other": "鸡胸肉的重量，不包括西兰花"
+    },
+    "macros": {
+      "title": "克数分布",
+      "protein": "蛋白质",
+      "carbs": "碳水",
+      "fat": "脂肪",
+      "body": "你记录的食物总重量。"
+    },
+    "weight": {
+      "title": "体重",
+      "unchanged": "首次和最后一次称重之间没有变化。",
+      "caption": "从首次称重到最后一次称重。"
+    },
+    "outro": {
+      "title": "这一年就这样结束了",
+      "body": "继续记录，看看明年的回顾。"
+    },
+    "share": {
+      "sessions": "训练",
+      "activeDays": "活动天数",
+      "volume": "总举重",
+      "topExercise": "训练最多",
+      "records": "个人纪录",
+      "meals": "记录的餐食数",
+      "protein": "蛋白质",
+      "weight": "体重变化"
+    },
+    "homeCard": {
+      "title": "你在 Musclog 的 {{year}}",
+      "body": "看看你的训练年度回顾。",
+      "open": "查看年度回顾",
+      "dismiss": "关闭"
+    },
+    "settingsRow": {
+      "title": "你的 Musclog 年度回顾",
+      "subtitle": "回顾你的训练和记录"
+    },
+    "notification": {
+      "title": "你的 Musclog {{year}} 年度回顾已准备好",
+      "body": "查看今年的训练回顾。"
+    },
+    "loadFailed": "无法加载年度回顾。",
+    "retry": "重试",
+    "seeYear": "查看截至目前的 {{year}}"
+  }
+}

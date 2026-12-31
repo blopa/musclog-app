@@ -1,0 +1,86 @@
+{
+  "trainingBalance": {
+    "title": "训练平衡",
+    "weeksSubtitle_one": "你最近训练的一周",
+    "weeksSubtitle_few": "你最近 {{count}} 个训练周",
+    "weeksSubtitle_many": "你最近 {{count}} 个训练周",
+    "weeksSubtitle_other": "你最近 {{count}} 个训练周",
+    "detailsSubtitle": "近期训练分布情况",
+    "viewDetails": "查看明细",
+    "outOf100": "/ {{max}}",
+    "bands": {
+      "strong": "非常均衡",
+      "solid": "大致均衡",
+      "moderate": "部分均衡",
+      "focused": "集中在少数肌群"
+    },
+    "groups": {
+      "core": "核心"
+    },
+    "sessions_one": "来自 {{count}} 节训练",
+    "sessions_few": "来自 {{count}} 节训练",
+    "sessions_many": "来自 {{count}} 节训练",
+    "sessions_other": "来自 {{count}} 节训练",
+    "parts": {
+      "heading": "明细",
+      "spread": "肌群分布",
+      "sets": "组数充足",
+      "lifts": "力量表现稳定",
+      "activity": "跑步和步行"
+    },
+    "pointsPair": "{{earned}} / {{max}}",
+    "bonusPoints": "+{{points}}",
+    "notKnownYet": "暂无数据",
+    "spreadDetail": "你计入的各肌群之间，组数分布是否均匀",
+    "setsDetail": "在训练周里，每个肌群每周约 {{target}} 组",
+    "liftsDetail": "重复动作中，{{holding}} / {{compared}} 个保持或接近近期水平",
+    "liftsDetailCut": "重复动作中，{{holding}} / {{compared}} 个保持或接近近期水平。这几周你设定了减重目标，因此小幅下降扣分较少。",
+    "liftsUnknown": "接下来几周重复一些动作后，这项才会计入。",
+    "activityDetail": "每周约 {{minutes}} 分钟活动时间。跑步一分钟按两分钟计算。",
+    "covered": "覆盖良好：{{muscles}}",
+    "coveredAll": "你关注的所有肌群都得到了良好训练。",
+    "suggestionTitle": "可以尝试",
+    "suggestions": {
+      "missing": "{{muscle}}：这几周没有训练组。即使只加一个动作，也能让训练分布更全面。",
+      "less": "{{muscle}}：训练量比其他肌群少。再加一两组会更均衡。",
+      "sets": "{{muscle}}：每周不足 {{target}} 组。增加一两组会有帮助。",
+      "lifts": "有些动作的表现略低于近期水平。辛苦或忙碌的一周后出现这种情况很正常。"
+    },
+    "building": {
+      "title": "评分正在形成",
+      "body": "目前还需要更多力量训练历史。",
+      "sessions": "力量训练次数",
+      "weeks": "训练周数",
+      "trained": "目前已训练：{{muscles}}"
+    },
+    "easing": {
+      "title": "正在逐步恢复",
+      "body": "恢复期间不会显示评分。照常记录训练即可。"
+    },
+    "activity": {
+      "title": "跑步和步行",
+      "subtitle_one": "上周",
+      "subtitle_few": "最近 {{count}} 周",
+      "subtitle_many": "最近 {{count}} 周",
+      "subtitle_other": "最近 {{count}} 周",
+      "minutes": "每周活动分钟数",
+      "days": "活动天数",
+      "distance": "距离",
+      "guideline": "建议成年人每周至少进行 {{minutes}} 分钟中等强度活动，跑步一分钟按两分钟计算。动起来就有帮助。"
+    },
+    "detail": {
+      "setsHeading": "每肌群每周组数",
+      "musclesHeading": "计入的肌群",
+      "musclesHint_one": "有意不训练的肌群可关闭。至少保留 {{count}} 个。",
+      "musclesHint_few": "有意不训练的肌群可关闭。至少保留 {{count}} 个。",
+      "musclesHint_many": "有意不训练的肌群可关闭。至少保留 {{count}} 个。",
+      "musclesHint_other": "有意不训练的肌群可关闭。至少保留 {{count}} 个。",
+      "howItWorksTitle": "评分计算方式",
+      "howItWorks": "最多 {{spreadPoints}} 分取决于各肌群训练组分布是否均匀，{{setsPoints}} 分取决于每个肌群是否达到每周约 {{setTarget}} 组，{{liftsPoints}} 分取决于重复训练动作的表现是否稳定。在可以比较动作前，其他两项按比例换算至 100 分。跑步和步行最多额外加 {{bonusPoints}} 分。",
+      "howItWorksProfile": "组数标准根据个人资料中的训练经验设置：新手每周约 {{beginner}} 组，中级 {{intermediate}} 组，高级 {{advanced}} 组。设定减重目标时，动作表现下降 {{cutDip}}% 而非 {{dip}}% 才开始扣分。",
+      "howItWorksWeeks": "只计算有训练的周，因此休息一周不会降低力量训练评分。较轻的训练周和恢复周不计入。",
+      "howItWorksOwnMarks": "这些标准由 Musclog 自行设定，并非医学或科学标准。评分在设备上计算，不使用 AI。",
+      "hideHint": "你可以随时在“设置”→“追踪偏好”中隐藏训练平衡卡片。"
+    }
+  }
+}

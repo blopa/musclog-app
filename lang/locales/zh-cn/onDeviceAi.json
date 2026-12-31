@@ -1,0 +1,206 @@
+{
+  "onDeviceAi": {
+    "model": {
+      "name": "{{name}}，由{{vendor}}提供",
+      "size": "下载大小：{{size}}",
+      "photos": {
+        "label": "启用照片理解",
+        "hint": "允许模型读取餐食照片。会增加{{size}}。"
+      },
+      "freeSpace": "此手机可用空间：{{size}}",
+      "notEnoughSpace": "空间不足：需要{{needed}}，手机仅剩{{free}}可用空间。",
+      "mobileData": "你正在使用移动数据。下载大小为{{size}}。",
+      "languageNote": "此模型最适合英语和其他少数几种语言。使用你的语言回答时效果可能较弱。",
+      "license": "许可证：{{license}}",
+      "readLicense": "阅读许可证",
+      "updateAvailable": "有更新版本的模型可用。",
+      "state": {
+        "readyWithPhotos": "已就绪。支持离线运行和餐食照片。",
+        "readyText": "已就绪。支持离线运行，仅处理文字。",
+        "paused": "已暂停：{{received}}／{{total}}",
+        "downloading": "正在下载：{{received}}／{{total}}",
+        "verifying": "正在检查下载内容…",
+        "installing": "正在完成安装…",
+        "importing": "正在复制文件"
+      },
+      "failure": {
+        "noSpace": "手机空间不足。请释放一些空间后重试。",
+        "network": "网络连接中断。联网后重试。",
+        "checksum": "模型文件未通过检查，已移除。请重试。",
+        "interrupted": "下载中断。请重试。",
+        "http": "下载服务器未按预期响应。请稍后重试。",
+        "storage": "无法将模型保存到此手机。"
+      },
+      "actions": {
+        "download": "下载（{{size}}）",
+        "retry": "重试",
+        "pause": "暂停",
+        "resume": "继续",
+        "cancel": "取消",
+        "update": "更新模型",
+        "delete": "删除模型"
+      },
+      "delete": {
+        "title": "删除模型？",
+        "message": "删除后设备端 AI 将无法运行，直到重新下载模型。你的数据不受影响。",
+        "messageWithTextModel": "删除后设备端 AI 将无法运行，直到重新下载模型。可选聊天模型也会删除。你的数据不受影响。"
+      },
+      "import": {
+        "button": "从文件导入",
+        "title": "导入模型文件",
+        "body": "已有模型文件？可在此设备或其他设备上从 Hugging Face 下载，然后在此选择。Musclog 不会进行下载。",
+        "filesLabel": "要选择的文件",
+        "sizeLine": "{{name}} ({{size}})",
+        "optionalFile": "选填：读取照片时需要",
+        "getFiles": "打开下载页面",
+        "pick": "选择文件",
+        "errors": {
+          "noModelFile": "缺少主要模型文件。请选择上面列出的文件。",
+          "unknownFile": "其中一个文件不属于此模型。请仅选择上面列出的文件。",
+          "duplicate": "同一个文件被选了两次。每个文件只能选一次。",
+          "wrongSize": "某个文件大小与 Musclog 预期不符，因此版本不正确。请从上方页面重新下载。",
+          "busy": "另一个下载或导入任务正在运行。请等它完成后重试。",
+          "noSpace": "可用空间不足，无法导入这些文件。",
+          "storage": "无法复制文件。请检查可用空间后重试。",
+          "unsupported": "此设备不支持导入。"
+        }
+      }
+    },
+    "routerModel": {
+      "heading": "推荐：智能路由",
+      "description": "小型模型会在手机上理解你的请求并判断意图。它会为语音指令选择操作，并帮助 AI 查看与你问题相关的数据部分，无论你使用哪种 AI。AI 仍会读取具体内容，例如餐食或食物。",
+      "state": {
+        "ready": "已就绪。智能路由可帮助处理语音指令，并让 AI 更好地使用你的数据。"
+      },
+      "actions": {
+        "delete": "删除智能路由"
+      },
+      "delete": {
+        "title": "删除智能路由？",
+        "message": "语音指令会恢复原样。你的数据不受影响。"
+      },
+      "addOn": {
+        "label": "同时下载智能路由",
+        "hint": "{{size}}。推荐用于本机 AI：它会判断你的意思，让语音指令和数据相关问题运行得更好。"
+      }
+    },
+    "textModel": {
+      "heading": "选填：更大的聊天模型",
+      "description": "下载后，聊天、语音指令以及其他不含照片的功能都会使用此模型。回答效果更好，但耗时更长。餐食照片仍使用{{name}}。",
+      "state": {
+        "ready": "已就绪。聊天、语音和其他文字功能使用此模型；照片使用{{name}}。"
+      },
+      "actions": {
+        "delete": "删除聊天模型"
+      },
+      "delete": {
+        "title": "删除聊天模型？",
+        "message": "聊天和语音会切回{{name}}。你的数据不受影响。"
+      }
+    },
+    "apple": {
+      "title": "Apple 智能",
+      "status": {
+        "ready": "已就绪。在 iPhone 上运行，支持离线使用。",
+        "appleOff": "Apple Intelligence 已关闭。请在 iOS 设置中开启后使用。",
+        "appleNotReady": "iOS 仍在准备 Apple Intelligence。请稍后重试。"
+      },
+      "openSettings": "打开 iOS 设置",
+      "languageNote": "Apple Intelligence 可能尚不支持你的语言。回答可能会改用英语。"
+    },
+    "onboarding": {
+      "ask": {
+        "heading": "手机端 AI",
+        "intro": "Musclog 教练可以完全在此手机上运行。你输入的内容不会离开设备，也可离线使用。",
+        "choicesLabel": "使用在此手机上运行的 AI",
+        "yes": {
+          "title": "是，在此手机运行 AI",
+          "points": {
+            "private": "你的消息绝不会离开手机",
+            "offline": "无需网络也能使用",
+            "free": "无需账户、密钥或订阅"
+          }
+        },
+        "no": {
+          "title": "不，显示其他选项",
+          "points": {
+            "other": "Musclog Iron、免费版或你自己的密钥",
+            "later": "之后可以在设置中开启本地 AI"
+          }
+        },
+        "cta": {
+          "yes": "继续",
+          "no": "显示其他选项"
+        }
+      },
+      "options": {
+        "heading": "选择运行方式",
+        "intro": "选择在此手机上运行的 AI。",
+        "choicesLabel": "设备端 AI 选项",
+        "apple": {
+          "title": "Apple 智能",
+          "points": {
+            "builtIn": "iOS 内置，无需下载",
+            "private": "在此 iPhone 上运行"
+          }
+        },
+        "model": {
+          "title": "已下载的模型",
+          "points": {
+            "download": "下载一次，之后即可离线使用",
+            "photos": "可以读取你添加的餐食照片"
+          }
+        },
+        "later": {
+          "title": "稍后设置",
+          "points": {
+            "later": "准备好后在设置中选择"
+          }
+        },
+        "cta": {
+          "apple": "使用 Apple 智能",
+          "model": "下载并继续",
+          "later": "不使用 AI 继续"
+        },
+        "downloadNote": "下载会在后台继续。下载完成后，教练即可开始回答。"
+      }
+    },
+    "useOwnKey": "使用自己的 API 密钥或本地服务器",
+    "settings": {
+      "sectionTitle": "设备端 AI",
+      "toggle": "使用此手机上的 AI",
+      "toggleSubtitle": "回答会在设备上生成。你的提问不会离开设备。",
+      "engineLabel": "哪种 AI 在此手机上运行",
+      "engine": {
+        "apple": "Apple 智能",
+        "model": "已下载的模型"
+      },
+      "priorityNote": "Musclog Iron 和免费版启用时会优先使用。关闭它们后，才会使用手机端 AI。",
+      "privacyNote": "你的数据留在此手机上，绝不会发送到服务器。"
+    },
+    "notReady": {
+      "title": "手机端 AI 尚未就绪",
+      "message": {
+        "needsDownload": "尚未下载模型。下载后即可开始聊天。",
+        "downloading": "模型仍在下载。下载完成后即可使用教练。",
+        "downloadFailed": "模型下载失败。请重新下载。",
+        "appleOff": "Apple Intelligence 已在 iOS 设置中关闭。",
+        "appleNotReady": "iOS 仍在准备 Apple Intelligence。请稍后重试。",
+        "appleNotEligible": "此 iPhone 无法运行 Apple Intelligence。",
+        "unsupported": "此手机无法运行设备端 AI。"
+      },
+      "download": "下载模型",
+      "openIosSettings": "打开 iOS 设置",
+      "openAiSettings": "打开 AI 设置",
+      "chooseAnother": "选择其他 AI"
+    },
+    "notices": {
+      "title": "第三方声明",
+      "intro": "Musclog 基于开源软件、开放数据和开放模型构建。此处列出了适用的许可证。",
+      "link": "第三方声明",
+      "linkSubtitle": "开源软件和设备端模型",
+      "openLink": "查看完整文本",
+      "packagesTitle": "开源软件包"
+    }
+  }
+}

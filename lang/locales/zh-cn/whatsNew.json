@@ -1,0 +1,665 @@
+{
+  "whatsNew": {
+    "title": "新功能",
+    "intro": {
+      "inside": "本次介绍内容",
+      "title": "Musclog 新功能",
+      "description": "这里汇总了你上次打开应用后发生的变化。快速了解一下，也可以随时在设置中重看。",
+      "truncated": "这里只保留最新的功能亮点。"
+    },
+    "next": "下一步",
+    "back": "返回",
+    "done": "完成",
+    "skip": "暂时跳过",
+    "notNow": "暂不",
+    "pageOf": "第 {{current}} / {{total}} 页",
+    "saveFailed": "无法保存此选择，请重试。",
+    "loadFailed": "无法加载此选择。",
+    "dismissFailed": "无法保存进度，请重试。",
+    "retry": "重试",
+    "settingsCard": {
+      "title": "新功能",
+      "subtitle": "重看最新功能和偏好设置"
+    },
+    "debug": {
+      "title": "新功能",
+      "record": "已查看至：{{version}}",
+      "none": "无记录",
+      "clear": "清除记录（模拟升级）",
+      "set": "设置已查看版本",
+      "preview": "预览版本 {{version}}",
+      "invalid": "输入版本号，例如 2.13.0。",
+      "version": "版本号（x.y.z）"
+    },
+    "releases": {
+      "v2_15_2": {
+        "view": {
+          "title": "按你的习惯查看训练",
+          "description": "引导视图现在会一次聚焦一组动作。想查看全貌？仍可使用列表视图。"
+        },
+        "workoutView": {
+          "title": "选择训练视图",
+          "description": "之后可在显示设置中更改。",
+          "guided": {
+            "label": "引导",
+            "description": "用更大的控件专注当前训练组。"
+          },
+          "inline": {
+            "label": "列表",
+            "description": "在列表中一起查看和编辑各组训练。"
+          }
+        },
+        "targets": {
+          "title": "适合你和健身房的目标重量",
+          "description": "Musclog 会根据训练历史推荐起始目标，并标出更改过的数字，你随时可以编辑。添加健身房的杠铃和配重片，就能得到实际可装配的重量。"
+        },
+        "workoutAutonomy": {
+          "title": "起始目标",
+          "description": "训练历史如何影响下次训练。",
+          "suggest": {
+            "label": "推荐目标重量",
+            "description": "开始训练时使用进阶建议。"
+          },
+          "manual": {
+            "label": "保留我的计划",
+            "description": "使用保存在训练中的目标。"
+          }
+        },
+        "setupGym": "设置健身房和配重片",
+        "review": {
+          "title": "每周一次回顾",
+          "description": "每周回顾会汇总营养和训练情况，并提供由你决定是否采用的建议。"
+        },
+        "reviewWeekday": {
+          "title": "回顾日",
+          "description": "选择适合你作息的一天。现有提醒偏好会保留。"
+        },
+        "openReview": "打开每周回顾",
+        "workoutMore": {
+          "title": "更多训练功能",
+          "plans": {
+            "label": "训练计划",
+            "description": "将训练整理为每周或轮换计划。"
+          },
+          "cardio": {
+            "label": "有氧记录",
+            "description": "与力量训练一起记录有氧运动。"
+          },
+          "swaps": {
+            "label": "替换动作",
+            "description": "训练期间替换动作，不会更改原计划。"
+          },
+          "restrictions": {
+            "label": "动作限制",
+            "description": "在训练设置中记住要避开的动作和暂时受伤情况。"
+          },
+          "warmups": {
+            "label": "热身组",
+            "description": "将热身组与正式训练组分开记录。"
+          },
+          "restTimer": {
+            "label": "自动休息计时器",
+            "description": "每组训练后自动启动休息计时器，可选振动提醒。"
+          }
+        },
+        "heatmaps": {
+          "title": "一眼查看活动",
+          "description": "在主页用方格日历查看训练和饮食记录天数：颜色越深表示活动越多，点按方格可朗读当天记录。在“设置”→“外观和主页”→“主页热力图”中开启并选择布局。"
+        },
+        "aiSetup": {
+          "title": "通过对话设置 Musclog",
+          "description": "通过聊天回答几个问题，无需填写表单。可使用免费的 Musclog AI、自备 Gemini 或 OpenAI 密钥，或使用 ChatGPT 或 Claude。保存前你可以检查并编辑每个答案。"
+        },
+        "openAiSetup": "用 AI 更新个人资料",
+        "coachPersona": {
+          "title": "选择你的 AI 教练",
+          "description": "保留 Loggy，也可以选择德古拉伯爵、克苏鲁或福尔摩斯，或自定义名字、声音和图片。只有措辞会变化，数字和安全建议始终不变。可在“设置”→“AI”中设置。"
+        },
+        "appWide": {
+          "title": "应用中的其他新功能",
+          "home": {
+            "label": "更清爽的主页",
+            "description": "优先显示今日数据，快捷入口更精简，仅在有待处理内容时显示每周回顾卡片。"
+          },
+          "menus": {
+            "label": "菜单和设置更清晰",
+            "description": "用简单的分组列表取代层叠卡片，设置分为七个更清楚的类别。"
+          },
+          "widgets": {
+            "label": "主屏幕小组件",
+            "description": "营养进度和智能相机现已支持主屏幕小组件。如果之前的 Musclog 小组件失效，请先移除，再从小组件选择器重新添加。"
+          },
+          "lock": {
+            "label": "锁定应用部分内容",
+            "description": "在“设置”→“应用锁”中，使用设备凭证保护经期、训练、营养、进度或整个应用。"
+          }
+        },
+        "cycleDiary": {
+          "title": "私密加密的周期日记",
+          "description": "你的经期和每日记录现在会在设备上加密保存。预测会显示可信度，易孕期估算为可选项且默认关闭。提醒可设得很隐蔽；只读周期小组件在应用锁定时不会显示个人信息。"
+        }
+      },
+      "v2_16_0": {
+        "loggy": {
+          "title": "认识 Loggy",
+          "description": "Loggy 是 Musclog 的吉祥物。他会欢迎你、陪伴空白页面，并在你达成第一个里程碑时出现。可在下方更改外观，也可之后到“设置”→“外观和主页”更改。",
+          "show": {
+            "title": "显示 Loggy",
+            "description": "关闭后会在所有位置隐藏。你的 AI 教练仍会显示头像。"
+          },
+          "animated": {
+            "title": "动态 Loggy",
+            "description": "关闭后 Loggy 始终静止不动。仅在显示 Loggy 时生效。"
+          }
+        },
+        "importHistory": {
+          "title": "导入训练历史",
+          "description": "从其他应用转来？导入之前的训练记录，让记录和进度从第一天就开始累计。",
+          "items": {
+            "apps": {
+              "label": "Strong、Hevy 和 FitNotes",
+              "description": "选择从应用导出的文件。"
+            },
+            "twice": {
+              "label": "可安全重复导入",
+              "description": "同一文件导入两次不会重复添加内容。"
+            },
+            "undo": {
+              "label": "轻松撤销",
+              "description": "随时可以移除导入添加的所有内容。"
+            }
+          },
+          "action": {
+            "label": "导入训练",
+            "description": "之后也可以在“设置”→“备份和数据”中操作。"
+          }
+        },
+        "yearInReview": {
+          "title": "你的 Musclog 年度回顾",
+          "description": "每年 12 月，回顾这一年的训练成果。",
+          "items": {
+            "look": {
+              "label": "训练次数、纪录和训练天数",
+              "description": "用数字和海报回顾这一年，可逐页翻看。"
+            },
+            "share": {
+              "label": "分享为图片",
+              "description": "发布分享，也可以自己留存。"
+            },
+            "private": {
+              "label": "默认私密",
+              "description": "除非你主动添加，否则不会显示体重和营养数据。"
+            }
+          },
+          "action": {
+            "label": "查看今年至今的情况"
+          }
+        },
+        "strengthLevels": {
+          "title": "力量等级",
+          "description": "查看主要动作相对体重的力量水平，以及达到下一级还需要什么。",
+          "items": {
+            "bodyWeight": {
+              "label": "与体重对比",
+              "description": "需要称重数据：记录体重后即可查看力量等级。"
+            },
+            "next": {
+              "label": "达到下一级所需目标",
+              "description": "达到下一级需要举起的重量。"
+            },
+            "where": {
+              "label": "在进度页和各动作页面查看",
+              "description": "两个位置都能找到。"
+            }
+          },
+          "action": {
+            "label": "打开进度"
+          }
+        },
+        "trainingLoad": {
+          "title": "近期训练负荷",
+          "description": "进度页的身体图会显示过去一周练过的肌群。",
+          "items": {
+            "map": {
+              "label": "身体图显示最近 7 天",
+              "description": "练过的肌群颜色更深。"
+            },
+            "sets": {
+              "label": "每周各肌群组数",
+              "description": "数字就在图旁边显示。"
+            },
+            "load": {
+              "label": "显示训练负荷，不代表身体是否准备好。",
+              "description": "展示你练了什么，不代表你是否应该再次训练。"
+            }
+          },
+          "action": {
+            "label": "打开进度"
+          }
+        }
+      },
+      "v2_17_5": {
+        "intro": {
+          "title": "认识 Musclog Iron",
+          "description": "这是我们第一次、也是最后一次展示这样的大横幅。Musclog Iron 完全可选：你可以继续免费使用 Musclog。它能带来便利，也能帮助支付应用开发费用。",
+          "items": {
+            "optional": "完全可选，绝不强制",
+            "ai": "无需设置密钥即可使用 AI",
+            "support": "支持 Musclog 持续开发"
+          }
+        },
+        "premium": {
+          "title": "Musclog Iron 的运作方式",
+          "description": "Musclog 免费、开源，由一位开发者制作。Musclog Iron 是无需配置即可使用 AI 的可选方式；如果你愿意，也能借此支持应用。",
+          "items": {
+            "free": {
+              "label": "其他功能继续免费",
+              "description": "记录、训练、进度和你的数据都无需付费。免费版和自备 AI 密钥仍可继续使用。"
+            },
+            "tokens": {
+              "label": "订阅费用用于支付 AI",
+              "description": "运行 AI 并非免费：每条回复都会消耗令牌。你的订阅会支付这些费用，而且只使用零数据保留的 AI 服务商。"
+            },
+            "oneDeveloper": {
+              "label": "由一个人开发",
+              "description": "扣除商店分成和 AI 成本后，每份订阅大约只有 1 欧元留给我。这笔钱能让 Musclog 继续开发。"
+            }
+          },
+          "action": {
+            "label": "了解 Musclog Iron",
+            "description": "也可以在“设置”→“AI”中找到。"
+          }
+        }
+      },
+      "v2_18_0": {
+        "onDeviceAi": {
+          "title": "Musclog AI 现在可在手机上运行",
+          "description": "这是 Musclog AI 迄今最大的变化。教练现在可以完全在这台手机上运行：你输入的内容和拍摄的照片不会发送到任何地方，飞行模式下也能使用，而且完全免费。",
+          "action": {
+            "label": "在此手机上设置 AI",
+            "description": "选择 Apple Intelligence，或下载一个小型模型。"
+          },
+          "items": {
+            "private": {
+              "label": "数据留在手机上",
+              "description": "你的消息和餐食照片会在设备上处理，不会发送到服务器。"
+            },
+            "offline": {
+              "label": "离线可用",
+              "description": "一次性下载后，无需网络连接，照片识别也一样。"
+            },
+            "free": {
+              "label": "永久免费",
+              "description": "无需账户、API 密钥或订阅。它在你的手机上运行，因此不会产生费用。"
+            }
+          }
+        },
+        "photos": {
+          "title": "将相机对准餐食",
+          "description": "下载支持图片理解的模型后，它可以查看餐食照片，识别食物并估算盘中各食物的分量。全程在手机上处理，离线也能使用。",
+          "items": {
+            "realNumbers": {
+              "label": "优先使用你的食物数据",
+              "description": "模型不会直接估算卡路里。如果它识别的食物已在 Musclog 中，就会使用其中的数据；其余食物会根据名称估算，请先检查。"
+            },
+            "review": {
+              "label": "确认前不会保存",
+              "description": "每项食物和克数都会进入可编辑的检查页面，确认后才会加入饮食记录。"
+            },
+            "where": {
+              "label": "相机和教练中都能使用",
+              "description": "在相机中使用 AI 餐食识别，或在教练的“记录餐食”中附加照片。"
+            }
+          }
+        },
+        "honest": {
+          "title": "模型较小，请检查结果",
+          "description": "为了能在手机上运行，这个模型比云端聊天机器人背后的 AI 小得多。它可能认错食物、误判分量，有时也会给出错误建议。把它当作帮助你坚持记录的助手，而非营养师：结果由你检查，数据由你负责。",
+          "items": {
+            "check": {
+              "label": "检查每项结果",
+              "description": "保存前阅读每种食物和分量，并修正错误。只需几秒，就能让记录更准确。"
+            },
+            "language": {
+              "label": "英语效果最佳",
+              "description": "它用英语和少数其他语言回答效果最好。使用其他语言时，回答质量可能较低。"
+            },
+            "stronger": {
+              "label": "需要更强的模型？",
+              "description": "在“设置”→“AI”中使用自己的 API 密钥或 Musclog Iron。两者都会将请求发送到更大的云端模型。"
+            }
+          }
+        },
+        "mealCamera": {
+          "title": "为餐食照片添加更多内容",
+          "description": "拍照后，你可以为同一餐添加最多 5 张照片，并在 Musclog 估算前补充说明。照片和说明都可以跳过。",
+          "flow": {
+            "title": "AI 餐食相机的工作方式",
+            "description": "之后可随时在“设置”→“AI 行为”中更改。",
+            "detailed": {
+              "label": "详细",
+              "description": "估算前检查照片并添加详情。"
+            },
+            "quick": {
+              "label": "快速",
+              "description": "拍照后立即估算，与之前相同。"
+            }
+          },
+          "items": {
+            "photos": {
+              "label": "为同一餐食最多添加 5 张照片",
+              "description": "估算前添加另一个角度或特写。照片会作为同一餐食一起发送，因此同一种食物即使出现在两张照片里也只计算一次。服务商支持的照片数量可能更少。"
+            },
+            "details": {
+              "label": "补充照片看不出的信息",
+              "description": "添加餐食名称、备注（如“吃了一半，没有酱汁”）、是否自制或餐厅购买，以及是否添加了油或黄油。"
+            },
+            "cover": {
+              "label": "保留第一张照片",
+              "description": "只有第一张照片会随已记录的餐食保存。其他照片只用于估算。"
+            }
+          }
+        },
+        "thinking": {
+          "title": "让 AI 多检查一步",
+          "description": "新增设置可让 AI 在回答前检查结果。关闭最快，Tokenmaxxing 最慢、检查最充分。",
+          "items": {
+            "levels": {
+              "label": "选择思考强度",
+              "description": "在“设置”→“AI 行为”中选择关闭、中、高或 Tokenmaxxing。每提高一级，都会增加请求来复核答案。"
+            },
+            "checks": {
+              "label": "代码检查答案",
+              "description": "多次读取餐食并进行比较；计划和洞察会与个人数据交叉检查。"
+            },
+            "cost": {
+              "label": "速度更慢，费用更高",
+              "description": "使用 Musclog Iron 时会消耗更多月度额度，免费 Musclog AI 始终使用关闭模式。我们尚未测量它能在多大程度上改善回答。"
+            }
+          }
+        }
+      },
+      "v2_18_15": {
+        "intro": {
+          "title": "语音指令上线了！",
+          "description": "将中间按钮切换为语音模式，按住说话。完成 AI 设置后，Musclog 可以把语音转换成操作。"
+        },
+        "phrases": {
+          "title": "直接说出指令",
+          "description": "点按示例句子即可查看效果。确认前不会保存任何内容。",
+          "items": {
+            "logMeal": {
+              "say": "我吃了两个鸡蛋和吐司",
+              "label": "记录一餐",
+              "description": "Musclog 会进行估算，并打开餐食供你检查后再保存。"
+            },
+            "copyMeal": {
+              "say": "我吃了和昨天一样的早餐",
+              "label": "复制一餐或某一天",
+              "description": "打开复制记录页面并选中对应日期，确认后即可保存。"
+            },
+            "searchFood": {
+              "say": "搜索午餐要用的燕麦",
+              "label": "搜索食物",
+              "description": "食物搜索会打开，并填入你说的内容。"
+            },
+            "logWeight": {
+              "say": "我体重 82.4",
+              "label": "记录体重",
+              "description": "称重记录会打开，使用你的单位供你确认。"
+            },
+            "startWorkout": {
+              "say": "开始我的练腿训练",
+              "label": "开始训练",
+              "description": "Musclog 会继续正在进行的训练，或打开已保存的训练并开始。"
+            },
+            "logCardio": {
+              "say": "我跑了 5 公里，用时 30 分钟",
+              "label": "记录散步或跑步",
+              "description": "距离和时间会自动填好，供你保存。"
+            },
+            "openCamera": {
+              "say": "扫描条形码",
+              "label": "打开相机",
+              "description": "相机会以你指定的模式打开。"
+            },
+            "addNote": {
+              "say": "备忘：买更多燕麦",
+              "label": "记笔记",
+              "description": "新笔记会打开并填入你说的内容，保存即可。"
+            },
+            "goTo": {
+              "say": "显示每周回顾",
+              "label": "打开页面",
+              "description": "Musclog 会直接带你过去。"
+            },
+            "askCoach": {
+              "say": "我需要多少蛋白质？",
+              "label": "询问教练",
+              "description": "你的问题已准备好发送。"
+            }
+          }
+        },
+        "hold": {
+          "title": "按住说话，松开结束",
+          "description": "按住中间按钮时，它会持续收音。",
+          "steps": {
+            "lock": {
+              "label": "向上滑动以锁定",
+              "description": "完成后点按发送。"
+            },
+            "speak": {
+              "label": "按住并说话",
+              "description": "说完后松开。"
+            },
+            "cancel": {
+              "label": "向下滑动以取消",
+              "description": "语音内容不会自动执行操作。"
+            }
+          }
+        },
+        "choice": {
+          "title": "中间按钮",
+          "camera": "相机",
+          "voice": "语音转文字"
+        },
+        "notes": {
+          "title": "请注意",
+          "items": {
+            "ai": {
+              "label": "设置 AI 以使用指令",
+              "description": "不设置 AI 时，仍会显示你说的内容，但不会执行操作。在“AI 行为”中的“语音工具”里选择 AI 可使用的指令。较小的设备端模型一次能选择的指令较少。"
+            },
+            "privacy": {
+              "label": "语音处理方式",
+              "description": "在支持的手机上，语音会在设备上转换成文字。网页端可能会由浏览器发送音频给其语音服务商。云端 AI 会收到文字；设备端 AI 则在手机上处理。"
+            },
+            "button": {
+              "label": "中间按钮",
+              "description": "之后可在“外观和主页”中更改。"
+            }
+          }
+        }
+      },
+      "v2_19_0": {
+        "supporter": {
+          "title": "找到我了吗？",
+          "description": "Musclog 由我一人开发。如果它值得留在你的手机上，你可以帮忙支持开发。",
+          "items": {
+            "once": "一次性小额付款，无需订阅",
+            "badge": "个人资料和应用图标上的徽章",
+            "free": "无论是否支持，所有功能都免费"
+          },
+          "action": {
+            "label": "支持 Musclog",
+            "description": "之后可在“设置”的“帮助与反馈”中找到。"
+          }
+        }
+      },
+      "v2_20_2": {
+        "retro": {
+          "title": "认识复古暗色主题",
+          "description": "鲜艳色彩、粗线条和活泼造型。打开开关即可体验，随时可以切回。",
+          "toggle": "试试复古暗色主题"
+        }
+      },
+      "v2_20_17": {
+        "trackingFocus": {
+          "title": "自定义主页追踪内容",
+          "description": "只训练或只记录饮食？选择要追踪的内容，主页、底部导航和提醒会随之调整。“饮食”和“训练”仍可从账户菜单打开，且不会删除任何数据。之后可在“设置”→“外观和主页”→“追踪内容”中更改。",
+          "choiceTitle": "你想追踪什么？",
+          "options": {
+            "both": "训练与营养",
+            "workout": "训练",
+            "nutrition": "营养"
+          },
+          "optionDescriptions": {
+            "both": "主页保持现在的样子。",
+            "workout": "优先显示今日训练。设置语音指令后，中间按钮会变成麦克风。不显示饮食提醒。",
+            "nutrition": "优先显示卡路里和餐食。不显示训练提醒。"
+          }
+        }
+      },
+      "v2_20_19": {
+        "themeStyle": {
+          "title": "混搭主题样式",
+          "description": "餐盘边框和背景纹理不再局限于复古主题。可为任何主题单独开启，并使用主题配色；也可以在复古主题中关闭。随时可在“设置”→“外观和主页”中更改。",
+          "plated": {
+            "title": "餐盘风格",
+            "description": "当前主题搭配粗线条、硬朗偏移餐盘和醒目的标题字体。"
+          },
+          "background": {
+            "title": "背景图案",
+            "description": "屏幕和弹窗后方显示细腻的几何纹理。"
+          }
+        }
+      },
+      "v2_22_2": {
+        "mealPlanning": {
+          "title": "提前规划餐食",
+          "description": "在“饮食”中烹饪一批食物、分装留作未来几天食用并列出购物清单。规划餐食不会自动加入饮食记录：每份都在吃的时候单独记录。",
+          "action": {
+            "label": "打开饮食",
+            "description": "在饮食页面的“更多选项”或“我的餐食”中找到餐食规划。"
+          },
+          "items": {
+            "plan": {
+              "label": "安排每天餐食",
+              "description": "将备好的食物或已保存的餐食添加到某天和某餐。“饮食”页面会显示“今日计划”卡片，打开后可查看尚未记录的餐食，并点按“记录一份”。"
+            },
+            "batches": {
+              "label": "追踪烹饪内容",
+              "description": "记录一批食物及其份数和重量，然后每次记录一份。剩余份数会继续保留。"
+            },
+            "shopping": {
+              "label": "按烹饪计划购物",
+              "description": "规划烹饪后，Musclog 会汇总食材。可勾选已购买项，或将清单以短信发送。"
+            }
+          }
+        },
+        "mealIdeas": {
+          "title": "不知道做什么？",
+          "description": "无需账户或网络也能规划。想要点子时有三种方式可选。可从菜单暂停规划，“饮食”页面便会恢复原样。",
+          "items": {
+            "suggest": {
+              "label": "推荐一餐",
+              "description": "选择一个空闲时段，已烹饪份量和已保存餐食会在手机上排序。也可以请 AI 提供新想法，再先行检查。"
+            },
+            "budgets": {
+              "label": "各餐目标分配",
+              "description": "为每餐分配每日目标份额。你的目标和饮食记录不会改变。"
+            },
+            "assistant": {
+              "label": "用 ChatGPT 或 Claude 制定计划",
+              "description": "从助手导入计划，并在保存前检查每种食材。"
+            }
+          }
+        },
+        "foodQuickActions": {
+          "title": "自定义饮食快捷入口",
+          "description": "在“设置”→“外观和主页”→“饮食日记”中选择饮食页面的三个按钮。可从“更多选项”选择方法，并按喜欢的顺序排列。"
+        }
+      },
+      "v2_23_11": {
+        "dietBalance": {
+          "title": "了解饮食平衡",
+          "description": "根据过去 7 个完整天的饮食情况计算 100 分制评分。可在“进度”页面查看。",
+          "items": {
+            "score": {
+              "label": "六项指标，一个评分",
+              "description": "纤维、维生素和矿物质、饱和脂肪、钠、总糖和蛋白质。"
+            },
+            "opportunity": {
+              "label": "最值得改善的地方",
+              "description": "查看哪一项最能提升评分。"
+            },
+            "missing": {
+              "label": "缺少数据不等于零",
+              "description": "如果食物未提供某项营养数据，该项会显示为“未追踪”，不会因此扣分。"
+            },
+            "private": {
+              "label": "在手机上计算",
+              "description": "不使用 AI。你可以在“设置”的“追踪偏好”中隐藏此卡片。"
+            }
+          },
+          "action": {
+            "label": "查看饮食平衡",
+            "description": "至少需要 4 天完整饮食记录才能评分。"
+          }
+        }
+      },
+      "v2_24_2": {
+        "trainingBalance": {
+          "title": "了解训练平衡",
+          "description": "根据近期训练分布情况计算 100 分制评分。可在“进度”页面查看。",
+          "items": {
+            "score": {
+              "label": "三项指标，一个评分",
+              "description": "组数分布情况、各肌群训练量是否充足，以及力量表现是否稳定。"
+            },
+            "walks": {
+              "label": "跑步和步行也有帮助",
+              "description": "可以增加评分，不会扣分。"
+            },
+            "breaks": {
+              "label": "休息没关系",
+              "description": "评分根据最近 4 个训练周计算，因此休息周不会造成扣分。"
+            },
+            "private": {
+              "label": "在手机上计算",
+              "description": "不使用 AI。你可以在“设置”的“追踪偏好”中隐藏此卡片。"
+            }
+          },
+          "action": {
+            "label": "查看训练平衡",
+            "description": "需要两周内有几节力量训练才能评分。"
+          }
+        }
+      },
+      "v2_22_18": {
+        "allInOneCamera": {
+          "title": "一台相机识别所有内容",
+          "description": "对准条形码、营养标签或餐食，Musclog 会自动识别类型。",
+          "toggle": {
+            "title": "使用全能相机",
+            "description": "默认关闭，启用后方可使用。之后可在“设置”的“追踪偏好”中更改。"
+          },
+          "items": {
+            "barcode": {
+              "label": "条形码对准即扫",
+              "description": "将产品条形码保持在画面中即可识别，无需按快门。"
+            },
+            "photo": {
+              "label": "标签和餐食共用快门",
+              "description": "拍照或从相册选择。设置好 AI 后，可识别标签或估算餐食。"
+            },
+            "ask": {
+              "label": "由你做最后决定",
+              "description": "无法确定时会询问你。快门上方的模式按钮可切换为单一模式。"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -15,8 +15,8 @@ const STRUCK_KEYS = [
 ] as const;
 
 describe('fresh start struck lines', () => {
-  it('covers ten locales', () => {
-    expect(locales.filter((name) => name !== 'untranslated')).toHaveLength(10);
+  it('covers eleven locales', () => {
+    expect(locales.filter((name) => name !== 'untranslated')).toHaveLength(11);
   });
 
   it.each(locales.filter((name) => name !== 'untranslated'))(

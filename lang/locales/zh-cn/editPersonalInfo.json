@@ -1,0 +1,32 @@
+{
+  "editPersonalInfo": {
+    "title": "编辑个人信息",
+    "fullName": "全名",
+    "fullNamePlaceholder": "例如：Alex Johnson",
+    "emailAddress": "电子邮箱地址",
+    "emailPlaceholder": "例如：alex@example.com",
+    "dateOfBirth": "出生日期",
+    "dateOfBirthPlaceholder": "MM/DD/YYYY",
+    "gender": "性别",
+    "handedness": "惯用手",
+    "rightHanded": "右手",
+    "leftHanded": "左手",
+    "bothHands": "双手",
+    "male": "男性",
+    "female": "女性",
+    "other": "其他",
+    "chooseAvatar": "选择头像",
+    "chooseColor": "选择颜色",
+    "colors": {
+      "emerald": "翡翠绿",
+      "blue": "蓝色",
+      "purple": "紫色",
+      "pink": "粉色",
+      "orange": "橙色",
+      "teal": "青色",
+      "yellow": "黄色",
+      "indigo": "靛蓝"
+    },
+    "saveChanges": "保存更改"
+  }
+}

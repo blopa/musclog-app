@@ -1,0 +1,15 @@
+{
+  "workoutOptions": {
+    "title": "训练选项",
+    "cancelWorkout": "取消训练",
+    "cancelWorkoutDesc": "丢弃本次训练并返回训练列表",
+    "finishWorkout": "结束训练",
+    "finishWorkoutDesc": "完成训练并查看摘要",
+    "previewWorkout": "预览完整训练",
+    "previewWorkoutDesc": "查看计划中的所有动作",
+    "workoutSettings": "训练设置",
+    "workoutSettingsDesc": "计时器、音频和偏好",
+    "endWorkout": "结束训练",
+    "endWorkoutDesc": "结束并保存进度"
+  }
+}

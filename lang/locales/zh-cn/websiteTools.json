@@ -1,0 +1,51 @@
+{
+  "websiteTools": {
+    "layout": {
+      "allTools": "全部工具",
+      "howItWorks": "使用方法",
+      "sources": "参考资料",
+      "related": "更多工具",
+      "ctaTitle": "在 Musclog 中记录",
+      "ctaBody": "Musclog 是一款免费开源的健身与饮食记录应用。数据保留在你的设备上。",
+      "sameMath": "计算方法与 Musclog 应用一致。",
+      "localOnly": "输入的内容只保留在浏览器中。",
+      "readMore": "了解更多"
+    },
+    "units": {
+      "label": "单位",
+      "metric": "公制（千克）",
+      "imperial": "英制（磅）",
+      "kg": "千克",
+      "lb": "磅"
+    },
+    "gym": {
+      "summary": "健身房的杠铃杆和配重片",
+      "barWeight": "杆重",
+      "plates": "配重片对数",
+      "platesHint": "填写每种配重片的对数，健身房没有的规格填 0。",
+      "reset": "恢复为标准健身房配置",
+      "remembered": "仅保存在当前浏览器。",
+      "invalid": "请检查杆重和配重片数量，每项都要填数字。"
+    },
+    "index": {
+      "groups": {
+        "strength": {
+          "title": "了解你的力量水平",
+          "body": "计算最大重量、配重片组合和热身组。"
+        },
+        "training": {
+          "title": "规划训练",
+          "body": "安排训练强度、进阶与减量，记录训练过程。"
+        },
+        "nutrition": {
+          "title": "配合目标安排饮食",
+          "body": "计算蛋白质、热量和碳水，心里有数。"
+        }
+      },
+      "title": "力量训练免费工具",
+      "intro": "计算器在浏览器中运行，使用与 Musclog 应用相同的算法。你输入的内容不会离开本页面。",
+      "programsTitle": "免费训练计划",
+      "programsBody": "完整计划列出每天的动作、组数和次数，轻点即可在 Musclog 中打开。"
+    }
+  }
+}

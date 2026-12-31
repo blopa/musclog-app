@@ -1,0 +1,241 @@
+{
+  "coach": {
+    "title": "聊天",
+    "freeTierNotice": "免费版：消息会发送给 Google AI Studio。Google 可能会保留消息、用来改进产品并允许他人查看。请勿输入个人或敏感信息。仅限18岁及以上人士。",
+    "you": "你",
+    "status": "在线",
+    "statusOffline": "离线",
+    "statusOnDevice": "设备端 AI",
+    "context": {
+      "general": "通用",
+      "exercise": "健身",
+      "nutrition": "营养"
+    },
+    "placeholder": "输入消息…",
+    "todayAt": "今天，{{time}}",
+    "imageSent": "发送了一张图片",
+    "actions": {
+      "createWorkout": "创建训练",
+      "analyzeProgress": "分析进度",
+      "nutritionCheck": "饮食检查",
+      "trackMeal": "记录餐食",
+      "workoutGen": "生成训练",
+      "mealPlan": "膳食计划"
+    },
+    "workoutGenerationPrompt": "我可以帮你制定个性化训练计划！告诉我你的目标、可用器材，以及每周想训练几天。",
+    "mealPlanPrompt": "我可以帮你制定3天膳食计划！告诉我你的偏好、过敏情况，或想加入的食物。",
+    "analyzeProgressPrompt": "我来分析你最近的训练。分析前有什么想补充的吗？",
+    "nutritionCheckPrompt": "我来回顾你最近7天的饮食。开始前有什么想补充的吗？",
+    "trackMealPrompt": "告诉我你吃了什么（也可以发照片！），我会估算三大营养素并帮你记录。",
+    "welcomeMessage": "嗨，我是{{name}}，你的 AI 教练。可以问我训练、营养或进度方面的问题。",
+    "welcomeMessageExercise": "嗨，我是{{name}}。可以让我制定训练计划、检查动作或分析进度。",
+    "welcomeMessageNutrition": "嗨，我是{{name}}。告诉我吃了什么，我会估算三大营养素；也可以问我营养问题。",
+    "insights": {
+      "noNutritionLogs": "你过去7天没有记录餐食，所以我暂时无法提供饮食分析。记录饮食后我就能给你反馈。",
+      "noWorkoutLogs": "你过去7天没有完成训练，所以我暂时无法分析训练。完成一次训练后我就能帮你分析。"
+    },
+    "errors": {
+      "aiNotConfigured": "尚未配置 AI 功能。请在 AI 设置中选择 AI 服务商。",
+      "workoutGenerationFailed": "抱歉，无法生成训练计划。请重试。",
+      "mealPlanGenerationFailed": "抱歉，无法生成膳食计划。请重试。",
+      "generalError": "抱歉，发生错误。请重试。",
+      "progressInsightFailed": "无法分析进度。请稍后重试。",
+      "nutritionInsightFailed": "无法检查饮食。请稍后重试。",
+      "trackMealFailed": "无法估算这顿餐食的三大营养素。能否再详细描述一下？",
+      "featureRequiresCloudAi": "此功能不支持手机端 AI。请在设置中切换到其他 AI 服务商。",
+      "filePickFailed": "无法选择文件。请重试。",
+      "creditsExhausted": "你的 AI 额度似乎已用完。请在设置中检查 API 密钥或账单。",
+      "rateLimited": "请稍等片刻再发送消息。",
+      "replyInProgress": "我还在生成另一条回复。请等我完成。",
+      "toolRequestFailed": "无法处理此请求。请重试。",
+      "conversationFallback": "我可以帮你解答健身和营养问题。你想了解什么？",
+      "requestProcessingFailed": "处理你的请求时遇到问题。可以换种说法再试试吗？",
+      "feedbackFailed": "无法获取 AI 反馈。请重试。"
+    },
+    "goToSettings": "前往设置",
+    "plan": {
+      "review": "查看计划",
+      "savedWorkouts": "已保存到“我的训练”",
+      "savedMeals": "已保存到“我的餐食”",
+      "openFailed": "无法打开此计划。请重试。",
+      "saveFailed": "无法保存计划。请重试。"
+    },
+    "success": {
+      "workoutPlanReady": "我已为你整理好{{planName}}，包含{{count}}次训练。💪 {{description}} 点击“查看计划”检查内容，合适的话可以保存。",
+      "mealPlanReady": "我已为你整理好3天膳食计划，包含{{count}}餐。🥗 {{description}} 点击“查看计划”检查食物和分量，合适的话可以保存。",
+      "trackMealSuccess": "我已为这顿餐食记录{{count}}种食材：{{ingredients}}。总计：{{calories}}。",
+      "trackMealReady": "我分析了{{count}}餐：{{meals}}（总计{{calories}}）。点击餐食即可检查并记录。",
+      "trackMealReadyNoTotals": "我分析了{{count}}餐：{{meals}}。点击餐食即可检查并记录。"
+    },
+    "chatMessages": {
+      "title": "聊天消息",
+      "searchPlaceholder": "搜索消息…",
+      "noMessages": "还没有消息",
+      "noMessagesDesc": "开始和 Loggy 对话",
+      "endOfHistory": "已加载所有消息",
+      "messageOptions": "消息选项",
+      "editMessage": "编辑消息",
+      "editMessageDesc": "更改消息文字",
+      "deleteMessage": "删除消息",
+      "deleteMessageDesc": "永久移除此消息",
+      "createMessage": "创建消息",
+      "createMessageDesc": "向历史记录添加新消息",
+      "createMessageFailed": "创建消息失败",
+      "sender": "发送者",
+      "senderUser": "用户",
+      "senderCoach": "教练"
+    },
+    "menu": {
+      "title": "聊天选项",
+      "quickSettings": "快速设置",
+      "quickSettingsDesc": "调整 AI 思考方式、图片处理和发送给 AI 的历史记录。",
+      "clearHistory": "清除聊天记录",
+      "clearHistoryDesc": "删除此对话中的所有消息。",
+      "shareHistory": "分享聊天记录",
+      "shareHistoryDesc": "将整个对话导出为纯文本。"
+    },
+    "quickSettings": {
+      "title": "快速设置",
+      "save": "保存设置",
+      "subtitle": "调整 Loggy 的思考方式和接收的上下文。"
+    },
+    "confirmClear": {
+      "title": "清除聊天记录？",
+      "message": "这会永久删除此对话中的所有消息，且无法撤销。"
+    },
+    "share": {
+      "title": "与 Loggy 对话",
+      "noMessages": "还没有可分享的聊天记录。",
+      "failed": "分享聊天记录失败。请重试。",
+      "historyLine": "{{timestamp}} - {{sender}}: {{message}}"
+    },
+    "message": {
+      "menuTitle": "消息操作",
+      "copy": "复制",
+      "copyDesc": "复制消息文本",
+      "share": "分享",
+      "shareDesc": "分享此消息",
+      "delete": "删除",
+      "deleteDesc": "从对话中移除此消息",
+      "copied": "消息已复制",
+      "report": "报告问题",
+      "reportDesc": "将这条回复发送给 Musclog，方便我们检查",
+      "reportSubject": "Musclog AI 回复有问题",
+      "reportIntro": "这条回复有什么问题？发送前可以编辑或删除下方文字。",
+      "reportConfirm": "这会通过错误跟踪服务 Sentry 将这条回复、应用版本、平台和语言发送给 Musclog。不会发送聊天中的其他内容。",
+      "reportSend": "发送报告",
+      "reportSent": "报告已发送，谢谢。"
+    },
+    "sendViaOpenAI": "通过 OpenAI 发送",
+    "personas": {
+      "loggy": {
+        "name": "Loggy",
+        "description": "友好且善于鼓励。默认角色。"
+      },
+      "dracula": {
+        "name": "德古拉",
+        "description": "纪律严明、历经数百年的古老伯爵。"
+      },
+      "cthulhu": {
+        "name": "克苏鲁",
+        "description": "古老的宇宙恐怖存在，却很希望你摄入足够蛋白质。"
+      },
+      "sherlock": {
+        "name": "夏洛克·福尔摩斯",
+        "description": "从记录中的线索推理你的进步。"
+      },
+      "custom": {
+        "name": "自定义教练",
+        "description": "自定义教练形象：设置名称、说话风格和头像。"
+      }
+    },
+    "personaPicker": {
+      "title": "教练个性",
+      "subtitle": "选择教练形象。只会改变说话方式，建议和规则保持不变。",
+      "editCustom": "编辑自定义教练",
+      "onDeviceNote": "设备端 AI 始终使用 Loggy。切换到云端或本地 AI 后，才能选择其他教练。",
+      "custom": {
+        "title": "自定义教练",
+        "save": "保存角色",
+        "nameLabel": "名称",
+        "namePlaceholder": "例如：Atlas 教练",
+        "voiceLabel": "说话方式",
+        "voicePlaceholder": "例如：冷静的教官，尊重我的努力，也不会让我跳过练腿日。",
+        "voiceCount": "{{count}} / {{max}}",
+        "hint": "你的描述会与消息一起发送给 AI。它只改变语气，不改变建议。",
+        "avatarPick": "选择头像",
+        "avatarChange": "更换头像",
+        "avatarRemove": "移除头像",
+        "errorUnsafe": "这段文字无法使用。试着用更简单的话描述说话风格。",
+        "errorImage": "无法加载图片。"
+      }
+    },
+    "reviewingReply": "正在再次检查回复…",
+    "onDevicePainReply": "我无法判断这里发生了什么，疼痛相关问题我不想猜。现在先停止任何会引起疼痛的动作，只练不痛的部位。如果疼痛尖锐、出现肿胀，或几天后仍未缓解，请就医或咨询物理治疗师。我可以帮你调整训练计划。",
+    "contextInfo": {
+      "button": "教练生成此回复时看到的内容",
+      "title": "教练看到的内容",
+      "intro": "教练生成此回复时收到以下信息：",
+      "onDevice": "此信息保留在你的手机上。",
+      "cloud": "此信息和你的消息一起发送给生成回复的 AI。",
+      "sources": {
+        "profile": "你的个人资料信息，例如年龄、体重和健身目标",
+        "today": "今日概况：已摄入食物与目标对比、体重趋势和今日训练",
+        "memories": "教练对你的记忆",
+        "conversation": "你在此聊天中之前发送的消息",
+        "foodTodayItems": "你今天吃过的所有食物，逐项列出",
+        "foodTodayTotals": "你今天的饮食总量",
+        "foodDayItems": "你在{{day}}吃过的所有食物，逐项列出",
+        "foodDayTotals": "你在{{day}}的饮食总量",
+        "foodDays_one": "你从{{from}}到{{to}}的餐食（有饮食记录的{{count}}天）",
+        "foodDays_other": "你从{{from}}到{{to}}的餐食（有饮食记录的{{count}}天）",
+        "foodDays_few": "你从{{from}}到{{to}}的餐食（有饮食记录的{{count}}天）",
+        "foodDays_many": "你从{{from}}到{{to}}的餐食（有饮食记录的{{count}}天）",
+        "foodDaysRange": "你从{{from}}到{{to}}的餐食",
+        "foodEntries_one": "最近一次饮食记录",
+        "foodEntries_other": "最近{{count}}条饮食记录",
+        "foodEntries_few": "最近{{count}}条饮食记录",
+        "foodEntries_many": "最近{{count}}条饮食记录",
+        "recentWorkouts_one": "最近一次训练",
+        "recentWorkouts_other": "最近{{count}}次训练",
+        "recentWorkouts_few": "最近{{count}}次训练",
+        "recentWorkouts_many": "最近{{count}}次训练",
+        "workoutDays": "你从{{from}}到{{to}}的训练",
+        "liftSessions_one": "最近{{exercise}}次训练",
+        "liftSessions_other": "最近{{count}}次{{exercise}}训练",
+        "liftSessions_few": "最近{{count}}次{{exercise}}训练",
+        "liftSessions_many": "最近{{count}}次{{exercise}}训练",
+        "liftSessionsNone": "你的{{exercise}}历史记录（尚未记录训练）",
+        "muscleLoad_one": "过去一天各肌群完成的组数",
+        "muscleLoad_other": "过去{{count}}天各肌群完成的组数",
+        "muscleLoad_few": "过去{{count}}天各肌群完成的组数",
+        "muscleLoad_many": "过去{{count}}天各肌群完成的组数",
+        "plan": "你在{{day}}安排的训练",
+        "body": "最近的身体数据，例如体重及其趋势",
+        "goals": "你的营养和训练目标",
+        "weeklyReview": "当前训练周进度和每周回顾",
+        "appHelp_one": "{{count}}篇关于 Musclog 工作方式的帮助文章",
+        "appHelp_other": "{{count}}篇关于 Musclog 工作方式的帮助文章",
+        "appHelp_few": "{{count}}篇关于 Musclog 工作方式的帮助文章",
+        "appHelp_many": "{{count}}篇关于 Musclog 工作方式的帮助文章",
+        "meal": "你询问的餐食",
+        "workout": "你询问的训练"
+      }
+    },
+    "feedback": {
+      "button": "获取 AI 反馈",
+      "request": {
+        "meal": "你觉得这份来自{{date}}的餐食怎么样：{{meal}}？",
+        "day": "你觉得我在{{date}}的饮食怎么样？",
+        "workout": "你觉得这份来自{{date}}的训练怎么样：{{name}}？",
+        "period": "我在{{start}}到{{end}}期间表现如何？",
+        "training": "我在{{start}}到{{end}}期间的训练怎么样？",
+        "nutrition": "我在{{start}}到{{end}}期间的饮食怎么样？"
+      }
+    },
+    "seeded": {
+      "memoryTitle": "{{date}} 的记忆",
+      "mealPlanMealName": "{{name}}（第 {{day}} 天）"
+    }
+  }
+}

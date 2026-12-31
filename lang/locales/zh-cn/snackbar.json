@@ -1,0 +1,27 @@
+{
+  "snackbar": {
+    "view": "查看",
+    "retry": "重试",
+    "undo": "撤销",
+    "undoFailed": "无法撤销",
+    "ok": "好的",
+    "syncedRecords_one": "已同步 {{count}} 条健康记录。",
+    "syncedRecords_other": "已同步 {{count}} 条健康记录。",
+    "noNewData": "没有新数据可同步。",
+    "failedToEnableSync": "无法启用 Health Connect 同步。",
+    "failedToDisableSync": "无法关闭 Health Connect 同步。",
+    "syncDisabledMessage": "Health Connect 同步已关闭。",
+    "healthConnect": {
+      "noPermissionsGranted": "未授予 Health Connect 权限",
+      "sdkNotAvailable": "此设备不支持 Health Connect。请从 Play 商店安装。",
+      "permissionDenied": "Health Connect 权限被拒绝。请授予权限以同步健康数据。",
+      "permissionRevoked": "Health Connect 权限已撤销。请在设置中重新启用。",
+      "offline": "没有网络连接。联网后会同步健康数据。",
+      "syncConflict": "检测到健康数据冲突。使用最近的数据。",
+      "invalidValueRange": "健康数据值无效，请检查输入。",
+      "rateLimitExceeded": "请求过多，请稍候再试。",
+      "syncInProgress": "同步已在进行中，请等待完成。",
+      "unknownError": "同步健康数据时出错，请重试。"
+    }
+  }
+}

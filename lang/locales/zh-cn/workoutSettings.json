@@ -1,0 +1,108 @@
+{
+  "workoutSettings": {
+    "title": "训练设置",
+    "gyms": {
+      "title": "我的健身房",
+      "subtitle": "描述你使用的训练器械。配重计算器、重量增量和动作建议会依据当前健身房设置。",
+      "empty": "尚未设置健身房",
+      "emptyHint": "添加一个健身房，获取符合器械情况的配重计算和重量增量。",
+      "add": "添加健身房",
+      "active": "使用中",
+      "makeActive": "使用此健身房",
+      "noGym": "不使用健身房",
+      "summary": "{{bar}} {{unit}} 杠铃 · {{plates}} 种配重片 · {{equipment}} 种器械"
+    },
+    "editGym": {
+      "title": "编辑健身房",
+      "createTitle": "新建健身房",
+      "name": "名称",
+      "namePlaceholder": "例如：家庭健身房",
+      "unit": "重量单位",
+      "unitDefault": "账户设置",
+      "unitHint": "仅为此健身房固定使用磅或千克，例如配重片以磅计量时。动作单独设置的单位仍然有效。",
+      "bar": "杠铃重量（{{unit}}）",
+      "increment": "最小重量增量（{{unit}}）",
+      "incrementHint": "用于哑铃、器械和滑轮。",
+      "plates": "配重片",
+      "platesHint": "设置你拥有的每种配重片数量。配重片按左右两侧成对装载。",
+      "fewerPlates": "减少 {{weight}} 片 {{unit}}",
+      "morePlates": "增加 {{weight}} 片 {{unit}}",
+      "removePlate": "移除 {{weight}} 片 {{unit}}",
+      "plateWeight": "新配重片重量（{{unit}}）",
+      "addPlate": "添加配重片",
+      "resetPlates": "标准配重片",
+      "equipment": "器械",
+      "equipmentHint": "此健身房不会推荐需要其他器械的动作。",
+      "save": "保存健身房",
+      "delete": "删除健身房",
+      "deleteTitle": "删除此健身房？",
+      "deleteMessage": "不会影响你的训练和历史记录。",
+      "saveFailed": "无法保存健身房，请重试。"
+    },
+    "restrictions": {
+      "title": "需要避开的动作",
+      "subtitle": "这些动作不会出现在替换建议或生成的训练中。",
+      "empty": "暂无设置。在动作页面或替换动作时标记即可。",
+      "clear": "重新允许",
+      "until": "截至 {{date}}",
+      "healed": "已恢复",
+      "limit": "最多可避开 {{count}} 个动作。",
+      "kind": {
+        "never": "永不推荐",
+        "injury": "受伤",
+        "dislike": "不喜欢"
+      },
+      "badge": {
+        "never": "永不推荐",
+        "injury": "受伤",
+        "dislike": "不喜欢"
+      },
+      "expiry": {
+        "2w": "2 周",
+        "4w": "1个月",
+        "12w": "3 个月",
+        "open": "直到我手动取消"
+      }
+    },
+    "plateCalculator": {
+      "title": "配重计算器",
+      "subtitle": "正在装载 {{weight}} {{unit}}",
+      "belowBar": "这比 {{bar}} {{unit}} 杠铃还轻。",
+      "barOnly": "只用杠铃，不需要配重片。",
+      "perSide": "单侧",
+      "plateLine": "{{weight}} {{unit}}",
+      "bar": "杠铃",
+      "exact": "实际装载：{{weight}} {{unit}}",
+      "closest": "最接近的可装重量：{{weight}} {{unit}}（少 {{short}} {{unit}}）",
+      "defaultsHint": "使用标准配重片。要获得准确结果，请在训练设置中配置健身房。",
+      "open": "{{weight}} {{unit}} 配重片"
+    },
+    "restTimer": {
+      "title": "休息计时器",
+      "subtitle": "组间休息方式设置。",
+      "autoStart": "自动开始",
+      "autoStartHint": "完成一组后自动开始。关闭后可用“开始休息”按钮手动启动。",
+      "haptics": "倒计时触觉提示",
+      "hapticsHint": "最后三秒会轻触提示，归零时振动。",
+      "defaultRest": "默认休息时长",
+      "defaultRestHint": "用于未单独设置休息时间的训练组。",
+      "seconds": "秒",
+      "strongHaptics": "增强触觉反馈",
+      "strongHapticsHint": "更明显的点击感，结束时双重振动。",
+      "alertSound": "提示音",
+      "alertSoundHint": "休息结束通知到达时播放提示音。关闭后仍会振动。",
+      "headsUp": "休息结束前提醒",
+      "headsUpOff": "关闭",
+      "headsUpSeconds": "{{seconds}}秒",
+      "headsUpHint": "计时器会切换为“准备开始”，并在休息结束前此时长振动一次。",
+      "restGame": "休息小游戏",
+      "restGameDescription": "可选：休息时 Loggy 会卧推。"
+    },
+    "autonomy": {
+      "title": "开始训练时",
+      "subtitle": "设置应用为你选择多少今日训练目标。",
+      "suggest": "推荐重量和次数",
+      "suggestHint": "每个动作会根据上次训练情况确定起始目标：增加重量、增加次数、降低负荷或重复上次。你会看到原因，也可以撤销。"
+    }
+  }
+}

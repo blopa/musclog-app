@@ -73,7 +73,7 @@ Settings is the Settings tab: a single scrolling list of groups, each row openin
 ## User journeys
 
 1. Change units. Settings → "Profile and units" → "Units" row → pick Imperial or Metric. Weights and heights in the app switch at once; stored values stay metric.
-2. Change language. "Profile and units" → "Language" → pick from the list of ten. Labels change; food and exercise names are not rewritten (see the Translate rows below).
+2. Change language. "Profile and units" → "Language" → pick from the list of eleven, including 简体中文 (Simplified Chinese). Labels change; food and exercise names are not rewritten (see the Translate rows below). Simplified Chinese covers the foundation foods and the exercises in the bundled workout templates. Exercises without a Chinese entry use the English copy.
 3. Translate built-in foods. "Profile and units" → "Localization" → "Translate foods" → confirm. The confirmation message says names you changed are kept; a snackbar reports how many foods changed, or that they are already in this language.
 4. Tune tracking rules. "Tracking preferences" holds switches such as "Carbs include fiber" (the `include_fiber_in_carbs` setting) and "Disable minimum calorie floor" (the latter asks for confirmation first).
 5. Open an AI row. "AI providers" or "AI behavior" opens its own modal; leaving it returns to the list.

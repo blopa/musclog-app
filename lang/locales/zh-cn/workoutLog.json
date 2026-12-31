@@ -1,0 +1,22 @@
+{
+  "workoutLog": {
+    "manageWorkoutLogData": {
+      "deleteLogWarning": "确定要删除此训练日志吗？此操作无法撤销。",
+      "title": "管理训练日志数据",
+      "searchPlaceholder": "搜索训练记录…",
+      "noWorkoutLogs": "暂无训练日志",
+      "noWorkoutLogsDesc": "完成训练后即可在此查看",
+      "endOfHistory": "训练历史结束",
+      "workoutLogOptions": "训练选项",
+      "editWorkoutLog": "编辑训练",
+      "editWorkoutLogDesc": "修改训练详情",
+      "deleteWorkoutLog": "删除训练",
+      "deleteWorkoutLogDesc": "移除此训练日志",
+      "detailFormat": "{{status}} • {{volume}}",
+      "statusCompleted": "已完成",
+      "statusInProgress": "进行中",
+      "volumeFormat": "{{volume}} {{unit}}",
+      "unknownWorkout": "未知训练"
+    }
+  }
+}

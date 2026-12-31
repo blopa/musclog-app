@@ -1,0 +1,109 @@
+{
+  "goalsManagement": {
+    "title": "目标管理",
+    "nutritionAndBodyTab": "营养与身体",
+    "fitnessAndExerciseTab": "健身与训练",
+    "subtitle": "追踪你的进度和历史记录。",
+    "currentGoals": "当前目标",
+    "history": "目标历史",
+    "newGoal": "新建目标",
+    "createGoalDesc": "设置新的营养目标和三大营养素",
+    "createCheckin": "创建检查记录",
+    "createCheckinDesc": "添加新的营养检查记录",
+    "emptyStateMessage": "创建目标以开始",
+    "emptyStateDescription": "营养目标用于设定每日卡路里和三大营养素。",
+    "editGoal": "编辑",
+    "deleteGoalAction": "删除",
+    "deleteGoal": "删除目标",
+    "deleteGoalMessage": "此目标将从历史记录中永久移除。",
+    "manageGoalData": {
+      "deleteGoalWarning": "确定要删除此目标吗？此操作无法撤销。",
+      "title": "营养目标",
+      "searchPlaceholder": "搜索目标…",
+      "noGoals": "暂无目标",
+      "noGoalsDesc": "设置营养目标后即可在此查看",
+      "endOfHistory": "目标历史结束",
+      "goalOptions": "目标选项",
+      "editGoal": "编辑目标",
+      "editGoalDesc": "更改卡路里、三大营养素和目标",
+      "regenerateCheckins": "重新生成检查记录",
+      "regenerateCheckinsDesc": "删除并重新创建此目标的检查记录",
+      "deleteGoal": "删除目标",
+      "deleteGoalDesc": "从历史记录中移除此目标",
+      "subtitleFormat": "{{calories}} • {{phase}} • 目标 {{targetWeight}} {{unit}}",
+      "goalName": "{{phase}} • {{date}}",
+      "goalNameWithMode": "{{mode}} • {{phase}} • {{date}}",
+      "phaseCut": "减脂",
+      "phaseMaintain": "保持",
+      "phaseBulk": "增肌",
+      "targetDate": {
+        "notSet": "无特定日期",
+        "clear": "清除日期"
+      }
+    },
+    "goalCreationMethod": {
+      "title": "新建目标",
+      "subtitle": "如何设置新目标？",
+      "needsBodyData": "Musclog 需要你的体重和身高来计算目标。你仍然可以手动设置。",
+      "guidedTitle": "回答几个问题",
+      "guidedDescription": "我们会逐步引导你设置合适的卡路里和三大营养素目标。",
+      "manualTitle": "手动设置",
+      "manualDescription": "直接输入卡路里、三大营养素和目标。",
+      "autoCalculateTitle": "帮我计算",
+      "autoCalculateDescription": "我们会根据个人资料使用 Mifflin-St Jeor 公式计算目标。"
+    },
+    "goalWizard": {
+      "title": "设置目标",
+      "step": "第{{current}}步／共{{total}}步",
+      "next": "下一步",
+      "back": "返回",
+      "createGoal": "创建目标",
+      "goalType": {
+        "title": "你的主要目标是什么？",
+        "subtitle": "这有助于我们推荐合适的卡路里和三大营养素目标。",
+        "lose": "减重",
+        "loseDescription": "通过热量缺口减少体脂。",
+        "maintain": "维持体重",
+        "maintainDescription": "保持当前体重和身体成分。",
+        "gain": "增重",
+        "gainDescription": "通过热量盈余增加肌肉和力量。"
+      },
+      "goalWeight": {
+        "titleMain": "你的",
+        "titleAccent": "目标体重？",
+        "subtitle": "设置你想达到的体重。当前体重供参考。",
+        "label": "目标体重",
+        "currentWeightLabel": "当前体重",
+        "tipLoseBF": "每周减重 0.5–1% 是可持续的速度，有助于减脂期间保留肌肉。",
+        "tipGain": "每周增重 0.25–0.5 千克可尽量减少脂肪增加，同时稳步增长肌肉。",
+        "tipGainImperial": "每周增重 0.55–1.1 磅可尽量减少脂肪增加，同时稳步增长肌肉。"
+      },
+      "targetDate": {
+        "title": "你想何时达成目标？",
+        "subtitle": "设定截止日期有助于长期追踪进度。",
+        "label": "目标日期",
+        "notSet": "无特定日期",
+        "clear": "清除日期",
+        "warningLabel": "激进时间安排",
+        "warningMessage": "目标速度：每周约 {{weeklyLoss}} {{unit}}。按你当前体重建议的上限：每周约 {{suggestedMaxWeeklyLoss}} {{unit}}。我们仍会据此计算卡路里，但更现实的目标日期约为 {{estimatedDate}}。"
+      }
+    },
+    "manageCheckinData": {
+      "title": "营养回顾",
+      "searchPlaceholder": "搜索检查记录…",
+      "noCheckins": "暂无检查记录",
+      "noCheckinsDesc": "设置营养目标后会创建检查记录",
+      "endOfHistory": "已加载全部检查记录",
+      "checkinOptions": "检查记录选项",
+      "editCheckin": "编辑检查记录",
+      "editCheckinDesc": "更改检查记录目标",
+      "deleteCheckin": "删除检查记录",
+      "deleteCheckinDesc": "永久移除此检查记录",
+      "subtitleFormat": "目标 {{targetWeight}} {{unit}} • 体脂 {{targetBodyFat}}%",
+      "checkinDate": "检查日期"
+    },
+    "exerciseGoals": "动作目标",
+    "exerciseGoalsTitle": "力量与持续性",
+    "exerciseGoalsSubtitle": "追踪 1RM 目标和训练频率"
+  }
+}

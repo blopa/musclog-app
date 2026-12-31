@@ -43,6 +43,10 @@ function dateFnsLocaleKeyToVarName(localeKey) {
 }
 
 function defaultUntranslatedLabel(dir) {
+  if (dir === 'zh-cn') {
+    return '简体中文';
+  }
+
   const tag = dirToLanguageTag(dir);
   try {
     // Resolve the name *in* that locale so labels match the language (e.g. русский for ru-RU).
@@ -355,6 +359,7 @@ fs.readdir(localesDir, { withFileTypes: true }, (err, entries) => {
       '// untranslated',
       "import untranslated from './locales/untranslated.json';",
       "import { buildEnUsTranslation } from './enUsResources';",
+      "import { resolveDeviceLanguage } from './resolveDeviceLanguage';",
       '',
       constantLines.join('\n'),
       'export const DEFAULT_LANG = EN_US;',
@@ -380,8 +385,6 @@ fs.readdir(localesDir, { withFileTypes: true }, (err, entries) => {
       '',
       'export const AVAILABLE_LANGUAGES = Object.keys(resources) as LanguageKeys[];',
       '',
-      'const systemLocales = Localization.getLocales();',
-      '',
       'void i18n.use(initReactI18next).init({',
       "  // compatibilityJSON: 'v3',",
       '  debug: __DEV__,',
@@ -389,9 +392,7 @@ fs.readdir(localesDir, { withFileTypes: true }, (err, entries) => {
       '  interpolation: {',
       '    escapeValue: false,',
       '  },',
-      '  lng:',
-      `    systemLocales.find((locale) => AVAILABLE_LANGUAGES.includes(locale.languageTag as LanguageKeys))`,
-      '      ?.languageTag || DEFAULT_LANG,',
+      '  lng: resolveDeviceLanguage(Localization.getLocales(), AVAILABLE_LANGUAGES, DEFAULT_LANG),',
       '  resources,',
       '});',
       '',

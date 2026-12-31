@@ -9,6 +9,7 @@ export const PROMPT_LANGUAGES = [
   'pt-BR',
   'ru-RU',
   'tr-TR',
+  'zh-CN',
 ] as const;
 export type PromptLanguage = (typeof PROMPT_LANGUAGES)[number];
 
@@ -25,6 +26,7 @@ export const PROMPT_LANGUAGE_NAMES: Record<PromptLanguage, string> = {
   'pt-BR': 'Português (Brasil)',
   'ru-RU': 'Русский',
   'tr-TR': 'Türkçe',
+  'zh-CN': '简体中文',
 };
 
 export function parsePromptLanguage(raw: string | null | undefined): PromptLanguage {

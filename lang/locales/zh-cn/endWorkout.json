@@ -1,0 +1,8 @@
+{
+  "endWorkout": {
+    "title": "结束训练",
+    "confirmation": "确定要结束当前训练吗？",
+    "finishAndSave": "结束并保存",
+    "finishAndDiscard": "结束并丢弃"
+  }
+}

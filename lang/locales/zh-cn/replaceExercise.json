@@ -1,0 +1,57 @@
+{
+  "replaceExercise": {
+    "title": "替换动作",
+    "replace": "替换",
+    "searchPlaceholder": "搜索动作…",
+    "selectExercise": "选择动作",
+    "loadMore": "加载更多",
+    "loadingMore": "加载中…",
+    "noExercisesMatch": "没有匹配的动作",
+    "families": {
+      "all": "全部",
+      "torso": "上半身",
+      "arms": "手臂",
+      "legs": "腿部",
+      "core": "核心",
+      "other": "其他"
+    },
+    "suggested": "为你推荐",
+    "disliked": "不喜欢",
+    "hiddenHint": "你不想练的动作或健身房没有的器械已隐藏。",
+    "back": "返回",
+    "reason": {
+      "title": "为什么要替换？",
+      "subtitle": "替换为 {{name}}",
+      "question": "原因是什么？",
+      "options": {
+        "equipment_unavailable": "器械不可用",
+        "pain": "疼痛或不适",
+        "too_hard": "太难了",
+        "too_easy": "太轻松",
+        "dislike": "不喜欢",
+        "machine_occupied": "器械正在使用",
+        "just_today": "今天暂时替换"
+      },
+      "descriptions": {
+        "equipment_unavailable": "器械或配重不在这里",
+        "pain": "有疼痛或不适",
+        "too_hard": "太重或难度太高",
+        "too_easy": "挑战不足",
+        "dislike": "不适合我",
+        "machine_occupied": "有人正在使用",
+        "just_today": "仅本次训练"
+      },
+      "remember": {
+        "injury": "暂时不再推荐 {{name}}",
+        "dislike": "以后不再推荐 {{name}}"
+      },
+      "rememberHint": {
+        "injury": "恢复前，它不会出现在替换建议和生成训练中。",
+        "dislike": "将排在最后，不会作为首选推荐。"
+      },
+      "removeEquipment": "{{equipment}} 在 {{gym}} 不可用",
+      "removeEquipmentHint": "从此健身房移除，避免推荐需要它的动作。"
+    },
+    "addReason": "添加原因"
+  }
+}

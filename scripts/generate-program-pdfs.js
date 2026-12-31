@@ -9,6 +9,7 @@ const {
   PROGRAM_PDF_SLUGS,
   PROGRAM_SLUGS_BY_TEMPLATE_TITLE,
   programPdfFile,
+  programPdfPrefix,
 } = require('../components/website/programRoutes');
 
 const ROOT = path.join(__dirname, '..');
@@ -318,6 +319,10 @@ async function writeProgramPdfs(outputDirectory = OUTPUT_DIRECTORY) {
 
   for (const slug of PROGRAM_PDF_SLUGS) {
     for (const locale of WEBSITE_LOCALES) {
+      if (programPdfPrefix(locale.prefix) !== locale.prefix) {
+        continue;
+      }
+
       for (const size of PROGRAM_PDF_SIZES) {
         const file = programPdfFile(slug, locale.prefix, size);
         fs.writeFileSync(

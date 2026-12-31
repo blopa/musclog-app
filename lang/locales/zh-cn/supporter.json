@@ -1,0 +1,45 @@
+{
+  "supporter": {
+    "title": "支持 Musclog",
+    "row": {
+      "title": "支持 Musclog",
+      "subtitle": "可选的一次性购买",
+      "restoreSubtitle": "恢复支持者购买",
+      "thanksSubtitle": "你已成为支持者。谢谢你。"
+    },
+    "headline": "Musclog 免费使用，所有功能也始终免费。",
+    "note": "我说过所有功能都免费。这不会锁定任何内容，但它是一项可选付费内容，所以这里说明具体内容。",
+    "explanation": "选择金额。每种都是一次性购买，感谢内容相同：个人资料和应用图标上显示支持者徽章。不增加任何功能。",
+    "notIron": "这不是 Musclog Iron，也不包含托管 AI。",
+    "storeAccount": "购买归你的应用商店账号所有。重新安装后可恢复购买。无法在不同应用商店之间转移。",
+    "noPressure": "无需压力：不购买也能照常使用 Musclog。",
+    "buy": "以 {{price}} 支持",
+    "bought": "已购买 · {{price}}",
+    "restore": "恢复购买",
+    "iconToggle": "在应用图标上显示徽章",
+    "badge": {
+      "label": "支持者",
+      "accessibility": "Musclog 支持者"
+    },
+    "loading": "正在加载价格…",
+    "working": {
+      "purchase": "正在等待应用商店…",
+      "restore": "正在检查购买…"
+    },
+    "notice": {
+      "thank_you": "谢谢你。徽章已就绪。",
+      "restored": "你的支持者徽章已恢复。",
+      "nothing_found": "此应用商店账号下没有找到支持者购买记录。请检查你是否登录了购买时使用的账号。",
+      "pending": "等待付款获批。应用商店确认后徽章就会显示。无需再次付款。",
+      "network": "无法连接应用商店。请检查网络连接后重试。",
+      "not_allowed": "此设备或账号无法购买。",
+      "not_available": "目前无法购买支持者内容。",
+      "device_key": "Musclog 无法读取此设备的购买密钥，因此无法连接应用商店。请写信至{{email}}。",
+      "failed": "购买未完成。如果已扣款，请点按“恢复购买”。",
+      "restore_failed": "无法恢复购买。请重试。",
+      "load_failed": "无法加载价格。请重试。"
+    },
+    "terms": "条款",
+    "privacy": "隐私政策"
+  }
+}

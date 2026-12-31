@@ -200,6 +200,10 @@ describe('generate-web-seo-files localized sitemap', () => {
   it('lists home as /en without a trailing slash', () => {
     expect(byLoc.has('https://musclog.app/en')).toBe(true);
     expect(byLoc.has('https://musclog.app/es')).toBe(true);
+    expect(byLoc.get('https://musclog.app/zh-cn')?.alternates).toContainEqual([
+      'zh-CN',
+      'https://musclog.app/zh-cn',
+    ]);
   });
 
   it('lists a url per locale for every translated route and program', () => {
@@ -242,7 +246,7 @@ describe('generate-web-seo-files localized sitemap', () => {
       expect(entry.alternates).toEqual([]);
     }
 
-    expect(sitemap).not.toMatch(/\/(es|nl|pt-br|ru|de|fr|it|pl|tr)\/blog/);
+    expect(sitemap).not.toMatch(/\/(es|nl|pt-br|ru|de|fr|it|pl|tr|zh-cn)\/blog/);
     expect(sitemap).toContain('<loc>https://musclog.app/en/blog</loc>');
     expect(sitemap).toMatch(/<loc>https:\/\/musclog\.app\/en\/blog\/\d{4}\//);
     expect(new Set(parsed.map((entry) => entry.loc)).size).toBe(parsed.length);
@@ -251,7 +255,7 @@ describe('generate-web-seo-files localized sitemap', () => {
   it('never lists /open, /test or an unprefixed address', () => {
     for (const entry of parsed) {
       expect(entry.loc).toMatch(
-        /^https:\/\/musclog\.app\/(en|es|nl|pt-br|ru|de|fr|it|pl|tr)(\/|$)/
+        /^https:\/\/musclog\.app\/(en|es|nl|pt-br|ru|de|fr|it|pl|tr|zh-cn)(\/|$)/
       );
       expect(entry.loc).not.toMatch(/\/(open|test)(\/|$)/);
     }

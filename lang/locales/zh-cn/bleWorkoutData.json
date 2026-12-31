@@ -1,0 +1,22 @@
+{
+  "bleWorkoutData": {
+    "sectionTitle": "传感器数据",
+    "title": "蓝牙训练文件",
+    "subtitle": "管理训练组中的传感器动作记录",
+    "modalTitle": "蓝牙训练文件",
+    "noFiles": "暂无传感器记录",
+    "noFilesHint": "训练时开始记录一组即可创建记录",
+    "shareAll": "全部分享",
+    "deleteAll": "全部删除",
+    "deleteAllConfirmTitle": "删除所有记录",
+    "deleteAllConfirmMessage": "此操作将永久删除 {{count}} 条记录。",
+    "refresh": "刷新",
+    "share": "分享",
+    "delete": "删除",
+    "deleteConfirmTitle": "删除记录",
+    "deleteConfirmMessage": "此操作将永久删除 {{name}} 的记录。",
+    "samples": "{{count}} 个采样",
+    "setLabel": "第 {{number}} 组",
+    "incomplete": "未完成"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "workoutHistory": {
+    "title": "训练历史",
+    "previewTitle": "训练预览",
+    "workoutInProgress": "训练进行中",
+    "previewSubtitle": "预览",
+    "duration": "时长",
+    "volume": "估算训练量",
+    "setsDone": "完成组数",
+    "startThisWorkout": "开始此训练",
+    "noExercisesYet": "还没有动作",
+    "exercise": "动作 {{number}}",
+    "set": "第 {{number}} 组",
+    "share": "分享",
+    "shareDescription": "分享训练详情",
+    "shareFailed": "分享训练详情失败，请重试。",
+    "viewHistory": "查看过往训练记录"
+  }
+}

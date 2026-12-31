@@ -1,0 +1,18 @@
+{
+  "freeTraining": {
+    "workoutName": "自由训练",
+    "title": "自由训练",
+    "titleSession": "训练",
+    "subtitle": "随练随加，不用模板，持续进步。",
+    "addFirstExercise": "添加第一个动作",
+    "tip": "提示：你随时可以添加更多动作。",
+    "startFreeTraining": "开始自由训练",
+    "startFreeTrainingSubtitle": "随练随加，不用模板，持续进步。",
+    "addExercise": {
+      "title": "添加动作",
+      "numberOfSets": "组数",
+      "addToWorkout": "添加到训练",
+      "menuDescription": "向本次训练添加动作和组数"
+    }
+  }
+}

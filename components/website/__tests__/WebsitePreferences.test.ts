@@ -111,7 +111,7 @@ const openPreferences = () => {
 };
 
 describe('website preferences', () => {
-  it('lists all ten languages as links with the address locale selected', () => {
+  it('lists all eleven languages as links with the address locale selected', () => {
     goTo('/es/tools/protein-calculator?kg=80#result');
     const trigger = openPreferences();
     expect(trigger.getAttribute('aria-expanded')).toBe('true');
@@ -128,6 +128,7 @@ describe('website preferences', () => {
       '/it/tools/protein-calculator?kg=80#result',
       '/pl/tools/protein-calculator?kg=80#result',
       '/tr/tools/protein-calculator?kg=80#result',
+      '/zh-cn/tools/protein-calculator?kg=80#result',
     ]);
     expect(links.map((link) => link.getAttribute('hreflang'))).toEqual([
       'en',
@@ -140,10 +141,12 @@ describe('website preferences', () => {
       'it',
       'pl',
       'tr',
+      'zh-CN',
     ]);
     expect(screen.getByRole('link', { name: /Español/ }).getAttribute('aria-current')).toBe('true');
     expect(screen.getByRole('link', { name: /English/ }).getAttribute('aria-current')).toBeNull();
-    ['EN', 'ES', 'NL', 'PT', 'RU', 'DE', 'FR', 'IT', 'PL', 'TR'].forEach((badge) =>
+    expect(within(nav).getByRole('link', { name: /简体中文/ })).toBeTruthy();
+    ['EN', 'ES', 'NL', 'PT', 'RU', 'DE', 'FR', 'IT', 'PL', 'TR', 'ZH'].forEach((badge) =>
       expect(nav.textContent).toContain(badge)
     );
     expect(document.activeElement).toBe(

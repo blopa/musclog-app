@@ -1,0 +1,119 @@
+{
+  "premium": {
+    "title": "Musclog Iron",
+    "benefit": "无需设置密钥的托管 AI。Musclog Iron 按月度额度为你运行 AI。",
+    "loading": "正在检查 Musclog Iron 状态…",
+    "progress": {
+      "store": "正在等待应用商店…",
+      "confirming": "正在确认订阅…",
+      "slow": "仍在确认中，可能需要几秒钟",
+      "reset": "正在重置此设备上的 Musclog Iron…",
+      "toggle": "正在更新 AI 设置…"
+    },
+    "wait": {
+      "working": "Musclog Iron 仍在运行…",
+      "busy": "Musclog Iron 正忙，正在重试…"
+    },
+    "price": "每月 {{price}}",
+    "subscribe": "订阅",
+    "restore": "恢复购买",
+    "usage": {
+      "used": "已使用本期额度的 {{pct}}%",
+      "renews": "续期日期：{{date}}"
+    },
+    "devices": "所有设备共享",
+    "useForAi": "将 Musclog Iron 用于我的 AI",
+    "useForAiHint": "请求会发送到 Musclog Iron 服务，再由其通过 AI 网关、OpenRouter 或 Otari 转发。",
+    "manage": "管理订阅",
+    "reset": "重置此设备上的 Musclog Iron",
+    "resetTitle": "重置此设备上的 Musclog Iron？",
+    "resetBody": "这会移除此设备的 Musclog Iron 注册信息并创建新的设备密钥。订阅不会取消。恢复购买可将此设备重新添加。",
+    "resetConfirm": "重置",
+    "consent": {
+      "review": "查看更新后的同意条款",
+      "title": "将 AI 请求发送给 Musclog Iron？",
+      "body": "你的消息和餐食照片，以及 AI 功能回答所需的详情（例如训练、餐食和身体测量数据，包括从 Health Connect 或 Apple 健康 导入的数据）会发送到 Musclog Iron 服务。该服务会通过 AI 网关、OpenRouter 或 Otari（Mozilla.ai 提供）转发给 AI 模型服务商。Musclog 会选择使用哪个网关，此同意涵盖两者。只使用零数据保留（ZDR）服务商：它们不会保留你的内容或用于训练。OpenRouter 会筛查所有请求中的儿童性虐待材料，并可能保留被其标记的请求；Otari 表示不会存储请求内容。部分详情与健康相关，同意即表示你明确同意以这种方式处理这些数据。Musclog 服务不会存储你的消息；只保存此设备的标识符、使用次数和每个请求的短指纹。Musclog Iron 仅供成年人使用；同意即确认你已年满 18 岁。OpenRouter 和 Otari 的隐私政策及条款链接位于 Musclog Iron 页面底部。你随时可以关闭此项。",
+      "confirm": "使用 Musclog Iron",
+      "cancel": "暂不"
+    },
+    "renewalDisclosure": "Musclog Iron 是按月自动续费的订阅。确认后会向你的应用商店账号收费。除非在当前周期结束前至少 24 小时取消，否则会自动续费。可在应用商店账号设置中管理或取消。显示价格为应用商店收取的价格。",
+    "devicesNote": "一个订阅和一份额度，由你的所有设备共享。",
+    "platformsNote": "在一个应用商店购买的订阅不会转移到另一个应用商店。",
+    "terms": "使用条款",
+    "privacy": "隐私政策",
+    "card": {
+      "checking": "正在检查 Musclog Iron…",
+      "notSubscribed": "隐私托管 AI，无需设置密钥",
+      "active": "已使用 {{pct}}% · 所有设备共享",
+      "activeNoUsage": "有效 · 所有设备共享",
+      "exhausted": "本期额度已用完",
+      "removed": "已从此订阅中移除",
+      "revoked": "Musclog Iron 未启用"
+    },
+    "notice": {
+      "offline": "你当前离线。Musclog Iron 需要联网检查订阅。",
+      "purchase_cancelled": "购买已取消。未扣款。",
+      "purchase_failed": "购买未完成。请重试或检查应用商店账号。",
+      "restore_nothing": "此应用商店账号没有有效的 Musclog Iron 订阅。",
+      "confirming": "购买仍在确认中。请稍后一分钟重试。",
+      "removed": "由于添加了许多更新的设备，此设备已从订阅中移除。恢复购买可重新添加此设备。",
+      "revoked": "此订阅的 Musclog Iron 已不再启用。",
+      "exhausted": "本期 Musclog Iron 额度已用完，将于 {{date}} 续期。Musclog 仍可使用，你也可以使用自己的密钥或免费层级。",
+      "exhaustedNoDate": "本期 Musclog Iron 额度已用完。Musclog 仍可使用，你也可以使用自己的密钥或免费层级。",
+      "at_capacity": "Musclog Iron 当前容量已满，将于明天（UTC）恢复。",
+      "unavailable": "Musclog Iron 目前不可用。请稍后重试。",
+      "not_accepting": "Musclog Iron 目前不接受新订阅。",
+      "not_available": "此应用商店目前无法使用 Musclog Iron。",
+      "warning80": "你已用完本期大部分 Musclog Iron 额度。"
+    },
+    "paywall": {
+      "headline": "用 AI 更快记录，无需设置",
+      "subhead": "Musclog Iron 会为你运行 AI：无需密钥或账号，并且只使用零数据保留的 AI 服务商。Musclog 的其他功能仍然免费。",
+      "benefits": {
+        "noSetup": {
+          "title": "无需设置",
+          "desc": "无需 API 密钥或账号。订阅后，教练、餐食记录（文字或照片）和训练计划都能立即使用。"
+        },
+        "private": {
+          "title": "零数据保留",
+          "desc": "只使用零数据保留服务商：除 OpenRouter 对儿童虐待内容的筛查外，它们不会保留消息或用于训练。Musclog 也不会存储你的消息；它会保存使用次数、设备标识符和每个请求的短指纹，保存 7 天。"
+        },
+        "allowance": {
+          "title": "你的专属额度",
+          "desc": "订阅附带的月度额度，不是所有免费用户共享的每日限额。"
+        },
+        "devices": {
+          "title": "在你的所有设备上",
+          "desc": "使用“恢复购买”添加其他手机或平板。所有设备共享一份额度。"
+        },
+        "openSource": {
+          "title": "支持 Musclog 持续发展",
+          "desc": "Musclog 是开源项目。Musclog Iron 支付托管 AI 费用并支持项目开发。"
+        }
+      },
+      "compare": {
+        "title": "免费层级或 Musclog Iron",
+        "free": "免费层级",
+        "premium": "Iron",
+        "privacy": {
+          "label": "你发送的内容",
+          "free": "Google 可能保留、审核并用于训练",
+          "premium": "零保留，不用于训练"
+        },
+        "limit": {
+          "label": "限额",
+          "free": "所有用户共享一个每日限额",
+          "premium": "你自己的每月额度"
+        },
+        "price": {
+          "label": "价格",
+          "free": "免费",
+          "premiumUnknown": "月度订阅"
+        }
+      },
+      "cta": "每月订阅，价格 {{price}}",
+      "reassurance": "按月续费。可随时在应用商店账号中取消。",
+      "accuracy": "Musclog Iron 会为你运行 AI，但不保证回答正确：回答可能有误，请核实后再依赖。"
+    }
+  }
+}

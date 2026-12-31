@@ -1,0 +1,20 @@
+{
+  "workoutReminder": {
+    "why": {
+      "title": "为什么会收到此提醒？",
+      "thisWorkout": "本次训练",
+      "setting": "训练提醒已开启，{{workout}} 计划在 {{day}} 进行。",
+      "settingNoDay": "训练提醒已开启，{{workout}} 已加入计划。",
+      "fromPlan": "此日期来自训练计划。",
+      "fromSchedule": "此日期来自你为训练设置的日程。",
+      "timing": "提醒设为 {{time}}，即计划时间。",
+      "timingLead": "提醒会在计划时间 {{time}} 提前 {{minutes}} 分钟送达。",
+      "pause": "暂停所有提醒 {{days}} 天",
+      "paused": "提醒已暂停 {{days}} 天。",
+      "turnOff": "关闭训练提醒",
+      "turnedOff": "训练提醒已关闭。",
+      "settings": "通知设置",
+      "failed": "无法更改提醒，请重试。"
+    }
+  }
+}
