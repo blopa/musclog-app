@@ -40,6 +40,7 @@ type Reading = {
 };
 
 const { energyToleranceShare, energyToleranceKcal } = nutritionRules.labelCheck;
+const { massToleranceShare, massSlackG } = nutritionRules.mealPlausibility;
 const MACRO_ROWS = ['fat', 'carbohydrate', 'protein'] as const;
 
 const macroWidths = (table: LabelTable) =>
@@ -57,6 +58,9 @@ const valuesOf = (
 
 const withModel = (printed: Option[], value: number): Option[] =>
   printed.some((option) => option.value === value) ? printed : [...printed, { value }];
+
+const fitsWeight = ({ fat, carbs, protein, fiber }: Macros, grams: number): boolean =>
+  fat + protein + Math.max(carbs, fiber) <= grams * (1 + massToleranceShare) + massSlackG;
 
 function energyGap({ fat, carbs, protein, fiber }: Macros, polyols: number, kcal: number): number {
   const base = CALORIES_FOR_FAT * fat + CALORIES_FOR_CARBS * carbs + CALORIES_FOR_PROTEIN * protein;
@@ -95,8 +99,9 @@ function readingsIn(
     const polyols = valuesOf(table, 'polyols', column)[0]?.value ?? 0;
     for (const energy of energies) {
       const gap = energyGap(macros, polyols, energy.kcal);
-      if (gap <= Math.max(energyToleranceKcal, energyToleranceShare * energy.kcal)) {
-        const grams = weightOf(energy.kcal);
+      const grams = weightOf(energy.kcal);
+      const tolerance = Math.max(energyToleranceKcal, energyToleranceShare * energy.kcal);
+      if (gap <= tolerance && fitsWeight(macros, grams)) {
         const sameUnit = energies.filter(({ unit }) => unit === energy.unit);
         readings.push({
           macros: { ...macros, fiber: fiber.block === undefined ? undefined : fiber.value },
@@ -209,10 +214,16 @@ export function readPrintedLabel(
   const inUnit = energies.find(
     (other) => other.unit === unit && isSamePrintedEnergy(other, energy)
   );
-  const fiber =
-    macros.fiber ??
-    valuesOf(place.table, 'fiber', place.column)[0]?.value ??
-    (namesRow(text, 'fiber') ? undefined : 0);
+  const printedFiber = valuesOf(place.table, 'fiber', place.column)[0]?.value;
+  const unsummedFiber =
+    printedFiber === undefined
+      ? namesRow(text, 'fiber')
+        ? undefined
+        : 0
+      : fitsWeight({ ...macros, fiber: printedFiber }, grams)
+        ? printedFiber
+        : undefined;
+  const fiber = macros.fiber ?? unsummedFiber;
 
   return definedOnly({
     ...macros,

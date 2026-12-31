@@ -238,13 +238,16 @@ server that reads the label as text are corrected by code, in four steps:
 1. **Rows from positions.** Text recognition returns the names and the amounts of a table as separate
    blocks. `ocrRowsText` (`utils/ocrRows.ts`) rebuilds the rows from where each line sits in the photo.
 2. **A table.** `readTable` (`utils/labelTable.ts`) finds the amounts of each nutrient per column, with
-   the names in `data/nutritionLabelTerms.json`, and undoes the common misreads (a "g" read as 9, the
-   letter O as 0).
+   the names in `data/nutritionLabelTerms.json`, and undoes the common misreads: a "g" read as 9 (also
+   one standing apart, when the label has at least two), the letter O as 0, the comma lost after a
+   leading zero ("05g" is 0,5 g) and a name broken by a hyphen across two lines.
 3. **The sum decides.** Fat, carbs and protein are accepted only when they add up to an energy figure
    printed on the label (`labelCheck` in `data/rules/nutrition.json`: 4.5% or 5 kcal; fiber counted
    either way, sugar alcohols at 2.4 kcal/g). The model may supply one of the three when its row is
    unreadable, or all three, never two. Of several that fit, fewest model values wins, then the 100 g
-   column.
+   column. A sum is refused when fat, protein and the larger of carbs and fiber weigh more than the
+   column holds (`mealPlausibility` mass tolerance): a phone read "5,7g" of protein as 579, and 57 g
+   passed the energy check because fiber may be subtracted.
 4. **The weight** (`columnWeights`, `utils/labelWeight.ts`) follows from which energy column fitted, so
    the model's own weight is not used.
 
@@ -271,12 +274,20 @@ were not used to build the reader, except for one misread noticed there ("every 
 - "Text only" is the web, where the recogniser gives no positions.
 - Most of the model's misses were a made-up weight plus wrong macros; with the weight forced to 100 g
   the 450M was still right on only 9 of 79.
+- **On a phone** (2026-12-31, Pixel 6, its own recogniser, 20 kitchen labels cropped from
+  camera-preview-sized photos): code alone went from 10 right and 1 wrong to 12 right and none wrong
+  with the rules above; with the model values replaced by the true ones, from 19 to 20. Nothing right
+  on the Open Food Facts photos changed. Those 20 labels built the last three rules, so they no longer
+  test them.
+- **Tried and dropped, lost commas in general** ("579" as 5,7): offering every whole number divided by
+  ten turned right readings wrong on both photo sets, and the narrower forms either did the same or
+  gained one label of the 20 only when there was no model answer at all.
 - **Tried and dropped**: a second AI request for the extras (on 26 typed labels: 39 right and 14 wrong
   for the 450M, 52 and 10 for the 1.2B, against 59 and 62 right for code); sending the model the rebuilt
   rows instead of the raw text (same result); pairing a list of names with a list of amounts, and
   reading amounts in order (nothing gained on the labels used for building).
 - **Limits.** Carbs and protein both count 4 kcal/g, so a swap passes the sum. Labels with alcohol do
-  not add up. Not measured: a phone's own recogniser and camera, a custom local server.
+  not add up, and curved or creased packs often read nothing. Not measured: a custom local server.
 
 ## Reactive WatermelonDB data
 

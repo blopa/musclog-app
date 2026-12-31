@@ -64,8 +64,12 @@ const UNIT_COLUMN = new RegExp(`(?<=[${LABEL_LETTERS})]\\s+)[g9](?=\\s+(?:<\\s*)
 const MIN_UNIT_COLUMN_ROWS = 3;
 const MIN_HEADING_NAMES = 3;
 const MIN_NINES = 3;
+const MIN_SPACED_NINES = 2;
+const SPACED_NINE = /(?<=\d)[ \t]+9(?![\d.,])(?![ \t]*[a-z%])/g;
 
 const REWRITES: [RegExp, string][] = [
+  [new RegExp(`(?<=[${LABEL_LETTERS}])-\n(?=[${LABEL_LETTERS}])`, 'g'), ''],
+  [/(?<![\d.,])0(?=(?:\d{2}|[0-8])(?![\d.,]))/g, '0.'],
   [
     new RegExp(
       `(?:(?<![${LABEL_LETTERS}])(?:per|por|pour|pro|je|na|w|x|на|в)\\s*|\\/\\s*)${PER_100_AMOUNT}(?![${LABEL_LETTERS}\\d])`,
@@ -153,7 +157,10 @@ function linesOf(text: string): string[] {
   );
   const hasUnitColumn = (folded.match(UNIT_COLUMN)?.length ?? 0) >= MIN_UNIT_COLUMN_ROWS;
 
-  return (hasUnitColumn ? folded.replace(UNIT_COLUMN, '') : folded)
+  const unitless = hasUnitColumn ? folded.replace(UNIT_COLUMN, '') : folded;
+  const readsSpacedNineAsG = (unitless.match(SPACED_NINE)?.length ?? 0) >= MIN_SPACED_NINES;
+
+  return (readsSpacedNineAsG ? unitless.replace(SPACED_NINE, 'g') : unitless)
     .split('\n')
     .map((line) => line.trim())
     .filter(Boolean);

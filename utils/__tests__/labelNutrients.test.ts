@@ -137,7 +137,7 @@ describe('readPrintedLabel', () => {
   it('leaves added sugar, trans fat and daily values out', () => {
     const result = read(
       label(
-        'Serving size 1 bar (60g)',
+        'Serving size 1 bar (80g)',
         'Calories 340',
         'Total Fat 12g 15%',
         'Saturated Fat 3g 15%',
@@ -158,7 +158,7 @@ describe('readPrintedLabel', () => {
       carbs: 50,
       protein: 8,
       fiber: 4,
-      grams: 60,
+      grams: 80,
       saturatedFat: 3,
       sugar: 9,
       sodiumMg: 1200,
@@ -238,6 +238,67 @@ describe('readPrintedLabel', () => {
       expect(read(printed)).toMatchObject({ fat: 9.9, carbs: 59, protein: 15 });
     });
 
+    it('puts back the decimal comma after a leading zero', () => {
+      const printed = label(
+        'per 100 g',
+        '344 kcal',
+        'Fat 12 g',
+        'saturates 029',
+        'Carbohydrate 50 g',
+        'Protein 8 g',
+        'Salt 05g'
+      );
+
+      expect(read(printed)).toMatchObject({ ...bar, saturatedFat: 0.2, sodiumMg: 200 });
+    });
+
+    it('reads a g printed apart from its number as a 9 when it happens more than once', () => {
+      const printed = label(
+        'per 100 g',
+        'energy 33 kcal',
+        'fat 0,4 g',
+        'carbohydrate 5,0 9',
+        'sugars 3,9 g',
+        'fibre 1,5 9',
+        'protein 1,79'
+      );
+
+      expect(read(printed)).toMatchObject({
+        fat: 0.4,
+        carbs: 5,
+        protein: 1.7,
+        fiber: 1.5,
+        sugar: 3.9,
+      });
+    });
+
+    it('keeps a single 9 standing alone as a number', () => {
+      const printed = label(
+        'per 100 g',
+        '421 kcal',
+        'Fat 27,9 7,8 11',
+        'saturates 16,6 4,6 23',
+        'Carbohydrate 34,0 9,5 4',
+        'sugars 29,5 8,3 9',
+        'Protein 7,9 2,2 4'
+      );
+
+      expect(read(printed).sugar).toBe(29.5);
+    });
+
+    it('joins a nutrient name broken by a hyphen', () => {
+      const printed = label(
+        'per 100 g',
+        '344 kcal',
+        'Fat 12 g',
+        'Carbohy-',
+        'drate 50 g',
+        'Protein 8 g'
+      );
+
+      expect(macrosOf(read(printed))).toEqual(bar);
+    });
+
     it('skips a column of units', () => {
       const printed = label(
         '100 g 15 g',
@@ -312,6 +373,29 @@ describe('readPrintedLabel', () => {
 
       expect(read(noEnergy, { ...misread, grams: 30 }).grams).toBe(30);
       expect(read(noEnergy, { ...misread, grams: 7 }).grams).toBe(100);
+    });
+  });
+
+  describe('when a figure cannot fit in the weight of its column', () => {
+    const popcorn = label(
+      'per 100 g per 20 g',
+      'Energy 1968kJ 394kJ',
+      '468kcal 94kcal',
+      'Fat 22,6g 4.5g',
+      'Carbohydrates 57.0g 11,4g',
+      'Fibre 899 189',
+      'Protein 579 11g'
+    );
+
+    it('keeps the macros the model read instead of one heavier than the food', () => {
+      const model = { kcal: 468, fat: 22.6, carbs: 57, protein: 5.7, fiber: 8.9, grams: 100 };
+
+      expect(read(popcorn, model).protein).toBe(5.7);
+      expect(read(popcorn, model).fiber).toBeUndefined();
+    });
+
+    it('gives no macros when only the impossible one is printed', () => {
+      expect(read(popcorn).protein).toBeUndefined();
     });
   });
 
