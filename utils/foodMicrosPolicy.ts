@@ -1,4 +1,4 @@
-import type { MicrosData } from '@/database/models/Food';
+import type { MicrosData } from '@/utils/microsData';
 
 export const EXTERNAL_MICRO_SOURCES = ['ai', 'openfood', 'usda', 'musclog'] as const;
 

@@ -1,6 +1,7 @@
 import * as Clipboard from 'expo-clipboard';
-import { Copy, KeyRound, MessageSquare, Smartphone } from 'lucide-react-native';
+import { AlertTriangle, Copy, KeyRound, MessageSquare, Smartphone } from 'lucide-react-native';
 import { Button } from 'platework/src/components/Button';
+import { InfoCard } from 'platework/src/components/InfoCard';
 import { ListGroup } from 'platework/src/components/ListGroup';
 import { ListRow } from 'platework/src/components/ListRow';
 import { TextButton } from 'platework/src/components/TextButton';
@@ -15,9 +16,14 @@ import { useSnackbar } from '@/context/SnackbarContext';
 import { useCloudDates } from '@/hooks/useCloudDates';
 import { useTheme } from '@/hooks/useTheme';
 import { assistantAddress } from '@/services/cloud/cloudAccount';
-import type { CloudState } from '@/services/cloud/cloudState';
+import { type CloudState, hasNewAccess, saveCloudState } from '@/services/cloud/cloudState';
 import { syncNow } from '@/services/cloud/cloudSync';
-import type { CloudAccount, CloudAssistant, CloudPhone } from '@/utils/cloud/apiContract';
+import type {
+  CloudAccount,
+  CloudAssistant,
+  CloudPhone,
+  CloudSignInMethod,
+} from '@/utils/cloud/apiContract';
 import { inBackground } from '@/utils/inBackground';
 
 type CloudAccountPanelProps = {
@@ -131,6 +137,81 @@ function Assistants({
   );
 }
 
+function SignInMethods({
+  methods,
+  offeredProviders,
+  onAsk,
+  onAddSignIn,
+  isBusy,
+}: AskProps & {
+  methods: CloudSignInMethod[];
+  offeredProviders: string[];
+  onAddSignIn: () => void;
+}) {
+  const { t } = useTranslation();
+  const missing = offeredProviders.filter((id) => !methods.some((method) => method.id === id));
+
+  return (
+    <View className="gap-3">
+      <ListGroup title={t('cloud.signIn.title')} footer={t('cloud.signIn.footer')}>
+        {methods.map(({ id, removable }) => (
+          <CloudActionRow
+            key={id}
+            icon={KeyRound}
+            title={providerName(id)}
+            subtitle={removable ? t('cloud.signIn.addedLater') : t('cloud.signIn.first')}
+            action={
+              removable
+                ? {
+                    label: t('cloud.signIn.remove'),
+                    accessibilityLabel: t('cloud.signIn.removeLabel', {
+                      provider: providerName(id),
+                    }),
+                    tone: 'danger',
+                    disabled: isBusy,
+                    onPress: () => onAsk({ name: 'removeSignIn', method: id }),
+                  }
+                : null
+            }
+          />
+        ))}
+      </ListGroup>
+      {missing.length > 0 ? (
+        <View className="px-1">
+          <TextButton
+            label={t('cloud.signIn.add', { provider: missing.map(providerName).join(', ') })}
+            disabled={isBusy}
+            onPress={onAddSignIn}
+          />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+function NewAccessNotice({ state }: { state: CloudState }) {
+  const { t } = useTranslation();
+  const dismiss = () => saveCloudState({ accessSeenAt: state.accessChangedAt });
+
+  return (
+    <View className="gap-2">
+      <InfoCard
+        variant="warning"
+        icon={AlertTriangle}
+        label={t('cloud.access.title')}
+        message={t('cloud.access.body')}
+        expandable={false}
+      />
+      <View className="px-1">
+        <TextButton
+          label={t('cloud.access.dismiss')}
+          onPress={() => inBackground(dismiss(), 'cloud.accessSeen')}
+        />
+      </View>
+    </View>
+  );
+}
+
 export function CloudAccountPanel({
   state,
   account,
@@ -142,7 +223,6 @@ export function CloudAccountPanel({
 }: CloudAccountPanelProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const missing = offeredProviders.filter((id) => !account?.sign_in_methods.includes(id));
 
   return (
     <View className="gap-8">
@@ -151,6 +231,7 @@ export function CloudAccountPanel({
         deletedOn={account?.deleted_on ?? null}
         onSync={() => inBackground(syncNow(), 'cloud.syncNow')}
       />
+      {hasNewAccess(state) ? <NewAccessNotice state={state} /> : null}
       {isLoading ? <ActivityIndicator color={colors.accent.primary} /> : null}
       {account ? (
         <>
@@ -163,28 +244,13 @@ export function CloudAccountPanel({
             />
           )}
           <Phones phones={account.phones} onAsk={onAsk} isBusy={isBusy} />
-          <View className="gap-3">
-            <ListGroup title={t('cloud.signIn.title')} footer={t('cloud.signIn.footer')}>
-              {account.sign_in_methods.map((id) => (
-                <ListRow
-                  key={id}
-                  variant="grouped"
-                  icon={KeyRound}
-                  title={providerName(id)}
-                  trailing={null}
-                />
-              ))}
-            </ListGroup>
-            {missing.length > 0 ? (
-              <View className="px-1">
-                <TextButton
-                  label={t('cloud.signIn.add', { provider: missing.map(providerName).join(', ') })}
-                  disabled={isBusy}
-                  onPress={onAddSignIn}
-                />
-              </View>
-            ) : null}
-          </View>
+          <SignInMethods
+            methods={account.sign_in_methods}
+            offeredProviders={offeredProviders}
+            onAsk={onAsk}
+            onAddSignIn={onAddSignIn}
+            isBusy={isBusy}
+          />
         </>
       ) : null}
       <View className="gap-5">

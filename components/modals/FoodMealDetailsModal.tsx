@@ -7,12 +7,12 @@ import { FoodNutritionSectionCard } from '@/components/cards/FoodNutritionSectio
 import { FoodLogSummaryCard } from '@/components/nutrition/FoodLogSummaryCard';
 import type { ResolvedLogEntry } from '@/components/nutrition/foodTypes';
 import { getMealTypeLabel } from '@/components/nutrition/mealTypeOptions';
-import type { MicrosData } from '@/database/models/Food';
 import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
+import type { MicrosData } from '@/utils/microsData';
 
 import { FoodMealTrackingDetailsModal } from './FoodMealTrackingDetailsModal';
 import { FullScreenModal } from './FullScreenModal';

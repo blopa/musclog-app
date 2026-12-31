@@ -10,6 +10,7 @@ on:
       - 'services/cloud-worker/**'
       - 'infra/cloud/**'
       - 'scripts/cloud-deploy.sh'
+      - 'scripts/lib/worker-release-common.sh'
       - 'docs/CLOUD_WORKER.md'
       - 'utils/cloud/**'
       - 'constants/nutrition.ts'
@@ -25,6 +26,7 @@ on:
       - 'services/cloud-worker/**'
       - 'infra/cloud/**'
       - 'scripts/cloud-deploy.sh'
+      - 'scripts/lib/worker-release-common.sh'
       - 'docs/CLOUD_WORKER.md'
       - 'utils/cloud/**'
       - 'constants/nutrition.ts'
@@ -121,7 +123,7 @@ jobs:
 
       # shellcheck comes with the ubuntu-latest image.
       - name: Shellcheck
-        run: shellcheck --severity=warning scripts/cloud-deploy.sh
+        run: shellcheck --severity=warning scripts/cloud-deploy.sh scripts/lib/worker-release-common.sh
 
       # An empty environment on purpose: a dry run needs no credential.
       - name: Dry run, staging

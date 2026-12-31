@@ -4,6 +4,7 @@ import type { DocumentRows, SyncRow } from '../../../../utils/cloud/documentRows
 import { offsetMinutesToTimezone } from '../../../../utils/timezoneOffset';
 import { instantAt, offsetMinutesAt } from '../calendarDay';
 import type { DocumentStore } from '../documentStore';
+import { changeRow, type DatedTable, deleteRow, withRow } from './datedRows';
 import { weightEntryId } from './entryId';
 import { changedAt, figure, isLive, VIA_ASSISTANT, wallClock } from '../rows';
 import { missingEntry, ToolError } from './toolError';
@@ -51,11 +52,6 @@ function plausible(kg: number): number {
   return kg;
 }
 
-const replaceMetric = (rows: DocumentRows, row: SyncRow): DocumentRows => ({
-  ...rows,
-  [METRICS]: [...(rows[METRICS] ?? []).filter(({ id }) => id !== row.id), row],
-});
-
 function changeable(current: DocumentRows, id: string): SyncRow {
   const row = (current[METRICS] ?? []).find((candidate) => candidate.id === id);
 
@@ -66,10 +62,12 @@ function changeable(current: DocumentRows, id: string): SyncRow {
   return row;
 }
 
+const WEIGH_INS: DatedTable = { kind: BODY_MONTH, table: METRICS, find: changeable };
+
 export class Body {
   constructor(
     private readonly timeZone: string,
-    private readonly documents: Pick<DocumentStore, 'save'>,
+    private readonly documents: Pick<DocumentStore, 'saveTogether'>,
     private readonly now: () => number
   ) {}
 
@@ -87,7 +85,7 @@ export class Body {
     };
     const month = monthOfDay(day);
     let logged = added;
-    await this.documents.save([
+    await this.documents.saveTogether([
       {
         address: { kind: BODY_MONTH, key: month },
         revise: (current) => {
@@ -101,7 +99,7 @@ export class Body {
           );
           logged = repeated ?? added;
 
-          return repeated ? null : replaceMetric(current, added);
+          return repeated ? null : withRow(current, METRICS, added);
         },
       },
     ]);
@@ -114,56 +112,25 @@ export class Body {
     { kg, day }: { kg?: number; day?: string }
   ): Promise<WeighIn> {
     const newMonth = day ? monthOfDay(day) : month;
-    let changed: SyncRow | undefined;
-    await this.documents.save([
-      {
-        address: { kind: BODY_MONTH, key: month },
-        revise: (current) => {
-          const row = changeable(current, id);
-          changed = {
-            ...row,
-            ...(kg === undefined ? {} : { value: plausible(kg), unit: 'kg' }),
-            ...(day === undefined ? {} : this.startOf(day)),
-            updated_at: changedAt(row, this.now()),
-          };
+    const changed = await changeRow(
+      this.documents,
+      WEIGH_INS,
+      { id, from: month, to: newMonth },
+      (row) => ({
+        ...row,
+        ...(kg === undefined ? {} : { value: plausible(kg), unit: 'kg' }),
+        ...(day === undefined ? {} : this.startOf(day)),
+        updated_at: changedAt(row, this.now()),
+      })
+    );
 
-          return replaceMetric(
-            current,
-            newMonth === month ? changed : { id, updated_at: changed.updated_at, gone: 'moved' }
-          );
-        },
-      },
-      ...(newMonth === month
-        ? []
-        : [
-            {
-              address: { kind: BODY_MONTH, key: newMonth },
-              revise: (current: DocumentRows) => replaceMetric(current, changed as SyncRow),
-            },
-          ]),
-    ]);
-
-    return describe(changed as unknown as SyncRow, newMonth);
+    return describe(changed, newMonth);
   }
 
   async delete({ month, id }: MonthEntry): Promise<WeighIn> {
-    let deleted: SyncRow | undefined;
-    await this.documents.save([
-      {
-        address: { kind: BODY_MONTH, key: month },
-        revise: (current) => {
-          deleted = changeable(current, id);
+    const deleted = await deleteRow(this.documents, WEIGH_INS, { id, from: month }, this.now());
 
-          return replaceMetric(current, {
-            id,
-            updated_at: changedAt(deleted, this.now()),
-            gone: 'deleted',
-          });
-        },
-      },
-    ]);
-
-    return describe(deleted as unknown as SyncRow, month);
+    return describe(deleted, month);
   }
 
   private startOf(day: string): { date: number; timezone: string } {

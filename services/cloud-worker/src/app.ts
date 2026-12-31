@@ -52,12 +52,12 @@ interface SignedInPhone {
   phone: PhoneRow;
 }
 
-interface Route {
-  method?: string;
-  path: RegExp;
-  name: string;
-  handle: (call: Call) => Promise<Response>;
-}
+type Guard = 'address' | 'ticket' | 'gateway';
+
+type Route = { method?: string; path: RegExp; name: string } & (
+  | { guard: 'phone'; handle: (call: Call & SignedInPhone) => Promise<Response> }
+  | { guard: Guard; handle: (call: Call) => Promise<Response> }
+);
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null;
@@ -105,7 +105,7 @@ function readFinishLink(body: unknown): FinishLinkRequest {
 const phonesOf = ({ env, deps }: Ctx) => new Phones(env.DB, deps.now);
 const assistantsOf = ({ env, deps }: Ctx) => new Assistants(env.DB, deps.now);
 
-async function signedInPhone({ ctx, request }: Call): Promise<SignedInPhone> {
+async function authenticatePhone({ ctx, request }: Call): Promise<SignedInPhone> {
   const signedIn = await phonesOf(ctx).authenticate(bearerToken(request));
   await limitRate(ctx, `phone:${signedIn.phone.id}`);
 
@@ -127,7 +127,6 @@ async function describeAccount(
 }
 
 async function finishLink({ ctx, request }: Call): Promise<Response> {
-  await limitRateByAddress(ctx, request);
   const {
     code,
     code_verifier: verifier,
@@ -139,7 +138,8 @@ async function finishLink({ ctx, request }: Call): Promise<Response> {
     throw new ApiError('link_expired');
   }
 
-  const account = await new Accounts(ctx).openWith(signedIn, purpose);
+  const accounts = new Accounts(ctx);
+  const account = await accounts.openWith(signedIn, purpose);
   const phones = phonesOf(ctx);
   await phones.requireRoom(account.id, replaceId);
   await useUpCode(ctx, code);
@@ -148,6 +148,7 @@ async function finishLink({ ctx, request }: Call): Promise<Response> {
     consentVersion: purpose.consentVersion,
     replaceId,
   });
+  await accounts.noteAccess(account.id, id);
 
   return json({
     device_token: token,
@@ -155,9 +156,12 @@ async function finishLink({ ctx, request }: Call): Promise<Response> {
   } satisfies FinishLinkResponse);
 }
 
-async function finishAddingSignIn(call: Call): Promise<Response> {
-  const { ctx, request } = call;
-  const { account } = await signedInPhone(call);
+async function finishAddingSignIn({
+  ctx,
+  request,
+  account,
+  phone,
+}: Call & SignedInPhone): Promise<Response> {
   const body = await readBody(request, MAX_LINK_BODY_BYTES);
 
   if (!isObject(body) || !matches(body.code, TOKEN)) {
@@ -171,14 +175,19 @@ async function finishAddingSignIn(call: Call): Promise<Response> {
   }
 
   await useUpCode(ctx, body.code);
-  await new Accounts(ctx).addSignIn(account.id, signedIn);
+  const accounts = new Accounts(ctx);
+  await accounts.addSignIn(account.id, signedIn);
+  await accounts.noteAccess(account.id, phone.id);
 
   return json({ added: signedIn.provider } satisfies FinishSignInMethodResponse);
 }
 
-async function syncPhone(call: Call): Promise<Response> {
-  const { ctx, request } = call;
-  const { account, phone } = await signedInPhone(call);
+async function syncPhone({
+  ctx,
+  request,
+  account,
+  phone,
+}: Call & SignedInPhone): Promise<Response> {
   const accounts = new Accounts(ctx);
   await accounts.requireEntitled(account);
   const body = readSyncRequest(await readBody(request, MAX_SYNC_BODY_BYTES));
@@ -195,23 +204,21 @@ const ROUTES: Route[] = [
     method: 'GET',
     path: /^\/v1\/status$/,
     name: 'status',
-    handle: async ({ ctx, request }) => {
-      await limitRateByAddress(ctx, request);
-
-      return json({
+    guard: 'address',
+    handle: async ({ ctx }) =>
+      json({
         accepting: await new Accounts(ctx).hasRoom(),
         providers: ctx.deps.providers
           .filter(({ isUnlisted }) => !isUnlisted)
           .map(({ id, label }) => ({ id, label })),
-      } satisfies CloudStatus);
-    },
+      } satisfies CloudStatus),
   },
   {
     method: 'POST',
     path: /^\/v1\/link$/,
     name: 'link',
+    guard: 'address',
     handle: async ({ ctx, request }) => {
-      await limitRateByAddress(ctx, request);
       const link = readStartLink(await readBody(request, MAX_LINK_BODY_BYTES));
 
       return json({
@@ -219,18 +226,24 @@ const ROUTES: Route[] = [
       } satisfies StartLinkResponse);
     },
   },
-  { method: 'POST', path: /^\/v1\/link\/finish$/, name: 'link/finish', handle: finishLink },
+  {
+    method: 'POST',
+    path: /^\/v1\/link\/finish$/,
+    name: 'link/finish',
+    guard: 'address',
+    handle: finishLink,
+  },
   {
     method: 'POST',
     path: /^\/v1\/sign-in-methods$/,
     name: 'sign-in-methods',
-    handle: async (call) => {
-      const { account } = await signedInPhone(call);
-      const body = await readBody(call.request, MAX_LINK_BODY_BYTES);
+    guard: 'phone',
+    handle: async ({ ctx, request, account }) => {
+      const body = await readBody(request, MAX_LINK_BODY_BYTES);
       const language = isObject(body) && matches(body.language, LANGUAGE) ? body.language : 'en';
 
       return json({
-        url: await beginAddingSignIn(call.ctx, account.id, language),
+        url: await beginAddingSignIn(ctx, account.id, language),
       } satisfies StartLinkResponse);
     },
   },
@@ -238,24 +251,34 @@ const ROUTES: Route[] = [
     method: 'POST',
     path: /^\/v1\/sign-in-methods\/finish$/,
     name: 'sign-in-methods/finish',
+    guard: 'phone',
     handle: finishAddingSignIn,
+  },
+  {
+    method: 'DELETE',
+    path: /^\/v1\/sign-in-methods\/([a-z]{2,16})$/,
+    name: 'sign-in-methods/delete',
+    guard: 'phone',
+    handle: async ({ ctx, account, param }) => {
+      await new Accounts(ctx).removeSignIn(account.id, param);
+
+      return json({ deleted: true });
+    },
   },
   {
     method: 'GET',
     path: /^\/v1\/account$/,
     name: 'account',
-    handle: async (call) => {
-      const { account, phone } = await signedInPhone(call);
-      return json(await describeAccount(call.ctx, account, phone.id));
-    },
+    guard: 'phone',
+    handle: async ({ ctx, account, phone }) => json(await describeAccount(ctx, account, phone.id)),
   },
   {
     method: 'DELETE',
     path: /^\/v1\/account$/,
     name: 'account/delete',
-    handle: async (call) => {
-      const { account } = await signedInPhone(call);
-      await new Accounts(call.ctx).delete(account.id);
+    guard: 'phone',
+    handle: async ({ ctx, account }) => {
+      await new Accounts(ctx).delete(account.id);
 
       return json({ deleted: true });
     },
@@ -264,9 +287,9 @@ const ROUTES: Route[] = [
     method: 'DELETE',
     path: /^\/v1\/phones\/([0-9a-f-]{36})$/,
     name: 'phones/delete',
-    handle: async (call) => {
-      const { account } = await signedInPhone(call);
-      await phonesOf(call.ctx).unlink(account.id, call.param);
+    guard: 'phone',
+    handle: async ({ ctx, account, param }) => {
+      await phonesOf(ctx).unlink(account.id, param);
 
       return json({ deleted: true });
     },
@@ -275,42 +298,41 @@ const ROUTES: Route[] = [
     method: 'DELETE',
     path: /^\/v1\/assistants\/([0-9a-f-]{36})$/,
     name: 'assistants/delete',
-    handle: async (call) => {
-      const { ctx, param } = call;
-      const { account } = await signedInPhone(call);
+    guard: 'phone',
+    handle: async ({ ctx, account, param }) => {
       await assistantsOf(ctx).disconnect(account.id, param);
       await revokeQuietly(ctx, account.id, param);
 
       return json({ deleted: true });
     },
   },
-  { method: 'POST', path: /^\/v1\/sync$/, name: 'sync', handle: syncPhone },
+  { method: 'POST', path: /^\/v1\/sync$/, name: 'sync', guard: 'phone', handle: syncPhone },
   {
     method: 'GET',
     path: /^\/sign-in$/,
     name: 'sign-in',
+    guard: 'ticket',
     handle: ({ ctx, url }) => showSignIn(ctx, url),
   },
   {
     method: 'GET',
     path: /^\/sign-in\/([a-z]{2,16})$/,
     name: 'sign-in/start',
-    handle: async ({ ctx, request, url, param }) => {
-      await limitRateByAddress(ctx, request);
-      return goToProvider(ctx, url, param);
-    },
+    guard: 'address',
+    handle: ({ ctx, url, param }) => goToProvider(ctx, url, param),
   },
   {
     method: 'GET',
     path: /^\/sign-in\/callback\/([a-z]{2,16})$/,
     name: 'sign-in/callback',
+    guard: 'ticket',
     handle: ({ ctx, request, url, param }) => finishAtProvider(ctx, request, url, param),
   },
   {
     path: /^\/sign-in\/([a-z]{2,16})\/form$/,
     name: 'sign-in/form',
+    guard: 'address',
     handle: async ({ ctx, request, param }) => {
-      await limitRateByAddress(ctx, request);
       const form = ctx.deps.providers.find(({ id }) => id === param)?.form;
 
       if (!form) {
@@ -324,21 +346,21 @@ const ROUTES: Route[] = [
     method: 'GET',
     path: /^\/authorize$/,
     name: 'authorize',
-    handle: async ({ ctx, request }) => {
-      await limitRateByAddress(ctx, request);
-      return startConnecting(ctx, request);
-    },
+    guard: 'address',
+    handle: ({ ctx, request }) => startConnecting(ctx, request),
   },
   {
     method: 'GET',
     path: /^\/authorize\/consent$/,
     name: 'authorize/consent',
+    guard: 'ticket',
     handle: ({ ctx, request, url }) => showConsent(ctx, request, url),
   },
   {
     method: 'POST',
     path: /^\/authorize\/consent$/,
     name: 'authorize/answer',
+    guard: 'ticket',
     handle: async ({ ctx, request }) =>
       answerConsent(ctx, request, await readForm(request, MAX_LINK_BODY_BYTES)),
   },
@@ -346,37 +368,51 @@ const ROUTES: Route[] = [
     method: 'GET',
     path: /^\/delete-account$/,
     name: 'delete-account',
-    handle: async ({ ctx, request }) => {
-      await limitRateByAddress(ctx, request);
-      return startDeleting(ctx, request);
-    },
+    guard: 'address',
+    handle: ({ ctx, request }) => startDeleting(ctx, request),
   },
   {
     method: 'GET',
     path: /^\/delete-account\/confirm$/,
     name: 'delete-account/confirm',
+    guard: 'ticket',
     handle: ({ ctx, request, url }) => showDeletion(ctx, request, url),
   },
   {
     method: 'POST',
     path: /^\/delete-account\/confirm$/,
     name: 'delete-account/answer',
+    guard: 'ticket',
     handle: async ({ ctx, request }) =>
       answerDeletion(ctx, request, await readForm(request, MAX_LINK_BODY_BYTES)),
   },
   {
     path: /^\/(?:oauth\/(?:token|register)|\.well-known\/oauth-[a-z-]+(?:\/mcp)?)$/,
     name: 'oauth',
+    guard: 'gateway',
     handle: ({ ctx, request, execution }) =>
       ctx.deps.assistantGateway(ctx).serve(request, execution),
   },
   {
     path: /^\/mcp$/,
     name: 'mcp',
+    guard: 'gateway',
     handle: ({ ctx, request, execution }) =>
       ctx.deps.assistantGateway(ctx).serve(request, execution),
   },
 ];
+
+async function guarded(route: Route, call: Call): Promise<Response> {
+  if (route.guard === 'phone') {
+    return route.handle({ ...call, ...(await authenticatePhone(call)) });
+  }
+
+  if (route.guard === 'address') {
+    await limitRateByAddress(call.ctx, call.request);
+  }
+
+  return route.handle(call);
+}
 
 async function dispatch(
   ctx: Ctx,
@@ -396,7 +432,7 @@ async function dispatch(
   try {
     return {
       route: route.name,
-      response: await route.handle({ ctx, request, url, param, execution }),
+      response: await guarded(route, { ctx, request, url, param, execution }),
     };
   } catch (error) {
     if (error instanceof ApiError) {

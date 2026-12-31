@@ -36,7 +36,7 @@ function simulatedAccount(): CloudAccount {
   }
 
   account ??= {
-    sign_in_methods: ['google'],
+    sign_in_methods: [{ id: 'google', removable: false }],
     phones: [phone('Pixel 10', 0, true), phone('iPhone 17', 2)],
     assistants: isLapsed
       ? []
@@ -118,8 +118,18 @@ export const removeCloudPhone = (id: string): Promise<void> =>
 export const disconnectAssistant = (id: string): Promise<void> =>
   change({ assistants: simulatedAccount().assistants.filter((linked) => linked.id !== id) });
 
+export const removeSignInMethod = (id: string): Promise<void> =>
+  change({
+    sign_in_methods: simulatedAccount().sign_in_methods.filter((method) => method.id !== id),
+  });
+
 export async function addSignInMethod(): Promise<string | null> {
-  await change({ sign_in_methods: ['google', 'apple'] });
+  await change({
+    sign_in_methods: [
+      { id: 'google', removable: false },
+      { id: 'apple', removable: true },
+    ],
+  });
   return 'apple';
 }
 

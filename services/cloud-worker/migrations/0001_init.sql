@@ -8,6 +8,8 @@ CREATE TABLE accounts (
   usage_day TEXT NOT NULL DEFAULT '',
   rows_written INTEGER NOT NULL DEFAULT 0,
   stored_bytes INTEGER NOT NULL DEFAULT 0,
+  access_changed_at INTEGER NOT NULL DEFAULT 0,
+  access_changed_by TEXT NOT NULL DEFAULT '',
   created_at INTEGER NOT NULL
 ) WITHOUT ROWID;
 
@@ -16,6 +18,7 @@ CREATE TABLE identities (
   subject_hash TEXT NOT NULL,
   account_id TEXT NOT NULL,
   revocation_token BLOB,
+  removable INTEGER NOT NULL CHECK (removable IN (0, 1)),
   created_at INTEGER NOT NULL,
   PRIMARY KEY (provider, subject_hash)
 ) WITHOUT ROWID;
@@ -65,8 +68,3 @@ CREATE TABLE documents (
 ) WITHOUT ROWID;
 
 CREATE UNIQUE INDEX documents_by_seq ON documents (account_id, seq);
-
-CREATE TABLE shared_foods (
-  id TEXT PRIMARY KEY,
-  body TEXT NOT NULL
-) WITHOUT ROWID;

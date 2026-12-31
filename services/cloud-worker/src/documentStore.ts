@@ -4,7 +4,6 @@ import { type DocumentAddress, DocumentCipher } from './documentCipher';
 import { fromHex, hex } from './encoding';
 import { ApiError } from './http';
 import { isLive, wallClock } from './rows';
-import { FoodTable, holdsFoods, loadFoodTable } from './sharedFoods';
 
 const MAX_ATTEMPTS = 5;
 const MAX_DOCUMENT_BYTES = 256 * 1024;
@@ -59,7 +58,6 @@ interface Current {
 export interface Revision {
   address: DocumentAddress;
   revise: (current: DocumentRows) => DocumentRows | null;
-  offered?: DocumentRows;
 }
 
 export type SaveOutcome =
@@ -107,15 +105,7 @@ export class DocumentStore {
 
   async read(addresses: DocumentAddress[]): Promise<DocumentRows[]> {
     const stored = await this.load(addresses);
-    const opened = addresses.map((address) => stored.get(addressId(address))?.rows ?? {});
-    const foods = await loadFoodTable(
-      this.db,
-      opened.filter((_, index) => holdsFoods(addresses[index]!.kind))
-    );
-
-    return opened.map((rows, index) =>
-      holdsFoods(addresses[index]!.kind) ? foods.unfold(rows) : rows
-    );
+    return addresses.map((address) => stored.get(addressId(address))?.rows ?? {});
   }
 
   async readWorkouts(fromDay: string, toDay: string, limit: number): Promise<DocumentRows[]> {
@@ -149,27 +139,15 @@ export class DocumentStore {
     const texts = await Promise.all(
       fresh.map((row) => this.cipher.openText(row, fromHex(row.body)))
     );
-    const foods = await loadFoodTable(
-      this.db,
-      texts.flatMap((text, index) =>
-        holdsFoods(fresh[index]!.kind) ? [JSON.parse(text) as DocumentRows] : []
-      )
-    );
-
     return {
       seq: results.at(-1)?.seq ?? since,
       more: results.length < (results[0]?.found ?? 0),
-      documents: fresh.map(({ kind, key, seq }, index) => {
-        const text = texts[index]!;
-        return {
-          kind,
-          key,
-          seq,
-          rowsJson: holdsFoods(kind)
-            ? JSON.stringify(foods.unfold(JSON.parse(text) as DocumentRows))
-            : text,
-        };
-      }),
+      documents: fresh.map(({ kind, key, seq }, index) => ({
+        kind,
+        key,
+        seq,
+        rowsJson: texts[index]!,
+      })),
     };
   }
 
@@ -222,13 +200,7 @@ export class DocumentStore {
   private async attempt(revisions: Revision[], { isAllOrNothing = false } = {}): Promise<Attempt> {
     const outcomes: SaveOutcome[] = [];
     const stored = await this.load(revisions.map(({ address }) => address));
-    const foodRevisions = revisions.filter(({ address }) => holdsFoods(address.kind));
-    const foods = await loadFoodTable(
-      this.db,
-      foodRevisions.map(({ address }) => stored.get(addressId(address))?.rows ?? {}),
-      foodRevisions.map(({ offered }) => offered ?? {})
-    );
-    const cost: SaveCost = { rows: foods.contributed, bytes: 0 };
+    const cost: SaveCost = { rows: 0, bytes: 0 };
     const writes: {
       revision: Revision;
       previousSeq: number;
@@ -240,7 +212,7 @@ export class DocumentStore {
       const { address, revise } = revision;
       const current = stored.get(addressId(address));
       const previousSeq = current?.seq ?? 0;
-      const next = reviseRows(address, current?.rows ?? {}, revise, foods);
+      const next = revise(current?.rows ?? {});
 
       if (next === null) {
         outcomes.push({ status: 'unchanged', address, previousSeq });
@@ -335,18 +307,4 @@ export class DocumentStore {
 function dayOf({ kind }: DocumentAddress, rows: DocumentRows): string {
   const log = kind === WORKOUT ? rows.workout_logs?.find(isLive) : undefined;
   return log ? wallClock(log, 'started_at').day : '';
-}
-
-function reviseRows(
-  { kind }: DocumentAddress,
-  current: DocumentRows,
-  revise: Revision['revise'],
-  foods: FoodTable
-): DocumentRows | null {
-  if (!holdsFoods(kind)) {
-    return revise(current);
-  }
-
-  const next = revise(foods.unfold(current));
-  return next && foods.fold(next);
 }

@@ -10,6 +10,7 @@ on:
       - 'services/premium-worker/**'
       - 'infra/premium/**'
       - 'scripts/premium-deploy.sh'
+      - 'scripts/lib/worker-release-common.sh'
       - 'scripts/premium-upstream.sh'
       - 'docs/PREMIUM_WORKER.md'
       - '.github/workflows/premium-checks.yml'
@@ -19,6 +20,7 @@ on:
       - 'services/premium-worker/**'
       - 'infra/premium/**'
       - 'scripts/premium-deploy.sh'
+      - 'scripts/lib/worker-release-common.sh'
       - 'scripts/premium-upstream.sh'
       - 'docs/PREMIUM_WORKER.md'
       - '.github/workflows/premium-checks.yml'
@@ -109,7 +111,7 @@ jobs:
 
       # shellcheck comes with the ubuntu-latest image.
       - name: Shellcheck
-        run: shellcheck --severity=warning scripts/premium-deploy.sh scripts/premium-upstream.sh
+        run: shellcheck --severity=warning scripts/premium-deploy.sh scripts/premium-upstream.sh scripts/lib/worker-release-common.sh
 
       # An empty environment on purpose: a dry run needs no credential.
       - name: Dry run, staging

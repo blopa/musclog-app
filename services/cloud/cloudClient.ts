@@ -20,7 +20,7 @@ import { isRecord } from '@/utils/isRecord';
 
 const TIMEOUT_MS = 30_000;
 
-export type CloudFailure = CloudErrorCode | 'offline';
+export type CloudFailure = CloudErrorCode | 'offline' | 'unsupported_system';
 
 export class CloudError extends Error {
   constructor(
@@ -113,6 +113,8 @@ export const cloudClient = {
     call<StartLinkResponse>('POST', '/v1/sign-in-methods', { token, body: { language } }),
   finishSignInMethod: (token: string, body: FinishSignInMethodRequest) =>
     call<FinishSignInMethodResponse>('POST', '/v1/sign-in-methods/finish', { token, body }),
+  removeSignInMethod: (token: string, id: string) =>
+    call<{ deleted: true }>('DELETE', `/v1/sign-in-methods/${encodeURIComponent(id)}`, { token }),
   removePhone: (token: string, id: string) =>
     call<{ deleted: true }>('DELETE', `/v1/phones/${encodeURIComponent(id)}`, { token }),
   disconnectAssistant: (token: string, id: string) =>

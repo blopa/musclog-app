@@ -59,7 +59,7 @@ Sign-in also needs ids that are not secrets. They go in `[env.<env>.vars]` of `w
 ## Assistants (MCP)
 
 - An assistant connects to `<PUBLIC_ORIGIN>/mcp`. That URL is also the OAuth resource, so it must be typed exactly like that. `src/assistants/oauthGateway.ts` is the only file that knows the OAuth library: it serves `/oauth/token`, `/oauth/register` and `/.well-known/oauth-*`, and checks every `/mcp` call.
-- **Who may connect** is `src/assistants/knownAssistants.ts`: `claude.ai`, `claude.com` and `chatgpt.com` by the address people are sent back to, never by the name an assistant gives itself, plus programs on the person's own computer (loopback), which are named with "(localhost)" and get a warning on the consent page. Anything else gets a page, not a redirect. A new assistant is one line there and a test.
+- **Who may connect** is `src/assistants/knownAssistants.ts`: the exact callback addresses of Claude and ChatGPT that people are sent back to (not merely their sites), never by the name an assistant gives itself, plus programs on the person's own computer (loopback), which are named with "(localhost)" and get a warning on the consent page. Anything else gets a page, not a redirect. A new assistant is one line there and a test.
 - **What it may use** is chosen on the consent page, unticked at first: food, body weight, workouts. A call may do what both the token and the `assistants` row allow, so disconnecting (which deletes the row) works at once, even when the token store cannot be reached.
 - Access tokens last 24 hours, and a connection ends after 90 days without use. `OAUTH_KV` holds only the library's own records: the account's random id, the scopes and hashed tokens.
 - Phones look for new entries every 20 seconds while the app is open and an assistant was used in the last 14 days (`assistant_connected` in the sync reply).
@@ -78,7 +78,7 @@ A shorter code stops the Worker from starting: it answers every request with an 
 
 ## First deploy and deploys
 
-`scripts/cloud-deploy.sh <staging|production> [--dry-run]`. Use `--dry-run` first: it prints the commands and needs no credential or variables file (it reports what a real run would stop on).
+`scripts/cloud-deploy.sh <staging|production> [--dry-run]` (the stages it shares with the Iron script are in `scripts/lib/worker-release-common.sh`). Use `--dry-run` first: it prints the commands and needs no credential or variables file (it reports what a real run would stop on).
 
 First time, top to bottom (maintainer):
 
@@ -112,8 +112,6 @@ One trigger, production only: `15 3 * * *` (UTC), set by `infra/cloud/main.tf`. 
 ## Removing a person's data on request
 
 The person does it in the app: Settings, Musclog Cloud, Delete my cloud data (`DELETE /v1/account`). Without the app they do it on `<PUBLIC_ORIGIN>/delete-account`: they sign in with the same Google or Apple account and confirm. That address also goes into the stores' account deletion fields. It works without a subscription, removes the account, sign-in methods, phones, connected assistants and documents in one batch, and revokes the Apple token and the assistants' tokens. `sign_in_not_revoked` in the log means Apple refused the revocation, `grants_not_revoked` that the token store did not answer; the data is gone all the same, and a token without its assistant opens nothing.
-
-`shared_foods` stays: a row holds only what a food provider publishes and no link to a person.
 
 A request by email gets the address of that page. There is no lookup by name or email, on purpose: the database holds only a keyed hash of the provider's id. Deleted rows stay recoverable through D1 Time Travel until its window passes, 7 days on the free plan and 30 on the paid one. The privacy policy names the longer one, so moving to the paid plan needs no new text.
 
@@ -158,7 +156,9 @@ A request by email gets the address of that page. There is no lookup by name or 
 - A document is never deleted alone: the next sequence number is the account's highest plus one, so a deleted entry stays in its document, marked as deleted.
 - Derive the account key once per request, and compress with the synchronous `node:zlib`. Both were measured (`docs/CLOUD_PLAN.md`, Phase 0a).
 - Every query names the account. A new table with personal data joins the batch that deletes an account, and its test. An insert of an account's row checks in the same statement that the account still exists (`WHERE EXISTS (SELECT 1 FROM accounts …)`): a sync can be half way through while the account is deleted, and a row written after that batch is never removed (`test/deleteAccount.test.ts`).
-- A shared food never changes once written, and nobody gets another person's version of it.
+- Nothing one account uploads is ever stored for, or shown to, another account. A table that would be shared between accounts needs a way to check the content without trusting whoever uploaded it first.
+- A phone flow ends on a page with a link to `https://musclog.app/cloud-link` (`LINK_REDIRECT`), which only the app can claim, never on a redirect to a custom scheme that another app could register. iOS needs 17.4 for it.
+- Adding a sign-in method first asks the person to confirm with one the account already has. A method added later can be removed from any phone, the one the account was made with cannot, and every phone is told when a method or assistant is added.
 - **Signing in at a provider changes nothing by itself** for the phone flows: it only makes a one-time code (`src/identity/signInCode.ts`). The account is opened, or the extra sign-in added, when the phone that asked returns that code with its verifier or its own token. Otherwise somebody could send their own sign-in link to another person and have that person's Google account open the sender's cloud account (`signIn.test.ts`, "a sign-in page sent to somebody else").
 - A sign-in method is a module in `src/identity/providers/` that returns a verified `{ provider, subject }`. Accounts are never merged because two email addresses match.
 - An assistant's tool reads only what its scope covers. Notes, coach chats, mood, profile details and cycle data have no tool. A new tool needs a title, a read-only or destructive hint, a line on the consent page when it covers something new, and a test that another account's data stays out of reach.

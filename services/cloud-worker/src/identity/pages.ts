@@ -89,6 +89,9 @@ export function signInPage(
         ? [paragraph(copy.signInForAssistant.replace('{assistant}', purpose.name))]
         : []),
       ...(purpose.type === 'delete' ? [paragraph(copy.signInToDelete)] : []),
+      ...(purpose.type === 'add'
+        ? [paragraph(purpose.isConfirmed ? copy.addSignInNow : copy.confirmSignInFirst)]
+        : []),
       paragraph(copy.signInBody),
       ...links,
     ].join('')
@@ -141,6 +144,27 @@ export function consentPage(
       `</form><small>${escapeHtml(about(copy.afterwards))}</small>`,
     ].join(''),
     { submitsTo: [origin] }
+  );
+}
+
+export async function returnPage(
+  requestedLanguage: string,
+  href: string,
+  phone?: string
+): Promise<Response> {
+  const language = pageLanguage(requestedLanguage);
+  const copy = PAGE_COPY[language];
+  const title = phone ? copy.connectPhoneTitle.replace('{phone}', phone) : copy.returnTitle;
+  const button = phone ? copy.connectPhoneButton : copy.returnButton;
+
+  return htmlPage(
+    language,
+    title,
+    [
+      heading(title),
+      paragraph(phone ? copy.connectPhoneBody : copy.returnBody),
+      `<a class="go" href="${escapeHtml(href)}">${escapeHtml(button)}</a>`,
+    ].join('')
   );
 }
 

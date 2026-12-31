@@ -4,7 +4,6 @@ import { commitPrepared } from '@/database/commitPrepared';
 import { database } from '@/database/database-instance';
 import { decryptNumber, encryptUserMetricFields } from '@/database/encryptionHelpers';
 import type UserMetric from '@/database/models/UserMetric';
-import { isCloudOn } from '@/services/cloud/cloudState';
 import { HealthDataTransformer, MetricType } from '@/services/healthDataTransform';
 import { localDayStartMs } from '@/utils/calendarDate';
 
@@ -12,14 +11,19 @@ export type DailyStepsBucket = { startTime: number; steps: number };
 export type DailyStepsCounts = { totalRead: number; written: number; updated: number };
 
 // Finish asynchronous encryption before preparing any cached WatermelonDB records.
-async function encryptChangedDays(stepsByDay: ReadonlyMap<number, number>, existing: UserMetric[]) {
+async function encryptChangedDays(
+  stepsByDay: ReadonlyMap<number, number>,
+  existing: UserMetric[],
+  keepsLargerPastDays: boolean
+) {
   const existingByDay = new Map(existing.map((metric) => [metric.date, metric]));
   const today = localDayStartMs(new Date());
   const changes = [];
   for (const [day, steps] of stepsByDay) {
     const current = existingByDay.get(day);
     const stored = current ? await decryptNumber(current.valueRaw) : null;
-    const isAnotherPhonesTotal = stored !== null && stored > steps && day < today && isCloudOn();
+    const isAnotherPhonesTotal =
+      keepsLargerPastDays && stored !== null && stored > steps && day < today;
 
     if (stored === steps || isAnotherPhonesTotal) {
       continue;
@@ -35,7 +39,8 @@ async function encryptChangedDays(stepsByDay: ReadonlyMap<number, number>, exist
 
 export async function saveDailySteps(
   { startTime, endTime }: { startTime: number; endTime: number },
-  buckets: readonly DailyStepsBucket[]
+  buckets: readonly DailyStepsBucket[],
+  { keepsLargerPastDays }: { keepsLargerPastDays: boolean }
 ): Promise<DailyStepsCounts> {
   const stepsByDay = new Map<number, number>();
   for (const bucket of buckets) {
@@ -62,7 +67,7 @@ export async function saveDailySteps(
         Q.where('date', Q.lt(endTime))
       )
       .fetch();
-    const changes = await encryptChangedDays(stepsByDay, existing);
+    const changes = await encryptChangedDays(stepsByDay, existing, keepsLargerPastDays);
     const now = Date.now();
     await commitPrepared(database, existing, () =>
       changes.map(({ day, current, encrypted, timezone }) => {

@@ -100,7 +100,14 @@ export class MeteredDocuments extends DocumentStore {
   }
 
   override async save(revisions: Revision[]): Promise<SavedDocuments> {
-    const saved = await this.saveTogether(revisions);
+    return this.charge(await super.save(revisions));
+  }
+
+  override async saveTogether(revisions: Revision[]): Promise<SavedDocuments> {
+    return this.charge(await super.saveTogether(revisions));
+  }
+
+  private async charge(saved: SavedDocuments): Promise<SavedDocuments> {
     await this.allowance.spend(saved.cost);
 
     return saved;

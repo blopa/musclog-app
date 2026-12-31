@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 
 import { openAuthSessionAsync } from 'expo-web-browser';
+import { Platform } from 'react-native';
 
 import { getSessionGrant } from '@/services/premium/premiumService';
 
@@ -54,7 +55,7 @@ const grant = jest.mocked(getSessionGrant);
 const read = jest.mocked(readCloudCredential);
 
 const browserReturns = (query: string) =>
-  browser.mockResolvedValue({ type: 'success', url: `com.werules.logger://cloud-link?${query}` });
+  browser.mockResolvedValue({ type: 'success', url: `https://musclog.app/cloud-link#${query}` });
 
 const account = (phones: { id: string; is_this_phone: boolean }[]) =>
   ({ device_token: 'device-token', account: { phones } }) as never;
@@ -246,5 +247,41 @@ describe('deleteCloudAccount', () => {
 
     expect(isCloudOn()).toBe(true);
     expect(deleteCloudCredential).not.toHaveBeenCalled();
+  });
+});
+
+describe('the way back from the browser', () => {
+  const os = { OS: Platform.OS, Version: Platform.Version };
+  const onIos = (version: string) => {
+    Object.defineProperty(Platform, 'OS', { configurable: true, get: () => 'ios' });
+    Object.defineProperty(Platform, 'Version', { configurable: true, get: () => version });
+  };
+
+  afterEach(() => {
+    Object.defineProperty(Platform, 'OS', { configurable: true, get: () => os.OS });
+    Object.defineProperty(Platform, 'Version', { configurable: true, get: () => os.Version });
+  });
+
+  it('asks for the https link of the website, which only this app owns', async () => {
+    await signInToCloud();
+
+    expect(browser).toHaveBeenCalledWith('https://sign.in', 'https://musclog.app/cloud-link', {
+      showInRecents: true,
+      preferUniversalLinks: true,
+    });
+  });
+
+  it.each(['17.0', '17.3.1', '16.7'])('refuses iOS %s before anything is sent', async (version) => {
+    onIos(version);
+
+    await expect(signInToCloud()).rejects.toMatchObject({ failure: 'unsupported_system' });
+    await expect(addSignInMethod()).rejects.toMatchObject({ failure: 'unsupported_system' });
+    expect(client.startLink).not.toHaveBeenCalled();
+  });
+
+  it.each(['17.4', '17.10', '26.0'])('signs in on iOS %s', async (version) => {
+    onIos(version);
+
+    await expect(signInToCloud()).resolves.toMatchObject({ code: 'the-code' });
   });
 });

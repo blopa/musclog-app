@@ -6,7 +6,8 @@
       "on": "Bu telefonda açık",
       "syncing": "Eşitleniyor…",
       "synced": "{{date}} tarihinde eşitlendi",
-      "lapsed": "Musclog Iron sona erdiği için duraklatıldı"
+      "lapsed": "Musclog Iron sona erdiği için duraklatıldı",
+      "newAccess": "Hesabına yeni bir erişim var"
     },
     "intro": {
       "headline": "Tüm telefonlarınızda tek günlük",
@@ -81,7 +82,13 @@
       "title": "Giriş",
       "footer": "Bunlardan biri, hesabınızı yeni bir telefonda açar.",
       "add": "{{provider}} ekle",
-      "added": "{{provider}} eklendi."
+      "added": "{{provider}} eklendi.",
+      "first": "Hesabını oluşturdu",
+      "addedLater": "Sonradan eklendi",
+      "remove": "Kaldır",
+      "removeLabel": "{{provider}} ile girişi kaldır",
+      "removeTitle": "{{provider}} ile giriş kaldırılsın mı?",
+      "removeBody": "Artık hesabını açamaz. Verilerin kalır."
     },
     "assistants": {
       "title": "ChatGPT ve Claude",
@@ -121,7 +128,14 @@
       "signInExists": "Hesabınızın zaten bir {{provider}} girişi var.",
       "expired": "Çok uzun sürdü. Baştan başlayın.",
       "removed": "Bu telefon artık Musclog Cloud’a bağlı değil. Eşitlemeye devam etmek için yeniden açın.",
-      "unavailable": "Musclog Cloud şu anda kullanılamıyor. Daha sonra tekrar deneyin."
+      "unavailable": "Musclog Cloud şu anda kullanılamıyor. Daha sonra tekrar deneyin.",
+      "wrongSignIn": "Bu giriş hesabında yok. Önce kendi girişlerinden biriyle doğrula, sonra yenisini seç.",
+      "unsupportedSystem": "Musclog Cloud’da oturum açmak için iOS 17.4 veya üzeri gerekir."
+    },
+    "access": {
+      "title": "Yeni erişim",
+      "body": "Hesabına bir telefon, giriş yöntemi veya asistan eklendi. Aşağıdaki listeleri kontrol et ve tanımadıklarını kaldır.",
+      "dismiss": "Anladım"
     }
   }
 }

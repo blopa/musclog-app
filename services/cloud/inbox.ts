@@ -1,14 +1,12 @@
 import type { Model } from '@nozbe/watermelondb';
 import { Q } from '@nozbe/watermelondb';
-import { sanitizedRaw } from '@nozbe/watermelondb/RawRecord';
 import { randomUUID } from 'expo-crypto';
 
 import { commitPrepared } from '@/database/commitPrepared';
 import { database } from '@/database/database-instance';
 import { sealRow, type TableRow } from '@/database/portableRows';
 import { chunked, fetchMapByIds, fetchRawByIds, MAX_BATCH_OPERATIONS } from '@/database/queryByIds';
-import { markSynced, markUnsynced, readRows } from '@/database/quietWrites';
-import { schema } from '@/database/schema';
+import { markSynced, markUnsynced, prepareQuietWrite, readRows } from '@/database/quietWrites';
 import { UserService } from '@/database/services/UserService';
 import type { PulledDocument } from '@/utils/cloud/apiContract';
 import { FOODS } from '@/utils/cloud/documentKeys';
@@ -24,7 +22,7 @@ import {
   syncedTable,
   type SyncedTableName,
 } from '@/utils/cloud/syncedTables';
-import { keepOnThisPhone, sentColumns } from '@/utils/cloud/wireRow';
+import { keepOnThisPhone, referencedIds, sentColumns } from '@/utils/cloud/wireRow';
 import { yieldToUi } from '@/utils/flushLoadingPaint';
 
 import { documentName, type Ledger, type LedgerEntry, NOWHERE } from './ledger';
@@ -142,7 +140,7 @@ export class Inbox {
     });
     const maps = await this.localReferences(
       spec,
-      arrivals.filter(({ decision }) => decision.apply).map(({ row }) => row)
+      arrivals.filter(({ decision }) => decision.write === 'pulled').map(({ row }) => row)
     );
     const applied: AppliedRow[] = [];
 
@@ -167,9 +165,7 @@ export class Inbox {
 
     if (!local) {
       const wasDestroyedHere = spec.canBeDestroyed && knownDocument !== NOWHERE;
-      return row.gone || wasDestroyedHere
-        ? null
-        : { apply: true, document, resend: false, outbid: false };
+      return row.gone || wasDestroyedHere ? null : { write: 'pulled', document, resend: false };
     }
 
     return decidePull({
@@ -226,12 +222,14 @@ export class Inbox {
       return new Map();
     }
 
-    if (table === 'users') {
+    const { wireId } = syncedTable(table) as SyncedTable;
+
+    if (wireId === 'currentUser') {
       const user = await UserService.getCurrentUser();
       return new Map(user ? rows.map(({ id }) => [id, user.id]) : []);
     }
 
-    if (table === 'settings') {
+    if (wireId === 'byType') {
       const inUse = new Map(
         newestPerKey(await readRows('settings', isLive), ({ type }) => String(type)).map((row) => [
           String(row.type),
@@ -279,11 +277,11 @@ export class Inbox {
   ): Promise<AppliedRow[]> {
     const writes = await Promise.all(
       arrivals
-        .filter(({ decision }) => decision.apply || decision.outbid)
+        .filter(({ decision }) => decision.write !== 'nothing')
         .map((arrival) => this.prepareWrite(table, spec, arrival, maps))
     );
     const written = await this.commit(table, writes);
-    const untouched = arrivals.filter(({ decision }) => !decision.apply && !decision.outbid);
+    const untouched = arrivals.filter(({ decision }) => decision.write === 'nothing');
     await markUnsynced(
       table,
       untouched.filter(({ decision }) => decision.resend).map(({ localId }) => localId)
@@ -327,7 +325,7 @@ export class Inbox {
     const readAt = local ? Number(local.updated_at) : null;
     const status = { _status: decision.resend ? 'updated' : 'synced', _changed: '' };
 
-    if (decision.outbid) {
+    if (decision.write === 'outbid') {
       return {
         id: localId,
         raw: { ...local, ...status, updated_at: row.updated_at + 1 },
@@ -346,12 +344,7 @@ export class Inbox {
       };
     }
 
-    const pulled: TableRow = { ...row, id: localId };
-
-    for (const [column, referenced] of Object.entries(spec.references ?? {})) {
-      const id = pulled[column];
-      pulled[column] = id == null ? null : (maps[referenced]?.get(String(id)) ?? id);
-    }
+    const pulled: TableRow = { ...row, ...referencedIds(spec, row, maps), id: localId };
 
     for (const column of spec.jsonColumns ?? []) {
       if (typeof pulled[column] === 'string') {
@@ -389,25 +382,16 @@ export class Inbox {
         await commitPrepared(
           database,
           batch.flatMap(({ id }) => records.get(id) ?? []),
-          () => batch.map((write) => this.prepareRecord(table, records.get(write.id), write))
+          () =>
+            batch.map(({ id, raw, change }) =>
+              prepareQuietWrite(table, records.get(id), raw, {
+                isDestroyed: change === 'deleted' && !!syncedTable(table)?.canBeDestroyed,
+              })
+            )
         );
       }
 
       return current;
-    });
-  }
-
-  private prepareRecord(table: SyncedTableName, record: Model | undefined, write: Write): Model {
-    if (!record) {
-      return database.get(table).prepareCreateFromDirtyRaw(write.raw);
-    }
-
-    if (write.change === 'deleted' && syncedTable(table)?.canBeDestroyed) {
-      return record.prepareDestroyPermanently();
-    }
-
-    return record.prepareUpdate(() => {
-      record._raw = sanitizedRaw(write.raw, schema.tables[table]);
     });
   }
 }

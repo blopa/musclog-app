@@ -40,6 +40,8 @@ export const loadCloudStatus = (signal?: AbortSignal): Promise<CloudStatus> =>
 
 export const assistantAddress = (): string => `${cloudBaseUrl() ?? ''}/mcp`;
 
+const IOS_WITH_HTTPS_RETURN = [17, 4] as const;
+
 const IRON_FAILURES: Partial<Record<PremiumActionFailure, CloudFailure>> = {
   network: 'offline',
   not_enrolled: 'subscription_required',
@@ -61,14 +63,29 @@ async function ironToken(): Promise<string> {
   throw new CloudError(IRON_FAILURES[grant.failure] ?? 'entitlement_unavailable');
 }
 
+function requireHttpsReturn(): void {
+  const [major = 0, minor = 0] = String(Platform.Version).split('.').map(Number);
+  const [neededMajor, neededMinor] = IOS_WITH_HTTPS_RETURN;
+
+  if (
+    Platform.OS === 'ios' &&
+    (major < neededMajor || (major === neededMajor && minor < neededMinor))
+  ) {
+    throw new CloudError('unsupported_system');
+  }
+}
+
 async function codeFromBrowser(url: string): Promise<string | null> {
-  const result = await openAuthSessionAsync(url, LINK_REDIRECT, { showInRecents: true });
+  const result = await openAuthSessionAsync(url, LINK_REDIRECT, {
+    showInRecents: true,
+    preferUniversalLinks: true,
+  });
 
   if (result.type !== 'success') {
     return null;
   }
 
-  const answer = new URLSearchParams(result.url.slice(result.url.indexOf('?') + 1));
+  const answer = new URLSearchParams(new URL(result.url).hash.slice(1));
   const error = answer.get('error');
 
   if (error === 'cancelled') {
@@ -89,6 +106,7 @@ async function codeFromBrowser(url: string): Promise<string | null> {
 }
 
 export async function signInToCloud(): Promise<SignedIn | null> {
+  requireHttpsReturn();
   const verifier = toBase64Url(Crypto.getRandomBytes(32));
   const challenge = await Crypto.digest(
     Crypto.CryptoDigestAlgorithm.SHA256,
@@ -150,7 +168,12 @@ export async function disconnectAssistant(id: string): Promise<void> {
   await cloudClient.disconnectAssistant(await cloudToken(), id);
 }
 
+export async function removeSignInMethod(id: string): Promise<void> {
+  await cloudClient.removeSignInMethod(await cloudToken(), id);
+}
+
 export async function addSignInMethod(): Promise<string | null> {
+  requireHttpsReturn();
   const token = await cloudToken();
   const { url } = await cloudClient.startSignInMethod(token, language());
   const code = await codeFromBrowser(url);

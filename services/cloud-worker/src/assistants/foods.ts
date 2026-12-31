@@ -1,5 +1,6 @@
 import BUILT_IN_ROWS from '../../../../data/usda_foundation_foods.json';
 import { FOOD_BUCKETS, foodBucket, FOODS } from '../../../../utils/cloud/documentKeys';
+import { SHARED_FOOD_PROVIDERS } from '../../../../utils/cloud/sharedFoods';
 import type { DocumentRows, SyncRow, SyncValue } from '../../../../utils/cloud/documentRows';
 import {
   type FoundationFoodSeed,
@@ -77,7 +78,7 @@ function fromRow(row: SyncRow, links: readonly SyncRow[]): KnownFood {
     id: row.id,
     name: words(row, 'name'),
     brand: words(row, 'brand'),
-    description: words(row, 'description'),
+    description: ownWords(row, 'description'),
     isPerServing,
     isBuiltIn: row.id.startsWith(BUILT_IN_PREFIX),
     servingId: serving && words(serving, 'food_portion_id'),
@@ -94,6 +95,13 @@ function fromRow(row: SyncRow, links: readonly SyncRow[]): KnownFood {
     },
   };
 }
+
+const PUBLIC_PROVIDERS: readonly string[] = SHARED_FOOD_PROVIDERS.filter(
+  (provider) => provider !== 'foundation'
+);
+
+const ownWords = (row: SyncRow, column: string): string =>
+  PUBLIC_PROVIDERS.includes(words(row, 'source')) ? '' : words(row, column);
 
 const foodsIn = (bucket: DocumentRows): SyncRow[] => bucket.foods ?? [];
 

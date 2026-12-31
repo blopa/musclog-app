@@ -6,7 +6,8 @@
       "on": "On for this phone",
       "syncing": "Syncing…",
       "synced": "Synced {{date}}",
-      "lapsed": "Paused, because Musclog Iron has ended"
+      "lapsed": "Paused, because Musclog Iron has ended",
+      "newAccess": "Something new has access to your account"
     },
     "intro": {
       "headline": "One log on all your phones",
@@ -81,7 +82,13 @@
       "title": "Sign-in",
       "footer": "Any of these opens your account on a new phone.",
       "add": "Add {{provider}}",
-      "added": "{{provider}} was added."
+      "added": "{{provider}} was added.",
+      "first": "Created your account",
+      "addedLater": "Added later",
+      "remove": "Remove",
+      "removeLabel": "Remove {{provider}} sign-in",
+      "removeTitle": "Remove {{provider}} sign-in?",
+      "removeBody": "It can no longer open your account. Your data stays."
     },
     "assistants": {
       "title": "ChatGPT and Claude",
@@ -121,7 +128,14 @@
       "signInExists": "Your account already has a {{provider}} sign-in.",
       "expired": "That took too long. Start again.",
       "removed": "This phone is no longer connected to Musclog Cloud. Turn it on again to go on syncing.",
-      "unavailable": "Musclog Cloud isn't available right now. Try again later."
+      "unavailable": "Musclog Cloud isn't available right now. Try again later.",
+      "wrongSignIn": "That sign-in isn’t one your account has. Confirm with one of yours first, then choose the new one.",
+      "unsupportedSystem": "Signing in to Musclog Cloud needs iOS 17.4 or newer."
+    },
+    "access": {
+      "title": "Something new has access",
+      "body": "A phone, a sign-in or an assistant was added to your account. Check the lists below and remove anything you don’t recognise.",
+      "dismiss": "Got it"
     }
   }
 }

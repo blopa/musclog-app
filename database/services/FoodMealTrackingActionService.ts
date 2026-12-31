@@ -1,5 +1,5 @@
 import { database } from '@/database/database-instance';
-import type { MealType, MicrosData } from '@/database/models';
+import type { MealType } from '@/database/models';
 import type Food from '@/database/models/Food';
 import type FoodPortion from '@/database/models/FoodPortion';
 import type Meal from '@/database/models/Meal';
@@ -21,6 +21,7 @@ import { deleteFoodImage, replacedLocalFoodImage } from '@/utils/foodImageFiles'
 import { OPTIONAL_FOOD_TEXT_KEYS } from '@/utils/foodLogEdits';
 import type { VolumeEntry } from '@/utils/foodVolume';
 import { toFiniteMacro } from '@/utils/inferCaloriesFromMacros';
+import type { MicrosData } from '@/utils/microsData';
 import type { MusclogProduct } from '@/utils/musclogProduct';
 import { extractLabelsFromOFFProduct } from '@/utils/openFoodFactsMapper';
 import { overrideText } from '@/utils/productIdentity';

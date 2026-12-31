@@ -1,5 +1,5 @@
-import type { MicrosData } from '@/database/models/Food';
 import { MILLIGRAMS_PER_GRAM } from '@/utils/gramUnits';
+import type { MicrosData } from '@/utils/microsData';
 import { nutritionRules } from '@/utils/rules/nutrition';
 
 const { impossibleAboveG } = nutritionRules.mgAsGrams;

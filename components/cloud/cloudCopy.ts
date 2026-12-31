@@ -10,6 +10,8 @@ const FAILURE_KEYS: Partial<Record<CloudFailure, string>> = {
   account_exists: 'cloud.errors.otherSignIn',
   sign_in_method_exists: 'cloud.errors.signInExists',
   link_expired: 'cloud.errors.expired',
+  wrong_sign_in: 'cloud.errors.wrongSignIn',
+  unsupported_system: 'cloud.errors.unsupportedSystem',
   unauthorized: 'cloud.errors.removed',
 };
 

@@ -6,7 +6,8 @@
       "on": "Für dieses Telefon eingeschaltet",
       "syncing": "Synchronisiere…",
       "synced": "Synchronisiert {{date}}",
-      "lapsed": "Pausiert, weil Musclog Iron beendet wurde"
+      "lapsed": "Pausiert, weil Musclog Iron beendet wurde",
+      "newAccess": "Etwas Neues hat Zugriff auf dein Konto"
     },
     "intro": {
       "headline": "Ein Protokoll auf allen deinen Telefonen",
@@ -81,7 +82,13 @@
       "title": "Anmeldung",
       "footer": "Jede dieser Optionen öffnet dein Konto auf einem neuen Telefon.",
       "add": "{{provider}} hinzufügen",
-      "added": "{{provider}} wurde hinzugefügt."
+      "added": "{{provider}} wurde hinzugefügt.",
+      "first": "Damit wurde dein Konto erstellt",
+      "addedLater": "Später hinzugefügt",
+      "remove": "Entfernen",
+      "removeLabel": "Anmeldung mit {{provider}} entfernen",
+      "removeTitle": "Anmeldung mit {{provider}} entfernen?",
+      "removeBody": "Damit lässt sich dein Konto nicht mehr öffnen. Deine Daten bleiben erhalten."
     },
     "assistants": {
       "title": "ChatGPT und Claude",
@@ -121,7 +128,14 @@
       "signInExists": "Dein Konto hat bereits eine Anmeldung mit {{provider}}.",
       "expired": "Das hat zu lange gedauert. Fang noch einmal an.",
       "removed": "Dieses Telefon ist nicht mehr mit Musclog Cloud verbunden. Schalte es wieder ein, um weiter zu synchronisieren.",
-      "unavailable": "Musclog Cloud ist im Moment nicht verfügbar. Versuche es später noch einmal."
+      "unavailable": "Musclog Cloud ist im Moment nicht verfügbar. Versuche es später noch einmal.",
+      "wrongSignIn": "Diese Anmeldung gehört nicht zu deinem Konto. Bestätige zuerst mit einer eigenen und wähle dann die neue.",
+      "unsupportedSystem": "Für die Anmeldung bei Musclog Cloud brauchst du iOS 17.4 oder neuer."
+    },
+    "access": {
+      "title": "Etwas Neues hat Zugriff",
+      "body": "Deinem Konto wurde ein Telefon, eine Anmeldung oder ein Assistent hinzugefügt. Prüfe die Listen unten und entferne, was du nicht kennst.",
+      "dismiss": "Verstanden"
     }
   }
 }

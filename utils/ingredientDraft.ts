@@ -1,11 +1,11 @@
 import { roundToDecimalPlaces } from 'platework/src/utils/roundDecimal';
 
-import type { MicrosData } from '@/database/models/Food';
 import type { FoodLogIngredient } from '@/utils/aiFoodLog/logPlan';
 import { digestibleCarbs, storedMealCarbs } from '@/utils/carbsConvention';
 import type { VolumeEntry } from '@/utils/foodVolume';
 import { inferCaloriesFromMacrosPer100g } from '@/utils/inferCaloriesFromMacros';
 import type { MealPlanNutritionPer100g } from '@/utils/mealPlanContract';
+import type { MicrosData } from '@/utils/microsData';
 import { amountPer100g } from '@/utils/per100g';
 
 export type IngredientDraft<Origin> = {

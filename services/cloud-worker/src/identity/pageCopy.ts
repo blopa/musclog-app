@@ -27,6 +27,14 @@ export interface PageCopy {
   signInToDelete: string;
   deleteBody: string;
   deleteConfirm: string;
+  connectPhoneTitle: string;
+  connectPhoneBody: string;
+  connectPhoneButton: string;
+  returnTitle: string;
+  returnBody: string;
+  returnButton: string;
+  confirmSignInFirst: string;
+  addSignInNow: string;
   notices: Record<Notice, { title: string; body: string }>;
 }
 
@@ -66,6 +74,15 @@ const EN: PageCopy = {
   deleteBody:
     'The copy of your data on the server and your account are deleted now, and every phone and assistant is disconnected. Your phones keep everything they have. This cannot be undone. It does not cancel Musclog Iron: you do that in your App Store or Google Play account.',
   deleteConfirm: 'Delete my account',
+  connectPhoneTitle: 'Connect {phone} to Musclog Cloud?',
+  connectPhoneBody:
+    'It gets everything you have synced. Continue only if you just started this yourself in the Musclog app.',
+  connectPhoneButton: 'Connect this phone',
+  returnTitle: 'Back to Musclog',
+  returnBody: 'Tap the button to finish in the app.',
+  returnButton: 'Open Musclog',
+  confirmSignInFirst: 'First confirm it is you: sign in with a method your account already has.',
+  addSignInNow: 'Now sign in with the account you want to add.',
   notices: {
     expired: {
       title: 'This page has expired',
@@ -136,6 +153,16 @@ const ES: PageCopy = {
   deleteBody:
     'La copia de tus datos en el servidor y tu cuenta se borran ahora, y se desconectan todos los teléfonos y asistentes. Tus teléfonos conservan todo lo que tienen. No se puede deshacer. Esto no cancela Musclog Iron: eso se hace en tu cuenta de App Store o Google Play.',
   deleteConfirm: 'Eliminar mi cuenta',
+  connectPhoneTitle: '¿Conectar {phone} a Musclog Cloud?',
+  connectPhoneBody:
+    'Recibirá todo lo que hayas sincronizado. Continúa solo si acabas de iniciar esto tú en la app Musclog.',
+  connectPhoneButton: 'Conectar este teléfono',
+  returnTitle: 'Volver a Musclog',
+  returnBody: 'Toca el botón para terminar en la app.',
+  returnButton: 'Abrir Musclog',
+  confirmSignInFirst:
+    'Primero confirma que eres tú: inicia sesión con un método que tu cuenta ya tenga.',
+  addSignInNow: 'Ahora inicia sesión con la cuenta que quieres añadir.',
   notices: {
     expired: {
       title: 'Esta página ha caducado',
@@ -207,6 +234,16 @@ const NL: PageCopy = {
   deleteBody:
     'De kopie van je gegevens op de server en je account worden nu verwijderd, en elke telefoon en elke assistent wordt losgekoppeld. Je telefoons houden alles wat ze hebben. Dit kan niet ongedaan worden gemaakt. Musclog Iron wordt hiermee niet opgezegd: dat doe je in je account van de App Store of Google Play.',
   deleteConfirm: 'Mijn account verwijderen',
+  connectPhoneTitle: '{phone} koppelen aan Musclog Cloud?',
+  connectPhoneBody:
+    'Het krijgt alles wat je hebt gesynchroniseerd. Ga alleen door als je dit net zelf in de Musclog-app bent gestart.',
+  connectPhoneButton: 'Deze telefoon koppelen',
+  returnTitle: 'Terug naar Musclog',
+  returnBody: 'Tik op de knop om in de app af te ronden.',
+  returnButton: 'Musclog openen',
+  confirmSignInFirst:
+    'Bevestig eerst dat jij het bent: log in met een methode die je account al heeft.',
+  addSignInNow: 'Log nu in met het account dat je wilt toevoegen.',
   notices: {
     expired: {
       title: 'Deze pagina is verlopen',
@@ -272,6 +309,15 @@ const PT: PageCopy = {
   deleteBody:
     'A cópia dos seus dados no servidor e a sua conta são apagadas agora, e todos os celulares e assistentes são desconectados. Seus celulares mantêm tudo o que têm. Isso não pode ser desfeito. Isso não cancela o Musclog Iron: faça isso na sua conta da App Store ou do Google Play.',
   deleteConfirm: 'Excluir minha conta',
+  connectPhoneTitle: 'Conectar {phone} ao Musclog Cloud?',
+  connectPhoneBody:
+    'Ele recebe tudo o que você sincronizou. Continue apenas se você acabou de iniciar isso no app Musclog.',
+  connectPhoneButton: 'Conectar este telefone',
+  returnTitle: 'Voltar ao Musclog',
+  returnBody: 'Toque no botão para concluir no app.',
+  returnButton: 'Abrir o Musclog',
+  confirmSignInFirst: 'Primeiro confirme que é você: entre com um método que sua conta já tem.',
+  addSignInNow: 'Agora entre com a conta que você quer adicionar.',
   notices: {
     expired: {
       title: 'Esta página expirou',
@@ -338,6 +384,16 @@ const RU: PageCopy = {
   deleteBody:
     'Копия ваших данных на сервере и ваш аккаунт будут удалены сейчас, а все телефоны и ассистенты отключатся. Телефоны сохранят всё, что у них есть. Это нельзя отменить. Подписка Musclog Iron при этом не отменяется: это делается в аккаунте App Store или Google Play.',
   deleteConfirm: 'Удалить мой аккаунт',
+  connectPhoneTitle: 'Подключить {phone} к Musclog Cloud?',
+  connectPhoneBody:
+    'Он получит всё, что вы синхронизировали. Продолжайте, только если вы сами только что начали это в приложении Musclog.',
+  connectPhoneButton: 'Подключить этот телефон',
+  returnTitle: 'Назад в Musclog',
+  returnBody: 'Нажмите кнопку, чтобы завершить в приложении.',
+  returnButton: 'Открыть Musclog',
+  confirmSignInFirst:
+    'Сначала подтвердите, что это вы: войдите способом, который уже есть у вашего аккаунта.',
+  addSignInNow: 'Теперь войдите в аккаунт, который хотите добавить.',
   notices: {
     expired: {
       title: 'Эта страница больше не действует',
@@ -408,6 +464,16 @@ const DE: PageCopy = {
   deleteBody:
     'Die Kopie deiner Daten auf dem Server und dein Konto werden jetzt gelöscht, und jedes Telefon und jeder Assistent wird getrennt. Deine Telefone behalten alles, was sie haben. Das lässt sich nicht rückgängig machen. Musclog Iron wird dadurch nicht gekündigt: Das machst du in deinem Konto bei App Store oder Google Play.',
   deleteConfirm: 'Mein Konto löschen',
+  connectPhoneTitle: '{phone} mit Musclog Cloud verbinden?',
+  connectPhoneBody:
+    'Es erhält alles, was du synchronisiert hast. Fahre nur fort, wenn du das gerade selbst in der Musclog-App gestartet hast.',
+  connectPhoneButton: 'Dieses Telefon verbinden',
+  returnTitle: 'Zurück zu Musclog',
+  returnBody: 'Tippe auf die Schaltfläche, um in der App abzuschließen.',
+  returnButton: 'Musclog öffnen',
+  confirmSignInFirst:
+    'Bestätige zuerst, dass du es bist: Melde dich mit einer Methode an, die dein Konto schon hat.',
+  addSignInNow: 'Melde dich jetzt mit dem Konto an, das du hinzufügen möchtest.',
   notices: {
     expired: {
       title: 'Diese Seite ist abgelaufen',
@@ -481,6 +547,16 @@ const FR: PageCopy = {
   deleteBody:
     'La copie de tes données sur le serveur et ton compte sont supprimés maintenant, et chaque téléphone et assistant est déconnecté. Tes téléphones gardent tout ce qu’ils contiennent. Cette action est irréversible. Elle ne résilie pas Musclog Iron : cela se fait dans ton compte App Store ou Google Play.',
   deleteConfirm: 'Supprimer mon compte',
+  connectPhoneTitle: 'Connecter {phone} à Musclog Cloud ?',
+  connectPhoneBody:
+    'Il reçoit tout ce que tu as synchronisé. Continue seulement si tu viens de lancer ceci toi-même dans l’application Musclog.',
+  connectPhoneButton: 'Connecter ce téléphone',
+  returnTitle: 'Retour à Musclog',
+  returnBody: 'Touche le bouton pour terminer dans l’application.',
+  returnButton: 'Ouvrir Musclog',
+  confirmSignInFirst:
+    'Confirme d’abord que c’est toi : connecte-toi avec une méthode que ton compte possède déjà.',
+  addSignInNow: 'Connecte-toi maintenant avec le compte que tu veux ajouter.',
   notices: {
     expired: {
       title: 'Cette page a expiré',
@@ -548,6 +624,15 @@ const IT: PageCopy = {
   deleteBody:
     'La copia dei tuoi dati sul server e il tuo account vengono eliminati ora, e ogni telefono e assistente viene scollegato. I tuoi telefoni conservano tutto ciò che hanno. Non si può annullare. Musclog Iron non viene disdetto: si fa dal tuo account App Store o Google Play.',
   deleteConfirm: 'Elimina il mio account',
+  connectPhoneTitle: 'Collegare {phone} a Musclog Cloud?',
+  connectPhoneBody:
+    'Riceverà tutto ciò che hai sincronizzato. Continua solo se hai appena avviato tu questa operazione nell’app Musclog.',
+  connectPhoneButton: 'Collega questo telefono',
+  returnTitle: 'Torna a Musclog',
+  returnBody: 'Tocca il pulsante per finire nell’app.',
+  returnButton: 'Apri Musclog',
+  confirmSignInFirst: 'Prima conferma che sei tu: accedi con un metodo che il tuo account ha già.',
+  addSignInNow: 'Ora accedi con l’account che vuoi aggiungere.',
   notices: {
     expired: {
       title: 'Questa pagina è scaduta',
@@ -613,6 +698,15 @@ const PL: PageCopy = {
   deleteBody:
     'Kopia Twoich danych na serwerze i Twoje konto zostaną usunięte teraz, a każdy telefon i asystent zostanie rozłączony. Telefony zachowają wszystko, co mają. Tej operacji nie można cofnąć. Nie anuluje to subskrypcji Musclog Iron: zrobisz to na koncie App Store lub Google Play.',
   deleteConfirm: 'Usuń moje konto',
+  connectPhoneTitle: 'Połączyć {phone} z Musclog Cloud?',
+  connectPhoneBody:
+    'Otrzyma wszystko, co zostało zsynchronizowane. Kontynuuj tylko, jeśli samodzielnie zaczęto to przed chwilą w aplikacji Musclog.',
+  connectPhoneButton: 'Połącz ten telefon',
+  returnTitle: 'Wróć do Musclog',
+  returnBody: 'Dotknij przycisku, aby dokończyć w aplikacji.',
+  returnButton: 'Otwórz Musclog',
+  confirmSignInFirst: 'Najpierw potwierdź, że to Ty: zaloguj się metodą, którą Twoje konto już ma.',
+  addSignInNow: 'Teraz zaloguj się na konto, które chcesz dodać.',
   notices: {
     expired: {
       title: 'Ta strona wygasła',
@@ -680,6 +774,15 @@ const TR: PageCopy = {
   deleteBody:
     'Verilerinin sunucudaki kopyası ve hesabın şimdi silinir, her telefon ve asistanın bağlantısı kesilir. Telefonların sahip oldukları her şeyi saklar. Bu işlem geri alınamaz. Bu, Musclog Iron aboneliğini iptal etmez: bunu App Store veya Google Play hesabından yaparsın.',
   deleteConfirm: 'Hesabımı sil',
+  connectPhoneTitle: '{phone} Musclog Cloud’a bağlansın mı?',
+  connectPhoneBody:
+    'Eşitlediğin her şeyi alır. Yalnızca bunu az önce Musclog uygulamasında kendin başlattıysan devam et.',
+  connectPhoneButton: 'Bu telefonu bağla',
+  returnTitle: 'Musclog’a dön',
+  returnBody: 'Uygulamada bitirmek için düğmeye dokun.',
+  returnButton: 'Musclog’u aç',
+  confirmSignInFirst: 'Önce sen olduğunu doğrula: hesabında zaten bulunan bir yöntemle giriş yap.',
+  addSignInNow: 'Şimdi eklemek istediğin hesapla giriş yap.',
   notices: {
     expired: {
       title: 'Bu sayfanın süresi doldu',

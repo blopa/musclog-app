@@ -1,8 +1,9 @@
 import { type EnergyUnit, Units } from '@/constants/settings';
-import { type FoodLabels, type MicrosData } from '@/database/models/Food';
+import { type FoodLabels } from '@/database/models/Food';
 import { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
 import i18n from '@/lang/lang';
 import { ProductV3, SearchResultProduct, SuccessFoodProductState } from '@/types/openFoodFacts';
+import type { MicrosData } from '@/utils/microsData';
 
 import { totalCarbsForFoodSource } from './carbsConvention';
 import { formatEnergyWithUnitLabel } from './energyLabel';

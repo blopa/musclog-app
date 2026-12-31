@@ -8,7 +8,7 @@ import replacedFoundationFoods from '@/data/replacedFoundationFoods.json';
 import usdaFoundationFoods from '@/data/usda_foundation_foods.json';
 import { database } from '@/database/database-instance';
 import type Food from '@/database/models/Food';
-import type { MicrosData } from '@/database/models/Food';
+import type { MicrosData } from '@/utils/microsData';
 import type FoodFoodPortion from '@/database/models/FoodFoodPortion';
 import type FoodPortion from '@/database/models/FoodPortion';
 import { FoodService } from '@/database/services/FoodService';

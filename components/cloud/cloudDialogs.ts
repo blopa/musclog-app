@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next';
 
+import { providerName } from '@/components/cloud/cloudCopy';
 import type { ConfirmationModalVariant } from '@/components/modals/ConfirmationModal';
 import type { CloudAssistant, CloudPhone } from '@/utils/cloud/apiContract';
 
@@ -7,6 +8,7 @@ export type CloudDialog =
   | { name: 'consent' }
   | { name: 'removePhone'; phone: CloudPhone }
   | { name: 'disconnect'; assistant: CloudAssistant }
+  | { name: 'removeSignIn'; method: string }
   | { name: 'turnOff' }
   | { name: 'delete' };
 
@@ -51,6 +53,14 @@ export function cloudDialogCopy(t: TFunction, dialog: CloudDialog): DialogCopy {
         title: t('cloud.assistants.disconnectTitle', { assistant: dialog.assistant.name }),
         message: t('cloud.assistants.disconnectBody'),
         confirmLabel: t('cloud.assistants.disconnect'),
+        cancelLabel,
+        variant: 'destructive',
+      };
+    case 'removeSignIn':
+      return {
+        title: t('cloud.signIn.removeTitle', { provider: providerName(dialog.method) }),
+        message: t('cloud.signIn.removeBody'),
+        confirmLabel: t('cloud.signIn.remove'),
         cancelLabel,
         variant: 'destructive',
       };

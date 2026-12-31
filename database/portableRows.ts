@@ -11,6 +11,11 @@ import {
   readPlainNutritionLogSnapshotRow,
 } from './encryptionHelpers';
 
+export const TABLES_KEPT_SEALED: ReadonlySet<string> = new Set([
+  'scale_readings',
+  'meal_prep_records',
+]);
+
 export type TableRow = Record<string, unknown>;
 
 interface RowCipher {

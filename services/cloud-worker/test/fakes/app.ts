@@ -95,6 +95,20 @@ const EXECUTION = {
   passThroughOnException: () => undefined,
 } as unknown as ExecutionContext;
 
+export async function destinationOf(response: Response): Promise<URL> {
+  const redirected = response.headers.get('location');
+
+  if (redirected) {
+    return new URL(redirected);
+  }
+
+  const [, href = ''] = /<a class="go" href="([^"]*)"/.exec(await response.text()) ?? [];
+  return new URL(href.replaceAll('&amp;', '&'));
+}
+
+export const answerOf = (back: URL, name: string): string =>
+  new URLSearchParams(back.hash.slice(1)).get(name) ?? '';
+
 export class Cloud {
   readonly iron: FakeIron;
   readonly logs: LogEvent[] = [];
@@ -172,9 +186,21 @@ export class Cloud {
 
   async signIn(pageUrl: string, provider: string, person: string): Promise<URL> {
     const { callback, cookie } = await this.openProvider(pageUrl, provider, person);
-    const back = await this.fetch(callback.toString(), { headers: { cookie } });
+    return destinationOf(await this.fetch(callback.toString(), { headers: { cookie } }));
+  }
 
-    return new URL(back.headers.get('location') ?? '');
+  async startAdding(token: string): Promise<string> {
+    const response = await this.post('/v1/sign-in-methods', token, { language: 'en' });
+    return ((await response.json()) as { url: string }).url;
+  }
+
+  async codeToAdd(
+    token: string,
+    confirmWith: readonly [provider: string, person: string],
+    add: readonly [provider: string, person: string]
+  ): Promise<string> {
+    const next = await this.signIn(await this.startAdding(token), ...confirmWith);
+    return answerOf(await this.signIn(next.toString(), ...add), 'code');
   }
 
   async startSignIn(ironToken: string, label?: string) {
@@ -192,7 +218,7 @@ export class Cloud {
     const { url, codeVerifier } = await this.startSignIn(lineage, label);
     const back = await this.signIn(url, provider, person);
 
-    return { code: back.searchParams.get('code') ?? '', codeVerifier };
+    return { code: answerOf(back, 'code'), codeVerifier };
   }
 
   finishLink(body: unknown): Promise<Response> {
@@ -210,7 +236,7 @@ export class Cloud {
     const finished = await this.fetch('/v1/link/finish', {
       method: 'POST',
       body: JSON.stringify({
-        code: back.searchParams.get('code'),
+        code: answerOf(back, 'code'),
         code_verifier: codeVerifier,
       }),
     });

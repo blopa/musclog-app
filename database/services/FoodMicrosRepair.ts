@@ -2,7 +2,7 @@ import { Q } from '@nozbe/watermelondb';
 
 import { commitPrepared } from '@/database/commitPrepared';
 import { database } from '@/database/database-instance';
-import Food, { type MicrosData } from '@/database/models/Food';
+import Food from '@/database/models/Food';
 import { fetchByIds } from '@/database/queryByIds';
 import { usdaRowsByExternalId } from '@/database/services/foundationFoodRecords';
 import { isUntouched } from '@/utils/bundledText';
@@ -12,6 +12,7 @@ import {
   isExternalMicroSource,
 } from '@/utils/foodMicrosPolicy';
 import { repairUsdaSeedMicros } from '@/utils/foundationFoodSeed';
+import type { MicrosData } from '@/utils/microsData';
 
 async function findRepairs(): Promise<{ food: Food; micros: MicrosData }[]> {
   const seedRows = usdaRowsByExternalId();

@@ -5,7 +5,7 @@ import { findFoundationFoodExternalIds } from '@/data/foundationFoodCatalogue';
 import { barcodeCondition, barcodeLookupCandidates } from '@/database/barcodeQuery';
 import { database } from '@/database/database-instance';
 import { fetchSearchPage, nameSearch, splitSafeLikeChunks } from '@/database/likeSearch';
-import Food, { type MicrosData } from '@/database/models/Food';
+import Food from '@/database/models/Food';
 import FoodAlias from '@/database/models/FoodAlias';
 import FoodFoodPortion from '@/database/models/FoodFoodPortion';
 import FoodPortion from '@/database/models/FoodPortion';
@@ -21,6 +21,7 @@ import {
 } from '@/utils/foodDisplayQuality';
 import { isPlausibleGramsPerMl } from '@/utils/foodVolume';
 import { hasCatalogueOnlyExternalId } from '@/utils/foundationFoodSeed';
+import type { MicrosData } from '@/utils/microsData';
 import { getMusclogQualityScores, type MusclogProduct } from '@/utils/musclogProduct';
 import { getProductName } from '@/utils/openFoodFactsMapper';
 

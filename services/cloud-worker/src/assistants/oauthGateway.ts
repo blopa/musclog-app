@@ -153,9 +153,9 @@ export function createOAuthGateway(ctx: Ctx): AssistantGateway {
 
       try {
         const asked = await api.parseAuthRequest(request);
-        const { clientName, redirectHost, redirectIsLoopback } = await api.describeConsent(asked);
+        const { clientName, redirectIsLoopback } = await api.describeConsent(asked);
 
-        return { request: asked, clientName, redirectHost, isOnThisComputer: redirectIsLoopback };
+        return { request: asked, clientName, isOnThisComputer: redirectIsLoopback };
       } catch (error) {
         if (error instanceof AuthorizationError || error instanceof CimdFetchError) {
           throw new ConnectRequestError(

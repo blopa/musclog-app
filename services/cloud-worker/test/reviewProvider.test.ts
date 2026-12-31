@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { createReviewProvider } from '../src/identity/providers/review';
 import type { Json } from './fakes/app';
-import { type Cloud, newCloud } from './fakes/app';
+import { answerOf, type Cloud, destinationOf, newCloud } from './fakes/app';
 import { postForm } from './fakes/assistants';
 
 const ACCESS_CODE = 'a-long-access-code-for-reviewers';
@@ -46,12 +46,14 @@ describe('reviewer access', () => {
     const page = await (await cloud.fetch(formUrl)).text();
     const accepted = await enter(cloud, formUrl, ACCESS_CODE);
     const back = await cloud.fetch(accepted.headers.get('location') ?? '', { headers: { cookie } });
-    const code = new URL(back.headers.get('location') ?? '').searchParams.get('code');
+    const code = answerOf(await destinationOf(back), 'code');
     const finished = await cloud.finishLink({ code, code_verifier: codeVerifier });
 
     expect(page).toContain('Enter the access code you were given');
     expect(accepted.status).toBe(303);
-    expect(((await finished.json()) as Json).account.sign_in_methods).toEqual(['review']);
+    expect(((await finished.json()) as Json).account.sign_in_methods).toEqual([
+      { id: 'review', removable: false },
+    ]);
   });
 
   it('is only offered on the sign-in page, never in the app', async () => {
@@ -85,7 +87,9 @@ describe('reviewer access', () => {
       headers: { cookie },
     });
 
-    expect(back.headers.get('location')).toBe('com.werules.logger://cloud-link?error=rejected');
+    expect((await destinationOf(back)).toString()).toBe(
+      'https://musclog.app/cloud-link#error=rejected'
+    );
   });
 
   it('does not accept the proof of one sign-in for another', async () => {
@@ -98,7 +102,9 @@ describe('reviewer access', () => {
 
     const back = await cloud.fetch(callback.toString(), { headers: { cookie: second.cookie } });
 
-    expect(back.headers.get('location')).toBe('com.werules.logger://cloud-link?error=rejected');
+    expect((await destinationOf(back)).toString()).toBe(
+      'https://musclog.app/cloud-link#error=rejected'
+    );
   });
 
   it('refuses to start with a short access code', () => {

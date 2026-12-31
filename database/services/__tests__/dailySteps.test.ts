@@ -5,7 +5,6 @@ import { Q } from '@nozbe/watermelondb';
 import { database } from '@/database/database-instance';
 import type UserMetric from '@/database/models/UserMetric';
 import { saveDailySteps } from '@/database/services/dailySteps';
-import { startCloudState, turnCloudOff } from '@/services/cloud/cloudState';
 import { localDayStartMs } from '@/utils/calendarDate';
 
 const dayFromToday = (offset: number) => {
@@ -16,8 +15,10 @@ const dayFromToday = (offset: number) => {
 
 const range = () => ({ startTime: dayFromToday(-2), endTime: dayFromToday(1) });
 
+let keepsLargerPastDays = false;
+
 const save = (offset: number, steps: number) =>
-  saveDailySteps(range(), [{ startTime: dayFromToday(offset), steps }]);
+  saveDailySteps(range(), [{ startTime: dayFromToday(offset), steps }], { keepsLargerPastDays });
 
 async function storedSteps() {
   const rows = await database
@@ -28,13 +29,9 @@ async function storedSteps() {
   return Promise.all(rows.map(async (row) => (await row.getDecrypted()).value));
 }
 
-afterEach(async () => {
-  await turnCloudOff();
-});
-
-describe('saveDailySteps with Cloud on', () => {
-  beforeEach(async () => {
-    await startCloudState();
+describe('saveDailySteps keeping the larger total of a past day', () => {
+  beforeEach(() => {
+    keepsLargerPastDays = true;
   });
 
   it('keeps the higher total of a finished day', async () => {
@@ -61,7 +58,11 @@ describe('saveDailySteps with Cloud on', () => {
   });
 });
 
-describe('saveDailySteps with Cloud off', () => {
+describe('saveDailySteps otherwise', () => {
+  beforeEach(() => {
+    keepsLargerPastDays = false;
+  });
+
   it('replaces a finished day with a lower count', async () => {
     await save(-1, 8000);
     await save(-1, 4200);

@@ -6,7 +6,8 @@
       "on": "Activado en este teléfono",
       "syncing": "Sincronizando…",
       "synced": "Sincronizado {{date}}",
-      "lapsed": "En pausa, porque Musclog Iron ha terminado"
+      "lapsed": "En pausa, porque Musclog Iron ha terminado",
+      "newAccess": "Algo nuevo tiene acceso a tu cuenta"
     },
     "intro": {
       "headline": "Un solo registro en todos tus teléfonos",
@@ -81,7 +82,13 @@
       "title": "Inicio de sesión",
       "footer": "Cualquiera de estos abre tu cuenta en un teléfono nuevo.",
       "add": "Añadir {{provider}}",
-      "added": "Se añadió {{provider}}."
+      "added": "Se añadió {{provider}}.",
+      "first": "Creó tu cuenta",
+      "addedLater": "Añadido después",
+      "remove": "Quitar",
+      "removeLabel": "Quitar el inicio de sesión con {{provider}}",
+      "removeTitle": "¿Quitar el inicio de sesión con {{provider}}?",
+      "removeBody": "Ya no podrá abrir tu cuenta. Tus datos se conservan."
     },
     "assistants": {
       "title": "ChatGPT y Claude",
@@ -121,7 +128,14 @@
       "signInExists": "Tu cuenta ya tiene un inicio de sesión de {{provider}}.",
       "expired": "Tardó demasiado. Empieza de nuevo.",
       "removed": "Este teléfono ya no está conectado a Musclog Cloud. Vuelve a activarlo para seguir sincronizando.",
-      "unavailable": "Musclog Cloud no está disponible en este momento. Inténtalo más tarde."
+      "unavailable": "Musclog Cloud no está disponible en este momento. Inténtalo más tarde.",
+      "wrongSignIn": "Ese inicio de sesión no es de tu cuenta. Primero confirma con uno de los tuyos y después elige el nuevo.",
+      "unsupportedSystem": "Para iniciar sesión en Musclog Cloud necesitas iOS 17.4 o posterior."
+    },
+    "access": {
+      "title": "Algo nuevo tiene acceso",
+      "body": "Se ha añadido un teléfono, un inicio de sesión o un asistente a tu cuenta. Revisa las listas de abajo y quita lo que no reconozcas.",
+      "dismiss": "Entendido"
     }
   }
 }

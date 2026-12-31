@@ -6,7 +6,6 @@ import { commitPrepared } from '@/database/commitPrepared';
 import { database } from '@/database/database-instance';
 import { type FoodReference, TABLES_WITH_FOOD_ID } from '@/database/foodReferences';
 import type Food from '@/database/models/Food';
-import type { MicrosData } from '@/database/models/Food';
 import type FoodFoodPortion from '@/database/models/FoodFoodPortion';
 import type FoodPortion from '@/database/models/FoodPortion';
 import { fetchByIds } from '@/database/queryByIds';
@@ -25,6 +24,7 @@ import {
   parseFoundationFoodSeed,
   repairUsdaSeedMicros,
 } from '@/utils/foundationFoodSeed';
+import type { MicrosData } from '@/utils/microsData';
 
 type ReplacedFood = (typeof replacedFoundationFoods)[number];
 

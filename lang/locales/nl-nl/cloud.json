@@ -6,7 +6,8 @@
       "on": "Aan voor deze telefoon",
       "syncing": "Synchroniseren…",
       "synced": "Gesynchroniseerd {{date}}",
-      "lapsed": "Gepauzeerd, omdat Musclog Iron is beëindigd"
+      "lapsed": "Gepauzeerd, omdat Musclog Iron is beëindigd",
+      "newAccess": "Iets nieuws heeft toegang tot je account"
     },
     "intro": {
       "headline": "Eén logboek op al je telefoons",
@@ -81,7 +82,13 @@
       "title": "Inloggen",
       "footer": "Met een van deze opent je account op een nieuwe telefoon.",
       "add": "{{provider}} toevoegen",
-      "added": "{{provider}} is toegevoegd."
+      "added": "{{provider}} is toegevoegd.",
+      "first": "Hiermee is je account gemaakt",
+      "addedLater": "Later toegevoegd",
+      "remove": "Verwijderen",
+      "removeLabel": "Inloggen met {{provider}} verwijderen",
+      "removeTitle": "Inloggen met {{provider}} verwijderen?",
+      "removeBody": "Hiermee kan je account niet meer worden geopend. Je gegevens blijven."
     },
     "assistants": {
       "title": "ChatGPT en Claude",
@@ -121,7 +128,14 @@
       "signInExists": "Je account heeft al een {{provider}}-inlog.",
       "expired": "Dat duurde te lang. Begin opnieuw.",
       "removed": "Deze telefoon is niet meer verbonden met Musclog Cloud. Zet het weer aan om door te gaan met synchroniseren.",
-      "unavailable": "Musclog Cloud is nu niet beschikbaar. Probeer het later opnieuw."
+      "unavailable": "Musclog Cloud is nu niet beschikbaar. Probeer het later opnieuw.",
+      "wrongSignIn": "Die inlogmethode hoort niet bij je account. Bevestig eerst met een van je eigen methodes en kies daarna de nieuwe.",
+      "unsupportedSystem": "Inloggen bij Musclog Cloud vereist iOS 17.4 of nieuwer."
+    },
+    "access": {
+      "title": "Iets nieuws heeft toegang",
+      "body": "Er is een telefoon, inlogmethode of assistent aan je account toegevoegd. Controleer de lijsten hieronder en verwijder wat je niet herkent.",
+      "dismiss": "Begrepen"
     }
   }
 }

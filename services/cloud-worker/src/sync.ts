@@ -6,19 +6,18 @@ import {
 } from '../../../utils/cloud/apiContract';
 import { type KnownColumns, mergeRows } from '../../../utils/cloud/documentRows';
 import type { AccountRow } from './accounts';
-import { Allowance } from './allowance';
+import { Allowance, MeteredDocuments } from './allowance';
 import type { Ctx } from './context';
 import type { DocumentAddress } from './documentCipher';
-import { addressId, DocumentStore, type Page, type SaveCost } from './documentStore';
+import { addressId, type DocumentStore, type Page } from './documentStore';
 import type { PhoneRow } from './phones';
 
 interface Pushed {
   known: Set<string>;
   tooLarge: DocumentAddress[];
-  cost: SaveCost;
 }
 
-const NOTHING: Pushed = { known: new Set(), tooLarge: [], cost: { rows: 0, bytes: 0 } };
+const NOTHING: Pushed = { known: new Set(), tooLarge: [] };
 
 async function push(
   documents: DocumentStore,
@@ -27,7 +26,7 @@ async function push(
   { since, now }: { since: number; now: number }
 ): Promise<Pushed> {
   const superseded = new Set<string>();
-  const { outcomes, cost } = await documents.save(
+  const { outcomes } = await documents.save(
     pushed.map(({ kind, key, rows }) => ({
       address: { kind, key },
       offered: rows,
@@ -54,7 +53,7 @@ async function push(
     .filter(({ status }) => status === 'too_large')
     .map(({ address }) => address);
 
-  return { known: new Set(known), tooLarge, cost };
+  return { known: new Set(known), tooLarge };
 }
 
 function pushOutcome(allowance: Allowance, wanted: number, left: number): PushOutcome {
@@ -89,15 +88,14 @@ export async function sync(
 ): Promise<string> {
   const { env, deps } = ctx;
   const { since, documents: wanted } = request;
-  const documents = new DocumentStore(env.DB, env.DOCUMENT_KEY_SECRET, account.id);
   const allowance = new Allowance(ctx, account);
+  const documents = new MeteredDocuments(ctx, account, allowance);
   const left = await allowance.documentsLeft();
   const outcome = pushOutcome(allowance, wanted.length, left);
   const pushed =
     outcome === 'stored' && wanted.length > 0
       ? await push(documents, wanted, request.known_columns, { since, now: deps.now() })
       : NOTHING;
-  await allowance.spend(pushed.cost);
   const page = await documents.changedSince(since, pushed.known);
 
   return responseText(page, {
@@ -107,5 +105,6 @@ export async function sync(
     assistant_connected: isAssistantConnected,
     writes_health: phone.writes_health === 1,
     epoch: env.SYNC_EPOCH,
+    access_changed_at: account.access_changed_by === phone.id ? 0 : account.access_changed_at,
   });
 }

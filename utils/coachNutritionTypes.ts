@@ -1,5 +1,5 @@
-import type { MicrosData } from '@/database/models/Food';
 import type { VolumeEntry } from '@/utils/foodVolume';
+import type { MicrosData } from '@/utils/microsData';
 
 export type MacroEstimate = {
   name: string;

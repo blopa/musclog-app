@@ -1,6 +1,6 @@
 import type { MICRONUTRIENT_FORM_KEYS } from '@/constants/micronutrientFormKeys';
-import type { MicrosData } from '@/database/models/Food';
 import { MICROGRAMS_PER_GRAM, MILLIGRAMS_PER_GRAM } from '@/utils/gramUnits';
+import type { MicrosData } from '@/utils/microsData';
 
 export const DIVISOR_BY_UNIT: Readonly<Record<string, number>> = {
   kilocalorie: 1,

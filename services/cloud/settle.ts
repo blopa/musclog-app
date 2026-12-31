@@ -16,7 +16,7 @@ import { readRows } from '@/database/quietWrites';
 import { readWeighInCandidates } from '@/database/services/weighInTwins';
 import { HC_SENTINEL_FOOD_SOURCE } from '@/services/healthConnectConstants';
 import { dayAtOffset } from '@/utils/cloud/documentKeys';
-import { STEPS_METRIC_TYPE, type SyncedTableName } from '@/utils/cloud/syncedTables';
+import { STEPS_METRIC_TYPE, SYNCED_TABLES, type SyncedTableName } from '@/utils/cloud/syncedTables';
 import { nutritionRules } from '@/utils/rules/nutrition';
 import { findMatchingMetric, matchKindOf } from '@/utils/scales/weighInMatch';
 import { parseTimezoneOffsetMinutes } from '@/utils/timezoneOffset';
@@ -55,29 +55,6 @@ function groupedBy(rows: TableRow[], key: (row: TableRow) => string): TableRow[]
 
   return [...groups.values()].filter((group) => group.length > 1);
 }
-
-const ONE_ROW_PER: readonly {
-  table: SyncedTableName;
-  column: string;
-  key: (row: TableRow) => string;
-}[] = [
-  { table: 'food_aliases', column: 'alias', key: ({ alias }) => String(alias) },
-  {
-    table: 'exercise_restrictions',
-    column: 'exercise_id',
-    key: ({ exercise_id }) => String(exercise_id),
-  },
-  {
-    table: 'exercise_user_settings',
-    column: 'exercise_id',
-    key: ({ exercise_id }) => String(exercise_id),
-  },
-  {
-    table: 'food_food_portions',
-    column: 'food_id',
-    key: ({ food_id, food_portion_id }) => `${String(food_id)}|${String(food_portion_id)}`,
-  },
-];
 
 async function soften(table: SyncedTableName, ids: readonly string[]): Promise<AppliedRow[]> {
   await update(table, ids, (record, now) =>
@@ -133,9 +110,13 @@ export class Settlement {
   async run(): Promise<AppliedRow[]> {
     const retired: AppliedRow[] = [];
 
-    for (const { table, column, key } of ONE_ROW_PER) {
-      const rows = await this.neighbours(table, column);
-      retired.push(...(await soften(table, this.surplus(rows, key, newestBy('updated_at')))));
+    for (const [table, { oneLivePer }] of SYNCED_TABLES) {
+      if (oneLivePer) {
+        const { column, also } = oneLivePer;
+        const rows = await this.neighbours(table, column);
+        const key = (row: TableRow) => JSON.stringify([row[column], also && row[also]]);
+        retired.push(...(await soften(table, this.surplus(rows, key, newestBy('updated_at')))));
+      }
     }
 
     retired.push(...(await this.settleReviews()));

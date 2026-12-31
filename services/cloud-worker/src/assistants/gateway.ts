@@ -5,7 +5,6 @@ import type { AssistantScope } from './assistants';
 export interface ConnectRequest {
   request: AuthRequest;
   clientName: string;
-  redirectHost: string;
   isOnThisComputer: boolean;
 }
 

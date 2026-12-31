@@ -5,7 +5,8 @@ import { ONE_X_UNUSED_FOOD_MICROS } from '@/constants/oneXFoodMicros';
 import { database } from '@/database/database-instance';
 import { decryptJson, encryptJson, encryptNumber } from '@/database/encryptionHelpers';
 import type Food from '@/database/models/Food';
-import type { FoodNutritionBasis, MicrosData } from '@/database/models/Food';
+import type { FoodNutritionBasis } from '@/database/models/Food';
+import type { MicrosData } from '@/utils/microsData';
 import type NutritionLog from '@/database/models/NutritionLog';
 import { StoredMicrosRepair } from '@/database/services/StoredMicrosRepair';
 

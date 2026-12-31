@@ -57,6 +57,7 @@ const RESPONSE = {
   documents_left_today: 1,
   assistant_connected: true,
   writes_health: true,
+  access_changed_at: 0,
   epoch: '1',
 } as const;
 const AT_FIVE = { since: 5, hasJoined: true, isRereading: false, epoch: '1' };
@@ -124,6 +125,22 @@ describe('syncNow', () => {
       writesHealth: true,
       lastSyncedAt: expect.any(Number),
     });
+  });
+
+  it('keeps the newest news of new access it was told about', async () => {
+    await startCloudState();
+    const answer =
+      (access_changed_at: number) =>
+      async ({ save }: SyncSession) => {
+        await save(AT_FIVE, { ...RESPONSE, documents: [], too_large: [], access_changed_at });
+      };
+
+    runSyncMock.mockImplementation(answer(2000));
+    await syncNow();
+    runSyncMock.mockImplementation(answer(0));
+    await syncNow();
+
+    expect(getCloudState()?.accessChangedAt).toBe(2000);
   });
 
   it('reads everything again once after an update that syncs more', async () => {

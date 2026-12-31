@@ -8,7 +8,6 @@ import { Text, View } from 'react-native';
 
 import { FoodNutritionSectionCard } from '@/components/cards/FoodNutritionSectionCard';
 import { FoodAmountInput } from '@/components/nutrition/FoodAmountInput';
-import type { MicrosData } from '@/database/models/Food';
 import type Meal from '@/database/models/Meal';
 import type { MealType } from '@/database/models/NutritionLog';
 import { FoodService } from '@/database/services/FoodService';
@@ -26,6 +25,7 @@ import {
   portionNutrition,
 } from '@/utils/ingredientDraft';
 import type { MealPlanNutritionPer100g } from '@/utils/mealPlanContract';
+import type { MicrosData } from '@/utils/microsData';
 
 import { ConfirmationModal } from './ConfirmationModal';
 import EditFoodModal from './EditFoodModal';

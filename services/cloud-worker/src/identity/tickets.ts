@@ -21,7 +21,8 @@ export interface AssistantRequest {
 }
 
 export type PhonePurpose =
-  ({ type: 'link' } & IronProof & LinkRequest) | { type: 'add'; accountId: string };
+  | ({ type: 'link' } & IronProof & LinkRequest)
+  | { type: 'add'; accountId: string; isConfirmed?: boolean };
 
 export type SignInPurpose =
   PhonePurpose | ({ type: 'assistant' } & AssistantRequest) | { type: 'delete' };

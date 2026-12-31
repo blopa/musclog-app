@@ -36,17 +36,20 @@ export async function runSync(session: SyncSession): Promise<void> {
   }
 }
 
+const passOver = (ledger: Ledger, wireIds: WireIds, isJoining: boolean) => ({
+  inbox: new Inbox(ledger, wireIds, isJoining),
+  settlement: new Settlement(ledger, isJoining),
+});
+
 async function syncFrom(
   { hasJoined, epoch, ...position }: SyncPosition,
   { timeZone, send, save, onApplied, shouldStop }: SyncSession
 ): Promise<SyncPosition | null> {
   let { since, isRereading } = position;
-  const isJoining = !hasJoined;
   const ledger = new Ledger();
   const wireIds = new WireIds(ledger);
   const outbox = new Outbox(ledger, wireIds);
-  const inbox = new Inbox(ledger, wireIds, isJoining);
-  let settlement = new Settlement(ledger, isJoining);
+  let pass = passOver(ledger, wireIds, !hasJoined);
   let documentsLeft = MAX_PUSHED_DOCUMENTS;
   let isCaughtUp = false;
 
@@ -82,15 +85,15 @@ async function syncFrom(
     }
 
     documentsLeft = response.push === 'full' ? 0 : response.documents_left_today;
-    const applied = await inbox.apply(response.documents);
-    settlement.note(applied);
+    const applied = await pass.inbox.apply(response.documents);
+    pass.settlement.note(applied);
     onApplied(applied);
     since = response.seq;
     isCaughtUp = !response.more;
 
     if (isCaughtUp) {
-      onApplied(await settlement.run());
-      settlement = new Settlement(ledger, false);
+      onApplied(await pass.settlement.run());
+      pass = passOver(ledger, wireIds, false);
       hasJoined = true;
       isRereading = false;
     }

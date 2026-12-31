@@ -21,6 +21,7 @@ sources:
   - services/cloud-worker/src/
   - database/portableRows.ts
   - database/quietWrites.ts
+  - public/cloud-link.html
 tests:
   - components/modals/__tests__/CloudSettingsModal.dom.test.tsx
   - hooks/__tests__/useCloudLink.test.ts
@@ -57,7 +58,8 @@ Musclog keeps everything on the phone. Musclog Cloud is the opt-in exception, in
 - `phone-limit`: with three phones connected, choose the one this phone replaces.
 - `status`: "Combining your data…", "Up to date", "The rest follows tomorrow", "Your cloud storage is full" or "Musclog Iron has ended", and "Sync now".
 - `assistants`: the address to paste into ChatGPT or Claude, what is connected, and "Disconnect".
-- `phones`, `sign-in-methods`: remove a phone, add the other sign-in.
+- `phones`, `sign-in-methods`: remove a phone; add the other sign-in after confirming with the current one; remove an added one (not the one the account was made with).
+- `new-access`: a notice in the modal and on the Settings row after another phone added a sign-in method or an assistant.
 - `turn-off`, `delete`: stop on this phone and keep the copy, or delete the copy and the account.
 - `delete-on-the-web`: `/delete-account` on the Cloud Worker, for somebody without the app.
 - `assistant-tools`: `find_food`, `log_food`, `log_weight`, `get_day`, `get_summary`, `get_workouts`, `update_entry`, `delete_entry`.
@@ -67,7 +69,7 @@ Musclog keeps everything on the phone. Musclog Cloud is the opt-in exception, in
 - Settings → "Musclog Cloud", the first row of the Data group, above Backups and data. Also from the What's new page of its release ("See Musclog Cloud") and named as a benefit on the Musclog Iron paywall.
 - Leave with the header's back button. A sync goes on in the background.
 - An assistant is connected from its own settings, not from Musclog: the person pastes the address there, signs in on Musclog's page and ticks food, body weight or workouts.
-- No route or deep link of its own. The sign-in returns through `com.werules.logger://`, handled by `app/+native-intent.tsx`.
+- No route of its own. The sign-in ends on a page with a link to `https://musclog.app/cloud-link`, which the browser sheet hands back to the app (iOS 17.4 or newer). `public/cloud-link.html` is what shows if the system opens it in a browser instead.
 
 ## User journeys
 

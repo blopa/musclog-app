@@ -1,5 +1,5 @@
-import type { MicrosData } from '@/database/models/Food';
 import { microCeilingGrams } from '@/utils/microCeilings';
+import type { MicrosData } from '@/utils/microsData';
 import { definedMicros } from '@/utils/nutrientUnits';
 import { prompts } from '@/utils/promptText';
 import { nutritionRules } from '@/utils/rules/nutrition';

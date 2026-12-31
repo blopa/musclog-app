@@ -6,7 +6,8 @@
       "on": "Ativado neste celular",
       "syncing": "Sincronizando…",
       "synced": "Sincronizado {{date}}",
-      "lapsed": "Pausado, porque o Musclog Iron terminou"
+      "lapsed": "Pausado, porque o Musclog Iron terminou",
+      "newAccess": "Algo novo tem acesso à sua conta"
     },
     "intro": {
       "headline": "Um só registro em todos os seus celulares",
@@ -81,7 +82,13 @@
       "title": "Entrar",
       "footer": "Qualquer uma dessas opções abre a sua conta em um celular novo.",
       "add": "Adicionar {{provider}}",
-      "added": "{{provider}} foi adicionado."
+      "added": "{{provider}} foi adicionado.",
+      "first": "Criou sua conta",
+      "addedLater": "Adicionado depois",
+      "remove": "Remover",
+      "removeLabel": "Remover o login com {{provider}}",
+      "removeTitle": "Remover o login com {{provider}}?",
+      "removeBody": "Ele não poderá mais abrir sua conta. Seus dados permanecem."
     },
     "assistants": {
       "title": "ChatGPT e Claude",
@@ -121,7 +128,14 @@
       "signInExists": "Sua conta já tem um login do {{provider}}.",
       "expired": "Demorou demais. Comece de novo.",
       "removed": "Este celular não está mais conectado ao Musclog Cloud. Ligue de novo para continuar sincronizando.",
-      "unavailable": "O Musclog Cloud não está disponível no momento. Tente mais tarde."
+      "unavailable": "O Musclog Cloud não está disponível no momento. Tente mais tarde.",
+      "wrongSignIn": "Esse login não é da sua conta. Primeiro confirme com um dos seus e depois escolha o novo.",
+      "unsupportedSystem": "Entrar no Musclog Cloud exige iOS 17.4 ou mais recente."
+    },
+    "access": {
+      "title": "Algo novo tem acesso",
+      "body": "Um telefone, um login ou um assistente foi adicionado à sua conta. Confira as listas abaixo e remova o que você não reconhecer.",
+      "dismiss": "Entendi"
     }
   }
 }

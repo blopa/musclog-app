@@ -27,7 +27,7 @@ import { waitForBootMigrations } from './dbReady';
 import { flushWebDatabase } from './flushWebDatabase';
 import { findImportedCurrentUserSyncId, markImportedProfileOnboarded } from './importCurrentUser';
 import { restoreLegacyV1Database } from './legacyV1Import';
-import { openRow, sealRow } from './portableRows';
+import { openRow, sealRow, TABLES_KEPT_SEALED } from './portableRows';
 import { createPreRestoreBackup } from './preMigrationBackup';
 import { prepareLocalCreateFromRaw } from './prepareLocalCreateFromRaw';
 import { validateExportDump, type ValidationResult } from './schemaToZod';
@@ -56,10 +56,8 @@ const NUTRITION_SNAPSHOT_NUMBER_KEYS = [
   'logged_fiber',
 ] as const;
 
-const KEPT_SEALED_UNLESS_OPENED = new Set(['scale_readings', 'meal_prep_records']);
-
 async function sealImportedRow(tableName: string, raw: ImportRow): Promise<ImportRow> {
-  if (KEPT_SEALED_UNLESS_OPENED.has(tableName) && raw._decrypted !== true) {
+  if (TABLES_KEPT_SEALED.has(tableName) && raw._decrypted !== true) {
     return raw;
   }
 

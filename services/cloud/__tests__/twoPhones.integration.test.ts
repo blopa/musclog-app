@@ -283,7 +283,6 @@ describe('two phones on one account', () => {
         'scan-2',
       ]);
       expect(await second.live('foods')).toHaveLength(1);
-      expect(server.db.rows('SELECT * FROM shared_foods')).toHaveLength(1);
     });
 
     it('sends how many grams a portion was', async () => {

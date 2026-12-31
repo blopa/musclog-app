@@ -1,7 +1,7 @@
 import { type AccountRow, Accounts } from '../accounts';
 import { ASSISTANT_SCOPES, Assistants, chosenScopes } from '../assistants/assistants';
 import { ConnectRequestError } from '../assistants/gateway';
-import { assistantName, isKnownHost } from '../assistants/knownAssistants';
+import { assistantName, nameOfCallback } from '../assistants/knownAssistants';
 import type { Ctx } from '../context';
 import { forgetBrowser, redirect } from './browser';
 import { askInBrowser, browserLanguage, pendingQuestion } from './browserTickets';
@@ -29,15 +29,18 @@ export async function startConnecting(ctx: Ctx, request: Request): Promise<Respo
   const language = browserLanguage(request);
 
   try {
-    const { request: asked, ...client } = await gatewayOf(ctx).readRequest(request);
-    const name = assistantName(client);
+    const connecting = await gatewayOf(ctx).readRequest(request);
+    const name = assistantName(connecting);
 
     if (!name) {
       return noticePage(language, 'unknownAssistant');
     }
 
     return redirect(
-      await openSignIn(ctx, { purpose: { type: 'assistant', request: asked, name }, language }),
+      await openSignIn(ctx, {
+        purpose: { type: 'assistant', request: connecting.request, name },
+        language,
+      }),
       forgetBrowser()
     );
   } catch (error) {
@@ -45,7 +48,7 @@ export async function startConnecting(ctx: Ctx, request: Request): Promise<Respo
       throw error;
     }
 
-    return error.redirectTo && isKnownHost(new URL(error.redirectTo).hostname)
+    return error.redirectTo && nameOfCallback(error.redirectTo)
       ? redirect(error.redirectTo, forgetBrowser())
       : noticePage(language, 'unknownAssistant');
   }
@@ -135,6 +138,7 @@ export async function answerConsent(
     pending.name,
     scopes
   );
+  await new Accounts(ctx).noteAccess(accountId, '');
 
   return redirect(
     await gatewayOf(ctx).approve(pending.request, { accountId, assistantId, scopes }),

@@ -7,7 +7,7 @@ import { logUnexpected } from '../log';
 import { forgetBrowser, isSameBrowser, redirect, rememberBrowser } from './browser';
 import { askConsent, refuseConnection } from './consent';
 import { askDeletion, refuseDeletion } from './deletion';
-import { noticePage, signInPage } from './pages';
+import { noticePage, returnPage, signInPage } from './pages';
 import { SignInError, type SignInProvider } from './provider';
 import { issueCode } from './signInCode';
 import { openSignIn, type PendingSignIn, SIGN_IN_LIFETIME_MS, signInTickets } from './tickets';
@@ -100,16 +100,39 @@ export async function goToProvider(ctx: Ctx, url: URL, providerId: string): Prom
   );
 }
 
-const backToApp = (result: Record<string, string>) =>
-  redirect(`${LINK_REDIRECT}?${new URLSearchParams(result)}`, forgetBrowser());
+async function backToApp(
+  language: string,
+  result: Record<string, string>,
+  phone?: string
+): Promise<Response> {
+  const href = `${LINK_REDIRECT}#${new URLSearchParams(result)}`;
+  const page = await returnPage(language, href, phone);
+  page.headers.set('set-cookie', forgetBrowser());
+
+  return page;
+}
 
 async function complete(
   ctx: Ctx,
   { purpose, language }: PendingSignIn,
   signedIn: SignedInAs
 ): Promise<Response> {
+  if (purpose.type === 'add' && !purpose.isConfirmed) {
+    const owner = await new Accounts(ctx).findBySignIn(signedIn);
+
+    if (owner?.id !== purpose.accountId) {
+      throw new ApiError('wrong_sign_in');
+    }
+
+    return redirect(
+      await openSignIn(ctx, { purpose: { ...purpose, isConfirmed: true }, language }),
+      forgetBrowser()
+    );
+  }
+
   if (purpose.type === 'link' || purpose.type === 'add') {
-    return backToApp({ code: await issueCode(ctx, purpose, signedIn) });
+    const code = await issueCode(ctx, purpose, signedIn);
+    return backToApp(language, { code }, purpose.type === 'link' ? purpose.phoneLabel : undefined);
   }
 
   const account = await new Accounts(ctx).findBySignIn(signedIn);
@@ -133,7 +156,7 @@ function refuse(ctx: Ctx, pending: PendingSignIn, error: string): Response | Pro
       return refuseDeletion(language, error);
     case 'link':
     case 'add':
-      return backToApp({ error });
+      return backToApp(language, { error });
   }
 }
 

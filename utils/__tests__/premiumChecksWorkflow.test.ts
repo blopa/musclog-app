@@ -8,8 +8,13 @@ describe('premium-checks workflow (checks only, never an apply or a deploy)', ()
     packageDir: 'services/premium-worker',
     infraDir: 'infra/premium',
     deployScript: 'scripts/premium-deploy.sh',
-    shellchecked: ['scripts/premium-deploy.sh', 'scripts/premium-upstream.sh'],
+    shellchecked: [
+      'scripts/premium-deploy.sh',
+      'scripts/premium-upstream.sh',
+      'scripts/lib/worker-release-common.sh',
+    ],
     triggerPaths: [
+      'scripts/lib/worker-release-common.sh',
       'services/premium-worker/**',
       'infra/premium/**',
       'scripts/premium-deploy.sh',

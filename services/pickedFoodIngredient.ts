@@ -1,4 +1,4 @@
-import type { default as Food, MicrosData } from '@/database/models/Food';
+import type { default as Food } from '@/database/models/Food';
 import { FoodMealTrackingActionService } from '@/database/services/FoodMealTrackingActionService';
 import { FoodService } from '@/database/services/FoodService';
 import { NutritionService } from '@/database/services/NutritionService';
@@ -8,6 +8,7 @@ import type { CnfProduct } from '@/utils/cnf/cnfTypes';
 import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
 import { microsFromNutrition, parseProductNutritionPer100g } from '@/utils/externalFoodProduct';
 import { resolveRoundedPer100gCaloriesForDisplay } from '@/utils/inferCaloriesFromMacros';
+import type { MicrosData } from '@/utils/microsData';
 import type { USDAFood } from '@/utils/usdaMapper';
 
 export const REFUSED_PICKS = {

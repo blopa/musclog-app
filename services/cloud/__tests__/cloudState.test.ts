@@ -27,6 +27,8 @@ const FULL: CloudState = {
   hasLapsed: true,
   isAssistantConnected: true,
   writesHealth: true,
+  accessChangedAt: 2000,
+  accessSeenAt: 1000,
 };
 
 beforeEach(async () => {

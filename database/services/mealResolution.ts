@@ -1,12 +1,12 @@
 import { Q } from '@nozbe/watermelondb';
 
 import type Food from '@/database/models/Food';
-import type { MicrosData } from '@/database/models/Food';
 import type Meal from '@/database/models/Meal';
 import type MealFood from '@/database/models/MealFood';
 import type MealSubrecipe from '@/database/models/MealSubrecipe';
 import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
 import { parseVolumeUnit } from '@/utils/foodVolume';
+import type { MicrosData } from '@/utils/microsData';
 import {
   type FlatRecipe,
   type FlatRecipeLine,

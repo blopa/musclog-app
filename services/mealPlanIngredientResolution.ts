@@ -1,5 +1,4 @@
 import { type FoodSearchSource, isFoodSourceEnabled } from '@/constants/settings';
-import type { MicrosData } from '@/database/models/Food';
 import { fetchOFFProductByBarcode, fetchUSDAProductById } from '@/hooks/useFoodProductDetails';
 import { isSuccessFoodDetailProductState } from '@/types/guards/openFoodFacts';
 import { parseProductNutritionPer100g } from '@/utils/externalFoodProduct';
@@ -13,6 +12,7 @@ import {
   mealPlanNutritionSchema,
   type MealPlanV1,
 } from '@/utils/mealPlanContract';
+import type { MicrosData } from '@/utils/microsData';
 import type { OpenFoodFactsNutritionProduct } from '@/utils/offNutriments';
 import { parseOpenFoodFactsNutritionPer100g } from '@/utils/openFoodFactsMapper';
 import { getProductName } from '@/utils/productName';

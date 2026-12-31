@@ -3,30 +3,39 @@ import path from 'path';
 
 import appJson from '../../app.json';
 import websiteRoutes from '../../components/website/websiteRoutes.json';
+import { LINK_REDIRECT } from '../cloud/apiContract';
 import { OPEN_LINK_PATH, OPEN_LINK_SCHEME } from '../openLink';
 
 const root = path.resolve(__dirname, '../..');
 const read = (file: string) => fs.readFileSync(path.join(root, file), 'utf8');
 const expo = appJson.expo as any;
+const CLOUD_LINK_PATH = new URL(LINK_REDIRECT).pathname;
 
 describe('open link configuration', () => {
   it('uses the scheme the widgets already use', () => {
     expect(OPEN_LINK_SCHEME).toBe(expo.scheme);
   });
 
-  it('claims exactly one https path on Android, and verifies it', () => {
+  it('claims exactly the two https paths on Android, and verifies it', () => {
     const filters = expo.android.intentFilters;
 
     expect(filters).toHaveLength(1);
     expect(filters[0]).toMatchObject({ action: 'VIEW', autoVerify: true });
     expect(filters[0].category).toEqual(expect.arrayContaining(['BROWSABLE', 'DEFAULT']));
-    expect(filters[0].data).toEqual([
-      { scheme: 'https', host: 'musclog.app', path: OPEN_LINK_PATH },
-    ]);
+    expect(filters[0].data).toEqual(
+      [OPEN_LINK_PATH, CLOUD_LINK_PATH].map((path) => ({
+        scheme: 'https',
+        host: 'musclog.app',
+        path,
+      }))
+    );
   });
 
   it('associates only the musclog.app domain on iOS', () => {
-    expect(expo.ios.associatedDomains).toEqual(['applinks:musclog.app']);
+    expect(expo.ios.associatedDomains).toEqual([
+      'applinks:musclog.app',
+      'webcredentials:musclog.app',
+    ]);
   });
 });
 
@@ -56,11 +65,15 @@ describe('app link verification files', () => {
     expect(new Set(fingerprints).size).toBe(fingerprints.length);
   });
 
-  it('names the iOS bundle id and claims only /open', () => {
+  it('names the iOS bundle id and claims only the two paths', () => {
     expect(aasa.applinks.details).toHaveLength(1);
     expect(aasa.applinks.details[0].appIDs).toHaveLength(1);
     expect(aasa.applinks.details[0].appIDs[0].endsWith(`.${expo.ios.bundleIdentifier}`)).toBe(true);
-    expect(aasa.applinks.details[0].components).toEqual([{ '/': OPEN_LINK_PATH }]);
+    expect(aasa.applinks.details[0].components).toEqual([
+      { '/': OPEN_LINK_PATH },
+      { '/': CLOUD_LINK_PATH },
+    ]);
+    expect(aasa.webcredentials.apps).toEqual(aasa.applinks.details[0].appIDs);
   });
 
   it('is copied into dist by the deploy workflow because it sits in a dot-folder', () => {
@@ -73,6 +86,15 @@ describe('app link verification files', () => {
     expect(read('public/_headers')).toMatch(
       /\/\.well-known\/apple-app-site-association\n {2}Content-Type: application\/json\n/
     );
+  });
+});
+
+describe('the sign-in return page', () => {
+  const page = read(`public${CLOUD_LINK_PATH}.html`);
+
+  it('never hands the sign-in on to another app', () => {
+    expect(page).not.toContain(`${OPEN_LINK_SCHEME}:`);
+    expect(page).not.toMatch(/location\.(assign|href|replace)|http-equiv="refresh"/);
   });
 });
 

@@ -1,4 +1,5 @@
 import type { SyncRow, SyncValue } from './documentRows';
+import type { IdMaps } from './jsonIds';
 import { withoutPictures, withOwnPictures } from './pictures';
 import type { SyncedTable } from './syncedTables';
 
@@ -26,6 +27,18 @@ function wireValue({ name, type }: Column, value: unknown): SyncValue {
 
   return typeof value === 'number' ? value : String(value);
 }
+
+export const referencedIds = (
+  { references = {} }: SyncedTable,
+  row: StoredRow,
+  maps: IdMaps
+): StoredRow =>
+  Object.fromEntries(
+    Object.entries(references).map(([column, table]) => {
+      const id = row[column];
+      return [column, id == null ? null : (maps[table]?.get(String(id)) ?? id)];
+    })
+  );
 
 export const sentColumns = (
   columns: readonly Column[],

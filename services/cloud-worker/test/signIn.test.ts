@@ -2,10 +2,18 @@ import { describe, expect, it } from 'vitest';
 
 import type { CloudAccount } from '../../../utils/cloud/apiContract';
 import { SignInError } from '../src/identity/provider';
-import { type Cloud, fakeProvider, type Json, newCloud, rowsIn } from './fakes/app';
+import {
+  answerOf,
+  type Cloud,
+  destinationOf,
+  fakeProvider,
+  type Json,
+  newCloud,
+  rowsIn,
+} from './fakes/app';
 
 const MINUTE_MS = 60_000;
-const APP_LINK = 'com.werules.logger://cloud-link';
+const APP_LINK = 'https://musclog.app/cloud-link';
 
 const accountCount = async () => (await rowsIn('accounts')).length;
 
@@ -26,7 +34,7 @@ describe('linking a phone', () => {
 
     expect(response.status).toBe(200);
     expect(account).toMatchObject({
-      sign_in_methods: ['google'],
+      sign_in_methods: [{ id: 'google', removable: false }],
       phones: [{ label: 'Pixel 10', is_this_phone: true, writes_health: true }],
       subscription: 'active',
       deleted_on: null,
@@ -45,7 +53,7 @@ describe('linking a phone', () => {
 
     expect(page).toContain('/sign-in/password?');
     expect(status.providers).toContainEqual({ id: 'password', label: 'password' });
-    expect(phone.account.sign_in_methods).toEqual(['password']);
+    expect(phone.account.sign_in_methods).toEqual([{ id: 'password', removable: false }]);
   });
 });
 
@@ -147,12 +155,12 @@ describe('the provider callback', () => {
       };
 
       const back = await cloud.signIn(url, 'google', 'ana');
-      expect(back.toString()).toBe(`${APP_LINK}?error=${reason}`);
+      expect(back.toString()).toBe(`${APP_LINK}#error=${reason}`);
       expect(await accountCount()).toBe(0);
 
       cloud.google.verifyCallback = verify;
       const retried = await cloud.signIn(url, 'google', 'ana');
-      expect(retried.searchParams.get('code')).toBeTruthy();
+      expect(answerOf(retried, 'code')).toBeTruthy();
     }
   );
 
@@ -164,9 +172,8 @@ describe('the provider callback', () => {
 
     const response = await cloud.fetch(callback.toString(), { headers: { cookie } });
 
-    expect(response.status).toBe(302);
-    expect(response.headers.get('location')).toBe(`${APP_LINK}?error=unavailable`);
-    expect(cloud.logs.at(-1)).toEqual({
+    expect((await destinationOf(response)).toString()).toBe(`${APP_LINK}#error=unavailable`);
+    expect(cloud.logs).toContainEqual({
       route: 'sign-in/callback',
       status: 500,
       code: 'TypeError',
@@ -314,17 +321,11 @@ describe('accounts and identities', () => {
     expect(after[0]).toMatchObject({ id: before?.id, iron_lineage: 'lineage-new' });
   });
 
-  async function codeToAdd(cloud: Cloud, token: string, provider: string, person: string) {
-    const response = await cloud.post('/v1/sign-in-methods', token, { language: 'en' });
-    const { url } = (await response.json()) as { url: string };
-    return (await cloud.signIn(url, provider, person)).searchParams.get('code');
-  }
-
-  const finishAdding = (cloud: Cloud, token: string, code: string | null) =>
+  const finishAdding = (cloud: Cloud, token: string, code: string) =>
     cloud.post('/v1/sign-in-methods/finish', token, { code });
 
   async function addSignIn(cloud: Cloud, token: string, provider: string, person: string) {
-    const code = await codeToAdd(cloud, token, provider, person);
+    const code = await cloud.codeToAdd(token, ['google', 'ana'], [provider, person]);
     const response = await finishAdding(cloud, token, code);
     return (await response.json()) as Json;
   }
@@ -340,7 +341,10 @@ describe('accounts and identities', () => {
       lineage: 'lineage-ana',
       provider: 'apple',
     });
-    expect([...second.account.sign_in_methods].sort()).toEqual(['apple', 'google']);
+    expect(second.account.sign_in_methods).toEqual([
+      { id: 'google', removable: false },
+      { id: 'apple', removable: true },
+    ]);
     expect(second.account.phones).toHaveLength(2);
     expect(await accountCount()).toBe(1);
   });
@@ -379,7 +383,7 @@ describe('accounts and identities', () => {
   it('lets a code add a sign-in once', async () => {
     const cloud = newCloud();
     const ana = await cloud.linkPhone('ana');
-    const code = await codeToAdd(cloud, ana.token, 'apple', 'ana-at-apple');
+    const code = await cloud.codeToAdd(ana.token, ['google', 'ana'], ['apple', 'ana-at-apple']);
     await finishAdding(cloud, ana.token, code);
 
     expect(await errorCode(await finishAdding(cloud, ana.token, code))).toBe('link_expired');
@@ -414,6 +418,117 @@ describe('accounts and identities', () => {
   });
 });
 
+describe('where a sign-in ends', () => {
+  it('shows a page for the person to tap, never a redirect into an app', async () => {
+    const cloud = newCloud();
+    const { url } = await startSignIn(cloud);
+    const { callback, cookie } = await cloud.openProvider(url, 'google', 'ana');
+
+    const response = await cloud.fetch(callback.toString(), { headers: { cookie } });
+    const page = await response.clone().text();
+    const back = await destinationOf(response);
+
+    expect(response.headers.get('location')).toBeNull();
+    expect(page).toContain('Connect Pixel 10 to Musclog Cloud?');
+    expect(page).toContain('Continue only if you just started this yourself');
+    expect(`${back.origin}${back.pathname}`).toBe(APP_LINK);
+    expect(back.search).toBe('');
+    expect(answerOf(back, 'code')).toBeTruthy();
+  });
+
+  it('escapes the name of the phone', async () => {
+    const cloud = newCloud();
+    cloud.iron.subscribe('lineage-ana');
+    const { url } = await cloud.startSignIn('lineage-ana', '<img src=x>');
+    const { callback, cookie } = await cloud.openProvider(url, 'google', 'ana');
+
+    const page = await (await cloud.fetch(callback.toString(), { headers: { cookie } })).text();
+
+    expect(page).not.toContain('<img');
+    expect(page).toContain('&#60;img src=x&#62;');
+  });
+});
+
+describe('a new account', () => {
+  it('is not created when its sign-in method cannot be saved', async () => {
+    const cloud = newCloud();
+    const { code, codeVerifier } = await cloud.linkCode('ana');
+    await cloud.env.DB.prepare(
+      `CREATE TRIGGER refuse_identity BEFORE INSERT ON identities
+       BEGIN SELECT RAISE(ABORT, 'no room'); END`
+    ).run();
+
+    const response = await cloud.finishLink({ code, code_verifier: codeVerifier });
+    await cloud.env.DB.prepare('DROP TRIGGER refuse_identity').run();
+
+    expect(response.status).toBe(503);
+    expect(await accountCount()).toBe(0);
+  });
+});
+
+describe('adding a sign-in method', () => {
+  it('asks for a method the account already has before the new one', async () => {
+    const cloud = newCloud();
+    const ana = await cloud.linkPhone('ana');
+
+    const back = await cloud.signIn(await cloud.startAdding(ana.token), 'apple', 'thief');
+
+    expect(answerOf(back, 'error')).toBe('wrong_sign_in');
+    expect(answerOf(back, 'code')).toBe('');
+    expect(await rowsIn('identities')).toHaveLength(1);
+  });
+
+  it('says which of the two sign-ins comes next', async () => {
+    const cloud = newCloud();
+    const ana = await cloud.linkPhone('ana');
+    const first = await cloud.startAdding(ana.token);
+
+    const firstPage = await (await cloud.fetch(first)).text();
+    const second = await cloud.signIn(first, 'google', 'ana');
+    const secondPage = await (await cloud.fetch(second.toString())).text();
+
+    expect(firstPage).toContain('First confirm it is you');
+    expect(secondPage).toContain('Now sign in with the account you want to add');
+  });
+
+  it.each(['added', 'first'] as const)('can remove only the %s method', async (which) => {
+    const cloud = newCloud();
+    const ana = await cloud.linkPhone('ana');
+    const code = await cloud.codeToAdd(ana.token, ['google', 'ana'], ['apple', 'ana-at-apple']);
+    await cloud.post('/v1/sign-in-methods/finish', ana.token, { code });
+    const provider = which === 'added' ? 'apple' : 'google';
+
+    const response = await ana.request('DELETE', `/v1/sign-in-methods/${provider}`);
+
+    expect(response.status).toBe(which === 'added' ? 200 : 404);
+    expect(await rowsIn('identities')).toHaveLength(which === 'added' ? 1 : 2);
+    expect(cloud.apple.revoked).toEqual(which === 'added' ? ['refresh-ana-at-apple'] : []);
+  });
+
+  it('cannot remove the method of another account', async () => {
+    const cloud = newCloud();
+    const ana = await cloud.linkPhone('ana');
+    await cloud.linkPhone('ben', { provider: 'apple' });
+
+    const response = await ana.request('DELETE', '/v1/sign-in-methods/apple');
+
+    expect(response.status).toBe(404);
+    expect(await rowsIn('identities')).toHaveLength(2);
+  });
+});
+
+describe('news of new access', () => {
+  it('reaches the phones that did not make the change', async () => {
+    const cloud = newCloud();
+    const first = await cloud.linkPhone('ana');
+    cloud.advance(MINUTE_MS);
+    const second = await cloud.linkPhone('ana', { label: 'Other phone' });
+
+    expect((await first.sync()).access_changed_at).toBe(cloud.now());
+    expect((await second.sync()).access_changed_at).toBe(0);
+  });
+});
+
 describe('a sign-in page sent to somebody else', () => {
   async function pageToAddFrom() {
     const cloud = newCloud();
@@ -430,7 +545,8 @@ describe('a sign-in page sent to somebody else', () => {
   it('never ties their sign-in to the account of the sender', async () => {
     const { cloud, mallory, url } = await pageToAddFrom();
 
-    await cloud.signIn(url, 'google', 'ana');
+    const back = await cloud.signIn(url, 'google', 'ana');
+    expect(answerOf(back, 'error')).toBe('wrong_sign_in');
     const ana = await cloud.linkPhone('ana');
 
     expect(await accountOf(ana)).not.toBe(await accountOf(mallory));
@@ -450,7 +566,8 @@ describe('a sign-in page sent to somebody else', () => {
   it('refuses a code on a phone of another account', async () => {
     const { cloud, mallory, url } = await pageToAddFrom();
     const ana = await cloud.linkPhone('ana');
-    const code = (await cloud.signIn(url, 'google', 'ben')).searchParams.get('code');
+    const next = await cloud.signIn(url, 'apple', 'mallory');
+    const code = answerOf(await cloud.signIn(next.toString(), 'google', 'ben'), 'code');
 
     const response = await cloud.post('/v1/sign-in-methods/finish', ana.token, { code });
 
@@ -463,7 +580,8 @@ describe('a sign-in page sent to somebody else', () => {
 
   it('refuses a code that was made for something else', async () => {
     const { cloud, mallory, url } = await pageToAddFrom();
-    const toAdd = (await cloud.signIn(url, 'google', 'ben')).searchParams.get('code');
+    const next = await cloud.signIn(url, 'apple', 'mallory');
+    const toAdd = answerOf(await cloud.signIn(next.toString(), 'google', 'ben'), 'code');
     const { code: toLink, codeVerifier } = await cloud.linkCode('ana');
 
     const linking = await cloud.finishLink({ code: toAdd, code_verifier: codeVerifier });

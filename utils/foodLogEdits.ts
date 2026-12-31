@@ -1,5 +1,5 @@
-import type { MicrosData } from '@/database/models';
 import type { EditedFoodOverrides } from '@/types/foodEditing';
+import type { MicrosData } from '@/utils/microsData';
 
 const EDIT_FORM_PRECISION = 0.01;
 const MICRO_FLOAT_NOISE_G = 1e-12;

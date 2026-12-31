@@ -1,7 +1,7 @@
 import { parseLocalizedDecimalString } from 'platework/src/utils/localizedDecimalInput';
 
 import { MICRONUTRIENT_FORM_KEYS } from '@/constants/micronutrientFormKeys';
-import type { MicrosData } from '@/database/models/Food';
+import type { MicrosData } from '@/utils/microsData';
 import { microToGrams } from '@/utils/nutrientUnits';
 
 export type MicronutrientFormKey = (typeof MICRONUTRIENT_FORM_KEYS)[number];

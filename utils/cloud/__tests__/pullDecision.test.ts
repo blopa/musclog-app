@@ -22,10 +22,9 @@ const situation = (over: Partial<PullSituation> = {}): PullSituation => ({
 });
 
 const decision = (apply: boolean, document = here, resend = false, outbid = false) => ({
-  apply,
+  write: apply ? 'pulled' : outbid ? 'outbid' : 'nothing',
   document,
   resend,
-  outbid,
 });
 
 describe('decidePull', () => {
@@ -48,8 +47,10 @@ describe('decidePull', () => {
     expect(decidePull(situation({ hasMoreColumns: true, pulled: { updated_at: 50 } }))).toEqual(
       decision(false, here, true)
     );
-    expect(decidePull(situation({ hasMoreColumns: true, prefer: 'local' })).apply).toBe(false);
-    expect(decidePull(situation({ hasMoreColumns: true, prefer: 'either' })).apply).toBe(false);
+    expect(decidePull(situation({ hasMoreColumns: true, prefer: 'local' })).write).not.toBe(
+      'pulled'
+    );
+    expect(decidePull(situation({ hasMoreColumns: true, prefer: 'either' })).write).toBe('nothing');
   });
 
   it('lets a tombstone win over a live row of the same time', () => {

@@ -17,6 +17,8 @@ export interface CloudState {
   hasLapsed: boolean;
   isAssistantConnected: boolean;
   writesHealth: boolean;
+  accessChangedAt: number;
+  accessSeenAt: number;
 }
 
 export const NEW_CLOUD_STATE: CloudState = {
@@ -30,6 +32,8 @@ export const NEW_CLOUD_STATE: CloudState = {
   hasLapsed: false,
   isAssistantConnected: false,
   writesHealth: false,
+  accessChangedAt: 0,
+  accessSeenAt: 0,
 };
 
 const { subscribe, notify } = createListeners();
@@ -68,8 +72,13 @@ export function parseCloudState(raw: string | null): CloudState | null {
     hasLapsed: stored.hasLapsed === true,
     isAssistantConnected: stored.isAssistantConnected === true,
     writesHealth: stored.writesHealth === true,
+    accessChangedAt: typeof stored.accessChangedAt === 'number' ? stored.accessChangedAt : 0,
+    accessSeenAt: typeof stored.accessSeenAt === 'number' ? stored.accessSeenAt : 0,
   };
 }
+
+export const hasNewAccess = ({ accessChangedAt, accessSeenAt }: CloudState): boolean =>
+  accessChangedAt > accessSeenAt;
 
 const publish = (next: CloudState | null): void => {
   state = next;
@@ -99,7 +108,7 @@ export const saveCloudState = (patch: Partial<CloudState>): Promise<void> =>
     publish(next);
   });
 
-const clearCloudState = (): Promise<void> =>
+export const clearCloudState = (): Promise<void> =>
   queue.run(async () => {
     await AsyncStorage.removeItem(CLOUD_STATE);
     publish(null);

@@ -8,6 +8,7 @@ const STATUS: Record<CloudErrorCode, number> = {
   entitlement_unavailable: 503,
   account_exists: 409,
   sign_in_method_exists: 409,
+  wrong_sign_in: 403,
   cloud_full: 503,
   device_limit: 409,
   link_expired: 410,

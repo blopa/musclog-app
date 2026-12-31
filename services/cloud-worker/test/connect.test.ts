@@ -220,6 +220,17 @@ describe('connections that are refused', () => {
     expect(await response.text()).toContain('This app cannot connect');
   });
 
+  it.each([
+    'https://claude.ai/share/anything',
+    'https://chatgpt.com/connector/oauth/abc/next',
+    'https://chatgpt.com/g/anything',
+  ])('stops a known website at another address: %s', async (redirectUri) => {
+    const cloud = await cloudOf('ana');
+    const connecting = await Connecting.with(cloud, { name: 'Claude', redirectUri });
+
+    expect((await connecting.authorize()).status).toBe(403);
+  });
+
   it('never sends anybody to an address the assistant did not register', async () => {
     const cloud = await cloudOf('ana');
     const connecting = await Connecting.with(cloud, CLAUDE);

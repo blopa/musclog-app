@@ -108,7 +108,7 @@ describe('cloud sign-in return link', () => {
     [true, '/app'],
   ])('is left to the sign-in sheet (initial=%s)', async (initial, expected) => {
     await expect(
-      redirectSystemPath({ path: 'com.werules.logger://cloud-link?code=x', initial })
+      redirectSystemPath({ path: 'https://musclog.app/cloud-link#code=x', initial })
     ).resolves.toBe(expected);
   });
 });

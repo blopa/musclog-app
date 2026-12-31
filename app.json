@@ -276,7 +276,7 @@
       "backgroundColor": "#0a0a0a",
       "supportsTablet": true,
       "bundleIdentifier": "com.werules.logger",
-      "associatedDomains": ["applinks:musclog.app"],
+      "associatedDomains": ["applinks:musclog.app", "webcredentials:musclog.app"],
       "buildNumber": "461",
       "entitlements": {
         "com.apple.developer.usernotifications.time-sensitive": true
@@ -391,6 +391,11 @@
               "scheme": "https",
               "host": "musclog.app",
               "path": "/open"
+            },
+            {
+              "scheme": "https",
+              "host": "musclog.app",
+              "path": "/cloud-link"
             }
           ],
           "category": ["BROWSABLE", "DEFAULT"]

@@ -6,9 +6,12 @@ import { hmacBase64Url } from './encoding';
 import type { IronEntitlement } from './env';
 import { ApiError } from './http';
 import type { VerifiedIdentity } from './identity/provider';
+import type { CloudSignInMethod } from '../../../utils/cloud/apiContract';
 
 const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;
+const KEEP_NEWEST_TOKEN = `ON CONFLICT (provider, subject_hash)
+  DO UPDATE SET revocation_token = COALESCE(excluded.revocation_token, revocation_token)`;
 const RECHECK_AFTER_MS = DAY_MS;
 const RECHECK_LAPSED_AFTER_MS = 10 * 60_000;
 const UNREACHABLE_GRACE_MS = 2 * DAY_MS;
@@ -26,6 +29,8 @@ export interface AccountRow {
   rows_written: number;
   stored_bytes: number;
   created_at: number;
+  access_changed_at: number;
+  access_changed_by: string;
 }
 
 export interface IronProof {
@@ -59,13 +64,19 @@ export class Accounts {
       .first<AccountRow>();
   }
 
-  async signInMethods(accountId: string): Promise<string[]> {
+  async signInMethods(accountId: string): Promise<CloudSignInMethod[]> {
     const { results } = await this.db
-      .prepare('SELECT provider FROM identities WHERE account_id = ?1 ORDER BY created_at')
+      .prepare(
+        'SELECT provider, removable FROM identities WHERE account_id = ?1 ORDER BY removable, created_at, provider'
+      )
       .bind(accountId)
-      .all<{ provider: string }>();
+      .all<{ provider: string; removable: number }>();
 
-    return results.map(({ provider }) => provider);
+    return results.map(({ provider, removable }) => ({ id: provider, removable: removable === 1 }));
+  }
+
+  private async hasSignInFrom(accountId: string, provider: string): Promise<boolean> {
+    return (await this.signInMethods(accountId)).some(({ id }) => id === provider);
   }
 
   async hasRoom(): Promise<boolean> {
@@ -93,13 +104,20 @@ export class Accounts {
       .first<string>('id');
 
     if (holder !== null && holder !== existing?.id) {
-      const [provider] = await this.signInMethods(holder);
-      throw new ApiError('account_exists', { provider });
+      const [method] = await this.signInMethods(holder);
+      throw new ApiError('account_exists', { provider: method?.id });
     }
 
-    const id = existing?.id ?? (await this.create(iron));
-    await this.renew(id, iron);
-    await this.rememberSignIn(id, signedIn);
+    const id = existing?.id ?? crypto.randomUUID();
+
+    if (!existing && !(await this.hasRoomFor(iron.lineageKey))) {
+      throw new ApiError('cloud_full');
+    }
+
+    await this.db.batch([
+      existing ? this.renewal(id, iron) : this.creation(id, iron),
+      await this.signInStatement(id, signedIn, { isFirst: !existing }),
+    ]);
 
     return (await this.find(id))!;
   }
@@ -111,11 +129,34 @@ export class Accounts {
       throw new ApiError('account_exists', { provider: signedIn.provider });
     }
 
-    if (!owner && (await this.signInMethods(accountId)).includes(signedIn.provider)) {
+    if (!owner && (await this.hasSignInFrom(accountId, signedIn.provider))) {
       throw new ApiError('sign_in_method_exists', { provider: signedIn.provider });
     }
 
-    await this.rememberSignIn(accountId, signedIn);
+    await (await this.signInStatement(accountId, signedIn, { isFirst: false })).run();
+  }
+
+  async removeSignIn(accountId: string, provider: string): Promise<void> {
+    const removed = await this.db
+      .prepare(
+        `DELETE FROM identities WHERE account_id = ?1 AND provider = ?2 AND removable = 1
+         RETURNING revocation_token`
+      )
+      .bind(accountId, provider)
+      .first<{ revocation_token: number[] | null }>();
+
+    if (!removed) {
+      throw new ApiError('not_found');
+    }
+
+    await this.revokeSignIn(accountId, provider, removed.revocation_token);
+  }
+
+  async noteAccess(accountId: string, byPhoneId: string): Promise<void> {
+    await this.db
+      .prepare('UPDATE accounts SET access_changed_at = ?2, access_changed_by = ?3 WHERE id = ?1')
+      .bind(accountId, this.ctx.deps.now(), byPhoneId)
+      .run();
   }
 
   async requireEntitled(account: AccountRow): Promise<void> {
@@ -149,7 +190,7 @@ export class Accounts {
     const answer = await this.ctx.deps.iron.checkLineage(account.iron_lineage);
 
     if (answer.status === 'active') {
-      await this.renew(account.id, answer);
+      await this.renewal(account.id, answer).run();
     }
 
     if (answer.status === 'lapsed') {
@@ -179,27 +220,8 @@ export class Accounts {
       .prepare('SELECT provider, revocation_token FROM identities WHERE account_id = ?1')
       .bind(accountId)
       .all<{ provider: string; revocation_token: number[] | null }>();
-    const cipher = this.cipherFor(accountId);
-
     for (const { provider, revocation_token: sealed } of results) {
-      const revoke = this.ctx.deps.providers.find(({ id }) => id === provider)?.revoke;
-
-      if (sealed && revoke) {
-        try {
-          const { token } = await cipher.open<{ token: string }>(
-            REVOCATION_TOKEN,
-            new Uint8Array(sealed)
-          );
-          await revoke(token);
-        } catch {
-          this.ctx.deps.log({
-            route: 'account/delete',
-            status: 502,
-            code: 'sign_in_not_revoked',
-            severity: 'error',
-          });
-        }
-      }
+      await this.revokeSignIn(accountId, provider, sealed);
     }
 
     await revokeQuietly(this.ctx, accountId);
@@ -231,56 +253,74 @@ export class Accounts {
     return results;
   }
 
-  private async create(iron: IronProof): Promise<string> {
-    if (!(await this.hasRoomFor(iron.lineageKey))) {
-      throw new ApiError('cloud_full');
+  private async revokeSignIn(
+    accountId: string,
+    provider: string,
+    sealed: number[] | null
+  ): Promise<void> {
+    const revoke = this.ctx.deps.providers.find(({ id }) => id === provider)?.revoke;
+
+    if (!sealed || !revoke) {
+      return;
     }
 
-    const id = crypto.randomUUID();
-    const now = this.ctx.deps.now();
-    await this.db
+    try {
+      const { token } = await this.cipherFor(accountId).open<{ token: string }>(
+        REVOCATION_TOKEN,
+        new Uint8Array(sealed)
+      );
+      await revoke(token);
+    } catch {
+      this.ctx.deps.log({
+        route: 'account/revoke-sign-in',
+        status: 502,
+        code: 'sign_in_not_revoked',
+        severity: 'error',
+      });
+    }
+  }
+
+  private creation(id: string, { lineageKey, validUntil }: IronProof): D1PreparedStatement {
+    return this.db
       .prepare(
         `INSERT INTO accounts (id, iron_lineage, entitled_until, entitlement_checked_at, created_at)
          VALUES (?1, ?2, ?3, ?4, ?4)`
       )
-      .bind(id, iron.lineageKey, iron.validUntil, now)
-      .run();
-
-    return id;
+      .bind(id, lineageKey, validUntil, this.ctx.deps.now());
   }
 
-  private async renew(id: string, { lineageKey, validUntil }: IronProof): Promise<void> {
-    await this.db
+  private renewal(id: string, { lineageKey, validUntil }: IronProof): D1PreparedStatement {
+    return this.db
       .prepare(
         `UPDATE accounts SET iron_lineage = ?2, entitled_until = ?3, entitlement_checked_at = ?4,
          lapsed_at = NULL WHERE id = ?1`
       )
-      .bind(id, lineageKey, validUntil, this.ctx.deps.now())
-      .run();
+      .bind(id, lineageKey, validUntil, this.ctx.deps.now());
   }
 
-  private async rememberSignIn(
+  private async signInStatement(
     accountId: string,
-    { provider, identity }: SignedInAs
-  ): Promise<void> {
+    { provider, identity }: SignedInAs,
+    { isFirst }: { isFirst: boolean }
+  ): Promise<D1PreparedStatement> {
     const token = identity.revocationToken
       ? await this.cipherFor(accountId).seal(REVOCATION_TOKEN, { token: identity.revocationToken })
       : null;
-    await this.db
+
+    return this.db
       .prepare(
-        `INSERT INTO identities (provider, subject_hash, account_id, revocation_token, created_at)
-         SELECT ?1, ?2, ?3, ?4, ?5 WHERE EXISTS (SELECT 1 FROM accounts WHERE id = ?3)
-         ON CONFLICT (provider, subject_hash)
-         DO UPDATE SET revocation_token = COALESCE(excluded.revocation_token, revocation_token)`
+        `INSERT INTO identities (provider, subject_hash, account_id, revocation_token, removable, created_at)
+         SELECT ?1, ?2, ?3, ?4, ?5, ?6 WHERE EXISTS (SELECT 1 FROM accounts WHERE id = ?3)
+         ${isFirst ? '' : KEEP_NEWEST_TOKEN}`
       )
       .bind(
         provider,
         await this.subjectHash(provider, identity.subject),
         accountId,
         token,
+        isFirst ? 0 : 1,
         this.ctx.deps.now()
-      )
-      .run();
+      );
   }
 
   private subjectHash(provider: string, subject: string): Promise<string> {

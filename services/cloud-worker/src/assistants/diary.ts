@@ -6,6 +6,7 @@ import { amountPer100g } from '../../../../utils/per100g';
 import { offsetMinutesToTimezone } from '../../../../utils/timezoneOffset';
 import { dayAt, instantAt, offsetMinutesAt, timeAt } from '../calendarDay';
 import type { DocumentStore } from '../documentStore';
+import { changeRow, type DatedTable, deleteRow } from './datedRows';
 import { foodEntryId } from './entryId';
 import type { FoodNutrients, KnownFood } from './foods';
 import { changedAt, figure, isLive, oneDecimal, VIA_ASSISTANT, wallClock, words } from '../rows';
@@ -277,7 +278,7 @@ function changedNutrients(row: SyncRow, change: FoodChange): Partial<SyncRow> {
 export class Diary {
   constructor(
     private readonly timeZone: string,
-    private readonly documents: Pick<DocumentStore, 'read' | 'save'>,
+    private readonly documents: Pick<DocumentStore, 'read' | 'saveTogether'>,
     private readonly now: () => number
   ) {}
 
@@ -301,7 +302,7 @@ export class Diary {
 
       return entries.filter(({ isNew }) => isNew).map(({ log }) => log);
     };
-    await this.documents.save([
+    await this.documents.saveTogether([
       {
         address: { kind: DIARY_DAY, key: loggedDay },
         revise: (current) => withRows(current, LOGS, markRepeats(current)),
@@ -331,59 +332,36 @@ export class Diary {
     change: FoodChange
   ): Promise<LoggedFood & { day: string }> {
     const newDay = change.day ?? day;
-    let changed: SyncRow | undefined;
-    const revise = (current: DocumentRows): DocumentRows => {
-      const row = this.changeable(current, id);
-      const sized = { ...row, ...changedAmount(row, change) } as SyncRow;
-      const next = {
-        ...sized,
-        ...changedNutrients(sized, change),
-        ...(change.meal ? { type: change.meal } : {}),
-        ...(change.day || change.time
-          ? this.at(newDay, change.time ?? wallClock(row, 'date').time)
-          : {}),
-        updated_at: changedAt(row, this.now()),
-      } as SyncRow;
-      changed = next;
+    const changed = await changeRow(
+      this.documents,
+      this.entries,
+      { id, from: day, to: newDay },
+      (row) => {
+        const sized = { ...row, ...changedAmount(row, change) };
 
-      return replaceLog(
-        current,
-        newDay === day ? next : { id, updated_at: next.updated_at, gone: 'moved' }
-      );
-    };
-    await this.documents.save([
-      { address: { kind: DIARY_DAY, key: day }, revise },
-      ...(newDay === day
-        ? []
-        : [
-            {
-              address: { kind: DIARY_DAY, key: newDay },
-              revise: (current: DocumentRows) => replaceLog(current, changed as SyncRow),
-            },
-          ]),
-    ]);
+        return {
+          ...sized,
+          ...changedNutrients(sized, change),
+          ...(change.meal ? { type: change.meal } : {}),
+          ...(change.day || change.time
+            ? this.at(newDay, change.time ?? wallClock(row, 'date').time)
+            : {}),
+          updated_at: changedAt(row, this.now()),
+        };
+      }
+    );
 
-    return { day: newDay, ...described(changed as unknown as SyncRow, newDay) };
+    return { day: newDay, ...described(changed, newDay) };
   }
 
   async delete({ day, id }: { day: string; id: string }): Promise<LoggedFood> {
-    let deleted: SyncRow | undefined;
-    await this.documents.save([
-      {
-        address: { kind: DIARY_DAY, key: day },
-        revise: (current) => {
-          deleted = this.changeable(current, id);
+    const deleted = await deleteRow(this.documents, this.entries, { id, from: day }, this.now());
 
-          return replaceLog(current, {
-            id,
-            updated_at: changedAt(deleted, this.now()),
-            gone: 'deleted',
-          });
-        },
-      },
-    ]);
+    return described(deleted, day);
+  }
 
-    return described(deleted as unknown as SyncRow, day);
+  private get entries(): DatedTable {
+    return { kind: DIARY_DAY, table: LOGS, find: (rows, id) => this.changeable(rows, id) };
   }
 
   private at(day: string, time: string): { date: number; timezone: string } {
@@ -407,8 +385,3 @@ export class Diary {
     return row;
   }
 }
-
-const replaceLog = (rows: DocumentRows, row: SyncRow): DocumentRows => ({
-  ...rows,
-  [LOGS]: [...(rows[LOGS] ?? []).filter(({ id }) => id !== row.id), row],
-});

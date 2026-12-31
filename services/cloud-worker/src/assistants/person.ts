@@ -10,7 +10,7 @@ const OLDEST_DAY_BACK = 366;
 
 export interface Person {
   timeZone: string;
-  documents: Pick<DocumentStore, 'read' | 'save' | 'readWorkouts'>;
+  documents: Pick<DocumentStore, 'read' | 'saveTogether' | 'readWorkouts'>;
   now: () => number;
   scopes: readonly AssistantScope[];
 }

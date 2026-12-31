@@ -8,6 +8,7 @@ export const CLOUD_ERROR_CODES = [
   'entitlement_unavailable',
   'account_exists',
   'sign_in_method_exists',
+  'wrong_sign_in',
   'cloud_full',
   'device_limit',
   'link_expired',
@@ -25,7 +26,7 @@ export const MAX_PUSHED_DOCUMENTS = 8;
 export const MAX_PUSHED_ROWS = 600;
 export const MAX_SYNC_BODY_BYTES = 512 * 1024;
 
-export const LINK_REDIRECT = 'com.werules.logger://cloud-link';
+export const LINK_REDIRECT = 'https://musclog.app/cloud-link';
 
 export interface CloudStatus {
   accepting: boolean;
@@ -57,6 +58,11 @@ export interface FinishSignInMethodResponse {
   added: string;
 }
 
+export interface CloudSignInMethod {
+  id: string;
+  removable: boolean;
+}
+
 export interface CloudPhone {
   id: string;
   label: string;
@@ -73,7 +79,7 @@ export interface CloudAssistant {
 }
 
 export interface CloudAccount {
-  sign_in_methods: string[];
+  sign_in_methods: CloudSignInMethod[];
   phones: CloudPhone[];
   assistants: CloudAssistant[];
   subscription: 'active' | 'lapsed';
@@ -114,6 +120,7 @@ export interface SyncResponse {
   assistant_connected: boolean;
   writes_health: boolean;
   epoch: string;
+  access_changed_at: number;
 }
 
 export interface CloudErrorBody {

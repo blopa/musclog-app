@@ -6,9 +6,14 @@ import { useCloudAccount, useCloudStatus } from '@/hooks/useCloudAccount';
 import { useCloudAiBlockedForAge } from '@/hooks/useCloudAiAge';
 import { useCloudState, useIsCloudSyncing } from '@/hooks/useCloudState';
 import { usePremium } from '@/hooks/usePremium';
-import { deleteCloudAccount, removeCloudPhone, signInToCloud } from '@/services/cloud/cloudAccount';
+import {
+  deleteCloudAccount,
+  removeCloudPhone,
+  removeSignInMethod,
+  signInToCloud,
+} from '@/services/cloud/cloudAccount';
 import { CloudError } from '@/services/cloud/cloudClient';
-import { type CloudState, NEW_CLOUD_STATE } from '@/services/cloud/cloudState';
+import { type CloudState, NEW_CLOUD_STATE, saveCloudState } from '@/services/cloud/cloudState';
 import type { CloudAccount } from '@/utils/cloud/apiContract';
 
 jest.mock('@/hooks/useCloudAccount', () => ({
@@ -29,6 +34,7 @@ jest.mock('@/services/cloud/cloudAccount', () => ({
   deleteCloudAccount: jest.fn(),
   disconnectAssistant: jest.fn(),
   removeCloudPhone: jest.fn(),
+  removeSignInMethod: jest.fn(),
   signInToCloud: jest.fn(),
 }));
 jest.mock('@/services/cloud/cloudState', () => ({
@@ -40,7 +46,11 @@ jest.mock('@/services/cloud/cloudState', () => ({
     hasLapsed: false,
     isAssistantConnected: false,
     writesHealth: false,
+    accessChangedAt: 0,
+    accessSeenAt: 0,
   },
+  hasNewAccess: ({ accessChangedAt, accessSeenAt }: CloudState) => accessChangedAt > accessSeenAt,
+  saveCloudState: jest.fn(async () => undefined),
 }));
 jest.mock('@/services/cloud/cloudSync', () => ({ syncNow: jest.fn() }));
 jest.mock('@/services/cloud/leaveCloud', () => ({ leaveCloud: jest.fn() }));
@@ -132,7 +142,10 @@ jest.mock('platework/src/skin/SkinBox', () => ({
 }));
 
 const ACCOUNT: CloudAccount = {
-  sign_in_methods: ['google'],
+  sign_in_methods: [
+    { id: 'google', removable: false },
+    { id: 'apple', removable: true },
+  ],
   phones: [
     {
       id: 'this-phone',
@@ -275,6 +288,36 @@ describe('CloudSettingsModal', () => {
       fireEvent.click(button);
 
       expect(screen.getByRole('dialog')).toBeTruthy();
+    });
+
+    it('removes only a sign-in method that was added later, after asking', async () => {
+      setUp({ state: SYNCED });
+
+      expect(
+        screen.queryByRole('button', { name: 'cloud.signIn.removeLabel:{"provider":"Google"}' })
+      ).toBeNull();
+
+      await press('cloud.signIn.removeLabel:{"provider":"Apple"}');
+      expect(removeSignInMethod).not.toHaveBeenCalled();
+
+      await press('cloud.signIn.remove');
+      expect(removeSignInMethod).toHaveBeenCalledWith('apple');
+    });
+
+    it('tells about new access until the person has seen it', async () => {
+      setUp({ state: { ...SYNCED, accessChangedAt: 2000, accessSeenAt: 1000 } });
+
+      expect(screen.getByRole('alert').textContent).toContain('cloud.access.title');
+
+      await press('cloud.access.dismiss');
+
+      expect(saveCloudState).toHaveBeenCalledWith({ accessSeenAt: 2000 });
+    });
+
+    it('says nothing about access already seen', () => {
+      setUp({ state: { ...SYNCED, accessChangedAt: 2000, accessSeenAt: 2000 } });
+
+      expect(screen.queryByText('cloud.access.title')).toBeNull();
     });
 
     it('deletes the account only after asking', async () => {

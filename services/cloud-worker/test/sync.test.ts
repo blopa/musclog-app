@@ -48,10 +48,6 @@ const product = (columns: Record<string, string | number | boolean> = {}): SyncR
 const rowsOf = (documents: PulledDocument[], table: string) =>
   documents.flatMap(({ rows }) => rows[table] ?? []);
 
-const sharedFoods = async () =>
-  (await env.DB.prepare('SELECT id, body FROM shared_foods').all<{ id: string; body: string }>())
-    .results;
-
 describe('two phones on one account', () => {
   it('brings what one phone logged to the other, and nothing back to the first', async () => {
     const cloud = newCloud();
@@ -224,53 +220,16 @@ describe('the daily and storage limits', () => {
   });
 });
 
-describe('shared foods', () => {
-  it('keeps one row for a product two people sync', async () => {
+describe('foods of two people', () => {
+  it('gives each account only what it sent itself', async () => {
     const cloud = newCloud();
     const first = await cloud.linkPhone('mia');
     const second = await cloud.linkPhone('ned');
 
-    await first.sync([foods(product())]);
-    await second.sync([foods(product({ is_favorite: true }))]);
+    await first.sync([foods(product({ name: 'My private wording' }))]);
+    await second.sync([foods(product())]);
 
-    expect(await sharedFoods()).toHaveLength(1);
-    expect(JSON.stringify(await sharedFoods())).not.toContain('is_favorite');
     const reinstalled = await cloud.linkPhone('ned');
-    expect(rowsOf((await reinstalled.sync()).documents, 'foods')).toEqual([
-      product({ is_favorite: true }),
-    ]);
-  });
-
-  it('never shows anyone the numbers of another person', async () => {
-    const cloud = newCloud();
-    const wrong = await cloud.linkPhone('oli');
-    const honest = await cloud.linkPhone('pam');
-
-    await wrong.sync([foods(product({ calories: 1, name: 'Poison', brand: 'Evil' }))]);
-    await honest.sync([foods(product())]);
-
-    const reinstalled = await cloud.linkPhone('pam');
     expect(rowsOf((await reinstalled.sync()).documents, 'foods')).toEqual([product()]);
-  });
-
-  it('keeps a product somebody edited out of the shared table', async () => {
-    const cloud = newCloud();
-    const phone = await cloud.linkPhone('quin');
-
-    await phone.sync([foods(product({ name: 'My secret snack', updated_at: NOW + 1000 }))]);
-
-    expect(JSON.stringify(await sharedFoods())).not.toContain('My secret snack');
-    const reinstalled = await cloud.linkPhone('quin');
-    expect(rowsOf((await reinstalled.sync()).documents, 'foods')).toEqual([
-      product({ name: 'My secret snack', updated_at: NOW + 1000 }),
-    ]);
-  });
-
-  it('keeps a food typed by hand out of the shared table', async () => {
-    const phone = await newCloud().linkPhone('ray');
-
-    await phone.sync([foods({ ...product({ name: 'Nonna soup' }), id: crypto.randomUUID() })]);
-
-    expect(JSON.stringify(await sharedFoods())).not.toContain('Nonna soup');
   });
 });

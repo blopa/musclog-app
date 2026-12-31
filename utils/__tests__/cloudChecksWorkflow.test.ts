@@ -6,8 +6,9 @@ describe('cloud-checks workflow (checks only, never an apply or a deploy)', () =
     packageDir: 'services/cloud-worker',
     infraDir: 'infra/cloud',
     deployScript: 'scripts/cloud-deploy.sh',
-    shellchecked: ['scripts/cloud-deploy.sh'],
+    shellchecked: ['scripts/cloud-deploy.sh', 'scripts/lib/worker-release-common.sh'],
     triggerPaths: [
+      'scripts/lib/worker-release-common.sh',
       'services/cloud-worker/**',
       'infra/cloud/**',
       'scripts/cloud-deploy.sh',

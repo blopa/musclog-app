@@ -1,8 +1,10 @@
-import { Q } from '@nozbe/watermelondb';
+import { type Model, Q } from '@nozbe/watermelondb';
+import { sanitizedRaw } from '@nozbe/watermelondb/RawRecord';
 
 import { database } from './database-instance';
 import type { TableRow } from './portableRows';
 import { chunked, MAX_BATCH_OPERATIONS } from './queryByIds';
+import { schema } from './schema';
 
 type SqlValue = string | number | null;
 type SqlStatement = [string, SqlValue[]];
@@ -135,6 +137,25 @@ export const removeAllRows = (table: string): Promise<void> =>
   usesLoki()
     ? executeLoki((loki) => loki.getCollection(table).clear())
     : executeSql([[`DELETE FROM "${table}"`, []]]);
+
+export function prepareQuietWrite(
+  table: string,
+  record: Model | undefined,
+  raw: TableRow,
+  { isDestroyed }: { isDestroyed: boolean }
+): Model {
+  if (!record) {
+    return database.get(table).prepareCreateFromDirtyRaw(raw);
+  }
+
+  if (isDestroyed) {
+    return record.prepareDestroyPermanently();
+  }
+
+  return record.prepareUpdate(() => {
+    record._raw = sanitizedRaw(raw, schema.tables[table]);
+  });
+}
 
 export async function readRows(table: string, ...clauses: Q.Clause[]): Promise<TableRow[]> {
   const rows = await database

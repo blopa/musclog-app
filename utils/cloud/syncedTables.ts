@@ -23,6 +23,10 @@ export interface SyncedTable {
   mayHoldPictures?: readonly string[];
   canBeDestroyed?: boolean;
   newestBy?: string;
+  heldBy?: { table: string; column: string };
+  oneDocumentPerRow?: boolean;
+  oneLivePer?: { column: string; also?: string };
+  wireId?: 'currentUser' | 'byType';
 }
 
 export type TableRule =
@@ -78,9 +82,10 @@ export const TABLE_RULES = {
     syncs: {
       place: profile,
       phoneOnly: ['sync_id', 'external_account_id', 'external_account_provider'],
+      wireId: 'currentUser',
     },
   },
-  settings: { syncs: { place: profile, mayHoldPictures: ['value'] } },
+  settings: { syncs: { place: profile, mayHoldPictures: ['value'], wireId: 'byType' } },
   supplements: { syncs: { place: profile } },
   gyms: { syncs: { place: profile } },
   ai_custom_prompts: { syncs: { place: profile } },
@@ -96,6 +101,7 @@ export const TABLE_RULES = {
       parent: { table: 'foods', column: 'food_id' },
       place: by(food, 'food_id'),
       references: { food_id: 'foods', food_portion_id: 'food_portions' },
+      oneLivePer: { column: 'food_id', also: 'food_portion_id' },
     },
   },
   food_aliases: {
@@ -103,20 +109,28 @@ export const TABLE_RULES = {
       place: (row) =>
         row.meal_id == null ? food(text(row, 'food_id')) : meal(text(row, 'meal_id')),
       references: { food_id: 'foods' },
+      oneLivePer: { column: 'alias' },
     },
   },
 
-  meals: { syncs: { place: by(meal, 'id') } },
+  meals: { syncs: { place: by(meal, 'id'), oneDocumentPerRow: true } },
   meal_foods: {
     syncs: {
       place: by(meal, 'meal_id'),
       references: { food_id: 'foods', portion_id: 'food_portions' },
+      heldBy: { table: 'meals', column: 'meal_id' },
     },
   },
   meal_food_portions: {
-    syncs: { place: by(meal, 'meal_id'), references: { food_portion_id: 'food_portions' } },
+    syncs: {
+      place: by(meal, 'meal_id'),
+      references: { food_portion_id: 'food_portions' },
+      heldBy: { table: 'meals', column: 'meal_id' },
+    },
   },
-  meal_subrecipes: { syncs: { place: by(meal, 'meal_id') } },
+  meal_subrecipes: {
+    syncs: { place: by(meal, 'meal_id'), heldBy: { table: 'meals', column: 'meal_id' } },
+  },
 
   exercises: { syncs: { place: by(exercise, 'id'), phoneOnly: ['search_text'] } },
   exercise_muscles: {
@@ -127,20 +141,37 @@ export const TABLE_RULES = {
     },
   },
   exercise_aliases: { syncs: { place: by(exercise, 'exercise_id') } },
-  exercise_restrictions: { syncs: { place: by(exercise, 'exercise_id') } },
-  exercise_user_settings: { syncs: { place: by(exercise, 'exercise_id') } },
+  exercise_restrictions: {
+    syncs: { place: by(exercise, 'exercise_id'), oneLivePer: { column: 'exercise_id' } },
+  },
+  exercise_user_settings: {
+    syncs: { place: by(exercise, 'exercise_id'), oneLivePer: { column: 'exercise_id' } },
+  },
 
-  workout_templates: { syncs: { place: by(template, 'id') } },
-  workout_template_exercises: { syncs: { place: by(template, 'template_id') } },
+  workout_templates: { syncs: { place: by(template, 'id'), oneDocumentPerRow: true } },
+  workout_template_exercises: {
+    syncs: {
+      place: by(template, 'template_id'),
+      heldBy: { table: 'workout_templates', column: 'template_id' },
+    },
+  },
   workout_template_sets: {
     syncs: {
       parent: { table: 'workout_template_exercises', column: 'template_exercise_id' },
       place: (_, parent) => parent && template(text(parent, 'template_id')),
+      heldBy: { table: 'workout_template_exercises', column: 'template_exercise_id' },
     },
   },
-  schedules: { syncs: { place: by(template, 'template_id') } },
-  workout_plans: { syncs: { place: by(plan, 'id') } },
-  workout_plan_templates: { syncs: { place: by(plan, 'plan_id') } },
+  schedules: {
+    syncs: {
+      place: by(template, 'template_id'),
+      heldBy: { table: 'workout_templates', column: 'template_id' },
+    },
+  },
+  workout_plans: { syncs: { place: by(plan, 'id'), oneDocumentPerRow: true } },
+  workout_plan_templates: {
+    syncs: { place: by(plan, 'plan_id'), heldBy: { table: 'workout_plans', column: 'plan_id' } },
+  },
 
   nutrition_logs: {
     syncs: {
@@ -152,16 +183,26 @@ export const TABLE_RULES = {
   },
 
   workout_logs: {
-    syncs: { place: by(workout, 'id'), phoneOnly: HEALTH_LINK, newestBy: 'started_at' },
+    syncs: {
+      place: by(workout, 'id'),
+      phoneOnly: HEALTH_LINK,
+      newestBy: 'started_at',
+      oneDocumentPerRow: true,
+    },
   },
   workout_log_exercises: {
-    syncs: { place: by(workout, 'workout_log_id'), newestBy: 'created_at' },
+    syncs: {
+      place: by(workout, 'workout_log_id'),
+      newestBy: 'created_at',
+      heldBy: { table: 'workout_logs', column: 'workout_log_id' },
+    },
   },
   workout_log_sets: {
     syncs: {
       parent: { table: 'workout_log_exercises', column: 'log_exercise_id' },
       place: (_, parent) => parent && workout(text(parent, 'workout_log_id')),
       newestBy: 'created_at',
+      heldBy: { table: 'workout_log_exercises', column: 'log_exercise_id' },
     },
   },
 

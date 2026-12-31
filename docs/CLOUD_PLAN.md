@@ -47,7 +47,7 @@ The first prototype ran `log_food` and `get_day` locally on encrypted diary docu
 
 - **The data is stored in the EU.** D1 and KV get `jurisdiction = "eu"` in `infra/cloud/main.tf`, which can only be set when they are created. Cloudflare's documentation does not say whether the free plan allows it: check on staging. Workers can still answer from any country, and KV (random ids, scopes, hashed tokens) may be cached outside the EU. The privacy policy says both.
 - **Deleting works without the app** at `/delete-account` on the Worker: sign in, confirm, gone. Google Play asks for such a page, and it also serves somebody who lost their phone.
-- **Assistants are recognised by the address people are sent back to**, never by the name they give: `claude.ai`, `claude.com`, `chatgpt.com`, or a program on the person's own computer, which gets a warning. Anything else gets a page, not a redirect.
+- **Assistants are recognised by the address people are sent back to**, never by the name they give: the callback addresses of Claude and ChatGPT, or a program on the person's own computer, which gets a warning. Anything else gets a page, not a redirect.
 - **Food, body and workouts are three separate boxes, unticked.** Consent to share health data has to be specific. What an assistant may do is what both its token and its row in `assistants` allow, so disconnecting works at once. Unused for 90 days, it is forgotten.
 - **A write by an assistant is all or nothing** (`DocumentStore.saveTogether`), also when an entry moves to another day.
 - `update_entry` cannot change which food it was, only the amount, meal, time and numbers of that one entry. Meal-prep entries are read-only. An estimate gets its own new food row, marked as made by AI. `get_summary` covers the seven days ending yesterday unless asked otherwise, and leaves out targets while intuitive eating is on.
@@ -55,7 +55,7 @@ The first prototype ran `log_food` and `get_day` locally on encrypted diary docu
 
 **Phones**
 
-- **Built-in foods keep their own id on every phone, also on new installs.** Only the server uses the shared id. Two kinds of installs would have been harder to reason about than one translation.
+- **Built-in foods keep their own id on every phone, also on new installs.** Only what travels uses the shared id. Two kinds of installs would have been harder to reason about than one translation.
 - **When it syncs:** a minute after the last change, on leaving, on opening, and every 20 seconds while an assistant was used in the last 14 days. A separate check when the diary opens turned out to add nothing.
 - **Joining:** the phone forgets what it knew, pulls everything, then sends its own. For the profile and the settings the account's version wins.
 - **Turning it off is local first:** the state and the key are removed at once, and the phone is taken off the account in the background, so there is no cleanup task at start.
@@ -83,7 +83,7 @@ People should be able to write "I had 2 eggs" in ChatGPT or Claude and have it l
 | Sign-in                         | Only Apple and Google for now, built so email and password can be added later                                                      |
 | Synced                          | Everything the person made or logged: food, meals, workouts, exercises, body data, goals, notes, coach chats, profile, preferences |
 | Not synced                      | Cycle data (skipped for now), photos (later), and things that belong to one phone (below)                                          |
-| Shared foods and exercises      | One copy for everybody, never one per person                                                                                       |
+| Provider foods and exercises    | One id for everybody, but each account keeps its own copy, so no account can change what another sees                              |
 | Assistant can                   | Read food, weight and workouts; add, correct and delete food and weight                                                            |
 | Phones                          | Up to 3 from day one (Iron's device limit)                                                                                         |
 | When Iron ends                  | Sync and assistants stop; the server copy is deleted after 30 days. The phone keeps everything                                     |
@@ -105,25 +105,23 @@ Phone (WatermelonDB) <--- /v1/sync ---> Cloud Worker + its own D1 <--- /mcp (OAu
 
 ### Server tables
 
-| Table          | Holds                                                                                                                                                                   |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `accounts`     | A random id of its own, Iron lineage, entitled until, lapsed date, time zone, rows written today and bytes stored (for the caps). Nothing about how the person signs in |
-| `identities`   | One row per sign-in method: account, provider, hashed provider id, and for Apple the encrypted token that ends the sign-in                                              |
-| `phones`       | Account, token hash, last seen, the notice agreed to, whether it writes assistant entries to the phone's health app                                                     |
-| `assistants`   | Account, name, what it may use, last used                                                                                                                               |
-| `documents`    | The person's data in groups (below): account, kind, key, sequence, version, encrypted body                                                                              |
-| `shared_foods` | One row per provider food, for everybody                                                                                                                                |
-| `tickets`      | Sign-ins and questions in progress, for minutes                                                                                                                         |
+| Table        | Holds                                                                                                                                                                   |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `accounts`   | A random id of its own, Iron lineage, entitled until, lapsed date, time zone, rows written today and bytes stored (for the caps). Nothing about how the person signs in |
+| `identities` | One row per sign-in method: account, provider, hashed provider id, and for Apple the encrypted token that ends the sign-in                                              |
+| `phones`     | Account, token hash, last seen, the notice agreed to, whether it writes assistant entries to the phone's health app                                                     |
+| `assistants` | Account, name, what it may use, last used                                                                                                                               |
+| `documents`  | The person's data in groups (below): account, kind, key, sequence, version, encrypted body                                                                              |
+| `tickets`    | Sign-ins and questions in progress, for minutes                                                                                                                         |
 
 **Data is stored in groups, not one row per entry:** one document per diary day, per workout session (with its exercises and sets), per template, plan and meal; small things in batches. A 25-set workout costs 2 writes instead of about 80, which is what makes full sync fit the free plan. Entries keep their own `updated_at`, and the server merges entry by entry inside the document, with a version check so two phones can't overwrite each other.
 
 Documents are compressed, then encrypted with a key derived per account from a Worker secret. This protects a leaked database copy. It does not hide data from the server itself, and the consent screen must say so.
 
-### Shared foods and exercises
+### Food and exercise ids
 
 - **One id per food for everyone:** `<provider>:<provider id>`, for example `openfood:3017620425035`, also for USDA, CNF, Musclog and the built-in foods. When two people sync the same product, the second finds the row already there and only points to it.
-- **Personal changes stay personal.** Someone's own entry holds the shared id plus only what differs for them: edited macros, name, favourite, portions.
-- **A shared row never changes once written, and nobody is ever shown another person's version.** Each phone still gets exactly the numbers it uploaded, so one wrong or malicious upload can't reach anyone else.
+- **The server keeps no table shared between accounts.** It was planned as one row per provider product, written by whoever synced it first, and dropped before launch: the server cannot check such a row against the provider, so one account could decide what others are told. Each account's documents hold its own foods.
 - **Truly personal foods** (typed by hand, AI estimates, label scans) stay in the person's own data, even with a barcode.
 - **Built-in exercises already have the same id on every phone** (`fx-…`, `appExerciseId`). They are not uploaded; only custom exercises are.
 - **Built-in foods have random ids per install.** Every phone keeps its own and translates it while syncing, because rewriting each diary entry and recipe that points to one is a risk with no benefit to the person.
@@ -190,7 +188,7 @@ One table in code classifies every database table and every setting. A test fail
 
 - Settings → "Musclog Cloud" opens one modal: consent, sign-in, then status, last sync, phones, connected assistants, disconnect, delete cloud data. It adds 1 to the screen budget (156 of 175).
 - The consent lists what is uploaded, including name and birthday from the profile and coach chats as written. Someone may have told the coach about their cycle, so it says that too.
-- Sign-in opens the system browser sheet and returns through the app's scheme with a one-time code (PKCE). This needs `expo-web-browser`, so also `npm run prebuild`.
+- Sign-in opens the system browser sheet and returns through the verified link `https://musclog.app/cloud-link` with a one-time code (PKCE), so iOS 17.4 is needed. The website must be deployed with that page and the app association files first. This needs `expo-web-browser`, so also `npm run prebuild`.
 - App code lives in `services/cloud/`, with pure logic in `utils/cloud/`. Reuse `createSerialQueue`, `recordAiConsent`'s pattern, `isUnderCloudAiAge` and `inBackground`.
 
 ## Staying on the free plan
@@ -212,7 +210,7 @@ Times are the agent's own working time, without the maintainer's steps.
 | Phase | Work                                                                                                                                 | Time           |
 | ----- | ------------------------------------------------------------------------------------------------------------------------------------ | -------------- |
 | 0     | Local prototype of `log_food` and `get_day` on fake data. Then on staging: measure CPU, document size and writes, and connect Claude | ~45 min        |
-| 1     | Cloud Worker: sign-in, linking, documents and merging, shared foods, caps, deletion, 30-day cleanup, Iron entrypoint, Terraform, CI  | ~2.5 h         |
+| 1     | Cloud Worker: sign-in, linking, documents and merging, caps, deletion, 30-day cleanup, Iron entrypoint, Terraform, CI                | ~2.5 h         |
 | 2     | App sync engine, with food, body and goals first                                                                                     | ~3 h           |
 | 3     | The rest: workouts, exercises, meal prep, notes, chats, profile, settings, plus the two-phone rules                                  | ~3 h           |
 | 4     | Settings modal, consent, ten languages                                                                                               | ~1 h           |
@@ -262,8 +260,9 @@ A build without `EXPO_PUBLIC_CLOUD_BASE_URL` can ship before any of this: the ap
 
 ## What only the maintainer can do
 
+- Check both assistants' callback addresses in `knownAssistants.ts` against their current documentation and a real connection.
 - Google: OAuth client and consent screen. Apple: Services ID and a sign-in key. Cloudflare: approve each deploy.
-- Have someone with GDPR knowledge check the consent text, the privacy policy and whether a data protection impact assessment is needed. This would be health data on a server for the first time. Ask them too whether keeping Open Food Facts products in `shared_foods` adds duties under its open database licence.
+- Have someone with GDPR knowledge check the consent text, the privacy policy and whether a data protection impact assessment is needed. This would be health data on a server for the first time.
 - Test on real phones: one Android, one iPhone, and both on one account.
 - Verify an identity with OpenAI and submit to both directories. ChatGPT's custom servers are documented only for Business and Enterprise/Edu, so personal accounts depend on this listing, and their ban on "protected health information" may be applied to us.
 
@@ -278,7 +277,7 @@ A build without `EXPO_PUBLIC_CLOUD_BASE_URL` can ship before any of this: the ap
 ## Verification
 
 - **Worker (Vitest, local D1):** a made-up third sign-in provider working without changes outside its own module, two sign-in methods on one account, expired tokens, one account never reading another's data, two phones changing different entries of one day at once, repeated uploads changing nothing, caps, 30-day deletion, full account deletion including Apple token revocation. Count rows written per operation, as `capacity.test.ts` does.
-- **Shared foods:** two accounts sync the same product and there is one row. A different or malicious first upload never changes what the second person sees.
+- **Accounts apart:** nothing one account uploads changes what another is told.
 - **App (Jest, real in-memory database):** two simulated phones against the real Worker handlers, as `appClient.test.ts` does. After syncing, every synced table matches on both. Cover offline edits on both, deletes, moved entries, built-in foods with different local ids, duplicate weigh-ins, and restore switching Cloud off.
 - **Never uploaded:** a phone filled with cycle data, API keys and photos syncs, and none of it appears in any request.
 - **Agreement:** a food logged through MCP gives the same diary totals as the same food logged in the app, including fiber.

@@ -5,7 +5,7 @@ import { encrypt } from '@/utils/encryption';
 
 import type { AsyncStorageDump } from './asyncStorageBackup';
 import { decryptCycleText } from './cyclePayload';
-import { hasEncryptedColumns, openRow, type TableRow } from './portableRows';
+import { hasEncryptedColumns, openRow, type TableRow, TABLES_KEPT_SEALED } from './portableRows';
 
 export type ExportDump = {
   _exportVersion: number;
@@ -61,13 +61,11 @@ function addAsyncStorageDump(dbData: ExportDump, snapshot?: AsyncStorageDump): v
   dbData._async_storage_ = snapshot;
 }
 
-const TABLES_WITH_UNREADABLE_ROWS = new Set(['scale_readings', 'meal_prep_records']);
-
 async function openRowForExport(tableName: string, row: TableRow): Promise<TableRow> {
   try {
     return { ...(await openRow(tableName, row)), _decrypted: true };
   } catch (error) {
-    if (TABLES_WITH_UNREADABLE_ROWS.has(tableName)) {
+    if (TABLES_KEPT_SEALED.has(tableName)) {
       return row;
     }
 

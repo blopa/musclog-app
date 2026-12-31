@@ -1,21 +1,27 @@
 import type { ConnectRequest } from './gateway';
 
-const NAMES = new Map([
-  ['claude.ai', 'Claude'],
-  ['claude.com', 'Claude'],
-  ['chatgpt.com', 'ChatGPT'],
+const CALLBACKS = new Map([
+  ['https://claude.ai/api/mcp/auth_callback', 'Claude'],
+  ['https://claude.com/api/mcp/auth_callback', 'Claude'],
+  ['https://chatgpt.com/connector_platform_oauth_redirect', 'ChatGPT'],
 ]);
+const CHATGPT_CONNECTOR = /^https:\/\/chatgpt\.com\/connector\/oauth\/[\w-]+$/;
 const MAX_NAME_LENGTH = 40;
 
-export const isKnownHost = (host: string): boolean => NAMES.has(host);
+export function nameOfCallback(redirectUri: string): string | null {
+  const { origin, pathname } = new URL(redirectUri);
+  const address = `${origin}${pathname}`;
+
+  return CALLBACKS.get(address) ?? (CHATGPT_CONNECTOR.test(address) ? 'ChatGPT' : null);
+}
 
 export function assistantName({
-  redirectHost,
+  request,
   isOnThisComputer,
   clientName,
-}: Omit<ConnectRequest, 'request'>): string | null {
+}: ConnectRequest): string | null {
   if (!isOnThisComputer) {
-    return NAMES.get(redirectHost) ?? null;
+    return nameOfCallback(request.redirectUri);
   }
 
   const claimed = clientName.replace(/\p{C}/gu, '').replace(/\s+/g, ' ').trim();

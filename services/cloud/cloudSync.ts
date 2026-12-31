@@ -10,13 +10,13 @@ import { inBackground } from '@/utils/inBackground';
 import { cloudClient, CloudError } from './cloudClient';
 import { deleteCloudCredential, readCloudCredential } from './cloudCredential';
 import {
+  clearCloudState,
   type CloudState,
   getCloudState,
   isCloudOn,
   saveCloudState,
   setCloudActivity,
   subscribeCloudState,
-  turnCloudOff,
 } from './cloudState';
 import type { AppliedRow } from './inbox';
 import { publishPulledRows } from './pulledChanges';
@@ -73,6 +73,10 @@ async function syncOnce(state: CloudState): Promise<void> {
           hasLapsed: false,
           isAssistantConnected: response.assistant_connected,
           writesHealth,
+          accessChangedAt: Math.max(
+            getCloudState()?.accessChangedAt ?? 0,
+            response.access_changed_at
+          ),
         });
       },
       onApplied: (rows) => arrived.push(...rows),
@@ -93,7 +97,7 @@ async function handleFailure(error: unknown): Promise<void> {
 
   if (failure === 'unauthorized') {
     await deleteCloudCredential();
-    void turnCloudOff();
+    await clearCloudState();
   } else if (failure === 'subscription_required') {
     await saveCloudState({ hasLapsed: true });
   } else if (failure === null || !PASSING_FAILURES.includes(failure)) {

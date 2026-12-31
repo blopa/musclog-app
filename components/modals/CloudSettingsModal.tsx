@@ -27,6 +27,7 @@ import {
   deleteCloudAccount,
   disconnectAssistant,
   removeCloudPhone,
+  removeSignInMethod,
 } from '@/services/cloud/cloudAccount';
 import { asCloudError, type CloudError } from '@/services/cloud/cloudClient';
 import { leaveCloud } from '@/services/cloud/leaveCloud';
@@ -89,6 +90,8 @@ export function CloudSettingsModal({ visible, onClose }: CloudSettingsModalProps
         return act('cloud.removePhone', () => removeCloudPhone(dialog.phone.id));
       case 'disconnect':
         return act('cloud.disconnect', () => disconnectAssistant(dialog.assistant.id));
+      case 'removeSignIn':
+        return act('cloud.removeSignIn', () => removeSignInMethod(dialog.method));
       case 'turnOff':
         return act('cloud.turnOff', leaveCloud);
       case 'delete':

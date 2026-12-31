@@ -1,6 +1,6 @@
 import type { FoodSource } from '@/constants/settings';
-import type { MicrosData } from '@/database/models/Food';
 import type { Gender } from '@/database/models/User';
+import type { MicrosData } from '@/utils/microsData';
 
 export type CoreMicroKey =
   | 'potassium'

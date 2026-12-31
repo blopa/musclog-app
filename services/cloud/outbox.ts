@@ -27,7 +27,7 @@ import {
   syncedTable,
   type SyncedTableName,
 } from '@/utils/cloud/syncedTables';
-import { sentColumns, toWireRow } from '@/utils/cloud/wireRow';
+import { referencedIds, sentColumns, toWireRow } from '@/utils/cloud/wireRow';
 import { yieldToUi } from '@/utils/flushLoadingPaint';
 import { reportMessage } from '@/utils/sentry';
 import { utf8ByteLength } from '@/utils/textBytes';
@@ -35,7 +35,7 @@ import { utf8ByteLength } from '@/utils/textBytes';
 import { documentName, type Ledger, type LedgerEntry, NOWHERE, placeNamed } from './ledger';
 import { newestPerKey, type RuleContext, verdictOn } from './rowRules';
 import { columnsOf } from './tableColumns';
-import { HELD_BY, ONE_DOCUMENT_PER_ROW, UPLOAD_ORDER } from './uploadPlan';
+import { UPLOAD_ORDER } from './uploadPlan';
 import type { WireIds } from './wireIds';
 
 const WINDOW = MAX_PUSHED_ROWS;
@@ -49,6 +49,7 @@ interface Candidate {
   table: SyncedTableName;
   row: TableRow;
   wireId: string;
+  ids: TableRow;
   document: string;
   movedFrom: string | null;
   gone: GoneReason | null;
@@ -74,15 +75,6 @@ const versionOf = (row: TableRow): RowVersion => ({
 });
 const isUnsent = Q.where('_status', Q.notEq('synced'));
 const isLive = Q.where('deleted_at', Q.eq(null));
-
-function translate(spec: SyncedTable, row: TableRow, wireId: string, maps: IdMaps): TableRow {
-  const references = Object.entries(spec.references ?? {}).map(([column, table]) => {
-    const id = row[column];
-    return [column, id == null ? id : (maps[table]?.get(String(id)) ?? id)] as const;
-  });
-
-  return { ...row, ...Object.fromEntries(references), id: wireId };
-}
 
 const entryOf = ({ table, row, wireId, document }: Candidate): LedgerEntry => ({
   table,
@@ -177,8 +169,8 @@ export class Outbox {
 
     for (const table of group) {
       const clauses = openWorkouts[table] ? [isUnsent, openWorkouts[table]] : [isUnsent];
-      const holder = HELD_BY[table];
-      const holders = holder ? (found.get(holder.table) ?? []) : [];
+      const holder = syncedTable(table)?.heldBy;
+      const holders = holder ? (found.get(holder.table as SyncedTableName) ?? []) : [];
       const inTable =
         holder && holders.length > 0
           ? await this.heldBy(holder.column, holders, table, clauses, context)
@@ -212,7 +204,7 @@ export class Outbox {
     clauses: Q.Clause[],
     context: RuleContext
   ): Promise<Candidate[]> {
-    const window = ONE_DOCUMENT_PER_ROW.has(table) ? MAX_PUSHED_DOCUMENTS : WINDOW;
+    const window = syncedTable(table)?.oneDocumentPerRow ? MAX_PUSHED_DOCUMENTS : WINDOW;
     const order = syncedTable(table)?.newestBy ?? 'updated_at';
     let judged: Judged;
     let isWindowFull: boolean;
@@ -289,17 +281,16 @@ export class Outbox {
     const maps = await this.referencesOf(spec, rows);
 
     return rows.map((row) => {
-      const wireId = this.wireIdOf(table, row, ownIds);
+      const wireId = this.wireIdOf(spec, row, ownIds);
+      const ids = { ...referencedIds(spec, row, maps), id: wireId };
       const known = this.ledger.get(table, idOf(row))?.document || null;
+      const candidate = { table, row, wireId, ids };
 
       if (row.deleted_at != null) {
-        return { table, row, wireId, document: known ?? NOWHERE, movedFrom: null, gone: 'deleted' };
+        return { ...candidate, document: known ?? NOWHERE, movedFrom: null, gone: 'deleted' };
       }
 
-      const place = spec.place(
-        translate(spec, row, wireId, maps) as SyncRow,
-        parentOf(row) as SyncRow | undefined
-      );
+      const place = spec.place({ ...row, ...ids } as SyncRow, parentOf(row) as SyncRow | undefined);
       const isValid =
         place !== undefined &&
         isDocumentKey(place.key) &&
@@ -308,20 +299,19 @@ export class Outbox {
       const document = isValid ? documentName(place) : NOWHERE;
       const movedFrom = known !== null && known !== document ? known : null;
 
-      return { table, row, wireId, document, movedFrom, gone: null };
+      return { ...candidate, document, movedFrom, gone: null };
     });
   }
 
-  private wireIdOf(
-    table: SyncedTableName,
-    row: TableRow,
-    ownIds: ReadonlyMap<string, string>
-  ): string {
-    if (table === 'users') {
-      return CURRENT_USER;
+  private wireIdOf(spec: SyncedTable, row: TableRow, ownIds: ReadonlyMap<string, string>): string {
+    switch (spec.wireId) {
+      case 'currentUser':
+        return CURRENT_USER;
+      case 'byType':
+        return String(row.type);
+      case undefined:
+        return ownIds.get(idOf(row)) ?? idOf(row);
     }
-
-    return table === 'settings' ? String(row.type) : (ownIds.get(idOf(row)) ?? idOf(row));
   }
 
   private async referencesOf(spec: SyncedTable, rows: TableRow[]): Promise<IdMaps> {
@@ -359,6 +349,7 @@ export class Outbox {
         table,
         row: { id: localId, updated_at: Date.now() },
         wireId,
+        ids: { id: wireId },
         document,
         movedFrom: null,
         gone: 'destroyed',
@@ -455,20 +446,8 @@ export class Outbox {
     });
     const jsonMaps = await this.wireMaps(jsonIds);
     const portions = await this.portionsIn(candidates);
-    const maps = new Map<string, IdMaps>();
 
-    for (const table of new Set(candidates.map((candidate) => candidate.table))) {
-      const rows = candidates.filter((candidate) => candidate.table === table);
-      maps.set(
-        table,
-        await this.referencesOf(
-          syncedTable(table) as SyncedTable,
-          rows.map(({ row }) => row)
-        )
-      );
-    }
-
-    return candidates.map(({ table, wireId, gone }, index) => {
+    return candidates.map(({ table, wireId, ids, gone }, index) => {
       const row = opened[index];
 
       if (!row) {
@@ -480,7 +459,7 @@ export class Outbox {
       }
 
       const spec = syncedTable(table) as SyncedTable;
-      const translated = translate(spec, row, wireId, maps.get(table) ?? {});
+      const translated: TableRow = { ...row, ...ids };
 
       for (const column of spec.jsonColumns ?? []) {
         if (typeof translated[column] === 'string') {

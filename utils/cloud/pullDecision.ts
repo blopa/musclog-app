@@ -19,10 +19,9 @@ export interface PullSituation {
 }
 
 export interface PullDecision {
-  apply: boolean;
+  write: 'pulled' | 'outbid' | 'nothing';
   document: string;
   resend: boolean;
-  outbid: boolean;
 }
 
 const NOWHERE = '';
@@ -47,28 +46,24 @@ export function decidePull(situation: PullSituation): PullDecision {
   const settled = {
     document: isStillElsewhere ? knownDocument : document,
     resend: isStillElsewhere,
-    outbid: false,
   };
   const isSame =
     pulled.updated_at === local.updatedAt && (pulled.gone !== undefined) === local.isGone;
   const isFuller = isSame && situation.hasMoreColumns;
 
   if (prefer === 'either' || (prefer !== 'pulled' && isSame && !isFuller)) {
-    return { ...settled, apply: false };
+    return { ...settled, write: 'nothing' };
   }
 
   if (prefer !== 'local' && (isFuller || pulledWins(situation))) {
-    return { ...settled, apply: true };
+    return { ...settled, write: 'pulled' };
   }
 
   if (isElsewhere && pulled.gone) {
-    return { apply: false, document: knownDocument, resend: false, outbid: false };
+    return { write: 'nothing', document: knownDocument, resend: false };
   }
 
-  return {
-    apply: false,
-    document,
-    resend: true,
-    outbid: prefer === 'local' && pulled.updated_at >= local.updatedAt,
-  };
+  const isOutbid = prefer === 'local' && pulled.updated_at >= local.updatedAt;
+
+  return { write: isOutbid ? 'outbid' : 'nothing', document, resend: true };
 }
