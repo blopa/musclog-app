@@ -1,12 +1,13 @@
 import type { PhotoChoice } from '@/components/camera/usePhotoRouting';
 import type { MissingProduct } from '@/hooks/useBarcodeLookup';
 import type { AiLabelProduct } from '@/utils/aiLabelProduct';
+import type { LabelCapture } from '@/utils/liveLabelSession';
 
 export type CameraOverlay =
   | { kind: 'context' }
   | { kind: 'modeMenu' }
   | { kind: 'barcodeTextSearch' }
-  | { kind: 'newCustomFood'; name?: string; barcode?: string }
+  | { kind: 'newCustomFood'; name?: string; barcode?: string; labelCapture?: LabelCapture }
   | { kind: 'foodSearch'; initialTab: 'all' | 'myFoods' | 'openfood' | 'usda' | 'meals' }
   | { kind: 'aiLabelDetails'; product: AiLabelProduct };
 

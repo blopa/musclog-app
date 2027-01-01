@@ -507,6 +507,7 @@
       "createDescription": "Inserisci tu i valori",
       "retake": "Prova un'altra foto",
       "aiOff": "Leggere etichette e pasti richiede l'IA.",
+      "readerOff": "Leggere le etichette richiede il lettore di etichette (Impostazioni) o l'IA. Leggere un pasto richiede l'IA.",
       "mealOff": "Leggere un pasto richiede un'IA che possa vedere le foto.",
       "openAiSettings": "Apri impostazioni IA",
       "readAsMeal": "Letto come pasto",
@@ -515,6 +516,7 @@
     "aiCamera": {
       "autoTitle": "Scansiona qualsiasi cosa",
       "autoInstruction": "Un codice a barre, un'etichetta nutrizionale o un pasto",
+      "autoInstructionNoMeal": "Un codice a barre o un'etichetta nutrizionale",
       "autoHint": "I codici a barre vengono rilevati automaticamente",
       "modeMenuTitle": "Modalità fotocamera",
       "modeButtonLabel": "Modalità fotocamera: {{mode}}",
@@ -536,13 +538,15 @@
         "auto": "Automatica",
         "mealPhoto": "Pasto IA",
         "labelScan": "Etichetta IA",
-        "barcodeScan": "Codice a barre"
+        "barcodeScan": "Codice a barre",
+        "liveLabelScan": "Scansione etichetta"
       },
       "modeDescriptions": {
         "auto": "Riconosce cosa c'è nella foto",
         "barcode": "Scansiona il codice a barre di un prodotto",
         "label": "Leggi un'etichetta nutrizionale",
-        "meal": "Stima un pasto dalle foto"
+        "meal": "Stima un pasto dalle foto",
+        "liveLabel": "Legge i valori da una tabella nutrizionale"
       },
       "closeScanner": "Chiudi lo scanner",
       "galleryError": "Impossibile caricare l'immagine dalla galleria",
@@ -561,7 +565,25 @@
       "aiNotConfigured": "L'IA non è configurata. Aggiungi una chiave API di Gemini o OpenAI nelle Impostazioni.",
       "onDeviceNotSupported": "L'analisi delle foto dei pasti non è disponibile con Apple Intelligence. Configura OpenAI o Gemini nelle Impostazioni.",
       "mealLoggedSuccess": "Pasto registrato.",
-      "mealLoggingFailed": "Impossibile registrare il pasto. Riprova."
+      "mealLoggingFailed": "Impossibile registrare il pasto. Riprova.",
+      "liveLabel": {
+        "title": "Leggi un'etichetta",
+        "preparing": "Preparo il lettore di testo. Succede una volta sola.",
+        "point": "Punta la tabella nutrizionale",
+        "looking": "Tieni fermo. Cerca: {{missing}}",
+        "unchecked": "Tieni fermo. Controllo dei valori in corso.",
+        "checked": "Coincide con l'energia stampata",
+        "checkedPerServing": "I conti tornano. Sono valori per porzione.",
+        "stuck": "Nessun risultato per ora. Prova più luce o inclina la confezione.",
+        "stuckAi": "Nessun risultato per ora. Tocca lo scatto e l'IA legge.",
+        "stuckPartial": "Tocca il segno di spunta per completare il resto da solo.",
+        "check": "Usa questi valori",
+        "nothingRead": "Impossibile leggere valori da quella foto.",
+        "noteChecked": "Letto dalla tua foto. Coincide con l'energia stampata.",
+        "notePerServing": "Letto dalla tua foto come valori per porzione, non per 100 g. Controllali prima di salvare.",
+        "noteUnchecked": "Letto dalla tua foto ma non verificato. Confronta i valori.",
+        "fillWithAi": "Compila con l'IA"
+      }
     },
     "aiProgress": {
       "reading": "Leggo la tua descrizione…",

@@ -74,6 +74,7 @@ export function buildEnUsTranslation() {
     ...require('./locales/en-us/startWorkout.json'),
     ...require('./locales/en-us/strengthLevels.json'),
     ...require('./locales/en-us/supporter.json'),
+    ...require('./locales/en-us/textReader.json'),
     ...require('./locales/en-us/timePicker.json'),
     ...require('./locales/en-us/token_type.json'),
     ...require('./locales/en-us/trainingBalance.json'),

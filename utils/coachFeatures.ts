@@ -465,7 +465,7 @@ async function readLabel(
 
   return labelEstimateToProduct(
     providerPolicyFor(config).correctsLabelFromText
-      ? { ...estimate, ...readPrintedLabel(label, estimate, energyUnit) }
+      ? { ...estimate, ...readPrintedLabel(label, energyUnit, estimate) }
       : estimate
   );
 }

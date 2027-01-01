@@ -34,8 +34,11 @@ import { toFileUri } from '@/utils/file';
 import { isQrCodeType } from '@/utils/imageCodes';
 import { inBackground } from '@/utils/inBackground';
 
+export type CameraFrame = { uri: string; width?: number; height?: number };
+
 export type CameraViewRef = {
   takePictureAsync: () => Promise<{ uri: string }>;
+  captureFrameAsync: () => Promise<CameraFrame>;
 };
 
 export type PermissionResponse = {
@@ -201,6 +204,14 @@ const NativeCameraView = forwardRef<CameraViewRef, CameraViewProps>(
             takePhotoFallback: takePhoto,
           });
         },
+        captureFrameAsync: async () => {
+          if (!cameraRef.current) {
+            throw new Error('Camera is not ready');
+          }
+
+          const { path, width, height } = await cameraRef.current.takeSnapshot({ quality: 85 });
+          return { uri: toFileUri(path), width, height };
+        },
       }),
       [takePhoto, previewReady]
     );
@@ -304,7 +315,7 @@ export const useCameraPermissions = (): [
   return [permission, request];
 };
 
-function getHasCameraSnapshot(): boolean {
+export function readDeviceHasCamera(): boolean {
   return readHasCamera(() => Camera.getAvailableCameraDevices());
 }
 
@@ -315,5 +326,5 @@ function subscribeToCameraDevices(onChange: () => void): () => void {
 }
 
 export function useHasCamera(): boolean {
-  return useSyncExternalStore(subscribeToCameraDevices, getHasCameraSnapshot, getHasCameraSnapshot);
+  return useSyncExternalStore(subscribeToCameraDevices, readDeviceHasCamera, readDeviceHasCamera);
 }

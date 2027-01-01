@@ -18,6 +18,7 @@ let mockHasCamera = true;
 let mockLocked = false;
 let mockPending = false;
 let mockIsLoading = false;
+let mockParams: { mode?: string } = {};
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -32,6 +33,7 @@ jest.mock('react-native', () => ({
 }));
 
 jest.mock('expo-router', () => ({
+  useLocalSearchParams: () => mockParams,
   useRouter: () => mockRouter,
   useNavigation: () => mockNavigation,
   useFocusEffect: (effect: () => void) => {
@@ -82,6 +84,7 @@ describe('CameraLaunch', () => {
     mockLocked = false;
     mockPending = false;
     mockIsLoading = false;
+    mockParams = {};
   });
 
   it('opens the camera once and skips the announcements', () => {
@@ -94,6 +97,20 @@ describe('CameraLaunch', () => {
     );
     expect(mockSkipWhatsNew).toHaveBeenCalled();
     expect(mockReplace).not.toHaveBeenCalled();
+  });
+
+  it('opens in label mode when the address asks for it', () => {
+    mockParams = { mode: 'label' };
+    render(<CameraLaunch />);
+
+    expect(mockOpenCamera).toHaveBeenCalledWith(expect.objectContaining({ mode: 'ai-label-scan' }));
+  });
+
+  it('leaves the mode to the camera for any other address', () => {
+    mockParams = { mode: 'something' };
+    render(<CameraLaunch />);
+
+    expect(mockOpenCamera.mock.calls[0][0].mode).toBeUndefined();
   });
 
   it('goes Home when the camera closes', () => {

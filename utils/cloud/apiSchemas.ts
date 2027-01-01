@@ -130,6 +130,7 @@ export const finishLinkResponse = z.object({ device_token: z.string(), account: 
 export const finishSignInMethodResponse = z.object({ added: z.string() });
 export const deletedResponse = z.object({ deleted: z.literal(true) });
 export const agreedResponse = z.object({ agreed: z.literal(true) });
+export const openedResponse = z.object({ opened: z.literal(true) });
 
 export const errorResponse = z.object({
   error: z.object({
@@ -137,5 +138,6 @@ export const errorResponse = z.object({
     retry_after: z.number().optional(),
     phones: z.array(cloudPhone).optional(),
     provider: z.string().optional(),
+    consent_version: z.number().optional(),
   }),
 });

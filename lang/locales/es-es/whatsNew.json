@@ -660,18 +660,48 @@
           }
         }
       },
+      "v2_24_10": {
+        "labelScan": {
+          "title": "Escanea la etiqueta",
+          "description": "Apunta la cámara a la tabla nutricional y Musclog crea un alimento nuevo a partir de ella. Sin configurar ninguna IA.",
+          "items": {
+            "read": "Lee la energía y los macros mientras sujetas el móvil",
+            "fill": "¿Falta un dato? Pulsa la marca de verificación y escríbelo",
+            "private": "Lo lee tu móvil y no se envía nada a ningún sitio"
+          },
+          "action": {
+            "label": "Probar la lectura",
+            "description": "Más adelante, elige Leer etiqueta en la cámara."
+          }
+        }
+      },
+      "v2_24_11": {
+        "labelReader": {
+          "title": "Lector de etiquetas",
+          "description": "Escanear etiquetas necesita ahora una pequeña descarga.",
+          "items": {
+            "size": "Unos 16 MB una vez, o importa",
+            "ai": "Ayuda también a tu IA",
+            "private": "La lectura queda en tu iPhone"
+          },
+          "action": {
+            "label": "Configurar lector de etiquetas",
+            "description": "Más tarde, busca Lector de etiquetas en Ajustes."
+          }
+        }
+      },
       "v2_25_0": {
         "cloud": {
           "title": "Un solo registro en todos tus teléfonos",
-          "description": "Musclog Iron ahora incluye Musclog Cloud. Actívalo y tus teléfonos se mantienen sincronizados, y puedes contarle a ChatGPT o Claude lo que comiste.",
+          "description": "Musclog Iron ahora incluye Musclog Cloud. Actívalo y tus teléfonos se mantienen sincronizados, y puedes contarle a tu app de IA lo que comiste.",
           "items": {
             "phones": {
               "label": "Hasta tres teléfonos",
               "description": "Registra en uno y encuéntralo en los demás: alimentos, entrenamientos, peso, objetivos y notas."
             },
             "assistants": {
-              "label": "ChatGPT y Claude",
-              "description": "Escribe allí «He comido dos huevos» y llega a tu diario. Tú eliges lo que puede ver cada uno."
+              "label": "Tu app de IA",
+              "description": "Escribe allí «He comido dos huevos» y llega a tu diario. Tú eliges lo que puede ver cada una."
             },
             "private": {
               "label": "El ciclo y las fotos se quedan aquí",

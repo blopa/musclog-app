@@ -1,0 +1,30 @@
+{
+  "textReader": {
+    "settings": {
+      "title": "Lector de etiquetas",
+      "subtitle": "Lee las etiquetas nutricionales en tu iPhone",
+      "description": "El escaneo de etiquetas lee las palabras de un envase con un pequeño lector de texto que funciona en tu iPhone. Descárgalo una vez o importa sus archivos desde tu almacenamiento. Nada de lo que escaneas sale de tu teléfono."
+    },
+    "model": {
+      "description": "Lee las etiquetas nutricionales en este iPhone. Una IA que lee fotos puede escanear etiquetas sin él.",
+      "state": {
+        "ready": "Listo. El escaneo de etiquetas puede leer texto en este iPhone."
+      },
+      "actions": {
+        "delete": "Eliminar lector de etiquetas"
+      },
+      "delete": {
+        "title": "¿Eliminar el lector de etiquetas?",
+        "message": "Sin IA, el escaneo de etiquetas deja de funcionar hasta que lo vuelvas a descargar."
+      }
+    },
+    "onboarding": {
+      "heading": "Escanear etiquetas nutricionales",
+      "intro": "Para escanear etiquetas nutricionales, este iPhone necesita un pequeño lector de texto. Descárgalo ahora, impórtalo desde tu almacenamiento o hazlo más tarde en Ajustes.",
+      "introWithAi": "Un pequeño lector de texto ayuda a tu IA con las etiquetas nutricionales: la cámara detecta la etiqueta por sí sola y la lee mientras apuntas, y tu IA está ahí cuando no basta. Descárgalo ahora, impórtalo desde tu almacenamiento o hazlo más tarde en Ajustes.",
+      "continue": "Continuar",
+      "continueWhileDownloading": "Continuar mientras se descarga",
+      "later": "Ahora no"
+    }
+  }
+}

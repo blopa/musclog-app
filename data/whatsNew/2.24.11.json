@@ -1,0 +1,45 @@
+{
+  "version": "2.24.11",
+  "pages": [
+    {
+      "id": "labelReader",
+      "requires": "labelReaderMissing",
+      "blocks": [
+        {
+          "id": "labelReader",
+          "type": "hero",
+          "pose": "reading",
+          "icon": "camera",
+          "titleKey": "whatsNew.releases.v2_24_11.labelReader.title",
+          "descriptionKey": "whatsNew.releases.v2_24_11.labelReader.description",
+          "items": [
+            {
+              "id": "size",
+              "icon": "database",
+              "labelKey": "whatsNew.releases.v2_24_11.labelReader.items.size"
+            },
+            {
+              "id": "ai",
+              "icon": "bot",
+              "labelKey": "whatsNew.releases.v2_24_11.labelReader.items.ai"
+            },
+            {
+              "id": "private",
+              "icon": "shield",
+              "labelKey": "whatsNew.releases.v2_24_11.labelReader.items.private"
+            }
+          ]
+        },
+        {
+          "id": "open",
+          "type": "action",
+          "action": "openLabelReader",
+          "icon": "camera",
+          "primary": true,
+          "labelKey": "whatsNew.releases.v2_24_11.labelReader.action.label",
+          "descriptionKey": "whatsNew.releases.v2_24_11.labelReader.action.description"
+        }
+      ]
+    }
+  ]
+}

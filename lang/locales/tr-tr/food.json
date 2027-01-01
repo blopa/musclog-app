@@ -507,6 +507,7 @@
       "createDescription": "Değerleri kendin gir",
       "retake": "Başka fotoğraf dene",
       "aiOff": "Etiket ve öğün okumak için yapay zekâ gerekir.",
+      "readerOff": "Etiket okumak için etiket okuyucu (Ayarlar) ya da yapay zekâ gerekir. Öğün okumak için yapay zekâ gerekir.",
       "mealOff": "Öğün okumak için fotoğrafları görebilen bir yapay zekâ gerekir.",
       "openAiSettings": "Yapay zekâ ayarlarını aç",
       "readAsMeal": "Öğün olarak okundu",
@@ -515,6 +516,7 @@
     "aiCamera": {
       "autoTitle": "Her şeyi tara",
       "autoInstruction": "Barkod, besin etiketi veya bir öğün",
+      "autoInstructionNoMeal": "Barkod veya besin etiketi",
       "autoHint": "Barkodlar otomatik algılanır",
       "modeMenuTitle": "Kamera modu",
       "modeButtonLabel": "Kamera modu: {{mode}}",
@@ -536,13 +538,15 @@
         "auto": "Otomatik",
         "mealPhoto": "Yapay zekâ öğünü",
         "labelScan": "Yapay zekâ etiketi",
-        "barcodeScan": "Barkod"
+        "barcodeScan": "Barkod",
+        "liveLabelScan": "Etiket tarama"
       },
       "modeDescriptions": {
         "auto": "Fotoğrafta ne olduğunu anlar",
         "barcode": "Bir ürünün barkodunu tara",
         "label": "Bir besin etiketini oku",
-        "meal": "Fotoğraflardan bir öğünü tahmin et"
+        "meal": "Fotoğraflardan bir öğünü tahmin et",
+        "liveLabel": "Besin tablosundaki değerleri okur"
       },
       "closeScanner": "Tarayıcıyı kapat",
       "galleryError": "Galeriden görüntü yüklenemedi",
@@ -561,7 +565,25 @@
       "aiNotConfigured": "Yapay zekâ ayarlanmamış. Ayarlar'a bir Gemini ya da OpenAI API anahtarı ekle.",
       "onDeviceNotSupported": "Öğün fotoğrafı analizi Apple Intelligence ile kullanılamıyor. Lütfen Ayarlar'dan OpenAI ya da Gemini'yi yapılandır.",
       "mealLoggedSuccess": "Öğün kaydedildi.",
-      "mealLoggingFailed": "Öğün kaydedilemedi. Lütfen tekrar dene."
+      "mealLoggingFailed": "Öğün kaydedilemedi. Lütfen tekrar dene.",
+      "liveLabel": {
+        "title": "Etiketi oku",
+        "preparing": "Metin okuyucu hazırlanıyor. Bu yalnızca bir kez olur.",
+        "point": "Besin tablosuna doğrult",
+        "looking": "Sabit tut. Aranan: {{missing}}",
+        "unchecked": "Sabit tut. Değerler kontrol ediliyor.",
+        "checked": "Basılı enerjiyle tutuyor",
+        "checkedPerServing": "Tutuyor. Bunlar porsiyon başına değerler.",
+        "stuck": "Henüz olmadı. Daha fazla ışık dene ya da paketi eğ.",
+        "stuckAi": "Henüz olmadı. Deklanşöre dokun, yapay zekâ okusun.",
+        "stuckPartial": "Kalanı kendin doldurmak için onay işaretine dokun.",
+        "check": "Bu değerleri kullan",
+        "nothingRead": "Bu fotoğraftan değer okunamadı.",
+        "noteChecked": "Fotoğrafından okundu. Basılı enerjiyle tutuyor.",
+        "notePerServing": "Fotoğrafından 100 g başına değil, porsiyon başına değer olarak okundu. Kaydetmeden önce kontrol et.",
+        "noteUnchecked": "Fotoğrafından okundu ama kontrol edilmedi. Değerleri karşılaştır.",
+        "fillWithAi": "Yapay zekâyla doldur"
+      }
     },
     "aiProgress": {
       "reading": "Açıklamanız okunuyor…",

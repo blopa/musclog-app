@@ -91,6 +91,8 @@ export function WhatsNewDebugSection() {
                   dietBalance: true,
                   trainingBalance: true,
                   cloud: true,
+                  labelScanWithoutAi: true,
+                  labelReaderMissing: true,
                 },
               })
             )

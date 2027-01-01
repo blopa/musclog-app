@@ -12,6 +12,20 @@ jest.mock('@gutenye/ocr-react-native', () => ({
   __esModule: true,
   default: { create: jest.fn() },
 }));
+jest.mock('@/services/localModels/modelStore', () => ({
+  localTextReaderStore: {
+    getInstalled: jest.fn(async () => ({ modelPath: 'file:///reader/ch_PP-OCRv4_det_infer.onnx' })),
+  },
+  registerTextReaderRelease: jest.fn(),
+}));
+jest.mock('expo-file-system/legacy', () => ({
+  readDirectoryAsync: jest.fn(async () => [
+    'ch_PP-OCRv4_det_infer.onnx',
+    'ch_PP-OCRv4_rec_infer.onnx',
+    'ch_ppocr_mobile_v2.0_cls_infer.onnx',
+    'ppocr_keys_v1.txt',
+  ]),
+}));
 
 it('rejects when ML Kit cannot read the photo on Android', async () => {
   (mlkitRecognizeText as jest.Mock).mockRejectedValueOnce(new Error('mlkit down'));

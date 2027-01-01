@@ -1,4 +1,4 @@
-import { Images, Lightbulb, LightbulbOff, Search, X } from 'lucide-react-native';
+import { Check, Images, Lightbulb, LightbulbOff, Search, X } from 'lucide-react-native';
 import { usePlatedSkin } from 'platework/src/hooks/usePlatedSkin';
 import { PlatedKey } from 'platework/src/skin/PlatedKey';
 import { SkinSurface } from 'platework/src/skin/SkinSurface';
@@ -174,6 +174,7 @@ export function SmartCameraTopActions({
 type SmartCameraBottomActionsProps = {
   onGalleryPress: () => void;
   onShutterPress?: () => void;
+  onConfirmPress?: () => void;
   bottomRightControl?: ReactNode;
   controlsLocked: boolean;
 };
@@ -221,7 +222,18 @@ function GalleryButton({ disabled, onPress }: { disabled: boolean; onPress: () =
   );
 }
 
-function PlatedShutterButton({ disabled, onPress }: { disabled: boolean; onPress: () => void }) {
+type ShutterButtonProps = {
+  disabled: boolean;
+  isConfirm?: boolean;
+  onPress: () => void;
+};
+
+const SHUTTER_LABEL_KEYS = {
+  shutter: 'common.a11y.takePhoto',
+  confirm: 'food.aiCamera.liveLabel.check',
+} as const;
+
+function PlatedShutterButton({ disabled, isConfirm = false, onPress }: ShutterButtonProps) {
   const { t } = useTranslation();
   const theme = useTheme();
   const skin = usePlatedSkin();
@@ -231,7 +243,8 @@ function PlatedShutterButton({ disabled, onPress }: { disabled: boolean; onPress
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={t('common.a11y.takePhoto')}
+      accessibilityLabel={t(SHUTTER_LABEL_KEYS[isConfirm ? 'confirm' : 'shutter'])}
+      testID={isConfirm ? 'camera-confirm' : undefined}
       onPress={onPress}
       onPressIn={press.onPressIn}
       onPressOut={press.onPressOut}
@@ -253,32 +266,35 @@ function PlatedShutterButton({ disabled, onPress }: { disabled: boolean; onPress
         }}
       >
         <View
-          className="rounded-full"
+          className="items-center justify-center rounded-full"
           style={{
-            backgroundColor: skin.tones.paper.fill,
+            backgroundColor: isConfirm ? skin.tones.primary.fill : skin.tones.paper.fill,
             borderColor: theme.skin.outlineColor,
             borderWidth: theme.skin.outline.strong,
             height: SHUTTER_CORE_SIZE,
             width: SHUTTER_CORE_SIZE,
           }}
-        />
+        >
+          {isConfirm ? <Check size={theme.iconSize.xl} color={skin.tones.primary.ink} /> : null}
+        </View>
       </SkinSurface>
     </Pressable>
   );
 }
 
-function ShutterButton({ disabled, onPress }: { disabled: boolean; onPress: () => void }) {
+function ShutterButton({ disabled, isConfirm = false, onPress }: ShutterButtonProps) {
   const { t } = useTranslation();
   const theme = useTheme();
 
   if (isPlated(theme.skin)) {
-    return <PlatedShutterButton disabled={disabled} onPress={onPress} />;
+    return <PlatedShutterButton disabled={disabled} isConfirm={isConfirm} onPress={onPress} />;
   }
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={t('common.a11y.takePhoto')}
+      accessibilityLabel={t(SHUTTER_LABEL_KEYS[isConfirm ? 'confirm' : 'shutter'])}
+      testID={isConfirm ? 'camera-confirm' : undefined}
       onPress={onPress}
       disabled={disabled}
       className="h-20 w-20 items-center justify-center rounded-full active:scale-95"
@@ -296,9 +312,13 @@ function ShutterButton({ disabled, onPress }: { disabled: boolean; onPress: () =
         }}
       />
       <View
-        className="h-16 w-16 rounded-full bg-white"
-        style={{ backgroundColor: theme.colors.text.alwaysWhite }}
-      />
+        className="h-16 w-16 items-center justify-center rounded-full"
+        style={{
+          backgroundColor: isConfirm ? theme.colors.accent.primary : theme.colors.text.alwaysWhite,
+        }}
+      >
+        {isConfirm ? <Check size={theme.iconSize.xl} color={theme.colors.text.onAccent} /> : null}
+      </View>
     </Pressable>
   );
 }
@@ -308,15 +328,21 @@ export function SmartCameraBottomActions({
   controlsLocked,
   onGalleryPress,
   onShutterPress,
+  onConfirmPress,
 }: SmartCameraBottomActionsProps) {
+  const mainPress = onConfirmPress ?? onShutterPress;
   return (
     <View className="flex-row items-center px-2">
       <View className="flex-1 items-start">
         <GalleryButton disabled={controlsLocked} onPress={onGalleryPress} />
       </View>
 
-      {onShutterPress ? (
-        <ShutterButton disabled={controlsLocked} onPress={onShutterPress} />
+      {mainPress ? (
+        <ShutterButton
+          disabled={controlsLocked}
+          isConfirm={onConfirmPress !== undefined}
+          onPress={mainPress}
+        />
       ) : (
         <View className="h-20 w-20" />
       )}

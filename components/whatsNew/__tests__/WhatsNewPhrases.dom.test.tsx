@@ -5,6 +5,17 @@ import type { WhatsNewBlock } from '@/utils/whatsNew/schema';
 
 let mockLoggyVisible = true;
 let mockCramped = false;
+const mockSkinBox = jest.fn(
+  (_props: { nested?: boolean; onLayout?: unknown; style?: { minHeight?: number } }) => null
+);
+
+jest.mock('platework/src/skin/SkinBox', () => ({
+  ...jest.requireActual('platework/src/skin/SkinBox'),
+  SkinBox: ({ children, ...props }: { children: React.ReactNode }) => {
+    mockSkinBox(props);
+    return require('react').createElement('div', null, children);
+  },
+}));
 
 // Loggy's art needs Reanimated's native runtime; the pose he is asked for is what matters here.
 jest.mock('@/components/LoggyPose', () => ({
@@ -64,6 +75,16 @@ test('opens on the first sentence, and tapping another changes Loggy and the ans
   expect(screen.getByRole('radio', { name: 'whatsNew.run.say' }).getAttribute('aria-checked')).toBe(
     'true'
   );
+});
+
+test('the answer box has a plate and never measures itself through it', () => {
+  render(<WhatsNewPhrases block={block} />);
+
+  const [box] = mockSkinBox.mock.calls.at(-1)!;
+
+  expect(box.nested).toBeFalsy();
+  expect(box.onLayout).toBeUndefined();
+  expect(box.style?.minHeight).toBeUndefined();
 });
 
 test.each([

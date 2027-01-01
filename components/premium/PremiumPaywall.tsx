@@ -1,4 +1,5 @@
 import {
+  Bot,
   Gauge,
   HeartHandshake,
   KeyRound,
@@ -12,9 +13,11 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { IconPointList } from '@/components/IconPointList';
+import { hasHostedAi, PLAN_TRAITS } from '@/constants/premiumPlans';
 import { useTheme } from '@/hooks/useTheme';
 import { isCloudAvailable } from '@/services/cloud/cloudAvailability';
 import { MAX_PHONES } from '@/utils/cloud/apiContract';
+import type { PremiumPlan } from '@/utils/premium/premiumState';
 
 interface PremiumBenefit {
   id: string;
@@ -64,6 +67,38 @@ export const PREMIUM_BENEFITS: readonly PremiumBenefit[] = [
   },
 ];
 
+export const CLOUD_BENEFITS: readonly PremiumBenefit[] = [
+  {
+    id: 'sync',
+    icon: RefreshCw,
+    titleKey: 'premium.cloudPaywall.benefits.sync.title',
+    descKey: 'premium.cloudPaywall.benefits.sync.desc',
+  },
+  {
+    id: 'assistants',
+    icon: Bot,
+    titleKey: 'premium.cloudPaywall.benefits.assistants.title',
+    descKey: 'premium.cloudPaywall.benefits.assistants.desc',
+  },
+  {
+    id: 'private',
+    icon: ShieldCheck,
+    titleKey: 'premium.cloudPaywall.benefits.private.title',
+    descKey: 'premium.cloudPaywall.benefits.private.desc',
+  },
+  {
+    id: 'openSource',
+    icon: HeartHandshake,
+    titleKey: 'premium.cloudPaywall.benefits.openSource.title',
+    descKey: 'premium.cloudPaywall.benefits.openSource.desc',
+  },
+];
+
+const PLAN_BENEFITS: Record<PremiumPlan, readonly PremiumBenefit[]> = {
+  iron: PREMIUM_BENEFITS,
+  cloud: CLOUD_BENEFITS,
+};
+
 export const PREMIUM_COMPARISON_ROWS: readonly {
   id: string;
   labelKey: string;
@@ -84,9 +119,12 @@ export const PREMIUM_COMPARISON_ROWS: readonly {
   },
 ];
 
-export function PremiumPaywallHero() {
+export function PremiumPaywallHero({ plan = 'iron' }: { plan?: PremiumPlan }) {
   const theme = useTheme();
   const { t } = useTranslation();
+  const ironSubhead = isCloudAvailable()
+    ? 'premium.paywall.subheadWithCloud'
+    : 'premium.paywall.subhead';
 
   return (
     <View className="gap-3">
@@ -99,7 +137,7 @@ export function PremiumPaywallHero() {
           lineHeight: theme.typography.fontSize['3xl'] * 1.2,
         }}
       >
-        {t('premium.paywall.headline')}
+        {t(PLAN_TRAITS[plan].headlineKey)}
       </Text>
       <Text
         style={{
@@ -108,15 +146,19 @@ export function PremiumPaywallHero() {
           lineHeight: theme.typography.fontSize.base * 1.45,
         }}
       >
-        {t(isCloudAvailable() ? 'premium.paywall.subheadWithCloud' : 'premium.paywall.subhead')}
+        {hasHostedAi(plan)
+          ? t(ironSubhead)
+          : t('premium.cloudPaywall.subhead', { count: MAX_PHONES })}
       </Text>
     </View>
   );
 }
 
-export function PremiumBenefitList() {
+export function PremiumBenefitList({ plan = 'iron' }: { plan?: PremiumPlan }) {
   const { t } = useTranslation();
-  const benefits = PREMIUM_BENEFITS.filter(({ needsCloud }) => !needsCloud || isCloudAvailable());
+  const benefits = PLAN_BENEFITS[plan].filter(
+    ({ needsCloud }) => !needsCloud || isCloudAvailable()
+  );
 
   return (
     <IconPointList

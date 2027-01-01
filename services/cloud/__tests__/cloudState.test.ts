@@ -1,12 +1,16 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { CLOUD_STATE } from '@/constants/misc';
+import { CLOUD_CONSENT_VERSION } from '@/utils/cloud/apiContract';
 
 import {
   type CloudState,
   getCloudState,
   isCloudOn,
   loadCloudState,
+  consentRefused,
+  needsCloudConsent,
+  needsCloudUpdate,
   NEW_CLOUD_STATE,
   parseCloudState,
   saveCloudState,
@@ -30,12 +34,31 @@ const FULL: CloudState = {
   accessChangedAt: 2000,
   accessSeenAt: 1000,
   consentVersion: 2,
+  requiredConsentVersion: 3,
 };
 
 beforeEach(async () => {
   setCloudActivity(Promise.resolve());
   await turnCloudOff();
   await AsyncStorage.clear();
+});
+
+describe('consentRefused', () => {
+  const after = (required: number) => ({ ...NEW_CLOUD_STATE, ...consentRefused(required) });
+
+  it('asks for a newer app when the server wants more than this one knows', () => {
+    const state = after(CLOUD_CONSENT_VERSION + 1);
+
+    expect(needsCloudUpdate(state)).toBe(true);
+    expect(needsCloudConsent(state)).toBe(false);
+  });
+
+  it('asks for the notice again when the server never got the agreement', () => {
+    const state = after(CLOUD_CONSENT_VERSION);
+
+    expect(needsCloudUpdate(state)).toBe(false);
+    expect(needsCloudConsent(state)).toBe(true);
+  });
 });
 
 describe('parseCloudState', () => {

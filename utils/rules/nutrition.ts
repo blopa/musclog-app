@@ -379,6 +379,22 @@ const nutritionRulesSchema = z.strictObject({
     .refine((rules) => rules.unsureMinNutrients <= rules.labelMinNutrients, {
       message: 'an unsure photo cannot need more nutrients than a label',
     }),
+  chineseReader: z.strictObject({
+    minUnnamedFigures: z.number().int().min(1).max(20),
+  }),
+  liveLabel: z
+    .strictObject({
+      windowFrames: z.number().int().min(3).max(60),
+      lockAfterFrames: z.number().int().min(1).max(10),
+      stuckAfterFrames: z.number().int().min(4).max(120),
+      maxMacroG: z.number().min(100).max(1000),
+    })
+    .refine((rules) => rules.lockAfterFrames <= rules.windowFrames, {
+      message: 'a lock cannot need more frames than the window holds',
+    }),
+  cyrillicLookalikes: z.strictObject({
+    minProofWords: z.number().int().min(2).max(5),
+  }),
   labelCheck: z.strictObject({
     energyToleranceShare: z.number().gt(0).max(0.2),
     energyToleranceKcal: z.number().min(1).max(20),

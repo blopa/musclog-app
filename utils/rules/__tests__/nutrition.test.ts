@@ -36,6 +36,14 @@ describe('nutrition rules', () => {
       energyToleranceKcal: 5,
       servingRatioTolerance: 0.08,
     });
+    expect(nutritionRules.liveLabel).toEqual({
+      windowFrames: 12,
+      lockAfterFrames: 2,
+      stuckAfterFrames: 16,
+      maxMacroG: 100,
+    });
+    expect(nutritionRules.cyrillicLookalikes).toEqual({ minProofWords: 2 });
+    expect(nutritionRules.chineseReader).toEqual({ minUnnamedFigures: 3 });
     expect(nutritionRules.mealTypeInference).toEqual({
       recentLogWindowMinutes: 20,
       typicalHours: { breakfast: 8, lunch: 13, snack: 16, dinner: 19, other: 12 },
@@ -679,6 +687,14 @@ describe('nutrition rules', () => {
       (raw: any) => (raw.dietQuality.bands.solid = raw.dietQuality.bands.strong),
     ],
     ['a label check with no tolerance', (raw: any) => (raw.labelCheck.energyToleranceShare = 0)],
+    [
+      'a label lock that needs more frames than are kept',
+      (raw: any) => Object.assign(raw.liveLabel, { windowFrames: 3, lockAfterFrames: 4 }),
+    ],
+    [
+      'a single word as proof of garbled Cyrillic',
+      (raw: any) => (raw.cyrillicLookalikes.minProofWords = 1),
+    ],
     ['diet quality unknown key', (raw: any) => (raw.dietQuality.surprise = true)],
     [
       'diet quality out-of-range micronutrient target',

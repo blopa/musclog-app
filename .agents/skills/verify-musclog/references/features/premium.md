@@ -1,11 +1,11 @@
 ---
 id: premium
 title: Musclog Iron and Supporter
-summary: Musclog Iron is the paid hosted AI with a monthly allowance and no key to set up; Support Musclog is an optional one-time purchase that only adds a badge.
+summary: Musclog Iron is paid hosted AI with no key to set up, Musclog Cloud the smaller plan without AI; Support Musclog is a one-time badge purchase.
 area: ai
 platforms: [android, ios]
 status: gated
-keywords: [musclog iron, premium, subscription, hosted ai, restore purchases, supporter, support musclog, badge]
+keywords: [musclog iron, musclog cloud, premium, subscription, plan, upgrade, downgrade, hosted ai, restore purchases, supporter, support musclog, badge]
 gates: [isPremiumUiEnabled, use_hosted_ai]
 sources:
   - components/modals/PremiumModal.tsx
@@ -20,6 +20,7 @@ sources:
   - services/supporter/
   - utils/supporter/
   - constants/supporter.ts
+  - constants/premiumPlans.ts
   - app/app/test/premium-harness.tsx
   - app/app/test/premium-harness.web.tsx
 tests:
@@ -43,23 +44,27 @@ runtime: []
 
 ## Overview
 
-Musclog Iron is the paid plan for hosted AI. You subscribe in the store, and Musclog runs the AI for you on a monthly allowance, with no API key and no account to set up. The coach, meal logging by text or photo, and workout plans then work without your own key. Support Musclog is a separate, optional one-time purchase in three sizes. It only shows a supporter badge and unlocks nothing. The code calls the paid plan "premium"; every word a person reads says "Musclog Iron".
+Musclog Iron is the paid plan for hosted AI. You subscribe in the store, and Musclog runs the AI for you on a monthly allowance, with no API key and no account to set up. The coach, meal logging by text or photo, and workout plans then work without your own key. Iron also includes [Musclog Cloud](musclog-cloud.md), which is the person's choice to turn on. Where the service sells it, Musclog Cloud is also a smaller plan of its own: the sync and the AI app connectors, with no hosted AI. Support Musclog is a separate, optional one-time purchase in three sizes. It only shows a supporter badge and unlocks nothing. The code calls both paid plans "premium"; every word a person reads says "Musclog Iron" or "Musclog Cloud".
 
 ## Availability
 
 - Platforms: Musclog Iron is native only (Android and iOS). On web the Iron UI is hidden in production builds: `isPremiumUiEnabledFor` returns true for web only under the development server (`__DEV__`), and the web Premium service answers "not available". The `/premium` website page is a separate, unlisted page (noindex) and is not this feature.
 - One flag decides whether the Iron UI shows: `isPremiumUiEnabled()` (`utils/premium/premiumUiFlag.ts`). It is on for native builds unless the EAS environment variable `EXPO_PUBLIC_HIDE_PREMIUM_UI` is `1`. That variable is set only in EAS, never in a build profile or app.json.
-- Subscription: needed for Iron. The store account decides it; the app only learns the answer from the Musclog hosted service (see Gotchas).
+- Subscription: needed for Iron and for the Cloud plan. The store account decides it; the app only learns the answer, and the plan, from the Musclog hosted service (see Gotchas).
+- The Cloud plan is offered only while the service says it sells it (`cloud_plan` in its config). Until then there is one plan and no picker.
 - Age: the hosted AI is for adults 18+. `useCloudAiBlockedForAge` (`hooks/useCloudAiAge.ts`) refuses the purchase and the consent flow for a person under 18, and the modal says so: "{{age}}+" copy from `common.ageGate.cloudAi`.
 - Supporter purchases: shown only on Android and iOS (`isSupporterStoreAvailable`). Selling is switched off on iOS release builds (`SUPPORTER_IOS_SELLING_IN_RELEASE` is false), so there the row says "Restore a supporter purchase" instead.
 - Experimental identity harness: `app/app/test/premium-harness.tsx` is reachable only in the `premium-harness` EAS build (`EXPO_PUBLIC_PREMIUM_HARNESS=1`). It is a maintainer tool for store sandbox testing, not a feature.
 
 ## Sub-features
 
-- `iron-card`: the "Musclog Iron" card in AI providers. Its subtitle shows the state: "Private hosted AI, no key to set up", "{{pct}}% used · shared by all your devices", "Allowance used up for this period", "Removed from this subscription", or "Musclog Iron is not active".
+- `iron-card`: the "Musclog Iron" card in AI providers. Its subtitle shows the state: "Private hosted AI, no key to set up", "You have Musclog Cloud. Musclog Iron adds hosted AI.", "{{pct}}% used · shared by all your devices", "Allowance used up for this period", "Removed from this subscription", or "Musclog Iron is not active".
 - `paywall`: `PremiumModal` with the headline "Log faster with AI, nothing to set up", the benefits, a comparison of the free tier and Iron, and one filled button "Subscribe for {{price}} a month" (it reads "Subscribe" when the store price is not known yet).
 - `notices`: messages under the card or paywall for states the service reports: "This device was removed from this subscription because many newer devices were added. Restore purchases adds this device again.", "Musclog Iron is no longer active for this subscription.", "Musclog Iron is at capacity until tomorrow (UTC).", "Musclog Iron is unavailable right now. Try again later.", "Musclog Iron is not taking new subscribers right now.", "Musclog Iron isn't available in this store right now." and, near the limit, "You have used most of this period's Musclog Iron allowance." While a request runs the sheet may say "Musclog Iron is still working…" or "Musclog Iron is busy, retrying…".
 - `cloud-benefit`: in a build with [Musclog Cloud](musclog-cloud.md), the paywall also names it as a benefit and its subhead mentions it. Without the Cloud address both are absent.
+- `plan-picker`: when both plans can be bought, the sheet is titled "Musclog plans" and lists "Musclog Cloud" ("Your phones in sync, and logging from your AI app. No hosted AI.") and "Musclog Iron" ("Everything in Musclog Cloud, plus AI with no key to set up."). The choice changes the headline, the benefits and the price button. The Cloud paywall has no free-versus-Iron comparison.
+- `upgrade`: a Cloud subscriber sees the status "Active · shared by all your devices" and "Upgrade to Musclog Iron", with no hosted AI switch or usage bar.
+- `downgrade`: an Iron subscriber sees "Switch to Musclog Cloud", which asks first ("Switch to Musclog Cloud?": Iron stays until the paid period ends, then the hosted AI stops). The Cloud price shows when the store gives one.
 - `paywall-terms`: the paywall also shows the auto-renew disclosure, Terms and Privacy links, "One subscription and one allowance, shared by all your devices." and "iOS and Android subscriptions are separate."
 - `restore`: "Restore purchases" (a quiet button on the paywall) re-enrolls this device after a reinstall or on another phone.
 - `use-for-ai`: the switch "Use Musclog Iron for my AI" turns the hosted provider on or off. Turning it on asks for consent first.
@@ -74,6 +79,7 @@ Musclog Iron is the paid plan for hosted AI. You subscribe in the store, and Mus
 - Musclog Iron: Settings → AI providers (the AI settings sheet) → the "Musclog Iron" card. The same paywall opens from the AI-not-configured sheet ("Get Musclog Iron" is the call to action there), from onboarding's Musclog AI step (choosing Iron opens the paywall and the step continues once the hosted AI is on), and from the What's new tour (2.17.5 page).
 - Supporter: Settings → Help & feedback → "Support Musclog" (Android and iOS only). The sheet is `SupporterModal`.
 - Leave the paywall or the sheet with the close control or "Not now". Leaving does not cancel anything in the store.
+- Musclog Cloud plan: Settings → Musclog Cloud → "See plans" (it reads "Get Musclog Iron" while the plan is not sold) opens the same sheet on the Cloud plan.
 - Route: none of its own. There is no deep link. The website page `/premium` is a pointer for the public, not the app screen.
 
 ## User journeys
@@ -88,6 +94,8 @@ Musclog Iron is the paid plan for hosted AI. You subscribe in the store, and Mus
 8. Support Musclog. Settings → Help & feedback → "Support Musclog" → pick a size → purchase. The badge "Supporter" appears when the store confirms it.
 9. Restore a supporter purchase. The same sheet → "Restore purchase" → "Your supporter badge is back."
 10. Under 18. The paywall shows the age notice and does not offer the purchase.
+11. Buy the Cloud plan. Plan picker → "Musclog Cloud" → subscribe. No consent question for the hosted AI follows, and the hosted switch stays off.
+12. Change plan. A Cloud subscriber upgrades to Iron from the same sheet and is asked the hosted AI consent; an Iron subscriber switches to Cloud and keeps Iron until the paid period ends.
 
 ## Programmatic interaction
 
@@ -101,6 +109,8 @@ Musclog Iron is the paid plan for hosted AI. You subscribe in the store, and Mus
 
 - Iron is off on web and when `EXPO_PUBLIC_HIDE_PREMIUM_UI=1`: the card and paywall are absent, and the AI providers list has no Musclog Iron entry.
 - With the fixture in the paywall state, the price button and the usage line match the fixture text. No purchase or network call is made.
+- The fixtures "Cloud Plan" and "Both Plans" show the Cloud subscriber's sheet and the plan picker.
+- With a Cloud subscription the hosted provider refuses a request as a missing subscription; it never sends it elsewhere.
 - Turning the hosted switch on writes `use_hosted_ai` in `settings` and, after consent, `premium_consent_version`. Turning it off writes `use_hosted_ai` back to false.
 - With the hosted switch on but no active subscription, a request does not silently go to another provider (`docs/PREMIUM_APP.md`). `Observed:` I did not run this path, so the exact message is not confirmed.
 - Supporter: the badge changes only after the store confirms a purchase. It must not change Iron's state, and the app icon switch asks before changing.
@@ -111,6 +121,7 @@ Musclog Iron is the paid plan for hosted AI. You subscribe in the store, and Mus
 - Paywall and card: `components/modals/PremiumModal.tsx`, `components/settings/PremiumCard.tsx`, `components/premium/PremiumUsageBar.tsx`, `components/premium/PremiumPaywall.tsx`, `components/premium/premiumNotices.ts`.
 - State and hook: `hooks/usePremium.ts` (`enabled` comes from `isPremiumUiEnabled()`), `utils/premium/premiumState.ts` (`derivePremiumStatus`: removed, then not enrolled, then the last status the Worker answered), `utils/premium/premiumUiState.ts`.
 - Service: `services/premium/premiumService.ts` (native), `premiumActions.ts` (subscribe, restore, reset), `revenueCat.ts` (store SDK, loaded lazily), `deviceKeyStore.ts`, `premiumLocalState.ts`.
+- Plans: `utils/premium/premiumState.ts` (`PremiumPlan`), `constants/premiumPlans.ts` (`PLAN_TRAITS`: store product, hosted AI, copy keys), `services/premium/revenueCat.ts` (`findPlanPackage`, the Android plan change). Rules: `docs/PREMIUM_APP.md` → Two plans.
 - Consent and age: `utils/premium/premiumConsent.ts`, `hooks/useCloudAiAge.ts`, `services/aiAccess.ts`.
 - Supporter: `components/modals/SupporterModal.tsx`, `services/supporter/supporterActions.ts`, `services/supporter/supporterService.ts`, `utils/supporter/supporterAvailability.ts`, `constants/supporter.ts`, entry `components/cards/HelpAndFeedbackCard.tsx`.
 - Harness: `app/app/test/premium-harness.tsx`, `utils/premium/harnessGuard.ts`.

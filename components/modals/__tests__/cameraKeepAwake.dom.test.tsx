@@ -11,8 +11,23 @@ function mockNull() {
 const mockKeepAwake = jest.fn();
 let mockBarcode: { detectedBarcode: string | null; isSearchingBarcode: boolean };
 let mockIsProcessing = false;
+let mockLiveSupported = true;
 
 jest.mock('@/utils/sentry', () => ({ reportMessage: jest.fn() }));
+jest.mock('@/utils/liveLabelSupport', () => ({
+  get isLiveLabelSupported() {
+    return mockLiveSupported;
+  },
+}));
+jest.mock('@/components/camera/useLiveLabelReader', () => ({
+  useLiveLabelReader: () => ({ hasMacro: false, reset: jest.fn() }),
+}));
+jest.mock('@/components/camera/LiveLabelPanel', () => ({
+  LiveLabelStatusLine: mockNull,
+  LiveLabelTiles: mockNull,
+}));
+jest.mock('@/hooks/useGalleryCaptureFlow', () => ({ useGalleryCaptureFlow: () => ({}) }));
+jest.mock('@/utils/feedbackHaptics', () => ({ confirmHaptic: jest.fn() }));
 jest.mock('@/components/camera/useLabelScanSession', () => ({
   useLabelScanSession: () => ({ energy: { unit: '', onChange: jest.fn() }, note: '' }),
 }));
@@ -122,6 +137,7 @@ describe('camera keep-awake', () => {
     mockKeepAwake.mockClear();
     mockBarcode = { detectedBarcode: null, isSearchingBarcode: false };
     mockIsProcessing = false;
+    mockLiveSupported = true;
   });
 
   it('keeps the screen on while either barcode scanner is live', () => {
@@ -129,12 +145,19 @@ describe('camera keep-awake', () => {
     expect(formScannerStaysAwake()).toBe(true);
   });
 
-  it.each<CameraMode>(['ai-meal-photo', 'ai-label-scan'])(
-    'leaves the screen timeout alone while %s waits for a photo',
-    (mode) => {
-      expect(smartCameraStaysAwake(mode)).toBe(false);
-    }
-  );
+  it('leaves the screen timeout alone while a meal photo is awaited', () => {
+    expect(smartCameraStaysAwake('ai-meal-photo')).toBe(false);
+  });
+
+  it('keeps the screen on while a label is being read from the live picture', () => {
+    expect(smartCameraStaysAwake('ai-label-scan')).toBe(true);
+  });
+
+  it('leaves the screen timeout alone on a label where nothing reads the live picture', () => {
+    mockLiveSupported = false;
+
+    expect(smartCameraStaysAwake('ai-label-scan')).toBe(false);
+  });
 
   it('keeps the screen on while a photo is being analysed', () => {
     mockIsProcessing = true;

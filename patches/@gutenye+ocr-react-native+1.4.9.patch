@@ -67,3 +67,18 @@ index c967ee9..81b2fd2 100644
 -#endif
 -
  @end
+diff --git a/node_modules/@gutenye/ocr-react-native/GutenOCR.podspec b/node_modules/@gutenye/ocr-react-native/GutenOCR.podspec
+index de46c40..0157738 100644
+--- a/node_modules/@gutenye/ocr-react-native/GutenOCR.podspec
++++ b/node_modules/@gutenye/ocr-react-native/GutenOCR.podspec
+@@ -20,10 +20,6 @@ Pod::Spec.new do |s|
+   #     "CLANG_CXX_LANGUAGE_STANDARD" => "c++2b"
+   # }
+ 
+-  s.resource_bundles = {
+-    'guten-ocr' => ['android/src/main/assets/guten-ocr.bundle/*']
+-  }
+-
+   # s.dependency "onnxruntime-mobile-c", "~>1.14.0"
+   s.dependency "onnxruntime-c"
+   s.dependency "OpenCV", "~>4.3.0" 

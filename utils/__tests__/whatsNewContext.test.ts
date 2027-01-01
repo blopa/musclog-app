@@ -1,9 +1,24 @@
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { CycleRepository } from '@/database/repositories/CycleRepository';
 import { SettingsService } from '@/database/services/SettingsService';
+import { AiService } from '@/services/AiService';
 import { refreshOnDeviceStatus } from '@/services/localModels/onDeviceStatusStore';
 import { loadWhatsNewContext } from '@/utils/whatsNew/context';
 
+let mockHasCamera = true;
+let mockLiveSupported = true;
+let mockCanReadText = true;
+let mockDownloadable = true;
+
+jest.mock('@/components/CameraView', () => ({ readDeviceHasCamera: () => mockHasCamera }));
+jest.mock('@/utils/liveLabelSupport', () => ({
+  get isLiveLabelSupported() {
+    return mockLiveSupported;
+  },
+}));
+jest.mock('@/services/AiService', () => ({
+  AiService: { hasConfiguredProvider: jest.fn() },
+}));
 jest.mock('@/database/repositories/CycleRepository', () => ({
   CycleRepository: { cycles: jest.fn() },
 }));
@@ -11,6 +26,12 @@ jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: { get: jest.fn() },
 }));
 jest.mock('@/services/cloud/cloudAvailability', () => ({ isCloudAvailable: () => true }));
+jest.mock('@/services/textReader', () => ({
+  get isTextReaderDownloadable() {
+    return mockDownloadable;
+  },
+  textReader: { refresh: jest.fn(async () => undefined), getSnapshot: () => mockCanReadText },
+}));
 jest.mock('@/services/localModels/onDeviceStatusStore', () => ({
   refreshOnDeviceStatus: jest.fn(),
 }));
@@ -23,8 +44,14 @@ jest.mock('@/utils/supporter/supporterAvailability', () => ({
 const mockCycles = CycleRepository.cycles as jest.Mock;
 const mockGet = SettingsService.get as jest.Mock;
 const mockStatus = refreshOnDeviceStatus as jest.Mock;
+const mockHasAi = AiService.hasConfiguredProvider as jest.Mock;
 
 beforeEach(() => {
+  mockHasCamera = true;
+  mockLiveSupported = true;
+  mockCanReadText = true;
+  mockDownloadable = true;
+  mockHasAi.mockResolvedValue(false);
   mockCycles.mockReturnValue({ fetch: async () => [{ isActive: true }] });
   mockStatus.mockResolvedValue({});
   mockGet.mockImplementation(async (setting) =>
@@ -41,7 +68,56 @@ it('reads every fact about the person', async () => {
     dietBalance: true,
     trainingBalance: true,
     cloud: true,
+    labelScanWithoutAi: true,
+    labelReaderMissing: false,
   });
+});
+
+it('announces the label reader to someone who can download it and has none', async () => {
+  mockCanReadText = false;
+
+  await expect(loadWhatsNewContext()).resolves.toMatchObject({ labelReaderMissing: true });
+});
+
+it('does not announce the label reader where it cannot be downloaded', async () => {
+  mockCanReadText = false;
+  mockDownloadable = false;
+
+  await expect(loadWhatsNewContext()).resolves.toMatchObject({ labelReaderMissing: false });
+});
+
+const labelScan = async () => (await loadWhatsNewContext()).labelScanWithoutAi;
+
+it('does not announce label scan to someone with AI set up', async () => {
+  mockHasAi.mockResolvedValue(true);
+
+  await expect(labelScan()).resolves.toBe(false);
+});
+
+it('does not announce label scan when the AI setup cannot be read', async () => {
+  mockHasAi.mockRejectedValue(new Error('no secure store'));
+
+  await expect(labelScan()).resolves.toBe(false);
+});
+
+it('does not announce label scan where the phone cannot read one live', async () => {
+  mockLiveSupported = false;
+
+  await expect(labelScan()).resolves.toBe(false);
+});
+
+it('does not announce label scan on a device without a camera', async () => {
+  mockHasCamera = false;
+
+  await expect(labelScan()).resolves.toBe(false);
+});
+
+it('does not announce label scan to someone who only tracks workouts', async () => {
+  mockGet.mockImplementation(async (setting) =>
+    setting === SETTINGS.trackingFocus ? 'workout' : false
+  );
+
+  await expect(labelScan()).resolves.toBe(false);
 });
 
 it('answers false only for what could not be read', async () => {

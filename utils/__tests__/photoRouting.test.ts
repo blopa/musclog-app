@@ -32,6 +32,7 @@ type Overrides = {
   text?: OcrResult | (() => Promise<OcrResult>);
   canReadLabel?: boolean;
   canReadMeal?: boolean;
+  canReadText?: boolean;
   signal?: AbortSignal;
   onStageError?: jest.Mock;
 };
@@ -53,6 +54,7 @@ function run(overrides: Overrides = {}) {
     signal: overrides.signal ?? new AbortController().signal,
     canReadLabel: overrides.canReadLabel ?? true,
     canReadMeal: overrides.canReadMeal ?? true,
+    canReadText: overrides.canReadText ?? true,
     detectCodes,
     readText,
     onStageError,
@@ -121,6 +123,28 @@ describe('routeFoodPhoto', () => {
     const { route } = run({ text: { text: 'a bowl of pasta' } });
 
     await expect(route).resolves.toEqual({ kind: 'meal' });
+  });
+
+  it('chooses unsure and never reads text when the reader is not installed', async () => {
+    const { route, readText } = run({
+      canReadText: false,
+      text: { text: LABEL_TEXT },
+    });
+
+    await expect(route).resolves.toEqual({ kind: 'choose', reason: { kind: 'unsure' } });
+    expect(readText).not.toHaveBeenCalled();
+  });
+
+  it('chooses unsure without reading text when a label or meal could be read but canReadText is false', async () => {
+    const { route, readText } = run({
+      canReadText: false,
+      canReadLabel: true,
+      canReadMeal: true,
+      text: { text: 'a bowl of pasta' },
+    });
+
+    await expect(route).resolves.toEqual({ kind: 'choose', reason: { kind: 'unsure' } });
+    expect(readText).not.toHaveBeenCalled();
   });
 
   it('chooses unsure for little text when only the label reader is available', async () => {

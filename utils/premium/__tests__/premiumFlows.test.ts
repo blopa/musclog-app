@@ -135,6 +135,7 @@ describe('enrollDevice', () => {
         usedPct: 10,
         resetsAt: '2026-12-15T00:00:00.000Z',
         devices: { count: 1, max: 3 },
+        plan: 'iron',
       },
     });
   });
@@ -327,6 +328,46 @@ describe('enrollWithRetry', () => {
     expect(sleep.mock.calls).toEqual([[2000], [4000], [8000]]);
     expect(calls.filter((c) => c.path === '/v1/enroll')).toHaveLength(4);
     expect(ENROLL_RETRY_DELAYS_MS).toEqual([2000, 4000, 8000]);
+  });
+
+  it('asks again while the grant is behind the store, and keeps the last good one', async () => {
+    const sleep = jest.fn(async () => undefined);
+    const { fetch, calls } = makeFetch(
+      workerRoutes({ enroll: () => reply(200, { ...GRANT_BODY, plan: 'cloud' }) })
+    );
+
+    const result = await enrollWithRetry({
+      ...deps(fetch, realSigner()),
+      sleep,
+      isBehind: (grant) => grant.plan !== 'iron',
+    });
+
+    expect(result.ok && result.value.plan).toBe('cloud');
+    expect(calls.filter((c) => c.path === '/v1/enroll')).toHaveLength(4);
+  });
+
+  it('does not trade a grant it holds for a later failure', async () => {
+    const sleep = jest.fn(async () => undefined);
+    let attempt = 0;
+    const { fetch } = makeFetch(
+      workerRoutes({
+        enroll: () => {
+          attempt += 1;
+
+          return attempt === 1
+            ? reply(200, { ...GRANT_BODY, plan: 'cloud' })
+            : reply(500, { error: { code: 'unavailable' } });
+        },
+      })
+    );
+
+    const result = await enrollWithRetry({
+      ...deps(fetch, realSigner()),
+      sleep,
+      isBehind: (grant) => grant.plan !== 'iron',
+    });
+
+    expect(result.ok).toBe(true);
   });
 
   it('reports `confirming` before every attempt, and works without a listener', async () => {

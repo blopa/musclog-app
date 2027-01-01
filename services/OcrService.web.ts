@@ -12,7 +12,11 @@ export async function recognizeText(imageUri: string, language?: string): Promis
     const {
       data: { text },
     } = await worker.recognize(imageUri);
-    return { text: text.trim(), blocks: [], processingTimeMs: Date.now() - startTime };
+    return {
+      text: text.trim(),
+      blocks: [],
+      processingTimeMs: Date.now() - startTime,
+    };
   } finally {
     await worker.terminate();
   }

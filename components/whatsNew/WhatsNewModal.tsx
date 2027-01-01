@@ -11,6 +11,7 @@ import { AccessibilityInfo, Platform, ScrollView, Text, View } from 'react-nativ
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { CloudSettingsModal } from '@/components/modals/CloudSettingsModal';
+import { TextReaderSettingsModal } from '@/components/modals/TextReaderSettingsModal';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
 import { LogCardioModal } from '@/components/modals/LogCardioModal';
 import { PremiumModal } from '@/components/modals/PremiumModal';
@@ -68,6 +69,8 @@ function renderActionModal(
       return <SupporterModal visible={visible} onClose={onClose} />;
     case 'openCloud':
       return <CloudSettingsModal visible={visible} onClose={onClose} />;
+    case 'openLabelReader':
+      return <TextReaderSettingsModal visible={visible} onClose={onClose} />;
     default:
       return unhandledModalAction(action);
   }

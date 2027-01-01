@@ -18,6 +18,7 @@ routes:
   - /app/onboarding/ai-review
   - /app/onboarding/coach-persona
   - /app/onboarding/first-workout
+  - /app/onboarding/label-reader
   - /app/onboarding/musclog-api
   - /app/onboarding/nutrition-goals
   - /app/onboarding/nutrition-goals-results
@@ -38,6 +39,7 @@ sources:
   - utils/aiOnboarding/
   - services/onboardingAnswersApply.ts
   - services/onboardingCompletion.ts
+  - services/textReaderOffer.ts
   - services/quickSetup.ts
   - services/aiOnboardingTurn.ts
   - utils/onboardingTraining.ts
@@ -65,6 +67,7 @@ tests:
   - utils/__tests__/onboardingAiFlowWiring.test.ts
   - services/__tests__/onboardingAnswersApply.test.ts
   - services/__tests__/onboardingCompletion.test.ts
+  - services/__tests__/textReaderOffer.test.ts
   - services/__tests__/aiOnboardingTurn.test.ts
   - components/onboarding/__tests__/birthdayOptional.dom.test.tsx
   - components/onboarding/__tests__/OnboardingScrollScaffold.dom.test.tsx
@@ -83,10 +86,10 @@ tests:
   - components/onboarding/__tests__/musclogApiConsent.dom.test.tsx
   - components/aiOnboarding/__tests__/ReviewFieldEditor.dom.test.tsx
   - utils/__tests__/quickBodyForm.test.ts
-testIds: [onboarding-focus-workout, onboarding-focus-nutrition, onboarding-focus-both, onboarding-skip-setup, onboarding-setup-failed, onboarding-setup-retry, setup-method-personalized, setup-method-quick, setup-method-ai, setup-nudge-finish, setup-nudge-dismiss, quick-health-prefill, quick-more-setup-options, results-health-source, results-edit-body-stats, results-assumed-gender, results-change-gender]
+testIds: [label-reader-continue, onboarding-focus-workout, onboarding-focus-nutrition, onboarding-focus-both, onboarding-skip-setup, onboarding-setup-failed, onboarding-setup-retry, setup-method-personalized, setup-method-quick, setup-method-ai, setup-nudge-finish, setup-nudge-dismiss, quick-health-prefill, quick-more-setup-options, results-health-source, results-edit-body-stats, results-assumed-gender, results-change-gender]
 settings: [tracking_focus, setup_nudges_dismissed, guest_username]
 gates: [isAiConfigured]
-related: [tracking-focus, home, navigation, ai-providers, on-device-ai, premium, cycle-tracking, data-management, whats-new]
+related: [label-scan, tracking-focus, home, navigation, ai-providers, on-device-ai, premium, cycle-tracking, data-management, whats-new]
 runtime: [web]
 ---
 
@@ -101,6 +104,7 @@ A new install opens on the landing screen, which asks "What would you like to tr
 - Platforms: the same flow on Android, iOS and web.
 - Landing demo seed: on web only, `/app/onboarding/landing?demoModeEnabled=true` seeds demo data and goes to Home (`utils/file.web.ts`). On native the seed is off (`utils/file.ts`).
 - The landing screen's import actions are shown on the landing screen; the "from another phone" option is the optical transfer receiver.
+- The "Scan nutrition labels" screen (`label-reader`) is iPhone only and appears only when the person tracks nutrition, the phone has a camera and the label reader is not there yet (`services/textReaderOffer.ts`). With an AI that reads photos set up (query `aiReadsPhotos`), its text says the reader helps that AI with labels instead of saying the phone needs it.
 - The Musclog AI step appears only while the free tier is available; Musclog Iron (premium) is offered only where the UI flag allows it.
 - Onboarding ends by setting `onboardingCompleted`; until then the tabs are not reachable. Skipping sets it too, so every screen has to work with no user record: a calculation needs only the logged weight and height and reads gender, age, activity, experience and goal through `calculationProfile` (`utils/calculationProfile.ts`, defaults from `assumedProfile`), never from a user row.
 - Age: the setup says "16 or older" on the landing screen. Birthday is optional; an unanswered birthday is not treated as an age.
@@ -117,6 +121,7 @@ A new install opens on the landing screen, which asks "What would you like to tr
 - `ai-setup`: AI setup chat or a guided review (`ai-chat`, `ai-review`, `ai-provider`, `ai-external`); the answers are applied only after review.
 - `on-device-ai`: downloading or choosing the on-device model during personalized setup.
 - `import`: restore a backup on the landing screen ("Import data"); optical import from another phone.
+- `label-reader`: after the last step of a setup that ends through `finishOnboarding`, before the screen it would have opened. It offers to download the label reader (about 16 MB) or import its files, with Continue ("Not now" while nothing was started, "Continue while it downloads" during a download; testID `label-reader-continue`). It is not part of the step count, and the download keeps running after it. See [label-scan](label-scan.md).
 - `training-setup`: in personalized setup (`mode=personalized`), captures where the person trains (`gym`, `home`, `minimal`), days per week, load suggestions and optional comeback state (`applyTrainingSetup(training, focus)` on acceptance in `nutrition-goals-results.tsx`). Quick setup instead collects location and experience as chips on `first-workout.tsx`.
 
 Quick setup, in order (`quick-goals` → `quick-body-stats` → `nutrition-goals-results` → `first-workout`):
@@ -171,6 +176,7 @@ On-device AI: `on-device-ai-options` offers the choices, by device, of Apple's o
 ## Implementation references
 
 - Screens: `app/app/onboarding/landing.tsx`, `setup-method.tsx`, `quick-*.tsx`, `personalized-*.tsx`, `training-setup.tsx`, `nutrition-goals*.tsx`, `first-workout.tsx`, `ai-*.tsx`, `on-device-ai*.tsx`, `musclog-api.tsx`, `coach-persona.tsx`, `cycle-setup.tsx`, `health-connect.tsx`.
+- Label reader offer: `app/app/onboarding/label-reader.tsx`, `services/textReaderOffer.ts`.
 - Routes and step numbers: `utils/onboardingRoutes.ts` (`onboardingScreens`, `onboardingStepCount`, `onboardingProgress`, `onboardingRoute`, `routeAfter`, `routeAfterCycleQuestion`, `toHref`).
 - Apply and completion: `services/onboardingCompletion.ts` (`finishOnboarding` for setup and `saveAcceptedNutritionPlan` for an explicit Profile update), `services/quickSetup.ts` (`saveQuickBodyProfile`, `buildQuickNutritionPlan`, `changeQuickGender`), `services/onboardingAnswersApply.ts`, `utils/applyTrainingSetup.ts`, `utils/onboardingTraining.ts`, `utils/healthProfilePrefill.ts`, `utils/quickBodyForm.ts`.
 - AI setup: `utils/aiOnboarding/` (contract, prompts, draft storage), `services/aiOnboardingTurn.ts`.

@@ -2,7 +2,7 @@ import { type LabelText, readPrintedLabel } from '../labelNutrients';
 
 const label = (...lines: string[]): LabelText => ({ text: lines.join('\n'), rows: '' });
 const misread = { kcal: 0, fat: 999, carbs: 999, protein: 999, fiber: 999, grams: 1 };
-const read = (printed: LabelText, model = misread) => readPrintedLabel(printed, model, '');
+const read = (printed: LabelText, model = misread) => readPrintedLabel(printed, '', model);
 const macrosOf = ({ kcal, fat, carbs, protein, grams }: ReturnType<typeof read>) => ({
   kcal,
   fat,
@@ -137,7 +137,7 @@ describe('readPrintedLabel', () => {
   it('leaves added sugar, trans fat and daily values out', () => {
     const result = read(
       label(
-        'Serving size 1 bar (60g)',
+        'Serving size 1 bar (80g)',
         'Calories 340',
         'Total Fat 12g 15%',
         'Saturated Fat 3g 15%',
@@ -158,7 +158,7 @@ describe('readPrintedLabel', () => {
       carbs: 50,
       protein: 8,
       fiber: 4,
-      grams: 60,
+      grams: 80,
       saturatedFat: 3,
       sugar: 9,
       sodiumMg: 1200,
@@ -200,8 +200,8 @@ describe('readPrintedLabel', () => {
       'Protein 8 g'
     );
 
-    expect(readPrintedLabel(printed, misread, 'kcal').kcal).toBe(344);
-    expect(readPrintedLabel(printed, misread, 'kj').kcal).toBeCloseTo(341.8, 1);
+    expect(readPrintedLabel(printed, 'kcal', misread).kcal).toBe(344);
+    expect(readPrintedLabel(printed, 'kj', misread).kcal).toBeCloseTo(341.8, 1);
   });
 
   describe('with letters the camera misread', () => {
@@ -238,6 +238,67 @@ describe('readPrintedLabel', () => {
       expect(read(printed)).toMatchObject({ fat: 9.9, carbs: 59, protein: 15 });
     });
 
+    it('puts back the decimal comma after a leading zero', () => {
+      const printed = label(
+        'per 100 g',
+        '344 kcal',
+        'Fat 12 g',
+        'saturates 029',
+        'Carbohydrate 50 g',
+        'Protein 8 g',
+        'Salt 05g'
+      );
+
+      expect(read(printed)).toMatchObject({ ...bar, saturatedFat: 0.2, sodiumMg: 200 });
+    });
+
+    it('reads a g printed apart from its number as a 9 when it happens more than once', () => {
+      const printed = label(
+        'per 100 g',
+        'energy 33 kcal',
+        'fat 0,4 g',
+        'carbohydrate 5,0 9',
+        'sugars 3,9 g',
+        'fibre 1,5 9',
+        'protein 1,79'
+      );
+
+      expect(read(printed)).toMatchObject({
+        fat: 0.4,
+        carbs: 5,
+        protein: 1.7,
+        fiber: 1.5,
+        sugar: 3.9,
+      });
+    });
+
+    it('keeps a single 9 standing alone as a number', () => {
+      const printed = label(
+        'per 100 g',
+        '421 kcal',
+        'Fat 27,9 7,8 11',
+        'saturates 16,6 4,6 23',
+        'Carbohydrate 34,0 9,5 4',
+        'sugars 29,5 8,3 9',
+        'Protein 7,9 2,2 4'
+      );
+
+      expect(read(printed).sugar).toBe(29.5);
+    });
+
+    it('joins a nutrient name broken by a hyphen', () => {
+      const printed = label(
+        'per 100 g',
+        '344 kcal',
+        'Fat 12 g',
+        'Carbohy-',
+        'drate 50 g',
+        'Protein 8 g'
+      );
+
+      expect(macrosOf(read(printed))).toEqual(bar);
+    });
+
     it('skips a column of units', () => {
       const printed = label(
         '100 g 15 g',
@@ -268,7 +329,7 @@ describe('readPrintedLabel', () => {
       '\n'
     );
 
-    expect(macrosOf(readPrintedLabel({ text, rows }, misread, ''))).toEqual(bar);
+    expect(macrosOf(readPrintedLabel({ text, rows }, '', misread))).toEqual(bar);
   });
 
   it('fills one macro the label text lost with the model answer when the sum fits', () => {
@@ -315,6 +376,29 @@ describe('readPrintedLabel', () => {
     });
   });
 
+  describe('when a figure cannot fit in the weight of its column', () => {
+    const popcorn = label(
+      'per 100 g per 20 g',
+      'Energy 1968kJ 394kJ',
+      '468kcal 94kcal',
+      'Fat 22,6g 4.5g',
+      'Carbohydrates 57.0g 11,4g',
+      'Fibre 899 189',
+      'Protein 579 11g'
+    );
+
+    it('keeps the macros the model read instead of one heavier than the food', () => {
+      const model = { kcal: 468, fat: 22.6, carbs: 57, protein: 5.7, fiber: 8.9, grams: 100 };
+
+      expect(read(popcorn, model).protein).toBe(5.7);
+      expect(read(popcorn, model).fiber).toBeUndefined();
+    });
+
+    it('gives no macros when only the impossible one is printed', () => {
+      expect(read(popcorn).protein).toBeUndefined();
+    });
+  });
+
   it('counts sugar alcohols at their lower energy', () => {
     const lines = [
       'je 100 g',
@@ -352,7 +436,116 @@ describe('readPrintedLabel', () => {
     expect(read(printed)).toMatchObject({ ...bar, saturatedFat: 4 });
   });
 
+  it('reads an amount that wrapped under a line naming three nutrients', () => {
+    const printed = label(
+      'je 100 g: Brennwert 1439 kJ / 344',
+      'kcal, Fett 12 g, davon gesättigte Fettsäuren 3,1 g.',
+      'Kohlenhydrate 50 g. davon Zucker 9g, Ballaststoffe',
+      '2 g, Eiweiß 8 g, Salz 0,5 g.'
+    );
+
+    expect(read(printed)).toMatchObject({ ...bar, fiber: 2 });
+  });
+
+  it('gives no name the whole row under a line that only lists names', () => {
+    const printed = label('per 100 g', '344 kcal', 'Fat Carbohydrate Protein', '12 g 50 g 8 g');
+
+    expect(read(printed).protein).toBeUndefined();
+  });
+
+  it('does not take stray zeros as the values of a label that prints an energy', () => {
+    const printed = label(
+      'per 100 g',
+      'Energy kJ/kcal 2165/521 756/182 0',
+      'Fat 0 37,5 13,1',
+      'Carbohydrate 0 38,2 13,4',
+      'Protein 0 6,7 2,3'
+    );
+
+    expect(read(printed)).toMatchObject({ kcal: 521, fat: 37.5, carbs: 38.2, protein: 6.7 });
+  });
+
+  it('reads a label whose every value is zero', () => {
+    const printed = label(
+      'per 100 ml',
+      'Energy 0 kJ / 0 kcal',
+      'Fat 0 g',
+      'Carbohydrate 0 g',
+      'Protein 0 g'
+    );
+
+    expect(read(printed)).toMatchObject({ kcal: 0, fat: 0, carbs: 0, protein: 0 });
+  });
+
+  it('marks a label that gives servings and no readable serving weight as per serving', () => {
+    const printed = label(
+      'Nutrition Facts',
+      'Serving Size 3/4 cup (1709)',
+      'Calories 90',
+      'Total Fat 0g',
+      'Total Carbohydrate 5g',
+      'Protein 18g'
+    );
+
+    expect(read(printed)).toMatchObject({ kcal: 90, protein: 18, isPerServing: true });
+  });
+
+  it('takes a serving weight it can read as the weight of the column', () => {
+    const printed = label(
+      'Nutrition Facts',
+      'Serving Size 1 bar (40g)',
+      'Calories 190',
+      'Total Fat 7g',
+      'Total Carbohydrate 22g',
+      'Protein 10g'
+    );
+    const result = read(printed);
+
+    expect(result).toMatchObject({ grams: 40 });
+    expect(result.isPerServing).toBeUndefined();
+  });
+
+  it('marks a portion column as per serving when the 100 g column does not add up', () => {
+    const printed = label(
+      'per 100 g per porzione',
+      'Energia kJ/kcal 1817/434 488/117',
+      'Grassi 224 6,0',
+      'Carboidrati 47,0 12,7',
+      'Proteine 94 2,5'
+    );
+
+    expect(read(printed)).toMatchObject({ kcal: 117, fat: 6, isPerServing: true });
+  });
+
+  it('trusts the first of two columns as 100 g when no portion weight can be read', () => {
+    const printed = label(
+      'per 100 g per portion',
+      'Energy kJ/kcal 1817/434 488/117',
+      'Fat 22,4 6,0',
+      'Carbohydrate 47,0 12,7',
+      'Protein 9,4 2,5'
+    );
+    const result = read(printed);
+
+    expect(result).toMatchObject({ kcal: 434, grams: 100 });
+    expect(result.isPerServing).toBeUndefined();
+  });
+
+  it('takes a label that names no amount and no serving as 100 g', () => {
+    const printed = label('Energy 344 kcal', 'Fat 12 g', 'Carbohydrate 50 g', 'Protein 8 g');
+    const result = read(printed);
+
+    expect(result).toMatchObject({ grams: 100 });
+    expect(result.isPerServing).toBeUndefined();
+  });
+
   it('returns nothing when there is no text', () => {
     expect(read({ text: '', rows: '' })).toEqual({});
+  });
+
+  it('returns nothing without a model when the figures do not add up', () => {
+    const printed = label('Energy 900 kcal', 'Fat 12 g', 'Carbohydrate 50 g', 'Protein 8 g');
+
+    expect(readPrintedLabel(printed, '')).toEqual({});
   });
 });

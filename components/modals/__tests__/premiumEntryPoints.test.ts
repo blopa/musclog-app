@@ -40,9 +40,9 @@ describe('AISettingsModal Premium entry', () => {
     expect(card).toBeLessThan(freeTier);
   });
 
-  it('shows the active note only when Premium is on, active and the hosted switch is on', () => {
+  it('shows the active note only when Premium is on, gives hosted AI and the switch is on', () => {
     expect(SETTINGS).toMatch(
-      /const isMusclogIronActive =\s*premium\.enabled &&\s*premium\.view\.phase === 'active' &&\s*premium\.useHostedAi;/
+      /const isMusclogIronActive =\s*premium\.enabled &&\s*premium\.view\.canUseHosted &&\s*premium\.useHostedAi;/
     );
     expect(SETTINGS).toMatch(/\{isMusclogIronActive \?/);
     expect(SETTINGS).toContain("t('settings.aiSettings.premium.activeNote')");

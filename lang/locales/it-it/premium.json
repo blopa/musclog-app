@@ -7,7 +7,7 @@
       "store": "In attesa dello store…",
       "confirming": "Conferma dell'abbonamento in corso…",
       "slow": "Conferma ancora in corso, può richiedere alcuni secondi",
-      "reset": "Ripristino di Musclog Iron su questo dispositivo…",
+      "reset": "Ripristino dell'abbonamento su questo dispositivo…",
       "toggle": "Aggiornamento dell'impostazione IA…"
     },
     "wait": {
@@ -25,9 +25,9 @@
     "useForAi": "Usa Musclog Iron per la mia IA",
     "useForAiHint": "Le richieste vanno al servizio Musclog Iron, che le inoltra tramite un gateway AI, OpenRouter o Otari.",
     "manage": "Gestisci abbonamento",
-    "reset": "Reimposta Musclog Iron su questo dispositivo",
-    "resetTitle": "Reimpostare Musclog Iron su questo dispositivo?",
-    "resetBody": "Questo dimentica l'iscrizione a Musclog Iron di questo dispositivo e crea una nuova chiave del dispositivo. L'abbonamento non viene annullato. Ripristina acquisti riaggiunge questo dispositivo.",
+    "reset": "Reimposta l'abbonamento su questo dispositivo",
+    "resetTitle": "Reimpostare l'abbonamento su questo dispositivo?",
+    "resetBody": "Questo dimentica l'iscrizione di questo dispositivo e crea una nuova chiave del dispositivo. L'abbonamento non viene annullato. Ripristina acquisti riaggiunge questo dispositivo.",
     "resetConfirm": "Reimposta",
     "consent": {
       "review": "Rivedi il consenso aggiornato",
@@ -36,7 +36,7 @@
       "confirm": "Usa Musclog Iron",
       "cancel": "Non ora"
     },
-    "renewalDisclosure": "Musclog Iron è un abbonamento mensile con rinnovo automatico. Il pagamento viene addebitato sul tuo account dello store di app alla conferma. Si rinnova a meno che tu non lo annulli almeno 24 ore prima della fine del periodo in corso. Gestiscilo o annullalo nelle impostazioni del tuo account store. Il prezzo mostrato è quello addebitato dallo store.",
+    "renewalDisclosure": "{{plan}} è un abbonamento mensile con rinnovo automatico. Il pagamento viene addebitato sul tuo account dello store di app alla conferma. Si rinnova a meno che tu non lo annulli almeno 24 ore prima della fine del periodo in corso. Gestiscilo o annullalo nelle impostazioni del tuo account store. Il prezzo mostrato è quello addebitato dallo store.",
     "devicesNote": "Un unico abbonamento e un'unica quota, condivisi da tutti i tuoi dispositivi.",
     "platformsNote": "Un abbonamento acquistato in uno store di app non vale in un altro.",
     "terms": "Termini d'uso",
@@ -48,16 +48,18 @@
       "activeNoUsage": "Attivo · condiviso da tutti i tuoi dispositivi",
       "exhausted": "Quota esaurita per questo periodo",
       "removed": "Rimosso da questo abbonamento",
-      "revoked": "Musclog Iron non è attivo"
+      "revoked": "Musclog Iron non è attivo",
+      "cloudPlan": "Hai Musclog Cloud. Musclog Iron aggiunge l'AI ospitata."
     },
     "notice": {
       "offline": "Sei offline. Musclog Iron richiede una connessione per verificare l'abbonamento.",
       "purchase_cancelled": "Acquisto annullato. Non è stato addebitato nulla.",
       "purchase_failed": "L'acquisto non è andato a buon fine. Riprova o controlla il tuo account store.",
-      "restore_nothing": "Non è stato trovato alcun abbonamento a Musclog Iron attivo per questo account store.",
+      "restore_nothing": "Non è stato trovato alcun abbonamento Musclog attivo per questo account store.",
       "confirming": "Il tuo acquisto è ancora in fase di conferma. Riprova tra un minuto.",
       "removed": "Questo dispositivo è stato rimosso da questo abbonamento perché sono stati aggiunti molti dispositivi più recenti. Ripristina acquisti riaggiunge questo dispositivo.",
       "revoked": "Musclog Iron non è più attivo per questo abbonamento.",
+      "revoked_cloud": "Il tuo abbonamento a Musclog Cloud è terminato.",
       "exhausted": "La quota di Musclog Iron di questo periodo è esaurita. Si rinnova il {{date}}. Musclog continua a funzionare e puoi usare la tua chiave o il piano gratuito.",
       "exhaustedNoDate": "La quota di Musclog Iron di questo periodo è esaurita. Musclog continua a funzionare e puoi usare la tua chiave o il piano gratuito.",
       "at_capacity": "Musclog Iron è al limite di capacità fino a domani (UTC).",
@@ -92,7 +94,7 @@
         },
         "cloud": {
           "title": "I tuoi telefoni sincronizzati",
-          "desc": "Musclog Cloud tiene allineati fino a {{count}} telefoni e permette a ChatGPT o Claude di registrare cosa hai mangiato. È disattivato finché non lo attivi nelle Impostazioni."
+          "desc": "Musclog Cloud tiene allineati fino a {{count}} telefoni e permette alla tua app AI di registrare cosa hai mangiato. È disattivato finché non lo attivi nelle Impostazioni."
         }
       },
       "compare": {
@@ -119,6 +121,50 @@
       "reassurance": "Si rinnova ogni mese. Annulla in qualsiasi momento dal tuo account dello store.",
       "accuracy": "Musclog Iron fa funzionare l'IA per te. Questo non rende corrette le sue risposte: possono essere sbagliate, quindi controllale prima di fidarti.",
       "subheadWithCloud": "Musclog Iron fa funzionare l'AI per Te, senza chiave e solo con provider AI con zero conservazione dei dati, e tiene sincronizzati i Tuoi telefoni. Tutto il resto di Musclog resta gratuito."
+    },
+    "plans": {
+      "title": "Piani Musclog",
+      "cloudDesc": "I tuoi telefoni sincronizzati e la registrazione dalla tua app AI. Nessuna AI ospitata.",
+      "ironDesc": "Tutto di Musclog Cloud, più l'AI senza chiave da configurare."
+    },
+    "cloudPlan": {
+      "benefit": "I tuoi telefoni restano allineati, e la tua app AI può registrare per te. Musclog Iron aggiunge l'AI ospitata."
+    },
+    "cloudPaywall": {
+      "headline": "Il tuo registro su tutti i tuoi telefoni",
+      "subhead": "Musclog Cloud tiene allineati fino a {{count}} telefoni e permette alla tua app AI di registrare ciò che hai mangiato. Tutto il resto di Musclog resta gratuito.",
+      "devicesNote": "Un unico abbonamento per tutti i tuoi dispositivi.",
+      "benefits": {
+        "sync": {
+          "title": "I tuoi telefoni sincronizzati",
+          "desc": "Cibo, allenamenti e misure su fino a {{count}} telefoni. È disattivato finché non lo attivi nelle Impostazioni."
+        },
+        "assistants": {
+          "title": "Registra dalla tua app AI",
+          "desc": "Collega un'app AI che supporta MCP, dille cosa hai mangiato e chiedi com'è andata la settimana. Alcune app AI richiedono un piano a pagamento per questo."
+        },
+        "private": {
+          "title": "Decidi tu cosa esce",
+          "desc": "I registri del ciclo e le foto restano sul tuo telefono, e puoi eliminare la copia sul server in qualsiasi momento."
+        },
+        "openSource": {
+          "title": "Aiuta Musclog a continuare",
+          "desc": "Musclog è open source. Musclog Cloud paga il server e sostiene lo sviluppo."
+        }
+      }
+    },
+    "upgrade": {
+      "action": "Attiva Musclog Iron",
+      "actionWithPrice": "Attiva Musclog Iron a {{price}} al mese",
+      "note": "Musclog Iron sostituisce Musclog Cloud, quindi non paghi per entrambi."
+    },
+    "downgrade": {
+      "action": "Passa a Musclog Cloud",
+      "title": "Passare a Musclog Cloud?",
+      "body": "Musclog Iron resta fino alla fine del periodo pagato. Poi paghi {{price}} al mese per Musclog Cloud, e l'AI ospitata si interrompe.",
+      "bodyNoPrice": "Musclog Iron resta fino alla fine del periodo pagato. Poi paghi per Musclog Cloud, e l'AI ospitata si interrompe.",
+      "confirm": "Passa",
+      "done": "Il tuo piano cambia quando Musclog Iron si rinnova."
     }
   }
 }

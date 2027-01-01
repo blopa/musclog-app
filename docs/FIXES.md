@@ -813,7 +813,9 @@ TurboModule spec (`NativeOcr.ts`) declares only `ocr`, while the JS calls `creat
 exposed `ocr` alone. `patches/@gutenye+ocr-react-native+1.4.9.patch` (iOS files added to the Android
 one) drops the `getTurboModule:` override and the spec protocol, so the module is a plain bridge
 module that React Native's legacy module interop serves with every `RCT_EXPORT_METHOD`. Pinned by
-`utils/__tests__/ocrRnIosInteropPatch.test.ts`. Run on a simulator on 2026-12-03: `Ocr.create({})`
+`utils/__tests__/ocrRnIosInteropPatch.test.ts`. The patch also removes the podspec's resource
+bundle of models, which the app now downloads (`docs/RESEARCH.md` → Text reader download), so the
+next `pod install` drops `guten-ocr.bundle` from the Xcode project. Run on a simulator on 2026-12-03: `Ocr.create({})`
 resolves and `detect` reads a rendered label. That run also hit a real out-of-bounds read: the CTC
 decode in `cpp/recognition_process.cpp` took `&predict_batch[(n + 1) * width]` as the row end, which on
 the last row is `vector::operator[]` at `size()`. A release build does not check it, but a Debug build

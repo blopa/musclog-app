@@ -12,6 +12,7 @@ import { parseMicronutrientFormStringsToPartial } from '@/components/Micronutrie
 import { FoodIdentityFields } from '@/components/nutrition/FoodIdentityFields';
 import { FoodNutritionFields } from '@/components/nutrition/FoodNutritionFields';
 import { FoodServingSection } from '@/components/nutrition/FoodServingSection';
+import { FillWithAiButton, LabelCapturePanel } from '@/components/nutrition/LabelCapturePanel';
 import { findLiveIds } from '@/database/findLiveIds';
 import type { MealType } from '@/database/models';
 import type Food from '@/database/models/Food';
@@ -35,6 +36,8 @@ import { displayToEnergyKcal, energyToDisplay } from '@/utils/energyUnit';
 import { deleteFoodImage } from '@/utils/file';
 import { BLANK_FOOD, type FoodFields, type FoodFormSetter } from '@/utils/foodFormFields';
 import { handleError } from '@/utils/handleError';
+import { labelFoodFields } from '@/utils/liveLabelFields';
+import type { LabelCapture } from '@/utils/liveLabelSession';
 
 import { DiscardChangesModal } from './DiscardChangesModal';
 import { FoodMealTrackingDetailsModal } from './FoodMealTrackingDetailsModal';
@@ -51,6 +54,9 @@ type NewCustomFoodModalProps = {
   initialMealType?: MealType;
   initialName?: string;
   initialBarcode?: string;
+  labelCapture?: LabelCapture;
+  onReadLabelWithAi?: (photoUri: string) => void;
+  onFoodTracked?: () => void;
   onFoodCreated?: (food: Food) => void;
   logDate?: Date;
 };
@@ -70,6 +76,9 @@ function CreateCustomFoodForm({
   initialMealType,
   initialName,
   initialBarcode,
+  labelCapture,
+  onReadLabelWithAi,
+  onFoodTracked,
   onFoodCreated,
   logDate,
 }: NewCustomFoodModalProps) {
@@ -87,6 +96,13 @@ function CreateCustomFoodForm({
   const { energyUnit, fromDisplay } = useEnergyUnit();
   const [form, setField, setForm] = useFormFields<FoodFields>(() => ({
     ...BLANK_FOOD,
+    ...(labelCapture
+      ? labelFoodFields(labelCapture, {
+          includeFiberInCarbs,
+          decimalSeparator,
+          energyUnit,
+        })
+      : null),
     foodName: initialName ?? '',
     barcode: initialBarcode ?? '',
   }));
@@ -108,7 +124,7 @@ function CreateCustomFoodForm({
     servingName,
   } = form;
   const isDirty = useFormBaseline(form, { resetKeys: [] });
-  const draftEnabled = !initialName && !initialBarcode;
+  const draftEnabled = !initialName && !initialBarcode && !labelCapture;
   const discardGuard = useDiscardGuard({
     visible,
     isDirty: isDirty && !draftEnabled,
@@ -297,6 +313,7 @@ function CreateCustomFoodForm({
         visible={visible}
         onClose={discardGuard.requestClose}
         title={t('food.newCustomFood.title')}
+        fixedContent={labelCapture ? <LabelCapturePanel capture={labelCapture} /> : undefined}
         footer={
           <FormFooter
             label={t('food.newCustomFood.save')}
@@ -307,6 +324,9 @@ function CreateCustomFoodForm({
         }
       >
         <View className="gap-6 px-4 pt-6">
+          {labelCapture?.photo && onReadLabelWithAi ? (
+            <FillWithAiButton onPress={() => onReadLabelWithAi(labelCapture.photo!.uri)} />
+          ) : null}
           <DraftOffer draft={draft} />
           {draft.restored ? <DraftRestoredNotice onStartOver={handleStartOver} /> : null}
           <FoodIdentityFields
@@ -336,6 +356,7 @@ function CreateCustomFoodForm({
                 nested.closeAfterNested();
               }}
               food={createdFood}
+              onFoodTracked={onFoodTracked}
               isAiEnabled={isAiEnabled}
               initialMealType={initialMealType}
               initialDate={logDate}

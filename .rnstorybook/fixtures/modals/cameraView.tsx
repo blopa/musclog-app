@@ -20,8 +20,12 @@ export function useCameraPermissions(): [PermissionResponse, () => Promise<Permi
   return [denied, request];
 }
 
-export function useHasCamera() {
+export function readDeviceHasCamera() {
   return true;
+}
+
+export function useHasCamera() {
+  return readDeviceHasCamera();
 }
 
 export function useUsableCameraDevice() {
@@ -30,11 +34,13 @@ export function useUsableCameraDevice() {
 
 export const CameraView = forwardRef<CameraViewRef, ComponentProps<typeof RealCameraView>>(
   function PreviewCamera({ children, style }, ref) {
-    useImperativeHandle(ref, () => ({
-      takePictureAsync: async () => {
+    useImperativeHandle(ref, () => {
+      const disabled = async () => {
         throw new Error('Camera disabled in Storybook');
-      },
-    }));
+      };
+
+      return { takePictureAsync: disabled, captureFrameAsync: disabled };
+    });
     return (
       <View style={[style, { backgroundColor: '#151515' }]}>
         <Text style={{ color: '#fff' }}>Camera disabled in Storybook</Text>

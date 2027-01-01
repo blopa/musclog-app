@@ -15,6 +15,7 @@ import SmartCameraModal from '@/components/modals/SmartCameraModal';
 import type { CameraMode } from '@/constants/camera';
 import type { MealType } from '@/database/models';
 import { useSettings } from '@/hooks/useSettings';
+import { textReader } from '@/services/textReader';
 import { inBackground } from '@/utils/inBackground';
 
 export type { CameraMode };
@@ -50,6 +51,11 @@ export function SmartCameraProvider({ children }: { children: ReactNode }) {
   const onCloseRef = useRef<(() => void) | undefined>(undefined);
 
   const [permission, requestPermission] = useCameraPermissions();
+
+  // Asked at launch so a camera opened by a widget or a link already knows what it can offer.
+  useEffect(() => {
+    inBackground(textReader.refresh(), 'SmartCameraContext.textReader');
+  }, []);
 
   useEffect(() => {
     if (!isVisible) {

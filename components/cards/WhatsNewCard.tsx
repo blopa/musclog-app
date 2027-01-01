@@ -1,23 +1,28 @@
 import { useRouter } from 'expo-router';
 import { Megaphone } from 'lucide-react-native';
 import { SettingsCard } from 'platework/src/components/SettingsCard';
+import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useHasCamera } from '@/components/CameraView';
 import { useMenstrualCycleContext } from '@/components/MenstrualCycleContext';
 import { WhatsNewModal } from '@/components/whatsNew/WhatsNewModal';
 import { tracksNutrition, tracksWorkouts } from '@/constants/trackingFocus';
 import { whatsNewReleases } from '@/data/whatsNew/releases';
+import { useCanReadText } from '@/hooks/useCanReadText';
 import { useHidesIntake } from '@/hooks/useHidesIntake';
 import { useOnDeviceStatus } from '@/hooks/useOnDeviceStatus';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { isCloudAvailable } from '@/services/cloud/cloudAvailability';
 import { getAppVersion } from '@/utils/appVersion';
+import { offersLabelReader } from '@/utils/offersLabelReader';
 import { hasLocalAiOption } from '@/utils/onDeviceStatus';
 import { isPremiumUiEnabled } from '@/utils/premium/premiumUiFlag';
 import { isSupporterSellingEnabled } from '@/utils/supporter/supporterAvailability';
 import { selectReplayFlow } from '@/utils/whatsNew/flow';
+import { offersLabelScanWithoutAi } from '@/utils/whatsNew/labelScanWithoutAi';
 
 export function WhatsNewCard() {
   const theme = useTheme();
@@ -25,7 +30,9 @@ export function WhatsNewCard() {
   const router = useRouter();
   const [visible, setVisible] = useState(false);
   const { isActive: cycleTracking } = useMenstrualCycleContext();
-  const { trackingFocus } = useSettings();
+  const { trackingFocus, isAiConfigured } = useSettings();
+  const hasCamera = useHasCamera();
+  const canReadText = useCanReadText();
   const hidesIntake = useHidesIntake();
   const onDeviceStatus = useOnDeviceStatus({ refresh: true });
   const onDeviceAiPossible = hasLocalAiOption(onDeviceStatus);
@@ -42,11 +49,28 @@ export function WhatsNewCard() {
           dietBalance: tracksNutrition(trackingFocus) && !hidesIntake,
           trainingBalance: tracksWorkouts(trackingFocus),
           cloud: isCloudAvailable(),
+          labelScanWithoutAi: offersLabelScanWithoutAi({
+            hasCamera,
+            trackingFocus,
+            hasAi: isAiConfigured,
+            canReadText,
+          }),
+          labelReaderMissing: offersLabelReader({ hasCamera, trackingFocus, canReadText }),
         },
       }),
-    [cycleTracking, onDeviceAiPossible, trackingFocus, hidesIntake]
+    [
+      cycleTracking,
+      onDeviceAiPossible,
+      trackingFocus,
+      hidesIntake,
+      hasCamera,
+      isAiConfigured,
+      canReadText,
+    ]
   );
-  if (!flow.pages.length) {
+  const [openedFlow] = useKeyedState(() => flow, [visible]);
+
+  if (!visible && !flow.pages.length) {
     return null;
   }
 
@@ -60,7 +84,7 @@ export function WhatsNewCard() {
       />
       <WhatsNewModal
         visible={visible}
-        flow={flow}
+        flow={visible ? openedFlow : flow}
         onDismiss={() => setVisible(false)}
         onNavigate={(route) => router.navigate(route)}
       />

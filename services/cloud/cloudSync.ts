@@ -3,6 +3,7 @@ import { AppState } from 'react-native';
 import { database } from '@/database/database-instance';
 import { waitForBootMigrations, waitForDbReady } from '@/database/dbReady';
 import { markUnsynced } from '@/database/quietWrites';
+import { CLOUD_CONSENT_VERSION } from '@/utils/cloud/apiContract';
 import { SYNCED_TABLES } from '@/utils/cloud/syncedTables';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
@@ -12,9 +13,11 @@ import { deleteCloudCredential, readCloudCredential } from './cloudCredential';
 import {
   clearCloudState,
   type CloudState,
+  consentRefused,
   getCloudState,
   isCloudOn,
   needsCloudConsent,
+  needsCloudUpdate,
   saveCloudState,
   setCloudActivity,
   subscribeCloudState,
@@ -27,6 +30,7 @@ import { whatThisAppSyncs } from './tableColumns';
 const AFTER_A_CHANGE_MS = 60_000;
 const WHILE_ASSISTANT_CONNECTED_MS = 20_000;
 const AFTER_LAUNCH_MS = 5_000;
+const AFTER_BUSY_MS = 30_000;
 
 const PASSING_FAILURES: readonly string[] = [
   'offline',
@@ -72,6 +76,7 @@ async function syncOnce(state: CloudState): Promise<void> {
           ...position,
           push: response.push,
           hasLapsed: false,
+          requiredConsentVersion: CLOUD_CONSENT_VERSION,
           isAssistantConnected: response.assistant_connected,
           writesHealth,
           accessChangedAt: Math.max(
@@ -101,12 +106,22 @@ async function handleFailure(error: unknown): Promise<void> {
     await clearCloudState();
   } else if (failure === 'subscription_required') {
     await saveCloudState({ hasLapsed: true });
+  } else if (error instanceof CloudError && failure === 'consent_outdated') {
+    await saveCloudState(consentRefused(error.consentVersion ?? CLOUD_CONSENT_VERSION + 1));
+  } else if (failure === 'busy') {
+    askAgainLater();
   } else if (failure === null || !PASSING_FAILURES.includes(failure)) {
     handleError(error, 'cloud.sync', { showSnackbar: false });
   }
 }
 
 let isAskedAgain = false;
+let retry: ReturnType<typeof setTimeout> | undefined;
+
+function askAgainLater(): void {
+  clearTimeout(retry);
+  retry = setTimeout(() => inBackground(syncNow(), 'cloud.sync'), AFTER_BUSY_MS);
+}
 
 async function run(): Promise<void> {
   try {
@@ -128,10 +143,10 @@ async function run(): Promise<void> {
 
 let running: Promise<void> | null = null;
 
-export function syncNow(): Promise<void> {
+export function syncNow({ isAskingAnyway = false } = {}): Promise<void> {
   const state = getCloudState();
 
-  if (!state || needsCloudConsent(state)) {
+  if (!state || needsCloudConsent(state) || (needsCloudUpdate(state) && !isAskingAnyway)) {
     return Promise.resolve();
   }
 
@@ -150,7 +165,10 @@ export function syncNow(): Promise<void> {
 const syncInBackground = (): void => inBackground(syncNow(), 'cloud.sync');
 
 export function startCloudSync(): () => void {
-  const launch = setTimeout(syncInBackground, AFTER_LAUNCH_MS);
+  const launch = setTimeout(
+    () => inBackground(syncNow({ isAskingAnyway: true }), 'cloud.sync'),
+    AFTER_LAUNCH_MS
+  );
   let afterChange: ReturnType<typeof setTimeout> | undefined;
   const changes = database.withChangesForTables([...SYNCED_TABLES.keys()]).subscribe((change) => {
     clearTimeout(afterChange);
@@ -170,6 +188,7 @@ export function startCloudSync(): () => void {
   return () => {
     clearTimeout(launch);
     clearTimeout(afterChange);
+    clearTimeout(retry);
     changes.unsubscribe();
     clearInterval(poll);
     appState.remove();

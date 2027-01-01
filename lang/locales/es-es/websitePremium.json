@@ -81,9 +81,10 @@
       "body": "Musclog Iron también incluye Musclog Cloud. Está desactivado hasta que lo activas, y Musclog funciona sin él.",
       "items": [
         "Hasta tres teléfonos se mantienen sincronizados: alimentos, entrenamientos, medidas corporales, objetivos, notas y preferencias.",
-        "Conecta ChatGPT o Claude y escribe «He comido dos huevos». Llega a tu diario, y puedes preguntar cómo fue tu semana. Tú eliges lo que puede ver cada asistente.",
+        "Conecta una app de IA compatible con MCP, como Claude, ChatGPT u Open WebUI, y escribe «He comido dos huevos». Llega a tu diario, y puedes preguntar cómo fue tu semana. Tú eliges lo que puede ver cada app.",
         "Los registros del ciclo y las fotos se quedan en tu teléfono. La copia se almacena en la Unión Europea y está cifrada con una clave que tiene Musclog.",
-        "Inicias sesión con Google o Apple. Puedes eliminar la copia en cualquier momento, y se elimina 30 días después de que termine Musclog Iron."
+        "Inicias sesión con Google o Apple. Puedes eliminar la copia en cualquier momento, y se elimina 30 días después de que termine tu suscripción.",
+        "Donde se ofrezca, también puedes suscribirte a Musclog Cloud por separado, sin la IA alojada."
       ]
     }
   }

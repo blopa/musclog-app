@@ -69,7 +69,7 @@ Two screens decide how every AI feature in Musclog answers: AI providers (which 
 ## Availability
 
 - Platforms: the two modals open on Android, iOS and web from Settings. Which providers can be used depends on the platform: the on-device model is native only (see [on-device-ai](on-device-ai.md)); the free tier is switched off on production web (`utils/musclogGatewayAvailability.ts`).
-- Musclog Iron (the paid plan) is shown as a card that opens `PremiumModal` (see [premium](premium.md)). It is not a provider you configure here.
+- Musclog Iron (the paid plan) is shown as a card that opens `PremiumModal` (see [premium](premium.md)). It is not a provider you configure here. The smaller Musclog Cloud plan has no hosted AI, so it never makes Iron a provider.
 - Age: the free tier and Musclog Iron are for adults (18+). The consent gate refuses them to anyone under 18 (`useAiConsentGate`, `utils/ageGate.ts`), and they are hidden in the premium modal for such people.
 - Keys are stored encrypted and never shown back in the UI after saving. Do not record key values in notes or tests.
 - No provider configured makes `isAiConfigured` false; then AI buttons are hidden and the coach shows its setup sheet.

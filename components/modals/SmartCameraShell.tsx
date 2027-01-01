@@ -1,11 +1,12 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { Images, type LucideIcon, ScanBarcode, ScanLine, Sparkles } from 'lucide-react-native';
+import { Images } from 'lucide-react-native';
 import { Button } from 'platework/src/components/Button';
 import { type ReactNode, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StatusBar, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { cameraModeCopy } from '@/components/camera/cameraModeCopy';
 import { CameraProcessingIndicator } from '@/components/CameraProcessingIndicator';
 import type { PermissionResponse } from '@/components/CameraView';
 import { SmartCameraBottomActions, SmartCameraTopActions } from '@/components/SmartCameraActions';
@@ -16,34 +17,11 @@ import { type MealEstimateProgressLine } from '@/utils/mealEstimateProgress';
 
 import { FullScreenModal } from './FullScreenModal';
 
-const CAMERA_MODE_COPY: Record<
-  CameraSelection,
-  { titleKey: string; subtitleKey: string; hintKey: string; HintIcon: LucideIcon }
-> = {
-  auto: {
-    titleKey: 'food.aiCamera.autoTitle',
-    subtitleKey: 'food.aiCamera.autoInstruction',
-    hintKey: 'food.aiCamera.autoHint',
-    HintIcon: ScanLine,
-  },
-  'ai-label-scan': {
-    titleKey: 'food.aiCamera.labelTitle',
-    subtitleKey: 'food.aiCamera.labelInstruction',
-    hintKey: 'food.aiCamera.labelHint',
-    HintIcon: Sparkles,
-  },
-  'ai-meal-photo': {
-    titleKey: 'food.aiCamera.mealTitle',
-    subtitleKey: 'food.aiCamera.mealInstruction',
-    hintKey: 'food.aiCamera.mealHint',
-    HintIcon: Sparkles,
-  },
-  'barcode-scan': {
-    titleKey: 'food.aiCamera.barcodeTitle',
-    subtitleKey: 'food.aiCamera.barcodeAutoInstruction',
-    hintKey: 'food.aiCamera.barcodeHint',
-    HintIcon: ScanBarcode,
-  },
+type LiveReadout = {
+  title: string;
+  status: ReactNode;
+  tiles: ReactNode;
+  onConfirm?: () => void;
 };
 
 type SmartCameraShellProps = {
@@ -63,11 +41,13 @@ type SmartCameraShellProps = {
   onFlashToggle: () => void;
   onGalleryPress: () => void | Promise<void>;
   onShutterPress?: () => void | Promise<void>;
+  liveReadout?: LiveReadout;
   bottomRightControl?: ReactNode;
   noticeSlot?: ReactNode;
   topCenterSlot?: ReactNode;
   renderModePicker?: (disabled: boolean) => ReactNode;
   galleryWithoutCamera?: boolean;
+  readsMeals?: boolean;
 };
 
 function SmartCameraShellBody({
@@ -85,17 +65,19 @@ function SmartCameraShellBody({
   onFlashToggle,
   onGalleryPress,
   onShutterPress,
+  liveReadout,
   bottomRightControl,
   noticeSlot,
   topCenterSlot,
   renderModePicker,
   galleryWithoutCamera = false,
+  readsMeals = true,
 }: SmartCameraShellProps) {
   const theme = useTheme();
   const { t } = useTranslation();
   const { height: screenHeight } = useWindowDimensions();
   const isSmallScreen = screenHeight < SMALL_SCREEN_HEIGHT;
-  const modeCopy = CAMERA_MODE_COPY[cameraMode];
+  const modeCopy = cameraModeCopy(cameraMode, { readsMeals });
 
   const [isActionRunning, setIsActionRunning] = useState(false);
   const actionRunningRef = useRef(false);
@@ -126,7 +108,7 @@ function SmartCameraShellBody({
         statusLine={processingStatus}
       />
       {onCancelLoading ? (
-        <View className="absolute bottom-16 left-0 right-0 items-center">
+        <View className="absolute bottom-16 left-0 right-0 flex-row justify-center">
           <Button
             label={t('common.cancel')}
             variant="outline"
@@ -217,7 +199,20 @@ function SmartCameraShellBody({
 
         <SmartCameraTopActions
           onClose={onClose}
-          centerSlot={controlsLocked ? null : topCenterSlot}
+          centerSlot={
+            controlsLocked
+              ? null
+              : (topCenterSlot ??
+                (liveReadout ? (
+                  <Text
+                    className="text-center text-lg font-bold drop-shadow-md"
+                    numberOfLines={1}
+                    style={{ color: theme.colors.text.alwaysWhite }}
+                  >
+                    {liveReadout.title}
+                  </Text>
+                ) : null))
+          }
           flashEnabled={flashEnabled}
           onFlashToggle={onFlashToggle}
           controlsLocked={controlsLocked}
@@ -226,43 +221,46 @@ function SmartCameraShellBody({
         {processingOverlay}
 
         <View className="relative z-10 flex-1 items-center justify-center px-6">
-          <View
-            className="items-center"
-            style={{ marginBottom: isSmallScreen ? 16 : 24, zIndex: 1 }}
-          >
-            <Text
-              className="text-center text-2xl font-bold drop-shadow-md"
-              style={{ color: theme.colors.text.alwaysWhite }}
+          {liveReadout ? null : (
+            <View
+              className="items-center"
+              style={{ marginBottom: isSmallScreen ? 16 : 24, zIndex: 1 }}
             >
-              {t(modeCopy.titleKey)}
-            </Text>
-            <Text
-              className="mt-2 text-center text-sm font-medium drop-shadow-md"
-              style={{ color: theme.colors.overlay.alwaysWhite70 }}
-            >
-              {t(modeCopy.subtitleKey)}
-            </Text>
-          </View>
+              <Text
+                className="text-center text-2xl font-bold drop-shadow-md"
+                style={{ color: theme.colors.text.alwaysWhite }}
+              >
+                {t(modeCopy.titleKey)}
+              </Text>
+              <Text
+                className="mt-2 text-center text-sm font-medium drop-shadow-md"
+                style={{ color: theme.colors.overlay.alwaysWhite70 }}
+              >
+                {t(modeCopy.subtitleKey)}
+              </Text>
+            </View>
+          )}
 
           <SmartCameraFrame
             variant={cameraMode === 'barcode-scan' ? 'barcode' : 'portrait'}
             isCapturing={isActionRunning}
           />
 
-          <View
-            className="flex-row items-center justify-center gap-2"
-            style={{ marginTop: isSmallScreen ? 12 : 20, zIndex: 1 }}
-          >
-            <modeCopy.HintIcon
-              size={theme.iconSize.md}
-              color={theme.colors.overlay.alwaysWhite70}
-            />
-            <Text
-              className="shrink text-center text-sm font-medium drop-shadow-md"
-              style={{ color: theme.colors.overlay.alwaysWhite70 }}
-            >
-              {t(modeCopy.hintKey)}
-            </Text>
+          <View style={{ marginTop: isSmallScreen ? 12 : 20, zIndex: 1 }}>
+            {liveReadout?.status ?? (
+              <View className="flex-row items-center justify-center gap-2">
+                <modeCopy.HintIcon
+                  size={theme.iconSize.md}
+                  color={theme.colors.overlay.alwaysWhite70}
+                />
+                <Text
+                  className="shrink text-center text-sm font-medium drop-shadow-md"
+                  style={{ color: theme.colors.overlay.alwaysWhite70 }}
+                >
+                  {t(modeCopy.hintKey)}
+                </Text>
+              </View>
+            )}
           </View>
         </View>
 
@@ -272,11 +270,14 @@ function SmartCameraShellBody({
         >
           {noticeSlot ? <View className="mb-4">{noticeSlot}</View> : null}
 
+          {liveReadout ? <View className="mb-4">{liveReadout.tiles}</View> : null}
+
           {renderModePicker?.(controlsLocked)}
 
           <SmartCameraBottomActions
             onGalleryPress={() => runExclusive(onGalleryPress)}
             onShutterPress={onShutterPress ? () => runExclusive(onShutterPress) : undefined}
+            onConfirmPress={liveReadout?.onConfirm}
             bottomRightControl={bottomRightControl}
             controlsLocked={controlsLocked}
           />

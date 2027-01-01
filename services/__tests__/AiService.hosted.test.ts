@@ -63,7 +63,7 @@ const mockBaseUrl = jest.fn();
 const mockGrant = jest.fn();
 jest.mock('@/services/premium/premiumService', () => ({
   hostedAiBaseUrl: () => mockBaseUrl(),
-  getSessionGrant: () => mockGrant(),
+  getHostedGrant: () => mockGrant(),
 }));
 
 function reset(options: { flag?: boolean; hosted?: boolean; baseUrl?: string | null }) {

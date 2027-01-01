@@ -62,8 +62,7 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
   const consent = useAiConsentGate();
   const [premiumVisible, setPremiumVisible] = useState(false);
   const premium = usePremium({ load: visible });
-  const isMusclogIronActive =
-    premium.enabled && premium.view.phase === 'active' && premium.useHostedAi;
+  const isMusclogIronActive = premium.enabled && premium.view.canUseHosted && premium.useHostedAi;
   const [autoUpdateAiModels, setAutoUpdateAiModels] = useKeyedState(
     () => settings.autoUpdateAiModels,
     [settings.autoUpdateAiModels]

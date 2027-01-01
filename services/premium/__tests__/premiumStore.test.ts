@@ -3,7 +3,7 @@ const mockDisable = jest.fn(async (_status: string) => false);
 
 jest.mock('@/services/premium/premiumActions', () => ({
   loadPremiumOverview: (...args: unknown[]) => mockLoad(...args),
-  disableHostedIfRemoved: (status: string) => mockDisable(status),
+  disableHostedIfRemoved: (status: string, plan: string | null) => mockDisable(status, plan),
   resetPremiumOnThisDevice: jest.fn(async () => undefined),
   restorePremiumAccess: jest.fn(),
   subscribeToPremium: jest.fn(),
@@ -23,11 +23,13 @@ import {
 import {
   getPremiumActionFailure,
   getPremiumActivity,
+  getPremiumConsentPending,
   resetPremiumActivity,
 } from '@/utils/premium/premiumActivity';
 
 const OVERVIEW = {
   status: 'active',
+  plan: null,
   usage: null,
   config: null,
   configFailure: null,
@@ -79,7 +81,7 @@ describe('refreshPremiumOverview', () => {
 
     await refreshPremiumOverview();
 
-    expect(mockDisable).toHaveBeenCalledWith('removed');
+    expect(mockDisable).toHaveBeenCalledWith('removed', null);
   });
 
   it('does not throw when the load rejects, and asks again on the next call', async () => {
@@ -110,7 +112,7 @@ describe('refreshPremiumOverview', () => {
     await p1;
 
     expect(getPremiumOverview()).toEqual(freshOverview);
-    expect(mockDisable).not.toHaveBeenCalledWith('revoked');
+    expect(mockDisable).not.toHaveBeenCalledWith('revoked', null);
   });
 });
 
@@ -121,6 +123,15 @@ describe('runPremiumAction', () => {
     expect(ok).toBe(true);
     expect(mockLoad).toHaveBeenCalledTimes(1);
     expect(getPremiumActionFailure()).toBeNull();
+  });
+
+  it.each([
+    [undefined, true],
+    [false, false],
+  ])('leaves consent pending after a purchase that asks %s: %s', async (asksConsent, pending) => {
+    await runPremiumAction('subscribe', async () => ({ ok: true, asksConsent }));
+
+    expect(getPremiumConsentPending()).toBe(pending);
   });
 
   it('does not reload the overview with { reload: false }', async () => {

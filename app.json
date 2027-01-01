@@ -2,7 +2,7 @@
   "expo": {
     "name": "Musclog - Lift, Log, Repeat",
     "slug": "logger",
-    "version": "2.24.9",
+    "version": "2.24.11",
     "scheme": "com.werules.logger",
     "userInterfaceStyle": "automatic",
     "platforms": ["ios", "android", "web"],
@@ -277,7 +277,7 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.werules.logger",
       "associatedDomains": ["applinks:musclog.app", "webcredentials:musclog.app"],
-      "buildNumber": "463",
+      "buildNumber": "465",
       "entitlements": {
         "com.apple.developer.usernotifications.time-sensitive": true
       },
@@ -401,7 +401,7 @@
           "category": ["BROWSABLE", "DEFAULT"]
         }
       ],
-      "versionCode": 463,
+      "versionCode": 465,
       "adaptiveIcon": {
         "foregroundImage": "./assets/theme-icons/icon-bg-kinetic-scope-plated.png",
         "backgroundColor": "#00000000"

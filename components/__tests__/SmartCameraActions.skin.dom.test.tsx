@@ -109,6 +109,18 @@ describe('SmartCameraActions skin', () => {
       expect(screen.queryByLabelText('common.a11y.takePhoto')).toBeNull();
     });
 
+    it('draws the check instead of the shutter once there is something to confirm', () => {
+      const onConfirmPress = jest.fn();
+      const { onShutterPress } = renderBottom({ onConfirmPress });
+
+      fireEvent.click(screen.getByLabelText('food.aiCamera.liveLabel.check'));
+
+      expect(onConfirmPress).toHaveBeenCalledTimes(1);
+      expect(onShutterPress).not.toHaveBeenCalled();
+      expect(screen.queryByLabelText('common.a11y.takePhoto')).toBeNull();
+      expect(document.querySelector('[data-icon="check"]')).not.toBeNull();
+    });
+
     it('calls onModeChange with the mode of the tab pressed', () => {
       const onModeChange = jest.fn();
       render(
@@ -116,6 +128,7 @@ describe('SmartCameraActions skin', () => {
           cameraMode="barcode-scan"
           disabled={false}
           isSmallScreen={false}
+          isAiEnabled
           isAIVisionEnabled
           onModeChange={onModeChange}
         />
@@ -128,12 +141,29 @@ describe('SmartCameraActions skin', () => {
       expect(onModeChange).toHaveBeenNthCalledWith(2, 'ai-meal-photo');
     });
 
+    it('calls the label tab a label scan when there is no AI', () => {
+      render(
+        <SmartCameraModePicker
+          cameraMode="ai-label-scan"
+          disabled={false}
+          isSmallScreen={false}
+          isAiEnabled={false}
+          isAIVisionEnabled={false}
+          onModeChange={jest.fn()}
+        />
+      );
+
+      expect(screen.getByText('food.aiCamera.modes.liveLabelScan')).toBeTruthy();
+      expect(screen.queryByText('food.aiCamera.modes.labelScan')).toBeNull();
+    });
+
     it('omits the meal tab when AI vision is not enabled', () => {
       render(
         <SmartCameraModePicker
           cameraMode="barcode-scan"
           disabled={false}
           isSmallScreen={false}
+          isAiEnabled
           isAIVisionEnabled={false}
           onModeChange={jest.fn()}
         />

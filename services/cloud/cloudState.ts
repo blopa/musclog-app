@@ -20,6 +20,7 @@ export interface CloudState {
   accessChangedAt: number;
   accessSeenAt: number;
   consentVersion: number;
+  requiredConsentVersion: number;
 }
 
 export const NEW_CLOUD_STATE: CloudState = {
@@ -36,6 +37,7 @@ export const NEW_CLOUD_STATE: CloudState = {
   accessChangedAt: 0,
   accessSeenAt: 0,
   consentVersion: CLOUD_CONSENT_VERSION,
+  requiredConsentVersion: CLOUD_CONSENT_VERSION,
 };
 
 const { subscribe, notify } = createListeners();
@@ -77,6 +79,10 @@ export function parseCloudState(raw: string | null): CloudState | null {
     accessChangedAt: typeof stored.accessChangedAt === 'number' ? stored.accessChangedAt : 0,
     accessSeenAt: typeof stored.accessSeenAt === 'number' ? stored.accessSeenAt : 0,
     consentVersion: typeof stored.consentVersion === 'number' ? stored.consentVersion : 1,
+    requiredConsentVersion:
+      typeof stored.requiredConsentVersion === 'number'
+        ? stored.requiredConsentVersion
+        : CLOUD_CONSENT_VERSION,
   };
 }
 
@@ -85,6 +91,14 @@ export const hasNewAccess = ({ accessChangedAt, accessSeenAt }: CloudState): boo
 
 export const needsCloudConsent = ({ consentVersion }: CloudState): boolean =>
   consentVersion < CLOUD_CONSENT_VERSION;
+
+export const needsCloudUpdate = ({ requiredConsentVersion }: CloudState): boolean =>
+  requiredConsentVersion > CLOUD_CONSENT_VERSION;
+
+export const consentRefused = (required: number): Partial<CloudState> =>
+  required > CLOUD_CONSENT_VERSION
+    ? { requiredConsentVersion: required }
+    : { consentVersion: required - 1 };
 
 const publish = (next: CloudState | null): void => {
   state = next;

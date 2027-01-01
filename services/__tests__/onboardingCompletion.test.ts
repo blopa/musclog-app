@@ -29,6 +29,9 @@ jest.mock('@/utils/applyTrainingSetup', () => ({
 jest.mock('@/utils/onboardingService', () => ({
   setOnboardingCompleted: jest.fn(),
 }));
+jest.mock('@/services/textReaderOffer', () => ({
+  withTextReaderOffer: jest.fn(async (route: string) => route),
+}));
 
 const mockSaveGoals = NutritionGoalService.saveGoals as jest.Mock;
 const mockCreateBatch = NutritionCheckinService.createBatch as jest.Mock;

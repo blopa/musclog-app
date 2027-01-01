@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import type { LabelPhotoOptions } from '@/components/camera/useLabelScanSession';
 import type { useMealCameraSession } from '@/components/camera/useMealCameraSession';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
-import { type OcrResult, recognizeText } from '@/services/OcrService';
+import { recognizeLabelText } from '@/services/labelOcr';
+import type { OcrResult } from '@/services/OcrService';
 import { detectImageCodes } from '@/utils/barcodeScanner';
 import { handleError } from '@/utils/handleError';
 import {
@@ -52,6 +53,7 @@ export function usePhotoRouting({
   visible,
   canReadLabel,
   canReadMeal,
+  canReadText,
   meal,
   onBarcode,
   onOptical,
@@ -105,8 +107,9 @@ export function usePhotoRouting({
         signal: controller.signal,
         canReadLabel,
         canReadMeal,
+        canReadText,
         detectCodes: detectImageCodes,
-        readText: (photo) => recognizeText(photo, language),
+        readText: (photo) => recognizeLabelText(photo, language),
         onStageError: (error, stage) =>
           handleError(error, `usePhotoRouting.${stage}`, { showSnackbar: false }),
       });

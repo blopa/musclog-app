@@ -10,12 +10,19 @@ export { useCameraPermissions } from '@/utils/webCameraPermissions';
  * The browser only learns whether a camera exists once the page asks for one, so the web build
  * keeps every camera entry point and lets the camera screen explain a denial or a missing device.
  */
+export function readDeviceHasCamera(): boolean {
+  return true;
+}
+
 export function useHasCamera(): boolean {
   return true;
 }
 
+export type CameraFrame = { uri: string; width?: number; height?: number };
+
 export type CameraViewRef = {
   takePictureAsync: () => Promise<{ uri: string }>;
+  captureFrameAsync: () => Promise<CameraFrame>;
 };
 
 type CameraViewProps = {
@@ -47,6 +54,7 @@ const WebCameraView = forwardRef<CameraViewRef, CameraViewProps>(function WebCam
     forwardedRef,
     () => ({
       takePictureAsync: () => captureFrameFromVideo(ref.current as HTMLVideoElement | null),
+      captureFrameAsync: () => captureFrameFromVideo(ref.current as HTMLVideoElement | null),
     }),
     [ref]
   );

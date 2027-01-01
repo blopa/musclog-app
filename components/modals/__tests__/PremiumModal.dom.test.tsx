@@ -33,8 +33,13 @@ jest.mock('@/hooks/useSubModalVisibility', () => {
   const react = require('react');
   return {
     useSubModalVisibility: () => react.useState(false),
+    useSubModalState: (_visible: boolean, initial: unknown) => react.useState(initial),
   };
 });
+const mockShowSnackbar = jest.fn();
+jest.mock('@/context/SnackbarContext', () => ({
+  useSnackbar: () => ({ showSnackbar: mockShowSnackbar }),
+}));
 jest.mock('react-i18next', () => ({
   initReactI18next: { type: '3rdParty', init: () => undefined },
   useTranslation: () => ({
@@ -70,6 +75,7 @@ const mockUsePremium = usePremium as jest.Mock;
 function input(overrides: Partial<PremiumViewInput> = {}): PremiumViewInput {
   return {
     status: 'not_subscribed' as never,
+    plan: null,
     config: null,
     configFailure: null,
     usage: null,
@@ -85,6 +91,7 @@ function premiumWith(view: PremiumViewModel, extra: Record<string, unknown> = {}
     enabled: true,
     view,
     priceString: null,
+    cloudPriceString: null,
     busy: false,
     activity: null,
     useHostedAi: false,
@@ -217,7 +224,7 @@ describe('PremiumModal', () => {
       renderModal();
       fireEvent.click(screen.getByText('premium.subscribe'));
 
-      expect(premium.subscribe).toHaveBeenCalledTimes(1);
+      expect(premium.subscribe).toHaveBeenCalledWith('iron');
     });
   });
 
@@ -329,7 +336,7 @@ describe('PremiumModal', () => {
     it('shows the renewal, devices and platforms texts', () => {
       renderModal();
 
-      expect(screen.getByText('premium.renewalDisclosure')).toBeTruthy();
+      expect(screen.getByText('premium.renewalDisclosure:{"plan":"premium.title"}')).toBeTruthy();
       expect(screen.getByText('premium.devicesNote')).toBeTruthy();
       expect(screen.getByText('premium.platformsNote')).toBeTruthy();
     });
@@ -449,6 +456,99 @@ describe('PremiumModal', () => {
 
       expect(screen.getByText('premium.benefit')).toBeTruthy();
       expect(screen.queryByText('premium.paywall.headline')).toBeNull();
+    });
+  });
+
+  describe('the two plans', () => {
+    const BOTH = { enabled: true, acceptingNew: true, cloudPlan: true } as never;
+    const USAGE = { usedPct: 0, resetsAt: null, devices: { count: 1, max: 3 } } as never;
+    const prices = { priceString: '$4.99', cloudPriceString: '$2.99' };
+
+    function renderBoth(premium: ReturnType<typeof premiumWith>, offerCloud = true) {
+      mockUsePremium.mockReturnValue(premium);
+
+      return render(<PremiumModal visible onClose={jest.fn()} offerCloud={offerCloud} />);
+    }
+
+    const subscriber = (plan: 'iron' | 'cloud') =>
+      buildPremiumViewModel(input({ status: 'active' as never, plan, config: BOTH, usage: USAGE }));
+
+    it('lets the person pick, and buys the plan that is picked', () => {
+      const premium = premiumWith(buildPremiumViewModel(input({ config: BOTH })), prices);
+
+      renderBoth(premium);
+      expect(screen.getByText('premium.plans.title')).toBeTruthy();
+      expect(screen.getByText('premium.paywall.headline')).toBeTruthy();
+
+      fireEvent.click(screen.getByTestId('premium-plan-cloud'));
+
+      expect(screen.getByText('premium.cloudPaywall.headline')).toBeTruthy();
+      expect(screen.queryByText('premium.paywall.compare.title')).toBeNull();
+      expect(screen.queryByText('common.aiGateways.intro')).toBeNull();
+      fireEvent.click(screen.getByText('premium.paywall.cta:{"price":"$2.99"}'));
+      expect(premium.subscribe).toHaveBeenCalledWith('cloud');
+    });
+
+    it('sells Iron alone where the screen is about the AI', () => {
+      renderBoth(premiumWith(buildPremiumViewModel(input({ config: BOTH })), prices), false);
+
+      expect(screen.queryByTestId('premium-plan-cloud')).toBeNull();
+      expect(screen.getByText('premium.title')).toBeTruthy();
+    });
+
+    it('sells Cloud alone while Iron takes nobody new, without saying so about Iron', () => {
+      const view = buildPremiumViewModel(
+        input({ config: { ...(BOTH as object), acceptingNew: false } as never })
+      );
+
+      renderBoth(premiumWith(view, prices));
+
+      expect(screen.getByText('cloud.title')).toBeTruthy();
+      expect(screen.queryByText('premium.notice.not_accepting')).toBeNull();
+      expect(screen.getByText('premium.paywall.cta:{"price":"$2.99"}')).toBeTruthy();
+    });
+
+    it('shows a Cloud subscriber no AI switch, only the way up to Iron', () => {
+      const premium = premiumWith(subscriber('cloud'), prices);
+
+      renderBoth(premium);
+
+      expect(screen.getByText('cloud.title')).toBeTruthy();
+      expect(screen.queryByRole('switch')).toBeNull();
+      expect(screen.queryByText('premium.downgrade.action')).toBeNull();
+      fireEvent.click(screen.getByText('premium.upgrade.actionWithPrice:{"price":"$4.99"}'));
+      expect(premium.subscribe).toHaveBeenCalledWith('iron');
+    });
+
+    it('asks before moving an Iron subscriber to Cloud, and says when it happens', async () => {
+      const premium = premiumWith(subscriber('iron'), {
+        ...prices,
+        subscribe: jest.fn(async () => true),
+      });
+
+      renderBoth(premium);
+      fireEvent.click(screen.getByText('premium.downgrade.action'));
+      expect(screen.getByText('premium.downgrade.body:{"price":"$2.99"}')).toBeTruthy();
+      expect(premium.subscribe).not.toHaveBeenCalled();
+
+      await act(async () => {
+        fireEvent.click(screen.getByText('premium.downgrade.confirm'));
+      });
+
+      expect(premium.subscribe).toHaveBeenCalledWith('cloud');
+      expect(mockShowSnackbar).toHaveBeenCalledWith('success', 'premium.downgrade.done');
+    });
+
+    it('asks no AI consent after a restore that wants none', async () => {
+      const premium = premiumWith(subscriber('cloud'), { consentNeeded: jest.fn(() => true) });
+      beginPremiumActivity('restore');
+      endPremiumActivity('restore', { ok: true, asksConsent: false });
+
+      await act(async () => {
+        renderBoth(premium);
+      });
+
+      expect(screen.queryByText('premium.consent.title')).toBeNull();
     });
   });
 

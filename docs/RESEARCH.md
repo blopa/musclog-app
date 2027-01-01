@@ -152,6 +152,24 @@ binary-distribution problem, not an OCR-accuracy problem. A cloud service avoids
 changes privacy, cost, offline behavior, and key management, so it should not be introduced merely
 as a development workaround. The Apple Silicon compatibility patch is documented in `docs/FIXES.md`.
 
+### Text reader download (2027-01-01)
+
+The iPhone engine's PP-OCRv4 files (detection, recognition and angle classifier models plus the
+character list, 16.2 MB) used to ship inside the app, so everyone carried them and few used them. They
+are now `TEXT_READER_MODEL` (`constants/localModels.ts`), downloaded or imported like the other
+on-device models: from `Jubinganga/musclog-text-reader` on Hugging Face at a pinned revision, with the
+model mirror as fallback. The app patch removes the library's resource bundle, so the files are only
+in the download. Apple's Vision text recognition, which needs no files, was left for later.
+
+A phone can therefore have no text reader (an iPhone before the download; an Android phone whose Play
+services has not fetched ML Kit yet). Label features are offered only when something can read a
+label: the reader, or an AI that reads photos. With such an AI and no reader the photo goes straight to
+it, skipping the OCR step. The download is offered after onboarding to every iPhone that tracks food and
+has no reader, in a What's new page to installs that update, and in Settings. Where an AI that reads
+photos is set up the reader is not required, and the offer says what it adds: labels are spotted and
+read on the phone before the AI is asked. The AI's own reading of a photo is unchanged unless "OCR
+before AI" is on or the AI is on-device.
+
 ### Barcode decision
 
 Live scanning uses `react-native-vision-camera` on native and `react-zxing` on web. Static image
@@ -238,13 +256,17 @@ server that reads the label as text are corrected by code, in four steps:
 1. **Rows from positions.** Text recognition returns the names and the amounts of a table as separate
    blocks. `ocrRowsText` (`utils/ocrRows.ts`) rebuilds the rows from where each line sits in the photo.
 2. **A table.** `readTable` (`utils/labelTable.ts`) finds the amounts of each nutrient per column, with
-   the names in `data/nutritionLabelTerms.json`, and undoes the common misreads (a "g" read as 9, the
-   letter O as 0).
+   the names in `data/nutritionLabelTerms.json`, and undoes the common misreads: a "g" read as 9 (also
+   one standing apart, when the label has at least two), the letter O as 0, the comma lost after a
+   leading zero ("05g" is 0,5 g) and a name broken by a hyphen across two lines.
 3. **The sum decides.** Fat, carbs and protein are accepted only when they add up to an energy figure
    printed on the label (`labelCheck` in `data/rules/nutrition.json`: 4.5% or 5 kcal; fiber counted
    either way, sugar alcohols at 2.4 kcal/g). The model may supply one of the three when its row is
    unreadable, or all three, never two. Of several that fit, fewest model values wins, then the 100 g
-   column.
+   column. A sum is refused when fat, protein and the larger of carbs and fiber weigh more than the
+   column holds (`mealPlausibility` mass tolerance): a phone read "5,7g" of protein as 579, and 57 g
+   passed the energy check because fiber may be subtracted. A zero energy is ignored when the label
+   also prints a real one: stray zeros once added up to a label of all zeros.
 4. **The weight** (`columnWeights`, `utils/labelWeight.ts`) follows from which energy column fitted, so
    the model's own weight is not used.
 
@@ -271,12 +293,92 @@ were not used to build the reader, except for one misread noticed there ("every 
 - "Text only" is the web, where the recogniser gives no positions.
 - Most of the model's misses were a made-up weight plus wrong macros; with the weight forced to 100 g
   the 450M was still right on only 9 of 79.
+- **On a phone** (2026-12-31, Pixel 6, its own recogniser, 20 kitchen labels cropped from
+  camera-preview-sized photos): code alone went from 10 right and 1 wrong to 12 right and none wrong
+  with the rules above; with the model values replaced by the true ones, from 19 to 20. Nothing right
+  on the Open Food Facts photos changed. Those 20 labels built the last three rules, so they no longer
+  test them.
+- **Tried and dropped, lost commas in general** ("579" as 5,7): offering every whole number divided by
+  ten turned right readings wrong on both photo sets, and the narrower forms either did the same or
+  gained one label of the 20 only when there was no model answer at all.
 - **Tried and dropped**: a second AI request for the extras (on 26 typed labels: 39 right and 14 wrong
   for the 450M, 52 and 10 for the 1.2B, against 59 and 62 right for code); sending the model the rebuilt
   rows instead of the raw text (same result); pairing a list of names with a list of amounts, and
   reading amounts in order (nothing gained on the labels used for building).
 - **Limits.** Carbs and protein both count 4 kcal/g, so a swap passes the sum. Labels with alcohol do
-  not add up. Not measured: a phone's own recogniser and camera, a custom local server.
+  not add up, and curved or creased packs often read nothing. Not measured: a custom local server.
+- **Since 2027-01-01** (each line's slope weighted by the square root of its length, names that wrap
+  onto the next line, stray zero energies ignored), the aside labels read 58 of 73 (450M) and 53 of 65
+  (1.2B); none that was right stopped being so. Plain length weighting lost three of them: long text
+  on a curved part of the pack outvoted the table rows.
+
+### Live label reading (2026-12-31)
+
+The label mode of the smart camera reads the preview before any photo is taken, on Android and iOS
+(the web recogniser gives no positions, which the table reader needs).
+
+- **Loop** (`useLiveLabelReader`): a snapshot of the preview, the phone's own text recognition,
+  `readLabelFrame`, then a 400 ms pause (900 ms in Auto, which keeps only text that looks like a
+  table). Snapshots, not photos: they are fast, silent and need no crop.
+- **Only code, no model.** A frame is read with the rules above and no model values, so nothing is
+  sent anywhere and it works with no AI set up.
+- **Two agreeing reads.** `combineLabelFrames` keeps the last reads and marks a reading as checked
+  when the same figures add up in two of them; the tiles show each value's most frequent read.
+  The numbers are in `data/rules/nutrition.json` → `liveLabel`.
+- **The check button** exists because the sum needs all three macros and an energy figure: a label
+  with one unreadable line would otherwise give nothing, although the rest was read.
+- **A reading handed to the form is forgotten** at the next read, so a second pack never shows the
+  first one's numbers beside its own photo. The same label does not reopen the form by itself.
+- **First use on Android**: Google Play services downloads ML Kit's recognizer the first time it is
+  asked. Reads fail until then; the status line says so and nothing is reported.
+- **The whole preview is read.** The frame on screen is only for aiming; text outside it is read too.
+- **Not measured:** how often pooling reads across frames beats one photo, recognition time on a
+  full preview (152 ms median on app-size crops and 220 ms on larger ones, Pixel 6), and anything on
+  iOS. The single-photo code-only figure (12 of 20 kitchen labels, none wrong) is the only accuracy
+  number there is.
+
+### Label languages (2026-12-31)
+
+One reader serves all ten app languages and simplified Chinese, and never asks which one the app is in: the nutrient names in
+`data/nutritionLabelTerms.json` are one list, and `readLabelFrame` takes no language. What differs is
+the text recognizer.
+
+- **Android** (ML Kit, Latin script) reads no Cyrillic. It spells Russian with look-alikes, steadily
+  enough to undo: "KKan" is ккал, "6enku" белки, "yrneBoAbl" углеводы. `restoreCyrillic`
+  (`utils/cyrillicLookalikes.ts`, the spellings in the terms file) puts the words back in
+  `services/labelOcr.ts`, after any recognizer, and only when two different giveaway words are found, so Latin-script labels are
+  untouched (none of the 42 kitchen-label texts changed). A second script or recognizer would be a
+  larger download; this costs nothing.
+- **Chinese on Android.** The Latin recognizer reads only the numbers, and 克 as a 3 or a 5 ("12.0克"
+  is "12.05"). So a read with figures and no nutrient name is tried again with ML Kit's Chinese
+  recognizer, kept only if it names one (`services/OcrService.android.ts`). Play services downloads
+  that recognizer the first time it is asked for. The Chinese one also misreads: 钠 as 鈉, 毫 as 亳
+  (32 mg of sodium became 32 g), and the energy unit ("1530T"), so a Chinese energy row with no
+  readable unit counts as kJ, which GB 28050 prints.
+- **iOS** runs a Chinese and English model, also without Cyrillic. It gets the same step, untested.
+- **Web** picks the Tesseract pack by app language (`utils/ocr.ts`; Italian, Polish and Turkish use
+  English), so a Russian label reads there only with the app in Russian. It has no live reading.
+
+**Measured** on a Pixel 6, one photo per label, code alone:
+
+- A table and a paragraph drawn in each of the ten languages: all 20 read in full (the recognized
+  text is `utils/__tests__/fixtures/labelLanguages.json`). So do three Chinese tables and a
+  paragraph. No real Chinese package and no iPhone was tried.
+- 497 Open Food Facts label photos, whole pictures, neither cropped to the table nor checked for
+  being readable, scored per 100 g against the values people entered: 149 (30%) give a checked reading
+  that matches, 40 (8%) one that does not, 6 (1%) one marked per serving, the rest nothing. By language the matches run from 18% to
+  45%. Russian went from 2 of 33 matching to 7 with the step above, with no mismatches, and from 14%
+  of its four main values seen to 45%. It stays weak: the recognizer also loses digits and decimal
+  commas in Cyrillic text.
+- **A portion is not 100 g.** Each column adds up on its own, so the sum cannot tell them apart. A
+  reading is marked per serving, and the form opens per serving with the figures unscaled, when a
+  label names servings, no 100 g and no readable serving weight, or when a second column adds up and
+  no ratio of the printed energies says what it weighs. The 6 marked photos came out as per 100 g and
+  wrong before (5 hold exactly one serving's figures; the sixth also reads kJ as kcal and loses a
+  comma); no matching reading became per serving. In the two mismatches left where every value
+  is off by the same ratio, the database is wrong. Still unmarked: a portion column printed first, or
+  one whose 100 g energy was not read. Only code-only readings use the mark; the on-device AI path
+  (`readLabel`) still files its reading per 100 g.
 
 ## Reactive WatermelonDB data
 

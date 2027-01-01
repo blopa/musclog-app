@@ -10,11 +10,12 @@ export const useCloudStatus = (enabled: boolean) =>
     retry: false,
   });
 
-export const useCloudAccount = (enabled: boolean) =>
+export const useCloudAccount = (enabled: boolean, pollMs: number | false = false) =>
   useQuery({
     queryKey: ['cloud', 'account'],
     queryFn: ({ signal }) => loadCloudAccount(signal),
     enabled,
     retry: false,
     gcTime: 0,
+    refetchInterval: pollMs,
   });

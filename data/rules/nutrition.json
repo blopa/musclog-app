@@ -1096,6 +1096,18 @@
     "unsureMinNutrients": 2,
     "unsureMinWords": 20
   },
+  "liveLabel": {
+    "windowFrames": 12,
+    "lockAfterFrames": 2,
+    "stuckAfterFrames": 16,
+    "maxMacroG": 100
+  },
+  "chineseReader": {
+    "minUnnamedFigures": 3
+  },
+  "cyrillicLookalikes": {
+    "minProofWords": 2
+  },
   "labelCheck": {
     "energyToleranceShare": 0.045,
     "energyToleranceKcal": 5,

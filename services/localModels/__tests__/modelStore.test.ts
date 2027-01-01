@@ -136,9 +136,11 @@ jest.mock('@/modules/on-device-ai', () => ({
 
 import { handleError } from '@/utils/handleError';
 import {
+  deleteAllLocalAiModels,
   deleteLocalModel,
   getFreeDiskBytes,
   localModelStore,
+  localTextReaderStore,
   registerLocalModelUnloader,
   resetLocalModelStoreForTests,
 } from '../modelStore';
@@ -851,6 +853,19 @@ describe('refresh', () => {
     await localModelStore.refresh();
     expect(mockFs.has(`${oldFolder}/installed.json`)).toBe(false);
     expect(localModelStore.getSnapshot().updateAvailable).toBe(false);
+  });
+});
+
+describe('deleteAllLocalAiModels', () => {
+  it('removes the text reader folder with the other local models', async () => {
+    const READER_MODELS = `${ROOT}/reader/models`;
+    mockFs.set(READER_MODELS, { dir: true, size: 0 });
+    mockFs.set(`${READER_MODELS}/ch_PP-OCRv4_det_infer.onnx`, { dir: false, size: 4 });
+
+    await deleteAllLocalAiModels();
+
+    expect([...mockFs.keys()].some((key) => key.startsWith(READER_MODELS))).toBe(false);
+    expect(localTextReaderStore.getSnapshot().state.kind).toBe('notInstalled');
   });
 });
 

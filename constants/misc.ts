@@ -31,6 +31,7 @@ export const CLOUD_STATE = 'cloudState';
 export const LOCAL_MODEL_DOWNLOAD_STATE = 'localModelDownloadState';
 export const LOCAL_TEXT_MODEL_DOWNLOAD_STATE = 'localTextModelDownloadState';
 export const LOCAL_ROUTER_MODEL_DOWNLOAD_STATE = 'localRouterModelDownloadState';
+export const TEXT_READER_MODEL_DOWNLOAD_STATE = 'textReaderModelDownloadState';
 export const SPEECH_TINY_MODEL_DOWNLOAD_STATE = 'speechTinyModelDownloadState';
 export const SPEECH_BASE_MODEL_DOWNLOAD_STATE = 'speechBaseModelDownloadState';
 export const SPEECH_SMALL_MODEL_DOWNLOAD_STATE = 'speechSmallModelDownloadState';

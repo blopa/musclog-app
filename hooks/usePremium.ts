@@ -19,6 +19,7 @@ import {
   subscribePremiumActivity,
 } from '@/utils/premium/premiumActivity';
 import { needsPremiumConsent } from '@/utils/premium/premiumConsent';
+import type { PremiumPlan } from '@/utils/premium/premiumState';
 import { isPremiumUiEnabled } from '@/utils/premium/premiumUiFlag';
 import { buildPremiumViewModel, type PremiumViewModel } from '@/utils/premium/premiumUiState';
 
@@ -26,10 +27,11 @@ export type UsePremium = {
   enabled: boolean;
   view: PremiumViewModel;
   priceString: string | null;
+  cloudPriceString: string | null;
   busy: boolean;
   activity: PremiumActivity | null;
   useHostedAi: boolean;
-  subscribe(): Promise<boolean>;
+  subscribe(plan: PremiumPlan): Promise<boolean>;
   restore(): Promise<boolean>;
   refresh(): Promise<void>;
   setUseHostedAi(on: boolean): Promise<void>;
@@ -97,6 +99,7 @@ export function usePremium({ load = false }: { load?: boolean } = {}): UsePremiu
     () =>
       buildPremiumViewModel({
         status: enabled ? (overview?.status ?? null) : null,
+        plan: overview?.plan ?? null,
         config: overview?.config ?? null,
         configFailure: overview?.configFailure ?? null,
         usage: overview?.usage ?? null,
@@ -109,12 +112,14 @@ export function usePremium({ load = false }: { load?: boolean } = {}): UsePremiu
 
   const actions = enabled ? LIVE_ACTIONS : INERT_ACTIONS;
   const priceString = enabled ? (overview?.priceString ?? null) : null;
+  const cloudPriceString = enabled ? (overview?.cloudPriceString ?? null) : null;
 
   const live = useMemo<UsePremium>(
     () => ({
       enabled,
       view,
       priceString,
+      cloudPriceString,
       busy,
       activity,
       useHostedAi,
@@ -125,7 +130,17 @@ export function usePremium({ load = false }: { load?: boolean } = {}): UsePremiu
           nextValue,
         }),
     }),
-    [enabled, view, priceString, busy, activity, useHostedAi, actions, consentVersion]
+    [
+      enabled,
+      view,
+      priceString,
+      cloudPriceString,
+      busy,
+      activity,
+      useHostedAi,
+      actions,
+      consentVersion,
+    ]
   );
 
   return fixture ?? live;

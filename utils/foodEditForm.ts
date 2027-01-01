@@ -91,16 +91,61 @@ function displayEnergy(kcal: number, unit: EnergyUnit): number {
   return unit === 'kj' ? Math.round(value) : value;
 }
 
-export function foodEditFields(food: FoodEditSource, options: FoodEditOptions): FoodEditFields {
-  const { decimalSeparator, energyUnit, includeFiberInCarbs } = options;
-  const carbs = includeFiberInCarbs ? food.carbs : digestibleCarbs(food.carbs, food.fiber);
+type NutritionFieldValues = {
+  calories?: number;
+  protein?: number;
+  carbs?: number;
+  fat?: number;
+  fiber?: number;
+  micros?: Partial<Record<MicronutrientKey, number | undefined>>;
+};
+
+type NutritionFieldOptions = FoodEditOptions & { energyDecimals?: number };
+
+type NutritionFieldStrings = Pick<
+  FoodEditFields,
+  'calories' | 'protein' | 'carbs' | 'fat' | 'fiber' | 'micronutrients'
+>;
+
+function optionalFieldString(
+  value: number | undefined,
+  decimalSeparator: ',' | '.',
+  decimals: number
+): string {
+  return value === undefined ? '' : toFieldString(value, decimalSeparator, decimals);
+}
+
+export function nutritionFieldStrings(
+  values: NutritionFieldValues,
+  options: NutritionFieldOptions
+): NutritionFieldStrings {
+  const { decimalSeparator, energyUnit, includeFiberInCarbs, energyDecimals = 2 } = options;
+  const carbs =
+    values.carbs === undefined || includeFiberInCarbs
+      ? values.carbs
+      : digestibleCarbs(values.carbs, values.fiber ?? 0);
   const micronutrients = Object.fromEntries(
     MICRONUTRIENT_FORM_KEYS.map((key) => [
       key,
-      microFieldString(key, food.micros?.[key], decimalSeparator),
+      microFieldString(key, values.micros?.[key], decimalSeparator),
     ])
   ) as MicronutrientFormStrings;
 
+  return {
+    calories: optionalFieldString(
+      values.calories === undefined ? undefined : displayEnergy(values.calories, energyUnit),
+      decimalSeparator,
+      energyDecimals
+    ),
+    protein: optionalFieldString(values.protein, decimalSeparator, 2),
+    carbs: optionalFieldString(carbs, decimalSeparator, 2),
+    fat: optionalFieldString(values.fat, decimalSeparator, 2),
+    fiber: optionalFieldString(values.fiber, decimalSeparator, 2),
+    micronutrients,
+  };
+}
+
+export function foodEditFields(food: FoodEditSource, options: FoodEditOptions): FoodEditFields {
   return {
     foodName: food.name,
     brand: food.brand ?? '',
@@ -108,12 +153,7 @@ export function foodEditFields(food: FoodEditSource, options: FoodEditOptions): 
     barcode: food.barcode ?? '',
     imageUrl: food.imageUrl ?? '',
     isFavorite: food.isFavorite,
-    calories: toFieldString(displayEnergy(food.calories, energyUnit), decimalSeparator),
-    protein: toFieldString(food.protein, decimalSeparator),
-    carbs: toFieldString(carbs, decimalSeparator),
-    fat: toFieldString(food.fat, decimalSeparator),
-    fiber: toFieldString(food.fiber, decimalSeparator),
-    micronutrients,
+    ...nutritionFieldStrings(food, options),
   };
 }
 

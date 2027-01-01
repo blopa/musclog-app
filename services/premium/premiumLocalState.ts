@@ -7,9 +7,11 @@ import {
   parseDevices,
   parseIsoDate,
   parsePercent,
+  parsePlan,
   PREMIUM_PERIOD_STATUSES,
   type PremiumDevices,
   type PremiumPeriodStatus,
+  type PremiumPlan,
 } from '@/utils/premium/premiumState';
 import { createSerialQueue } from '@/utils/serialQueue';
 
@@ -20,6 +22,7 @@ export type PremiumLocalState = {
   usedPct: number | null;
   resetsAt: string | null;
   devices: PremiumDevices | null;
+  plan: PremiumPlan;
 };
 
 export const EMPTY_PREMIUM_LOCAL_STATE: PremiumLocalState = {
@@ -29,6 +32,7 @@ export const EMPTY_PREMIUM_LOCAL_STATE: PremiumLocalState = {
   usedPct: null,
   resetsAt: null,
   devices: null,
+  plan: 'iron',
 };
 
 export function parsePremiumLocalState(raw: string | null): PremiumLocalState {
@@ -58,6 +62,7 @@ export function parsePremiumLocalState(raw: string | null): PremiumLocalState {
     usedPct,
     resetsAt: parseIsoDate(data.resetsAt),
     devices: parseDevices(data.devices),
+    plan: parsePlan(data.plan),
   };
 }
 

@@ -20,7 +20,8 @@ export class CloudError extends Error {
   constructor(
     readonly failure: CloudFailure,
     readonly phones: CloudPhone[] = [],
-    readonly provider: string | null = null
+    readonly provider: string | null = null,
+    readonly consentVersion: number | null = null
   ) {
     super(`cloud: ${failure}`);
     this.name = 'CloudError';
@@ -43,8 +44,8 @@ function errorFrom(body: unknown): CloudError {
     return new CloudError('unavailable');
   }
 
-  const { code, phones, provider } = data.error;
-  return new CloudError(code, phones, provider);
+  const { code, phones, provider, consent_version: consentVersion } = data.error;
+  return new CloudError(code, phones, provider, consentVersion);
 }
 
 function parsed(text: string): unknown {
@@ -110,7 +111,7 @@ async function call<Answer extends z.ZodType>(
 
 export const cloudClient = {
   status: (signal?: AbortSignal) => call(schemas.cloudStatus, 'GET', '/v1/status', { signal }),
-  startLink: (ironToken: string, body: StartLinkRequest) =>
+  startLink: (ironToken: string | undefined, body: StartLinkRequest) =>
     call(schemas.startLinkResponse, 'POST', '/v1/link', { token: ironToken, body }),
   finishLink: (body: FinishLinkRequest) =>
     call(schemas.finishLinkResponse, 'POST', '/v1/link/finish', { body }),
@@ -126,6 +127,8 @@ export const cloudClient = {
     }),
   removePhone: (token: string, id: string) =>
     call(schemas.deletedResponse, 'DELETE', `/v1/phones/${encodeURIComponent(id)}`, { token }),
+  openConnectWindow: (token: string) =>
+    call(schemas.openedResponse, 'POST', '/v1/assistants/window', { token }),
   disconnectAssistant: (token: string, id: string) =>
     call(schemas.deletedResponse, 'DELETE', `/v1/assistants/${encodeURIComponent(id)}`, { token }),
   agreeToConsent: (token: string, consentVersion: number) =>

@@ -3,7 +3,8 @@ import type { LocalModelSelection } from '@/utils/localModels/install';
 
 export type PickedModelFile = { uri: string; name: string; size: number };
 
-export type ImportMatchFailure = 'noModelFile' | 'unknownFile' | 'duplicate' | 'wrongSize';
+export type ImportMatchFailure =
+  'noModelFile' | 'missingFile' | 'unknownFile' | 'duplicate' | 'wrongSize';
 
 export type MatchedModelFile = { picked: PickedModelFile; file: LocalModelFile };
 
@@ -51,6 +52,10 @@ export function matchPickedFiles(
 
   if (!matched.some(({ file }) => file.role === 'model')) {
     return { ok: false, reason: 'noModelFile' };
+  }
+
+  if (manifest.files.some((file) => !file.optional && !byFile.has(file))) {
+    return { ok: false, reason: 'missingFile' };
   }
 
   if (matched.some(({ picked: item, file }) => item.size > 0 && item.size !== file.bytes)) {

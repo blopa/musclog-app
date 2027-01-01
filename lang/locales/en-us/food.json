@@ -507,6 +507,7 @@
       "createDescription": "Enter the values yourself",
       "retake": "Try another photo",
       "aiOff": "Reading labels and meals needs AI.",
+      "readerOff": "Reading labels needs the label reader (Settings) or AI. Reading meals needs AI.",
       "mealOff": "Reading a meal needs an AI that can see photos.",
       "openAiSettings": "Open AI settings",
       "readAsMeal": "Read as a meal",
@@ -515,6 +516,7 @@
     "aiCamera": {
       "autoTitle": "Scan anything",
       "autoInstruction": "A barcode, a nutrition label or a meal",
+      "autoInstructionNoMeal": "A barcode or a nutrition label",
       "autoHint": "Barcodes are detected automatically",
       "modeMenuTitle": "Camera mode",
       "modeButtonLabel": "Camera mode: {{mode}}",
@@ -536,13 +538,15 @@
         "auto": "Auto",
         "mealPhoto": "AI meal",
         "labelScan": "AI label",
-        "barcodeScan": "Barcode"
+        "barcodeScan": "Barcode",
+        "liveLabelScan": "Label scan"
       },
       "modeDescriptions": {
         "auto": "Works out what is in the photo",
         "barcode": "Scan a product barcode",
         "label": "Read a nutrition label",
-        "meal": "Estimate a meal from photos"
+        "meal": "Estimate a meal from photos",
+        "liveLabel": "Read the numbers off a nutrition table"
       },
       "closeScanner": "Close scanner",
       "galleryError": "Could not load image from gallery",
@@ -561,7 +565,25 @@
       "aiNotConfigured": "AI is not configured. Add a Gemini or OpenAI API key in Settings.",
       "onDeviceNotSupported": "Meal photo analysis is not available with Apple Intelligence. Please configure OpenAI or Gemini in Settings.",
       "mealLoggedSuccess": "Meal logged.",
-      "mealLoggingFailed": "Failed to log meal. Please try again."
+      "mealLoggingFailed": "Failed to log meal. Please try again.",
+      "liveLabel": {
+        "title": "Read a label",
+        "preparing": "Getting the text reader ready. This happens once.",
+        "point": "Point at the nutrition table",
+        "looking": "Hold still. Looking for: {{missing}}",
+        "unchecked": "Hold still. Checking the numbers.",
+        "checked": "Adds up with the printed energy",
+        "checkedPerServing": "Adds up. These are values per serving.",
+        "stuck": "No luck yet. Try more light, or tilt the pack.",
+        "stuckAi": "No luck yet. Tap the shutter and AI reads it.",
+        "stuckPartial": "Tap the check to fill in the rest yourself.",
+        "check": "Use these values",
+        "nothingRead": "Couldn't read any values from that photo.",
+        "noteChecked": "Read from your photo. It adds up with the printed energy.",
+        "notePerServing": "Read from your photo as values per serving, not per 100 g. Check them before saving.",
+        "noteUnchecked": "Read from your photo but not checked. Compare the numbers.",
+        "fillWithAi": "Fill it in with AI"
+      }
     },
     "aiProgress": {
       "reading": "Reading your description…",

@@ -1,10 +1,11 @@
-import { FileText, type LucideIcon, ScanBarcode, Sparkles } from 'lucide-react-native';
+import type { LucideIcon } from 'lucide-react-native';
 import { usePlatedSkin } from 'platework/src/hooks/usePlatedSkin';
 import { SkinSurface } from 'platework/src/skin/SkinSurface';
 import { isPlated } from 'platework/src/theme/skin';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
+import { cameraModeCopy } from '@/components/camera/cameraModeCopy';
 import type { CameraMode } from '@/constants/camera';
 import { useTheme } from '@/hooks/useTheme';
 
@@ -161,6 +162,7 @@ type SmartCameraModePickerProps = {
   cameraMode: CameraMode;
   disabled: boolean;
   isSmallScreen: boolean;
+  isAiEnabled: boolean;
   isAIVisionEnabled: boolean;
   onModeChange: (mode: CameraMode) => void;
 };
@@ -169,38 +171,34 @@ export function SmartCameraModePicker({
   cameraMode,
   disabled,
   isSmallScreen,
+  isAiEnabled,
   isAIVisionEnabled,
   onModeChange,
 }: SmartCameraModePickerProps) {
   const theme = useTheme();
   const { t } = useTranslation();
 
-  const tabs: { mode: CameraMode; icon: LucideIcon; label: string }[] = [
-    { icon: ScanBarcode, label: t('food.aiCamera.modes.barcodeScan'), mode: 'barcode-scan' },
-    { icon: FileText, label: t('food.aiCamera.modes.labelScan'), mode: 'ai-label-scan' },
-    ...(isAIVisionEnabled
-      ? [
-          {
-            icon: Sparkles,
-            label: t('food.aiCamera.modes.mealPhoto'),
-            mode: 'ai-meal-photo' as const,
-          },
-        ]
-      : []),
-  ];
+  const modes: CameraMode[] = ['barcode-scan', 'ai-label-scan'];
+  if (isAIVisionEnabled) {
+    modes.push('ai-meal-photo');
+  }
 
-  const tabButtons = tabs.map((tab) => (
-    <ModePickerTab
-      activeMode={cameraMode}
-      disabled={disabled}
-      icon={tab.icon}
-      isSmallScreen={isSmallScreen}
-      key={tab.mode}
-      label={tab.label}
-      mode={tab.mode}
-      onSelect={onModeChange}
-    />
-  ));
+  const tabButtons = modes.map((mode) => {
+    const copy = cameraModeCopy(mode, { isAiEnabled });
+
+    return (
+      <ModePickerTab
+        activeMode={cameraMode}
+        disabled={disabled}
+        icon={copy.Icon}
+        isSmallScreen={isSmallScreen}
+        key={mode}
+        label={t(copy.labelKey)}
+        mode={mode}
+        onSelect={onModeChange}
+      />
+    );
+  });
 
   return (
     <View className={isSmallScreen ? 'mb-3 w-full items-center' : 'mb-6 w-full items-center'}>

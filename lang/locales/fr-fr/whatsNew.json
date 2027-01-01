@@ -660,18 +660,48 @@
           }
         }
       },
+      "v2_24_10": {
+        "labelScan": {
+          "title": "Scannez l'étiquette",
+          "description": "Visez le tableau nutritionnel avec l'appareil photo et Musclog crée un nouvel aliment. Aucune IA à configurer.",
+          "items": {
+            "read": "Lit l'énergie et les macros pendant que vous tenez le téléphone",
+            "fill": "Une valeur manque ? Touchez la coche et saisissez-la",
+            "private": "Votre téléphone lit tout seul et rien n'est envoyé"
+          },
+          "action": {
+            "label": "Essayer le scan d'étiquette",
+            "description": "Ensuite, choisissez Scan d'étiquette dans l'appareil photo."
+          }
+        }
+      },
+      "v2_24_11": {
+        "labelReader": {
+          "title": "Lecteur d'étiquettes",
+          "description": "Le scan d'étiquettes demande désormais un petit téléchargement.",
+          "items": {
+            "size": "16 Mo une fois, ou importez",
+            "ai": "Aide aussi votre IA",
+            "private": "La lecture reste sur l'iPhone"
+          },
+          "action": {
+            "label": "Configurer le lecteur d'étiquettes",
+            "description": "Plus tard, trouvez Lecteur d'étiquettes dans Réglages."
+          }
+        }
+      },
       "v2_25_0": {
         "cloud": {
           "title": "Un seul journal sur tous tes téléphones",
-          "description": "Musclog Iron inclut désormais Musclog Cloud. Active-le et tes téléphones restent synchronisés, et tu peux dire à ChatGPT ou Claude ce que tu as mangé.",
+          "description": "Musclog Iron inclut désormais Musclog Cloud. Active-le et tes téléphones restent synchronisés, et tu peux dire à ton appli d'IA ce que tu as mangé.",
           "items": {
             "phones": {
               "label": "Jusqu’à trois téléphones",
               "description": "Saisis sur l’un et retrouve tout sur les autres : aliments, séances, poids, objectifs et notes."
             },
             "assistants": {
-              "label": "ChatGPT et Claude",
-              "description": "Écris-y « J’ai mangé deux œufs » et ça arrive dans ton journal. Tu choisis ce que chacun peut voir."
+              "label": "Ton appli d'IA",
+              "description": "Écris-y « J’ai mangé deux œufs » et ça arrive dans ton journal. Tu choisis ce que chacune peut voir."
             },
             "private": {
               "label": "Cycle et photos restent ici",

@@ -11,6 +11,10 @@ export const PREMIUM_PERIOD_STATUSES = ['active', 'exhausted', 'revoked'] as con
 
 export type PremiumPeriodStatus = (typeof PREMIUM_PERIOD_STATUSES)[number];
 
+export const PREMIUM_PLANS = ['iron', 'cloud'] as const;
+
+export type PremiumPlan = (typeof PREMIUM_PLANS)[number];
+
 export type PremiumFailureKind =
   | (typeof IDENTITY_ERROR_CODES)[number]
   | 'unavailable'
@@ -26,6 +30,7 @@ export type SessionGrant = {
   usedPct: number;
   resetsAt: string;
   devices: PremiumDevices;
+  plan: PremiumPlan;
 };
 
 export type UsageSnapshot = {
@@ -33,6 +38,7 @@ export type UsageSnapshot = {
   resetsAt: string;
   status: PremiumPeriodStatus;
   devices: PremiumDevices;
+  plan: PremiumPlan;
 };
 
 export type HostedConfig = {
@@ -40,6 +46,7 @@ export type HostedConfig = {
   acceptingNew: boolean;
   visionEnabled: boolean;
   reasoningEffort: boolean;
+  cloudPlan: boolean;
   image: {
     maxPx: number;
     maxBytes: number;
@@ -123,6 +130,11 @@ export function parseIsoDate(value: unknown): string | null {
   return typeof value === 'string' && !Number.isNaN(Date.parse(value)) ? value : null;
 }
 
+/** A Worker that sells one plan names none, and that plan is Iron. */
+export function parsePlan(value: unknown): PremiumPlan {
+  return PREMIUM_PLANS.find((plan) => plan === value) ?? 'iron';
+}
+
 export function parseSessionGrant(body: unknown): SessionGrant | null {
   if (!isRecord(body) || !isRecord(body.period)) {
     return null;
@@ -145,7 +157,14 @@ export function parseSessionGrant(body: unknown): SessionGrant | null {
     return null;
   }
 
-  return { sessionToken: token, expiresAtMs, usedPct, resetsAt, devices };
+  return {
+    sessionToken: token,
+    expiresAtMs,
+    usedPct,
+    resetsAt,
+    devices,
+    plan: parsePlan(body.plan),
+  };
 }
 
 export function parseUsage(body: unknown): UsageSnapshot | null {
@@ -162,7 +181,7 @@ export function parseUsage(body: unknown): UsageSnapshot | null {
     return null;
   }
 
-  return { usedPct, resetsAt, status, devices };
+  return { usedPct, resetsAt, status, devices, plan: parsePlan(body.plan) };
 }
 
 export function parseHostedConfig(body: unknown): HostedConfig | null {
@@ -196,6 +215,7 @@ export function parseHostedConfig(body: unknown): HostedConfig | null {
     acceptingNew: body.accepting_new === true,
     visionEnabled: body.vision_enabled === true,
     reasoningEffort: body.reasoning_effort === true,
+    cloudPlan: body.cloud_plan === true,
     image: parsedImage,
     minAppVersion: typeof body.minAppVersion === 'string' ? body.minAppVersion : null,
   };

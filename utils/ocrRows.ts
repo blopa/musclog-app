@@ -11,8 +11,21 @@ function median(values: number[]): number {
   return sorted[Math.floor(sorted.length / 2)] ?? 0;
 }
 
+type Slope = { slope: number; weight: number };
+
+function weightedMedianSlope(slopes: Slope[]): number {
+  const half = slopes.reduce((sum, { weight }) => sum + weight, 0) / 2;
+  let weightSoFar = 0;
+
+  return (
+    [...slopes]
+      .sort((a, b) => a.slope - b.slope)
+      .find(({ weight }) => (weightSoFar += weight) >= half)?.slope ?? 0
+  );
+}
+
 function tiltOf(lines: OcrLine[]): number {
-  return median(
+  return weightedMedianSlope(
     lines.flatMap(({ elements = [] }) => {
       const first = elements[0]?.frame;
       const last = elements.at(-1)?.frame;
@@ -20,9 +33,9 @@ function tiltOf(lines: OcrLine[]): number {
         return [];
       }
 
-      return [
-        (middleOf(last) - middleOf(first)) / (last.x + last.width / 2 - first.x - first.width / 2),
-      ];
+      const span = last.x + last.width / 2 - first.x - first.width / 2;
+
+      return [{ slope: (middleOf(last) - middleOf(first)) / span, weight: Math.sqrt(span) }];
     })
   );
 }

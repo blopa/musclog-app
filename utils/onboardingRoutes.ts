@@ -130,6 +130,7 @@ export function onboardingTotalFromParam(
 export const ON_DEVICE_AI_ROUTE = '/app/onboarding/on-device-ai';
 export const ON_DEVICE_AI_OPTIONS_ROUTE = '/app/onboarding/on-device-ai-options';
 export const MUSCLOG_API_ROUTE = '/app/onboarding/musclog-api';
+export const LABEL_READER_ROUTE = '/app/onboarding/label-reader';
 
 export type AiStepParams = {
   nextRoute: string;

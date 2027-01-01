@@ -2,17 +2,18 @@
   "cloud": {
     "title": "Musclog Cloud",
     "row": {
-      "off": "Synchronizuj telefony i zapisuj z ChatGPT lub Claude",
+      "off": "Synchronizuj telefony i zapisuj z aplikacji AI",
       "on": "Włączone na tym telefonie",
       "syncing": "Synchronizacja…",
       "synced": "Zsynchronizowano {{date}}",
-      "lapsed": "Wstrzymane, bo subskrypcja Musclog Iron się zakończyła",
+      "lapsed": "Wstrzymane, bo subskrypcja się zakończyła",
       "newAccess": "Coś nowego ma dostęp do Twojego konta",
-      "needsConsent": "Wstrzymane do sprawdzenia zmian"
+      "needsConsent": "Wstrzymane do sprawdzenia zmian",
+      "needsUpdate": "Zaktualizuj Musclog, aby synchronizacja działała dalej"
     },
     "intro": {
       "headline": "Jeden dziennik na wszystkich telefonach",
-      "body": "Musclog Cloud przechowuje kopię Twoich danych na naszym serwerze i utrzymuje w zgodzie do {{count}} telefonów. Możesz też połączyć ChatGPT lub Claude, powiedzieć mu, co było na talerzu, i zapytać, jak minął tydzień.",
+      "body": "Musclog Cloud przechowuje kopię Twoich danych na naszym serwerze i utrzymuje w zgodzie do {{count}} telefonów. Możesz też połączyć aplikację AI obsługującą MCP, np. Claude, ChatGPT lub Open WebUI, powiedzieć jej, co było na talerzu, i zapytać, jak minął tydzień.",
       "uploaded": {
         "title": "Co trafia na serwer",
         "description": "Jedzenie, posiłki, treningi, pomiary ciała, nastrój, cele, notatki, profil i większość preferencji."
@@ -27,11 +28,14 @@
       },
       "ending": {
         "title": "Gdy przestaniesz",
-        "description": "Kopię możesz usunąć w dowolnym momencie. Jeśli subskrypcja Musclog Iron się zakończy, kopia zostanie usunięta po {{count}} dniach. Twoje telefony zachowają wszystko."
+        "description": "Kopię możesz usunąć w dowolnym momencie. Jeśli subskrypcja się zakończy, kopia zostanie usunięta po {{count}} dniach. Twoje telefony zachowają wszystko."
       },
-      "ironNote": "Musclog Cloud jest częścią Musclog Iron. Bez niego Musclog działa na tym telefonie tak jak teraz.",
+      "ironNote": "Musclog Cloud jest częścią Musclog Iron. Jedna subskrypcja wystarczy dla wszystkich Twoich telefonów. Bez niej Musclog działa na tym telefonie tak jak teraz.",
+      "planNote": "Musclog Cloud jest dostępny z subskrypcją Musclog Cloud lub Musclog Iron. Jedna subskrypcja wystarczy dla wszystkich Twoich telefonów. Bez niej Musclog działa na tym telefonie tak jak teraz.",
       "cta": "Włącz Musclog Cloud",
       "getIron": "Zobacz Musclog Iron",
+      "seePlans": "Zobacz plany",
+      "signIn": "Już korzystam z Musclog Cloud",
       "noRoom": "Musclog Cloud jest teraz pełne, więc nikt nowy nie może dołączyć. Sprawdź ponownie za kilka tygodni."
     },
     "consent": {
@@ -66,9 +70,9 @@
       "pausedBody": "Osiągnięto dzisiejszy limit wysyłania. Nic nie przepadnie, a zmiany z pozostałych telefonów nadal będą docierać.",
       "full": "Twoja przestrzeń w chmurze jest pełna",
       "fullBody": "Nowe wpisy zostają na tym telefonie i nie są kopiowane. Napisz na {{email}}, a sprawdzimy to.",
-      "lapsed": "Subskrypcja Musclog Iron się zakończyła",
+      "lapsed": "Subskrypcja się zakończyła",
       "lapsedBody": "Synchronizacja została zatrzymana. Kopia na serwerze zostanie usunięta {{date}}, a telefony zachowają wszystko.",
-      "lapsedBodyNoDate": "Synchronizacja została zatrzymana. Kopia na serwerze zostanie usunięta {{count}} dni po zakończeniu Musclog Iron, a telefony zachowają wszystko."
+      "lapsedBodyNoDate": "Synchronizacja została zatrzymana. Kopia na serwerze zostanie usunięta {{count}} dni po zakończeniu subskrypcji, a telefony zachowają wszystko."
     },
     "phones": {
       "title": "Telefony",
@@ -92,9 +96,11 @@
       "removeBody": "Nie będzie można już nim otworzyć konta. Dane zostają."
     },
     "assistants": {
-      "title": "ChatGPT i Claude",
+      "title": "Aplikacje AI",
       "none": "Brak podłączonych",
-      "howTo": "W ChatGPT lub Claude dodaj własny konektor z tym adresem i zaloguj się tak samo jak tutaj. Potem wybierasz, co może zobaczyć. ChatGPT może wymagać planu Business, żeby dodać konektor.",
+      "intro": "Połącz dowolną aplikację AI obsługującą MCP, np. Claude, ChatGPT lub Open WebUI. Niektóre wymagają do tego płatnego planu.",
+      "connect": "Połącz aplikację",
+      "howTo": "W swojej aplikacji AI dodaj własny konektor (zdalny serwer MCP) z tym adresem i zaloguj się tak samo jak tutaj. Potem wybierasz, co może zobaczyć. Pozostaje to otwarte przez {{count}} minut i tylko dla jednej aplikacji.",
       "copyAddress": "Kopiuj adres",
       "copied": "Adres skopiowany",
       "connectedOn": "Podłączono {{date}}",
@@ -114,15 +120,17 @@
     "delete": {
       "action": "Usuń moje dane w chmurze",
       "title": "Usunąć dane w chmurze?",
-      "body": "Kopia na serwerze i Twoje konto Musclog Cloud zostaną usunięte teraz, a każdy telefon i asystent zostanie rozłączony. Telefony zachowają wszystko, co mają. Tej operacji nie można cofnąć. Nie anuluje to Musclog Iron.",
+      "body": "Kopia na serwerze i Twoje konto Musclog Cloud zostaną usunięte teraz, a każdy telefon i asystent zostanie rozłączony. Telefony zachowają wszystko, co mają. Tej operacji nie można cofnąć. Nie anuluje to subskrypcji.",
       "confirm": "Usuń",
       "done": "Dane w chmurze zostały usunięte."
     },
     "errors": {
       "title": "Coś poszło nie tak",
       "offline": "Brak połączenia. Sprawdź łączność i spróbuj ponownie.",
-      "subscription": "Nie znaleźliśmy aktywnej subskrypcji Musclog Iron dla tego telefonu.",
-      "checking": "Nie mogliśmy sprawdzić subskrypcji Musclog Iron. Spróbuj ponownie za minutę.",
+      "subscription": "Nie znaleźliśmy aktywnej subskrypcji Musclog Cloud ani Musclog Iron dla tego konta.",
+      "noAccount": "Nie ma konta Musclog Cloud dla tego logowania. Użyj tego, które wybrałeś na drugim telefonie, albo wykup tutaj subskrypcję, aby założyć nowe.",
+      "updateApp": "Zaktualizuj Musclog, aby korzystać z Musclog Cloud. Ta wersja jest za stara na to, co jest teraz przechowywane.",
+      "checking": "Nie mogliśmy sprawdzić Twojej subskrypcji. Spróbuj ponownie za minutę.",
       "noRoom": "Musclog Cloud jest teraz pełne. Sprawdź ponownie za kilka tygodni.",
       "otherSignIn": "Twoja subskrypcja ma już konto Musclog Cloud. Zaloguj się zamiast tego przez {{provider}}.",
       "signInTaken": "To logowanie już należy do innego konta Musclog Cloud.",
@@ -137,6 +145,10 @@
       "title": "Nowy dostęp do konta",
       "body": "Do konta dodano telefon, sposób logowania lub asystenta. Sprawdź listy poniżej i usuń to, czego nie rozpoznajesz.",
       "dismiss": "Rozumiem"
+    },
+    "appUpdate": {
+      "title": "Zaktualizuj Musclog",
+      "body": "Zmieniło się to, co Musclog Cloud przechowuje. Synchronizacja jest wstrzymana, dopóki nie zaktualizujesz aplikacji. Twoje dane zostają na tym telefonie."
     },
     "consentUpdate": {
       "title": "Sprawdź, co się zmieniło",

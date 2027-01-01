@@ -7,7 +7,7 @@
       "store": "Warten auf den Store…",
       "confirming": "Dein Abo wird bestätigt…",
       "slow": "Die Bestätigung dauert noch an, das kann einige Sekunden dauern",
-      "reset": "Musclog Iron wird auf diesem Gerät zurückgesetzt…",
+      "reset": "Das Abo wird auf diesem Gerät zurückgesetzt…",
       "toggle": "Deine KI-Einstellung wird aktualisiert…"
     },
     "wait": {
@@ -25,9 +25,9 @@
     "useForAi": "Musclog Iron für meine KI verwenden",
     "useForAiHint": "Anfragen gehen an den Musclog-Iron-Dienst, der sie über ein KI-Gateway weiterleitet, OpenRouter oder Otari.",
     "manage": "Abo verwalten",
-    "reset": "Musclog Iron auf diesem Gerät zurücksetzen",
-    "resetTitle": "Musclog Iron auf diesem Gerät zurücksetzen?",
-    "resetBody": "Dies entfernt die Musclog-Iron-Registrierung dieses Geräts und erstellt einen neuen Geräteschlüssel. Dein Abo wird nicht gekündigt. Mit „Käufe wiederherstellen“ wird dieses Gerät wieder hinzugefügt.",
+    "reset": "Das Abo auf diesem Gerät zurücksetzen",
+    "resetTitle": "Das Abo auf diesem Gerät zurücksetzen?",
+    "resetBody": "Dies entfernt die Registrierung dieses Geräts für das Abo und erstellt einen neuen Geräteschlüssel. Dein Abo wird nicht gekündigt. Mit „Käufe wiederherstellen“ wird dieses Gerät wieder hinzugefügt.",
     "resetConfirm": "Zurücksetzen",
     "consent": {
       "review": "Aktualisierte Einwilligung prüfen",
@@ -36,7 +36,7 @@
       "confirm": "Musclog Iron verwenden",
       "cancel": "Nicht jetzt"
     },
-    "renewalDisclosure": "Musclog Iron ist ein monatliches Abo mit automatischer Verlängerung. Die Zahlung wird bei der Bestätigung deinem App-Store-Konto belastet. Das Abo verlängert sich, sofern du es nicht mindestens 24 Stunden vor Ende des laufenden Zeitraums kündigst. Verwalte oder kündige es in den Kontoeinstellungen deines Stores. Der angezeigte Preis ist der Preis, den der Store berechnet.",
+    "renewalDisclosure": "{{plan}} ist ein monatliches Abo mit automatischer Verlängerung. Die Zahlung wird bei der Bestätigung deinem App-Store-Konto belastet. Das Abo verlängert sich, sofern du es nicht mindestens 24 Stunden vor Ende des laufenden Zeitraums kündigst. Verwalte oder kündige es in den Kontoeinstellungen deines Stores. Der angezeigte Preis ist der Preis, den der Store berechnet.",
     "devicesNote": "Ein Abo und ein Kontingent, gemeinsam genutzt von allen deinen Geräten.",
     "platformsNote": "Ein Abo aus einem App Store gilt nicht für einen anderen.",
     "terms": "Nutzungsbedingungen",
@@ -48,16 +48,18 @@
       "activeNoUsage": "Aktiv · von allen deinen Geräten gemeinsam genutzt",
       "exhausted": "Kontingent für diesen Zeitraum aufgebraucht",
       "removed": "Von diesem Abo entfernt",
-      "revoked": "Musclog Iron ist nicht aktiv"
+      "revoked": "Musclog Iron ist nicht aktiv",
+      "cloudPlan": "Du hast Musclog Cloud. Musclog Iron fügt gehostete KI hinzu."
     },
     "notice": {
       "offline": "Du bist offline. Für die Prüfung deines Abos wird eine Verbindung benötigt.",
       "purchase_cancelled": "Kauf abgebrochen. Es wurde nichts berechnet.",
       "purchase_failed": "Der Kauf ist nicht abgeschlossen worden. Versuche es erneut oder prüfe dein Store-Konto.",
-      "restore_nothing": "Für dieses Store-Konto wurde kein aktives Musclog-Iron-Abo gefunden.",
+      "restore_nothing": "Für dieses Store-Konto wurde kein aktives Musclog-Abo gefunden.",
       "confirming": "Dein Kauf wird noch bestätigt. Versuche es in einer Minute erneut.",
       "removed": "Dieses Gerät wurde von diesem Abo entfernt, weil viele neuere Geräte hinzugefügt wurden. Mit „Käufe wiederherstellen“ wird dieses Gerät wieder hinzugefügt.",
       "revoked": "Musclog Iron ist für dieses Abo nicht mehr aktiv.",
+      "revoked_cloud": "Dein Musclog-Cloud-Abo ist beendet.",
       "exhausted": "Das KI-Kontingent von Musclog Iron für diesen Zeitraum ist aufgebraucht. Es wird am {{date}} erneuert. Musclog funktioniert weiter, und du kannst deinen eigenen Schlüssel oder die kostenlose Stufe verwenden.",
       "exhaustedNoDate": "Das KI-Kontingent von Musclog Iron für diesen Zeitraum ist aufgebraucht. Musclog funktioniert weiter, und du kannst deinen eigenen Schlüssel oder die kostenlose Stufe verwenden.",
       "at_capacity": "Musclog Iron ist bis morgen (UTC) ausgelastet.",
@@ -92,7 +94,7 @@
         },
         "cloud": {
           "title": "Deine Telefone synchron",
-          "desc": "Musclog Cloud hält bis zu {{count}} Telefone auf demselben Stand und lässt ChatGPT oder Claude protokollieren, was du gegessen hast. Es ist ausgeschaltet, bis du es in den Einstellungen einschaltest."
+          "desc": "Musclog Cloud hält bis zu {{count}} Telefone auf demselben Stand und lässt deine KI-App protokollieren, was du gegessen hast. Es ist ausgeschaltet, bis du es in den Einstellungen einschaltest."
         }
       },
       "compare": {
@@ -119,6 +121,50 @@
       "reassurance": "Verlängert sich monatlich. Kündige jederzeit in deinem Store-Konto.",
       "accuracy": "Musclog Iron führt die KI für dich aus. Das macht KI-Antworten nicht richtig: Sie können falsch sein, also prüfe sie, bevor du dich darauf verlässt.",
       "subheadWithCloud": "Musclog Iron betreibt die KI für dich, ohne Schlüssel und nur mit KI-Anbietern mit Zero Data Retention, und hält deine Telefone synchron. Alles Übrige in Musclog bleibt kostenlos."
+    },
+    "plans": {
+      "title": "Musclog-Tarife",
+      "cloudDesc": "Deine Telefone synchron und Einträge aus deiner KI-App. Keine gehostete KI.",
+      "ironDesc": "Alles aus Musclog Cloud, plus KI ohne Schlüssel zum Einrichten."
+    },
+    "cloudPlan": {
+      "benefit": "Deine Telefone bleiben synchron, und deine KI-App kann für dich Einträge machen. Musclog Iron fügt gehostete KI hinzu."
+    },
+    "cloudPaywall": {
+      "headline": "Dein Protokoll auf all deinen Telefonen",
+      "subhead": "Musclog Cloud hält bis zu {{count}} Telefone synchron und lässt deine KI-App protokollieren, was du gegessen hast. Alles Übrige in Musclog bleibt kostenlos.",
+      "devicesNote": "Ein Abo für alle deine Geräte.",
+      "benefits": {
+        "sync": {
+          "title": "Deine Telefone synchron",
+          "desc": "Essen, Trainings und Messwerte auf bis zu {{count}} Telefonen. Es ist aus, bis du es in den Einstellungen einschaltest."
+        },
+        "assistants": {
+          "title": "Aus deiner KI-App protokollieren",
+          "desc": "Verbinde eine KI-App, die MCP unterstützt, sag ihr, was du gegessen hast, und frag, wie deine Woche lief. Manche KI-Apps brauchen dafür einen kostenpflichtigen Tarif."
+        },
+        "private": {
+          "title": "Du entscheidest, was rausgeht",
+          "desc": "Zyklusdaten und Fotos bleiben auf deinem Telefon, und du kannst die Kopie auf dem Server jederzeit löschen."
+        },
+        "openSource": {
+          "title": "Hält Musclog am Laufen",
+          "desc": "Musclog ist Open Source. Musclog Cloud bezahlt den Server und unterstützt die Entwicklung."
+        }
+      }
+    },
+    "upgrade": {
+      "action": "Musclog Iron holen",
+      "actionWithPrice": "Musclog Iron für {{price}} im Monat holen",
+      "note": "Musclog Iron ersetzt Musclog Cloud, du zahlst also nicht für beides."
+    },
+    "downgrade": {
+      "action": "Zu Musclog Cloud wechseln",
+      "title": "Zu Musclog Cloud wechseln?",
+      "body": "Musclog Iron bleibt bis zum Ende des bezahlten Zeitraums. Danach zahlst du {{price}} im Monat für Musclog Cloud, und die gehostete KI endet.",
+      "bodyNoPrice": "Musclog Iron bleibt bis zum Ende des bezahlten Zeitraums. Danach zahlst du für Musclog Cloud, und die gehostete KI endet.",
+      "confirm": "Wechseln",
+      "done": "Dein Tarif ändert sich, wenn Musclog Iron verlängert wird."
     }
   }
 }

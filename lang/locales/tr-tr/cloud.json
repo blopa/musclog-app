@@ -2,17 +2,18 @@
   "cloud": {
     "title": "Musclog Cloud",
     "row": {
-      "off": "Telefonlarınızı eşitleyin ve ChatGPT veya Claude’dan kayıt yapın",
+      "off": "Telefonlarınızı eşitleyin ve bir yapay zekâ uygulamasından kayıt yapın",
       "on": "Bu telefonda açık",
       "syncing": "Eşitleniyor…",
       "synced": "{{date}} tarihinde eşitlendi",
-      "lapsed": "Musclog Iron sona erdiği için duraklatıldı",
+      "lapsed": "Abonelik sona erdiği için duraklatıldı",
       "newAccess": "Hesabına yeni bir erişim var",
-      "needsConsent": "Değişiklikleri inceleyene kadar duraklatıldı"
+      "needsConsent": "Değişiklikleri inceleyene kadar duraklatıldı",
+      "needsUpdate": "Eşitlemeye devam etmek için Musclog’u güncelleyin"
     },
     "intro": {
       "headline": "Tüm telefonlarınızda tek günlük",
-      "body": "Musclog Cloud, verilerinizin bir kopyasını sunucumuzda tutar ve en fazla {{count}} telefonu senkron tutar. ChatGPT veya Claude’u da bağlayabilir, ona ne yediğinizi anlatabilir ve haftanızın nasıl geçtiğini sorabilirsiniz.",
+      "body": "Musclog Cloud, verilerinizin bir kopyasını sunucumuzda tutar ve en fazla {{count}} telefonu senkron tutar. MCP destekleyen bir yapay zekâ uygulamasını, örneğin Claude, ChatGPT veya Open WebUI’yi de bağlayabilir, ona ne yediğinizi anlatabilir ve haftanızın nasıl geçtiğini sorabilirsiniz.",
       "uploaded": {
         "title": "Sunucuya giden veriler",
         "description": "Yiyecekler, öğünler, antrenmanlar, vücut ölçümleri, ruh hali, hedefler, notlar, profiliniz ve tercihlerin çoğu."
@@ -27,11 +28,14 @@
       },
       "ending": {
         "title": "Bıraktığınızda",
-        "description": "Kopyayı istediğiniz zaman silebilirsiniz. Musclog Iron sona ererse kopya {{count}} gün sonra silinir. Telefonlarınız her şeyi saklamaya devam eder."
+        "description": "Kopyayı istediğiniz zaman silebilirsiniz. Aboneliğiniz sona ererse kopya {{count}} gün sonra silinir. Telefonlarınız her şeyi saklamaya devam eder."
       },
-      "ironNote": "Musclog Cloud, Musclog Iron’ın bir parçasıdır. Onsuz Musclog, bu telefonda şimdiki gibi çalışır.",
+      "ironNote": "Musclog Cloud, Musclog Iron’ın bir parçasıdır. Tüm telefonlarınız için tek bir abonelik yeterlidir. Onsuz Musclog, bu telefonda şimdiki gibi çalışır.",
+      "planNote": "Musclog Cloud, bir Musclog Cloud veya Musclog Iron aboneliğiyle gelir. Tüm telefonlarınız için bir abonelik yeterlidir. Abonelik olmadan Musclog bu telefonda şimdiki gibi çalışır.",
       "cta": "Musclog Cloud’u aç",
       "getIron": "Musclog Iron’ı gör",
+      "seePlans": "Planları gör",
+      "signIn": "Musclog Cloud’u zaten kullanıyorum",
       "noRoom": "Musclog Cloud şu anda dolu, bu yüzden yeni kimse katılamaz. Birkaç hafta sonra tekrar bakın."
     },
     "consent": {
@@ -66,9 +70,9 @@
       "pausedBody": "Bugünkü yükleme sınırına ulaşıldı. Hiçbir şey kaybolmadı ve diğer telefonlarınızdaki değişiklikler yine gelmeye devam eder.",
       "full": "Bulut depolamanız dolu",
       "fullBody": "Yeni kayıtlar bu telefonda kalır ve kopyalanmaz. {{email}} adresine yazın, konuyla ilgileneceğiz.",
-      "lapsed": "Musclog Iron sona erdi",
+      "lapsed": "Aboneliğiniz sona erdi",
       "lapsedBody": "Eşitleme durduruldu. Sunucudaki kopya {{date}} tarihinde silinecek, telefonlarınız her şeyi saklamaya devam edecek.",
-      "lapsedBodyNoDate": "Eşitleme durduruldu. Sunucudaki kopya, Musclog Iron sona erdikten {{count}} gün sonra silinecek, telefonlarınız her şeyi saklamaya devam edecek."
+      "lapsedBodyNoDate": "Eşitleme durduruldu. Sunucudaki kopya, aboneliğiniz sona erdikten {{count}} gün sonra silinecek, telefonlarınız her şeyi saklamaya devam edecek."
     },
     "phones": {
       "title": "Telefonlar",
@@ -92,9 +96,11 @@
       "removeBody": "Artık hesabını açamaz. Verilerin kalır."
     },
     "assistants": {
-      "title": "ChatGPT ve Claude",
+      "title": "Yapay zekâ uygulamaları",
       "none": "Bağlı değil",
-      "howTo": "ChatGPT veya Claude’da bu adresle özel bir bağlayıcı ekleyin ve burada yaptığınız gibi giriş yapın. Ardından neleri görebileceğini siz seçersiniz. ChatGPT, bir bağlayıcı eklemek için Business planı isteyebilir.",
+      "intro": "MCP destekleyen her yapay zekâ uygulamasını, örneğin Claude, ChatGPT veya Open WebUI’yi bağlayın. Bazıları bunun için ücretli plan ister.",
+      "connect": "Uygulama bağla",
+      "howTo": "Yapay zekâ uygulamanızda bu adresle özel bir bağlayıcı (uzak bir MCP sunucusu) ekleyin ve burada yaptığınız gibi giriş yapın. Ardından neleri görebileceğini siz seçersiniz. Bu, {{count}} dakika ve yalnızca bir uygulama için açık kalır.",
       "copyAddress": "Adresi kopyala",
       "copied": "Adres kopyalandı",
       "connectedOn": "{{date}} tarihinde bağlandı",
@@ -114,15 +120,17 @@
     "delete": {
       "action": "Bulut verilerimi sil",
       "title": "Bulut verileriniz silinsin mi?",
-      "body": "Sunucudaki kopya ve Musclog Cloud hesabınız şimdi silinir, her telefon ve asistanın bağlantısı kesilir. Telefonlarınız sahip oldukları her şeyi saklar. Bu işlem geri alınamaz. Musclog Iron aboneliğini iptal etmez.",
+      "body": "Sunucudaki kopya ve Musclog Cloud hesabınız şimdi silinir, her telefon ve asistanın bağlantısı kesilir. Telefonlarınız sahip oldukları her şeyi saklar. Bu işlem geri alınamaz. Aboneliğinizi iptal etmez.",
       "confirm": "Sil",
       "done": "Bulut verileriniz silindi."
     },
     "errors": {
       "title": "Bu olmadı",
       "offline": "Çevrimdışısınız. Bağlantınızı kontrol edip yeniden deneyin.",
-      "subscription": "Bu telefon için etkin bir Musclog Iron aboneliği bulamadık.",
-      "checking": "Musclog Iron aboneliğinizi kontrol edemedik. Bir dakika sonra yeniden deneyin.",
+      "subscription": "Bu hesap için etkin bir Musclog Cloud veya Musclog Iron aboneliği bulamadık.",
+      "noAccount": "Bu giriş için bir Musclog Cloud hesabı yok. Diğer telefonunuzda seçtiğinizi kullanın ya da yeni bir tane oluşturmak için buradan abone olun.",
+      "updateApp": "Musclog Cloud’u kullanmak için Musclog’u güncelleyin. Bu sürüm, şimdi saklanan veriler için çok eski.",
+      "checking": "Aboneliğinizi kontrol edemedik. Bir dakika sonra yeniden deneyin.",
       "noRoom": "Musclog Cloud şu anda dolu. Birkaç hafta sonra tekrar bakın.",
       "otherSignIn": "Aboneliğinizin zaten bir Musclog Cloud hesabı var. Bunun yerine {{provider}} ile giriş yapın.",
       "signInTaken": "Bu giriş zaten başka bir Musclog Cloud hesabına ait.",
@@ -137,6 +145,10 @@
       "title": "Yeni erişim",
       "body": "Hesabına bir telefon, giriş yöntemi veya asistan eklendi. Aşağıdaki listeleri kontrol et ve tanımadıklarını kaldır.",
       "dismiss": "Anladım"
+    },
+    "appUpdate": {
+      "title": "Musclog’u güncelleyin",
+      "body": "Musclog Cloud’un sakladığı veriler değişti. Uygulamayı güncelleyene kadar eşitleme duraklatıldı. Verileriniz bu telefonda kalır."
     },
     "consentUpdate": {
       "title": "Değişiklikleri gözden geçir",

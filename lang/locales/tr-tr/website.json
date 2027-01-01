@@ -613,7 +613,7 @@
     "privacy": {
       "titleStart": "Gizlilik",
       "titleHighlight": "Politikası",
-      "lastUpdated": "Son güncelleme: 31 Aralık 2026",
+      "lastUpdated": "Son güncelleme: 1 Ocak 2027",
       "highlights": {
         "dataProtection": {
           "title": "Veri koruma",
@@ -625,7 +625,7 @@
         },
         "security": {
           "title": "Kontrol sende",
-          "description": "Musclog Cloud'u açmadığın sürece kayıtların cihazında kalır. Uygulama internet'i besin araması, egzersiz görselleri, isteğe bağlı yapay zekâ, yapay zekâ model listesi, Musclog Iron abonelik kontrolleri, model indirmeleri ve çökme raporları için kullanır."
+          "description": "Musclog Cloud'u açmadığın sürece kayıtların cihazında kalır. Uygulama internet'i besin araması, egzersiz görselleri, isteğe bağlı yapay zekâ, yapay zekâ model listesi, abonelik kontrolleri, model indirmeleri ve çökme raporları için kullanır."
         }
       },
       "intro": "Bu Gizlilik Politikası, Musclog'u kullandığında bilgilerinin toplanması, kullanılması, saklanması ve paylaşılması konusundaki politika ve prosedürlerimizi açıklar. Hem Musclog uygulamasını hem de Musclog web sitesini kapsar; ancak her bağlamda işlenen veri kategorileri farklıdır. Bu Gizlilik Politikası ayrıca gizlilik haklarını ve yasaların seni nasıl koruduğunu da açıklar.",
@@ -753,16 +753,16 @@
           },
           "cloud": {
             "title": "Musclog Cloud",
-            "content1": "Musclog Cloud, Musclog Iron’ın yalnızca yetişkinlere yönelik, isteğe bağlı bir parçasıdır. Uygulamadaki bildirimi kabul edip giriş yapana kadar kapalı kalır. Ardından, en fazla üç telefon eşitlenmiş kalsın ve bağladığınız asistanlar izin verdiklerinizi kullanabilsin diye verilerinizin bir kopyasını sunucumuzda tutar.",
+            "content1": "Musclog Cloud, yalnızca yetişkinlere yönelik, isteğe bağlı bir özelliktir. Musclog Iron’a dahildir ve sunulduğu yerlerde kendi Musclog Cloud aboneliğiyle de edinilebilir. Uygulamadaki bildirimi kabul edip giriş yapana kadar kapalı kalır. Ardından, en fazla üç telefon eşitlenmiş kalsın ve bağladığınız asistanlar izin verdiklerinizi kullanabilsin diye verilerinizin bir kopyasını sunucumuzda tutar.",
             "items": [
               "Kopyalananlar: doldurduğunuz profil (adınız, doğum gününüz, cinsiyetiniz ve hedefleriniz gibi; girdiyseniz e-posta adresiniz), yiyecekler, öğünler, antrenmanlar, vücut ölçümleri, ruh hali, hedefler, notlar, spor salonları, tercihlerin çoğu, yapay zekâ talimatları ve bellekleri ve koçla yazışmalarınız, hangi yapay zekâ yanıtlamış olursa olsun, yazıldıkları haliyle. Health Connect veya Apple Health’ten içe aktarılan kayıtlar da dahildir.",
               "Kopyalanmayanlar: adet döngüsü kayıtları, fotoğraflar, yapay zekâ anahtarları, uygulama kilidi ve bildirim ayarları. Bir notta, sohbette veya yapay zekâ belleğinde döngünüz hakkında yazdıysanız, o metin kopyalanır.",
               "Giriş: Google veya Apple ile giriş yaparsınız. Onlardan adınızı veya e-posta adresinizi istemeyiz. Yalnızca bize verdikleri tanımlayıcıdan oluşturulan bir kodu ve Apple için, hesabı sildiğinizde o girişi sonlandırmamızı sağlayan şifreli bir belirteci saklarız.",
-              "Hesapla birlikte tutulanlar: Musclog Iron aboneliğiniz için bir kod ve ne zamana kadar geçerli olduğu, saat diliminiz, bağlı her telefonun modeli ve en son eşitlendiği gün, kabul ettiğiniz bildirim, bağladığınız asistanlar ve her birinin neleri kullanabileceği ve ne kadar veri sakladığınız."
+              "Hesapla birlikte tutulanlar: hesapla kullanılan her abonelik için bir kod ve ne zamana kadar geçerli olduğu, saat diliminiz, bağlı her telefonun modeli ve en son eşitlendiği gün, kabul ettiğiniz bildirim, bağladığınız asistanlar (her birinin kendine verdiği ad ve kullandığı web adresi ile) ve her birinin neleri kullanabileceği ve ne kadar veri sakladığınız."
             ],
             "content2": "Kopya, Cloudflare tarafından Avrupa Birliği’nde saklanır ve anahtarı Musclog’da olacak şekilde şifrelenir. Bu, saklanan dosyaları başka biri ele geçirirse kopyayı korur, ancak bizden gizlemez. Bir sorunda yardım etmemizi istemediğiniz veya yasa gerektirmediği sürece ona bakmayız. Cloudflare bağlantının kendisini bulunduğunuz ülkede işleyebilir. Uygulamada bir kaydı sildiğinizde, içeriği bir sonraki eşitlemede kopyadan kaldırılır.",
-            "content3": "ChatGPT veya Claude gibi bir asistan bağlarsanız, neleri kullanabileceğini sayfamızda siz seçersiniz: yiyecek, vücut ağırlığı veya antrenmanlar. Ardından bu verileri okuyabilir; yiyecek ve vücut ağırlığı için ayrıca kayıt ekleyebilir, değiştirebilir ve silebilir. Okudukları, onu işleten şirkete (örneğin OpenAI veya Anthropic) gider; şirket bunları kendi şartları ve gizlilik politikası uyarınca işler ve sohbetlerinizde tutabilir. Notlar, koçla sohbetler, ruh hali ve profiliniz bir asistana asla sunulmaz. Bağlantısını istediğiniz zaman uygulamadan kesebilirsiniz.",
-            "content4": "Ayarlar, Musclog Cloud altından istediğiniz zaman Musclog Cloud’u bir telefonda kapatabilir ya da kopyayı ve hesabı silebilirsiniz. Uygulamayı artık açamıyorsanız, hesabı tarayıcıda https://cloud.musclog.app/delete-account adresinden silebilirsiniz. Musclog Iron aboneliğiniz sona erdiğinde eşitleme durur ve kopya 30 gün sonra silinir. Telefonlarınız her durumda kendi verilerini saklar. Silinen veriler, veritabanının geri yükleme noktalarında 30 güne kadar kalabilir."
+            "content3": "Claude veya ChatGPT gibi bir yapay zekâ uygulaması bağlarsanız, neleri kullanabileceğini sayfamızda siz seçersiniz: yiyecek, vücut ağırlığı veya antrenmanlar. Ardından bu verileri okuyabilir; yiyecek ve vücut ağırlığı için ayrıca kayıt ekleyebilir, değiştirebilir ve silebilir. Okudukları, uygulamayı işletene ve arkasındaki yapay zekâya (örneğin OpenAI veya Anthropic) gider; onlar bunları kendi şartları ve gizlilik politikası uyarınca işler ve sohbetlerinizde tutabilir. Notlar, koçla sohbetler, ruh hali ve profiliniz bir yapay zekâ uygulamasına asla sunulmaz. Bağlantısını istediğiniz zaman Musclog’dan kesebilirsiniz.",
+            "content4": "Ayarlar, Musclog Cloud altından istediğiniz zaman Musclog Cloud’u bir telefonda kapatabilir ya da kopyayı ve hesabı silebilirsiniz. Uygulamayı artık açamıyorsanız, hesabı tarayıcıda https://cloud.musclog.app/delete-account adresinden silebilirsiniz. Aboneliğiniz sona erdiğinde eşitleme durur ve kopya 30 gün sonra silinir. Telefonlarınız her durumda kendi verilerini saklar. Silinen veriler, veritabanının geri yükleme noktalarında 30 güne kadar kalabilir."
           }
         },
         "trainingData": {
@@ -775,7 +775,7 @@
           "title": "Kişisel verilerinin kullanımı",
           "items": [
             "Cihazında çalışan antrenman, beslenme ve vücut takibi gibi uygulama özelliklerini sunmak için.",
-            "Yaptığın besin aramalarına ve isteğe bağlı yapay zekâ isteklerine yanıt vermek ve Musclog Iron aboneliğinin etkin olduğunu doğrulamak için.",
+            "Yaptığın besin aramalarına ve isteğe bağlı yapay zekâ isteklerine yanıt vermek ve Musclog Iron veya Musclog Cloud aboneliğinin etkin olduğunu doğrulamak için.",
             "Çökmeleri ve hataları bulmak ve düzeltmek için; açıkken anonim çökme raporlarını kullanarak.",
             "\"Web sitesi analitiği\" bölümünde anlatıldığı gibi, ziyaretçilerin web sitesini nasıl kullandığını anlamak için.",
             "Bizimle iletişime geçtiğinde sana yanıt vermek için.",
@@ -787,17 +787,17 @@
           "title": "Kişisel verilerinin paylaşılması",
           "items": [
             "Seçtiğin sağlayıcılarla: besin aramaları seçtiğin besin veritabanına, yapay zekâ istekleri ise yapılandırdığın yapay zekâ sağlayıcısına gider.",
-            "Hugging Face ile, yapay zekâ modelini cihaza indirmeyi veya çevrimdışı konuşma tanıma modelini indirmeyi seçersen: her dosya indirmesinde olduğu gibi, istek Hugging Face'e cihazının IP adresini iletir. Model daha sonra cihazında çalışır ve ona sorduğun veya söylediğin şeyler cihazında kalır.",
-            "Hizmetin bir kısmını bizim için yürüten Hizmet Sağlayıcılarıyla: Sentry (çökme raporları, gönderdiğiniz yapay zekâ yanıtı raporları ve Musclog Iron ve Musclog Cloud hizmetlerinden, mesaj içeriği veya tanımlayıcı içermeyen hata raporları), OpenRouter ve Google (ücretsiz Musclog AI seçeneği), Cloudflare, OpenRouter veya Otari ve RevenueCat (Musclog Iron), Cloudflare (Musclog Cloud), RevenueCat (destek satın alımları), Cloudflare (web sitesini barındırma) ve Google Analytics (web sitesi; yalnızca analitiği kabul ettiğinizde).",
+            "Hugging Face ile, yapay zekâ modelini cihaza indirmeyi, çevrimdışı konuşma tanıma modelini veya iPhone'da etiket okuyucuyu indirmeyi seçersen: her dosya indirmesinde olduğu gibi, istek Hugging Face'e cihazının IP adresini iletir. Model daha sonra cihazında çalışır ve ona sorduğun, söylediğin veya onunla taradığın şeyler cihazında kalır.",
+            "Hizmetin bir kısmını bizim için yürüten Hizmet Sağlayıcılarıyla: Sentry (çökme raporları, gönderdiğiniz yapay zekâ yanıtı raporları ve Musclog Iron ve Musclog Cloud hizmetlerinden, mesaj içeriği veya tanımlayıcı içermeyen hata raporları), OpenRouter ve Google (ücretsiz Musclog AI seçeneği), Cloudflare, OpenRouter veya Otari ve RevenueCat (Musclog Iron), Cloudflare ve RevenueCat (Musclog Cloud), RevenueCat (destek satın alımları), Cloudflare (web sitesini barındırma) ve Google Analytics (web sitesi; yalnızca analitiği kabul ettiğinizde).",
             "\"Kişisel verilerinin ifşası\" bölümünde anlatıldığı gibi yasa gerektirdiğinde.",
             "Örneğin verilerini kendin dışa aktarır ya da paylaşırsan, senin rızanla.",
             "Verilerini satmayız ve reklamcılarla ya da veri simsarlarıyla paylaşmayız.",
-            "Musclog Cloud’a bağladığın ChatGPT veya Claude gibi asistanlarla, her birine verdiğin izinle sınırlı olarak. Google veya Apple, Musclog Cloud’a giriş yaptığını öğrenir, ancak orada ne sakladığını öğrenmez."
+            "Musclog Cloud’a bağladığın yapay zekâ uygulamalarıyla, her birine verdiğin izinle sınırlı olarak. Google veya Apple, Musclog Cloud’a giriş yaptığını öğrenir, ancak orada ne sakladığını öğrenmez."
           ]
         },
         "retention": {
           "title": "Kişisel verilerinin saklanması",
-          "content": "Uygulamadaki veriler, sen silene ya da uygulamayı kaldırana kadar cihazında kalır. Musclog Cloud'daki kopya, sen silene kadar ya da Musclog Iron aboneliğin sona erdikten 30 gün sonrasına kadar tutulur. Anonim çökme raporları Sentry tarafından sınırlı bir süre tutulur, sonra silinir. OpenRouter, ücretsiz Musclog yapay zekâ seçeneğiyle gönderilen isteklerin içeriğini saklamaz; Google ise bunları \"İsteğe bağlı yapay zekâ özellikleri\" bölümünde anlatıldığı gibi saklayabilir. Musclog Iron için ne OpenRouter ne de Otari isteklerin içeriğini saklar; \"İsteğe bağlı yapay zekâ özellikleri\" bölümünde anlatılan OpenRouter taraması hariç. Musclog Iron hizmeti, her isteğin parmak izini yanıtlandıktan sonra 7 gün, kullanım sayaçlarını ait oldukları fatura döneminin bitiminden sonra 60 gün ve cihaz tanımlayıcısını bizden kaldırmamızı isteyene kadar tutar (aşağıdaki \"Kişisel verilerini sil\" bölümüne bak: bize e-posta ile ulaş). Mesaj veya fotoğraf içeriğini tutmaz. Destek satın alımlarına ilişkin kayıtlar, RevenueCat ve uygulama mağazan tarafından kendi politikalarına göre tutulur. Web sitesi analitiği verileri \"Web sitesi analitiği\" bölümünde anlatıldığı gibi saklanır."
+          "content": "Uygulamadaki veriler, sen silene ya da uygulamayı kaldırana kadar cihazında kalır. Musclog Cloud'daki kopya, sen silene kadar ya da aboneliğin sona erdikten 30 gün sonrasına kadar tutulur. Anonim çökme raporları Sentry tarafından sınırlı bir süre tutulur, sonra silinir. OpenRouter, ücretsiz Musclog yapay zekâ seçeneğiyle gönderilen isteklerin içeriğini saklamaz; Google ise bunları \"İsteğe bağlı yapay zekâ özellikleri\" bölümünde anlatıldığı gibi saklayabilir. Musclog Iron için ne OpenRouter ne de Otari isteklerin içeriğini saklar; \"İsteğe bağlı yapay zekâ özellikleri\" bölümünde anlatılan OpenRouter taraması hariç. Musclog Iron hizmeti, her isteğin parmak izini yanıtlandıktan sonra 7 gün, kullanım sayaçlarını ait oldukları fatura döneminin bitiminden sonra 60 gün ve cihaz tanımlayıcısını bizden kaldırmamızı isteyene kadar tutar (aşağıdaki \"Kişisel verilerini sil\" bölümüne bak: bize e-posta ile ulaş). Mesaj veya fotoğraf içeriğini tutmaz. Destek satın alımlarına ilişkin kayıtlar, RevenueCat ve uygulama mağazan tarafından kendi politikalarına göre tutulur. Web sitesi analitiği verileri \"Web sitesi analitiği\" bölümünde anlatıldığı gibi saklanır."
         },
         "transfer": {
           "title": "Kişisel verilerinin aktarılması",
@@ -805,7 +805,7 @@
         },
         "deletion": {
           "title": "Kişisel verilerini sil",
-          "content": "Cihazında saklanan veriler istediğin zaman silinebilir: tek tek kayıtları silebilir, uygulamanın veri ayarlarından tüm verileri silebilir ya da uygulamayı kaldırabilirsin. Musclog Cloud kullanıyorsan, bu işlem sunucumuzdaki kopyayı silmez: Ayarlar, Musclog Cloud altındaki \"Bulut verilerimi sil\" seçeneğini ya da tarayıcıda https://cloud.musclog.app/delete-account adresini kullan; bunlar kopyayı ve hesabı hemen siler. Musclog Cloud yoksa silinecek bir hesap da yoktur: uygulamadaki \"Musclog Iron’ı sıfırla\" bu cihazın Musclog Iron kaydını ve cihaz anahtarını unutur. Bunların hiçbiri aboneliğini iptal etmez; aboneliğini mağaza hesabından yönetirsin. Cihazından ayrılmış bir çökme raporunu ya da Musclog Iron ve destek satın alımlarının kullandığı cihaz tanımlayıcısı dahil başka verileri silmemizi istersen, bize e-posta ile ulaş; bu tür istekleri bir ay içinde yanıtlarız."
+          "content": "Cihazında saklanan veriler istediğin zaman silinebilir: tek tek kayıtları silebilir, uygulamanın veri ayarlarından tüm verileri silebilir ya da uygulamayı kaldırabilirsin. Musclog Cloud kullanıyorsan, bu işlem sunucumuzdaki kopyayı silmez: Ayarlar, Musclog Cloud altındaki \"Bulut verilerimi sil\" seçeneğini ya da tarayıcıda https://cloud.musclog.app/delete-account adresini kullan; bunlar kopyayı ve hesabı hemen siler. Musclog Cloud yoksa silinecek bir hesap da yoktur: uygulamadaki \"Bu cihazda aboneliği sıfırla\" bu cihazın Musclog Iron veya Musclog Cloud kaydını ve cihaz anahtarını unutur. Bunların hiçbiri aboneliğini iptal etmez; aboneliğini mağaza hesabından yönetirsin. Cihazından ayrılmış bir çökme raporunu ya da Musclog Iron ve destek satın alımlarının kullandığı cihaz tanımlayıcısı dahil başka verileri silmemizi istersen, bize e-posta ile ulaş; bu tür istekleri bir ay içinde yanıtlarız."
         },
         "disclosure": {
           "title": "Kişisel verilerinin ifşası",
@@ -869,7 +869,7 @@
           "title": "Verileri neden işliyoruz (hukuki dayanaklar)",
           "content": "GDPR’ın uygulandığı yerlerde Kişisel Verileri şu hukuki dayanaklarla işleriz:",
           "items": [
-            "Musclog Iron aboneliğini kontrol etmek ve cihaz tanımlayıcısını ile kullanım sayılarını tutmak için: Sizinle olan sözleşmemizi ifa etmek (m. 6(1)(b)) ve kötüye kullanımı ile kontrolsüz maliyetleri önlemekte meşru menfaatimiz (m. 6(1)(f)).",
+            "Musclog Iron veya Musclog Cloud aboneliğini kontrol etmek ve cihaz tanımlayıcısını ile, Musclog Iron için, kullanım sayılarını tutmak için: Sizinle olan sözleşmemizi ifa etmek (m. 6(1)(b)) ve kötüye kullanımı ile kontrolsüz maliyetleri önlemekte meşru menfaatimiz (m. 6(1)(f)).",
             "Destek satın alımının fiyatını göstermek, onu doğrulamak ve geri yüklemek: senin istediğin sözleşmenin yerine getirilmesi (Art. 6(1)(b)).",
             "Ücretsiz Musclog AI seçeneğine, Musclog Iron’a veya yapılandırdığınız bir sağlayıcıya isteklerinizi göndermek için: Uygulamada bir şey gönderilmeden önce verdiğiniz rızanız (m. 6(1)(a)). Bu istekler vücut ölçüleri, beslenme veya antrenman gibi sağlıkla ilgili veriler içeriyorsa, bu açık rızanızdır (m. 9(2)(a)). Özelliği kapatarak bu rızayı geri çekebilirsiniz.",
             "Anonim çökme raporları: hataları bulup düzeltmekte meşru menfaatimiz (m. 6(1)(f)). Kapatarak itiraz edebilirsiniz.",
@@ -882,7 +882,7 @@
           "title": "Gizlilik hakların",
           "content": "GDPR ve benzeri yasalar kapsamında şu haklara sahip olabilirsin:",
           "items": [
-            "Hakkında Kişisel Veri tutup tutmadığımızı sorma ve bir kopyasını alma. Musclog Iron için bu, cihaz tanımlayıcın ve aboneliğinin kullanım sayılarıdır. Musclog Cloud için ise bu, verilerinin kopyası ve “Musclog Cloud” altında sayılan hesap bilgileridir.",
+            "Hakkında Kişisel Veri tutup tutmadığımızı sorma ve bir kopyasını alma. Abonelik için bu cihaz tanımlayıcın ve, Musclog Iron için, aboneliğinin kullanım sayılarıdır. Musclog Cloud için ise bu, verilerinin kopyası ve “Musclog Cloud” altında sayılan hesap bilgileridir.",
             "Yanlış Kişisel Verilerin düzeltilmesini ve silinmesini isteme.",
             "Kişisel Verilerinin işlenmesini kısıtlama veya buna itiraz etme; meşru menfaatlerimize dayanan işleme dahil.",
             "Bize verdiğin Kişisel Verileri taşınabilir bir biçimde alma. Antrenman, beslenme ve vücut verilerin Musclog Cloud kullandığında da cihazında duruyor ve uygulama bunları dışa aktarabilir.",
@@ -979,7 +979,7 @@
         },
         "subscription": {
           "title": "Musclog Iron Aboneliği",
-          "content1": "Musclog Iron, yapay zekâ isteklerini Musclog'un barındırılan hizmeti üzerinden yanıtlayan isteğe bağlı aylık bir aboneliktir; bu yüzden kendi anahtarına ihtiyacın olmaz. Musclog Cloud’un sunulduğu yerlerde o da Musclog Iron’ın bir parçasıdır (bkz. “Musclog Cloud”). Musclog'daki diğer her özellik ücretsizdir; ücretsiz Musclog yapay zekâ seçeneği ve kendi anahtarların aboneliğe ihtiyaç duymadan çalışmaya devam eder. Musclog’un barındırılan hizmeti isteklerini bir yapay zekâ ağ geçidi, OpenRouter veya Otari (Mozilla.ai’den) üzerinden yapay zekâ model sağlayıcılarına iletir. İsteklerini nasıl ele aldıkları Gizlilik Politikamızda ve aşağıda bağlantısı verilen kendi gizlilik politikalarında ve şartlarında anlatılır.",
+          "content1": "Musclog Iron, yapay zekâ isteklerini Musclog'un barındırılan hizmeti üzerinden yanıtlayan isteğe bağlı aylık bir aboneliktir; bu yüzden kendi anahtarına ihtiyacın olmaz. Musclog Cloud’un sunulduğu yerlerde o da Musclog Iron’ın bir parçasıdır (bkz. “Musclog Cloud”), ayrıca barındırılan yapay zekâ olmadan ayrı bir aylık abonelik olarak da sunulabilir. Bu bölümün faturalandırma, yenileme, iptal, değişiklik ve cayma hakkı hakkında söyledikleri bu abonelik için de geçerlidir; birinden diğerine geçmek ilkini değiştirir, bu yüzden ikisi için birden ödeme yapmazsın. Musclog'daki diğer her özellik ücretsizdir; ücretsiz Musclog yapay zekâ seçeneği ve kendi anahtarların aboneliğe ihtiyaç duymadan çalışmaya devam eder. Musclog’un barındırılan hizmeti isteklerini bir yapay zekâ ağ geçidi, OpenRouter veya Otari (Mozilla.ai’den) üzerinden yapay zekâ model sağlayıcılarına iletir. İsteklerini nasıl ele aldıkları Gizlilik Politikamızda ve aşağıda bağlantısı verilen kendi gizlilik politikalarında ve şartlarında anlatılır.",
           "content2": "Abonelik Apple veya Google tarafından satılır ve faturalandırılır, Biz tarafından değil. Fiyat, satın almadan önce uygulamada senin para biriminle gösterilir. Ödeme onaylandığında mağaza hesabından tahsil edilir ve abonelik, geçerli dönemin bitiminden en az 24 saat önce iptal etmediğin sürece her ay otomatik olarak yenilenir. Aboneliğini mağaza hesabı ayarlarından yönetebilir veya iptal edebilirsin; iadeler mağazanın kendi politikasına göre yapılır.",
           "content3": "Musclog Iron, sınırlı bir yapay zekâ isteği hakkı içerir ve uygulama ne kadarının kaldığını gösterir. Bu hak tükendiğinde, barındırılan yapay zekâ yenilenene kadar duraklatılır; kendi anahtarların ve ücretsiz seçenek çalışmaya devam eder. Uygulamada satın alımları geri yüklemek, Musclog Iron'ı satın almış mağaza hesabına giriş yapılmış bir cihazda yeniden açar.",
           "content4": "Musclog Iron'u geçerli bir nedenle değiştirebiliriz; örneğin yasadaki veya dayandığı sağlayıcılardaki bir değişiklik nedeniyle. Bir değişiklik bunu senin için belirgin biçimde kötüleştirirse, bunu önceden sana bildireceğiz ve değişiklik yürürlüğe girmeden ücretsiz olarak iptal edebilirsin. Hizmeti sonlandırırsak, bunu uygulamada ve bu web sitesinde duyuracağız ve önce yeni abonelikleri durduracağız. Ödediğin ama kullanamadığın her dönem için mağazadan geri ödeme isteyebilirsin ve bu isteği destekleyeceğiz.",
@@ -1041,11 +1041,11 @@
         },
         "cloud": {
           "title": "Musclog Cloud",
-          "content1": "Musclog Cloud, Musclog Iron’ın isteğe bağlı bir parçasıdır. Musclog verilerinin bir kopyasını sunucumuzda tutar, en fazla üç telefonu eşitlenmiş tutar ve ChatGPT veya Claude gibi asistanları bağlamana olanak tanır. Kaç kişinin kullanabileceği, her hesabın ne kadar veri saklayabileceği ve bir günde ne kadar eşitleme yapılabileceği sınırlıdır. Doluyken yeni hesapları kabul etmeyebiliriz.",
+          "content1": "Musclog Cloud isteğe bağlıdır. Bir Musclog Iron aboneliğiyle gelir ve sunulduğu yerlerde kendi Musclog Cloud aboneliğiyle de edinilebilir (bkz. “Musclog Iron Aboneliği”). Musclog verilerinin bir kopyasını sunucumuzda tutar, en fazla üç telefonu eşitlenmiş tutar ve MCP destekleyen yapay zekâ uygulamalarını bağlamana olanak tanır. Kaç kişinin kullanabileceği, her hesabın ne kadar veri saklayabileceği ve bir günde ne kadar eşitleme yapılabileceği sınırlıdır. Doluyken yeni hesapları kabul etmeyebiliriz.",
           "content2": "Verilerin senin olmaya devam eder. Onları yalnızca Musclog Cloud’u sunmak için saklamamıza ve işlememize izin verirsin. Giriş yaptığın Google veya Apple hesabından ve bağladığın telefonlardan ve asistanlardan sen sorumlusun.",
-          "content3": "Bağladığın asistan, başka bir şirket tarafından o şirketin şartları uyarınca işletilir. İzin verdiğin yerde yiyecek ve tartı kayıtlarını ekleyebilir, değiştirebilir ve silebilir; bunu uygulamada bir inceleme olmadan yapar. Yazdıkları Yapay Zekâ Çıktısıdır (bkz. “Yapay Zekâ Özellikleri ve Yapay Zekâ Çıktısı”): kontrol et ve yanlış olanı düzelt veya sil.",
+          "content3": "Bağladığın asistan, başka biri tarafından kendi şartları uyarınca işletilir. İzin verdiğin yerde yiyecek ve tartı kayıtlarını ekleyebilir, değiştirebilir ve silebilir; bunu uygulamada bir inceleme olmadan yapar. Yazdıkları Yapay Zekâ Çıktısıdır (bkz. “Yapay Zekâ Özellikleri ve Yapay Zekâ Çıktısı”): kontrol et ve yanlış olanı düzelt veya sil.",
           "content4": "Musclog Cloud telefonları eşitlenmiş tutar. Önceki sürümlerin yedeği değildir: bir kaydı değiştirdiğinde veya sildiğinde kopya da değişir. Verilerini ara sıra uygulamadan dışa aktar ya da yedekle.",
-          "content5": "Kopyayı ve hesabı istediğin zaman uygulamadan silebilirsin. Musclog Iron aboneliğin sona erdiğinde eşitleme ve bağlı asistanlar durur ve kopya 30 gün sonra silinir. Musclog Cloud’u sonlandırırsak sana en az 30 gün önceden haber veririz. Telefonların her durumda kendi verilerini saklar."
+          "content5": "Kopyayı ve hesabı istediğin zaman uygulamadan silebilirsin. Aboneliğin sona erdiğinde eşitleme ve bağlı asistanlar durur ve kopya 30 gün sonra silinir. Musclog Cloud’u sonlandırırsak sana en az 30 gün önceden haber veririz. Telefonların her durumda kendi verilerini saklar."
         }
       },
       "contact": {
@@ -1696,7 +1696,7 @@
       },
       "cloud": {
         "question": "Musclog'u birden fazla telefonda kullanabilir miyim?",
-        "answer": "Evet. Bir yedek dosyasıyla ya da bir telefondaki QR kodlarını diğeriyle tarayarak her şeyi her zaman ücretsiz olarak başka bir telefona taşıyabilirsin. Telefonları eşitlenmiş tutmak için Musclog Iron, Musclog Cloud’u içerir: en fazla üç telefonu eşitlenmiş tutar ve ChatGPT veya Claude’u bağlamana olanak tanır; böylece oraya “iki yumurta yedim” yazıp bunu günlüğünde bulabilirsin. Sen açana kadar kapalıdır; açtığında verilerinin, döngü kayıtları ve fotoğraflar olmadan, bir kopyası sunucumuzda tutulur. O olmadan verilerin cihazında kalır."
+        "answer": "Evet. Bir yedek dosyasıyla ya da bir telefondaki QR kodlarını diğeriyle tarayarak her şeyi her zaman ücretsiz olarak başka bir telefona taşıyabilirsin. Telefonları eşitlenmiş tutmak için Musclog Iron, Musclog Cloud’u içerir: en fazla üç telefonu eşitlenmiş tutar ve MCP destekleyen bir yapay zekâ uygulamasını, örneğin Claude veya ChatGPT’yi bağlamana olanak tanır; böylece oraya “iki yumurta yedim” yazıp bunu günlüğünde bulabilirsin. Sen açana kadar kapalıdır; açtığında verilerinin, döngü kayıtları ve fotoğraflar olmadan, bir kopyası sunucumuzda tutulur. O olmadan verilerin cihazında kalır."
       }
     },
     "repMarker": {

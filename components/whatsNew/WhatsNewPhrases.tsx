@@ -57,34 +57,37 @@ export function WhatsNewPhrases({ block }: { block: Extract<WhatsNewBlock, { typ
         {bubbles(block.items.slice(0, half))}
         <SkinBox
           tone="info"
-          nested
           accessibilityLiveRegion="polite"
-          className="flex-row items-center gap-3 rounded-card bg-tint-primary p-3"
-          style={{ minHeight: stageHeight }}
-          onLayout={(event) => {
-            const { height } = event.nativeEvent.layout;
-            setStageHeight((previous) => Math.max(previous, Math.ceil(height)));
-          }}
+          className="rounded-card bg-tint-primary p-3"
         >
-          {cramped ? null : (
-            <View
-              className="items-center justify-center"
-              style={{ width: STAGE_SIZE, height: STAGE_SIZE }}
-            >
-              {loggyVisible ? (
-                <LoggyPose pose={selected.pose} height={STAGE_SIZE} />
-              ) : (
-                <WhatsNewIconBadge icon={whatsNewIcons[selected.icon]} />
-              )}
+          <View
+            className="flex-row items-center gap-3"
+            style={{ minHeight: stageHeight }}
+            onLayout={(event) => {
+              const { height } = event.nativeEvent.layout;
+              setStageHeight((previous) => Math.max(previous, Math.ceil(height)));
+            }}
+          >
+            {cramped ? null : (
+              <View
+                className="items-center justify-center"
+                style={{ width: STAGE_SIZE, height: STAGE_SIZE }}
+              >
+                {loggyVisible ? (
+                  <LoggyPose pose={selected.pose} height={STAGE_SIZE} />
+                ) : (
+                  <WhatsNewIconBadge icon={whatsNewIcons[selected.icon]} />
+                )}
+              </View>
+            )}
+            <View className="min-w-0 flex-1 gap-1">
+              <FittedText size={18} minSize={15} className="text-lg font-bold text-text-primary">
+                {t(selected.labelKey)}
+              </FittedText>
+              <FittedText size={14} minSize={12} className="text-sm text-text-primary">
+                {t(selected.descriptionKey)}
+              </FittedText>
             </View>
-          )}
-          <View className="min-w-0 flex-1 gap-1">
-            <FittedText size={18} minSize={15} className="text-lg font-bold text-text-primary">
-              {t(selected.labelKey)}
-            </FittedText>
-            <FittedText size={14} minSize={12} className="text-sm text-text-primary">
-              {t(selected.descriptionKey)}
-            </FittedText>
           </View>
         </SkinBox>
         {bubbles(block.items.slice(half))}

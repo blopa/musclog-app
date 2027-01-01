@@ -660,18 +660,48 @@
           }
         }
       },
+      "v2_24_10": {
+        "labelScan": {
+          "title": "Etikett scannen",
+          "description": "Richte die Kamera auf eine Nährwerttabelle, und Musclog legt daraus ein neues Lebensmittel an. Ganz ohne KI-Einrichtung.",
+          "items": {
+            "read": "Liest Energie und Makros, während du das Handy hältst",
+            "fill": "Ein Wert fehlt? Tippe auf das Häkchen und trage ihn ein",
+            "private": "Dein Handy liest selbst, nichts wird verschickt"
+          },
+          "action": {
+            "label": "Etikett-Scan ausprobieren",
+            "description": "Später wählst du in der Kamera „Etikett scannen“."
+          }
+        }
+      },
+      "v2_24_11": {
+        "labelReader": {
+          "title": "Etikettenleser holen",
+          "description": "Für den Etikettenscan ist jetzt ein kleiner Download nötig.",
+          "items": {
+            "size": "Einmal 16 MB, oder importieren",
+            "ai": "Hilft auch deiner KI",
+            "private": "Lesen bleibt auf dem iPhone"
+          },
+          "action": {
+            "label": "Etikettenleser einrichten",
+            "description": "Später findest du den Etikettenleser in den Einstellungen."
+          }
+        }
+      },
       "v2_25_0": {
         "cloud": {
           "title": "Ein Protokoll auf allen deinen Telefonen",
-          "description": "Musclog Iron enthält jetzt Musclog Cloud. Schalte es ein, und deine Telefone bleiben auf demselben Stand, und du kannst ChatGPT oder Claude sagen, was du gegessen hast.",
+          "description": "Musclog Iron enthält jetzt Musclog Cloud. Schalte es ein, und deine Telefone bleiben auf demselben Stand, und du kannst deiner KI-App sagen, was du gegessen hast.",
           "items": {
             "phones": {
               "label": "Bis zu drei Telefone",
               "description": "Erfasse auf einem und finde es auf den anderen: Essen, Trainings, Gewicht, Ziele und Notizen."
             },
             "assistants": {
-              "label": "ChatGPT und Claude",
-              "description": "Schreib dort „Ich habe zwei Eier gegessen“, und es landet in deinem Tagebuch. Du wählst, was jeder sehen darf."
+              "label": "Deine KI-App",
+              "description": "Schreib dort „Ich habe zwei Eier gegessen“, und es landet in deinem Tagebuch. Du wählst, was jede sehen darf."
             },
             "private": {
               "label": "Zyklusdaten und Fotos bleiben hier",

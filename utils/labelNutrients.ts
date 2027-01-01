@@ -13,10 +13,13 @@ import { type LabelRow, type LabelTable, namesRow, readTable } from '@/utils/lab
 import { columnWeights, printsWeight } from '@/utils/labelWeight';
 import { nutritionRules } from '@/utils/rules/nutrition';
 
-export type PrintedLabel = Partial<Omit<MacroEstimate, 'name' | 'barcode'>>;
+export type PrintedLabel = Partial<Omit<MacroEstimate, 'name' | 'barcode'>> & {
+  isPerServing?: boolean;
+};
 export type LabelText = { text: string; rows: string };
 
 type Macros = { fat: number; carbs: number; protein: number; fiber: number };
+type ModelReading = Macros & { kcal: number; grams: number };
 type Place = { table: LabelTable; column: number; block: number };
 type Option = { value: number; block?: number };
 const RANK_ORDER = [
@@ -35,11 +38,13 @@ type Reading = {
   macros: Omit<Macros, 'fiber'> & { fiber?: number };
   energy: PrintedEnergy;
   grams: number;
+  isPerServing: boolean;
   place: Place;
   rank: Rank;
 };
 
 const { energyToleranceShare, energyToleranceKcal } = nutritionRules.labelCheck;
+const { massToleranceShare, massSlackG } = nutritionRules.mealPlausibility;
 const MACRO_ROWS = ['fat', 'carbohydrate', 'protein'] as const;
 
 const macroWidths = (table: LabelTable) =>
@@ -55,8 +60,13 @@ const valuesOf = (
     amounts.length >= minWidth && column < amounts.length ? [{ value: amounts[column], block }] : []
   );
 
-const withModel = (printed: Option[], value: number): Option[] =>
-  printed.some((option) => option.value === value) ? printed : [...printed, { value }];
+const withModel = (printed: Option[], value: number | undefined): Option[] =>
+  value === undefined || printed.some((option) => option.value === value)
+    ? printed
+    : [...printed, { value }];
+
+const fitsWeight = ({ fat, carbs, protein, fiber }: Macros, grams: number): boolean =>
+  fat + protein + Math.max(carbs, fiber) <= grams * (1 + massToleranceShare) + massSlackG;
 
 function energyGap({ fat, carbs, protein, fiber }: Macros, polyols: number, kcal: number): number {
   const base = CALORIES_FOR_FAT * fat + CALORIES_FOR_CARBS * carbs + CALORIES_FOR_PROTEIN * protein;
@@ -73,9 +83,9 @@ function energyGap({ fat, carbs, protein, fiber }: Macros, polyols: number, kcal
 function readingsIn(
   table: LabelTable,
   layout: number,
-  model: Macros,
+  model: ModelReading | undefined,
   energies: PrintedEnergy[],
-  weightOf: (columnKcal: number) => number
+  weightOf: ReturnType<typeof columnWeights>
 ): Reading[] {
   const readings: Reading[] = [];
   const check = (column: number, options: Record<keyof Macros, Option>) => {
@@ -95,17 +105,19 @@ function readingsIn(
     const polyols = valuesOf(table, 'polyols', column)[0]?.value ?? 0;
     for (const energy of energies) {
       const gap = energyGap(macros, polyols, energy.kcal);
-      if (gap <= Math.max(energyToleranceKcal, energyToleranceShare * energy.kcal)) {
-        const grams = weightOf(energy.kcal);
+      const { grams, isPerServing } = weightOf(energy.kcal, column);
+      const tolerance = Math.max(energyToleranceKcal, energyToleranceShare * energy.kcal);
+      if (gap <= tolerance && fitsWeight(macros, grams)) {
         const sameUnit = energies.filter(({ unit }) => unit === energy.unit);
         readings.push({
           macros: { ...macros, fiber: fiber.block === undefined ? undefined : fiber.value },
           energy,
           grams,
+          isPerServing,
           place: { table, column, block: blocks[0] ?? 0 },
           rank: {
             fromModel,
-            notPer100g: grams === 100 ? 0 : 1,
+            notPer100g: grams === 100 && !isPerServing ? 0 : 1,
             offUnitColumn: sameUnit.indexOf(energy) === column ? 0 : 1,
             mixedBlocks: new Set(blocks).size > 1 ? 1 : 0,
             column,
@@ -118,9 +130,9 @@ function readingsIn(
   };
 
   for (let column = 0; column < Math.max(1, ...macroWidths(table)); column++) {
-    for (const fat of withModel(valuesOf(table, 'fat', column), model.fat)) {
-      for (const carbs of withModel(valuesOf(table, 'carbohydrate', column), model.carbs)) {
-        for (const protein of withModel(valuesOf(table, 'protein', column), model.protein)) {
+    for (const fat of withModel(valuesOf(table, 'fat', column), model?.fat)) {
+      for (const carbs of withModel(valuesOf(table, 'carbohydrate', column), model?.carbs)) {
+        for (const protein of withModel(valuesOf(table, 'protein', column), model?.protein)) {
           for (const fiber of [{ value: 0 }, ...valuesOf(table, 'fiber', column)]) {
             check(column, { fat, carbs, protein, fiber });
           }
@@ -180,45 +192,65 @@ function placeReadByModel(tables: LabelTable[], model: Macros): Place | undefine
 const definedOnly = (label: PrintedLabel): PrintedLabel =>
   Object.fromEntries(Object.entries(label).filter(([, value]) => value !== undefined));
 
+function unsummedFiber(
+  printed: number | undefined,
+  text: string,
+  macros: Omit<Macros, 'fiber'>,
+  grams: number
+): number | undefined {
+  if (printed === undefined) {
+    return namesRow(text, 'fiber') ? undefined : 0;
+  }
+
+  return fitsWeight({ ...macros, fiber: printed }, grams) ? printed : undefined;
+}
+
 export function readPrintedLabel(
   { text, rows }: LabelText,
-  model: Macros & { kcal: number; grams: number },
-  energyUnit: LabelEnergyUnitChoice
+  energyUnit: LabelEnergyUnitChoice,
+  model?: ModelReading
 ): PrintedLabel {
   if (!text.trim()) {
     return {};
   }
 
   const layouts = rows ? [rows, text] : [text];
-  const energies = printedEnergies(layouts[0]);
+  const printed = printedEnergies(layouts[0]);
+  const nonZero = printed.filter(({ kcal }) => kcal > 0);
+  const energies = nonZero.length > 0 ? nonZero : printed;
   const weightOf = columnWeights(text, energies);
   const tables = layouts.map(readTable);
   const [reading] = tables
     .flatMap((table, layout) => readingsIn(table, layout, model, energies, weightOf))
     .sort(byRank);
   if (!reading) {
-    const grams =
-      energies.length === 0 && printsWeight(text, model.grams) ? model.grams : weightOf(model.kcal);
+    if (!model) {
+      return {};
+    }
+
     const place = placeReadByModel(tables, model);
+    const grams =
+      energies.length === 0 && printsWeight(text, model.grams)
+        ? model.grams
+        : weightOf(model.kcal, place?.column ?? 0).grams;
 
     return definedOnly({ ...(place && readParts(place, model, grams)), grams });
   }
 
-  const { macros, energy, grams, place } = reading;
+  const { macros, energy, grams, isPerServing, place } = reading;
   const unit = energyUnit || 'kcal';
   const inUnit = energies.find(
     (other) => other.unit === unit && isSamePrintedEnergy(other, energy)
   );
-  const fiber =
-    macros.fiber ??
-    valuesOf(place.table, 'fiber', place.column)[0]?.value ??
-    (namesRow(text, 'fiber') ? undefined : 0);
+  const printedFiber = valuesOf(place.table, 'fiber', place.column)[0]?.value;
+  const fiber = macros.fiber ?? unsummedFiber(printedFiber, text, macros, grams);
 
   return definedOnly({
     ...macros,
     fiber,
     kcal: (inUnit ?? energy).kcal,
     grams,
+    isPerServing: isPerServing || undefined,
     ...readParts(place, macros, grams),
   });
 }

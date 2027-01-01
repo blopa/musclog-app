@@ -7,7 +7,7 @@
       "store": "Wachten op de store…",
       "confirming": "Je abonnement wordt bevestigd…",
       "slow": "Nog steeds bevestigen, dit kan enkele seconden duren",
-      "reset": "Musclog Iron wordt op dit apparaat gereset…",
+      "reset": "Het abonnement wordt op dit apparaat gereset…",
       "toggle": "Je AI-instelling wordt bijgewerkt…"
     },
     "wait": {
@@ -25,9 +25,9 @@
     "useForAi": "Musclog Iron gebruiken voor mijn AI",
     "useForAiHint": "Verzoeken gaan naar de Musclog Iron-dienst, die ze doorstuurt via een AI-gateway, OpenRouter of Otari.",
     "manage": "Abonnement beheren",
-    "reset": "Musclog Iron op dit apparaat resetten",
-    "resetTitle": "Musclog Iron op dit apparaat resetten?",
-    "resetBody": "Hiermee wordt de Musclog Iron-registratie van dit apparaat vergeten en wordt een nieuwe apparaatsleutel gemaakt. Je abonnement wordt niet opgezegd. Aankopen herstellen voegt dit apparaat weer toe.",
+    "reset": "Het abonnement op dit apparaat resetten",
+    "resetTitle": "Het abonnement op dit apparaat resetten?",
+    "resetBody": "Hiermee wordt de registratie van dit apparaat voor het abonnement vergeten en wordt een nieuwe apparaatsleutel gemaakt. Je abonnement wordt niet opgezegd. Aankopen herstellen voegt dit apparaat weer toe.",
     "resetConfirm": "Resetten",
     "consent": {
       "review": "Bekijk de bijgewerkte toestemming",
@@ -36,7 +36,7 @@
       "confirm": "Musclog Iron gebruiken",
       "cancel": "Niet nu"
     },
-    "renewalDisclosure": "Musclog Iron is een maandabonnement dat automatisch wordt verlengd. De betaling wordt bij bevestiging afgeschreven van je appstore-account. Het abonnement verlengt zich tenzij je het minstens 24 uur voor het einde van de huidige periode opzegt. Beheer of zeg het op in de accountinstellingen van je store. De getoonde prijs is wat de store in rekening brengt.",
+    "renewalDisclosure": "{{plan}} is een maandabonnement dat automatisch wordt verlengd. De betaling wordt bij bevestiging afgeschreven van je appstore-account. Het abonnement verlengt zich tenzij je het minstens 24 uur voor het einde van de huidige periode opzegt. Beheer of zeg het op in de accountinstellingen van je store. De getoonde prijs is wat de store in rekening brengt.",
     "devicesNote": "Eén abonnement en één tegoed, gedeeld door al je apparaten.",
     "platformsNote": "Een abonnement dat in de ene appstore is gekocht, geldt niet in een andere.",
     "terms": "Gebruiksvoorwaarden",
@@ -48,16 +48,18 @@
       "activeNoUsage": "Actief · gedeeld door al je apparaten",
       "exhausted": "Tegoed voor deze periode op",
       "removed": "Verwijderd uit dit abonnement",
-      "revoked": "Musclog Iron is niet actief"
+      "revoked": "Musclog Iron is niet actief",
+      "cloudPlan": "Je hebt Musclog Cloud. Musclog Iron voegt gehoste AI toe."
     },
     "notice": {
       "offline": "Je bent offline. Musclog Iron heeft een verbinding nodig om je abonnement te controleren.",
       "purchase_cancelled": "Aankoop geannuleerd. Er is niets in rekening gebracht.",
       "purchase_failed": "De aankoop is niet gelukt. Probeer het opnieuw of controleer je storeaccount.",
-      "restore_nothing": "Er is geen actief Musclog Iron-abonnement gevonden voor dit storeaccount.",
+      "restore_nothing": "Er is geen actief Musclog-abonnement gevonden voor dit storeaccount.",
       "confirming": "Je aankoop wordt nog bevestigd. Probeer het over een minuut opnieuw.",
       "removed": "Dit apparaat is uit dit abonnement verwijderd omdat er veel nieuwere apparaten zijn toegevoegd. Aankopen herstellen voegt dit apparaat weer toe.",
       "revoked": "Musclog Iron is niet langer actief voor dit abonnement.",
+      "revoked_cloud": "Je Musclog Cloud-abonnement is beëindigd.",
       "exhausted": "Het AI-tegoed van Musclog Iron van deze periode is op. Het wordt op {{date}} vernieuwd. Musclog blijft werken, en je kunt je eigen sleutel of de gratis versie gebruiken.",
       "exhaustedNoDate": "Het AI-tegoed van Musclog Iron van deze periode is op. Musclog blijft werken, en je kunt je eigen sleutel of de gratis versie gebruiken.",
       "at_capacity": "Musclog Iron zit tot morgen (UTC) aan de capaciteitsgrens.",
@@ -92,7 +94,7 @@
         },
         "cloud": {
           "title": "Je telefoons gesynchroniseerd",
-          "desc": "Musclog Cloud houdt tot {{count}} telefoons gesynchroniseerd en laat ChatGPT of Claude loggen wat je hebt gegeten. Het staat uit totdat je het aanzet in Instellingen."
+          "desc": "Musclog Cloud houdt tot {{count}} telefoons gesynchroniseerd en laat je AI-app loggen wat je hebt gegeten. Het staat uit totdat je het aanzet in Instellingen."
         }
       },
       "compare": {
@@ -119,6 +121,50 @@
       "reassurance": "Wordt maandelijks verlengd. Zeg op wanneer je wilt in je accountinstellingen van de winkel.",
       "accuracy": "Musclog Iron draait de AI voor je. Het maakt AI-antwoorden niet juist: ze kunnen onjuist zijn, dus controleer ze voordat je erop vertrouwt.",
       "subheadWithCloud": "Musclog Iron draait de AI voor je, zonder sleutel en alleen met AI-aanbieders met zero data retention, en houdt je telefoons gesynchroniseerd. Al het andere in Musclog blijft gratis."
+    },
+    "plans": {
+      "title": "Musclog-abonnementen",
+      "cloudDesc": "Je telefoons synchroon, en loggen vanuit je AI-app. Geen gehoste AI.",
+      "ironDesc": "Alles uit Musclog Cloud, plus AI zonder sleutel om in te stellen."
+    },
+    "cloudPlan": {
+      "benefit": "Je telefoons blijven gelijk, en je AI-app kan voor je loggen. Musclog Iron voegt gehoste AI toe."
+    },
+    "cloudPaywall": {
+      "headline": "Je logboek op al je telefoons",
+      "subhead": "Musclog Cloud houdt tot {{count}} telefoons gelijk en laat je AI-app loggen wat je hebt gegeten. Al het andere in Musclog blijft gratis.",
+      "devicesNote": "Eén abonnement voor al je apparaten.",
+      "benefits": {
+        "sync": {
+          "title": "Je telefoons gesynchroniseerd",
+          "desc": "Eten, workouts en metingen op tot {{count}} telefoons. Het staat uit tot je het aanzet in Instellingen."
+        },
+        "assistants": {
+          "title": "Loggen vanuit je AI-app",
+          "desc": "Koppel een AI-app die MCP ondersteunt, vertel hem wat je hebt gegeten en vraag hoe je week ging. Sommige AI-apps hebben daarvoor een betaald abonnement nodig."
+        },
+        "private": {
+          "title": "Jij bepaalt wat weggaat",
+          "desc": "Cyclusgegevens en foto's blijven op je telefoon, en je kunt de kopie op de server op elk moment verwijderen."
+        },
+        "openSource": {
+          "title": "Houdt Musclog draaiende",
+          "desc": "Musclog is open source. Musclog Cloud betaalt de server en steunt de ontwikkeling."
+        }
+      }
+    },
+    "upgrade": {
+      "action": "Krijg Musclog Iron",
+      "actionWithPrice": "Krijg Musclog Iron voor {{price}} per maand",
+      "note": "Musclog Iron vervangt Musclog Cloud, dus je betaalt niet voor beide."
+    },
+    "downgrade": {
+      "action": "Overstappen naar Musclog Cloud",
+      "title": "Overstappen naar Musclog Cloud?",
+      "body": "Musclog Iron blijft tot het einde van de periode die je hebt betaald. Daarna betaal je {{price}} per maand voor Musclog Cloud, en stopt de gehoste AI.",
+      "bodyNoPrice": "Musclog Iron blijft tot het einde van de periode die je hebt betaald. Daarna betaal je voor Musclog Cloud, en stopt de gehoste AI.",
+      "confirm": "Overstappen",
+      "done": "Je abonnement wijzigt wanneer Musclog Iron wordt verlengd."
     }
   }
 }

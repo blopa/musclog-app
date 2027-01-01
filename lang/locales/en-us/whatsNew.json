@@ -660,17 +660,32 @@
           }
         }
       },
+      "v2_24_10": {
+        "labelScan": {
+          "title": "Scan the label",
+          "description": "Point your camera at a nutrition table and Musclog starts a new food from it. No AI setup needed.",
+          "items": {
+            "read": "Reads energy and macros while you hold the phone",
+            "fill": "Missed a number? Tap the check and type it",
+            "private": "Your phone reads it, and nothing is sent anywhere"
+          },
+          "action": {
+            "label": "Try label scan",
+            "description": "Later, pick Label scan in the camera."
+          }
+        }
+      },
       "v2_25_0": {
         "cloud": {
           "title": "One log on all your phones",
-          "description": "Musclog Iron now includes Musclog Cloud. Turn it on and your phones stay in step, and you can tell ChatGPT or Claude what you ate.",
+          "description": "Musclog Iron now includes Musclog Cloud. Turn it on and your phones stay in step, and you can tell your AI app what you ate.",
           "items": {
             "phones": {
               "label": "Up to three phones",
               "description": "Log on one and find it on the others: food, workouts, weight, goals and notes."
             },
             "assistants": {
-              "label": "ChatGPT and Claude",
+              "label": "Your AI app",
               "description": "Write \"I had two eggs\" there and it lands in your diary. You choose what each one may see."
             },
             "private": {
@@ -685,6 +700,21 @@
           "action": {
             "label": "See Musclog Cloud",
             "description": "You find it later in Settings."
+          }
+        }
+      },
+      "v2_24_11": {
+        "labelReader": {
+          "title": "Label reader",
+          "description": "Label scanning on your iPhone now needs a small download.",
+          "items": {
+            "size": "16 MB once, or import it",
+            "ai": "Helps your AI with labels too",
+            "private": "Reading happens on your iPhone"
+          },
+          "action": {
+            "label": "Set up label reader",
+            "description": "Later, find Label reader in Settings."
           }
         }
       }

@@ -660,18 +660,48 @@
           }
         }
       },
+      "v2_24_10": {
+        "labelScan": {
+          "title": "Zeskanuj etykietę",
+          "description": "Skieruj aparat na tabelę wartości odżywczych, a Musclog utworzy z niej nowy produkt. Bez konfigurowania AI.",
+          "items": {
+            "read": "Odczytuje energię i makro, gdy trzymasz telefon",
+            "fill": "Brakuje liczby? Dotknij znacznika i wpisz ją",
+            "private": "Czyta telefon i nic nie jest nigdzie wysyłane"
+          },
+          "action": {
+            "label": "Wypróbuj skan etykiety",
+            "description": "Później wybierz w aparacie Skan etykiety."
+          }
+        }
+      },
+      "v2_24_11": {
+        "labelReader": {
+          "title": "Czytnik etykiet",
+          "description": "Skanowanie etykiet na iPhonie wymaga teraz małego pobrania.",
+          "items": {
+            "size": "Ok. 16 MB raz lub zaimportuj",
+            "ai": "Pomaga też AI w etykietach",
+            "private": "Odczyt odbywa się na iPhonie"
+          },
+          "action": {
+            "label": "Skonfiguruj czytnik etykiet",
+            "description": "Później znajdziesz Czytnik etykiet w Ustawieniach."
+          }
+        }
+      },
       "v2_25_0": {
         "cloud": {
           "title": "Jeden dziennik na wszystkich telefonach",
-          "description": "Musclog Iron zawiera teraz Musclog Cloud. Włącz go, a telefony pozostaną zsynchronizowane i możesz mówić ChatGPT lub Claude, co było na talerzu.",
+          "description": "Musclog Iron zawiera teraz Musclog Cloud. Włącz go, a telefony pozostaną zsynchronizowane i możesz powiedzieć swojej aplikacji AI, co było na talerzu.",
           "items": {
             "phones": {
               "label": "Maksymalnie trzy telefony",
               "description": "Zapisz na jednym i znajdź na pozostałych: jedzenie, treningi, wagę, cele i notatki."
             },
             "assistants": {
-              "label": "ChatGPT i Claude",
-              "description": "Napisz tam „zjadłem dwa jajka”, a trafi to do Twojego dziennika. To Ty wybierasz, co każdy z nich może widzieć."
+              "label": "Twoja aplikacja AI",
+              "description": "Napisz tam „zjadłem dwa jajka”, a trafi to do Twojego dziennika. To Ty wybierasz, co każda z nich może widzieć."
             },
             "private": {
               "label": "Dane cyklu i zdjęcia zostają tutaj",

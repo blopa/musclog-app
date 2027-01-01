@@ -2,6 +2,7 @@ import { Cloud } from 'lucide-react-native';
 import { SettingsCard } from 'platework/src/components/SettingsCard';
 import { useTranslation } from 'react-i18next';
 
+import { hasHostedAi } from '@/constants/premiumPlans';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { usePremium } from '@/hooks/usePremium';
 import type { PremiumViewModel } from '@/utils/premium/premiumUiState';
@@ -19,6 +20,10 @@ function useCardSubtitle(view: PremiumViewModel): string {
     case 'not_subscribed':
       return t('premium.card.notSubscribed');
     case 'active':
+      if (!hasHostedAi(view.plan)) {
+        return t('premium.card.cloudPlan');
+      }
+
       if (view.usedPct !== null && view.devices) {
         return t('premium.card.active', {
           pct: formatInteger(Math.round(view.usedPct)),

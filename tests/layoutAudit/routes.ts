@@ -99,6 +99,7 @@ export const ONBOARDING_ROUTES: AuditRoute[] = [
   },
   { name: 'first-workout', path: '/onboarding/first-workout', file: 'onboarding/first-workout' },
   { name: 'health-connect', path: '/onboarding/health-connect', file: 'onboarding/health-connect' },
+  { name: 'label-reader', path: '/onboarding/label-reader', file: 'onboarding/label-reader' },
   { name: 'on-device-ai', path: '/onboarding/on-device-ai', file: 'onboarding/on-device-ai' },
   {
     name: 'on-device-ai-options',
@@ -295,6 +296,10 @@ export const AUDIT_ONLY_MODAL_BUTTONS = [
   'Open Cloud Modal (Paused)',
   'Open Cloud Modal (Phone Limit)',
   'Open Cloud Modal (Other Sign In)',
+  'Open Cloud Modal (Outdated)',
+  'Open Cloud Modal (No Iron)',
+  'Open Premium Modal (Cloud Plan)',
+  'Open Premium Modal (Both Plans)',
 ];
 
 export const MODAL_AUDIT_BUTTONS: string[] = [
@@ -641,6 +646,9 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   'components/modals/WorkoutOptionsModal.tsx': { flow: 'workout-session (workout options)' },
   'components/modals/WorkoutPlanPickerModal.tsx': {
     unaudited: 'not scripted yet: Workouts → a workout’s menu → add to plan',
+  },
+  'components/modals/TextReaderSettingsModal.tsx': {
+    unaudited: 'iPhone only: the web build reads labels by itself and shows no row for it',
   },
   'components/modals/SpeechRecognitionSettingsModal.tsx': {
     unaudited:

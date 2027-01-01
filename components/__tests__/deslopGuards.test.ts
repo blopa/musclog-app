@@ -393,9 +393,8 @@ const SPARKLES_ALLOWLIST = [
   'app/app/(tabs)/nutrition/food.tsx',
   'app/app/onboarding/musclog-api.tsx',
   'components/DailySummaryBottomMenu.tsx',
-  'components/SmartCameraModePicker.tsx',
-  'components/camera/CameraModeButton.tsx',
   'components/camera/PhotoChoiceSheet.tsx',
+  'components/camera/cameraModeCopy.ts',
   'components/coach/PeriodReviewButton.tsx',
   'components/modals/AINotConfiguredModal.tsx',
   'components/modals/AiContextSheet.tsx',
@@ -405,8 +404,8 @@ const SPARKLES_ALLOWLIST = [
   'components/modals/CreateWorkoutOptionsModal.tsx',
   'components/modals/GenerateWorkoutWithAiModal.tsx',
   'components/modals/PastWorkoutBottomMenu.tsx',
-  'components/modals/SmartCameraShell.tsx',
   'components/nutrition/FoodQuickActions.tsx',
+  'components/nutrition/LabelCapturePanel.tsx',
   'components/nutrition/foodQuickActionOptions.ts',
 ];
 const PROPER_NOUNS =

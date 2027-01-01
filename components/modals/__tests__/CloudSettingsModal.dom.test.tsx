@@ -9,6 +9,7 @@ import { usePremium } from '@/hooks/usePremium';
 import {
   agreeToCloudConsent,
   deleteCloudAccount,
+  openConnectWindow,
   removeCloudPhone,
   removeSignInMethod,
   signInToCloud,
@@ -35,6 +36,7 @@ jest.mock('@/services/cloud/cloudAccount', () => ({
   connectPhone: jest.fn(),
   deleteCloudAccount: jest.fn(),
   disconnectAssistant: jest.fn(),
+  openConnectWindow: jest.fn(),
   removeCloudPhone: jest.fn(),
   removeSignInMethod: jest.fn(),
   signInToCloud: jest.fn(),
@@ -51,8 +53,10 @@ jest.mock('@/services/cloud/cloudState', () => ({
     accessChangedAt: 0,
     accessSeenAt: 0,
     consentVersion: 1,
+    requiredConsentVersion: 1,
   },
   needsCloudConsent: ({ consentVersion }: CloudState) => consentVersion < 1,
+  needsCloudUpdate: ({ requiredConsentVersion }: CloudState) => requiredConsentVersion > 1,
   hasNewAccess: ({ accessChangedAt, accessSeenAt }: CloudState) => accessChangedAt > accessSeenAt,
   saveCloudState: jest.fn(async () => undefined),
 }));
@@ -74,14 +78,18 @@ jest.mock('react-i18next', () => ({
     i18n: { language: 'en-US', resolvedLanguage: 'en-US' },
   }),
 }));
+const mockScrollTo = jest.fn();
 jest.mock('@/components/modals/FullScreenModal', () => ({
-  FullScreenModal: ({ visible, children, footer }: any) =>
-    visible ? (
+  FullScreenModal: ({ visible, children, footer, scrollViewRef }: any) => {
+    scrollViewRef.current = { scrollTo: mockScrollTo };
+
+    return visible ? (
       <div>
         {children}
         {footer}
       </div>
-    ) : null,
+    ) : null;
+  },
 }));
 jest.mock('@/components/modals/PremiumModal', () => ({ PremiumModal: () => null }));
 jest.mock('@/components/modals/ConfirmationModal', () => ({
@@ -184,11 +192,19 @@ function setUp({
   jest.mocked(useCloudAiBlockedForAge).mockReturnValue(isUnderAge);
   jest.mocked(usePremium).mockReturnValue({ view: { phase } } as never);
   jest.mocked(useCloudStatus).mockReturnValue({ data: { accepting, providers: [] } } as never);
-  jest
-    .mocked(useCloudAccount)
-    .mockReturnValue({ data: account, isLoading: false, error: null } as never);
+  const show = (data: CloudAccount) =>
+    jest.mocked(useCloudAccount).mockReturnValue({ data, isLoading: false, error: null } as never);
 
-  render(<CloudSettingsModal visible onClose={jest.fn()} />);
+  show(account);
+
+  const { rerender } = render(<CloudSettingsModal visible onClose={jest.fn()} />);
+
+  return {
+    receive: (next: CloudAccount) => {
+      show(next);
+      rerender(<CloudSettingsModal visible onClose={jest.fn()} />);
+    },
+  };
 }
 
 const press = async (name: string) => {
@@ -212,6 +228,18 @@ describe('CloudSettingsModal', () => {
       expect(screen.queryByText('cloud.intro.cta')).toBeNull();
     });
 
+    it('lets a phone without Iron sign in to an account that has it', async () => {
+      setUp({ phase: 'not_subscribed' });
+
+      await press('cloud.intro.signIn');
+
+      expect(signInToCloud).not.toHaveBeenCalled();
+
+      await press('cloud.consent.confirm');
+
+      expect(signInToCloud).toHaveBeenCalledTimes(1);
+    });
+
     it('asks for consent before anything is sent and sends it after agreeing', async () => {
       setUp();
 
@@ -223,6 +251,16 @@ describe('CloudSettingsModal', () => {
       await press('cloud.consent.confirm');
 
       expect(signInToCloud).toHaveBeenCalledTimes(1);
+    });
+
+    it('goes back to the top, where a failed sign-in is explained', async () => {
+      setUp({ phase: 'not_subscribed' });
+
+      await press('cloud.intro.signIn');
+      expect(mockScrollTo).not.toHaveBeenCalled();
+
+      await press('cloud.consent.confirm');
+      expect(mockScrollTo).toHaveBeenCalledWith({ y: 0, animated: false });
     });
 
     it('sends nothing when consent is declined', async () => {
@@ -258,7 +296,7 @@ describe('CloudSettingsModal', () => {
       expect(screen.getByText('Pixel 9')).toBeTruthy();
       expect(screen.getByText('iPhone 15')).toBeTruthy();
       expect(screen.getByText('Claude')).toBeTruthy();
-      expect(screen.getByText('cloud.assistants.howTo')).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'cloud.assistants.connect' })).toBeTruthy();
       expect(screen.getAllByText('cloud.phones.remove')).toHaveLength(1);
       expect(
         screen.queryByRole('button', { name: 'cloud.phones.removeLabel:{"phone":"Pixel 9"}' })
@@ -278,6 +316,14 @@ describe('CloudSettingsModal', () => {
 
       expect(agreeToCloudConsent).toHaveBeenCalledTimes(1);
       expect(signInToCloud).not.toHaveBeenCalled();
+    });
+
+    it('asks for an update instead of syncing when the notice is newer than the app', () => {
+      setUp({ state: { ...SYNCED, requiredConsentVersion: 2 } });
+
+      expect(screen.getByRole('alert').textContent).toContain('cloud.appUpdate.title');
+      expect(screen.queryByText('cloud.status.upToDate')).toBeNull();
+      expect(screen.queryByRole('button', { name: 'cloud.consentUpdate.cta' })).toBeNull();
     });
 
     it('removes another phone only after asking', async () => {
@@ -351,13 +397,93 @@ describe('CloudSettingsModal', () => {
       expect(deleteCloudAccount).toHaveBeenCalledTimes(1);
     });
 
+    it('shows how to connect only after opening the connection on the server', async () => {
+      setUp({ state: SYNCED });
+
+      expect(screen.queryByText('https://cloud.example/mcp')).toBeNull();
+
+      await press('cloud.assistants.connect');
+
+      expect(openConnectWindow).toHaveBeenCalledTimes(1);
+      expect(screen.getByText('cloud.assistants.howTo:{"count":10}')).toBeTruthy();
+      expect(screen.getByText('https://cloud.example/mcp')).toBeTruthy();
+      expect(screen.queryByRole('button', { name: 'cloud.assistants.connect' })).toBeNull();
+    });
+
+    it('closes the instructions once an app has connected', async () => {
+      const { receive } = setUp({ state: SYNCED });
+      await press('cloud.assistants.connect');
+
+      receive({
+        ...ACCOUNT,
+        assistants: [
+          ...ACCOUNT.assistants,
+          { id: 'new', name: 'Open WebUI', connected_at: 1, scopes: [] },
+        ],
+      });
+
+      expect(screen.queryByText('https://cloud.example/mcp')).toBeNull();
+      expect(screen.getByRole('button', { name: 'cloud.assistants.connect' })).toBeTruthy();
+    });
+
+    it('keeps the instructions closed when the app that connected is removed again', async () => {
+      const { receive } = setUp({ state: SYNCED });
+      await press('cloud.assistants.connect');
+      receive({
+        ...ACCOUNT,
+        assistants: [
+          ...ACCOUNT.assistants,
+          { id: 'new', name: 'Open WebUI', connected_at: 1, scopes: [] },
+        ],
+      });
+
+      receive({ ...ACCOUNT });
+
+      expect(screen.queryByText('https://cloud.example/mcp')).toBeNull();
+      expect(screen.getByRole('button', { name: 'cloud.assistants.connect' })).toBeTruthy();
+    });
+
+    it('closes the instructions when the ten minutes are over', async () => {
+      jest.useFakeTimers();
+
+      try {
+        setUp({ state: SYNCED });
+        await press('cloud.assistants.connect');
+
+        await act(async () => {
+          jest.advanceTimersByTime(10 * 60 * 1000);
+        });
+
+        expect(screen.queryByText('https://cloud.example/mcp')).toBeNull();
+        expect(screen.getByRole('button', { name: 'cloud.assistants.connect' })).toBeTruthy();
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
+    it('keeps the instructions shut when the connection could not be opened', async () => {
+      jest.mocked(openConnectWindow).mockRejectedValue(new CloudError('offline'));
+      setUp({ state: SYNCED });
+
+      await press('cloud.assistants.connect');
+
+      expect(screen.getByRole('alert').textContent).toContain('cloud.errors.offline');
+      expect(screen.queryByText('https://cloud.example/mcp')).toBeNull();
+    });
+
+    it('offers no new connection while the notice is out of date', () => {
+      setUp({ state: { ...SYNCED, consentVersion: 0 } });
+
+      expect(screen.queryByRole('button', { name: 'cloud.assistants.connect' })).toBeNull();
+    });
+
     it('hides syncing and assistant instructions once Iron has ended', () => {
       setUp({ state: { ...SYNCED, hasLapsed: true }, account: { ...ACCOUNT, assistants: [] } });
 
       expect(screen.queryByText('cloud.status.syncNow')).toBeNull();
       expect(screen.queryByText('cloud.status.upToDate')).toBeNull();
       expect(screen.queryByText('cloud.assistants.title')).toBeNull();
-      expect(screen.queryByText('cloud.assistants.howTo')).toBeNull();
+      expect(screen.queryByRole('button', { name: 'cloud.assistants.connect' })).toBeNull();
       expect(screen.getByText('cloud.status.lapsed')).toBeTruthy();
     });
 
@@ -376,6 +502,7 @@ describe('CloudSettingsModal', () => {
       await press('cloud.phones.remove');
 
       expect(screen.getByRole('alert').textContent).toContain('cloud.errors.offline');
+      expect(mockScrollTo).toHaveBeenCalledWith({ y: 0, animated: false });
     });
   });
 });

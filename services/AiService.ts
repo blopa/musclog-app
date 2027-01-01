@@ -7,7 +7,7 @@ import {
   getOnDeviceStatusSnapshot,
   refreshOnDeviceStatus,
 } from '@/services/localModels/onDeviceStatusStore';
-import { getSessionGrant, hostedAiBaseUrl } from '@/services/premium/premiumService';
+import { getHostedGrant, hostedAiBaseUrl } from '@/services/premium/premiumService';
 import { ensureFailoverNotice } from '@/utils/aiFailoverNotice';
 import { type ListedAiProvider, resolveAiModel } from '@/utils/aiModelList';
 import { parseAiProviderOrder } from '@/utils/aiProviderOrder';
@@ -80,7 +80,7 @@ const PROVIDER_PROBES: Record<CoachAIProvider, () => Promise<ProviderBuilder | n
 
     return async (language) => {
       const baseUrl = hostedAiBaseUrl();
-      const grant = baseUrl ? await getSessionGrant() : null;
+      const grant = baseUrl ? await getHostedGrant() : null;
       const model = 'musclog-hosted';
 
       if (baseUrl && grant?.ok) {
@@ -103,7 +103,7 @@ const PROVIDER_PROBES: Record<CoachAIProvider, () => Promise<ProviderBuilder | n
         provider: 'hosted',
         model,
         language,
-        hostedGrantFailure: grant && !grant.ok ? grant.failure : 'not_available',
+        hostedGrantFailure: grant?.ok === false ? grant.failure : 'not_available',
       };
     };
   },
@@ -177,6 +177,12 @@ async function requestLanguage(): Promise<string> {
 }
 
 export class AiService {
+  static async hasConfiguredProvider(): Promise<boolean> {
+    const probed = await Promise.all(AI_PROVIDER_KINDS.map((kind) => PROVIDER_PROBES[kind]()));
+
+    return probed.some((build) => build !== null);
+  }
+
   static async getAiConfig(): Promise<CoachAIConfig | null> {
     try {
       const [probed, order, fallbackEnabled, language] = await Promise.all([

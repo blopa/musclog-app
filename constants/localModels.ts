@@ -108,13 +108,58 @@ export const VOICE_ROUTER_MODEL: LocalModelManifest = {
   minRamBytes: VOICE_ROUTER_MIN_RAM_BYTES,
   contextTokens: 512,
   imageMaxTokens: 0,
-  languages: ['en', 'es', 'fr', 'de', 'it', 'nl', 'pl', 'pt', 'ru', 'tr'],
+  languages: ['en', 'es', 'fr', 'de', 'it', 'nl', 'pl', 'pt', 'ru', 'tr'], // TODO: add chinese later
   files: [
     {
       role: 'model',
       path: voiceRouterFile.file,
       bytes: voiceRouterFile.bytes,
       sha256: voiceRouterFile.sha256,
+      optional: false,
+    },
+  ],
+};
+
+export const TEXT_READER_MODEL: LocalModelManifest = {
+  id: 'pp-ocrv4',
+  displayName: 'PP-OCRv4',
+  vendor: 'PaddleOCR',
+  repo: 'Jubinganga/musclog-text-reader',
+  revision: 'ddf8a0922c6aca34807d71433ac659d88f5d0496',
+  licenseName: 'Apache License 2.0',
+  licenseUrl: 'https://www.apache.org/licenses/LICENSE-2.0',
+  modelCardUrl: 'https://huggingface.co/Jubinganga/musclog-text-reader',
+  minRamBytes: 0,
+  contextTokens: 0,
+  imageMaxTokens: 0,
+  languages: ['en', 'es', 'nl', 'pt', 'ru', 'de', 'fr', 'it', 'pl', 'tr'], // TODO: add chinese later
+  files: [
+    {
+      role: 'model',
+      path: 'ch_PP-OCRv4_det_infer.onnx',
+      bytes: 4745517,
+      sha256: '30a86f5731181461d08021402766601e4302a9b9b9666be8aff402696339cdff',
+      optional: false,
+    },
+    {
+      role: 'model',
+      path: 'ch_PP-OCRv4_rec_infer.onnx',
+      bytes: 10822323,
+      sha256: '06b3e6af6c59a1ba5d53790ed8c2e4b2de389870b6cf5a97f349f3412cb269c0',
+      optional: false,
+    },
+    {
+      role: 'model',
+      path: 'ch_ppocr_mobile_v2.0_cls_infer.onnx',
+      bytes: 578966,
+      sha256: '491843a3c65de46295864c6815e41127eaa812c4dac1e19c6850ec49da9d3640',
+      optional: false,
+    },
+    {
+      role: 'model',
+      path: 'ppocr_keys_v1.txt',
+      bytes: 26249,
+      sha256: '28b2362ad4ab2dc38769aa72feb535e3a9ddb3fd2a7585a05920e6393b1dc7f7',
       optional: false,
     },
   ],

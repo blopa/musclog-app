@@ -660,17 +660,47 @@
           }
         }
       },
+      "v2_24_10": {
+        "labelScan": {
+          "title": "Scan het etiket",
+          "description": "Richt je camera op een voedingswaardetabel en Musclog maakt er een nieuw voedingsmiddel van. Geen AI instellen nodig.",
+          "items": {
+            "read": "Leest energie en macro's terwijl je de telefoon vasthoudt",
+            "fill": "Mist er een getal? Tik op het vinkje en vul het in",
+            "private": "Je telefoon leest het en er wordt niets verstuurd"
+          },
+          "action": {
+            "label": "Probeer etiketscan",
+            "description": "Later kies je Etiketscan in de camera."
+          }
+        }
+      },
+      "v2_24_11": {
+        "labelReader": {
+          "title": "Etiketlezer ophalen",
+          "description": "Etiketten scannen op je iPhone vraagt nu een kleine download.",
+          "items": {
+            "size": "Eenmalig 16 MB, of importeer",
+            "ai": "Helpt ook je AI met etiketten",
+            "private": "Lezen gebeurt op je iPhone"
+          },
+          "action": {
+            "label": "Etiketlezer instellen",
+            "description": "Zoek later Etiketlezer in Instellingen."
+          }
+        }
+      },
       "v2_25_0": {
         "cloud": {
           "title": "Eén logboek op al je telefoons",
-          "description": "Musclog Iron bevat nu Musclog Cloud. Zet het aan en je telefoons blijven gesynchroniseerd, en je kunt ChatGPT of Claude vertellen wat je hebt gegeten.",
+          "description": "Musclog Iron bevat nu Musclog Cloud. Zet het aan en je telefoons blijven gesynchroniseerd, en je kunt je AI-app vertellen wat je hebt gegeten.",
           "items": {
             "phones": {
               "label": "Tot drie telefoons",
               "description": "Log op de ene en vind het terug op de andere: voeding, workouts, gewicht, doelen en notities."
             },
             "assistants": {
-              "label": "ChatGPT en Claude",
+              "label": "Je AI-app",
               "description": "Schrijf daar “Ik heb twee eieren gegeten” en het komt in je dagboek terecht. Jij kiest wat elk mag zien."
             },
             "private": {

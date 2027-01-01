@@ -86,6 +86,10 @@ export async function signInToCloud(): Promise<SignedIn | null> {
     throw new CloudError('account_exists', [], 'apple');
   }
 
+  if (readCloudSimulation() === 'noAccount') {
+    throw new CloudError('no_account');
+  }
+
   return { code: 'simulated', verifier: 'simulated' };
 }
 
@@ -124,6 +128,10 @@ async function change(patch: Partial<CloudAccount>): Promise<void> {
 
 export const removeCloudPhone = (id: string): Promise<void> =>
   change({ phones: simulatedAccount().phones.filter((linked) => linked.id !== id) });
+
+export async function openConnectWindow(): Promise<void> {
+  await answerSoon(null);
+}
 
 export const disconnectAssistant = (id: string): Promise<void> =>
   change({ assistants: simulatedAccount().assistants.filter((linked) => linked.id !== id) });

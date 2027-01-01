@@ -38,13 +38,14 @@ jest.mock('@/services/premium/premiumActions', () => ({
 
 jest.mock('@/services/premium/premiumService', () => ({
   purchaseAndEnroll: (...args: unknown[]) => mockActions.subscribe(...args),
+  getPremiumPlan: jest.fn(async () => null),
   restoreAndEnroll: (...args: unknown[]) => mockActions.restore(...args),
   getPremiumStatus: jest.fn(),
   fetchPremiumConfig: jest.fn(),
   refreshPremiumUsage: jest.fn(),
   resetPremium: jest.fn(),
 }));
-jest.mock('@/services/premium/revenueCat', () => ({ getMonthlyPriceString: jest.fn() }));
+jest.mock('@/services/premium/revenueCat', () => ({ getPlanPrices: jest.fn() }));
 jest.mock('@/services/premium/deviceKeyStore', () => ({ getOrCreateDeviceKey: jest.fn() }));
 
 import { PREMIUM_FIXTURE_STATES } from '@/components/premium/premiumFixtureStates';
@@ -62,6 +63,7 @@ import {
 
 const OVERVIEW = {
   status: 'not_enrolled',
+  plan: null,
   usage: null,
   config: {
     enabled: true,
@@ -70,9 +72,11 @@ const OVERVIEW = {
     reasoningEffort: false,
     image: null,
     minAppVersion: null,
+    cloudPlan: false,
   },
   configFailure: null,
   priceString: '€2.99',
+  cloudPriceString: null,
 };
 
 beforeEach(() => {
@@ -83,7 +87,7 @@ beforeEach(() => {
   mockSettingsState = { useHostedAi: false, premiumConsentVersion: null };
   mockSettingsGet.mockResolvedValue(null);
   mockActions.loadPremiumOverview.mockResolvedValue(OVERVIEW);
-  mockActions.subscribe.mockResolvedValue({ ok: true, value: {} });
+  mockActions.subscribe.mockResolvedValue({ ok: true, value: { plan: 'iron' } });
   mockActions.restore.mockResolvedValue({ ok: false, failure: 'restore_failed' });
   mockActions.disableHostedIfRemoved.mockResolvedValue(false);
 });
@@ -99,7 +103,7 @@ describe('usePremium', () => {
     expect(mockActions.loadPremiumOverview).not.toHaveBeenCalled();
 
     await act(async () => {
-      await result.current.subscribe();
+      await result.current.subscribe('iron');
     });
     expect(mockActions.subscribe).not.toHaveBeenCalled();
   });
@@ -120,7 +124,7 @@ describe('usePremium', () => {
 
     await waitFor(() => expect(result.current.view.phase).toBe('not_subscribed'));
     expect(mockActions.loadPremiumOverview).toHaveBeenCalledTimes(1);
-    expect(result.current.view.canSubscribe).toBe(true);
+    expect(result.current.view.canSubscribeIron).toBe(true);
     expect(result.current.priceString).toBe('€2.99');
   });
 
@@ -137,7 +141,7 @@ describe('usePremium', () => {
     let ok = false;
 
     await act(async () => {
-      ok = await result.current.subscribe();
+      ok = await result.current.subscribe('iron');
     });
     expect(ok).toBe(true);
     expect(result.current.view.notice).toBeNull();
@@ -146,7 +150,7 @@ describe('usePremium', () => {
 
   it('switches hosted AI on after a restore when the consent is already on file', async () => {
     mockSettingsGet.mockResolvedValue(PREMIUM_CONSENT_VERSION);
-    mockActions.restore.mockResolvedValueOnce({ ok: true, value: {} });
+    mockActions.restore.mockResolvedValueOnce({ ok: true, value: { plan: 'iron' } });
     const { result } = renderHook(() => usePremium({ load: true }));
 
     await waitFor(() => expect(result.current.view.phase).toBe('not_subscribed'));
@@ -161,7 +165,7 @@ describe('usePremium', () => {
 
     await waitFor(() => expect(result.current.view.phase).toBe('not_subscribed'));
     await act(async () => {
-      await result.current.subscribe();
+      await result.current.subscribe('iron');
     });
     expect(mockSettingsSet).not.toHaveBeenCalledWith(SETTINGS.useHostedAi, true);
   });
@@ -174,7 +178,7 @@ describe('usePremium', () => {
     let ok = true;
 
     await act(async () => {
-      ok = await result.current.subscribe();
+      ok = await result.current.subscribe('iron');
     });
     expect(ok).toBe(false);
     expect(result.current.view.notice).toBe('purchase_cancelled');
@@ -229,7 +233,7 @@ describe('usePremium', () => {
     const { result } = renderHook(() => usePremium({ load: true }));
 
     await waitFor(() => expect(result.current.view.phase).toBe('removed'));
-    expect(mockActions.disableHostedIfRemoved).toHaveBeenCalledWith('removed');
+    expect(mockActions.disableHostedIfRemoved).toHaveBeenCalledWith('removed', null);
     expect(result.current.view.notice).toBe('removed');
   });
 });
@@ -251,7 +255,7 @@ describe('usePremium busy tracking and closing mid-action', () => {
   it('exposes the stage the service reports and is busy until the call ends', async () => {
     let finish: (value: unknown) => void = () => undefined;
     mockActions.subscribe.mockImplementation(
-      (onProgress: (stage: string) => void) =>
+      (_plan: string, onProgress: (stage: string) => void) =>
         new Promise((resolve) => {
           onProgress('store');
           finish = resolve;
@@ -263,7 +267,7 @@ describe('usePremium busy tracking and closing mid-action', () => {
     let pending: Promise<boolean> = Promise.resolve(false);
 
     act(() => {
-      pending = result.current.subscribe();
+      pending = result.current.subscribe('iron');
     });
     expect(result.current.busy).toBe(true);
     expect(result.current.activity).toEqual({ kind: 'subscribe', stage: 'store' });
@@ -285,7 +289,7 @@ describe('usePremium busy tracking and closing mid-action', () => {
     let pending: Promise<boolean> = Promise.resolve(false);
 
     act(() => {
-      pending = first.result.current.subscribe();
+      pending = first.result.current.subscribe('iron');
     });
     first.unmount();
 
@@ -295,7 +299,7 @@ describe('usePremium busy tracking and closing mid-action', () => {
 
     let again = true;
     await act(async () => {
-      again = await second.result.current.subscribe();
+      again = await second.result.current.subscribe('iron');
     });
     expect(again).toBe(false);
     expect(mockActions.subscribe).toHaveBeenCalledTimes(1);
@@ -315,7 +319,7 @@ describe('usePremium busy tracking and closing mid-action', () => {
 
     await waitFor(() => expect(result.current.view.phase).toBe('not_subscribed'));
     await act(async () => {
-      await result.current.subscribe();
+      await result.current.subscribe('iron');
     });
     expect(result.current.view.notice).toBe('purchase_cancelled');
 
@@ -340,7 +344,7 @@ describe('usePremium busy tracking and closing mid-action', () => {
     let pending: Promise<boolean> = Promise.resolve(false);
 
     act(() => {
-      pending = first.result.current.subscribe();
+      pending = first.result.current.subscribe('iron');
     });
     first.unmount();
     await act(async () => {
@@ -360,7 +364,7 @@ describe('usePremium busy tracking and closing mid-action', () => {
     let pending: Promise<boolean> = Promise.resolve(false);
 
     act(() => {
-      pending = first.result.current.subscribe();
+      pending = first.result.current.subscribe('iron');
     });
     first.unmount();
     await act(async () => {

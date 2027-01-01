@@ -15,7 +15,9 @@
       "белки",
       "белок",
       "белков",
-      "protein miktarı"
+      "miktarı",
+      "protein miktarı",
+      "蛋白质"
     ],
     "carbohydrate": [
       "carbohydrate",
@@ -35,7 +37,8 @@
       "углеводы",
       "углеводов",
       "karbonhidrat",
-      "karbonhidratlar"
+      "karbonhidratlar",
+      "碳水化合物"
     ],
     "sugar": [
       "sugar",
@@ -59,7 +62,8 @@
       "сахара",
       "сахаров",
       "şeker",
-      "şekerler"
+      "şekerler",
+      "糖"
     ],
     "fat": [
       "fat",
@@ -81,7 +85,8 @@
       "жиры",
       "жир",
       "жиров",
-      "yağ"
+      "yağ",
+      "脂肪"
     ],
     "fiber": [
       "fiber",
@@ -99,7 +104,8 @@
       "клетчатка",
       "пищевые волокна",
       "lif",
-      "diyet lifi"
+      "diyet lifi",
+      "膳食纤维"
     ],
     "salt": [
       "salt",
@@ -116,7 +122,10 @@
       "соль",
       "натрий",
       "tuz",
-      "sodyum"
+      "sodyum",
+      "钠",
+      "鈉",
+      "盐"
     ]
   },
   "energyWords": [
@@ -141,10 +150,12 @@
     "калорийность",
     "калории",
     "enerji",
-    "kalori"
+    "kalori",
+    "能量",
+    "热量"
   ],
-  "energyUnits": ["kcal", "kj", "ккал", "кдж"],
-  "massUnits": ["g", "mg", "mcg", "µg", "г", "мг", "мкг"],
+  "energyUnits": ["kcal", "kj", "ккал", "кдж", "千焦", "千卡", "大卡"],
+  "massUnits": ["g", "mg", "mcg", "µg", "г", "мг", "мкг", "克", "毫克", "微克"],
   "headers": [
     "nutrition facts",
     "nutrition information",
@@ -200,7 +211,16 @@
     "besin öğeleri",
     "100 g için",
     "100 ml için",
-    "porsiyon"
+    "porsiyon",
+    "营养成分表",
+    "营养成分",
+    "营养成份表",
+    "营养标签",
+    "营养素参考值",
+    "每100克",
+    "每100g",
+    "每100毫升",
+    "每份"
   ],
   "rows": {
     "saturatedFat": [
@@ -255,9 +275,11 @@
       "doymuş yağ asitleri",
       "gesättigten",
       "acidos gordos saturados",
-      "fatty acids saturated"
+      "fatty acids saturated",
+      "饱和脂肪",
+      "饱和脂肪酸"
     ],
-    "sodium": ["sodium", "sodio", "sódio", "natrium", "натрий", "sodyum", "sód"],
+    "sodium": ["sodium", "sodio", "sódio", "natrium", "натрий", "sodyum", "sód", "钠", "鈉"],
     "polyols": [
       "polyols",
       "polyol",
@@ -275,7 +297,9 @@
       "полиолы",
       "полиспирты",
       "polioller",
-      "poliol"
+      "poliol",
+      "糖醇",
+      "多元醇"
     ],
     "other": [
       "trans",
@@ -306,7 +330,24 @@
       "cukry dodane",
       "добавленные сахара",
       "ilave şeker",
-      "eklenmiş şeker"
+      "eklenmiş şeker",
+      "反式脂肪",
+      "反式脂肪酸",
+      "不饱和脂肪",
+      "不饱和脂肪酸",
+      "单不饱和脂肪",
+      "单不饱和脂肪酸",
+      "多不饱和脂肪",
+      "多不饱和脂肪酸",
+      "胆固醇",
+      "淀粉",
+      "添加糖",
+      "维生素",
+      "钙",
+      "铁",
+      "钾",
+      "锌",
+      "镁"
     ],
     "fat": [
       "lipidos",
@@ -327,7 +368,8 @@
       "hayvansal yağ",
       "жира",
       "materie grasse",
-      "lipidi"
+      "lipidi",
+      "总脂肪"
     ],
     "carbohydrate": [
       "carbohidratos totales",
@@ -341,7 +383,9 @@
       "углевод",
       "kohlenhydrat",
       "kolhydrat",
-      "carbohydrate, total"
+      "carbohydrate, total",
+      "总碳水化合物",
+      "碳水"
     ],
     "protein": [
       "protéines",
@@ -368,7 +412,9 @@
       "ballaststoff",
       "nahrungsfasern",
       "пищевых волокон",
-      "besinsel lif"
+      "besinsel lif",
+      "总膳食纤维",
+      "纤维"
     ],
     "energy": [
       "energiewert",
@@ -384,5 +430,25 @@
       "калорийности",
       "калорий"
     ]
-  }
+  },
+  "cyrillicLookalikes": [
+    { "seen": "[kx]{2}a[nal]l?", "printed": "ккал", "isProof": true },
+    { "seen": "[kx][ail1]{1,2}b?[xkw]", "printed": "кдж", "isProof": true },
+    { "seen": "[6b5]e(?:[na]|mn)[oa]?k[a-z0-9]{0,3}", "printed": "белки", "isProof": true },
+    { "seen": "[yv][rt][nm]e[b8s][a-zņ0-9]{1,8}", "printed": "углеводы", "isProof": true },
+    { "seen": "caxap[a-z]{0,3}", "printed": "сахара", "isProof": true },
+    { "seen": "hacb[a-z]{4,12}", "printed": "насыщенные", "isProof": true },
+    {
+      "seen": "(?:[a-z]{4,10} )?b[o0]n[o0]k[a-z]{1,3}",
+      "printed": "пищевые волокна",
+      "isProof": true
+    },
+    { "seen": "[xk][hmnuw]p[a-z0-9]{0,3}", "printed": "жиры" },
+    { "seen": "hatp[a-z]{1,4}", "printed": "натрий" },
+    { "seen": "conb", "printed": "соль" },
+    { "seen": "(?<=\\d ?)mr", "printed": "мг" },
+    { "seen": "(?<=\\d ?)r", "printed": "г" },
+    { "seen": "ha(?= ?100)", "printed": "на" },
+    { "seen": "b(?= ?100)", "printed": "в" }
+  ]
 }

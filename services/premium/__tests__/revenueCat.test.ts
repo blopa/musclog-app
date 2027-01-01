@@ -23,6 +23,7 @@ const mockFactory = jest.fn(() => ({
   default: purchases,
   LOG_LEVEL: { DEBUG: 'DEBUG', ERROR: 'ERROR' },
   PRODUCT_CATEGORY: { NON_SUBSCRIPTION: 'NON_SUBSCRIPTION' },
+  STORE_REPLACEMENT_MODE: { CHARGE_FULL_PRICE: 'full', DEFERRED: 'deferred' },
 }));
 
 jest.mock('react-native-purchases', () => mockFactory());
@@ -40,6 +41,10 @@ const platform = { OS: 'ios' };
 jest.mock('react-native', () => ({ Platform: platform }));
 
 type Harness = typeof import('../revenueCat');
+
+function pack(identifier: string, priceString: string, packageType = 'MONTHLY') {
+  return { identifier, packageType, product: { identifier, priceString } };
+}
 
 function load(): Harness {
   let mod!: Harness;
@@ -154,13 +159,17 @@ describe('revenueCat', () => {
     await expect(h.ensureRevenueCatIdentity(RC_ID)).rejects.toThrow('offline');
   });
 
-  it('buyMonthly refuses before configure and picks current.monthly', async () => {
+  it('buyPlan refuses before configure and picks current.monthly for Iron', async () => {
     const h = load();
 
-    await expect(h.buyMonthly()).rejects.toThrow(/not configured/);
+    await expect(h.buyPlan('iron')).rejects.toThrow(/not configured/);
     expect(purchases.getOfferings).not.toHaveBeenCalled();
 
-    const monthly = { identifier: '$rc_monthly', packageType: 'MONTHLY' };
+    const monthly = {
+      identifier: '$rc_monthly',
+      packageType: 'MONTHLY',
+      product: { identifier: 'musclog_premium_monthly' },
+    };
 
     purchases.getOfferings.mockResolvedValue({
       current: { monthly, availablePackages: [] },
@@ -172,7 +181,7 @@ describe('revenueCat', () => {
       customerInfo: {},
     });
     await h.configureRevenueCat(RC_ID);
-    const result = await h.buyMonthly();
+    const result = await h.buyPlan('iron');
 
     expect(purchases.purchasePackage).toHaveBeenCalledWith(monthly);
     expect(result.transactionIdentifier).toBe('tx');
@@ -191,52 +200,60 @@ describe('revenueCat', () => {
     expect(h.getConfiguredAppUserId()).toBe('$RCAnonymousID:abc');
   });
 
-  it('getMonthlyPriceString configures under the id and reads the monthly price', async () => {
+  it('getPlanPrices configures under the id and reads both prices', async () => {
     const h = load();
-    const monthly = {
-      identifier: '$rc_monthly',
-      packageType: 'MONTHLY',
-      product: { priceString: '€2.99' },
-    };
+    const iron = pack('musclog_premium_monthly', '€4.99');
+    const cloud = pack('musclog_cloud_monthly:monthly', '€2.99');
 
     purchases.getOfferings.mockResolvedValue({
-      current: { monthly, availablePackages: [] },
+      current: { monthly: iron, availablePackages: [cloud, iron] },
       all: {},
     });
-    await expect(h.getMonthlyPriceString(RC_ID)).resolves.toBe('€2.99');
+    await expect(h.getPlanPrices(RC_ID)).resolves.toEqual({ iron: '€4.99', cloud: '€2.99' });
     expect(purchases.configure).toHaveBeenCalledWith({ apiKey: 'ios-key', appUserID: RC_ID });
   });
 
-  it('getMonthlyPriceString falls back to a MONTHLY package in any offering', async () => {
+  it('falls back to a MONTHLY package in any offering for Iron, never for Cloud', async () => {
     const h = load();
-    const found = { identifier: 'm', packageType: 'MONTHLY', product: { priceString: '$3.49' } };
+    const found = pack('some_new_id', '$3.49');
 
     purchases.getOfferings.mockResolvedValue({
       current: null,
       all: {
         other: {
-          availablePackages: [
-            { identifier: 'a', packageType: 'ANNUAL', product: { priceString: '$30' } },
-            found,
-          ],
+          availablePackages: [pack('yearly', '$30', 'ANNUAL'), found],
         },
       },
     });
-    await expect(h.getMonthlyPriceString(RC_ID)).resolves.toBe('$3.49');
+    await expect(h.getPlanPrices(RC_ID)).resolves.toEqual({ iron: '$3.49', cloud: null });
   });
 
-  it('getMonthlyPriceString is null, never a throw, for an anonymous id or no package', async () => {
+  it('never takes the Cloud package for Iron', async () => {
     const h = load();
 
-    await expect(h.getMonthlyPriceString('anon')).resolves.toBeNull();
-    expect(purchases.configure).not.toHaveBeenCalled();
-    purchases.getOfferings.mockResolvedValue({ current: null, all: {} });
-    await expect(h.getMonthlyPriceString(RC_ID)).resolves.toBeNull();
-    purchases.getOfferings.mockRejectedValue(new Error('offline'));
-    await expect(h.getMonthlyPriceString(RC_ID)).resolves.toBeNull();
+    purchases.getOfferings.mockResolvedValue({
+      current: {
+        monthly: pack('musclog_cloud_monthly', '€2.99'),
+        availablePackages: [],
+      },
+      all: {},
+    });
+    await expect(h.getPlanPrices(RC_ID)).resolves.toEqual({ iron: null, cloud: '€2.99' });
   });
 
-  it('getMonthlyPriceString hands the store code to the report, which decides what is not reported', async () => {
+  it('getPlanPrices is empty, never a throw, for an anonymous id or no package', async () => {
+    const h = load();
+    const none = { iron: null, cloud: null };
+
+    await expect(h.getPlanPrices('anon')).resolves.toEqual(none);
+    expect(purchases.configure).not.toHaveBeenCalled();
+    purchases.getOfferings.mockResolvedValue({ current: null, all: {} });
+    await expect(h.getPlanPrices(RC_ID)).resolves.toEqual(none);
+    purchases.getOfferings.mockRejectedValue(new Error('offline'));
+    await expect(h.getPlanPrices(RC_ID)).resolves.toEqual(none);
+  });
+
+  it('getPlanPrices hands the store code to the report, which decides what is not reported', async () => {
     let report!: jest.Mock;
     let h!: Harness;
 
@@ -245,28 +262,77 @@ describe('revenueCat', () => {
       report = require('@/services/premium/premiumTelemetry').reportPremiumFailure;
     });
     purchases.getOfferings.mockRejectedValue(Object.assign(new Error('backend'), { code: 16 }));
-    await expect(h.getMonthlyPriceString(RC_ID)).resolves.toBeNull();
+    await h.getPlanPrices(RC_ID);
     expect(report).toHaveBeenCalledWith('price', 'unknown', { storeErrorCode: '16' });
 
     purchases.getOfferings.mockRejectedValue(Object.assign(new Error('store'), { code: 2 }));
-    await expect(h.getMonthlyPriceString(RC_ID)).resolves.toBeNull();
+    await h.getPlanPrices(RC_ID);
     expect(report).toHaveBeenCalledWith('price', 'unknown', { storeErrorCode: '2' });
   });
 
-  it('getMonthlyPriceString is null after PRICE_LOOKUP_TIMEOUT_MS when the store never answers', async () => {
+  it('getPlanPrices gives up after PRICE_LOOKUP_TIMEOUT_MS when the store never answers', async () => {
     jest.useFakeTimers();
 
     try {
       const h = load();
 
       purchases.getOfferings.mockReturnValue(new Promise(() => undefined));
-      const pending = h.getMonthlyPriceString(RC_ID);
+      const pending = h.getPlanPrices(RC_ID);
 
       await jest.advanceTimersByTimeAsync(h.PRICE_LOOKUP_TIMEOUT_MS);
-      await expect(pending).resolves.toBeNull();
+      await expect(pending).resolves.toEqual({ iron: null, cloud: null });
     } finally {
       jest.useRealTimers();
     }
+  });
+
+  describe('changing between the plans', () => {
+    const iron = pack('musclog_premium_monthly', '€4.99');
+    const cloud = pack('musclog_cloud_monthly', '€2.99');
+
+    async function buy(plan: 'iron' | 'cloud', held: string[]) {
+      purchases.getOfferings.mockResolvedValue({
+        current: { monthly: iron, availablePackages: [iron, cloud] },
+        all: {},
+      });
+      purchases.getCustomerInfo.mockResolvedValue({ activeSubscriptions: held });
+      purchases.purchasePackage.mockResolvedValue({ customerInfo: {} });
+      const h = load();
+
+      await h.configureRevenueCat(RC_ID);
+      await h.buyPlan(plan);
+    }
+
+    it('names the replaced plan on Android, so nobody pays for both', async () => {
+      platform.OS = 'android';
+
+      await buy('iron', ['musclog_cloud_monthly:monthly']);
+      expect(purchases.purchasePackage).toHaveBeenLastCalledWith(iron, null, {
+        oldProductIdentifier: 'musclog_cloud_monthly',
+        replacementMode: 'full',
+      });
+
+      await buy('cloud', ['musclog_premium_monthly:monthly']);
+      expect(purchases.purchasePackage).toHaveBeenLastCalledWith(cloud, null, {
+        oldProductIdentifier: 'musclog_premium_monthly',
+        replacementMode: 'deferred',
+      });
+    });
+
+    it('buys plainly on Android with no other plan to replace', async () => {
+      platform.OS = 'android';
+
+      await buy('cloud', []);
+
+      expect(purchases.purchasePackage).toHaveBeenLastCalledWith(cloud);
+    });
+
+    it('leaves the change to the App Store, which has both in one group', async () => {
+      await buy('iron', ['musclog_cloud_monthly']);
+
+      expect(purchases.purchasePackage).toHaveBeenLastCalledWith(iron);
+      expect(purchases.getCustomerInfo).not.toHaveBeenCalled();
+    });
   });
 
   it('tells a dropped connection from a store fault', () => {

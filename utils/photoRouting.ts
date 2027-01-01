@@ -21,6 +21,7 @@ export type PhotoRoute =
 export type PhotoRoutingAbilities = {
   canReadLabel: boolean;
   canReadMeal: boolean;
+  canReadText: boolean;
 };
 
 export type PhotoRoutingInput = PhotoRoutingAbilities & {
@@ -52,6 +53,7 @@ export async function routeFoodPhoto({
   signal,
   canReadLabel,
   canReadMeal,
+  canReadText,
   detectCodes,
   readText,
   onStageError,
@@ -79,6 +81,10 @@ export async function routeFoodPhoto({
 
   if (!canReadLabel && !canReadMeal) {
     return { kind: 'choose', reason: { kind: 'noAi' } };
+  }
+
+  if (!canReadText) {
+    return { kind: 'choose', reason: { kind: 'unsure' } };
   }
 
   let ocr: OcrResult;

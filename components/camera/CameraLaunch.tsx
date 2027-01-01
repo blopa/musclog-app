@@ -1,4 +1,4 @@
-import { useFocusEffect, useNavigation, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { useCallback, useEffect, useEffectEvent, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -16,6 +16,7 @@ export function CameraLaunch() {
   const { t } = useTranslation();
   const router = useRouter();
   const navigation = useNavigation();
+  const { mode } = useLocalSearchParams<{ mode?: string }>();
   const hasCamera = useHasCamera();
   const { openCamera } = useSmartCamera();
   const { isLoading } = useSettings();
@@ -45,7 +46,11 @@ export function CameraLaunch() {
     hasOpened.current = true;
     skipWhatsNewThisSession();
     if (hasCamera) {
-      openCamera({ showBarcodeTextSearch: true, onClose: leave });
+      openCamera({
+        showBarcodeTextSearch: true,
+        onClose: leave,
+        mode: mode === 'label' ? 'ai-label-scan' : undefined,
+      });
     } else {
       leave();
     }

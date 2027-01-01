@@ -2,17 +2,18 @@
   "cloud": {
     "title": "Musclog Cloud",
     "row": {
-      "off": "Sincronizza i tuoi telefoni e registra da ChatGPT o Claude",
+      "off": "Sincronizza i tuoi telefoni e registra dalla tua app AI",
       "on": "Attivo per questo telefono",
       "syncing": "Sincronizzazione…",
       "synced": "Sincronizzato {{date}}",
-      "lapsed": "In pausa, perché Musclog Iron è terminato",
+      "lapsed": "In pausa, perché il tuo abbonamento è terminato",
       "newAccess": "Qualcosa di nuovo ha accesso al tuo account",
-      "needsConsent": "In pausa finché non controlli le modifiche"
+      "needsConsent": "In pausa finché non controlli le modifiche",
+      "needsUpdate": "Aggiorna Musclog per continuare a sincronizzare"
     },
     "intro": {
       "headline": "Un solo diario su tutti i tuoi telefoni",
-      "body": "Musclog Cloud conserva una copia dei tuoi dati sul nostro server e tiene allineati fino a {{count}} telefoni. Puoi anche collegare ChatGPT o Claude, dirgli cosa hai mangiato e chiedergli com'è andata la tua settimana.",
+      "body": "Musclog Cloud conserva una copia dei tuoi dati sul nostro server e tiene allineati fino a {{count}} telefoni. Puoi anche collegare un'app AI che supporta MCP, come Claude, ChatGPT o Open WebUI, dirle cosa hai mangiato e chiederle com'è andata la tua settimana.",
       "uploaded": {
         "title": "Cosa va sul server",
         "description": "Cibo, pasti, allenamenti, misure corporee, umore, obiettivi, note, chat con il coach, il tuo profilo e la maggior parte delle preferenze."
@@ -27,11 +28,14 @@
       },
       "ending": {
         "title": "Quando smetti",
-        "description": "Puoi eliminare la copia in qualsiasi momento. Se Musclog Iron termina, viene eliminata dopo {{count}} giorni. I tuoi telefoni conservano tutto."
+        "description": "Puoi eliminare la copia in qualsiasi momento. Se il tuo abbonamento termina, viene eliminata dopo {{count}} giorni. I tuoi telefoni conservano tutto."
       },
-      "ironNote": "Musclog Cloud fa parte di Musclog Iron. Senza, Musclog funziona su questo telefono come ora.",
+      "ironNote": "Musclog Cloud fa parte di Musclog Iron. Un solo abbonamento basta per tutti i tuoi telefoni. Senza, Musclog funziona su questo telefono come ora.",
+      "planNote": "Musclog Cloud è incluso in un abbonamento a Musclog Cloud o a Musclog Iron. Ne basta uno per tutti i tuoi telefoni. Senza, Musclog funziona su questo telefono come ora.",
       "cta": "Attiva Musclog Cloud",
       "getIron": "Scopri Musclog Iron",
+      "seePlans": "Vedi i piani",
+      "signIn": "Uso già Musclog Cloud",
       "noRoom": "Musclog Cloud è al completo in questo momento, quindi nessuno nuovo può entrare. Riprova tra qualche settimana."
     },
     "consent": {
@@ -66,9 +70,9 @@
       "pausedBody": "Il limite di caricamento di oggi è stato raggiunto. Non si perde nulla, e le modifiche dagli altri tuoi telefoni arrivano comunque.",
       "full": "Il tuo spazio cloud è pieno",
       "fullBody": "Le nuove voci restano su questo telefono e non vengono copiate. Scrivi a {{email}} e ci occuperemo della cosa.",
-      "lapsed": "Musclog Iron è terminato",
+      "lapsed": "Il tuo abbonamento è terminato",
       "lapsedBody": "La sincronizzazione è stata interrotta. La copia sul server verrà eliminata il {{date}}, e i tuoi telefoni conservano tutto.",
-      "lapsedBodyNoDate": "La sincronizzazione è stata interrotta. La copia sul server verrà eliminata {{count}} giorni dopo la fine di Musclog Iron, e i tuoi telefoni conservano tutto."
+      "lapsedBodyNoDate": "La sincronizzazione è stata interrotta. La copia sul server verrà eliminata {{count}} giorni dopo la fine del tuo abbonamento, e i tuoi telefoni conservano tutto."
     },
     "phones": {
       "title": "Telefoni",
@@ -92,9 +96,11 @@
       "removeBody": "Non potrà più aprire il tuo account. I tuoi dati restano."
     },
     "assistants": {
-      "title": "ChatGPT e Claude",
+      "title": "App AI",
       "none": "Nessuno collegato",
-      "howTo": "In ChatGPT o Claude, aggiungi un connettore personalizzato con questo indirizzo e accedi nello stesso modo usato qui. Poi scegli cosa può vedere. ChatGPT potrebbe chiedere un piano business per aggiungerne uno.",
+      "intro": "Collega qualsiasi app AI che supporta MCP, come Claude, ChatGPT o Open WebUI. Alcune richiedono un piano a pagamento per farlo.",
+      "connect": "Collega un'app",
+      "howTo": "Nella tua app AI, aggiungi un connettore personalizzato (un server MCP remoto) con questo indirizzo e accedi nello stesso modo usato qui. Poi scegli cosa può vedere. Resta aperto per {{count}} minuti e per una sola app.",
       "copyAddress": "Copia indirizzo",
       "copied": "Indirizzo copiato",
       "connectedOn": "Collegato {{date}}",
@@ -114,15 +120,17 @@
     "delete": {
       "action": "Elimina i miei dati cloud",
       "title": "Eliminare i tuoi dati cloud?",
-      "body": "La copia sul server e il tuo account Musclog Cloud vengono eliminati ora, e ogni telefono e assistente viene scollegato. I tuoi telefoni conservano tutto ciò che hanno. Non si può annullare. Questa operazione non annulla Musclog Iron.",
+      "body": "La copia sul server e il tuo account Musclog Cloud vengono eliminati ora, e ogni telefono e assistente viene scollegato. I tuoi telefoni conservano tutto ciò che hanno. Non si può annullare. Questa operazione non annulla il tuo abbonamento.",
       "confirm": "Elimina",
       "done": "I tuoi dati cloud sono stati eliminati."
     },
     "errors": {
       "title": "Non ha funzionato",
       "offline": "Sei offline. Controlla la connessione e riprova.",
-      "subscription": "Non abbiamo trovato un abbonamento Musclog Iron attivo per questo telefono.",
-      "checking": "Non siamo riusciti a verificare il tuo abbonamento Musclog Iron. Riprova tra un minuto.",
+      "subscription": "Non abbiamo trovato un abbonamento Musclog Cloud o Musclog Iron attivo per questo account.",
+      "noAccount": "Non esiste un account Musclog Cloud per quell’accesso. Usa quello scelto sull’altro telefono, oppure abbonati qui per crearne uno nuovo.",
+      "updateApp": "Aggiorna Musclog per usare Musclog Cloud. Questa versione è troppo vecchia per ciò che viene conservato ora.",
+      "checking": "Non siamo riusciti a verificare il tuo abbonamento. Riprova tra un minuto.",
       "noRoom": "Musclog Cloud è al completo in questo momento. Riprova tra qualche settimana.",
       "otherSignIn": "Il tuo abbonamento ha già un account Musclog Cloud. Accedi invece con {{provider}}.",
       "signInTaken": "Questo accesso appartiene già a un altro account Musclog Cloud.",
@@ -137,6 +145,10 @@
       "title": "Nuovo accesso all’account",
       "body": "Al tuo account è stato aggiunto un telefono, un accesso o un assistente. Controlla gli elenchi qui sotto e rimuovi ciò che non riconosci.",
       "dismiss": "Ho capito"
+    },
+    "appUpdate": {
+      "title": "Aggiorna Musclog",
+      "body": "È cambiato ciò che Musclog Cloud conserva. La sincronizzazione è in pausa finché non aggiorni l’app. I tuoi dati restano su questo telefono."
     },
     "consentUpdate": {
       "title": "Controlla cosa è cambiato",

@@ -15,6 +15,8 @@ export const CLOUD_ERROR_CODES = [
   'cloud_full',
   'device_limit',
   'link_expired',
+  'no_account',
+  'consent_outdated',
   'busy',
   'not_found',
   'method_not_allowed',
@@ -25,6 +27,7 @@ export type CloudErrorCode = (typeof CLOUD_ERROR_CODES)[number];
 export const MAX_PHONES = 3;
 export const RETENTION_DAYS = 30;
 export const CLOUD_CONSENT_VERSION = 1;
+export const CONNECT_WINDOW_MINUTES = 10;
 export const MAX_PUSHED_DOCUMENTS = 8;
 export const MAX_PUSHED_ROWS = 600;
 export const MAX_SYNC_BODY_BYTES = 512 * 1024;

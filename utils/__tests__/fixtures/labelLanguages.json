@@ -1,0 +1,7122 @@
+{
+  "de-paragraph": {
+    "text": "Nährwertangaben je 100 g: Brennwert 1530 kJ / 365\nkcal, Fett 6,4 g, davon gesättigte Fettsäuren 1,2 g.\nKohlenhydrate 61 g. davon Zucker 12g, Ballaststoffe\n6,7 g, Eiweiß 12 g, Salz 0,08 g.",
+    "blocks": [
+      {
+        "text": "Nährwertangaben je 100 g: Brennwert 1530 kJ / 365",
+        "frame": {
+          "x": 53,
+          "y": 47,
+          "width": 830,
+          "height": 33
+        },
+        "elements": [
+          {
+            "text": "Nährwertangaben",
+            "frame": {
+              "x": 53,
+              "y": 47,
+              "width": 281,
+              "height": 33
+            }
+          },
+          {
+            "text": "365",
+            "frame": {
+              "x": 826,
+              "y": 47,
+              "width": 57,
+              "height": 33
+            }
+          }
+        ]
+      },
+      {
+        "text": "kcal, Fett 6,4 g, davon gesättigte Fettsäuren 1,2 g.",
+        "frame": {
+          "x": 52,
+          "y": 99,
+          "width": 796,
+          "height": 32
+        },
+        "elements": [
+          {
+            "text": "kcal,",
+            "frame": {
+              "x": 52,
+              "y": 99,
+              "width": 69,
+              "height": 32
+            }
+          },
+          {
+            "text": "g.",
+            "frame": {
+              "x": 823,
+              "y": 99,
+              "width": 25,
+              "height": 32
+            }
+          }
+        ]
+      },
+      {
+        "text": "Kohlenhydrate 61 g. davon Zucker 12g, Ballaststoffe",
+        "frame": {
+          "x": 53,
+          "y": 147,
+          "width": 841,
+          "height": 37
+        },
+        "elements": [
+          {
+            "text": "Kohlenhydrate",
+            "frame": {
+              "x": 53,
+              "y": 147,
+              "width": 227,
+              "height": 37
+            }
+          },
+          {
+            "text": "Ballaststoffe",
+            "frame": {
+              "x": 703,
+              "y": 147,
+              "width": 191,
+              "height": 37
+            }
+          }
+        ]
+      },
+      {
+        "text": "6,7 g, Eiweiß 12 g, Salz 0,08 g.",
+        "frame": {
+          "x": 52,
+          "y": 203,
+          "width": 491,
+          "height": 33
+        },
+        "elements": [
+          {
+            "text": "6,7",
+            "frame": {
+              "x": 52,
+              "y": 203,
+              "width": 46,
+              "height": 33
+            }
+          },
+          {
+            "text": "g.",
+            "frame": {
+              "x": 519,
+              "y": 203,
+              "width": 24,
+              "height": 33
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "de-table": {
+    "text": "Nährwertangaben\nBrennwert\nFett\ndavon gesättigte Fettsäuren\nKohlenhydrate\ndavon Zucker\nBallaststoffe\nEiweiß\nSalz\nje 100 g\n1530 kJ| 365 kcal\n6,4 g\n1,2 g\n61 g\n12 g\n6,7 9\n12 9\n0,08 g",
+    "blocks": [
+      {
+        "text": "Nährwertangaben",
+        "frame": {
+          "x": 52,
+          "y": 38,
+          "width": 383,
+          "height": 48
+        }
+      },
+      {
+        "text": "Brennwert",
+        "frame": {
+          "x": 53,
+          "y": 199,
+          "width": 170,
+          "height": 26
+        }
+      },
+      {
+        "text": "Fett",
+        "frame": {
+          "x": 53,
+          "y": 273,
+          "width": 62,
+          "height": 26
+        }
+      },
+      {
+        "text": "davon gesättigte Fettsäuren",
+        "frame": {
+          "x": 91,
+          "y": 345,
+          "width": 468,
+          "height": 35
+        },
+        "elements": [
+          {
+            "text": "davon",
+            "frame": {
+              "x": 91,
+              "y": 345,
+              "width": 100,
+              "height": 35
+            }
+          },
+          {
+            "text": "Fettsäuren",
+            "frame": {
+              "x": 383,
+              "y": 345,
+              "width": 176,
+              "height": 35
+            }
+          }
+        ]
+      },
+      {
+        "text": "Kohlenhydrate",
+        "frame": {
+          "x": 52,
+          "y": 415,
+          "width": 241,
+          "height": 41
+        }
+      },
+      {
+        "text": "davon Zucker",
+        "frame": {
+          "x": 91,
+          "y": 493,
+          "width": 229,
+          "height": 28
+        },
+        "elements": [
+          {
+            "text": "davon",
+            "frame": {
+              "x": 91,
+              "y": 493,
+              "width": 100,
+              "height": 28
+            }
+          },
+          {
+            "text": "Zucker",
+            "frame": {
+              "x": 205,
+              "y": 493,
+              "width": 115,
+              "height": 28
+            }
+          }
+        ]
+      },
+      {
+        "text": "Ballaststoffe",
+        "frame": {
+          "x": 53,
+          "y": 567,
+          "width": 202,
+          "height": 28
+        }
+      },
+      {
+        "text": "Eiweiß",
+        "frame": {
+          "x": 52,
+          "y": 640,
+          "width": 110,
+          "height": 30
+        }
+      },
+      {
+        "text": "Salz",
+        "frame": {
+          "x": 51,
+          "y": 712,
+          "width": 71,
+          "height": 31
+        }
+      },
+      {
+        "text": "je 100 g",
+        "frame": {
+          "x": 894,
+          "y": 118,
+          "width": 134,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "je",
+            "frame": {
+              "x": 894,
+              "y": 118,
+              "width": 28,
+              "height": 36
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1010,
+              "y": 118,
+              "width": 18,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "1530 kJ| 365 kcal",
+        "frame": {
+          "x": 727,
+          "y": 195,
+          "width": 301,
+          "height": 34
+        },
+        "elements": [
+          {
+            "text": "1530",
+            "frame": {
+              "x": 727,
+              "y": 195,
+              "width": 80,
+              "height": 34
+            }
+          },
+          {
+            "text": "kcal",
+            "frame": {
+              "x": 966,
+              "y": 195,
+              "width": 62,
+              "height": 34
+            }
+          }
+        ]
+      },
+      {
+        "text": "6,4 g",
+        "frame": {
+          "x": 946,
+          "y": 269,
+          "width": 80,
+          "height": 39
+        },
+        "elements": [
+          {
+            "text": "6,4",
+            "frame": {
+              "x": 946,
+              "y": 269,
+              "width": 51,
+              "height": 37
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1007,
+              "y": 273,
+              "width": 19,
+              "height": 34
+            }
+          }
+        ]
+      },
+      {
+        "text": "1,2 g",
+        "frame": {
+          "x": 946,
+          "y": 344,
+          "width": 81,
+          "height": 37
+        },
+        "elements": [
+          {
+            "text": "1,2",
+            "frame": {
+              "x": 946,
+              "y": 344,
+              "width": 50,
+              "height": 35
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1008,
+              "y": 348,
+              "width": 19,
+              "height": 33
+            }
+          }
+        ]
+      },
+      {
+        "text": "61 g",
+        "frame": {
+          "x": 958,
+          "y": 421,
+          "width": 70,
+          "height": 33
+        },
+        "elements": [
+          {
+            "text": "61",
+            "frame": {
+              "x": 958,
+              "y": 421,
+              "width": 38,
+              "height": 33
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1011,
+              "y": 421,
+              "width": 17,
+              "height": 33
+            }
+          }
+        ]
+      },
+      {
+        "text": "12 g",
+        "frame": {
+          "x": 957,
+          "y": 490,
+          "width": 71,
+          "height": 39
+        },
+        "elements": [
+          {
+            "text": "12",
+            "frame": {
+              "x": 957,
+              "y": 490,
+              "width": 40,
+              "height": 36
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1009,
+              "y": 494,
+              "width": 19,
+              "height": 34
+            }
+          }
+        ]
+      },
+      {
+        "text": "6,7 9",
+        "frame": {
+          "x": 945,
+          "y": 566,
+          "width": 83,
+          "height": 37
+        },
+        "elements": [
+          {
+            "text": "6,7",
+            "frame": {
+              "x": 945,
+              "y": 566,
+              "width": 50,
+              "height": 35
+            }
+          },
+          {
+            "text": "9",
+            "frame": {
+              "x": 1008,
+              "y": 570,
+              "width": 20,
+              "height": 33
+            }
+          }
+        ]
+      },
+      {
+        "text": "12 9",
+        "frame": {
+          "x": 957,
+          "y": 639,
+          "width": 71,
+          "height": 38
+        },
+        "elements": [
+          {
+            "text": "12",
+            "frame": {
+              "x": 957,
+              "y": 639,
+              "width": 41,
+              "height": 35
+            }
+          },
+          {
+            "text": "9",
+            "frame": {
+              "x": 1008,
+              "y": 644,
+              "width": 20,
+              "height": 32
+            }
+          }
+        ]
+      },
+      {
+        "text": "0,08 g",
+        "frame": {
+          "x": 925,
+          "y": 714,
+          "width": 102,
+          "height": 35
+        },
+        "elements": [
+          {
+            "text": "0,08",
+            "frame": {
+              "x": 925,
+              "y": 714,
+              "width": 70,
+              "height": 34
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1010,
+              "y": 716,
+              "width": 17,
+              "height": 32
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "en-paragraph": {
+    "text": "Nutrition information per 100 g: Energy 1530 kJ/ 365\nkcal, Fat 6.4 g, of which saturates 1.2 g,\nCarbohydrate 61 g, of which sugars 12 g, Fibre 6.7 g,\nProtein 12 g, Salt 0.08 g.",
+    "blocks": [
+      {
+        "text": "Nutrition information per 100 g: Energy 1530 kJ/ 365",
+        "frame": {
+          "x": 53,
+          "y": 45,
+          "width": 841,
+          "height": 35
+        },
+        "elements": [
+          {
+            "text": "Nutrition",
+            "frame": {
+              "x": 53,
+              "y": 45,
+              "width": 129,
+              "height": 35
+            }
+          },
+          {
+            "text": "365",
+            "frame": {
+              "x": 853,
+              "y": 45,
+              "width": 41,
+              "height": 35
+            }
+          }
+        ]
+      },
+      {
+        "text": "kcal, Fat 6.4 g, of which saturates 1.2 g,",
+        "frame": {
+          "x": 52,
+          "y": 97,
+          "width": 631,
+          "height": 34
+        },
+        "elements": [
+          {
+            "text": "kcal,",
+            "frame": {
+              "x": 52,
+              "y": 97,
+              "width": 69,
+              "height": 34
+            }
+          },
+          {
+            "text": "g,",
+            "frame": {
+              "x": 658,
+              "y": 97,
+              "width": 25,
+              "height": 34
+            }
+          }
+        ]
+      },
+      {
+        "text": "Carbohydrate 61 g, of which sugars 12 g, Fibre 6.7 g,",
+        "frame": {
+          "x": 52,
+          "y": 151,
+          "width": 845,
+          "height": 33
+        },
+        "elements": [
+          {
+            "text": "Carbohydrate",
+            "frame": {
+              "x": 52,
+              "y": 151,
+              "width": 214,
+              "height": 33
+            }
+          },
+          {
+            "text": "g,",
+            "frame": {
+              "x": 871,
+              "y": 151,
+              "width": 26,
+              "height": 33
+            }
+          }
+        ]
+      },
+      {
+        "text": "Protein 12 g, Salt 0.08 g.",
+        "frame": {
+          "x": 52,
+          "y": 199,
+          "width": 390,
+          "height": 35
+        },
+        "elements": [
+          {
+            "text": "Protein",
+            "frame": {
+              "x": 52,
+              "y": 199,
+              "width": 109,
+              "height": 32
+            }
+          },
+          {
+            "text": "g.",
+            "frame": {
+              "x": 417,
+              "y": 203,
+              "width": 25,
+              "height": 31
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "en-table": {
+    "text": "Nutrition information\nEnergy\nFat\nof which saturates\nCarbohydrate\nof which sugars\nFibre\nProtein\nSalt\nper 100g\n1530 kJ| 365 kcal\n6.4 g\n1.2 9\n61 g\n12 g\n6.7 g\n12 g\n0.08 g",
+    "blocks": [
+      {
+        "text": "Nutrition information",
+        "frame": {
+          "x": 53,
+          "y": 43,
+          "width": 451,
+          "height": 33
+        },
+        "elements": [
+          {
+            "text": "Nutrition",
+            "frame": {
+              "x": 53,
+              "y": 43,
+              "width": 186,
+              "height": 33
+            }
+          },
+          {
+            "text": "information",
+            "frame": {
+              "x": 257,
+              "y": 43,
+              "width": 247,
+              "height": 33
+            }
+          }
+        ]
+      },
+      {
+        "text": "Energy",
+        "frame": {
+          "x": 52,
+          "y": 198,
+          "width": 118,
+          "height": 36
+        }
+      },
+      {
+        "text": "Fat",
+        "frame": {
+          "x": 53,
+          "y": 273,
+          "width": 51,
+          "height": 26
+        }
+      },
+      {
+        "text": "of which saturates",
+        "frame": {
+          "x": 91,
+          "y": 343,
+          "width": 303,
+          "height": 32
+        },
+        "elements": [
+          {
+            "text": "of",
+            "frame": {
+              "x": 91,
+              "y": 344,
+              "width": 30,
+              "height": 28
+            }
+          },
+          {
+            "text": "saturates",
+            "frame": {
+              "x": 241,
+              "y": 345,
+              "width": 153,
+              "height": 29
+            }
+          }
+        ]
+      },
+      {
+        "text": "Carbohydrate",
+        "frame": {
+          "x": 52,
+          "y": 418,
+          "width": 226,
+          "height": 38
+        }
+      },
+      {
+        "text": "of which sugars",
+        "frame": {
+          "x": 90,
+          "y": 489,
+          "width": 263,
+          "height": 41
+        },
+        "elements": [
+          {
+            "text": "of",
+            "frame": {
+              "x": 90,
+              "y": 489,
+              "width": 31,
+              "height": 33
+            }
+          },
+          {
+            "text": "sugars",
+            "frame": {
+              "x": 240,
+              "y": 494,
+              "width": 113,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "Fibre",
+        "frame": {
+          "x": 53,
+          "y": 567,
+          "width": 81,
+          "height": 28
+        }
+      },
+      {
+        "text": "Protein",
+        "frame": {
+          "x": 53,
+          "y": 641,
+          "width": 115,
+          "height": 28
+        }
+      },
+      {
+        "text": "Salt",
+        "frame": {
+          "x": 52,
+          "y": 715,
+          "width": 63,
+          "height": 28
+        }
+      },
+      {
+        "text": "per 100g",
+        "frame": {
+          "x": 871,
+          "y": 116,
+          "width": 154,
+          "height": 38
+        },
+        "elements": [
+          {
+            "text": "per",
+            "frame": {
+              "x": 871,
+              "y": 118,
+              "width": 50,
+              "height": 36
+            }
+          },
+          {
+            "text": "100g",
+            "frame": {
+              "x": 937,
+              "y": 115,
+              "width": 88,
+              "height": 37
+            }
+          }
+        ]
+      },
+      {
+        "text": "1530 kJ| 365 kcal",
+        "frame": {
+          "x": 727,
+          "y": 195,
+          "width": 301,
+          "height": 34
+        },
+        "elements": [
+          {
+            "text": "1530",
+            "frame": {
+              "x": 727,
+              "y": 195,
+              "width": 80,
+              "height": 34
+            }
+          },
+          {
+            "text": "kcal",
+            "frame": {
+              "x": 966,
+              "y": 195,
+              "width": 62,
+              "height": 34
+            }
+          }
+        ]
+      },
+      {
+        "text": "6.4 g",
+        "frame": {
+          "x": 945,
+          "y": 270,
+          "width": 82,
+          "height": 37
+        },
+        "elements": [
+          {
+            "text": "6.4",
+            "frame": {
+              "x": 945,
+              "y": 270,
+              "width": 52,
+              "height": 35
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1008,
+              "y": 274,
+              "width": 19,
+              "height": 33
+            }
+          }
+        ]
+      },
+      {
+        "text": "1.2 9",
+        "frame": {
+          "x": 947,
+          "y": 344,
+          "width": 80,
+          "height": 35
+        },
+        "elements": [
+          {
+            "text": "1.2",
+            "frame": {
+              "x": 947,
+              "y": 344,
+              "width": 50,
+              "height": 33
+            }
+          },
+          {
+            "text": "9",
+            "frame": {
+              "x": 1009,
+              "y": 348,
+              "width": 18,
+              "height": 31
+            }
+          }
+        ]
+      },
+      {
+        "text": "61 g",
+        "frame": {
+          "x": 958,
+          "y": 421,
+          "width": 70,
+          "height": 33
+        },
+        "elements": [
+          {
+            "text": "61",
+            "frame": {
+              "x": 958,
+              "y": 421,
+              "width": 38,
+              "height": 33
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1011,
+              "y": 421,
+              "width": 17,
+              "height": 33
+            }
+          }
+        ]
+      },
+      {
+        "text": "12 g",
+        "frame": {
+          "x": 957,
+          "y": 490,
+          "width": 71,
+          "height": 39
+        },
+        "elements": [
+          {
+            "text": "12",
+            "frame": {
+              "x": 957,
+              "y": 490,
+              "width": 40,
+              "height": 36
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1009,
+              "y": 494,
+              "width": 19,
+              "height": 34
+            }
+          }
+        ]
+      },
+      {
+        "text": "6.7 g",
+        "frame": {
+          "x": 945,
+          "y": 564,
+          "width": 83,
+          "height": 38
+        },
+        "elements": [
+          {
+            "text": "6.7",
+            "frame": {
+              "x": 945,
+              "y": 564,
+              "width": 50,
+              "height": 35
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1008,
+              "y": 570,
+              "width": 20,
+              "height": 32
+            }
+          }
+        ]
+      },
+      {
+        "text": "12 g",
+        "frame": {
+          "x": 957,
+          "y": 639,
+          "width": 71,
+          "height": 38
+        },
+        "elements": [
+          {
+            "text": "12",
+            "frame": {
+              "x": 957,
+              "y": 639,
+              "width": 41,
+              "height": 35
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1008,
+              "y": 644,
+              "width": 20,
+              "height": 32
+            }
+          }
+        ]
+      },
+      {
+        "text": "0.08 g",
+        "frame": {
+          "x": 924,
+          "y": 714,
+          "width": 104,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "0.08",
+            "frame": {
+              "x": 924,
+              "y": 714,
+              "width": 72,
+              "height": 35
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1009,
+              "y": 718,
+              "width": 19,
+              "height": 32
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "es-paragraph": {
+    "text": "Información nutricional por 100 g: Valor energético\n1530 kJ/ 365 kcal, Grasas 6,4 g, de las cuales\nsaturadas 1,2 g, Hidratos de carbono 61 g, de los\nCuales azúcares 12 g, Fibra alimentaria 6,7 g.\nProteínas 12 g, Sal 0,08g.",
+    "blocks": [
+      {
+        "text": "Información nutricional por 100 g: Valor energético",
+        "frame": {
+          "x": 53,
+          "y": 47,
+          "width": 799,
+          "height": 33
+        },
+        "elements": [
+          {
+            "text": "Información",
+            "frame": {
+              "x": 53,
+              "y": 47,
+              "width": 183,
+              "height": 33
+            }
+          },
+          {
+            "text": "energético",
+            "frame": {
+              "x": 687,
+              "y": 47,
+              "width": 165,
+              "height": 33
+            }
+          }
+        ]
+      },
+      {
+        "text": "1530 kJ/ 365 kcal, Grasas 6,4 g, de las cuales",
+        "frame": {
+          "x": 53,
+          "y": 97,
+          "width": 742,
+          "height": 33
+        },
+        "elements": [
+          {
+            "text": "1530",
+            "frame": {
+              "x": 53,
+              "y": 97,
+              "width": 76,
+              "height": 33
+            }
+          },
+          {
+            "text": "cuales",
+            "frame": {
+              "x": 694,
+              "y": 97,
+              "width": 101,
+              "height": 33
+            }
+          }
+        ]
+      },
+      {
+        "text": "saturadas 1,2 g, Hidratos de carbono 61 g, de los",
+        "frame": {
+          "x": 51,
+          "y": 149,
+          "width": 786,
+          "height": 33
+        },
+        "elements": [
+          {
+            "text": "saturadas",
+            "frame": {
+              "x": 51,
+              "y": 149,
+              "width": 156,
+              "height": 33
+            }
+          },
+          {
+            "text": "los",
+            "frame": {
+              "x": 794,
+              "y": 149,
+              "width": 43,
+              "height": 33
+            }
+          }
+        ]
+      },
+      {
+        "text": "Cuales azúcares 12 g, Fibra alimentaria 6,7 g.",
+        "frame": {
+          "x": 51,
+          "y": 203,
+          "width": 724,
+          "height": 30
+        },
+        "elements": [
+          {
+            "text": "Cuales",
+            "frame": {
+              "x": 51,
+              "y": 203,
+              "width": 102,
+              "height": 30
+            }
+          },
+          {
+            "text": "g.",
+            "frame": {
+              "x": 749,
+              "y": 203,
+              "width": 26,
+              "height": 30
+            }
+          }
+        ]
+      },
+      {
+        "text": "Proteínas 12 g, Sal 0,08g.",
+        "frame": {
+          "x": 52,
+          "y": 252,
+          "width": 420,
+          "height": 35
+        },
+        "elements": [
+          {
+            "text": "Proteínas",
+            "frame": {
+              "x": 52,
+              "y": 252,
+              "width": 150,
+              "height": 33
+            }
+          },
+          {
+            "text": "0,08g.",
+            "frame": {
+              "x": 366,
+              "y": 255,
+              "width": 106,
+              "height": 32
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "es-table": {
+    "text": "Información nutricional\nValor energético\nGrasas\nde las Cuales saturadas\nHidratos de carbono\nde los cuales azúcares\nFibra alimentaria\nProteínas\nSal\npor 100 g\n1530 kJ| 365 kcal\n6,4 g\n1,2 g\n61 g\n12 g\n6,7 9\n12 9\n0,08 g",
+    "blocks": [
+      {
+        "text": "Información nutricional",
+        "frame": {
+          "x": 53,
+          "y": 41,
+          "width": 505,
+          "height": 35
+        },
+        "elements": [
+          {
+            "text": "Información",
+            "frame": {
+              "x": 53,
+              "y": 41,
+              "width": 257,
+              "height": 35
+            }
+          },
+          {
+            "text": "nutricional",
+            "frame": {
+              "x": 329,
+              "y": 41,
+              "width": 229,
+              "height": 35
+            }
+          }
+        ]
+      },
+      {
+        "text": "Valor energético",
+        "frame": {
+          "x": 49,
+          "y": 192,
+          "width": 273,
+          "height": 42
+        },
+        "elements": [
+          {
+            "text": "Valor",
+            "frame": {
+              "x": 49,
+              "y": 192,
+              "width": 85,
+              "height": 37
+            }
+          },
+          {
+            "text": "energético",
+            "frame": {
+              "x": 147,
+              "y": 194,
+              "width": 175,
+              "height": 39
+            }
+          }
+        ]
+      },
+      {
+        "text": "Grasas",
+        "frame": {
+          "x": 51,
+          "y": 272,
+          "width": 120,
+          "height": 28
+        }
+      },
+      {
+        "text": "de las Cuales saturadas",
+        "frame": {
+          "x": 92,
+          "y": 345,
+          "width": 396,
+          "height": 28
+        },
+        "elements": [
+          {
+            "text": "de",
+            "frame": {
+              "x": 92,
+              "y": 345,
+              "width": 38,
+              "height": 28
+            }
+          },
+          {
+            "text": "saturadas",
+            "frame": {
+              "x": 323,
+              "y": 345,
+              "width": 165,
+              "height": 28
+            }
+          }
+        ]
+      },
+      {
+        "text": "Hidratos de carbono",
+        "frame": {
+          "x": 53,
+          "y": 419,
+          "width": 337,
+          "height": 28
+        },
+        "elements": [
+          {
+            "text": "Hidratos",
+            "frame": {
+              "x": 53,
+              "y": 419,
+              "width": 138,
+              "height": 28
+            }
+          },
+          {
+            "text": "carbono",
+            "frame": {
+              "x": 257,
+              "y": 419,
+              "width": 133,
+              "height": 28
+            }
+          }
+        ]
+      },
+      {
+        "text": "de los cuales azúcares",
+        "frame": {
+          "x": 91,
+          "y": 492,
+          "width": 385,
+          "height": 29
+        },
+        "elements": [
+          {
+            "text": "de",
+            "frame": {
+              "x": 91,
+              "y": 492,
+              "width": 40,
+              "height": 29
+            }
+          },
+          {
+            "text": "azúcares",
+            "frame": {
+              "x": 324,
+              "y": 492,
+              "width": 152,
+              "height": 29
+            }
+          }
+        ]
+      },
+      {
+        "text": "Fibra alimentaria",
+        "frame": {
+          "x": 53,
+          "y": 567,
+          "width": 280,
+          "height": 28
+        },
+        "elements": [
+          {
+            "text": "Fibra",
+            "frame": {
+              "x": 53,
+              "y": 567,
+              "width": 83,
+              "height": 28
+            }
+          },
+          {
+            "text": "alimentaria",
+            "frame": {
+              "x": 149,
+              "y": 567,
+              "width": 184,
+              "height": 28
+            }
+          }
+        ]
+      },
+      {
+        "text": "Proteínas",
+        "frame": {
+          "x": 53,
+          "y": 640,
+          "width": 159,
+          "height": 29
+        }
+      },
+      {
+        "text": "Sal",
+        "frame": {
+          "x": 52,
+          "y": 715,
+          "width": 50,
+          "height": 28
+        }
+      },
+      {
+        "text": "por 100 g",
+        "frame": {
+          "x": 871,
+          "y": 116,
+          "width": 153,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "por",
+            "frame": {
+              "x": 871,
+              "y": 118,
+              "width": 50,
+              "height": 34
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1008,
+              "y": 116,
+              "width": 16,
+              "height": 32
+            }
+          }
+        ]
+      },
+      {
+        "text": "1530 kJ| 365 kcal",
+        "frame": {
+          "x": 727,
+          "y": 195,
+          "width": 301,
+          "height": 34
+        },
+        "elements": [
+          {
+            "text": "1530",
+            "frame": {
+              "x": 727,
+              "y": 195,
+              "width": 80,
+              "height": 34
+            }
+          },
+          {
+            "text": "kcal",
+            "frame": {
+              "x": 966,
+              "y": 195,
+              "width": 62,
+              "height": 34
+            }
+          }
+        ]
+      },
+      {
+        "text": "6,4 g",
+        "frame": {
+          "x": 946,
+          "y": 270,
+          "width": 80,
+          "height": 35
+        },
+        "elements": [
+          {
+            "text": "6,4",
+            "frame": {
+              "x": 946,
+              "y": 271,
+              "width": 50,
+              "height": 33
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1008,
+              "y": 273,
+              "width": 18,
+              "height": 31
+            }
+          }
+        ]
+      },
+      {
+        "text": "1,2 g",
+        "frame": {
+          "x": 946,
+          "y": 344,
+          "width": 81,
+          "height": 37
+        },
+        "elements": [
+          {
+            "text": "1,2",
+            "frame": {
+              "x": 946,
+              "y": 344,
+              "width": 50,
+              "height": 35
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1008,
+              "y": 348,
+              "width": 19,
+              "height": 33
+            }
+          }
+        ]
+      },
+      {
+        "text": "61 g",
+        "frame": {
+          "x": 958,
+          "y": 421,
+          "width": 70,
+          "height": 33
+        },
+        "elements": [
+          {
+            "text": "61",
+            "frame": {
+              "x": 958,
+              "y": 421,
+              "width": 38,
+              "height": 33
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1011,
+              "y": 421,
+              "width": 17,
+              "height": 33
+            }
+          }
+        ]
+      },
+      {
+        "text": "12 g",
+        "frame": {
+          "x": 957,
+          "y": 490,
+          "width": 71,
+          "height": 39
+        },
+        "elements": [
+          {
+            "text": "12",
+            "frame": {
+              "x": 957,
+              "y": 490,
+              "width": 40,
+              "height": 36
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1009,
+              "y": 494,
+              "width": 19,
+              "height": 34
+            }
+          }
+        ]
+      },
+      {
+        "text": "6,7 9",
+        "frame": {
+          "x": 945,
+          "y": 566,
+          "width": 83,
+          "height": 37
+        },
+        "elements": [
+          {
+            "text": "6,7",
+            "frame": {
+              "x": 945,
+              "y": 566,
+              "width": 50,
+              "height": 35
+            }
+          },
+          {
+            "text": "9",
+            "frame": {
+              "x": 1008,
+              "y": 570,
+              "width": 20,
+              "height": 33
+            }
+          }
+        ]
+      },
+      {
+        "text": "12 9",
+        "frame": {
+          "x": 957,
+          "y": 639,
+          "width": 71,
+          "height": 38
+        },
+        "elements": [
+          {
+            "text": "12",
+            "frame": {
+              "x": 957,
+              "y": 639,
+              "width": 41,
+              "height": 35
+            }
+          },
+          {
+            "text": "9",
+            "frame": {
+              "x": 1008,
+              "y": 644,
+              "width": 20,
+              "height": 32
+            }
+          }
+        ]
+      },
+      {
+        "text": "0,08 g",
+        "frame": {
+          "x": 925,
+          "y": 714,
+          "width": 102,
+          "height": 35
+        },
+        "elements": [
+          {
+            "text": "0,08",
+            "frame": {
+              "x": 925,
+              "y": 714,
+              "width": 70,
+              "height": 34
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1010,
+              "y": 716,
+              "width": 17,
+              "height": 32
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "fr-paragraph": {
+    "text": "Déclaration nutritionnelle pour 100 g: Énergie 1530 kJ\n/365 kcal, Matières grasses 6,4 g, dont acides gras\nsaturés 1,2 g, Glucides 61 g, dont sucres 12 g, Fibres\nalimentaires 6,7 g, Protéines 12 g, Sel 0,08 g.",
+    "blocks": [
+      {
+        "text": "Déclaration nutritionnelle pour 100 g: Énergie 1530 kJ",
+        "frame": {
+          "x": 53,
+          "y": 44,
+          "width": 852,
+          "height": 35
+        },
+        "elements": [
+          {
+            "text": "Déclaration",
+            "frame": {
+              "x": 53,
+              "y": 44,
+              "width": 177,
+              "height": 35
+            }
+          },
+          {
+            "text": "kJ",
+            "frame": {
+              "x": 874,
+              "y": 44,
+              "width": 31,
+              "height": 35
+            }
+          }
+        ]
+      },
+      {
+        "text": "/365 kcal, Matières grasses 6,4 g, dont acides gras",
+        "frame": {
+          "x": 50,
+          "y": 97,
+          "width": 821,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "/365",
+            "frame": {
+              "x": 50,
+              "y": 97,
+              "width": 79,
+              "height": 36
+            }
+          },
+          {
+            "text": "gras",
+            "frame": {
+              "x": 803,
+              "y": 97,
+              "width": 68,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "saturés 1,2 g, Glucides 61 g, dont sucres 12 g, Fibres",
+        "frame": {
+          "x": 51,
+          "y": 151,
+          "width": 852,
+          "height": 32
+        },
+        "elements": [
+          {
+            "text": "saturés",
+            "frame": {
+              "x": 51,
+              "y": 151,
+              "width": 116,
+              "height": 32
+            }
+          },
+          {
+            "text": "Fibres",
+            "frame": {
+              "x": 807,
+              "y": 151,
+              "width": 96,
+              "height": 32
+            }
+          }
+        ]
+      },
+      {
+        "text": "alimentaires 6,7 g, Protéines 12 g, Sel 0,08 g.",
+        "frame": {
+          "x": 51,
+          "y": 203,
+          "width": 721,
+          "height": 33
+        },
+        "elements": [
+          {
+            "text": "alimentaires",
+            "frame": {
+              "x": 51,
+              "y": 203,
+              "width": 192,
+              "height": 33
+            }
+          },
+          {
+            "text": "g.",
+            "frame": {
+              "x": 749,
+              "y": 203,
+              "width": 23,
+              "height": 33
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "fr-table": {
+    "text": "Déclaration nutritionnelle\nÉnergie\nMatières grasses\ndont acides gras saturés\nGlucides\ndont sUcres\nFibres alimentaires\nProtéines\nSel\npour 100 g\n1530 kJ/ 365 kcal\n6,4 g\n1,2 g\n61 g\n12 g\n6,7 9\n12 9\n0,08 g",
+    "blocks": [
+      {
+        "text": "Déclaration nutritionnelle",
+        "frame": {
+          "x": 53,
+          "y": 41,
+          "width": 550,
+          "height": 35
+        },
+        "elements": [
+          {
+            "text": "Déclaration",
+            "frame": {
+              "x": 53,
+              "y": 41,
+              "width": 244,
+              "height": 35
+            }
+          },
+          {
+            "text": "nutritionnelle",
+            "frame": {
+              "x": 316,
+              "y": 41,
+              "width": 287,
+              "height": 35
+            }
+          }
+        ]
+      },
+      {
+        "text": "Énergie",
+        "frame": {
+          "x": 54,
+          "y": 194,
+          "width": 126,
+          "height": 38
+        }
+      },
+      {
+        "text": "Matières grasses",
+        "frame": {
+          "x": 52,
+          "y": 267,
+          "width": 285,
+          "height": 40
+        },
+        "elements": [
+          {
+            "text": "Matières",
+            "frame": {
+              "x": 52,
+              "y": 267,
+              "width": 142,
+              "height": 37
+            }
+          },
+          {
+            "text": "grasses",
+            "frame": {
+              "x": 207,
+              "y": 270,
+              "width": 130,
+              "height": 37
+            }
+          }
+        ]
+      },
+      {
+        "text": "dont acides gras saturés",
+        "frame": {
+          "x": 92,
+          "y": 344,
+          "width": 411,
+          "height": 34
+        },
+        "elements": [
+          {
+            "text": "dont",
+            "frame": {
+              "x": 92,
+              "y": 344,
+              "width": 71,
+              "height": 34
+            }
+          },
+          {
+            "text": "saturés",
+            "frame": {
+              "x": 380,
+              "y": 344,
+              "width": 123,
+              "height": 34
+            }
+          }
+        ]
+      },
+      {
+        "text": "Glucides",
+        "frame": {
+          "x": 52,
+          "y": 419,
+          "width": 145,
+          "height": 28
+        }
+      },
+      {
+        "text": "dont sUcres",
+        "frame": {
+          "x": 91,
+          "y": 492,
+          "width": 193,
+          "height": 32
+        },
+        "elements": [
+          {
+            "text": "dont",
+            "frame": {
+              "x": 91,
+              "y": 492,
+              "width": 72,
+              "height": 29
+            }
+          },
+          {
+            "text": "sUcres",
+            "frame": {
+              "x": 175,
+              "y": 494,
+              "width": 109,
+              "height": 30
+            }
+          }
+        ]
+      },
+      {
+        "text": "Fibres alimentaires",
+        "frame": {
+          "x": 53,
+          "y": 567,
+          "width": 317,
+          "height": 28
+        },
+        "elements": [
+          {
+            "text": "Fibres",
+            "frame": {
+              "x": 53,
+              "y": 567,
+              "width": 102,
+              "height": 28
+            }
+          },
+          {
+            "text": "alimentaires",
+            "frame": {
+              "x": 168,
+              "y": 567,
+              "width": 202,
+              "height": 28
+            }
+          }
+        ]
+      },
+      {
+        "text": "Protéines",
+        "frame": {
+          "x": 53,
+          "y": 640,
+          "width": 157,
+          "height": 29
+        }
+      },
+      {
+        "text": "Sel",
+        "frame": {
+          "x": 52,
+          "y": 715,
+          "width": 50,
+          "height": 28
+        }
+      },
+      {
+        "text": "pour 100 g",
+        "frame": {
+          "x": 850,
+          "y": 114,
+          "width": 176,
+          "height": 42
+        },
+        "elements": [
+          {
+            "text": "pour",
+            "frame": {
+              "x": 850,
+              "y": 118,
+              "width": 72,
+              "height": 38
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1009,
+              "y": 115,
+              "width": 17,
+              "height": 35
+            }
+          }
+        ]
+      },
+      {
+        "text": "1530 kJ/ 365 kcal",
+        "frame": {
+          "x": 727,
+          "y": 194,
+          "width": 301,
+          "height": 34
+        },
+        "elements": [
+          {
+            "text": "1530",
+            "frame": {
+              "x": 727,
+              "y": 194,
+              "width": 80,
+              "height": 34
+            }
+          },
+          {
+            "text": "kcal",
+            "frame": {
+              "x": 965,
+              "y": 194,
+              "width": 63,
+              "height": 34
+            }
+          }
+        ]
+      },
+      {
+        "text": "6,4 g",
+        "frame": {
+          "x": 946,
+          "y": 269,
+          "width": 81,
+          "height": 39
+        },
+        "elements": [
+          {
+            "text": "6,4",
+            "frame": {
+              "x": 946,
+              "y": 269,
+              "width": 51,
+              "height": 37
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1008,
+              "y": 273,
+              "width": 19,
+              "height": 34
+            }
+          }
+        ]
+      },
+      {
+        "text": "1,2 g",
+        "frame": {
+          "x": 946,
+          "y": 344,
+          "width": 81,
+          "height": 37
+        },
+        "elements": [
+          {
+            "text": "1,2",
+            "frame": {
+              "x": 946,
+              "y": 344,
+              "width": 50,
+              "height": 35
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1008,
+              "y": 348,
+              "width": 19,
+              "height": 33
+            }
+          }
+        ]
+      },
+      {
+        "text": "61 g",
+        "frame": {
+          "x": 958,
+          "y": 421,
+          "width": 70,
+          "height": 33
+        },
+        "elements": [
+          {
+            "text": "61",
+            "frame": {
+              "x": 958,
+              "y": 421,
+              "width": 38,
+              "height": 33
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1011,
+              "y": 421,
+              "width": 17,
+              "height": 33
+            }
+          }
+        ]
+      },
+      {
+        "text": "12 g",
+        "frame": {
+          "x": 957,
+          "y": 490,
+          "width": 71,
+          "height": 39
+        },
+        "elements": [
+          {
+            "text": "12",
+            "frame": {
+              "x": 957,
+              "y": 490,
+              "width": 40,
+              "height": 36
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1009,
+              "y": 494,
+              "width": 19,
+              "height": 34
+            }
+          }
+        ]
+      },
+      {
+        "text": "6,7 9",
+        "frame": {
+          "x": 945,
+          "y": 566,
+          "width": 83,
+          "height": 37
+        },
+        "elements": [
+          {
+            "text": "6,7",
+            "frame": {
+              "x": 945,
+              "y": 566,
+              "width": 50,
+              "height": 35
+            }
+          },
+          {
+            "text": "9",
+            "frame": {
+              "x": 1008,
+              "y": 570,
+              "width": 20,
+              "height": 33
+            }
+          }
+        ]
+      },
+      {
+        "text": "12 9",
+        "frame": {
+          "x": 957,
+          "y": 639,
+          "width": 71,
+          "height": 38
+        },
+        "elements": [
+          {
+            "text": "12",
+            "frame": {
+              "x": 957,
+              "y": 639,
+              "width": 41,
+              "height": 35
+            }
+          },
+          {
+            "text": "9",
+            "frame": {
+              "x": 1008,
+              "y": 644,
+              "width": 20,
+              "height": 32
+            }
+          }
+        ]
+      },
+      {
+        "text": "0,08 g",
+        "frame": {
+          "x": 925,
+          "y": 714,
+          "width": 102,
+          "height": 35
+        },
+        "elements": [
+          {
+            "text": "0,08",
+            "frame": {
+              "x": 925,
+              "y": 714,
+              "width": 70,
+              "height": 34
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1010,
+              "y": 716,
+              "width": 17,
+              "height": 32
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "it-paragraph": {
+    "text": "Dichiarazione nutrizionale per 100 g: Energia 1530 kJ\n1365 kcal, Grassi 6,4 g, di cui acidi grassi saturi\n1,2 g, Carboidrati 61 g, di cui zuccheri 12 g, Fibre\n6,7 g, Proteine 12 g, Sale 0,08 g.",
+    "blocks": [
+      {
+        "text": "Dichiarazione nutrizionale per 100 g: Energia 1530 kJ",
+        "frame": {
+          "x": 53,
+          "y": 47,
+          "width": 848,
+          "height": 33
+        },
+        "elements": [
+          {
+            "text": "Dichiarazione",
+            "frame": {
+              "x": 53,
+              "y": 47,
+              "width": 214,
+              "height": 33
+            }
+          },
+          {
+            "text": "kJ",
+            "frame": {
+              "x": 870,
+              "y": 47,
+              "width": 31,
+              "height": 33
+            }
+          }
+        ]
+      },
+      {
+        "text": "1365 kcal, Grassi 6,4 g, di cui acidi grassi saturi",
+        "frame": {
+          "x": 50,
+          "y": 96,
+          "width": 758,
+          "height": 35
+        },
+        "elements": [
+          {
+            "text": "1365",
+            "frame": {
+              "x": 50,
+              "y": 96,
+              "width": 78,
+              "height": 35
+            }
+          },
+          {
+            "text": "saturi",
+            "frame": {
+              "x": 723,
+              "y": 96,
+              "width": 85,
+              "height": 35
+            }
+          }
+        ]
+      },
+      {
+        "text": "1,2 g, Carboidrati 61 g, di cui zuccheri 12 g, Fibre",
+        "frame": {
+          "x": 53,
+          "y": 150,
+          "width": 782,
+          "height": 32
+        },
+        "elements": [
+          {
+            "text": "1,2",
+            "frame": {
+              "x": 53,
+              "y": 150,
+              "width": 45,
+              "height": 32
+            }
+          },
+          {
+            "text": "Fibre",
+            "frame": {
+              "x": 757,
+              "y": 150,
+              "width": 78,
+              "height": 32
+            }
+          }
+        ]
+      },
+      {
+        "text": "6,7 g, Proteine 12 g, Sale 0,08 g.",
+        "frame": {
+          "x": 52,
+          "y": 203,
+          "width": 521,
+          "height": 32
+        },
+        "elements": [
+          {
+            "text": "6,7",
+            "frame": {
+              "x": 52,
+              "y": 203,
+              "width": 46,
+              "height": 32
+            }
+          },
+          {
+            "text": "g.",
+            "frame": {
+              "x": 547,
+              "y": 203,
+              "width": 26,
+              "height": 32
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "it-table": {
+    "text": "Dichiarazione nutrizionale\nEnergia\nGrassi\ndi cui acidi grassi saturi\nCarboidrati\ndi cui zuccheri\nFibre\nProteine\nSale\nper 100g\n1530 kJ| 365 kcal\n6,4 g\n1,2 g\n61 g\n12 g\n6,7 9\n12 9\n0,08 g",
+    "blocks": [
+      {
+        "text": "Dichiarazione nutrizionale",
+        "frame": {
+          "x": 52,
+          "y": 42,
+          "width": 566,
+          "height": 34
+        },
+        "elements": [
+          {
+            "text": "Dichiarazione",
+            "frame": {
+              "x": 52,
+              "y": 42,
+              "width": 296,
+              "height": 34
+            }
+          },
+          {
+            "text": "nutrizionale",
+            "frame": {
+              "x": 364,
+              "y": 42,
+              "width": 254,
+              "height": 34
+            }
+          }
+        ]
+      },
+      {
+        "text": "Energia",
+        "frame": {
+          "x": 52,
+          "y": 198,
+          "width": 130,
+          "height": 36
+        }
+      },
+      {
+        "text": "Grassi",
+        "frame": {
+          "x": 52,
+          "y": 271,
+          "width": 105,
+          "height": 28
+        }
+      },
+      {
+        "text": "di cui acidi grassi saturi",
+        "frame": {
+          "x": 92,
+          "y": 343,
+          "width": 388,
+          "height": 38
+        },
+        "elements": [
+          {
+            "text": "di",
+            "frame": {
+              "x": 92,
+              "y": 343,
+              "width": 25,
+              "height": 38
+            }
+          },
+          {
+            "text": "saturi",
+            "frame": {
+              "x": 391,
+              "y": 343,
+              "width": 89,
+              "height": 38
+            }
+          }
+        ]
+      },
+      {
+        "text": "Carboidrati",
+        "frame": {
+          "x": 51,
+          "y": 415,
+          "width": 181,
+          "height": 32
+        }
+      },
+      {
+        "text": "di cui zuccheri",
+        "frame": {
+          "x": 107,
+          "y": 491,
+          "width": 221,
+          "height": 34
+        },
+        "elements": [
+          {
+            "text": "di",
+            "frame": {
+              "x": 107,
+              "y": 491,
+              "width": 20,
+              "height": 34
+            }
+          },
+          {
+            "text": "zuccheri",
+            "frame": {
+              "x": 190,
+              "y": 491,
+              "width": 138,
+              "height": 34
+            }
+          }
+        ]
+      },
+      {
+        "text": "Fibre",
+        "frame": {
+          "x": 52,
+          "y": 565,
+          "width": 82,
+          "height": 30
+        }
+      },
+      {
+        "text": "Proteine",
+        "frame": {
+          "x": 53,
+          "y": 641,
+          "width": 136,
+          "height": 28
+        }
+      },
+      {
+        "text": "Sale",
+        "frame": {
+          "x": 51,
+          "y": 713,
+          "width": 73,
+          "height": 30
+        }
+      },
+      {
+        "text": "per 100g",
+        "frame": {
+          "x": 871,
+          "y": 116,
+          "width": 154,
+          "height": 38
+        },
+        "elements": [
+          {
+            "text": "per",
+            "frame": {
+              "x": 871,
+              "y": 118,
+              "width": 50,
+              "height": 36
+            }
+          },
+          {
+            "text": "100g",
+            "frame": {
+              "x": 937,
+              "y": 115,
+              "width": 88,
+              "height": 37
+            }
+          }
+        ]
+      },
+      {
+        "text": "1530 kJ| 365 kcal",
+        "frame": {
+          "x": 727,
+          "y": 195,
+          "width": 301,
+          "height": 34
+        },
+        "elements": [
+          {
+            "text": "1530",
+            "frame": {
+              "x": 727,
+              "y": 195,
+              "width": 80,
+              "height": 34
+            }
+          },
+          {
+            "text": "kcal",
+            "frame": {
+              "x": 966,
+              "y": 195,
+              "width": 62,
+              "height": 34
+            }
+          }
+        ]
+      },
+      {
+        "text": "6,4 g",
+        "frame": {
+          "x": 946,
+          "y": 269,
+          "width": 80,
+          "height": 39
+        },
+        "elements": [
+          {
+            "text": "6,4",
+            "frame": {
+              "x": 946,
+              "y": 269,
+              "width": 51,
+              "height": 37
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1007,
+              "y": 273,
+              "width": 19,
+              "height": 34
+            }
+          }
+        ]
+      },
+      {
+        "text": "1,2 g",
+        "frame": {
+          "x": 946,
+          "y": 344,
+          "width": 81,
+          "height": 37
+        },
+        "elements": [
+          {
+            "text": "1,2",
+            "frame": {
+              "x": 946,
+              "y": 344,
+              "width": 50,
+              "height": 35
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1008,
+              "y": 348,
+              "width": 19,
+              "height": 33
+            }
+          }
+        ]
+      },
+      {
+        "text": "61 g",
+        "frame": {
+          "x": 958,
+          "y": 421,
+          "width": 70,
+          "height": 33
+        },
+        "elements": [
+          {
+            "text": "61",
+            "frame": {
+              "x": 958,
+              "y": 421,
+              "width": 38,
+              "height": 33
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1011,
+              "y": 421,
+              "width": 17,
+              "height": 33
+            }
+          }
+        ]
+      },
+      {
+        "text": "12 g",
+        "frame": {
+          "x": 957,
+          "y": 490,
+          "width": 71,
+          "height": 39
+        },
+        "elements": [
+          {
+            "text": "12",
+            "frame": {
+              "x": 957,
+              "y": 490,
+              "width": 40,
+              "height": 36
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1009,
+              "y": 494,
+              "width": 19,
+              "height": 34
+            }
+          }
+        ]
+      },
+      {
+        "text": "6,7 9",
+        "frame": {
+          "x": 945,
+          "y": 566,
+          "width": 83,
+          "height": 37
+        },
+        "elements": [
+          {
+            "text": "6,7",
+            "frame": {
+              "x": 945,
+              "y": 566,
+              "width": 50,
+              "height": 35
+            }
+          },
+          {
+            "text": "9",
+            "frame": {
+              "x": 1008,
+              "y": 570,
+              "width": 20,
+              "height": 33
+            }
+          }
+        ]
+      },
+      {
+        "text": "12 9",
+        "frame": {
+          "x": 957,
+          "y": 639,
+          "width": 71,
+          "height": 38
+        },
+        "elements": [
+          {
+            "text": "12",
+            "frame": {
+              "x": 957,
+              "y": 639,
+              "width": 41,
+              "height": 35
+            }
+          },
+          {
+            "text": "9",
+            "frame": {
+              "x": 1008,
+              "y": 644,
+              "width": 20,
+              "height": 32
+            }
+          }
+        ]
+      },
+      {
+        "text": "0,08 g",
+        "frame": {
+          "x": 925,
+          "y": 714,
+          "width": 102,
+          "height": 35
+        },
+        "elements": [
+          {
+            "text": "0,08",
+            "frame": {
+              "x": 925,
+              "y": 714,
+              "width": 70,
+              "height": 34
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1010,
+              "y": 716,
+              "width": 17,
+              "height": 32
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "nl-paragraph": {
+    "text": "Voedingswaarde per 100 g: Energie 1530 kJ / 365 kcal,\nVetten 6,4 g, waarvan verzadigd 1,2 g, Koolhydraten 61\ng, waarvan suikers 12 g, Vezels 6,7 g, Eiwitten 12 g,\nZout 0,08 g.",
+    "blocks": [
+      {
+        "text": "Voedingswaarde per 100 g: Energie 1530 kJ / 365 kcal,",
+        "frame": {
+          "x": 51,
+          "y": 47,
+          "width": 878,
+          "height": 33
+        },
+        "elements": [
+          {
+            "text": "Voedingswaarde",
+            "frame": {
+              "x": 51,
+              "y": 47,
+              "width": 264,
+              "height": 33
+            }
+          },
+          {
+            "text": "kcal,",
+            "frame": {
+              "x": 860,
+              "y": 47,
+              "width": 69,
+              "height": 33
+            }
+          }
+        ]
+      },
+      {
+        "text": "Vetten 6,4 g, waarvan verzadigd 1,2 g, Koolhydraten 61",
+        "frame": {
+          "x": 50,
+          "y": 99,
+          "width": 884,
+          "height": 33
+        },
+        "elements": [
+          {
+            "text": "Vetten",
+            "frame": {
+              "x": 50,
+              "y": 99,
+              "width": 100,
+              "height": 33
+            }
+          },
+          {
+            "text": "61",
+            "frame": {
+              "x": 898,
+              "y": 99,
+              "width": 36,
+              "height": 33
+            }
+          }
+        ]
+      },
+      {
+        "text": "g, waarvan suikers 12 g, Vezels 6,7 g, Eiwitten 12 g,",
+        "frame": {
+          "x": 51,
+          "y": 151,
+          "width": 826,
+          "height": 31
+        },
+        "elements": [
+          {
+            "text": "g,",
+            "frame": {
+              "x": 51,
+              "y": 151,
+              "width": 26,
+              "height": 31
+            }
+          },
+          {
+            "text": "g,",
+            "frame": {
+              "x": 853,
+              "y": 151,
+              "width": 24,
+              "height": 31
+            }
+          }
+        ]
+      },
+      {
+        "text": "Zout 0,08 g.",
+        "frame": {
+          "x": 50,
+          "y": 198,
+          "width": 185,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "Zout",
+            "frame": {
+              "x": 50,
+              "y": 198,
+              "width": 72,
+              "height": 33
+            }
+          },
+          {
+            "text": "g.",
+            "frame": {
+              "x": 212,
+              "y": 203,
+              "width": 23,
+              "height": 31
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "nl-table": {
+    "text": "Voedingswaarde\nEnergie\nVetten\nwaarvan verzadigd\nKoolhydraten\nwaarvan suikers\nVezels\nEiwitten\nZout\nper 100g\n1530 kJ/ 365 kcal\n6,4 g\n1,2 g\n61 g\n12 g\n6,7 9\n12 9\n0,08 g",
+    "blocks": [
+      {
+        "text": "Voedingswaarde",
+        "frame": {
+          "x": 50,
+          "y": 43,
+          "width": 361,
+          "height": 43
+        }
+      },
+      {
+        "text": "Energie",
+        "frame": {
+          "x": 52,
+          "y": 198,
+          "width": 128,
+          "height": 36
+        }
+      },
+      {
+        "text": "Vetten",
+        "frame": {
+          "x": 50,
+          "y": 273,
+          "width": 106,
+          "height": 26
+        }
+      },
+      {
+        "text": "waarvan verzadigd",
+        "frame": {
+          "x": 90,
+          "y": 343,
+          "width": 315,
+          "height": 39
+        },
+        "elements": [
+          {
+            "text": "waarvan",
+            "frame": {
+              "x": 90,
+              "y": 345,
+              "width": 140,
+              "height": 37
+            }
+          },
+          {
+            "text": "verzadigd",
+            "frame": {
+              "x": 243,
+              "y": 343,
+              "width": 162,
+              "height": 37
+            }
+          }
+        ]
+      },
+      {
+        "text": "Koolhydraten",
+        "frame": {
+          "x": 54,
+          "y": 418,
+          "width": 218,
+          "height": 34
+        }
+      },
+      {
+        "text": "waarvan suikers",
+        "frame": {
+          "x": 90,
+          "y": 493,
+          "width": 273,
+          "height": 28
+        },
+        "elements": [
+          {
+            "text": "waarvan",
+            "frame": {
+              "x": 90,
+              "y": 493,
+              "width": 142,
+              "height": 28
+            }
+          },
+          {
+            "text": "suikers",
+            "frame": {
+              "x": 245,
+              "y": 493,
+              "width": 118,
+              "height": 28
+            }
+          }
+        ]
+      },
+      {
+        "text": "Vezels",
+        "frame": {
+          "x": 49,
+          "y": 565,
+          "width": 110,
+          "height": 31
+        }
+      },
+      {
+        "text": "Eiwitten",
+        "frame": {
+          "x": 52,
+          "y": 639,
+          "width": 128,
+          "height": 30
+        }
+      },
+      {
+        "text": "Zout",
+        "frame": {
+          "x": 50,
+          "y": 715,
+          "width": 76,
+          "height": 30
+        }
+      },
+      {
+        "text": "per 100g",
+        "frame": {
+          "x": 871,
+          "y": 116,
+          "width": 154,
+          "height": 38
+        },
+        "elements": [
+          {
+            "text": "per",
+            "frame": {
+              "x": 871,
+              "y": 118,
+              "width": 50,
+              "height": 36
+            }
+          },
+          {
+            "text": "100g",
+            "frame": {
+              "x": 937,
+              "y": 115,
+              "width": 88,
+              "height": 37
+            }
+          }
+        ]
+      },
+      {
+        "text": "1530 kJ/ 365 kcal",
+        "frame": {
+          "x": 727,
+          "y": 194,
+          "width": 301,
+          "height": 34
+        },
+        "elements": [
+          {
+            "text": "1530",
+            "frame": {
+              "x": 727,
+              "y": 194,
+              "width": 80,
+              "height": 34
+            }
+          },
+          {
+            "text": "kcal",
+            "frame": {
+              "x": 965,
+              "y": 194,
+              "width": 63,
+              "height": 34
+            }
+          }
+        ]
+      },
+      {
+        "text": "6,4 g",
+        "frame": {
+          "x": 946,
+          "y": 269,
+          "width": 80,
+          "height": 39
+        },
+        "elements": [
+          {
+            "text": "6,4",
+            "frame": {
+              "x": 946,
+              "y": 269,
+              "width": 51,
+              "height": 37
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1007,
+              "y": 273,
+              "width": 19,
+              "height": 34
+            }
+          }
+        ]
+      },
+      {
+        "text": "1,2 g",
+        "frame": {
+          "x": 946,
+          "y": 344,
+          "width": 81,
+          "height": 37
+        },
+        "elements": [
+          {
+            "text": "1,2",
+            "frame": {
+              "x": 946,
+              "y": 344,
+              "width": 50,
+              "height": 35
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1008,
+              "y": 348,
+              "width": 19,
+              "height": 33
+            }
+          }
+        ]
+      },
+      {
+        "text": "61 g",
+        "frame": {
+          "x": 958,
+          "y": 421,
+          "width": 70,
+          "height": 33
+        },
+        "elements": [
+          {
+            "text": "61",
+            "frame": {
+              "x": 958,
+              "y": 421,
+              "width": 38,
+              "height": 33
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1011,
+              "y": 421,
+              "width": 17,
+              "height": 33
+            }
+          }
+        ]
+      },
+      {
+        "text": "12 g",
+        "frame": {
+          "x": 957,
+          "y": 490,
+          "width": 71,
+          "height": 39
+        },
+        "elements": [
+          {
+            "text": "12",
+            "frame": {
+              "x": 957,
+              "y": 490,
+              "width": 40,
+              "height": 36
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1009,
+              "y": 494,
+              "width": 19,
+              "height": 34
+            }
+          }
+        ]
+      },
+      {
+        "text": "6,7 9",
+        "frame": {
+          "x": 945,
+          "y": 566,
+          "width": 83,
+          "height": 37
+        },
+        "elements": [
+          {
+            "text": "6,7",
+            "frame": {
+              "x": 945,
+              "y": 566,
+              "width": 50,
+              "height": 35
+            }
+          },
+          {
+            "text": "9",
+            "frame": {
+              "x": 1008,
+              "y": 570,
+              "width": 20,
+              "height": 33
+            }
+          }
+        ]
+      },
+      {
+        "text": "12 9",
+        "frame": {
+          "x": 957,
+          "y": 639,
+          "width": 71,
+          "height": 38
+        },
+        "elements": [
+          {
+            "text": "12",
+            "frame": {
+              "x": 957,
+              "y": 639,
+              "width": 41,
+              "height": 35
+            }
+          },
+          {
+            "text": "9",
+            "frame": {
+              "x": 1008,
+              "y": 644,
+              "width": 20,
+              "height": 32
+            }
+          }
+        ]
+      },
+      {
+        "text": "0,08 g",
+        "frame": {
+          "x": 925,
+          "y": 714,
+          "width": 102,
+          "height": 35
+        },
+        "elements": [
+          {
+            "text": "0,08",
+            "frame": {
+              "x": 925,
+              "y": 714,
+              "width": 70,
+              "height": 34
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1010,
+              "y": 716,
+              "width": 17,
+              "height": 32
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "pl-paragraph": {
+    "text": "Wartość odżywcza w 100 g: Wartość energetyczna 1530 kJ\n/365 kcal, Tłuszcz 6,4 g, w tym kwasy nasycone 1,2 g.\nWęglowodany 61 g, w tym cukry 12 g, Błonnik 6,7 g.\nBiałko 12 g, Sól0,08 g.",
+    "blocks": [
+      {
+        "text": "Wartość odżywcza w 100 g: Wartość energetyczna 1530 kJ",
+        "frame": {
+          "x": 50,
+          "y": 47,
+          "width": 945,
+          "height": 33
+        },
+        "elements": [
+          {
+            "text": "Wartość",
+            "frame": {
+              "x": 50,
+              "y": 47,
+              "width": 133,
+              "height": 33
+            }
+          },
+          {
+            "text": "kJ",
+            "frame": {
+              "x": 964,
+              "y": 47,
+              "width": 31,
+              "height": 33
+            }
+          }
+        ]
+      },
+      {
+        "text": "/365 kcal, Tłuszcz 6,4 g, w tym kwasy nasycone 1,2 g.",
+        "frame": {
+          "x": 50,
+          "y": 96,
+          "width": 871,
+          "height": 37
+        },
+        "elements": [
+          {
+            "text": "/365",
+            "frame": {
+              "x": 50,
+              "y": 96,
+              "width": 79,
+              "height": 37
+            }
+          },
+          {
+            "text": "g.",
+            "frame": {
+              "x": 895,
+              "y": 96,
+              "width": 26,
+              "height": 37
+            }
+          }
+        ]
+      },
+      {
+        "text": "Węglowodany 61 g, w tym cukry 12 g, Błonnik 6,7 g.",
+        "frame": {
+          "x": 50,
+          "y": 151,
+          "width": 831,
+          "height": 34
+        },
+        "elements": [
+          {
+            "text": "Węglowodany",
+            "frame": {
+              "x": 50,
+              "y": 151,
+              "width": 226,
+              "height": 34
+            }
+          },
+          {
+            "text": "g.",
+            "frame": {
+              "x": 855,
+              "y": 151,
+              "width": 26,
+              "height": 34
+            }
+          }
+        ]
+      },
+      {
+        "text": "Białko 12 g, Sól0,08 g.",
+        "frame": {
+          "x": 52,
+          "y": 200,
+          "width": 366,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "Białko",
+            "frame": {
+              "x": 52,
+              "y": 200,
+              "width": 96,
+              "height": 33
+            }
+          },
+          {
+            "text": "g.",
+            "frame": {
+              "x": 400,
+              "y": 204,
+              "width": 18,
+              "height": 32
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "pl-table": {
+    "text": "Wartość odżywcza\nWartość energetyczna\nTłuszcZ\nw tym kwasy nasycone\nWęglowodany\nW tym cukry\nBłonnik\nBiałko\nSól\nW 100 g\n1530 kJ / 365 kcal\n6,4 g\n1,2 g\n61 g\n12 g\n6,7 9\n12 9\n0,08 g",
+    "blocks": [
+      {
+        "text": "Wartość odżywcza",
+        "frame": {
+          "x": 83,
+          "y": 36,
+          "width": 374,
+          "height": 50
+        },
+        "elements": [
+          {
+            "text": "Wartość",
+            "frame": {
+              "x": 83,
+              "y": 36,
+              "width": 162,
+              "height": 47
+            }
+          },
+          {
+            "text": "odżywcza",
+            "frame": {
+              "x": 244,
+              "y": 38,
+              "width": 213,
+              "height": 48
+            }
+          }
+        ]
+      },
+      {
+        "text": "Wartość energetyczna",
+        "frame": {
+          "x": 49,
+          "y": 192,
+          "width": 378,
+          "height": 43
+        },
+        "elements": [
+          {
+            "text": "Wartość",
+            "frame": {
+              "x": 49,
+              "y": 192,
+              "width": 138,
+              "height": 38
+            }
+          },
+          {
+            "text": "energetyczna",
+            "frame": {
+              "x": 200,
+              "y": 195,
+              "width": 227,
+              "height": 40
+            }
+          }
+        ]
+      },
+      {
+        "text": "TłuszcZ",
+        "frame": {
+          "x": 50,
+          "y": 270,
+          "width": 127,
+          "height": 31
+        }
+      },
+      {
+        "text": "w tym kwasy nasycone",
+        "frame": {
+          "x": 90,
+          "y": 346,
+          "width": 387,
+          "height": 35
+        },
+        "elements": [
+          {
+            "text": "w",
+            "frame": {
+              "x": 90,
+              "y": 346,
+              "width": 28,
+              "height": 35
+            }
+          },
+          {
+            "text": "nasycone",
+            "frame": {
+              "x": 318,
+              "y": 346,
+              "width": 159,
+              "height": 35
+            }
+          }
+        ]
+      },
+      {
+        "text": "Węglowodany",
+        "frame": {
+          "x": 50,
+          "y": 418,
+          "width": 234,
+          "height": 38
+        }
+      },
+      {
+        "text": "W tym cukry",
+        "frame": {
+          "x": 90,
+          "y": 490,
+          "width": 198,
+          "height": 43
+        },
+        "elements": [
+          {
+            "text": "W",
+            "frame": {
+              "x": 90,
+              "y": 494,
+              "width": 27,
+              "height": 39
+            }
+          },
+          {
+            "text": "cukry",
+            "frame": {
+              "x": 201,
+              "y": 490,
+              "width": 87,
+              "height": 41
+            }
+          }
+        ]
+      },
+      {
+        "text": "Błonnik",
+        "frame": {
+          "x": 53,
+          "y": 567,
+          "width": 122,
+          "height": 28
+        }
+      },
+      {
+        "text": "Białko",
+        "frame": {
+          "x": 53,
+          "y": 641,
+          "width": 99,
+          "height": 28
+        }
+      },
+      {
+        "text": "Sól",
+        "frame": {
+          "x": 52,
+          "y": 714,
+          "width": 50,
+          "height": 29
+        }
+      },
+      {
+        "text": "W 100 g",
+        "frame": {
+          "x": 897,
+          "y": 119,
+          "width": 130,
+          "height": 33
+        },
+        "elements": [
+          {
+            "text": "W",
+            "frame": {
+              "x": 897,
+              "y": 119,
+              "width": 27,
+              "height": 33
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1011,
+              "y": 119,
+              "width": 16,
+              "height": 33
+            }
+          }
+        ]
+      },
+      {
+        "text": "1530 kJ / 365 kcal",
+        "frame": {
+          "x": 727,
+          "y": 195,
+          "width": 301,
+          "height": 33
+        },
+        "elements": [
+          {
+            "text": "1530",
+            "frame": {
+              "x": 727,
+              "y": 195,
+              "width": 80,
+              "height": 33
+            }
+          },
+          {
+            "text": "kcal",
+            "frame": {
+              "x": 966,
+              "y": 195,
+              "width": 62,
+              "height": 33
+            }
+          }
+        ]
+      },
+      {
+        "text": "6,4 g",
+        "frame": {
+          "x": 946,
+          "y": 269,
+          "width": 80,
+          "height": 39
+        },
+        "elements": [
+          {
+            "text": "6,4",
+            "frame": {
+              "x": 946,
+              "y": 269,
+              "width": 51,
+              "height": 37
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1007,
+              "y": 273,
+              "width": 19,
+              "height": 34
+            }
+          }
+        ]
+      },
+      {
+        "text": "1,2 g",
+        "frame": {
+          "x": 946,
+          "y": 344,
+          "width": 81,
+          "height": 37
+        },
+        "elements": [
+          {
+            "text": "1,2",
+            "frame": {
+              "x": 946,
+              "y": 344,
+              "width": 50,
+              "height": 35
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1008,
+              "y": 348,
+              "width": 19,
+              "height": 33
+            }
+          }
+        ]
+      },
+      {
+        "text": "61 g",
+        "frame": {
+          "x": 958,
+          "y": 421,
+          "width": 70,
+          "height": 33
+        },
+        "elements": [
+          {
+            "text": "61",
+            "frame": {
+              "x": 958,
+              "y": 421,
+              "width": 38,
+              "height": 33
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1011,
+              "y": 421,
+              "width": 17,
+              "height": 33
+            }
+          }
+        ]
+      },
+      {
+        "text": "12 g",
+        "frame": {
+          "x": 957,
+          "y": 490,
+          "width": 71,
+          "height": 39
+        },
+        "elements": [
+          {
+            "text": "12",
+            "frame": {
+              "x": 957,
+              "y": 490,
+              "width": 40,
+              "height": 36
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1009,
+              "y": 494,
+              "width": 19,
+              "height": 34
+            }
+          }
+        ]
+      },
+      {
+        "text": "6,7 9",
+        "frame": {
+          "x": 945,
+          "y": 566,
+          "width": 83,
+          "height": 37
+        },
+        "elements": [
+          {
+            "text": "6,7",
+            "frame": {
+              "x": 945,
+              "y": 566,
+              "width": 50,
+              "height": 35
+            }
+          },
+          {
+            "text": "9",
+            "frame": {
+              "x": 1008,
+              "y": 570,
+              "width": 20,
+              "height": 33
+            }
+          }
+        ]
+      },
+      {
+        "text": "12 9",
+        "frame": {
+          "x": 957,
+          "y": 639,
+          "width": 71,
+          "height": 38
+        },
+        "elements": [
+          {
+            "text": "12",
+            "frame": {
+              "x": 957,
+              "y": 639,
+              "width": 41,
+              "height": 35
+            }
+          },
+          {
+            "text": "9",
+            "frame": {
+              "x": 1008,
+              "y": 644,
+              "width": 20,
+              "height": 32
+            }
+          }
+        ]
+      },
+      {
+        "text": "0,08 g",
+        "frame": {
+          "x": 925,
+          "y": 714,
+          "width": 102,
+          "height": 35
+        },
+        "elements": [
+          {
+            "text": "0,08",
+            "frame": {
+              "x": 925,
+              "y": 714,
+              "width": 70,
+              "height": 34
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1010,
+              "y": 716,
+              "width": 17,
+              "height": 32
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "pt-paragraph": {
+    "text": "Informação nutricional por 100 g: Valor energético\n1530 kJ/365 kcal, Gorduras totais 6,4 g, Gorduras\nsaturadas 1,2 g, Carboidratos 61 g, Açúcares totais 12\ng, Fibra alimentar 6,7 g, Proteínas 12 g, Sal 0,08 g.",
+    "blocks": [
+      {
+        "text": "Informação nutricional por 100 g: Valor energético",
+        "frame": {
+          "x": 53,
+          "y": 47,
+          "width": 792,
+          "height": 34
+        },
+        "elements": [
+          {
+            "text": "Informação",
+            "frame": {
+              "x": 53,
+              "y": 47,
+              "width": 176,
+              "height": 34
+            }
+          },
+          {
+            "text": "energético",
+            "frame": {
+              "x": 679,
+              "y": 47,
+              "width": 166,
+              "height": 34
+            }
+          }
+        ]
+      },
+      {
+        "text": "1530 kJ/365 kcal, Gorduras totais 6,4 g, Gorduras",
+        "frame": {
+          "x": 53,
+          "y": 96,
+          "width": 812,
+          "height": 35
+        },
+        "elements": [
+          {
+            "text": "1530",
+            "frame": {
+              "x": 53,
+              "y": 96,
+              "width": 76,
+              "height": 35
+            }
+          },
+          {
+            "text": "Gorduras",
+            "frame": {
+              "x": 718,
+              "y": 96,
+              "width": 147,
+              "height": 35
+            }
+          }
+        ]
+      },
+      {
+        "text": "saturadas 1,2 g, Carboidratos 61 g, Açúcares totais 12",
+        "frame": {
+          "x": 51,
+          "y": 151,
+          "width": 865,
+          "height": 32
+        },
+        "elements": [
+          {
+            "text": "saturadas",
+            "frame": {
+              "x": 51,
+              "y": 151,
+              "width": 158,
+              "height": 32
+            }
+          },
+          {
+            "text": "12",
+            "frame": {
+              "x": 881,
+              "y": 151,
+              "width": 35,
+              "height": 32
+            }
+          }
+        ]
+      },
+      {
+        "text": "g, Fibra alimentar 6,7 g, Proteínas 12 g, Sal 0,08 g.",
+        "frame": {
+          "x": 66,
+          "y": 201,
+          "width": 794,
+          "height": 34
+        },
+        "elements": [
+          {
+            "text": "g,",
+            "frame": {
+              "x": 66,
+              "y": 201,
+              "width": 21,
+              "height": 34
+            }
+          },
+          {
+            "text": "g.",
+            "frame": {
+              "x": 837,
+              "y": 201,
+              "width": 23,
+              "height": 34
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "pt-table": {
+    "text": "Informação nutricional\nValor energético\nGorduras totais\nGorduras saturadas\nCarboidratos\nAçúcares totais\nFibra alimentar\nProteínas\nSal\npor 100 g\n1530 kJ| 365 kcal\n6,4 g\n1,2 g\n61 g\n12 g\n6,7 9\n12 9\n0,08 g",
+    "blocks": [
+      {
+        "text": "Informação nutricional",
+        "frame": {
+          "x": 53,
+          "y": 41,
+          "width": 490,
+          "height": 45
+        },
+        "elements": [
+          {
+            "text": "Informação",
+            "frame": {
+              "x": 53,
+              "y": 41,
+              "width": 243,
+              "height": 45
+            }
+          },
+          {
+            "text": "nutricional",
+            "frame": {
+              "x": 314,
+              "y": 41,
+              "width": 229,
+              "height": 45
+            }
+          }
+        ]
+      },
+      {
+        "text": "Valor energético",
+        "frame": {
+          "x": 49,
+          "y": 192,
+          "width": 273,
+          "height": 41
+        },
+        "elements": [
+          {
+            "text": "Valor",
+            "frame": {
+              "x": 49,
+              "y": 192,
+              "width": 85,
+              "height": 37
+            }
+          },
+          {
+            "text": "energético",
+            "frame": {
+              "x": 147,
+              "y": 194,
+              "width": 175,
+              "height": 39
+            }
+          }
+        ]
+      },
+      {
+        "text": "Gorduras totais",
+        "frame": {
+          "x": 52,
+          "y": 271,
+          "width": 257,
+          "height": 28
+        },
+        "elements": [
+          {
+            "text": "Gorduras",
+            "frame": {
+              "x": 52,
+              "y": 271,
+              "width": 155,
+              "height": 28
+            }
+          },
+          {
+            "text": "totais",
+            "frame": {
+              "x": 219,
+              "y": 271,
+              "width": 90,
+              "height": 28
+            }
+          }
+        ]
+      },
+      {
+        "text": "Gorduras saturadas",
+        "frame": {
+          "x": 92,
+          "y": 345,
+          "width": 333,
+          "height": 28
+        },
+        "elements": [
+          {
+            "text": "Gorduras",
+            "frame": {
+              "x": 92,
+              "y": 345,
+              "width": 155,
+              "height": 28
+            }
+          },
+          {
+            "text": "saturadas",
+            "frame": {
+              "x": 260,
+              "y": 345,
+              "width": 165,
+              "height": 28
+            }
+          }
+        ]
+      },
+      {
+        "text": "Carboidratos",
+        "frame": {
+          "x": 52,
+          "y": 419,
+          "width": 215,
+          "height": 28
+        }
+      },
+      {
+        "text": "Açúcares totais",
+        "frame": {
+          "x": 90,
+          "y": 488,
+          "width": 257,
+          "height": 41
+        },
+        "elements": [
+          {
+            "text": "Açúcares",
+            "frame": {
+              "x": 90,
+              "y": 489,
+              "width": 155,
+              "height": 40
+            }
+          },
+          {
+            "text": "totais",
+            "frame": {
+              "x": 258,
+              "y": 488,
+              "width": 89,
+              "height": 39
+            }
+          }
+        ]
+      },
+      {
+        "text": "Fibra alimentar",
+        "frame": {
+          "x": 52,
+          "y": 565,
+          "width": 249,
+          "height": 31
+        },
+        "elements": [
+          {
+            "text": "Fibra",
+            "frame": {
+              "x": 52,
+              "y": 565,
+              "width": 83,
+              "height": 29
+            }
+          },
+          {
+            "text": "alimentar",
+            "frame": {
+              "x": 148,
+              "y": 566,
+              "width": 153,
+              "height": 30
+            }
+          }
+        ]
+      },
+      {
+        "text": "Proteínas",
+        "frame": {
+          "x": 53,
+          "y": 640,
+          "width": 159,
+          "height": 29
+        }
+      },
+      {
+        "text": "Sal",
+        "frame": {
+          "x": 52,
+          "y": 715,
+          "width": 50,
+          "height": 28
+        }
+      },
+      {
+        "text": "por 100 g",
+        "frame": {
+          "x": 871,
+          "y": 116,
+          "width": 153,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "por",
+            "frame": {
+              "x": 871,
+              "y": 118,
+              "width": 50,
+              "height": 34
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1008,
+              "y": 116,
+              "width": 16,
+              "height": 32
+            }
+          }
+        ]
+      },
+      {
+        "text": "1530 kJ| 365 kcal",
+        "frame": {
+          "x": 727,
+          "y": 195,
+          "width": 301,
+          "height": 34
+        },
+        "elements": [
+          {
+            "text": "1530",
+            "frame": {
+              "x": 727,
+              "y": 195,
+              "width": 80,
+              "height": 34
+            }
+          },
+          {
+            "text": "kcal",
+            "frame": {
+              "x": 966,
+              "y": 195,
+              "width": 62,
+              "height": 34
+            }
+          }
+        ]
+      },
+      {
+        "text": "6,4 g",
+        "frame": {
+          "x": 946,
+          "y": 270,
+          "width": 80,
+          "height": 35
+        },
+        "elements": [
+          {
+            "text": "6,4",
+            "frame": {
+              "x": 946,
+              "y": 271,
+              "width": 50,
+              "height": 33
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1008,
+              "y": 273,
+              "width": 18,
+              "height": 31
+            }
+          }
+        ]
+      },
+      {
+        "text": "1,2 g",
+        "frame": {
+          "x": 946,
+          "y": 344,
+          "width": 81,
+          "height": 37
+        },
+        "elements": [
+          {
+            "text": "1,2",
+            "frame": {
+              "x": 946,
+              "y": 344,
+              "width": 50,
+              "height": 35
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1008,
+              "y": 348,
+              "width": 19,
+              "height": 33
+            }
+          }
+        ]
+      },
+      {
+        "text": "61 g",
+        "frame": {
+          "x": 958,
+          "y": 421,
+          "width": 70,
+          "height": 33
+        },
+        "elements": [
+          {
+            "text": "61",
+            "frame": {
+              "x": 958,
+              "y": 421,
+              "width": 38,
+              "height": 33
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1011,
+              "y": 421,
+              "width": 17,
+              "height": 33
+            }
+          }
+        ]
+      },
+      {
+        "text": "12 g",
+        "frame": {
+          "x": 957,
+          "y": 490,
+          "width": 71,
+          "height": 39
+        },
+        "elements": [
+          {
+            "text": "12",
+            "frame": {
+              "x": 957,
+              "y": 490,
+              "width": 40,
+              "height": 36
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1009,
+              "y": 494,
+              "width": 19,
+              "height": 34
+            }
+          }
+        ]
+      },
+      {
+        "text": "6,7 9",
+        "frame": {
+          "x": 945,
+          "y": 566,
+          "width": 83,
+          "height": 37
+        },
+        "elements": [
+          {
+            "text": "6,7",
+            "frame": {
+              "x": 945,
+              "y": 566,
+              "width": 50,
+              "height": 35
+            }
+          },
+          {
+            "text": "9",
+            "frame": {
+              "x": 1008,
+              "y": 570,
+              "width": 20,
+              "height": 33
+            }
+          }
+        ]
+      },
+      {
+        "text": "12 9",
+        "frame": {
+          "x": 957,
+          "y": 639,
+          "width": 71,
+          "height": 38
+        },
+        "elements": [
+          {
+            "text": "12",
+            "frame": {
+              "x": 957,
+              "y": 639,
+              "width": 41,
+              "height": 35
+            }
+          },
+          {
+            "text": "9",
+            "frame": {
+              "x": 1008,
+              "y": 644,
+              "width": 20,
+              "height": 32
+            }
+          }
+        ]
+      },
+      {
+        "text": "0,08 g",
+        "frame": {
+          "x": 925,
+          "y": 714,
+          "width": 102,
+          "height": 35
+        },
+        "elements": [
+          {
+            "text": "0,08",
+            "frame": {
+              "x": 925,
+              "y": 714,
+              "width": 70,
+              "height": 34
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1010,
+              "y": 716,
+              "width": 17,
+              "height": 32
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "ru-paragraph": {
+    "text": "lMyeBaA yeHHOCTb Ha 100 r: SHepreTnyeCKaA yeHHOCTb\n1530 KAx / 365 KKan, KupbI 6,4 r, B TOM 4MCne\nHaCbIeHHble 1,2 r, YrneBoNbI 61 , B TOM 4MCNe caxapa 12\nr, lMmeBble BONOKHa 6,7, Benku 12 r, CoNb 0,08 r.",
+    "blocks": [
+      {
+        "text": "lMyeBaA yeHHOCTb Ha 100 r: SHepreTnyeCKaA yeHHOCTb",
+        "frame": {
+          "x": 53,
+          "y": 48,
+          "width": 905,
+          "height": 32
+        },
+        "elements": [
+          {
+            "text": "lMyeBaA",
+            "frame": {
+              "x": 53,
+              "y": 48,
+              "width": 148,
+              "height": 32
+            }
+          },
+          {
+            "text": "yeHHOCTb",
+            "frame": {
+              "x": 809,
+              "y": 48,
+              "width": 149,
+              "height": 32
+            }
+          }
+        ]
+      },
+      {
+        "text": "1530 KAx / 365 KKan, KupbI 6,4 r, B TOM 4MCne",
+        "frame": {
+          "x": 53,
+          "y": 98,
+          "width": 739,
+          "height": 35
+        },
+        "elements": [
+          {
+            "text": "1530",
+            "frame": {
+              "x": 53,
+              "y": 98,
+              "width": 76,
+              "height": 35
+            }
+          },
+          {
+            "text": "4MCne",
+            "frame": {
+              "x": 698,
+              "y": 98,
+              "width": 94,
+              "height": 35
+            }
+          }
+        ]
+      },
+      {
+        "text": "HaCbIeHHble 1,2 r, YrneBoNbI 61 , B TOM 4MCNe caxapa 12",
+        "frame": {
+          "x": 52,
+          "y": 152,
+          "width": 935,
+          "height": 31
+        },
+        "elements": [
+          {
+            "text": "HaCbIeHHble",
+            "frame": {
+              "x": 52,
+              "y": 152,
+              "width": 215,
+              "height": 31
+            }
+          },
+          {
+            "text": "12",
+            "frame": {
+              "x": 952,
+              "y": 152,
+              "width": 35,
+              "height": 31
+            }
+          }
+        ]
+      },
+      {
+        "text": "r, lMmeBble BONOKHa 6,7, Benku 12 r, CoNb 0,08 r.",
+        "frame": {
+          "x": 52,
+          "y": 202,
+          "width": 810,
+          "height": 33
+        },
+        "elements": [
+          {
+            "text": "r,",
+            "frame": {
+              "x": 52,
+              "y": 202,
+              "width": 17,
+              "height": 33
+            }
+          },
+          {
+            "text": "r.",
+            "frame": {
+              "x": 848,
+              "y": 202,
+              "width": 14,
+              "height": 33
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "ru-table": {
+    "text": "luyeBas yeHHOCTb\nSHepreTWYeCKaA yeHHOCTb\nKupbl\nB TOM MCNe HaCbILleHHbIe\nYrneBobl\nB TOM 4MCNe caxapa\nTlMueBble BONOKHa\nBenku\nCoNb\nHa 100r\n1530 KIlx / 365 KKan\n6,4 r\n1,2 r\n61\n12 r\n6,7 r\n12 r\n0,08 r",
+    "blocks": [
+      {
+        "text": "luyeBas yeHHOCTb",
+        "frame": {
+          "x": 53,
+          "y": 44,
+          "width": 426,
+          "height": 41
+        },
+        "elements": [
+          {
+            "text": "luyeBas",
+            "frame": {
+              "x": 53,
+              "y": 44,
+              "width": 202,
+              "height": 41
+            }
+          },
+          {
+            "text": "yeHHOCTb",
+            "frame": {
+              "x": 272,
+              "y": 44,
+              "width": 207,
+              "height": 41
+            }
+          }
+        ]
+      },
+      {
+        "text": "SHepreTWYeCKaA yeHHOCTb",
+        "frame": {
+          "x": 52,
+          "y": 200,
+          "width": 450,
+          "height": 33
+        },
+        "elements": [
+          {
+            "text": "SHepreTWYeCKaA",
+            "frame": {
+              "x": 52,
+              "y": 200,
+              "width": 277,
+              "height": 33
+            }
+          },
+          {
+            "text": "yeHHOCTb",
+            "frame": {
+              "x": 345,
+              "y": 200,
+              "width": 157,
+              "height": 33
+            }
+          }
+        ]
+      },
+      {
+        "text": "Kupbl",
+        "frame": {
+          "x": 50,
+          "y": 271,
+          "width": 101,
+          "height": 35
+        }
+      },
+      {
+        "text": "B TOM MCNe HaCbILleHHbIe",
+        "frame": {
+          "x": 93,
+          "y": 352,
+          "width": 445,
+          "height": 28
+        },
+        "elements": [
+          {
+            "text": "B",
+            "frame": {
+              "x": 93,
+              "y": 352,
+              "width": 16,
+              "height": 28
+            }
+          },
+          {
+            "text": "HaCbILleHHbIe",
+            "frame": {
+              "x": 312,
+              "y": 352,
+              "width": 226,
+              "height": 28
+            }
+          }
+        ]
+      },
+      {
+        "text": "YrneBobl",
+        "frame": {
+          "x": 50,
+          "y": 418,
+          "width": 166,
+          "height": 39
+        }
+      },
+      {
+        "text": "B TOM 4MCNe caxapa",
+        "frame": {
+          "x": 92,
+          "y": 495,
+          "width": 337,
+          "height": 32
+        },
+        "elements": [
+          {
+            "text": "B",
+            "frame": {
+              "x": 92,
+              "y": 496,
+              "width": 16,
+              "height": 28
+            }
+          },
+          {
+            "text": "caxapa",
+            "frame": {
+              "x": 310,
+              "y": 498,
+              "width": 119,
+              "height": 29
+            }
+          }
+        ]
+      },
+      {
+        "text": "TlMueBble BONOKHa",
+        "frame": {
+          "x": 53,
+          "y": 569,
+          "width": 318,
+          "height": 32
+        },
+        "elements": [
+          {
+            "text": "TlMueBble",
+            "frame": {
+              "x": 53,
+              "y": 569,
+              "width": 165,
+              "height": 32
+            }
+          },
+          {
+            "text": "BONOKHa",
+            "frame": {
+              "x": 233,
+              "y": 569,
+              "width": 138,
+              "height": 32
+            }
+          }
+        ]
+      },
+      {
+        "text": "Benku",
+        "frame": {
+          "x": 52,
+          "y": 642,
+          "width": 100,
+          "height": 27
+        }
+      },
+      {
+        "text": "CoNb",
+        "frame": {
+          "x": 51,
+          "y": 715,
+          "width": 87,
+          "height": 28
+        }
+      },
+      {
+        "text": "Ha 100r",
+        "frame": {
+          "x": 904,
+          "y": 114,
+          "width": 130,
+          "height": 35
+        },
+        "elements": [
+          {
+            "text": "Ha",
+            "frame": {
+              "x": 904,
+              "y": 118,
+              "width": 32,
+              "height": 31
+            }
+          },
+          {
+            "text": "100r",
+            "frame": {
+              "x": 951,
+              "y": 114,
+              "width": 83,
+              "height": 34
+            }
+          }
+        ]
+      },
+      {
+        "text": "1530 KIlx / 365 KKan",
+        "frame": {
+          "x": 687,
+          "y": 197,
+          "width": 341,
+          "height": 33
+        },
+        "elements": [
+          {
+            "text": "1530",
+            "frame": {
+              "x": 687,
+              "y": 197,
+              "width": 80,
+              "height": 33
+            }
+          },
+          {
+            "text": "KKan",
+            "frame": {
+              "x": 955,
+              "y": 197,
+              "width": 73,
+              "height": 33
+            }
+          }
+        ]
+      },
+      {
+        "text": "6,4 r",
+        "frame": {
+          "x": 955,
+          "y": 273,
+          "width": 74,
+          "height": 31
+        },
+        "elements": [
+          {
+            "text": "6,4",
+            "frame": {
+              "x": 955,
+              "y": 273,
+              "width": 50,
+              "height": 31
+            }
+          },
+          {
+            "text": "r",
+            "frame": {
+              "x": 1019,
+              "y": 273,
+              "width": 10,
+              "height": 31
+            }
+          }
+        ]
+      },
+      {
+        "text": "1,2 r",
+        "frame": {
+          "x": 955,
+          "y": 345,
+          "width": 72,
+          "height": 33
+        },
+        "elements": [
+          {
+            "text": "1,2",
+            "frame": {
+              "x": 955,
+              "y": 345,
+              "width": 49,
+              "height": 33
+            }
+          },
+          {
+            "text": "r",
+            "frame": {
+              "x": 1018,
+              "y": 347,
+              "width": 9,
+              "height": 31
+            }
+          }
+        ]
+      },
+      {
+        "text": "61",
+        "frame": {
+          "x": 964,
+          "y": 420,
+          "width": 39,
+          "height": 28
+        }
+      },
+      {
+        "text": "12 r",
+        "frame": {
+          "x": 966,
+          "y": 495,
+          "width": 61,
+          "height": 26
+        },
+        "elements": [
+          {
+            "text": "12",
+            "frame": {
+              "x": 966,
+              "y": 495,
+              "width": 37,
+              "height": 26
+            }
+          },
+          {
+            "text": "r",
+            "frame": {
+              "x": 1019,
+              "y": 495,
+              "width": 8,
+              "height": 26
+            }
+          }
+        ]
+      },
+      {
+        "text": "6,7 r",
+        "frame": {
+          "x": 955,
+          "y": 569,
+          "width": 74,
+          "height": 31
+        },
+        "elements": [
+          {
+            "text": "6,7",
+            "frame": {
+              "x": 955,
+              "y": 569,
+              "width": 49,
+              "height": 31
+            }
+          },
+          {
+            "text": "r",
+            "frame": {
+              "x": 1019,
+              "y": 569,
+              "width": 10,
+              "height": 31
+            }
+          }
+        ]
+      },
+      {
+        "text": "12 r",
+        "frame": {
+          "x": 966,
+          "y": 641,
+          "width": 61,
+          "height": 28
+        },
+        "elements": [
+          {
+            "text": "12",
+            "frame": {
+              "x": 966,
+              "y": 641,
+              "width": 37,
+              "height": 28
+            }
+          },
+          {
+            "text": "r",
+            "frame": {
+              "x": 1018,
+              "y": 643,
+              "width": 9,
+              "height": 26
+            }
+          }
+        ]
+      },
+      {
+        "text": "0,08 r",
+        "frame": {
+          "x": 934,
+          "y": 717,
+          "width": 95,
+          "height": 31
+        },
+        "elements": [
+          {
+            "text": "0,08",
+            "frame": {
+              "x": 934,
+              "y": 717,
+              "width": 70,
+              "height": 31
+            }
+          },
+          {
+            "text": "r",
+            "frame": {
+              "x": 1020,
+              "y": 717,
+              "width": 9,
+              "height": 31
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "tr-paragraph": {
+    "text": "Besin değerleri 100 g için: Enerji 1530 kJ / 365 kcal,\nYağ 6,4 g, doymuş yağ 1,2 g. Karbonhidrat 61 g.\nşekerler 12 g, Lif 6,7 g, Protein 12 g, Tuz 0,08 g.",
+    "blocks": [
+      {
+        "text": "Besin değerleri 100 g için: Enerji 1530 kJ / 365 kcal,",
+        "frame": {
+          "x": 53,
+          "y": 47,
+          "width": 820,
+          "height": 32
+        },
+        "elements": [
+          {
+            "text": "Besin",
+            "frame": {
+              "x": 53,
+              "y": 47,
+              "width": 85,
+              "height": 32
+            }
+          },
+          {
+            "text": "kcal,",
+            "frame": {
+              "x": 804,
+              "y": 47,
+              "width": 69,
+              "height": 32
+            }
+          }
+        ]
+      },
+      {
+        "text": "Yağ 6,4 g, doymuş yağ 1,2 g. Karbonhidrat 61 g.",
+        "frame": {
+          "x": 51,
+          "y": 99,
+          "width": 768,
+          "height": 34
+        },
+        "elements": [
+          {
+            "text": "Yağ",
+            "frame": {
+              "x": 51,
+              "y": 99,
+              "width": 58,
+              "height": 34
+            }
+          },
+          {
+            "text": "g.",
+            "frame": {
+              "x": 793,
+              "y": 99,
+              "width": 26,
+              "height": 34
+            }
+          }
+        ]
+      },
+      {
+        "text": "şekerler 12 g, Lif 6,7 g, Protein 12 g, Tuz 0,08 g.",
+        "frame": {
+          "x": 51,
+          "y": 149,
+          "width": 760,
+          "height": 34
+        },
+        "elements": [
+          {
+            "text": "şekerler",
+            "frame": {
+              "x": 51,
+              "y": 149,
+              "width": 126,
+              "height": 34
+            }
+          },
+          {
+            "text": "g.",
+            "frame": {
+              "x": 799,
+              "y": 149,
+              "width": 12,
+              "height": 34
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "tr-table": {
+    "text": "Besin değerleri\nEnerji\nYağ\ndoymuş yağ\nKarbonhidrat\nLif\nşekerler\nProtein\nTuz\n100 g için\n1530 kJ / 365 kcal\n6,4 g\n1,2 g\n61 g\n12 g\n6,7 9\n12 9\n0,08 g",
+    "blocks": [
+      {
+        "text": "Besin değerleri",
+        "frame": {
+          "x": 53,
+          "y": 41,
+          "width": 327,
+          "height": 44
+        },
+        "elements": [
+          {
+            "text": "Besin",
+            "frame": {
+              "x": 53,
+              "y": 41,
+              "width": 119,
+              "height": 44
+            }
+          },
+          {
+            "text": "değerleri",
+            "frame": {
+              "x": 190,
+              "y": 41,
+              "width": 190,
+              "height": 44
+            }
+          }
+        ]
+      },
+      {
+        "text": "Enerji",
+        "frame": {
+          "x": 52,
+          "y": 196,
+          "width": 95,
+          "height": 38
+        }
+      },
+      {
+        "text": "Yağ",
+        "frame": {
+          "x": 52,
+          "y": 270,
+          "width": 62,
+          "height": 38
+        }
+      },
+      {
+        "text": "doymuş yağ",
+        "frame": {
+          "x": 92,
+          "y": 344,
+          "width": 200,
+          "height": 38
+        },
+        "elements": [
+          {
+            "text": "doymuş",
+            "frame": {
+              "x": 92,
+              "y": 344,
+              "width": 130,
+              "height": 38
+            }
+          },
+          {
+            "text": "yağ",
+            "frame": {
+              "x": 234,
+              "y": 344,
+              "width": 58,
+              "height": 38
+            }
+          }
+        ]
+      },
+      {
+        "text": "Karbonhidrat",
+        "frame": {
+          "x": 52,
+          "y": 418,
+          "width": 216,
+          "height": 30
+        }
+      },
+      {
+        "text": "Lif",
+        "frame": {
+          "x": 53,
+          "y": 567,
+          "width": 38,
+          "height": 28
+        }
+      },
+      {
+        "text": "şekerler",
+        "frame": {
+          "x": 92,
+          "y": 492,
+          "width": 132,
+          "height": 34
+        }
+      },
+      {
+        "text": "Protein",
+        "frame": {
+          "x": 53,
+          "y": 642,
+          "width": 115,
+          "height": 27
+        }
+      },
+      {
+        "text": "Tuz",
+        "frame": {
+          "x": 51,
+          "y": 717,
+          "width": 59,
+          "height": 26
+        }
+      },
+      {
+        "text": "100 g için",
+        "frame": {
+          "x": 869,
+          "y": 115,
+          "width": 159,
+          "height": 40
+        },
+        "elements": [
+          {
+            "text": "100",
+            "frame": {
+              "x": 869,
+              "y": 115,
+              "width": 59,
+              "height": 36
+            }
+          },
+          {
+            "text": "için",
+            "frame": {
+              "x": 973,
+              "y": 119,
+              "width": 55,
+              "height": 35
+            }
+          }
+        ]
+      },
+      {
+        "text": "1530 kJ / 365 kcal",
+        "frame": {
+          "x": 727,
+          "y": 197,
+          "width": 301,
+          "height": 28
+        },
+        "elements": [
+          {
+            "text": "1530",
+            "frame": {
+              "x": 727,
+              "y": 197,
+              "width": 80,
+              "height": 28
+            }
+          },
+          {
+            "text": "kcal",
+            "frame": {
+              "x": 966,
+              "y": 197,
+              "width": 62,
+              "height": 28
+            }
+          }
+        ]
+      },
+      {
+        "text": "6,4 g",
+        "frame": {
+          "x": 945,
+          "y": 270,
+          "width": 81,
+          "height": 37
+        },
+        "elements": [
+          {
+            "text": "6,4",
+            "frame": {
+              "x": 945,
+              "y": 270,
+              "width": 52,
+              "height": 35
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1008,
+              "y": 273,
+              "width": 18,
+              "height": 33
+            }
+          }
+        ]
+      },
+      {
+        "text": "1,2 g",
+        "frame": {
+          "x": 946,
+          "y": 344,
+          "width": 81,
+          "height": 37
+        },
+        "elements": [
+          {
+            "text": "1,2",
+            "frame": {
+              "x": 946,
+              "y": 344,
+              "width": 50,
+              "height": 35
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1008,
+              "y": 348,
+              "width": 19,
+              "height": 33
+            }
+          }
+        ]
+      },
+      {
+        "text": "61 g",
+        "frame": {
+          "x": 958,
+          "y": 421,
+          "width": 70,
+          "height": 33
+        },
+        "elements": [
+          {
+            "text": "61",
+            "frame": {
+              "x": 958,
+              "y": 421,
+              "width": 38,
+              "height": 33
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1011,
+              "y": 421,
+              "width": 17,
+              "height": 33
+            }
+          }
+        ]
+      },
+      {
+        "text": "12 g",
+        "frame": {
+          "x": 957,
+          "y": 490,
+          "width": 71,
+          "height": 39
+        },
+        "elements": [
+          {
+            "text": "12",
+            "frame": {
+              "x": 957,
+              "y": 490,
+              "width": 40,
+              "height": 36
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1009,
+              "y": 494,
+              "width": 19,
+              "height": 34
+            }
+          }
+        ]
+      },
+      {
+        "text": "6,7 9",
+        "frame": {
+          "x": 945,
+          "y": 566,
+          "width": 83,
+          "height": 37
+        },
+        "elements": [
+          {
+            "text": "6,7",
+            "frame": {
+              "x": 945,
+              "y": 566,
+              "width": 50,
+              "height": 35
+            }
+          },
+          {
+            "text": "9",
+            "frame": {
+              "x": 1008,
+              "y": 570,
+              "width": 20,
+              "height": 33
+            }
+          }
+        ]
+      },
+      {
+        "text": "12 9",
+        "frame": {
+          "x": 957,
+          "y": 639,
+          "width": 71,
+          "height": 38
+        },
+        "elements": [
+          {
+            "text": "12",
+            "frame": {
+              "x": 957,
+              "y": 639,
+              "width": 41,
+              "height": 35
+            }
+          },
+          {
+            "text": "9",
+            "frame": {
+              "x": 1008,
+              "y": 644,
+              "width": 20,
+              "height": 32
+            }
+          }
+        ]
+      },
+      {
+        "text": "0,08 g",
+        "frame": {
+          "x": 925,
+          "y": 714,
+          "width": 102,
+          "height": 35
+        },
+        "elements": [
+          {
+            "text": "0,08",
+            "frame": {
+              "x": 925,
+              "y": 714,
+              "width": 70,
+              "height": 34
+            }
+          },
+          {
+            "text": "g",
+            "frame": {
+              "x": 1010,
+              "y": 716,
+              "width": 17,
+              "height": 32
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "zh-paragraph": {
+    "text": "营养成分表(每100克):能量1530千焦,蛋白质12.0克,\n脂肪6.4克,饱和脂肪1.2克,碳水化合物61.0克,\n糖12.0克,膳食纤维6.7克,钠32亳克。",
+    "blocks": [
+      {
+        "text": "营养成分表(每100克):能量1530千焦,蛋白质12.0克,",
+        "frame": {
+          "x": 42,
+          "y": 52,
+          "width": 940,
+          "height": 38
+        },
+        "elements": [
+          {
+            "text": "营养成分表(每100克):能量1530千焦,蛋白质12.0克,",
+            "frame": {
+              "x": 42,
+              "y": 52,
+              "width": 940,
+              "height": 38
+            }
+          }
+        ]
+      },
+      {
+        "text": "脂肪6.4克,饱和脂肪1.2克,碳水化合物61.0克,",
+        "frame": {
+          "x": 26,
+          "y": 120,
+          "width": 818,
+          "height": 44
+        },
+        "elements": [
+          {
+            "text": "脂肪6.4克,饱和脂肪1.2克,碳水化合物61.0克,",
+            "frame": {
+              "x": 26,
+              "y": 120,
+              "width": 818,
+              "height": 44
+            }
+          }
+        ]
+      },
+      {
+        "text": "糖12.0克,膳食纤维6.7克,钠32亳克。",
+        "frame": {
+          "x": 42,
+          "y": 192,
+          "width": 624,
+          "height": 38
+        },
+        "elements": [
+          {
+            "text": "糖12.0克,膳食纤维6.7克,钠32亳克。",
+            "frame": {
+              "x": 42,
+              "y": 192,
+              "width": 624,
+              "height": 38
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "zh-table-chinese-units": {
+    "text": "项目\n能量\n蛋白质\n脂肪\n一饱和脂肪\n碳水化合物\n一糖\n膳食纤维\n鈉\n营养成分表\n每100克\n1530T\n12.0克\n6.4克\n1.2克\n61.0克\n12.0克\n6.7克\n32毫克\nNRV%\n18%\n20%\n11%\n6%\n20%\n27%\n2%",
+    "blocks": [
+      {
+        "text": "项目",
+        "frame": {
+          "x": 52,
+          "y": 134,
+          "width": 68,
+          "height": 34
+        },
+        "elements": [
+          {
+            "text": "项目",
+            "frame": {
+              "x": 52,
+              "y": 134,
+              "width": 68,
+              "height": 34
+            }
+          }
+        ]
+      },
+      {
+        "text": "能量",
+        "frame": {
+          "x": 52,
+          "y": 218,
+          "width": 72,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "能量",
+            "frame": {
+              "x": 52,
+              "y": 218,
+              "width": 72,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "蛋白质",
+        "frame": {
+          "x": 52,
+          "y": 298,
+          "width": 110,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "蛋白质",
+            "frame": {
+              "x": 52,
+              "y": 298,
+              "width": 110,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "脂肪",
+        "frame": {
+          "x": 51,
+          "y": 378,
+          "width": 74,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "脂肪",
+            "frame": {
+              "x": 51,
+              "y": 378,
+              "width": 74,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "一饱和脂肪",
+        "frame": {
+          "x": 52,
+          "y": 458,
+          "width": 182,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "一饱和脂肪",
+            "frame": {
+              "x": 52,
+              "y": 458,
+              "width": 182,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "碳水化合物",
+        "frame": {
+          "x": 51,
+          "y": 538,
+          "width": 187,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "碳水化合物",
+            "frame": {
+              "x": 51,
+              "y": 538,
+              "width": 187,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "一糖",
+        "frame": {
+          "x": 51,
+          "y": 616,
+          "width": 67,
+          "height": 38
+        },
+        "elements": [
+          {
+            "text": "一糖",
+            "frame": {
+              "x": 51,
+              "y": 616,
+              "width": 67,
+              "height": 38
+            }
+          }
+        ]
+      },
+      {
+        "text": "膳食纤维",
+        "frame": {
+          "x": 51,
+          "y": 698,
+          "width": 149,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "膳食纤维",
+            "frame": {
+              "x": 51,
+              "y": 698,
+              "width": 149,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "鈉",
+        "frame": {
+          "x": 51,
+          "y": 778,
+          "width": 34,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "鈉",
+            "frame": {
+              "x": 51,
+              "y": 778,
+              "width": 34,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "营养成分表",
+        "frame": {
+          "x": 418,
+          "y": 45,
+          "width": 245,
+          "height": 48
+        },
+        "elements": [
+          {
+            "text": "营养成分表",
+            "frame": {
+              "x": 418,
+              "y": 45,
+              "width": 245,
+              "height": 48
+            }
+          }
+        ]
+      },
+      {
+        "text": "每100克",
+        "frame": {
+          "x": 586,
+          "y": 127,
+          "width": 133,
+          "height": 45
+        },
+        "elements": [
+          {
+            "text": "每100克",
+            "frame": {
+              "x": 586,
+              "y": 127,
+              "width": 133,
+              "height": 45
+            }
+          }
+        ]
+      },
+      {
+        "text": "1530T",
+        "frame": {
+          "x": 575,
+          "y": 217,
+          "width": 106,
+          "height": 39
+        },
+        "elements": [
+          {
+            "text": "1530T",
+            "frame": {
+              "x": 575,
+              "y": 217,
+              "width": 106,
+              "height": 39
+            }
+          }
+        ]
+      },
+      {
+        "text": "12.0克",
+        "frame": {
+          "x": 618,
+          "y": 298,
+          "width": 100,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "12.0克",
+            "frame": {
+              "x": 618,
+              "y": 298,
+              "width": 100,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "6.4克",
+        "frame": {
+          "x": 620,
+          "y": 378,
+          "width": 114,
+          "height": 40
+        },
+        "elements": [
+          {
+            "text": "6.4克",
+            "frame": {
+              "x": 620,
+              "y": 378,
+              "width": 114,
+              "height": 40
+            }
+          }
+        ]
+      },
+      {
+        "text": "1.2克",
+        "frame": {
+          "x": 638,
+          "y": 458,
+          "width": 80,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "1.2克",
+            "frame": {
+              "x": 638,
+              "y": 458,
+              "width": 80,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "61.0克",
+        "frame": {
+          "x": 616,
+          "y": 538,
+          "width": 102,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "61.0克",
+            "frame": {
+              "x": 616,
+              "y": 538,
+              "width": 102,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "12.0克",
+        "frame": {
+          "x": 617,
+          "y": 618,
+          "width": 101,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "12.0克",
+            "frame": {
+              "x": 617,
+              "y": 618,
+              "width": 101,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "6.7克",
+        "frame": {
+          "x": 618,
+          "y": 696,
+          "width": 112,
+          "height": 40
+        },
+        "elements": [
+          {
+            "text": "6.7克",
+            "frame": {
+              "x": 618,
+              "y": 696,
+              "width": 112,
+              "height": 40
+            }
+          }
+        ]
+      },
+      {
+        "text": "32毫克",
+        "frame": {
+          "x": 605,
+          "y": 778,
+          "width": 113,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "32毫克",
+            "frame": {
+              "x": 605,
+              "y": 778,
+              "width": 113,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "NRV%",
+        "frame": {
+          "x": 931,
+          "y": 136,
+          "width": 99,
+          "height": 30
+        },
+        "elements": [
+          {
+            "text": "NRV%",
+            "frame": {
+              "x": 931,
+              "y": 136,
+              "width": 99,
+              "height": 30
+            }
+          }
+        ]
+      },
+      {
+        "text": "18%",
+        "frame": {
+          "x": 960,
+          "y": 222,
+          "width": 70,
+          "height": 29
+        },
+        "elements": [
+          {
+            "text": "18%",
+            "frame": {
+              "x": 960,
+              "y": 222,
+              "width": 70,
+              "height": 29
+            }
+          }
+        ]
+      },
+      {
+        "text": "20%",
+        "frame": {
+          "x": 959,
+          "y": 301,
+          "width": 72,
+          "height": 30
+        },
+        "elements": [
+          {
+            "text": "20%",
+            "frame": {
+              "x": 959,
+              "y": 301,
+              "width": 72,
+              "height": 30
+            }
+          }
+        ]
+      },
+      {
+        "text": "11%",
+        "frame": {
+          "x": 960,
+          "y": 381,
+          "width": 70,
+          "height": 30
+        },
+        "elements": [
+          {
+            "text": "11%",
+            "frame": {
+              "x": 960,
+              "y": 381,
+              "width": 70,
+              "height": 30
+            }
+          }
+        ]
+      },
+      {
+        "text": "6%",
+        "frame": {
+          "x": 979,
+          "y": 462,
+          "width": 52,
+          "height": 29
+        },
+        "elements": [
+          {
+            "text": "6%",
+            "frame": {
+              "x": 979,
+              "y": 462,
+              "width": 52,
+              "height": 29
+            }
+          }
+        ]
+      },
+      {
+        "text": "20%",
+        "frame": {
+          "x": 959,
+          "y": 541,
+          "width": 71,
+          "height": 30
+        },
+        "elements": [
+          {
+            "text": "20%",
+            "frame": {
+              "x": 959,
+              "y": 541,
+              "width": 71,
+              "height": 30
+            }
+          }
+        ]
+      },
+      {
+        "text": "27%",
+        "frame": {
+          "x": 959,
+          "y": 702,
+          "width": 71,
+          "height": 29
+        },
+        "elements": [
+          {
+            "text": "27%",
+            "frame": {
+              "x": 959,
+              "y": 702,
+              "width": 71,
+              "height": 29
+            }
+          }
+        ]
+      },
+      {
+        "text": "2%",
+        "frame": {
+          "x": 979,
+          "y": 782,
+          "width": 52,
+          "height": 29
+        },
+        "elements": [
+          {
+            "text": "2%",
+            "frame": {
+              "x": 979,
+              "y": 782,
+              "width": 52,
+              "height": 29
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "zh-table-words": {
+    "text": "项目\n能量\n蛋白质\n脂肪\n一饱和脂肪\n碳水化合物\n一糖\n膳食纤维\n鈉\n营养成分表\n每100克(g)\n1530千焦(kJ)\n12.0克(g)\n6.4克(g)\n1.2克(g)\n61.0克(g)\n12.0克(g)\n6.7克(g)\n32毫克(mg)\nNRV%\n18%\n20%\n11%\n6%\n20%\n27%\n2%",
+    "blocks": [
+      {
+        "text": "项目",
+        "frame": {
+          "x": 52,
+          "y": 134,
+          "width": 68,
+          "height": 34
+        },
+        "elements": [
+          {
+            "text": "项目",
+            "frame": {
+              "x": 52,
+              "y": 134,
+              "width": 68,
+              "height": 34
+            }
+          }
+        ]
+      },
+      {
+        "text": "能量",
+        "frame": {
+          "x": 52,
+          "y": 218,
+          "width": 72,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "能量",
+            "frame": {
+              "x": 52,
+              "y": 218,
+              "width": 72,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "蛋白质",
+        "frame": {
+          "x": 52,
+          "y": 298,
+          "width": 110,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "蛋白质",
+            "frame": {
+              "x": 52,
+              "y": 298,
+              "width": 110,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "脂肪",
+        "frame": {
+          "x": 51,
+          "y": 378,
+          "width": 74,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "脂肪",
+            "frame": {
+              "x": 51,
+              "y": 378,
+              "width": 74,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "一饱和脂肪",
+        "frame": {
+          "x": 52,
+          "y": 458,
+          "width": 182,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "一饱和脂肪",
+            "frame": {
+              "x": 52,
+              "y": 458,
+              "width": 182,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "碳水化合物",
+        "frame": {
+          "x": 51,
+          "y": 538,
+          "width": 187,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "碳水化合物",
+            "frame": {
+              "x": 51,
+              "y": 538,
+              "width": 187,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "一糖",
+        "frame": {
+          "x": 51,
+          "y": 616,
+          "width": 67,
+          "height": 38
+        },
+        "elements": [
+          {
+            "text": "一糖",
+            "frame": {
+              "x": 51,
+              "y": 616,
+              "width": 67,
+              "height": 38
+            }
+          }
+        ]
+      },
+      {
+        "text": "膳食纤维",
+        "frame": {
+          "x": 51,
+          "y": 698,
+          "width": 149,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "膳食纤维",
+            "frame": {
+              "x": 51,
+              "y": 698,
+              "width": 149,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "鈉",
+        "frame": {
+          "x": 51,
+          "y": 778,
+          "width": 34,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "鈉",
+            "frame": {
+              "x": 51,
+              "y": 778,
+              "width": 34,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "营养成分表",
+        "frame": {
+          "x": 418,
+          "y": 46,
+          "width": 244,
+          "height": 46
+        },
+        "elements": [
+          {
+            "text": "营养成分表",
+            "frame": {
+              "x": 418,
+              "y": 46,
+              "width": 244,
+              "height": 46
+            }
+          }
+        ]
+      },
+      {
+        "text": "每100克(g)",
+        "frame": {
+          "x": 543,
+          "y": 130,
+          "width": 175,
+          "height": 44
+        },
+        "elements": [
+          {
+            "text": "每100克(g)",
+            "frame": {
+              "x": 543,
+              "y": 130,
+              "width": 175,
+              "height": 44
+            }
+          }
+        ]
+      },
+      {
+        "text": "1530千焦(kJ)",
+        "frame": {
+          "x": 492,
+          "y": 214,
+          "width": 244,
+          "height": 42
+        },
+        "elements": [
+          {
+            "text": "1530千焦(kJ)",
+            "frame": {
+              "x": 492,
+              "y": 214,
+              "width": 244,
+              "height": 42
+            }
+          }
+        ]
+      },
+      {
+        "text": "12.0克(g)",
+        "frame": {
+          "x": 573,
+          "y": 296,
+          "width": 144,
+          "height": 42
+        },
+        "elements": [
+          {
+            "text": "12.0克(g)",
+            "frame": {
+              "x": 573,
+              "y": 296,
+              "width": 144,
+              "height": 42
+            }
+          }
+        ]
+      },
+      {
+        "text": "6.4克(g)",
+        "frame": {
+          "x": 594,
+          "y": 378,
+          "width": 124,
+          "height": 42
+        },
+        "elements": [
+          {
+            "text": "6.4克(g)",
+            "frame": {
+              "x": 594,
+              "y": 378,
+              "width": 124,
+              "height": 42
+            }
+          }
+        ]
+      },
+      {
+        "text": "1.2克(g)",
+        "frame": {
+          "x": 594,
+          "y": 458,
+          "width": 124,
+          "height": 42
+        },
+        "elements": [
+          {
+            "text": "1.2克(g)",
+            "frame": {
+              "x": 594,
+              "y": 458,
+              "width": 124,
+              "height": 42
+            }
+          }
+        ]
+      },
+      {
+        "text": "61.0克(g)",
+        "frame": {
+          "x": 572,
+          "y": 538,
+          "width": 144,
+          "height": 40
+        },
+        "elements": [
+          {
+            "text": "61.0克(g)",
+            "frame": {
+              "x": 572,
+              "y": 538,
+              "width": 144,
+              "height": 40
+            }
+          }
+        ]
+      },
+      {
+        "text": "12.0克(g)",
+        "frame": {
+          "x": 574,
+          "y": 618,
+          "width": 144,
+          "height": 42
+        },
+        "elements": [
+          {
+            "text": "12.0克(g)",
+            "frame": {
+              "x": 574,
+              "y": 618,
+              "width": 144,
+              "height": 42
+            }
+          }
+        ]
+      },
+      {
+        "text": "6.7克(g)",
+        "frame": {
+          "x": 593,
+          "y": 698,
+          "width": 125,
+          "height": 41
+        },
+        "elements": [
+          {
+            "text": "6.7克(g)",
+            "frame": {
+              "x": 593,
+              "y": 698,
+              "width": 125,
+              "height": 41
+            }
+          }
+        ]
+      },
+      {
+        "text": "32毫克(mg)",
+        "frame": {
+          "x": 529,
+          "y": 775,
+          "width": 189,
+          "height": 44
+        },
+        "elements": [
+          {
+            "text": "32毫克(mg)",
+            "frame": {
+              "x": 529,
+              "y": 775,
+              "width": 189,
+              "height": 44
+            }
+          }
+        ]
+      },
+      {
+        "text": "NRV%",
+        "frame": {
+          "x": 931,
+          "y": 136,
+          "width": 99,
+          "height": 30
+        },
+        "elements": [
+          {
+            "text": "NRV%",
+            "frame": {
+              "x": 931,
+              "y": 136,
+              "width": 99,
+              "height": 30
+            }
+          }
+        ]
+      },
+      {
+        "text": "18%",
+        "frame": {
+          "x": 960,
+          "y": 222,
+          "width": 70,
+          "height": 29
+        },
+        "elements": [
+          {
+            "text": "18%",
+            "frame": {
+              "x": 960,
+              "y": 222,
+              "width": 70,
+              "height": 29
+            }
+          }
+        ]
+      },
+      {
+        "text": "20%",
+        "frame": {
+          "x": 959,
+          "y": 301,
+          "width": 72,
+          "height": 30
+        },
+        "elements": [
+          {
+            "text": "20%",
+            "frame": {
+              "x": 959,
+              "y": 301,
+              "width": 72,
+              "height": 30
+            }
+          }
+        ]
+      },
+      {
+        "text": "11%",
+        "frame": {
+          "x": 960,
+          "y": 381,
+          "width": 70,
+          "height": 30
+        },
+        "elements": [
+          {
+            "text": "11%",
+            "frame": {
+              "x": 960,
+              "y": 381,
+              "width": 70,
+              "height": 30
+            }
+          }
+        ]
+      },
+      {
+        "text": "6%",
+        "frame": {
+          "x": 979,
+          "y": 462,
+          "width": 52,
+          "height": 29
+        },
+        "elements": [
+          {
+            "text": "6%",
+            "frame": {
+              "x": 979,
+              "y": 462,
+              "width": 52,
+              "height": 29
+            }
+          }
+        ]
+      },
+      {
+        "text": "20%",
+        "frame": {
+          "x": 959,
+          "y": 541,
+          "width": 71,
+          "height": 30
+        },
+        "elements": [
+          {
+            "text": "20%",
+            "frame": {
+              "x": 959,
+              "y": 541,
+              "width": 71,
+              "height": 30
+            }
+          }
+        ]
+      },
+      {
+        "text": "27%",
+        "frame": {
+          "x": 959,
+          "y": 702,
+          "width": 71,
+          "height": 29
+        },
+        "elements": [
+          {
+            "text": "27%",
+            "frame": {
+              "x": 959,
+              "y": 702,
+              "width": 71,
+              "height": 29
+            }
+          }
+        ]
+      },
+      {
+        "text": "2%",
+        "frame": {
+          "x": 979,
+          "y": 782,
+          "width": 52,
+          "height": 29
+        },
+        "elements": [
+          {
+            "text": "2%",
+            "frame": {
+              "x": 979,
+              "y": 782,
+              "width": 52,
+              "height": 29
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "zh-table": {
+    "text": "项目\n能量\n蛋白质\n脂肪\n一饱和脂肪\n碳水化合物\n一糖\n膳食纤维\n鈉\n营养成分表\n每100g\n1530k」\n12.0g\n6.4g\n1.2g\n61.0g\n12.0g\n6.7g\n32mg\nNRV%\n18%\n20%\n11%\n6%\n20%\n27%\n2%",
+    "blocks": [
+      {
+        "text": "项目",
+        "frame": {
+          "x": 52,
+          "y": 134,
+          "width": 68,
+          "height": 34
+        },
+        "elements": [
+          {
+            "text": "项目",
+            "frame": {
+              "x": 52,
+              "y": 134,
+              "width": 68,
+              "height": 34
+            }
+          }
+        ]
+      },
+      {
+        "text": "能量",
+        "frame": {
+          "x": 52,
+          "y": 218,
+          "width": 72,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "能量",
+            "frame": {
+              "x": 52,
+              "y": 218,
+              "width": 72,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "蛋白质",
+        "frame": {
+          "x": 52,
+          "y": 298,
+          "width": 110,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "蛋白质",
+            "frame": {
+              "x": 52,
+              "y": 298,
+              "width": 110,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "脂肪",
+        "frame": {
+          "x": 51,
+          "y": 378,
+          "width": 74,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "脂肪",
+            "frame": {
+              "x": 51,
+              "y": 378,
+              "width": 74,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "一饱和脂肪",
+        "frame": {
+          "x": 52,
+          "y": 458,
+          "width": 182,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "一饱和脂肪",
+            "frame": {
+              "x": 52,
+              "y": 458,
+              "width": 182,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "碳水化合物",
+        "frame": {
+          "x": 51,
+          "y": 538,
+          "width": 187,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "碳水化合物",
+            "frame": {
+              "x": 51,
+              "y": 538,
+              "width": 187,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "一糖",
+        "frame": {
+          "x": 51,
+          "y": 616,
+          "width": 67,
+          "height": 38
+        },
+        "elements": [
+          {
+            "text": "一糖",
+            "frame": {
+              "x": 51,
+              "y": 616,
+              "width": 67,
+              "height": 38
+            }
+          }
+        ]
+      },
+      {
+        "text": "膳食纤维",
+        "frame": {
+          "x": 51,
+          "y": 698,
+          "width": 149,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "膳食纤维",
+            "frame": {
+              "x": 51,
+              "y": 698,
+              "width": 149,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "鈉",
+        "frame": {
+          "x": 51,
+          "y": 778,
+          "width": 34,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "鈉",
+            "frame": {
+              "x": 51,
+              "y": 778,
+              "width": 34,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "营养成分表",
+        "frame": {
+          "x": 418,
+          "y": 45,
+          "width": 245,
+          "height": 48
+        },
+        "elements": [
+          {
+            "text": "营养成分表",
+            "frame": {
+              "x": 418,
+              "y": 45,
+              "width": 245,
+              "height": 48
+            }
+          }
+        ]
+      },
+      {
+        "text": "每100g",
+        "frame": {
+          "x": 603,
+          "y": 132,
+          "width": 117,
+          "height": 41
+        },
+        "elements": [
+          {
+            "text": "每100g",
+            "frame": {
+              "x": 603,
+              "y": 132,
+              "width": 117,
+              "height": 41
+            }
+          }
+        ]
+      },
+      {
+        "text": "1530k」",
+        "frame": {
+          "x": 606,
+          "y": 220,
+          "width": 112,
+          "height": 31
+        },
+        "elements": [
+          {
+            "text": "1530k」",
+            "frame": {
+              "x": 606,
+              "y": 220,
+              "width": 112,
+              "height": 31
+            }
+          }
+        ]
+      },
+      {
+        "text": "12.0g",
+        "frame": {
+          "x": 634,
+          "y": 299,
+          "width": 87,
+          "height": 39
+        },
+        "elements": [
+          {
+            "text": "12.0g",
+            "frame": {
+              "x": 634,
+              "y": 299,
+              "width": 87,
+              "height": 39
+            }
+          }
+        ]
+      },
+      {
+        "text": "6.4g",
+        "frame": {
+          "x": 652,
+          "y": 382,
+          "width": 68,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "6.4g",
+            "frame": {
+              "x": 652,
+              "y": 382,
+              "width": 68,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "1.2g",
+        "frame": {
+          "x": 654,
+          "y": 461,
+          "width": 65,
+          "height": 37
+        },
+        "elements": [
+          {
+            "text": "1.2g",
+            "frame": {
+              "x": 654,
+              "y": 461,
+              "width": 65,
+              "height": 37
+            }
+          }
+        ]
+      },
+      {
+        "text": "61.0g",
+        "frame": {
+          "x": 634,
+          "y": 542,
+          "width": 86,
+          "height": 38
+        },
+        "elements": [
+          {
+            "text": "61.0g",
+            "frame": {
+              "x": 634,
+              "y": 542,
+              "width": 86,
+              "height": 38
+            }
+          }
+        ]
+      },
+      {
+        "text": "12.0g",
+        "frame": {
+          "x": 634,
+          "y": 619,
+          "width": 87,
+          "height": 40
+        },
+        "elements": [
+          {
+            "text": "12.0g",
+            "frame": {
+              "x": 634,
+              "y": 619,
+              "width": 87,
+              "height": 40
+            }
+          }
+        ]
+      },
+      {
+        "text": "6.7g",
+        "frame": {
+          "x": 651,
+          "y": 698,
+          "width": 69,
+          "height": 41
+        },
+        "elements": [
+          {
+            "text": "6.7g",
+            "frame": {
+              "x": 651,
+              "y": 698,
+              "width": 69,
+              "height": 41
+            }
+          }
+        ]
+      },
+      {
+        "text": "32mg",
+        "frame": {
+          "x": 625,
+          "y": 778,
+          "width": 97,
+          "height": 42
+        },
+        "elements": [
+          {
+            "text": "32mg",
+            "frame": {
+              "x": 625,
+              "y": 778,
+              "width": 97,
+              "height": 42
+            }
+          }
+        ]
+      },
+      {
+        "text": "NRV%",
+        "frame": {
+          "x": 931,
+          "y": 136,
+          "width": 99,
+          "height": 30
+        },
+        "elements": [
+          {
+            "text": "NRV%",
+            "frame": {
+              "x": 931,
+              "y": 136,
+              "width": 99,
+              "height": 30
+            }
+          }
+        ]
+      },
+      {
+        "text": "18%",
+        "frame": {
+          "x": 960,
+          "y": 222,
+          "width": 70,
+          "height": 29
+        },
+        "elements": [
+          {
+            "text": "18%",
+            "frame": {
+              "x": 960,
+              "y": 222,
+              "width": 70,
+              "height": 29
+            }
+          }
+        ]
+      },
+      {
+        "text": "20%",
+        "frame": {
+          "x": 959,
+          "y": 301,
+          "width": 72,
+          "height": 30
+        },
+        "elements": [
+          {
+            "text": "20%",
+            "frame": {
+              "x": 959,
+              "y": 301,
+              "width": 72,
+              "height": 30
+            }
+          }
+        ]
+      },
+      {
+        "text": "11%",
+        "frame": {
+          "x": 960,
+          "y": 381,
+          "width": 70,
+          "height": 30
+        },
+        "elements": [
+          {
+            "text": "11%",
+            "frame": {
+              "x": 960,
+              "y": 381,
+              "width": 70,
+              "height": 30
+            }
+          }
+        ]
+      },
+      {
+        "text": "6%",
+        "frame": {
+          "x": 979,
+          "y": 462,
+          "width": 52,
+          "height": 29
+        },
+        "elements": [
+          {
+            "text": "6%",
+            "frame": {
+              "x": 979,
+              "y": 462,
+              "width": 52,
+              "height": 29
+            }
+          }
+        ]
+      },
+      {
+        "text": "20%",
+        "frame": {
+          "x": 959,
+          "y": 541,
+          "width": 71,
+          "height": 30
+        },
+        "elements": [
+          {
+            "text": "20%",
+            "frame": {
+              "x": 959,
+              "y": 541,
+              "width": 71,
+              "height": 30
+            }
+          }
+        ]
+      },
+      {
+        "text": "27%",
+        "frame": {
+          "x": 959,
+          "y": 702,
+          "width": 71,
+          "height": 29
+        },
+        "elements": [
+          {
+            "text": "27%",
+            "frame": {
+              "x": 959,
+              "y": 702,
+              "width": 71,
+              "height": 29
+            }
+          }
+        ]
+      },
+      {
+        "text": "2%",
+        "frame": {
+          "x": 979,
+          "y": 782,
+          "width": 52,
+          "height": 29
+        },
+        "elements": [
+          {
+            "text": "2%",
+            "frame": {
+              "x": 979,
+              "y": 782,
+              "width": 52,
+              "height": 29
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

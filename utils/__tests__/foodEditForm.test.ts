@@ -6,6 +6,7 @@ import {
   type FoodEditOptions,
   type FoodEditSource,
   foodEditUpdates,
+  nutritionFieldStrings,
 } from '@/utils/foodEditForm';
 
 const KCAL_OPTIONS: FoodEditOptions = {
@@ -177,5 +178,16 @@ describe('foodEditUpdates', () => {
     const food = { ...baseFood, protein: 1234.5 };
     const updates = edit(food, options, (f) => ({ ...f, fat: '0,75' }));
     expect(updates).toEqual({ fat: 0.75 });
+  });
+});
+
+describe('nutritionFieldStrings', () => {
+  it('leaves a missing value empty', () => {
+    const fields = nutritionFieldStrings({ protein: 4 }, KCAL_OPTIONS);
+
+    expect(fields.calories).toBe('');
+    expect(fields.carbs).toBe('');
+    expect(fields.fiber).toBe('');
+    expect(fields.protein).toBe('4');
   });
 });

@@ -118,6 +118,7 @@ export async function enrollWithRetry(
     sleep: (ms: number) => Promise<void>;
     delaysMs?: readonly number[];
     onProgress?: (stage: 'confirming') => void;
+    isBehind?: (grant: SessionGrant) => boolean;
   }
 ): Promise<FlowResult<SessionGrant>> {
   const delays = deps.delaysMs ?? ENROLL_RETRY_DELAYS_MS;
@@ -125,13 +126,20 @@ export async function enrollWithRetry(
   let result = await enrollDevice(deps);
 
   for (const delay of delays) {
-    if (result.ok || !isEntitlementLag(result.failure)) {
+    const isLagging = result.ok
+      ? deps.isBehind?.(result.value) === true
+      : isEntitlementLag(result.failure);
+
+    if (!isLagging) {
       return result;
     }
 
     await deps.sleep(delay);
     deps.onProgress?.('confirming');
-    result = await enrollDevice(deps);
+    const next = await enrollDevice(deps);
+
+    const wouldLoseTheGrant = result.ok && !next.ok;
+    result = wouldLoseTheGrant ? result : next;
   }
 
   return result;

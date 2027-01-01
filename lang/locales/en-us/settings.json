@@ -314,8 +314,8 @@
             "description": "Downloaded demonstration images. They download again when needed"
           },
           "localAiModels": {
-            "name": "On-device AI model",
-            "description": "The AI model downloaded to run on this phone. You can download it again in AI settings"
+            "name": "Downloaded models",
+            "description": "The AI model and, on iPhone, the label reader downloaded to this phone. You can download them again in Settings"
           },
           "temporary": {
             "name": "Temporary files",
@@ -326,7 +326,7 @@
         "clearTitle": "Clear {{name}}?",
         "clearMessage": {
           "exerciseImages": "The pictures download again the next time an exercise is shown. Your data is not affected.",
-          "localAiModels": "On-device AI stops working until you download the model again in AI settings. Your data is not affected.",
+          "localAiModels": "On-device AI, and label scanning without AI on iPhone, stop working until you download them again in Settings. Your data is not affected.",
           "temporary": "Removes leftover files older than an hour. Your data and safety backups are not affected."
         },
         "freed": "Freed {{size}}",
