@@ -80,7 +80,7 @@
       "howItWorksProfile": "De richtlijn voor sets volgt de trainingservaring in je profiel: ongeveer {{beginner}} per week voor beginners, {{intermediate}} voor gevorderden en {{advanced}} voor experts. Met afvallen als doel mag een oefening {{cutDip}}% zakken in plaats van {{dip}}% voordat het punten kost.",
       "howItWorksWeeks": "Alleen weken waarin je getraind hebt tellen mee, dus een week zonder training verlaagt je score voor krachttraining niet. Lichtere weken en comebackweken tellen niet mee.",
       "howItWorksOwnMarks": "Deze grenzen zijn keuzes van Musclog, geen medische of wetenschappelijke norm. Het wordt op je apparaat berekend, zonder AI.",
-      "hideHint": "Je kunt de trainingsbalans altijd verbergen via Instellingen → Trackingvoorkeuren."
+      "hideHint": "Je kunt de trainingsbalans altijd verbergen via Instellingen → Uiterlijk en start."
     }
   }
 }

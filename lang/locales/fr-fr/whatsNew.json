@@ -39,7 +39,7 @@
         },
         "workoutView": {
           "title": "Choisis ta vue de séance",
-          "description": "Tu pourras la changer plus tard dans les réglages visuels.",
+          "description": "Tu peux en changer à tout moment en haut de l'écran de séance.",
           "guided": {
             "label": "Guidée",
             "description": "Concentre-toi sur ta série en cours, avec des commandes plus grandes."
@@ -113,7 +113,7 @@
         "openAiSetup": "Mettre à jour mon profil avec l'IA",
         "coachPersona": {
           "title": "Choisis qui est ton coach IA",
-          "description": "Garde Loggy, ou choisis le comte Dracula, Cthulhu ou Sherlock Holmes, ou écris le tien avec un nom, une voix et une image. Seule la formulation change, jamais les chiffres ni les conseils de sécurité. Tu le trouves dans Réglages → IA."
+          "description": "Garde Loggy, ou choisis le comte Dracula, Cthulhu ou Sherlock Holmes, ou écris le tien avec un nom, une voix et une image. Seule la formulation change, jamais les chiffres ni les conseils de sécurité. Tu le trouves dans Réglages → Comportement de l'IA."
         },
         "appWide": {
           "title": "Aussi nouveau dans l'application",
@@ -131,7 +131,7 @@
           },
           "lock": {
             "label": "Verrouiller certaines parties de l'application",
-            "description": "Dans Réglages → Verrouillage de l'application, protège ton cycle, tes séances, ta nutrition, ta progression ou toute l'application avec le code de ton appareil."
+            "description": "Dans Réglages → Confidentialité et verrouillage, protège ton cycle, tes séances, ta nutrition, ta progression ou toute l'application avec le code de ton appareil."
           }
         },
         "cycleDiary": {
@@ -267,7 +267,7 @@
           },
           "action": {
             "label": "Découvrir Musclog Iron",
-            "description": "Vous le trouverez aussi dans Réglages → IA."
+            "description": "Vous le trouverez aussi dans Réglages → Fournisseurs d'IA."
           }
         }
       },
@@ -335,7 +335,7 @@
           "description": "Après la photo, tu peux maintenant ajouter jusqu'à 5 photos du même repas et en dire un peu plus à Musclog avant l'estimation. Tout ce que tu ajoutes est facultatif.",
           "flow": {
             "title": "Comment fonctionne l'appareil photo IA pour les repas",
-            "description": "Tu peux modifier cela à tout moment dans Réglages → Comportement de l'IA.",
+            "description": "Tu peux modifier cela à tout moment dans Réglages → Alimentation et nutrition.",
             "detailed": {
               "label": "Détaillé",
               "description": "Vérifie tes photos et ajoute des détails avant l'estimation."
@@ -468,7 +468,7 @@
           "items": {
             "ai": {
               "label": "Configurer l’IA pour les commandes",
-              "description": "Sans IA, vous voyez toujours ce que vous avez dit, mais rien n’est exécuté. Sous Outils vocaux, dans Comportement de l’IA, choisissez les commandes parmi lesquelles l’IA peut choisir. Les petits modèles sur l’appareil en choisissent moins à la fois."
+              "description": "Sans IA, vous voyez toujours ce que vous avez dit, mais rien n’est exécuté. Dans Réglages → Voix → Outils vocaux, choisissez les commandes parmi lesquelles l’IA peut choisir. Les petits modèles sur l’appareil en choisissent moins à la fois."
             },
             "privacy": {
               "label": "Comment votre voix est traitée",
@@ -577,7 +577,7 @@
         },
         "foodQuickActions": {
           "title": "Personnalisez vos raccourcis alimentaires",
-          "description": "Choisissez les trois boutons de l’écran Repas dans Paramètres → Apparence et accueil → Journal alimentaire. Choisissez une méthode dans Plus d'options et classez les boutons dans l’ordre souhaité."
+          "description": "Choisissez les trois boutons de l’écran Repas dans Paramètres → Alimentation et nutrition → Journal alimentaire. Choisissez une méthode dans Plus d'options et classez les boutons dans l’ordre souhaité."
         }
       },
       "v2_23_11": {
@@ -599,7 +599,7 @@
             },
             "private": {
               "label": "Calculé sur ton téléphone",
-              "description": "Aucune IA n’est impliquée. Tu peux masquer la carte dans Réglages, sous Préférences de suivi."
+              "description": "Aucune IA n’est impliquée. Tu peux masquer la carte dans Réglages, sous Apparence et accueil."
             }
           },
           "action": {
@@ -627,7 +627,7 @@
             },
             "private": {
               "label": "Calculé sur ton téléphone",
-              "description": "Aucune IA n’est impliquée. Tu peux masquer la carte dans Réglages, sous Préférences de suivi."
+              "description": "Aucune IA n’est impliquée. Tu peux masquer la carte dans Réglages, sous Apparence et accueil."
             }
           },
           "action": {
@@ -642,7 +642,7 @@
           "description": "Vise un code-barres, une étiquette nutritionnelle ou un repas, et Musclog détermine de quoi il s’agit.",
           "toggle": {
             "title": "Utiliser la caméra tout-en-un",
-            "description": "Elle est désactivée tant que tu ne l’actives pas. Tu peux la modifier plus tard dans Réglages, sous Préférences de suivi."
+            "description": "Elle est désactivée tant que tu ne l’actives pas. Tu peux la modifier plus tard dans Réglages, sous Alimentation et nutrition."
           },
           "items": {
             "barcode": {
@@ -680,13 +680,13 @@
           "title": "Lecteur d'étiquettes",
           "description": "Le scan d'étiquettes demande désormais un petit téléchargement.",
           "items": {
-            "size": "16 Mo une fois, ou importez",
+            "size": "16 ou 40 Mo une fois, ou importez",
             "ai": "Aide aussi votre IA",
             "private": "La lecture reste sur l'iPhone"
           },
           "action": {
             "label": "Configurer le lecteur d'étiquettes",
-            "description": "Plus tard, trouvez Lecteur d'étiquettes dans Réglages."
+            "description": "Plus tard, trouvez Lecteur d'étiquettes dans Réglages → Alimentation et nutrition."
           }
         }
       },

@@ -9,7 +9,7 @@ jest.mock('react-i18next', () => ({
 let mockTextReaderDownloadable = false;
 
 jest.mock('@/services/textReader', () => ({
-  get isTextReaderDownloadable() {
+  get isTextReaderRequired() {
     return mockTextReaderDownloadable;
   },
 }));

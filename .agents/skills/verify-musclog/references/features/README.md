@@ -75,10 +75,10 @@ The block between the markers is generated from page frontmatter by `npm run fea
 - [appearance](appearance.md): Nine colour themes plus System, plated and background toggles for any theme, Loggy, language and units; theme changes can switch the launcher icon. Also: theme, dark mode, light mode, colours, palette, icon, Loggy, language, units.
 - [data-management](data-management.md): Export and restore a full backup, manage local safety backups, import workout history, check storage and clear app data. Also: backup, export, restore, import, csv, strong, hevy, fitnotes, clear data, storage, encryption.
 - [notifications](notifications.md): Local reminders for workouts, rest alerts, nutrition, weekly review, cycle and comeback, with quiet hours and a pause. (android + ios only) Also: reminder, alert, rest timer, quiet hours, pause, weekly review reminder.
-- [settings](settings.md): The Settings tab: one list that opens profile and units, appearance, notifications, app lock, workouts, tracking, AI, data and help. Also: settings, preferences, options, configuration, units, language, theme.
+- [settings](settings.md): The Settings tab: one list that opens units, appearance, notifications, privacy, workouts, food, health, AI, voice, data and help. Also: settings, preferences, options, configuration, units, language, theme.
 - [sharing-and-transfer](sharing-and-transfer.md): Share a workout, meal or food day to another phone, send a meal or food as a link, send data with light (Optical Transfer), and open Musclog links. Also: share, send to phone, share link, optical transfer, qr, open link, musclog.app open, game boy.
 
 ### Public website
 
-- [website](website.md): The musclog.app marketing site with calculators, exercise library, programs, blog, legal pages and an open-link bridge, in ten languages. (web only) Also: website, musclog.app, seo, calculators, tools, blog, programs, exercise library, privacy, terms, language.
+- [website](website.md): The musclog.app site with calculators, exercise library, programs, a settings guide, blog, legal pages and an open-link bridge, in ten languages. (web only) Also: website, musclog.app, seo, calculators, tools, blog, programs, exercise library, guide, settings help, privacy, terms, language.
 <!-- feature-index:end -->

@@ -85,7 +85,7 @@
       "lowCalloutsHeading": "Plus bas cette semaine",
       "lowCalloutsNote": "Micronutriments suivis dont la moyenne est inférieure à {{percent}} % des plages de référence quotidiennes sur tes jours saisis.",
       "lowCalloutRow": "{{name}} était en moyenne à {{percent}} % de la plage de référence ({{intake}} / {{target}} {{unit}}).",
-      "hideHint": "Tu peux masquer l'Équilibre alimentaire à tout moment dans Réglages → Préférences de suivi."
+      "hideHint": "Tu peux masquer l'Équilibre alimentaire à tout moment dans Réglages → Apparence et accueil."
     },
     "microNames": {
       "potassium": "Potassium",

@@ -16,7 +16,6 @@ import { AddFoodModal } from '@/components/modals/AddFoodModal';
 import { AddMealModal } from '@/components/modals/AddMealModal';
 import AddUserMetricEntryModal from '@/components/modals/AddUserMetricEntryModal';
 import { AdjustBatchPortionSheet } from '@/components/modals/AdjustBatchPortionSheet';
-import { AdvancedSettingsModal } from '@/components/modals/AdvancedSettingsModal';
 import { AIBehaviorSettingsModal } from '@/components/modals/AIBehaviorSettingsModal';
 import { AiCustomPromptEditModal } from '@/components/modals/AiCustomPromptEditModal';
 import { AiCustomPromptsModal } from '@/components/modals/AiCustomPromptsModal';
@@ -66,6 +65,7 @@ import ExercisesModal from '@/components/modals/ExercisesModal';
 import { ExternalFoodLogModal } from '@/components/modals/ExternalFoodLogModal';
 import { ExternalMealPlanModal } from '@/components/modals/ExternalMealPlanModal';
 import { ExternalWorkoutPlanModal } from '@/components/modals/ExternalWorkoutPlanModal';
+import { FoodBarcodeSheet } from '@/components/modals/FoodBarcodeSheet';
 import { FoodDayReviewModal } from '@/components/modals/FoodDayReviewModal';
 import { FoodMealTrackingDetailsModal } from '@/components/modals/FoodMealTrackingDetailsModal';
 import { FoodNotFoundModal } from '@/components/modals/FoodNotFoundModal';
@@ -73,6 +73,7 @@ import { FoodSearchModal } from '@/components/modals/FoodSearchModal';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
 import { GenericEditModal } from '@/components/modals/GenericEditModal';
 import GoalsManagementModal from '@/components/modals/GoalsManagementModal';
+import { HealthSettingsModal } from '@/components/modals/HealthSettingsModal';
 import { ImportWorkoutsModal } from '@/components/modals/ImportWorkoutsModal';
 import { LogMealModal } from '@/components/modals/LogMealModal';
 import { MealPlanReviewModal } from '@/components/modals/MealPlanReviewModal';
@@ -81,6 +82,7 @@ import { MoveCopyMealModal } from '@/components/modals/MoveCopyMealModal';
 import MyMealsModal from '@/components/modals/MyMealsModal';
 import { NotificationsSettingsModal } from '@/components/modals/NotificationsSettingsModal';
 import { NutritionGoals, NutritionGoalsModal } from '@/components/modals/NutritionGoalsModal';
+import { NutritionSettingsModal } from '@/components/modals/NutritionSettingsModal';
 import { PastWorkoutBottomMenu } from '@/components/modals/PastWorkoutBottomMenu';
 import PastWorkoutDetailModal from '@/components/modals/PastWorkoutDetailModal';
 import { PastWorkoutsHistoryFilterMenu } from '@/components/modals/PastWorkoutsHistoryFilterMenu';
@@ -107,7 +109,6 @@ import { WorkoutOptionsModal } from '@/components/modals/WorkoutOptionsModal';
 import { WorkoutPlanReviewModal } from '@/components/modals/WorkoutPlanReviewModal';
 import { WorkoutSessionHistoryModal } from '@/components/modals/WorkoutSessionHistoryModal';
 import WorkoutSessionOverviewModal from '@/components/modals/WorkoutSessionOverviewModal';
-import { FoodBarcodeSheet } from '@/components/modals/FoodBarcodeSheet';
 import { WorkoutShareSheet, type WorkoutShareTarget } from '@/components/modals/WorkoutShareSheet';
 import { type PrepReservation, TODAY } from '@/components/nutrition/mealPrep/mealPrepUi';
 import { PlanReviewAddModal } from '@/components/planReview/PlanReviewAddModal';
@@ -507,7 +508,8 @@ export default function ModalsTestScreen() {
 
   const [isUserMenuVisible, setIsUserMenuVisible] = useState(false);
   const [isDataSettingsVisible, setIsDataSettingsVisible] = useState(false);
-  const [isAppBehaviorSettingsVisible, setIsAppBehaviorSettingsVisible] = useState(false);
+  const [isNutritionSettingsVisible, setIsNutritionSettingsVisible] = useState(false);
+  const [isHealthSettingsVisible, setIsHealthSettingsVisible] = useState(false);
   const [isAiSettingsVisible, setIsAiSettingsVisible] = useState(false);
   const [isAiBehaviorVisible, setIsAiBehaviorVisible] = useState(false);
   const [isAiNotConfiguredVisible, setIsAiNotConfiguredVisible] = useState(false);
@@ -732,8 +734,7 @@ export default function ModalsTestScreen() {
               Basic Settings Modal
             </Text>
             <Text className="mb-4 text-sm text-text-secondary">
-              A comprehensive modal for setting nutrition and body composition goals with
-              interactive sliders.
+              Units, energy unit, language and catalogue translation.
             </Text>
             <Button
               label="Open Basic Settings Modal"
@@ -745,10 +746,10 @@ export default function ModalsTestScreen() {
 
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
-              Advanced Settings Modal
+              Data, food and health settings
             </Text>
             <Text className="mb-4 text-sm text-text-secondary">
-              Export, import, privacy, and danger zone.
+              Export, import and storage; food logging and camera; health sync.
             </Text>
             <Button
               label="Open Data Settings Modal"
@@ -760,7 +761,13 @@ export default function ModalsTestScreen() {
               label="Open App Preferences Modal"
               variant="accent"
               width="full"
-              onPress={() => setIsAppBehaviorSettingsVisible(true)}
+              onPress={() => setIsNutritionSettingsVisible(true)}
+            />
+            <Button
+              label="Open Health Settings Modal"
+              variant="accent"
+              width="full"
+              onPress={() => setIsHealthSettingsVisible(true)}
             />
           </View>
 
@@ -2408,9 +2415,14 @@ export default function ModalsTestScreen() {
         onClose={() => setIsDataSettingsVisible(false)}
       />
 
-      <AdvancedSettingsModal
-        visible={isAppBehaviorSettingsVisible}
-        onClose={() => setIsAppBehaviorSettingsVisible(false)}
+      <NutritionSettingsModal
+        visible={isNutritionSettingsVisible}
+        onClose={() => setIsNutritionSettingsVisible(false)}
+      />
+
+      <HealthSettingsModal
+        visible={isHealthSettingsVisible}
+        onClose={() => setIsHealthSettingsVisible(false)}
       />
 
       <NutritionGoalsModal

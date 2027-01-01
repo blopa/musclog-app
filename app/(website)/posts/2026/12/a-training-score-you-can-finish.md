@@ -109,7 +109,7 @@ While building this I found that exercises you create yourself never counted the
 
 ## Where it stands
 
-It is all worked out on your phone from what you already logged. There is no AI in it and nothing is sent anywhere. It shows up if you track workouts, stays behind the workout lock if you use one, and you can turn it off in Settings, under Tracking preferences.
+It is all worked out on your phone from what you already logged. There is no AI in it and nothing is sent anywhere. It shows up if you track workouts, stays behind the workout lock if you use one, and you can turn it off in Settings, under Appearance and home.
 
 The code is on [GitHub](https://github.com/blopa/musclog-app). The numbers above live in `data/rules/training.json` under `trainingBalance`, and the scoring is in `utils/trainingBalance/`. If you think one of them is wrong, you can tell me exactly which.
 

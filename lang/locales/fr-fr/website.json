@@ -170,6 +170,34 @@
         "alternativesMyFitnessPal": {
           "title": "Musclog vs MyFitnessPal | Musclog",
           "description": "Musclog vs MyFitnessPal : le scan de codes-barres y est réservé à l'abonnement Premium, et il est gratuit dans Musclog. Faits datés et sourcés."
+        },
+        "guide": {
+          "title": "Guide Musclog : chaque réglage expliqué",
+          "description": "Trouve chaque réglage de Musclog et ce qu’il fait : unités, notifications, minuteur de repos, journal alimentaire, IA, sauvegardes. Cherche ou parcours l’écran Réglages."
+        },
+        "guideFindYourWay": {
+          "title": "Où trouver les choses dans Musclog",
+          "description": "Le chemin le plus court pour noter un aliment ou un poids, planifier des séances, changer tes calories, ajouter un widget, sauvegarder ou changer de téléphone."
+        },
+        "guideGeneral": {
+          "title": "Réglages généraux | Guide Musclog",
+          "description": "Unités, langue, thèmes, barre de navigation, cartes de l’accueil, notifications, heures calmes et verrouillage de l’app dans Musclog, un par un."
+        },
+        "guideTraining": {
+          "title": "Réglages d’entraînement | Guide Musclog",
+          "description": "Poids suggérés, minuteur de repos, salles et disques, exercices à éviter, capteurs de mouvement et plan de reprise dans Musclog, expliqués."
+        },
+        "guideFoodHealth": {
+          "title": "Réglages alimentation et santé | Guide Musclog",
+          "description": "Le journal alimentaire, les bases d’aliments, la lecture des étiquettes, les objectifs caloriques, Health Connect, Apple Health et le suivi du cycle dans Musclog, expliqués."
+        },
+        "guideAiVoice": {
+          "title": "Réglages IA et voix | Guide Musclog",
+          "description": "Choisis quelle IA répond dans Musclog, ce qu’elle peut lire, comment parle ton coach, et comment fonctionnent les commandes vocales et la reconnaissance vocale."
+        },
+        "guideData": {
+          "title": "Données, sauvegardes et aide | Guide Musclog",
+          "description": "Comment exporter, restaurer, déplacer, importer ou supprimer tes données Musclog, libérer de l’espace et obtenir de l’aide."
         }
       }
     },
@@ -376,7 +404,8 @@
       "closeMenu": "Fermer le menu",
       "preferences": "Préférences",
       "theme": "Thème",
-      "tools": "Outils"
+      "tools": "Outils",
+      "guide": "Guide"
     },
     "blog": {
       "title": "Blog Musclog",
@@ -840,7 +869,7 @@
         },
         "crashReports": {
           "title": "Rapports de plantage anonymes",
-          "content": "L'application peut envoyer des rapports de plantage anonymes à Sentry, un service de suivi des erreurs, afin que Nous puissions trouver et corriger les bugs. Cette option est activée par défaut et peut être désactivée à tout moment avec l'interrupteur « Rapport de bug anonyme » dans Réglages → Préférences de suivi. Tant qu'elle est désactivée, l'application n'envoie aucun rapport de plantage, y compris les rapports sur les pannes de la base de données. Un rapport contient l'erreur et l'endroit où elle s'est produite, la version de l'application et le modèle de l'appareil. Il ne contient ni nom, ni compte, ni adresse e-mail. Il n'est pas censé contenir les séances, les aliments ou les données corporelles que Tu enregistres, et l'application supprime les clés, les adresses e-mail et les textes cités des messages d'erreur avant l'envoi, même si un message peut encore contenir un fragment de ce qui était traité. Les rapports de plantages natifs peuvent inclure un identifiant aléatoire que Sentry crée pour l'installation, qui n'est pas lié à Toi. Comme toute requête Internet, un rapport révèle Ton adresse IP à Sentry ; Nous ne l'utilisons pas pour T'identifier. Par ailleurs, si Tu choisis de signaler une réponse de l'IA dans le chat, l'application envoie cette réponse, avec la version de l'application, la plateforme et la langue, à Sentry après que Tu as confirmé, que les rapports de plantage soient activés ou non."
+          "content": "L'application peut envoyer des rapports de plantage anonymes à Sentry, un service de suivi des erreurs, afin que Nous puissions trouver et corriger les bugs. Cette option est activée par défaut et peut être désactivée à tout moment avec l'interrupteur « Rapport de bug anonyme » dans Réglages → Confidentialité et verrouillage (« Confidentialité » dans l'application web, « Préférences de suivi » dans les versions antérieures). Tant qu'elle est désactivée, l'application n'envoie aucun rapport de plantage, y compris les rapports sur les pannes de la base de données. Un rapport contient l'erreur et l'endroit où elle s'est produite, la version de l'application et le modèle de l'appareil. Il ne contient ni nom, ni compte, ni adresse e-mail. Il n'est pas censé contenir les séances, les aliments ou les données corporelles que Tu enregistres, et l'application supprime les clés, les adresses e-mail et les textes cités des messages d'erreur avant l'envoi, même si un message peut encore contenir un fragment de ce qui était traité. Les rapports de plantages natifs peuvent inclure un identifiant aléatoire que Sentry crée pour l'installation, qui n'est pas lié à Toi. Comme toute requête Internet, un rapport révèle Ton adresse IP à Sentry ; Nous ne l'utilisons pas pour T'identifier. Par ailleurs, si Tu choisis de signaler une réponse de l'IA dans le chat, l'application envoie cette réponse, avec la version de l'application, la plateforme et la langue, à Sentry après que Tu as confirmé, que les rapports de plantage soient activés ou non."
         },
         "analytics": {
           "title": "Statistiques du site web",

@@ -74,9 +74,7 @@ cmd_build() {
 
 # Findings gplay preflight reports that were read and are not problems, as "<scanner>/<check>:<entry>".
 # Only an exact match is dropped, so a real key or keystore in another file still fails the upload.
-#  - secrets/credential_file base/assets/expo-root.pem: Expo's PUBLIC root certificate (BEGIN
-#    CERTIFICATE, no private key) that expo-updates ships; the scanner flags every .pem.
-PREFLIGHT_KNOWN_FALSE_POSITIVES=("secrets/credential_file:base/assets/expo-root.pem")
+PREFLIGHT_KNOWN_FALSE_POSITIVES=()
 
 # Offline preflight over the bundle. It fails only on ERROR findings that are not a known false positive:
 # `--fail-on warning` could never pass for this app (a permission that needs a Play justification, the

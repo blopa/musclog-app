@@ -26,6 +26,31 @@
     "text": "Permission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE."
   },
   {
+    "id": "onnxruntime",
+    "name": "ONNX Runtime",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/microsoft/onnxruntime/blob/main/LICENSE",
+    "projectUrl": "https://github.com/microsoft/onnxruntime",
+    "copyright": "Copyright (c) Microsoft Corporation",
+    "text": "Permission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE."
+  },
+  {
+    "id": "opencv",
+    "name": "OpenCV",
+    "license": "Apache-2.0",
+    "licenseUrl": "https://github.com/opencv/opencv/blob/4.x/LICENSE",
+    "projectUrl": "https://opencv.org",
+    "copyright": "Copyright (C) 2000-2022, Intel Corporation; 2009-2011, Willow Garage Inc.; 2009-2016, NVIDIA Corporation; 2010-2013, Advanced Micro Devices, Inc.; 2015-2023, OpenCV Foundation; 2008-2016, Itseez Inc.; 2019-2023, Xperience AI; and others"
+  },
+  {
+    "id": "paddleocr",
+    "name": "PP-OCR text reader models (PaddleOCR)",
+    "license": "Apache-2.0",
+    "licenseUrl": "https://github.com/PaddlePaddle/PaddleOCR/blob/main/LICENSE",
+    "projectUrl": "https://github.com/PaddlePaddle/PaddleOCR",
+    "copyright": "Copyright (c) 2016 PaddlePaddle Authors"
+  },
+  {
     "id": "lfm2.5-vl-450m",
     "name": "LFM2.5-VL 450M (Liquid AI)",
     "license": "LFM Open License v1.0",

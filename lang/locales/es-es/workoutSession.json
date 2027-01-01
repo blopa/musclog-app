@@ -420,7 +420,7 @@
       "comeback": "Estás en tu rampa de retorno, así que la progresión la sigue."
     },
     "belowFloorTitle": "Por debajo del mínimo de calorías",
-    "belowFloorBody": "Esto está por debajo de tu mínimo de {{minimum}}. Desactivaste el mínimo de calorías en los ajustes avanzados; bajar tanto no se recomienda y puede no ser seguro.",
+    "belowFloorBody": "Esto está por debajo de tu mínimo de {{minimum}}. Desactivaste el mínimo de calorías en Ajustes → Comida y nutrición; bajar tanto no se recomienda y puede no ser seguro.",
     "estimateShort": "Estimación",
     "halfStatus": {
       "done": "{{half}}: revisado",

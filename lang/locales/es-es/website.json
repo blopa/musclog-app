@@ -170,6 +170,34 @@
         "alternativesMyFitnessPal": {
           "title": "Musclog vs MyFitnessPal | Musclog",
           "description": "Musclog vs MyFitnessPal: el escáner de códigos de barras es solo Premium allí y gratis en Musclog. Datos fechados y con fuente."
+        },
+        "guide": {
+          "title": "Guía de Musclog: cada ajuste explicado",
+          "description": "Encuentra cualquier ajuste de Musclog y lo que hace: unidades, avisos, temporizador de descanso, diario, IA y copias. Busca en la guía o explora Ajustes."
+        },
+        "guideFindYourWay": {
+          "title": "Dónde encontrar las cosas en Musclog",
+          "description": "La forma más corta de registrar comida o peso, planificar entrenos, cambiar calorías, añadir un widget, hacer una copia o pasar Musclog a otro teléfono."
+        },
+        "guideGeneral": {
+          "title": "Ajustes generales | Guía de Musclog",
+          "description": "Unidades, idioma, temas, la barra inferior, las tarjetas de Inicio, las notificaciones, las horas de silencio y el bloqueo de la app en Musclog, uno por uno."
+        },
+        "guideTraining": {
+          "title": "Ajustes de entrenamiento | Guía de Musclog",
+          "description": "Pesos sugeridos, temporizador de descanso, gimnasios y discos, ejercicios que evitar, sensores de movimiento y el plan de retorno en Musclog, explicados."
+        },
+        "guideFoodHealth": {
+          "title": "Ajustes de comida y salud | Guía de Musclog",
+          "description": "El diario de comidas, las bases de datos, el escaneo de etiquetas, los objetivos de calorías, Health Connect, Apple Health y el seguimiento del ciclo, explicados."
+        },
+        "guideAiVoice": {
+          "title": "Ajustes de IA y voz | Guía de Musclog",
+          "description": "Elige qué IA responde en Musclog, qué puede leer, cómo habla tu entrenador, y cómo funcionan los comandos de voz y el reconocimiento de voz."
+        },
+        "guideData": {
+          "title": "Datos, copias y ayuda | Guía de Musclog",
+          "description": "Cómo exportar, restaurar, mover, importar o borrar tus datos de Musclog, liberar almacenamiento y pedir ayuda."
         }
       }
     },
@@ -376,7 +404,8 @@
       "closeMenu": "Cerrar menú",
       "preferences": "Preferencias",
       "theme": "Tema",
-      "tools": "Herramientas"
+      "tools": "Herramientas",
+      "guide": "Guía"
     },
     "blog": {
       "title": "Blog de Musclog",
@@ -840,7 +869,7 @@
         },
         "crashReports": {
           "title": "Informes de fallos anónimos",
-          "content": "La aplicación puede enviar informes de fallos anónimos a Sentry, un servicio de seguimiento de errores, para que podamos encontrar y corregir errores. Esta opción está activada de forma predeterminada y puede desactivarse en cualquier momento con el interruptor \"Informe de Errores Anónimo\" en Ajustes → Preferencias de seguimiento. Mientras esté desactivada, la aplicación no envía ningún informe de fallos, incluidos los de fallos de la base de datos. Un informe contiene el error y dónde se produjo, la versión de la aplicación y el modelo del dispositivo. No contiene nombre, cuenta ni dirección de correo electrónico, y no está pensado para contener los entrenamientos, alimentos o datos corporales que registras; la aplicación elimina claves, direcciones de correo electrónico y texto citado de los mensajes de error antes de enviarlos, aunque un mensaje puede contener aún un fragmento de lo que se estaba procesando. Los informes sobre fallos nativos pueden incluir un identificador aleatorio que Sentry crea para la instalación, que no está vinculado a ti. Como cualquier solicitud de Internet, un informe revela tu dirección IP a Sentry; no la usamos para identificarte. Por separado, si eliges informar de una respuesta de la IA en el chat, la aplicación envía esa respuesta, con la versión de la app, la plataforma y el idioma, a Sentry después de que lo confirmes, tengas o no activados los informes de fallos."
+          "content": "La aplicación puede enviar informes de fallos anónimos a Sentry, un servicio de seguimiento de errores, para que podamos encontrar y corregir errores. Esta opción está activada de forma predeterminada y puede desactivarse en cualquier momento con el interruptor \"Informe de Errores Anónimo\" en Ajustes → Privacidad y bloqueo de la app (\"Privacidad\" en la app web, \"Preferencias de seguimiento\" en versiones anteriores). Mientras esté desactivada, la aplicación no envía ningún informe de fallos, incluidos los de fallos de la base de datos. Un informe contiene el error y dónde se produjo, la versión de la aplicación y el modelo del dispositivo. No contiene nombre, cuenta ni dirección de correo electrónico, y no está pensado para contener los entrenamientos, alimentos o datos corporales que registras; la aplicación elimina claves, direcciones de correo electrónico y texto citado de los mensajes de error antes de enviarlos, aunque un mensaje puede contener aún un fragmento de lo que se estaba procesando. Los informes sobre fallos nativos pueden incluir un identificador aleatorio que Sentry crea para la instalación, que no está vinculado a ti. Como cualquier solicitud de Internet, un informe revela tu dirección IP a Sentry; no la usamos para identificarte. Por separado, si eliges informar de una respuesta de la IA en el chat, la aplicación envía esa respuesta, con la versión de la app, la plataforma y el idioma, a Sentry después de que lo confirmes, tengas o no activados los informes de fallos."
         },
         "analytics": {
           "title": "Analítica del sitio web",

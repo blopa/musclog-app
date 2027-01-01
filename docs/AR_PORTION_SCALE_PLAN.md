@@ -19,7 +19,7 @@ Decisions already made:
 - **Silent.** The camera looks and behaves exactly as today. No mode, no badge, no "table found"
   chip, no new copy in the camera. A photo is measured when it can be and is an ordinary photo
   otherwise.
-- **One setting** to opt out: Advanced → Nutrition, "Measure portions with AR", default on, shown
+- **One setting** to opt out: Settings → Food and nutrition, "Measure portions with AR", default on, shown
   only on devices that support it.
 - **Only the meal photo mode** (`ai-meal-photo`). Label scan and barcode keep vision-camera: the
   label states its own grams, and barcode needs vision-camera's code scanner.
@@ -343,7 +343,7 @@ Setting:
 - `constants/settings.ts`: `MEASURE_PORTIONS_WITH_AR_SETTING_TYPE = 'measure_portions_with_ar'`.
 - `constants/settingDefinitions.ts`: `measurePortionsWithAr: booleanSetting(..., true)`.
 - `context/SettingsContext.tsx`: add the name to `REGISTERED_SETTINGS` (a boolean primitive).
-- `components/modals/AdvancedSettingsModal.tsx`: a `ToggleInput` row in the Nutrition section,
+- `components/modals/NutritionSettingsModal.tsx`: a `ToggleInput` row in the camera and labels section,
   present only when `isPortionArSupported()` and `isAiConfigured` (it only affects AI photo
   estimates). Label "Measure portions with AR", description along the lines of "When you photograph
   a meal on a table, the camera measures the table so the AI can judge portion sizes. Nothing is

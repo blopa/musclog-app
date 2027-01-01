@@ -7,12 +7,12 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
+import { CopyPortions } from '@/components/nutrition/CopyPortions';
 import {
   type CopiedAmounts,
   copiedAmounts,
   type CopyPortionRow,
 } from '@/components/nutrition/copyPortions';
-import { CopyPortions } from '@/components/nutrition/CopyPortions';
 import { MealTypeChipRow } from '@/components/nutrition/MealTypeChipRow';
 import type { MealType } from '@/database/models';
 import { KEEP_MEAL_TYPES, type MealTypeTarget } from '@/database/models/mealTypeTarget';
@@ -20,8 +20,8 @@ import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { combineLocalDateAndTime, localCalendarDayDate } from '@/utils/calendarDate';
-import type { FoodAmountValue } from '@/utils/foodAmountEntry';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
+import type { FoodAmountValue } from '@/utils/foodAmountEntry';
 
 import { DatePickerInput } from './DatePickerInput';
 import { DatePickerModal } from './DatePickerModal';

@@ -8,7 +8,7 @@ import { loadWhatsNewContext } from '@/utils/whatsNew/context';
 let mockHasCamera = true;
 let mockLiveSupported = true;
 let mockCanReadText = true;
-let mockDownloadable = true;
+let mockRequired = true;
 
 jest.mock('@/components/CameraView', () => ({ readDeviceHasCamera: () => mockHasCamera }));
 jest.mock('@/utils/liveLabelSupport', () => ({
@@ -27,8 +27,9 @@ jest.mock('@/database/services/SettingsService', () => ({
 }));
 jest.mock('@/services/cloud/cloudAvailability', () => ({ isCloudAvailable: () => true }));
 jest.mock('@/services/textReader', () => ({
-  get isTextReaderDownloadable() {
-    return mockDownloadable;
+  isTextReaderDownloadable: true,
+  get isTextReaderRequired() {
+    return mockRequired;
   },
   textReader: { refresh: jest.fn(async () => undefined), getSnapshot: () => mockCanReadText },
 }));
@@ -50,7 +51,7 @@ beforeEach(() => {
   mockHasCamera = true;
   mockLiveSupported = true;
   mockCanReadText = true;
-  mockDownloadable = true;
+  mockRequired = true;
   mockHasAi.mockResolvedValue(false);
   mockCycles.mockReturnValue({ fetch: async () => [{ isActive: true }] });
   mockStatus.mockResolvedValue({});
@@ -73,15 +74,15 @@ it('reads every fact about the person', async () => {
   });
 });
 
-it('announces the label reader to someone who can download it and has none', async () => {
+it('announces the label reader to someone whose phone needs it and has none', async () => {
   mockCanReadText = false;
 
   await expect(loadWhatsNewContext()).resolves.toMatchObject({ labelReaderMissing: true });
 });
 
-it('does not announce the label reader where it cannot be downloaded', async () => {
+it('does not announce the label reader where the phone reads labels without it', async () => {
   mockCanReadText = false;
-  mockDownloadable = false;
+  mockRequired = false;
 
   await expect(loadWhatsNewContext()).resolves.toMatchObject({ labelReaderMissing: false });
 });

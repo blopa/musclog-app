@@ -5,7 +5,8 @@ const ROOT = path.resolve(__dirname, '../..');
 
 const SETTING_READ_ALLOWED = new Set([
   'components/NutritionReminderSync.tsx',
-  'components/modals/AdvancedSettingsModal.tsx',
+  'components/settings/FoodDiarySettingsSection.tsx',
+  'components/website/guide/settingsGuide.ts',
   'constants/settingDefinitions.ts',
   'constants/settings.ts',
   'context/SettingsContext.tsx',
@@ -14,7 +15,6 @@ const SETTING_READ_ALLOWED = new Set([
   'database/services/SettingsService.ts',
   'database/services/WeeklyReviewService.ts',
   'hooks/chatIntentionRunners.ts',
-  'hooks/useDebouncedSettings.ts',
   'hooks/useFreshStart.ts',
   'hooks/useIntakeMask.ts',
   'hooks/useSetupNudge.ts',

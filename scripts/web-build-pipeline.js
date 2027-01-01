@@ -11,6 +11,7 @@ const phases = [
       'generate-ai-resources',
       'generate-program-pdfs',
       'generate-seo-images',
+      'generate-guide-images',
     ],
   },
   { name: 'export', scripts: ['export-web-wrapper'] },

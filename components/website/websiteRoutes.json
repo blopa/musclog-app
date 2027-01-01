@@ -91,6 +91,62 @@
       "summary": "Answers about privacy, nutrition math, workout tracking, AI features, and the app's open-source methodology."
     }
   },
+  "guide": {
+    "path": "/guide",
+    "llms": {
+      "section": "Guide",
+      "title": "Guide",
+      "summary": "What every setting in the app does, with a search and a map of the Settings screen."
+    }
+  },
+  "guideFindYourWay": {
+    "path": "/guide/find-your-way",
+    "llms": {
+      "section": "Guide",
+      "title": "Find your way around",
+      "summary": "Where to find things in the app: logging food and weight, planning workouts, goals, widgets, backups."
+    }
+  },
+  "guideGeneral": {
+    "path": "/guide/general-settings",
+    "llms": {
+      "section": "Guide",
+      "title": "General settings",
+      "summary": "Units, language, themes, Home, notifications, privacy and app lock."
+    }
+  },
+  "guideTraining": {
+    "path": "/guide/training-settings",
+    "llms": {
+      "section": "Guide",
+      "title": "Training settings",
+      "summary": "Suggested weights, rest timer, gyms, motion sensors, comeback plan."
+    }
+  },
+  "guideFoodHealth": {
+    "path": "/guide/food-and-health-settings",
+    "llms": {
+      "section": "Guide",
+      "title": "Food and health settings",
+      "summary": "Food diary, food databases, label scanning, calorie targets, health sync, cycle tracking."
+    }
+  },
+  "guideAiVoice": {
+    "path": "/guide/ai-and-voice-settings",
+    "llms": {
+      "section": "Guide",
+      "title": "AI and voice settings",
+      "summary": "AI providers, on-device AI, what the AI may read, coach personality, voice commands."
+    }
+  },
+  "guideData": {
+    "path": "/guide/data-settings",
+    "llms": {
+      "section": "Guide",
+      "title": "Data, backups and help",
+      "summary": "Export, restore, moving to a new phone, importing workouts, deleting data, support."
+    }
+  },
   "contact": {
     "path": "/contact",
     "llms": {

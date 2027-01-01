@@ -1,0 +1,327 @@
+{
+  "websiteGuide": {
+    "dataAndAbout": "Dados e sobre",
+    "layout": {
+      "onByDefault": "Ativado por padrão",
+      "offByDefault": "Desativado por padrão",
+      "androidOnly": "Somente Android",
+      "phoneOnly": "Somente no app do celular",
+      "options": "Opções: {{list}}.",
+      "backToGuide": "Guia",
+      "onThisPage": "Nesta página",
+      "otherPages": "Outras páginas",
+      "next": "Próxima página:",
+      "helpTitle": "Ainda procurando algo?",
+      "helpBody": "Escreva para nós e diga o que você estava tentando fazer. Respondemos, e isso normalmente nos mostra o que falta neste guia.",
+      "helpLink": "Enviar um e-mail"
+    },
+    "index": {
+      "title": "Onde fica tudo no Musclog",
+      "intro": "O que cada configuração faz e como chegar às coisas que você mais usa. Digite o que procura ou comece pela tela de Configurações abaixo.",
+      "searchLabel": "Pesquisar no guia",
+      "searchPlaceholder": "cronômetro de descanso, backup…",
+      "noResults": "Nada encontrado para “{{query}}”",
+      "noResultsHint": "Tente uma palavra mais curta, como “rótulo” ou “peso”.",
+      "settingsTitle": "A tela de Configurações",
+      "settingsBody": "Os mesmos grupos e a mesma ordem do app. Toque em uma linha para ler o que há dentro dela. Para abrir Configurações no app, toque no botão de conta no canto superior esquerdo do Início.",
+      "tasksTitle": "Eu quero…",
+      "tasksBody": "O caminho mais curto para as coisas que as pessoas mais perguntam.",
+      "allTasks": "Ver todas"
+    },
+    "pages": {
+      "general": {
+        "title": "Configurações gerais",
+        "intro": "Unidades, idioma, aparência do app, o que aparece no Início, quais lembretes você recebe e o que fica bloqueado."
+      },
+      "training": {
+        "title": "Configurações de treino",
+        "intro": "Como os treinos progridem, como o cronômetro de descanso se comporta, quais equipamentos você tem e como voltar depois de uma pausa."
+      },
+      "foodAndHealth": {
+        "title": "Configurações de alimentação e saúde",
+        "intro": "O diário alimentar, as bases de dados de alimentos, a leitura de rótulos, as metas de calorias, a ligação com o app de saúde do seu celular e o acompanhamento do ciclo."
+      },
+      "aiAndVoice": {
+        "title": "Configurações de IA e voz",
+        "intro": "A IA é opcional e o Musclog funciona sem ela. Esta página mostra qual IA responde, o que ela pode ler, como seu treinador fala e o que acontece quando você fala."
+      },
+      "dataAndAbout": {
+        "title": "Dados, backups e ajuda",
+        "intro": "Seu registro fica no seu celular. Esta página mostra como copiá-lo, movê-lo, trazê-lo de outro app ou apagá-lo, e onde pedir ajuda."
+      }
+    },
+    "healthSync": {
+      "title": "Health Connect ou Apple Health"
+    },
+    "legal": {
+      "title": "Termos, privacidade e avisos",
+      "subtitle": "Os links no fim das Configurações"
+    },
+    "screens": {
+      "unitsAndLanguage": "Você pode mudar isso a qualquer momento. Tudo o que você registrou é convertido só para exibição, então trocar de unidade não altera seus números.",
+      "appearanceAndHome": "Como o Musclog se parece, o que fica na barra inferior e quais cartões aparecem no Início e no Progresso. Esconder algo aqui nunca apaga o que você registrou.",
+      "notifications": "Cada notificação fica desativada até você ligá-la. O Musclog as programa no seu celular, então elas funcionam sem internet.",
+      "privacy": "Seu registro fica no seu celular, então é aqui que você decide quem pode abri-lo por lá.",
+      "workoutSettings": "Estas opções valem para todos os treinos. Você ainda pode mudar qualquer série durante o treino.",
+      "devices": "Para um sensor de movimento Bluetooth da WitMotion, que registra como a barra ou o seu corpo se movem durante uma série. O Musclog funciona completamente sem ele.",
+      "comeback": "Para quando você ficou afastado por algumas semanas ou meses. Ele pergunta há quanto tempo você parou, faz você voltar com menos peso e menos séries, e só avança quando você realmente treina ou registra. Você pode pausar, editar ou encerrar na mesma tela. O Início também oferece isso por conta própria depois de duas semanas sem atividade.",
+      "yourYear": "Seus treinos, recordes, refeições e dias de treino do ano, como uma história curta que você pode compartilhar. O Início oferece em dezembro e janeiro. Peso e comida ficam fora da imagem compartilhada, a menos que você os inclua.",
+      "foodAndNutrition": "Como o diário alimentar é organizado, quais bases de dados uma busca usa, como a câmera lê uma refeição ou um rótulo e como as suas metas são calculadas.",
+      "healthSync": "Chama-se Health Connect no Android e Apple Health no iPhone. O Musclog pode ler dele, escrever nele ou fazer as duas coisas. Nada é compartilhado até você ligar e permitir no seu celular.",
+      "cycle": "O acompanhamento do ciclo é opcional e fica desligado até você começar. Os registros são criptografados, o treinador nunca os vê e eles nunca são copiados para o Musclog Cloud.",
+      "aiProviders": "Nada disto é necessário para registrar treinos ou refeições. Ative uma opção para ter o treinador, fotos de refeições e planos. Antes de ligar uma opção que envia dados para fora do seu celular, o Musclog diz quem recebe e pergunta.",
+      "aiBehavior": "Estas opções valem para qualquer IA que você use, a menos que uma configuração diga o contrário.",
+      "voice": "Segure o botão central, diga o que você quer e solte. Com uma IA ligada, o Musclog abre a tela certa com as suas palavras preenchidas e espera você confirmar. Sem IA, você recebe o texto. Para colocar o microfone nesse botão, vá em Aparência e início e escolha Voz para texto.",
+      "cloud": "Opcional e parte de uma assinatura. Guarda uma cópia do seu registro no nosso servidor para que vários celulares fiquem iguais, e permite que um app de IA que você já usa leia e acrescente dados.",
+      "help": "Formas de falar com a gente, e a pesquisa por trás dos números que o Musclog mostra.",
+      "whatsNew": "Repete o tour da versão mais recente, incluindo as escolhas que ele oferecia. Nada muda a menos que você toque em algo.",
+      "legal": "Links pequenos embaixo da última linha da tela de Configurações."
+    },
+    "entries": {
+      "units": "Quilogramas e centímetros, ou libras e pés. Uma instalação nova segue a região do seu celular. Uma academia ou um único exercício pode usar a própria unidade de peso.",
+      "language": "O idioma do app inteiro. Os alimentos e exercícios que você já tem mantêm o nome até você traduzi-los com as duas linhas abaixo.",
+      "translateFoods": "Renomeia os alimentos que vieram com o Musclog para o idioma do app. Os alimentos que você criou ou renomeou ficam como estão.",
+      "translateExercises": "Renomeia os exercícios que vieram com o Musclog para o idioma do app. Os exercícios que você criou ou renomeou ficam como estão.",
+      "theme": "Escolha um tema claro ou escuro, ou siga o seu celular. O ícone do app muda junto. Qualquer tema pode ser liso ou no estilo em placas, com ou sem padrão de fundo.",
+      "barShortcuts": {
+        "title": "Atalhos da barra inferior",
+        "hint": "Há espaço para três. O que você deixar de fora continua no menu de conta do Início."
+      },
+      "homeActions": "Os botões grandes do Início. Escolha de dois a quatro; eles aparecem na ordem em que você os toca.",
+      "homeSummaryCardHint": "Aparece só quando você registra treinos e comida.",
+      "heatmapLayoutHint": "Lado a lado precisa dos dois mapas.",
+      "showStepsHint": "Os passos vêm do Health Connect ou do Apple Health. Os números de energia precisam de uma meta de calorias.",
+      "workoutClock": "Com que frequência o tempo decorrido na notificação do treino ativo é atualizado.",
+      "lockScreenDetails": "Quanto do seu treino alguém pode ler com o celular bloqueado.",
+      "reminderStyle": {
+        "title": "Estilo dos lembretes",
+        "description": "O quanto o Musclog te empurra para treinar."
+      },
+      "reminderLead": "Na hora certa, ou 15, 30 ou 60 minutos antes.",
+      "cycleAlertsHint": "Quais lembretes do ciclo você recebe e o que eles dizem é definido em Configurações do Ciclo.",
+      "pauseReminders": "Silencia os lembretes por alguns dias, para uma viagem ou uma doença. Eles voltam sozinhos.",
+      "testAlert": "Envia um agora, para você conferir se ele toca e chega ao seu relógio.",
+      "systemNotificationSettings": "Abre a página do próprio celular para o Musclog. Vá até lá se as notificações estiverem bloqueadas.",
+      "suggestWeightsHint": "Desligado, cada treino começa exatamente como você planejou. Um exercício com regra de progressão própria continua seguindo essa regra.",
+      "weightFirstHint": "Desligado, o Musclog adiciona repetições primeiro e o peso quando você chega ao topo da faixa. RIR significa repetições na reserva: quantas mais você conseguiria fazer.",
+      "gymsHint": "Informe a barra, as anilhas e o menor passo. A calculadora de anilhas fica dentro de um treino.",
+      "restrictions": {
+        "title": "Sua lista",
+        "hint": "Você adiciona pela tela de cada exercício, ou quando troca um exercício em um treino. Uma lesão pode passar sozinha depois de algumas semanas. Aqui você libera de novo."
+      },
+      "addDevice": "Ligue o sensor e mantenha-o por perto. O Musclog o encontra e pede que você o incline para saber que ele é seu.",
+      "carbsIncludeFiberHint": "Começa ligado com unidades imperiais e desligado com métricas.",
+      "foodSources": {
+        "title": "Bases de dados",
+        "cnf": "A base de dados de alimentos da Health Canada. Você baixa uma vez e depois ela funciona sem internet."
+      },
+      "labelReader": "Um download que lê rótulos nutricionais no seu celular. Um iPhone precisa dele para escanear rótulos sem IA. O Android já consegue lê-los, e o download maior lê mais deles corretamente.",
+      "minimumCaloriesHint": "Deixe desligado, a menos que um profissional tenha orientado o contrário.",
+      "readHealth": "Traz o que sua balança, seu relógio ou outro app registrou.",
+      "readHealthFood": "Refeições que outros apps gravaram ali",
+      "writeHealth": "Envia o que você registra no Musclog para o app de saúde, onde outros apps podem lê-lo.",
+      "syncNow": "O Musclog sincroniza sozinho. Use isto quando algo que você espera ainda não aparecer.",
+      "manageAccess": "Mostra onde o seu celular guarda as permissões, para liberar mais ou retirar o acesso.",
+      "doubleCountingHint": "Esta linha explica como dizer ao seu celular qual fonte vem primeiro.",
+      "cycleStart": "A primeira pergunta ao começar, e a forma de mudar depois. Pular pausa o acompanhamento e mantém o seu histórico.",
+      "cycleReminders": "Cada um tem a sua própria chave.",
+      "cycleLengths": {
+        "title": "Duração do ciclo e da menstruação",
+        "description": "Usado nas previsões até o Musclog ter ciclos suficientes seus para se basear. Você também pode dizer que não sabe."
+      },
+      "cycleLifeStage": "Gravidez, pós-parto, menopausa ou um método contraceptivo. As previsões que não fazem mais sentido para você deixam de aparecer.",
+      "cycleBackup": "Salva os seus registros do ciclo em um arquivo, com senha se você quiser, e lê de volta um arquivo assim. Você vê uma prévia antes de qualquer coisa ser adicionada.",
+      "cycleCsv": {
+        "title": "Menstruações e registro diário em tabela",
+        "description": "Arquivos CSV que abrem em qualquer planilha."
+      },
+      "runByMusclog": "Operado pelo Musclog",
+      "iron": "Uma assinatura com IA hospedada: não há chave para configurar, e os seus pedidos não são usados para treinar modelos. Só para adultos.",
+      "freeTierHint": "Só para adultos. Não envie nada pessoal ou sensível por aqui.",
+      "aiOrder": "Ordem",
+      "smartRouting": "Roteamento inteligente",
+      "ownKey": {
+        "section": "Sua própria chave",
+        "title": "Gemini, OpenAI ou Claude",
+        "description": "Cole uma chave da sua conta em um deles e eles cobram você diretamente. A chave fica criptografada no seu celular e não entra nos backups."
+      },
+      "aiModel": "Qual modelo desse provedor responde. Modelos maiores costumam responder melhor, custam mais e demoram mais.",
+      "testKey": "Confere com o provedor se a chave funciona antes de você depender dela.",
+      "localLlm": "Para um modelo no seu próprio computador ou servidor, com qualquer coisa que fale o formato da OpenAI, como Ollama ou LM Studio. Informe o endereço dele e o nome do modelo.",
+      "appleIntelligence": "Em um iPhone compatível, com a Apple Intelligence ativada.",
+      "downloadedModel": "Um único download, e depois funciona sem internet. É menor que uma IA na nuvem, então as respostas são mais simples, e ele não consegue escrever planos de treino ou de refeições.",
+      "thinkingLevel": {
+        "title": "Quanto a IA pensa",
+        "description": "Os níveis mais altos revisam o próprio trabalho com mais pedidos. São mais lentos e gastam mais da sua cota ou do crédito da sua chave."
+      },
+      "coachPersonality": {
+        "title": "Seu treinador",
+        "hint": "Escolha um dos personagens ou escreva o seu, com nome e imagem. A IA do seu celular sempre fala como Loggy."
+      },
+      "promptLanguageHint": "O inglês funciona melhor para a maioria dos modelos, então mude só se tiver um motivo.",
+      "speechSection": "Reconhecimento de voz",
+      "speechRecognizer": "O que transforma sua voz em texto. A gravação nunca sai do seu celular. Só o texto vai para a sua IA, quando uma estiver ligada.",
+      "exportHint": "As fotos não estão no arquivo, e as suas chaves de IA também não. Adicione uma frase para criptografá-lo e guarde essa frase: sem ela o arquivo não pode ser aberto.",
+      "importHint": "Substitui tudo o que há no celular pelo conteúdo do arquivo. O Musclog salva antes uma cópia de segurança.",
+      "opticalHint": "Um celular mostra códigos em movimento e o outro os filma. Não é preciso internet, cabo nem conta.",
+      "importWorkoutsHint": "Você confere os nomes dos exercícios antes de qualquer coisa ser salva, e pode desfazer uma importação depois.",
+      "advancedDataHint": "Ao ligar, aparece uma linha por tipo de dado, onde você pode pesquisar, editar e apagar registros individuais:",
+      "terms": "O que você concorda ao usar o Musclog.",
+      "privacyPolicy": "O que o Musclog guarda, o que sai do seu celular e quando.",
+      "supportProject": "Abre a página onde você pode dar uma estrela no código ou ajudar com ele."
+    },
+    "way": {
+      "title": "Como se orientar no app",
+      "intro": "Duas imagens das telas que você mais vai usar, e depois o caminho mais curto para todo o resto.",
+      "picturesTitle": "Início e Alimento",
+      "groups": {
+        "body": "Corpo e progresso",
+        "app": "O app e os seus dados"
+      },
+      "places": {
+        "account": "Botão de conta no Início",
+        "summaryMenu": "Menu do cartão de resumo",
+        "workoutsMenu": "Menu no canto superior direito",
+        "addFood": "Adicionar Alimento, embaixo de uma refeição",
+        "centerButton": "Botão central",
+        "holdEntry": "Segurar um registro",
+        "holdHomeScreen": "Segurar um espaço vazio na tela inicial do celular",
+        "widgets": "Widgets",
+        "workoutMenu": "Menu de um treino"
+      },
+      "pictures": {
+        "home": {
+          "title": "Início",
+          "alt": "A tela Início do Musclog com cinco pontos numerados: o botão de conta, o menu do cartão de resumo, os botões grandes de ação, o botão central e a barra inferior.",
+          "account": "Botão de conta. Configurações, Perfil, Progresso, Notas, Revisão semanal e toda tela que não está na barra inferior.",
+          "summary": "Menu do cartão de resumo. Edite sua meta de calorias, copie um dia anterior, marque um dia de jejum ou abra a Revisão semanal.",
+          "actions": "Seus botões grandes. Escolha quais em Configurações, em Aparência e início.",
+          "center": "Botão central. Abre a câmera para alimentos, rótulos e códigos de barras. Segure e deslize para cima para falar.",
+          "bar": "Barra inferior. Início e o botão central são fixos; os outros três você escolhe."
+        },
+        "food": {
+          "title": "Alimento",
+          "alt": "A tela Alimento do Musclog com quatro pontos numerados: a data, o menu de uma refeição, o menu de um registro e o botão que adiciona alimentos.",
+          "day": "O dia que você está vendo. Toque para abrir um calendário que mostra quais dias têm alimentos.",
+          "mealMenu": "Menu de uma refeição. Salve como refeição, copie ou mova para outro dia, divida ou envie para alguém.",
+          "entry": "Um registro. Toque para ver ou mudar, ou segure para selecionar vários.",
+          "add": "Adiciona alimentos àquela refeição: busca, código de barras, foto, seus próprios alimentos e refeições salvas."
+        }
+      },
+      "tasks": {
+        "logFood": {
+          "title": "Registrar algo que eu comi",
+          "answer": "Pesquise, escaneie um código de barras, tire uma foto ou escolha uma refeição salva. Registrar Comida no Início abre a mesma lista."
+        },
+        "voice": {
+          "title": "Registrar falando",
+          "answer": "Segure o botão e deslize para cima para falar, ou troque para Voz para texto em Aparência e início para que segurar já baste. Você confirma antes de qualquer coisa ser salva."
+        },
+        "calorieGoal": {
+          "title": "Mudar minhas calorias e macros",
+          "answer": "O mesmo menu fica no cartão de resumo do Início."
+        },
+        "repeatDay": {
+          "title": "Repetir o que comi em outro dia",
+          "answer": "Abra primeiro o dia que você quer preencher e depois escolha o dia de onde copiar."
+        },
+        "saveMeal": {
+          "title": "Salvar uma refeição ou receita que eu como com frequência",
+          "answer": "Monte uma vez em Minhas Refeições e registre em dois toques depois. Você também pode salvar uma refeição já registrada pelo menu no diário."
+        },
+        "severalFoods": {
+          "title": "Mover, copiar ou apagar vários alimentos de uma vez",
+          "answer": "Segurar um registro inicia uma seleção. Toque nos outros e depois use a barra que aparece."
+        },
+        "startNow": {
+          "title": "Treinar agora, sem plano",
+          "answer": "Inicia um treino vazio, e você adiciona exercícios conforme avança."
+        },
+        "createWorkout": {
+          "title": "Criar um treino",
+          "answer": "Escolha os exercícios, as séries e as repetições. Com a IA ligada, ela pode escrever um para você, e você também pode trazer um do ChatGPT ou do Claude."
+        },
+        "weeklyPlan": {
+          "title": "Planejar minha semana de treinos",
+          "answer": "Um plano agrupa seus treinos, em dias fixos da semana ou um depois do outro. O treino de hoje fica então no topo da tela de Treinos."
+        },
+        "walkOrRun": {
+          "title": "Registrar uma caminhada ou uma corrida",
+          "answer": "Informe o tempo e a distância. Ela aparece no seu histórico junto com os treinos de força."
+        },
+        "pastWorkouts": {
+          "title": "Ver ou corrigir um treino passado",
+          "answer": "Abra-o pela lista para ver cada série. O menu dele permite editar, compartilhar ou apagar."
+        },
+        "strengthGoal": {
+          "title": "Definir uma meta de força",
+          "answer": "Escolha um exercício e um alvo, ou um número de treinos por semana. O Musclog mostra se você está no caminho certo."
+        },
+        "plates": {
+          "title": "Ver quais anilhas colocar",
+          "answer": "Descreva sua academia aqui uma vez. Durante um treino, toque na sugestão em um exercício com barra e escolha Calculadora de anilhas."
+        },
+        "importWorkouts": {
+          "title": "Trazer meu histórico do Strong, Hevy ou FitNotes",
+          "answer": "Exporte antes um arquivo CSV do outro app e depois abra-o aqui."
+        },
+        "logWeight": {
+          "title": "Registrar meu peso",
+          "answer": "Com a IA ligada, dizer “peso 80 quilos” ao botão central também funciona. Uma balança que grava no Health Connect ou no Apple Health pode preenchê-lo para você."
+        },
+        "measurements": {
+          "title": "Ver ou corrigir medidas antigas",
+          "answer": "Peso, gordura corporal, cintura e o resto, com cada registro que você fez. Toque em um para mudar ou apagar."
+        },
+        "charts": {
+          "title": "Ver meus gráficos",
+          "answer": "Peso, alimentação, volume de treino, níveis de força e recordes, tudo em uma tela só."
+        },
+        "weeklyReview": {
+          "title": "Ver como foi minha semana",
+          "answer": "Uma vez por semana, o Musclog compara o que você comeu e levantou com a sua meta e sugere o que mudar. Nada muda até você aceitar."
+        },
+        "cycle": {
+          "title": "Acompanhar meu ciclo",
+          "answer": "Ciclo aparece no menu quando você liga o acompanhamento em Configurações, em Configurações do Ciclo."
+        },
+        "myDetails": {
+          "title": "Mudar minha meta, nível de atividade ou dados corporais",
+          "answer": "Suas metas de calorias são calculadas a partir destes dados, então atualize-os quando sua rotina mudar."
+        },
+        "barScreens": {
+          "title": "Colocar outras telas na barra inferior",
+          "answer": "Escolha o que vai em cada um dos três lugares. O resto fica embaixo do botão de conta."
+        },
+        "theme": {
+          "title": "Mudar o tema ou o ícone do app",
+          "answer": "O ícone do app segue o tema. No Android ele muda depois que você sai do app."
+        },
+        "widget": {
+          "title": "Adicionar um widget ao meu celular",
+          "answer": "Há widgets de calorias e macros, da câmera, para registrar alimentos, da sua atividade, das suas pontuações de equilíbrio e do dia do seu ciclo. No iPhone, toque em Editar no topo depois de segurar."
+        },
+        "turnOnAi": {
+          "title": "Ligar o treinador com IA",
+          "answer": "Escolha uma opção nessa tela: uma operada pelo Musclog, a sua própria chave ou um modelo no seu celular. Depois, o Treinador funciona pelo menu."
+        },
+        "notes": {
+          "title": "Anotar algo para depois",
+          "answer": "Um caderno simples, por exemplo para uma refeição que você quer registrar à noite."
+        },
+        "backup": {
+          "title": "Fazer um backup",
+          "answer": "Salva todo o seu registro em um arquivo, sem fotos. Guarde-o em outro lugar que não seja o seu celular."
+        },
+        "newPhone": {
+          "title": "Mudar para um celular novo",
+          "answer": "Coloque os dois celulares lado a lado e siga os passos. Se você não tem mais o celular antigo, importe um arquivo de backup."
+        },
+        "share": {
+          "title": "Enviar um treino para um amigo",
+          "answer": "Como um código na sua tela, ou como uma mensagem com um link que o abre no Musclog da outra pessoa. Refeições e alimentos podem ser compartilhados da mesma forma pelos próprios menus."
+        }
+      }
+    }
+  }
+}

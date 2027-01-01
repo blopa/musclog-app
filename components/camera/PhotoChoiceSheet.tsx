@@ -13,7 +13,7 @@ import { Text, View } from 'react-native';
 
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
 import { useTheme } from '@/hooks/useTheme';
-import { isTextReaderDownloadable } from '@/services/textReader';
+import { isTextReaderRequired } from '@/services/textReader';
 import type { PhotoChoiceReason } from '@/utils/photoRouting';
 
 function offNoticeFor(
@@ -22,7 +22,7 @@ function offNoticeFor(
   t: (key: string) => string
 ): string | null {
   if (!canReadLabel) {
-    return t(isTextReaderDownloadable ? 'food.photoChoice.readerOff' : 'food.photoChoice.aiOff');
+    return t(isTextReaderRequired ? 'food.photoChoice.readerOff' : 'food.photoChoice.aiOff');
   }
 
   if (!canReadMeal) {

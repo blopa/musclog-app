@@ -80,7 +80,7 @@
       "howItWorksProfile": "Le repère de séries suit l'expérience de musculation de ton profil : environ {{beginner}} par semaine au niveau débutant, {{intermediate}} au niveau intermédiaire et {{advanced}} au niveau avancé. Avec un objectif de perte de poids, un exercice peut baisser de {{cutDip}} % au lieu de {{dip}} % avant de coûter des points.",
       "howItWorksWeeks": "Seules les semaines où tu t'es entraîné comptent, donc une semaine sans séance ne baisse pas ton score de musculation. Les semaines allégées et les semaines de reprise sont exclues.",
       "howItWorksOwnMarks": "Ces repères sont des choix de Musclog, pas un standard médical ou scientifique. Le calcul se fait sur ton appareil, sans IA.",
-      "hideHint": "Tu peux masquer l'équilibre d'entraînement à tout moment dans Réglages → Préférences de suivi."
+      "hideHint": "Tu peux masquer l'équilibre d'entraînement à tout moment dans Réglages → Apparence et accueil."
     }
   }
 }

@@ -420,7 +420,7 @@
       "comeback": "Je zit in je terugkeeropbouw, dus de progressie volgt die."
     },
     "belowFloorTitle": "Onder de minimale caloriegrens",
-    "belowFloorBody": "Dit ligt onder je minimum van {{minimum}}. Je hebt de minimale caloriegrens uitgezet in de geavanceerde instellingen; zo laag gaan wordt afgeraden en kan onveilig zijn.",
+    "belowFloorBody": "Dit ligt onder je minimum van {{minimum}}. Je hebt de minimale caloriegrens uitgezet in Instellingen → Eten en voeding; zo laag gaan wordt afgeraden en kan onveilig zijn.",
     "estimateShort": "Schatting",
     "halfStatus": {
       "done": "{{half}} beoordeeld",

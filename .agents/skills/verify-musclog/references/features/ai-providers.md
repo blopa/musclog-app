@@ -84,7 +84,7 @@ Two screens decide how every AI feature in Musclog answers: AI providers (which 
 - `insights`: daily nutrition insights (`daily_nutrition_insights`, off by default) and workout insights.
 - `thinking-level`: Off, Medium, High, Tokenmaxxing, shown in AI behavior with a description for each. High and Tokenmaxxing ask for confirmation when Musclog Iron is used.
 - `photo-quality`: Low, Medium (default), High, Max for photos sent to the AI (`ai_image_quality`).
-- `ai-meal-camera`: Detailed (up to 5 photos, review before estimating) or Quick (estimate right after the shot) (`ai_meal_camera_flow`).
+- `ai-meal-camera`: Detailed (up to 5 photos, review before estimating) or Quick (estimate right after the shot) (`ai_meal_camera_flow`), chosen in Settings → Food and nutrition → "Camera and labels".
 - `ocr-before-ai`: "Use OCR before sending to AI" (`use_ocr_before_ai`): reads text locally and sends text instead of the image.
 - `foundation-foods`: "Send Foundation Foods to AI" (`send_foundation_foods_to_llm`).
 - `memory-and-history`: "Max AI memories", and how many days of food logs and workouts a cloud AI may receive.
@@ -111,7 +111,7 @@ Two screens decide how every AI feature in Musclog answers: AI providers (which 
 5. Fallback. Turn on "Try the next one if it fails". When the first provider fails, a notice says which provider answered instead.
 6. Thinking level. AI behavior → "Thinking level" → pick Off, Medium, High or Tokenmaxxing. High or Tokenmaxxing with Musclog Iron asks "Use High thinking?" or "Use Tokenmaxxing?" first; Tokenmaxxing may ask you to confirm it is you.
 7. Photo quality. AI behavior → Image processing → Photo quality → Low, Medium, High or Max. Changing it changes only what is sent.
-8. Meal camera flow. AI behavior → "AI meal camera" → Detailed or Quick.
+8. Meal camera flow. Settings → Food and nutrition → "Camera and labels" → "AI meal camera" → Detailed or Quick.
 9. Prompt language. AI behavior → "Prompt language" → opens a menu of ten languages → pick one (for example Русский) → "Change language" (with on-device AI, then "Change anyway"); "Keep English" leaves it unchanged. The row shows it, it survives a reload, and the app's own language does not change.
 10. Custom prompt. AI behavior → "Manage custom prompts" → "Add prompt" → name, context, content, Active → save. "Delete prompt" asks "Are you sure you want to delete this prompt?". Closing the editor after a change asks "Discard your changes?".
 11. Error paths. A wrong key shows a failed test result; a network failure in "Test key" is reported as a connection problem, not a rejected key.

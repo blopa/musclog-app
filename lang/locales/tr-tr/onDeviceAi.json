@@ -48,14 +48,14 @@
       "import": {
         "button": "Dosyalardan içe aktar",
         "title": "Model dosyalarını içe aktar",
-        "body": "Model dosyasına zaten sahip misiniz? Bu veya başka bir cihazda Hugging Face'ten indirip burada seçin. Musclog hiçbir şey indirmez.",
+        "body": "Bu modele zaten sahip misiniz? Aşağıda listelenenleri seçin. Değilse, önce bu veya başka bir cihazda Hugging Face’ten indirin. Musclog hiçbir şey indirmez.",
         "filesLabel": "Seçilecek dosyalar",
         "sizeLine": "{{name}} ({{size}})",
         "optionalFile": "İsteğe bağlı: fotoğrafları okumak için gerekli",
         "getFiles": "İndirme sayfasını aç",
         "pick": "Dosyaları seç",
         "errors": {
-          "noModelFile": "Ana model dosyası eksik. Yukarıda listelenen dosyayı seçin.",
+          "noModelFile": "Ana model dosyası eksik. Onu yukarıda listelenen diğer dosyalarla birlikte seçin.",
           "missingFile": "Bazı dosyalar eksik. Listelenen dosyaların hepsini tek seferde seçin.",
           "unknownFile": "Bu dosyalardan biri bu modele ait değil. Yalnızca yukarıda listelenen dosyaları seçin.",
           "duplicate": "Aynı dosya iki kez seçildi. Her dosyayı bir kez seçin.",

@@ -9,11 +9,11 @@ import { NotificationsSettingsModal } from '@/components/modals/NotificationsSet
 import { PremiumModal } from '@/components/modals/PremiumModal';
 import SmartCameraModal from '@/components/modals/SmartCameraModal';
 import { SmartCameraShell } from '@/components/modals/SmartCameraShell';
-import { SpeechRecognitionSettingsModal } from '@/components/modals/SpeechRecognitionSettingsModal';
 import { StorageUsageModal } from '@/components/modals/StorageUsageModal';
 import { SupporterModal } from '@/components/modals/SupporterModal';
 import { UserMenuModal } from '@/components/modals/UserMenuModal';
 import { VisualSettingsModal } from '@/components/modals/VisualSettingsModal';
+import { VoiceSettingsModal } from '@/components/modals/VoiceSettingsModal';
 import { PREMIUM_FIXTURE_STATES } from '@/components/premium/premiumFixtureStates';
 import { SmartCameraPlaceholder } from '@/components/SmartCameraActions';
 import { SUPPORTER_FIXTURE_STATES } from '@/components/supporter/supporterFixtureStates';
@@ -127,8 +127,8 @@ export const CameraShellLoading: Story = modalStory('camera shell processing', (
   />
 ));
 
-export const SpeechSettings: Story = modalStory('speech recognition settings', (close) => (
-  <SpeechRecognitionSettingsModal visible onClose={close} />
+export const VoiceSettings: Story = modalStory('voice settings', (close) => (
+  <VoiceSettingsModal visible onClose={close} />
 ));
 export const StorageUsage: Story = modalStory('storage usage', (close) => (
   <StorageUsageModal visible onClose={close} />

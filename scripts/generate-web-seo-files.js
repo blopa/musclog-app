@@ -50,7 +50,7 @@ const MARKDOWN_EXTENSION = /\.md$/i;
 
 // Order the llms.txt sections appear in. A route naming a section outside this
 // list is a typo, and fails the build rather than vanishing from the output.
-const LLMS_SECTIONS = ['Product', 'Support & Policies', 'Source & Extras'];
+const LLMS_SECTIONS = ['Product', 'Guide', 'Support & Policies', 'Source & Extras'];
 
 // Non-route entries for llms.txt, keyed by the section they belong to.
 const LLMS_EXTERNAL_LINKS = {

@@ -39,7 +39,7 @@
         },
         "workoutView": {
           "title": "Choose your workout view",
-          "description": "You can change this later in visual settings.",
+          "description": "You can switch any time at the top of the workout screen.",
           "guided": {
             "label": "Guided",
             "description": "Focus on your current set with larger controls."
@@ -113,7 +113,7 @@
         "openAiSetup": "Update my profile with AI",
         "coachPersona": {
           "title": "Pick who your AI coach is",
-          "description": "Keep Loggy, or pick Count Dracula, Cthulhu or Sherlock Holmes, or write your own with a name, a voice and a picture. Only the wording changes, never the numbers or the safety advice. Find it in Settings → AI."
+          "description": "Keep Loggy, or pick Count Dracula, Cthulhu or Sherlock Holmes, or write your own with a name, a voice and a picture. Only the wording changes, never the numbers or the safety advice. Find it in Settings → AI behavior."
         },
         "appWide": {
           "title": "Also new across the app",
@@ -131,7 +131,7 @@
           },
           "lock": {
             "label": "Lock parts of the app",
-            "description": "In Settings → App lock, protect your cycle, workouts, nutrition, progress or the whole app with your device credential."
+            "description": "In Settings → Privacy and app lock, protect your cycle, workouts, nutrition, progress or the whole app with your device credential."
           }
         },
         "cycleDiary": {
@@ -267,7 +267,7 @@
           },
           "action": {
             "label": "See Musclog Iron",
-            "description": "You can also find it in Settings → AI."
+            "description": "You can also find it in Settings → AI providers."
           }
         }
       },
@@ -335,7 +335,7 @@
           "description": "After you take a photo, you can now add up to 5 photos of the same meal and tell Musclog a little more about it before it estimates. Everything you add is optional.",
           "flow": {
             "title": "How the AI meal camera works",
-            "description": "You can change this any time in Settings → AI behavior.",
+            "description": "You can change this any time in Settings → Food and nutrition.",
             "detailed": {
               "label": "Detailed",
               "description": "Review your photos and add details before estimating."
@@ -468,7 +468,7 @@
           "items": {
             "ai": {
               "label": "Set up AI for commands",
-              "description": "Without AI you still see what you said, but nothing is carried out. Under Voice tools in AI behavior, pick which commands the AI can choose from. Smaller on-device models choose between fewer at a time."
+              "description": "Without AI you still see what you said, but nothing is carried out. Under Settings → Voice → Voice tools, pick which commands the AI can choose from. Smaller on-device models choose between fewer at a time."
             },
             "privacy": {
               "label": "How your voice is handled",
@@ -577,7 +577,7 @@
         },
         "foodQuickActions": {
           "title": "Customize your food shortcuts",
-          "description": "Choose your three Food screen buttons in Settings → Appearance and home → Food diary. Pick any method from More options, and arrange the buttons in the order you prefer."
+          "description": "Choose your three Food screen buttons in Settings → Food and nutrition → Food diary. Pick any method from More options, and arrange the buttons in the order you prefer."
         }
       },
       "v2_23_11": {
@@ -599,7 +599,7 @@
             },
             "private": {
               "label": "Worked out on your phone",
-              "description": "No AI is involved. You can hide the card in Settings, under Tracking preferences."
+              "description": "No AI is involved. You can hide the card in Settings, under Appearance and home."
             }
           },
           "action": {
@@ -627,7 +627,7 @@
             },
             "private": {
               "label": "Worked out on your phone",
-              "description": "No AI is involved. You can hide the card in Settings, under Tracking preferences."
+              "description": "No AI is involved. You can hide the card in Settings, under Appearance and home."
             }
           },
           "action": {
@@ -642,7 +642,7 @@
           "description": "Point it at a barcode, a nutrition label or a meal and Musclog works out which one it is.",
           "toggle": {
             "title": "Use the all-in-one camera",
-            "description": "It is off until you turn it on. You can change this later in Settings, under Tracking preferences."
+            "description": "It is off until you turn it on. You can change this later in Settings, under Food and nutrition."
           },
           "items": {
             "barcode": {
@@ -708,13 +708,13 @@
           "title": "Label reader",
           "description": "Label scanning on your iPhone now needs a small download.",
           "items": {
-            "size": "16 MB once, or import it",
+            "size": "16 or 40 MB once, or import it",
             "ai": "Helps your AI with labels too",
             "private": "Reading happens on your iPhone"
           },
           "action": {
             "label": "Set up label reader",
-            "description": "Later, find Label reader in Settings."
+            "description": "Later, find Label reader in Settings → Food and nutrition."
           }
         }
       }

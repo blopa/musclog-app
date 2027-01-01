@@ -1,6 +1,7 @@
 import * as FileSystem from 'expo-file-system/legacy';
 import { recognizeText } from 'rn-mlkit-ocr';
 
+import { installedTextReader } from '@/services/localModels/installedTextReader';
 import { createListeners } from '@/utils/createListeners';
 import { handleError } from '@/utils/handleError';
 import { isTextReaderStillDownloading } from '@/utils/ocrErrors';
@@ -8,10 +9,12 @@ import { isTextReaderStillDownloading } from '@/utils/ocrErrors';
 const BLANK_PNG =
   'iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAAAAACPAi4CAAAAKUlEQVR42u3MQREAAAwCIPuX1hD77SAA6VEEAoFAIBAIBAKBQCAQfA8Gpwvw4qrwDDIAAAAASUVORK5CYII=';
 
-export const isTextReaderDownloadable = false;
+export const isTextReaderDownloadable = true;
+
+export const isTextReaderRequired = false;
 
 const { subscribe, notify } = createListeners();
-let isReady = false;
+let isBuiltInReady = false;
 let probing: Promise<void> | null = null;
 let hasReportedFailure = false;
 
@@ -22,7 +25,7 @@ async function probe(): Promise<void> {
     const uri = `${FileSystem.cacheDirectory}text-reader-probe.png`;
     await FileSystem.writeAsStringAsync(uri, BLANK_PNG, { encoding: 'base64' });
     await recognizeText(uri);
-    isReady = true;
+    isBuiltInReady = true;
     notify();
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
@@ -33,18 +36,31 @@ async function probe(): Promise<void> {
   }
 }
 
+function probeBuiltInReader(): Promise<void> {
+  if (isBuiltInReady) {
+    return Promise.resolve();
+  }
+
+  probing ??= probe().finally(() => {
+    probing = null;
+  });
+
+  return probing;
+}
+
 export const textReader = {
-  getSnapshot: (): boolean => isReady,
-  subscribe,
-  refresh: (): Promise<void> => {
-    if (isReady) {
-      return Promise.resolve();
-    }
+  getSnapshot: (): boolean => isBuiltInReady || installedTextReader.isInstalled(),
+  hasDownloadedReader: installedTextReader.isInstalled,
+  subscribe: (listener: () => void): (() => void) => {
+    const stopBuiltIn = subscribe(listener);
+    const stopDownloaded = installedTextReader.subscribe(listener);
 
-    probing ??= probe().finally(() => {
-      probing = null;
-    });
-
-    return probing;
+    return () => {
+      stopBuiltIn();
+      stopDownloaded();
+    };
+  },
+  refresh: async (): Promise<void> => {
+    await Promise.all([probeBuiltInReader(), installedTextReader.refresh()]);
   },
 };

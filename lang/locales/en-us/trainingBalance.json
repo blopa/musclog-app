@@ -80,7 +80,7 @@
       "howItWorksProfile": "The sets mark follows the lifting experience in your profile: about {{beginner}} a week for beginners, {{intermediate}} for intermediate and {{advanced}} for advanced lifters. With a weight loss goal, a lift can dip {{cutDip}}% instead of {{dip}}% before it costs points.",
       "howItWorksWeeks": "Only weeks you trained count, so a week off does not lower your lifting score. Lighter weeks and comeback weeks are left out.",
       "howItWorksOwnMarks": "These marks are Musclog's own choices, not a medical or scientific standard. It is worked out on your device with no AI.",
-      "hideHint": "You can hide Training Balance anytime in Settings → Tracking preferences."
+      "hideHint": "You can hide Training Balance anytime in Settings → Appearance and home."
     }
   }
 }

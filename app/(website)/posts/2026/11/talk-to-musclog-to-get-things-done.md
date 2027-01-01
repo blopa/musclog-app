@@ -52,7 +52,7 @@ You don't need a fixed phrase. These are examples of the ten kinds of action Mus
 
 Opening a screen can happen straight away. A meal, weight or cardio entry gives you a chance to review and save it yourself. The same goes for a note: voice fills it in; you decide what to keep. The coach receives your question only when you send it.
 
-If Musclog can't make sense of a command, it asks what you meant. Pick an action and it will try the same words again, or ask the coach. You can also choose and order the actions you want it to offer under **AI behavior → Voice tools**.
+If Musclog can't make sense of a command, it asks what you meant. Pick an action and it will try the same words again, or ask the coach. You can also choose and order the actions you want it to offer under **Settings → Voice → Voice tools**.
 
 ## Why choosing the action was hard
 

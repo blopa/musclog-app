@@ -1,4 +1,5 @@
 import NetInfo from '@react-native-community/netinfo';
+import { Download, FileUp } from 'lucide-react-native';
 import { Button } from 'platework/src/components/Button';
 import { GenericCard } from 'platework/src/components/GenericCard';
 import { TextButton } from 'platework/src/components/TextButton';
@@ -22,6 +23,7 @@ import {
   localModelStore,
   localTextModelStore,
 } from '@/services/localModels/modelStore';
+import { isTextReaderRequired } from '@/services/textReader';
 import {
   downloadFraction,
   isTransferState,
@@ -58,6 +60,7 @@ const VARIANT_KEYS: Record<
     deleteTitle: string;
     deleteMessage: string;
     ready: string | null;
+    languageNote: string;
   }
 > = {
   main: {
@@ -67,6 +70,7 @@ const VARIANT_KEYS: Record<
     deleteTitle: 'onDeviceAi.model.delete.title',
     deleteMessage: 'onDeviceAi.model.delete.message',
     ready: null,
+    languageNote: 'onDeviceAi.model.languageNote',
   },
   router: {
     heading: 'onDeviceAi.routerModel.heading',
@@ -75,6 +79,7 @@ const VARIANT_KEYS: Record<
     deleteTitle: 'onDeviceAi.routerModel.delete.title',
     deleteMessage: 'onDeviceAi.routerModel.delete.message',
     ready: 'onDeviceAi.routerModel.state.ready',
+    languageNote: 'onDeviceAi.model.languageNote',
   },
   speech: {
     heading: null,
@@ -83,14 +88,18 @@ const VARIANT_KEYS: Record<
     deleteTitle: 'speechRecognition.model.delete.title',
     deleteMessage: 'speechRecognition.model.delete.message',
     ready: 'speechRecognition.model.state.ready',
+    languageNote: 'onDeviceAi.model.languageNote',
   },
   reader: {
     heading: null,
-    description: 'textReader.model.description',
+    description: null,
     deleteAction: 'textReader.model.actions.delete',
     deleteTitle: 'textReader.model.delete.title',
-    deleteMessage: 'textReader.model.delete.message',
+    deleteMessage: isTextReaderRequired
+      ? 'textReader.model.delete.message'
+      : 'textReader.model.delete.upgradeMessage',
     ready: 'textReader.model.state.ready',
+    languageNote: 'textReader.model.languageNote',
   },
   text: {
     heading: 'onDeviceAi.textModel.heading',
@@ -99,6 +108,7 @@ const VARIANT_KEYS: Record<
     deleteTitle: 'onDeviceAi.textModel.delete.title',
     deleteMessage: 'onDeviceAi.textModel.delete.message',
     ready: 'onDeviceAi.textModel.state.ready',
+    languageNote: 'onDeviceAi.model.languageNote',
   },
 };
 
@@ -111,6 +121,8 @@ type LocalModelCardProps = {
   hideDownloadButton?: boolean;
   /** One line about this particular model, shown under its size. */
   note?: string;
+  /** Says what getting this model removes. */
+  replaceNotice?: string;
   smartRouting?: SmartRoutingAddOn;
 };
 
@@ -122,6 +134,7 @@ export function LocalModelCard({
   allowDelete = false,
   hideDownloadButton = false,
   note,
+  replaceNotice,
   smartRouting,
 }: LocalModelCardProps) {
   const theme = useTheme();
@@ -269,7 +282,7 @@ export function LocalModelCard({
         ) : null}
 
         {!modelSupportsLanguage(manifest, i18n.language) ? (
-          <Text style={textSecondary}>{t('onDeviceAi.model.languageNote')}</Text>
+          <Text style={textSecondary}>{t(keys.languageNote)}</Text>
         ) : null}
 
         {transfer ? (
@@ -376,35 +389,37 @@ export function LocalModelCard({
           </View>
         ) : null}
 
+        {idle && replaceNotice ? <Text style={textSecondary}>{replaceNotice}</Text> : null}
+
         {idle && smartRouting ? <SmartRoutingCheckbox addOn={smartRouting} /> : null}
 
         {idle && !hideDownloadButton ? (
-          <View className="flex-row flex-wrap gap-2">
-            <View className="grow basis-[140px]">
-              <Button
-                testID="local-model-download"
-                label={t(
-                  state.kind === 'failed'
-                    ? 'onDeviceAi.model.actions.retry'
-                    : 'onDeviceAi.model.actions.download',
-                  { size: formatSize(downloadTotal) }
-                )}
-                variant="accent"
-                width="full"
-                disabled={!space.enough}
-                onPress={() => {
-                  void store.start(selection);
-                  smartRouting?.download();
-                }}
-              />
-            </View>
+          <View className="gap-3">
+            <Button
+              testID="local-model-download"
+              label={t(
+                state.kind === 'failed'
+                  ? 'onDeviceAi.model.actions.retry'
+                  : 'onDeviceAi.model.actions.download',
+                { size: formatSize(downloadTotal) }
+              )}
+              icon={Download}
+              variant="accent"
+              width="full"
+              disabled={!space.enough}
+              onPress={() => {
+                void store.start(selection);
+                smartRouting?.download();
+              }}
+            />
             {canImport ? (
-              <View className="grow basis-[140px]">
-                <TextButton
-                  label={t('onDeviceAi.model.import.button')}
-                  onPress={() => setImportOpen(true)}
-                />
-              </View>
+              <Button
+                label={t('onDeviceAi.model.import.button')}
+                icon={FileUp}
+                variant="outline"
+                width="full"
+                onPress={() => setImportOpen(true)}
+              />
             ) : null}
           </View>
         ) : null}

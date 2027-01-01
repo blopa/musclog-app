@@ -144,7 +144,7 @@ Current platform split:
 | Platform | OCR implementation                                          | Reason                                                                               |
 | -------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | iOS      | `@gutenye/ocr-react-native` in `services/OcrService.ios.ts` | On-device and compatible with arm64 simulator/device builds after the local pod fix. |
-| Android  | `rn-mlkit-ocr` in `services/OcrService.android.ts`          | Native ML Kit path used by the Android build.                                        |
+| Android  | `rn-mlkit-ocr`, or the downloaded reader (`modules/ppocr`)  | ML Kit needs no files; the downloaded PP-OCR reader reads more labels (below).       |
 | Web      | `tesseract.js` in `services/OcrService.web.ts`              | Browser-local implementation.                                                        |
 
 The useful conclusion from the earlier comparison remains: simulator compatibility is a native
@@ -164,11 +164,65 @@ in the download. Apple's Vision text recognition, which needs no files, was left
 A phone can therefore have no text reader (an iPhone before the download; an Android phone whose Play
 services has not fetched ML Kit yet). Label features are offered only when something can read a
 label: the reader, or an AI that reads photos. With such an AI and no reader the photo goes straight to
-it, skipping the OCR step. The download is offered after onboarding to every iPhone that tracks food and
-has no reader, in a What's new page to installs that update, and in Settings. Where an AI that reads
-photos is set up the reader is not required, and the offer says what it adds: labels are spotted and
-read on the phone before the AI is asked. The AI's own reading of a photo is unchanged unless "OCR
-before AI" is on or the AI is on-device.
+it, skipping the OCR step. The download is offered after onboarding to everyone on a phone who tracks food,
+has a camera and has not downloaded it, and in Settings; iPhones that update also get a What's new page.
+Where an AI that reads photos is set up the reader is not required, and the offer says what it adds:
+labels are spotted and read on the phone before the AI is asked. The AI's own reading of a photo is
+unchanged unless "OCR before AI" is on or the AI is on-device.
+
+### A larger text reader for both platforms (2027-01-01)
+
+`TEXT_READER_MODELS` (`constants/localModels.ts`) offers two readers on Android and iPhone:
+
+- `large`: PP-OCRv6 small (detector 9.9 MB, recognizer 21.2 MB), the East Slavic PP-OCRv5 recognizer
+  used when the app is in Russian (7.9 MB), the angle classifier the engine loads but never runs
+  (0.6 MB) and two character lists: 39.6 MB.
+- `small`: the four PP-OCRv4 files 2.24.11 offered on iPhone, 16.2 MB. It cannot read Cyrillic, and
+  on the table below it reads fewer labels than ML Kit, so on Android it is a choice, not an upgrade.
+  The card says so.
+
+Android falls back to ML Kit when no reader is installed or it fails
+(`services/OcrService.android.ts`); an iPhone needs one.
+
+Each reader has its own store, and one reader is kept: starting a download or import stops the other
+store's, and installing removes the other reader. That makes the choice the person's download, with
+no setting beside it. `services/localModels/installedTextReader.ts` is what the rest of the app asks.
+The small reader keeps the folder and saved download state 2.24.11 used (`reader`), so an iPhone that
+has it stays installed. Replacing its manifest with the larger one under the same store would have
+deleted it instead: a store treats a folder with another model id as a broken install, not as an
+older version.
+
+Both platforms run the same C++. Android compiles it in `modules/ppocr`, because the library's own
+Android bridge reads on the JS thread. The patch also raises the recognizer's line width cap from 480
+to 3200 px (a long line was squeezed and lost words), stops copying the whole picture for every line,
+and on Android holds ONNX Runtime to two threads without spinning. Each detector uses the thresholds it
+was published with (`utils/textReaderFiles.ts`).
+
+Measured on a laptop with that code, one photo per label, code alone, on 497 Open Food Facts label
+photos. "Right": energy, fat, carbs and protein added up and matched. "Wrong": they added up and did
+not match.
+
+| Reader                                | Right | Wrong |
+| ------------------------------------- | ----- | ----- |
+| ML Kit (read on a Pixel)              | 30%   | 8%    |
+| PP-OCRv4 (the small reader)           | 27%   | 6%    |
+| PP-OCRv6 small, 480 px lines          | 44%   | 11%   |
+| PP-OCRv6 small, 3200 px lines (large) | 46%   | 12%   |
+| PP-OCRv6 medium (139 MB)              | 47%   | 14%   |
+| PP-OCRv6 tiny                         | 34%   | 10%   |
+| PP-OCRv5 Latin                        | 35%   | 12%   |
+
+- On 20 hand-checked kitchen labels (app-size crops): ML Kit read 12, PP-OCRv4 10, the large reader
+  16, none wrong. On 20 drawn labels: 20, 6 and 18 read in full, so ML Kit is still better on clean
+  print.
+- On 33 Russian photos: ML Kit 21% right and none wrong, the East Slavic recognizer 24% and 3%, the
+  main recognizer 3%. A Russian label scanned with the app in another language therefore reads worse
+  with the download than without it.
+- On a Pixel 6 (same code, command line, 162 photos): model load 0.18 s, median 1.7 s a photo, p90
+  2.6 s, slowest 4.8 s, peak memory 411 MB. A live reading needs two agreeing looks, so it locks later
+  than with ML Kit.
+- Not measured: anything on an iPhone with the new files, and how often pooling live looks beats one
+  photo.
 
 ### Barcode decision
 
@@ -258,7 +312,10 @@ server that reads the label as text are corrected by code, in four steps:
 2. **A table.** `readTable` (`utils/labelTable.ts`) finds the amounts of each nutrient per column, with
    the names in `data/nutritionLabelTerms.json`, and undoes the common misreads: a "g" read as 9 (also
    one standing apart, when the label has at least two), the letter O as 0, the comma lost after a
-   leading zero ("05g" is 0,5 g) and a name broken by a hyphen across two lines.
+   leading zero ("05g" is 0,5 g) and a name broken by a hyphen across two lines. A figure without a
+   unit is dropped when another line of the same nutrient has one, except a decimal ending in 9: a
+   reader gave "8,99" for "8,9g" on the carbohydrate line, and dropping it took the sugar figure beside
+   the name's Spanish line as the carbs.
 3. **The sum decides.** Fat, carbs and protein are accepted only when they add up to an energy figure
    printed on the label (`labelCheck` in `data/rules/nutrition.json`: 4.5% or 5 kcal; fiber counted
    either way, sugar alcohols at 2.4 kcal/g). The model may supply one of the three when its row is
@@ -343,7 +400,7 @@ One reader serves all ten app languages and simplified Chinese, and never asks w
 `data/nutritionLabelTerms.json` are one list, and `readLabelFrame` takes no language. What differs is
 the text recognizer.
 
-- **Android** (ML Kit, Latin script) reads no Cyrillic. It spells Russian with look-alikes, steadily
+- **Android** without the download (ML Kit, Latin script) reads no Cyrillic. It spells Russian with look-alikes, steadily
   enough to undo: "KKan" is ккал, "6enku" белки, "yrneBoAbl" углеводы. `restoreCyrillic`
   (`utils/cyrillicLookalikes.ts`, the spellings in the terms file) puts the words back in
   `services/labelOcr.ts`, after any recognizer, and only when two different giveaway words are found, so Latin-script labels are
@@ -355,7 +412,8 @@ the text recognizer.
   that recognizer the first time it is asked for. The Chinese one also misreads: 钠 as 鈉, 毫 as 亳
   (32 mg of sodium became 32 g), and the energy unit ("1530T"), so a Chinese energy row with no
   readable unit counts as kJ, which GB 28050 prints.
-- **iOS** runs a Chinese and English model, also without Cyrillic. It gets the same step, untested.
+- **The downloaded reader** (both platforms) reads Latin script and Chinese, and reads Cyrillic only
+  when the app is in Russian.
 - **Web** picks the Tesseract pack by app language (`utils/ocr.ts`; Italian, Polish and Turkish use
   English), so a Russian label reads there only with the app in Russian. It has no live reading.
 
@@ -1088,7 +1146,7 @@ Decision: the second, converted by `scripts/generate-cnf-dataset.js`, served fro
 
 Mapping rules (`data/cnfNutrients.json`): energy is code 208 (kcal), never 268 (kJ). Carbohydrate 205 is "total (by difference)" and includes fibre (291), so it is stored as published. Milligrams and micrograms are divided to grams like every other micronutrient in the app. Vitamin A is RAE (320), vitamin D is in µg (328, not the IU of 324), vitamin E is alpha-tocopherol (323), niacin is preformed (406), folate is the naturally occurring folate (432) and folic acid is 431; total folacin (417) and dietary folate equivalents (435) are left out so nothing is counted twice. Monounsaturated and polyunsaturated totals (645, 646) go to `monounsaturatedFat` and `polyFat`. Not mapped: amino acids, single fatty acids, sugars by type, carotenoids, sterols, choline and betaine; the CNF has no iodine. Servings: only user-defined measures (type 6) that weigh more than zero; refuse (3) and yield (9) describe preparation, not portions, and a "100 g" measure is dropped because the app always offers 100 g. Terms: credit "Canadian Nutrient File, Health Canada, 2026"; values may be shown per serving but not changed; no implied endorsement.
 
-To publish a new edition: point `SOURCE` (URL and SHA-256) and `EDITION` in `scripts/generate-cnf-dataset.js` at the new zip (or bump `REVISION` for a change in the conversion), run `npm run generate-cnf-dataset`, review the diff of `data/cnfDataset.json`, and keep the older `public/data/cnf/` file while released apps still pin it. An installed copy stays usable until the person taps Update in Settings → Basic settings.
+To publish a new edition: point `SOURCE` (URL and SHA-256) and `EDITION` in `scripts/generate-cnf-dataset.js` at the new zip (or bump `REVISION` for a change in the conversion), run `npm run generate-cnf-dataset`, review the diff of `data/cnfDataset.json`, and keep the older `public/data/cnf/` file while released apps still pin it. An installed copy stays usable until the person taps Update in Settings → Food and nutrition.
 
 ### The small copy inside the app, for on-device meal estimates (2026-12-28)
 

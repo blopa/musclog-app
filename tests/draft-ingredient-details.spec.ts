@@ -69,7 +69,7 @@ test('external food log reviews and replaces a draft ingredient', async ({ page 
   };
   // Use the ordinary settings UI to enable both units on the synthetic demo profile.
   await page.goto(`${base}/app/settings`);
-  await page.getByText('Tracking preferences', { exact: true }).click();
+  await page.getByText('Food and nutrition', { exact: true }).click();
   const units = page.getByRole('switch', { name: 'Show grams and ounces' });
   await expect(units).toBeVisible();
   if (!(await units.isChecked()))

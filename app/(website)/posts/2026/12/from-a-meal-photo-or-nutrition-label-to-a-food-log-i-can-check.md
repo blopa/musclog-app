@@ -27,7 +27,7 @@ The review shows estimated ingredients, amounts and nutrition. I check for missi
 
 Choose the date, time and meal, then tap **Log meal** when you’re happy with the entry. Musclog keeps the first photo with the logged meal and uses the rest for the estimate. [Walkthrough of adding up to five photos to one meal](/en/blog/2026/11/add-up-to-five-photos-and-a-note-to-one-meal-in-musclog)
 
-For a single photo, **Settings → AI behavior → AI meal camera → Quick** goes straight from the photo to the estimate. You can add context from the camera before taking the shot. Both flows end at the same review.
+For a single photo, **Settings → Food and nutrition → AI meal camera → Quick** goes straight from the photo to the estimate. You can add context from the camera before taking the shot. Both flows end at the same review.
 
 ## Read a nutrition label
 

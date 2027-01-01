@@ -1,0 +1,327 @@
+{
+  "websiteGuide": {
+    "dataAndAbout": "Data and about",
+    "layout": {
+      "onByDefault": "On by default",
+      "offByDefault": "Off by default",
+      "androidOnly": "Android only",
+      "phoneOnly": "Phone app only",
+      "options": "Options: {{list}}.",
+      "backToGuide": "Guide",
+      "onThisPage": "On this page",
+      "otherPages": "Other pages",
+      "next": "Next page:",
+      "helpTitle": "Still looking for something?",
+      "helpBody": "Write to us and say what you were trying to do. We answer, and it usually shows us what this guide is missing.",
+      "helpLink": "Send an email"
+    },
+    "index": {
+      "title": "Where everything is in Musclog",
+      "intro": "What every setting does, and how to reach the things you do most. Type what you are looking for, or start from the Settings screen below.",
+      "searchLabel": "Search the guide",
+      "searchPlaceholder": "rest timer, backup…",
+      "noResults": "Nothing found for “{{query}}”",
+      "noResultsHint": "Try one shorter word, such as “label” or “weight”.",
+      "settingsTitle": "The Settings screen",
+      "settingsBody": "Same groups and same order as in the app. Tap a row to read what is inside it. To open Settings in the app, tap the account button at the top left of Home.",
+      "tasksTitle": "I want to…",
+      "tasksBody": "The shortest way to the things people ask about.",
+      "allTasks": "See all of them"
+    },
+    "pages": {
+      "general": {
+        "title": "General settings",
+        "intro": "Units, language, how the app looks, what Home shows, which reminders you get and what is locked."
+      },
+      "training": {
+        "title": "Training settings",
+        "intro": "How workouts progress, how the rest timer behaves, which equipment you have and how to come back after a break."
+      },
+      "foodAndHealth": {
+        "title": "Food and health settings",
+        "intro": "The food diary, the food databases, label scanning, calorie targets, the link with your phone’s health app and cycle tracking."
+      },
+      "aiAndVoice": {
+        "title": "AI and voice settings",
+        "intro": "AI is optional and Musclog works without it. This page covers which AI answers, what it may read, how your coach talks and what happens when you speak."
+      },
+      "dataAndAbout": {
+        "title": "Data, backups and help",
+        "intro": "Your log lives on your phone. This page covers how to copy it, move it, bring it in from another app or delete it, and where to ask for help."
+      }
+    },
+    "healthSync": {
+      "title": "Health Connect or Apple Health"
+    },
+    "legal": {
+      "title": "Terms, privacy and notices",
+      "subtitle": "The links at the bottom of Settings"
+    },
+    "screens": {
+      "unitsAndLanguage": "Change these at any time. Everything you logged is converted for display only, so switching back and forth never changes your numbers.",
+      "appearanceAndHome": "How Musclog looks, what sits in the bottom bar and which cards appear on Home and Progress. Hiding something here never deletes what you logged.",
+      "notifications": "Every notification is off until you turn it on. Musclog plans them on your phone, so they work without internet.",
+      "privacy": "Your log is on your phone, so this is where you decide who can open it there.",
+      "workoutSettings": "These apply to every workout. You can still change any set while you train.",
+      "devices": "For a WitMotion Bluetooth motion sensor, which records how the bar or your body moves during a set. Musclog works fully without one.",
+      "comeback": "For when you have been away for a few weeks or months. It asks how long you were gone, starts you lighter with fewer sets, and builds up only when you actually train or log. You can pause, edit or end it on the same screen. Home also offers it by itself after two weeks without activity.",
+      "yourYear": "Your workouts, records, food and training days of the year, as a short story you can share. Home offers it in December and January. Weight and food stay out of the shared picture unless you add them.",
+      "foodAndNutrition": "How the food diary is laid out, which databases a search uses, how the camera reads a meal or a label and how your targets are worked out.",
+      "healthSync": "Called Health Connect on Android and Apple Health on iPhone. Musclog can read from it, write to it, or both. Nothing is shared until you turn it on and allow it on your phone.",
+      "cycle": "Cycle tracking is optional and off until you start it. Its records are encrypted, the coach never sees them and they are never copied to Musclog Cloud.",
+      "aiProviders": "Nothing here is needed to log workouts or food. Turn on one option to get the coach, meal photos and plans. Before an option that sends data off your phone is switched on, Musclog tells you who receives it and asks.",
+      "aiBehavior": "These apply whichever AI you use, unless a setting says otherwise.",
+      "voice": "Hold the center button, say what you want and let go. With an AI turned on, Musclog opens the right screen with your words filled in and waits for you to confirm. Without one you get the text. To put the microphone on that button, go to Appearance and home and pick Voice to text.",
+      "cloud": "Optional and part of a subscription. It keeps a copy of your log on our server so several phones stay the same, and lets an AI app you already use read and add to it.",
+      "help": "Ways to reach us, and the research behind the numbers Musclog shows.",
+      "whatsNew": "Replays the tour of the latest release, including the choices it offered. Nothing changes unless you tap something.",
+      "legal": "Small links under the last row of the Settings screen."
+    },
+    "entries": {
+      "units": "Kilograms and centimeters, or pounds and feet. A new install follows your phone’s region. A gym or a single exercise can use its own weight unit.",
+      "language": "The language of the whole app. Foods and exercises you already have keep their names until you translate them with the two rows below.",
+      "translateFoods": "Renames the foods that came with Musclog to the app’s language. Foods you created or renamed stay as they are.",
+      "translateExercises": "Renames the exercises that came with Musclog to the app’s language. Exercises you created or renamed stay as they are.",
+      "theme": "Pick a light or dark theme, or follow your phone. The app icon changes with it. Any theme can be drawn plain or in the plated style, with or without a background pattern.",
+      "barShortcuts": {
+        "title": "Bottom bar shortcuts",
+        "hint": "There is room for three. Whatever you leave out stays in the account menu on Home."
+      },
+      "homeActions": "The big buttons on Home. Pick two to four; they appear in the order you tap them.",
+      "homeSummaryCardHint": "Shown only when you track both workouts and food.",
+      "heatmapLayoutHint": "Side by side needs both heatmaps.",
+      "showStepsHint": "Steps come from Health Connect or Apple Health. The energy figures need a calorie goal.",
+      "workoutClock": "How often the elapsed time in the active workout notification is refreshed.",
+      "lockScreenDetails": "How much of your workout someone can read on a locked phone.",
+      "reminderStyle": {
+        "title": "Reminder style",
+        "description": "How much Musclog pushes you to train."
+      },
+      "reminderLead": "On time, or 15, 30 or 60 minutes ahead.",
+      "cycleAlertsHint": "Which cycle reminders you get, and what they say, is set in Cycle settings.",
+      "pauseReminders": "Silences reminders for a few days, for a holiday or an illness. They come back by themselves.",
+      "testAlert": "Sends one now, so you can check that it makes a sound and reaches your watch.",
+      "systemNotificationSettings": "Opens your phone’s own page for Musclog. Go there if notifications are blocked.",
+      "suggestWeightsHint": "Turned off, every workout starts exactly as you planned it. An exercise with its own progression rule still follows that rule.",
+      "weightFirstHint": "Turned off, Musclog adds reps first and weight once you reach the top of the range. RIR means reps in reserve: how many more you could have done.",
+      "gymsHint": "Enter the bar, the plates and the smallest step. The plate calculator itself is inside a workout.",
+      "restrictions": {
+        "title": "Your list",
+        "hint": "You add to it from an exercise’s own screen, or when you swap an exercise in a workout. An injury can end by itself after a few weeks. Here you allow them again."
+      },
+      "addDevice": "Turn the sensor on and keep it close. Musclog finds it, then asks you to tilt it so you know it is yours.",
+      "carbsIncludeFiberHint": "Starts on with imperial units and off with metric.",
+      "foodSources": {
+        "title": "Databases",
+        "cnf": "Health Canada’s food database. You download it once, then it works without internet."
+      },
+      "labelReader": "A download that reads nutrition labels on your phone. An iPhone needs it to scan labels without AI. Android can already read them, and the larger download reads more of them correctly.",
+      "minimumCaloriesHint": "Leave this off unless a professional told you otherwise.",
+      "readHealth": "Brings in what your scale, watch or another app recorded.",
+      "readHealthFood": "Meals other apps wrote there",
+      "writeHealth": "Sends what you log in Musclog to the health app, where other apps can read it.",
+      "syncNow": "Musclog syncs by itself. Use this when something you expect is not there yet.",
+      "manageAccess": "Shows where your phone keeps the permissions, to allow more or take access away.",
+      "doubleCountingHint": "This row explains how to tell your phone which source comes first.",
+      "cycleStart": "The first question when you start, and the way to change it later. Skipping pauses tracking and keeps your history.",
+      "cycleReminders": "Each one has its own switch.",
+      "cycleLengths": {
+        "title": "Cycle and period length",
+        "description": "Used for predictions until Musclog has enough of your own cycles to go by. You can also say you don’t know."
+      },
+      "cycleLifeStage": "Pregnancy, postpartum, menopause or a birth control method. Predictions that no longer make sense for you stop.",
+      "cycleBackup": "Saves your cycle records to a file, with a password if you want one, and reads such a file back. You see a preview before anything is added.",
+      "cycleCsv": {
+        "title": "Periods and daily log as a table",
+        "description": "CSV files that open in any spreadsheet."
+      },
+      "runByMusclog": "Run by Musclog",
+      "iron": "A subscription with hosted AI: no key to set up, and your requests are not used to train models. For adults only.",
+      "freeTierHint": "For adults only. Don’t send anything personal or sensitive through it.",
+      "aiOrder": "Order",
+      "smartRouting": "Smart routing",
+      "ownKey": {
+        "section": "Your own key",
+        "title": "Gemini, OpenAI or Claude",
+        "description": "Paste a key from your account with one of them and they bill you directly. The key is stored encrypted on your phone and left out of backups."
+      },
+      "aiModel": "Which of that provider’s models answers. Larger models usually answer better, cost more and take longer.",
+      "testKey": "Checks with the provider that the key works before you rely on it.",
+      "localLlm": "For a model on your own computer or server, with anything that speaks the OpenAI format, such as Ollama or LM Studio. Enter its address and the model’s name.",
+      "appleIntelligence": "On an iPhone that supports it, with Apple Intelligence turned on.",
+      "downloadedModel": "One download, then it works without internet. Smaller than a cloud AI, so its answers are simpler, and it cannot write workout or meal plans.",
+      "thinkingLevel": {
+        "title": "How hard the AI thinks",
+        "description": "Higher levels check their own work with more requests. They are slower and use more of your allowance or your key’s credit."
+      },
+      "coachPersonality": {
+        "title": "Your coach",
+        "hint": "Pick one of the characters or write your own, with a name and a picture. AI on your phone always talks as Loggy."
+      },
+      "promptLanguageHint": "English works best for most models, so change it only if you have a reason to.",
+      "speechSection": "Speech recognition",
+      "speechRecognizer": "What turns your voice into text. The recording never leaves your phone. Only the text goes to your AI, when one is turned on.",
+      "exportHint": "Photos are not in the file, and neither are your AI keys. Add a phrase to encrypt it, and keep that phrase: without it the file cannot be opened.",
+      "importHint": "Replaces everything on the phone with the file. Musclog saves a safety copy first.",
+      "opticalHint": "One phone shows moving codes and the other one films them. No internet, cable or account needed.",
+      "importWorkoutsHint": "You check the exercise names before anything is saved, and you can undo an import later.",
+      "advancedDataHint": "Turning it on shows one row per kind of data, where you can search, edit and delete single records:",
+      "terms": "What you agree to when you use Musclog.",
+      "privacyPolicy": "What Musclog stores, what leaves your phone and when.",
+      "supportProject": "Opens the page where you can star the code or help with it."
+    },
+    "way": {
+      "title": "Find your way around",
+      "intro": "Two pictures of the screens you will use most, then the shortest way to everything else.",
+      "picturesTitle": "The two main screens",
+      "groups": {
+        "body": "Body and progress",
+        "app": "The app and your data"
+      },
+      "places": {
+        "account": "Account button on Home",
+        "summaryMenu": "Menu on the summary card",
+        "workoutsMenu": "Menu at the top right",
+        "addFood": "Add food under a meal",
+        "centerButton": "Center button",
+        "holdEntry": "Hold an entry",
+        "holdHomeScreen": "Hold an empty spot on your phone’s home screen",
+        "widgets": "Widgets",
+        "workoutMenu": "Menu on a workout"
+      },
+      "pictures": {
+        "home": {
+          "title": "Home",
+          "alt": "The Home screen of Musclog with five numbered spots: the account button, the menu on the summary card, the big action buttons, the center button and the bottom bar.",
+          "account": "Account button. Settings, Profile, Progress, Notes, Weekly Review and every screen that is not in the bottom bar.",
+          "summary": "Menu on the summary card. Edit your calorie goal, copy a previous day, mark a fasting day or open the Weekly Review.",
+          "actions": "Your big buttons. Choose which ones in Settings, under Appearance and home.",
+          "center": "Center button. Opens the camera for food, labels and barcodes. Hold it and swipe up to speak instead.",
+          "bar": "Bottom bar. Home and the center button are fixed, the other three are yours to choose."
+        },
+        "food": {
+          "title": "Food",
+          "alt": "The Food screen of Musclog with four numbered spots: the date, the menu of a meal, the menu of one entry and the button that adds food.",
+          "day": "The day you are looking at. Tap it for a calendar that shows which days have food.",
+          "mealMenu": "Menu of a meal. Save it as a meal, copy or move it to another day, split it or send it to someone.",
+          "entry": "One entry. Tap it to see or change it, or hold it to select several.",
+          "add": "Adds food to that meal: search, barcode, photo, your own foods and saved meals."
+        }
+      },
+      "tasks": {
+        "logFood": {
+          "title": "Log something I ate",
+          "answer": "Search, scan a barcode, take a photo or pick a saved meal. Track food on Home opens the same list."
+        },
+        "voice": {
+          "title": "Log by speaking",
+          "answer": "Hold the button and swipe up to speak, or switch it to Voice to text in Appearance and home so that holding is enough. You confirm before anything is saved."
+        },
+        "calorieGoal": {
+          "title": "Change my calories and macros",
+          "answer": "The same menu is on the summary card on Home."
+        },
+        "repeatDay": {
+          "title": "Repeat what I ate on another day",
+          "answer": "Open the day you want to fill first, then choose the day to copy from."
+        },
+        "saveMeal": {
+          "title": "Save a meal or recipe I eat often",
+          "answer": "Build it once in My meals and log it in two taps afterwards. You can also save a meal you already logged from its menu in the diary."
+        },
+        "severalFoods": {
+          "title": "Move, copy or delete several foods at once",
+          "answer": "Holding one entry starts a selection. Tap the others, then use the bar that appears."
+        },
+        "startNow": {
+          "title": "Train right now, without a plan",
+          "answer": "Starts an empty workout, and you add exercises as you go."
+        },
+        "createWorkout": {
+          "title": "Create a workout",
+          "answer": "Pick the exercises, sets and reps. With AI turned on it can write one for you, and you can also bring one from ChatGPT or Claude."
+        },
+        "weeklyPlan": {
+          "title": "Plan my training week",
+          "answer": "A plan groups your workouts, either on fixed weekdays or one after the other. Today’s workout then waits at the top of the Workouts screen."
+        },
+        "walkOrRun": {
+          "title": "Log a walk or a run",
+          "answer": "Enter the time and the distance. It appears in your history next to your strength workouts."
+        },
+        "pastWorkouts": {
+          "title": "See or correct a past workout",
+          "answer": "Open it from the list to see every set. Its menu lets you edit, share or delete it."
+        },
+        "strengthGoal": {
+          "title": "Set a strength goal",
+          "answer": "Choose an exercise and a target, or a number of workouts per week. Musclog shows whether you are on track."
+        },
+        "plates": {
+          "title": "See which plates to load",
+          "answer": "Describe your gym here once. During a workout, tap the suggestion on a barbell exercise and choose Plate calculator."
+        },
+        "importWorkouts": {
+          "title": "Bring my history from Strong, Hevy or FitNotes",
+          "answer": "Export a CSV file from the other app first, then open it here."
+        },
+        "logWeight": {
+          "title": "Log my weight",
+          "answer": "With AI turned on, saying “I weigh 80 kilos” to the center button works too. A scale that writes to Health Connect or Apple Health can fill it in for you."
+        },
+        "measurements": {
+          "title": "See or correct old measurements",
+          "answer": "Weight, body fat, waist and the rest, with every entry you made. Tap one to change or delete it."
+        },
+        "charts": {
+          "title": "See my charts",
+          "answer": "Weight, food, training volume, strength levels and records, all on one screen."
+        },
+        "weeklyReview": {
+          "title": "Check how my week went",
+          "answer": "Once a week Musclog compares what you ate and lifted with your goal and suggests what to change. Nothing changes until you accept it."
+        },
+        "cycle": {
+          "title": "Track my cycle",
+          "answer": "Cycle appears in the menu once you turn tracking on in Settings, under Cycle settings."
+        },
+        "myDetails": {
+          "title": "Change my goal, activity level or body details",
+          "answer": "Your calorie targets are worked out from these, so update them when your routine changes."
+        },
+        "barScreens": {
+          "title": "Put other screens in the bottom bar",
+          "answer": "Choose what goes in each of the three places. The rest stays under the account button."
+        },
+        "theme": {
+          "title": "Change the theme or the app icon",
+          "answer": "The app icon follows the theme. On Android it changes after you leave the app."
+        },
+        "widget": {
+          "title": "Add a widget to my phone",
+          "answer": "There are widgets for calories and macros, the camera, logging food, your activity, your balance scores and your cycle day. On an iPhone, tap Edit at the top after holding."
+        },
+        "turnOnAi": {
+          "title": "Turn on the AI coach",
+          "answer": "Choose one option on that screen: one run by Musclog, your own key, or a model on your phone. Coach then works from the menu."
+        },
+        "notes": {
+          "title": "Write something down for later",
+          "answer": "A plain notebook, for example for a meal you want to log tonight."
+        },
+        "backup": {
+          "title": "Make a backup",
+          "answer": "Saves your whole log in one file, without photos. Keep it somewhere other than your phone."
+        },
+        "newPhone": {
+          "title": "Move to a new phone",
+          "answer": "Put the two phones next to each other and follow the steps. If you no longer have the old phone, import a backup file instead."
+        },
+        "share": {
+          "title": "Send a workout to a friend",
+          "answer": "As a code on your screen, or as a message with a link that opens it in their Musclog. Meals and foods can be shared the same way from their own menus."
+        }
+      }
+    }
+  }
+}

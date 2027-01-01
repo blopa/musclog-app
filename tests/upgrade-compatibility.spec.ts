@@ -102,7 +102,7 @@ test.describe('SDK 58 compatibility', () => {
     // Measure real touch targets: the website skin's inline link style used to
     // override row padding, collapsing the mobile menu even though JSX had py-3.
     const menuLinks = menu.getByRole('link');
-    await expect(menuLinks).toHaveCount(10);
+    await expect(menuLinks).toHaveCount(11);
     for (const width of [390, 320]) {
       await page.setViewportSize({ width, height: 640 });
       const rectangles = await menuLinks.evaluateAll((elements) =>

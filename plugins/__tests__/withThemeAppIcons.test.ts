@@ -1,3 +1,7 @@
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+
 type ManifestNode = { $: Record<string, string>; [key: string]: unknown };
 type IntentFilter = {
   action?: ManifestNode[];
@@ -22,12 +26,19 @@ const {
   applyLauncherAliases,
   iosIconSetName,
   launcherAliasName,
+  writeAndroidForeground,
 } = require('../withThemeAppIcons') as {
   adaptiveIconXml: (themeId: string, options?: IconVariantOptions) => string;
   androidIconResourceName: (themeId: string, options?: IconVariantOptions) => string;
   applyLauncherAliases: (application: Application) => Application;
   iosIconSetName: (themeId: string, options?: IconVariantOptions) => string;
   launcherAliasName: (iconName: string | null) => string;
+  writeAndroidForeground: (
+    source: string,
+    directory: string,
+    resource: string,
+    size: number
+  ) => Promise<void>;
 };
 
 const node = (name: string): ManifestNode => ({ $: { 'android:name': name } });
@@ -70,6 +81,19 @@ const isLauncher = (filter: IntentFilter) =>
   filter.category?.some((c) => c.$['android:name'] === 'android.intent.category.LAUNCHER');
 
 describe('withThemeAppIcons', () => {
+  it('writes a launcher foreground as WebP and removes the PNG it replaces', async () => {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'theme-icon-'));
+    const source = path.join(__dirname, '../../assets/theme-icons/icon-bg-kinetic-light.png');
+    fs.writeFileSync(path.join(directory, 'ic_test_foreground.png'), 'stale');
+
+    await writeAndroidForeground(source, directory, 'ic_test', 108);
+
+    expect(fs.readdirSync(directory)).toEqual(['ic_test_foreground.webp']);
+    const header = fs.readFileSync(path.join(directory, 'ic_test_foreground.webp'));
+    expect(header.toString('ascii', 8, 12)).toBe('WEBP');
+    fs.rmSync(directory, { recursive: true, force: true });
+  });
+
   it('moves the launcher entry off MainActivity but keeps its deep-link and Health Connect filters', () => {
     const application = applyLauncherAliases(manifestApplication());
     const filters = application.activity![0]['intent-filter']!;

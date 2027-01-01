@@ -1,7 +1,9 @@
 import {
   DEFAULT_LOCAL_MODEL,
   LOCAL_TEXT_MODEL,
-  TEXT_READER_MODEL,
+  TEXT_READER_IDS,
+  TEXT_READER_MODELS,
+  type TextReaderId,
   VOICE_ROUTER_MODEL,
 } from '@/constants/localModels';
 import { SPEECH_MODEL_IDS, SPEECH_MODELS, type SpeechModelId } from '@/constants/speechModels';
@@ -85,10 +87,9 @@ export const localSpeechModelStores = Object.fromEntries(
   SPEECH_MODEL_IDS.map((id) => [id, inertStore(SPEECH_MODELS[id], optionalSnapshot)])
 ) as Record<SpeechModelId, LocalModelStore>;
 
-export const localTextReaderStore: LocalModelStore = inertStore(
-  TEXT_READER_MODEL,
-  optionalSnapshot
-);
+export const localTextReaderStores = Object.fromEntries(
+  TEXT_READER_IDS.map((id) => [id, inertStore(TEXT_READER_MODELS[id], optionalSnapshot)])
+) as Record<TextReaderId, LocalModelStore>;
 
 export function registerTextReaderRelease(_fn: () => Promise<void>) {}
 

@@ -85,7 +85,7 @@
       "lowCalloutsHeading": "Lower this week",
       "lowCalloutsNote": "Tracked micronutrients averaging below {{percent}}% of daily reference ranges across your logged days.",
       "lowCalloutRow": "{{name}} averaged {{percent}}% of the reference range ({{intake}} / {{target}} {{unit}}).",
-      "hideHint": "You can hide Diet Balance anytime in Settings → Tracking preferences."
+      "hideHint": "You can hide Diet Balance anytime in Settings → Appearance and home."
     },
     "microNames": {
       "potassium": "Potassium",

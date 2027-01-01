@@ -6,6 +6,8 @@ const { dirname, join } = require('node:path');
 const fontkit = require('fontkit');
 const sharp = require('sharp');
 
+const { PNG_OPTIONS } = require('../plugins/withCompressedImages');
+
 const ASSETS_DIRECTORY = join(dirname(require.resolve('../package.json')), 'assets');
 const OUTPUT_DIRECTORY = join(ASSETS_DIRECTORY, 'camera-widget-layers');
 const FONT_PATH = require.resolve('platework/assets/fonts/rubik/Rubik-ExtraBoldItalic.ttf');
@@ -109,7 +111,7 @@ const LAYERS = Object.freeze({
 
 async function writePng(path, size, viewBox, body) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="${viewBox}">${body}</svg>`;
-  await sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toFile(path);
+  await sharp(Buffer.from(svg)).png(PNG_OPTIONS).toFile(path);
 }
 
 async function generate() {

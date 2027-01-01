@@ -80,7 +80,7 @@
       "howItWorksProfile": "A referência de séries segue a experiência com musculação do seu perfil: cerca de {{beginner}} por semana para iniciantes, {{intermediate}} para o nível intermediário e {{advanced}} para o avançado. Com uma meta de perda de peso, um exercício pode cair {{cutDip}}% em vez de {{dip}}% antes de custar pontos.",
       "howItWorksWeeks": "Só contam as semanas em que você treinou, então uma semana parada não reduz sua pontuação de musculação. Semanas mais leves e semanas de retomada ficam de fora.",
       "howItWorksOwnMarks": "Essas marcas são escolhas do Musclog, não um padrão médico ou científico. O cálculo é feito no seu aparelho, sem IA.",
-      "hideHint": "Você pode ocultar o equilíbrio de treinos a qualquer momento em Configurações → Preferências de registro."
+      "hideHint": "Você pode ocultar o equilíbrio de treinos a qualquer momento em Configurações → Aparência e início."
     }
   }
 }

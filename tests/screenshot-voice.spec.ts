@@ -7,6 +7,7 @@ import foodCopy from '@/lang/locales/en-us/food.json';
 import homeCopy from '@/lang/locales/en-us/home.json';
 import notesCopy from '@/lang/locales/en-us/notes.json';
 import settingsCopy from '@/lang/locales/en-us/settings.json';
+import speechCopy from '@/lang/locales/en-us/speechRecognition.json';
 import voiceCopy from '@/lang/locales/en-us/voiceInput.json';
 import whatsNewCopy from '@/lang/locales/en-us/whatsNew.json';
 import workoutHistoryCopy from '@/lang/locales/en-us/workoutHistory.json';
@@ -329,10 +330,10 @@ test.describe('Voice command screenshots', () => {
     await page.waitForTimeout(2500);
 
     await navigateTo(page, `${APP_URL}/settings`);
-    await tap(settings.aiBehavior.title);
+    await tap(speechCopy.speechRecognition.settings.title);
     const toolsRow = page.getByText(voice.tools.rowDescription, { exact: true }).last();
     await toolsRow.evaluate((node) => node.scrollIntoView({ block: 'center' }));
-    await shot('19-ai-behavior-voice-tools');
+    await shot('19-voice-settings-tools');
     await tap(voice.autoSend.title);
     await visibleText(voice.autoSend.hint);
     await shot('52-send-after-a-pause-menu');

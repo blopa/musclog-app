@@ -85,7 +85,7 @@
       "lowCalloutsHeading": "Diese Woche niedriger",
       "lowCalloutsNote": "Erfasste Mikronährstoffe, die an deinen erfassten Tagen im Schnitt unter {{percent}} % der täglichen Referenzbereiche lagen.",
       "lowCalloutRow": "{{name}} lag im Schnitt bei {{percent}} % des Referenzbereichs ({{intake}} / {{target}} {{unit}}).",
-      "hideHint": "Du kannst die Ernährungsbalance jederzeit unter Einstellungen → Tracking-Einstellungen ausblenden."
+      "hideHint": "Du kannst die Ernährungsbalance jederzeit unter Einstellungen → Darstellung und Startseite ausblenden."
     },
     "microNames": {
       "potassium": "Kalium",

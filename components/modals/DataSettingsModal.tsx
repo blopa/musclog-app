@@ -161,7 +161,7 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
       setEncryptionPhraseValue('');
       setIncludeDeletedRecords(true);
     } catch (err) {
-      handleError(err, 'AdvancedSettingsModal.handleExportConfirm', {
+      handleError(err, 'DataSettingsModal.handleExportConfirm', {
         snackbarMessage: t('settings.advancedSettings.exportFailedMessage'),
       });
     } finally {
@@ -193,7 +193,7 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
 
         return true;
       } catch (err) {
-        handleError(err, 'AdvancedSettingsModal.handleImportConfirm', {
+        handleError(err, 'DataSettingsModal.handleImportConfirm', {
           snackbarMessage: t('settings.advancedSettings.importFailedMessage'),
         });
         return false;
@@ -250,7 +250,7 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
             }
           }
         } catch (error) {
-          handleError(error, 'AdvancedSettingsModal.onValueChange.biometrics');
+          handleError(error, 'DataSettingsModal.onValueChange.biometrics');
         }
 
         setDisableEncryptionModalVisible(true);

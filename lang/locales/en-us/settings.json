@@ -2,17 +2,16 @@
   "settings": {
     "title": "Settings",
     "groups": {
-      "you": "You",
-      "app": "App",
+      "general": "General",
       "training": "Training",
-      "nutritionHealth": "Nutrition and health",
-      "ai": "AI",
+      "nutritionHealth": "Food and health",
+      "ai": "AI and voice",
       "data": "Data",
       "about": "About"
     },
     "basicSettings": {
-      "title": "Profile and units",
-      "subtitle": "Profile, units, and preferences",
+      "title": "Units and language",
+      "subtitle": "Measurements, energy and app language",
       "localization": "Localization",
       "language": "Language",
       "languageSubtitle": "Pick preferred language",
@@ -29,7 +28,6 @@
       "translateExercisesNothing": "Exercises are already in this language",
       "translateExercisesFailed": "Could not translate exercises",
       "translateCatalogueConfirm": "Translate",
-      "integrations": "Integrations",
       "connectHealthData": "Connect health data",
       "readHealthData": "Read health data",
       "writeHealthData": "Write health data",
@@ -144,7 +142,7 @@
       "allInOneCamera": "All-in-one camera",
       "allInOneCameraSubtitle": "Point at food, a label or a barcode and the camera works out which it is",
       "title": "Backups and data",
-      "subtitle": "Data export, integrations, cache",
+      "subtitle": "Export, import, backups and storage",
       "dataPortability": "Data portability",
       "exportFitnessData": "Export fitness data",
       "exportFitnessDataSubtitle": "Download a full backup (JSON)",
@@ -194,10 +192,8 @@
       "biometricAuthPrompt": "Authenticate to disable encryption requirement",
       "exportFailedMessage": "An error occurred while exporting. Please try again.",
       "importFailedMessage": "The backup could not be imported. Check the passphrase or choose a valid backup file, then try again.",
-      "privacyDiagnostics": "Privacy & diagnostics",
       "anonymousBugReport": "Anonymous bug report",
       "anonymousBugReportSubtitle": "Help improve Musclog by sending crash logs",
-      "reminders": "Reminders",
       "dailyMoodPrompt": "Daily mood prompt",
       "dailyMoodPromptSubtitle": "Show a mood selector on the home screen if not yet recorded for today",
       "dailyWaterPrompt": "Daily water prompt",
@@ -205,7 +201,7 @@
       "dailySupplementPrompt": "Daily supplement prompt",
       "dailySupplementPromptSubtitle": "Show daily supplement reminders on the home screen",
       "manageSupplements": "Manage supplements",
-      "manageSupplementsSubtitle": "Add supplements and choose which ones should trigger reminders",
+      "manageSupplementsSubtitle": "Add them and choose which remind you",
       "manageSupplementsEmpty": "No supplements added yet.",
       "manageSupplementsEmptyDescription": "Add the supplements you take to track them each day.",
       "supplementNameLabel": "Supplement name",
@@ -227,7 +223,6 @@
       "showTrainingBalanceSubtitle": "Show a training balance summary from your recent workouts on the Progress screen",
       "intuitiveEatingMode": "Intuitive tracking mode",
       "intuitiveEatingModeSubtitle": "Hide tracked amounts in the daily summary card, showing ?? instead of exact values",
-      "nutrition": "Nutrition",
       "disableMinimumCalories": "Disable minimum calorie floor",
       "disableMinimumCaloriesSubtitle": "Allow calorie targets below the default minimums of 1200 / 1500 kcal",
       "useBfForCalculations": "Use body fat for calculations",
@@ -240,10 +235,8 @@
       "disableMinimumCaloriesConfirmMessage": "This removes Musclog's default minimum calorie safeguards and allows targets to go as low as 0 kcal.",
       "disableMinimumCaloriesWarning": "Going below minimum calorie requirements is not recommended and may be unsafe. By enabling this, you confirm that you are acting on your own responsibility, that Musclog does not recommend going below those minimums, and that you understand the risks before proceeding.",
       "disableMinimumCaloriesConfirmButton": "I understand",
-      "charts": "Charts",
       "chartTooltipLeft": "Tooltip on left",
       "chartTooltipLeftSubtitle": "Show chart data tooltips on the top-left instead of top-right",
-      "workouts": "Workouts",
       "progressionModeWeightFirst": "Prioritize weight progression",
       "progressionModeWeightFirstSubtitle": "Increase weight directly when RIR is high, rather than adding reps",
       "enableAdvancedDataManagement": "Enable advanced data management",
@@ -601,7 +594,10 @@
     },
     "visualSettings": {
       "title": "Appearance and home",
-      "subtitle": "Customize app interface",
+      "subtitle": "Theme, navigation bar and Home",
+      "homeTitle": "Home",
+      "homeSubtitle": "Choose what your home screen shows.",
+      "progressTitle": "Progress and charts",
       "sectionTitle": "Navigation bar",
       "sectionSubtitle": "Choose which shortcuts appear in the bottom bar. Home and the center button always stay in place.",
       "slot1Label": "Slot 1 (left of the center button)",
@@ -642,11 +638,8 @@
       }
     },
     "nutritionDisplay": {
-      "sectionTitle": "Nutrition display",
-      "sectionSubtitle": "Choose which macros are shown in the nutrition summary.",
-      "label": "Visible macros",
       "popupTitle": "Visible macros",
-      "popupSubtitle": "Toggle which macros are shown",
+      "popupSubtitle": "Choose which macros are shown in the nutrition summary.",
       "allSelected": "All macros",
       "selected": "{{count}} macros",
       "carbs": "Carbohydrates",
@@ -787,13 +780,7 @@
     "notifications": "Notifications",
     "termsOfService": "Terms of service",
     "privacyPolicy": "Privacy policy",
-    "appBehaviorSettings": {
-      "title": "Tracking preferences",
-      "subtitle": "Workout, nutrition & chart preferences"
-    },
     "homeActions": {
-      "sectionTitle": "Home actions",
-      "sectionSubtitle": "Choose the quick action buttons on your home screen.",
       "popupTitle": "Home actions",
       "popupSubtitle": "Pick {{min}} to {{max}} actions",
       "editActions": "Edit actions",
@@ -803,10 +790,8 @@
       "hintAtMax": "That's the maximum. Remove one to add another."
     },
     "homeSummaryCard": {
-      "sectionTitle": "Home summary card",
-      "sectionSubtitle": "Choose which card appears at the top of your home screen.",
       "popupTitle": "Home summary card",
-      "popupSubtitle": "Select a card to display",
+      "popupSubtitle": "Choose which card appears at the top of your home screen.",
       "options": {
         "daily_summary": {
           "label": "Daily summary",
@@ -899,7 +884,7 @@
     },
     "workoutSettings": {
       "title": "Workout settings",
-      "subtitle": "Gyms, plates and exercises to avoid"
+      "subtitle": "Gyms, rest timer and progression"
     },
     "helpAndFeedback": {
       "title": "Help & feedback",
@@ -916,10 +901,8 @@
       "openFailed": "Couldn't open that link."
     },
     "homeHeatmaps": {
-      "sectionTitle": "Home heatmaps",
-      "sectionSubtitle": "Show a calendar of your recent activity on the home screen.",
       "popupTitle": "Home heatmaps",
-      "popupSubtitle": "Choose which heatmaps to show",
+      "popupSubtitle": "Show a calendar of your recent activity on the home screen.",
       "options": {
         "none": {
           "label": "Off",
@@ -958,10 +941,8 @@
       }
     },
     "homeBalanceScores": {
-      "sectionTitle": "Home balance scores",
-      "sectionSubtitle": "Show your balance scores on the home screen.",
       "popupTitle": "Home balance scores",
-      "popupSubtitle": "Choose which scores to show",
+      "popupSubtitle": "Show your balance scores on the home screen.",
       "options": {
         "none": {
           "label": "Off",
@@ -1002,6 +983,19 @@
           "description": "Daily calories, macros, and recent foods"
         }
       }
+    },
+    "nutritionSettings": {
+      "title": "Food and nutrition",
+      "subtitle": "Diary, logging, camera and targets",
+      "logging": "Logging food",
+      "camera": "Camera and labels",
+      "targets": "Calorie and macro targets"
+    },
+    "privacySettings": {
+      "title": "Privacy and app lock",
+      "titleWeb": "Privacy",
+      "subtitle": "PIN or fingerprint lock, crash reports",
+      "crashReports": "Crash reports"
     }
   }
 }

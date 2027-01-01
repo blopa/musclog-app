@@ -2,29 +2,40 @@
   "textReader": {
     "settings": {
       "title": "Etikettenleser",
-      "subtitle": "Liest Nährwertangaben auf deinem iPhone",
-      "description": "Das Scannen von Etiketten liest die Wörter auf einer Verpackung mit einem kleinen Textleser, der auf deinem iPhone läuft. Lade ihn einmal herunter oder importiere seine Dateien aus deinem Speicher. Was du scannst, verlässt dein Telefon nicht."
+      "subtitle": "Liest Nährwertangaben auf deinem Telefon",
+      "description": "Zum Scannen von Etiketten braucht dein iPhone einen Textleser. Lade einen davon herunter oder importiere seine Dateien aus deinem Speicher. Eine KI, die Fotos liest, kann Etiketten auch ohne ihn scannen. Prüfe die Zahlen, bevor du sie speicherst. Was du scannst, verlässt dein Telefon nicht.",
+      "upgradeDescription": "Dein Telefon kann schon Etiketten lesen. Du kannst stattdessen einen heruntergeladenen Leser verwenden: Lade einen davon herunter oder importiere seine Dateien aus deinem Speicher. Prüfe die Zahlen, bevor du sie speicherst. Was du scannst, verlässt dein Telefon nicht."
     },
     "model": {
-      "description": "Liest Nährwertangaben auf diesem iPhone. Eine KI, die Fotos lesen kann, scannt Etiketten auch ohne ihn.",
+      "note": {
+        "large": "Größer. Liest mehr Etiketten richtig als der kleinere.",
+        "largeUpgrade": "Größer. Liest mehr Etiketten richtig als der Leser deines Telefons, braucht aber länger.",
+        "small": "Kleiner. Liest weniger Etiketten richtig als der größere.",
+        "smallUpgrade": "Kleiner, liest aber weniger Etiketten richtig als der Leser deines Telefons."
+      },
+      "replaces": "Wenn du diesen herunterlädst oder importierst, ersetzt er deinen jetzigen Leser.",
+      "languageNote": "Dieser Leser kann keine russisch beschrifteten Etiketten lesen.",
       "state": {
-        "ready": "Bereit. Das Etikettenscannen kann Text auf diesem iPhone lesen."
+        "ready": "Bereit. Das Etikettenscannen nutzt diesen Leser."
       },
       "actions": {
         "delete": "Etikettenleser löschen"
       },
       "delete": {
         "title": "Etikettenleser löschen?",
-        "message": "Etikettenscannen ohne KI funktioniert nicht mehr, bis du ihn erneut herunterlädst."
+        "message": "Etikettenscannen ohne KI funktioniert nicht mehr, bis du ihn erneut herunterlädst.",
+        "upgradeMessage": "Das Etikettenscannen greift wieder auf den in deinem Telefon eingebauten Leser zurück."
       }
     },
     "onboarding": {
       "heading": "Nährwertetiketten scannen",
-      "intro": "Zum Scannen von Nährwertetiketten braucht dieses iPhone einen kleinen Textleser. Lade ihn jetzt herunter, importiere ihn aus deinem Speicher oder mach es später in den Einstellungen.",
-      "introWithAi": "Ein kleiner Textleser hilft deiner KI bei Nährwertetiketten: Die Kamera erkennt das Etikett selbst und liest es, während du darauf zeigst. Deine KI ist da, wenn das nicht reicht. Lade ihn jetzt herunter, importiere ihn aus deinem Speicher oder mach es später in den Einstellungen.",
+      "upgradeHeading": "Etiketten besser lesen",
+      "intro": "Zum Scannen von Nährwertetiketten braucht dieses iPhone einen Textleser. Lade jetzt einen herunter, importiere ihn aus deinem Speicher oder mach es später in den Einstellungen.",
+      "upgradeIntro": "Dein Telefon kann schon Nährwertetiketten lesen. Ein größerer Leser liest mehr davon richtig. Lade ihn jetzt herunter, importiere ihn aus deinem Speicher oder mach es später in den Einstellungen.",
       "continue": "Weiter",
       "continueWhileDownloading": "Weiter, während er lädt",
-      "later": "Nicht jetzt"
+      "later": "Nicht jetzt",
+      "introWithAi": "Ein Textleser hilft deiner KI bei Nährwertetiketten: Die Kamera erkennt das Etikett selbst und liest es, während du darauf zeigst. Deine KI ist da, wenn das nicht reicht. Lade jetzt einen herunter, importiere ihn aus deinem Speicher oder mach es später in den Einstellungen."
     }
   }
 }

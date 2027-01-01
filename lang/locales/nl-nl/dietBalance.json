@@ -85,7 +85,7 @@
       "lowCalloutsHeading": "Lager deze week",
       "lowCalloutsNote": "Bijgehouden micronutriënten die gemiddeld onder {{percent}}% van de dagelijkse referentiewaarden uitkwamen op je gelogde dagen.",
       "lowCalloutRow": "{{name}} kwam gemiddeld uit op {{percent}}% van het referentiebereik ({{intake}} / {{target}} {{unit}}).",
-      "hideHint": "Je kunt Voedingsbalans altijd verbergen via Instellingen → Trackingvoorkeuren."
+      "hideHint": "Je kunt Voedingsbalans altijd verbergen via Instellingen → Uiterlijk en start."
     },
     "microNames": {
       "potassium": "Kalium",

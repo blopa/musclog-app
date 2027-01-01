@@ -170,6 +170,34 @@
         "alternativesMyFitnessPal": {
           "title": "Musclog vs MyFitnessPal | Musclog",
           "description": "Musclog vs MyFitnessPal: lì la scansione dei codici a barre è solo Premium, mentre in Musclog è gratuita. Fatti datati e con fonte."
+        },
+        "guide": {
+          "title": "Guida Musclog: ogni impostazione spiegata",
+          "description": "Trova ogni impostazione di Musclog e cosa fa: unità, notifiche, timer di recupero, diario alimentare, AI, backup. Cerca nella guida o sfoglia la schermata Impostazioni."
+        },
+        "guideFindYourWay": {
+          "title": "Dove trovare le cose in Musclog",
+          "description": "La strada più breve per registrare cibo o peso, pianificare allenamenti, cambiare le calorie, aggiungere un widget, fare un backup o passare a un nuovo telefono."
+        },
+        "guideGeneral": {
+          "title": "Impostazioni generali | Guida Musclog",
+          "description": "Unità, lingua, temi, barra in basso, schede di Home, notifiche, ore silenziose e blocco dell’app in Musclog, una per una."
+        },
+        "guideTraining": {
+          "title": "Impostazioni allenamento | Guida Musclog",
+          "description": "Pesi suggeriti, timer di recupero, palestre e dischi, esercizi da evitare, sensori di movimento e piano di ripresa in Musclog, spiegati."
+        },
+        "guideFoodHealth": {
+          "title": "Impostazioni alimentazione e salute | Guida Musclog",
+          "description": "Diario alimentare, banche dati, lettura delle etichette, obiettivi calorici, Health Connect, Apple Health e monitoraggio del ciclo in Musclog, spiegati."
+        },
+        "guideAiVoice": {
+          "title": "Impostazioni AI e voce | Guida Musclog",
+          "description": "Scegli quale AI risponde in Musclog, cosa può leggere, come parla il tuo coach e come funzionano i comandi vocali e il riconoscimento vocale."
+        },
+        "guideData": {
+          "title": "Dati, backup e aiuto | Guida Musclog",
+          "description": "Come esportare, ripristinare, spostare, importare o eliminare i tuoi dati Musclog, liberare spazio e ottenere aiuto."
         }
       }
     },
@@ -376,7 +404,8 @@
       "closeMenu": "Chiudi menu",
       "preferences": "Preferenze",
       "theme": "Tema",
-      "tools": "Strumenti"
+      "tools": "Strumenti",
+      "guide": "Guida"
     },
     "blog": {
       "title": "Blog di Musclog",
@@ -840,7 +869,7 @@
         },
         "crashReports": {
           "title": "Segnalazioni anonime di errori",
-          "content": "L'app può inviare segnalazioni anonime di arresti anomali a Sentry, un servizio di monitoraggio degli errori, così possiamo trovare e correggere i bug. È attiva per impostazione predefinita e può essere disattivata in qualsiasi momento con l'interruttore «Segnalazione anonima di errori» in Impostazioni → Preferenze di monitoraggio. Mentre è disattivata, l'app non invia alcuna segnalazione di arresto anomalo, incluse quelle sui guasti del database. Una segnalazione contiene l'errore e il punto in cui si è verificato, la versione dell'app e il modello del dispositivo. Non contiene nome, account né indirizzo email. Non dovrebbe contenere gli allenamenti, gli alimenti o i dati corporei che registri, e l'app rimuove chiavi, indirizzi email e testo citato dai messaggi di errore prima dell'invio, anche se un messaggio può ancora contenere un frammento di ciò che era in elaborazione. Le segnalazioni di arresti anomali nativi possono includere un identificativo casuale creato da Sentry per l'installazione, che non è collegato a Te. Come ogni richiesta internet, una segnalazione rivela il Tuo indirizzo IP a Sentry; non lo usiamo per identificarti. A parte, se scegli di segnalare una risposta dell'AI nella chat, l'app invia quella risposta, con la versione dell'app, la piattaforma e la lingua, a Sentry dopo la Tua conferma, che le segnalazioni di arresto anomalo siano attive o no."
+          "content": "L'app può inviare segnalazioni anonime di arresti anomali a Sentry, un servizio di monitoraggio degli errori, così possiamo trovare e correggere i bug. È attiva per impostazione predefinita e può essere disattivata in qualsiasi momento con l'interruttore «Segnalazione anonima di errori» in Impostazioni → Privacy e blocco app («Privacy» nell'app web, «Preferenze di monitoraggio» nelle versioni precedenti). Mentre è disattivata, l'app non invia alcuna segnalazione di arresto anomalo, incluse quelle sui guasti del database. Una segnalazione contiene l'errore e il punto in cui si è verificato, la versione dell'app e il modello del dispositivo. Non contiene nome, account né indirizzo email. Non dovrebbe contenere gli allenamenti, gli alimenti o i dati corporei che registri, e l'app rimuove chiavi, indirizzi email e testo citato dai messaggi di errore prima dell'invio, anche se un messaggio può ancora contenere un frammento di ciò che era in elaborazione. Le segnalazioni di arresti anomali nativi possono includere un identificativo casuale creato da Sentry per l'installazione, che non è collegato a Te. Come ogni richiesta internet, una segnalazione rivela il Tuo indirizzo IP a Sentry; non lo usiamo per identificarti. A parte, se scegli di segnalare una risposta dell'AI nella chat, l'app invia quella risposta, con la versione dell'app, la piattaforma e la lingua, a Sentry dopo la Tua conferma, che le segnalazioni di arresto anomalo siano attive o no."
         },
         "analytics": {
           "title": "Analisi del sito web",

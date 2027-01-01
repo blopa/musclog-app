@@ -1,12 +1,14 @@
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { LocalModelCard } from '@/components/localModels/LocalModelCard';
+import { TextReaderCards } from '@/components/localModels/TextReaderCards';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
 import { useTheme } from '@/hooks/useTheme';
-import { localTextReaderStore } from '@/services/localModels/modelStore';
+import { isTextReaderRequired } from '@/services/textReader';
 
-const NO_PROJECTOR = { withProjector: false };
+const DESCRIPTION_KEY = isTextReaderRequired
+  ? 'textReader.settings.description'
+  : 'textReader.settings.upgradeDescription';
 
 type TextReaderSettingsModalProps = {
   visible: boolean;
@@ -23,14 +25,9 @@ export function TextReaderSettingsModal({ visible, onClose }: TextReaderSettings
         <Text
           style={{ color: theme.colors.text.secondary, fontSize: theme.typography.fontSize.sm }}
         >
-          {t('textReader.settings.description')}
+          {t(DESCRIPTION_KEY)}
         </Text>
-        <LocalModelCard
-          store={localTextReaderStore}
-          variant="reader"
-          selection={NO_PROJECTOR}
-          allowDelete
-        />
+        <TextReaderCards allowDelete />
       </View>
     </FullScreenModal>
   );

@@ -991,6 +991,986 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/faq"/>
   </url>
   <url>
+    <loc>https://musclog.app/en/guide</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/es/guide</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/nl/guide</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/pt-br/guide</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/ru/guide</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/de/guide</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/fr/guide</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/it/guide</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/pl/guide</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/tr/guide</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/guide/find-your-way</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/find-your-way"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/es/guide/find-your-way</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/find-your-way"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/nl/guide/find-your-way</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/find-your-way"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/pt-br/guide/find-your-way</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/find-your-way"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/ru/guide/find-your-way</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/find-your-way"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/de/guide/find-your-way</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/find-your-way"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/fr/guide/find-your-way</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/find-your-way"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/it/guide/find-your-way</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/find-your-way"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/pl/guide/find-your-way</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/find-your-way"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/tr/guide/find-your-way</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/find-your-way"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/find-your-way"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/guide/general-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/general-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/es/guide/general-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/general-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/nl/guide/general-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/general-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/pt-br/guide/general-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/general-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/ru/guide/general-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/general-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/de/guide/general-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/general-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/fr/guide/general-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/general-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/it/guide/general-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/general-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/pl/guide/general-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/general-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/tr/guide/general-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/general-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/general-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/guide/training-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/training-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/es/guide/training-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/training-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/nl/guide/training-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/training-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/pt-br/guide/training-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/training-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/ru/guide/training-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/training-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/de/guide/training-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/training-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/fr/guide/training-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/training-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/it/guide/training-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/training-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/pl/guide/training-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/training-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/tr/guide/training-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/training-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/training-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/guide/food-and-health-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/food-and-health-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/es/guide/food-and-health-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/food-and-health-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/nl/guide/food-and-health-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/food-and-health-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/pt-br/guide/food-and-health-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/food-and-health-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/ru/guide/food-and-health-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/food-and-health-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/de/guide/food-and-health-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/food-and-health-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/fr/guide/food-and-health-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/food-and-health-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/it/guide/food-and-health-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/food-and-health-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/pl/guide/food-and-health-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/food-and-health-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/tr/guide/food-and-health-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/food-and-health-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/food-and-health-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/guide/ai-and-voice-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/ai-and-voice-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/es/guide/ai-and-voice-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/ai-and-voice-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/nl/guide/ai-and-voice-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/ai-and-voice-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/pt-br/guide/ai-and-voice-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/ai-and-voice-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/ru/guide/ai-and-voice-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/ai-and-voice-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/de/guide/ai-and-voice-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/ai-and-voice-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/fr/guide/ai-and-voice-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/ai-and-voice-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/it/guide/ai-and-voice-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/ai-and-voice-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/pl/guide/ai-and-voice-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/ai-and-voice-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/tr/guide/ai-and-voice-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/ai-and-voice-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/ai-and-voice-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/guide/data-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/data-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/es/guide/data-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/data-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/nl/guide/data-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/data-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/pt-br/guide/data-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/data-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/ru/guide/data-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/data-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/de/guide/data-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/data-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/fr/guide/data-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/data-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/it/guide/data-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/data-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/pl/guide/data-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/data-settings"/>
+  </url>
+  <url>
+    <loc>https://musclog.app/tr/guide/data-settings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://musclog.app/nl/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://musclog.app/pt-br/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://musclog.app/ru/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://musclog.app/de/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://musclog.app/fr/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://musclog.app/it/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://musclog.app/pl/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://musclog.app/tr/guide/data-settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/guide/data-settings"/>
+  </url>
+  <url>
     <loc>https://musclog.app/en/contact</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/contact"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/contact"/>
@@ -6231,6 +7211,9 @@
     <loc>https://musclog.app/en/blog/category/product-updates/page/4</loc>
   </url>
   <url>
+    <loc>https://musclog.app/en/blog/category/product-updates/page/5</loc>
+  </url>
+  <url>
     <loc>https://musclog.app/en/blog/category/retro</loc>
   </url>
   <url>
@@ -6274,6 +7257,9 @@
   </url>
   <url>
     <loc>https://musclog.app/en/blog/tag/barbell</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/tag/barcode</loc>
   </url>
   <url>
     <loc>https://musclog.app/en/blog/tag/barcode-scanning</loc>
@@ -6331,6 +7317,9 @@
   </url>
   <url>
     <loc>https://musclog.app/en/blog/tag/cloudflare-workers</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/tag/coach</loc>
   </url>
   <url>
     <loc>https://musclog.app/en/blog/tag/comeback-mode</loc>
@@ -6411,6 +7400,9 @@
     <loc>https://musclog.app/en/blog/tag/food-tracking/page/2</loc>
   </url>
   <url>
+    <loc>https://musclog.app/en/blog/tag/food-tracking/page/3</loc>
+  </url>
+  <url>
     <loc>https://musclog.app/en/blog/tag/free-programs</loc>
   </url>
   <url>
@@ -6480,6 +7472,9 @@
     <loc>https://musclog.app/en/blog/tag/local-first</loc>
   </url>
   <url>
+    <loc>https://musclog.app/en/blog/tag/localization</loc>
+  </url>
+  <url>
     <loc>https://musclog.app/en/blog/tag/loggy</loc>
   </url>
   <url>
@@ -6496,6 +7491,9 @@
   </url>
   <url>
     <loc>https://musclog.app/en/blog/tag/metro</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/tag/ml-kit</loc>
   </url>
   <url>
     <loc>https://musclog.app/en/blog/tag/motivation</loc>
@@ -6534,6 +7532,9 @@
     <loc>https://musclog.app/en/blog/tag/musclog/page/9</loc>
   </url>
   <url>
+    <loc>https://musclog.app/en/blog/tag/musclog/page/10</loc>
+  </url>
+  <url>
     <loc>https://musclog.app/en/blog/tag/musclog-iron</loc>
   </url>
   <url>
@@ -6564,6 +7565,9 @@
     <loc>https://musclog.app/en/blog/tag/nutrition-tracking</loc>
   </url>
   <url>
+    <loc>https://musclog.app/en/blog/tag/ocr</loc>
+  </url>
+  <url>
     <loc>https://musclog.app/en/blog/tag/on-device-ai</loc>
   </url>
   <url>
@@ -6589,6 +7593,9 @@
   </url>
   <url>
     <loc>https://musclog.app/en/blog/tag/open-source/page/5</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/tag/open-source/page/6</loc>
   </url>
   <url>
     <loc>https://musclog.app/en/blog/tag/openrouter</loc>
@@ -6619,6 +7626,9 @@
   </url>
   <url>
     <loc>https://musclog.app/en/blog/tag/privacy/page/2</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/tag/privacy/page/3</loc>
   </url>
   <url>
     <loc>https://musclog.app/en/blog/tag/progressive-overload</loc>
@@ -6739,6 +7749,9 @@
   </url>
   <url>
     <loc>https://musclog.app/en/blog/tag/terraform</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/tag/testing</loc>
   </url>
   <url>
     <loc>https://musclog.app/en/blog/tag/themes</loc>
@@ -7089,6 +8102,9 @@
     <loc>https://musclog.app/en/blog/2026/12/the-screens-looked-great-so-i-missed-that-my-app-had-two-of-everything</loc>
   </url>
   <url>
+    <loc>https://musclog.app/en/blog/2026/12/they-threw-away-the-package-show-them-the-barcode</loc>
+  </url>
+  <url>
     <loc>https://musclog.app/en/blog/2026/12/when-food-data-looks-wrong-and-what-i-do-with-the-numbers</loc>
   </url>
   <url>
@@ -7102,5 +8118,14 @@
   </url>
   <url>
     <loc>https://musclog.app/en/blog/2026/12/you-can-skip-setup-now-and-musclog-will-not-make-up-your-numbers</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/2026/12/your-ai-can-now-take-its-instructions-in-your-language</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/2027/01/musclog-reads-nutrition-labels-without-ai</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/2027/01/reading-a-nutrition-label-on-a-phone-without-ai</loc>
   </url>
 </urlset>

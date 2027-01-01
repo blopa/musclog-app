@@ -389,12 +389,8 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   'components/modals/AddFoodModal.tsx': { fixture: 'Open Add Food Modal' },
   'components/modals/AddMealModal.tsx': { fixture: 'Open Add Meal Modal' },
   'components/modals/AddUserMetricEntryModal.tsx': { flow: 'weekly-review (log weight)' },
-  'components/modals/AdvancedSettingsModal.tsx': { fixture: 'Open App Preferences Modal' },
   'components/modals/AiCustomPromptEditModal.tsx': { fixture: 'Open AI Custom Prompt Edit Modal' },
   'components/modals/AiCustomPromptsModal.tsx': { fixture: 'Open AI Custom Prompts Modal' },
-  'components/modals/AppLockSettingsModal.tsx': {
-    unaudited: 'Settings hides App lock on web (it needs a device credential)',
-  },
   'components/modals/BarcodeCameraModal.tsx': { fixture: 'Open Barcode Camera Modal' },
   'components/modals/BarcodeTextSearchSheet.tsx': {
     unaudited: 'not scripted yet: the barcode camera → type a barcode instead',
@@ -554,7 +550,7 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   'components/modals/IncreasePortionSheet.tsx': { flow: 'diary (increase portion)' },
   'components/modals/LogMealModal.tsx': { fixture: 'Open Log Meal Modal' },
   'components/modals/ManageSupplementsModal.tsx': {
-    unaudited: 'not scripted yet: Advanced settings → supplements',
+    unaudited: 'not scripted yet: Settings → Appearance and home → Manage supplements',
   },
   'components/modals/MealGroupDetailsModal.tsx': { flow: 'diary (grouped meal)' },
   'components/modals/MealInsightsModal.tsx': {
@@ -650,9 +646,13 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   'components/modals/TextReaderSettingsModal.tsx': {
     unaudited: 'iPhone only: the web build reads labels by itself and shows no row for it',
   },
-  'components/modals/SpeechRecognitionSettingsModal.tsx': {
-    unaudited:
-      'not scripted yet: Settings → Speech recognition (the web build shows only the status line)',
+  'components/modals/NutritionSettingsModal.tsx': { fixture: 'Open App Preferences Modal' },
+  'components/modals/HealthSettingsModal.tsx': { fixture: 'Open Health Settings Modal' },
+  'components/modals/PrivacySettingsModal.tsx': {
+    unaudited: 'the web build shows only the crash report switch (App lock needs a phone)',
+  },
+  'components/modals/VoiceSettingsModal.tsx': {
+    unaudited: 'not scripted yet: Settings → Voice (the web build has no engine or models)',
   },
   'components/modals/WorkoutSessionHistoryModal.tsx': { fixture: 'Open Workout History Modal' },
   'components/modals/WorkoutSessionOverviewModal.tsx': { fixture: 'Open Session Overview' },
@@ -661,7 +661,7 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
     unaudited: 'a hook that renders BarcodeCameraModal, which the fixture opens',
   },
   'components/settings/VoiceToolsSheet.tsx': {
-    unaudited: 'not scripted yet: AI behavior → Voice tools, which needs a configured AI',
+    unaudited: 'not scripted yet: Settings → Voice → Voice tools, which needs a configured AI',
   },
   'components/theme/Modal.tsx': {
     unaudited: 'the primitive every modal renders through; audited through each of them',

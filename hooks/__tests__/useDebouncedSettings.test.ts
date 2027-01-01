@@ -31,10 +31,7 @@ const mockUseSettings = useSettings as jest.Mock;
 
 const baseSettings = {
   isLoading: false,
-  showDailyMoodPrompt: false,
-  showWeightPrediction: false,
-  showDietBalance: true,
-  showTrainingBalance: true,
+  enableFastedDay: false,
   useOcrBeforeAi: false,
   aiImageQuality: 'medium',
   aiMealCameraFlow: 'detailed',
@@ -65,30 +62,14 @@ describe('useDebouncedSettings', () => {
     jest.useRealTimers();
   });
 
-  it('writes the diagnostics switch at once instead of waiting for the debounce window', async () => {
-    setSettings({ anonymousBugReport: true });
-    const { result } = renderHook(() => useDebouncedSettings(500));
-
-    act(() => result.current.handleChange('anonymousBugReport', false));
-    await act(async () => {
-      await Promise.resolve();
-      await Promise.resolve();
-    });
-
-    expect(result.current.anonymousBugReport).toBe(false);
-    expect(SettingsService.setAnonymousBugReport).toHaveBeenCalledTimes(1);
-    expect(SettingsService.setAnonymousBugReport).toHaveBeenCalledWith(false);
-    expect(result.current.hasPendingChanges).toBe(false);
-  });
-
   it('shows the toggled value instantly and writes it only after the debounce window', async () => {
     const { result } = renderHook(() => useDebouncedSettings());
 
-    expect(result.current.showDailyMoodPrompt).toBe(false);
+    expect(result.current.enableFastedDay).toBe(false);
 
-    act(() => result.current.handleChange('showDailyMoodPrompt', true));
+    act(() => result.current.handleChange('enableFastedDay', true));
 
-    expect(result.current.showDailyMoodPrompt).toBe(true);
+    expect(result.current.enableFastedDay).toBe(true);
     expect(SettingsService.set).not.toHaveBeenCalled();
 
     await runDebounce(199);
@@ -96,61 +77,61 @@ describe('useDebouncedSettings', () => {
 
     await runDebounce(1);
     expect(SettingsService.set).toHaveBeenCalledTimes(1);
-    expect(SettingsService.set).toHaveBeenCalledWith(SETTINGS.showDailyMoodPrompt, true);
+    expect(SettingsService.set).toHaveBeenCalledWith(SETTINGS.enableFastedDay, true);
   });
 
   it('collapses repeated toggles of one key into a single write of the final value', async () => {
     const { result } = renderHook(() => useDebouncedSettings());
 
-    act(() => result.current.handleChange('showDailyMoodPrompt', true));
+    act(() => result.current.handleChange('enableFastedDay', true));
     await runDebounce(150);
-    act(() => result.current.handleChange('showDailyMoodPrompt', false));
+    act(() => result.current.handleChange('enableFastedDay', false));
     await runDebounce(150);
-    act(() => result.current.handleChange('showDailyMoodPrompt', true));
+    act(() => result.current.handleChange('enableFastedDay', true));
 
     await runDebounce();
 
     expect(SettingsService.set).toHaveBeenCalledTimes(1);
-    expect(SettingsService.set).toHaveBeenCalledWith(SETTINGS.showDailyMoodPrompt, true);
+    expect(SettingsService.set).toHaveBeenCalledWith(SETTINGS.enableFastedDay, true);
   });
 
   it('keeps a pending optimistic value when a DB update arrives for a different key', () => {
     const { rerender, result } = renderHook(() => useDebouncedSettings());
 
-    act(() => result.current.handleChange('showDailyMoodPrompt', true));
+    act(() => result.current.handleChange('enableFastedDay', true));
     expect(result.current.hasPendingChanges).toBe(true);
 
-    setSettings({ showWeightPrediction: true });
+    setSettings({ showFoodWeightUnits: true });
     act(() => rerender());
 
-    expect(result.current.showDailyMoodPrompt).toBe(true);
-    expect(result.current.showWeightPrediction).toBe(true);
+    expect(result.current.enableFastedDay).toBe(true);
+    expect(result.current.showFoodWeightUnits).toBe(true);
   });
 
   it('lets the database win again once the pending write has settled', async () => {
     const { rerender, result } = renderHook(() => useDebouncedSettings());
 
-    act(() => result.current.handleChange('showDailyMoodPrompt', true));
+    act(() => result.current.handleChange('enableFastedDay', true));
     await runDebounce();
     expect(result.current.hasPendingChanges).toBe(false);
 
-    setSettings({ showDailyMoodPrompt: false });
+    setSettings({ enableFastedDay: false });
     act(() => rerender());
 
-    expect(result.current.showDailyMoodPrompt).toBe(false);
+    expect(result.current.enableFastedDay).toBe(false);
   });
 
   it('writes a pending change immediately on flush and does not write it twice', async () => {
     const { result } = renderHook(() => useDebouncedSettings());
 
-    act(() => result.current.handleChange('showDailyMoodPrompt', true));
+    act(() => result.current.handleChange('enableFastedDay', true));
 
     await act(async () => {
       await result.current.flushAllPendingChanges();
     });
 
     expect(SettingsService.set).toHaveBeenCalledTimes(1);
-    expect(SettingsService.set).toHaveBeenCalledWith(SETTINGS.showDailyMoodPrompt, true);
+    expect(SettingsService.set).toHaveBeenCalledWith(SETTINGS.enableFastedDay, true);
     expect(result.current.hasPendingChanges).toBe(false);
 
     await runDebounce();
@@ -160,7 +141,7 @@ describe('useDebouncedSettings', () => {
   it('cancels pending timers on cleanup so no write escapes after teardown', async () => {
     const { result } = renderHook(() => useDebouncedSettings());
 
-    act(() => result.current.handleChange('showDailyMoodPrompt', true));
+    act(() => result.current.handleChange('enableFastedDay', true));
     act(() => result.current.cleanup());
 
     await runDebounce();
@@ -174,22 +155,22 @@ describe('useDebouncedSettings', () => {
 
     const { result } = renderHook(() => useDebouncedSettings());
 
-    act(() => result.current.handleChange('showDailyMoodPrompt', true));
+    act(() => result.current.handleChange('enableFastedDay', true));
     await runDebounce();
 
     expect(consoleError).toHaveBeenCalled();
     expect(result.current.hasPendingChanges).toBe(false);
-    expect(result.current.showDailyMoodPrompt).toBe(true);
+    expect(result.current.enableFastedDay).toBe(true);
     consoleError.mockRestore();
   });
 
-  it('keeps the crash reporting side effect on the bespoke setter', async () => {
+  it('saves through the bespoke setter of a setting that has one', async () => {
     const { result } = renderHook(() => useDebouncedSettings());
 
-    act(() => result.current.handleChange('anonymousBugReport', false));
+    act(() => result.current.handleChange('units', 'imperial'));
     await runDebounce();
 
-    expect(SettingsService.setAnonymousBugReport).toHaveBeenCalledWith(false);
+    expect(SettingsService.setUnits).toHaveBeenCalledWith('imperial');
     expect(SettingsService.set).not.toHaveBeenCalled();
   });
 
@@ -245,13 +226,13 @@ describe('useDebouncedSettings', () => {
 
     const { rerender, result } = renderHook(() => useDebouncedSettings());
 
-    act(() => result.current.handleChange('showDailyMoodPrompt', true));
+    act(() => result.current.handleChange('enableFastedDay', true));
     await act(async () => {
       jest.advanceTimersByTime(200);
     });
 
     // A second change arrives while the first save is still in flight.
-    act(() => result.current.handleChange('showDailyMoodPrompt', false));
+    act(() => result.current.handleChange('enableFastedDay', false));
     expect(result.current.hasPendingChanges).toBe(true);
 
     // First save resolves; pending state must stay intact for the newer change.
@@ -262,13 +243,13 @@ describe('useDebouncedSettings', () => {
     });
 
     expect(result.current.hasPendingChanges).toBe(true);
-    setSettings({ showDailyMoodPrompt: true });
+    setSettings({ enableFastedDay: true });
     act(() => rerender());
-    expect(result.current.showDailyMoodPrompt).toBe(false);
+    expect(result.current.enableFastedDay).toBe(false);
 
     // Second save completes and clears pending state.
     await runDebounce();
     expect(result.current.hasPendingChanges).toBe(false);
-    expect(SettingsService.set).toHaveBeenLastCalledWith(SETTINGS.showDailyMoodPrompt, false);
+    expect(SettingsService.set).toHaveBeenLastCalledWith(SETTINGS.enableFastedDay, false);
   });
 });

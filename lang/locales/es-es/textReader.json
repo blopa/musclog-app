@@ -2,29 +2,40 @@
   "textReader": {
     "settings": {
       "title": "Lector de etiquetas",
-      "subtitle": "Lee las etiquetas nutricionales en tu iPhone",
-      "description": "El escaneo de etiquetas lee las palabras de un envase con un pequeño lector de texto que funciona en tu iPhone. Descárgalo una vez o importa sus archivos desde tu almacenamiento. Nada de lo que escaneas sale de tu teléfono."
+      "subtitle": "Lee las etiquetas nutricionales en tu teléfono",
+      "description": "Para escanear etiquetas, tu iPhone necesita un lector de texto. Descarga uno de estos o importa sus archivos desde tu almacenamiento. Una IA que lee fotos puede escanear etiquetas sin él. Revisa las cifras antes de guardarlas. Nada de lo que escaneas sale de tu teléfono.",
+      "upgradeDescription": "Tu teléfono ya puede leer etiquetas. Puedes usar un lector descargado en su lugar: descarga uno de estos o importa sus archivos desde tu almacenamiento. Revisa las cifras antes de guardarlas. Nada de lo que escaneas sale de tu teléfono."
     },
     "model": {
-      "description": "Lee las etiquetas nutricionales en este iPhone. Una IA que lee fotos puede escanear etiquetas sin él.",
+      "note": {
+        "large": "Más grande. Lee correctamente más etiquetas que el pequeño.",
+        "largeUpgrade": "Más grande. Lee correctamente más etiquetas que el lector de tu teléfono, pero tarda más.",
+        "small": "Más pequeño. Lee correctamente menos etiquetas que el grande.",
+        "smallUpgrade": "Más pequeño, pero lee correctamente menos etiquetas que el lector de tu teléfono."
+      },
+      "replaces": "Al descargar o importar este, sustituye al lector que tienes ahora.",
+      "languageNote": "Este lector no puede leer etiquetas escritas en ruso.",
       "state": {
-        "ready": "Listo. El escaneo de etiquetas puede leer texto en este iPhone."
+        "ready": "Listo. El escaneo de etiquetas usa este lector."
       },
       "actions": {
         "delete": "Eliminar lector de etiquetas"
       },
       "delete": {
         "title": "¿Eliminar el lector de etiquetas?",
-        "message": "Sin IA, el escaneo de etiquetas deja de funcionar hasta que lo vuelvas a descargar."
+        "message": "Sin IA, el escaneo de etiquetas deja de funcionar hasta que lo vuelvas a descargar.",
+        "upgradeMessage": "El escaneo de etiquetas vuelve al lector integrado en tu teléfono."
       }
     },
     "onboarding": {
       "heading": "Escanear etiquetas nutricionales",
-      "intro": "Para escanear etiquetas nutricionales, este iPhone necesita un pequeño lector de texto. Descárgalo ahora, impórtalo desde tu almacenamiento o hazlo más tarde en Ajustes.",
-      "introWithAi": "Un pequeño lector de texto ayuda a tu IA con las etiquetas nutricionales: la cámara detecta la etiqueta por sí sola y la lee mientras apuntas, y tu IA está ahí cuando no basta. Descárgalo ahora, impórtalo desde tu almacenamiento o hazlo más tarde en Ajustes.",
+      "upgradeHeading": "Lee mejor las etiquetas",
+      "intro": "Para escanear etiquetas nutricionales, este iPhone necesita un lector de texto. Descarga uno ahora, impórtalo desde tu almacenamiento o hazlo más tarde en Ajustes.",
+      "upgradeIntro": "Tu teléfono ya puede leer etiquetas nutricionales. Un lector más grande lee más de ellas correctamente. Descárgalo ahora, impórtalo desde tu almacenamiento o hazlo más tarde en Ajustes.",
       "continue": "Continuar",
       "continueWhileDownloading": "Continuar mientras se descarga",
-      "later": "Ahora no"
+      "later": "Ahora no",
+      "introWithAi": "Un lector de texto ayuda a tu IA con las etiquetas nutricionales: la cámara detecta la etiqueta por sí sola y la lee mientras apuntas, y tu IA está ahí cuando no basta. Descarga uno ahora, impórtalo desde tu almacenamiento o hazlo más tarde en Ajustes."
     }
   }
 }

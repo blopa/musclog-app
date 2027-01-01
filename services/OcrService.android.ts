@@ -1,13 +1,14 @@
 /**
  * OCR Service for Android
- * Uses rn-mlkit-ocr (Google ML Kit) — compatible with RN 0.76+ / Expo 55.
- *
- * @gutenye/ocr-react-native is excluded from the Android native build because it
- * links ReactAndroid::reactnativejni which was removed in RN 0.76+.
+ * Reads with the downloaded PP-OCR reader (modules/ppocr) when it is installed, and with the
+ * phone's own recognizer (rn-mlkit-ocr, Google ML Kit) otherwise.
  */
 
 import { recognizeText as mlkitRecognizeText } from 'rn-mlkit-ocr';
 
+import { ppOcrModule } from '@/modules/ppocr';
+import { createDownloadedReader } from '@/services/downloadedTextReader';
+import { installedTextReader } from '@/services/localModels/installedTextReader';
 import { handleError } from '@/utils/handleError';
 import { hasUnnamedFigures, namesNutrient } from '@/utils/nutritionLabelText';
 import { isTextReaderStillDownloading, TextReaderDownloadingError } from '@/utils/ocrErrors';
@@ -15,6 +16,21 @@ import { isTextReaderStillDownloading, TextReaderDownloadingError } from '@/util
 import type { OcrResult } from './OcrService';
 
 let hasReportedChineseFailure = false;
+let hasReportedReaderFailure = false;
+
+const requireModule = () => {
+  if (!ppOcrModule) {
+    throw new Error('The PP-OCR module is not in this build');
+  }
+
+  return ppOcrModule;
+};
+
+const readWithDownloadedReader = createDownloadedReader({
+  load: (options) => requireModule().load(options),
+  detect: (path) => requireModule().detect(path),
+  unload: async () => ppOcrModule?.unload(),
+});
 
 async function recognize(imageUri: string, script?: 'chinese') {
   try {
@@ -58,8 +74,33 @@ async function readChinese(imageUri: string) {
   }
 }
 
-export async function recognizeText(imageUri: string, _language?: string): Promise<OcrResult> {
+async function tryDownloadedReader(
+  imageUri: string,
+  language?: string
+): Promise<OcrResult | undefined> {
+  try {
+    if (!(await installedTextReader.get())) {
+      return undefined;
+    }
+
+    return await readWithDownloadedReader(imageUri, language);
+  } catch (error) {
+    if (!hasReportedReaderFailure) {
+      hasReportedReaderFailure = true;
+      handleError(error, 'ocr.downloadedReader', { showSnackbar: false });
+    }
+
+    return undefined;
+  }
+}
+
+export async function recognizeText(imageUri: string, language?: string): Promise<OcrResult> {
   const startTime = Date.now();
+  const downloaded = await tryDownloadedReader(imageUri, language);
+  if (downloaded) {
+    return downloaded;
+  }
+
   const latin = await read(imageUri);
   const chinese = hasUnnamedFigures(latin.text) ? await readChinese(imageUri) : undefined;
 

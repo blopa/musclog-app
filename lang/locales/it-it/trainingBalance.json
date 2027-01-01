@@ -80,7 +80,7 @@
       "howItWorksProfile": "Il riferimento per le serie segue l'esperienza di sollevamento nel tuo profilo: circa {{beginner}} a settimana per il livello principiante, {{intermediate}} per l'intermedio e {{advanced}} per l'avanzato. Con un obiettivo di perdita di peso, un esercizio può calare del {{cutDip}}% invece del {{dip}}% prima di costare punti.",
       "howItWorksWeeks": "Contano solo le settimane in cui ti sei allenato, quindi una settimana di pausa non abbassa il tuo punteggio dei pesi. Le settimane più leggere e le settimane di ripresa restano escluse.",
       "howItWorksOwnMarks": "Questi parametri sono scelte di Musclog, non uno standard medico o scientifico. Il calcolo avviene sul tuo dispositivo, senza IA.",
-      "hideHint": "Puoi nascondere l'equilibrio dell'allenamento in qualsiasi momento in Impostazioni → Preferenze di monitoraggio."
+      "hideHint": "Puoi nascondere l'equilibrio dell'allenamento in qualsiasi momento in Impostazioni → Aspetto e home."
     }
   }
 }

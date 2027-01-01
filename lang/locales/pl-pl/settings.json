@@ -2,17 +2,16 @@
   "settings": {
     "title": "Ustawienia",
     "groups": {
-      "you": "Ty",
-      "app": "Aplikacja",
+      "general": "Ogólne",
       "training": "Trening",
       "nutritionHealth": "Odżywianie i zdrowie",
-      "ai": "AI",
+      "ai": "AI i głos",
       "data": "Dane",
       "about": "O aplikacji"
     },
     "basicSettings": {
-      "title": "Profil i jednostki",
-      "subtitle": "Profil, jednostki i preferencje",
+      "title": "Jednostki i język",
+      "subtitle": "Miary, energia i język aplikacji",
       "localization": "Lokalizacja",
       "language": "Język",
       "languageSubtitle": "Wybierz preferowany język",
@@ -29,7 +28,6 @@
       "translateExercisesNothing": "Ćwiczenia są już w tym języku",
       "translateExercisesFailed": "Nie udało się przetłumaczyć ćwiczeń",
       "translateCatalogueConfirm": "Przetłumacz",
-      "integrations": "Integracje",
       "connectHealthData": "Połącz dane zdrowotne",
       "readHealthData": "Odczytuj dane zdrowotne",
       "writeHealthData": "Zapisuj dane zdrowotne",
@@ -144,7 +142,7 @@
       "allInOneCamera": "Aparat uniwersalny",
       "allInOneCameraSubtitle": "Skieruj na jedzenie, etykietę lub kod kreskowy, a aparat sam rozpozna, co to jest",
       "title": "Kopie zapasowe i dane",
-      "subtitle": "Eksport danych, integracje, pamięć podręczna",
+      "subtitle": "Eksport, import, kopie zapasowe i pamięć",
       "dataPortability": "Przenoszenie danych",
       "exportFitnessData": "Eksportuj dane treningowe",
       "exportFitnessDataSubtitle": "Pobierz pełną kopię zapasową (JSON)",
@@ -194,10 +192,8 @@
       "biometricAuthPrompt": "Uwierzytelnij się, aby wyłączyć wymóg szyfrowania",
       "exportFailedMessage": "Wystąpił błąd podczas eksportu. Spróbuj ponownie.",
       "importFailedMessage": "Nie udało się zaimportować kopii zapasowej. Sprawdź frazę szyfrującą lub wybierz prawidłowy plik kopii zapasowej, a następnie spróbuj ponownie.",
-      "privacyDiagnostics": "Prywatność i diagnostyka",
       "anonymousBugReport": "Anonimowe zgłoszenia błędów",
       "anonymousBugReportSubtitle": "Pomóż ulepszyć Musclog, wysyłając raporty o awariach",
-      "reminders": "Przypomnienia",
       "dailyMoodPrompt": "Dzienne pytanie o nastrój",
       "dailyMoodPromptSubtitle": "Pokaż na ekranie głównym wybór nastroju, jeśli nie zapisano go dzisiaj",
       "dailyWaterPrompt": "Dzienne przypomnienie o wodzie",
@@ -205,7 +201,7 @@
       "dailySupplementPrompt": "Dzienne przypomnienie o suplementach",
       "dailySupplementPromptSubtitle": "Pokaż na ekranie głównym przypomnienia o suplementach",
       "manageSupplements": "Zarządzaj suplementami",
-      "manageSupplementsSubtitle": "Dodaj suplementy i wybierz, które mają wysyłać przypomnienia",
+      "manageSupplementsSubtitle": "Dodaj je i wybierz przypomnienia",
       "manageSupplementsEmpty": "Nie dodano jeszcze żadnych suplementów.",
       "manageSupplementsEmptyDescription": "Dodaj suplementy, które przyjmujesz, żeby codziennie je śledzić.",
       "supplementNameLabel": "Nazwa suplementu",
@@ -227,7 +223,6 @@
       "showTrainingBalanceSubtitle": "Pokaż na ekranie Postępy podsumowanie równowagi treningowej z ostatnich treningów",
       "intuitiveEatingMode": "Tryb intuicyjnego śledzenia",
       "intuitiveEatingModeSubtitle": "Ukryj ilości w karcie dziennego podsumowania i pokaż ?? zamiast dokładnych wartości",
-      "nutrition": "Odżywianie",
       "disableMinimumCalories": "Wyłącz minimalny próg kalorii",
       "disableMinimumCaloriesSubtitle": "Zezwól na cele kaloryczne poniżej domyślnych minimów 1200 / 1500 kcal",
       "useBfForCalculations": "Użyj tkanki tłuszczowej w obliczeniach",
@@ -240,10 +235,8 @@
       "disableMinimumCaloriesConfirmMessage": "To usuwa domyślne zabezpieczenia Musclog dotyczące minimalnej liczby kalorii i pozwala ustawiać cele nawet na 0 kcal.",
       "disableMinimumCaloriesWarning": "Schodzenie poniżej minimalnego zapotrzebowania kalorycznego nie jest zalecane i może być niebezpieczne. Włączając tę opcję, potwierdzasz, że działasz na własną odpowiedzialność, że Musclog nie zaleca schodzenia poniżej tych minimów i że znasz ryzyko przed kontynuowaniem.",
       "disableMinimumCaloriesConfirmButton": "Rozumiem",
-      "charts": "Wykresy",
       "chartTooltipLeft": "Dymek po lewej",
       "chartTooltipLeftSubtitle": "Pokazuj dymki z danymi wykresu w lewym górnym rogu zamiast w prawym",
-      "workouts": "Treningi",
       "progressionModeWeightFirst": "Priorytet progresji ciężaru",
       "progressionModeWeightFirstSubtitle": "Zwiększaj ciężar, gdy RIR jest wysoki, zamiast dodawać powtórzenia",
       "enableAdvancedDataManagement": "Włącz zaawansowane zarządzanie danymi",
@@ -605,7 +598,10 @@
     },
     "visualSettings": {
       "title": "Wygląd i ekran główny",
-      "subtitle": "Dostosuj interfejs aplikacji",
+      "subtitle": "Motyw, pasek nawigacji i ekran główny",
+      "homeTitle": "Ekran główny",
+      "homeSubtitle": "Wybierz, co pokazuje ekran główny.",
+      "progressTitle": "Postępy i wykresy",
       "sectionTitle": "Pasek nawigacji",
       "sectionSubtitle": "Wybierz skróty widoczne na dolnym pasku. Ekran główny i środkowy przycisk zawsze zostają na miejscu.",
       "slot1Label": "Miejsce 1 (po lewej od środkowego przycisku)",
@@ -646,11 +642,8 @@
       }
     },
     "nutritionDisplay": {
-      "sectionTitle": "Wyświetlanie odżywiania",
-      "sectionSubtitle": "Wybierz makroskładniki widoczne w podsumowaniu żywienia.",
-      "label": "Widoczne makroskładniki",
       "popupTitle": "Widoczne makroskładniki",
-      "popupSubtitle": "Przełączaj, które makroskładniki są pokazywane",
+      "popupSubtitle": "Wybierz makroskładniki widoczne w podsumowaniu żywienia.",
       "allSelected": "Wszystkie makroskładniki",
       "selected": "Wybrano: {{count}}",
       "carbs": "Węglowodany",
@@ -791,13 +784,7 @@
     "notifications": "Powiadomienia",
     "termsOfService": "Warunki korzystania z usługi",
     "privacyPolicy": "Polityka prywatności",
-    "appBehaviorSettings": {
-      "title": "Preferencje śledzenia",
-      "subtitle": "Preferencje treningów, odżywiania i wykresów"
-    },
     "homeActions": {
-      "sectionTitle": "Działania ekranu głównego",
-      "sectionSubtitle": "Wybierz przyciski szybkich działań na ekranie głównym.",
       "popupTitle": "Działania ekranu głównego",
       "popupSubtitle": "Wybierz od {{min}} do {{max}} działań",
       "editActions": "Edytuj działania",
@@ -807,10 +794,8 @@
       "hintAtMax": "To maksimum. Usuń jedno, aby dodać inne."
     },
     "homeSummaryCard": {
-      "sectionTitle": "Karta podsumowania",
-      "sectionSubtitle": "Wybierz kartę, która pojawia się na górze ekranu głównego.",
       "popupTitle": "Karta podsumowania",
-      "popupSubtitle": "Wybierz kartę do wyświetlenia",
+      "popupSubtitle": "Wybierz kartę, która pojawia się na górze ekranu głównego.",
       "options": {
         "daily_summary": {
           "label": "Podsumowanie dnia",
@@ -903,7 +888,7 @@
     },
     "workoutSettings": {
       "title": "Ustawienia treningów",
-      "subtitle": "Siłownie, talerze i ćwiczenia do unikania"
+      "subtitle": "Siłownie, minutnik przerw i progresja"
     },
     "helpAndFeedback": {
       "title": "Pomoc i opinie",
@@ -920,10 +905,8 @@
       "openFailed": "Nie udało się otworzyć tego linku."
     },
     "homeHeatmaps": {
-      "sectionTitle": "Mapy aktywności na ekranie głównym",
-      "sectionSubtitle": "Pokaż na ekranie głównym kalendarz ostatniej aktywności.",
       "popupTitle": "Mapy aktywności",
-      "popupSubtitle": "Wybierz, które mapy pokazać",
+      "popupSubtitle": "Pokaż na ekranie głównym kalendarz ostatniej aktywności.",
       "options": {
         "none": {
           "label": "Wyłączone",
@@ -962,10 +945,8 @@
       }
     },
     "homeBalanceScores": {
-      "sectionTitle": "Wyniki równowagi na ekranie głównym",
-      "sectionSubtitle": "Pokaż wyniki równowagi na ekranie głównym.",
       "popupTitle": "Wyniki równowagi na ekranie głównym",
-      "popupSubtitle": "Wybierz, które wyniki pokazać",
+      "popupSubtitle": "Pokaż wyniki równowagi na ekranie głównym.",
       "options": {
         "none": {
           "label": "Wyłączone",
@@ -1002,6 +983,19 @@
           "description": "Dzienne kalorie, makroskładniki i ostatnie produkty"
         }
       }
+    },
+    "nutritionSettings": {
+      "title": "Jedzenie i odżywianie",
+      "subtitle": "Dziennik, zapisywanie, aparat i cele",
+      "logging": "Zapisywanie jedzenia",
+      "camera": "Aparat i etykiety",
+      "targets": "Cele kalorii i makroskładników"
+    },
+    "privacySettings": {
+      "title": "Prywatność i blokada aplikacji",
+      "titleWeb": "Prywatność",
+      "subtitle": "PIN lub odcisk palca, raporty o awariach",
+      "crashReports": "Raporty o awariach"
     }
   }
 }

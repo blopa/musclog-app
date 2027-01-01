@@ -170,6 +170,34 @@
         "alternativesMyFitnessPal": {
           "title": "Musclog vs MyFitnessPal | Musclog",
           "description": "Musclog vs MyFitnessPal: barcodescannen is daar alleen Premium en gratis in Musclog. Gegevens met datum en bron."
+        },
+        "guide": {
+          "title": "Musclog-gids: elke instelling uitgelegd",
+          "description": "Vind elke instelling in Musclog en lees wat die doet: eenheden, meldingen, rusttimer, voedingsdagboek, AI, back-ups. Doorzoek de gids of blader door het scherm Instellingen."
+        },
+        "guideFindYourWay": {
+          "title": "Waar je dingen vindt in Musclog",
+          "description": "De kortste weg om voeding of gewicht te loggen, workouts te plannen, calorieën te wijzigen, een widget toe te voegen, een back-up te maken of naar een nieuwe telefoon te gaan."
+        },
+        "guideGeneral": {
+          "title": "Algemene instellingen | Musclog-gids",
+          "description": "Eenheden, taal, thema's, de onderste balk, kaarten op Home, meldingen, stille uren en appvergrendeling in Musclog, één voor één uitgelegd."
+        },
+        "guideTraining": {
+          "title": "Trainingsinstellingen | Musclog-gids",
+          "description": "Voorgestelde gewichten, rusttimer, sportscholen en schijven, oefeningen om te vermijden, bewegingssensoren en het terugkeerplan in Musclog, uitgelegd."
+        },
+        "guideFoodHealth": {
+          "title": "Instellingen voor voeding en gezondheid | Musclog-gids",
+          "description": "Het voedingsdagboek, voedingsdatabases, het scannen van etiketten, caloriedoelen, Health Connect, Apple Health en cyclusregistratie in Musclog, uitgelegd."
+        },
+        "guideAiVoice": {
+          "title": "Instellingen voor AI en spraak | Musclog-gids",
+          "description": "Kies welke AI in Musclog antwoordt, wat die mag lezen, hoe je coach praat, en hoe spraakopdrachten en spraakherkenning werken."
+        },
+        "guideData": {
+          "title": "Gegevens, back-ups en hulp | Musclog-gids",
+          "description": "Hoe je je Musclog-gegevens exporteert, herstelt, verplaatst, importeert of verwijdert, opslagruimte vrijmaakt en hulp krijgt."
         }
       }
     },
@@ -376,7 +404,8 @@
       "closeMenu": "Menu sluiten",
       "preferences": "Voorkeuren",
       "theme": "Thema",
-      "tools": "Tools"
+      "tools": "Tools",
+      "guide": "Gids"
     },
     "blog": {
       "title": "Musclog-blog",
@@ -840,7 +869,7 @@
         },
         "crashReports": {
           "title": "Anonieme crashrapporten",
-          "content": "De applicatie kan anonieme crashrapporten naar Sentry sturen, een dienst voor foutopsporing, zodat Wij bugs kunnen vinden en oplossen. Dit staat standaard aan en kan op elk moment worden uitgeschakeld met de schakelaar “Anoniem foutrapport” onder Instellingen → Trackingvoorkeuren. Zolang deze uit staat, stuurt de applicatie helemaal geen crashrapporten, ook niet over databasefouten. Een rapport bevat de fout en waar die optrad, de appversie en het apparaatmodel. Het bevat geen naam, account of e-mailadres. Het is niet bedoeld om de trainings-, voedings- of lichaamsgegevens te bevatten die U invoert, en de applicatie verwijdert sleutels, e-mailadressen en geciteerde tekst uit foutmeldingen voordat ze worden verstuurd, al kan een melding nog steeds een fragment bevatten van wat er werd verwerkt. Rapporten over native crashes kunnen een willekeurige identificatie bevatten die Sentry voor de installatie aanmaakt, die niet aan U is gekoppeld. Net als elk internetverzoek onthult een rapport Uw IP-adres aan Sentry; Wij gebruiken dat niet om U te identificeren. Als U ervoor kiest een AI-antwoord in de chat te melden, stuurt de applicatie dat antwoord, samen met de appversie, het platform en de taal, na Uw bevestiging naar Sentry, ongeacht of crashrapporten aan staan."
+          "content": "De applicatie kan anonieme crashrapporten naar Sentry sturen, een dienst voor foutopsporing, zodat Wij bugs kunnen vinden en oplossen. Dit staat standaard aan en kan op elk moment worden uitgeschakeld met de schakelaar “Anoniem foutrapport” onder Instellingen → Privacy en appvergrendeling (“Privacy” in de webapp, “Trackingvoorkeuren” in oudere versies). Zolang deze uit staat, stuurt de applicatie helemaal geen crashrapporten, ook niet over databasefouten. Een rapport bevat de fout en waar die optrad, de appversie en het apparaatmodel. Het bevat geen naam, account of e-mailadres. Het is niet bedoeld om de trainings-, voedings- of lichaamsgegevens te bevatten die U invoert, en de applicatie verwijdert sleutels, e-mailadressen en geciteerde tekst uit foutmeldingen voordat ze worden verstuurd, al kan een melding nog steeds een fragment bevatten van wat er werd verwerkt. Rapporten over native crashes kunnen een willekeurige identificatie bevatten die Sentry voor de installatie aanmaakt, die niet aan U is gekoppeld. Net als elk internetverzoek onthult een rapport Uw IP-adres aan Sentry; Wij gebruiken dat niet om U te identificeren. Als U ervoor kiest een AI-antwoord in de chat te melden, stuurt de applicatie dat antwoord, samen met de appversie, het platform en de taal, na Uw bevestiging naar Sentry, ongeacht of crashrapporten aan staan."
         },
         "analytics": {
           "title": "Website-analyse",

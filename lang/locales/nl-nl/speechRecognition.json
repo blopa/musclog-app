@@ -4,13 +4,9 @@
       "label": "Spraakherkenning is niet ingesteld",
       "hint": "Dubbeltik om spraakinvoer in te stellen"
     },
-    "row": {
-      "setupTitle": "Spraakherkenning instellen",
-      "setupDescription": "Download een offlinemodel of kies hoe Musclog spraak naar tekst omzet."
-    },
     "settings": {
-      "title": "Spraakherkenning",
-      "subtitle": "Spraakinvoer en offlinemodellen"
+      "title": "Spraak",
+      "subtitle": "Spraakherkenning en spraakopdrachten"
     },
     "setup": {
       "title": "Spraakherkenning instellen",

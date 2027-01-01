@@ -1,6 +1,6 @@
 {
   "name": "musclog",
-  "version": "2.24.11",
+  "version": "2.24.13",
   "engines": {
     "node": "26.x"
   },
@@ -33,6 +33,7 @@
     "screenshots-portrait": "npm run screenshots:build && npm run playwright-runner -- tests/screenshot-automation.spec.ts --project=portrait-6.7",
     "promo": "cd ../musclog-promotions && npm run",
     "backend": "cd ../musclog-backend && npm run",
+    "generate-guide-images": "node scripts/generate-guide-images.js",
     "generate-seo-images": "node scripts/generate-seo-images.js",
     "generate-ai-resources": "node scripts/generate-ai-resources.js",
     "layout:scan": "node scripts/layout-risk-scan.js",
@@ -117,7 +118,7 @@
     "web:app": "MUSCLOG_WEB_TARGET=app npm run web",
     "web:app:fast": "node scripts/sync-web-images.js && node scripts/sync-web-wasm.js && MUSCLOG_WEB_TARGET=app MUSCLOG_WEB_SPA=1 NODE_ENV=development EXPO_NO_METRO_LAZY=1 expo start --web",
     "web:site": "MUSCLOG_WEB_TARGET=website npm run web",
-    "web:site:fast": "node scripts/sync-web-images.js && node scripts/sync-web-wasm.js && MUSCLOG_WEB_TARGET=website EXPO_NO_METRO_LAZY=1 expo start --web",
+    "web:site:fast": "node scripts/sync-web-images.js && node scripts/sync-web-wasm.js && node scripts/generate-guide-images.js && MUSCLOG_WEB_TARGET=website EXPO_NO_METRO_LAZY=1 expo start --web",
     "web:local-llm": "bash scripts/web-with-local-llm.sh",
     "web:local-llm:fast": "MUSCLOG_WEB_SCRIPT=web:app:fast bash scripts/web-with-local-llm.sh",
     "screens": "node scripts/screen-budget.js",
@@ -237,7 +238,6 @@
     "expo-sqlite": "~58.0.20",
     "expo-store-review": "~58.0.3",
     "expo-system-ui": "~58.0.7",
-    "expo-updates": "~58.0.25",
     "expo-web-browser": "~58.1.0",
     "expo-widgets": "~58.0.35",
     "fflate": "^0.8.4",

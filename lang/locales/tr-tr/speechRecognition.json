@@ -4,13 +4,9 @@
       "label": "Konuşma tanıma ayarlanmadı",
       "hint": "Sesli girişi ayarlamak için iki kez dokun"
     },
-    "row": {
-      "setupTitle": "Konuşma tanımayı ayarla",
-      "setupDescription": "Çevrimdışı bir model indir ya da Musclog'un konuşmayı metne nasıl çevireceğini seç."
-    },
     "settings": {
-      "title": "Konuşma tanıma",
-      "subtitle": "Çevrimdışı sesli giriş ve modeller"
+      "title": "Sesli giriş",
+      "subtitle": "Konuşma tanıma ve sesli komutlar"
     },
     "setup": {
       "title": "Konuşma tanımayı ayarla",

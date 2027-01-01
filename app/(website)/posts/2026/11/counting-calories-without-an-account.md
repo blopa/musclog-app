@@ -35,13 +35,13 @@ Musclog's policy lists every case in which data leaves your device. Each is eith
 
 There is a setting that reads text from a photo on the device before the AI sees it. Musclog's own notes say it reduces the data sent to the AI provider. It does not stop the AI from receiving the photo's content, so it is a smaller exposure, not zero.
 
-**Crash reports.** The app can send anonymous crash reports to Sentry. This is on by default, and you can turn it off at any time in Settings, under Backups and data, with the anonymous bug report switch. A report contains the error, where it happened, the app version and the device model. It contains no name, account, email address, or your workouts, food or body data. Sentry may create a random identifier for the installation, which is not linked to you.
+**Crash reports.** The app can send anonymous crash reports to Sentry. This is on by default, and you can turn it off at any time in Settings, under Privacy and app lock, with the anonymous bug report switch. A report contains the error, where it happened, the app version and the device model. It contains no name, account, email address, or your workouts, food or body data. Sentry may create a random identifier for the installation, which is not linked to you.
 
 **Your own exports.** Data you export, back up, share or move to another device yourself leaves the phone when you do so.
 
 **The website.** The public website uses Vercel Web Analytics, which is cookieless. Google Analytics 4 runs only after you accept it in the cookie banner. The app itself does not collect usage data.
 
-![Profile and units settings with the Food search source picker set to All](/images/blog/2026/11/privacy-food-search-source.webp)
+![Musclog settings with the Food search source picker set to All](/images/blog/2026/11/privacy-food-search-source.webp)
 ![AI settings listing Google Gemini and OpenAI, each with an enable switch, an API key field and a model picker](/images/blog/2026/11/privacy-ai-settings.webp)
 
 ## What this means in practice

@@ -85,10 +85,10 @@ jest.mock('expo-file-system/legacy', () => ({
         return { status: mockStatus, uri: dest };
       }
 
-      const { LOCAL_MODELS } = jest.requireActual('@/constants/localModels');
-      const file = LOCAL_MODELS.flatMap((m: { files: { path: string }[] }) => m.files).find(
-        (f: { path: string }) => url.endsWith(f.path)
-      );
+      const { LOCAL_MODELS, TEXT_READER_MODELS } = jest.requireActual('@/constants/localModels');
+      const file = [...LOCAL_MODELS, ...Object.values(TEXT_READER_MODELS)]
+        .flatMap((m) => (m as { files: { path: string; bytes: number }[] }).files)
+        .find((f) => url.endsWith(f.path));
       mockFs.set(dest, { dir: false, size: file?.bytes ?? 1 });
 
       return { status: 200, uri: dest };
@@ -116,10 +116,10 @@ jest.mock('@/modules/on-device-ai', () => ({
   onDeviceAiModule: {
     storageDirectory: jest.fn(() => 'file:///no-backup/local-ai'),
     sha256File: jest.fn(async (path: string) => {
-      const { LOCAL_MODELS } = jest.requireActual('@/constants/localModels');
-      const file = LOCAL_MODELS.flatMap((m: { files: { path: string }[] }) => m.files).find(
-        (f: { path: string }) => path.endsWith(f.path)
-      );
+      const { LOCAL_MODELS, TEXT_READER_MODELS } = jest.requireActual('@/constants/localModels');
+      const file = [...LOCAL_MODELS, ...Object.values(TEXT_READER_MODELS)]
+        .flatMap((m) => (m as { files: { path: string; sha256: string }[] }).files)
+        .find((f) => path.endsWith(f.path));
       if (mockBadHash && path.endsWith(mockBadHash)) {
         return 'f'.repeat(64);
       }
@@ -135,12 +135,13 @@ jest.mock('@/modules/on-device-ai', () => ({
 }));
 
 import { handleError } from '@/utils/handleError';
+import { installedTextReader } from '@/services/localModels/installedTextReader';
 import {
   deleteAllLocalAiModels,
   deleteLocalModel,
   getFreeDiskBytes,
   localModelStore,
-  localTextReaderStore,
+  localTextReaderStores,
   registerLocalModelUnloader,
   resetLocalModelStoreForTests,
 } from '../modelStore';
@@ -856,16 +857,136 @@ describe('refresh', () => {
   });
 });
 
+describe('the label reader an iPhone downloaded with 2.24.11', () => {
+  it('stays installed', async () => {
+    const folder = `${ROOT}/reader/models/pp-ocrv4@ddf8a0922c6aca34807d71433ac659d88f5d0496`;
+    const files = [
+      [
+        'ch_PP-OCRv4_det_infer.onnx',
+        4745517,
+        '30a86f5731181461d08021402766601e4302a9b9b9666be8aff402696339cdff',
+      ],
+      [
+        'ch_PP-OCRv4_rec_infer.onnx',
+        10822323,
+        '06b3e6af6c59a1ba5d53790ed8c2e4b2de389870b6cf5a97f349f3412cb269c0',
+      ],
+      [
+        'ch_ppocr_mobile_v2.0_cls_infer.onnx',
+        578966,
+        '491843a3c65de46295864c6815e41127eaa812c4dac1e19c6850ec49da9d3640',
+      ],
+      [
+        'ppocr_keys_v1.txt',
+        26249,
+        '28b2362ad4ab2dc38769aa72feb535e3a9ddb3fd2a7585a05920e6393b1dc7f7',
+      ],
+    ] as const;
+    mockFs.set(folder, { dir: true, size: 0 });
+    for (const [path, bytes] of files) {
+      mockFs.set(`${folder}/${path}`, { dir: false, size: bytes });
+    }
+
+    mockFs.set(`${folder}/installed.json`, {
+      dir: false,
+      size: 10,
+      text: JSON.stringify({
+        id: 'pp-ocrv4',
+        revision: 'ddf8a0922c6aca34807d71433ac659d88f5d0496',
+        files: files.map(([path, bytes, sha256]) => ({ role: 'model', path, bytes, sha256 })),
+        installedAt: 100,
+      }),
+    });
+
+    await installedTextReader.refresh();
+
+    expect(mockFs.has(`${folder}/installed.json`)).toBe(true);
+    expect((await installedTextReader.get())?.modelPath).toBe(
+      `${folder}/ch_PP-OCRv4_det_infer.onnx`
+    );
+  });
+});
+
 describe('deleteAllLocalAiModels', () => {
-  it('removes the text reader folder with the other local models', async () => {
-    const READER_MODELS = `${ROOT}/reader/models`;
-    mockFs.set(READER_MODELS, { dir: true, size: 0 });
-    mockFs.set(`${READER_MODELS}/ch_PP-OCRv4_det_infer.onnx`, { dir: false, size: 4 });
+  it('removes both text reader folders with the other local models', async () => {
+    const readerFolders = [`${ROOT}/reader/models`, `${ROOT}/reader-large/models`];
+    for (const folder of readerFolders) {
+      mockFs.set(folder, { dir: true, size: 0 });
+      mockFs.set(`${folder}/ch_ppocr_mobile_v2.0_cls_infer.onnx`, { dir: false, size: 4 });
+    }
 
     await deleteAllLocalAiModels();
 
-    expect([...mockFs.keys()].some((key) => key.startsWith(READER_MODELS))).toBe(false);
-    expect(localTextReaderStore.getSnapshot().state.kind).toBe('notInstalled');
+    for (const folder of readerFolders) {
+      expect([...mockFs.keys()].some((key) => key.startsWith(folder))).toBe(false);
+    }
+
+    expect(localTextReaderStores.small.getSnapshot().state.kind).toBe('notInstalled');
+    expect(localTextReaderStores.large.getSnapshot().state.kind).toBe('notInstalled');
+  });
+});
+
+describe('the two label readers', () => {
+  const { small, large } = localTextReaderStores;
+  const noProjector = { withProjector: false };
+
+  // `refresh` queues behind whatever the other store was just told to do.
+  const settle = () => installedTextReader.refresh();
+
+  it('replaces the smaller one once the larger one is installed', async () => {
+    await small.start(noProjector);
+    await settle();
+    expect((await installedTextReader.get())?.modelPath).toContain('PP-OCRv4_det');
+
+    await large.start(noProjector);
+    await settle();
+
+    expect((await installedTextReader.get())?.modelPath).toContain('PP-OCRv6_small_det');
+    expect(await small.getInstalled()).toBeNull();
+    expect(small.getSnapshot().state.kind).toBe('notInstalled');
+  });
+
+  it('replaces the larger one once the smaller one is installed', async () => {
+    await large.start(noProjector);
+    await settle();
+
+    await small.start(noProjector);
+    await settle();
+
+    expect((await installedTextReader.get())?.modelPath).toContain('PP-OCRv4_det');
+    expect(await large.getInstalled()).toBeNull();
+  });
+
+  it('keeps the installed one while the other is still downloading', async () => {
+    await small.start(noProjector);
+    await settle();
+    const held = holdNextDownload(async () => ({}));
+
+    const download = large.start(noProjector);
+    await held.ready;
+
+    expect((await installedTextReader.get())?.modelPath).toContain('PP-OCRv4_det');
+    mockStatus = 500;
+    held.finish({ status: 500, uri: '' });
+    await download;
+    expect(large.getSnapshot().state.kind).toBe('failed');
+    await settle();
+    expect((await installedTextReader.get())?.modelPath).toContain('PP-OCRv4_det');
+  });
+
+  it('stops the other reader downloading', async () => {
+    const held = holdNextDownload(async () => ({}));
+    const first = large.start(noProjector);
+    await held.ready;
+
+    const second = small.start(noProjector);
+    await flush();
+    held.finish({ status: 200, uri: '' });
+    await Promise.all([first, second]);
+    await settle();
+
+    expect(large.getSnapshot().state.kind).toBe('notInstalled');
+    expect(small.getSnapshot().state.kind).toBe('ready');
   });
 });
 

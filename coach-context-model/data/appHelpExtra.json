@@ -69,11 +69,11 @@
   },
   {
     "id": "units-kg-lb",
-    "text": "Choose kilograms or pounds under Profile and units. Musclog stores metric values and shows every weight, height and measurement in your chosen unit."
+    "text": "Choose kilograms or pounds under Units and language. Musclog stores metric values and shows every weight, height and measurement in your chosen unit."
   },
   {
     "id": "language-setting",
-    "text": "Choose your language under Profile and units. Musclog is available in ten languages."
+    "text": "Choose your language under Units and language. Musclog is available in ten languages."
   },
   {
     "id": "theme-setting",
@@ -93,11 +93,11 @@
   },
   {
     "id": "guided-or-inline-view",
-    "text": "The workout screen has a Guided view that shows one set at a time and an Inline view that lists all your sets together. You can change it in visual settings."
+    "text": "The workout screen has a Guided view that shows one set at a time and an Inline view that lists all your sets together. You can switch any time at the top of the workout screen."
   },
   {
     "id": "intuitive-tracking-mode",
-    "text": "Intuitive tracking mode is in the advanced settings. It hides the tracked amounts in the daily summary card and shows two question marks instead of exact values."
+    "text": "Intuitive tracking mode is in Settings, under Food and nutrition. It hides the tracked amounts in the daily summary card and shows two question marks instead of exact values."
   },
   {
     "id": "home-heatmaps-setting",
@@ -129,7 +129,7 @@
   },
   {
     "id": "ai-meal-camera-flow-setting",
-    "text": "In AI behavior, the meal camera setting decides whether you review photos and details before the estimate (Detailed) or get an estimate right after the photo (Quick)."
+    "text": "In Food and nutrition, the meal camera setting decides whether you review photos and details before the estimate (Detailed) or get an estimate right after the photo (Quick)."
   },
   {
     "id": "ai-estimate-can-be-wrong",
@@ -161,7 +161,7 @@
   },
   {
     "id": "fasting-days",
-    "text": "When fasting days are switched on in the advanced settings, you can mark a day with no logged food as a fasting day. It then counts as a real zero-calorie day in your averages and streaks."
+    "text": "When fasting days are switched on in Settings, under Food and nutrition, you can mark a day with no logged food as a fasting day. It then counts as a real zero-calorie day in your averages and streaks."
   },
   {
     "id": "track-food-with-chatgpt-or-claude",
@@ -385,7 +385,7 @@
   },
   {
     "id": "voice-tools-setting",
-    "text": "Voice tools in AI behavior choose which voice commands the AI may pick from."
+    "text": "Voice tools in Settings, under Voice, choose which voice commands the AI may pick from."
   },
   {
     "id": "voice-log-meal",
@@ -429,7 +429,7 @@
   },
   {
     "id": "optical-transfer-receive",
-    "text": "To receive data by optical transfer, open Settings, then Optical Transfer, then Receive, and point the camera at the other phone's screen."
+    "text": "To receive data by optical transfer, open Settings, then Backups and data, then Optical Transfer, then Receive, and point the camera at the other phone's screen."
   },
   {
     "id": "optical-transfer-full-backup-warning",
@@ -445,7 +445,7 @@
   },
   {
     "id": "app-lock-setting",
-    "text": "In Settings, under App lock, you can protect your workouts, nutrition, progress or the whole app with your device credential."
+    "text": "In Settings, under Privacy and app lock, you can protect your workouts, nutrition, progress or the whole app with your device credential."
   },
   {
     "id": "app-lock-needs-device-credential",

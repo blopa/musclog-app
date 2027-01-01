@@ -9,7 +9,9 @@ import {
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { GUIDE_PATH } from '@/components/website/guide/guideModel';
 import { localeStaticParams } from '@/components/website/localeStaticParams';
+import { useWebsiteHref } from '@/components/website/useWebsiteHref';
 import {
   BODY_TEXT_SOFT,
   BRAND_GREEN_BRIGHT,
@@ -252,6 +254,8 @@ function AccordionItem({
 
 export default function Faq() {
   const { t } = useTranslation(undefined, { keyPrefix: 'website.faq' });
+  const { t: translate } = useTranslation();
+  const href = useWebsiteHref();
 
   const [activeCategoryId, setActiveCategoryId] = useState<CategoryId>('general');
   const [openQuestion, setOpenQuestion] = useState<string | null>(null);
@@ -307,6 +311,13 @@ export default function Faq() {
             >
               {t('description')}
             </p>
+            <a
+              href={href(GUIDE_PATH)}
+              className="mt-4 inline-block text-sm font-semibold underline underline-offset-4"
+              style={{ color: BRAND_GREEN_BRIGHT }}
+            >
+              {translate('websiteGuide.index.title')}
+            </a>
           </div>
 
           <div className="mb-8 flex flex-wrap justify-center gap-2">

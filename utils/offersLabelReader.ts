@@ -4,10 +4,10 @@ import { isTextReaderDownloadable } from '@/services/textReader';
 export const offersLabelReader = ({
   hasCamera,
   trackingFocus,
-  canReadText,
+  hasReader,
 }: {
   hasCamera: boolean;
   trackingFocus: TrackingFocus;
-  canReadText: boolean;
+  hasReader: boolean;
 }): boolean =>
-  isTextReaderDownloadable && hasCamera && tracksNutrition(trackingFocus) && !canReadText;
+  isTextReaderDownloadable && hasCamera && tracksNutrition(trackingFocus) && !hasReader;

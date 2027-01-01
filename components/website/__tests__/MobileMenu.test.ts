@@ -23,6 +23,7 @@ jest.mock('lucide-react-native', () => ({
   Columns2: () => null,
   Gamepad2: () => null,
   LayoutGrid: () => null,
+  Map: () => null,
   Wrench: () => null,
   Check: () => null,
   Download: () => null,
@@ -101,7 +102,7 @@ describe('mobile menu', () => {
     openPanel();
     const nav = screen.getByRole('navigation', { name: 'menu' });
     const links = Array.from(nav.querySelectorAll('a'));
-    expect(links).toHaveLength(10);
+    expect(links).toHaveLength(11);
     for (const link of links) {
       expect(link.classList.contains('site-link')).toBe(false);
       expect(link.classList.contains('min-h-12')).toBe(true);

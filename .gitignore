@@ -24,6 +24,7 @@ public/zxing_reader.wasm
 modules/witmotion-ble/android/build/
 modules/witmotion-ble/android/.gradle/
 **/android/build/
+**/android/.cxx/
 **/.gradle/
 
 # Metro
@@ -138,6 +139,9 @@ sentry-issues/
 
 # Link-preview images, drawn by scripts/generate-seo-images.js on every web start and build
 public/images/seo/
+
+# Guide pictures, made from the store captures by scripts/generate-guide-images.js on every web start and build
+public/images/guide/
 
 # Program PDFs, drawn by scripts/generate-program-pdfs.js on every web start and build
 public/downloads/programs/

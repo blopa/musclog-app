@@ -1,5 +1,5 @@
 import { Timer, TimerOff } from 'lucide-react-native';
-import { ListRow } from 'platework/src/components/ListRow';
+import { SettingsCard } from 'platework/src/components/SettingsCard';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
@@ -10,6 +10,7 @@ import { SettingsService } from '@/database/services/SettingsService';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
+import { useTheme } from '@/hooks/useTheme';
 import { handleError } from '@/utils/handleError';
 
 type VoiceAutoSendPickerProps = {
@@ -17,6 +18,7 @@ type VoiceAutoSendPickerProps = {
 };
 
 export function VoiceAutoSendPicker({ parentVisible }: VoiceAutoSendPickerProps) {
+  const theme = useTheme();
   const { t } = useTranslation();
   const { formatInteger } = useFormatAppNumber();
   const { voiceAutoSendSeconds } = useSettings();
@@ -35,9 +37,8 @@ export function VoiceAutoSendPicker({ parentVisible }: VoiceAutoSendPickerProps)
 
   return (
     <View>
-      <ListRow
-        variant="card"
-        icon={Timer}
+      <SettingsCard
+        icon={<Timer size={theme.iconSize.xl} color={theme.colors.text.primary} />}
         title={t('voiceInput.autoSend.title')}
         subtitle={labelFor(voiceAutoSendSeconds)}
         onPress={() => setIsMenuVisible(true)}

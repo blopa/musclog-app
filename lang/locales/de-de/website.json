@@ -170,6 +170,34 @@
         "alternativesMyFitnessPal": {
           "title": "Musclog vs. MyFitnessPal | Musclog",
           "description": "Musclog vs. MyFitnessPal: Barcode-Scannen ist dort nur im Premium-Tarif verfügbar und in Musclog kostenlos. Fakten datiert und belegt."
+        },
+        "guide": {
+          "title": "Musclog-Anleitung: Jede Einstellung erklärt",
+          "description": "Finde jede Einstellung in Musclog und was sie bewirkt: Einheiten, Benachrichtigungen, Pausentimer, Ernährungstagebuch, KI, Backups. Durchsuche die Anleitung."
+        },
+        "guideFindYourWay": {
+          "title": "Wo du Dinge in Musclog findest",
+          "description": "Der kürzeste Weg, Essen oder Gewicht zu erfassen, Trainings zu planen, Kalorien zu ändern, ein Widget hinzuzufügen, ein Backup zu machen oder umzuziehen."
+        },
+        "guideGeneral": {
+          "title": "Allgemeine Einstellungen | Musclog-Anleitung",
+          "description": "Einheiten, Sprache, Themes, die untere Leiste, Karten auf Start, Benachrichtigungen, Ruhezeiten und App-Sperre in Musclog, einzeln erklärt."
+        },
+        "guideTraining": {
+          "title": "Trainingseinstellungen | Musclog-Anleitung",
+          "description": "Vorgeschlagene Gewichte, Pausentimer, Studios und Scheiben, zu vermeidende Übungen, Bewegungssensoren und der Comeback-Plan in Musclog, erklärt."
+        },
+        "guideFoodHealth": {
+          "title": "Einstellungen für Essen und Gesundheit | Musclog-Anleitung",
+          "description": "Das Ernährungstagebuch, Lebensmitteldatenbanken, Etikettenscan, Kalorienziele, Health Connect, Apple Health und Zyklus-Tracking in Musclog, erklärt."
+        },
+        "guideAiVoice": {
+          "title": "Einstellungen für KI und Sprache | Musclog-Anleitung",
+          "description": "Wähle in Musclog, welche KI antwortet, was sie lesen darf, wie dein Coach spricht und wie Sprachbefehle und Spracherkennung funktionieren."
+        },
+        "guideData": {
+          "title": "Daten, Backups und Hilfe | Musclog-Anleitung",
+          "description": "Wie du deine Musclog-Daten exportierst, wiederherstellst, verschiebst, importierst oder löschst, Speicher freigibst und Hilfe bekommst."
         }
       }
     },
@@ -376,7 +404,8 @@
       "closeMenu": "Menü schließen",
       "preferences": "Einstellungen",
       "theme": "Design",
-      "tools": "Werkzeuge"
+      "tools": "Werkzeuge",
+      "guide": "Anleitung"
     },
     "blog": {
       "title": "Musclog-Blog",
@@ -840,7 +869,7 @@
         },
         "crashReports": {
           "title": "Anonyme Absturzberichte",
-          "content": "Die App kann anonyme Absturzberichte an Sentry senden, einen Dienst zur Fehlerverfolgung, damit wir Fehler finden und beheben können. Das ist standardmäßig eingeschaltet und kann jederzeit mit dem Schalter „Anonymer Fehlerbericht“ unter Einstellungen → Tracking-Einstellungen ausgeschaltet werden. Solange er aus ist, sendet die App überhaupt keine Absturzberichte, auch keine Berichte über Datenbankfehler. Ein Bericht enthält den Fehler und die Stelle, an der er auftrat, die App-Version und das Gerätemodell. Er enthält keinen Namen, kein Konto und keine E-Mail-Adresse. Er soll nicht die Trainings-, Lebensmittel- oder Körperdaten enthalten, die du erfasst, und die App entfernt vor dem Senden Schlüssel, E-Mail-Adressen und zitierten Text aus Fehlermeldungen, wobei eine Meldung trotzdem ein Fragment dessen enthalten kann, was verarbeitet wurde. Berichte über native Abstürze können eine zufällige Kennung enthalten, die Sentry für die Installation erzeugt; sie ist nicht mit dir verknüpft. Wie jede Internetanfrage verrät ein Bericht Sentry deine IP-Adresse; wir nutzen sie nicht, um dich zu identifizieren. Wenn du dich entscheidest, eine KI-Antwort im Chat zu melden, sendet die App diese Antwort nach deiner Bestätigung zusammen mit der App-Version, der Plattform und der Sprache an Sentry, unabhängig davon, ob Absturzberichte eingeschaltet sind."
+          "content": "Die App kann anonyme Absturzberichte an Sentry senden, einen Dienst zur Fehlerverfolgung, damit wir Fehler finden und beheben können. Das ist standardmäßig eingeschaltet und kann jederzeit mit dem Schalter „Anonymer Fehlerbericht“ unter Einstellungen → Datenschutz und App-Sperre („Datenschutz“ in der Web-App, „Tracking-Einstellungen“ in älteren Versionen) ausgeschaltet werden. Solange er aus ist, sendet die App überhaupt keine Absturzberichte, auch keine Berichte über Datenbankfehler. Ein Bericht enthält den Fehler und die Stelle, an der er auftrat, die App-Version und das Gerätemodell. Er enthält keinen Namen, kein Konto und keine E-Mail-Adresse. Er soll nicht die Trainings-, Lebensmittel- oder Körperdaten enthalten, die du erfasst, und die App entfernt vor dem Senden Schlüssel, E-Mail-Adressen und zitierten Text aus Fehlermeldungen, wobei eine Meldung trotzdem ein Fragment dessen enthalten kann, was verarbeitet wurde. Berichte über native Abstürze können eine zufällige Kennung enthalten, die Sentry für die Installation erzeugt; sie ist nicht mit dir verknüpft. Wie jede Internetanfrage verrät ein Bericht Sentry deine IP-Adresse; wir nutzen sie nicht, um dich zu identifizieren. Wenn du dich entscheidest, eine KI-Antwort im Chat zu melden, sendet die App diese Antwort nach deiner Bestätigung zusammen mit der App-Version, der Plattform und der Sprache an Sentry, unabhängig davon, ob Absturzberichte eingeschaltet sind."
         },
         "analytics": {
           "title": "Website-Analyse",

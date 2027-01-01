@@ -39,7 +39,7 @@
         },
         "workoutView": {
           "title": "Elige la vista del entrenamiento",
-          "description": "Puedes cambiarla después en los ajustes visuales.",
+          "description": "Puedes cambiarla cuando quieras en la parte superior de la pantalla de entrenamiento.",
           "guided": {
             "label": "Guiada",
             "description": "Céntrate en la serie actual con controles más grandes."
@@ -113,7 +113,7 @@
         "openAiSetup": "Actualizar mi perfil con IA",
         "coachPersona": {
           "title": "Elige quién es tu entrenador de IA",
-          "description": "Quédate con Loggy, elige al Conde Drácula, a Cthulhu o a Sherlock Holmes, o crea el tuyo con nombre, voz e imagen. Solo cambia la forma de decir las cosas, nunca los números ni los consejos de seguridad. Lo encuentras en Ajustes → IA."
+          "description": "Quédate con Loggy, elige al Conde Drácula, a Cthulhu o a Sherlock Holmes, o crea el tuyo con nombre, voz e imagen. Solo cambia la forma de decir las cosas, nunca los números ni los consejos de seguridad. Lo encuentras en Ajustes → Comportamiento de la IA."
         },
         "appWide": {
           "title": "También es nuevo en toda la app",
@@ -131,7 +131,7 @@
           },
           "lock": {
             "label": "Bloquea partes de la app",
-            "description": "En Ajustes → Bloqueo de la app, protege tu ciclo, entrenamientos, nutrición, progreso o toda la app con la credencial de tu dispositivo."
+            "description": "En Ajustes → Privacidad y bloqueo de la app, protege tu ciclo, entrenamientos, nutrición, progreso o toda la app con la credencial de tu dispositivo."
           }
         },
         "cycleDiary": {
@@ -267,7 +267,7 @@
           },
           "action": {
             "label": "Ver Musclog Iron",
-            "description": "También lo encontrarás en Ajustes → IA."
+            "description": "También lo encontrarás en Ajustes → Proveedores de IA."
           }
         }
       },
@@ -335,7 +335,7 @@
           "description": "Después de hacer una foto, ya puedes añadir hasta 5 fotos de la misma comida y contarle a Musclog un poco más antes de que estime. Todo lo que añadas es opcional.",
           "flow": {
             "title": "Cómo funciona la cámara de comidas con IA",
-            "description": "Puedes cambiarlo en cualquier momento en Ajustes → Comportamiento de la IA.",
+            "description": "Puedes cambiarlo en cualquier momento en Ajustes → Comida y nutrición.",
             "detailed": {
               "label": "Detallado",
               "description": "Revisa tus fotos y añade detalles antes de estimar."
@@ -468,7 +468,7 @@
           "items": {
             "ai": {
               "label": "Configura la IA para los comandos",
-              "description": "Sin IA sigues viendo lo que dijiste, pero no se ejecuta nada. En Herramientas de voz, dentro de Comportamiento de la IA, elige qué comandos puede usar la IA. Los modelos pequeños en el dispositivo eligen entre menos a la vez."
+              "description": "Sin IA sigues viendo lo que dijiste, pero no se ejecuta nada. En Ajustes → Voz → Herramientas de voz, elige qué comandos puede usar la IA. Los modelos pequeños en el dispositivo eligen entre menos a la vez."
             },
             "privacy": {
               "label": "Cómo se procesa tu voz",
@@ -577,7 +577,7 @@
         },
         "foodQuickActions": {
           "title": "Personaliza los accesos directos de comida",
-          "description": "Elige los tres botones de la pantalla Comida en Ajustes → Apariencia e inicio → Diario de comidas. Selecciona cualquier método de Más Opciones y organiza los botones en el orden que prefieras."
+          "description": "Elige los tres botones de la pantalla Comida en Ajustes → Comida y nutrición → Diario de comidas. Selecciona cualquier método de Más Opciones y organiza los botones en el orden que prefieras."
         }
       },
       "v2_23_11": {
@@ -599,7 +599,7 @@
             },
             "private": {
               "label": "Calculado en tu teléfono",
-              "description": "No interviene ninguna IA. Puedes ocultar la tarjeta en Ajustes, en Preferencias de seguimiento."
+              "description": "No interviene ninguna IA. Puedes ocultar la tarjeta en Ajustes, en Apariencia e inicio."
             }
           },
           "action": {
@@ -627,7 +627,7 @@
             },
             "private": {
               "label": "Calculado en tu teléfono",
-              "description": "No interviene ninguna IA. Puedes ocultar la tarjeta en Ajustes, en Preferencias de seguimiento."
+              "description": "No interviene ninguna IA. Puedes ocultar la tarjeta en Ajustes, en Apariencia e inicio."
             }
           },
           "action": {
@@ -642,7 +642,7 @@
           "description": "Apunta a un código de barras, a una etiqueta nutricional o a una comida, y Musclog averigua de qué se trata.",
           "toggle": {
             "title": "Usar la cámara todo en uno",
-            "description": "Está desactivada hasta que la actives. Puedes cambiarlo más tarde en Ajustes, en Preferencias de seguimiento."
+            "description": "Está desactivada hasta que la actives. Puedes cambiarlo más tarde en Ajustes, en Comida y nutrición."
           },
           "items": {
             "barcode": {
@@ -680,13 +680,13 @@
           "title": "Lector de etiquetas",
           "description": "Escanear etiquetas necesita ahora una pequeña descarga.",
           "items": {
-            "size": "Unos 16 MB una vez, o importa",
+            "size": "Unos 16 o 40 MB una vez, o importa",
             "ai": "Ayuda también a tu IA",
             "private": "La lectura queda en tu iPhone"
           },
           "action": {
             "label": "Configurar lector de etiquetas",
-            "description": "Más tarde, busca Lector de etiquetas en Ajustes."
+            "description": "Más tarde, busca Lector de etiquetas en Ajustes → Comida y nutrición."
           }
         }
       },

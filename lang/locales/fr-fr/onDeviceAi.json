@@ -48,14 +48,14 @@
       "import": {
         "button": "Importer depuis des fichiers",
         "title": "Importer les fichiers du modèle",
-        "body": "Vous avez déjà le fichier du modèle ? Téléchargez-le depuis Hugging Face sur cet appareil ou un autre, puis choisissez-le ici. Musclog ne télécharge rien.",
+        "body": "Vous avez déjà ce modèle ? Choisissez ce qui est indiqué ci-dessous. Sinon, téléchargez-le d’abord depuis Hugging Face, sur cet appareil ou un autre. Musclog ne télécharge rien.",
         "filesLabel": "Fichiers à choisir",
         "sizeLine": "{{name}} ({{size}})",
         "optionalFile": "Facultatif : nécessaire pour lire les photos",
         "getFiles": "Ouvrir la page de téléchargement",
         "pick": "Choisir les fichiers",
         "errors": {
-          "noModelFile": "Le fichier principal du modèle manque. Choisissez le fichier indiqué ci-dessus.",
+          "noModelFile": "Le fichier principal du modèle manque. Choisissez-le avec les autres fichiers indiqués ci-dessus.",
           "missingFile": "Certains fichiers manquent. Choisissez tous les fichiers listés en une seule fois.",
           "unknownFile": "L’un de ces fichiers ne fait pas partie de ce modèle. Ne choisissez que les fichiers indiqués ci-dessus.",
           "duplicate": "Le même fichier a été choisi deux fois. Choisissez chaque fichier une seule fois.",

@@ -13,6 +13,8 @@ sources:
   - utils/foodDescriptionAmount.ts
   - hooks/useSuggestedFoods.ts
   - components/modals/BasicSettingsModal.tsx
+  - components/modals/NutritionSettingsModal.tsx
+  - components/settings/FoodSearchSourcesSection.tsx
   - components/modals/CreateCustomFoodModal.tsx
   - components/modals/EditFoodModal.tsx
   - components/modals/FoodEditHost.tsx
@@ -135,7 +137,7 @@ Every food you log comes from one of five places: a search in Open Food Facts, U
 ## Availability
 
 - Platforms: Android, iOS and web, one code path (the Canadian Nutrient File is the same on all three; its download and offline store run on web too). Barcode scanning needs the camera, which is native-only (see [smart-camera](smart-camera.md)).
-- Settings → Basic settings → "Food search sources" has separate switches for five sources: Open Food Facts, USDA, Musclog, and "Canadian Nutrient File" (`cnf`). Local foods are always available; turning all sources off limits search to local foods.
+- Settings → Food and nutrition → "Food search sources" has separate switches for five sources: Open Food Facts, USDA, Musclog, and "Canadian Nutrient File" (`cnf`). Local foods are always available; turning all sources off limits search to local foods.
 - Canadian Nutrient File needs no key. New installs in Canada start with it on; everyone else turns it on. When it is on but not downloaded, its switch row shows "Not downloaded yet" with a Download button, and a search shows a notice with a Download button. Once downloaded it is searched offline, in English and French (the app language picks the name shown, so a French app shows French names). It is not a barcode source.
 - USDA needs an API key in the app build; its switch is unavailable without one. Musclog supplies barcode lookups only.
 - No subscription is needed. Online search needs a network connection; local foods work offline.
@@ -148,33 +150,33 @@ Every food you log comes from one of five places: a search in Open Food Facts, U
 - `duplicate-merge`: once per install (and again after restoring an older backup), a boot task (`DuplicateFoodMerge`) merges copies of one Open Food Facts, USDA or Musclog product that older versions saved on every log. Copies that differ in name, brand, numbers, or a description or photo you set stay separate. Diary entries, saved meals, saved-for-later items and remembered picks follow the kept copy (a favorite, else the oldest).
 - `cnf-dataset`: the Canadian Nutrient File download, update and removal (`CnfDatasetControls`). Foods carry external id `cnf:<food code>`; a food's details show its household servings (for example "1 medium") and the credit line.
 - `custom-food`: "Create custom food" (`CreateCustomFoodModal`) with name, barcode, macros and portions. Carbs can be typed as total or net, following the fiber setting. Closing it never asks: what was typed is kept as a draft. The next fresh form offers "Resume draft" or "Discard" for up to seven days. Saving clears it. Opened with a carried name it keeps no draft and asks before closing after a change.
-- `portions`: named portion sizes (grams per portion) per food. Managed from Settings → Data → Advanced "Manage portions data" and picked in `PortionSizesPickerModal`.
-- `serving-size`: For foods logged by weight, the unified `FoodAmountInput` starts in the account unit with optional volume units (ml, L, tsp, tbsp, cup, fl oz) and density entry; grams stay canonical. The weight and volume unit chips stay on one horizontally scrollable row, with a fade when more choices are offscreen. "Servings" appears when a portion is available. Settings → Tracking preferences → Nutrition → "Show grams and ounces" adds both "By grams" and "By oz". It defaults on for imperial and off for metric until changed.
+- `portions`: named portion sizes (grams per portion) per food. Managed from Settings → Backups and data → Data management "Manage portions data" and picked in `PortionSizesPickerModal`.
+- `serving-size`: For foods logged by weight, the unified `FoodAmountInput` starts in the account unit with optional volume units (ml, L, tsp, tbsp, cup, fl oz) and density entry; grams stay canonical. The weight and volume unit chips stay on one horizontally scrollable row, with a fade when more choices are offscreen. "Servings" appears when a portion is available. Settings → Food and nutrition → "Show grams and ounces" adds both "By grams" and "By oz". It defaults on for imperial and off for metric until changed.
 - `quality-badges`: Nutri-Score, NOVA group and Eco-Score when the source provides them. A food without them shows no badge.
 - `edit-food`: "Edit food" opens `EditFoodModal` (through `FoodEditHost` from the Food data list, and in full draft mode from `FoodMealTrackingDetailsModal` and `ScannedFoodDetailsModal`) with a food prefilled with its name, brand, barcode, description, photo, favorite, energy, macros, fiber and micronutrients; "Save changes" writes only what changed (`FoodService.updateFood` or `FoodMealTrackingActionService`) and does nothing when nothing changed. The serving basis (per 100 g or per serving) and the portion sizes are shown read-only ("The serving basis and portion sizes can't be changed after a food is created."). Closing after a change asks before discarding; an edit keeps no draft. External LLM and draft ingredient reviews use the same `EditFoodModal` in nutrition-only draft mode, without the catalogue-specific metadata or direct database update.
 - `micronutrients`: in the create and edit forms each vitamin and mineral field names its unit (g, mg or mcg, `MICRO_DISPLAY_UNIT`); you type in that unit and the food stores grams. The food card's "Salt" row is sodium × 2.5.
 - `aliases`: a food you picked for an AI-estimated ingredient is remembered under the ingredient's name (see Gotchas). "Names you use" (`NamesYouUseRow` in Edit food, `NamesYouUseSheet`) lists every name that points to the food, with a remove button per name and an "Add a name" field (up to 10 names per food, 40 characters each, limits in `data/rules/nutrition.json` → `foodAliases`). A name that already points to another food or saved meal asks "{name} already uses {item}. Replace?"; an empty, too long or duplicate name and a full list are reported under the field. A food counted per serving shows its names marked "Not used: this food is counted per serving, not by weight". Changes save at once; typed text asks before the sheet closes.
-- `translate-foods`: Settings → Profile and units → Localization → "Translate foods" renames the built-in foundation foods into the app language.
+- `translate-foods`: Settings → Units and language → Localization → "Translate foods" renames the built-in foundation foods into the app language.
 
 ## User navigation
 
 - Food tab (`/app/nutrition/food`) → the food search via the add-food action. The search sheet title is "What did you eat?" (`food.addFoodModal.title`).
 - Create a food: from the search sheet, "Create custom food"; from food search, "Create food" or `Create "{name}"`. Opened with a searched name the form starts blank with that name.
-- Food library and portions: Settings → Data → Advanced → "Manage portions data" (`settings.advancedSettings.managePortionsData`). The food library list is titled "Food library" (`food.manageFoodLibrary.title`) and supports query-backed name search (including localized foundation foods) and source / favorites filters (`DataLogFilterSheet`). Tapping a food opens its options and "Edit food" opens the Edit food form (for every stored food, whatever its source). The list is reached from Settings → Data → Advanced → "Manage food data".
-- Food search sources: Settings → Basic settings → "Food search sources".
+- Food library and portions: Settings → Backups and data → Data management → "Manage portions data" (`settings.advancedSettings.managePortionsData`). The food library list is titled "Food library" (`food.manageFoodLibrary.title`) and supports query-backed name search (including localized foundation foods) and source / favorites filters (`DataLogFilterSheet`). Tapping a food opens its options and "Edit food" opens the Edit food form (for every stored food, whatever its source). The list is reached from Settings → Backups and data → Data management → "Manage food data".
+- Food search sources: Settings → Food and nutrition → "Food search sources".
 - Leave a sheet with its Close button or the header back action.
 
 ## User journeys
 
 1. Search a food. Food tab → add food → type in the search box → results list the source, the name and the macros for 100 g or the portion. Tapping a result opens its details.
-2. Change the search sources. Settings → Basic settings → "Food search sources" → switch sources on or off. Turn all off to search only local foods; Musclog is used for barcode lookup.
+2. Change the search sources. Settings → Food and nutrition → "Food search sources" → switch sources on or off. Turn all off to search only local foods; Musclog is used for barcode lookup.
 3. Create a custom food. Add food → "Create custom food" → "Food name" → enter macros under "Macronutrients" → "Save". The food is saved and listed in the search.
 4. Choose a portion. With "Show grams and ounces" on, pick a quick portion, switch between "By grams" and "By oz", then switch back. The amount returns to the original weight and the nutrition totals stay the same.
-5. Create a portion. Settings → Data → Advanced → "Manage portions data" → add a portion with a name and gram weight. It can then be picked for foods that use it.
-6. Translate built-in foods. Settings → Profile and units → Localization → "Translate foods" → confirm in the dialog. A snackbar reports "Foods translated: {{total}}", or "Foods are already in this language".
+5. Create a portion. Settings → Backups and data → Data management → "Manage portions data" → add a portion with a name and gram weight. It can then be picked for foods that use it.
+6. Translate built-in foods. Settings → Units and language → Localization → "Translate foods" → confirm in the dialog. A snackbar reports "Foods translated: {{total}}", or "Foods are already in this language".
 7. Empty search. With no match the list says "No foods yet" in the library or no results in the search.
 8. Error. A failed search or network error shows the search error and keeps previous local results.
-9. Edit a food. Settings → Data → Advanced → "Manage food data" → tap a food → "Edit food" → change a value → "Save changes". The library list shows the new name; the serving basis stays as it was.
+9. Edit a food. Settings → Backups and data → Data management → "Manage food data" → tap a food → "Edit food" → change a value → "Save changes". The library list shows the new name; the serving basis stays as it was.
 10. Manage names. In Edit food → "Names you use" → type a name under "Add a name" → "Add". The row count goes up. Add a name another food already uses to get the "Replace?" question. Use a name's remove button to forget it.
 
 ## Programmatic interaction
@@ -228,7 +230,7 @@ Every food you log comes from one of five places: a search in Open Food Facts, U
 - Intended: a nutrient a source does not state (Canadian Nutrient File, USDA, Open Food Facts, Musclog, an AI estimate) is left out, not 0; a stated 0 is kept. Fiber is the exception: it is always a number. Foods saved before 2026-12-27 had their invented zeros removed once at boot (`FoodMicrosRepair`), but vitamins lost at save time return only when the food is saved again.
 - Intended: the Musclog barcode API states sodium in mg; the app stores grams. A sodium, potassium, calcium or cholesterol above what any food can hold is read as mg, both from Open Food Facts and once at boot for stored imported foods, diary entries and saved-for-later items (`StoredMicrosRepair`). This milligram rule never touches foods you typed yourself; only the impossible-value rule does.
 - Intended: a logged Canadian Nutrient File food is saved like any other food, so it keeps working offline and after the dataset is removed.
-- Observed: the portion manager is in Settings → Data → Advanced rather than next to the food it applies to.
+- Observed: the portion manager is in Settings → Backups and data → Data management rather than next to the food it applies to.
 
 ## Verification status
 

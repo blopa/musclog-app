@@ -2,17 +2,16 @@
   "settings": {
     "title": "Ayarlar",
     "groups": {
-      "you": "Profil",
-      "app": "Uygulama",
+      "general": "Genel",
       "training": "Antrenman",
       "nutritionHealth": "Beslenme ve sağlık",
-      "ai": "Yapay zekâ",
+      "ai": "Yapay zekâ ve ses",
       "data": "Veri",
       "about": "Hakkında"
     },
     "basicSettings": {
-      "title": "Profil ve birimler",
-      "subtitle": "Profil, birimler ve tercihler",
+      "title": "Birimler ve dil",
+      "subtitle": "Ölçüler, enerji ve uygulama dili",
       "localization": "Yerelleştirme",
       "language": "Dil",
       "languageSubtitle": "Tercih ettiğin dili seç",
@@ -29,7 +28,6 @@
       "translateExercisesNothing": "Egzersizler zaten bu dilde",
       "translateExercisesFailed": "Egzersizler çevrilemedi",
       "translateCatalogueConfirm": "Çevir",
-      "integrations": "Entegrasyonlar",
       "connectHealthData": "Sağlık verilerini bağla",
       "readHealthData": "Sağlık verilerini oku",
       "writeHealthData": "Sağlık verilerine yaz",
@@ -144,7 +142,7 @@
       "allInOneCamera": "Hepsi bir arada kamera",
       "allInOneCameraSubtitle": "Yiyeceğe, bir etikete ya da bir barkoda doğrultun; kamera ne olduğunu anlar",
       "title": "Yedekler ve veriler",
-      "subtitle": "Veri dışa aktarma, entegrasyonlar, önbellek",
+      "subtitle": "Dışa ve içe aktarma, yedekler ve depolama",
       "dataPortability": "Veri taşınabilirliği",
       "exportFitnessData": "Fitness verilerini dışa aktar",
       "exportFitnessDataSubtitle": "Tam yedeği indir (JSON)",
@@ -194,10 +192,8 @@
       "biometricAuthPrompt": "Şifreleme zorunluluğunu kapatmak için kimlik doğrula",
       "exportFailedMessage": "Dışa aktarma sırasında bir hata oluştu. Lütfen tekrar dene.",
       "importFailedMessage": "Yedek içe aktarılamadı. Şifreleme parolasını kontrol et veya geçerli bir yedek dosyası seç, sonra tekrar dene.",
-      "privacyDiagnostics": "Gizlilik ve tanılama",
       "anonymousBugReport": "Anonim hata raporu",
       "anonymousBugReportSubtitle": "Çökme günlükleri göndererek Musclog'u geliştirmeye yardımcı ol",
-      "reminders": "Hatırlatıcılar",
       "dailyMoodPrompt": "Günlük ruh hali istemi",
       "dailyMoodPromptSubtitle": "Bugün henüz kaydedilmediyse ana ekranda bir ruh hali seçici göster",
       "dailyWaterPrompt": "Günlük su istemi",
@@ -205,7 +201,7 @@
       "dailySupplementPrompt": "Günlük takviye istemi",
       "dailySupplementPromptSubtitle": "Ana ekranda günlük takviye hatırlatıcıları göster",
       "manageSupplements": "Takviyeleri yönet",
-      "manageSupplementsSubtitle": "Takviye ekle ve hangilerinin hatırlatıcı tetikleyeceğini seç",
+      "manageSupplementsSubtitle": "Ekle ve hatırlatıcıları seç",
       "manageSupplementsEmpty": "Henüz takviye eklenmedi.",
       "manageSupplementsEmptyDescription": "Her gün takip edebilmek için kullandığın takviyeleri ekle.",
       "supplementNameLabel": "Takviye adı",
@@ -227,7 +223,6 @@
       "showTrainingBalanceSubtitle": "İlerleme ekranında son antrenmanlarından bir antrenman dengesi özeti göster",
       "intuitiveEatingMode": "Sezgisel takip modu",
       "intuitiveEatingModeSubtitle": "Günlük özet kartında takip edilen miktarları gizle, tam değerler yerine ?? göster",
-      "nutrition": "Beslenme",
       "disableMinimumCalories": "Minimum kalori tabanını kapat",
       "disableMinimumCaloriesSubtitle": "Kalori hedeflerinin varsayılan 1200 / 1500 kcal minimumlarının altına inmesine izin ver",
       "useBfForCalculations": "Hesaplamalarda vücut yağını kullan",
@@ -240,10 +235,8 @@
       "disableMinimumCaloriesConfirmMessage": "Bu, Musclog'un varsayılan minimum kalori güvencelerini kaldırır ve hedeflerin 0 kcal'ye kadar düşmesine izin verir.",
       "disableMinimumCaloriesWarning": "Minimum kalori ihtiyacının altına inmek önerilmez ve güvensiz olabilir. Bunu açarak, kendi sorumluluğunda hareket ettiğini, Musclog'un bu minimumların altına inilmesini önermediğini ve devam etmeden önce riskleri anladığını onaylamış olursun.",
       "disableMinimumCaloriesConfirmButton": "Anlıyorum",
-      "charts": "Grafikler",
       "chartTooltipLeft": "İpucu solda",
       "chartTooltipLeftSubtitle": "Grafik veri ipuçlarını sağ üst yerine sol üstte göster",
-      "workouts": "Antrenmanlar",
       "progressionModeWeightFirst": "Önce ağırlık ilerlemesi",
       "progressionModeWeightFirstSubtitle": "RIR yüksekken tekrar eklemek yerine doğrudan ağırlığı artır",
       "enableAdvancedDataManagement": "Gelişmiş veri yönetimini aç",
@@ -605,7 +598,10 @@
     },
     "visualSettings": {
       "title": "Görünüm ve ana ekran",
-      "subtitle": "Uygulama arayüzünü özelleştir",
+      "subtitle": "Tema, gezinme çubuğu ve ana ekran",
+      "homeTitle": "Ana ekran",
+      "homeSubtitle": "Ana ekranında neyin gösterileceğini seç.",
+      "progressTitle": "İlerleme ve grafikler",
       "sectionTitle": "Gezinme çubuğu",
       "sectionSubtitle": "Alt çubukta hangi kısayolların görüneceğini seç. Ana ekran ve orta düğme her zaman sabittir.",
       "slot1Label": "1. yuva (orta düğmenin solu)",
@@ -646,11 +642,8 @@
       }
     },
     "nutritionDisplay": {
-      "sectionTitle": "Beslenme görünümü",
-      "sectionSubtitle": "Beslenme özetinde hangi makroların gösterileceğini seç.",
-      "label": "Görünen makrolar",
       "popupTitle": "Görünen makrolar",
-      "popupSubtitle": "Hangi makroların gösterileceğini aç veya kapat",
+      "popupSubtitle": "Beslenme özetinde hangi makroların gösterileceğini seç.",
       "allSelected": "Tüm makrolar",
       "selected": "{{count}} makro",
       "carbs": "Karbonhidrat",
@@ -791,13 +784,7 @@
     "notifications": "Bildirimler",
     "termsOfService": "Kullanım koşulları",
     "privacyPolicy": "Gizlilik politikası",
-    "appBehaviorSettings": {
-      "title": "Takip tercihleri",
-      "subtitle": "Antrenman, beslenme ve grafik tercihleri"
-    },
     "homeActions": {
-      "sectionTitle": "Ana ekran eylemleri",
-      "sectionSubtitle": "Ana ekranındaki hızlı eylem düğmelerini seç.",
       "popupTitle": "Ana ekran eylemleri",
       "popupSubtitle": "{{min}} ile {{max}} arasında eylem seç",
       "editActions": "Eylemleri düzenle",
@@ -807,10 +794,8 @@
       "hintAtMax": "Bu en fazla sayı. Yenisini eklemek için birini kaldır."
     },
     "homeSummaryCard": {
-      "sectionTitle": "Ana ekran özet kartı",
-      "sectionSubtitle": "Ana ekranının en üstünde hangi kartın görüneceğini seç.",
       "popupTitle": "Ana ekran özet kartı",
-      "popupSubtitle": "Gösterilecek bir kart seç",
+      "popupSubtitle": "Ana ekranının en üstünde hangi kartın görüneceğini seç.",
       "options": {
         "daily_summary": {
           "label": "Günlük özet",
@@ -903,7 +888,7 @@
     },
     "workoutSettings": {
       "title": "Antrenman ayarları",
-      "subtitle": "Salonlar, plakalar ve kaçınılacak egzersizler"
+      "subtitle": "Salonlar, dinlenme süresi ve ilerleme"
     },
     "helpAndFeedback": {
       "title": "Yardım ve geri bildirim",
@@ -920,10 +905,8 @@
       "openFailed": "Bu bağlantı açılamadı."
     },
     "homeHeatmaps": {
-      "sectionTitle": "Ana ekran ısı haritaları",
-      "sectionSubtitle": "Ana ekranda son etkinliğinin takvimini göster.",
       "popupTitle": "Ana ekran ısı haritaları",
-      "popupSubtitle": "Hangi ısı haritalarının gösterileceğini seç",
+      "popupSubtitle": "Ana ekranda son etkinliğinin takvimini göster.",
       "options": {
         "none": {
           "label": "Kapalı",
@@ -962,10 +945,8 @@
       }
     },
     "homeBalanceScores": {
-      "sectionTitle": "Ana ekranda denge puanları",
-      "sectionSubtitle": "Denge puanlarını ana ekranda göster.",
       "popupTitle": "Ana ekranda denge puanları",
-      "popupSubtitle": "Hangi puanların gösterileceğini seç",
+      "popupSubtitle": "Denge puanlarını ana ekranda göster.",
       "options": {
         "none": {
           "label": "Kapalı",
@@ -1002,6 +983,19 @@
           "description": "Günlük kaloriler, makrolar ve son besinler"
         }
       }
+    },
+    "nutritionSettings": {
+      "title": "Yemek ve beslenme",
+      "subtitle": "Günlük, kayıt, kamera ve hedefler",
+      "logging": "Yemek kaydı",
+      "camera": "Kamera ve etiketler",
+      "targets": "Kalori ve makro hedefleri"
+    },
+    "privacySettings": {
+      "title": "Gizlilik ve uygulama kilidi",
+      "titleWeb": "Gizlilik",
+      "subtitle": "PIN veya parmak izi, çökme raporları",
+      "crashReports": "Çökme raporları"
     }
   }
 }

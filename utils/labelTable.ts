@@ -81,6 +81,7 @@ const MIN_HEADING_NAMES = 3;
 const MIN_NINES = 3;
 const MIN_SPACED_NINES = 2;
 const SPACED_NINE = /(?<=\d)[ \t]+9(?![\d.,])(?![ \t]*[a-z%])/g;
+const DECIMAL_WITH_G_AS_NINE = /^\d+[.,]\d9$/;
 
 const REWRITES: [RegExp, string][] = [
   [new RegExp(`(?<=[${LABEL_LETTERS}])-\n(?=[${LABEL_LETTERS}])`, 'g'), ''],
@@ -106,7 +107,7 @@ const REWRITES: [RegExp, string][] = [
 ];
 
 type Figure = { digits: string; unit: string };
-type Amount = { grams: number; isMeasured: boolean; withoutNine?: number };
+type Amount = { grams: number; isMeasured: boolean; withoutNine?: number; isDecimalG?: boolean };
 type NamedAmounts = { row: LabelRow; amounts: Amount[] };
 
 const isMass = ({ unit }: Figure) => GRAMS.test(unit) || MILLIGRAMS.test(unit);
@@ -159,6 +160,7 @@ function amountsIn(segment: string): Amount[] {
         withoutNine: endsInNine
           ? toLabelNumber(digits.slice(0, -1).replace(/[.,]$/, ''))
           : undefined,
+        isDecimalG: DECIMAL_WITH_G_AS_NINE.test(digits),
       },
     ];
   });
@@ -191,10 +193,12 @@ function toTable(rows: NamedAmounts[]): LabelTable {
       unmeasured.every(({ withoutNine }) => withoutNine !== undefined));
   const isMeasured = ({ amounts }: NamedAmounts) => amounts.some((amount) => amount.isMeasured);
   const measuredRows = new Set(rows.filter(isMeasured).map(({ row }) => row));
+  const showsUnit = ({ amounts }: NamedAmounts) =>
+    amounts.some((amount) => amount.isMeasured || (readsNineAsG && amount.isDecimalG));
   const table: LabelTable = new Map();
 
   for (const { row, amounts } of rows) {
-    if (amounts.length > 0 && (!measuredRows.has(row) || isMeasured({ row, amounts }))) {
+    if (amounts.length > 0 && (!measuredRows.has(row) || showsUnit({ row, amounts }))) {
       const grams = amounts.map((amount) =>
         readsNineAsG ? (amount.withoutNine ?? amount.grams) : amount.grams
       );

@@ -99,7 +99,7 @@ AAB workflow has deliberately no branch guard.
 `upload` defaults to the internal track; production refuses without `--rollout`. Before uploading it runs
 the offline `gplay preflight` and refuses unless the local versionCode is above every code on Play
 (Play spends a code even on a rejected upload). Preflight blocks on errors only: its warnings (exact alarms, bundle
-size, exported receivers) are printed, and the one known false positive, Expo's public `expo-root.pem`, is listed in
+size, exported receivers) are printed. A finding that was read and is a false positive goes in
 `PREFLIGHT_KNOWN_FALSE_POSITIVES` in the script (exact scanner, check and file; anything else still fails). `--notes FILE` is plain en-US text or a JSON array of
 `{language, text}`. Bundles are written to `.release/` (git-ignored).
 

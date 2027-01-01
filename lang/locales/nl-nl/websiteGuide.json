@@ -1,0 +1,327 @@
+{
+  "websiteGuide": {
+    "dataAndAbout": "Gegevens en over",
+    "layout": {
+      "onByDefault": "Standaard aan",
+      "offByDefault": "Standaard uit",
+      "androidOnly": "Alleen Android",
+      "phoneOnly": "Alleen in de telefoonapp",
+      "options": "Opties: {{list}}.",
+      "backToGuide": "Gids",
+      "onThisPage": "Op deze pagina",
+      "otherPages": "Andere pagina's",
+      "next": "Volgende pagina:",
+      "helpTitle": "Nog steeds iets zoeken?",
+      "helpBody": "Stuur ons een bericht en vertel wat je probeerde te doen. We antwoorden, en dat laat ons meestal zien wat er in deze gids nog ontbreekt.",
+      "helpLink": "Stuur een e-mail"
+    },
+    "index": {
+      "title": "Waar je alles vindt in Musclog",
+      "intro": "Wat elke instelling doet, en hoe je bij de dingen komt die je het vaakst doet. Typ wat je zoekt, of begin bij het scherm Instellingen hieronder.",
+      "searchLabel": "Doorzoek de gids",
+      "searchPlaceholder": "rusttimer, back-up…",
+      "noResults": "Niets gevonden voor “{{query}}”",
+      "noResultsHint": "Probeer een korter woord, zoals “etiket” of “gewicht”.",
+      "settingsTitle": "Het scherm Instellingen",
+      "settingsBody": "Dezelfde groepen en dezelfde volgorde als in de app. Tik op een rij om te lezen wat erin zit. Om Instellingen in de app te openen, tik je op de accountknop linksboven op Home.",
+      "tasksTitle": "Ik wil…",
+      "tasksBody": "De kortste weg naar de dingen waar mensen het vaakst naar vragen.",
+      "allTasks": "Bekijk ze allemaal"
+    },
+    "pages": {
+      "general": {
+        "title": "Algemene instellingen",
+        "intro": "Eenheden, taal, hoe de app eruitziet, wat Home toont, welke herinneringen je krijgt en wat vergrendeld is."
+      },
+      "training": {
+        "title": "Trainingsinstellingen",
+        "intro": "Hoe je workouts opbouwen, hoe de rusttimer werkt, welke apparatuur je hebt en hoe je na een pauze weer opbouwt."
+      },
+      "foodAndHealth": {
+        "title": "Instellingen voor voeding en gezondheid",
+        "intro": "Het voedingsdagboek, de voedingsdatabases, het scannen van etiketten, caloriedoelen, de koppeling met de gezondheidsapp op je telefoon en cyclusregistratie."
+      },
+      "aiAndVoice": {
+        "title": "Instellingen voor AI en spraak",
+        "intro": "AI is optioneel en Musclog werkt zonder. Deze pagina gaat over welke AI antwoordt, wat die mag lezen, hoe je coach praat en wat er gebeurt als je spreekt."
+      },
+      "dataAndAbout": {
+        "title": "Gegevens, back-ups en hulp",
+        "intro": "Je logboek staat op je telefoon. Deze pagina laat zien hoe je het kopieert, verplaatst, uit een andere app haalt of verwijdert, en waar je om hulp kunt vragen."
+      }
+    },
+    "healthSync": {
+      "title": "Health Connect of Apple Health"
+    },
+    "legal": {
+      "title": "Voorwaarden, privacy en kennisgevingen",
+      "subtitle": "De links onderaan Instellingen"
+    },
+    "screens": {
+      "unitsAndLanguage": "Je kunt deze altijd wijzigen. Alles wat je hebt vastgelegd wordt alleen voor de weergave omgerekend, dus heen en weer schakelen verandert je cijfers nooit.",
+      "appearanceAndHome": "Hoe Musclog eruitziet, wat er in de onderste balk staat en welke kaarten op Home en Voortgang verschijnen. Iets hier verbergen verwijdert nooit wat je hebt vastgelegd.",
+      "notifications": "Elke melding staat uit totdat je hem aanzet. Musclog plant ze op je telefoon, dus ze werken zonder internet.",
+      "privacy": "Je logboek staat op je telefoon, dus hier bepaal je wie het daar kan openen.",
+      "workoutSettings": "Deze gelden voor elke workout. Tijdens het trainen kun je nog steeds elke set aanpassen.",
+      "devices": "Voor een WitMotion-bewegingssensor via Bluetooth, die bijhoudt hoe de stang of je lichaam tijdens een set beweegt. Musclog werkt volledig zonder.",
+      "comeback": "Voor als je een paar weken of maanden bent weggeweest. Het vraagt hoe lang je weg was, laat je lichter starten met minder sets en bouwt alleen op als je echt traint of logt. Je kunt het op hetzelfde scherm pauzeren, aanpassen of beëindigen. Home biedt het ook zelf aan na twee weken zonder activiteit.",
+      "yourYear": "Je workouts, records, voeding en trainingsdagen van het jaar, als een kort verhaal dat je kunt delen. Home biedt het aan in december en januari. Gewicht en voeding blijven uit het gedeelde beeld, tenzij je ze toevoegt.",
+      "foodAndNutrition": "Hoe het voedingsdagboek is ingedeeld, welke databases een zoekopdracht gebruikt, hoe de camera een maaltijd of een etiket leest en hoe je doelen worden berekend.",
+      "healthSync": "Op Android heet het Health Connect en op de iPhone Apple Health. Musclog kan eruit lezen, erin schrijven, of beide. Er wordt niets gedeeld totdat je het aanzet en het op je telefoon toestaat.",
+      "cycle": "Cyclusregistratie is optioneel en staat uit totdat je ermee begint. De gegevens zijn versleuteld, de coach ziet ze nooit en ze worden nooit naar Musclog Cloud gekopieerd.",
+      "aiProviders": "Niets hier is nodig om workouts of voeding te loggen. Zet één optie aan om de coach, maaltijdfoto's en plannen te krijgen. Voordat je een optie aanzet die gegevens van je telefoon stuurt, laat Musclog je zien wie ze ontvangt en vraagt het je.",
+      "aiBehavior": "Deze gelden voor elke AI die je gebruikt, tenzij een instelling iets anders zegt.",
+      "voice": "Houd de middelste knop ingedrukt, zeg wat je wilt en laat los. Met een AI aan opent Musclog het juiste scherm met je woorden ingevuld en wacht het op je bevestiging. Zonder AI krijg je de tekst. Om de microfoon op die knop te zetten, ga je naar Uiterlijk en start en kies je Spraak naar tekst.",
+      "cloud": "Optioneel en onderdeel van een abonnement. Het houdt een kopie van je logboek op onze server, zodat meerdere telefoons gelijk blijven, en laat een AI-app die je al gebruikt het lezen en eraan toevoegen.",
+      "help": "Manieren om ons te bereiken, en het onderzoek achter de cijfers die Musclog toont.",
+      "whatsNew": "Speelt de rondleiding van de nieuwste release opnieuw af, inclusief de keuzes die die bood. Er verandert niets tenzij je iets aantikt.",
+      "legal": "Kleine links onder de laatste rij van het scherm Instellingen."
+    },
+    "entries": {
+      "units": "Kilogram en centimeter, of pond en voet. Een nieuwe installatie volgt de regio van je telefoon. Een sportschool of één oefening kan een eigen gewichtseenheid gebruiken.",
+      "language": "De taal van de hele app. Voedingsmiddelen en oefeningen die je al hebt, behouden hun naam totdat je ze vertaalt met de twee rijen hieronder.",
+      "translateFoods": "Hernoemt de voedingsmiddelen die bij Musclog kwamen naar de taal van de app. Voedingsmiddelen die je zelf hebt gemaakt of hernoemd, blijven zoals ze zijn.",
+      "translateExercises": "Hernoemt de oefeningen die bij Musclog kwamen naar de taal van de app. Oefeningen die je zelf hebt gemaakt of hernoemd, blijven zoals ze zijn.",
+      "theme": "Kies een licht of donker thema, of volg je telefoon. Het app-icoon verandert mee. Elk thema kan eenvoudig of in de stijl met platen worden getekend, met of zonder achtergrondpatroon.",
+      "barShortcuts": {
+        "title": "Snelkoppelingen in de onderste balk",
+        "hint": "Er is plek voor drie. Wat je weglaat, blijft in het accountmenu op Home."
+      },
+      "homeActions": "De grote knoppen op Home. Kies er twee tot vier; ze verschijnen in de volgorde waarin je ze aantikt.",
+      "homeSummaryCardHint": "Alleen zichtbaar als je zowel workouts als voeding bijhoudt.",
+      "heatmapLayoutHint": "Naast elkaar heeft beide activiteitskaarten nodig.",
+      "showStepsHint": "Stappen komen uit Health Connect of Apple Health. Voor de energiecijfers heb je een caloriedoel nodig.",
+      "workoutClock": "Hoe vaak de verstreken tijd in de melding van de actieve workout wordt bijgewerkt.",
+      "lockScreenDetails": "Hoeveel van je workout iemand kan lezen op een vergrendelde telefoon.",
+      "reminderStyle": {
+        "title": "Stijl van herinneringen",
+        "description": "Hoeveel Musclog je aanzet om te trainen."
+      },
+      "reminderLead": "Op tijd, of 15, 30 of 60 minuten van tevoren.",
+      "cycleAlertsHint": "Welke cyclusherinneringen je krijgt en wat ze zeggen, stel je in bij Cyclus-instellingen.",
+      "pauseReminders": "Dempt herinneringen voor een paar dagen, bijvoorbeeld voor vakantie of ziekte. Ze komen vanzelf terug.",
+      "testAlert": "Stuurt er nu één, zodat je kunt controleren of hij geluid maakt en op je horloge aankomt.",
+      "systemNotificationSettings": "Opent de eigen pagina van je telefoon voor Musclog. Ga daarheen als meldingen zijn geblokkeerd.",
+      "suggestWeightsHint": "Uitgeschakeld start elke workout precies zoals je die hebt gepland. Een oefening met een eigen progressieregel volgt die regel wel.",
+      "weightFirstHint": "Uitgeschakeld voegt Musclog eerst herhalingen toe en pas het gewicht als je de bovenkant van het bereik hebt bereikt. RIR betekent reps in reserve: hoeveel je er nog meer had kunnen doen.",
+      "gymsHint": "Vul de stang, de schijven en de kleinste stap in. De plaatcalculator zelf vind je tijdens een workout.",
+      "restrictions": {
+        "title": "Je lijst",
+        "hint": "Je voegt er iets aan toe vanaf het eigen scherm van een oefening, of wanneer je een oefening in een workout wisselt. Een blessure kan na een paar weken vanzelf eindigen. Hier sta je ze weer toe."
+      },
+      "addDevice": "Zet de sensor aan en houd hem dichtbij. Musclog vindt hem en vraagt je hem te kantelen, zodat je weet dat hij van jou is.",
+      "carbsIncludeFiberHint": "Staat standaard aan bij imperiale eenheden en uit bij metrische.",
+      "foodSources": {
+        "title": "Databases",
+        "cnf": "De voedingsdatabase van Health Canada. Je downloadt hem één keer, daarna werkt hij zonder internet."
+      },
+      "labelReader": "Een download die voedingsetiketten op je telefoon leest. Een iPhone heeft hem nodig om etiketten zonder AI te scannen. Android kan ze al lezen, en de grotere download leest er meer goed.",
+      "minimumCaloriesHint": "Laat dit uit, tenzij een professional je iets anders heeft verteld.",
+      "readHealth": "Haalt op wat je weegschaal, horloge of een andere app heeft opgeslagen.",
+      "readHealthFood": "Maaltijden die andere apps daar hebben geschreven",
+      "writeHealth": "Stuurt wat je in Musclog logt naar de gezondheidsapp, waar andere apps het kunnen lezen.",
+      "syncNow": "Musclog synchroniseert zelf. Gebruik dit als iets dat je verwacht nog niet zichtbaar is.",
+      "manageAccess": "Toont waar je telefoon de rechten bewaart, om er meer toe te staan of toegang in te trekken.",
+      "doubleCountingHint": "Deze rij legt uit hoe je je telefoon vertelt welke bron voorrang heeft.",
+      "cycleStart": "De eerste vraag bij het begin, en de manier om die later te wijzigen. Overslaan pauzeert het bijhouden en bewaart je geschiedenis.",
+      "cycleReminders": "Elke herinnering heeft een eigen schakelaar.",
+      "cycleLengths": {
+        "title": "Cyclus- en menstruatieduur",
+        "description": "Wordt gebruikt voor voorspellingen totdat Musclog genoeg van je eigen cycli heeft om op te baseren. Je kunt ook aangeven dat je het niet weet."
+      },
+      "cycleLifeStage": "Zwangerschap, postpartum, menopauze of een anticonceptiemethode. Voorspellingen die voor jou niet meer kloppen, stoppen.",
+      "cycleBackup": "Slaat je cyclusgegevens op in een bestand, met een wachtwoord als je dat wilt, en leest zo'n bestand weer in. Je ziet een voorbeeld voordat er iets wordt toegevoegd.",
+      "cycleCsv": {
+        "title": "Menstruaties en het dagelijkse logboek als tabel",
+        "description": "CSV-bestanden die in elke spreadsheet openen."
+      },
+      "runByMusclog": "Door Musclog beheerd",
+      "iron": "Een abonnement met gehoste AI: je hoeft geen sleutel in te stellen, en je verzoeken worden niet gebruikt om modellen te trainen. Alleen voor volwassenen.",
+      "freeTierHint": "Alleen voor volwassenen. Stuur er niets persoonlijks of gevoeligs via.",
+      "aiOrder": "Volgorde",
+      "smartRouting": "Slimme routering",
+      "ownKey": {
+        "section": "Je eigen sleutel",
+        "title": "Gemini, OpenAI of Claude",
+        "description": "Plak een sleutel uit je account bij een van hen en zij factureren je rechtstreeks. De sleutel wordt versleuteld op je telefoon opgeslagen en staat niet in back-ups."
+      },
+      "aiModel": "Welk model van die aanbieder antwoordt. Grotere modellen antwoorden meestal beter, kosten meer en doen er langer over.",
+      "testKey": "Controleert bij de aanbieder of de sleutel werkt voordat je erop vertrouwt.",
+      "localLlm": "Voor een model op je eigen computer of server, met alles wat het OpenAI-formaat spreekt, zoals Ollama of LM Studio. Vul het adres en de naam van het model in.",
+      "appleIntelligence": "Op een iPhone die het ondersteunt, met Apple Intelligence ingeschakeld.",
+      "downloadedModel": "Eén download, daarna werkt het zonder internet. Kleiner dan een cloud-AI, dus de antwoorden zijn eenvoudiger, en het kan geen workout- of maaltijdplannen schrijven.",
+      "thinkingLevel": {
+        "title": "Hoe hard de AI nadenkt",
+        "description": "Hogere niveaus controleren hun eigen werk met meer verzoeken. Ze zijn trager en gebruiken meer van je tegoed of het krediet van je sleutel."
+      },
+      "coachPersonality": {
+        "title": "Je coach",
+        "hint": "Kies een van de personages of schrijf je eigen coach, met een naam en een afbeelding. AI op je telefoon praat altijd als Loggy."
+      },
+      "promptLanguageHint": "Engels werkt het best voor de meeste modellen, dus wijzig het alleen als je een reden hebt.",
+      "speechSection": "Spraakherkenning",
+      "speechRecognizer": "Wat je stem omzet in tekst. De opname verlaat nooit je telefoon. Alleen de tekst gaat naar je AI, als die aan staat.",
+      "exportHint": "Foto's zitten niet in het bestand, en je AI-sleutels ook niet. Voeg een wachtwoord toe om het te versleutelen, en bewaar dat wachtwoord: zonder dat kan het bestand niet worden geopend.",
+      "importHint": "Vervangt alles op de telefoon door het bestand. Musclog maakt eerst een veiligheidskopie.",
+      "opticalHint": "De ene telefoon toont bewegende codes en de andere filmt ze. Geen internet, kabel of account nodig.",
+      "importWorkoutsHint": "Je controleert de oefeningnamen voordat er iets wordt opgeslagen, en je kunt een import later ongedaan maken.",
+      "advancedDataHint": "Als je dit aanzet, verschijnt er per soort gegevens een rij, waar je afzonderlijke records kunt zoeken, bewerken en verwijderen:",
+      "terms": "Waarmee je instemt als je Musclog gebruikt.",
+      "privacyPolicy": "Wat Musclog opslaat, wat je telefoon verlaat en wanneer.",
+      "supportProject": "Opent de pagina waar je de code een ster kunt geven of kunt meehelpen."
+    },
+    "way": {
+      "title": "Wegwijs in de app",
+      "intro": "Twee afbeeldingen van de schermen die je het vaakst gebruikt, daarna de kortste weg naar al het andere.",
+      "picturesTitle": "Home en Voeding",
+      "groups": {
+        "body": "Lichaam en voortgang",
+        "app": "De app en je gegevens"
+      },
+      "places": {
+        "account": "Accountknop op Home",
+        "summaryMenu": "Menu op de overzichtskaart",
+        "workoutsMenu": "Menu rechtsboven",
+        "addFood": "Voedingsmiddel toevoegen, onder een maaltijd",
+        "centerButton": "Middelste knop",
+        "holdEntry": "Een invoer ingedrukt houden",
+        "holdHomeScreen": "Een lege plek op het startscherm van je telefoon ingedrukt houden",
+        "widgets": "Widgets",
+        "workoutMenu": "Menu van een workout"
+      },
+      "pictures": {
+        "home": {
+          "title": "Home",
+          "alt": "Het Home-scherm van Musclog met vijf genummerde plekken: de accountknop, het menu op de overzichtskaart, de grote actieknoppen, de middelste knop en de onderste balk.",
+          "account": "Accountknop. Instellingen, Profiel, Voortgang, Notities, Weekoverzicht en elk scherm dat niet in de onderste balk staat.",
+          "summary": "Menu op de overzichtskaart. Pas je caloriedoel aan, kopieer een vorige dag, markeer een vastendag of open het Weekoverzicht.",
+          "actions": "Je grote knoppen. Kies welke in Instellingen, onder Uiterlijk en start.",
+          "center": "Middelste knop. Opent de camera voor voeding, etiketten en barcodes. Houd hem ingedrukt en veeg omhoog om in plaats daarvan te spreken.",
+          "bar": "Onderste balk. Home en de middelste knop staan vast, de andere drie kies je zelf."
+        },
+        "food": {
+          "title": "Voeding",
+          "alt": "Het scherm Voeding van Musclog met vier genummerde plekken: de datum, het menu van een maaltijd, het menu van één invoer en de knop die voeding toevoegt.",
+          "day": "De dag die je bekijkt. Tik erop voor een kalender die laat zien op welke dagen er voeding is.",
+          "mealMenu": "Menu van een maaltijd. Sla hem op als maaltijd, kopieer of verplaats hem naar een andere dag, splits hem of stuur hem naar iemand.",
+          "entry": "Eén invoer. Tik erop om hem te bekijken of te wijzigen, of houd hem ingedrukt om er meerdere te selecteren.",
+          "add": "Voegt voeding aan die maaltijd toe: zoeken, barcode, foto, je eigen voedingsmiddelen en opgeslagen maaltijden."
+        }
+      },
+      "tasks": {
+        "logFood": {
+          "title": "Iets loggen wat ik at",
+          "answer": "Zoek, scan een barcode, maak een foto of kies een opgeslagen maaltijd. Eten Loggen op Home opent dezelfde lijst."
+        },
+        "voice": {
+          "title": "Loggen door te spreken",
+          "answer": "Houd de knop ingedrukt en veeg omhoog om te spreken, of zet hem op Spraak naar tekst onder Uiterlijk en start, zodat ingedrukt houden genoeg is. Je bevestigt voordat er iets wordt opgeslagen."
+        },
+        "calorieGoal": {
+          "title": "Mijn calorieën en macro's wijzigen",
+          "answer": "Hetzelfde menu staat op de overzichtskaart op Home."
+        },
+        "repeatDay": {
+          "title": "Herhalen wat ik op een andere dag at",
+          "answer": "Open eerst de dag die je wilt invullen en kies daarna de dag waarvan je wilt kopiëren."
+        },
+        "saveMeal": {
+          "title": "Een maaltijd of recept bewaren dat ik vaak eet",
+          "answer": "Maak het één keer in Mijn maaltijden en log het daarna in twee tikken. Je kunt ook een maaltijd die je al hebt gelogd bewaren via het menu in het dagboek."
+        },
+        "severalFoods": {
+          "title": "Meerdere voedingsmiddelen tegelijk verplaatsen, kopiëren of verwijderen",
+          "answer": "Eén invoer ingedrukt houden start een selectie. Tik de andere aan en gebruik daarna de balk die verschijnt."
+        },
+        "startNow": {
+          "title": "Nu trainen, zonder plan",
+          "answer": "Start een lege workout. Oefeningen voeg je gaandeweg toe."
+        },
+        "createWorkout": {
+          "title": "Een workout maken",
+          "answer": "Kies de oefeningen, sets en herhalingen. Met AI aan kan die er één voor je schrijven, en je kunt er ook een meenemen uit ChatGPT of Claude."
+        },
+        "weeklyPlan": {
+          "title": "Mijn trainingsweek plannen",
+          "answer": "Een plan groepeert je workouts, op vaste weekdagen of na elkaar. De workout van vandaag wacht dan bovenaan het scherm Workouts."
+        },
+        "walkOrRun": {
+          "title": "Een wandeling of run loggen",
+          "answer": "Vul de tijd en de afstand in. Hij verschijnt in je geschiedenis naast je krachttrainingen."
+        },
+        "pastWorkouts": {
+          "title": "Een eerdere workout bekijken of corrigeren",
+          "answer": "Open hem uit de lijst om elke set te zien. Via het menu kun je hem bewerken, delen of verwijderen."
+        },
+        "strengthGoal": {
+          "title": "Een krachtdoel instellen",
+          "answer": "Kies een oefening en een doel, of een aantal workouts per week. Musclog laat zien of je op koers ligt."
+        },
+        "plates": {
+          "title": "Zien welke schijven ik moet laden",
+          "answer": "Beschrijf hier één keer je sportschool. Tik tijdens een workout op de suggestie bij een oefening met een halterstang en kies Plaatcalculator."
+        },
+        "importWorkouts": {
+          "title": "Mijn geschiedenis uit Strong, Hevy of FitNotes halen",
+          "answer": "Exporteer eerst een CSV-bestand uit de andere app en open het daarna hier."
+        },
+        "logWeight": {
+          "title": "Mijn gewicht loggen",
+          "answer": "Met AI aan kun je ook “Ik weeg 80 kilo” zeggen terwijl je de middelste knop ingedrukt houdt. Een weegschaal die naar Health Connect of Apple Health schrijft, kan het voor je invullen."
+        },
+        "measurements": {
+          "title": "Oude metingen bekijken of corrigeren",
+          "answer": "Gewicht, vetpercentage, taille en de rest, met elke invoer die je hebt gedaan. Tik op een invoer om hem te wijzigen of te verwijderen."
+        },
+        "charts": {
+          "title": "Mijn grafieken bekijken",
+          "answer": "Gewicht, voeding, trainingsvolume, krachtniveaus en records, allemaal op één scherm."
+        },
+        "weeklyReview": {
+          "title": "Kijken hoe mijn week ging",
+          "answer": "Eens per week vergelijkt Musclog wat je at en tilde met je doel en stelt voor wat je kunt veranderen. Er verandert niets totdat je het accepteert."
+        },
+        "cycle": {
+          "title": "Mijn cyclus bijhouden",
+          "answer": "Cyclus verschijnt in het menu zodra je het bijhouden aanzet in de Instellingen, onder Cyclus-instellingen."
+        },
+        "myDetails": {
+          "title": "Mijn doel, activiteitsniveau of lichaamsgegevens wijzigen",
+          "answer": "Je caloriedoelen worden hieruit berekend, dus werk ze bij als je routine verandert."
+        },
+        "barScreens": {
+          "title": "Andere schermen in de onderste balk zetten",
+          "answer": "Kies wat op elk van de drie plekken komt. De rest blijft onder de accountknop."
+        },
+        "theme": {
+          "title": "Het thema of het app-icoon wijzigen",
+          "answer": "Het app-icoon volgt het thema. Op Android verandert het nadat je de app verlaat."
+        },
+        "widget": {
+          "title": "Een widget aan mijn telefoon toevoegen",
+          "answer": "Er zijn widgets voor calorieën en macro's, de camera, voeding loggen, je activiteit, je balansscores en je cyclusdag. Op een iPhone tik je na het ingedrukt houden bovenaan op Bewerken."
+        },
+        "turnOnAi": {
+          "title": "De AI-coach aanzetten",
+          "answer": "Kies op dat scherm één optie: één die door Musclog wordt beheerd, je eigen sleutel, of een model op je telefoon. Coach werkt daarna vanuit het menu."
+        },
+        "notes": {
+          "title": "Iets voor later opschrijven",
+          "answer": "Een gewoon notitieblok, bijvoorbeeld voor een maaltijd die je vanavond wilt loggen."
+        },
+        "backup": {
+          "title": "Een back-up maken",
+          "answer": "Slaat je hele logboek op in één bestand, zonder foto's. Bewaar het ergens anders dan op je telefoon."
+        },
+        "newPhone": {
+          "title": "Naar een nieuwe telefoon verhuizen",
+          "answer": "Leg de twee telefoons naast elkaar en volg de stappen. Als je de oude telefoon niet meer hebt, importeer dan een back-upbestand."
+        },
+        "share": {
+          "title": "Een workout naar een vriend sturen",
+          "answer": "Als code op je scherm, of als bericht met een link die de workout in hun Musclog opent. Maaltijden en voedingsmiddelen kun je op dezelfde manier delen via hun eigen menu's."
+        }
+      }
+    }
+  }
+}

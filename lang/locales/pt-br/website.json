@@ -170,6 +170,34 @@
         "alternativesMyFitnessPal": {
           "title": "Musclog vs MyFitnessPal | Musclog",
           "description": "Musclog vs MyFitnessPal: o leitor de código de barras é só Premium lá e gratuito no Musclog. Dados com data e fonte."
+        },
+        "guide": {
+          "title": "Guia do Musclog: cada configuração explicada",
+          "description": "Encontre qualquer configuração do Musclog e o que ela faz: unidades, notificações, cronômetro de descanso, diário, IA e backups. Pesquise no guia ou veja Configurações."
+        },
+        "guideFindYourWay": {
+          "title": "Onde encontrar as coisas no Musclog",
+          "description": "O caminho mais curto para registrar alimento ou peso, planejar treinos, mudar suas calorias, adicionar um widget, fazer um backup ou levar o Musclog para um celular novo."
+        },
+        "guideGeneral": {
+          "title": "Configurações gerais | Guia do Musclog",
+          "description": "Unidades, idioma, temas, a barra inferior, os cartões do Início, as notificações, o horário silencioso e o bloqueio do app no Musclog, um por um."
+        },
+        "guideTraining": {
+          "title": "Configurações de treino | Guia do Musclog",
+          "description": "Pesos sugeridos, cronômetro de descanso, academias e anilhas, exercícios a evitar, sensores de movimento e o plano de retomada no Musclog, explicados."
+        },
+        "guideFoodHealth": {
+          "title": "Configurações de alimentação e saúde | Guia do Musclog",
+          "description": "O diário alimentar, as bases de dados, a leitura de rótulos, as metas de calorias, Health Connect, Apple Health e o acompanhamento do ciclo no Musclog, explicados."
+        },
+        "guideAiVoice": {
+          "title": "Configurações de IA e voz | Guia do Musclog",
+          "description": "Escolha qual IA responde no Musclog, o que ela pode ler, como seu treinador fala e como funcionam os comandos de voz e o reconhecimento de voz."
+        },
+        "guideData": {
+          "title": "Dados, backups e ajuda | Guia do Musclog",
+          "description": "Como exportar, restaurar, mover, importar ou apagar seus dados do Musclog, liberar espaço e pedir ajuda."
         }
       }
     },
@@ -376,7 +404,8 @@
       "closeMenu": "Fechar menu",
       "preferences": "Preferências",
       "theme": "Tema",
-      "tools": "Ferramentas"
+      "tools": "Ferramentas",
+      "guide": "Guia"
     },
     "blog": {
       "title": "Blog do Musclog",
@@ -840,7 +869,7 @@
         },
         "crashReports": {
           "title": "Relatórios anônimos de falhas",
-          "content": "O aplicativo pode enviar relatórios anônimos de falhas ao Sentry, um serviço de rastreamento de erros, para que possamos encontrar e corrigir bugs. Isso vem ativado por padrão e pode ser desligado a qualquer momento com a chave \"Relatório Anônimo de Bugs\" em Configurações → Preferências de registro. Enquanto estiver desligada, o aplicativo não envia nenhum relatório de falha, inclusive os de falhas no banco de dados. Um relatório contém o erro e onde ele ocorreu, a versão do aplicativo e o modelo do dispositivo. Ele não contém nome, conta nem endereço de e-mail, e não deve conter os treinos, alimentos ou dados corporais que você registra; o aplicativo remove chaves, endereços de e-mail e texto citado das mensagens de erro antes de enviá-las, embora uma mensagem ainda possa conter um trecho do que estava sendo processado. Relatórios sobre falhas nativas podem incluir um identificador aleatório que o Sentry cria para a instalação, que não está ligado a você. Como qualquer solicitação pela internet, um relatório revela seu endereço IP ao Sentry; não o usamos para identificar você. Separadamente, se você escolher relatar uma resposta da IA no chat, o aplicativo envia essa resposta, com a versão do app, a plataforma e o idioma, ao Sentry depois que você confirmar, estejam os relatórios de falhas ativados ou não."
+          "content": "O aplicativo pode enviar relatórios anônimos de falhas ao Sentry, um serviço de rastreamento de erros, para que possamos encontrar e corrigir bugs. Isso vem ativado por padrão e pode ser desligado a qualquer momento com a chave \"Relatório Anônimo de Bugs\" em Configurações → Privacidade e bloqueio do app (\"Privacidade\" no app web, \"Preferências de registro\" em versões anteriores). Enquanto estiver desligada, o aplicativo não envia nenhum relatório de falha, inclusive os de falhas no banco de dados. Um relatório contém o erro e onde ele ocorreu, a versão do aplicativo e o modelo do dispositivo. Ele não contém nome, conta nem endereço de e-mail, e não deve conter os treinos, alimentos ou dados corporais que você registra; o aplicativo remove chaves, endereços de e-mail e texto citado das mensagens de erro antes de enviá-las, embora uma mensagem ainda possa conter um trecho do que estava sendo processado. Relatórios sobre falhas nativas podem incluir um identificador aleatório que o Sentry cria para a instalação, que não está ligado a você. Como qualquer solicitação pela internet, um relatório revela seu endereço IP ao Sentry; não o usamos para identificar você. Separadamente, se você escolher relatar uma resposta da IA no chat, o aplicativo envia essa resposta, com a versão do app, a plataforma e o idioma, ao Sentry depois que você confirmar, estejam os relatórios de falhas ativados ou não."
         },
         "analytics": {
           "title": "Análise do site",

@@ -4,10 +4,12 @@ import {
   DEFAULT_LOCAL_MODEL,
   LOCAL_TEXT_MODEL,
   type LocalModelManifest,
-  TEXT_READER_MODEL,
+  TEXT_READER_MODELS,
+  type TextReaderId,
   VOICE_ROUTER_MODEL,
 } from '@/constants/localModels';
 import {
+  LARGE_TEXT_READER_MODEL_DOWNLOAD_STATE,
   LOCAL_MODEL_DOWNLOAD_STATE,
   LOCAL_ROUTER_MODEL_DOWNLOAD_STATE,
   LOCAL_TEXT_MODEL_DOWNLOAD_STATE,
@@ -46,6 +48,7 @@ import { ChecksumError, verifyAndInstall } from '@/services/localModels/modelIns
 import { reportAiEvent } from '@/utils/aiTelemetry';
 import { getAppVersion } from '@/utils/appVersion';
 import { createListeners } from '@/utils/createListeners';
+import { inBackground } from '@/utils/inBackground';
 import {
   type ImportMatchFailure,
   type MatchedModelFile,
@@ -102,6 +105,8 @@ type LocalModelStoreConfig = {
   defaultSelection: LocalModelSelection;
   currentRevisionOnly?: boolean;
   unload?: () => Promise<void>;
+  onTransferStarted?: () => void;
+  onInstalled?: () => void;
 };
 
 export type LocalModelStore = {
@@ -292,6 +297,7 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
     const { root } = admission;
     const task = createDownloadTask();
     running = task;
+    config.onTransferStarted?.();
     task.done = runLocalModelDownload(root, selection, task);
 
     return task;
@@ -360,6 +366,7 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
           return;
         }
 
+        config.onInstalled?.();
         try {
           await scanDisk();
         } catch (error) {
@@ -484,6 +491,7 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
 
     const task = createDownloadTask();
     running = task;
+    config.onTransferStarted?.();
     task.done = runImport(admission.root, match.selection, match.matched, task);
 
     return { ok: true };
@@ -523,6 +531,10 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
         unload: unloadQuietly,
         onPhase: (kind) => publish({ state: { kind } }),
       });
+      if (!isCancelled(task)) {
+        config.onInstalled?.();
+      }
+
       await scanDisk();
     } catch (error) {
       await releaseSource();
@@ -708,15 +720,42 @@ const speechStores: Record<SpeechModelId, LocalModelStoreInternals> = {
 
 let releaseTextReader: (() => Promise<void>) | null = null;
 
-const textReaderStore = createLocalModelStore({
-  manifest: TEXT_READER_MODEL,
-  subfolder: 'reader',
-  downloadStateKey: TEXT_READER_MODEL_DOWNLOAD_STATE,
-  defaultSelection: { withProjector: false },
-  unload: async () => releaseTextReader?.(),
-});
+// One reader is kept, so getting one stops and then replaces the other.
+function createTextReaderStore(
+  id: TextReaderId,
+  other: TextReaderId,
+  subfolder: string,
+  downloadStateKey: string
+): LocalModelStoreInternals {
+  return createLocalModelStore({
+    manifest: TEXT_READER_MODELS[id],
+    subfolder,
+    downloadStateKey,
+    defaultSelection: { withProjector: false },
+    unload: async () => releaseTextReader?.(),
+    onTransferStarted: () => inBackground(textReaderStores[other].cancel(), 'textReader.cancel'),
+    onInstalled: () => inBackground(textReaderStores[other].remove(), 'textReader.replace'),
+  });
+}
 
-const stores = [mainStore, textStore, routerStore, textReaderStore, ...Object.values(speechStores)];
+// `reader` is where 2.24.11 installed the small one.
+const textReaderStores: Record<TextReaderId, LocalModelStoreInternals> = {
+  large: createTextReaderStore(
+    'large',
+    'small',
+    'reader-large',
+    LARGE_TEXT_READER_MODEL_DOWNLOAD_STATE
+  ),
+  small: createTextReaderStore('small', 'large', 'reader', TEXT_READER_MODEL_DOWNLOAD_STATE),
+};
+
+const stores = [
+  mainStore,
+  textStore,
+  routerStore,
+  ...Object.values(textReaderStores),
+  ...Object.values(speechStores),
+];
 
 export const localModelStore: LocalModelStore = mainStore;
 
@@ -726,7 +765,7 @@ export const localRouterStore: LocalModelStore = routerStore;
 
 export const localSpeechModelStores: Record<SpeechModelId, LocalModelStore> = speechStores;
 
-export const localTextReaderStore: LocalModelStore = textReaderStore;
+export const localTextReaderStores: Record<TextReaderId, LocalModelStore> = textReaderStores;
 
 export function registerTextReaderRelease(fn: () => Promise<void>) {
   releaseTextReader = fn;
@@ -752,7 +791,11 @@ export function deleteLocalModel(): Promise<void> {
 }
 
 export async function deleteAllLocalAiModels(): Promise<void> {
-  await Promise.all([deleteLocalModel(), routerStore.remove(), textReaderStore.remove()]);
+  await Promise.all([
+    deleteLocalModel(),
+    routerStore.remove(),
+    ...Object.values(textReaderStores).map((store) => store.remove()),
+  ]);
 }
 
 export function resetLocalModelStoreForTests() {

@@ -85,7 +85,7 @@
       "lowCalloutsHeading": "Bu hafta daha düşük olanlar",
       "lowCalloutsNote": "Kaydettiğin günler boyunca günlük referans aralıklarının %{{percent}} altında ortalama alan takip edilmiş mikro besinler.",
       "lowCalloutRow": "{{name}}, referans aralığının ortalama %{{percent}} kadarına ulaştı ({{intake}} / {{target}} {{unit}}).",
-      "hideHint": "Beslenme dengesini istediğin zaman Ayarlar → Takip tercihleri bölümünden gizleyebilirsin."
+      "hideHint": "Beslenme dengesini istediğin zaman Ayarlar → Görünüm ve ana ekran bölümünden gizleyebilirsin."
     },
     "microNames": {
       "potassium": "Potasyum",

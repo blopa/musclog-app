@@ -8,6 +8,7 @@ status: shipped
 keywords: [camera, barcode, scan, meal photo, ai photo, label scan, gallery, auto, all-in-one]
 gates: [isAiConfigured, hasCamera]
 sources:
+  - components/modals/NutritionSettingsModal.tsx
   - components/modals/AINutritionTrackingContextModal.tsx
   - utils/webCameraPermissions.ts
   - components/CameraView.tsx
@@ -98,7 +99,7 @@ A full-screen camera sheet the person opens to put food into the diary without t
 - The label mode needs something that can read the label: an AI that reads photos, or the phone's text reader. It is "AI label" with AI configured (`isAiConfigured`), "Label scan" without. "AI meal" needs AI and a provider that can read photos (`isAiMealPhotoEnabled`). So without AI a phone with a text reader offers "Barcode" and "Label scan", and one without it, and web without AI, only "Barcode". On web it needs AI, because the browser text reader gives no positions and nothing reads the live picture there.
 - The AI meal estimate needs a provider that can read photos. Apple's on-device model cannot analyse meal photos, so the AI meal mode is simply not offered with it (the copy `food.aiCamera.onDeviceNotSupported` exists but no source reads it, so the person gets no explanation).
 - Gallery pick needs no camera and no media permission (the system picker).
-- All-in-one camera is on for a new install (first-run seeding, `database/seeders/prod.ts`). It stays off for installs that existed before and for a 1.x upgrade, unless switched on. It is changed in Settings → Tracking preferences → Nutrition → "All-in-one camera" (`all_in_one_camera`). With it off the three-mode camera is unchanged.
+- All-in-one camera is on for a new install (first-run seeding, `database/seeders/prod.ts`). It stays off for installs that existed before and for a 1.x upgrade, unless switched on. It is changed in Settings → Food and nutrition → "Camera and labels" → "All-in-one camera" (`all_in_one_camera`). With it off the three-mode camera is unchanged.
 - Experimental or gated: none beyond the above.
 
 ## Sub-features
@@ -122,7 +123,7 @@ A full-screen camera sheet the person opens to put food into the diary without t
 ## User navigation
 
 - Entry 1: Food diary → "Add food to <meal>" → "AI camera" (AI configured) or "Scan barcode" (camera present). See [food-logging](food-logging.md).
-- Entry 2: the navigation bar's centre button opens the camera when its setting `nav_center_action` is `camera` (the other value is `voice`); The choice is listed in Visual settings (`VisualSettingsModal`, camera or voice; the default is camera).
+- Entry 2: the navigation bar's centre button opens the camera when its setting `nav_center_action` is `camera` (the other value is `voice`); The choice is listed in Appearance and home (`VisualSettingsModal`, camera or voice; the default is camera).
 - Entry 3: Home quick actions "scan_barcode" and "ai_photo" open the camera (home screen actions, see [home](home.md)).
 - Entry 4: home screen widget (Android and iOS) with `open-camera`: `app/+native-intent.tsx` routes it to `/app/camera` (`components/camera/CameraLaunch.tsx`), which opens Auto when All-in-one camera is on, otherwise barcode scan. What's new adds `?mode=label` for label mode.
 - Mode picker labels at the top of the sheet: "Barcode", "AI label" or "Label scan", "AI meal" (`food.aiCamera.modes`). The mode picker is hidden while a meal draft is open. In AI meal mode, the "Resume draft" or "Discard" offer sits between close and flash. The compact pill has extra left padding for the resume label while retaining the discard button’s padding.
@@ -142,7 +143,7 @@ A full-screen camera sheet the person opens to put food into the diary without t
 6. Error. A failed estimate shows "AI analysis failed. Please try again." and reopens the draft with its photos intact. If saving the reviewed meal fails, "Couldn't log the food. Try again." appears and the review stays open so it can be retried.
 7. No camera permission. The sheet shows "Requesting camera permission..." then "Grant permission"; denying leaves the gallery pick available where the mode has one.
 8. Camera failure. "Camera unavailable" with "Try again" (and "You can still choose a photo from your gallery." when the gallery works). An error Android recovers from by itself (`session/recoverable-error`) shows nothing and leaves the preview up.
-9. All-in-one on. Settings → Tracking preferences → Nutrition → turn on "All-in-one camera" → Home → centre button (camera). Expected: the sheet opens with the title "Scan anything" and the "Auto" mode button.
+9. All-in-one on. Settings → Food and nutrition → turn on "All-in-one camera" → Home → centre button (camera). Expected: the sheet opens with the title "Scan anything" and the "Auto" mode button.
 10. Label from gallery. With All-in-one on, the camera sheet → "Choose from gallery" → pick a photo of a nutrition label. Expected: the label review opens, not the meal flow; nothing is logged until the review is confirmed.
 11. Meal then Change. With All-in-one on, pick a meal photo from the gallery. Expected: it is read as a meal and the "Read as a meal" notice shows; "Change" opens the "What's in this photo?" sheet.
 12. Barcode with no product. Scan a barcode that has no product. Expected: "Read the label", "Search by name" and "Create food" are offered, with the barcode filled in where it applies.

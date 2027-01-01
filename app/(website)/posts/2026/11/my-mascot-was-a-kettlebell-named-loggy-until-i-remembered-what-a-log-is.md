@@ -197,7 +197,7 @@ On the website, Loggy is an SVG file in a CSS background, and an image cannot re
 
 The temptation, with twenty poses, is to put him on every screen. A mascot on every screen stops meaning anything, so the code holds the list: a test fails if a new file draws him without being added to an allowlist with a reason. He appears at the start of setup, on a finished workout, on the first meal, workout or goal you ever log, on an empty screen that really is empty, and for the [offer to ease you back in](/blog/2026/11/i-stopped-after-a-summer-of-travel-so-musclog-can-ease-you-back-in) after a long break. He is never on cycle tracking, locks, body measurements, settings or the coach itself, and he never praises or scolds you in copy.
 
-He can also be hidden. **Settings → Visual → Loggy → Show Loggy** removes him everywhere, and an empty state that would have shown him falls back to its icon.
+He can also be hidden. **Settings → Appearance and home → Loggy → Show Loggy** removes him everywhere, and an empty state that would have shown him falls back to its icon.
 
 ## Loggy is public domain
 

@@ -109,12 +109,12 @@ describe('storage sizes', () => {
     expect(splitStorageSize(Number.NaN)).toEqual({ value: 0, unit: 'b' });
   });
 
-  it('formats with the locale and the translated unit', () => {
-    expect(formatStorageSize('en-US', 0, units)).toBe('0 B');
-    expect(formatStorageSize('en-US', 830_000, units)).toBe('830 KB');
-    expect(formatStorageSize('en-US', 12_400_000, units)).toBe('12.4 MB');
-    expect(formatStorageSize('de-DE', 12_400_000, units)).toBe('12,4 MB');
-    expect(formatStorageSize('en-US', 1_500_000_000, units)).toBe('1.5 GB');
-    expect(formatStorageSize('ru-RU', 5_000, { ...units, kb: 'КБ' })).toBe('5 КБ');
+  it('formats with the locale and keeps the translated unit on the same line', () => {
+    expect(formatStorageSize('en-US', 0, units)).toBe('0\u00a0B');
+    expect(formatStorageSize('en-US', 830_000, units)).toBe('830\u00a0KB');
+    expect(formatStorageSize('en-US', 12_400_000, units)).toBe('12.4\u00a0MB');
+    expect(formatStorageSize('de-DE', 12_400_000, units)).toBe('12,4\u00a0MB');
+    expect(formatStorageSize('en-US', 1_500_000_000, units)).toBe('1.5\u00a0GB');
+    expect(formatStorageSize('ru-RU', 5_000, { ...units, kb: 'КБ' })).toBe('5\u00a0КБ');
   });
 });

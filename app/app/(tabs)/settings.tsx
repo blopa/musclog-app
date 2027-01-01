@@ -6,23 +6,23 @@ import { SettingsCard } from 'platework/src/components/SettingsCard';
 import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { type ComponentProps, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
+import { Platform, ScrollView, View } from 'react-native';
 
 import { HelpAndFeedbackCard } from '@/components/cards/HelpAndFeedbackCard';
 import { LegalLinksCard } from '@/components/cards/LegalLinksCard';
 import { WhatsNewCard } from '@/components/cards/WhatsNewCard';
-import { AdvancedSettingsModal } from '@/components/modals/AdvancedSettingsModal';
 import { AIBehaviorSettingsModal } from '@/components/modals/AIBehaviorSettingsModal';
 import { AISettingsModal } from '@/components/modals/AISettingsModal';
-import { AppLockSettingsModal } from '@/components/modals/AppLockSettingsModal';
 import { BasicSettingsModal } from '@/components/modals/BasicSettingsModal';
 import { CloudSettingsModal } from '@/components/modals/CloudSettingsModal';
 import { CycleSettingsModal } from '@/components/modals/CycleSettingsModal';
 import { DataSettingsModal } from '@/components/modals/DataSettingsModal';
+import { HealthSettingsModal } from '@/components/modals/HealthSettingsModal';
 import { NotificationsSettingsModal } from '@/components/modals/NotificationsSettingsModal';
-import { SpeechRecognitionSettingsModal } from '@/components/modals/SpeechRecognitionSettingsModal';
-import { TextReaderSettingsModal } from '@/components/modals/TextReaderSettingsModal';
+import { NutritionSettingsModal } from '@/components/modals/NutritionSettingsModal';
+import { PrivacySettingsModal } from '@/components/modals/PrivacySettingsModal';
 import { VisualSettingsModal } from '@/components/modals/VisualSettingsModal';
+import { VoiceSettingsModal } from '@/components/modals/VoiceSettingsModal';
 import { WorkoutSettingsModal } from '@/components/modals/WorkoutSettingsModal';
 import { ScreenLayout } from '@/components/ScreenLayout';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
@@ -34,7 +34,6 @@ import { useSavedDevices } from '@/hooks/useSavedDevices';
 import { useTheme } from '@/hooks/useTheme';
 import { isCloudAvailable } from '@/services/cloud/cloudAvailability';
 import { areSensorsSupportedHere } from '@/services/devices/transport';
-import { isTextReaderDownloadable } from '@/services/textReader';
 import { isAppLockSupported } from '@/utils/appLock';
 import { yearReviewSeason } from '@/utils/yearInReview/season';
 
@@ -61,15 +60,15 @@ export default function SettingsScreen() {
   const [isCycleSettingsVisible, setCycleSettingsVisible] = useState(false);
   const [isBasicSettingsVisible, setBasicSettingsVisible] = useState(false);
   const [isDataSettingsVisible, setDataSettingsVisible] = useState(false);
-  const [isAppBehaviorSettingsVisible, setAppBehaviorSettingsVisible] = useState(false);
+  const [isNutritionSettingsVisible, setNutritionSettingsVisible] = useState(false);
+  const [isHealthSettingsVisible, setHealthSettingsVisible] = useState(false);
   const [isVisualSettingsVisible, setVisualSettingsVisible] = useState(false);
   const [isNotificationsSettingsVisible, setNotificationsSettingsVisible] = useState(false);
-  const [isAppLockVisible, setAppLockVisible] = useState(false);
+  const [isPrivacySettingsVisible, setPrivacySettingsVisible] = useState(false);
   const [isWorkoutSettingsVisible, setWorkoutSettingsVisible] = useState(false);
   const [isCloudVisible, setCloudVisible] = useState(false);
   const cloudSummary = useCloudSummary();
-  const [isSpeechSettingsVisible, setSpeechSettingsVisible] = useState(false);
-  const [isTextReaderVisible, setTextReaderVisible] = useState(false);
+  const [isVoiceSettingsVisible, setVoiceSettingsVisible] = useState(false);
 
   const row = (icon: MaterialIconName, title: string, subtitle: string, onPress: () => void) => (
     <SettingsCard
@@ -97,18 +96,15 @@ export default function SettingsScreen() {
         <AnimatedContent>
           <View style={{ height: theme.size['6'] }} />
           <View style={{ gap: theme.spacing.gap.xl }}>
-            <ListGroup title={t('settings.groups.you')}>
+            <ListGroup title={t('settings.groups.general')}>
               {row(
-                'settings',
+                'language',
                 t('settings.basicSettings.title'),
                 t('settings.basicSettings.subtitle'),
                 () => setBasicSettingsVisible(true)
               )}
-            </ListGroup>
-
-            <ListGroup title={t('settings.groups.app')}>
               {row(
-                'grid-view',
+                'palette',
                 t('settings.visualSettings.title'),
                 t('settings.visualSettings.subtitle'),
                 () => setVisualSettingsVisible(true)
@@ -120,10 +116,18 @@ export default function SettingsScreen() {
                 () => setNotificationsSettingsVisible(true)
               )}
               {isAppLockSupported
-                ? row('lock', t('lock.settings.title'), t('lock.settings.subtitle'), () =>
-                    setAppLockVisible(true)
+                ? row(
+                    'lock',
+                    t('settings.privacySettings.title'),
+                    t('settings.privacySettings.subtitle'),
+                    () => setPrivacySettingsVisible(true)
                   )
-                : null}
+                : row(
+                    'lock',
+                    t('settings.privacySettings.titleWeb'),
+                    t('settings.privacySettings.crashReports'),
+                    () => setPrivacySettingsVisible(true)
+                  )}
             </ListGroup>
 
             <ListGroup title={t('settings.groups.training')}>
@@ -132,19 +136,6 @@ export default function SettingsScreen() {
                 t('settings.workoutSettings.title'),
                 t('settings.workoutSettings.subtitle'),
                 () => setWorkoutSettingsVisible(true)
-              )}
-              {row(
-                'trending-up',
-                t('comeback.settings.title'),
-                t('comeback.settings.subtitle'),
-                () => router.push(COMEBACK_ROUTE)
-              )}
-              {row(
-                'calendar-month',
-                t('yearInReview.settingsRow.title'),
-                t('yearInReview.settingsRow.subtitle'),
-                () =>
-                  router.push(`${YEAR_IN_REVIEW_ROUTE}?year=${yearReviewSeason(new Date()).year}`)
               )}
               {areSensorsSupportedHere()
                 ? row(
@@ -156,26 +147,41 @@ export default function SettingsScreen() {
                     () => router.push(DEVICES_ROUTE)
                   )
                 : null}
+              {row(
+                'trending-up',
+                t('comeback.settings.title'),
+                t('comeback.settings.subtitle'),
+                () => router.push(COMEBACK_ROUTE)
+              )}
+              {row(
+                'insights',
+                t('yearInReview.settingsRow.title'),
+                t('yearInReview.settingsRow.subtitle'),
+                () =>
+                  router.push(`${YEAR_IN_REVIEW_ROUTE}?year=${yearReviewSeason(new Date()).year}`)
+              )}
             </ListGroup>
 
             <ListGroup title={t('settings.groups.nutritionHealth')}>
               {row(
-                'tune',
-                t('settings.appBehaviorSettings.title'),
-                t('settings.appBehaviorSettings.subtitle'),
-                () => setAppBehaviorSettingsVisible(true)
+                'restaurant',
+                t('settings.nutritionSettings.title'),
+                t('settings.nutritionSettings.subtitle'),
+                () => setNutritionSettingsVisible(true)
               )}
+              {Platform.OS !== 'web'
+                ? row(
+                    'favorite',
+                    Platform.OS === 'ios'
+                      ? t('settings.basicSettings.healthSync.appIos')
+                      : t('settings.basicSettings.healthSync.appAndroid'),
+                    t('settings.basicSettings.healthDataSubtitle'),
+                    () => setHealthSettingsVisible(true)
+                  )
+                : null}
               {row('calendar-month', t('cycle.settings.title'), t('cycle.settings.subtitle'), () =>
                 setCycleSettingsVisible(true)
               )}
-              {isTextReaderDownloadable
-                ? row(
-                    'document-scanner',
-                    t('textReader.settings.title'),
-                    t('textReader.settings.subtitle'),
-                    () => setTextReaderVisible(true)
-                  )
-                : null}
             </ListGroup>
 
             <ListGroup title={t('settings.groups.ai')}>
@@ -195,7 +201,7 @@ export default function SettingsScreen() {
                 'mic',
                 t('speechRecognition.settings.title'),
                 t('speechRecognition.settings.subtitle'),
-                () => setSpeechSettingsVisible(true)
+                () => setVoiceSettingsVisible(true)
               )}
             </ListGroup>
 
@@ -227,13 +233,9 @@ export default function SettingsScreen() {
         visible={isAIBehaviorVisible}
         onClose={() => setAIBehaviorVisible(false)}
       />
-      <SpeechRecognitionSettingsModal
-        visible={isSpeechSettingsVisible}
-        onClose={() => setSpeechSettingsVisible(false)}
-      />
-      <TextReaderSettingsModal
-        visible={isTextReaderVisible}
-        onClose={() => setTextReaderVisible(false)}
+      <VoiceSettingsModal
+        visible={isVoiceSettingsVisible}
+        onClose={() => setVoiceSettingsVisible(false)}
       />
       <BasicSettingsModal
         visible={isBasicSettingsVisible}
@@ -244,9 +246,13 @@ export default function SettingsScreen() {
         visible={isDataSettingsVisible}
         onClose={() => setDataSettingsVisible(false)}
       />
-      <AdvancedSettingsModal
-        visible={isAppBehaviorSettingsVisible}
-        onClose={() => setAppBehaviorSettingsVisible(false)}
+      <NutritionSettingsModal
+        visible={isNutritionSettingsVisible}
+        onClose={() => setNutritionSettingsVisible(false)}
+      />
+      <HealthSettingsModal
+        visible={isHealthSettingsVisible}
+        onClose={() => setHealthSettingsVisible(false)}
       />
       <VisualSettingsModal
         visible={isVisualSettingsVisible}
@@ -260,7 +266,10 @@ export default function SettingsScreen() {
         visible={isCycleSettingsVisible}
         onClose={() => setCycleSettingsVisible(false)}
       />
-      <AppLockSettingsModal visible={isAppLockVisible} onClose={() => setAppLockVisible(false)} />
+      <PrivacySettingsModal
+        visible={isPrivacySettingsVisible}
+        onClose={() => setPrivacySettingsVisible(false)}
+      />
       <NotificationsSettingsModal
         visible={isNotificationsSettingsVisible}
         onClose={() => setNotificationsSettingsVisible(false)}

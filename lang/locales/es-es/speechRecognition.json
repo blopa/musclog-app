@@ -4,13 +4,9 @@
       "label": "El reconocimiento de voz no está configurado",
       "hint": "Toca dos veces para configurar la entrada de voz"
     },
-    "row": {
-      "setupTitle": "Configurar el reconocimiento de voz",
-      "setupDescription": "Descarga un modelo sin conexión o elige cómo Musclog convierte la voz en texto."
-    },
     "settings": {
-      "title": "Reconocimiento de voz",
-      "subtitle": "Entrada de voz y modelos sin conexión"
+      "title": "Voz",
+      "subtitle": "Reconocimiento y comandos de voz"
     },
     "setup": {
       "title": "Configurar el reconocimiento de voz",

@@ -170,6 +170,34 @@
         "alternativesMyFitnessPal": {
           "title": "Musclog a MyFitnessPal | Musclog",
           "description": "Musclog a MyFitnessPal: skanowanie kodów kreskowych jest tam tylko w wersji Premium, a w Musclog jest darmowe. Fakty z datą i źródłem."
+        },
+        "guide": {
+          "title": "Przewodnik Musclog: każde ustawienie wyjaśnione",
+          "description": "Znajdź dowolne ustawienie w Musclog i sprawdź, co robi: jednostki, powiadomienia, timer odpoczynku, dziennik posiłków, AI, kopie zapasowe. Szukaj lub przeglądaj ustawienia."
+        },
+        "guideFindYourWay": {
+          "title": "Gdzie znaleźć rzeczy w Musclog",
+          "description": "Najkrótsza droga, by zapisać jedzenie lub wagę, zaplanować treningi, zmienić kalorie, dodać widżet, zrobić kopię zapasową albo przejść na nowy telefon."
+        },
+        "guideGeneral": {
+          "title": "Ustawienia ogólne | Przewodnik Musclog",
+          "description": "Jednostki, język, motywy, pasek dolny, karty na Starcie, powiadomienia, ciche godziny i blokada aplikacji w Musclog, jedno po drugim."
+        },
+        "guideTraining": {
+          "title": "Ustawienia treningów | Przewodnik Musclog",
+          "description": "Sugerowane ciężary, timer odpoczynku, siłownie i talerze, ćwiczenia do pominięcia, czujniki ruchu i plan powrotu w Musclog, wyjaśnione."
+        },
+        "guideFoodHealth": {
+          "title": "Ustawienia jedzenia i zdrowia | Przewodnik Musclog",
+          "description": "Dziennik posiłków, bazy produktów, skanowanie etykiet, cele kaloryczne, Health Connect, Apple Health i śledzenie cyklu w Musclog, wyjaśnione."
+        },
+        "guideAiVoice": {
+          "title": "Ustawienia AI i głosu | Przewodnik Musclog",
+          "description": "Wybierz, która AI odpowiada w Musclog, co może czytać, jak mówi twój trener, oraz jak działają polecenia głosowe i rozpoznawanie mowy."
+        },
+        "guideData": {
+          "title": "Dane, kopie zapasowe i pomoc | Przewodnik Musclog",
+          "description": "Jak eksportować, przywracać, przenosić, importować lub usuwać dane Musclog, zwolnić miejsce i uzyskać pomoc."
         }
       }
     },
@@ -376,7 +404,8 @@
       "closeMenu": "Zamknij menu",
       "preferences": "Preferencje",
       "theme": "Motyw",
-      "tools": "Narzędzia"
+      "tools": "Narzędzia",
+      "guide": "Przewodnik"
     },
     "blog": {
       "title": "Blog Musclog",
@@ -840,7 +869,7 @@
         },
         "crashReports": {
           "title": "Anonimowe raporty o awariach",
-          "content": "Aplikacja może wysyłać anonimowe raporty o awariach do Sentry, usługi śledzenia błędów, żebyśmy mogli znajdować i naprawiać błędy. Jest to domyślnie włączone i można to wyłączyć w dowolnym momencie przełącznikiem „Anonimowe zgłoszenia błędów” w Ustawieniach → Preferencje śledzenia. Gdy jest wyłączone, aplikacja nie wysyła w ogóle żadnych raportów o awariach, także o błędach bazy danych. Raport zawiera błąd i miejsce, w którym wystąpił, wersję aplikacji oraz model urządzenia. Nie zawiera imienia, konta ani adresu e-mail. Nie ma w nim zawierać treningów, odżywiania ani danych o ciele, które zapisujesz, a aplikacja usuwa klucze, adresy e-mail i cytaty z komunikatów o błędach przed wysłaniem, chociaż komunikat nadal może zawierać fragment tego, co było przetwarzane. Raporty o awariach natywnych mogą zawierać losowy identyfikator, który Sentry tworzy dla instalacji; nie jest on powiązany z Tobą. Jak każde żądanie w internecie, raport ujawnia Twój adres IP usłudze Sentry; nie używamy go, by Cię zidentyfikować. Osobno, jeśli zdecydujesz się zgłosić odpowiedź AI na czacie, aplikacja wyśle tę odpowiedź wraz z wersją aplikacji, platformą i językiem do Sentry po Twoim potwierdzeniu, niezależnie od tego, czy raporty o awariach są włączone."
+          "content": "Aplikacja może wysyłać anonimowe raporty o awariach do Sentry, usługi śledzenia błędów, żebyśmy mogli znajdować i naprawiać błędy. Jest to domyślnie włączone i można to wyłączyć w dowolnym momencie przełącznikiem „Anonimowe zgłoszenia błędów” w Ustawieniach → Prywatność i blokada aplikacji („Prywatność” w aplikacji webowej, „Preferencje śledzenia” w starszych wersjach). Gdy jest wyłączone, aplikacja nie wysyła w ogóle żadnych raportów o awariach, także o błędach bazy danych. Raport zawiera błąd i miejsce, w którym wystąpił, wersję aplikacji oraz model urządzenia. Nie zawiera imienia, konta ani adresu e-mail. Nie ma w nim zawierać treningów, odżywiania ani danych o ciele, które zapisujesz, a aplikacja usuwa klucze, adresy e-mail i cytaty z komunikatów o błędach przed wysłaniem, chociaż komunikat nadal może zawierać fragment tego, co było przetwarzane. Raporty o awariach natywnych mogą zawierać losowy identyfikator, który Sentry tworzy dla instalacji; nie jest on powiązany z Tobą. Jak każde żądanie w internecie, raport ujawnia Twój adres IP usłudze Sentry; nie używamy go, by Cię zidentyfikować. Osobno, jeśli zdecydujesz się zgłosić odpowiedź AI na czacie, aplikacja wyśle tę odpowiedź wraz z wersją aplikacji, platformą i językiem do Sentry po Twoim potwierdzeniu, niezależnie od tego, czy raporty o awariach są włączone."
         },
         "analytics": {
           "title": "Analityka strony",

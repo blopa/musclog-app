@@ -15,7 +15,7 @@ sources:
   - components/lock/AreaLockGate.tsx
   - components/lock/lockAreas.ts
   - components/lock/LockScreen.tsx
-  - components/modals/AppLockSettingsModal.tsx
+  - components/modals/PrivacySettingsModal.tsx
   - context/AppLockContext.tsx
   - utils/appLock.ts
   - utils/appLock.web.ts
@@ -29,6 +29,7 @@ tests:
   - components/home/__tests__/HomeLockGating.dom.test.tsx
   - components/__tests__/progressAndProfileScreens.dom.test.tsx
   - components/modals/__tests__/DataSettingsModal.dom.test.tsx
+  - components/modals/__tests__/PrivacySettingsModal.dom.test.tsx
 settings: [app_lock_mode]
 tables: [settings]
 related: [settings, cycle-tracking, workout-session, food-diary, progress-analytics, weekly-review, year-in-review, appearance]
@@ -43,7 +44,7 @@ App lock keeps Musclog's records behind the phone's own screen lock. A person ca
 
 ## Availability
 
-- Native only: Android and iOS. `utils/appLock.web.ts` sets `isAppLockSupported` to false, so the App lock row is not listed on web (`app/app/(tabs)/settings.tsx`) and the cycle settings row is hidden too (`components/modals/CycleSettingsModal.tsx`).
+- Native only: Android and iOS. `utils/appLock.web.ts` sets `isAppLockSupported` to false, so on web the Settings row and its modal are "Privacy" and have no app lock (`app/app/(tabs)/settings.tsx`, `components/modals/PrivacySettingsModal.tsx`) and the cycle settings row is hidden too (`components/modals/CycleSettingsModal.tsx`).
 - Enabling any lock needs a device credential. `canEnableAppLock` reads the enrolled security level; with none, the change is refused with "Set up a screen lock or biometrics on your device first."
 - Stored as a set of scopes in the `settings` table under the key `app_lock_mode`, comma separated. The old values `off`, `cycle` and `app` still read correctly.
 - No subscription, no flag.
@@ -59,13 +60,13 @@ App lock keeps Musclog's records behind the phone's own screen lock. A person ca
 
 ## User navigation
 
-- Settings → "App lock" (modal `AppLockSettingsModal`, title "App lock", subtitle "Ask for fingerprint, face or device PIN"). The modal holds the hint "Ask for your fingerprint, face or device PIN before showing the areas you choose. They lock again after the app has been in the background for 30 seconds.", the note about screen locks and one toggle per scope.
+- Settings → "Privacy and app lock" (modal `PrivacySettingsModal`, subtitle "PIN or fingerprint lock, crash reports"). Its "App lock" section holds the hint "Ask for your fingerprint, face or device PIN before showing the areas you choose. They lock again after the app has been in the background for 30 seconds.", one toggle per scope and the note about screen locks. The "Crash reports" section below it is not part of app lock.
 - Cycle settings also has a lock control for cycle tracking, on native only (`components/modals/CycleSettingsModal.tsx`).
 - There is no deep link. Leaving a locked area means using the navigation bar; the bar stays reachable behind the lock.
 
 ## User journeys
 
-1. Turn on one area. Settings → "App lock" → turn on "Workouts". The device asks for fingerprint, face or PIN. Authenticate and the switch stays on; open a workout screen and it shows "Workouts are locked" until you authenticate again.
+1. Turn on one area. Settings → "Privacy and app lock" → turn on "Workouts". The device asks for fingerprint, face or PIN. Authenticate and the switch stays on; open a workout screen and it shows "Workouts are locked" until you authenticate again.
 2. Cancel. Turn a switch on, then dismiss the device prompt. The switch does not change.
 3. No device lock. Without a screen lock set, turning any switch on shows the snackbar "Set up a screen lock or biometrics on your device first." and nothing changes.
 4. Turn off a lock. Turning a switch off also asks to authenticate first.
@@ -76,7 +77,7 @@ App lock keeps Musclog's records behind the phone's own screen lock. A person ca
 
 ## Programmatic interaction
 
-- Route: `/app/settings`, then the "App lock" row. No `testID` values exist in the lock components; locate by the titles above.
+- Route: `/app/settings`, then the "Privacy and app lock" row. No `testID` values exist in the lock components; locate by the titles above.
 - Native automation needs a device or emulator with a screen lock and an enrolled fingerprint or PIN. The web build cannot show these screens.
 - The lock prompt is the operating system's; automation cannot fill it in without the device's credential.
 
@@ -91,7 +92,7 @@ App lock keeps Musclog's records behind the phone's own screen lock. A person ca
 
 ## Implementation references
 
-- Settings UI: `components/lock/AppLockSettings.tsx`, `components/modals/AppLockSettingsModal.tsx`.
+- Settings UI: `components/lock/AppLockSettings.tsx`, `components/modals/PrivacySettingsModal.tsx`.
 - Gate and cover: `components/lock/AreaLockGate.tsx`, `components/lock/AppLockOverlay.tsx`, `components/lock/LockScreen.tsx`.
 - Area copy: `components/lock/lockAreas.ts` (`LOCK_AREA_COPY`).
 - State: `utils/appLockState.ts` (reducer, grace period, `isScopeLocked`), `context/AppLockContext.tsx` (provider; `pending`, `obscured`).

@@ -232,6 +232,40 @@ describe('readPrintedLabel', () => {
       expect(read(printed)).toMatchObject({ kcal: 249, fat: 25, carbs: 2.9, protein: 3.7 });
     });
 
+    it('keeps a g read as a 9 when another line naming the nutrient has its unit', () => {
+      const printed = label(
+        'per 100 g',
+        '370 kcal',
+        'Fat 21g',
+        'Carbohydrate Koolhydraten 8,99',
+        'Hidratos de carbono 0.4g',
+        'Of which sugars',
+        'Fibre 29,9g',
+        'Protein 19.4g'
+      );
+
+      expect(readPrintedLabel(printed, '')).toMatchObject({
+        kcal: 370,
+        fat: 21,
+        carbs: 8.9,
+        protein: 19.4,
+        fiber: 29.9,
+      });
+    });
+
+    it('takes the line with its unit over a whole number that ends in 9', () => {
+      const printed = label(
+        'per 100 g',
+        '344 kcal',
+        'Carbohydrate page 19',
+        'Fat 12 g',
+        'Hidratos de carbono 50 g',
+        'Protein 8 g'
+      );
+
+      expect(macrosOf(readPrintedLabel(printed, ''))).toEqual(bar);
+    });
+
     it('keeps a real 9 on a label without units beside the numbers', () => {
       const printed = label('100 g', 'kcal 385', 'Fett 9,9', 'Kohlenhydrate 59', 'Eiweiß 15');
 

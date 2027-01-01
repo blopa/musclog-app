@@ -80,7 +80,7 @@
       "howItWorksProfile": "Próg serii zależy od doświadczenia treningowego w Twoim profilu: około {{beginner}} tygodniowo na poziomie początkującym, {{intermediate}} na średniozaawansowanym i {{advanced}} na zaawansowanym. Przy celu redukcji masy ćwiczenie może spaść o {{cutDip}}% zamiast {{dip}}%, zanim odejmie to punkty.",
       "howItWorksWeeks": "Liczą się tylko tygodnie, w których trenowałeś, więc tydzień przerwy nie obniża wyniku za trening siłowy. Lżejsze tygodnie i tygodnie powrotu są pomijane.",
       "howItWorksOwnMarks": "Te progi to wybory Musclog, a nie norma medyczna ani naukowa. Obliczenia odbywają się na urządzeniu, bez AI.",
-      "hideHint": "Równowagę treningową możesz ukryć w dowolnym momencie w: Ustawienia → Preferencje śledzenia."
+      "hideHint": "Równowagę treningową możesz ukryć w dowolnym momencie w: Ustawienia → Wygląd i ekran główny."
     }
   }
 }

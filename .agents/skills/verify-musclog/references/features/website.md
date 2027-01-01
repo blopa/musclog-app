@@ -1,15 +1,22 @@
 ---
 id: website
 title: Public website
-summary: The musclog.app marketing site with calculators, exercise library, programs, blog, legal pages and an open-link bridge, in ten languages.
+summary: The musclog.app site with calculators, exercise library, programs, a settings guide, blog, legal pages and an open-link bridge, in ten languages.
 area: website
 platforms: [web]
 status: shipped
-keywords: [website, musclog.app, seo, calculators, tools, blog, programs, exercise library, privacy, terms, language]
+keywords: [website, musclog.app, seo, calculators, tools, blog, programs, exercise library, guide, settings help, privacy, terms, language]
 gates: []
 routes:
   - /
   - /faq
+  - /guide
+  - /guide/find-your-way
+  - /guide/general-settings
+  - /guide/training-settings
+  - /guide/food-and-health-settings
+  - /guide/ai-and-voice-settings
+  - /guide/data-settings
   - /download
   - /exercises
   - /tools
@@ -59,6 +66,10 @@ sources:
   - app/(website)/[locale]/programs/index.web.tsx
   - app/(website)/[locale]/programs/[slug].web.tsx
   - app/(website)/[locale]/exercises.web.tsx
+  - app/(website)/[locale]/faq.web.tsx
+  - app/(website)/[locale]/guide/
+  - components/website/guide/
+  - scripts/generate-guide-images.js
   - app/(website)/[locale]/premium.web.tsx
   - app/(website)/open.web.tsx
   - app/(website)/en/blog/index.web.tsx
@@ -74,6 +85,7 @@ sources:
   - public/404.html
 tests:
   - components/website/__tests__/
+  - components/website/guide/__tests__/
   - utils/workoutBuilder/__tests__/
   - components/website/tools/__tests__/
   - components/website/programs/__tests__/
@@ -113,6 +125,7 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 - `download`: Google Play and TestFlight store buttons.
 - `faq`, `contact`, `privacy`, `terms`: static copy pages. The FAQ's General category explains that Musclog is pronounced “Muscle Log” and tells the story behind the name. The privacy policy and the terms each have a Musclog Cloud section in every build, because they must be published before the feature is; the FAQ answer and the `/premium` section about it appear only when the site is built with `EXPO_PUBLIC_CLOUD_BASE_URL` (see [musclog-cloud](musclog-cloud.md)).
 - `exercises`: the exercise library. `/exercises?q=<name>` opens already searching.
+- `guide`: `/guide` with a search box and the Settings screen as a list, `/guide/find-your-way` (common tasks and two numbered pictures of Home and Food) and five pages that explain each setting. Its text is `lang/locales/*/websiteGuide.json`; which settings each page holds is `components/website/guide/settingsGuide.ts`.
 - `programs`: fifteen bundled workout programs, one page each at `/programs/<slug>`. Push Pull Legs and Upper/Lower 4-day end with a link to their English blog guide (`PROGRAM_GUIDE_POSTS` in `programRoutes.js`). Bro Split, PHUL and Arnold Split also carry a who-it-is-for, week, progression and FAQ section (with FAQ structured data) and a list of related programs (`about` in `websitePrograms.json`, `PROGRAM_RELATED`). Push Pull Legs also has a "Print it" section with two download links, the program as a PDF in A4 and US Letter (`PROGRAM_PDF_SLUGS`): one page per workout and four blank weight columns, drawn per language by `scripts/generate-program-pdfs.js` into the git-ignored `public/downloads/programs/` on every `npm run web` and `npm run build-android-web`.
 - `tools`: calculators and printable logs under `/tools/<slug>`.
 - `workout-builder`: a public English editor for single workouts, weekly plans or rotating plans. It is a `tools` page (the standard tool layout, with the store buttons under it) whose route is English only. Drafts auto-save to the current browser and transfer by QR, a downloadable looping QR GIF or a compatible workout file without a Musclog account. Loads are typed in the kg or lb choice shared with the calculators.
@@ -125,7 +138,8 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 ## User navigation
 
 - Header: Features, Progress, Calculator, Exercises, Game Boy, Alternatives, Blog, Download, and Language (the `WebsitePreferences` control). Below the large breakpoint these collapse into a `Menu` button (`MobileMenu`), with full-width icon-and-chevron rows of at least 48 CSS pixels, a current-page highlight, a separate Preferences button, and a vertically scrollable panel with store downloads.
-- Footer: Privacy Policy, Terms, Github, Contact, License. The footer carries only secondary and legal links.
+- Guide: the `Guide` link is in the mobile menu and the footer (not in the wide desktop header), and the FAQ header links to it.
+- Footer: Guide, Privacy Policy, Terms, Github, Contact, License. The footer carries only secondary and legal links.
 - Home hero: a link labelled "Open web demo" (`website.landing.demoButton`) goes to `/app`, the in-browser app preview, and runs the demo-start analytics tag.
 - Language: `WebsitePreferences` lists the ten languages as real links to the same page in each language and remembers the choice in `musclog_lang`.
 - Tools index: `/tools` lists the tools that exist in the page's language, grouped as strength, training and nutrition. Only the English training list includes the Workout Builder.
@@ -143,6 +157,7 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 9. Open a shared plan: a link such as `https://musclog.app/open#workout=…` is handed to the bridge page, which counts down and then opens the app (or shows a button when the browser refuses the launch). The same page offers "Open in the web app", which opens the payload in the web app at `/app/open#…`.
 10. Accept or reject cookies: the banner appears once; Reject keeps analytics off.
 11. Turn the site Retro style on: press Preferences in the header (inside the menu on a narrow screen), open the Theme tab and pick "Retro Dark" or "Retro Light". Outlines, hard shadows, cut corners and the italic headings appear at once, with the app's faint background pattern (grain, zigzags, triangles, arcs and dots, repeating across wide windows) behind the page, and `<html>` carries `data-skin="memphis"`; both themes share that skin, and the browser tab icon changes to the chosen theme's (see [appearance](appearance.md)). A first visit with no stored theme shows Scope with Plated style and the background pattern on (`data-skin="plated"`); any other theme draws `plated` with Plated style on and `flat`, the plain site, with it off. The home hero screenshot and the themes section's preview follow the current theme, including Retro Light; a theme picked in the preview stays until the site theme changes. Scope with Plated style shows the plated Home capture from the phone slides; every other combination shows the theme's capture in its own default style. The two side phones of the hero are grayscale under any theme but Scope.
+12. Find a setting: open `/en/guide`, type a word such as "quiet hours" and follow the result to the entry on its page.
 
 ## Programmatic interaction
 
@@ -190,6 +205,8 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 - Intended: the homepage carries no invented statistics or testimonials.
 - Intended: the "Print it" section renders only for a slug in `PROGRAM_PDF_SLUGS`, and `generateProgramPdfs.test.ts` fails when a registered program lacks a file for any language or size, so the page never links a PDF the build did not draw.
 - Intended: a link to another website page is a plain anchor, not expo-router's `Link`, so the page paints at once.
+- Intended: every setting and Settings row is described in the guide; `components/website/guide/__tests__/settingsGuide.test.ts` fails when one is missing (rule: `docs/DESIGN.md`, Where a setting goes). The guide describes the app in the same commit, so the website can run ahead of the released app.
+- Intended: the guide's two pictures are copied from the Google Play captures into the git-ignored `public/images/guide/`; a language without its own capture shows the English one.
 - Observed: the Home hero's "Open web demo" link goes to `/app`, but no app route file for the bare `/app` address was found; I could not confirm where it resolves. Check in a browser before relying on it.
 - Observed: the blog's language switch shows an English-only notice rather than changing the post language; this is by design, but the notice is transient.
 - Observed: `programRoutes.js` and `blogRoutes.js` are read by the SEO generator outside the bundle, so renaming a program slug or blog URL shape changes the sitemap and must be followed by `npm run web` to regenerate the SEO files.

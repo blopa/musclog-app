@@ -2,29 +2,40 @@
   "textReader": {
     "settings": {
       "title": "Lettore di etichette",
-      "subtitle": "Legge le etichette nutrizionali sul tuo iPhone",
-      "description": "La scansione delle etichette legge le parole su una confezione con un piccolo lettore di testo che funziona sul tuo iPhone. Scaricalo una volta, o importa i suoi file dalla memoria. Quello che scansioni non lascia il telefono."
+      "subtitle": "Legge le etichette nutrizionali sul tuo telefono",
+      "description": "Per scansionare le etichette, il tuo iPhone ha bisogno di un lettore di testo. Scarica uno di questi o importa i suoi file dalla memoria. Un’IA che legge le foto può scansionare le etichette anche senza. Controlla i numeri prima di salvarli. Quello che scansioni non lascia il telefono.",
+      "upgradeDescription": "Il tuo telefono sa già leggere le etichette. Puoi usare al suo posto un lettore scaricato: scarica uno di questi o importa i suoi file dalla memoria. Controlla i numeri prima di salvarli. Quello che scansioni non lascia il telefono."
     },
     "model": {
-      "description": "Legge le etichette nutrizionali su questo iPhone. Un'IA che legge le foto può scansionare le etichette anche senza di lui.",
+      "note": {
+        "large": "Più grande. Legge correttamente più etichette di quello piccolo.",
+        "largeUpgrade": "Più grande. Legge correttamente più etichette del lettore del telefono, ma impiega di più.",
+        "small": "Più piccolo. Legge correttamente meno etichette di quello grande.",
+        "smallUpgrade": "Più piccolo, ma legge correttamente meno etichette del lettore del telefono."
+      },
+      "replaces": "Scaricando o importando questo, sostituisci il lettore che hai ora.",
+      "languageNote": "Questo lettore non può leggere etichette scritte in russo.",
       "state": {
-        "ready": "Pronto. La scansione delle etichette può leggere il testo su questo iPhone."
+        "ready": "Pronto. La scansione delle etichette usa questo lettore."
       },
       "actions": {
         "delete": "Elimina lettore di etichette"
       },
       "delete": {
         "title": "Eliminare il lettore di etichette?",
-        "message": "Senza IA la scansione delle etichette smette di funzionare finché non lo scarichi di nuovo."
+        "message": "Senza IA la scansione delle etichette smette di funzionare finché non lo scarichi di nuovo.",
+        "upgradeMessage": "La scansione delle etichette torna al lettore integrato nel telefono."
       }
     },
     "onboarding": {
       "heading": "Scansiona le etichette nutrizionali",
-      "intro": "Per scansionare le etichette nutrizionali, questo iPhone ha bisogno di un piccolo lettore di testo. Scaricalo ora, importalo dalla memoria o fallo più tardi nelle Impostazioni.",
-      "introWithAi": "Un piccolo lettore di testo aiuta la tua IA con le etichette nutrizionali: la fotocamera individua da sola l'etichetta e la legge mentre inquadri, e la tua IA interviene quando non basta. Scaricalo ora, importalo dalla memoria o fallo più tardi nelle Impostazioni.",
+      "upgradeHeading": "Leggi meglio le etichette",
+      "intro": "Per scansionare le etichette nutrizionali, questo iPhone ha bisogno di un lettore di testo. Scaricane uno ora, importalo dalla memoria o fallo più tardi nelle Impostazioni.",
+      "upgradeIntro": "Il tuo telefono sa già leggere le etichette nutrizionali. Un lettore più grande ne legge correttamente di più. Scaricalo ora, importalo dalla memoria o fallo più tardi nelle Impostazioni.",
       "continue": "Continua",
       "continueWhileDownloading": "Continua mentre scarica",
-      "later": "Non ora"
+      "later": "Non ora",
+      "introWithAi": "Un lettore di testo aiuta la tua IA con le etichette nutrizionali: la fotocamera individua da sola l'etichetta e la legge mentre inquadri, e la tua IA interviene quando non basta. Scaricane uno ora, importalo dalla memoria o fallo più tardi nelle Impostazioni."
     }
   }
 }

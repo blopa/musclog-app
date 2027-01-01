@@ -85,7 +85,7 @@
       "lowCalloutsHeading": "Mais baixos nesta semana",
       "lowCalloutsNote": "Micronutrientes registrados com média abaixo de {{percent}}% das faixas diárias de referência nos seus dias registrados.",
       "lowCalloutRow": "{{name}} teve média de {{percent}}% da faixa de referência ({{intake}} / {{target}} {{unit}}).",
-      "hideHint": "Você pode ocultar o Equilíbrio alimentar quando quiser em Configurações → Preferências de registro."
+      "hideHint": "Você pode ocultar o Equilíbrio alimentar quando quiser em Configurações → Aparência e início."
     },
     "microNames": {
       "potassium": "Potássio",

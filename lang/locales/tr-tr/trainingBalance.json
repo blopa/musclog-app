@@ -80,7 +80,7 @@
       "howItWorksProfile": "Set ölçütü profilindeki ağırlık antrenmanı deneyimine göre belirlenir: haftada yaklaşık başlangıç seviyesi için {{beginner}}, orta seviye için {{intermediate}}, ileri seviye için {{advanced}} set. Kilo kaybı hedefin varsa bir hareket, puan kaybettirmeden önce %{{dip}} yerine %{{cutDip}} düşebilir.",
       "howItWorksWeeks": "Yalnızca antrenman yaptığın haftalar sayılır; bu yüzden ara vermek ağırlık antrenmanı puanını düşürmez. Hafif haftalar ve geri dönüş haftaları hesaba katılmaz.",
       "howItWorksOwnMarks": "Bu eşikler Musclog'un kendi seçimleri, tıbbi ya da bilimsel bir standart değil. Hesaplama cihazında, yapay zekâ olmadan yapılır.",
-      "hideHint": "Antrenman dengesini istediğin zaman Ayarlar → Takip tercihleri bölümünden gizleyebilirsin."
+      "hideHint": "Antrenman dengesini istediğin zaman Ayarlar → Görünüm ve ana ekran bölümünden gizleyebilirsin."
     }
   }
 }

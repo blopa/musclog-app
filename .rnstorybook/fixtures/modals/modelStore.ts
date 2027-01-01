@@ -2,7 +2,7 @@ import {
   DEFAULT_LOCAL_MODEL,
   LOCAL_TEXT_MODEL,
   type LocalModelManifest,
-  TEXT_READER_MODEL,
+  TEXT_READER_MODELS,
   VOICE_ROUTER_MODEL,
 } from '@/constants/localModels';
 import { SPEECH_MODELS } from '@/constants/speechModels';
@@ -37,7 +37,10 @@ function make(manifest: LocalModelManifest, projector = false): LocalModelStore 
 export const localModelStore = make(DEFAULT_LOCAL_MODEL, true);
 export const localTextModelStore = make(LOCAL_TEXT_MODEL);
 export const localRouterStore = make(VOICE_ROUTER_MODEL);
-export const localTextReaderStore = make(TEXT_READER_MODEL);
+export const localTextReaderStores = {
+  large: make(TEXT_READER_MODELS.large),
+  small: make(TEXT_READER_MODELS.small),
+};
 export const localSpeechModelStores = {
   tiny: make(SPEECH_MODELS.tiny),
   base: make(SPEECH_MODELS.base),

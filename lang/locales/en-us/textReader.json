@@ -2,29 +2,40 @@
   "textReader": {
     "settings": {
       "title": "Label reader",
-      "subtitle": "Reads nutrition labels on your iPhone",
-      "description": "Label scanning reads the words on a package using a small text reader that runs on your iPhone. Download it once, or import its files from your storage. Nothing you scan leaves your phone."
+      "subtitle": "Reads nutrition labels on your phone",
+      "description": "Label scanning needs a text reader on your iPhone. Download one of these, or import its files from your storage. An AI that reads photos can scan labels without one. Check the numbers before you save them. Nothing you scan leaves your phone.",
+      "upgradeDescription": "Your phone can already read labels. You can use a downloaded reader instead: download one of these, or import its files from your storage. Check the numbers before you save them. Nothing you scan leaves your phone."
     },
     "model": {
-      "description": "Reads nutrition labels on this iPhone. An AI that reads photos can scan labels without it.",
+      "note": {
+        "large": "Larger. Reads more labels correctly than the smaller one.",
+        "largeUpgrade": "Larger. Reads more labels correctly than your phone's own reader, but takes longer.",
+        "small": "Smaller. Reads fewer labels correctly than the larger one.",
+        "smallUpgrade": "Smaller, but reads fewer labels correctly than your phone's own reader."
+      },
+      "replaces": "Downloading or importing this one replaces the reader you have now.",
+      "languageNote": "This reader cannot read labels written in Russian.",
       "state": {
-        "ready": "Ready. Label scanning can read text on this iPhone."
+        "ready": "Ready. Label scanning uses this reader."
       },
       "actions": {
         "delete": "Delete label reader"
       },
       "delete": {
         "title": "Delete the label reader?",
-        "message": "Label scanning without AI stops working until you download it again."
+        "message": "Label scanning without AI stops working until you download it again.",
+        "upgradeMessage": "Label scanning goes back to the reader built into your phone."
       }
     },
     "onboarding": {
       "heading": "Scan nutrition labels",
-      "intro": "To scan nutrition labels, this iPhone needs a small text reader. Download it now, import it from your storage, or do it later in Settings.",
+      "upgradeHeading": "Read labels better",
+      "intro": "To scan nutrition labels, this iPhone needs a text reader. Download one now, import it from your storage, or do it later in Settings.",
+      "upgradeIntro": "Your phone can already read nutrition labels. A larger reader reads more of them correctly. Download it now, import it from your storage, or do it later in Settings.",
       "continue": "Continue",
       "continueWhileDownloading": "Continue while it downloads",
       "later": "Not now",
-      "introWithAi": "A small text reader helps your AI with nutrition labels: the camera spots a label by itself and reads it as you point, and your AI is there when that is not enough. Download it now, import it from your storage, or do it later in Settings."
+      "introWithAi": "A text reader helps your AI with nutrition labels: the camera spots a label by itself and reads it as you point, and your AI is there when that is not enough. Download one now, import it from your storage, or do it later in Settings."
     }
   }
 }
