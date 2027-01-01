@@ -28,6 +28,7 @@ export const MAX_PHONES = 3;
 export const RETENTION_DAYS = 30;
 export const CLOUD_CONSENT_VERSION = 1;
 export const CONNECT_WINDOW_MINUTES = 10;
+export const MAX_APP_ADDRESS_LENGTH = 200;
 export const MAX_PUSHED_DOCUMENTS = 8;
 export const MAX_PUSHED_ROWS = 600;
 export const MAX_SYNC_BODY_BYTES = 512 * 1024;
@@ -64,3 +65,7 @@ export interface SyncRequest extends SyncEnvelope {
 }
 
 export type CloudErrorBody = z.infer<typeof schemas.errorResponse>;
+
+export interface ConnectWindowRequest {
+  app_address?: string;
+}

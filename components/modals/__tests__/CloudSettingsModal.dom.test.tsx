@@ -405,6 +405,7 @@ describe('CloudSettingsModal', () => {
       await press('cloud.assistants.connect');
 
       expect(openConnectWindow).toHaveBeenCalledTimes(1);
+      expect(openConnectWindow).toHaveBeenCalledWith('');
       expect(screen.getByText('cloud.assistants.howTo:{"count":10}')).toBeTruthy();
       expect(screen.getByText('https://cloud.example/mcp')).toBeTruthy();
       expect(screen.queryByRole('button', { name: 'cloud.assistants.connect' })).toBeNull();

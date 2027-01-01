@@ -12,6 +12,7 @@ import { InfoCard } from 'platework/src/components/InfoCard';
 import { ListGroup } from 'platework/src/components/ListGroup';
 import { ListRow } from 'platework/src/components/ListRow';
 import { TextButton } from 'platework/src/components/TextButton';
+import { TextInput } from 'platework/src/components/TextInput';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, View } from 'react-native';
 
@@ -37,6 +38,7 @@ import {
   type CloudPhone,
   type CloudSignInMethod,
   CONNECT_WINDOW_MINUTES,
+  MAX_APP_ADDRESS_LENGTH,
 } from '@/utils/cloud/apiContract';
 import { inBackground } from '@/utils/inBackground';
 
@@ -47,6 +49,8 @@ type CloudAccountPanelProps = {
   isBusy: boolean;
   offeredProviders: string[];
   isConnectOpen: boolean;
+  appAddress: string;
+  onChangeAppAddress: (address: string) => void;
   onConnectApp: () => void;
   onAsk: (dialog: CloudDialog) => void;
   onReviewConsent: () => void;
@@ -56,7 +60,10 @@ type CloudAccountPanelProps = {
 type AskProps = Pick<CloudAccountPanelProps, 'onAsk' | 'isBusy'>;
 
 type AssistantsProps = AskProps &
-  Pick<CloudAccountPanelProps, 'isConnectOpen' | 'onConnectApp'> & {
+  Pick<
+    CloudAccountPanelProps,
+    'isConnectOpen' | 'appAddress' | 'onChangeAppAddress' | 'onConnectApp'
+  > & {
     assistants: CloudAssistant[];
     canConnect: boolean;
   };
@@ -126,6 +133,8 @@ function Assistants({
   assistants,
   canConnect,
   isConnectOpen,
+  appAddress,
+  onChangeAppAddress,
   onConnectApp,
   onAsk,
   isBusy,
@@ -172,6 +181,18 @@ function Assistants({
           ) : (
             <>
               <Text className="text-sm text-text-secondary">{t('cloud.assistants.intro')}</Text>
+              <TextInput
+                label={t('cloud.assistants.otherAddress')}
+                value={appAddress}
+                onChangeText={onChangeAppAddress}
+                placeholder={t('cloud.assistants.otherAddressPlaceholder')}
+                autoCapitalize="none"
+                inputMode="url"
+                maxLength={MAX_APP_ADDRESS_LENGTH}
+              />
+              <Text className="text-sm text-text-secondary">
+                {t('cloud.assistants.otherAddressHint')}
+              </Text>
               <Button
                 label={t('cloud.assistants.connect')}
                 icon={Plug}
@@ -320,6 +341,8 @@ export function CloudAccountPanel({
   isBusy,
   offeredProviders,
   isConnectOpen,
+  appAddress,
+  onChangeAppAddress,
   onConnectApp,
   onAsk,
   onReviewConsent,
@@ -346,6 +369,8 @@ export function CloudAccountPanel({
               assistants={account.assistants}
               canConnect={canConnect}
               isConnectOpen={isConnectOpen}
+              appAddress={appAddress}
+              onChangeAppAddress={onChangeAppAddress}
               onConnectApp={onConnectApp}
               onAsk={onAsk}
               isBusy={isBusy}

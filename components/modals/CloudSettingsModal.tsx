@@ -61,6 +61,7 @@ export function CloudSettingsModal({ visible, onClose }: CloudSettingsModalProps
   const [isPremiumOpen, setPremiumOpen] = useSubModalVisibility(visible);
   const [isBusy, setBusy] = useState(false);
   const [actionFailure, setActionFailure] = useState<CloudError | null>(null);
+  const [appAddress, setAppAddress] = useState('');
   const scrollRef = useRef<KeyboardAwareScrollViewRef>(null);
   const isLinking = step.name === 'signingIn' || step.name === 'connecting';
   const { phase } = premium.view;
@@ -94,7 +95,7 @@ export function CloudSettingsModal({ visible, onClose }: CloudSettingsModalProps
 
   const connectApp = () =>
     act('cloud.connectApp', async () => {
-      await openConnectWindow();
+      await openConnectWindow(appAddress);
       openConnect();
     });
 
@@ -203,6 +204,8 @@ export function CloudSettingsModal({ visible, onClose }: CloudSettingsModalProps
           isBusy={isBusy}
           offeredProviders={status.data?.providers.map(({ id }) => id) ?? []}
           isConnectOpen={isConnectOpen}
+          appAddress={appAddress}
+          onChangeAppAddress={setAppAddress}
           onConnectApp={() => inBackground(connectApp(), 'cloud.connectApp')}
           onAsk={ask}
           onReviewConsent={() => ask({ name: 'consent' })}
