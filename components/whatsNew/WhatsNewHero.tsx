@@ -68,7 +68,6 @@ export function WhatsNewHero({
             return (
               <SkinBox
                 tone="info"
-                nested
                 key={item.id}
                 className="flex-row items-center gap-3 rounded-card bg-tint-primary p-3"
               >
