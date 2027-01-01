@@ -52,6 +52,7 @@ const UNMASKED_ALLOWED: Record<string, string> = {
   'components/comeback/ComebackDeficitOffer.tsx': 'comeback deficit target offer',
   'components/weeklyReview/NutritionReviewSection.tsx': 'returns early when data.intuitive is true',
   'components/weeklyReview/TargetsEditorSheet.tsx': 'explicit target editor opened from review',
+  'components/camera/LiveLabelPanel.tsx': 'live reading of the label that fills the entry form',
   'components/modals/CreateCustomFoodModal.tsx': 'custom food nutrition label entry form',
   'components/modals/EditFoodModal.tsx': 'food nutrition label editing form',
   'components/modals/GenericEditModal/entityEditConfig.ts': 'edit field label config only',

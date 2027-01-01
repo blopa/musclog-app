@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { IconPointList } from '@/components/IconPointList';
+import { hasHostedAi, PLAN_TRAITS } from '@/constants/premiumPlans';
 import { useTheme } from '@/hooks/useTheme';
 import { isCloudAvailable } from '@/services/cloud/cloudAvailability';
 import { MAX_PHONES } from '@/utils/cloud/apiContract';
@@ -93,6 +94,11 @@ export const CLOUD_BENEFITS: readonly PremiumBenefit[] = [
   },
 ];
 
+const PLAN_BENEFITS: Record<PremiumPlan, readonly PremiumBenefit[]> = {
+  iron: PREMIUM_BENEFITS,
+  cloud: CLOUD_BENEFITS,
+};
+
 export const PREMIUM_COMPARISON_ROWS: readonly {
   id: string;
   labelKey: string;
@@ -131,7 +137,7 @@ export function PremiumPaywallHero({ plan = 'iron' }: { plan?: PremiumPlan }) {
           lineHeight: theme.typography.fontSize['3xl'] * 1.2,
         }}
       >
-        {t(plan === 'cloud' ? 'premium.cloudPaywall.headline' : 'premium.paywall.headline')}
+        {t(PLAN_TRAITS[plan].headlineKey)}
       </Text>
       <Text
         style={{
@@ -140,9 +146,9 @@ export function PremiumPaywallHero({ plan = 'iron' }: { plan?: PremiumPlan }) {
           lineHeight: theme.typography.fontSize.base * 1.45,
         }}
       >
-        {plan === 'cloud'
-          ? t('premium.cloudPaywall.subhead', { count: MAX_PHONES })
-          : t(ironSubhead)}
+        {hasHostedAi(plan)
+          ? t(ironSubhead)
+          : t('premium.cloudPaywall.subhead', { count: MAX_PHONES })}
       </Text>
     </View>
   );
@@ -150,10 +156,9 @@ export function PremiumPaywallHero({ plan = 'iron' }: { plan?: PremiumPlan }) {
 
 export function PremiumBenefitList({ plan = 'iron' }: { plan?: PremiumPlan }) {
   const { t } = useTranslation();
-  const benefits =
-    plan === 'cloud'
-      ? CLOUD_BENEFITS
-      : PREMIUM_BENEFITS.filter(({ needsCloud }) => !needsCloud || isCloudAvailable());
+  const benefits = PLAN_BENEFITS[plan].filter(
+    ({ needsCloud }) => !needsCloud || isCloudAvailable()
+  );
 
   return (
     <IconPointList

@@ -1,7 +1,7 @@
-import type { LabelCapture } from '@/components/camera/useLiveLabelReader';
 import type { PhotoChoice } from '@/components/camera/usePhotoRouting';
 import type { MissingProduct } from '@/hooks/useBarcodeLookup';
 import type { AiLabelProduct } from '@/utils/aiLabelProduct';
+import type { LabelCapture } from '@/utils/liveLabelSession';
 
 export type CameraOverlay =
   | { kind: 'context' }

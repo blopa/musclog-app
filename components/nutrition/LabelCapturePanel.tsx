@@ -4,9 +4,9 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Image, Text, View } from 'react-native';
 
-import type { LabelCapture, LabelPhoto } from '@/components/camera/useLiveLabelReader';
 import { ZoomableThumbnail } from '@/components/ZoomableThumbnail';
 import { useTheme } from '@/hooks/useTheme';
+import type { LabelCapture, LabelPhoto } from '@/utils/liveLabelSession';
 
 const STRIP_ASPECT = 0.6;
 const PREVIEW_FRAME_CENTER = 0.38;

@@ -19,6 +19,7 @@ export type PrintedLabel = Partial<Omit<MacroEstimate, 'name' | 'barcode'>> & {
 export type LabelText = { text: string; rows: string };
 
 type Macros = { fat: number; carbs: number; protein: number; fiber: number };
+type ModelReading = Macros & { kcal: number; grams: number };
 type Place = { table: LabelTable; column: number; block: number };
 type Option = { value: number; block?: number };
 const RANK_ORDER = [
@@ -59,8 +60,10 @@ const valuesOf = (
     amounts.length >= minWidth && column < amounts.length ? [{ value: amounts[column], block }] : []
   );
 
-const withModel = (printed: Option[], value: number): Option[] =>
-  printed.some((option) => option.value === value) ? printed : [...printed, { value }];
+const withModel = (printed: Option[], value: number | undefined): Option[] =>
+  value === undefined || printed.some((option) => option.value === value)
+    ? printed
+    : [...printed, { value }];
 
 const fitsWeight = ({ fat, carbs, protein, fiber }: Macros, grams: number): boolean =>
   fat + protein + Math.max(carbs, fiber) <= grams * (1 + massToleranceShare) + massSlackG;
@@ -80,7 +83,7 @@ function energyGap({ fat, carbs, protein, fiber }: Macros, polyols: number, kcal
 function readingsIn(
   table: LabelTable,
   layout: number,
-  model: Macros,
+  model: ModelReading | undefined,
   energies: PrintedEnergy[],
   weightOf: ReturnType<typeof columnWeights>
 ): Reading[] {
@@ -127,9 +130,9 @@ function readingsIn(
   };
 
   for (let column = 0; column < Math.max(1, ...macroWidths(table)); column++) {
-    for (const fat of withModel(valuesOf(table, 'fat', column), model.fat)) {
-      for (const carbs of withModel(valuesOf(table, 'carbohydrate', column), model.carbs)) {
-        for (const protein of withModel(valuesOf(table, 'protein', column), model.protein)) {
+    for (const fat of withModel(valuesOf(table, 'fat', column), model?.fat)) {
+      for (const carbs of withModel(valuesOf(table, 'carbohydrate', column), model?.carbs)) {
+        for (const protein of withModel(valuesOf(table, 'protein', column), model?.protein)) {
           for (const fiber of [{ value: 0 }, ...valuesOf(table, 'fiber', column)]) {
             check(column, { fat, carbs, protein, fiber });
           }
@@ -189,10 +192,23 @@ function placeReadByModel(tables: LabelTable[], model: Macros): Place | undefine
 const definedOnly = (label: PrintedLabel): PrintedLabel =>
   Object.fromEntries(Object.entries(label).filter(([, value]) => value !== undefined));
 
+function unsummedFiber(
+  printed: number | undefined,
+  text: string,
+  macros: Omit<Macros, 'fiber'>,
+  grams: number
+): number | undefined {
+  if (printed === undefined) {
+    return namesRow(text, 'fiber') ? undefined : 0;
+  }
+
+  return fitsWeight({ ...macros, fiber: printed }, grams) ? printed : undefined;
+}
+
 export function readPrintedLabel(
   { text, rows }: LabelText,
-  model: Macros & { kcal: number; grams: number },
-  energyUnit: LabelEnergyUnitChoice
+  energyUnit: LabelEnergyUnitChoice,
+  model?: ModelReading
 ): PrintedLabel {
   if (!text.trim()) {
     return {};
@@ -208,6 +224,10 @@ export function readPrintedLabel(
     .flatMap((table, layout) => readingsIn(table, layout, model, energies, weightOf))
     .sort(byRank);
   if (!reading) {
+    if (!model) {
+      return {};
+    }
+
     const place = placeReadByModel(tables, model);
     const grams =
       energies.length === 0 && printsWeight(text, model.grams)
@@ -223,15 +243,7 @@ export function readPrintedLabel(
     (other) => other.unit === unit && isSamePrintedEnergy(other, energy)
   );
   const printedFiber = valuesOf(place.table, 'fiber', place.column)[0]?.value;
-  const unsummedFiber =
-    printedFiber === undefined
-      ? namesRow(text, 'fiber')
-        ? undefined
-        : 0
-      : fitsWeight({ ...macros, fiber: printedFiber }, grams)
-        ? printedFiber
-        : undefined;
-  const fiber = macros.fiber ?? unsummedFiber;
+  const fiber = macros.fiber ?? unsummedFiber(printedFiber, text, macros, grams);
 
   return definedOnly({
     ...macros,

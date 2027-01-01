@@ -426,6 +426,23 @@ describe('CloudSettingsModal', () => {
       expect(screen.getByRole('button', { name: 'cloud.assistants.connect' })).toBeTruthy();
     });
 
+    it('keeps the instructions closed when the app that connected is removed again', async () => {
+      const { receive } = setUp({ state: SYNCED });
+      await press('cloud.assistants.connect');
+      receive({
+        ...ACCOUNT,
+        assistants: [
+          ...ACCOUNT.assistants,
+          { id: 'new', name: 'Open WebUI', connected_at: 1, scopes: [] },
+        ],
+      });
+
+      receive({ ...ACCOUNT });
+
+      expect(screen.queryByText('https://cloud.example/mcp')).toBeNull();
+      expect(screen.getByRole('button', { name: 'cloud.assistants.connect' })).toBeTruthy();
+    });
+
     it('closes the instructions when the ten minutes are over', async () => {
       jest.useFakeTimers();
 

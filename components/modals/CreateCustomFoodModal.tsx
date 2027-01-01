@@ -7,7 +7,6 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import type { LabelCapture } from '@/components/camera/useLiveLabelReader';
 import { DraftOffer, DraftRestoredNotice } from '@/components/DraftRestoredNotice';
 import { parseMicronutrientFormStringsToPartial } from '@/components/MicronutrientsExpandableSection';
 import { FoodIdentityFields } from '@/components/nutrition/FoodIdentityFields';
@@ -38,6 +37,7 @@ import { deleteFoodImage } from '@/utils/file';
 import { BLANK_FOOD, type FoodFields, type FoodFormSetter } from '@/utils/foodFormFields';
 import { handleError } from '@/utils/handleError';
 import { labelFoodFields } from '@/utils/liveLabelFields';
+import type { LabelCapture } from '@/utils/liveLabelSession';
 
 import { DiscardChangesModal } from './DiscardChangesModal';
 import { FoodMealTrackingDetailsModal } from './FoodMealTrackingDetailsModal';
@@ -93,14 +93,14 @@ function CreateCustomFoodForm({
     () => getDecimalSeparator(i18n.resolvedLanguage ?? i18n.language),
     [i18n.resolvedLanguage, i18n.language]
   );
-  const { energyUnit, fromDisplay, toDisplay } = useEnergyUnit();
+  const { energyUnit, fromDisplay } = useEnergyUnit();
   const [form, setField, setForm] = useFormFields<FoodFields>(() => ({
     ...BLANK_FOOD,
     ...(labelCapture
       ? labelFoodFields(labelCapture, {
           includeFiberInCarbs,
           decimalSeparator,
-          energyToDisplay: toDisplay,
+          energyUnit,
         })
       : null),
     foodName: initialName ?? '',

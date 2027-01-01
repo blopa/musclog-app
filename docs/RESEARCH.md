@@ -327,8 +327,8 @@ the text recognizer.
 
 - **Android** (ML Kit, Latin script) reads no Cyrillic. It spells Russian with look-alikes, steadily
   enough to undo: "KKan" is ккал, "6enku" белки, "yrneBoAbl" углеводы. `restoreCyrillic`
-  (`utils/cyrillicLookalikes.ts`, the spellings in the terms file) puts the words back in the three
-  OCR services, and only when two different giveaway words are found, so Latin-script labels are
+  (`utils/cyrillicLookalikes.ts`, the spellings in the terms file) puts the words back in
+  `services/labelOcr.ts`, after any recognizer, and only when two different giveaway words are found, so Latin-script labels are
   untouched (none of the 42 kitchen-label texts changed). A second script or recognizer would be a
   larger download; this costs nothing.
 - **Chinese on Android.** The Latin recognizer reads only the numbers, and 克 as a 3 or a 5 ("12.0克"

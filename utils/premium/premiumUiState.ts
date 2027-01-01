@@ -1,3 +1,5 @@
+import { hasHostedAi } from '@/constants/premiumPlans';
+
 import type { HostedSignal } from './hostedSignal';
 import type {
   HostedConfig,
@@ -32,12 +34,9 @@ export type PremiumViewModel = {
   phase: PremiumPhase;
   notice: PremiumNotice | null;
   plan: PremiumPlan | null;
-  /** Musclog Cloud is a plan of its own, sold or already held. */
   hasCloudPlan: boolean;
-  /** The notice only says why Musclog Iron cannot be bought. */
   isIronOnlyNotice: boolean;
-  /** Musclog Iron can be bought from nothing. */
-  canSubscribe: boolean;
+  canSubscribeIron: boolean;
   canSubscribeCloud: boolean;
   canUpgrade: boolean;
   canDowngrade: boolean;
@@ -73,7 +72,7 @@ const ACTION_NOTICES: Partial<Record<PremiumActionFailure, PremiumNotice>> = {
   not_available: 'not_available',
 };
 
-function phaseOf(status: PremiumStatus | null): PremiumPhase {
+export function phaseOf(status: PremiumStatus | null): PremiumPhase {
   // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (status) {
     case null:
@@ -100,7 +99,7 @@ function applySignal(phase: PremiumPhase, input: PremiumViewInput): PremiumPhase
     return 'removed';
   }
 
-  if (input.signal === 'exhausted' && phase === 'active' && input.plan !== 'cloud') {
+  if (input.signal === 'exhausted' && phase === 'active' && hasHostedAi(input.plan)) {
     return 'exhausted';
   }
 
@@ -142,15 +141,14 @@ function noticeOf(input: PremiumViewInput, phase: PremiumPhase): PremiumNotice |
   }
 
   if (phase === 'revoked') {
-    return input.plan === 'cloud' ? 'revoked_cloud' : 'revoked';
+    return hasHostedAi(input.plan) ? 'revoked' : 'revoked_cloud';
   }
 
   if (phase === 'exhausted') {
     return 'exhausted';
   }
 
-  // What is left is about the hosted AI, which this plan does not have.
-  if (input.plan === 'cloud') {
+  if (!hasHostedAi(input.plan)) {
     return null;
   }
 
@@ -173,15 +171,44 @@ function noticeOf(input: PremiumViewInput, phase: PremiumPhase): PremiumNotice |
   return null;
 }
 
+export type PlanOffer = 'subscribe' | 'change';
+
+const plansOnSale = (config: HostedConfig | null): Record<PremiumPlan, boolean> => ({
+  iron: config !== null && config.enabled !== false && config.acceptingNew === true,
+  cloud: config?.cloudPlan === true,
+});
+
+export function planOffers(
+  phase: PremiumPhase,
+  plan: PremiumPlan | null,
+  config: HostedConfig | null
+): Record<PremiumPlan, PlanOffer | null> {
+  const onSale = plansOnSale(config);
+  const held = phase === 'active' || phase === 'exhausted' ? (plan ?? 'iron') : null;
+
+  const offerOf = (target: PremiumPlan): PlanOffer | null => {
+    if (!onSale[target]) {
+      return null;
+    }
+
+    if (phase === 'not_subscribed' || phase === 'revoked') {
+      return 'subscribe';
+    }
+
+    return held !== null && held !== target ? 'change' : null;
+  };
+
+  return { iron: offerOf('iron'), cloud: offerOf('cloud') };
+}
+
 export function buildPremiumViewModel(input: PremiumViewInput): PremiumViewModel {
   const phase = applySignal(phaseOf(input.status), input);
   const { config, plan, usage } = input;
-  const isCloudPlan = plan === 'cloud';
+  const usesAi = hasHostedAi(plan);
   const usable = phase === 'active' || phase === 'exhausted';
-  const allowance = usable && !isCloudPlan ? usage : null;
-  const buyable = phase === 'not_subscribed' || phase === 'revoked';
-  const sellsIron = config !== null && config.enabled !== false && config.acceptingNew === true;
-  const sellsCloud = config?.cloudPlan === true;
+  const allowance = usable && usesAi ? usage : null;
+  const onSale = plansOnSale(config);
+  const offers = planOffers(phase, plan, config);
 
   const notice = phase === 'loading' ? null : noticeOf(input, phase);
 
@@ -189,21 +216,21 @@ export function buildPremiumViewModel(input: PremiumViewInput): PremiumViewModel
     phase,
     notice,
     plan,
-    hasCloudPlan: sellsCloud || isCloudPlan,
+    hasCloudPlan: onSale.cloud || plan === 'cloud',
     isIronOnlyNotice:
       input.lastActionFailure === null &&
       config !== null &&
-      !sellsIron &&
+      !onSale.iron &&
       (notice === 'unavailable' || notice === 'not_accepting'),
-    canSubscribe: buyable && sellsIron,
-    canSubscribeCloud: buyable && sellsCloud,
-    canUpgrade: usable && isCloudPlan && sellsIron,
-    canDowngrade: usable && !isCloudPlan && sellsCloud,
-    canRestore: buyable || phase === 'removed',
+    canSubscribeIron: offers.iron === 'subscribe',
+    canSubscribeCloud: offers.cloud === 'subscribe',
+    canUpgrade: offers.iron === 'change',
+    canDowngrade: offers.cloud === 'change',
+    canRestore: phase === 'not_subscribed' || phase === 'revoked' || phase === 'removed',
     showUsage: allowance !== null,
     usedPct: allowance?.usedPct ?? null,
     resetsAt: usable ? (usage?.resetsAt ?? null) : null,
     devices: usage !== null ? usage.devices : null,
-    canUseHosted: phase === 'active' && !isCloudPlan,
+    canUseHosted: phase === 'active' && usesAi,
   };
 }

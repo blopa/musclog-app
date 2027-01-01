@@ -4,7 +4,6 @@ import {
   keepRecentFrames,
   labelStatus,
   type LabelFrame,
-  readingOfStill,
   readLabelFrame,
 } from '@/utils/liveLabel';
 import { nutritionRules } from '@/utils/rules/nutrition';
@@ -23,7 +22,7 @@ const withoutProtein = FULL_LABEL.split('\n')
   .join('\n');
 
 const frame = (overrides: Partial<LabelFrame> = {}): LabelFrame => ({
-  seen: {},
+  values: {},
   looksLikeLabel: true,
   ...overrides,
 });
@@ -55,17 +54,17 @@ describe('readLabelFrame', () => {
     const result = readLabelFrame({ text: withoutProtein, blocks: [] }, '');
 
     expect(result.checked).toBeUndefined();
-    expect(result.seen.fat).toBe(6.4);
-    expect(result.seen.carbs).toBe(61);
-    expect(result.seen.protein).toBeUndefined();
+    expect(result.values.fat).toBe(6.4);
+    expect(result.values.carbs).toBe(61);
+    expect(result.values.protein).toBeUndefined();
   });
 
   it('does not take a macro printed above 100 g into seen', () => {
     const text = 'Energy 400 kcal\nProtein 250 g\nFat 6 g';
     const result = readLabelFrame({ text, blocks: [] }, '');
 
-    expect(result.seen.protein).toBeUndefined();
-    expect(result.seen.fat).toBe(6);
+    expect(result.values.protein).toBeUndefined();
+    expect(result.values.fat).toBe(6);
   });
 });
 
@@ -80,7 +79,7 @@ describe('combineLabelFrames', () => {
   });
 
   it('locks once the same checked reading is in two frames', () => {
-    const one = frame({ checked: CHECKED, seen: CHECKED });
+    const one = frame({ checked: CHECKED, values: CHECKED });
     const reading = combineLabelFrames([one, frame({ checked: { ...CHECKED } })]);
 
     expect(reading.checked).toEqual(expect.objectContaining({ kcal: 365, protein: 12 }));
@@ -88,9 +87,9 @@ describe('combineLabelFrames', () => {
 
   it('takes the most frequently seen value for each tile', () => {
     const frames = [
-      frame({ seen: { fat: 6.4, carbs: 61 } }),
-      frame({ seen: { fat: 7, carbs: 61 } }),
-      frame({ seen: { fat: 6.4 } }),
+      frame({ values: { fat: 6.4, carbs: 61 } }),
+      frame({ values: { fat: 7, carbs: 61 } }),
+      frame({ values: { fat: 6.4 } }),
     ];
     const reading = combineLabelFrames(frames);
 
@@ -99,7 +98,7 @@ describe('combineLabelFrames', () => {
   });
 
   it('breaks a tie in favour of the most recent frame', () => {
-    const frames = [frame({ seen: { fat: 5 } }), frame({ seen: { fat: 9 } })];
+    const frames = [frame({ values: { fat: 5 } }), frame({ values: { fat: 9 } })];
 
     expect(combineLabelFrames(frames).values.fat).toBe(9);
   });
@@ -111,11 +110,11 @@ describe('keepRecentFrames', () => {
     const total = nutritionRules.liveLabel.windowFrames + 5;
 
     for (let index = 0; index < total; index += 1) {
-      frames = keepRecentFrames(frames, frame({ seen: { fat: index } }));
+      frames = keepRecentFrames(frames, frame({ values: { fat: index } }));
     }
 
     expect(frames).toHaveLength(nutritionRules.liveLabel.windowFrames);
-    expect(frames[frames.length - 1].seen.fat).toBe(total - 1);
+    expect(frames[frames.length - 1].values.fat).toBe(total - 1);
   });
 });
 
@@ -143,7 +142,7 @@ describe('a label that only gives servings', () => {
     const partial = read(US_LABEL.replace('Protein 18g', ''));
 
     expect(combineLabelFrames([partial]).isPerServing).toBe(true);
-    expect(readingOfStill(partial).isPerServing).toBe(true);
+    expect(partial.isPerServing).toBe(true);
   });
 
   it('is not what a partly read per 100 g label is', () => {
@@ -186,12 +185,12 @@ describe('labelStatus', () => {
   });
 });
 
-describe('readingOfStill and hasLabelMacro', () => {
-  it('keeps checked from a single frame', () => {
-    const reading = readingOfStill(frame({ checked: CHECKED, seen: CHECKED }));
+describe('hasLabelMacro', () => {
+  it('accepts what one photo of a whole label gives', () => {
+    const reading = read(FULL_LABEL);
 
-    expect(reading.checked).toEqual(CHECKED);
-    expect(reading.values).toEqual(CHECKED);
+    expect(reading.checked).toBeDefined();
+    expect(hasLabelMacro(reading)).toBe(true);
   });
 
   it('has no label macro for a kcal-only reading', () => {

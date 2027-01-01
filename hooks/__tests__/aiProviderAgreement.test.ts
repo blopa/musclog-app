@@ -33,7 +33,7 @@ jest.mock('@/utils/premium/premiumUiFlag', () => ({
 jest.mock('@/services/premium/premiumService', () => ({
   getPremiumStatus: async () => mockPremium.status,
   hostedAiBaseUrl: () => mockPremium.baseUrl,
-  getSessionGrant: async () => ({
+  getHostedGrant: async () => ({
     ok: true,
     value: { sessionToken: 'session-token', expiresAtMs: 1 },
   }),

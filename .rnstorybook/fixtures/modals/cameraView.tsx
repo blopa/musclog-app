@@ -20,8 +20,12 @@ export function useCameraPermissions(): [PermissionResponse, () => Promise<Permi
   return [denied, request];
 }
 
-export function useHasCamera() {
+export function readDeviceHasCamera() {
   return true;
+}
+
+export function useHasCamera() {
+  return readDeviceHasCamera();
 }
 
 export function useUsableCameraDevice() {

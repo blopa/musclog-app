@@ -16,12 +16,7 @@ type LabelValue = LabelTile | 'fiber';
 type LabelValues = Partial<Record<LabelValue, number>>;
 export type CheckedLabel = PrintedLabel & Record<LabelTile, number>;
 
-export type LabelFrame = {
-  seen: LabelValues;
-  checked?: CheckedLabel;
-  looksLikeLabel: boolean;
-  isPerServing?: boolean;
-};
+export type LabelFrame = LabelReading & { looksLikeLabel: boolean };
 
 export type LabelReading = {
   values: LabelValues;
@@ -38,15 +33,6 @@ export type LabelStatus =
   | { kind: 'checkedPerServing' }
   | { kind: 'stuck' }
   | { kind: 'stuckPartial' };
-
-const NOTHING_FROM_A_MODEL = {
-  fat: Number.NaN,
-  carbs: Number.NaN,
-  protein: Number.NaN,
-  fiber: Number.NaN,
-  kcal: Number.NaN,
-  grams: Number.NaN,
-};
 
 const { windowFrames, lockAfterFrames, stuckAfterFrames, maxMacroG } = nutritionRules.liveLabel;
 
@@ -78,7 +64,7 @@ export function readLabelFrame(
   energyUnit: LabelEnergyUnitChoice
 ): LabelFrame {
   const rows = ocrRowsText({ blocks });
-  const printed = readPrintedLabel({ text, rows }, NOTHING_FROM_A_MODEL, energyUnit);
+  const printed = readPrintedLabel({ text, rows }, energyUnit);
   const looksLikeLabel = classifyLabelText(text) === 'label';
 
   if (isChecked(printed)) {
@@ -86,25 +72,21 @@ export function readLabelFrame(
 
     return {
       checked: printed,
-      seen: { kcal, protein, carbs, fat, fiber },
+      values: { kcal, protein, carbs, fat, fiber },
       looksLikeLabel,
       ...(printed.isPerServing && { isPerServing: true }),
     };
   }
 
   return {
-    seen: { ...seenIn(text), ...seenIn(rows) },
+    values: { ...seenIn(text), ...seenIn(rows) },
     looksLikeLabel,
     ...(printsOnlyServings(text) && { isPerServing: true }),
   };
 }
 
-export function readingOfStill({ seen, checked, isPerServing }: LabelFrame): LabelReading {
-  return { values: seen, ...(checked && { checked }), ...(isPerServing && { isPerServing }) };
-}
-
-export const frameScore = ({ seen, checked }: LabelFrame): number =>
-  LABEL_TILES.filter((value) => seen[value] !== undefined).length +
+export const frameScore = ({ values, checked }: LabelFrame): number =>
+  LABEL_TILES.filter((value) => values[value] !== undefined).length +
   (checked ? LABEL_TILES.length : 0);
 
 export const labelReadingKey = (label: CheckedLabel): string =>
@@ -143,10 +125,6 @@ function lockedLabel(frames: LabelFrame[]): CheckedLabel | undefined {
   return undefined;
 }
 
-// ML Kit's wording while Google Play services is still fetching the recognizer.
-export const isTextReaderDownloading = (error: unknown): boolean =>
-  /optional module/i.test(error instanceof Error ? error.message : String(error));
-
 export const keepRecentFrames = (frames: LabelFrame[], next: LabelFrame): LabelFrame[] =>
   [...frames, next].slice(-windowFrames);
 
@@ -157,13 +135,13 @@ export function combineLabelFrames(frames: LabelFrame[]): LabelReading {
   for (const value of [...LABEL_TILES, 'fiber' as const]) {
     const seen = checked
       ? checked[value]
-      : mostSeen(frames.flatMap(({ seen }) => seen[value] ?? []));
+      : mostSeen(frames.flatMap(({ values: frameValues }) => frameValues[value] ?? []));
     if (seen !== undefined) {
       values[value] = seen;
     }
   }
 
-  const read = frames.filter(({ seen }) => Object.keys(seen).length > 0);
+  const read = frames.filter(({ values }) => Object.keys(values).length > 0);
   const isPerServing = checked
     ? checked.isPerServing
     : read.filter((frame) => frame.isPerServing).length * 2 > read.length;

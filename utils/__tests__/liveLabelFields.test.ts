@@ -13,7 +13,7 @@ const CHECKED = {
 const options = {
   includeFiberInCarbs: false,
   decimalSeparator: '.' as const,
-  energyToDisplay: (kcal: number) => kcal,
+  energyUnit: 'kcal' as const,
 };
 
 describe('labelFoodFields', () => {
@@ -69,10 +69,10 @@ describe('labelFoodFields', () => {
     expect(fields.nutritionBasis).toBeUndefined();
   });
 
-  it('applies energyToDisplay to calories', () => {
+  it('shows calories in kJ when the energy unit is kJ', () => {
     const fields = labelFoodFields(
       { values: CHECKED, checked: CHECKED },
-      { ...options, energyToDisplay: (kcal) => Math.round(kcal * 4.184) }
+      { ...options, energyUnit: 'kj' }
     );
 
     expect(fields.calories).toBe('1527');
@@ -102,5 +102,12 @@ describe('labelFoodFields', () => {
       sugar: '30',
       sodium: '400',
     });
+  });
+
+  it('keeps micronutrients to three decimals', () => {
+    const fat = { ...CHECKED, saturatedFat: 2.125 } as unknown as CheckedLabel;
+    const fields = labelFoodFields({ values: fat, checked: fat }, options);
+
+    expect(fields.micronutrients).toMatchObject({ saturatedFat: '2.125' });
   });
 });

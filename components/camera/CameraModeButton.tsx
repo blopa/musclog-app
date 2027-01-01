@@ -1,11 +1,4 @@
-import {
-  ChevronDown,
-  FileText,
-  type LucideIcon,
-  ScanBarcode,
-  ScanLine,
-  Sparkles,
-} from 'lucide-react-native';
+import { ChevronDown } from 'lucide-react-native';
 import { usePlatedSkin } from 'platework/src/hooks/usePlatedSkin';
 import { SkinSurface } from 'platework/src/skin/SkinSurface';
 import { isPlated } from 'platework/src/theme/skin';
@@ -13,35 +6,9 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
+import { cameraModeCopy } from '@/components/camera/cameraModeCopy';
 import type { CameraSelection } from '@/constants/camera';
 import { useTheme } from '@/hooks/useTheme';
-
-const MODE_LABEL_KEYS = {
-  auto: 'food.aiCamera.modes.auto',
-  'barcode-scan': 'food.aiCamera.modes.barcodeScan',
-  'ai-label-scan': 'food.aiCamera.modes.labelScan',
-  'ai-meal-photo': 'food.aiCamera.modes.mealPhoto',
-} as const satisfies Record<CameraSelection, string>;
-
-const MODE_DESCRIPTION_KEYS = {
-  auto: 'food.aiCamera.modeDescriptions.auto',
-  'barcode-scan': 'food.aiCamera.modeDescriptions.barcode',
-  'ai-label-scan': 'food.aiCamera.modeDescriptions.label',
-  'ai-meal-photo': 'food.aiCamera.modeDescriptions.meal',
-} as const satisfies Record<CameraSelection, string>;
-
-const LABEL_WITHOUT_AI_KEYS = {
-  label: 'food.aiCamera.modes.liveLabelScan',
-  description: 'food.aiCamera.modeDescriptions.liveLabel',
-} as const;
-
-const modeLabelKey = (mode: CameraSelection, isAiEnabled: boolean) =>
-  mode === 'ai-label-scan' && !isAiEnabled ? LABEL_WITHOUT_AI_KEYS.label : MODE_LABEL_KEYS[mode];
-
-const modeDescriptionKey = (mode: CameraSelection, isAiEnabled: boolean) =>
-  mode === 'ai-label-scan' && !isAiEnabled
-    ? LABEL_WITHOUT_AI_KEYS.description
-    : MODE_DESCRIPTION_KEYS[mode];
 
 type CameraModeButtonProps = {
   selection: CameraSelection;
@@ -90,7 +57,7 @@ export function CameraModeButton({
 }: CameraModeButtonProps) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const label = t(modeLabelKey(selection, isAiEnabled));
+  const label = t(cameraModeCopy(selection, { isAiEnabled }).labelKey);
 
   return (
     <View className={isSmallScreen ? 'mb-3 items-center' : 'mb-6 items-center'}>
@@ -144,24 +111,28 @@ export function CameraModeMenu({
   const theme = useTheme();
   const { t } = useTranslation();
 
-  const modes: { mode: CameraSelection; icon: LucideIcon; available: boolean }[] = [
-    { mode: 'auto', icon: ScanLine, available: true },
-    { mode: 'barcode-scan', icon: ScanBarcode, available: true },
-    { mode: 'ai-label-scan', icon: FileText, available: canReadLabel },
-    { mode: 'ai-meal-photo', icon: Sparkles, available: canReadMeal },
-  ];
+  const availability: Record<CameraSelection, boolean> = {
+    auto: true,
+    'barcode-scan': true,
+    'ai-label-scan': canReadLabel,
+    'ai-meal-photo': canReadMeal,
+  };
 
-  const items: BottomPopUpMenuItem[] = modes
-    .filter((entry) => entry.available)
-    .map((entry) => ({
-      icon: entry.icon,
-      iconColor: theme.colors.text.secondary,
-      title: t(modeLabelKey(entry.mode, isAiEnabled)),
-      description: t(modeDescriptionKey(entry.mode, isAiEnabled)),
-      selected: entry.mode === selection,
-      testID: `camera-mode-${entry.mode}`,
-      onPress: () => onSelect(entry.mode),
-    }));
+  const items: BottomPopUpMenuItem[] = (Object.keys(availability) as CameraSelection[])
+    .filter((mode) => availability[mode])
+    .map((mode) => {
+      const copy = cameraModeCopy(mode, { isAiEnabled });
+
+      return {
+        icon: copy.Icon,
+        iconColor: theme.colors.text.secondary,
+        title: t(copy.labelKey),
+        description: t(copy.descriptionKey),
+        selected: mode === selection,
+        testID: `camera-mode-${mode}`,
+        onPress: () => onSelect(mode),
+      };
+    });
 
   return (
     <BottomPopUpMenu

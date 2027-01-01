@@ -2,7 +2,7 @@ import { type LabelText, readPrintedLabel } from '../labelNutrients';
 
 const label = (...lines: string[]): LabelText => ({ text: lines.join('\n'), rows: '' });
 const misread = { kcal: 0, fat: 999, carbs: 999, protein: 999, fiber: 999, grams: 1 };
-const read = (printed: LabelText, model = misread) => readPrintedLabel(printed, model, '');
+const read = (printed: LabelText, model = misread) => readPrintedLabel(printed, '', model);
 const macrosOf = ({ kcal, fat, carbs, protein, grams }: ReturnType<typeof read>) => ({
   kcal,
   fat,
@@ -200,8 +200,8 @@ describe('readPrintedLabel', () => {
       'Protein 8 g'
     );
 
-    expect(readPrintedLabel(printed, misread, 'kcal').kcal).toBe(344);
-    expect(readPrintedLabel(printed, misread, 'kj').kcal).toBeCloseTo(341.8, 1);
+    expect(readPrintedLabel(printed, 'kcal', misread).kcal).toBe(344);
+    expect(readPrintedLabel(printed, 'kj', misread).kcal).toBeCloseTo(341.8, 1);
   });
 
   describe('with letters the camera misread', () => {
@@ -329,7 +329,7 @@ describe('readPrintedLabel', () => {
       '\n'
     );
 
-    expect(macrosOf(readPrintedLabel({ text, rows }, misread, ''))).toEqual(bar);
+    expect(macrosOf(readPrintedLabel({ text, rows }, '', misread))).toEqual(bar);
   });
 
   it('fills one macro the label text lost with the model answer when the sum fits', () => {
@@ -541,5 +541,11 @@ describe('readPrintedLabel', () => {
 
   it('returns nothing when there is no text', () => {
     expect(read({ text: '', rows: '' })).toEqual({});
+  });
+
+  it('returns nothing without a model when the figures do not add up', () => {
+    const printed = label('Energy 900 kcal', 'Fat 12 g', 'Carbohydrate 50 g', 'Protein 8 g');
+
+    expect(readPrintedLabel(printed, '')).toEqual({});
   });
 });

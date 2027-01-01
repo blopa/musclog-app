@@ -14,12 +14,13 @@ let mockIsProcessing = false;
 let mockLiveSupported = true;
 
 jest.mock('@/utils/sentry', () => ({ reportMessage: jest.fn() }));
-jest.mock('@/components/camera/useLiveLabelReader', () => ({
+jest.mock('@/utils/liveLabelSupport', () => ({
   get isLiveLabelSupported() {
     return mockLiveSupported;
   },
+}));
+jest.mock('@/components/camera/useLiveLabelReader', () => ({
   useLiveLabelReader: () => ({ hasMacro: false, reset: jest.fn() }),
-  useStillLabelReader: () => jest.fn(),
 }));
 jest.mock('@/components/camera/LiveLabelPanel', () => ({
   LiveLabelStatusLine: mockNull,

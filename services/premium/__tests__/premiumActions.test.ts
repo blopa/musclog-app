@@ -240,6 +240,7 @@ describe('subscribeToPremium and restorePremiumAccess', () => {
     await expect(actions.subscribeToPremium('iron', onProgress)).resolves.toEqual({
       ok: true,
       value: GRANT,
+      asksConsent: true,
     });
     expect(mockSet).toHaveBeenCalledWith(SETTINGS.useHostedAi, true);
   });
@@ -270,7 +271,9 @@ describe('subscribeToPremium and restorePremiumAccess', () => {
     mockGet.mockResolvedValue(PREMIUM_CONSENT_VERSION);
     service.purchaseAndEnroll.mockResolvedValue({ ok: true, value: GRANT as never });
 
-    await actions.subscribeToPremium('cloud', onProgress);
+    await expect(actions.subscribeToPremium('cloud', onProgress)).resolves.toMatchObject({
+      asksConsent: false,
+    });
 
     expect(service.purchaseAndEnroll).toHaveBeenCalledWith('cloud', onProgress);
     expect(mockSet).not.toHaveBeenCalled();
@@ -283,8 +286,23 @@ describe('subscribeToPremium and restorePremiumAccess', () => {
       value: { ...GRANT, plan: 'cloud' } as never,
     });
 
-    await actions.restorePremiumAccess(onProgress);
+    await expect(actions.restorePremiumAccess(onProgress)).resolves.toMatchObject({
+      asksConsent: false,
+    });
 
+    expect(mockSet).not.toHaveBeenCalled();
+  });
+
+  it('asks for no consent when an Iron purchase is still answered with the Cloud plan', async () => {
+    mockGet.mockResolvedValue(PREMIUM_CONSENT_VERSION);
+    service.purchaseAndEnroll.mockResolvedValue({
+      ok: true,
+      value: { ...GRANT, plan: 'cloud' } as never,
+    });
+
+    await expect(actions.subscribeToPremium('iron', onProgress)).resolves.toMatchObject({
+      asksConsent: false,
+    });
     expect(mockSet).not.toHaveBeenCalled();
   });
 

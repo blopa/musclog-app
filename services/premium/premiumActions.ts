@@ -1,3 +1,4 @@
+import { hasHostedAi } from '@/constants/premiumPlans';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
 import { recordAiConsent } from '@/services/aiConsentRecord';
@@ -23,6 +24,7 @@ import type {
   SessionGrant,
   UsageSnapshot,
 } from '@/utils/premium/premiumState';
+import { phaseOf, planOffers } from '@/utils/premium/premiumUiState';
 
 export type PremiumOverview = {
   status: PremiumStatus;
@@ -34,21 +36,14 @@ export type PremiumOverview = {
   cloudPriceString: string | null;
 };
 
-/** The prices of the plans this person can move to from where they are. */
 async function loadPrices(
   status: PremiumStatus,
   plan: PremiumPlan | null,
   config: HostedConfig | null
 ): Promise<PlanPrices> {
-  const isSubscriber = status === 'active' || status === 'exhausted';
-  const sellsIron =
-    config?.acceptingNew === true &&
-    (status === 'not_enrolled' || status === 'revoked' || (isSubscriber && plan === 'cloud'));
-  const sellsCloud =
-    config?.cloudPlan === true &&
-    (status === 'not_enrolled' || status === 'revoked' || (isSubscriber && plan === 'iron'));
+  const offers = planOffers(phaseOf(status), plan, config);
 
-  if (!sellsIron && !sellsCloud) {
+  if (!offers.iron && !offers.cloud) {
     return { iron: null, cloud: null };
   }
 
@@ -56,8 +51,8 @@ async function loadPrices(
   const prices = key ? await getPlanPrices(key.rcId) : null;
 
   return {
-    iron: sellsIron ? (prices?.iron ?? null) : null,
-    cloud: sellsCloud ? (prices?.cloud ?? null) : null,
+    iron: offers.iron ? (prices?.iron ?? null) : null,
+    cloud: offers.cloud ? (prices?.cloud ?? null) : null,
   };
 }
 
@@ -101,32 +96,40 @@ async function switchOnWhenConsented(): Promise<void> {
   }
 }
 
+export type PurchaseResult =
+  | (Extract<PremiumResult<SessionGrant>, { ok: true }> & { asksConsent: boolean })
+  | Extract<PremiumResult<SessionGrant>, { ok: false }>;
+
 async function enrollThenSwitchOn(
-  enroll: Promise<PremiumResult<SessionGrant>>
-): Promise<PremiumResult<SessionGrant>> {
+  enroll: Promise<PremiumResult<SessionGrant>>,
+  bought: PremiumPlan | null
+): Promise<PurchaseResult> {
   const result = await enroll;
 
-  if (result.ok && result.value.plan === 'iron') {
+  if (!result.ok) {
+    return result;
+  }
+
+  const opensHostedAi = hasHostedAi(result.value.plan) && (bought === null || hasHostedAi(bought));
+
+  if (opensHostedAi) {
     await switchOnWhenConsented().catch(() => undefined);
   }
 
-  return result;
+  return { ...result, asksConsent: opensHostedAi };
 }
 
 export function subscribeToPremium(
   plan: PremiumPlan,
   onProgress: (stage: PremiumProgress) => void
-): Promise<PremiumResult<SessionGrant>> {
-  const enroll = purchaseAndEnroll(plan, onProgress);
-
-  // Buying Cloud never turns the hosted AI on, though a change from Iron still answers Iron.
-  return plan === 'cloud' ? enroll : enrollThenSwitchOn(enroll);
+): Promise<PurchaseResult> {
+  return enrollThenSwitchOn(purchaseAndEnroll(plan, onProgress), plan);
 }
 
 export function restorePremiumAccess(
   onProgress: (stage: PremiumProgress) => void
-): Promise<PremiumResult<SessionGrant>> {
-  return enrollThenSwitchOn(restoreAndEnroll(onProgress));
+): Promise<PurchaseResult> {
+  return enrollThenSwitchOn(restoreAndEnroll(onProgress), null);
 }
 
 export async function recordPremiumConsent(): Promise<void> {
@@ -139,12 +142,11 @@ export async function resetPremiumOnThisDevice(): Promise<void> {
   await SettingsService.set(SETTINGS.useHostedAi, false);
 }
 
-/** Turns hosted AI off where the subscription no longer gives it. */
 export async function disableHostedIfRemoved(
   status: PremiumStatus,
   plan: PremiumPlan | null = null
 ): Promise<boolean> {
-  if (status !== 'removed' && status !== 'revoked' && plan !== 'cloud') {
+  if (status !== 'removed' && status !== 'revoked' && hasHostedAi(plan)) {
     return false;
   }
 

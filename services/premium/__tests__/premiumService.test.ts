@@ -1,24 +1,24 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import './premiumServiceMocks';
+import './premiumServiceHarness';
+import { report, storage, keyStore, rc } from './premiumServiceMocks';
+import {
+  harness,
+  SESSION_TOKEN,
+  NOW,
+  HOUR,
+  jsonResponse,
+  grantBody,
+  workerFetch,
+  requestsTo,
+  authOf,
+  stateOf,
+} from './premiumServiceHarness';
 
 import { PREMIUM_DEVICE_STATE } from '@/constants/misc';
-import {
-  loadDeviceKeyInfo,
-  getOrCreateDeviceKey,
-  resetDeviceKey,
-  signWithDeviceKey,
-} from '@/services/premium/deviceKeyStore';
-import {
-  buyPlan,
-  configureRevenueCat,
-  ensureRevenueCatIdentity,
-  getConfiguredAppUserId,
-  logInTo,
-  restorePurchases,
-} from '@/services/premium/revenueCat';
+
 import {
   hostedAiBaseUrl,
   fetchPremiumConfig,
-  resetPremiumConfigCache,
   getPremiumPlan,
   getPremiumStatus,
   getSessionGrant,
@@ -33,254 +33,6 @@ import {
   EMPTY_PREMIUM_LOCAL_STATE,
   loadPremiumLocalState,
 } from '@/services/premium/premiumLocalState';
-import { HOSTED_REQUEST_TIMEOUT_MS } from '@/utils/premium/hostedClient';
-import {
-  bytesToHex,
-  deriveRcId,
-  generateDeviceKey,
-  signDeviceMessage,
-} from '@/utils/premium/deviceKeyCrypto';
-
-jest.mock('@react-native-async-storage/async-storage', () => ({
-  __esModule: true,
-  default: {
-    getItem: jest.fn(),
-    setItem: jest.fn(),
-    removeItem: jest.fn(),
-  },
-}));
-
-jest.mock('@/services/premium/deviceKeyStore', () => ({
-  loadDeviceKeyInfo: jest.fn(),
-  getOrCreateDeviceKey: jest.fn(),
-  resetDeviceKey: jest.fn(),
-  signWithDeviceKey: jest.fn(),
-}));
-
-jest.mock('@/services/premium/revenueCat', () => ({
-  configureRevenueCat: jest.fn(),
-  ensureRevenueCatIdentity: jest.fn(),
-  buyPlan: jest.fn(),
-  restorePurchases: jest.fn(),
-  logInTo: jest.fn(),
-  getConfiguredAppUserId: jest.fn(),
-  STORE_ALREADY_PURCHASED: '6',
-  STORE_CANCELLED: '1',
-  isStoreNetworkError: (code: string | undefined) => code === '10' || code === '35',
-  storeErrorCodeOf: (e: { code?: unknown } | null) =>
-    e?.code === undefined || e?.code === null ? undefined : String(e.code),
-}));
-
-jest.mock('@/services/premium/premiumTelemetry', () => ({
-  reportPremiumFailure: jest.fn(),
-}));
-
-jest.mock('@/services/supporter/supporterStore', () => ({
-  noteCustomerInfo: jest.fn(async () => false),
-}));
-
-const report = reportPremiumFailure as jest.Mock;
-
-const BASE = 'https://ai.test';
-const SESSION_TOKEN = 'SESSION-TOKEN-SECRET-42';
-const NOW = 1_800_000_000_000;
-const HOUR = 3_600_000;
-
-const storage = AsyncStorage as jest.Mocked<typeof AsyncStorage>;
-const keyStore = {
-  loadDeviceKeyInfo: loadDeviceKeyInfo as jest.Mock,
-  getOrCreateDeviceKey: getOrCreateDeviceKey as jest.Mock,
-  resetDeviceKey: resetDeviceKey as jest.Mock,
-  signWithDeviceKey: signWithDeviceKey as jest.Mock,
-};
-const rc = {
-  configureRevenueCat: configureRevenueCat as jest.Mock,
-  ensureRevenueCatIdentity: ensureRevenueCatIdentity as jest.Mock,
-  buyPlan: buyPlan as jest.Mock,
-  restorePurchases: restorePurchases as jest.Mock,
-  logInTo: logInTo as jest.Mock,
-  getConfiguredAppUserId: getConfiguredAppUserId as jest.Mock,
-};
-
-let saved: Map<string, string>;
-let keys: { secretKey: Uint8Array; publicKey: Uint8Array; rcId: string };
-let nextKeys: { secretKey: Uint8Array; publicKey: Uint8Array; rcId: string };
-let fetchMock: jest.Mock;
-let order: string[];
-
-function makeKeys(seed: number) {
-  const { secretKey, publicKey } = generateDeviceKey(new Uint8Array(48).fill(seed));
-
-  return { secretKey, publicKey, rcId: deriveRcId(publicKey) };
-}
-
-function keyInfo(k: { publicKey: Uint8Array; rcId: string }) {
-  return {
-    rcId: k.rcId,
-    publicKeyHex: bytesToHex(k.publicKey),
-    createdAtMs: NOW,
-    storage: 'test',
-  };
-}
-
-function jsonResponse(status: number, body: unknown) {
-  return { status, ok: status >= 200 && status < 300, json: async () => body };
-}
-
-function grantBody(usedPct = 10) {
-  return {
-    session_token: SESSION_TOKEN,
-    expires_at: new Date(Date.now() + HOUR).toISOString(),
-    period: { used_pct: usedPct, resets_at: '2026-12-15T00:00:00.000Z' },
-    devices: { count: 1, max: 3 },
-  };
-}
-
-function workerFetch(overrides: Partial<Record<string, (init?: RequestInit) => unknown>> = {}) {
-  let counter = 0;
-
-  return jest.fn(async (url: string, init?: RequestInit) => {
-    const path = new URL(url).pathname;
-    const method = init?.method ?? 'GET';
-    const override = overrides[`${method} ${path}`];
-
-    if (override) {
-      return override(init) as ReturnType<typeof jsonResponse>;
-    }
-
-    if (path === '/v1/challenge') {
-      counter += 1;
-
-      return jsonResponse(200, { nonce: `nonce-${counter}` });
-    }
-
-    if (path === '/v1/enroll' || path === '/v1/session') {
-      return jsonResponse(200, grantBody());
-    }
-
-    if (path === '/v1/usage') {
-      return jsonResponse(200, {
-        status: 'active',
-        used_pct: 33,
-        resets_at: '2026-12-15T00:00:00.000Z',
-        devices: { count: 1, max: 3 },
-      });
-    }
-
-    if (path === '/v1/config') {
-      return jsonResponse(200, {
-        enabled: true,
-        accepting_new: true,
-        vision_enabled: false,
-        image: null,
-        minAppVersion: null,
-      });
-    }
-
-    return jsonResponse(404, { error: { code: 'invalid_request' } });
-  });
-}
-
-function requestsTo(path: string) {
-  return fetchMock.mock.calls.filter(([url]) => new URL(url as string).pathname === path);
-}
-
-function authOf(call: unknown[]) {
-  return ((call[1] as RequestInit).headers as Record<string, string>).authorization;
-}
-
-function stateOf(): Record<string, unknown> {
-  return JSON.parse(saved.get(PREMIUM_DEVICE_STATE) ?? '{}') as Record<string, unknown>;
-}
-
-function wireSigning() {
-  keyStore.signWithDeviceKey.mockImplementation(
-    async (purpose: 'enroll' | 'session', nonce: string) => {
-      const signature = signDeviceMessage(keys.secretKey, purpose, keys.rcId, nonce);
-
-      return {
-        rcId: keys.rcId,
-        publicKeyHex: bytesToHex(keys.publicKey),
-        signatureHex: bytesToHex(signature),
-      };
-    }
-  );
-}
-
-beforeEach(() => {
-  jest.clearAllMocks();
-  resetPremiumConfigCache();
-  process.env.EXPO_PUBLIC_HOSTED_AI_BASE_URL = BASE;
-
-  saved = new Map();
-  storage.getItem.mockImplementation(async (key: string) => saved.get(key) ?? null);
-  storage.setItem.mockImplementation(async (key: string, value: string) => {
-    saved.set(key, value);
-  });
-  storage.removeItem.mockImplementation(async (key: string) => {
-    saved.delete(key);
-  });
-
-  keys = makeKeys(3);
-  nextKeys = makeKeys(4);
-  order = [];
-
-  keyStore.loadDeviceKeyInfo.mockImplementation(async () => keyInfo(keys));
-  keyStore.getOrCreateDeviceKey.mockImplementation(async () => {
-    order.push('key');
-
-    return keyInfo(keys);
-  });
-  keyStore.resetDeviceKey.mockImplementation(async () => {
-    keys = nextKeys;
-
-    return keyInfo(keys);
-  });
-  wireSigning();
-
-  rc.configureRevenueCat.mockImplementation(async () => {
-    order.push('configure');
-
-    return { appUserID: keys.rcId, alreadyConfigured: false, matchesRequested: true };
-  });
-  rc.ensureRevenueCatIdentity.mockImplementation(async (rcId: string) => {
-    const configured = await rc.configureRevenueCat(rcId);
-
-    if (!configured.matchesRequested) {
-      await rc.logInTo(rcId);
-    }
-  });
-  rc.buyPlan.mockImplementation(async () => {
-    order.push('buy');
-
-    return {};
-  });
-  rc.restorePurchases.mockImplementation(async () => {
-    order.push('restore');
-
-    return {};
-  });
-  rc.logInTo.mockResolvedValue(undefined);
-  rc.getConfiguredAppUserId.mockReturnValue(null);
-
-  fetchMock = workerFetch();
-  global.fetch = fetchMock as unknown as typeof fetch;
-
-  jest.spyOn(global, 'setTimeout').mockImplementation(((cb: () => void, ms?: number) => {
-    if (ms !== undefined && ms >= HOSTED_REQUEST_TIMEOUT_MS) {
-      return 0;
-    }
-
-    cb();
-
-    return 0;
-  }) as unknown as typeof setTimeout);
-});
-
-afterEach(() => {
-  jest.restoreAllMocks();
-  jest.useRealTimers();
-});
 
 describe('module load', () => {
   it('calls nothing at import time', () => {
@@ -306,11 +58,11 @@ describe('purchaseAndEnroll', () => {
     const result = await purchaseAndEnroll('iron');
 
     expect(result.ok).toBe(true);
-    expect(rc.ensureRevenueCatIdentity).toHaveBeenCalledWith(keys.rcId);
-    expect(rc.configureRevenueCat).toHaveBeenCalledWith(keys.rcId);
-    expect(order.slice(0, 3)).toEqual(['key', 'configure', 'buy']);
+    expect(rc.ensureRevenueCatIdentity).toHaveBeenCalledWith(harness.keys.rcId);
+    expect(rc.configureRevenueCat).toHaveBeenCalledWith(harness.keys.rcId);
+    expect(harness.order.slice(0, 3)).toEqual(['key', 'configure', 'buy']);
     expect(requestsTo('/v1/enroll')).toHaveLength(1);
-    expect(fetchMock.mock.invocationCallOrder[0]).toBeGreaterThan(
+    expect(harness.fetchMock.mock.invocationCallOrder[0]).toBeGreaterThan(
       rc.buyPlan.mock.invocationCallOrder[0]
     );
   });
@@ -319,7 +71,7 @@ describe('purchaseAndEnroll', () => {
     await purchaseAndEnroll('iron');
 
     expect(await loadPremiumLocalState()).toMatchObject({
-      rcId: keys.rcId,
+      rcId: harness.keys.rcId,
       removed: false,
       lastStatus: 'active',
       usedPct: 10,
@@ -330,14 +82,14 @@ describe('purchaseAndEnroll', () => {
     rc.buyPlan.mockRejectedValueOnce(Object.assign(new Error('cancel'), { userCancelled: true }));
 
     expect(await purchaseAndEnroll('iron')).toEqual({ ok: false, failure: 'purchase_cancelled' });
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(harness.fetchMock).not.toHaveBeenCalled();
   });
 
   it('reports purchase_failed for any other purchase error', async () => {
     rc.buyPlan.mockRejectedValueOnce(new Error('store down'));
 
     expect(await purchaseAndEnroll('iron')).toEqual({ ok: false, failure: 'purchase_failed' });
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(harness.fetchMock).not.toHaveBeenCalled();
   });
 
   it('continues with a restore and enroll when the store says the product is already owned', async () => {
@@ -367,7 +119,7 @@ describe('purchaseAndEnroll', () => {
 
       expect(await purchaseAndEnroll('iron')).toEqual({ ok: false, failure: 'network' });
       expect(report).not.toHaveBeenCalled();
-      expect(fetchMock).not.toHaveBeenCalled();
+      expect(harness.fetchMock).not.toHaveBeenCalled();
     }
   );
 
@@ -376,7 +128,7 @@ describe('purchaseAndEnroll', () => {
 
     expect(await purchaseAndEnroll('iron')).toEqual({ ok: false, failure: 'purchase_failed' });
     expect(report).toHaveBeenCalledWith('purchase', 'purchase_failed', { storeErrorCode: '16' });
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(harness.fetchMock).not.toHaveBeenCalled();
 
     rc.restorePurchases.mockRejectedValueOnce(Object.assign(new Error('backend'), { code: 16 }));
 
@@ -408,10 +160,10 @@ describe('purchaseAndEnroll', () => {
   });
 
   it('reports a failed enroll with its HTTP status', async () => {
-    fetchMock = workerFetch({
+    harness.fetchMock = workerFetch({
       'POST /v1/enroll': () => jsonResponse(403, { error: { code: 'subscription_required' } }),
     });
-    global.fetch = fetchMock as unknown as typeof fetch;
+    global.fetch = harness.fetchMock as unknown as typeof fetch;
 
     const result = await purchaseAndEnroll('iron');
 
@@ -424,7 +176,7 @@ describe('purchaseAndEnroll', () => {
 
   it('retries the enroll on subscription lag before succeeding', async () => {
     let attempts = 0;
-    fetchMock = workerFetch({
+    harness.fetchMock = workerFetch({
       'POST /v1/enroll': () => {
         attempts += 1;
 
@@ -433,47 +185,10 @@ describe('purchaseAndEnroll', () => {
           : jsonResponse(200, grantBody());
       },
     });
-    global.fetch = fetchMock as unknown as typeof fetch;
+    global.fetch = harness.fetchMock as unknown as typeof fetch;
 
     expect((await purchaseAndEnroll('iron')).ok).toBe(true);
     expect(requestsTo('/v1/enroll')).toHaveLength(2);
-  });
-});
-
-describe('the two plans', () => {
-  it('buys the Cloud plan and takes the Cloud grant as it comes', async () => {
-    fetchMock = workerFetch({
-      'POST /v1/enroll': () => jsonResponse(200, { ...grantBody(0), plan: 'cloud' }),
-    });
-    global.fetch = fetchMock as unknown as typeof fetch;
-
-    const result = await purchaseAndEnroll('cloud');
-
-    expect(rc.buyPlan).toHaveBeenCalledWith('cloud');
-    expect(result.ok && result.value.plan).toBe('cloud');
-    expect(requestsTo('/v1/enroll')).toHaveLength(1);
-    expect(await getPremiumPlan()).toBe('cloud');
-  });
-
-  it('asks again after buying Iron while the Worker still answers Cloud', async () => {
-    let attempts = 0;
-    fetchMock = workerFetch({
-      'POST /v1/enroll': () => {
-        attempts += 1;
-
-        return jsonResponse(200, { ...grantBody(), plan: attempts < 2 ? 'cloud' : 'iron' });
-      },
-    });
-    global.fetch = fetchMock as unknown as typeof fetch;
-
-    const result = await purchaseAndEnroll('iron');
-
-    expect(result.ok && result.value.plan).toBe('iron');
-    expect(requestsTo('/v1/enroll')).toHaveLength(2);
-  });
-
-  it('knows no plan on a device that never enrolled', async () => {
-    expect(await getPremiumPlan()).toBeNull();
   });
 });
 
@@ -483,23 +198,26 @@ describe('restoreAndEnroll', () => {
 
     expect(await restoreAndEnroll()).toEqual({ ok: false, failure: 'network' });
     expect(report).not.toHaveBeenCalled();
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(harness.fetchMock).not.toHaveBeenCalled();
   });
 
   it('restores, enrolls and saves the local state with removed false', async () => {
     const result = await restoreAndEnroll();
 
     expect(result.ok).toBe(true);
-    expect(order.slice(0, 3)).toEqual(['key', 'configure', 'restore']);
-    expect(await loadPremiumLocalState()).toMatchObject({ rcId: keys.rcId, removed: false });
-    expect(stateOf()).toMatchObject({ rcId: keys.rcId, removed: false });
+    expect(harness.order.slice(0, 3)).toEqual(['key', 'configure', 'restore']);
+    expect(await loadPremiumLocalState()).toMatchObject({
+      rcId: harness.keys.rcId,
+      removed: false,
+    });
+    expect(stateOf()).toMatchObject({ rcId: harness.keys.rcId, removed: false });
   });
 
   it('tags a refused enroll after a restore so the report can leave it out', async () => {
-    fetchMock = workerFetch({
+    harness.fetchMock = workerFetch({
       'POST /v1/enroll': () => jsonResponse(403, { error: { code: 'subscription_required' } }),
     });
-    global.fetch = fetchMock as unknown as typeof fetch;
+    global.fetch = harness.fetchMock as unknown as typeof fetch;
 
     expect(await restoreAndEnroll()).toEqual({ ok: false, failure: 'subscription_required' });
     expect(report).toHaveBeenCalledWith('enroll', 'subscription_required', {
@@ -512,7 +230,7 @@ describe('restoreAndEnroll', () => {
     rc.restorePurchases.mockRejectedValueOnce(new Error('nope'));
 
     expect(await restoreAndEnroll()).toEqual({ ok: false, failure: 'restore_failed' });
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(harness.fetchMock).not.toHaveBeenCalled();
   });
 });
 
@@ -529,31 +247,31 @@ describe('without a Worker URL', () => {
     expect(keyStore.getOrCreateDeviceKey).not.toHaveBeenCalled();
     expect(rc.configureRevenueCat).not.toHaveBeenCalled();
     expect(rc.buyPlan).not.toHaveBeenCalled();
-    expect(fetchMock).not.toHaveBeenCalled();
-    expect(saved.size).toBe(0);
+    expect(harness.fetchMock).not.toHaveBeenCalled();
+    expect(harness.saved.size).toBe(0);
   });
 });
 
 describe('getSessionGrant', () => {
   it('is not_enrolled with no fetch when this device has not enrolled', async () => {
     expect(await getSessionGrant()).toEqual({ ok: false, failure: 'not_enrolled' });
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(harness.fetchMock).not.toHaveBeenCalled();
   });
 
   it('is not_enrolled with no fetch when the local rcId belongs to another key', async () => {
     await enrollThisDevice();
-    keys = nextKeys;
-    fetchMock.mockClear();
+    harness.keys = harness.nextKeys;
+    harness.fetchMock.mockClear();
 
     expect(await getSessionGrant()).toEqual({ ok: false, failure: 'not_enrolled' });
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(harness.fetchMock).not.toHaveBeenCalled();
   });
 
   it('reuses the cached token until five minutes before it expires, then mints a new one', async () => {
     const spy = jest.spyOn(Date, 'now').mockReturnValue(NOW);
 
     await enrollThisDevice();
-    fetchMock.mockClear();
+    harness.fetchMock.mockClear();
 
     const expiresAt = NOW + HOUR;
 
@@ -569,7 +287,7 @@ describe('getSessionGrant', () => {
   it('shares one in-flight session request between concurrent callers', async () => {
     jest.spyOn(Date, 'now').mockReturnValue(NOW);
     await enrollThisDevice();
-    fetchMock.mockClear();
+    harness.fetchMock.mockClear();
 
     jest.spyOn(Date, 'now').mockReturnValue(NOW + 2 * HOUR);
 
@@ -585,19 +303,19 @@ describe('getSessionGrant', () => {
     await enrollThisDevice();
 
     jest.spyOn(Date, 'now').mockReturnValue(NOW + 2 * HOUR);
-    fetchMock = workerFetch({
+    harness.fetchMock = workerFetch({
       'POST /v1/session': () =>
         jsonResponse(401, { error: { code: 'unknown_device', message: SESSION_TOKEN } }),
     });
-    global.fetch = fetchMock as unknown as typeof fetch;
+    global.fetch = harness.fetchMock as unknown as typeof fetch;
 
     expect(await getSessionGrant()).toEqual({ ok: false, failure: 'unknown_device' });
     expect(stateOf()).toMatchObject({ removed: true });
     expect(await getPremiumStatus()).toBe('removed');
 
-    fetchMock.mockClear();
+    harness.fetchMock.mockClear();
     expect(await getSessionGrant()).toEqual({ ok: false, failure: 'unknown_device' });
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(harness.fetchMock).not.toHaveBeenCalled();
     expect(requestsTo('/v1/enroll')).toHaveLength(0);
   });
 
@@ -606,11 +324,11 @@ describe('getSessionGrant', () => {
     await enrollThisDevice();
 
     jest.spyOn(Date, 'now').mockReturnValue(NOW + 2 * HOUR);
-    fetchMock = workerFetch({
+    harness.fetchMock = workerFetch({
       'POST /v1/session': () =>
         jsonResponse(401, { error: { code: 'unknown_device' }, session_token: SESSION_TOKEN }),
     });
-    global.fetch = fetchMock as unknown as typeof fetch;
+    global.fetch = harness.fetchMock as unknown as typeof fetch;
 
     const result = await getSessionGrant();
 
@@ -645,10 +363,10 @@ describe('refreshPremiumUsage', () => {
   it('retries once with a new token after a 401 unauthorized', async () => {
     jest.spyOn(Date, 'now').mockReturnValue(NOW);
     await enrollThisDevice();
-    fetchMock.mockClear();
+    harness.fetchMock.mockClear();
 
     let usageCalls = 0;
-    fetchMock = workerFetch({
+    harness.fetchMock = workerFetch({
       'GET /v1/usage': () => {
         usageCalls += 1;
 
@@ -662,7 +380,7 @@ describe('refreshPremiumUsage', () => {
             });
       },
     });
-    global.fetch = fetchMock as unknown as typeof fetch;
+    global.fetch = harness.fetchMock as unknown as typeof fetch;
 
     const result = await refreshPremiumUsage();
 
@@ -678,10 +396,10 @@ describe('refreshPremiumUsage', () => {
 
   it('does not retry a second time', async () => {
     await enrollThisDevice();
-    fetchMock = workerFetch({
+    harness.fetchMock = workerFetch({
       'GET /v1/usage': () => jsonResponse(401, { error: { code: 'unauthorized' } }),
     });
-    global.fetch = fetchMock as unknown as typeof fetch;
+    global.fetch = harness.fetchMock as unknown as typeof fetch;
 
     expect(await refreshPremiumUsage()).toEqual({
       ok: false,
@@ -692,10 +410,10 @@ describe('refreshPremiumUsage', () => {
 
   it('marks the device removed when usage says unknown_device', async () => {
     await enrollThisDevice();
-    fetchMock = workerFetch({
+    harness.fetchMock = workerFetch({
       'GET /v1/usage': () => jsonResponse(401, { error: { code: 'unknown_device' } }),
     });
-    global.fetch = fetchMock as unknown as typeof fetch;
+    global.fetch = harness.fetchMock as unknown as typeof fetch;
 
     expect(await refreshPremiumUsage()).toEqual({ ok: false, failure: 'unknown_device' });
     expect(stateOf()).toMatchObject({ removed: true });
@@ -710,7 +428,8 @@ describe('fetchPremiumConfig', () => {
     await fetchPremiumConfig();
     await fetchPremiumConfig();
     const configCalls = () =>
-      fetchMock.mock.calls.filter(([url]: [string]) => String(url).endsWith('/v1/config')).length;
+      harness.fetchMock.mock.calls.filter(([url]: [string]) => String(url).endsWith('/v1/config'))
+        .length;
 
     expect(configCalls()).toBe(1);
 
@@ -740,7 +459,7 @@ describe('fetchPremiumConfig', () => {
     jest.useFakeTimers();
     let calls = 0;
 
-    fetchMock = workerFetch({
+    harness.fetchMock = workerFetch({
       'GET /v1/config': () => {
         calls += 1;
 
@@ -754,7 +473,7 @@ describe('fetchPremiumConfig', () => {
             });
       },
     });
-    global.fetch = fetchMock as unknown as typeof fetch;
+    global.fetch = harness.fetchMock as unknown as typeof fetch;
 
     const pending = fetchPremiumConfig();
 
@@ -768,8 +487,8 @@ describe('fetchPremiumConfig', () => {
 
   it('reports a config that keeps failing after the retry', async () => {
     jest.useFakeTimers();
-    fetchMock = workerFetch({ 'GET /v1/config': () => jsonResponse(504, {}) });
-    global.fetch = fetchMock as unknown as typeof fetch;
+    harness.fetchMock = workerFetch({ 'GET /v1/config': () => jsonResponse(504, {}) });
+    global.fetch = harness.fetchMock as unknown as typeof fetch;
 
     const pending = fetchPremiumConfig();
 
@@ -784,8 +503,10 @@ describe('fetchPremiumConfig', () => {
   });
 
   it('reports invalid_response for a body that does not parse', async () => {
-    fetchMock = workerFetch({ 'GET /v1/config': () => jsonResponse(200, { enabled: 'yes' }) });
-    global.fetch = fetchMock as unknown as typeof fetch;
+    harness.fetchMock = workerFetch({
+      'GET /v1/config': () => jsonResponse(200, { enabled: 'yes' }),
+    });
+    global.fetch = harness.fetchMock as unknown as typeof fetch;
 
     expect(await fetchPremiumConfig()).toEqual({ ok: false, failure: 'invalid_response' });
   });
@@ -802,14 +523,18 @@ describe('a lapsed subscription', () => {
     expect(await getPremiumStatus()).toBe('active');
 
     jest.spyOn(Date, 'now').mockReturnValue(NOW + 2 * HOUR);
-    fetchMock = workerFetch({
+    harness.fetchMock = workerFetch({
       'POST /v1/session': () => jsonResponse(403, REFUSED),
       'POST /v1/enroll': () => jsonResponse(403, REFUSED),
     });
-    global.fetch = fetchMock as unknown as typeof fetch;
+    global.fetch = harness.fetchMock as unknown as typeof fetch;
 
     expect(await getSessionGrant()).toEqual({ ok: false, failure: 'subscription_required' });
-    expect(stateOf()).toMatchObject({ lastStatus: 'revoked', rcId: keys.rcId, removed: false });
+    expect(stateOf()).toMatchObject({
+      lastStatus: 'revoked',
+      rcId: harness.keys.rcId,
+      removed: false,
+    });
     expect(await getPremiumStatus()).toBe('revoked');
   });
 
@@ -817,13 +542,17 @@ describe('a lapsed subscription', () => {
     await enrollThisDevice();
     expect(await getPremiumStatus()).toBe('active');
 
-    fetchMock = workerFetch({
+    harness.fetchMock = workerFetch({
       'GET /v1/usage': () => jsonResponse(403, REFUSED),
     });
-    global.fetch = fetchMock as unknown as typeof fetch;
+    global.fetch = harness.fetchMock as unknown as typeof fetch;
 
     expect(await refreshPremiumUsage()).toEqual({ ok: false, failure: 'subscription_required' });
-    expect(stateOf()).toMatchObject({ lastStatus: 'revoked', rcId: keys.rcId, removed: false });
+    expect(stateOf()).toMatchObject({
+      lastStatus: 'revoked',
+      rcId: harness.keys.rcId,
+      removed: false,
+    });
     expect(await getPremiumStatus()).toBe('revoked');
   });
 
@@ -832,11 +561,11 @@ describe('a lapsed subscription', () => {
     await enrollThisDevice();
 
     jest.spyOn(Date, 'now').mockReturnValue(NOW + 2 * HOUR);
-    fetchMock = workerFetch({
+    harness.fetchMock = workerFetch({
       'POST /v1/session': () => jsonResponse(403, REFUSED),
       'POST /v1/enroll': () => jsonResponse(200, { ...grantBody(0), plan: 'cloud' }),
     });
-    global.fetch = fetchMock as unknown as typeof fetch;
+    global.fetch = harness.fetchMock as unknown as typeof fetch;
 
     const grant = await getSessionGrant();
 
@@ -850,7 +579,7 @@ describe('a lapsed subscription', () => {
 
     let usageCalls = 0;
 
-    fetchMock = workerFetch({
+    harness.fetchMock = workerFetch({
       'GET /v1/usage': () =>
         (usageCalls += 1) === 1
           ? jsonResponse(403, REFUSED)
@@ -864,7 +593,7 @@ describe('a lapsed subscription', () => {
       'POST /v1/session': () => jsonResponse(403, REFUSED),
       'POST /v1/enroll': () => jsonResponse(200, { ...grantBody(0), plan: 'cloud' }),
     });
-    global.fetch = fetchMock as unknown as typeof fetch;
+    global.fetch = harness.fetchMock as unknown as typeof fetch;
 
     const usage = await refreshPremiumUsage();
 
@@ -874,10 +603,10 @@ describe('a lapsed subscription', () => {
 
   it('still reports removed (not revoked) for unknown_device on usage', async () => {
     await enrollThisDevice();
-    fetchMock = workerFetch({
+    harness.fetchMock = workerFetch({
       'GET /v1/usage': () => jsonResponse(401, { error: { code: 'unknown_device' } }),
     });
-    global.fetch = fetchMock as unknown as typeof fetch;
+    global.fetch = harness.fetchMock as unknown as typeof fetch;
 
     await refreshPremiumUsage();
     expect(await getPremiumStatus()).toBe('removed');
@@ -892,9 +621,13 @@ describe('getPremiumStatus', () => {
   });
 
   it('is not_enrolled when the local state names another rcId', async () => {
-    saved.set(
+    harness.saved.set(
       PREMIUM_DEVICE_STATE,
-      JSON.stringify({ ...EMPTY_PREMIUM_LOCAL_STATE, rcId: nextKeys.rcId, lastStatus: 'active' })
+      JSON.stringify({
+        ...EMPTY_PREMIUM_LOCAL_STATE,
+        rcId: harness.nextKeys.rcId,
+        lastStatus: 'active',
+      })
     );
 
     expect(await getPremiumStatus()).toBe('not_enrolled');
@@ -906,7 +639,7 @@ describe('getPremiumStatus', () => {
     expect(await getPremiumStatus()).toBe('active');
 
     await refreshPremiumUsage();
-    fetchMock = workerFetch({
+    harness.fetchMock = workerFetch({
       'GET /v1/usage': () =>
         jsonResponse(200, {
           status: 'revoked',
@@ -915,7 +648,7 @@ describe('getPremiumStatus', () => {
           devices: { count: 1, max: 3 },
         }),
     });
-    global.fetch = fetchMock as unknown as typeof fetch;
+    global.fetch = harness.fetchMock as unknown as typeof fetch;
     await refreshPremiumUsage();
 
     expect(await getPremiumStatus()).toBe('revoked');
@@ -930,28 +663,28 @@ describe('resetPremium', () => {
   it('clears local state and switches to a new rcId, without logging RevenueCat in when none is configured', async () => {
     const result = await resetPremium();
 
-    expect(result).toEqual({ rcId: nextKeys.rcId, revenueCatSwitched: false });
-    expect(saved.has(PREMIUM_DEVICE_STATE)).toBe(false);
+    expect(result).toEqual({ rcId: harness.nextKeys.rcId, revenueCatSwitched: false });
+    expect(harness.saved.has(PREMIUM_DEVICE_STATE)).toBe(false);
     expect(await loadPremiumLocalState()).toEqual(EMPTY_PREMIUM_LOCAL_STATE);
     expect(rc.logInTo).not.toHaveBeenCalled();
     expect(await getPremiumStatus()).toBe('not_enrolled');
   });
 
   it('logs RevenueCat in to the new rcId when the SDK is configured', async () => {
-    rc.getConfiguredAppUserId.mockReturnValue(keys.rcId);
+    rc.getConfiguredAppUserId.mockReturnValue(harness.keys.rcId);
 
     const result = await resetPremium();
 
-    expect(rc.logInTo).toHaveBeenCalledWith(nextKeys.rcId);
-    expect(result).toEqual({ rcId: nextKeys.rcId, revenueCatSwitched: true });
+    expect(rc.logInTo).toHaveBeenCalledWith(harness.nextKeys.rcId);
+    expect(result).toEqual({ rcId: harness.nextKeys.rcId, revenueCatSwitched: true });
   });
 
   it('swallows a logInTo failure and still reports the new rcId', async () => {
-    rc.getConfiguredAppUserId.mockReturnValue(keys.rcId);
+    rc.getConfiguredAppUserId.mockReturnValue(harness.keys.rcId);
     rc.logInTo.mockRejectedValueOnce(new Error('network'));
 
     await expect(resetPremium()).resolves.toEqual({
-      rcId: nextKeys.rcId,
+      rcId: harness.nextKeys.rcId,
       revenueCatSwitched: false,
     });
     expect(await loadPremiumLocalState()).toEqual(EMPTY_PREMIUM_LOCAL_STATE);
@@ -981,13 +714,13 @@ describe('resetPremium', () => {
       usageStarted = resolve;
     });
     let releaseUsage: (value: unknown) => void = () => undefined;
-    fetchMock = workerFetch({
+    harness.fetchMock = workerFetch({
       'GET /v1/usage': () => {
         usageStarted();
         return new Promise((resolve) => (releaseUsage = resolve));
       },
     });
-    global.fetch = fetchMock as unknown as typeof fetch;
+    global.fetch = harness.fetchMock as unknown as typeof fetch;
 
     const pendingUsage = refreshPremiumUsage();
     await usageInFlight;

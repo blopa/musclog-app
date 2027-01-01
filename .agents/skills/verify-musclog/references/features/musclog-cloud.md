@@ -11,6 +11,7 @@ sources:
   - components/modals/CloudSettingsModal.tsx
   - components/cloud/
   - hooks/useCloudAccount.ts
+  - hooks/useConnectWindow.ts
   - hooks/useCloudDates.ts
   - hooks/useCloudLink.ts
   - hooks/useCloudState.ts
@@ -26,7 +27,7 @@ sources:
 tests:
   - components/modals/__tests__/CloudSettingsModal.dom.test.tsx
   - hooks/__tests__/useCloudLink.test.ts
-  - hooks/__tests__/useCloudAccount.test.ts
+  - hooks/__tests__/useConnectWindow.test.ts
   - services/cloud/__tests__/
   - utils/cloud/__tests__/
   - utils/rows/__tests__/

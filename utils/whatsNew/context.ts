@@ -1,4 +1,3 @@
-import { isLiveLabelSupported } from '@/components/camera/useLiveLabelReader';
 import { readDeviceHasCamera } from '@/components/CameraView';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { tracksNutrition, tracksWorkouts } from '@/constants/trackingFocus';
@@ -12,6 +11,7 @@ import { isPremiumUiEnabled } from '@/utils/premium/premiumUiFlag';
 import { isSupporterSellingEnabled } from '@/utils/supporter/supporterAvailability';
 
 import type { WhatsNewContext } from './catalog';
+import { offersLabelScanWithoutAi } from './labelScanWithoutAi';
 
 async function falseOnFailure(check: () => Promise<boolean>): Promise<boolean> {
   try {
@@ -39,16 +39,16 @@ export async function loadWhatsNewContext(): Promise<WhatsNewContext> {
       }),
       falseOnFailure(async () => tracksWorkouts(await trackingFocus)),
       falseOnFailure(async () => {
-        if (!isLiveLabelSupported || !readDeviceHasCamera()) {
-          return false;
-        }
-
         const [focus, hasAi] = await Promise.all([
           trackingFocus,
           AiService.hasConfiguredProvider(),
         ]);
 
-        return tracksNutrition(focus) && !hasAi;
+        return offersLabelScanWithoutAi({
+          hasCamera: readDeviceHasCamera(),
+          trackingFocus: focus,
+          hasAi,
+        });
       }),
     ]);
 

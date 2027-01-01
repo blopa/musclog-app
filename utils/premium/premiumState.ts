@@ -13,7 +13,6 @@ export type PremiumPeriodStatus = (typeof PREMIUM_PERIOD_STATUSES)[number];
 
 export const PREMIUM_PLANS = ['iron', 'cloud'] as const;
 
-/** `iron` is the hosted AI and Musclog Cloud; `cloud` is Musclog Cloud alone. */
 export type PremiumPlan = (typeof PREMIUM_PLANS)[number];
 
 export type PremiumFailureKind =
@@ -47,7 +46,6 @@ export type HostedConfig = {
   acceptingNew: boolean;
   visionEnabled: boolean;
   reasoningEffort: boolean;
-  /** Whether Musclog Cloud is sold on its own. */
   cloudPlan: boolean;
   image: {
     maxPx: number;

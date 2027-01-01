@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 
 import SmartCameraModal from '@/components/modals/SmartCameraModal';
 import type { CameraSelection } from '@/constants/camera';
-import type { LabelCapture } from '@/components/camera/useLiveLabelReader';
+import type { LabelCapture } from '@/utils/liveLabelSession';
 
 const CAPTURE: LabelCapture = {
   values: { kcal: 365, protein: 12, carbs: 61, fat: 6.4, fiber: 6.7 },
@@ -13,8 +13,8 @@ const CAPTURE: LabelCapture = {
 let mockHasMacro: boolean;
 let mockLiveArgs: { isReading: boolean; onlyLabels: boolean; onLocked: (c: LabelCapture) => void };
 const mockLiveCapture = jest.fn(() => CAPTURE);
-const mockReadStillLabel = jest.fn();
 const mockReadLabel = jest.fn();
+let mockLabelArgs: { isAiEnabled: boolean; onReading: (capture: LabelCapture) => void };
 const mockDetectImageCodes = jest.fn();
 const mockRecognizeText = jest.fn();
 const mockTakeMealPhoto = jest.fn();
@@ -42,8 +42,8 @@ jest.mock('@/utils/feedbackHaptics', () => ({
   confirmHaptic: jest.fn(),
   mediumImpactHaptic: jest.fn(),
 }));
+jest.mock('@/utils/liveLabelSupport', () => ({ isLiveLabelSupported: true }));
 jest.mock('@/components/camera/useLiveLabelReader', () => ({
-  isLiveLabelSupported: true,
   useLiveLabelReader: (args: typeof mockLiveArgs) => {
     mockLiveArgs = args;
 
@@ -55,7 +55,6 @@ jest.mock('@/components/camera/useLiveLabelReader', () => ({
       reset: jest.fn(),
     };
   },
-  useStillLabelReader: () => mockReadStillLabel,
 }));
 jest.mock('@/components/camera/LiveLabelPanel', () => ({
   LiveLabelStatusLine: mockNull,
@@ -75,8 +74,12 @@ jest.mock('@/components/camera/useCameraAiProcessing', () => ({
   useCameraAiProcessing: () => ({ processing: false, isBusy: () => false, cancel: jest.fn() }),
 }));
 jest.mock('@/components/camera/useLabelScanSession', () => ({
-  useLabelScanSession: ({ onProduct }: { onProduct: typeof mockOnProduct }) => {
+  useLabelScanSession: ({
+    onProduct,
+    ...args
+  }: typeof mockLabelArgs & { onProduct: typeof mockOnProduct }) => {
     mockOnProduct = onProduct;
+    mockLabelArgs = args;
 
     return { takePhoto: mockReadLabel, energy: { unit: '', onChange: jest.fn() }, note: '' };
   },
@@ -158,19 +161,20 @@ jest.mock('@/components/modals/SmartCameraShell', () => ({
     children: ReactNode;
     bottomRightControl?: ReactNode;
     onShutterPress?: () => void;
-    onConfirmPress?: () => void;
-    compactTitle?: string;
+    liveReadout?: { title: string; onConfirm?: () => void };
     onGalleryPress: () => void;
   }) => (
     <div>
       {props.cameraSlot}
       {props.bottomRightControl}
-      {props.compactTitle ? <span data-testid="compact-title">{props.compactTitle}</span> : null}
+      {props.liveReadout ? (
+        <span data-testid="compact-title">{props.liveReadout.title}</span>
+      ) : null}
       {props.onShutterPress ? (
         <button data-testid="shutter" onClick={props.onShutterPress} />
       ) : null}
-      {props.onConfirmPress ? (
-        <button data-testid="confirm" onClick={props.onConfirmPress} />
+      {props.liveReadout?.onConfirm ? (
+        <button data-testid="confirm" onClick={props.liveReadout.onConfirm} />
       ) : null}
       <button data-testid="gallery" onClick={props.onGalleryPress} />
       {props.children}
@@ -232,15 +236,23 @@ describe('live label reading without AI', () => {
     expect(screen.queryByTestId('confirm')).toBeNull();
   });
 
-  it('reads a shutter photo on the phone, without the AI reader', async () => {
+  it('hands a shutter photo to the label reader and tells it there is no AI', async () => {
     renderCamera({ mode: 'ai-label-scan', isAiEnabled: false, isAIVisionEnabled: false });
 
     await act(async () => {
       fireEvent.click(screen.getByTestId('shutter'));
     });
 
-    expect(mockReadStillLabel).toHaveBeenCalledWith('file:///photo.jpg');
-    expect(mockReadLabel).not.toHaveBeenCalled();
+    expect(mockReadLabel).toHaveBeenCalledWith('file:///photo.jpg');
+    expect(mockLabelArgs.isAiEnabled).toBe(false);
+  });
+
+  it('opens the create-food form with what the reader saw in a still photo', () => {
+    renderCamera({ mode: 'ai-label-scan', isAiEnabled: false, isAIVisionEnabled: false });
+
+    act(() => mockLabelArgs.onReading(CAPTURE));
+
+    expect(screen.getByTestId('food-label-capture').textContent).toBe('yes');
   });
 
   it('opens the create-food form without AI when the confirm button is pressed', () => {
@@ -274,7 +286,7 @@ describe('live label reading with AI', () => {
     expect(screen.queryByTestId('confirm')).toBeNull();
   });
 
-  it('sends a shutter photo to the AI reader', async () => {
+  it('hands a shutter photo to the label reader and tells it AI is set up', async () => {
     renderCamera({ mode: 'ai-label-scan', isAiEnabled: true, isAIVisionEnabled: true });
 
     await act(async () => {
@@ -282,7 +294,7 @@ describe('live label reading with AI', () => {
     });
 
     expect(mockReadLabel).toHaveBeenCalledWith('file:///photo.jpg');
-    expect(mockReadStillLabel).not.toHaveBeenCalled();
+    expect(mockLabelArgs.isAiEnabled).toBe(true);
   });
 
   it('passes the AI reader to the form once a macro is found', () => {

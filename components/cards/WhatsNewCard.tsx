@@ -4,7 +4,6 @@ import { SettingsCard } from 'platework/src/components/SettingsCard';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { isLiveLabelSupported } from '@/components/camera/useLiveLabelReader';
 import { useHasCamera } from '@/components/CameraView';
 import { useMenstrualCycleContext } from '@/components/MenstrualCycleContext';
 import { WhatsNewModal } from '@/components/whatsNew/WhatsNewModal';
@@ -20,6 +19,7 @@ import { hasLocalAiOption } from '@/utils/onDeviceStatus';
 import { isPremiumUiEnabled } from '@/utils/premium/premiumUiFlag';
 import { isSupporterSellingEnabled } from '@/utils/supporter/supporterAvailability';
 import { selectReplayFlow } from '@/utils/whatsNew/flow';
+import { offersLabelScanWithoutAi } from '@/utils/whatsNew/labelScanWithoutAi';
 
 export function WhatsNewCard() {
   const theme = useTheme();
@@ -45,8 +45,11 @@ export function WhatsNewCard() {
           dietBalance: tracksNutrition(trackingFocus) && !hidesIntake,
           trainingBalance: tracksWorkouts(trackingFocus),
           cloud: isCloudAvailable(),
-          labelScanWithoutAi:
-            isLiveLabelSupported && hasCamera && tracksNutrition(trackingFocus) && !isAiConfigured,
+          labelScanWithoutAi: offersLabelScanWithoutAi({
+            hasCamera,
+            trackingFocus,
+            hasAi: isAiConfigured,
+          }),
         },
       }),
     [cycleTracking, onDeviceAiPossible, trackingFocus, hidesIntake, hasCamera, isAiConfigured]

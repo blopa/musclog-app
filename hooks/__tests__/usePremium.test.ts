@@ -124,7 +124,7 @@ describe('usePremium', () => {
 
     await waitFor(() => expect(result.current.view.phase).toBe('not_subscribed'));
     expect(mockActions.loadPremiumOverview).toHaveBeenCalledTimes(1);
-    expect(result.current.view.canSubscribe).toBe(true);
+    expect(result.current.view.canSubscribeIron).toBe(true);
     expect(result.current.priceString).toBe('€2.99');
   });
 

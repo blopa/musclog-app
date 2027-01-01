@@ -59,7 +59,7 @@ const mockGrant = jest.fn();
 jest.mock('@/services/premium/premiumService', () => ({
   getPremiumStatus: jest.fn().mockResolvedValue('active'),
   hostedAiBaseUrl: jest.fn(() => 'https://hosted.example'),
-  getSessionGrant: () => mockGrant(),
+  getHostedGrant: () => mockGrant(),
 }));
 
 type Case = { name: string; settings: Record<string, unknown>; expected: string };

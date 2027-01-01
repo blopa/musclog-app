@@ -1,3 +1,4 @@
+import { hasHostedAi } from '@/constants/premiumPlans';
 import {
   getOrCreateDeviceKey,
   loadDeviceKeyInfo,
@@ -216,7 +217,6 @@ export async function getPremiumStatus(): Promise<PremiumStatus> {
   });
 }
 
-/** The plan the Worker last named for this device. */
 export async function getPremiumPlan(): Promise<PremiumPlan | null> {
   const { local, enrolledHere } = await loadEnrollment();
 
@@ -330,7 +330,10 @@ function buyOrRestoreThenEnroll(
         ...flowDeps(baseUrl),
         sleep,
         onProgress,
-        isBehind: purchase === 'iron' ? (grant) => grant.plan !== 'iron' : undefined,
+        isBehind:
+          purchase !== null && hasHostedAi(purchase)
+            ? (grant) => grant.plan !== purchase
+            : undefined,
       })
     );
   });
@@ -344,10 +347,6 @@ export const purchaseAndEnroll = (
 export const restoreAndEnroll = (onProgress?: (stage: PremiumProgress) => void) =>
   buyOrRestoreThenEnroll(null, onProgress);
 
-/**
- * A change of plan in the store, or a new purchase there, can move this device's subscription: the
- * one it is enrolled with has ended, and enrolling again finds the one that pays now.
- */
 async function mintOrReenroll(baseUrl: string): Promise<FlowResult<SessionGrant>> {
   const result = await mintSession(flowDeps(baseUrl));
 
@@ -406,9 +405,16 @@ export async function getSessionGrant(): Promise<PremiumResult<SessionGrant>> {
   return session.shared(() => mintAndRemember(key.rcId));
 }
 
+export async function getHostedGrant(): Promise<PremiumResult<SessionGrant>> {
+  const grant = await getSessionGrant();
+
+  return grant.ok && !hasHostedAi(grant.value.plan)
+    ? { ok: false, failure: 'subscription_required' }
+    : grant;
+}
+
 type GrantFailure = Extract<PremiumResult<SessionGrant>, { ok: false }>;
 
-/** A token outlives a renewal or a change of plan, so these two refusals are asked again with a new one. */
 const STALE_TOKEN_KINDS: ReadonlySet<PremiumActionFailure> = new Set([
   'unauthorized',
   'subscription_required',

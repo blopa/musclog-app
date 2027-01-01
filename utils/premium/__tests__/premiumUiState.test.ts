@@ -1,6 +1,7 @@
 import type { HostedConfig, PremiumStatus, UsageSnapshot } from '../premiumState';
 import {
   buildPremiumViewModel,
+  planOffers,
   PREMIUM_WARNING_PCT,
   type PremiumViewInput,
 } from '../premiumUiState';
@@ -62,17 +63,42 @@ describe('phase', () => {
   });
 });
 
-describe('canSubscribe', () => {
+describe('planOffers', () => {
+  const BOTH = { ...OPEN, cloudPlan: true };
+
+  it.each<[Parameters<typeof planOffers>[0], Parameters<typeof planOffers>[1], object]>([
+    ['not_subscribed', null, { iron: 'subscribe', cloud: 'subscribe' }],
+    ['revoked', 'cloud', { iron: 'subscribe', cloud: 'subscribe' }],
+    ['active', 'iron', { iron: null, cloud: 'change' }],
+    ['exhausted', 'cloud', { iron: 'change', cloud: null }],
+    ['active', null, { iron: null, cloud: 'change' }],
+    ['removed', 'iron', { iron: null, cloud: null }],
+    ['loading', null, { iron: null, cloud: null }],
+  ])('offers from %s with the %s plan', (phase, plan, offers) => {
+    expect(planOffers(phase, plan, BOTH)).toEqual(offers);
+  });
+
+  it('offers no plan that is not on sale', () => {
+    const noIron = { ...BOTH, acceptingNew: false };
+
+    expect(planOffers('not_subscribed', null, noIron).iron).toBeNull();
+    expect(planOffers('active', 'cloud', { ...BOTH, enabled: false }).iron).toBeNull();
+    expect(planOffers('not_subscribed', null, OPEN).cloud).toBeNull();
+    expect(planOffers('not_subscribed', null, null)).toEqual({ iron: null, cloud: null });
+  });
+});
+
+describe('canSubscribeIron', () => {
   it('needs not_subscribed, an enabled accepting config; busy keeps it on screen', () => {
-    expect(view({ status: 'not_enrolled' }).canSubscribe).toBe(true);
-    expect(view({ status: 'not_enrolled', busy: true }).canSubscribe).toBe(true);
-    expect(view({ status: 'active' }).canSubscribe).toBe(false);
-    expect(view({ status: 'not_enrolled', config: null }).canSubscribe).toBe(false);
-    expect(view({ status: 'not_enrolled', config: { ...OPEN, enabled: false } }).canSubscribe).toBe(
-      false
-    );
+    expect(view({ status: 'not_enrolled' }).canSubscribeIron).toBe(true);
+    expect(view({ status: 'not_enrolled', busy: true }).canSubscribeIron).toBe(true);
+    expect(view({ status: 'active' }).canSubscribeIron).toBe(false);
+    expect(view({ status: 'not_enrolled', config: null }).canSubscribeIron).toBe(false);
     expect(
-      view({ status: 'not_enrolled', config: { ...OPEN, acceptingNew: false } }).canSubscribe
+      view({ status: 'not_enrolled', config: { ...OPEN, enabled: false } }).canSubscribeIron
+    ).toBe(false);
+    expect(
+      view({ status: 'not_enrolled', config: { ...OPEN, acceptingNew: false } }).canSubscribeIron
     ).toBe(false);
   });
 });
@@ -178,7 +204,7 @@ describe('a revoked subscription can be bought again', () => {
   it('offers Subscribe when the Worker accepts new subscribers, and still Restore', () => {
     const v = view({ status: 'revoked' });
 
-    expect(v.canSubscribe).toBe(true);
+    expect(v.canSubscribeIron).toBe(true);
     expect(v.canRestore).toBe(true);
   });
 });
@@ -191,7 +217,7 @@ describe('the two plans', () => {
   it('sells both to someone with neither', () => {
     const v = view({ config: BOTH });
 
-    expect([v.canSubscribe, v.canSubscribeCloud, v.hasCloudPlan]).toEqual([true, true, true]);
+    expect([v.canSubscribeIron, v.canSubscribeCloud, v.hasCloudPlan]).toEqual([true, true, true]);
     expect([v.canUpgrade, v.canDowngrade]).toEqual([false, false]);
   });
 
@@ -222,7 +248,7 @@ describe('the two plans', () => {
   it('keeps selling Cloud while Iron takes nobody new, and marks that notice as about Iron', () => {
     const v = view({ config: { ...BOTH, enabled: false, acceptingNew: false } });
 
-    expect([v.canSubscribe, v.canSubscribeCloud]).toEqual([false, true]);
+    expect([v.canSubscribeIron, v.canSubscribeCloud]).toEqual([false, true]);
     expect([v.notice, v.isIronOnlyNotice]).toEqual(['unavailable', true]);
     expect(view({ config: BOTH, lastActionFailure: 'unavailable' }).isIronOnlyNotice).toBe(false);
   });

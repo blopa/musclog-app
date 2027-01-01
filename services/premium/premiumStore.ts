@@ -60,12 +60,13 @@ export function refreshPremiumOverview({ force = false }: { force?: boolean } = 
   return inFlight;
 }
 
-type ActionResult = { ok: true } | { ok: false; failure: PremiumActionFailure };
+type ActionResult =
+  { ok: true; asksConsent?: boolean } | { ok: false; failure: PremiumActionFailure };
 
 export async function runPremiumAction(
   kind: PremiumActivityKind,
   action: (onProgress: (stage: PremiumProgress) => void) => Promise<ActionResult>,
-  { reload = true, asksConsent }: { reload?: boolean; asksConsent?: boolean } = {}
+  { reload = true }: { reload?: boolean } = {}
 ): Promise<boolean> {
   if (!beginPremiumActivity(kind)) {
     return false;
@@ -82,7 +83,7 @@ export async function runPremiumAction(
       return false;
     }
 
-    outcome = { ok: true, asksConsent };
+    outcome = { ok: true, asksConsent: result.asksConsent };
 
     if (reload) {
       await refreshPremiumOverview({ force: true });
@@ -95,9 +96,7 @@ export async function runPremiumAction(
 }
 
 export const subscribePremium = (plan: PremiumPlan) =>
-  runPremiumAction('subscribe', (onProgress) => subscribeToPremium(plan, onProgress), {
-    asksConsent: plan === 'iron',
-  });
+  runPremiumAction('subscribe', (onProgress) => subscribeToPremium(plan, onProgress));
 
 export const restorePremium = () => runPremiumAction('restore', restorePremiumAccess);
 

@@ -26,6 +26,7 @@ export const enrollThisDevice = () => unavailable<SessionGrant>();
 export const purchaseAndEnroll = () => unavailable<SessionGrant>();
 export const restoreAndEnroll = () => unavailable<SessionGrant>();
 export const getSessionGrant = () => unavailable<SessionGrant>();
+export const getHostedGrant = () => unavailable<SessionGrant>();
 export const refreshPremiumUsage = () => unavailable<UsageSnapshot>();
 export const fetchPremiumConfig = () => unavailable<HostedConfig>();
 

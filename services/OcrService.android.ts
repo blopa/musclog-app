@@ -8,30 +8,41 @@
 
 import { recognizeText as mlkitRecognizeText } from 'rn-mlkit-ocr';
 
-import { restoreCyrillicOcr } from '@/utils/cyrillicLookalikes';
 import { handleError } from '@/utils/handleError';
-import { isTextReaderDownloading } from '@/utils/liveLabel';
 import { hasUnnamedFigures, namesNutrient } from '@/utils/nutritionLabelText';
+import { TextReaderDownloadingError } from '@/utils/ocrErrors';
 
 import type { OcrResult } from './OcrService';
 
+// ML Kit's wording while Google Play services is still fetching the recognizer.
+const STILL_DOWNLOADING = /optional module/i;
+
 let hasReportedChineseFailure = false;
+
+async function recognize(imageUri: string, script?: 'chinese') {
+  try {
+    return await mlkitRecognizeText(imageUri, script);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+
+    throw STILL_DOWNLOADING.test(message) ? new TextReaderDownloadingError(message) : error;
+  }
+}
 
 async function read(
   imageUri: string,
   script?: 'chinese'
 ): Promise<Omit<OcrResult, 'processingTimeMs'>> {
-  const result = await mlkitRecognizeText(imageUri, script);
+  const result = await recognize(imageUri, script);
 
-  return restoreCyrillicOcr({
+  return {
     text: result.text,
     blocks: result.blocks.map((b) => ({
       text: b.text,
       frame: b.frame,
       lines: b.lines,
     })),
-    processingTimeMs: 0,
-  });
+  };
 }
 
 async function readChinese(imageUri: string) {
@@ -41,7 +52,7 @@ async function readChinese(imageUri: string) {
     return namesNutrient(result.text) ? result : undefined;
   } catch (error) {
     // Play services only fetches the Chinese recognizer once it is first asked for.
-    if (!isTextReaderDownloading(error) && !hasReportedChineseFailure) {
+    if (!(error instanceof TextReaderDownloadingError) && !hasReportedChineseFailure) {
       hasReportedChineseFailure = true;
       handleError(error, 'ocr.chinese', { showSnackbar: false });
     }

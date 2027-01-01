@@ -539,10 +539,10 @@ describe('PremiumModal', () => {
       expect(mockShowSnackbar).toHaveBeenCalledWith('success', 'premium.downgrade.done');
     });
 
-    it('asks a Cloud subscriber no AI consent after a restore', async () => {
+    it('asks no AI consent after a restore that wants none', async () => {
       const premium = premiumWith(subscriber('cloud'), { consentNeeded: jest.fn(() => true) });
       beginPremiumActivity('restore');
-      endPremiumActivity('restore', { ok: true });
+      endPremiumActivity('restore', { ok: true, asksConsent: false });
 
       await act(async () => {
         renderBoth(premium);

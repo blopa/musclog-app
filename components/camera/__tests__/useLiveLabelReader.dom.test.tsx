@@ -4,13 +4,13 @@
 
 import { act, renderHook } from '@testing-library/react';
 
-import { useLiveLabelReader, useStillLabelReader } from '@/components/camera/useLiveLabelReader';
+import { useLiveLabelReader } from '@/components/camera/useLiveLabelReader';
 import { useSettings } from '@/hooks/useSettings';
 import { recognizeText } from '@/services/OcrService';
 import { deleteAsync } from 'expo-file-system/legacy';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
-import { showSnackbar } from '@/utils/snackbarService';
+import { TextReaderDownloadingError } from '@/utils/ocrErrors';
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en-US' } }),
@@ -19,7 +19,6 @@ jest.mock('@/hooks/useSettings', () => ({ useSettings: jest.fn() }));
 jest.mock('@/services/OcrService', () => ({ recognizeText: jest.fn() }));
 jest.mock('expo-file-system/legacy', () => ({ deleteAsync: jest.fn(async () => undefined) }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
-jest.mock('@/utils/snackbarService', () => ({ showSnackbar: jest.fn() }));
 jest.mock('@/utils/inBackground', () => ({
   inBackground: jest.fn((promise: Promise<unknown>) => promise),
 }));
@@ -258,9 +257,7 @@ describe('useLiveLabelReader', () => {
   });
 });
 
-const DOWNLOADING = new Error(
-  'com.google.mlkit.common.MlKitException: Waiting for the text optional module to be downloaded. Please wait.'
-);
+const DOWNLOADING = new TextReaderDownloadingError('Waiting for the text optional module');
 
 describe('while the phone is still downloading its text reader', () => {
   it('says so, reports nothing and reads once it is there', async () => {
@@ -275,88 +272,5 @@ describe('while the phone is still downloading its text reader', () => {
     (recognizeText as jest.Mock).mockImplementation(async () => ({ text: mockText, blocks: [] }));
     await advance(2000);
     expect(result.current.status.kind).not.toBe('preparing');
-  });
-
-  it('tells a photo taken meanwhile why nothing was read', async () => {
-    (recognizeText as jest.Mock).mockRejectedValue(DOWNLOADING);
-    const onFailure = jest.fn();
-    const { result } = renderHook(() => useStillLabelReader(jest.fn()));
-
-    await act(async () => {
-      await result.current('file:///still.jpg', { onFailure });
-    });
-
-    expect(onFailure).toHaveBeenCalledWith('food.aiCamera.liveLabel.preparing');
-    expect(handleError).not.toHaveBeenCalled();
-  });
-});
-
-describe('useStillLabelReader', () => {
-  it('reports a read label with the still photo', async () => {
-    const onRead = jest.fn();
-    const { result } = renderHook(() => useStillLabelReader(onRead));
-
-    await act(async () => {
-      await result.current('file:///still.jpg', { ocr: { text: FULL_LABEL, blocks: [] } });
-    });
-
-    expect(onRead).toHaveBeenCalledWith(
-      expect.objectContaining({
-        photo: expect.objectContaining({ isPreview: false }),
-      })
-    );
-    expect(recognizeText).not.toHaveBeenCalled();
-  });
-
-  it('reads with recognizeText when no ocr is given', async () => {
-    const onRead = jest.fn();
-    const { result } = renderHook(() => useStillLabelReader(onRead));
-
-    await act(async () => {
-      await result.current('file:///still.jpg');
-    });
-
-    expect(recognizeText).toHaveBeenCalledWith('file:///still.jpg', 'en-US');
-    expect(onRead).toHaveBeenCalledTimes(1);
-  });
-
-  it('calls onFailure when nothing macro-like is read', async () => {
-    const onRead = jest.fn();
-    const onFailure = jest.fn();
-    const { result } = renderHook(() => useStillLabelReader(onRead));
-
-    await act(async () => {
-      await result.current('file:///still.jpg', {
-        ocr: { text: NOT_A_LABEL, blocks: [] },
-        onFailure,
-      });
-    });
-
-    expect(onRead).not.toHaveBeenCalled();
-    expect(onFailure).toHaveBeenCalledWith('food.aiCamera.liveLabel.nothingRead');
-    expect(showSnackbar).not.toHaveBeenCalled();
-  });
-
-  it('shows a snackbar when nothing is read and no onFailure is given', async () => {
-    const { result } = renderHook(() => useStillLabelReader(jest.fn()));
-
-    await act(async () => {
-      await result.current('file:///still.jpg', { ocr: { text: NOT_A_LABEL, blocks: [] } });
-    });
-
-    expect(showSnackbar).toHaveBeenCalledWith('error', 'food.aiCamera.liveLabel.nothingRead');
-  });
-
-  it('treats a recognizeText rejection as nothing read', async () => {
-    (recognizeText as jest.Mock).mockRejectedValueOnce(new Error('ocr down'));
-    const onFailure = jest.fn();
-    const { result } = renderHook(() => useStillLabelReader(jest.fn()));
-
-    await act(async () => {
-      await result.current('file:///still.jpg', { onFailure });
-    });
-
-    expect(handleError).toHaveBeenCalled();
-    expect(onFailure).toHaveBeenCalledWith('food.aiCamera.liveLabel.nothingRead');
   });
 });

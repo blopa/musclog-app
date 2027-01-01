@@ -25,12 +25,7 @@ import { ReadAsMealNotice } from '@/components/camera/ReadAsMealNotice';
 import { type CameraOverlay, resolveCameraModal } from '@/components/camera/resolveCameraModal';
 import { useCameraAiProcessing } from '@/components/camera/useCameraAiProcessing';
 import { useLabelScanSession } from '@/components/camera/useLabelScanSession';
-import {
-  isLiveLabelSupported,
-  type LabelCapture,
-  useLiveLabelReader,
-  useStillLabelReader,
-} from '@/components/camera/useLiveLabelReader';
+import { useLiveLabelReader } from '@/components/camera/useLiveLabelReader';
 import { useMealCameraSession } from '@/components/camera/useMealCameraSession';
 import { usePhotoRouting } from '@/components/camera/usePhotoRouting';
 import { CameraView, type CameraViewRef, type PermissionResponse } from '@/components/CameraView';
@@ -60,6 +55,8 @@ import { formatLocalCalendarDayIso } from '@/utils/calendarDate';
 import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
+import type { LabelCapture } from '@/utils/liveLabelSession';
+import { isLiveLabelSupported } from '@/utils/liveLabelSupport';
 import { showSnackbar } from '@/utils/snackbarService';
 import { singleFoodOf } from '@/utils/trackedMealTotals';
 
@@ -132,11 +129,24 @@ export default function SmartCameraModal({
     (product: AiLabelProduct) => setActiveOverlay({ kind: 'aiLabelDetails', product }),
     [setActiveOverlay]
   );
+  const openLabelReading = useCallback(
+    (labelCapture: LabelCapture) => {
+      setActiveOverlay({ kind: 'newCustomFood', barcode: pendingBarcode, labelCapture });
+    },
+    [setActiveOverlay, pendingBarcode]
+  );
+  const showLabelReading = (labelCapture: LabelCapture) => {
+    confirmHaptic();
+    openLabelReading(labelCapture);
+  };
+
   const label = useLabelScanSession({
     visible,
     ai,
+    isAiEnabled,
     prefersText: useOcrBeforeAi || !isAIVisionEnabled,
     onProduct: showLabelProduct,
+    onReading: showLabelReading,
   });
   const [barcodeTextSearchValue, setBarcodeTextSearchValue] = useState('');
 
@@ -160,20 +170,6 @@ export default function SmartCameraModal({
   });
   const nested = useCloseAfterNestedModals(onClose);
 
-  const openLabelReading = useCallback(
-    (labelCapture: LabelCapture) => {
-      setActiveOverlay({ kind: 'newCustomFood', barcode: pendingBarcode, labelCapture });
-    },
-    [setActiveOverlay, pendingBarcode]
-  );
-  const showLabelReading = (labelCapture: LabelCapture) => {
-    confirmHaptic();
-    openLabelReading(labelCapture);
-  };
-
-  const readStillLabel = useStillLabelReader(showLabelReading);
-  const readLabelStill = isAiEnabled ? label.takePhoto : readStillLabel;
-
   const routing = usePhotoRouting({
     visible,
     canReadLabel,
@@ -181,7 +177,7 @@ export default function SmartCameraModal({
     meal,
     onBarcode: barcode.lookUpBarcode,
     onOptical: barcode.offerOpticalReceiver,
-    onLabel: readLabelStill,
+    onLabel: label.takePhoto,
     onReadingMeal: forgetPendingBarcode,
   });
 
@@ -260,7 +256,7 @@ export default function SmartCameraModal({
     barcode: barcode.processBarcodeImage,
     route: routing.route,
     meal: takeMealPhoto,
-    label: readLabelStill,
+    label: label.takePhoto,
   }[traits.still];
 
   const { takePicture, pickFromGallery } = useCameraCaptureFlow({
@@ -701,17 +697,15 @@ export default function SmartCameraModal({
         onFlashToggle={handleFlashToggle}
         onGalleryPress={handleGalleryPress}
         onShutterPress={shutterPress}
-        onConfirmPress={showsLiveReadout && live.hasMacro ? handleConfirmReading : undefined}
-        compactTitle={showsLiveReadout ? t('food.aiCamera.liveLabel.title') : undefined}
-        statusSlot={
-          showsLiveReadout ? (
-            <LiveLabelStatusLine status={live.status} isAi={isAiEnabled} />
-          ) : undefined
-        }
-        readoutSlot={
-          showsLiveReadout ? (
-            <LiveLabelTiles reading={live.reading} size={isSmallScreen ? 'md' : 'lg'} />
-          ) : null
+        liveReadout={
+          showsLiveReadout
+            ? {
+                title: t('food.aiCamera.liveLabel.title'),
+                status: <LiveLabelStatusLine status={live.status} isAi={isAiEnabled} />,
+                tiles: <LiveLabelTiles reading={live.reading} size={isSmallScreen ? 'md' : 'lg'} />,
+                onConfirm: live.hasMacro ? handleConfirmReading : undefined,
+              }
+            : undefined
         }
         bottomRightControl={bottomRightControl}
         noticeSlot={barcodeNotice ?? cameraError ?? mealGuessNotice}

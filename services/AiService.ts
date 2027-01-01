@@ -7,7 +7,7 @@ import {
   getOnDeviceStatusSnapshot,
   refreshOnDeviceStatus,
 } from '@/services/localModels/onDeviceStatusStore';
-import { getSessionGrant, hostedAiBaseUrl } from '@/services/premium/premiumService';
+import { getHostedGrant, hostedAiBaseUrl } from '@/services/premium/premiumService';
 import { ensureFailoverNotice } from '@/utils/aiFailoverNotice';
 import { type ListedAiProvider, resolveAiModel } from '@/utils/aiModelList';
 import { parseAiProviderOrder } from '@/utils/aiProviderOrder';
@@ -80,10 +80,10 @@ const PROVIDER_PROBES: Record<CoachAIProvider, () => Promise<ProviderBuilder | n
 
     return async (language) => {
       const baseUrl = hostedAiBaseUrl();
-      const grant = baseUrl ? await getSessionGrant() : null;
+      const grant = baseUrl ? await getHostedGrant() : null;
       const model = 'musclog-hosted';
 
-      if (baseUrl && grant?.ok && grant.value.plan !== 'cloud') {
+      if (baseUrl && grant?.ok) {
         const consentVersion = await SettingsService.get(SETTINGS.premiumConsentVersion);
         return {
           provider: 'hosted',
@@ -99,13 +99,11 @@ const PROVIDER_PROBES: Record<CoachAIProvider, () => Promise<ProviderBuilder | n
         };
       }
 
-      const refusal = grant?.ok ? 'subscription_required' : grant?.failure;
-
       return {
         provider: 'hosted',
         model,
         language,
-        hostedGrantFailure: refusal ?? 'not_available',
+        hostedGrantFailure: grant?.ok === false ? grant.failure : 'not_available',
       };
     };
   },

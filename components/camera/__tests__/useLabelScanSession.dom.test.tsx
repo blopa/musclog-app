@@ -2,12 +2,17 @@ import { act, renderHook } from '@testing-library/react';
 
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
-import { useLabelScanSession } from '@/components/camera/useLabelScanSession';
+import {
+  type LabelPhotoOptions,
+  useLabelScanSession,
+} from '@/components/camera/useLabelScanSession';
 import { useSettings } from '@/hooks/useSettings';
 import { type OcrResult, recognizeText } from '@/services/OcrService';
 import { extractMacrosFromLabelPhoto, extractMacrosFromLabelText } from '@/utils/coachFeatures';
 import { readFileAsStringAsync } from '@/utils/file';
+import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
+import { TextReaderDownloadingError } from '@/utils/ocrErrors';
 import { showSnackbar } from '@/utils/snackbarService';
 
 jest.mock('react-i18next', () => ({
@@ -23,6 +28,7 @@ jest.mock('@/utils/coachFeatures', () => ({
   extractMacrosFromLabelText: jest.fn(),
 }));
 jest.mock('@/utils/file', () => ({ readFileAsStringAsync: jest.fn() }));
+jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 jest.mock('@/utils/snackbarService', () => ({ showSnackbar: jest.fn() }));
 jest.mock('@/utils/inBackground', () => ({ inBackground: jest.fn() }));
 
@@ -44,18 +50,23 @@ const ai = {
 
 const mockedUseSettings = useSettings as unknown as jest.Mock;
 
-function setup(overrides: { prefersText?: boolean; onProduct?: jest.Mock } = {}) {
+function setup(
+  overrides: { isAiEnabled?: boolean; prefersText?: boolean; onProduct?: jest.Mock } = {}
+) {
   const onProduct = overrides.onProduct ?? jest.fn();
+  const onReading = jest.fn();
   const hook = renderHook(() =>
     useLabelScanSession({
       visible: true,
       ai: ai as never,
+      isAiEnabled: overrides.isAiEnabled ?? true,
       prefersText: overrides.prefersText ?? false,
       onProduct,
+      onReading,
     })
   );
 
-  return { ...hook, onProduct };
+  return { ...hook, onProduct, onReading };
 }
 
 async function takePhoto(result: ReturnType<typeof setup>['result'], uri = 'file:///label.jpg') {
@@ -261,5 +272,77 @@ describe('useLabelScanSession failure reporting', () => {
     options.onError('boom');
 
     expect(showSnackbar).toHaveBeenCalledWith('error', 'boom');
+  });
+});
+
+describe('useLabelScanSession photo reading without AI', () => {
+  const FULL_LABEL =
+    'Nutrition per 100 g\nEnergy 1530 kJ / 365 kcal\nFat 6.4 g\nCarbohydrate 61 g\nFibre 6.7 g\nProtein 12 g';
+
+  async function readPhoto(options?: LabelPhotoOptions) {
+    const session = setup({ isAiEnabled: false });
+    await act(async () => {
+      await session.result.current.takePhoto('file:///still.jpg', options);
+    });
+
+    return session;
+  }
+
+  it('reports the label read from the still photo and asks no model', async () => {
+    const { onReading } = await readPhoto({ ocr: { text: FULL_LABEL, blocks: [] } });
+
+    expect(onReading).toHaveBeenCalledWith(
+      expect.objectContaining({
+        checked: expect.objectContaining({ protein: 12 }),
+        photo: { uri: 'file:///still.jpg', isPreview: false },
+      })
+    );
+    expect(recognizeText).not.toHaveBeenCalled();
+    expect(ai.run).not.toHaveBeenCalled();
+  });
+
+  it('recognizes the text when none was read yet', async () => {
+    (recognizeText as jest.Mock).mockResolvedValue({ text: FULL_LABEL });
+
+    const { onReading } = await readPhoto();
+
+    expect(recognizeText).toHaveBeenCalledWith('file:///still.jpg', 'en-US');
+    expect(onReading).toHaveBeenCalledTimes(1);
+  });
+
+  it('says nothing was read when the photo has no macro', async () => {
+    const onFailure = jest.fn();
+
+    const { onReading } = await readPhoto({ ocr: { text: 'hello', blocks: [] }, onFailure });
+
+    expect(onReading).not.toHaveBeenCalled();
+    expect(onFailure).toHaveBeenCalledWith('food.aiCamera.liveLabel.nothingRead');
+    expect(showSnackbar).not.toHaveBeenCalled();
+  });
+
+  it('shows a snackbar when nothing is read and nobody else takes the failure', async () => {
+    await readPhoto({ ocr: { text: 'hello', blocks: [] } });
+
+    expect(showSnackbar).toHaveBeenCalledWith('error', 'food.aiCamera.liveLabel.nothingRead');
+  });
+
+  it('explains that the phone is still downloading its text reader', async () => {
+    (recognizeText as jest.Mock).mockRejectedValue(new TextReaderDownloadingError('later'));
+    const onFailure = jest.fn();
+
+    await readPhoto({ onFailure });
+
+    expect(onFailure).toHaveBeenCalledWith('food.aiCamera.liveLabel.preparing');
+    expect(handleError).not.toHaveBeenCalled();
+  });
+
+  it('reports a failing recognizer and says nothing was read', async () => {
+    (recognizeText as jest.Mock).mockRejectedValue(new Error('ocr down'));
+    const onFailure = jest.fn();
+
+    await readPhoto({ onFailure });
+
+    expect(handleError).toHaveBeenCalled();
+    expect(onFailure).toHaveBeenCalledWith('food.aiCamera.liveLabel.nothingRead');
   });
 });

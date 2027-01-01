@@ -23,6 +23,7 @@ import {
 import {
   getPremiumActionFailure,
   getPremiumActivity,
+  getPremiumConsentPending,
   resetPremiumActivity,
 } from '@/utils/premium/premiumActivity';
 
@@ -122,6 +123,15 @@ describe('runPremiumAction', () => {
     expect(ok).toBe(true);
     expect(mockLoad).toHaveBeenCalledTimes(1);
     expect(getPremiumActionFailure()).toBeNull();
+  });
+
+  it.each([
+    [undefined, true],
+    [false, false],
+  ])('leaves consent pending after a purchase that asks %s: %s', async (asksConsent, pending) => {
+    await runPremiumAction('subscribe', async () => ({ ok: true, asksConsent }));
+
+    expect(getPremiumConsentPending()).toBe(pending);
   });
 
   it('does not reload the overview with { reload: false }', async () => {

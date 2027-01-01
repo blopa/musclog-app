@@ -9,7 +9,7 @@ let mockHasCamera = true;
 let mockLiveSupported = true;
 
 jest.mock('@/components/CameraView', () => ({ readDeviceHasCamera: () => mockHasCamera }));
-jest.mock('@/components/camera/useLiveLabelReader', () => ({
+jest.mock('@/utils/liveLabelSupport', () => ({
   get isLiveLabelSupported() {
     return mockLiveSupported;
   },

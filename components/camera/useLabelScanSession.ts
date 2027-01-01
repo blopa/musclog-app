@@ -7,11 +7,17 @@ import type { LabelEnergyUnitChoice } from '@/constants/settings';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
-import { type OcrResult, recognizeText } from '@/services/OcrService';
+import { recognizeLabelText } from '@/services/labelOcr';
+import type { OcrResult } from '@/services/OcrService';
 import type { AiLabelProduct } from '@/utils/aiLabelProduct';
 import { extractMacrosFromLabelPhoto, extractMacrosFromLabelText } from '@/utils/coachFeatures';
 import { readFileAsStringAsync } from '@/utils/file';
+import { toFileUri } from '@/utils/fileUri';
+import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
+import { hasLabelMacro, readLabelFrame } from '@/utils/liveLabel';
+import type { LabelCapture } from '@/utils/liveLabelSession';
+import { TextReaderDownloadingError } from '@/utils/ocrErrors';
 import { showSnackbar } from '@/utils/snackbarService';
 
 export type LabelPhotoOptions = {
@@ -22,13 +28,17 @@ export type LabelPhotoOptions = {
 export function useLabelScanSession({
   visible,
   ai,
+  isAiEnabled,
   prefersText,
   onProduct,
+  onReading,
 }: {
   visible: boolean;
   ai: CameraAiProcessing;
+  isAiEnabled: boolean;
   prefersText: boolean;
   onProduct: (product: AiLabelProduct) => void;
+  onReading: (capture: LabelCapture) => void;
 }) {
   const { t, i18n } = useTranslation();
   const { labelEnergyUnit } = useSettings();
@@ -42,7 +52,7 @@ export function useLabelScanSession({
     );
   }, []);
 
-  const takePhoto = useCallback(
+  const readWithAi = useCallback(
     (uri: string, { ocr, onFailure }: LabelPhotoOptions = {}) =>
       run({
         timerName: 'SmartCamera.aiPhoto',
@@ -54,7 +64,7 @@ export function useLabelScanSession({
           let product: AiLabelProduct | null;
 
           if (prefersText || config.provider === 'on-device') {
-            const { text, blocks } = ocr ?? (await recognizeText(uri, ocrLanguage));
+            const { text, blocks } = ocr ?? (await recognizeLabelText(uri, ocrLanguage));
             if (signal.aborted) {
               return null;
             }
@@ -89,8 +99,37 @@ export function useLabelScanSession({
     [run, t, labelEnergyUnit, note, prefersText, ocrLanguage, onProduct]
   );
 
+  const readWithoutAi = async (uri: string, { ocr, onFailure }: LabelPhotoOptions = {}) => {
+    const nothingRead = (messageKey = 'food.aiCamera.liveLabel.nothingRead') => {
+      const message = t(messageKey);
+
+      return onFailure ? onFailure(message) : showSnackbar('error', message);
+    };
+
+    try {
+      const frame = readLabelFrame(
+        ocr ?? (await recognizeLabelText(uri, ocrLanguage)),
+        labelEnergyUnit
+      );
+      if (hasLabelMacro(frame)) {
+        onReading({ ...frame, photo: { uri: toFileUri(uri), isPreview: false } });
+      } else {
+        nothingRead();
+      }
+    } catch (error) {
+      if (error instanceof TextReaderDownloadingError) {
+        nothingRead('food.aiCamera.liveLabel.preparing');
+
+        return;
+      }
+
+      handleError(error, 'useLabelScanSession.readWithoutAi', { showSnackbar: false });
+      nothingRead();
+    }
+  };
+
   return {
-    takePhoto,
+    takePhoto: isAiEnabled ? readWithAi : readWithoutAi,
     note,
     setNote,
     energy: { unit: labelEnergyUnit, onChange: setEnergyUnit },

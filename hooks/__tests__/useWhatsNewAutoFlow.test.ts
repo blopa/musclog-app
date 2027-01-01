@@ -22,7 +22,7 @@ jest.mock('@/constants/platform', () => ({
   },
 }));
 jest.mock('@/components/CameraView', () => ({ readDeviceHasCamera: () => false }));
-jest.mock('@/components/camera/useLiveLabelReader', () => ({ isLiveLabelSupported: false }));
+jest.mock('@/utils/liveLabelSupport', () => ({ isLiveLabelSupported: false }));
 jest.mock('@/database/dbReady', () => ({ waitForDbReady: jest.fn(async () => undefined) }));
 jest.mock('@/utils/onboardingService', () => ({
   isOnboardingCompleted: jest.fn(async () => true),

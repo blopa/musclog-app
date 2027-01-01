@@ -21,6 +21,7 @@ import {
 } from '@/components/premium/PremiumPaywall';
 import { formatRenewalDate, PremiumUsageBar } from '@/components/premium/PremiumUsageBar';
 import { AI_GATEWAY_LINKS } from '@/constants/aiGatewayLinks';
+import { hasHostedAi, PLAN_TRAITS } from '@/constants/premiumPlans';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { useCloudAiBlockedForAge } from '@/hooks/useCloudAiAge';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
@@ -69,22 +70,11 @@ function toneColor(tone: PremiumNoticeTone | null, theme: Theme): string {
 
 type PremiumDialog = 'consent' | 'reset' | 'downgrade';
 
-const PLAN_NAME_KEYS: Record<PremiumPlan, string> = {
-  iron: 'premium.title',
-  cloud: 'cloud.title',
-};
-
-const PLAN_DESCRIPTION_KEYS: Record<PremiumPlan, string> = {
-  iron: 'premium.plans.ironDesc',
-  cloud: 'premium.plans.cloudDesc',
-};
-
 const PLANS_BY_PRICE: readonly PremiumPlan[] = ['cloud', 'iron'];
 
 type PremiumModalProps = {
   visible: boolean;
   onClose: () => void;
-  /** Also sell Musclog Cloud on its own, where the screen is about Musclog Cloud. */
   offerCloud?: boolean;
   initialPlan?: PremiumPlan;
 };
@@ -117,9 +107,9 @@ export function PremiumModal({
   const manageUrl = manageSubscriptionUrl(Platform.OS);
   const isPaywall = view.phase === 'not_subscribed' || view.phase === 'revoked';
   const offersCloud = offerCloud && view.canSubscribeCloud;
-  const offersBoth = offersCloud && view.canSubscribe;
+  const offersBoth = offersCloud && view.canSubscribeIron;
   const paywallPlan: PremiumPlan =
-    offersCloud && (selectedPlan === 'cloud' || !view.canSubscribe) ? 'cloud' : 'iron';
+    offersCloud && (selectedPlan === 'cloud' || !view.canSubscribeIron) ? 'cloud' : 'iron';
   const shownPlan: PremiumPlan = isPaywall ? paywallPlan : (view.plan ?? 'iron');
   const prices: Record<PremiumPlan, string | null> = {
     iron: premium.priceString,
@@ -152,7 +142,7 @@ export function PremiumModal({
           return;
         }
 
-        if (!underAge && view.plan !== 'cloud' && consentNeeded(true)) {
+        if (!underAge && consentNeeded(true)) {
           setDialog('consent');
           setDialogOpen(true);
         }
@@ -163,7 +153,7 @@ export function PremiumModal({
     return () => {
       cancelled = true;
     };
-  }, [visible, consentPending, busy, underAge, view.plan, consentNeeded, setDialogOpen]);
+  }, [visible, consentPending, busy, underAge, consentNeeded, setDialogOpen]);
 
   const isActing = (kind: 'subscribe' | 'restore') => activity?.kind === kind;
 
@@ -186,7 +176,6 @@ export function PremiumModal({
     await premium.reset();
   };
 
-  // Not awaited: the question closes before the store's own sheet opens.
   const confirmDowngrade = () => {
     inBackground(
       premium.subscribe('cloud').then((done) => {
@@ -300,7 +289,7 @@ export function PremiumModal({
    * The button names the price, so what a tap costs is never only in the small print (3.1.2(c)).
    */
   const renderPaywallFooter = () => {
-    const canBuy = paywallPlan === 'cloud' ? offersCloud : view.canSubscribe;
+    const canBuy = paywallPlan === 'cloud' ? offersCloud : view.canSubscribeIron;
     const price = prices[paywallPlan];
 
     if (!canBuy && !view.canRestore) {
@@ -366,12 +355,12 @@ export function PremiumModal({
         <ChoiceList
           choices={PLANS_BY_PRICE.map((plan) => {
             const price = prices[plan];
-            const description = t(PLAN_DESCRIPTION_KEYS[plan]);
+            const description = t(PLAN_TRAITS[plan].descriptionKey);
 
             return {
               key: plan,
               testID: `premium-plan-${plan}`,
-              title: t(PLAN_NAME_KEYS[plan]),
+              title: t(PLAN_TRAITS[plan].nameKey),
               subtitle: price ? `${t('premium.price', { price })} · ${description}` : description,
               selected: paywallPlan === plan,
               disabled: busy,
@@ -457,7 +446,7 @@ export function PremiumModal({
         </Text>
       ) : null}
       {renderBusyLine()}
-      {shownPlan === 'cloud' ? renderUpgrade() : renderHostedAiControls()}
+      {hasHostedAi(shownPlan) ? renderHostedAiControls() : renderUpgrade()}
       {manageUrl ? (
         <Button
           label={t('premium.manage')}
@@ -502,7 +491,7 @@ export function PremiumModal({
         return (
           <View className="gap-8">
             <PremiumBenefitList plan={paywallPlan} />
-            {paywallPlan === 'iron' ? (
+            {hasHostedAi(paywallPlan) ? (
               <>
                 <PremiumComparison priceString={premium.priceString} />
                 <Text
@@ -563,7 +552,8 @@ export function PremiumModal({
   } satisfies Record<PremiumDialog, () => unknown>;
   const dialogCopy = dialogCopies[dialog]();
 
-  const title = offersBoth && isPaywall ? t('premium.plans.title') : t(PLAN_NAME_KEYS[shownPlan]);
+  const title =
+    offersBoth && isPaywall ? t('premium.plans.title') : t(PLAN_TRAITS[shownPlan].nameKey);
 
   return (
     <FullScreenModal
@@ -584,7 +574,7 @@ export function PremiumModal({
           <Text
             style={{ color: theme.colors.text.primary, fontSize: theme.typography.fontSize.base }}
           >
-            {t(shownPlan === 'cloud' ? 'premium.cloudPlan.benefit' : 'premium.benefit')}
+            {t(PLAN_TRAITS[shownPlan].benefitKey)}
           </Text>
         )}
 
@@ -596,12 +586,12 @@ export function PremiumModal({
           <Text
             style={{ color: theme.colors.text.secondary, fontSize: theme.typography.fontSize.sm }}
           >
-            {t('premium.renewalDisclosure', { plan: t(PLAN_NAME_KEYS[shownPlan]) })}
+            {t('premium.renewalDisclosure', { plan: t(PLAN_TRAITS[shownPlan].nameKey) })}
           </Text>
           <Text
             style={{ color: theme.colors.text.secondary, fontSize: theme.typography.fontSize.sm }}
           >
-            {t(shownPlan === 'cloud' ? 'premium.cloudPaywall.devicesNote' : 'premium.devicesNote')}
+            {t(PLAN_TRAITS[shownPlan].devicesNoteKey)}
           </Text>
           <Text
             style={{ color: theme.colors.text.secondary, fontSize: theme.typography.fontSize.sm }}
@@ -624,7 +614,7 @@ export function PremiumModal({
               }}
             />
           </View>
-          {shownPlan === 'iron' ? (
+          {hasHostedAi(shownPlan) ? (
             <>
               <Text
                 style={{

@@ -5,13 +5,13 @@ import type {
   StoreProductChangeInfo,
 } from 'react-native-purchases';
 
-import { PREMIUM_PRODUCT_IDS } from '@/constants/premiumPlans';
+import { hasHostedAi, PLAN_TRAITS } from '@/constants/premiumPlans';
 import { SUPPORTER_PRODUCT_IDS, type SupporterProductId } from '@/constants/supporter';
 import { reportPremiumFailure } from '@/services/premium/premiumTelemetry';
 import { noteCustomerInfo } from '@/services/supporter/supporterStore';
 import { RC_ID_PATTERN } from '@/utils/premium/deviceKeyCrypto';
 import { summarizeCustomerInfo, summarizePurchase } from '@/utils/premium/harnessResult';
-import type { PremiumPlan } from '@/utils/premium/premiumState';
+import { PREMIUM_PLANS, type PremiumPlan } from '@/utils/premium/premiumState';
 
 const NOT_CONFIGURED = 'RevenueCat is not configured: call configure first';
 
@@ -66,15 +66,10 @@ export function storeErrorCodeOf(e: unknown): string | undefined {
   return code === undefined || code === null ? undefined : String(code);
 }
 
-/** Without Google Play's base plan. */
-function subscriptionIdOf(storeProductId: string): string {
+function withoutBasePlan(storeProductId: string): string {
   return storeProductId.split(':')[0];
 }
 
-/**
- * The package that sells a plan, by its store product: Iron is the offering's monthly package and
- * Musclog Cloud a custom one. A monthly package with an unknown product still sells Iron.
- */
 export function findPlanPackage(
   offerings: PurchasesOfferings,
   plan: PremiumPlan
@@ -85,18 +80,22 @@ export function findPlanPackage(
     ...(current?.availablePackages ?? []),
     ...Object.values(offerings.all ?? {}).flatMap((offering) => offering.availablePackages),
   ];
-  const productOf = (pkg: PurchasesPackage) => subscriptionIdOf(pkg.product.identifier);
-  const sold = packages.find((pkg) => productOf(pkg) === PREMIUM_PRODUCT_IDS[plan]);
+  const productOf = (pkg: PurchasesPackage) => withoutBasePlan(pkg.product.identifier);
+  const sold = packages.find((pkg) => productOf(pkg) === PLAN_TRAITS[plan].productId);
 
-  if (sold || plan === 'cloud') {
+  if (sold || !PLAN_TRAITS[plan].isMonthlyPackage) {
     return sold ?? null;
   }
+
+  const otherProducts = PREMIUM_PLANS.filter((other) => other !== plan).map(
+    (other) => PLAN_TRAITS[other].productId
+  );
 
   return (
     packages.find(
       (pkg) =>
         (pkg === current?.monthly || pkg.packageType === 'MONTHLY') &&
-        productOf(pkg) !== PREMIUM_PRODUCT_IDS.cloud
+        !otherProducts.includes(productOf(pkg))
     ) ?? null
   );
 }
@@ -172,21 +171,20 @@ export async function ensureRevenueCatIdentity(rcId: string): Promise<void> {
   }
 }
 
-/**
- * Google Play sells the two plans as two subscriptions, so a change has to name the one it replaces
- * or the person pays for both. The App Store does this itself inside one subscription group.
- * A bigger plan starts at once; a smaller one when the paid period ends.
- */
+// Google Play sells each plan as its own subscription, so a change must name the one it replaces
+// or the person pays for both. The App Store does this itself inside one subscription group.
 async function planChangeInfo(plan: PremiumPlan): Promise<StoreProductChangeInfo | null> {
   if (Platform.OS !== 'android') {
     return null;
   }
 
-  const other: PremiumPlan = plan === 'iron' ? 'cloud' : 'iron';
   const { activeSubscriptions } = await purchasesSdk().getCustomerInfo();
-  const held = activeSubscriptions.map(subscriptionIdOf);
+  const held = activeSubscriptions.map(withoutBasePlan);
+  const other = PREMIUM_PLANS.find(
+    (candidate) => candidate !== plan && held.includes(PLAN_TRAITS[candidate].productId)
+  );
 
-  if (!held.includes(PREMIUM_PRODUCT_IDS[other])) {
+  if (!other) {
     return null;
   }
 
@@ -196,9 +194,10 @@ async function planChangeInfo(plan: PremiumPlan): Promise<StoreProductChangeInfo
   }: typeof import('react-native-purchases') = require('react-native-purchases');
 
   return {
-    oldProductIdentifier: PREMIUM_PRODUCT_IDS[other],
-    replacementMode:
-      plan === 'iron' ? STORE_REPLACEMENT_MODE.CHARGE_FULL_PRICE : STORE_REPLACEMENT_MODE.DEFERRED,
+    oldProductIdentifier: PLAN_TRAITS[other].productId,
+    replacementMode: hasHostedAi(plan)
+      ? STORE_REPLACEMENT_MODE.CHARGE_FULL_PRICE
+      : STORE_REPLACEMENT_MODE.DEFERRED,
   };
 }
 

@@ -57,8 +57,8 @@ jest.mock('@/utils/feedbackHaptics', () => ({
   confirmHaptic: jest.fn(),
   mediumImpactHaptic: jest.fn(),
 }));
+jest.mock('@/utils/liveLabelSupport', () => ({ isLiveLabelSupported: true }));
 jest.mock('@/components/camera/useLiveLabelReader', () => ({
-  isLiveLabelSupported: true,
   useLiveLabelReader: () => ({
     reading: { values: {} },
     status: { kind: 'point' },
@@ -66,7 +66,6 @@ jest.mock('@/components/camera/useLiveLabelReader', () => ({
     capture: jest.fn(),
     reset: jest.fn(),
   }),
-  useStillLabelReader: () => jest.fn(),
 }));
 jest.mock('@/components/camera/LiveLabelPanel', () => ({
   LiveLabelStatusLine: mockNull,

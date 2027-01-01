@@ -121,7 +121,7 @@ Musclog Iron is the paid plan for hosted AI. You subscribe in the store, and Mus
 - Paywall and card: `components/modals/PremiumModal.tsx`, `components/settings/PremiumCard.tsx`, `components/premium/PremiumUsageBar.tsx`, `components/premium/PremiumPaywall.tsx`, `components/premium/premiumNotices.ts`.
 - State and hook: `hooks/usePremium.ts` (`enabled` comes from `isPremiumUiEnabled()`), `utils/premium/premiumState.ts` (`derivePremiumStatus`: removed, then not enrolled, then the last status the Worker answered), `utils/premium/premiumUiState.ts`.
 - Service: `services/premium/premiumService.ts` (native), `premiumActions.ts` (subscribe, restore, reset), `revenueCat.ts` (store SDK, loaded lazily), `deviceKeyStore.ts`, `premiumLocalState.ts`.
-- Plans: `utils/premium/premiumState.ts` (`PremiumPlan`), `constants/premiumPlans.ts` (store products), `services/premium/revenueCat.ts` (`findPlanPackage`, the Android plan change). Rules: `docs/PREMIUM_APP.md` → Two plans.
+- Plans: `utils/premium/premiumState.ts` (`PremiumPlan`), `constants/premiumPlans.ts` (`PLAN_TRAITS`: store product, hosted AI, copy keys), `services/premium/revenueCat.ts` (`findPlanPackage`, the Android plan change). Rules: `docs/PREMIUM_APP.md` → Two plans.
 - Consent and age: `utils/premium/premiumConsent.ts`, `hooks/useCloudAiAge.ts`, `services/aiAccess.ts`.
 - Supporter: `components/modals/SupporterModal.tsx`, `services/supporter/supporterActions.ts`, `services/supporter/supporterService.ts`, `utils/supporter/supporterAvailability.ts`, `constants/supporter.ts`, entry `components/cards/HelpAndFeedbackCard.tsx`.
 - Harness: `app/app/test/premium-harness.tsx`, `utils/premium/harnessGuard.ts`.
