@@ -4,10 +4,13 @@ const baseConfig = {
     // babel-jest too — `expo|@expo` alone only covers `expo/` and `@expo/`.
     // (`@sentry/react-native` is ESM as well, but it is stubbed by the manual
     // mock in `__mocks__/@sentry/` rather than transformed.)
-    'node_modules/(?!(platework|lucide-react-native|@react-native|react-native|react-native-css-interop|react-native-web|nativewind|@nozbe|expo|expo-.*|@expo|ml-array-max|ml-array-min|is-any-array|@noble)/)',
+    'node_modules/(?!(platework|lucide-react-native|@react-native|react-native|react-native-css-interop|react-native-web|nativewind|@nozbe|expo|expo-.*|@expo|ml-array-max|ml-array-min|is-any-array|@noble|fontkit|brotli|dfa|unicode-properties|unicode-trie)/)',
   ],
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/$1',
+    // unicode-properties (under fontkit) resolves this to a file that reads `import.meta.url`,
+    // which babel cannot run under Jest; its browser build carries the same trie.
+    '^#binary-trie$': '<rootDir>/node_modules/unicode-properties/binaryTrie.browser.js',
   },
   collectCoverageFrom: [
     'utils/**/*.ts',
