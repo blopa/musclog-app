@@ -23,9 +23,12 @@ jest.mock('@/services/textReader', () => ({
   },
 }));
 jest.mock('@/hooks/useLocalModel', () => ({ useLocalModel: () => ({ state: {} }) }));
-jest.mock('@/services/localModels/modelStore', () => ({ localTextReaderStore: {} }));
+jest.mock('@/services/localModels/modelStore', () => ({
+  localTextReaderStores: { large: {}, small: {} },
+}));
 jest.mock('@/utils/localModels/install', () => ({ isTransferState: () => false }));
 jest.mock('@/components/localModels/LocalModelCard', () => ({ LocalModelCard: () => null }));
+jest.mock('@/components/localModels/TextReaderCards', () => ({ TextReaderCards: () => null }));
 jest.mock('@/components/onboarding/OnboardingScrollScaffold', () => ({
   OnboardingScrollScaffold: ({
     children,

@@ -3,24 +3,26 @@ import { Button } from 'platework/src/components/Button';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { LocalModelCard } from '@/components/localModels/LocalModelCard';
+import { TextReaderCards } from '@/components/localModels/TextReaderCards';
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { useHasDownloadedReader } from '@/hooks/useHasDownloadedReader';
 import { useLocalModel } from '@/hooks/useLocalModel';
 import { useTheme } from '@/hooks/useTheme';
-import { localTextReaderStore } from '@/services/localModels/modelStore';
+import { localTextReaderStores } from '@/services/localModels/modelStore';
 import { isTextReaderRequired } from '@/services/textReader';
 import { isTransferState } from '@/utils/localModels/install';
 import { toHref } from '@/utils/onboardingRoutes';
-
-const NO_PROJECTOR = { withProjector: false };
 
 export default function LabelReaderScreen() {
   const theme = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
   const hasReader = useHasDownloadedReader();
-  const { state } = useLocalModel(localTextReaderStore);
+  const large = useLocalModel(localTextReaderStores.large);
+  const small = useLocalModel(localTextReaderStores.small);
+  const isFetching = [large.state, small.state].some(
+    (state) => isTransferState(state) && state.kind !== 'paused'
+  );
   const { nextRoute, aiReadsPhotos } = useLocalSearchParams<{
     nextRoute?: string;
     aiReadsPhotos?: string;
@@ -35,7 +37,7 @@ export default function LabelReaderScreen() {
   let continueKey = 'textReader.onboarding.later';
   if (hasReader) {
     continueKey = 'textReader.onboarding.continue';
-  } else if (isTransferState(state) && state.kind !== 'paused') {
+  } else if (isFetching) {
     continueKey = 'textReader.onboarding.continueWhileDownloading';
   }
 
@@ -76,7 +78,7 @@ export default function LabelReaderScreen() {
           </Text>
         </View>
 
-        <LocalModelCard store={localTextReaderStore} variant="reader" selection={NO_PROJECTOR} />
+        <TextReaderCards />
       </View>
     </OnboardingScrollScaffold>
   );

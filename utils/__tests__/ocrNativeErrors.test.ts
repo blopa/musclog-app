@@ -15,8 +15,13 @@ jest.mock('@gutenye/ocr-react-native', () => ({
   default: { create: jest.fn() },
 }));
 jest.mock('@/services/localModels/modelStore', () => ({
-  localTextReaderStore: {
-    getInstalled: jest.fn(async () => ({ modelPath: 'file:///reader/ch_PP-OCRv4_det_infer.onnx' })),
+  localTextReaderStores: {
+    large: {
+      getInstalled: jest.fn(async () => ({
+        modelPath: 'file:///reader/ch_PP-OCRv4_det_infer.onnx',
+      })),
+    },
+    small: { getInstalled: jest.fn(async () => null) },
   },
   registerTextReaderRelease: jest.fn(),
 }));

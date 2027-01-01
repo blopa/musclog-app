@@ -8,7 +8,7 @@ import { recognizeText as mlkitRecognizeText } from 'rn-mlkit-ocr';
 
 import { ppOcrModule } from '@/modules/ppocr';
 import { createDownloadedReader } from '@/services/downloadedTextReader';
-import { localTextReaderStore } from '@/services/localModels/modelStore';
+import { installedTextReader } from '@/services/localModels/installedTextReader';
 import { handleError } from '@/utils/handleError';
 import { hasUnnamedFigures, namesNutrient } from '@/utils/nutritionLabelText';
 import { isTextReaderStillDownloading, TextReaderDownloadingError } from '@/utils/ocrErrors';
@@ -79,7 +79,7 @@ async function tryDownloadedReader(
   language?: string
 ): Promise<OcrResult | undefined> {
   try {
-    if (!(await localTextReaderStore.getInstalled())) {
+    if (!(await installedTextReader.get())) {
       return undefined;
     }
 

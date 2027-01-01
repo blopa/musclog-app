@@ -60,6 +60,7 @@ const VARIANT_KEYS: Record<
     deleteTitle: string;
     deleteMessage: string;
     ready: string | null;
+    languageNote: string;
   }
 > = {
   main: {
@@ -69,6 +70,7 @@ const VARIANT_KEYS: Record<
     deleteTitle: 'onDeviceAi.model.delete.title',
     deleteMessage: 'onDeviceAi.model.delete.message',
     ready: null,
+    languageNote: 'onDeviceAi.model.languageNote',
   },
   router: {
     heading: 'onDeviceAi.routerModel.heading',
@@ -77,6 +79,7 @@ const VARIANT_KEYS: Record<
     deleteTitle: 'onDeviceAi.routerModel.delete.title',
     deleteMessage: 'onDeviceAi.routerModel.delete.message',
     ready: 'onDeviceAi.routerModel.state.ready',
+    languageNote: 'onDeviceAi.model.languageNote',
   },
   speech: {
     heading: null,
@@ -85,18 +88,18 @@ const VARIANT_KEYS: Record<
     deleteTitle: 'speechRecognition.model.delete.title',
     deleteMessage: 'speechRecognition.model.delete.message',
     ready: 'speechRecognition.model.state.ready',
+    languageNote: 'onDeviceAi.model.languageNote',
   },
   reader: {
     heading: null,
-    description: isTextReaderRequired
-      ? 'textReader.model.description'
-      : 'textReader.model.upgradeDescription',
+    description: null,
     deleteAction: 'textReader.model.actions.delete',
     deleteTitle: 'textReader.model.delete.title',
     deleteMessage: isTextReaderRequired
       ? 'textReader.model.delete.message'
       : 'textReader.model.delete.upgradeMessage',
     ready: 'textReader.model.state.ready',
+    languageNote: 'textReader.model.languageNote',
   },
   text: {
     heading: 'onDeviceAi.textModel.heading',
@@ -105,6 +108,7 @@ const VARIANT_KEYS: Record<
     deleteTitle: 'onDeviceAi.textModel.delete.title',
     deleteMessage: 'onDeviceAi.textModel.delete.message',
     ready: 'onDeviceAi.textModel.state.ready',
+    languageNote: 'onDeviceAi.model.languageNote',
   },
 };
 
@@ -117,6 +121,8 @@ type LocalModelCardProps = {
   hideDownloadButton?: boolean;
   /** One line about this particular model, shown under its size. */
   note?: string;
+  /** Says what getting this model removes. */
+  replaceNotice?: string;
   smartRouting?: SmartRoutingAddOn;
 };
 
@@ -128,6 +134,7 @@ export function LocalModelCard({
   allowDelete = false,
   hideDownloadButton = false,
   note,
+  replaceNotice,
   smartRouting,
 }: LocalModelCardProps) {
   const theme = useTheme();
@@ -275,7 +282,7 @@ export function LocalModelCard({
         ) : null}
 
         {!modelSupportsLanguage(manifest, i18n.language) ? (
-          <Text style={textSecondary}>{t('onDeviceAi.model.languageNote')}</Text>
+          <Text style={textSecondary}>{t(keys.languageNote)}</Text>
         ) : null}
 
         {transfer ? (
@@ -381,6 +388,8 @@ export function LocalModelCard({
             </View>
           </View>
         ) : null}
+
+        {idle && replaceNotice ? <Text style={textSecondary}>{replaceNotice}</Text> : null}
 
         {idle && smartRouting ? <SmartRoutingCheckbox addOn={smartRouting} /> : null}
 

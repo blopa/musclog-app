@@ -1,7 +1,7 @@
 import { recognizeText as mlkitRecognizeText } from 'rn-mlkit-ocr';
 
 import { ppOcrModule } from '@/modules/ppocr';
-import { localTextReaderStore } from '@/services/localModels/modelStore';
+import { localTextReaderStores } from '@/services/localModels/modelStore';
 import { recognizeText } from '@/services/OcrService.android';
 import { handleError } from '@/utils/handleError';
 import { TextReaderDownloadingError } from '@/utils/ocrErrors';
@@ -11,7 +11,10 @@ jest.mock('@/modules/ppocr', () => ({
   ppOcrModule: { load: jest.fn(), detect: jest.fn(), unload: jest.fn() },
 }));
 jest.mock('@/services/localModels/modelStore', () => ({
-  localTextReaderStore: { getInstalled: jest.fn(async () => null) },
+  localTextReaderStores: {
+    large: { getInstalled: jest.fn(async () => null) },
+    small: { getInstalled: jest.fn(async () => null) },
+  },
   registerTextReaderRelease: jest.fn(),
 }));
 jest.mock('expo-file-system/legacy', () => ({
@@ -27,7 +30,7 @@ jest.mock('expo-file-system/legacy', () => ({
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 
 const mlkit = mlkitRecognizeText as jest.Mock;
-const getInstalled = localTextReaderStore.getInstalled as jest.Mock;
+const getInstalled = localTextReaderStores.large.getInstalled as jest.Mock;
 const engine = ppOcrModule as unknown as { load: jest.Mock; detect: jest.Mock };
 
 const LINE = { text: 'Protein 9 g', score: 0.9, frame: { left: 1, top: 2, width: 3, height: 4 } };

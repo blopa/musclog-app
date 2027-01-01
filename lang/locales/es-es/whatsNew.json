@@ -680,7 +680,7 @@
           "title": "Lector de etiquetas",
           "description": "Escanear etiquetas necesita ahora una pequeña descarga.",
           "items": {
-            "size": "Unos 40 MB una vez, o importa",
+            "size": "Unos 16 o 40 MB una vez, o importa",
             "ai": "Ayuda también a tu IA",
             "private": "La lectura queda en tu iPhone"
           },

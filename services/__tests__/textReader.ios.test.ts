@@ -1,16 +1,23 @@
-import { localTextReaderStore } from '@/services/localModels/modelStore';
+import { localTextReaderStores } from '@/services/localModels/modelStore';
 
 import { textReader } from '../textReader.ios';
 
 jest.mock('@/services/localModels/modelStore', () => ({
-  localTextReaderStore: {
-    getSnapshot: jest.fn(),
-    subscribe: jest.fn(() => () => undefined),
-    refresh: jest.fn(async () => undefined),
+  localTextReaderStores: {
+    large: {
+      getSnapshot: jest.fn(),
+      subscribe: jest.fn(() => () => undefined),
+      refresh: jest.fn(async () => undefined),
+    },
+    small: {
+      getSnapshot: jest.fn(() => ({ state: { kind: 'notInstalled' }, updateAvailable: false })),
+      subscribe: jest.fn(() => () => undefined),
+      refresh: jest.fn(async () => undefined),
+    },
   },
 }));
 
-const store = localTextReaderStore as unknown as {
+const store = localTextReaderStores.large as unknown as {
   getSnapshot: jest.Mock;
   refresh: jest.Mock;
 };

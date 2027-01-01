@@ -3,12 +3,18 @@
     "settings": {
       "title": "Lecteur d'étiquettes",
       "subtitle": "Lit les étiquettes nutritionnelles sur votre téléphone",
-      "description": "Le scan d'étiquettes lit les mots d'un emballage grâce à un lecteur de texte qui fonctionne sur votre iPhone. Téléchargez-le une fois, ou importez ses fichiers depuis votre stockage. Ce que vous scannez ne quitte pas votre téléphone.",
-      "upgradeDescription": "Votre téléphone sait déjà lire les étiquettes. Ce lecteur plus grand en lit davantage correctement. Téléchargez-le une fois, ou importez ses fichiers depuis votre stockage. Ce que vous scannez ne quitte pas votre téléphone."
+      "description": "Pour scanner les étiquettes, votre iPhone a besoin d’un lecteur de texte. Téléchargez l’un de ceux-ci ou importez ses fichiers depuis votre stockage. Une IA qui lit les photos peut scanner les étiquettes sans lecteur. Vérifiez les chiffres avant de les enregistrer. Ce que vous scannez ne quitte pas votre téléphone.",
+      "upgradeDescription": "Votre téléphone sait déjà lire les étiquettes. Vous pouvez utiliser à la place un lecteur téléchargé : téléchargez l’un de ceux-ci ou importez ses fichiers depuis votre stockage. Vérifiez les chiffres avant de les enregistrer. Ce que vous scannez ne quitte pas votre téléphone."
     },
     "model": {
-      "description": "Lit les étiquettes nutritionnelles sur cet iPhone. Une IA capable de lire les photos peut scanner les étiquettes sans lui. Vérifiez les chiffres avant de les enregistrer.",
-      "upgradeDescription": "Lit correctement davantage d'étiquettes que le lecteur intégré à votre téléphone, mais prend plus de temps. Vérifiez les chiffres avant de les enregistrer.",
+      "note": {
+        "large": "Plus grand. Lit correctement plus d’étiquettes que le petit.",
+        "largeUpgrade": "Plus grand. Lit correctement plus d’étiquettes que le lecteur de votre téléphone, mais prend plus de temps.",
+        "small": "Plus petit. Lit correctement moins d’étiquettes que le grand.",
+        "smallUpgrade": "Plus petit, mais lit correctement moins d’étiquettes que le lecteur de votre téléphone."
+      },
+      "replaces": "Télécharger ou importer celui-ci remplace le lecteur que vous avez.",
+      "languageNote": "Ce lecteur ne peut pas lire les étiquettes écrites en russe.",
       "state": {
         "ready": "Prêt. Le scan d'étiquettes utilise ce lecteur."
       },
@@ -24,12 +30,12 @@
     "onboarding": {
       "heading": "Scanner les étiquettes nutritionnelles",
       "upgradeHeading": "Mieux lire les étiquettes",
-      "intro": "Pour scanner les étiquettes nutritionnelles, cet iPhone a besoin d'un lecteur de texte. Téléchargez-le maintenant, importez-le depuis votre stockage, ou faites-le plus tard dans les Réglages.",
+      "intro": "Pour scanner les étiquettes nutritionnelles, cet iPhone a besoin d'un lecteur de texte. Téléchargez-en un maintenant, importez-le depuis votre stockage, ou faites-le plus tard dans les Réglages.",
       "upgradeIntro": "Votre téléphone sait déjà lire les étiquettes nutritionnelles. Un lecteur plus grand en lit davantage correctement. Téléchargez-le maintenant, importez-le depuis votre stockage, ou faites-le plus tard dans les Réglages.",
       "continue": "Continuer",
       "continueWhileDownloading": "Continuer pendant le téléchargement",
       "later": "Pas maintenant",
-      "introWithAi": "Un lecteur de texte aide votre IA avec les étiquettes nutritionnelles : la caméra repère l'étiquette toute seule et la lit pendant que vous pointez, et votre IA prend le relais quand cela ne suffit pas. Téléchargez-le maintenant, importez-le depuis votre stockage, ou faites-le plus tard dans les Réglages."
+      "introWithAi": "Un lecteur de texte aide votre IA avec les étiquettes nutritionnelles : la caméra repère l'étiquette toute seule et la lit pendant que vous pointez, et votre IA prend le relais quand cela ne suffit pas. Téléchargez-en un maintenant, importez-le depuis votre stockage, ou faites-le plus tard dans les Réglages."
     }
   }
 }

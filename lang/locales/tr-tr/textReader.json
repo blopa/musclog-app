@@ -3,12 +3,18 @@
     "settings": {
       "title": "Etiket okuyucu",
       "subtitle": "Besin etiketlerini telefonunuzda okur",
-      "description": "Etiket tarama, iPhone'unuzda çalışan bir metin okuyucu ile paketteki kelimeleri okur. Bir kez indirin ya da dosyalarını depolamanızdan içe aktarın. Taradığınız hiçbir şey telefonunuzdan çıkmaz.",
-      "upgradeDescription": "Telefonunuz zaten etiketleri okuyabiliyor. Bu daha büyük okuyucu bunların daha fazlasını doğru okur. Bir kez indirin ya da dosyalarını depolamanızdan içe aktarın. Taradığınız hiçbir şey telefonunuzdan çıkmaz."
+      "description": "Etiketleri taramak için iPhone’unuza bir metin okuyucu gerekir. Bunlardan birini indirin ya da dosyalarını depolamanızdan içe aktarın. Fotoğraf okuyan bir yapay zeka, etiketleri okuyucu olmadan da tarayabilir. Kaydetmeden önce sayıları kontrol edin. Taradığınız hiçbir şey telefonunuzdan çıkmaz.",
+      "upgradeDescription": "Telefonunuz zaten etiketleri okuyabiliyor. Bunun yerine indirilen bir okuyucu kullanabilirsiniz: bunlardan birini indirin ya da dosyalarını depolamanızdan içe aktarın. Kaydetmeden önce sayıları kontrol edin. Taradığınız hiçbir şey telefonunuzdan çıkmaz."
     },
     "model": {
-      "description": "Besin etiketlerini bu iPhone'da okur. Fotoğrafları okuyabilen bir yapay zekâ, bu okuyucu olmadan da etiketleri tarayabilir. Kaydetmeden önce sayıları kontrol edin.",
-      "upgradeDescription": "Telefonunuzun içindeki okuyucudan daha fazla etiketi doğru okur, ancak daha uzun sürer. Kaydetmeden önce sayıları kontrol edin.",
+      "note": {
+        "large": "Daha büyük. Küçük olandan daha fazla etiketi doğru okur.",
+        "largeUpgrade": "Daha büyük. Telefonunuzun okuyucusundan daha fazla etiketi doğru okur, ama daha uzun sürer.",
+        "small": "Daha küçük. Büyük olandan daha az etiketi doğru okur.",
+        "smallUpgrade": "Daha küçük, ama telefonunuzun okuyucusundan daha az etiketi doğru okur."
+      },
+      "replaces": "Bunu indirmek veya içe aktarmak, mevcut okuyucunun yerini alır.",
+      "languageNote": "Bu okuyucu Rusça yazılmış etiketleri okuyamaz.",
       "state": {
         "ready": "Hazır. Etiket tarama bu okuyucuyu kullanır."
       },
@@ -24,12 +30,12 @@
     "onboarding": {
       "heading": "Besin etiketlerini tara",
       "upgradeHeading": "Etiketleri daha iyi oku",
-      "intro": "Besin etiketlerini taramak için bu iPhone'a bir metin okuyucu gerekir. Şimdi indirin, depolamanızdan içe aktarın ya da daha sonra Ayarlar'dan yapın.",
+      "intro": "Besin etiketlerini taramak için bu iPhone'a bir metin okuyucu gerekir. Birini şimdi indirin, depolamanızdan içe aktarın ya da daha sonra Ayarlar'dan yapın.",
       "upgradeIntro": "Telefonunuz besin etiketlerini zaten okuyabiliyor. Daha büyük bir okuyucu bunların daha fazlasını doğru okur. Şimdi indirin, depolamanızdan içe aktarın ya da daha sonra Ayarlar'dan yapın.",
       "continue": "Devam",
       "continueWhileDownloading": "İndirilirken devam et",
       "later": "Şimdi değil",
-      "introWithAi": "Bir metin okuyucu, etiketleri okumada yapay zekanıza yardımcı olur: kamera etiketi kendisi bulur ve siz tutarken okur, yetmediğinde yapay zekanız devreye girer. Şimdi indirin, depolamanızdan içe aktarın ya da daha sonra Ayarlar'dan yapın."
+      "introWithAi": "Bir metin okuyucu, etiketleri okumada yapay zekanıza yardımcı olur: kamera etiketi kendisi bulur ve siz tutarken okur, yetmediğinde yapay zekanız devreye girer. Birini şimdi indirin, depolamanızdan içe aktarın ya da daha sonra Ayarlar'dan yapın."
     }
   }
 }

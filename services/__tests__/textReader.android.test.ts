@@ -11,14 +11,21 @@ let mockStoreState = 'notInstalled';
 let mockStoreListener: () => void = () => undefined;
 
 jest.mock('@/services/localModels/modelStore', () => ({
-  localTextReaderStore: {
-    getSnapshot: () => ({ state: { kind: mockStoreState }, updateAvailable: false }),
-    subscribe: (listener: () => void) => {
-      mockStoreListener = listener;
+  localTextReaderStores: {
+    large: {
+      getSnapshot: () => ({ state: { kind: mockStoreState }, updateAvailable: false }),
+      subscribe: (listener: () => void) => {
+        mockStoreListener = listener;
 
-      return () => undefined;
+        return () => undefined;
+      },
+      refresh: jest.fn(async () => undefined),
     },
-    refresh: jest.fn(async () => undefined),
+    small: {
+      getSnapshot: () => ({ state: { kind: 'notInstalled' }, updateAvailable: false }),
+      subscribe: () => () => undefined,
+      refresh: jest.fn(async () => undefined),
+    },
   },
 }));
 

@@ -3,12 +3,18 @@
     "settings": {
       "title": "Leitor de rótulos",
       "subtitle": "Lê rótulos nutricionais no seu celular",
-      "description": "A leitura de rótulos lê as palavras da embalagem com um leitor de texto que roda no seu iPhone. Baixe-o uma vez ou importe os arquivos do seu armazenamento. Nada do que você escaneia sai do seu celular.",
-      "upgradeDescription": "Seu celular já consegue ler rótulos. Este leitor maior lê mais deles corretamente. Baixe-o uma vez ou importe os arquivos do seu armazenamento. Nada do que você escaneia sai do seu celular."
+      "description": "Para escanear rótulos, seu iPhone precisa de um leitor de texto. Baixe um destes ou importe os arquivos do seu armazenamento. Uma IA que lê fotos consegue escanear rótulos sem ele. Confira os números antes de salvar. Nada do que você escaneia sai do seu celular.",
+      "upgradeDescription": "Seu celular já consegue ler rótulos. Você pode usar um leitor baixado no lugar: baixe um destes ou importe os arquivos do seu armazenamento. Confira os números antes de salvar. Nada do que você escaneia sai do seu celular."
     },
     "model": {
-      "description": "Lê rótulos nutricionais neste iPhone. Uma IA que lê fotos pode escanear rótulos sem ele. Confira os números antes de salvá-los.",
-      "upgradeDescription": "Lê mais rótulos corretamente que o leitor embutido no seu celular, mas demora mais. Confira os números antes de salvá-los.",
+      "note": {
+        "large": "Maior. Lê corretamente mais rótulos que o menor.",
+        "largeUpgrade": "Maior. Lê corretamente mais rótulos que o leitor do seu celular, mas demora mais.",
+        "small": "Menor. Lê corretamente menos rótulos que o maior.",
+        "smallUpgrade": "Menor, mas lê corretamente menos rótulos que o leitor do seu celular."
+      },
+      "replaces": "Baixar ou importar este substitui o leitor que você tem agora.",
+      "languageNote": "Este leitor não lê rótulos escritos em russo.",
       "state": {
         "ready": "Pronto. A leitura de rótulos usa este leitor."
       },
@@ -24,12 +30,12 @@
     "onboarding": {
       "heading": "Escanear rótulos nutricionais",
       "upgradeHeading": "Leia rótulos melhor",
-      "intro": "Para escanear rótulos nutricionais, este iPhone precisa de um leitor de texto. Baixe agora, importe do seu armazenamento ou faça depois em Configurações.",
+      "intro": "Para escanear rótulos nutricionais, este iPhone precisa de um leitor de texto. Baixe um agora, importe do seu armazenamento ou faça depois em Configurações.",
       "upgradeIntro": "Seu celular já consegue ler rótulos nutricionais. Um leitor maior lê mais deles corretamente. Baixe agora, importe do seu armazenamento ou faça depois em Configurações.",
       "continue": "Continuar",
       "continueWhileDownloading": "Continuar enquanto baixa",
       "later": "Agora não",
-      "introWithAi": "Um leitor de texto ajuda sua IA com rótulos nutricionais: a câmera encontra o rótulo sozinha e o lê enquanto você aponta, e sua IA entra quando isso não basta. Baixe agora, importe do seu armazenamento ou faça depois em Configurações."
+      "introWithAi": "Um leitor de texto ajuda sua IA com rótulos nutricionais: a câmera encontra o rótulo sozinha e o lê enquanto você aponta, e sua IA entra quando isso não basta. Baixe um agora, importe do seu armazenamento ou faça depois em Configurações."
     }
   }
 }

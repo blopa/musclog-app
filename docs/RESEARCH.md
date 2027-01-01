@@ -172,34 +172,47 @@ unchanged unless "OCR before AI" is on or the AI is on-device.
 
 ### A larger text reader for both platforms (2027-01-01)
 
-`TEXT_READER_MODEL` is PP-OCRv6 small (detector 9.9 MB, recognizer 21.2 MB), the East Slavic
-PP-OCRv5 recognizer used when the app is in Russian (7.9 MB), the angle classifier the engine loads
-but never runs (0.6 MB) and two character lists: 39.6 MB at a pinned revision. Android offers it as an
-upgrade and falls back to ML Kit when it is not installed or fails
-(`services/OcrService.android.ts`); an iPhone needs it as before, and one with the older files shows
-"Update available" and keeps reading with them until then.
+`TEXT_READER_MODELS` (`constants/localModels.ts`) offers two readers on Android and iPhone:
+
+- `large`: PP-OCRv6 small (detector 9.9 MB, recognizer 21.2 MB), the East Slavic PP-OCRv5 recognizer
+  used when the app is in Russian (7.9 MB), the angle classifier the engine loads but never runs
+  (0.6 MB) and two character lists: 39.6 MB.
+- `small`: the four PP-OCRv4 files 2.24.11 offered on iPhone, 16.2 MB. It cannot read Cyrillic, and
+  on the table below it reads fewer labels than ML Kit, so on Android it is a choice, not an upgrade.
+  The card says so.
+
+Android falls back to ML Kit when no reader is installed or it fails
+(`services/OcrService.android.ts`); an iPhone needs one.
+
+Each reader has its own store, and one reader is kept: starting a download or import stops the other
+store's, and installing removes the other reader. That makes the choice the person's download, with
+no setting beside it. `services/localModels/installedTextReader.ts` is what the rest of the app asks.
+The small reader keeps the folder and saved download state 2.24.11 used (`reader`), so an iPhone that
+has it stays installed. Replacing its manifest with the larger one under the same store would have
+deleted it instead: a store treats a folder with another model id as a broken install, not as an
+older version.
 
 Both platforms run the same C++. Android compiles it in `modules/ppocr`, because the library's own
 Android bridge reads on the JS thread. The patch also raises the recognizer's line width cap from 480
 to 3200 px (a long line was squeezed and lost words), stops copying the whole picture for every line,
-and on Android holds ONNX Runtime to two threads without spinning. The detector uses the thresholds it
-was published with (0.2, 0.45, 1.4; `utils/textReaderFiles.ts`).
+and on Android holds ONNX Runtime to two threads without spinning. Each detector uses the thresholds it
+was published with (`utils/textReaderFiles.ts`).
 
 Measured on a laptop with that code, one photo per label, code alone, on 497 Open Food Facts label
 photos. "Right": energy, fat, carbs and protein added up and matched. "Wrong": they added up and did
 not match.
 
-| Reader                                  | Right | Wrong |
-| --------------------------------------- | ----- | ----- |
-| ML Kit (read on a Pixel)                | 30%   | 8%    |
-| PP-OCRv4, the earlier iPhone reader     | 27%   | 6%    |
-| PP-OCRv6 small, 480 px lines            | 44%   | 11%   |
-| PP-OCRv6 small, 3200 px lines (shipped) | 46%   | 12%   |
-| PP-OCRv6 medium (139 MB)                | 47%   | 14%   |
-| PP-OCRv6 tiny                           | 34%   | 10%   |
-| PP-OCRv5 Latin                          | 35%   | 12%   |
+| Reader                                | Right | Wrong |
+| ------------------------------------- | ----- | ----- |
+| ML Kit (read on a Pixel)              | 30%   | 8%    |
+| PP-OCRv4 (the small reader)           | 27%   | 6%    |
+| PP-OCRv6 small, 480 px lines          | 44%   | 11%   |
+| PP-OCRv6 small, 3200 px lines (large) | 46%   | 12%   |
+| PP-OCRv6 medium (139 MB)              | 47%   | 14%   |
+| PP-OCRv6 tiny                         | 34%   | 10%   |
+| PP-OCRv5 Latin                        | 35%   | 12%   |
 
-- On 20 hand-checked kitchen labels (app-size crops): ML Kit read 12, PP-OCRv4 10, the shipped reader
+- On 20 hand-checked kitchen labels (app-size crops): ML Kit read 12, PP-OCRv4 10, the large reader
   16, none wrong. On 20 drawn labels: 20, 6 and 18 read in full, so ML Kit is still better on clean
   print.
 - On 33 Russian photos: ML Kit 21% right and none wrong, the East Slavic recognizer 24% and 3%, the

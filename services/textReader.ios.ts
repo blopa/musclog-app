@@ -1,15 +1,12 @@
-import { localTextReaderStore } from '@/services/localModels/modelStore';
-import { isModelInstalled } from '@/utils/localModels/install';
+import { installedTextReader } from '@/services/localModels/installedTextReader';
 
 export const isTextReaderDownloadable = true;
 
 export const isTextReaderRequired = true;
 
-const hasDownloadedReader = (): boolean => isModelInstalled(localTextReaderStore.getSnapshot());
-
 export const textReader = {
-  getSnapshot: hasDownloadedReader,
-  hasDownloadedReader,
-  subscribe: localTextReaderStore.subscribe,
-  refresh: (): Promise<void> => localTextReaderStore.refresh(),
+  getSnapshot: installedTextReader.isInstalled,
+  hasDownloadedReader: installedTextReader.isInstalled,
+  subscribe: installedTextReader.subscribe,
+  refresh: installedTextReader.refresh,
 };

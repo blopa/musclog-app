@@ -1,6 +1,7 @@
 import * as FileSystem from 'expo-file-system/legacy';
 
-import { localTextReaderStore, registerTextReaderRelease } from '@/services/localModels/modelStore';
+import { installedTextReader } from '@/services/localModels/installedTextReader';
+import { registerTextReaderRelease } from '@/services/localModels/modelStore';
 import { TextReaderMissingError } from '@/utils/ocrErrors';
 import {
   type DetectorSettings,
@@ -65,7 +66,7 @@ export function createDownloadedReader(engine: ReaderEngine) {
 
   return async function recognize(imageUri: string, language?: string): Promise<OcrResult> {
     const startTime = Date.now();
-    const installed = await localTextReaderStore.getInstalled();
+    const installed = await installedTextReader.get();
     if (!installed) {
       throw new TextReaderMissingError();
     }

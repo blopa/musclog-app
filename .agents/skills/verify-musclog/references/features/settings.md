@@ -56,7 +56,7 @@ Settings is the Settings tab: a single scrolling list of groups, each row openin
 - Group "You": Profile and units (`BasicSettingsModal`).
 - Group "App": Appearance and home (`VisualSettingsModal`, including the full-screen live theme picker, "What you track" (`tracking_focus`) at the top, hiding "Home summary card" unless focus is `both`, and showing the resolved center-button value, and the Food diary section with [Food shortcuts](food-logging.md)), Notifications (`NotificationsSettingsModal`), App lock (`AppLockSettingsModal`, native only).
 - Group "Training": Workout settings (`WorkoutSettingsModal`), a comeback plan (route), the year review row (route), Devices (native only).
-- Group "Nutrition and health": Tracking preferences (`AdvancedSettingsModal`), Cycle settings (`CycleSettingsModal`), and on phones "Label reader" (`TextReaderSettingsModal`: download, import or delete Musclog's label text reader, needed on iPhone and an optional upgrade on Android; see [label-scan](label-scan.md)).
+- Group "Nutrition and health": Tracking preferences (`AdvancedSettingsModal`), Cycle settings (`CycleSettingsModal`), and on phones "Label reader" (`TextReaderSettingsModal`: download, import or delete one of Musclog's two label text readers, needed on iPhone and an optional upgrade on Android; see [label-scan](label-scan.md)).
 - Group "AI": AI providers, AI behavior, Speech recognition (modals).
 - Group "Data": Musclog Cloud (only in a build that has it, see [musclog-cloud](musclog-cloud.md)) and Backups and data (`DataSettingsModal`).
 - Group "About": Help & feedback (with a "Sources" row for the research behind the estimates, see [nutrition-goals](nutrition-goals.md)), What's new, and the legal links card.

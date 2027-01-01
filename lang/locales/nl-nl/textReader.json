@@ -3,12 +3,18 @@
     "settings": {
       "title": "Etiketlezer",
       "subtitle": "Leest voedingsetiketten op je telefoon",
-      "description": "Etiketscannen leest de woorden op een verpakking met een tekstlezer die op je iPhone draait. Download hem één keer, of importeer de bestanden uit je opslag. Wat je scant verlaat je telefoon niet.",
-      "upgradeDescription": "Je telefoon kan al etiketten lezen. Deze grotere lezer leest er meer goed. Download hem één keer, of importeer de bestanden uit je opslag. Wat je scant verlaat je telefoon niet."
+      "description": "Om etiketten te scannen heeft je iPhone een tekstlezer nodig. Download een van deze, of importeer de bestanden uit je opslag. Een AI die foto’s leest, kan etiketten ook zonder lezer scannen. Controleer de cijfers voordat je ze opslaat. Wat je scant verlaat je telefoon niet.",
+      "upgradeDescription": "Je telefoon kan al etiketten lezen. Je kunt in plaats daarvan een gedownloade lezer gebruiken: download een van deze, of importeer de bestanden uit je opslag. Controleer de cijfers voordat je ze opslaat. Wat je scant verlaat je telefoon niet."
     },
     "model": {
-      "description": "Leest voedingsetiketten op deze iPhone. Een AI die foto's leest kan etiketten ook scannen zonder deze lezer. Controleer de getallen voordat je ze opslaat.",
-      "upgradeDescription": "Leest meer etiketten goed dan de lezer die in je telefoon zit, maar doet er langer over. Controleer de getallen voordat je ze opslaat.",
+      "note": {
+        "large": "Groter. Leest meer etiketten goed dan de kleine.",
+        "largeUpgrade": "Groter. Leest meer etiketten goed dan de lezer van je telefoon, maar doet er langer over.",
+        "small": "Kleiner. Leest minder etiketten goed dan de grote.",
+        "smallUpgrade": "Kleiner, maar leest minder etiketten goed dan de lezer van je telefoon."
+      },
+      "replaces": "Als je deze downloadt of importeert, vervangt hij je huidige lezer.",
+      "languageNote": "Deze lezer kan geen Russische etiketten lezen.",
       "state": {
         "ready": "Klaar. Etiketscannen gebruikt deze lezer."
       },
@@ -24,12 +30,12 @@
     "onboarding": {
       "heading": "Voedingsetiketten scannen",
       "upgradeHeading": "Etiketten beter lezen",
-      "intro": "Om voedingsetiketten te scannen, heeft deze iPhone een tekstlezer nodig. Download hem nu, importeer hem uit je opslag, of doe het later in Instellingen.",
+      "intro": "Om voedingsetiketten te scannen, heeft deze iPhone een tekstlezer nodig. Download er nu een, importeer hem uit je opslag, of doe het later in Instellingen.",
       "upgradeIntro": "Je telefoon kan al voedingsetiketten lezen. Een grotere lezer leest er meer van goed. Download hem nu, importeer hem uit je opslag, of doe het later in Instellingen.",
       "continue": "Doorgaan",
       "continueWhileDownloading": "Doorgaan terwijl hij downloadt",
       "later": "Niet nu",
-      "introWithAi": "Een tekstlezer helpt je AI met voedingsetiketten: de camera herkent zelf het etiket en leest het terwijl je erop richt, en je AI is er als dat niet genoeg is. Download hem nu, importeer hem uit je opslag, of doe het later in Instellingen."
+      "introWithAi": "Een tekstlezer helpt je AI met voedingsetiketten: de camera herkent zelf het etiket en leest het terwijl je erop richt, en je AI is er als dat niet genoeg is. Download er nu een, importeer hem uit je opslag, of doe het later in Instellingen."
     }
   }
 }

@@ -1,10 +1,9 @@
 import * as FileSystem from 'expo-file-system/legacy';
 import { recognizeText } from 'rn-mlkit-ocr';
 
-import { localTextReaderStore } from '@/services/localModels/modelStore';
+import { installedTextReader } from '@/services/localModels/installedTextReader';
 import { createListeners } from '@/utils/createListeners';
 import { handleError } from '@/utils/handleError';
-import { isModelInstalled } from '@/utils/localModels/install';
 import { isTextReaderStillDownloading } from '@/utils/ocrErrors';
 
 const BLANK_PNG =
@@ -37,8 +36,6 @@ async function probe(): Promise<void> {
   }
 }
 
-const hasDownloadedReader = (): boolean => isModelInstalled(localTextReaderStore.getSnapshot());
-
 function probeBuiltInReader(): Promise<void> {
   if (isBuiltInReady) {
     return Promise.resolve();
@@ -52,11 +49,11 @@ function probeBuiltInReader(): Promise<void> {
 }
 
 export const textReader = {
-  getSnapshot: (): boolean => isBuiltInReady || hasDownloadedReader(),
-  hasDownloadedReader,
+  getSnapshot: (): boolean => isBuiltInReady || installedTextReader.isInstalled(),
+  hasDownloadedReader: installedTextReader.isInstalled,
   subscribe: (listener: () => void): (() => void) => {
     const stopBuiltIn = subscribe(listener);
-    const stopDownloaded = localTextReaderStore.subscribe(listener);
+    const stopDownloaded = installedTextReader.subscribe(listener);
 
     return () => {
       stopBuiltIn();
@@ -64,6 +61,6 @@ export const textReader = {
     };
   },
   refresh: async (): Promise<void> => {
-    await Promise.all([probeBuiltInReader(), localTextReaderStore.refresh()]);
+    await Promise.all([probeBuiltInReader(), installedTextReader.refresh()]);
   },
 };
