@@ -39,15 +39,9 @@
     },
     {
       "id": "RN-OTA-UNDECLARED",
-      "file": "package.json",
-      "checked": "2026-12-03",
-      "reason": "expo-updates is installed (Expo's own modules need it for reloadAsync in utils/app.ts) but disabled: ios/MusclogLiftLogRepeat/Supporting/Expo.plist has EXUpdatesEnabled false, app.json has no `updates` block, and nothing calls checkForUpdateAsync/fetchUpdateAsync. No JS is delivered outside the store build. The guard reports whichever file lists expo-updates first: package.json, or data/openSourceNotices.json (the generated third-party notices), so both have an entry."
-    },
-    {
-      "id": "RN-OTA-UNDECLARED",
       "file": "data/openSourceNotices.json",
-      "checked": "2026-12-03",
-      "reason": "expo-updates is installed (Expo's own modules need it for reloadAsync in utils/app.ts) but disabled: ios/MusclogLiftLogRepeat/Supporting/Expo.plist has EXUpdatesEnabled false, app.json has no `updates` block, and nothing calls checkForUpdateAsync/fetchUpdateAsync. No JS is delivered outside the store build. The guard reports whichever file lists expo-updates first: package.json, or data/openSourceNotices.json (the generated third-party notices), so both have an entry."
+      "checked": "2027-01-01",
+      "reason": "The match is expo-updates-interface, the type package Expo's own modules depend on. expo-updates itself is not installed, so no updater is in the build and no JS is delivered outside the store build."
     },
     {
       "id": "BOTH-UNSAFE-DEEPLINK",
@@ -114,18 +108,6 @@
       "file": "services/premium/revenueCat.web.ts",
       "checked": "2026-12-23",
       "reason": "The logInTo exported web stub always rejects; it cannot create a user account or authenticate anyone."
-    },
-    {
-      "id": "RN-OTA-UNDECLARED",
-      "file": "utils/app.ts",
-      "checked": "2026-12-23",
-      "reason": "The expo-updates import only calls reloadAsync when updates are already enabled; reloadAppAsync is preferred. EXUpdatesEnabled is false in the committed iOS Expo.plist, and this code does not fetch or check for OTA updates."
-    },
-    {
-      "id": "RN-OTA-UNDECLARED",
-      "file": "plugins/withGradleJvmArgs.js",
-      "checked": "2026-12-23",
-      "reason": "The expo-updates match is a comment explaining Android Kotlin KSP memory sizing. This config plugin changes JVM arguments, not OTA behavior. EXUpdatesEnabled remains false in the iOS Expo.plist."
     }
   ]
 }

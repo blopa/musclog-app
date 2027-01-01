@@ -8,7 +8,9 @@ const config = getSentryExpoConfig(__dirname, {
   includeWebFeedback: false,
 });
 // getSentryExpoConfig leaves packages out through this resolver, so ours has to call it.
-const sentryResolveRequest = config.resolver.resolveRequest;
+const sentryResolveRequest =
+  config.resolver.resolveRequest ??
+  ((context, moduleName, platform) => context.resolveRequest(context, moduleName, platform));
 const storybookEnabled = process.env.STORYBOOK_ENABLED === 'true';
 // The EAS archive excludes the catalogue entirely. Load its redirects only for local Storybook.
 const { previewModules, fixtures } = storybookEnabled

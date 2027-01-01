@@ -6,8 +6,8 @@
  * idiomatic way to write to android/gradle.properties without hand-editing the
  * generated file (which prebuild wipes) is via the `withGradleProperties` mod.
  *
- * The KSP task that processes expo-updates annotations runs inside the Kotlin
- * daemon and is particularly hungry for Metaspace. 512m (the Expo default) is
+ * The KSP tasks that process native modules' annotations run inside the Kotlin
+ * daemon and are particularly hungry for Metaspace. 512m (the Expo default) is
  * not enough and causes `OutOfMemoryError: Metaspace` during release builds.
  *
  * It also caps Gradle's parallel workers. A release build compiles every native
