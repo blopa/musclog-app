@@ -675,6 +675,21 @@
           }
         }
       },
+      "v2_24_11": {
+        "labelReader": {
+          "title": "Etikettenleser holen",
+          "description": "Für den Etikettenscan ist jetzt ein kleiner Download nötig.",
+          "items": {
+            "size": "Einmal 16 MB, oder importieren",
+            "ai": "Hilft auch deiner KI",
+            "private": "Lesen bleibt auf dem iPhone"
+          },
+          "action": {
+            "label": "Etikettenleser einrichten",
+            "description": "Später findest du den Etikettenleser in den Einstellungen."
+          }
+        }
+      },
       "v2_25_0": {
         "cloud": {
           "title": "Ein Protokoll auf allen deinen Telefonen",

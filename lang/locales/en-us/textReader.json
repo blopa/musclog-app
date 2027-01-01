@@ -23,7 +23,8 @@
       "intro": "To scan nutrition labels, this iPhone needs a small text reader. Download it now, import it from your storage, or do it later in Settings.",
       "continue": "Continue",
       "continueWhileDownloading": "Continue while it downloads",
-      "later": "Not now"
+      "later": "Not now",
+      "introWithAi": "A small text reader helps your AI with nutrition labels: the camera spots a label by itself and reads it as you point, and your AI is there when that is not enough. Download it now, import it from your storage, or do it later in Settings."
     }
   }
 }

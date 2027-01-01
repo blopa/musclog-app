@@ -21,6 +21,7 @@
     "onboarding": {
       "heading": "Escanear etiquetas nutricionales",
       "intro": "Para escanear etiquetas nutricionales, este iPhone necesita un pequeño lector de texto. Descárgalo ahora, impórtalo desde tu almacenamiento o hazlo más tarde en Ajustes.",
+      "introWithAi": "Un pequeño lector de texto ayuda a tu IA con las etiquetas nutricionales: la cámara detecta la etiqueta por sí sola y la lee mientras apuntas, y tu IA está ahí cuando no basta. Descárgalo ahora, impórtalo desde tu almacenamiento o hazlo más tarde en Ajustes.",
       "continue": "Continuar",
       "continueWhileDownloading": "Continuar mientras se descarga",
       "later": "Ahora no"

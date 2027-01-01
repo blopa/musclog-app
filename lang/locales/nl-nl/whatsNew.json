@@ -675,6 +675,21 @@
           }
         }
       },
+      "v2_24_11": {
+        "labelReader": {
+          "title": "Etiketlezer ophalen",
+          "description": "Etiketten scannen op je iPhone vraagt nu een kleine download.",
+          "items": {
+            "size": "Eenmalig 16 MB, of importeer",
+            "ai": "Helpt ook je AI met etiketten",
+            "private": "Lezen gebeurt op je iPhone"
+          },
+          "action": {
+            "label": "Etiketlezer instellen",
+            "description": "Zoek later Etiketlezer in Instellingen."
+          }
+        }
+      },
       "v2_25_0": {
         "cloud": {
           "title": "Eén logboek op al je telefoons",

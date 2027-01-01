@@ -675,6 +675,21 @@
           }
         }
       },
+      "v2_24_11": {
+        "labelReader": {
+          "title": "Leitor de rótulos",
+          "description": "Escanear rótulos no iPhone agora precisa de um pequeno download.",
+          "items": {
+            "size": "Cerca de 16 MB, ou importe",
+            "ai": "Ajuda também sua IA",
+            "private": "A leitura fica no seu iPhone"
+          },
+          "action": {
+            "label": "Configurar leitor de rótulos",
+            "description": "Depois, encontre Leitor de rótulos em Configurações."
+          }
+        }
+      },
       "v2_25_0": {
         "cloud": {
           "title": "Um só registro em todos os seus celulares",

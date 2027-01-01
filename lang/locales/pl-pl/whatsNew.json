@@ -675,6 +675,21 @@
           }
         }
       },
+      "v2_24_11": {
+        "labelReader": {
+          "title": "Czytnik etykiet",
+          "description": "Skanowanie etykiet na iPhonie wymaga teraz małego pobrania.",
+          "items": {
+            "size": "Ok. 16 MB raz lub zaimportuj",
+            "ai": "Pomaga też AI w etykietach",
+            "private": "Odczyt odbywa się na iPhonie"
+          },
+          "action": {
+            "label": "Skonfiguruj czytnik etykiet",
+            "description": "Później znajdziesz Czytnik etykiet w Ustawieniach."
+          }
+        }
+      },
       "v2_25_0": {
         "cloud": {
           "title": "Jeden dziennik na wszystkich telefonach",

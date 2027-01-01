@@ -21,6 +21,7 @@
     "onboarding": {
       "heading": "Scanner les étiquettes nutritionnelles",
       "intro": "Pour scanner les étiquettes nutritionnelles, cet iPhone a besoin d'un petit lecteur de texte. Téléchargez-le maintenant, importez-le depuis votre stockage, ou faites-le plus tard dans les Réglages.",
+      "introWithAi": "Un petit lecteur de texte aide votre IA avec les étiquettes nutritionnelles : la caméra repère l'étiquette toute seule et la lit pendant que vous pointez, et votre IA prend le relais quand cela ne suffit pas. Téléchargez-le maintenant, importez-le depuis votre stockage, ou faites-le plus tard dans les Réglages.",
       "continue": "Continuer",
       "continueWhileDownloading": "Continuer pendant le téléchargement",
       "later": "Pas maintenant"

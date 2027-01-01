@@ -675,6 +675,21 @@
           }
         }
       },
+      "v2_24_11": {
+        "labelReader": {
+          "title": "Etiket okuyucu",
+          "description": "Etiket taramak için artık küçük bir indirme gerekiyor.",
+          "items": {
+            "size": "Bir kez 16 MB ya da içe aktar",
+            "ai": "Yapay zekana da yardım eder",
+            "private": "Okuma iPhone'unuzda yapılır"
+          },
+          "action": {
+            "label": "Etiket okuyucuyu kur",
+            "description": "Daha sonra Ayarlar'da Etiket okuyucuyu bulun."
+          }
+        }
+      },
       "v2_25_0": {
         "cloud": {
           "title": "Tüm telefonlarında tek günlük",

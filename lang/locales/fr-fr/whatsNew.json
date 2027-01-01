@@ -675,6 +675,21 @@
           }
         }
       },
+      "v2_24_11": {
+        "labelReader": {
+          "title": "Lecteur d'étiquettes",
+          "description": "Le scan d'étiquettes demande désormais un petit téléchargement.",
+          "items": {
+            "size": "16 Mo une fois, ou importez",
+            "ai": "Aide aussi votre IA",
+            "private": "La lecture reste sur l'iPhone"
+          },
+          "action": {
+            "label": "Configurer le lecteur d'étiquettes",
+            "description": "Plus tard, trouvez Lecteur d'étiquettes dans Réglages."
+          }
+        }
+      },
       "v2_25_0": {
         "cloud": {
           "title": "Un seul journal sur tous tes téléphones",

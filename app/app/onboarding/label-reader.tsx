@@ -20,7 +20,13 @@ export default function LabelReaderScreen() {
   const router = useRouter();
   const canReadText = useCanReadText();
   const { state } = useLocalModel(localTextReaderStore);
-  const { nextRoute } = useLocalSearchParams<{ nextRoute?: string }>();
+  const { nextRoute, aiReadsPhotos } = useLocalSearchParams<{
+    nextRoute?: string;
+    aiReadsPhotos?: string;
+  }>();
+  const introKey = aiReadsPhotos
+    ? 'textReader.onboarding.introWithAi'
+    : 'textReader.onboarding.intro';
 
   let continueKey = 'textReader.onboarding.later';
   if (canReadText) {
@@ -62,7 +68,7 @@ export default function LabelReaderScreen() {
               lineHeight: theme.typography.fontSize.base * 1.45,
             }}
           >
-            {t('textReader.onboarding.intro')}
+            {t(introKey)}
           </Text>
         </View>
 

@@ -123,6 +123,10 @@ jest.mock('@/components/modals/CloudSettingsModal', () => ({
   CloudSettingsModal: ({ onClose }: any) =>
     require('react').createElement('button', { onClick: onClose }, 'Close cloud'),
 }));
+jest.mock('@/components/modals/TextReaderSettingsModal', () => ({
+  TextReaderSettingsModal: ({ onClose }: any) =>
+    require('react').createElement('button', { onClick: onClose }, 'Close label reader'),
+}));
 jest.mock('@/components/modals/SupporterModal', () => ({
   SupporterModal: ({ onClose }: any) =>
     require('react').createElement('button', { onClick: onClose }, 'Close supporter'),
@@ -233,6 +237,34 @@ test('the import button opens the import flow inside the tour and returns to its
   expect(onDismiss).not.toHaveBeenCalled();
   expect(screen.getByRole('button', { name: 'whatsNew.openImport' })).toBeTruthy();
 });
+test('the label reader button opens its settings inside the tour', () => {
+  const { props, onDismiss } = setup();
+  const labelFlow: WhatsNewFlow = {
+    ...flow,
+    pages: [
+      {
+        key: 'labelReader',
+        version: '2.24.11',
+        blocks: [
+          {
+            id: 'reader',
+            type: 'action',
+            action: 'openLabelReader',
+            labelKey: 'whatsNew.openLabelReader',
+            primary: true,
+          },
+        ],
+      },
+    ],
+  };
+  cleanup();
+  render(createElement(WhatsNewModal, { ...props, flow: labelFlow }));
+  click('whatsNew.openLabelReader');
+  click('Close label reader');
+  expect(screen.getByRole('button', { name: 'whatsNew.openLabelReader' })).toBeTruthy();
+  expect(onDismiss).not.toHaveBeenCalled();
+});
+
 test('route actions wait for dismissal persistence, then navigate exactly once', async () => {
   let resolve!: () => void;
   const onDismiss = jest.fn(

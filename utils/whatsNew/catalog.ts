@@ -67,6 +67,7 @@ export const WHATS_NEW_CONDITIONS = [
   'trainingBalance',
   'cloud',
   'labelScanWithoutAi',
+  'labelReaderMissing',
 ] as const;
 export type WhatsNewCondition = (typeof WHATS_NEW_CONDITIONS)[number];
 export type WhatsNewContext = Record<WhatsNewCondition, boolean>;
@@ -79,6 +80,7 @@ export const EMPTY_WHATS_NEW_CONTEXT: WhatsNewContext = {
   trainingBalance: false,
   cloud: false,
   labelScanWithoutAi: false,
+  labelReaderMissing: false,
 };
 
 export const WHATS_NEW_SETTINGS = [
@@ -158,6 +160,7 @@ export const WHATS_NEW_ACTIONS = [
   'openSupporter',
   'openCloud',
   'openLabelScan',
+  'openLabelReader',
 ] as const;
 export type WhatsNewAction = (typeof WHATS_NEW_ACTIONS)[number];
 export const WHATS_NEW_ACTION_CATALOG = {
@@ -173,6 +176,7 @@ export const WHATS_NEW_ACTION_CATALOG = {
   openPremium: { kind: 'modal' },
   openSupporter: { kind: 'modal' },
   openCloud: { kind: 'modal' },
+  openLabelReader: { kind: 'modal' },
   openLabelScan: { kind: 'route', route: '/app/camera?mode=label' },
   openOnDeviceAiSetup: {
     kind: 'route',

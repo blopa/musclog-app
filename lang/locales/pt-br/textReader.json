@@ -21,6 +21,7 @@
     "onboarding": {
       "heading": "Escanear rótulos nutricionais",
       "intro": "Para escanear rótulos nutricionais, este iPhone precisa de um pequeno leitor de texto. Baixe agora, importe do seu armazenamento ou faça depois em Configurações.",
+      "introWithAi": "Um pequeno leitor de texto ajuda sua IA com rótulos nutricionais: a câmera encontra o rótulo sozinha e o lê enquanto você aponta, e sua IA entra quando isso não basta. Baixe agora, importe do seu armazenamento ou faça depois em Configurações.",
       "continue": "Continuar",
       "continueWhileDownloading": "Continuar enquanto baixa",
       "later": "Agora não"

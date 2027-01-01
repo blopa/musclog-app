@@ -702,6 +702,21 @@
             "description": "You find it later in Settings."
           }
         }
+      },
+      "v2_24_11": {
+        "labelReader": {
+          "title": "Label reader",
+          "description": "Label scanning on your iPhone now needs a small download.",
+          "items": {
+            "size": "16 MB once, or import it",
+            "ai": "Helps your AI with labels too",
+            "private": "Reading happens on your iPhone"
+          },
+          "action": {
+            "label": "Set up label reader",
+            "description": "Later, find Label reader in Settings."
+          }
+        }
       }
     }
   }

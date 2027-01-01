@@ -21,6 +21,7 @@
     "onboarding": {
       "heading": "Voedingsetiketten scannen",
       "intro": "Om voedingsetiketten te scannen, heeft deze iPhone een kleine tekstlezer nodig. Download hem nu, importeer hem uit je opslag, of doe het later in Instellingen.",
+      "introWithAi": "Een kleine tekstlezer helpt je AI met voedingsetiketten: de camera herkent zelf het etiket en leest het terwijl je erop richt, en je AI is er als dat niet genoeg is. Download hem nu, importeer hem uit je opslag, of doe het later in Instellingen.",
       "continue": "Doorgaan",
       "continueWhileDownloading": "Doorgaan terwijl hij downloadt",
       "later": "Niet nu"

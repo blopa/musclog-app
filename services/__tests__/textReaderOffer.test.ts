@@ -22,6 +22,7 @@ jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 
 const ROUTE = '/app/nutrition/food';
 const OFFER = `${LABEL_READER_ROUTE}?nextRoute=${encodeURIComponent(ROUTE)}`;
+const OFFER_WITH_AI = `${OFFER}&aiReadsPhotos=true`;
 
 const getAiConfig = AiService.getAiConfig as jest.Mock;
 const getSnapshot = textReader.getSnapshot as jest.Mock;
@@ -45,16 +46,22 @@ describe('withTextReaderOffer', () => {
     await expect(withTextReaderOffer(ROUTE, 'nutrition')).resolves.toBe(OFFER);
   });
 
-  it('keeps the route when an AI that reads photos is configured', async () => {
+  it('offers the reader with the AI note when an AI that reads photos is configured', async () => {
     getAiConfig.mockResolvedValue({ provider: 'gemini' });
 
-    await expect(withTextReaderOffer(ROUTE, 'both')).resolves.toBe(ROUTE);
+    await expect(withTextReaderOffer(ROUTE, 'both')).resolves.toBe(OFFER_WITH_AI);
   });
 
-  it('keeps the route when the on-device AI reads photos', async () => {
+  it('offers the reader with the AI note when the on-device AI reads photos', async () => {
     getAiConfig.mockResolvedValue({ provider: 'on-device', vision: true });
 
-    await expect(withTextReaderOffer(ROUTE, 'both')).resolves.toBe(ROUTE);
+    await expect(withTextReaderOffer(ROUTE, 'both')).resolves.toBe(OFFER_WITH_AI);
+  });
+
+  it('offers the reader without the AI note when no AI is configured', async () => {
+    getAiConfig.mockResolvedValue(null);
+
+    await expect(withTextReaderOffer(ROUTE, 'both')).resolves.toBe(OFFER);
   });
 
   it('keeps the route when the reader is already ready', async () => {

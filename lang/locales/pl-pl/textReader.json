@@ -21,6 +21,7 @@
     "onboarding": {
       "heading": "Skanuj etykiety wartości odżywczych",
       "intro": "Do skanowania etykiet wartości odżywczych ten iPhone potrzebuje małego czytnika tekstu. Pobierz go teraz, zaimportuj z pamięci albo zrób to później w Ustawieniach.",
+      "introWithAi": "Mały czytnik tekstu pomaga Twojej AI z etykietami wartości odżywczych: aparat sam wykrywa etykietę i odczytuje ją, gdy celujesz, a AI przejmuje, gdy to nie wystarcza. Pobierz go teraz, zaimportuj z pamięci albo zrób to później w Ustawieniach.",
       "continue": "Dalej",
       "continueWhileDownloading": "Dalej, podczas pobierania",
       "later": "Nie teraz"

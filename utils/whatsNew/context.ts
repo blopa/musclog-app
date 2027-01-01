@@ -7,6 +7,7 @@ import { AiService } from '@/services/AiService';
 import { isCloudAvailable } from '@/services/cloud/cloudAvailability';
 import { refreshOnDeviceStatus } from '@/services/localModels/onDeviceStatusStore';
 import { textReader } from '@/services/textReader';
+import { offersLabelReader } from '@/utils/offersLabelReader';
 import { hasLocalAiOption } from '@/utils/onDeviceStatus';
 import { isPremiumUiEnabled } from '@/utils/premium/premiumUiFlag';
 import { isSupporterSellingEnabled } from '@/utils/supporter/supporterAvailability';
@@ -24,36 +25,52 @@ async function falseOnFailure(check: () => Promise<boolean>): Promise<boolean> {
 
 export async function loadWhatsNewContext(): Promise<WhatsNewContext> {
   const trackingFocus = SettingsService.get(SETTINGS.trackingFocus);
-  const [cycleTracking, onDeviceAiPossible, dietBalance, trainingBalance, labelScanWithoutAi] =
-    await Promise.all([
-      falseOnFailure(async () =>
-        (await CycleRepository.cycles().fetch()).some((cycle) => cycle.isActive)
-      ),
-      falseOnFailure(async () => hasLocalAiOption(await refreshOnDeviceStatus())),
-      falseOnFailure(async () => {
-        const [focus, intuitive] = await Promise.all([
-          trackingFocus,
-          SettingsService.get(SETTINGS.intuitiveEatingMode),
-        ]);
+  const textReaderRefresh = textReader.refresh();
+  const [
+    cycleTracking,
+    onDeviceAiPossible,
+    dietBalance,
+    trainingBalance,
+    labelScanWithoutAi,
+    labelReaderMissing,
+  ] = await Promise.all([
+    falseOnFailure(async () =>
+      (await CycleRepository.cycles().fetch()).some((cycle) => cycle.isActive)
+    ),
+    falseOnFailure(async () => hasLocalAiOption(await refreshOnDeviceStatus())),
+    falseOnFailure(async () => {
+      const [focus, intuitive] = await Promise.all([
+        trackingFocus,
+        SettingsService.get(SETTINGS.intuitiveEatingMode),
+      ]);
 
-        return tracksNutrition(focus) && !intuitive;
-      }),
-      falseOnFailure(async () => tracksWorkouts(await trackingFocus)),
-      falseOnFailure(async () => {
-        const [focus, hasAi] = await Promise.all([
-          trackingFocus,
-          AiService.hasConfiguredProvider(),
-          textReader.refresh(),
-        ]);
+      return tracksNutrition(focus) && !intuitive;
+    }),
+    falseOnFailure(async () => tracksWorkouts(await trackingFocus)),
+    falseOnFailure(async () => {
+      const [focus, hasAi] = await Promise.all([
+        trackingFocus,
+        AiService.hasConfiguredProvider(),
+        textReaderRefresh,
+      ]);
 
-        return offersLabelScanWithoutAi({
-          hasCamera: readDeviceHasCamera(),
-          trackingFocus: focus,
-          hasAi,
-          canReadText: textReader.getSnapshot(),
-        });
-      }),
-    ]);
+      return offersLabelScanWithoutAi({
+        hasCamera: readDeviceHasCamera(),
+        trackingFocus: focus,
+        hasAi,
+        canReadText: textReader.getSnapshot(),
+      });
+    }),
+    falseOnFailure(async () => {
+      const [focus] = await Promise.all([trackingFocus, textReaderRefresh]);
+
+      return offersLabelReader({
+        hasCamera: readDeviceHasCamera(),
+        trackingFocus: focus,
+        canReadText: textReader.getSnapshot(),
+      });
+    }),
+  ]);
 
   return {
     cycleTracking,
@@ -64,5 +81,6 @@ export async function loadWhatsNewContext(): Promise<WhatsNewContext> {
     trainingBalance,
     cloud: isCloudAvailable(),
     labelScanWithoutAi,
+    labelReaderMissing,
   };
 }

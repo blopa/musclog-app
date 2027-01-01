@@ -675,6 +675,21 @@
           }
         }
       },
+      "v2_24_11": {
+        "labelReader": {
+          "title": "Lector de etiquetas",
+          "description": "Escanear etiquetas necesita ahora una pequeña descarga.",
+          "items": {
+            "size": "Unos 16 MB una vez, o importa",
+            "ai": "Ayuda también a tu IA",
+            "private": "La lectura queda en tu iPhone"
+          },
+          "action": {
+            "label": "Configurar lector de etiquetas",
+            "description": "Más tarde, busca Lector de etiquetas en Ajustes."
+          }
+        }
+      },
       "v2_25_0": {
         "cloud": {
           "title": "Un solo registro en todos tus teléfonos",

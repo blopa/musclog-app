@@ -104,7 +104,7 @@ A new install opens on the landing screen, which asks "What would you like to tr
 - Platforms: the same flow on Android, iOS and web.
 - Landing demo seed: on web only, `/app/onboarding/landing?demoModeEnabled=true` seeds demo data and goes to Home (`utils/file.web.ts`). On native the seed is off (`utils/file.ts`).
 - The landing screen's import actions are shown on the landing screen; the "from another phone" option is the optical transfer receiver.
-- The "Scan nutrition labels" screen (`label-reader`) is iPhone only and appears only when the person tracks nutrition, the phone has a camera, the label reader is not there yet and no AI that reads photos is set up (`services/textReaderOffer.ts`).
+- The "Scan nutrition labels" screen (`label-reader`) is iPhone only and appears only when the person tracks nutrition, the phone has a camera and the label reader is not there yet (`services/textReaderOffer.ts`). With an AI that reads photos set up (query `aiReadsPhotos`), its text says the reader helps that AI with labels instead of saying the phone needs it.
 - The Musclog AI step appears only while the free tier is available; Musclog Iron (premium) is offered only where the UI flag allows it.
 - Onboarding ends by setting `onboardingCompleted`; until then the tabs are not reachable. Skipping sets it too, so every screen has to work with no user record: a calculation needs only the logged weight and height and reads gender, age, activity, experience and goal through `calculationProfile` (`utils/calculationProfile.ts`, defaults from `assumedProfile`), never from a user row.
 - Age: the setup says "16 or older" on the landing screen. Birthday is optional; an unanswered birthday is not treated as an age.

@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { Megaphone } from 'lucide-react-native';
 import { SettingsCard } from 'platework/src/components/SettingsCard';
+import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -16,6 +17,7 @@ import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { isCloudAvailable } from '@/services/cloud/cloudAvailability';
 import { getAppVersion } from '@/utils/appVersion';
+import { offersLabelReader } from '@/utils/offersLabelReader';
 import { hasLocalAiOption } from '@/utils/onDeviceStatus';
 import { isPremiumUiEnabled } from '@/utils/premium/premiumUiFlag';
 import { isSupporterSellingEnabled } from '@/utils/supporter/supporterAvailability';
@@ -53,6 +55,7 @@ export function WhatsNewCard() {
             hasAi: isAiConfigured,
             canReadText,
           }),
+          labelReaderMissing: offersLabelReader({ hasCamera, trackingFocus, canReadText }),
         },
       }),
     [
@@ -65,7 +68,9 @@ export function WhatsNewCard() {
       canReadText,
     ]
   );
-  if (!flow.pages.length) {
+  const [openedFlow] = useKeyedState(() => flow, [visible]);
+
+  if (!visible && !flow.pages.length) {
     return null;
   }
 
@@ -79,7 +84,7 @@ export function WhatsNewCard() {
       />
       <WhatsNewModal
         visible={visible}
-        flow={flow}
+        flow={visible ? openedFlow : flow}
         onDismiss={() => setVisible(false)}
         onNavigate={(route) => router.navigate(route)}
       />

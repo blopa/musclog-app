@@ -24,6 +24,7 @@ sources:
   - services/OcrService.ios.ts
   - services/OcrService.android.ts
   - utils/textReaderFiles.ts
+  - utils/offersLabelReader.ts
   - hooks/useCanReadText.ts
   - utils/ocrErrors.ts
   - components/nutrition/LabelCapturePanel.tsx
@@ -87,7 +88,7 @@ The camera's label mode reads the nutrition table on a package and turns it into
 - Camera → the mode "AI label" or "Label scan" (see [smart-camera](smart-camera.md)). With All-in-one camera on, "Auto" reads labels too.
 - What's new's "Try label scan" and the route `/app/camera?mode=label` open it.
 - "Read the label" on the dialog of a barcode with no product.
-- iPhone reader: the "Scan nutrition labels" screen after onboarding, or Settings → Nutrition & health → "Label reader".
+- iPhone reader: the "Scan nutrition labels" screen after onboarding, the "Get the label reader" What's new page after an update, or Settings → Nutrition & health → "Label reader".
 - Titles: "Read a label" on phones, "Scan a label" on web.
 
 ## User journeys

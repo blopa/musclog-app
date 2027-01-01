@@ -21,6 +21,7 @@
     "onboarding": {
       "heading": "Nährwertetiketten scannen",
       "intro": "Zum Scannen von Nährwertetiketten braucht dieses iPhone einen kleinen Textleser. Lade ihn jetzt herunter, importiere ihn aus deinem Speicher oder mach es später in den Einstellungen.",
+      "introWithAi": "Ein kleiner Textleser hilft deiner KI bei Nährwertetiketten: Die Kamera erkennt das Etikett selbst und liest es, während du darauf zeigst. Deine KI ist da, wenn das nicht reicht. Lade ihn jetzt herunter, importiere ihn aus deinem Speicher oder mach es später in den Einstellungen.",
       "continue": "Weiter",
       "continueWhileDownloading": "Weiter, während er lädt",
       "later": "Nicht jetzt"

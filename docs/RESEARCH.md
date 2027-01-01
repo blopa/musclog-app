@@ -164,8 +164,11 @@ in the download. Apple's Vision text recognition, which needs no files, was left
 A phone can therefore have no text reader (an iPhone before the download; an Android phone whose Play
 services has not fetched ML Kit yet). Label features are offered only when something can read a
 label: the reader, or an AI that reads photos. With such an AI and no reader the photo goes straight to
-it, skipping the OCR step. The download is offered after onboarding only where nothing else could read
-a label, and in Settings.
+it, skipping the OCR step. The download is offered after onboarding to every iPhone that tracks food and
+has no reader, in a What's new page to installs that update, and in Settings. Where an AI that reads
+photos is set up the reader is not required, and the offer says what it adds: labels are spotted and
+read on the phone before the AI is asked. The AI's own reading of a photo is unchanged unless "OCR
+before AI" is on or the AI is on-device.
 
 ### Barcode decision
 

@@ -21,6 +21,7 @@
     "onboarding": {
       "heading": "Besin etiketlerini tara",
       "intro": "Besin etiketlerini taramak için bu iPhone'a küçük bir metin okuyucu gerekir. Şimdi indirin, depolamanızdan içe aktarın ya da daha sonra Ayarlar'dan yapın.",
+      "introWithAi": "Küçük bir metin okuyucu, etiketleri okumada yapay zekanıza yardımcı olur: kamera etiketi kendisi bulur ve siz tutarken okur, yetmediğinde yapay zekanız devreye girer. Şimdi indirin, depolamanızdan içe aktarın ya da daha sonra Ayarlar'dan yapın.",
       "continue": "Devam",
       "continueWhileDownloading": "İndirilirken devam et",
       "later": "Şimdi değil"

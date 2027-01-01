@@ -675,6 +675,21 @@
           }
         }
       },
+      "v2_24_11": {
+        "labelReader": {
+          "title": "Lettore di etichette",
+          "description": "Scansionare le etichette richiede ora un piccolo download.",
+          "items": {
+            "size": "16 MB una volta, o importa",
+            "ai": "Aiuta anche la tua IA",
+            "private": "La lettura resta sull'iPhone"
+          },
+          "action": {
+            "label": "Configura il lettore di etichette",
+            "description": "Più tardi, trova Lettore di etichette in Impostazioni."
+          }
+        }
+      },
       "v2_25_0": {
         "cloud": {
           "title": "Un solo diario su tutti i tuoi telefoni",

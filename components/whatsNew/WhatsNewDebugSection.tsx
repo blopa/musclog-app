@@ -92,6 +92,7 @@ export function WhatsNewDebugSection() {
                   trainingBalance: true,
                   cloud: true,
                   labelScanWithoutAi: true,
+                  labelReaderMissing: true,
                 },
               })
             )
