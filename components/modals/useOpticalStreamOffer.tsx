@@ -6,7 +6,15 @@ import { View } from 'react-native';
 import { OpticalCameraHintCard } from '@/components/optical/OpticalCameraHintCard';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 
-import { OpticalReceiveModal } from './OpticalReceiveModal';
+import type { OpticalReceiveModalProps } from './OpticalReceiveModal';
+
+function ShareReceiver(props: OpticalReceiveModalProps) {
+  const { OpticalReceiveModal } =
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    require('./OpticalReceiveModal') as typeof import('./OpticalReceiveModal');
+
+  return <OpticalReceiveModal {...props} />;
+}
 
 /**
  * The "you are pointing a food scanner at an optical transfer" offer.
@@ -67,7 +75,7 @@ export function useOpticalStreamOffer(options: {
     ) : null;
 
   const receiver = isReceiveVisible ? (
-    <OpticalReceiveModal accept="share" onClose={handleReceiveClose} visible={isReceiveVisible} />
+    <ShareReceiver accept="share" onClose={handleReceiveClose} visible={isReceiveVisible} />
   ) : null;
 
   return { isReceiveVisible, notice, receiver };

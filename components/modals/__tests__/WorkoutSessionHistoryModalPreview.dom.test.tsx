@@ -2,10 +2,14 @@
  * @jest-environment jsdom
  */
 
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
-import { WorkoutSessionHistoryModal } from '@/components/modals/WorkoutSessionHistoryModal';
+import {
+  type WorkoutHistoryModalProps,
+  WorkoutSessionHistoryModal,
+} from '@/components/modals/WorkoutSessionHistoryModal';
 import { WorkoutProgressionService } from '@/database/services/WorkoutProgressionService';
+import { useTemplateHasSessions } from '@/hooks/useTemplateHasSessions';
 
 jest.mock('react-i18next', () => ({
   initReactI18next: { type: '3rdParty', init: () => undefined },
@@ -29,10 +33,7 @@ jest.mock('@/hooks/useNativeShareText', () => ({
 jest.mock('@/hooks/useSessionTotalTime', () => ({
   useSessionTotalTime: () => ({ hours: 0, minutes: 0, seconds: 0 }),
 }));
-jest.mock('@/hooks/useSubModalVisibility', () => ({
-  useSubModalVisibility: () => [false, jest.fn()],
-}));
-jest.mock('@/hooks/useTemplateHasSessions', () => ({ useTemplateHasSessions: () => false }));
+jest.mock('@/hooks/useTemplateHasSessions', () => ({ useTemplateHasSessions: jest.fn() }));
 jest.mock('@/utils/snackbarService', () => ({ showSnackbar: jest.fn() }));
 jest.mock('@/database/services/UserMetricService', () => ({
   UserMetricService: { getUserBodyWeightKgForVolume: () => Promise.resolve(80) },
@@ -66,12 +67,10 @@ jest.mock('platework/src/components/IconButton', () => ({
     accessibilityHint?: string;
   }) => <button aria-label={accessibilityLabel} data-hint={accessibilityHint} />,
 }));
-jest.mock('@/components/modals/PastWorkoutsHistoryModal', () => ({
-  __esModule: true,
-  default: () => null,
-}));
 jest.mock('platework/src/components/Button', () => ({
-  Button: ({ label }: { label: string }) => <button>{label}</button>,
+  Button: ({ label, onPress }: { label: string; onPress?: () => void }) => (
+    <button onClick={onPress}>{label}</button>
+  ),
 }));
 jest.mock('@/components/workout/WorkoutRecommendationList', () => ({
   WorkoutRecommendationList: ({
@@ -97,6 +96,7 @@ jest.mock('@/components/WorkoutHistoryExerciseItem', () => ({
 }));
 
 const projectTemplate = WorkoutProgressionService.projectTemplate as jest.Mock;
+const templateHasSessions = useTemplateHasSessions as jest.Mock;
 
 const template = { id: 'tpl-a', name: 'Workout A', description: 'Push day' };
 const exercises = [
@@ -109,7 +109,7 @@ const templateSets = [
   { id: 's3', exerciseId: 'ex-row', setOrder: 3, targetWeight: 50, targetReps: 10 },
 ];
 
-function renderPreview() {
+function renderPreview(props: Partial<WorkoutHistoryModalProps> = {}) {
   render(
     <WorkoutSessionHistoryModal
       visible
@@ -119,6 +119,7 @@ function renderPreview() {
       templateSets={templateSets as never}
       templateExercises={[{ exerciseId: 'ex-bench' }, { exerciseId: 'ex-row' }]}
       exercises={exercises as never}
+      {...props}
     />
   );
 }
@@ -151,6 +152,37 @@ describe('WorkoutSessionHistoryModal preview', () => {
 
     expect(await screen.findByText('recommended:Bench Press')).toBeTruthy();
     await waitFor(() => expect(screen.queryByText(/^planned:/)).toBeNull());
+  });
+});
+
+describe('WorkoutSessionHistoryModal template history', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    projectTemplate.mockResolvedValue([]);
+    templateHasSessions.mockReturnValue(true);
+  });
+
+  afterEach(() => templateHasSessions.mockReset());
+
+  it('opens the history it was given for this template and closes it again', async () => {
+    renderPreview({
+      renderTemplateHistory: ({ onClose, templateId, title }) => (
+        <button onClick={onClose}>{`history:${templateId}:${title}`}</button>
+      ),
+    });
+
+    expect(screen.queryByText(/^history:/)).toBeNull();
+    fireEvent.click(await screen.findByText('workoutHistory.viewHistory'));
+    fireEvent.click(screen.getByText('history:tpl-a:Workout A'));
+
+    expect(screen.queryByText(/^history:/)).toBeNull();
+  });
+
+  it('offers no history button when it was given no history', async () => {
+    renderPreview();
+
+    expect(await screen.findByText('planned:Barbell Row:50x10')).toBeTruthy();
+    expect(screen.queryByText('workoutHistory.viewHistory')).toBeNull();
   });
 });
 

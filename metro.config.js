@@ -168,6 +168,20 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
     };
   }
 
+  // @sentry/react-native 8.28 (the version Expo SDK 58 pins) asks for this inside a try/catch, and
+  // expo-router 58 no longer ships it. Sentry 8.41 no longer asks.
+  if (moduleName === 'expo-router/build/global-state/router-store') {
+    return { type: 'empty' };
+  }
+
+  // expo-notifications subscribes to push tokens on import, which browsers do not support.
+  if (platform === 'web' && /(^|\/)DevicePushTokenAutoRegistration\.fx$/.test(moduleName)) {
+    return {
+      filePath: path.resolve(__dirname, 'push-token-registration-stub.js'),
+      type: 'sourceFile',
+    };
+  }
+
   // VisionCamera throws on import under web. See vision-camera-web-stub.js.
   if (platform === 'web' && moduleName === 'react-native-vision-camera') {
     return {

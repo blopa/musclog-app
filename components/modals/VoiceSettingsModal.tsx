@@ -10,7 +10,7 @@ import { LocalModelCard } from '@/components/localModels/LocalModelCard';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
 import { VoiceAutoSendPicker } from '@/components/settings/VoiceAutoSendPicker';
 import { VoiceToolsSheet } from '@/components/settings/VoiceToolsSheet';
-import { SPEECH_UNAVAILABLE_KEYS } from '@/components/speech/SpeechSetupDialog';
+import { SPEECH_UNAVAILABLE_KEYS } from '@/components/speech/speechUnavailableKeys';
 import { SPEECH_ENGINE_COPY, SPEECH_MODEL_COPY } from '@/constants/settingChoices';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import {

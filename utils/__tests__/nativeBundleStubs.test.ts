@@ -214,6 +214,54 @@ describe('library code nothing runs', () => {
   });
 });
 
+describe('imports that only warn', () => {
+  const resolution = (moduleName: string, platform: string) => {
+    const context = {
+      dev: false,
+      resolveRequest: () => ({ filePath: moduleName, type: 'sourceFile' }),
+    };
+    return metroConfig.resolver.resolveRequest(context as never, moduleName, platform);
+  };
+
+  it("empties the expo-router store Sentry asks for, which expo-router doesn't have", () => {
+    for (const platform of ['android', 'ios', 'web']) {
+      expect(resolution('expo-router/build/global-state/router-store', platform).type).toBe(
+        'empty'
+      );
+    }
+    expect(() => require.resolve('expo-router/build/global-state/router-store')).toThrow();
+  });
+
+  it('skips push token registration on web only', () => {
+    const moduleName = './DevicePushTokenAutoRegistration.fx';
+
+    expect(resolution(moduleName, 'web').filePath).toBe(
+      path.join(ROOT, 'push-token-registration-stub.js')
+    );
+    expect(resolution(moduleName, 'android').filePath).toBe(moduleName);
+    expect(resolution(moduleName, 'ios').filePath).toBe(moduleName);
+  });
+
+  it('covers every name expo-notifications imports from the registration module', () => {
+    const build = path.join(ROOT, 'node_modules', 'expo-notifications', 'build');
+    const imported = fs
+      .readdirSync(build)
+      .filter((file) => file.endsWith('.js'))
+      .flatMap((file) =>
+        [
+          ...fs
+            .readFileSync(path.join(build, file), 'utf8')
+            .matchAll(/\{([^}]*)\} from '\.\/DevicePushTokenAutoRegistration\.fx'/g),
+        ].flatMap((match) => match[1].split(',').map((name) => name.trim()))
+      );
+
+    expect(imported.length).toBeGreaterThan(0);
+    expect(Object.keys(require('../../push-token-registration-stub.js'))).toEqual(
+      expect.arrayContaining([...new Set(imported)])
+    );
+  });
+});
+
 describe('native-empty-stub and empty-route-stub surface', () => {
   it('exports an empty object for the empty stub', () => {
     expect(require('../../native-empty-stub.js')).toEqual({});

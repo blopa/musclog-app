@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
+import PastWorkoutsHistoryModal from '@/components/modals/PastWorkoutsHistoryModal';
 import { WorkoutSessionHistoryModal } from '@/components/modals/WorkoutSessionHistoryModal';
 import type { WorkoutTodayActions } from '@/components/workout/useWorkoutTodayActions';
 import { tracksWorkouts } from '@/constants/trackingFocus';
@@ -49,6 +50,7 @@ export function WorkoutTodayModals({ actions }: WorkoutTodayModalsProps) {
       templateSets={actions.previewTemplateSets}
       templateExercises={actions.previewTemplateExercises}
       exercises={actions.previewExercises}
+      renderTemplateHistory={(props) => <PastWorkoutsHistoryModal visible={true} {...props} />}
       onStartWorkout={() => void actions.handleStartWorkoutFromPreview()}
       onStartTimeBudget={canShorten ? actions.handleStartShortSessionFromPreview : undefined}
       onStartQuickComeback={

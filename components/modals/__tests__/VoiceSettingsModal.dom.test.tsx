@@ -64,15 +64,6 @@ jest.mock('@/components/settings/VoiceToolsSheet', () => ({
   VoiceToolsSheet: ({ visible }: { visible: boolean }) =>
     visible ? <div data-testid="voice-tools-sheet" /> : null,
 }));
-jest.mock('@/components/speech/SpeechSetupDialog', () => ({
-  SPEECH_UNAVAILABLE_KEYS: {
-    platform: 'speechRecognition.unavailable.platform',
-    systemNoService: 'speechRecognition.unavailable.systemNoService',
-    systemNotOnDevice: 'speechRecognition.unavailable.systemNotOnDevice',
-    localUnsupported: 'speechRecognition.unavailable.localUnsupported',
-    localNotInstalled: 'speechRecognition.unavailable.localNotInstalled',
-  },
-}));
 jest.mock('platework/src/components/Button', () => ({
   Button: ({ label, onPress }: { label: string; onPress: () => void }) => (
     <button onClick={onPress}>{label}</button>

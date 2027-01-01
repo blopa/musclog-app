@@ -6,6 +6,7 @@ import { Text, View } from 'react-native';
 import { LocalModelCard } from '@/components/localModels/LocalModelCard';
 import { CenteredModal } from '@/components/modals/CenteredModal';
 import { VoiceSettingsModal } from '@/components/modals/VoiceSettingsModal';
+import { SPEECH_UNAVAILABLE_KEYS } from '@/components/speech/speechUnavailableKeys';
 import { SPEECH_MODELS, type SpeechModelId } from '@/constants/speechModels';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { useSpeechAvailability } from '@/hooks/useSpeechAvailability';
@@ -15,15 +16,7 @@ import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { localSpeechModelStores } from '@/services/localModels/modelStore';
 import { totalDownloadBytes } from '@/utils/localModels/install';
-import type { SpeechReadiness, SpeechUnavailableReason } from '@/utils/speechAvailability';
-
-export const SPEECH_UNAVAILABLE_KEYS: Record<SpeechUnavailableReason, string> = {
-  platform: 'speechRecognition.unavailable.platform',
-  systemNoService: 'speechRecognition.unavailable.systemNoService',
-  systemNotOnDevice: 'speechRecognition.unavailable.systemNotOnDevice',
-  localUnsupported: 'speechRecognition.unavailable.localUnsupported',
-  localNotInstalled: 'speechRecognition.unavailable.localNotInstalled',
-};
+import type { SpeechReadiness } from '@/utils/speechAvailability';
 
 const NO_DOWNLOAD_SELECTION = { withProjector: false };
 

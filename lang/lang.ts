@@ -90,6 +90,7 @@ function resourceFor(language: string) {
 // Only the website leaves languages out of its first download.
 const languagePackBackend: BackendModule = {
   type: 'backend',
+  callbackApi: true,
   init: () => {},
   read: (language, _namespace, callback) => {
     loadLanguagePacks([language]).then(

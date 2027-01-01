@@ -1,7 +1,5 @@
 import { type Model, Q } from '@nozbe/watermelondb';
 
-import { database } from '@/database/database-instance';
-
 /**
  * Maximum number of ids to put in a single `Q.oneOf(...)`.
  *
@@ -15,6 +13,14 @@ import { database } from '@/database/database-instance';
 export const MAX_QUERY_IDS = 300;
 
 export const MAX_BATCH_OPERATIONS = 500;
+
+function appDatabase() {
+  const { database } =
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    require('@/database/database-instance') as typeof import('@/database/database-instance');
+
+  return database;
+}
 
 export function chunked<T>(items: readonly T[], size: number): T[][] {
   const chunks: T[][] = [];
@@ -39,7 +45,7 @@ export async function fetchByIds<T extends Model>(
   const rows: T[] = [];
   for (const chunk of chunked(uniqueIds, MAX_QUERY_IDS)) {
     rows.push(
-      ...(await database
+      ...(await appDatabase()
         .get<T>(table)
         .query(Q.where(column, Q.oneOf(chunk)), ...extraClauses)
         .fetch())
@@ -59,7 +65,7 @@ export async function fetchRawByIds<Row>(
   const rows: Row[] = [];
   for (const chunk of chunked(uniqueIds, MAX_QUERY_IDS)) {
     rows.push(
-      ...(await database
+      ...(await appDatabase()
         .get(table)
         .query(Q.where(column, Q.oneOf(chunk)), ...extraClauses)
         .unsafeFetchRaw())
