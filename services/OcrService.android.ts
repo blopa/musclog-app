@@ -9,13 +9,19 @@
 import { recognizeText as mlkitRecognizeText } from 'rn-mlkit-ocr';
 
 import { restoreCyrillicOcr } from '@/utils/cyrillicLookalikes';
+import { handleError } from '@/utils/handleError';
+import { isTextReaderDownloading } from '@/utils/liveLabel';
+import { hasUnnamedFigures, namesNutrient } from '@/utils/nutritionLabelText';
 
 import type { OcrResult } from './OcrService';
 
-export async function recognizeText(imageUri: string, _language?: string): Promise<OcrResult> {
-  const startTime = Date.now();
+let hasReportedChineseFailure = false;
 
-  const result = await mlkitRecognizeText(imageUri);
+async function read(
+  imageUri: string,
+  script?: 'chinese'
+): Promise<Omit<OcrResult, 'processingTimeMs'>> {
+  const result = await mlkitRecognizeText(imageUri, script);
 
   return restoreCyrillicOcr({
     text: result.text,
@@ -24,6 +30,30 @@ export async function recognizeText(imageUri: string, _language?: string): Promi
       frame: b.frame,
       lines: b.lines,
     })),
-    processingTimeMs: Date.now() - startTime,
+    processingTimeMs: 0,
   });
+}
+
+async function readChinese(imageUri: string) {
+  try {
+    const result = await read(imageUri, 'chinese');
+
+    return namesNutrient(result.text) ? result : undefined;
+  } catch (error) {
+    // Play services only fetches the Chinese recognizer once it is first asked for.
+    if (!isTextReaderDownloading(error) && !hasReportedChineseFailure) {
+      hasReportedChineseFailure = true;
+      handleError(error, 'ocr.chinese', { showSnackbar: false });
+    }
+
+    return undefined;
+  }
+}
+
+export async function recognizeText(imageUri: string, _language?: string): Promise<OcrResult> {
+  const startTime = Date.now();
+  const latin = await read(imageUri);
+  const chinese = hasUnnamedFigures(latin.text) ? await readChinese(imageUri) : undefined;
+
+  return { ...(chinese ?? latin), processingTimeMs: Date.now() - startTime };
 }

@@ -1,25 +1,28 @@
 import type { EnergyUnit } from '@/constants/settings';
-import { LABEL_LETTERS } from '@/utils/nutritionLabelText';
+import { LABEL_LETTERS, toHalfWidth } from '@/utils/nutritionLabelText';
 
 import { displayToEnergyKcal, KJ_PER_KCAL, kjToKcal } from './energyUnit';
 
 type Figure = { value: number; unit?: EnergyUnit };
 
-const KJ_PRINTED = `(?:kj|kilojoules?|кдж)(?![${LABEL_LETTERS}])`;
-const KCAL_PRINTED = `(?:kcal|kilocalories?|calories?|cal|ккал)(?![${LABEL_LETTERS}])`;
+const KJ_PRINTED = `(?:kj|kilojoules?|кдж|千焦)(?![${LABEL_LETTERS}])`;
+const KCAL_PRINTED = `(?:kcal|kilocalories?|calories?|cal|ккал|千卡|大卡)(?![${LABEL_LETTERS}])`;
 const UNIT_AFTER = new RegExp(`^\\s*(?:(${KJ_PRINTED})|(${KCAL_PRINTED}))`);
 const UNIT_BEFORE = new RegExp(`(?:(${KJ_PRINTED})|(${KCAL_PRINTED}))[\\s):=]*$`);
-const NOT_ENERGY = new RegExp(`^\\s*(?:g|mg|µg|mcg|ml|cl|l|oz|%|г|мг|мл)(?![${LABEL_LETTERS}])`);
+const NOT_ENERGY = new RegExp(
+  `^\\s*(?:g|mg|µg|mcg|ml|cl|l|oz|%|г|мг|мл|克|毫克|微克|毫升)(?![${LABEL_LETTERS}])`
+);
 const RATIO_TOLERANCE = 0.03;
+const CHINESE_ENERGY_ROW = /能量|热量/;
 
 function unitOf([, kj]: RegExpExecArray): EnergyUnit {
   return kj ? 'kj' : 'kcal';
 }
 
 function findFigures(text: string): Figure[] {
-  const normalized = text
+  const normalized = toHalfWidth(text)
     .toLowerCase()
-    .replace(/(^|[^\d.,])(\d) (\d{3})(?=\s*(?:kj|кдж))/g, '$1$2$3')
+    .replace(/(^|[^\d.,])(\d) (\d{3})(?=\s*(?:kj|кдж|千焦))/g, '$1$2$3')
     .replace(/(\d)[.,](\d{3})(?!\d)/g, '$1$2')
     .replace(/(\d),(\d)/g, '$1.$2');
 
@@ -38,7 +41,7 @@ function findFigures(text: string): Figure[] {
 function onlyUnitNamed(text: string): EnergyUnit | undefined {
   const lower = text.toLowerCase();
   const namesKj = new RegExp(KJ_PRINTED).test(lower);
-  const namesKcal = /kcal|kilocalor|calorie|ккал/.test(lower);
+  const namesKcal = /kcal|kilocalor|calorie|ккал|千卡|大卡/.test(lower);
 
   if (namesKj === namesKcal) {
     return undefined;
@@ -95,13 +98,13 @@ export type PrintedEnergy = { kcal: number; unit: EnergyUnit };
 export const isSamePrintedEnergy = (a: PrintedEnergy, b: PrintedEnergy): boolean =>
   Math.abs(a.kcal - b.kcal) <= RATIO_TOLERANCE * b.kcal;
 
-const DAILY_REFERENCE = /(?:8[\s.,]?400|2[\s.,]?000)(?=\s*[kк])/gi;
-const NAMES_ENERGY = /kcal|k[jl]|кдж|ккал|calor|\d\s*\/\s*\d/i;
+const DAILY_REFERENCE = /(?:8[\s.,]?400|2[\s.,]?000)(?=\s*[kк千])/gi;
+const NAMES_ENERGY = /kcal|k[jl]|кдж|ккал|千焦|千卡|大卡|能量|热量|calor|\d\s*\/\s*\d/i;
 
 const isSamePair = (kj?: Figure, kcal?: Figure) =>
   kj !== undefined && kcal !== undefined && isSameEnergy(kcal, kj);
 
-function unitInRow(figures: Figure[], index: number): EnergyUnit | undefined {
+function unitInRow(figures: Figure[], index: number, line: string): EnergyUnit | undefined {
   const figure = figures[index];
   const [before, after] = [figures[index - 1], figures[index + 1]];
   if (isSamePair(figure, after) || isSamePair(figure, before)) {
@@ -118,7 +121,12 @@ function unitInRow(figures: Figure[], index: number): EnergyUnit | undefined {
 
   const named = new Set(figures.flatMap(({ unit }) => (unit ? [unit] : [])));
 
-  return named.size === 1 ? [...named][0] : undefined;
+  if (named.size > 0) {
+    return named.size === 1 ? [...named][0] : undefined;
+  }
+
+  // GB 28050 prints energy in kilojoules, and ML Kit often garbles the unit.
+  return CHINESE_ENERGY_ROW.test(line) ? 'kj' : undefined;
 }
 
 export function printedEnergies(text: string): PrintedEnergy[] {
@@ -130,7 +138,7 @@ export function printedEnergies(text: string): PrintedEnergy[] {
       const figures = findFigures(line);
 
       return figures.flatMap(({ value }, index): PrintedEnergy[] => {
-        const unit = unitInRow(figures, index);
+        const unit = unitInRow(figures, index, line);
 
         return unit ? [{ kcal: unit === 'kj' ? kjToKcal(value) : value, unit }] : [];
       });

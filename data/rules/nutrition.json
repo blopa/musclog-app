@@ -1102,6 +1102,9 @@
     "stuckAfterFrames": 16,
     "maxMacroG": 100
   },
+  "chineseReader": {
+    "minUnnamedFigures": 3
+  },
   "cyrillicLookalikes": {
     "minProofWords": 2
   },

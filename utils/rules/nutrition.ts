@@ -379,6 +379,9 @@ const nutritionRulesSchema = z.strictObject({
     .refine((rules) => rules.unsureMinNutrients <= rules.labelMinNutrients, {
       message: 'an unsure photo cannot need more nutrients than a label',
     }),
+  chineseReader: z.strictObject({
+    minUnnamedFigures: z.number().int().min(1).max(20),
+  }),
   liveLabel: z
     .strictObject({
       windowFrames: z.number().int().min(3).max(60),

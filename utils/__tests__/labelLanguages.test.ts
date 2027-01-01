@@ -14,7 +14,7 @@ const PRINTED = {
   sodiumMg: 32,
 };
 
-describe('a label in each app language, read without knowing which', () => {
+describe('a label in each app language or Chinese, read without knowing which', () => {
   it.each(Object.entries(recognized))('%s', (_name, result) => {
     const ocr = restoreCyrillicOcr(result);
     const { checked } = readLabelFrame(ocr, '');

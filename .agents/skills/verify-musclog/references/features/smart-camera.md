@@ -206,7 +206,7 @@ A full-screen camera sheet the person opens to put food into the diary without t
 - Barcode: `components/modals/BarcodeCameraModal.tsx`, `components/modals/useBarcodeCameraModal.tsx`.
 - AI meal photo flow: `components/camera/useMealCameraSession.ts`, `components/camera/MealPhotoDetailsModal.tsx`, `components/camera/useMealPhotoEstimate.ts`, `components/camera/MealDraftButton.tsx`, `components/camera/mealEstimateReview.ts`.
 - Live label: `components/camera/useLiveLabelReader.ts` (snapshot, OCR, repeat), `utils/liveLabel.ts` (pooling, the check, the status line), `components/camera/LiveLabelPanel.tsx` (status and tiles), `utils/liveLabelFields.ts` and `components/nutrition/LabelCapturePanel.tsx` (the prefilled form); the numbers are in `data/rules/nutrition.json` → `liveLabel`.
-- Label text: one name list for all ten languages, no app language; `utils/cyrillicLookalikes.ts` (`docs/RESEARCH.md` → Label languages).
+- Label text: one name list for ten languages and Chinese, no app language; `utils/cyrillicLookalikes.ts` (`docs/RESEARCH.md` → Label languages).
 - Label scan with AI: `components/camera/useLabelScanSession.ts` (OCR or photo), the energy text is read by `utils/labelEnergy.ts`, the reply becomes the reviewed product in `utils/aiLabelProduct.ts`, and `FoodService.createFromAiLabel` saves it as an AI food.
 - Gallery: `utils/galleryImagePicker.ts`.
 - Auto: `components/camera/usePhotoRouting.ts` (the order of checks), `utils/photoRouting.ts` (the verdict), `utils/nutritionLabelText.ts` with `data/nutritionLabelTerms.json` (text read on the device), `components/camera/PhotoChoiceSheet.tsx`, `components/camera/CameraModeButton.tsx`, `components/camera/ReadAsMealNotice.tsx`, and `utils/barcodeScanner*.ts` (per-platform barcode reading).

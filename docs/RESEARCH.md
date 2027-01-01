@@ -321,7 +321,7 @@ The label mode of the smart camera reads the preview before any photo is taken, 
 
 ### Label languages (2026-12-31)
 
-One reader serves all ten app languages and never asks which one the app is in: the nutrient names in
+One reader serves all ten app languages and simplified Chinese, and never asks which one the app is in: the nutrient names in
 `data/nutritionLabelTerms.json` are one list, and `readLabelFrame` takes no language. What differs is
 the text recognizer.
 
@@ -331,6 +331,12 @@ the text recognizer.
   OCR services, and only when two different giveaway words are found, so Latin-script labels are
   untouched (none of the 42 kitchen-label texts changed). A second script or recognizer would be a
   larger download; this costs nothing.
+- **Chinese on Android.** The Latin recognizer reads only the numbers, and 克 as a 3 or a 5 ("12.0克"
+  is "12.05"). So a read with figures and no nutrient name is tried again with ML Kit's Chinese
+  recognizer, kept only if it names one (`services/OcrService.android.ts`). Play services downloads
+  that recognizer the first time it is asked for. The Chinese one also misreads: 钠 as 鈉, 毫 as 亳
+  (32 mg of sodium became 32 g), and the energy unit ("1530T"), so a Chinese energy row with no
+  readable unit counts as kJ, which GB 28050 prints.
 - **iOS** runs a Chinese and English model, also without Cyrillic. It gets the same step, untested.
 - **Web** picks the Tesseract pack by app language (`utils/ocr.ts`; Italian, Polish and Turkish use
   English), so a Russian label reads there only with the app in Russian. It has no live reading.
@@ -338,7 +344,8 @@ the text recognizer.
 **Measured** on a Pixel 6, one photo per label, code alone:
 
 - A table and a paragraph drawn in each of the ten languages: all 20 read in full (the recognized
-  text is `utils/__tests__/fixtures/labelLanguages.json`).
+  text is `utils/__tests__/fixtures/labelLanguages.json`). So do three Chinese tables and a
+  paragraph. No real Chinese package and no iPhone was tried.
 - 497 Open Food Facts label photos, whole pictures, neither cropped to the table nor checked for
   being readable, scored per 100 g against the values people entered: 149 (30%) give a checked reading
   that matches, 40 (8%) one that does not, 6 (1%) one marked per serving, the rest nothing. By language the matches run from 18% to

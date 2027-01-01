@@ -8,9 +8,9 @@ import {
 import { nutritionRules } from '@/utils/rules/nutrition';
 
 const PER_100 = new RegExp(`(?<![\\d.,])${PER_100_AMOUNT}`);
-const WEIGHT = `(?<![\\d.,])(\\d{1,3}(?:[.,]\\d+)?)\\s*(?:gr?|ml|г|мл)(?![${LABEL_LETTERS}])`;
+const WEIGHT = `(?<![\\d.,])(\\d{1,3}(?:[.,]\\d+)?)\\s*(?:gr?|ml|г|мл|克|毫升)(?![${LABEL_LETTERS}])`;
 const SERVING =
-  '(?:serving|portion|porcion|racion|portie|porcao|dose|porzione|porcj|порци|porsiyon)';
+  '(?:serving|portion|porcion|racion|portie|porcao|dose|porzione|porcj|порци|porsiyon|每份|每一份|食用份量)';
 const SERVING_WEIGHT = new RegExp(`${SERVING}[^\\n]{0,30}?${WEIGHT}`);
 const NAMES_SERVING = new RegExp(SERVING);
 

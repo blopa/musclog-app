@@ -43,6 +43,7 @@ describe('nutrition rules', () => {
       maxMacroG: 100,
     });
     expect(nutritionRules.cyrillicLookalikes).toEqual({ minProofWords: 2 });
+    expect(nutritionRules.chineseReader).toEqual({ minUnnamedFigures: 3 });
     expect(nutritionRules.mealTypeInference).toEqual({
       recentLogWindowMinutes: 20,
       typicalHours: { breakfast: 8, lunch: 13, snack: 16, dinner: 19, other: 12 },

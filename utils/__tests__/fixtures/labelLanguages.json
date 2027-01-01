@@ -5418,5 +5418,1705 @@
         ]
       }
     ]
+  },
+  "zh-paragraph": {
+    "text": "营养成分表(每100克):能量1530千焦,蛋白质12.0克,\n脂肪6.4克,饱和脂肪1.2克,碳水化合物61.0克,\n糖12.0克,膳食纤维6.7克,钠32亳克。",
+    "blocks": [
+      {
+        "text": "营养成分表(每100克):能量1530千焦,蛋白质12.0克,",
+        "frame": {
+          "x": 42,
+          "y": 52,
+          "width": 940,
+          "height": 38
+        },
+        "elements": [
+          {
+            "text": "营养成分表(每100克):能量1530千焦,蛋白质12.0克,",
+            "frame": {
+              "x": 42,
+              "y": 52,
+              "width": 940,
+              "height": 38
+            }
+          }
+        ]
+      },
+      {
+        "text": "脂肪6.4克,饱和脂肪1.2克,碳水化合物61.0克,",
+        "frame": {
+          "x": 26,
+          "y": 120,
+          "width": 818,
+          "height": 44
+        },
+        "elements": [
+          {
+            "text": "脂肪6.4克,饱和脂肪1.2克,碳水化合物61.0克,",
+            "frame": {
+              "x": 26,
+              "y": 120,
+              "width": 818,
+              "height": 44
+            }
+          }
+        ]
+      },
+      {
+        "text": "糖12.0克,膳食纤维6.7克,钠32亳克。",
+        "frame": {
+          "x": 42,
+          "y": 192,
+          "width": 624,
+          "height": 38
+        },
+        "elements": [
+          {
+            "text": "糖12.0克,膳食纤维6.7克,钠32亳克。",
+            "frame": {
+              "x": 42,
+              "y": 192,
+              "width": 624,
+              "height": 38
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "zh-table-chinese-units": {
+    "text": "项目\n能量\n蛋白质\n脂肪\n一饱和脂肪\n碳水化合物\n一糖\n膳食纤维\n鈉\n营养成分表\n每100克\n1530T\n12.0克\n6.4克\n1.2克\n61.0克\n12.0克\n6.7克\n32毫克\nNRV%\n18%\n20%\n11%\n6%\n20%\n27%\n2%",
+    "blocks": [
+      {
+        "text": "项目",
+        "frame": {
+          "x": 52,
+          "y": 134,
+          "width": 68,
+          "height": 34
+        },
+        "elements": [
+          {
+            "text": "项目",
+            "frame": {
+              "x": 52,
+              "y": 134,
+              "width": 68,
+              "height": 34
+            }
+          }
+        ]
+      },
+      {
+        "text": "能量",
+        "frame": {
+          "x": 52,
+          "y": 218,
+          "width": 72,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "能量",
+            "frame": {
+              "x": 52,
+              "y": 218,
+              "width": 72,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "蛋白质",
+        "frame": {
+          "x": 52,
+          "y": 298,
+          "width": 110,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "蛋白质",
+            "frame": {
+              "x": 52,
+              "y": 298,
+              "width": 110,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "脂肪",
+        "frame": {
+          "x": 51,
+          "y": 378,
+          "width": 74,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "脂肪",
+            "frame": {
+              "x": 51,
+              "y": 378,
+              "width": 74,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "一饱和脂肪",
+        "frame": {
+          "x": 52,
+          "y": 458,
+          "width": 182,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "一饱和脂肪",
+            "frame": {
+              "x": 52,
+              "y": 458,
+              "width": 182,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "碳水化合物",
+        "frame": {
+          "x": 51,
+          "y": 538,
+          "width": 187,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "碳水化合物",
+            "frame": {
+              "x": 51,
+              "y": 538,
+              "width": 187,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "一糖",
+        "frame": {
+          "x": 51,
+          "y": 616,
+          "width": 67,
+          "height": 38
+        },
+        "elements": [
+          {
+            "text": "一糖",
+            "frame": {
+              "x": 51,
+              "y": 616,
+              "width": 67,
+              "height": 38
+            }
+          }
+        ]
+      },
+      {
+        "text": "膳食纤维",
+        "frame": {
+          "x": 51,
+          "y": 698,
+          "width": 149,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "膳食纤维",
+            "frame": {
+              "x": 51,
+              "y": 698,
+              "width": 149,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "鈉",
+        "frame": {
+          "x": 51,
+          "y": 778,
+          "width": 34,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "鈉",
+            "frame": {
+              "x": 51,
+              "y": 778,
+              "width": 34,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "营养成分表",
+        "frame": {
+          "x": 418,
+          "y": 45,
+          "width": 245,
+          "height": 48
+        },
+        "elements": [
+          {
+            "text": "营养成分表",
+            "frame": {
+              "x": 418,
+              "y": 45,
+              "width": 245,
+              "height": 48
+            }
+          }
+        ]
+      },
+      {
+        "text": "每100克",
+        "frame": {
+          "x": 586,
+          "y": 127,
+          "width": 133,
+          "height": 45
+        },
+        "elements": [
+          {
+            "text": "每100克",
+            "frame": {
+              "x": 586,
+              "y": 127,
+              "width": 133,
+              "height": 45
+            }
+          }
+        ]
+      },
+      {
+        "text": "1530T",
+        "frame": {
+          "x": 575,
+          "y": 217,
+          "width": 106,
+          "height": 39
+        },
+        "elements": [
+          {
+            "text": "1530T",
+            "frame": {
+              "x": 575,
+              "y": 217,
+              "width": 106,
+              "height": 39
+            }
+          }
+        ]
+      },
+      {
+        "text": "12.0克",
+        "frame": {
+          "x": 618,
+          "y": 298,
+          "width": 100,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "12.0克",
+            "frame": {
+              "x": 618,
+              "y": 298,
+              "width": 100,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "6.4克",
+        "frame": {
+          "x": 620,
+          "y": 378,
+          "width": 114,
+          "height": 40
+        },
+        "elements": [
+          {
+            "text": "6.4克",
+            "frame": {
+              "x": 620,
+              "y": 378,
+              "width": 114,
+              "height": 40
+            }
+          }
+        ]
+      },
+      {
+        "text": "1.2克",
+        "frame": {
+          "x": 638,
+          "y": 458,
+          "width": 80,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "1.2克",
+            "frame": {
+              "x": 638,
+              "y": 458,
+              "width": 80,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "61.0克",
+        "frame": {
+          "x": 616,
+          "y": 538,
+          "width": 102,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "61.0克",
+            "frame": {
+              "x": 616,
+              "y": 538,
+              "width": 102,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "12.0克",
+        "frame": {
+          "x": 617,
+          "y": 618,
+          "width": 101,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "12.0克",
+            "frame": {
+              "x": 617,
+              "y": 618,
+              "width": 101,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "6.7克",
+        "frame": {
+          "x": 618,
+          "y": 696,
+          "width": 112,
+          "height": 40
+        },
+        "elements": [
+          {
+            "text": "6.7克",
+            "frame": {
+              "x": 618,
+              "y": 696,
+              "width": 112,
+              "height": 40
+            }
+          }
+        ]
+      },
+      {
+        "text": "32毫克",
+        "frame": {
+          "x": 605,
+          "y": 778,
+          "width": 113,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "32毫克",
+            "frame": {
+              "x": 605,
+              "y": 778,
+              "width": 113,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "NRV%",
+        "frame": {
+          "x": 931,
+          "y": 136,
+          "width": 99,
+          "height": 30
+        },
+        "elements": [
+          {
+            "text": "NRV%",
+            "frame": {
+              "x": 931,
+              "y": 136,
+              "width": 99,
+              "height": 30
+            }
+          }
+        ]
+      },
+      {
+        "text": "18%",
+        "frame": {
+          "x": 960,
+          "y": 222,
+          "width": 70,
+          "height": 29
+        },
+        "elements": [
+          {
+            "text": "18%",
+            "frame": {
+              "x": 960,
+              "y": 222,
+              "width": 70,
+              "height": 29
+            }
+          }
+        ]
+      },
+      {
+        "text": "20%",
+        "frame": {
+          "x": 959,
+          "y": 301,
+          "width": 72,
+          "height": 30
+        },
+        "elements": [
+          {
+            "text": "20%",
+            "frame": {
+              "x": 959,
+              "y": 301,
+              "width": 72,
+              "height": 30
+            }
+          }
+        ]
+      },
+      {
+        "text": "11%",
+        "frame": {
+          "x": 960,
+          "y": 381,
+          "width": 70,
+          "height": 30
+        },
+        "elements": [
+          {
+            "text": "11%",
+            "frame": {
+              "x": 960,
+              "y": 381,
+              "width": 70,
+              "height": 30
+            }
+          }
+        ]
+      },
+      {
+        "text": "6%",
+        "frame": {
+          "x": 979,
+          "y": 462,
+          "width": 52,
+          "height": 29
+        },
+        "elements": [
+          {
+            "text": "6%",
+            "frame": {
+              "x": 979,
+              "y": 462,
+              "width": 52,
+              "height": 29
+            }
+          }
+        ]
+      },
+      {
+        "text": "20%",
+        "frame": {
+          "x": 959,
+          "y": 541,
+          "width": 71,
+          "height": 30
+        },
+        "elements": [
+          {
+            "text": "20%",
+            "frame": {
+              "x": 959,
+              "y": 541,
+              "width": 71,
+              "height": 30
+            }
+          }
+        ]
+      },
+      {
+        "text": "27%",
+        "frame": {
+          "x": 959,
+          "y": 702,
+          "width": 71,
+          "height": 29
+        },
+        "elements": [
+          {
+            "text": "27%",
+            "frame": {
+              "x": 959,
+              "y": 702,
+              "width": 71,
+              "height": 29
+            }
+          }
+        ]
+      },
+      {
+        "text": "2%",
+        "frame": {
+          "x": 979,
+          "y": 782,
+          "width": 52,
+          "height": 29
+        },
+        "elements": [
+          {
+            "text": "2%",
+            "frame": {
+              "x": 979,
+              "y": 782,
+              "width": 52,
+              "height": 29
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "zh-table-words": {
+    "text": "项目\n能量\n蛋白质\n脂肪\n一饱和脂肪\n碳水化合物\n一糖\n膳食纤维\n鈉\n营养成分表\n每100克(g)\n1530千焦(kJ)\n12.0克(g)\n6.4克(g)\n1.2克(g)\n61.0克(g)\n12.0克(g)\n6.7克(g)\n32毫克(mg)\nNRV%\n18%\n20%\n11%\n6%\n20%\n27%\n2%",
+    "blocks": [
+      {
+        "text": "项目",
+        "frame": {
+          "x": 52,
+          "y": 134,
+          "width": 68,
+          "height": 34
+        },
+        "elements": [
+          {
+            "text": "项目",
+            "frame": {
+              "x": 52,
+              "y": 134,
+              "width": 68,
+              "height": 34
+            }
+          }
+        ]
+      },
+      {
+        "text": "能量",
+        "frame": {
+          "x": 52,
+          "y": 218,
+          "width": 72,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "能量",
+            "frame": {
+              "x": 52,
+              "y": 218,
+              "width": 72,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "蛋白质",
+        "frame": {
+          "x": 52,
+          "y": 298,
+          "width": 110,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "蛋白质",
+            "frame": {
+              "x": 52,
+              "y": 298,
+              "width": 110,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "脂肪",
+        "frame": {
+          "x": 51,
+          "y": 378,
+          "width": 74,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "脂肪",
+            "frame": {
+              "x": 51,
+              "y": 378,
+              "width": 74,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "一饱和脂肪",
+        "frame": {
+          "x": 52,
+          "y": 458,
+          "width": 182,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "一饱和脂肪",
+            "frame": {
+              "x": 52,
+              "y": 458,
+              "width": 182,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "碳水化合物",
+        "frame": {
+          "x": 51,
+          "y": 538,
+          "width": 187,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "碳水化合物",
+            "frame": {
+              "x": 51,
+              "y": 538,
+              "width": 187,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "一糖",
+        "frame": {
+          "x": 51,
+          "y": 616,
+          "width": 67,
+          "height": 38
+        },
+        "elements": [
+          {
+            "text": "一糖",
+            "frame": {
+              "x": 51,
+              "y": 616,
+              "width": 67,
+              "height": 38
+            }
+          }
+        ]
+      },
+      {
+        "text": "膳食纤维",
+        "frame": {
+          "x": 51,
+          "y": 698,
+          "width": 149,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "膳食纤维",
+            "frame": {
+              "x": 51,
+              "y": 698,
+              "width": 149,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "鈉",
+        "frame": {
+          "x": 51,
+          "y": 778,
+          "width": 34,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "鈉",
+            "frame": {
+              "x": 51,
+              "y": 778,
+              "width": 34,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "营养成分表",
+        "frame": {
+          "x": 418,
+          "y": 46,
+          "width": 244,
+          "height": 46
+        },
+        "elements": [
+          {
+            "text": "营养成分表",
+            "frame": {
+              "x": 418,
+              "y": 46,
+              "width": 244,
+              "height": 46
+            }
+          }
+        ]
+      },
+      {
+        "text": "每100克(g)",
+        "frame": {
+          "x": 543,
+          "y": 130,
+          "width": 175,
+          "height": 44
+        },
+        "elements": [
+          {
+            "text": "每100克(g)",
+            "frame": {
+              "x": 543,
+              "y": 130,
+              "width": 175,
+              "height": 44
+            }
+          }
+        ]
+      },
+      {
+        "text": "1530千焦(kJ)",
+        "frame": {
+          "x": 492,
+          "y": 214,
+          "width": 244,
+          "height": 42
+        },
+        "elements": [
+          {
+            "text": "1530千焦(kJ)",
+            "frame": {
+              "x": 492,
+              "y": 214,
+              "width": 244,
+              "height": 42
+            }
+          }
+        ]
+      },
+      {
+        "text": "12.0克(g)",
+        "frame": {
+          "x": 573,
+          "y": 296,
+          "width": 144,
+          "height": 42
+        },
+        "elements": [
+          {
+            "text": "12.0克(g)",
+            "frame": {
+              "x": 573,
+              "y": 296,
+              "width": 144,
+              "height": 42
+            }
+          }
+        ]
+      },
+      {
+        "text": "6.4克(g)",
+        "frame": {
+          "x": 594,
+          "y": 378,
+          "width": 124,
+          "height": 42
+        },
+        "elements": [
+          {
+            "text": "6.4克(g)",
+            "frame": {
+              "x": 594,
+              "y": 378,
+              "width": 124,
+              "height": 42
+            }
+          }
+        ]
+      },
+      {
+        "text": "1.2克(g)",
+        "frame": {
+          "x": 594,
+          "y": 458,
+          "width": 124,
+          "height": 42
+        },
+        "elements": [
+          {
+            "text": "1.2克(g)",
+            "frame": {
+              "x": 594,
+              "y": 458,
+              "width": 124,
+              "height": 42
+            }
+          }
+        ]
+      },
+      {
+        "text": "61.0克(g)",
+        "frame": {
+          "x": 572,
+          "y": 538,
+          "width": 144,
+          "height": 40
+        },
+        "elements": [
+          {
+            "text": "61.0克(g)",
+            "frame": {
+              "x": 572,
+              "y": 538,
+              "width": 144,
+              "height": 40
+            }
+          }
+        ]
+      },
+      {
+        "text": "12.0克(g)",
+        "frame": {
+          "x": 574,
+          "y": 618,
+          "width": 144,
+          "height": 42
+        },
+        "elements": [
+          {
+            "text": "12.0克(g)",
+            "frame": {
+              "x": 574,
+              "y": 618,
+              "width": 144,
+              "height": 42
+            }
+          }
+        ]
+      },
+      {
+        "text": "6.7克(g)",
+        "frame": {
+          "x": 593,
+          "y": 698,
+          "width": 125,
+          "height": 41
+        },
+        "elements": [
+          {
+            "text": "6.7克(g)",
+            "frame": {
+              "x": 593,
+              "y": 698,
+              "width": 125,
+              "height": 41
+            }
+          }
+        ]
+      },
+      {
+        "text": "32毫克(mg)",
+        "frame": {
+          "x": 529,
+          "y": 775,
+          "width": 189,
+          "height": 44
+        },
+        "elements": [
+          {
+            "text": "32毫克(mg)",
+            "frame": {
+              "x": 529,
+              "y": 775,
+              "width": 189,
+              "height": 44
+            }
+          }
+        ]
+      },
+      {
+        "text": "NRV%",
+        "frame": {
+          "x": 931,
+          "y": 136,
+          "width": 99,
+          "height": 30
+        },
+        "elements": [
+          {
+            "text": "NRV%",
+            "frame": {
+              "x": 931,
+              "y": 136,
+              "width": 99,
+              "height": 30
+            }
+          }
+        ]
+      },
+      {
+        "text": "18%",
+        "frame": {
+          "x": 960,
+          "y": 222,
+          "width": 70,
+          "height": 29
+        },
+        "elements": [
+          {
+            "text": "18%",
+            "frame": {
+              "x": 960,
+              "y": 222,
+              "width": 70,
+              "height": 29
+            }
+          }
+        ]
+      },
+      {
+        "text": "20%",
+        "frame": {
+          "x": 959,
+          "y": 301,
+          "width": 72,
+          "height": 30
+        },
+        "elements": [
+          {
+            "text": "20%",
+            "frame": {
+              "x": 959,
+              "y": 301,
+              "width": 72,
+              "height": 30
+            }
+          }
+        ]
+      },
+      {
+        "text": "11%",
+        "frame": {
+          "x": 960,
+          "y": 381,
+          "width": 70,
+          "height": 30
+        },
+        "elements": [
+          {
+            "text": "11%",
+            "frame": {
+              "x": 960,
+              "y": 381,
+              "width": 70,
+              "height": 30
+            }
+          }
+        ]
+      },
+      {
+        "text": "6%",
+        "frame": {
+          "x": 979,
+          "y": 462,
+          "width": 52,
+          "height": 29
+        },
+        "elements": [
+          {
+            "text": "6%",
+            "frame": {
+              "x": 979,
+              "y": 462,
+              "width": 52,
+              "height": 29
+            }
+          }
+        ]
+      },
+      {
+        "text": "20%",
+        "frame": {
+          "x": 959,
+          "y": 541,
+          "width": 71,
+          "height": 30
+        },
+        "elements": [
+          {
+            "text": "20%",
+            "frame": {
+              "x": 959,
+              "y": 541,
+              "width": 71,
+              "height": 30
+            }
+          }
+        ]
+      },
+      {
+        "text": "27%",
+        "frame": {
+          "x": 959,
+          "y": 702,
+          "width": 71,
+          "height": 29
+        },
+        "elements": [
+          {
+            "text": "27%",
+            "frame": {
+              "x": 959,
+              "y": 702,
+              "width": 71,
+              "height": 29
+            }
+          }
+        ]
+      },
+      {
+        "text": "2%",
+        "frame": {
+          "x": 979,
+          "y": 782,
+          "width": 52,
+          "height": 29
+        },
+        "elements": [
+          {
+            "text": "2%",
+            "frame": {
+              "x": 979,
+              "y": 782,
+              "width": 52,
+              "height": 29
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "zh-table": {
+    "text": "项目\n能量\n蛋白质\n脂肪\n一饱和脂肪\n碳水化合物\n一糖\n膳食纤维\n鈉\n营养成分表\n每100g\n1530k」\n12.0g\n6.4g\n1.2g\n61.0g\n12.0g\n6.7g\n32mg\nNRV%\n18%\n20%\n11%\n6%\n20%\n27%\n2%",
+    "blocks": [
+      {
+        "text": "项目",
+        "frame": {
+          "x": 52,
+          "y": 134,
+          "width": 68,
+          "height": 34
+        },
+        "elements": [
+          {
+            "text": "项目",
+            "frame": {
+              "x": 52,
+              "y": 134,
+              "width": 68,
+              "height": 34
+            }
+          }
+        ]
+      },
+      {
+        "text": "能量",
+        "frame": {
+          "x": 52,
+          "y": 218,
+          "width": 72,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "能量",
+            "frame": {
+              "x": 52,
+              "y": 218,
+              "width": 72,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "蛋白质",
+        "frame": {
+          "x": 52,
+          "y": 298,
+          "width": 110,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "蛋白质",
+            "frame": {
+              "x": 52,
+              "y": 298,
+              "width": 110,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "脂肪",
+        "frame": {
+          "x": 51,
+          "y": 378,
+          "width": 74,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "脂肪",
+            "frame": {
+              "x": 51,
+              "y": 378,
+              "width": 74,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "一饱和脂肪",
+        "frame": {
+          "x": 52,
+          "y": 458,
+          "width": 182,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "一饱和脂肪",
+            "frame": {
+              "x": 52,
+              "y": 458,
+              "width": 182,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "碳水化合物",
+        "frame": {
+          "x": 51,
+          "y": 538,
+          "width": 187,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "碳水化合物",
+            "frame": {
+              "x": 51,
+              "y": 538,
+              "width": 187,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "一糖",
+        "frame": {
+          "x": 51,
+          "y": 616,
+          "width": 67,
+          "height": 38
+        },
+        "elements": [
+          {
+            "text": "一糖",
+            "frame": {
+              "x": 51,
+              "y": 616,
+              "width": 67,
+              "height": 38
+            }
+          }
+        ]
+      },
+      {
+        "text": "膳食纤维",
+        "frame": {
+          "x": 51,
+          "y": 698,
+          "width": 149,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "膳食纤维",
+            "frame": {
+              "x": 51,
+              "y": 698,
+              "width": 149,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "鈉",
+        "frame": {
+          "x": 51,
+          "y": 778,
+          "width": 34,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "鈉",
+            "frame": {
+              "x": 51,
+              "y": 778,
+              "width": 34,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "营养成分表",
+        "frame": {
+          "x": 418,
+          "y": 45,
+          "width": 245,
+          "height": 48
+        },
+        "elements": [
+          {
+            "text": "营养成分表",
+            "frame": {
+              "x": 418,
+              "y": 45,
+              "width": 245,
+              "height": 48
+            }
+          }
+        ]
+      },
+      {
+        "text": "每100g",
+        "frame": {
+          "x": 603,
+          "y": 132,
+          "width": 117,
+          "height": 41
+        },
+        "elements": [
+          {
+            "text": "每100g",
+            "frame": {
+              "x": 603,
+              "y": 132,
+              "width": 117,
+              "height": 41
+            }
+          }
+        ]
+      },
+      {
+        "text": "1530k」",
+        "frame": {
+          "x": 606,
+          "y": 220,
+          "width": 112,
+          "height": 31
+        },
+        "elements": [
+          {
+            "text": "1530k」",
+            "frame": {
+              "x": 606,
+              "y": 220,
+              "width": 112,
+              "height": 31
+            }
+          }
+        ]
+      },
+      {
+        "text": "12.0g",
+        "frame": {
+          "x": 634,
+          "y": 299,
+          "width": 87,
+          "height": 39
+        },
+        "elements": [
+          {
+            "text": "12.0g",
+            "frame": {
+              "x": 634,
+              "y": 299,
+              "width": 87,
+              "height": 39
+            }
+          }
+        ]
+      },
+      {
+        "text": "6.4g",
+        "frame": {
+          "x": 652,
+          "y": 382,
+          "width": 68,
+          "height": 36
+        },
+        "elements": [
+          {
+            "text": "6.4g",
+            "frame": {
+              "x": 652,
+              "y": 382,
+              "width": 68,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "text": "1.2g",
+        "frame": {
+          "x": 654,
+          "y": 461,
+          "width": 65,
+          "height": 37
+        },
+        "elements": [
+          {
+            "text": "1.2g",
+            "frame": {
+              "x": 654,
+              "y": 461,
+              "width": 65,
+              "height": 37
+            }
+          }
+        ]
+      },
+      {
+        "text": "61.0g",
+        "frame": {
+          "x": 634,
+          "y": 542,
+          "width": 86,
+          "height": 38
+        },
+        "elements": [
+          {
+            "text": "61.0g",
+            "frame": {
+              "x": 634,
+              "y": 542,
+              "width": 86,
+              "height": 38
+            }
+          }
+        ]
+      },
+      {
+        "text": "12.0g",
+        "frame": {
+          "x": 634,
+          "y": 619,
+          "width": 87,
+          "height": 40
+        },
+        "elements": [
+          {
+            "text": "12.0g",
+            "frame": {
+              "x": 634,
+              "y": 619,
+              "width": 87,
+              "height": 40
+            }
+          }
+        ]
+      },
+      {
+        "text": "6.7g",
+        "frame": {
+          "x": 651,
+          "y": 698,
+          "width": 69,
+          "height": 41
+        },
+        "elements": [
+          {
+            "text": "6.7g",
+            "frame": {
+              "x": 651,
+              "y": 698,
+              "width": 69,
+              "height": 41
+            }
+          }
+        ]
+      },
+      {
+        "text": "32mg",
+        "frame": {
+          "x": 625,
+          "y": 778,
+          "width": 97,
+          "height": 42
+        },
+        "elements": [
+          {
+            "text": "32mg",
+            "frame": {
+              "x": 625,
+              "y": 778,
+              "width": 97,
+              "height": 42
+            }
+          }
+        ]
+      },
+      {
+        "text": "NRV%",
+        "frame": {
+          "x": 931,
+          "y": 136,
+          "width": 99,
+          "height": 30
+        },
+        "elements": [
+          {
+            "text": "NRV%",
+            "frame": {
+              "x": 931,
+              "y": 136,
+              "width": 99,
+              "height": 30
+            }
+          }
+        ]
+      },
+      {
+        "text": "18%",
+        "frame": {
+          "x": 960,
+          "y": 222,
+          "width": 70,
+          "height": 29
+        },
+        "elements": [
+          {
+            "text": "18%",
+            "frame": {
+              "x": 960,
+              "y": 222,
+              "width": 70,
+              "height": 29
+            }
+          }
+        ]
+      },
+      {
+        "text": "20%",
+        "frame": {
+          "x": 959,
+          "y": 301,
+          "width": 72,
+          "height": 30
+        },
+        "elements": [
+          {
+            "text": "20%",
+            "frame": {
+              "x": 959,
+              "y": 301,
+              "width": 72,
+              "height": 30
+            }
+          }
+        ]
+      },
+      {
+        "text": "11%",
+        "frame": {
+          "x": 960,
+          "y": 381,
+          "width": 70,
+          "height": 30
+        },
+        "elements": [
+          {
+            "text": "11%",
+            "frame": {
+              "x": 960,
+              "y": 381,
+              "width": 70,
+              "height": 30
+            }
+          }
+        ]
+      },
+      {
+        "text": "6%",
+        "frame": {
+          "x": 979,
+          "y": 462,
+          "width": 52,
+          "height": 29
+        },
+        "elements": [
+          {
+            "text": "6%",
+            "frame": {
+              "x": 979,
+              "y": 462,
+              "width": 52,
+              "height": 29
+            }
+          }
+        ]
+      },
+      {
+        "text": "20%",
+        "frame": {
+          "x": 959,
+          "y": 541,
+          "width": 71,
+          "height": 30
+        },
+        "elements": [
+          {
+            "text": "20%",
+            "frame": {
+              "x": 959,
+              "y": 541,
+              "width": 71,
+              "height": 30
+            }
+          }
+        ]
+      },
+      {
+        "text": "27%",
+        "frame": {
+          "x": 959,
+          "y": 702,
+          "width": 71,
+          "height": 29
+        },
+        "elements": [
+          {
+            "text": "27%",
+            "frame": {
+              "x": 959,
+              "y": 702,
+              "width": 71,
+              "height": 29
+            }
+          }
+        ]
+      },
+      {
+        "text": "2%",
+        "frame": {
+          "x": 979,
+          "y": 782,
+          "width": 52,
+          "height": 29
+        },
+        "elements": [
+          {
+            "text": "2%",
+            "frame": {
+              "x": 979,
+              "y": 782,
+              "width": 52,
+              "height": 29
+            }
+          }
+        ]
+      }
+    ]
   }
 }

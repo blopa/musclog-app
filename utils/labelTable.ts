@@ -67,14 +67,14 @@ const WORDS_ACROSS_LINES = new RegExp(
 const joinWrappedName = (broken: string, head: string, tail: string) =>
   NAME_WORD_PAIRS.has(`${head} ${tail}`) ? `${head} ` : broken;
 
-const GROUPED_MILLIGRAMS = '[1-9]\\d{0,2}(?:[.,]\\d{3})+(?=\\s*(?:mg|мг))';
+const GROUPED_MILLIGRAMS = '[1-9]\\d{0,2}(?:[.,]\\d{3})+(?=\\s*(?:mg|мг|毫克))';
 const FIGURE = new RegExp(
-  `(?<![\\d%${LABEL_LETTERS}])(?<![${LABEL_LETTERS}]-)(${GROUPED_MILLIGRAMS}|\\d{1,3}(?:[.,]\\d+)?(?!\\d))(\\s*(?:%|[${LABEL_LETTERS}µ°]+))?`,
+  `(?<![\\d%${LABEL_LETTERS}])(?<![${LABEL_LETTERS}]-)(${GROUPED_MILLIGRAMS}|\\d{1,3}(?:[.,]\\d+)?(?!\\d))(\\s*(?:%|毫克|微克|千焦|千卡|大卡|克|[${LABEL_LETTERS}µ°]+))?`,
   'g'
 );
-const GRAMS = /^(?:g|gr|г|гр)$/;
-const MILLIGRAMS = /^(?:mg|мг)$/;
-const UNIT_BESIDE_NAME = /\(\s*(mg|мг|g|г)\s*\)/;
+const GRAMS = /^(?:g|gr|г|гр|克)$/;
+const MILLIGRAMS = /^(?:mg|мг|毫克)$/;
+const UNIT_BESIDE_NAME = /\(\s*(mg|мг|毫克|g|г|克)\s*\)/;
 const UNIT_COLUMN = new RegExp(`(?<=[${LABEL_LETTERS})]\\s+)[g9](?=\\s+(?:<\\s*)?\\d)`, 'g');
 const MIN_UNIT_COLUMN_ROWS = 3;
 const MIN_HEADING_NAMES = 3;
@@ -87,12 +87,13 @@ const REWRITES: [RegExp, string][] = [
   [/(?<![\d.,])0(?=(?:\d{2}|[0-8])(?![\d.,]))/g, '0.'],
   [
     new RegExp(
-      `(?:(?<![${LABEL_LETTERS}])(?:per|por|pour|pro|je|na|w|x|на|в)\\s*|\\/\\s*)${PER_100_AMOUNT}(?![${LABEL_LETTERS}\\d])`,
+      `(?:(?<![${LABEL_LETTERS}])(?:per|por|pour|pro|je|na|w|x|на|в)\\s*|每\\s*|\\/\\s*)${PER_100_AMOUNT}(?![${LABEL_LETTERS}\\d])`,
       'g'
     ),
     ' ',
   ],
   [new RegExp(`(?<=[${LABEL_LETTERS}])!`, 'g'), 'i'],
+  [/亳(?=克)/g, '毫'],
   [/\(\s*[aq9]\s*\)/g, '(g)'],
   [new RegExp(`(?<=\\d\\s*)[aq](?![${LABEL_LETTERS}])`, 'g'), 'g'],
   [
