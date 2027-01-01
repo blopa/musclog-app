@@ -1,6 +1,6 @@
-import { SETTINGS } from '@/constants/settingDefinitions';
 import { Q } from '@nozbe/watermelondb';
 
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { database } from '@/database/database-instance';
 import AiCustomPrompt, {
   type AiCustomPromptContext,

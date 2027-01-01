@@ -80,12 +80,12 @@ function setSettings(
   for (const [key, value] of Object.entries({ ...defaults, ...values })) {
     stored[SETTINGS[key as keyof typeof SETTINGS].type] = value;
   }
+  stored[SETTINGS.useOnDeviceAi.type] = useOnDeviceAi;
   Object.assign(stored, definitions);
   mockSettings.get = jest.fn(async (definition: { type: string; defaultValue: unknown }) =>
     definition.type in stored ? stored[definition.type] : definition.defaultValue
   );
   mockSettings.set = jest.fn().mockResolvedValue(undefined);
-  mockSettings.getUseOnDeviceAi = jest.fn().mockResolvedValue(useOnDeviceAi);
 }
 
 describe('AiService prompt language', () => {
@@ -317,7 +317,12 @@ describe('AiService.getAiConfig', () => {
 
   it('returns null instead of throwing when a read fails', async () => {
     setSettings({});
-    mockSettings.getUseOnDeviceAi = jest.fn().mockRejectedValue(new Error('db down'));
+    const readSetting = mockSettings.get;
+    mockSettings.get = jest.fn((definition: { type: string; defaultValue: unknown }) =>
+      definition.type === SETTINGS.useOnDeviceAi.type
+        ? Promise.reject(new Error('db down'))
+        : readSetting(definition)
+    );
     jest.spyOn(console, 'error').mockImplementation(() => {});
     await expect(AiService.getAiConfig()).resolves.toBeNull();
   });

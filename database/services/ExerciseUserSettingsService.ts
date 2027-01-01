@@ -1,6 +1,6 @@
-import { SETTINGS } from '@/constants/settingDefinitions';
 import { Q, type Query } from '@nozbe/watermelondb';
 
+import { SETTINGS } from '@/constants/settingDefinitions';
 import type { Units } from '@/constants/settings';
 import { database } from '@/database/database-instance';
 import type ExerciseUserSettings from '@/database/models/ExerciseUserSettings';

@@ -1,3 +1,4 @@
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
 import {
   buySupport,
@@ -33,7 +34,7 @@ jest.mock('@/services/themeAppIcon', () => ({
 
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
-    getThemePreference: jest.fn(async () => 'kinetic-depth'),
+    get: jest.fn(async () => 'kinetic-depth'),
   },
 }));
 
@@ -94,7 +95,7 @@ describe('icon sync', () => {
 
     await buySupport('musclog_supporter_medium');
 
-    expect(SettingsService.getThemePreference).toHaveBeenCalled();
+    expect(SettingsService.get).toHaveBeenCalledWith(SETTINGS.theme);
   });
 });
 

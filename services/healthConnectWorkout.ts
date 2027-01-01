@@ -1,8 +1,8 @@
-import { SETTINGS } from '@/constants/settingDefinitions';
 import { formatAppDecimal, formatAppInteger } from 'platework/src/utils/formatAppNumber';
 import { Platform } from 'react-native';
 import { ExerciseSegmentType, ExerciseType, RecordingMethod } from 'react-native-health-connect';
 
+import { SETTINGS } from '@/constants/settingDefinitions';
 import type { Units } from '@/constants/settings';
 import { SettingsService } from '@/database/services/SettingsService';
 import i18n from '@/lang/lang';

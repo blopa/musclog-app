@@ -3,7 +3,6 @@ import { SETTINGS } from '@/constants/settingDefinitions';
 import AiService from '../AiService';
 
 const store: Record<string, unknown> = {};
-const named: Record<string, unknown> = {};
 
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: new Proxy(
@@ -13,10 +12,6 @@ jest.mock('@/database/services/SettingsService', () => ({
         if (name === 'get') {
           return async (definition: { type: string; defaultValue: unknown }) =>
             definition.type in store ? store[definition.type] : definition.defaultValue;
-        }
-        if (name in named) {
-          const value = named[name];
-          return jest.fn().mockResolvedValue(value);
         }
         return jest.fn().mockResolvedValue('');
       },
@@ -82,17 +77,12 @@ const cases: Case[] = [
 
 function load(settings: Record<string, unknown>, premium: { flag: boolean; hosted: boolean }) {
   for (const key of Object.keys(store)) delete store[key];
-  for (const key of Object.keys(named)) delete named[key];
   mockFlag = premium.flag;
   store[SETTINGS.useHostedAi.type] = premium.hosted;
   store[SETTINGS.enableClaude.type] = false;
   store[SETTINGS.language.type] = 'en-US';
   for (const [key, value] of Object.entries(settings)) {
-    if (key === 'useOnDeviceAi') {
-      named.getUseOnDeviceAi = value;
-    } else {
-      store[SETTINGS[key as keyof typeof SETTINGS].type] = value;
-    }
+    store[SETTINGS[key as keyof typeof SETTINGS].type] = value;
   }
 }
 

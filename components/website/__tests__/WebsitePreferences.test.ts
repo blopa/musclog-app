@@ -42,7 +42,6 @@ jest.mock('@/hooks/useTheme', () => ({
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
     set: jest.fn().mockResolvedValue(undefined),
-    setTheme: jest.fn().mockResolvedValue(undefined),
   },
 }));
 jest.mock('@/utils/themeMirror', () => ({
@@ -82,7 +81,6 @@ afterEach(() => {
     },
   });
   (SettingsService.set as jest.Mock).mockClear();
-  (SettingsService.setTheme as jest.Mock).mockClear();
   (setMirroredThemePreference as jest.Mock).mockClear();
   (setMirroredThemePlated as jest.Mock).mockClear();
   (setMirroredThemeBackground as jest.Mock).mockClear();
@@ -286,7 +284,7 @@ describe('website preferences', () => {
       screen.getByRole('radio', { name: `settings.theme.options.${THEME_IDS[0]}.label` })
     );
     expect(setMirroredThemePreference).toHaveBeenCalledWith(THEME_IDS[0]);
-    expect(SettingsService.setTheme).toHaveBeenCalledWith(THEME_IDS[0]);
+    expect(SettingsService.set).toHaveBeenCalledWith(SETTINGS.theme, THEME_IDS[0]);
     expect(screen.getByRole('dialog')).toBeTruthy();
   });
 

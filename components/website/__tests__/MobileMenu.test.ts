@@ -49,7 +49,6 @@ jest.mock('platework/src/hooks/useDisplayFont', () => ({ useDisplayFont: () => (
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
     set: jest.fn().mockResolvedValue(undefined),
-    setTheme: jest.fn().mockResolvedValue(undefined),
   },
 }));
 jest.mock('@/utils/themeMirror', () => ({

@@ -6,6 +6,7 @@ import {
   CYCLE_GOAL_COPY,
   CYCLE_NOTIFICATION_STYLE_COPY,
   FOOD_DIARY_GROUPING_COPY,
+  FOOD_SEARCH_SOURCE_COPY,
   NUTRITION_MACRO_COPY,
 } from '@/constants/settingChoices';
 import {
@@ -15,6 +16,7 @@ import {
 } from '@/constants/settings';
 import type { SettingsScreenId } from '@/constants/settingsMenu';
 import { REMINDER_LABEL_KEYS } from '@/utils/cycle/cycleReminderCopy';
+import type { CycleReminderKind } from '@/utils/cycle/cycleReminders';
 import {
   CYCLE_GOALS,
   OBSERVATION_FIELD_LABEL_KEYS,
@@ -22,6 +24,17 @@ import {
 } from '@/utils/cycle/preferences';
 import { CYCLE_TRACKING_CHOICES } from '@/utils/cycle/trackingMode';
 import { NUTRITION_DISPLAY_MACROS } from '@/utils/nutritionDisplay';
+
+const CYCLE_REMINDER_ORDER: readonly CycleReminderKind[] = [
+  'period-start',
+  'period-due',
+  'period-late',
+  'fertile-window',
+  'daily-log',
+  'end-check',
+  'pill',
+  'backup',
+];
 
 export const FOOD_AND_HEALTH_SCREENS = {
   'food-and-nutrition': {
@@ -108,19 +121,19 @@ export const FOOD_AND_HEALTH_SCREENS = {
             setting: 'foodSearchSource',
             choices: [
               {
-                labelKey: 'settings.basicSettings.foodSearchOpenFoodFacts',
-                descriptionKey: 'settings.basicSettings.foodSearchOpenFoodFactsDescription',
+                labelKey: FOOD_SEARCH_SOURCE_COPY.openfood.labelKey,
+                descriptionKey: FOOD_SEARCH_SOURCE_COPY.openfood.descriptionKey,
               },
               {
-                labelKey: 'settings.basicSettings.foodSearchUSDA',
-                descriptionKey: 'settings.basicSettings.foodSearchUSDADescription',
+                labelKey: FOOD_SEARCH_SOURCE_COPY.usda.labelKey,
+                descriptionKey: FOOD_SEARCH_SOURCE_COPY.usda.descriptionKey,
               },
               {
-                labelKey: 'settings.basicSettings.foodSearchMusclog',
-                descriptionKey: 'settings.basicSettings.foodSearchMusclogDescription',
+                labelKey: FOOD_SEARCH_SOURCE_COPY.musclog.labelKey,
+                descriptionKey: FOOD_SEARCH_SOURCE_COPY.musclog.descriptionKey,
               },
               {
-                labelKey: 'settings.basicSettings.foodSearchCnf',
+                labelKey: FOOD_SEARCH_SOURCE_COPY.cnf.labelKey,
                 descriptionKey: 'websiteGuide.entries.foodSources.cnf',
               },
             ],
@@ -269,7 +282,7 @@ export const FOOD_AND_HEALTH_SCREENS = {
             titleKey: 'cycle.reminders.status.turnOn',
             descriptionKey: 'websiteGuide.entries.cycleReminders',
             platform: 'phone',
-            choices: Object.values(REMINDER_LABEL_KEYS).map((labelKey) => ({ labelKey })),
+            choices: CYCLE_REMINDER_ORDER.map((kind) => ({ labelKey: REMINDER_LABEL_KEYS[kind] })),
           },
           {
             id: 'cycle-lock-screen',

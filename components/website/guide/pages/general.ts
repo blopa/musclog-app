@@ -4,6 +4,7 @@ import { LOCK_AREA_COPY } from '@/components/lock/lockAreas';
 import type { GuideScreenContent } from '@/components/website/guide/guideTypes';
 import {
   ACCOUNTABILITY_COPY,
+  ENERGY_UNIT_COPY,
   HOME_BALANCE_SCORES_COPY,
   HOME_HEATMAP_LAYOUT_COPY,
   HOME_HEATMAPS_COPY,
@@ -13,6 +14,7 @@ import {
   NAV_ITEM_COPY,
   NOTIFICATION_PAUSE_COPY,
   TRACKING_FOCUS_COPY,
+  UNITS_COPY,
 } from '@/constants/settingChoices';
 import {
   APP_LOCK_SCOPES,
@@ -44,8 +46,8 @@ export const GENERAL_SCREENS = {
             descriptionKey: 'websiteGuide.entries.units',
             setting: 'units',
             choices: [
-              { labelKey: 'editFitnessDetails.metric' },
-              { labelKey: 'editFitnessDetails.imperial' },
+              { labelKey: UNITS_COPY.metric.labelKey },
+              { labelKey: UNITS_COPY.imperial.labelKey },
             ],
           },
           {
@@ -54,8 +56,8 @@ export const GENERAL_SCREENS = {
             descriptionKey: 'settings.basicSettings.energyUnitHint',
             setting: 'energyUnit',
             choices: [
-              { labelKey: 'settings.basicSettings.energyUnitKcal' },
-              { labelKey: 'settings.basicSettings.energyUnitKj' },
+              { labelKey: ENERGY_UNIT_COPY.kcal.labelKey },
+              { labelKey: ENERGY_UNIT_COPY.kj.labelKey },
             ],
           },
         ],

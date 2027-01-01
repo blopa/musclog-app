@@ -10,12 +10,8 @@ import { whatsNewReleases } from '@/data/whatsNew/releases';
 import { useTheme } from '@/hooks/useTheme';
 import { getAppVersion } from '@/utils/appVersion';
 import { inBackground } from '@/utils/inBackground';
-import type { WhatsNewContext } from '@/utils/whatsNew/catalog';
 import { loadWhatsNewContext } from '@/utils/whatsNew/context';
-import { selectReplayFlow } from '@/utils/whatsNew/flow';
-
-const replayFlow = (context?: WhatsNewContext) =>
-  selectReplayFlow({ releases: whatsNewReleases, currentVersion: getAppVersion(), context });
+import { selectReplayFlow, type WhatsNewFlow } from '@/utils/whatsNew/flow';
 
 export function WhatsNewCard() {
   const theme = useTheme();
@@ -23,14 +19,13 @@ export function WhatsNewCard() {
   const router = useRouter();
   const isNutritionLocked = useAppLock().isLocked('nutrition');
   const [visible, setVisible] = useState(false);
-  const [flow, setFlow] = useState(() => replayFlow());
-
-  if (!flow.pages.length) {
-    return null;
-  }
+  const [flow, setFlow] = useState<WhatsNewFlow | null>(null);
 
   const replay = async () => {
-    setFlow(replayFlow(await loadWhatsNewContext({ isNutritionLocked })));
+    const context = await loadWhatsNewContext({ isNutritionLocked });
+    setFlow(
+      selectReplayFlow({ releases: whatsNewReleases, currentVersion: getAppVersion(), context })
+    );
     setVisible(true);
   };
 
@@ -42,12 +37,14 @@ export function WhatsNewCard() {
         subtitle={t('whatsNew.settingsCard.subtitle')}
         onPress={() => inBackground(replay(), 'WhatsNewCard.replay')}
       />
-      <WhatsNewModal
-        visible={visible}
-        flow={flow}
-        onDismiss={() => setVisible(false)}
-        onNavigate={(route) => router.navigate(route)}
-      />
+      {flow ? (
+        <WhatsNewModal
+          visible={visible}
+          flow={flow}
+          onDismiss={() => setVisible(false)}
+          onNavigate={(route) => router.navigate(route)}
+        />
+      ) : null}
     </>
   );
 }

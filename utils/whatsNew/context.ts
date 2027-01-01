@@ -20,10 +20,8 @@ async function readFact<T>(read: () => Promise<T>, fallback: T): Promise<T> {
 }
 
 export async function loadWhatsNewContext({
-  isNutritionLocked,
-}: {
-  isNutritionLocked: boolean;
-}): Promise<WhatsNewContext> {
+  isNutritionLocked = false,
+}: { isNutritionLocked?: boolean } = {}): Promise<WhatsNewContext> {
   const [
     cycleTracking,
     onDeviceAiPossible,

@@ -84,9 +84,6 @@ const methods = {
       await set(setting, setting.defaultValue);
     }
   },
-  getThemePreference: async () => readPreviewSettings().theme,
-  getNavSlot: async (slot: 1 | 2 | 3) => readPreviewSettings()[`navSlot${slot}`],
-  setNavSlot: async (slot: 1 | 2 | 3, value: string) => setPreviewSetting(`navSlot${slot}`, value),
   swapNavSlots: async (a: number, x: string, b: number, y: string) => {
     setPreviewSetting(`navSlot${a}`, x);
     setPreviewSetting(`navSlot${b}`, y);
@@ -107,9 +104,6 @@ const methods = {
     ),
   updateCoachCustomPersona: (patch: Partial<CustomCoachPersona>) =>
     update(SETTINGS.coachCustomPersona, (value) => ({ ...value, ...patch })),
-  getCoachConversationContext: async () => readPreviewSettings().conversationContext,
-  setCoachConversationContext: async (value: 'general' | 'exercise' | 'nutrition') =>
-    setPreviewSetting('conversationContext', value),
   setCoachQuickSettings: async (settings: {
     thinkingLevel: ThinkingLevel;
     sendFoundationFoodsToLlm: boolean;
@@ -150,7 +144,7 @@ const methods = {
     }
   },
   enableOnDeviceAi: async (engine: 'apple' | 'gguf') => {
-    setPreviewSetting('useOnDeviceAi', true);
+    await set(SETTINGS.useOnDeviceAi, true);
     await set(SETTINGS.onDeviceEngine, engine);
   },
   migrateRequireExportEncryptionDefault: async () => undefined,

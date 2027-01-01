@@ -4,8 +4,6 @@ import {
   SETTINGS,
   type SettingValue,
 } from '@/constants/settingDefinitions';
-import { type NavItemKey, type ThemeOption } from '@/constants/settings';
-import { FOCUS_PRESETS } from '@/utils/trackingFocusPreset';
 
 export const REGISTERED_SETTINGS = [
   'enableClaude',
@@ -108,18 +106,18 @@ export const REGISTERED_SETTINGS = [
   'chartTooltipPosition',
   'progressionMode',
   'homeSummaryCard',
+  'theme',
+  'useOnDeviceAi',
+  'navSlot1',
+  'navSlot2',
+  'navSlot3',
+  'conversationContext',
 ] as const satisfies readonly SettingName[];
 
 export type RegisteredSettings = { [K in (typeof REGISTERED_SETTINGS)[number]]: SettingValue<K> };
 
 export type SettingsState = RegisteredSettings & {
-  theme: ThemeOption;
   encryptedSecretsRaw: string;
-  useOnDeviceAi: boolean;
-  navSlot1: NavItemKey;
-  navSlot2: NavItemKey;
-  navSlot3: NavItemKey;
-  conversationContext: 'general' | 'exercise' | 'nutrition';
   showFoodWeightUnits: boolean;
   cycleQuickLogRaw: string;
   appLockScopesRaw: string;
@@ -137,13 +135,7 @@ void _settingsStateIsFlat;
 export const DEFAULT_SETTINGS_STATE: SettingsState = {
   ...defaultSettings(REGISTERED_SETTINGS),
   units: 'metric',
-  theme: 'system',
   encryptedSecretsRaw: '',
-  useOnDeviceAi: false,
-  navSlot1: FOCUS_PRESETS.both.navSlot1,
-  navSlot2: FOCUS_PRESETS.both.navSlot2,
-  navSlot3: FOCUS_PRESETS.both.navSlot3,
-  conversationContext: 'general',
   showFoodWeightUnits: false,
   cycleQuickLogRaw: SETTINGS.cycleQuickLog.defaultValue,
   appLockScopesRaw: '',

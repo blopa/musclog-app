@@ -451,7 +451,7 @@ export function WebsitePreferences({ externalTrigger }: { externalTrigger?: Exte
                           onSelect={() => {
                             changeThemeAnimated(async () => {
                               setMirroredThemePreference(option);
-                              await SettingsService.setTheme(option);
+                              await SettingsService.set(SETTINGS.theme, option);
                             }).catch((error) =>
                               console.warn('[WebsitePreferences] Failed to save theme:', error)
                             );

@@ -2,7 +2,6 @@ import { useIsFocused } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 
 import { isStaticExport } from '@/constants/platform';
-import { useAppLock } from '@/context/AppLockContext';
 import { whatsNewReleases } from '@/data/whatsNew/releases';
 import { waitForDbReady } from '@/database/dbReady';
 import { getAppVersion } from '@/utils/appVersion';
@@ -23,7 +22,7 @@ export function skipWhatsNewThisSession() {
   handled = true;
 }
 
-async function evaluate(isNutritionLocked: boolean): Promise<WhatsNewFlow | null> {
+async function evaluate(): Promise<WhatsNewFlow | null> {
   await waitForDbReady();
   if (!(await isOnboardingCompleted())) {
     evaluation = undefined;
@@ -35,7 +34,7 @@ async function evaluate(isNutritionLocked: boolean): Promise<WhatsNewFlow | null
     releases: whatsNewReleases,
     currentVersion,
     seenThrough: await getWhatsNewSeenThrough(),
-    context: await loadWhatsNewContext({ isNutritionLocked }),
+    context: await loadWhatsNewContext(),
   });
   if (!flow.pages.length) {
     await markWhatsNewSeenThrough(currentVersion);
@@ -48,17 +47,15 @@ async function evaluate(isNutritionLocked: boolean): Promise<WhatsNewFlow | null
 
 export function useWhatsNewAutoFlow() {
   const focused = useIsFocused();
-  const { isLocked, pending: isLockPending } = useAppLock();
-  const isNutritionLocked = isLocked('nutrition');
   const [flow, setFlow] = useState<WhatsNewFlow | null>(null);
 
   useEffect(() => {
-    if (isStaticExport || !focused || handled || isLockPending) {
+    if (isStaticExport || !focused || handled) {
       return;
     }
 
     let cancelled = false;
-    evaluation ??= evaluate(isNutritionLocked).catch((error) => {
+    evaluation ??= evaluate().catch((error) => {
       evaluation = undefined;
       if (__DEV__) {
         console.warn('[WhatsNew] Could not check announcements', error);
@@ -74,7 +71,7 @@ export function useWhatsNewAutoFlow() {
     return () => {
       cancelled = true;
     };
-  }, [focused, isLockPending, isNutritionLocked]);
+  }, [focused]);
 
   const dismiss = useCallback(async () => {
     await markWhatsNewSeenThrough(getAppVersion());

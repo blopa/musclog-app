@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { changeThemeAnimated } from 'platework/src/transition/themeTransition';
 import { useRef, useState } from 'react';
 
+import { SETTINGS } from '@/constants/settingDefinitions';
 import type { ThemeId, ThemeOption } from '@/constants/settings';
 import { WHATS_NEW_PREVIOUS_THEME_KEY } from '@/constants/whatsNew';
 import { useThemeContext } from '@/context/ThemeContext';
@@ -32,7 +33,7 @@ export function useThemePreview() {
       }
 
       const next = enabled ? themeId : await themeBeforePreview(themeId);
-      await changeThemeAnimated(() => SettingsService.setTheme(next));
+      await changeThemeAnimated(() => SettingsService.set(SETTINGS.theme, next));
     } catch (error) {
       handleError(error, 'useThemePreview.setEnabled');
     } finally {

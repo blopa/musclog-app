@@ -1,6 +1,6 @@
-import { SETTINGS } from '@/constants/settingDefinitions';
 import { roundToDecimalPlaces } from 'platework/src/utils/roundDecimal';
 
+import { SETTINGS } from '@/constants/settingDefinitions';
 import type { RawWorkoutTemplate } from '@/data/workoutTemplates';
 import type Exercise from '@/database/models/Exercise';
 import { ExerciseService } from '@/database/services/ExerciseService';

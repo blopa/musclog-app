@@ -164,6 +164,7 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
   const { subscribe, notify, clear: clearListeners } = createListeners();
 
   let running: DownloadTask | null = null;
+  let installed: Promise<InstalledLocalModel | null> | null = null;
   const queue = createSerialQueue();
   const saved = savedDownloadRecord(config.downloadStateKey, manifest);
 
@@ -171,7 +172,12 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
     return queue.run(operation);
   }
 
+  function forgetInstalled() {
+    installed = null;
+  }
+
   function publish(patch: Partial<LocalModelSnapshot>) {
+    forgetInstalled();
     snapshot = { ...snapshot, ...patch };
     notify();
   }
@@ -217,7 +223,16 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
     });
   }
 
-  async function getInstalled(): Promise<InstalledLocalModel | null> {
+  function getInstalled(): Promise<InstalledLocalModel | null> {
+    installed ??= findInstalled().catch((error) => {
+      forgetInstalled();
+      throw error;
+    });
+
+    return installed;
+  }
+
+  async function findInstalled(): Promise<InstalledLocalModel | null> {
     const root = baseUri();
     if (!root) {
       return null;
@@ -389,6 +404,7 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
         }
       }
     } finally {
+      forgetInstalled();
       task.handoff = stopOf(task) !== null;
       if (!task.handoff && running === task) {
         running = null;
@@ -554,6 +570,7 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
         reportModelFailure(error, 'import');
       }
     } finally {
+      forgetInstalled();
       if (running === task) {
         running = null;
       }
@@ -645,6 +662,7 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
       } catch (error) {
         reportModelFailure(error, 'delete');
       } finally {
+        forgetInstalled();
         if (task && running === task) {
           running = null;
         }
@@ -668,6 +686,7 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
     removeAfter,
     resetForTests() {
       running = null;
+      forgetInstalled();
       queue.reset();
       clearListeners();
       snapshot = {

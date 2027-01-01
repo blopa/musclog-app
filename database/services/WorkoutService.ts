@@ -1,7 +1,7 @@
-import { SETTINGS } from '@/constants/settingDefinitions';
 import { type Model, Q } from '@nozbe/watermelondb';
 
 import { REPAIR_DESCRIPTORS } from '@/constants/database';
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { database } from '@/database/database-instance';
 import { fetchSearchPage, nameSearch } from '@/database/likeSearch';
 import Exercise from '@/database/models/Exercise';

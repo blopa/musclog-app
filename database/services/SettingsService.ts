@@ -12,20 +12,11 @@ import {
   type SettingWriteEntry,
 } from '@/constants/settingDefinitions';
 import {
-  CONVERSATION_CONTEXT,
   DUMP_LLM_REQUESTS_SETTING_TYPE,
   LAST_HOME_WATER_PROMPT_ANSWERED_DAY_SETTING_TYPE,
-  NAV_SLOT_1_SETTING_TYPE,
-  NAV_SLOT_2_SETTING_TYPE,
-  NAV_SLOT_3_SETTING_TYPE,
   type NavItemKey,
   NOTIFICATION_PREFERENCES_SETTING_TYPE,
-  NUTRITION_LOG_HISTORY_DAYS_SETTING_TYPE,
   type NutritionLogHistoryDays,
-  THEME_SETTING_TYPE,
-  type ThemeOption,
-  USE_ON_DEVICE_AI_SETTING_TYPE,
-  WORKOUT_HISTORY_DAYS_SETTING_TYPE,
   type WorkoutHistoryDays,
 } from '@/constants/settings';
 import { commitPrepared } from '@/database/commitPrepared';
@@ -45,8 +36,6 @@ import {
   parseNotificationPreferences,
 } from '@/utils/notificationPolicy';
 import { createKeyedSerialQueue } from '@/utils/serialQueue';
-import { normalizeThemeOption } from '@/utils/themeSelection';
-import { FOCUS_PRESETS } from '@/utils/trackingFocusPreset';
 
 type SettingValueUpdate = {
   type: string;
@@ -61,25 +50,9 @@ type CoachQuickSettingsUpdate = {
   useOcrBeforeAi?: boolean;
 };
 
-const navSlotTypes = {
-  1: NAV_SLOT_1_SETTING_TYPE,
-  2: NAV_SLOT_2_SETTING_TYPE,
-  3: NAV_SLOT_3_SETTING_TYPE,
-} as const;
-
 const settingUpdateQueue = createKeyedSerialQueue();
 
 export class SettingsService {
-  static async getThemePreference(): Promise<ThemeOption> {
-    return normalizeThemeOption(
-      await SettingsService.getStringSetting(THEME_SETTING_TYPE, 'system')
-    );
-  }
-
-  static async setTheme(theme: ThemeOption) {
-    await SettingsService.setStringSetting(THEME_SETTING_TYPE, theme);
-  }
-
   static async setAnonymousBugReport(value: boolean) {
     await SettingsService.set(SETTINGS.anonymousBugReport, value);
     await syncCrashReporting(value);
@@ -93,16 +66,12 @@ export class SettingsService {
     return value;
   }
 
-  static async setCoachConversationContext(value: 'general' | 'exercise' | 'nutrition') {
-    await SettingsService.setStringSetting(CONVERSATION_CONTEXT, value);
-  }
-
   static async setCoachQuickSettings(settings: CoachQuickSettingsUpdate) {
     const entries: SettingWriteEntry[] = [
       settingEntry(SETTINGS.thinkingLevel, settings.thinkingLevel),
       settingEntry(SETTINGS.sendFoundationFoodsToLlm, settings.sendFoundationFoodsToLlm),
-      { type: NUTRITION_LOG_HISTORY_DAYS_SETTING_TYPE, value: settings.nutritionLogHistoryDays },
-      { type: WORKOUT_HISTORY_DAYS_SETTING_TYPE, value: settings.workoutHistoryDays },
+      settingEntry(SETTINGS.nutritionLogHistoryDays, settings.nutritionLogHistoryDays),
+      settingEntry(SETTINGS.workoutHistoryDays, settings.workoutHistoryDays),
     ];
 
     if (settings.useOcrBeforeAi !== undefined) {
@@ -279,25 +248,15 @@ export class SettingsService {
     await SettingsService.setSettingValues([{ type, value: value.toString() }]);
   }
 
-  static async getNavSlot(slot: 1 | 2 | 3): Promise<NavItemKey> {
-    const defaultItem = FOCUS_PRESETS.both[`navSlot${slot}`];
-    const value = await SettingsService.getStringSetting(navSlotTypes[slot], defaultItem);
-    return value as NavItemKey;
-  }
-
-  static async setNavSlot(slot: 1 | 2 | 3, item: NavItemKey) {
-    await SettingsService.setStringSetting(navSlotTypes[slot], item);
-  }
-
   static async swapNavSlots(
     slotA: 1 | 2 | 3,
     itemA: NavItemKey,
     slotB: 1 | 2 | 3,
     itemB: NavItemKey
   ) {
-    await SettingsService.setSettingValues([
-      { type: navSlotTypes[slotA], value: itemA },
-      { type: navSlotTypes[slotB], value: itemB },
+    await SettingsService.setSettings([
+      settingEntry(SETTINGS[`navSlot${slotA}`], itemA),
+      settingEntry(SETTINGS[`navSlot${slotB}`], itemB),
     ]);
   }
 
@@ -315,19 +274,11 @@ export class SettingsService {
     );
   }
 
-  static async setUseOnDeviceAi(value: boolean) {
-    await SettingsService.setBooleanSetting(USE_ON_DEVICE_AI_SETTING_TYPE, value);
-  }
-
   static async enableOnDeviceAi(engine: 'apple' | 'gguf'): Promise<void> {
-    await SettingsService.setSettingValues([
-      { type: USE_ON_DEVICE_AI_SETTING_TYPE, value: 'true' },
-      { type: SETTINGS.onDeviceEngine.type, value: SETTINGS.onDeviceEngine.serialize(engine) },
+    await SettingsService.setSettings([
+      settingEntry(SETTINGS.useOnDeviceAi, true),
+      settingEntry(SETTINGS.onDeviceEngine, engine),
     ]);
-  }
-
-  static async getUseOnDeviceAi(): Promise<boolean> {
-    return SettingsService.getBooleanSetting(USE_ON_DEVICE_AI_SETTING_TYPE, false);
   }
 
   private static async setStringSetting(type: string, value: string) {

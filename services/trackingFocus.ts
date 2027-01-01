@@ -15,9 +15,9 @@ export async function setTrackingFocus(next: TrackingFocus): Promise<void> {
     const [currentFocus, navSlot1, navSlot2, navSlot3, homeActions, homeHeatmaps] =
       await Promise.all([
         SettingsService.get(SETTINGS.trackingFocus),
-        SettingsService.getNavSlot(1),
-        SettingsService.getNavSlot(2),
-        SettingsService.getNavSlot(3),
+        SettingsService.get(SETTINGS.navSlot1),
+        SettingsService.get(SETTINGS.navSlot2),
+        SettingsService.get(SETTINGS.navSlot3),
         SettingsService.get(SETTINGS.homeActions),
         SettingsService.get(SETTINGS.homeHeatmaps),
       ]);

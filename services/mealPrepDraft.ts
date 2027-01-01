@@ -1,6 +1,6 @@
-import { SETTINGS } from '@/constants/settingDefinitions';
 import { z } from 'zod';
 
+import { SETTINGS } from '@/constants/settingDefinitions';
 import type Food from '@/database/models/Food';
 import type { MealType } from '@/database/models/NutritionLog';
 import { FoodService } from '@/database/services/FoodService';

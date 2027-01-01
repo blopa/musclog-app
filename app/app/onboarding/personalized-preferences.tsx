@@ -1,4 +1,3 @@
-import { SETTINGS } from '@/constants/settingDefinitions';
 import { useRouter } from 'expo-router';
 import { Check, User, Users } from 'lucide-react-native';
 import { Button } from 'platework/src/components/Button';
@@ -19,6 +18,7 @@ import { Pressable, Text, View } from 'react-native';
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { QuestionLabel } from '@/components/onboarding/QuestionLabel';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { type Gender } from '@/database/models/User';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useSettings } from '@/hooks/useSettings';

@@ -12,16 +12,7 @@ import {
   readSettings,
   SETTINGS,
 } from '@/constants/settingDefinitions';
-import {
-  type AppLockScope,
-  CONVERSATION_CONTEXT,
-  NAV_SLOT_1_SETTING_TYPE,
-  NAV_SLOT_2_SETTING_TYPE,
-  NAV_SLOT_3_SETTING_TYPE,
-  type NavItemKey,
-  THEME_SETTING_TYPE,
-  USE_ON_DEVICE_AI_SETTING_TYPE,
-} from '@/constants/settings';
+import { type AppLockScope } from '@/constants/settings';
 import {
   DEFAULT_SETTINGS_STATE,
   REGISTERED_SETTINGS,
@@ -47,8 +38,6 @@ import {
   type MirroredSettings,
   recordSettingsMirror,
 } from '@/utils/settingsMirror';
-import { normalizeThemeOption } from '@/utils/themeSelection';
-import { FOCUS_PRESETS } from '@/utils/trackingFocusPreset';
 import { getDefaultUnits, getHeightUnit, getWeightUnit } from '@/utils/units';
 
 const defaultUnits = getDefaultUnits();
@@ -88,41 +77,14 @@ function buildSettingsMap(settings: Setting[]): Map<string, string> {
   return result;
 }
 
-function getString(map: Map<string, string>, type: string, defaultVal = ''): string {
-  return map.get(type) ?? defaultVal;
-}
-
-function getBoolean(map: Map<string, string>, type: string, defaultVal = false): boolean {
-  const v = map.get(type);
-  if (v === undefined) {
-    return defaultVal;
-  }
-
-  return v === 'true';
-}
-
 function deriveStateFromMap(map: Map<string, string>): SettingsState {
-  const rawTheme = getString(map, THEME_SETTING_TYPE);
-  const theme = normalizeThemeOption(rawTheme);
-
-  const rawNavSlot1 = getString(map, NAV_SLOT_1_SETTING_TYPE);
-  const rawNavSlot2 = getString(map, NAV_SLOT_2_SETTING_TYPE);
-  const rawNavSlot3 = getString(map, NAV_SLOT_3_SETTING_TYPE);
-  const rawConversationContext = getString(map, CONVERSATION_CONTEXT);
   const registered = readSettings(map, REGISTERED_SETTINGS);
 
   return {
     ...registered,
-    theme,
     encryptedSecretsRaw: JSON.stringify(
       ENCRYPTED_SETTING_NAMES.map((name) => map.get(SETTINGS[name].type) ?? null)
     ),
-    useOnDeviceAi: getBoolean(map, USE_ON_DEVICE_AI_SETTING_TYPE, false),
-    navSlot1: (rawNavSlot1 as NavItemKey) || FOCUS_PRESETS.both.navSlot1,
-    navSlot2: (rawNavSlot2 as NavItemKey) || FOCUS_PRESETS.both.navSlot2,
-    navSlot3: (rawNavSlot3 as NavItemKey) || FOCUS_PRESETS.both.navSlot3,
-    conversationContext:
-      (rawConversationContext as 'general' | 'exercise' | 'nutrition') || 'general',
     showFoodWeightUnits: readFoodWeightUnits(map, registered.units),
     cycleQuickLogRaw: readSetting(map, SETTINGS.cycleQuickLog),
     appLockScopesRaw: map.get(SETTINGS.appLockScopes.type) ?? '',

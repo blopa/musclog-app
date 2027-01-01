@@ -1,4 +1,5 @@
 import { AI_PROVIDER_KINDS } from '@/constants/ai';
+import { CONVERSATION_CONTEXTS, type ConversationContext } from '@/constants/chat';
 import {
   type CoachPersonaId,
   type CustomCoachPersona,
@@ -41,6 +42,7 @@ import {
   COACH_PERSONA_SETTING_TYPE,
   COMEBACK_STATE_SETTING_TYPE,
   CONNECT_HEALTH_DATA_SETTING_TYPE,
+  CONVERSATION_CONTEXT,
   CYCLE_NOTIFICATION_STYLE_SETTING_TYPE,
   CYCLE_PIN_SUGGESTED_SETTING_TYPE,
   CYCLE_QUICK_LOG_SETTING_TYPE,
@@ -91,7 +93,12 @@ import {
   LOCAL_LLM_MODEL_SETTING_TYPE,
   MAX_AI_MEMORIES_SETTING_TYPE,
   NAV_CENTER_ACTION_SETTING_TYPE,
+  NAV_ITEM_KEYS,
+  NAV_SLOT_1_SETTING_TYPE,
+  NAV_SLOT_2_SETTING_TYPE,
+  NAV_SLOT_3_SETTING_TYPE,
   type NavCenterAction,
+  type NavItemKey,
   normalizeFoodSearchSource,
   NOTIFICATIONS_ACTIVE_WORKOUT_SETTING_TYPE,
   NOTIFICATIONS_MENSTRUAL_CYCLE_SETTING_TYPE,
@@ -165,6 +172,8 @@ import {
   type SpeechLocalModelChoice,
   THEME_BACKGROUND_SETTING_TYPE,
   THEME_PLATED_SETTING_TYPE,
+  THEME_SETTING_TYPE,
+  type ThemeOption,
   TRACKING_FOCUS_SETTING_TYPE,
   TRAINING_BALANCE_EXCLUDED_GROUPS_SETTING_TYPE,
   type Units,
@@ -173,6 +182,7 @@ import {
   USE_HOSTED_AI_SETTING_TYPE,
   USE_MUSCLOG_FREE_TIER_SETTING_TYPE,
   USE_OCR_BEFORE_AI_SETTING_TYPE,
+  USE_ON_DEVICE_AI_SETTING_TYPE,
   USE_THINKING_MODE_SETTING_TYPE,
   VOICE_AUTO_SEND_SECONDS_SETTING_TYPE,
   VOICE_COMMAND_TOOLS_SETTING_TYPE,
@@ -213,6 +223,8 @@ import {
   serializeDismissedSetupNudges,
   type SetupNudgeTrigger,
 } from '@/utils/setupNudge';
+import { normalizeThemeOption } from '@/utils/themeSelection';
+import { FOCUS_PRESETS } from '@/utils/trackingFocusPreset';
 import { parseExcludedGroups, serializeExcludedGroups } from '@/utils/trainingBalance/muscleGroups';
 import type { TrainingBalanceGroup } from '@/utils/trainingBalance/types';
 import { getDefaultUnits } from '@/utils/units';
@@ -291,6 +303,9 @@ const choiceSetting = <T extends string>(
   parse,
   serialize: (value) => value,
 });
+
+const navSlotSetting = (type: string, fallback: NavItemKey) =>
+  choiceSetting<NavItemKey>(type, (raw) => NAV_ITEM_KEYS.find((key) => key === raw) ?? fallback);
 
 const DEFAULT_REVIEW_WEEKDAY = 1;
 const isWeekday = (value: number) => Number.isInteger(value) && value >= 0 && value <= 6;
@@ -562,6 +577,15 @@ export const SETTINGS = {
     serialize: (value: Units) => (value === 'imperial' ? '1' : '0'),
   } satisfies SettingDefinition<Units>,
   language: textSetting(LANGUAGE_SETTING_TYPE, 'en-US'),
+  theme: choiceSetting<ThemeOption>(THEME_SETTING_TYPE, normalizeThemeOption),
+  useOnDeviceAi: booleanSetting(USE_ON_DEVICE_AI_SETTING_TYPE, false),
+  navSlot1: navSlotSetting(NAV_SLOT_1_SETTING_TYPE, FOCUS_PRESETS.both.navSlot1),
+  navSlot2: navSlotSetting(NAV_SLOT_2_SETTING_TYPE, FOCUS_PRESETS.both.navSlot2),
+  navSlot3: navSlotSetting(NAV_SLOT_3_SETTING_TYPE, FOCUS_PRESETS.both.navSlot3),
+  conversationContext: choiceSetting<ConversationContext>(
+    CONVERSATION_CONTEXT,
+    (raw) => CONVERSATION_CONTEXTS.find((context) => context === raw) ?? 'general'
+  ),
   anonymousBugReport: booleanSetting(ANONYMOUS_BUG_REPORT_SETTING_TYPE, true),
   notifications: booleanSetting(NOTIFICATIONS_SETTING_TYPE, false),
   dailyNutritionInsights: booleanSetting(DAILY_NUTRITION_INSIGHTS_SETTING_TYPE, false),

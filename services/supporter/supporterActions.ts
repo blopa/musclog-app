@@ -1,3 +1,4 @@
+import { SETTINGS } from '@/constants/settingDefinitions';
 import type { SupporterProductId } from '@/constants/supporter';
 import { SettingsService } from '@/database/services/SettingsService';
 import type { SupporterOffer } from '@/services/premium/revenueCat';
@@ -74,7 +75,7 @@ export function refreshSupporterOffers(): Promise<void> {
 
 async function applyAppIcon(): Promise<boolean> {
   try {
-    return await syncAppIconWithTheme(await SettingsService.getThemePreference());
+    return await syncAppIconWithTheme(await SettingsService.get(SETTINGS.theme));
   } catch {
     return false;
   }

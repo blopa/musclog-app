@@ -4,7 +4,6 @@ import { WhatsNewCard } from '@/components/cards/WhatsNewCard';
 import { WhatsNewModal } from '@/components/whatsNew/WhatsNewModal';
 import { loadWhatsNewContext } from '@/utils/whatsNew/context';
 
-let mockHasPages = true;
 let mockNutritionLocked = false;
 
 jest.mock('lucide-react-native', () => ({ Megaphone: () => null }));
@@ -24,9 +23,7 @@ jest.mock('@/utils/appVersion', () => ({ getAppVersion: () => '2.24.11' }));
 jest.mock('@/data/whatsNew/releases', () => ({ whatsNewReleases: [] }));
 jest.mock('@/utils/whatsNew/flow', () => ({
   selectReplayFlow: ({ context }: { context?: { labelReaderMissing: boolean } }) => ({
-    pages: mockHasPages
-      ? [{ id: context?.labelReaderMissing ? 'labelReader' : 'unconditional', blocks: [] }]
-      : [],
+    pages: [{ id: context?.labelReaderMissing ? 'labelReader' : 'unconditional', blocks: [] }],
   }),
 }));
 jest.mock('platework/src/components/SettingsCard', () => ({
@@ -46,26 +43,17 @@ const replay = () =>
   });
 
 beforeEach(() => {
-  mockHasPages = true;
   mockNutritionLocked = false;
   mockModal.mockClear();
   load.mockReset();
   load.mockResolvedValue({ labelReaderMissing: true });
 });
 
-it('shows nothing when no release has a page to replay', () => {
-  mockHasPages = false;
-
-  render(<WhatsNewCard />);
-
-  expect(screen.queryByRole('button')).toBeNull();
-});
-
 it('reads the facts only when the row is tapped, then opens with their pages', async () => {
   render(<WhatsNewCard />);
 
   expect(load).not.toHaveBeenCalled();
-  expect(lastModalProps()).toMatchObject({ visible: false });
+  expect(mockModal).not.toHaveBeenCalled();
 
   await replay();
 

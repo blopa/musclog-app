@@ -21,9 +21,9 @@ jest.mock('@/database/services/SettingsService', () => ({
       progressionMode: 'weight_first',
       workoutAutonomy: 'manual',
       reviewWeekday: 1,
+      theme: 'kinetic-depth',
     }),
     updateComebackState: jest.fn(),
-    getThemePreference: async () => 'kinetic-depth',
   },
 }));
 jest.mock('@/database/services/ExerciseUserSettingsService', () => ({

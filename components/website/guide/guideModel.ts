@@ -5,7 +5,7 @@ import { SETTINGS } from '@/constants/settingDefinitions';
 import { foldSpoken } from '@/utils/textTokens';
 
 import { FIND_YOUR_WAY, GUIDE_TASK_GROUPS } from './findYourWay';
-import type { GuideEntry, GuideScreen, GuideSetting, SettingsGuidePage } from './guideTypes';
+import type { GuideEntry, GuideScreen, SettingsGuidePage } from './guideTypes';
 import { SETTINGS_GUIDE_PAGES } from './settingsGuide';
 
 export const GUIDE_PATH = '/guide';

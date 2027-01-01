@@ -41,7 +41,11 @@ jest.mock('@/database/services/MuscleService', () => ({
   },
 }));
 jest.mock('@/database/services/SettingsService', () => ({
-  SettingsService: { getThemePreference: async () => 'kinetic-depth' },
+  SettingsService: {
+    get: require('@/database/services/__tests__/settingsGetMock').settingsGetMock({
+      theme: 'kinetic-depth',
+    }),
+  },
 }));
 jest.mock('@/database/services/UserService', () => ({
   UserService: { getCurrentUser: jest.fn(async () => null) },

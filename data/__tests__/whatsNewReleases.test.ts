@@ -5,6 +5,7 @@ import { WHATS_NEW_MAX_PAGES } from '@/constants/whatsNew';
 import { VOICE_TOOLS } from '@/utils/voiceCommand/tools';
 import { VOICE_ACTION_TOOLS, type VoiceActionTool } from '@/utils/voiceCommand/types';
 import { WHATS_NEW_ACTION_CATALOG } from '@/utils/whatsNew/catalog';
+import { selectReplayFlow } from '@/utils/whatsNew/flow';
 import { parseWhatsNewRelease } from '@/utils/whatsNew/schema';
 import { compareVersions } from '@/utils/whatsNew/version';
 
@@ -38,6 +39,16 @@ test('registers every release file exactly once with valid content', () => {
     };
     inspect(raw);
   }
+});
+test('always has something to replay, whatever is true about the person', () => {
+  const currentVersion = whatsNewReleases
+    .map((r) => r.version)
+    .sort(compareVersions)
+    .at(-1)!;
+
+  expect(selectReplayFlow({ releases: whatsNewReleases, currentVersion }).pages).not.toHaveLength(
+    0
+  );
 });
 test.each(['en-us', 'es-es', 'nl-nl', 'pt-br', 'ru-ru'])(
   'resolves every JSON translation key in %s',

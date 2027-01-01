@@ -1,7 +1,7 @@
-import { SETTINGS } from '@/constants/settingDefinitions';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { openDatabaseAsync } from 'expo-sqlite';
 
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { createPreRestoreBackup } from '@/database/preMigrationBackup';
 import { restoreDatabase } from '@/database/importDb';
 import { restoreLegacyV1Database } from '@/database/legacyV1Import';

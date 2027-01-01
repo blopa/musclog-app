@@ -230,12 +230,12 @@ export async function seedDatabaseContents(
   await SettingsService.set(SETTINGS.notificationsWorkoutDuration, false);
   console.log('Set default notification settings to false');
 
-  await SettingsService.setCoachConversationContext('general');
+  await SettingsService.set(SETTINGS.conversationContext, 'general');
   console.log('Set default coach conversation context to general');
 
-  await SettingsService.setNavSlot(1, 'workouts');
-  await SettingsService.setNavSlot(2, 'food');
-  await SettingsService.setNavSlot(3, 'coach');
+  await SettingsService.set(SETTINGS.navSlot1, 'workouts');
+  await SettingsService.set(SETTINGS.navSlot2, 'food');
+  await SettingsService.set(SETTINGS.navSlot3, 'coach');
   console.log('Set default navigation bar slots: workouts, food, coach');
 
   await SettingsService.set(
@@ -279,7 +279,7 @@ export async function seedDatabaseContents(
   }
 
   if (Platform.OS === 'ios') {
-    await SettingsService.setUseOnDeviceAi(true);
+    await SettingsService.set(SETTINGS.useOnDeviceAi, true);
     console.log('Set default use on-device AI (Apple Intelligence) to true on iOS');
   }
 

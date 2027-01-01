@@ -12,13 +12,17 @@ import {
   Mic,
   Rows2,
   Rows3,
+  Ruler,
+  Scale,
   Utensils,
 } from 'lucide-react-native';
 
 import type {
   AiMealCameraFlow,
   CycleNotificationStyle,
+  EnergyUnit,
   FoodDiaryGrouping,
+  FoodSearchProvider,
   HomeBalanceScores,
   HomeHeatmapLayout,
   HomeHeatmaps,
@@ -26,6 +30,7 @@ import type {
   NavCenterAction,
   NavItemKey,
   SpeechEngineChoice,
+  Units,
 } from '@/constants/settings';
 import type { SpeechModelId } from '@/constants/speechModels';
 import type { TrackingFocus } from '@/constants/trackingFocus';
@@ -38,6 +43,7 @@ import type {
   PauseChoice,
 } from '@/utils/notificationPolicy';
 import type { NutritionDisplayMacro } from '@/utils/nutritionDisplay';
+import type { OnDeviceEngine } from '@/utils/onDeviceEngine';
 
 export type ChoiceText = { labelKey: string; descriptionKey?: string };
 export type DescribedChoice = Required<ChoiceText>;
@@ -308,4 +314,38 @@ export const CYCLE_NOTIFICATION_STYLE_COPY: Record<CycleNotificationStyle, Choic
   discreet: { labelKey: 'cycle.reminders.style.private' },
   subtle: { labelKey: 'cycle.reminders.style.subtle' },
   detailed: { labelKey: 'cycle.reminders.style.detailed' },
+};
+
+export const UNITS_COPY: Record<Units, ChoiceText & { icon: LucideIcon }> = {
+  metric: { icon: Ruler, labelKey: 'editFitnessDetails.metric' },
+  imperial: { icon: Scale, labelKey: 'editFitnessDetails.imperial' },
+};
+
+export const ENERGY_UNIT_COPY: Record<EnergyUnit, ChoiceText> = {
+  kcal: { labelKey: 'settings.basicSettings.energyUnitKcal' },
+  kj: { labelKey: 'settings.basicSettings.energyUnitKj' },
+};
+
+export const FOOD_SEARCH_SOURCE_COPY: Record<FoodSearchProvider, DescribedChoice> = {
+  openfood: {
+    labelKey: 'settings.basicSettings.foodSearchOpenFoodFacts',
+    descriptionKey: 'settings.basicSettings.foodSearchOpenFoodFactsDescription',
+  },
+  usda: {
+    labelKey: 'settings.basicSettings.foodSearchUSDA',
+    descriptionKey: 'settings.basicSettings.foodSearchUSDADescription',
+  },
+  musclog: {
+    labelKey: 'settings.basicSettings.foodSearchMusclog',
+    descriptionKey: 'settings.basicSettings.foodSearchMusclogDescription',
+  },
+  cnf: {
+    labelKey: 'settings.basicSettings.foodSearchCnf',
+    descriptionKey: 'settings.basicSettings.foodSearchCnfDescription',
+  },
+};
+
+export const ON_DEVICE_ENGINE_COPY: Record<OnDeviceEngine, ChoiceText> = {
+  apple: { labelKey: 'onDeviceAi.settings.engine.apple' },
+  gguf: { labelKey: 'onDeviceAi.settings.engine.model' },
 };

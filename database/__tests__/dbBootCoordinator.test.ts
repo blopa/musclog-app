@@ -1,7 +1,7 @@
-import { SETTINGS } from '@/constants/settingDefinitions';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppState, type AppStateStatus } from 'react-native';
 
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { runDatabaseBootSequence } from '@/database/dbBootCoordinator';
 import { AppExerciseCatalogueService } from '@/database/services/AppExerciseCatalogueService';
 import { DuplicateFoodMerge } from '@/database/services/DuplicateFoodMerge';

@@ -1,4 +1,3 @@
-import { SETTINGS } from '@/constants/settingDefinitions';
 import { useRouter } from 'expo-router';
 import { Button } from 'platework/src/components/Button';
 import { StepperInlineInput } from 'platework/src/components/StepperInlineInput';
@@ -13,6 +12,7 @@ import { DatePickerModal } from '@/components/modals/DatePickerModal';
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { QuestionLabel } from '@/components/onboarding/QuestionLabel';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
+import { SETTINGS } from '@/constants/settingDefinitions';
 import type { Units } from '@/constants/settings';
 import { SettingsService } from '@/database/services/SettingsService';
 import { getHealthBodyMetricsPrefill } from '@/hooks/useHealthBodyMetricsPrefill';

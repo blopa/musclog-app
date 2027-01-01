@@ -1,8 +1,8 @@
-import { SETTINGS } from '@/constants/settingDefinitions';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
 import { COMEBACK_WELCOME_NOTIFICATION_TYPE } from '@/constants/notificationActions';
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
 import i18n from '@/lang/lang';
 import {

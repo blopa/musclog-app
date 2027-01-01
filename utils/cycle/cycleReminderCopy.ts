@@ -9,9 +9,9 @@ export const REMINDER_LABEL_KEYS: Record<CycleReminderKind, string> = {
   'period-due': 'cycle.reminders.periodDue.label',
   'period-late': 'cycle.reminders.periodLate.label',
   'fertile-window': 'cycle.reminders.fertileWindow.label',
+  pill: 'cycle.reminders.pill.label',
   'daily-log': 'cycle.reminders.dailyLog.label',
   'end-check': 'cycle.reminders.endCheck.label',
-  pill: 'cycle.reminders.pill.label',
   backup: 'cycle.reminders.backup.label',
 };
 

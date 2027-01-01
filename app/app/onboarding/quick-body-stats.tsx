@@ -1,4 +1,3 @@
-import { SETTINGS } from '@/constants/settingDefinitions';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Button } from 'platework/src/components/Button';
 import { useEffect, useRef, useState } from 'react';
@@ -13,6 +12,7 @@ import { MoreSetupOptionsLink } from '@/components/onboarding/MoreSetupOptionsLi
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { QuestionLabel } from '@/components/onboarding/QuestionLabel';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
+import { SETTINGS } from '@/constants/settingDefinitions';
 import type { Units } from '@/constants/settings';
 import { tracksNutrition } from '@/constants/trackingFocus';
 import { type Gender } from '@/database/models/User';

@@ -1,8 +1,8 @@
-import { SETTINGS } from '@/constants/settingDefinitions';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 
 import { isStaticExport } from '@/constants/platform';
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { BootForegroundClock } from '@/database/bootForegroundClock';
 import { startDbDurabilityMonitoring } from '@/database/dbDurability';
 import {

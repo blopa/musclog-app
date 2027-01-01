@@ -10,17 +10,10 @@ jest.mock('rn-mlkit-ocr', () => ({ recognizeText: jest.fn() }));
 jest.mock('@/modules/ppocr', () => ({
   ppOcrModule: { load: jest.fn(), detect: jest.fn(), unload: jest.fn() },
 }));
-let mockReaderSnapshot = {};
 jest.mock('@/services/localModels/modelStore', () => ({
   localTextReaderStores: {
-    large: {
-      getInstalled: jest.fn(async () => null),
-      getSnapshot: () => mockReaderSnapshot,
-    },
-    small: {
-      getInstalled: jest.fn(async () => null),
-      getSnapshot: () => mockReaderSnapshot,
-    },
+    large: { getInstalled: jest.fn(async () => null) },
+    small: { getInstalled: jest.fn(async () => null) },
   },
 }));
 jest.mock('expo-file-system/legacy', () => ({
@@ -42,16 +35,13 @@ const engine = ppOcrModule as unknown as { load: jest.Mock; detect: jest.Mock };
 const LINE = { text: 'Protein 9 g', score: 0.9, frame: { left: 1, top: 2, width: 3, height: 4 } };
 const ML_KIT_RESULT = { text: 'from ML Kit', blocks: [] };
 
-const install = (folder: string) => {
-  mockReaderSnapshot = {};
+const install = (folder: string) =>
   getInstalled.mockResolvedValue({
     modelPath: `file:///reader/${folder}/PP-OCRv6_small_det_infer.onnx`,
   });
-};
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockReaderSnapshot = {};
   getInstalled.mockResolvedValue(null);
   engine.load.mockResolvedValue(undefined);
   engine.detect.mockResolvedValue([LINE]);
@@ -98,21 +88,6 @@ describe('Android text recognition', () => {
     await recognizeText('file:///c.jpg', 'ru-RU');
     expect(engine.load).toHaveBeenCalledTimes(2);
     expect(engine.load.mock.calls[1][0].models.dictionaryPath).toBe('/reader/two/eslav_keys.txt');
-  });
-
-  it('looks the installed reader up once until its store changes', async () => {
-    install('four');
-
-    await recognizeText('file:///a.jpg');
-    await recognizeText('file:///b.jpg');
-    expect(getInstalled).toHaveBeenCalledTimes(1);
-
-    install('five');
-    await recognizeText('file:///c.jpg');
-    expect(getInstalled).toHaveBeenCalledTimes(2);
-    expect(engine.load.mock.calls.at(-1)[0].models.dictionaryPath).toBe(
-      '/reader/five/ppocrv6_small_keys.txt'
-    );
   });
 
   it('falls back to ML Kit when the downloaded reader fails, reporting it once', async () => {

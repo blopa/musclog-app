@@ -11,6 +11,7 @@ import { AppleIntelligenceStatus } from '@/components/localModels/AppleIntellige
 import { LocalModelCard } from '@/components/localModels/LocalModelCard';
 import { useSmartRoutingAddOn } from '@/components/localModels/useSmartRoutingAddOn';
 import { LOCAL_TEXT_MODEL } from '@/constants/localModels';
+import { ON_DEVICE_ENGINE_COPY } from '@/constants/settingChoices';
 import { useLocalModel } from '@/hooks/useLocalModel';
 import { useOnDeviceStatus } from '@/hooks/useOnDeviceStatus';
 import { useSettings } from '@/hooks/useSettings';
@@ -111,10 +112,10 @@ export function OnDeviceAiSection({ hostedProviderActive }: OnDeviceAiSectionPro
             fullWidth
             value={status.engine}
             onValueChange={(value) => void setOnDeviceEngine(value === 'apple' ? 'apple' : 'gguf')}
-            options={[
-              { label: t('onDeviceAi.settings.engine.apple'), value: 'apple' },
-              { label: t('onDeviceAi.settings.engine.model'), value: 'gguf' },
-            ]}
+            options={(['apple', 'gguf'] as const).map((value) => ({
+              label: t(ON_DEVICE_ENGINE_COPY[value].labelKey),
+              value,
+            }))}
           />
         </View>
       ) : null}

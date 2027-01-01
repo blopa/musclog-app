@@ -1,4 +1,3 @@
-const mockSetUse = jest.fn();
 const mockSet = jest.fn();
 const mockEnable = jest.fn();
 const mockStart = jest.fn();
@@ -8,7 +7,6 @@ const mockHandleError = jest.fn();
 
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
-    setUseOnDeviceAi: (...a: unknown[]) => mockSetUse(...a),
     set: (...a: unknown[]) => mockSet(...a),
     enableOnDeviceAi: (...a: unknown[]) => mockEnable(...a),
   },
@@ -35,7 +33,6 @@ describe('enableOnDeviceAi', () => {
     await enableOnDeviceAi('gguf', { download: { withProjector: false } });
 
     expect(mockEnable).toHaveBeenCalledWith('gguf');
-    expect(mockSetUse).not.toHaveBeenCalled();
     expect(mockSet).not.toHaveBeenCalled();
     expect(mockStart).toHaveBeenCalledWith({ withProjector: false });
     expect(mockRefresh).toHaveBeenCalled();
@@ -45,7 +42,6 @@ describe('enableOnDeviceAi', () => {
     await enableOnDeviceAi('apple');
 
     expect(mockEnable).toHaveBeenCalledWith('apple');
-    expect(mockSetUse).not.toHaveBeenCalled();
     expect(mockSet).not.toHaveBeenCalled();
     expect(mockStart).not.toHaveBeenCalled();
   });
@@ -74,20 +70,20 @@ describe('enableOnDeviceAi', () => {
 describe('disableOnDeviceAi and setOnDeviceEngine', () => {
   it('turns the provider off', async () => {
     await disableOnDeviceAi();
-    expect(mockSetUse).toHaveBeenCalledWith(false);
+    expect(mockSet).toHaveBeenCalledWith(SETTINGS.useOnDeviceAi, false);
   });
 
   it('changes only the engine', async () => {
     await setOnDeviceEngine('apple');
     expect(mockSet).toHaveBeenCalledWith(SETTINGS.onDeviceEngine, 'apple');
-    expect(mockSetUse).not.toHaveBeenCalled();
+    expect(mockSet).not.toHaveBeenCalledWith(SETTINGS.useOnDeviceAi, expect.anything());
   });
 });
 
 describe('a failed settings write', () => {
   it.each([
     ['enable', () => enableOnDeviceAi('apple'), mockEnable, 'onDeviceAi.enable'],
-    ['disable', () => disableOnDeviceAi(), mockSetUse, 'onDeviceAi.disable'],
+    ['disable', () => disableOnDeviceAi(), mockSet, 'onDeviceAi.disable'],
     ['engine', () => setOnDeviceEngine('gguf'), mockSet, 'onDeviceAi.engine'],
   ])(
     '%s resolves false and reports once instead of rejecting',

@@ -26,7 +26,7 @@ export async function seedProgressionFlow(locale = 'en-US', theme: 'light' | 'da
   }
 
   await SettingsService.set(SETTINGS.language, locale);
-  await SettingsService.setTheme(DEFAULT_THEME_BY_MODE[theme]);
+  await SettingsService.set(SETTINGS.theme, DEFAULT_THEME_BY_MODE[theme]);
   await SettingsService.set(SETTINGS.units, 'metric');
   await SettingsService.set(SETTINGS.workoutAutonomy, 'manual');
   await SettingsService.set(SETTINGS.autoStartRestTimer, true);

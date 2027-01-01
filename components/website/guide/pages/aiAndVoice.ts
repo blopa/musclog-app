@@ -3,6 +3,7 @@ import { Bot, Brain, Mic } from 'lucide-react-native';
 import type { GuideScreenContent } from '@/components/website/guide/guideTypes';
 import {
   AI_IMAGE_TIER_COPY,
+  ON_DEVICE_ENGINE_COPY,
   SPEECH_ENGINE_COPY,
   SPEECH_MODEL_COPY,
   THINKING_LEVEL_COPY,
@@ -118,11 +119,11 @@ export const AI_AND_VOICE_SCREENS = {
             platform: 'phone',
             choices: [
               {
-                labelKey: 'onDeviceAi.settings.engine.apple',
+                labelKey: ON_DEVICE_ENGINE_COPY.apple.labelKey,
                 descriptionKey: 'websiteGuide.entries.appleIntelligence',
               },
               {
-                labelKey: 'onDeviceAi.settings.engine.model',
+                labelKey: ON_DEVICE_ENGINE_COPY.gguf.labelKey,
                 descriptionKey: 'websiteGuide.entries.downloadedModel',
               },
             ],

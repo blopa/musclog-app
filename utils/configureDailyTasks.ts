@@ -1,7 +1,7 @@
-import { SETTINGS } from '@/constants/settingDefinitions';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { waitForDbReady } from '@/database/dbReady';
 import { ChatService } from '@/database/services/ChatService';
 import { NutritionService } from '@/database/services/NutritionService';

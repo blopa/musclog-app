@@ -112,7 +112,7 @@ const PROVIDER_PROBES: Record<CoachAIProvider, () => Promise<ProviderBuilder | n
       ? async (language) => GatewayService.buildGatewayConfig(language)
       : null,
   'on-device': async () =>
-    (await SettingsService.getUseOnDeviceAi())
+    (await SettingsService.get(SETTINGS.useOnDeviceAi))
       ? async (language) => {
           const snapshot = getOnDeviceStatusSnapshot();
           const status = snapshot.initialized ? snapshot : await refreshOnDeviceStatus();

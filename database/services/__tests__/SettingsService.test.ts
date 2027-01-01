@@ -4,6 +4,7 @@ import { DEFAULT_HOME_ACTIONS, MAX_HOME_ACTIONS } from '@/constants/homeActions'
 import { settingEntry, SETTINGS } from '@/constants/settingDefinitions';
 import {
   COACH_CUSTOM_PERSONA_SETTING_TYPE,
+  CONVERSATION_CONTEXT,
   COMEBACK_STATE_SETTING_TYPE,
   ENABLE_FASTED_DAY_SETTING_TYPE,
   HOME_ACTIONS_SETTING_TYPE,
@@ -25,9 +26,10 @@ import { waitForBootMigrations } from '@/database/dbReady';
 import { database } from '@/database/database-instance';
 import { setAppearance, setInitialAppearance } from '@/database/services/appearanceSettings';
 import { SettingsService } from '@/database/services/SettingsService';
-import { syncCrashReporting } from '@/utils/crashReporting';
 import { flushWebDatabase } from '@/database/flushWebDatabase';
+import { syncCrashReporting } from '@/utils/crashReporting';
 import { decryptDatabaseValue } from '@/utils/encryption';
+import { FOCUS_PRESETS } from '@/utils/trackingFocusPreset';
 
 jest.mock('@/database/flushWebDatabase', () => ({
   flushWebDatabase: jest.fn(async () => undefined),
@@ -373,12 +375,12 @@ describe('SettingsService', () => {
     it('round-trips the theme preference and defaults to "system"', async () => {
       const rows = installSettingsTable();
 
-      expect(await SettingsService.getThemePreference()).toBe('system');
+      expect(await SettingsService.get(SETTINGS.theme)).toBe('system');
 
-      await SettingsService.setTheme('kinetic-volt');
+      await SettingsService.set(SETTINGS.theme, 'kinetic-volt');
 
       expect(valuesFor(rows, THEME_SETTING_TYPE)).toEqual(['kinetic-volt']);
-      expect(await SettingsService.getThemePreference()).toBe('kinetic-volt');
+      expect(await SettingsService.get(SETTINGS.theme)).toBe('kinetic-volt');
     });
 
     it.each([
@@ -405,13 +407,13 @@ describe('SettingsService', () => {
         expect(valuesFor(rows, THEME_SETTING_TYPE)).toEqual(['kinetic-retro']);
         expect(valuesFor(rows, SETTINGS.themePlated.type)).toEqual([storedPlated]);
         expect(valuesFor(rows, SETTINGS.themeBackground.type)).toEqual([storedBackground]);
-        expect(await SettingsService.getThemePreference()).toBe('kinetic-retro');
+        expect(await SettingsService.get(SETTINGS.theme)).toBe('kinetic-retro');
         expect(await SettingsService.get(SETTINGS.themePlated)).toBe(plated);
         expect(await SettingsService.get(SETTINGS.themeBackground)).toBe(background);
       }
     );
 
-    it('queries inside database.write so concurrent setTheme calls do not create duplicate rows', async () => {
+    it('queries inside database.write so concurrent theme writes do not create duplicate rows', async () => {
       const rows = installSettingsTable();
       let queue = Promise.resolve();
       (mockDatabase.write as jest.Mock).mockImplementation((callback: () => Promise<void>) => {
@@ -421,8 +423,8 @@ describe('SettingsService', () => {
       });
 
       await Promise.all([
-        SettingsService.setTheme('kinetic-volt'),
-        SettingsService.setTheme('kinetic-light'),
+        SettingsService.set(SETTINGS.theme, 'kinetic-volt'),
+        SettingsService.set(SETTINGS.theme, 'kinetic-light'),
       ]);
 
       expect(rows.filter((row) => row.type === THEME_SETTING_TYPE)).toHaveLength(1);
@@ -432,11 +434,11 @@ describe('SettingsService', () => {
     it('maps legacy dark and light preferences to their named Kinetic themes', async () => {
       installSettingsTable([{ type: THEME_SETTING_TYPE, value: 'dark', updatedAt: 1 }]);
 
-      expect(await SettingsService.getThemePreference()).toBe('kinetic-depth');
+      expect(await SettingsService.get(SETTINGS.theme)).toBe('kinetic-depth');
 
       installSettingsTable([{ type: THEME_SETTING_TYPE, value: 'light', updatedAt: 1 }]);
 
-      expect(await SettingsService.getThemePreference()).toBe('kinetic-light');
+      expect(await SettingsService.get(SETTINGS.theme)).toBe('kinetic-light');
     });
 
     it('returns null for the last water prompt day when unset or unparseable', async () => {
@@ -460,20 +462,28 @@ describe('SettingsService', () => {
     it('defaults each slot to its own destination', async () => {
       installSettingsTable();
 
-      expect(await SettingsService.getNavSlot(1)).toBe('workouts');
-      expect(await SettingsService.getNavSlot(2)).toBe('food');
-      expect(await SettingsService.getNavSlot(3)).toBe('coach');
+      expect(await SettingsService.get(SETTINGS.navSlot1)).toBe('workouts');
+      expect(await SettingsService.get(SETTINGS.navSlot2)).toBe('food');
+      expect(await SettingsService.get(SETTINGS.navSlot3)).toBe('coach');
+    });
+
+    it('reads an unknown stored slot as its focus default', async () => {
+      installSettingsTable([
+        { type: NAV_SLOT_1_SETTING_TYPE, value: 'not-a-destination', updatedAt: 1 },
+      ]);
+
+      expect(await SettingsService.get(SETTINGS.navSlot1)).toBe(FOCUS_PRESETS.both.navSlot1);
     });
 
     it('writes each slot to its own setting type', async () => {
       const rows = installSettingsTable();
 
-      await SettingsService.setNavSlot(1, 'notes');
-      await SettingsService.setNavSlot(3, 'progress');
+      await SettingsService.set(SETTINGS.navSlot1, 'notes');
+      await SettingsService.set(SETTINGS.navSlot3, 'progress');
 
       expect(valuesFor(rows, NAV_SLOT_1_SETTING_TYPE)).toEqual(['notes']);
       expect(valuesFor(rows, NAV_SLOT_3_SETTING_TYPE)).toEqual(['progress']);
-      expect(await SettingsService.getNavSlot(2)).toBe('food');
+      expect(await SettingsService.get(SETTINGS.navSlot2)).toBe('food');
     });
 
     it('swaps two slots inside a single write block', async () => {
@@ -487,6 +497,14 @@ describe('SettingsService', () => {
       expect(mockDatabase.write).toHaveBeenCalledTimes(1);
       expect(valuesFor(rows, NAV_SLOT_1_SETTING_TYPE)).toEqual(['food']);
       expect(valuesFor(rows, NAV_SLOT_2_SETTING_TYPE)).toEqual(['workouts']);
+    });
+  });
+
+  describe('conversation context', () => {
+    it('reads an unknown stored context as general', async () => {
+      installSettingsTable([{ type: CONVERSATION_CONTEXT, value: 'not-a-context', updatedAt: 1 }]);
+
+      expect(await SettingsService.get(SETTINGS.conversationContext)).toBe('general');
     });
   });
 

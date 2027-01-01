@@ -1,7 +1,7 @@
-import { SETTINGS } from '@/constants/settingDefinitions';
 import { Q } from '@nozbe/watermelondb';
 import { openDatabaseAsync, type SQLiteDatabase } from 'expo-sqlite';
 
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { leaveCloud } from '@/services/cloud/leaveCloud';
 import { reloadApp } from '@/utils/app';
 import {

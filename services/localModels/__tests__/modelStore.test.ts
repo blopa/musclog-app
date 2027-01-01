@@ -907,6 +907,21 @@ describe('the label reader an iPhone downloaded with 2.24.11', () => {
   });
 });
 
+describe('what is installed', () => {
+  it('is read from disk once until the store publishes again', async () => {
+    await localModelStore.start({ withProjector: false });
+    const first = await localModelStore.getInstalled();
+    const listing = jest.requireMock('expo-file-system/legacy').readDirectoryAsync as jest.Mock;
+    listing.mockClear();
+
+    expect(await localModelStore.getInstalled()).toBe(first);
+    expect(listing).not.toHaveBeenCalled();
+
+    await localModelStore.remove();
+    expect(await localModelStore.getInstalled()).toBeNull();
+  });
+});
+
 describe('deleteAllLocalAiModels', () => {
   it('removes both text reader folders with the other local models', async () => {
     const readerFolders = [`${ROOT}/reader/models`, `${ROOT}/reader-large/models`];

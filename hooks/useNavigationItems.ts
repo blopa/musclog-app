@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { NAV_ITEM_KEYS, type NavItemKey } from '@/constants/settings';
 import { SettingsService } from '@/database/services/SettingsService';
 
@@ -80,7 +81,7 @@ export function useNavigationItems(): UseNavigationItemsResult {
     if (swapSlot) {
       await SettingsService.swapNavSlots(slot, item, swapSlot, current[slot]);
     } else {
-      await SettingsService.setNavSlot(slot, item);
+      await SettingsService.set(SETTINGS[`navSlot${slot}`], item);
     }
   }, []);
 

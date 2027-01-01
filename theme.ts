@@ -68,7 +68,7 @@ export type ThemeTypography = Theme['typography'];
 export async function getTheme(): Promise<Theme> {
   try {
     const [preference, isPlated, hasBackground] = await Promise.all([
-      SettingsService.getThemePreference(),
+      SettingsService.get(SETTINGS.theme),
       SettingsService.get(SETTINGS.themePlated),
       SettingsService.get(SETTINGS.themeBackground),
     ]);

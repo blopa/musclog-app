@@ -15,15 +15,11 @@ import {
 
 let mockFocused = true;
 let mockStaticExport = false;
-let mockLockPending = false;
 jest.mock('expo-router', () => ({ useIsFocused: () => mockFocused }));
 jest.mock('@/constants/platform', () => ({
   get isStaticExport() {
     return mockStaticExport;
   },
-}));
-jest.mock('@/context/AppLockContext', () => ({
-  useAppLock: () => ({ pending: mockLockPending, isLocked: () => false }),
 }));
 jest.mock('@/components/CameraView', () => ({ readDeviceHasCamera: () => false }));
 jest.mock('@/utils/liveLabelSupport', () => ({ isLiveLabelSupported: false }));
@@ -37,7 +33,6 @@ beforeEach(async () => {
   await AsyncStorage.clear();
   mockFocused = true;
   mockStaticExport = false;
-  mockLockPending = false;
   jest.mocked(getAppVersion).mockReturnValue('2.15.2');
   jest.mocked(isOnboardingCompleted).mockResolvedValue(true);
   resetWhatsNewAutoFlowSession();
@@ -61,16 +56,6 @@ test('waits for DB and onboarding, then displays on home only', async () => {
   rerender();
   await waitFor(() => expect(result.current.visible).toBe(true));
   expect(waitForDbReady).toHaveBeenCalledTimes(1);
-});
-test('waits for the lock settings, which decide what is hidden', async () => {
-  mockLockPending = true;
-  const { result, rerender } = renderHook(() => useWhatsNewAutoFlow());
-  await act(async () => undefined);
-  expect(waitForDbReady).not.toHaveBeenCalled();
-
-  mockLockPending = false;
-  rerender();
-  await waitFor(() => expect(result.current.visible).toBe(true));
 });
 test('dismisses once per session, saves before resolving, and debug reset re-arms home', async () => {
   const { result, rerender } = renderHook(() => useWhatsNewAutoFlow());

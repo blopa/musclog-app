@@ -1,6 +1,6 @@
-import { SETTINGS } from '@/constants/settingDefinitions';
 import { roundToDecimalPlaces } from 'platework/src/utils/roundDecimal';
 
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { withFastedZeroDays } from '@/database/nutritionDayCoverage';
 import { SettingsService } from '@/database/services/SettingsService';
 import { UserMetricService } from '@/database/services/UserMetricService';

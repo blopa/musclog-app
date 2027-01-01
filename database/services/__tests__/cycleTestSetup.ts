@@ -17,9 +17,9 @@ jest.mock('@/database/adapter', () => {
 });
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
+    get: require('./settingsGetMock').settingsGetMock({ theme: 'kinetic-depth' }),
     set: jest.fn(async () => {}),
     resetCycleSettings: jest.fn(async () => {}),
-    getThemePreference: async () => 'kinetic-depth',
   },
 }));
 jest.mock('@/database/preMigrationBackup', () => ({

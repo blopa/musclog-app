@@ -1,7 +1,7 @@
 import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { useCallback, useState } from 'react';
 
-import { type SettingDefinition, SETTINGS } from '@/constants/settingDefinitions';
+import { type SettingDefinition, type SettingName, SETTINGS } from '@/constants/settingDefinitions';
 import type { SettingsContextType } from '@/context/SettingsContext';
 import { SettingsService } from '@/database/services/SettingsService';
 
@@ -10,58 +10,55 @@ import { useSettings } from './useSettings';
 type SettingValue = string | boolean | number;
 type PendingSave = { save: () => Promise<void> };
 
-const DEBOUNCED_SETTINGS = {
-  connectHealthData: SETTINGS.connectHealthData,
-  readHealthData: SETTINGS.readHealthData,
-  writeHealthData: SETTINGS.writeHealthData,
-  readHealthBodyMetrics: SETTINGS.readHealthBodyMetrics,
-  writeHealthBodyMetrics: SETTINGS.writeHealthBodyMetrics,
-  readHealthNutrition: SETTINGS.readHealthNutrition,
-  writeHealthNutrition: SETTINGS.writeHealthNutrition,
-  writeHealthWorkouts: SETTINGS.writeHealthWorkouts,
-  enableGoogleGemini: SETTINGS.enableGoogleGemini,
-  enableOpenAi: SETTINGS.enableOpenAi,
-  enableClaude: SETTINGS.enableClaude,
-  autoUpdateAiModels: SETTINGS.autoUpdateAiModels,
-  enableLocalLlm: SETTINGS.enableLocalLlm,
-  dailyNutritionInsights: SETTINGS.dailyNutritionInsights,
-  workoutInsights: SETTINGS.workoutInsights,
-  notifications: SETTINGS.notifications,
-  notificationsWorkoutReminders: SETTINGS.notificationsWorkoutReminders,
-  notificationsActiveWorkout: SETTINGS.notificationsActiveWorkout,
-  notificationsNutritionOverview: SETTINGS.notificationsNutritionOverview,
-  notificationsMenstrualCycle: SETTINGS.notificationsMenstrualCycle,
-  notificationsRestTimer: SETTINGS.notificationsRestTimer,
-  notificationsWorkoutDuration: SETTINGS.notificationsWorkoutDuration,
-  useOcrBeforeAi: SETTINGS.useOcrBeforeAi,
-  useMusclogFreeTier: SETTINGS.useMusclogFreeTier,
-  sendFoundationFoodsToLlm: SETTINGS.sendFoundationFoodsToLlm,
-  thinkingLevel: SETTINGS.thinkingLevel,
-  units: SETTINGS.units,
-  foodSearchSource: SETTINGS.foodSearchSource,
-  conversationContext: SettingsService.setCoachConversationContext,
-  language: SETTINGS.language,
-  maxAiMemories: SETTINGS.maxAiMemories,
-  alwaysAllowFoodEditing: SETTINGS.alwaysAllowFoodEditing,
-  showFoodWeightUnits: SETTINGS.showFoodWeightUnits,
-  requireExportEncryption: SETTINGS.requireExportEncryption,
-  disableMinimumCalories: SETTINGS.disableMinimumCalories,
-  useBfForCalculations: SETTINGS.useBfForCalculations,
-  enableFastedDay: SETTINGS.enableFastedDay,
-  includeFiberInCarbs: SETTINGS.includeFiberInCarbs,
-  advancedDataManagement: SETTINGS.advancedDataManagement,
-  bleGenerateChartPayload: SETTINGS.bleGenerateChartPayload,
-  sensorAutoConnect: SETTINGS.sensorAutoConnect,
-  nutritionLogHistoryDays: SETTINGS.nutritionLogHistoryDays,
-  workoutHistoryDays: SETTINGS.workoutHistoryDays,
-  aiImageQuality: SETTINGS.aiImageQuality,
-  aiMealCameraFlow: SETTINGS.aiMealCameraFlow,
-  promptLanguage: SETTINGS.promptLanguage,
-  allInOneCamera: SETTINGS.allInOneCamera,
-} satisfies {
-  [K in keyof SettingsContextType]?:
-    SettingDefinition<SettingsContextType[K]> | ((value: SettingsContextType[K]) => Promise<void>);
-};
+const DEBOUNCED_SETTING_KEYS = [
+  'connectHealthData',
+  'readHealthData',
+  'writeHealthData',
+  'readHealthBodyMetrics',
+  'writeHealthBodyMetrics',
+  'readHealthNutrition',
+  'writeHealthNutrition',
+  'writeHealthWorkouts',
+  'enableGoogleGemini',
+  'enableOpenAi',
+  'enableClaude',
+  'autoUpdateAiModels',
+  'enableLocalLlm',
+  'dailyNutritionInsights',
+  'workoutInsights',
+  'notifications',
+  'notificationsWorkoutReminders',
+  'notificationsActiveWorkout',
+  'notificationsNutritionOverview',
+  'notificationsMenstrualCycle',
+  'notificationsRestTimer',
+  'notificationsWorkoutDuration',
+  'useOcrBeforeAi',
+  'useMusclogFreeTier',
+  'sendFoundationFoodsToLlm',
+  'thinkingLevel',
+  'units',
+  'foodSearchSource',
+  'conversationContext',
+  'language',
+  'maxAiMemories',
+  'alwaysAllowFoodEditing',
+  'showFoodWeightUnits',
+  'requireExportEncryption',
+  'disableMinimumCalories',
+  'useBfForCalculations',
+  'enableFastedDay',
+  'includeFiberInCarbs',
+  'advancedDataManagement',
+  'bleGenerateChartPayload',
+  'sensorAutoConnect',
+  'nutritionLogHistoryDays',
+  'workoutHistoryDays',
+  'aiImageQuality',
+  'aiMealCameraFlow',
+  'promptLanguage',
+  'allInOneCamera',
+] as const satisfies readonly (SettingName & keyof SettingsContextType)[];
 
 const createStore = () => ({
   pendingKeys: new Set<string>(),
@@ -70,14 +67,9 @@ const createStore = () => ({
   generations: new Map<string, number>(),
 });
 
-type DebouncedKey = keyof typeof DEBOUNCED_SETTINGS;
+type DebouncedKey = (typeof DEBOUNCED_SETTING_KEYS)[number];
 
-const typedSettings: {
-  [K in DebouncedKey]:
-    SettingDefinition<SettingsContextType[K]> | ((value: SettingsContextType[K]) => Promise<void>);
-} = DEBOUNCED_SETTINGS;
-
-export const DEBOUNCED_SETTING_KEYS = Object.keys(DEBOUNCED_SETTINGS) as DebouncedKey[];
+const definitions: { [K in DebouncedKey]: SettingDefinition<SettingsContextType[K]> } = SETTINGS;
 
 type OptimisticValues = { [K in DebouncedKey]: SettingsContextType[K] };
 
@@ -95,7 +87,7 @@ export function useDebouncedSettings(debounceMs = 200) {
       }
 
       const keys: string[] =
-        Object.keys(current).length === 0 ? DEBOUNCED_SETTING_KEYS : Object.keys(current);
+        Object.keys(current).length === 0 ? [...DEBOUNCED_SETTING_KEYS] : Object.keys(current);
       const next = { ...current };
       let changed = false;
       for (const key of keys) {
@@ -122,9 +114,7 @@ export function useDebouncedSettings(debounceMs = 200) {
       store.generations.set(settingKey, generation);
       store.pendingKeys.add(settingKey);
       setHasPendingChanges(true);
-      const setting = typedSettings[settingKey];
-      const save = () =>
-        typeof setting === 'function' ? setting(newValue) : SettingsService.set(setting, newValue);
+      const save = () => SettingsService.set(definitions[settingKey], newValue);
       store.pendingValues.set(settingKey, { save });
       clearTimeout(store.timeouts.get(settingKey));
       const run = () => {

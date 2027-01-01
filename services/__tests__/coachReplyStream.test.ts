@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { CHAT_INTENTION_KEY } from '@/constants/chat';
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { COACH_REPLY_JOURNAL, COACH_RESTORED_COMPOSER } from '@/constants/misc';
 import type ChatMessage from '@/database/models/ChatMessage';
 import {
@@ -35,7 +36,7 @@ const review = (text: string) => ({ text, sources: [{ kind: 'profile' }] });
 const mockGetMessagesByContext = jest.fn();
 const mockCreatePrompt = jest.fn();
 const mockCoachFeedbackQuestion = jest.fn();
-const mockSetCoachConversationContext = jest.fn();
+const mockSetSetting = jest.fn();
 const appState = { currentState: 'active' };
 let appStateHandler: ((state: string) => void) | null = null;
 let uuidCounter = 0;
@@ -64,7 +65,7 @@ jest.mock('@/services/coachFeedback', () => {
 });
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
-    setCoachConversationContext: (...args: unknown[]) => mockSetCoachConversationContext(...args),
+    set: (...args: unknown[]) => mockSetSetting(...args),
   },
 }));
 jest.mock('@/database/services/WorkoutService', () => ({ WorkoutService: {} }));
@@ -790,7 +791,7 @@ describe('coachReplyStream', () => {
       await askCoach(request as Parameters<typeof startCoachFeedback>[0]);
       await finishReply();
 
-      expect(mockSetCoachConversationContext).toHaveBeenCalledWith(context);
+      expect(mockSetSetting).toHaveBeenCalledWith(SETTINGS.conversationContext, context);
       expect(mockSaveMessage).toHaveBeenCalledWith(
         expect.objectContaining({ sender: 'user', context })
       );

@@ -1,4 +1,3 @@
-import { SETTINGS } from '@/constants/settingDefinitions';
 import {
   AuthorizationStatus,
   authorizationStatusFor,
@@ -9,6 +8,7 @@ import {
 import type { ObjectTypeIdentifier } from '@kingstinct/react-native-healthkit/types';
 import { formatAppDecimal, formatAppInteger } from 'platework/src/utils/formatAppNumber';
 
+import { SETTINGS } from '@/constants/settingDefinitions';
 import type { Units } from '@/constants/settings';
 import { SettingsService } from '@/database/services/SettingsService';
 import i18n from '@/lang/lang';
