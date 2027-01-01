@@ -34,5 +34,4 @@ export const PLAN_TRAITS: Record<PremiumPlan, PlanTraits> = {
   },
 };
 
-export const hasHostedAi = (plan: PremiumPlan | null): boolean =>
-  PLAN_TRAITS[plan ?? 'iron'].hasHostedAi;
+export const hasHostedAi = (plan: PremiumPlan): boolean => PLAN_TRAITS[plan].hasHostedAi;

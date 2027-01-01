@@ -36,6 +36,7 @@ export type DownloadTask = {
   completedFiles: Map<string, FileOrigin>;
   completedBytes: number;
   resumed: { pausedAppVersion: string | null } | null;
+  installed: boolean;
   done: Promise<void>;
 };
 
@@ -48,6 +49,7 @@ export function createDownloadTask(): DownloadTask {
     completedFiles: new Map(),
     completedBytes: 0,
     resumed: null,
+    installed: false,
     done: Promise.resolve(),
   };
 }

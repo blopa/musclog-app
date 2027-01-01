@@ -1,12 +1,13 @@
 import { hasHostedAi } from '@/constants/premiumPlans';
 
 import type { HostedSignal } from './hostedSignal';
-import type {
-  HostedConfig,
-  PremiumActionFailure,
-  PremiumPlan,
-  PremiumStatus,
-  UsageSnapshot,
+import {
+  DEFAULT_PLAN,
+  type HostedConfig,
+  type PremiumActionFailure,
+  type PremiumPlan,
+  type PremiumStatus,
+  type UsageSnapshot,
 } from './premiumState';
 
 export const PREMIUM_WARNING_PCT = 80;
@@ -36,10 +37,7 @@ export type PremiumViewModel = {
   plan: PremiumPlan | null;
   hasCloudPlan: boolean;
   isIronOnlyNotice: boolean;
-  canSubscribeIron: boolean;
-  canSubscribeCloud: boolean;
-  canUpgrade: boolean;
-  canDowngrade: boolean;
+  offers: Record<PremiumPlan, PlanOffer | null>;
   canRestore: boolean;
   showUsage: boolean;
   usedPct: number | null;
@@ -99,7 +97,11 @@ function applySignal(phase: PremiumPhase, input: PremiumViewInput): PremiumPhase
     return 'removed';
   }
 
-  if (input.signal === 'exhausted' && phase === 'active' && hasHostedAi(input.plan)) {
+  if (
+    input.signal === 'exhausted' &&
+    phase === 'active' &&
+    hasHostedAi(input.plan ?? DEFAULT_PLAN)
+  ) {
     return 'exhausted';
   }
 
@@ -141,14 +143,14 @@ function noticeOf(input: PremiumViewInput, phase: PremiumPhase): PremiumNotice |
   }
 
   if (phase === 'revoked') {
-    return hasHostedAi(input.plan) ? 'revoked' : 'revoked_cloud';
+    return hasHostedAi(input.plan ?? DEFAULT_PLAN) ? 'revoked' : 'revoked_cloud';
   }
 
   if (phase === 'exhausted') {
     return 'exhausted';
   }
 
-  if (!hasHostedAi(input.plan)) {
+  if (!hasHostedAi(input.plan ?? DEFAULT_PLAN)) {
     return null;
   }
 
@@ -184,7 +186,7 @@ export function planOffers(
   config: HostedConfig | null
 ): Record<PremiumPlan, PlanOffer | null> {
   const onSale = plansOnSale(config);
-  const held = phase === 'active' || phase === 'exhausted' ? (plan ?? 'iron') : null;
+  const held = phase === 'active' || phase === 'exhausted' ? (plan ?? DEFAULT_PLAN) : null;
 
   const offerOf = (target: PremiumPlan): PlanOffer | null => {
     if (!onSale[target]) {
@@ -204,7 +206,7 @@ export function planOffers(
 export function buildPremiumViewModel(input: PremiumViewInput): PremiumViewModel {
   const phase = applySignal(phaseOf(input.status), input);
   const { config, plan, usage } = input;
-  const usesAi = hasHostedAi(plan);
+  const usesAi = hasHostedAi(plan ?? DEFAULT_PLAN);
   const usable = phase === 'active' || phase === 'exhausted';
   const allowance = usable && usesAi ? usage : null;
   const onSale = plansOnSale(config);
@@ -222,10 +224,7 @@ export function buildPremiumViewModel(input: PremiumViewInput): PremiumViewModel
       config !== null &&
       !onSale.iron &&
       (notice === 'unavailable' || notice === 'not_accepting'),
-    canSubscribeIron: offers.iron === 'subscribe',
-    canSubscribeCloud: offers.cloud === 'subscribe',
-    canUpgrade: offers.iron === 'change',
-    canDowngrade: offers.cloud === 'change',
+    offers,
     canRestore: phase === 'not_subscribed' || phase === 'revoked' || phase === 'removed',
     showUsage: allowance !== null,
     usedPct: allowance?.usedPct ?? null,

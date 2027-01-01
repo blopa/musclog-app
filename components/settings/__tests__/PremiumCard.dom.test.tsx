@@ -28,7 +28,7 @@ function premiumWith(view: PremiumViewModel, enabled = true) {
   return {
     enabled,
     view,
-    priceString: null,
+    prices: { iron: null, cloud: null },
     busy: false,
     useHostedAi: false,
     subscribe: jest.fn(),

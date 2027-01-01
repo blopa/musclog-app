@@ -93,8 +93,7 @@ type CameraModeMenuProps = {
   visible: boolean;
   selection: CameraSelection;
   isAiEnabled: boolean;
-  canReadLabel: boolean;
-  canReadMeal: boolean;
+  modes: readonly CameraSelection[];
   onSelect: (mode: CameraSelection) => void;
   onClose: () => void;
 };
@@ -103,36 +102,26 @@ export function CameraModeMenu({
   visible,
   selection,
   isAiEnabled,
-  canReadLabel,
-  canReadMeal,
+  modes,
   onSelect,
   onClose,
 }: CameraModeMenuProps) {
   const theme = useTheme();
   const { t } = useTranslation();
 
-  const availability: Record<CameraSelection, boolean> = {
-    auto: true,
-    'barcode-scan': true,
-    'ai-label-scan': canReadLabel,
-    'ai-meal-photo': canReadMeal,
-  };
+  const items: BottomPopUpMenuItem[] = modes.map((mode) => {
+    const copy = cameraModeCopy(mode, { isAiEnabled });
 
-  const items: BottomPopUpMenuItem[] = (Object.keys(availability) as CameraSelection[])
-    .filter((mode) => availability[mode])
-    .map((mode) => {
-      const copy = cameraModeCopy(mode, { isAiEnabled });
-
-      return {
-        icon: copy.Icon,
-        iconColor: theme.colors.text.secondary,
-        title: t(copy.labelKey),
-        description: t(copy.descriptionKey),
-        selected: mode === selection,
-        testID: `camera-mode-${mode}`,
-        onPress: () => onSelect(mode),
-      };
-    });
+    return {
+      icon: copy.Icon,
+      iconColor: theme.colors.text.secondary,
+      title: t(copy.labelKey),
+      description: t(copy.descriptionKey),
+      selected: mode === selection,
+      testID: `camera-mode-${mode}`,
+      onPress: () => onSelect(mode),
+    };
+  });
 
   return (
     <BottomPopUpMenu

@@ -105,8 +105,6 @@ type LocalModelStoreConfig = {
   defaultSelection: LocalModelSelection;
   currentRevisionOnly?: boolean;
   unload?: () => Promise<void>;
-  onTransferStarted?: () => void;
-  onInstalled?: () => void;
 };
 
 export type LocalModelStore = {
@@ -131,6 +129,10 @@ export type ImportRefusal = ImportMatchFailure | JobRefusal | 'noSpace';
 export type ImportResult = { ok: true } | { ok: false; reason: ImportRefusal };
 
 type LocalModelStoreInternals = LocalModelStore & {
+  transfer(selection?: LocalModelSelection): Promise<boolean>;
+  transferFiles(
+    picked: readonly PickedModelFile[]
+  ): Promise<{ result: ImportResult; installed: Promise<boolean> }>;
   removeAfter(beforeFiles: () => Promise<void>): Promise<void>;
   resetForTests(): void;
 };
@@ -297,15 +299,20 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
     const { root } = admission;
     const task = createDownloadTask();
     running = task;
-    config.onTransferStarted?.();
     task.done = runLocalModelDownload(root, selection, task);
 
     return task;
   }
 
-  async function start(selection: LocalModelSelection = snapshot.selection): Promise<void> {
+  async function transfer(selection: LocalModelSelection = snapshot.selection): Promise<boolean> {
     const task = await enqueue(() => admitDownload(selection));
     await task?.done;
+
+    return task?.installed ?? false;
+  }
+
+  async function start(selection?: LocalModelSelection): Promise<void> {
+    await transfer(selection);
   }
 
   async function runLocalModelDownload(
@@ -366,7 +373,7 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
           return;
         }
 
-        config.onInstalled?.();
+        task.installed = true;
         try {
           await scanDisk();
         } catch (error) {
@@ -469,32 +476,46 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
     }
   }
 
-  function importFiles(picked: readonly PickedModelFile[]): Promise<ImportResult> {
-    return enqueue(() => admitImport(picked));
+  async function transferFiles(picked: readonly PickedModelFile[]) {
+    const admitted = await enqueue(() => admitImport(picked));
+    if (typeof admitted === 'string') {
+      const result: ImportResult = { ok: false, reason: admitted };
+
+      return { result, installed: Promise.resolve(false) };
+    }
+
+    const result: ImportResult = { ok: true };
+
+    return { result, installed: admitted.done.then(() => admitted.installed) };
   }
 
-  async function admitImport(picked: readonly PickedModelFile[]): Promise<ImportResult> {
+  async function importFiles(picked: readonly PickedModelFile[]): Promise<ImportResult> {
+    return (await transferFiles(picked)).result;
+  }
+
+  async function admitImport(
+    picked: readonly PickedModelFile[]
+  ): Promise<DownloadTask | ImportRefusal> {
     const admission = admissionRoot('import');
     if ('refused' in admission) {
-      return { ok: false, reason: admission.refused };
+      return admission.refused;
     }
 
     const match = matchPickedFiles(manifest, picked);
     if (!match.ok) {
-      return { ok: false, reason: match.reason };
+      return match.reason;
     }
 
     const space = await getSpaceCheck(match.selection);
     if (!space.enough) {
-      return { ok: false, reason: 'noSpace' };
+      return 'noSpace';
     }
 
     const task = createDownloadTask();
     running = task;
-    config.onTransferStarted?.();
     task.done = runImport(admission.root, match.selection, match.matched, task);
 
-    return { ok: true };
+    return task;
   }
 
   async function runImport(
@@ -531,10 +552,7 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
         unload: unloadQuietly,
         onPhase: (kind) => publish({ state: { kind } }),
       });
-      if (!isCancelled(task)) {
-        config.onInstalled?.();
-      }
-
+      task.installed = !isCancelled(task);
       await scanDisk();
     } catch (error) {
       await releaseSource();
@@ -657,6 +675,8 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
     start,
     pause,
     resume,
+    transfer,
+    transferFiles,
     cancel,
     remove: () => removeAfter(unloadQuietly),
     importFiles,
@@ -718,24 +738,63 @@ const speechStores: Record<SpeechModelId, LocalModelStoreInternals> = {
   small: createSpeechStore('small', SPEECH_SMALL_MODEL_DOWNLOAD_STATE),
 };
 
-let releaseTextReader: (() => Promise<void>) | null = null;
+function keepingOnlyOne(
+  self: LocalModelStoreInternals,
+  other: () => LocalModelStoreInternals
+): LocalModelStoreInternals {
+  const stopOther = () => inBackground(other().cancel(), 'textReader.cancel');
+  const replaceOther = async (installed: Promise<boolean>) => {
+    if (await installed) {
+      await other().remove();
+    }
+  };
 
-// One reader is kept, so getting one stops and then replaces the other.
+  const start = async (selection?: LocalModelSelection) => {
+    stopOther();
+    const installed = self.transfer(selection);
+    inBackground(replaceOther(installed), 'textReader.replace');
+    await installed;
+  };
+
+  return {
+    ...self,
+    start,
+    resume: () => start(self.getSnapshot().selection),
+    importFiles: async (picked) => {
+      const { result, installed } = await self.transferFiles(picked);
+      if (result.ok) {
+        stopOther();
+        inBackground(replaceOther(installed), 'textReader.replace');
+      }
+
+      return result;
+    },
+  };
+}
+
+function releaseTextReader(): Promise<void> {
+  const reader =
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- lazy: the reader imports this store
+    require('@/services/downloadedTextReader') as typeof import('@/services/downloadedTextReader');
+
+  return reader.releaseDownloadedReader();
+}
+
 function createTextReaderStore(
   id: TextReaderId,
   other: TextReaderId,
   subfolder: string,
   downloadStateKey: string
 ): LocalModelStoreInternals {
-  return createLocalModelStore({
+  const store = createLocalModelStore({
     manifest: TEXT_READER_MODELS[id],
     subfolder,
     downloadStateKey,
     defaultSelection: { withProjector: false },
-    unload: async () => releaseTextReader?.(),
-    onTransferStarted: () => inBackground(textReaderStores[other].cancel(), 'textReader.cancel'),
-    onInstalled: () => inBackground(textReaderStores[other].remove(), 'textReader.replace'),
+    unload: releaseTextReader,
   });
+
+  return keepingOnlyOne(store, () => textReaderStores[other]);
 }
 
 // `reader` is where 2.24.11 installed the small one.
@@ -766,10 +825,6 @@ export const localRouterStore: LocalModelStore = routerStore;
 export const localSpeechModelStores: Record<SpeechModelId, LocalModelStore> = speechStores;
 
 export const localTextReaderStores: Record<TextReaderId, LocalModelStore> = textReaderStores;
-
-export function registerTextReaderRelease(fn: () => Promise<void>) {
-  releaseTextReader = fn;
-}
 
 export function registerLocalModelUnloader(fn: () => Promise<void>) {
   unloadRuntime = fn;

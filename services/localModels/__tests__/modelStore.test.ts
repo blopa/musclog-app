@@ -988,6 +988,23 @@ describe('the two label readers', () => {
     expect(large.getSnapshot().state.kind).toBe('notInstalled');
     expect(small.getSnapshot().state.kind).toBe('ready');
   });
+
+  it('keeps the new one when it interrupts another download of the installed one', async () => {
+    await large.start(noProjector);
+    await settle();
+    const held = holdNextDownload(async () => ({}));
+    const again = large.start(noProjector);
+    await held.ready;
+
+    const replacement = small.start(noProjector);
+    await flush();
+    held.finish({ status: 200, uri: '' });
+    await Promise.all([again, replacement]);
+    await settle();
+
+    expect(small.getSnapshot().state.kind).toBe('ready');
+    expect(await large.getInstalled()).toBeNull();
+  });
 });
 
 describe('deleteLocalModel and cancel', () => {

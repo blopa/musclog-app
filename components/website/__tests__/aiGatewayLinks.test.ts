@@ -31,7 +31,7 @@ describe('AI gateway links', () => {
     ['app/(website)/[locale]/privacy.web.tsx', 'AI_GATEWAY_LINKS'],
     ['app/(website)/[locale]/terms.web.tsx', 'AiGatewayLinks'],
     ['app/(website)/[locale]/premium.web.tsx', 'AiGatewayLinks'],
-    ['components/modals/PremiumModal.tsx', 'AI_GATEWAY_LINKS'],
+    ['components/premium/PremiumLegal.tsx', 'AI_GATEWAY_LINKS'],
     ['components/website/AiGatewayLinks.tsx', 'AI_GATEWAY_LINKS'],
   ])('%s uses the shared list', (file, identifier) => {
     expect(read(file)).toContain(identifier);

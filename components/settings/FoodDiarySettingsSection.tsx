@@ -20,7 +20,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
-import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
+import { type ChoiceCopy, ChoiceSetting } from '@/components/settings/ChoiceSetting';
 import { FoodQuickActionsPicker } from '@/components/settings/FoodQuickActionsPicker';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { FOOD_DIARY_GROUPING_OPTIONS, type FoodDiaryGrouping } from '@/constants/settings';
@@ -46,10 +46,7 @@ const MACRO_ICON: Record<MacroKey, typeof Wheat> = {
   alcohol: Wine,
 };
 
-const FOOD_DIARY_GROUPING_CHOICES: Record<
-  FoodDiaryGrouping,
-  { icon: typeof Clock; labelKey: string; descriptionKey: string }
-> = {
+const FOOD_DIARY_GROUPING_CHOICES: Record<FoodDiaryGrouping, ChoiceCopy> = {
   categories: {
     icon: Rows3,
     labelKey: 'settings.foodDiary.grouping.options.categories.label',
@@ -69,7 +66,6 @@ export function FoodDiarySettingsSection({ visible }: { visible: boolean }) {
 
   const [macrosPopupVisible, setMacrosPopupVisible] = useState(false);
   const [selectedMacros, setSelectedMacros] = useState<MacroKey[]>([...MACRO_KEYS]);
-  const [foodGroupingPopupVisible, setFoodGroupingPopupVisible] = useState(false);
 
   useEffect(() => {
     if (!visible) {
@@ -83,13 +79,6 @@ export function FoodDiarySettingsSection({ visible }: { visible: boolean }) {
       'FoodDiarySettingsSection.SettingsService.getNutritionDisplay'
     );
   }, [visible]);
-
-  const foodGrouping = FOOD_DIARY_GROUPING_CHOICES[foodDiaryGrouping];
-
-  const handleFoodGroupingChange = async (grouping: FoodDiaryGrouping) => {
-    setFoodGroupingPopupVisible(false);
-    await SettingsService.set(SETTINGS.foodDiaryGrouping, grouping);
-  };
 
   const handleMacrosChange = async (ids: MacroKey[]) => {
     setSelectedMacros(ids);
@@ -111,11 +100,13 @@ export function FoodDiarySettingsSection({ visible }: { visible: boolean }) {
         {t('settings.foodDiary.sectionSubtitle')}
       </Text>
       <ListGroup>
-        <SettingsCard
-          icon={<foodGrouping.icon size={theme.iconSize.xl} color={theme.colors.accent.primary} />}
+        <ChoiceSetting
           title={t('settings.foodDiary.grouping.popupTitle')}
-          subtitle={t(foodGrouping.labelKey)}
-          onPress={() => setFoodGroupingPopupVisible(true)}
+          popupSubtitle={t('settings.foodDiary.grouping.popupSubtitle')}
+          value={foodDiaryGrouping}
+          options={FOOD_DIARY_GROUPING_OPTIONS}
+          choices={FOOD_DIARY_GROUPING_CHOICES}
+          onChange={(grouping) => void SettingsService.set(SETTINGS.foodDiaryGrouping, grouping)}
         />
         <SettingsCard
           icon={<BarChart3 size={theme.iconSize.xl} color={theme.colors.accent.primary} />}
@@ -170,20 +161,6 @@ export function FoodDiarySettingsSection({ visible }: { visible: boolean }) {
           <FoodQuickActionsPicker visible={visible} />
         </View>
       </View>
-      {/* eslint-disable local/no-sibling-modals -- only one opens at a time, under the settings modal that hosts this section */}
-      <BottomPopUpMenu
-        visible={foodGroupingPopupVisible}
-        onClose={() => setFoodGroupingPopupVisible(false)}
-        title={t('settings.foodDiary.grouping.popupTitle')}
-        subtitle={t('settings.foodDiary.grouping.popupSubtitle')}
-        items={FOOD_DIARY_GROUPING_OPTIONS.map((grouping) => ({
-          icon: FOOD_DIARY_GROUPING_CHOICES[grouping].icon,
-          selected: grouping === foodDiaryGrouping,
-          title: t(FOOD_DIARY_GROUPING_CHOICES[grouping].labelKey),
-          description: t(FOOD_DIARY_GROUPING_CHOICES[grouping].descriptionKey),
-          onPress: () => handleFoodGroupingChange(grouping),
-        }))}
-      />
       <BottomPopUp
         visible={macrosPopupVisible}
         onClose={() => setMacrosPopupVisible(false)}
@@ -205,7 +182,6 @@ export function FoodDiarySettingsSection({ visible }: { visible: boolean }) {
           onChange={(ids) => handleMacrosChange(ids as MacroKey[])}
         />
       </BottomPopUp>
-      {/* eslint-enable local/no-sibling-modals */}
     </View>
   );
 }

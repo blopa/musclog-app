@@ -312,7 +312,7 @@
           },
           "localAiModels": {
             "name": "Gedownloade modellen",
-            "description": "Het AI-model en, op iPhone, de etiketlezer die op deze telefoon zijn gedownload. Je kunt ze opnieuw downloaden in Instellingen"
+            "description": "De AI-modellen en de etiketlezer die op deze telefoon zijn gedownload. Je kunt ze opnieuw downloaden in Instellingen"
           }
         },
         "clear": "Wissen",

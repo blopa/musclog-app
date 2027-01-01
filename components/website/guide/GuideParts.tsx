@@ -19,7 +19,7 @@ import { withExpoBaseUrl } from '@/utils/withExpoBaseUrl';
 
 import type { GuidePicture } from './findYourWay';
 import { defaultState, GUIDE_PAGES, GUIDE_PATH, guidePath, resolveChoices } from './guideModel';
-import type { GuideEntry, GuidePlatform, GuideScreen } from './settingsGuide';
+import type { GuideEntry, GuidePlatform, GuideScreen } from './guideTypes';
 
 const PLATFORM_KEYS: Record<GuidePlatform, string> = {
   android: 'websiteGuide.layout.androidOnly',

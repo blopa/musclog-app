@@ -1,29 +1,19 @@
-import * as Clipboard from 'expo-clipboard';
-import {
-  AlertTriangle,
-  Copy,
-  KeyRound,
-  MessageSquare,
-  Plug,
-  Smartphone,
-} from 'lucide-react-native';
+import { AlertTriangle, KeyRound, MessageSquare, Smartphone } from 'lucide-react-native';
 import { Button } from 'platework/src/components/Button';
 import { InfoCard } from 'platework/src/components/InfoCard';
 import { ListGroup } from 'platework/src/components/ListGroup';
 import { ListRow } from 'platework/src/components/ListRow';
 import { TextButton } from 'platework/src/components/TextButton';
-import { TextInput } from 'platework/src/components/TextInput';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 
 import { CloudActionRow } from '@/components/cloud/CloudActionRow';
 import { providerName } from '@/components/cloud/cloudCopy';
 import type { CloudDialog } from '@/components/cloud/cloudDialogs';
 import { CloudSyncStatus } from '@/components/cloud/CloudSyncStatus';
-import { useSnackbar } from '@/context/SnackbarContext';
 import { useCloudDates } from '@/hooks/useCloudDates';
 import { useTheme } from '@/hooks/useTheme';
-import { assistantAddress } from '@/services/cloud/cloudAccount';
 import {
   type CloudState,
   hasNewAccess,
@@ -37,8 +27,6 @@ import {
   type CloudAssistant,
   type CloudPhone,
   type CloudSignInMethod,
-  CONNECT_WINDOW_MINUTES,
-  MAX_APP_ADDRESS_LENGTH,
 } from '@/utils/cloud/apiContract';
 import { inBackground } from '@/utils/inBackground';
 
@@ -48,10 +36,7 @@ type CloudAccountPanelProps = {
   isLoading: boolean;
   isBusy: boolean;
   offeredProviders: string[];
-  isConnectOpen: boolean;
-  appAddress: string;
-  onChangeAppAddress: (address: string) => void;
-  onConnectApp: () => void;
+  connectSlot: ReactNode;
   onAsk: (dialog: CloudDialog) => void;
   onReviewConsent: () => void;
   onAddSignIn: () => void;
@@ -59,14 +44,11 @@ type CloudAccountPanelProps = {
 
 type AskProps = Pick<CloudAccountPanelProps, 'onAsk' | 'isBusy'>;
 
-type AssistantsProps = AskProps &
-  Pick<
-    CloudAccountPanelProps,
-    'isConnectOpen' | 'appAddress' | 'onChangeAppAddress' | 'onConnectApp'
-  > & {
-    assistants: CloudAssistant[];
-    canConnect: boolean;
-  };
+type AssistantsProps = AskProps & {
+  assistants: CloudAssistant[];
+  canConnect: boolean;
+  connectSlot: ReactNode;
+};
 
 function Phones({ phones, onAsk, isBusy }: AskProps & { phones: CloudPhone[] }) {
   const { t } = useTranslation();
@@ -101,44 +83,7 @@ function Phones({ phones, onAsk, isBusy }: AskProps & { phones: CloudPhone[] }) 
   );
 }
 
-function ConnectAddress() {
-  const { t } = useTranslation();
-  const { showSnackbar } = useSnackbar();
-  const address = assistantAddress();
-  const copyAddress = async () => {
-    await Clipboard.setStringAsync(address);
-    showSnackbar('success', t('cloud.assistants.copied'));
-  };
-
-  return (
-    <>
-      <Text className="text-sm text-text-secondary">
-        {t('cloud.assistants.howTo', { count: CONNECT_WINDOW_MINUTES })}
-      </Text>
-      <Text selectable className="text-base font-semibold text-text-primary">
-        {address}
-      </Text>
-      <Button
-        label={t('cloud.assistants.copyAddress')}
-        icon={Copy}
-        variant="outline"
-        width="full"
-        onPress={() => inBackground(copyAddress(), 'cloud.copyAddress')}
-      />
-    </>
-  );
-}
-
-function Assistants({
-  assistants,
-  canConnect,
-  isConnectOpen,
-  appAddress,
-  onChangeAppAddress,
-  onConnectApp,
-  onAsk,
-  isBusy,
-}: AssistantsProps) {
+function Assistants({ assistants, canConnect, connectSlot, onAsk, isBusy }: AssistantsProps) {
   const { t } = useTranslation();
   const { formatDay } = useCloudDates();
 
@@ -174,37 +119,7 @@ function Assistants({
           ))
         )}
       </ListGroup>
-      {canConnect ? (
-        <View className="gap-3 px-1">
-          {isConnectOpen ? (
-            <ConnectAddress />
-          ) : (
-            <>
-              <Text className="text-sm text-text-secondary">{t('cloud.assistants.intro')}</Text>
-              <TextInput
-                label={t('cloud.assistants.otherAddress')}
-                value={appAddress}
-                onChangeText={onChangeAppAddress}
-                placeholder={t('cloud.assistants.otherAddressPlaceholder')}
-                autoCapitalize="none"
-                inputMode="url"
-                maxLength={MAX_APP_ADDRESS_LENGTH}
-              />
-              <Text className="text-sm text-text-secondary">
-                {t('cloud.assistants.otherAddressHint')}
-              </Text>
-              <Button
-                label={t('cloud.assistants.connect')}
-                icon={Plug}
-                variant="outline"
-                width="full"
-                disabled={isBusy}
-                onPress={onConnectApp}
-              />
-            </>
-          )}
-        </View>
-      ) : null}
+      {canConnect ? connectSlot : null}
     </View>
   );
 }
@@ -340,10 +255,7 @@ export function CloudAccountPanel({
   isLoading,
   isBusy,
   offeredProviders,
-  isConnectOpen,
-  appAddress,
-  onChangeAppAddress,
-  onConnectApp,
+  connectSlot,
   onAsk,
   onReviewConsent,
   onAddSignIn,
@@ -368,10 +280,7 @@ export function CloudAccountPanel({
             <Assistants
               assistants={account.assistants}
               canConnect={canConnect}
-              isConnectOpen={isConnectOpen}
-              appAddress={appAddress}
-              onChangeAppAddress={onChangeAppAddress}
-              onConnectApp={onConnectApp}
+              connectSlot={connectSlot}
               onAsk={onAsk}
               isBusy={isBusy}
             />

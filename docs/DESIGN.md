@@ -616,8 +616,11 @@ row that fits; a screen has no "other" or "advanced" section.
   title. An on/off choice is a `ToggleInput` row in place.
 - A row that does nothing on a platform is hidden there, the Health row on the web for example.
 
-`components/__tests__/settingsPlacement.test.ts` lists every setting with its screen, so a new one
-needs its line there, and it pins the order of the Settings screen.
+`constants/settingsMenu.ts` is the one list of the Settings screens: their groups, order, titles,
+subtitles and icons. The Settings tab draws it and the website guide reads it, so a new screen is an
+entry there. A screen with two or more exclusive choices on a card and a menu uses `ChoiceSetting`
+(`components/settings/ChoiceSetting.tsx`). `components/__tests__/settingsPlacement.test.ts` lists
+every setting with its screen, so a new one needs its line there.
 
 #### The website guide follows the settings
 
@@ -625,11 +628,13 @@ needs its line there, and it pins the order of the Settings screen.
 **A setting or Settings row that is added, moved, renamed or removed changes the guide in the same
 commit**, and so does one whose behaviour changes.
 
-- Its entry goes in `settingsGuide.ts` and its text in `lang/locales/*/websiteGuide.json`, in all ten
-  languages. Titles and choices reuse the app's own translation keys where there is one.
+- Its entry goes in the file under `components/website/guide/pages/` for its part of Settings and its
+  text in `lang/locales/*/websiteGuide.json`, in all ten languages. Titles and choices reuse the app's
+  own translation keys where there is one; a row with choices lists them. A new screen fails
+  typecheck until it has an entry.
 - A new thing people will want to do goes in `findYourWay.ts`.
-- `components/website/guide/__tests__/settingsGuide.test.ts` fails when a setting or a row is missing.
-  A label that is only part of a row goes in its `PARTS_OF_A_ROW`. It scans the files listed in
+- `components/website/guide/__tests__/settingsGuide.test.ts` fails when a setting, a row or an option
+  is missing. A label that is only part of a row goes in its `PARTS_OF_A_ROW`. It scans the files listed in
   `components/__tests__/settingsScreens.ts` and in its own `OTHER_SCREENS`, so a new settings file
   joins one of the two. It cannot tell that behaviour changed: reread the entry when it does.
 - The only screenshots are Home and Food, copied from the store captures by

@@ -312,7 +312,7 @@
           },
           "localAiModels": {
             "name": "Modelli scaricati",
-            "description": "Il modello AI e, su iPhone, il lettore di etichette scaricati su questo telefono. Puoi scaricarli di nuovo nelle Impostazioni"
+            "description": "I modelli AI e il lettore di etichette scaricati su questo telefono. Puoi scaricarli di nuovo nelle Impostazioni"
           }
         },
         "clear": "Svuota",

@@ -312,7 +312,7 @@
           },
           "localAiModels": {
             "name": "Pobrane modele",
-            "description": "Model AI i, na iPhonie, czytnik etykiet pobrane na ten telefon. Możesz pobrać je ponownie w Ustawieniach"
+            "description": "Modele AI i czytnik etykiet pobrane na ten telefon. Możesz pobrać je ponownie w Ustawieniach"
           }
         },
         "clear": "Wyczyść",

@@ -1,7 +1,6 @@
 import * as FileSystem from 'expo-file-system/legacy';
 
 import { installedTextReader } from '@/services/localModels/installedTextReader';
-import { registerTextReaderRelease } from '@/services/localModels/modelStore';
 import { TextReaderMissingError } from '@/utils/ocrErrors';
 import {
   type DetectorSettings,
@@ -36,13 +35,16 @@ export type ReaderEngine = {
 // Both native readers take raw file paths, not file:// URIs.
 const plainPath = (uri: string) => (uri.startsWith('file://') ? uri.slice('file://'.length) : uri);
 
-export function createDownloadedReader(engine: ReaderEngine) {
-  let loaded: { key: string; ready: Promise<void> } | null = null;
+let activeEngine: ReaderEngine | null = null;
+let loaded: { key: string; ready: Promise<void> } | null = null;
 
-  registerTextReaderRelease(async () => {
-    loaded = null;
-    await engine.unload();
-  });
+export async function releaseDownloadedReader(): Promise<void> {
+  loaded = null;
+  await activeEngine?.unload();
+}
+
+export function createDownloadedReader(engine: ReaderEngine) {
+  activeEngine = engine;
 
   async function load(modelPath: string, language?: string): Promise<void> {
     const folder = modelPath.slice(0, modelPath.lastIndexOf('/'));

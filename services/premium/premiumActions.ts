@@ -12,17 +12,20 @@ import {
   resetPremium,
   restoreAndEnroll,
 } from '@/services/premium/premiumService';
-import { getPlanPrices, type PlanPrices } from '@/services/premium/revenueCat';
+import { getPlanPrices } from '@/services/premium/revenueCat';
 import type { PremiumProgress } from '@/utils/premium/premiumActivity';
 import { needsPremiumConsent, PREMIUM_CONSENT_VERSION } from '@/utils/premium/premiumConsent';
-import type {
-  HostedConfig,
-  PremiumActionFailure,
-  PremiumPlan,
-  PremiumResult,
-  PremiumStatus,
-  SessionGrant,
-  UsageSnapshot,
+import {
+  DEFAULT_PLAN,
+  type HostedConfig,
+  NO_PLAN_PRICES,
+  type PlanPrices,
+  type PremiumActionFailure,
+  type PremiumPlan,
+  type PremiumResult,
+  type PremiumStatus,
+  type SessionGrant,
+  type UsageSnapshot,
 } from '@/utils/premium/premiumState';
 import { phaseOf, planOffers } from '@/utils/premium/premiumUiState';
 
@@ -32,8 +35,7 @@ export type PremiumOverview = {
   usage: UsageSnapshot | null;
   config: HostedConfig | null;
   configFailure: PremiumActionFailure | null;
-  priceString: string | null;
-  cloudPriceString: string | null;
+  prices: PlanPrices;
 };
 
 async function loadPrices(
@@ -44,7 +46,7 @@ async function loadPrices(
   const offers = planOffers(phaseOf(status), plan, config);
 
   if (!offers.iron && !offers.cloud) {
-    return { iron: null, cloud: null };
+    return NO_PLAN_PRICES;
   }
 
   const key = await getOrCreateDeviceKey().catch(() => null);
@@ -83,8 +85,7 @@ export async function loadPremiumOverview(): Promise<PremiumOverview> {
     usage,
     config,
     configFailure,
-    priceString: prices.iron,
-    cloudPriceString: prices.cloud,
+    prices,
   };
 }
 
@@ -144,9 +145,9 @@ export async function resetPremiumOnThisDevice(): Promise<void> {
 
 export async function disableHostedIfRemoved(
   status: PremiumStatus,
-  plan: PremiumPlan | null = null
+  plan: PremiumPlan | null
 ): Promise<boolean> {
-  if (status !== 'removed' && status !== 'revoked' && hasHostedAi(plan)) {
+  if (status !== 'removed' && status !== 'revoked' && hasHostedAi(plan ?? DEFAULT_PLAN)) {
     return false;
   }
 

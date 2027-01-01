@@ -8,22 +8,16 @@ import { useTranslation } from 'react-i18next';
 import { useHasCamera } from '@/components/CameraView';
 import { useMenstrualCycleContext } from '@/components/MenstrualCycleContext';
 import { WhatsNewModal } from '@/components/whatsNew/WhatsNewModal';
-import { tracksNutrition, tracksWorkouts } from '@/constants/trackingFocus';
 import { whatsNewReleases } from '@/data/whatsNew/releases';
-import { useCanReadText } from '@/hooks/useCanReadText';
 import { useHidesIntake } from '@/hooks/useHidesIntake';
 import { useOnDeviceStatus } from '@/hooks/useOnDeviceStatus';
 import { useSettings } from '@/hooks/useSettings';
+import { useTextReader } from '@/hooks/useTextReader';
 import { useTheme } from '@/hooks/useTheme';
-import { isCloudAvailable } from '@/services/cloud/cloudAvailability';
-import { isTextReaderRequired } from '@/services/textReader';
 import { getAppVersion } from '@/utils/appVersion';
-import { offersLabelReader } from '@/utils/offersLabelReader';
 import { hasLocalAiOption } from '@/utils/onDeviceStatus';
-import { isPremiumUiEnabled } from '@/utils/premium/premiumUiFlag';
-import { isSupporterSellingEnabled } from '@/utils/supporter/supporterAvailability';
+import { buildWhatsNewContext } from '@/utils/whatsNew/buildContext';
 import { selectReplayFlow } from '@/utils/whatsNew/flow';
-import { offersLabelScanWithoutAi } from '@/utils/whatsNew/labelScanWithoutAi';
 
 export function WhatsNewCard() {
   const theme = useTheme();
@@ -33,7 +27,7 @@ export function WhatsNewCard() {
   const { isActive: cycleTracking } = useMenstrualCycleContext();
   const { trackingFocus, isAiConfigured } = useSettings();
   const hasCamera = useHasCamera();
-  const canReadText = useCanReadText();
+  const { canReadText } = useTextReader();
   const hidesIntake = useHidesIntake();
   const onDeviceStatus = useOnDeviceStatus({ refresh: true });
   const onDeviceAiPossible = hasLocalAiOption(onDeviceStatus);
@@ -42,24 +36,15 @@ export function WhatsNewCard() {
       selectReplayFlow({
         releases: whatsNewReleases,
         currentVersion: getAppVersion(),
-        context: {
+        context: buildWhatsNewContext({
           cycleTracking,
-          premium: isPremiumUiEnabled(),
           onDeviceAiPossible,
-          supporter: isSupporterSellingEnabled(),
-          dietBalance: tracksNutrition(trackingFocus) && !hidesIntake,
-          trainingBalance: tracksWorkouts(trackingFocus),
-          cloud: isCloudAvailable(),
-          labelScanWithoutAi: offersLabelScanWithoutAi({
-            hasCamera,
-            trackingFocus,
-            hasAi: isAiConfigured,
-            canReadText,
-          }),
-          labelReaderMissing:
-            isTextReaderRequired &&
-            offersLabelReader({ hasCamera, trackingFocus, hasReader: canReadText }),
-        },
+          trackingFocus,
+          hidesIntake,
+          hasAi: isAiConfigured,
+          canReadText,
+          hasCamera,
+        }),
       }),
     [
       cycleTracking,

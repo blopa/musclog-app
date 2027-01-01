@@ -5,8 +5,8 @@ import { Text, View } from 'react-native';
 
 import { TextReaderCards } from '@/components/localModels/TextReaderCards';
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
-import { useHasDownloadedReader } from '@/hooks/useHasDownloadedReader';
 import { useLocalModel } from '@/hooks/useLocalModel';
+import { useTextReader } from '@/hooks/useTextReader';
 import { useTheme } from '@/hooks/useTheme';
 import { localTextReaderStores } from '@/services/localModels/modelStore';
 import { isTextReaderRequired } from '@/services/textReader';
@@ -17,7 +17,7 @@ export default function LabelReaderScreen() {
   const theme = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
-  const hasReader = useHasDownloadedReader();
+  const { hasDownloadedReader: hasReader } = useTextReader();
   const large = useLocalModel(localTextReaderStores.large);
   const small = useLocalModel(localTextReaderStores.small);
   const isFetching = [large.state, small.state].some(

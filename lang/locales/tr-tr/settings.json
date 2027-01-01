@@ -312,7 +312,7 @@
           },
           "localAiModels": {
             "name": "İndirilen modeller",
-            "description": "Bu telefona indirilen yapay zekâ modeli ve iPhone'da etiket okuyucu. Ayarlar'dan yeniden indirebilirsiniz"
+            "description": "Bu telefona indirilen yapay zekâ modelleri ve etiket okuyucu. Ayarlar'dan yeniden indirebilirsiniz"
           }
         },
         "clear": "Temizle",

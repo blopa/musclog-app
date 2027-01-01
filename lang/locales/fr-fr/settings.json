@@ -312,7 +312,7 @@
           },
           "localAiModels": {
             "name": "Modèles téléchargés",
-            "description": "Le modèle d'IA et, sur iPhone, le lecteur d'étiquettes téléchargés sur ce téléphone. Vous pouvez les télécharger à nouveau dans les Réglages"
+            "description": "Les modèles d'IA et le lecteur d'étiquettes téléchargés sur ce téléphone. Vous pouvez les télécharger à nouveau dans les Réglages"
           }
         },
         "clear": "Vider",

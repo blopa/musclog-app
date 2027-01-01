@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import { HistoryPickerField } from '@/components/modals/aiHistorySettings';
 import type { NutritionLogHistoryDays, WorkoutHistoryDays } from '@/constants/settings';
-import { useCanReadText } from '@/hooks/useCanReadText';
+import { useTextReader } from '@/hooks/useTextReader';
 import { useTheme } from '@/hooks/useTheme';
 
 type AiHistoryPickersProps = {
@@ -56,7 +56,7 @@ export function AiOcrAndFoundationToggles({
 }: AiOcrAndFoundationTogglesProps) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const canReadText = useCanReadText();
+  const { canReadText } = useTextReader();
 
   const items = [
     ...(!canReadText || (hideOcrWhenOnDevice && isOnDevice)

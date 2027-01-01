@@ -23,7 +23,6 @@ jest.mock('@/services/localModels/modelStore', () => ({
     },
     small: { getInstalled: jest.fn(async () => null) },
   },
-  registerTextReaderRelease: jest.fn(),
 }));
 jest.mock('expo-file-system/legacy', () => ({
   readDirectoryAsync: jest.fn(async () => [

@@ -21,7 +21,9 @@ jest.mock('@/components/MenstrualCycleContext', () => ({
 jest.mock('@/hooks/useSettings', () => ({
   useSettings: () => ({ trackingFocus: 'both', isAiConfigured: false }),
 }));
-jest.mock('@/hooks/useCanReadText', () => ({ useCanReadText: () => mockCanReadText }));
+jest.mock('@/hooks/useTextReader', () => ({
+  useTextReader: () => ({ canReadText: mockCanReadText, hasDownloadedReader: false }),
+}));
 jest.mock('@/services/textReader', () => ({ isTextReaderRequired: true }));
 jest.mock('@/hooks/useHidesIntake', () => ({ useHidesIntake: () => false }));
 jest.mock('@/hooks/useOnDeviceStatus', () => ({ useOnDeviceStatus: () => ({}) }));
@@ -32,9 +34,6 @@ jest.mock('@/services/cloud/cloudAvailability', () => ({ isCloudAvailable: () =>
 jest.mock('@/utils/premium/premiumUiFlag', () => ({ isPremiumUiEnabled: () => false }));
 jest.mock('@/utils/supporter/supporterAvailability', () => ({
   isSupporterSellingEnabled: () => false,
-}));
-jest.mock('@/utils/whatsNew/labelScanWithoutAi', () => ({
-  offersLabelScanWithoutAi: () => false,
 }));
 jest.mock('@/utils/offersLabelReader', () => ({
   offersLabelReader: ({ hasReader }: { hasReader: boolean }) => !hasReader,

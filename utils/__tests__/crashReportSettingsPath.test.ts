@@ -1,6 +1,8 @@
 import fs from 'fs';
 import path from 'path';
 
+import { SETTINGS_SCREENS } from '@/constants/settingsMenu';
+
 const root = path.join(__dirname, '../..');
 const read = (file: string) => fs.readFileSync(path.join(root, file), 'utf8');
 
@@ -14,10 +16,10 @@ describe('crash report switch in the privacy policy', () => {
     const settings = read('app/app/(tabs)/settings.tsx');
     const modal = read('components/modals/PrivacySettingsModal.tsx');
 
-    expect(settings).toMatch(
-      /'settings\.privacySettings\.title'[\s\S]{0,400}setPrivacySettingsVisible\(true\)/
-    );
-    expect(settings).toMatch(/<PrivacySettingsModal\s+visible=\{isPrivacySettingsVisible\}/);
+    expect(
+      SETTINGS_SCREENS.find(({ titleKey }) => titleKey === 'settings.privacySettings.title')?.id
+    ).toBe('privacy-and-app-lock');
+    expect(settings).toContain("'privacy-and-app-lock': PrivacySettingsModal,");
     expect(modal).toContain("t('settings.advancedSettings.anonymousBugReport')");
     expect(modal).toContain("t('settings.privacySettings.crashReports')");
   });

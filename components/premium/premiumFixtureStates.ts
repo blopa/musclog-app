@@ -46,7 +46,7 @@ type FixtureInput = {
   activity?: PremiumActivity | null;
 };
 
-function noopActions(): Omit<UsePremium, 'view' | 'priceString' | 'cloudPriceString'> {
+function noopActions(): Omit<UsePremium, 'view' | 'prices'> {
   return {
     enabled: true,
     busy: false,
@@ -79,8 +79,7 @@ function premiumFor(input: FixtureInput, priceString: string | null = '€4.99')
     busy: input.activity != null,
     activity: input.activity ?? null,
     view: buildPremiumViewModel(viewInput),
-    priceString,
-    cloudPriceString: priceString === null ? null : '€2.99',
+    prices: { iron: priceString, cloud: priceString === null ? null : '€2.99' },
   };
 }
 

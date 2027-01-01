@@ -22,7 +22,6 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
-import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
 import {
   HOME_ACTIONS,
   homeActionListLabel,
@@ -30,6 +29,7 @@ import {
 } from '@/components/home/homeActions';
 import { HomeActionsPicker } from '@/components/home/HomeActionsPicker';
 import { ManageSupplementsModal } from '@/components/modals/ManageSupplementsModal';
+import { type ChoiceCopy, ChoiceSetting } from '@/components/settings/ChoiceSetting';
 import {
   type HomeActionKey,
   MAX_HOME_ACTIONS,
@@ -55,29 +55,81 @@ import { inBackground } from '@/utils/inBackground';
 
 const HOME_SUMMARY_CARD_OPTIONS = ['daily_summary', 'weekly_streak'] as const;
 
-const HOME_SUMMARY_CARD_ICON: Record<HomeSummaryCard, typeof LayoutGrid> = {
-  daily_summary: LayoutGrid,
-  weekly_streak: Flame,
+const HOME_SUMMARY_CARD_CHOICES: Record<HomeSummaryCard, ChoiceCopy> = {
+  daily_summary: {
+    icon: LayoutGrid,
+    labelKey: 'settings.homeSummaryCard.options.daily_summary.label',
+    descriptionKey: 'settings.homeSummaryCard.options.daily_summary.description',
+  },
+  weekly_streak: {
+    icon: Flame,
+    labelKey: 'settings.homeSummaryCard.options.weekly_streak.label',
+    descriptionKey: 'settings.homeSummaryCard.options.weekly_streak.description',
+  },
 };
 
-const HOME_HEATMAPS_ICON: Record<HomeHeatmaps, typeof LayoutGrid> = {
-  none: EyeOff,
-  workouts: Dumbbell,
-  nutrition: Utensils,
-  both: LayoutGrid,
+const HOME_HEATMAPS_CHOICES: Record<HomeHeatmaps, ChoiceCopy> = {
+  none: {
+    icon: EyeOff,
+    labelKey: 'settings.homeHeatmaps.options.none.label',
+    descriptionKey: 'settings.homeHeatmaps.options.none.description',
+  },
+  workouts: {
+    icon: Dumbbell,
+    labelKey: 'settings.homeHeatmaps.options.workouts.label',
+    descriptionKey: 'settings.homeHeatmaps.options.workouts.description',
+  },
+  nutrition: {
+    icon: Utensils,
+    labelKey: 'settings.homeHeatmaps.options.nutrition.label',
+    descriptionKey: 'settings.homeHeatmaps.options.nutrition.description',
+  },
+  both: {
+    icon: LayoutGrid,
+    labelKey: 'settings.homeHeatmaps.options.both.label',
+    descriptionKey: 'settings.homeHeatmaps.options.both.description',
+  },
 };
 
-const HOME_BALANCE_SCORES_ICON: Record<HomeBalanceScores, typeof LayoutGrid> = {
-  none: EyeOff,
-  training: Dumbbell,
-  diet: Utensils,
-  both: Gauge,
+const HOME_HEATMAP_LAYOUT_CHOICES: Record<HomeHeatmapLayout, ChoiceCopy> = {
+  full: {
+    icon: Rows2,
+    labelKey: 'settings.homeHeatmaps.layout.options.full.label',
+    descriptionKey: 'settings.homeHeatmaps.layout.options.full.description',
+  },
+  side_by_side: {
+    icon: Columns2,
+    labelKey: 'settings.homeHeatmaps.layout.options.side_by_side.label',
+    descriptionKey: 'settings.homeHeatmaps.layout.options.side_by_side.description',
+  },
+  compact: {
+    icon: Rows3,
+    labelKey: 'settings.homeHeatmaps.layout.options.compact.label',
+    descriptionKey: 'settings.homeHeatmaps.layout.options.compact.description',
+  },
 };
 
-const HOME_HEATMAP_LAYOUT_ICON: Record<HomeHeatmapLayout, typeof LayoutGrid> = {
-  full: Rows2,
-  side_by_side: Columns2,
-  compact: Rows3,
+const HOME_BALANCE_SCORES_CHOICES: Record<HomeBalanceScores, ChoiceCopy> = {
+  none: {
+    icon: EyeOff,
+    labelKey: 'settings.homeBalanceScores.options.none.label',
+    descriptionKey: 'settings.homeBalanceScores.options.none.description',
+  },
+  training: {
+    icon: Dumbbell,
+    labelKey: 'settings.homeBalanceScores.options.training.label',
+    descriptionKey: 'settings.homeBalanceScores.options.training.description',
+  },
+  diet: {
+    icon: Utensils,
+    labelKey: 'settings.homeBalanceScores.options.diet.label',
+    descriptionKey: 'settings.homeBalanceScores.options.diet.description',
+  },
+  both: {
+    icon: Gauge,
+    labelKey: 'settings.homeBalanceScores.options.both.label',
+    descriptionKey: 'settings.homeBalanceScores.options.both.description',
+  },
 };
 
 export function HomeSettingsSection({ visible }: { visible: boolean }) {
@@ -94,10 +146,6 @@ export function HomeSettingsSection({ visible }: { visible: boolean }) {
     showDailySupplementPrompt,
   } = useSettings();
 
-  const [homeCardPopupVisible, setHomeCardPopupVisible] = useState(false);
-  const [heatmapsPopupVisible, setHeatmapsPopupVisible] = useState(false);
-  const [heatmapLayoutPopupVisible, setHeatmapLayoutPopupVisible] = useState(false);
-  const [balanceScoresPopupVisible, setBalanceScoresPopupVisible] = useState(false);
   const [homeSummaryCard, setHomeSummaryCard] = useState<HomeSummaryCard>('daily_summary');
   const [homeActionsPopupVisible, setHomeActionsPopupVisible] = useState(false);
   const [selectedHomeActions, setSelectedHomeActions] = useState<readonly HomeActionKey[]>([]);
@@ -126,33 +174,16 @@ export function HomeSettingsSection({ visible }: { visible: boolean }) {
     );
   }, [visible, trackingFocus]);
 
-  const handleHomeSummaryCardChange = async (card: HomeSummaryCard) => {
+  const handleHomeSummaryCardChange = (card: HomeSummaryCard) => {
     setHomeSummaryCard(card);
-    setHomeCardPopupVisible(false);
-    await SettingsService.setHomeSummaryCard(card);
+    void SettingsService.setHomeSummaryCard(card);
   };
 
-  const HomeSummaryCardIcon = HOME_SUMMARY_CARD_ICON[homeSummaryCard];
-  const HeatmapsIcon = HOME_HEATMAPS_ICON[homeHeatmaps];
   const effectiveHeatmapLayout: HomeHeatmapLayout =
     homeHeatmapLayout === 'side_by_side' && homeHeatmaps !== 'both' ? 'full' : homeHeatmapLayout;
-  const HeatmapLayoutIcon = HOME_HEATMAP_LAYOUT_ICON[effectiveHeatmapLayout];
-  const BalanceScoresIcon = HOME_BALANCE_SCORES_ICON[homeBalanceScores];
-
-  const handleHeatmapsChange = async (choice: HomeHeatmaps) => {
-    setHeatmapsPopupVisible(false);
-    await SettingsService.set(SETTINGS.homeHeatmaps, choice);
-  };
-
-  const handleHeatmapLayoutChange = async (layout: HomeHeatmapLayout) => {
-    setHeatmapLayoutPopupVisible(false);
-    await SettingsService.set(SETTINGS.homeHeatmapLayout, layout);
-  };
-
-  const handleBalanceScoresChange = async (choice: HomeBalanceScores) => {
-    setBalanceScoresPopupVisible(false);
-    await SettingsService.set(SETTINGS.homeBalanceScores, choice);
-  };
+  const heatmapLayouts = HOME_HEATMAP_LAYOUT_OPTIONS.filter(
+    (layout) => layout !== 'side_by_side' || homeHeatmaps === 'both'
+  );
 
   const handleHomeActionsChange = async (keys: readonly HomeActionKey[]) => {
     if (keys === selectedHomeActions) {
@@ -250,36 +281,40 @@ export function HomeSettingsSection({ visible }: { visible: boolean }) {
           onPress={() => setHomeActionsPopupVisible(true)}
         />
         {trackingFocus === 'both' ? (
-          <SettingsCard
-            icon={
-              <HomeSummaryCardIcon size={theme.iconSize.xl} color={theme.colors.accent.primary} />
-            }
+          <ChoiceSetting
             title={t('settings.homeSummaryCard.popupTitle')}
-            subtitle={t(`settings.homeSummaryCard.options.${homeSummaryCard}.label`)}
-            onPress={() => setHomeCardPopupVisible(true)}
+            popupSubtitle={t('settings.homeSummaryCard.popupSubtitle')}
+            value={homeSummaryCard}
+            options={HOME_SUMMARY_CARD_OPTIONS}
+            choices={HOME_SUMMARY_CARD_CHOICES}
+            onChange={handleHomeSummaryCardChange}
           />
         ) : null}
-        <SettingsCard
-          icon={<HeatmapsIcon size={theme.iconSize.xl} color={theme.colors.accent.primary} />}
+        <ChoiceSetting
           title={t('settings.homeHeatmaps.popupTitle')}
-          subtitle={t(`settings.homeHeatmaps.options.${homeHeatmaps}.label`)}
-          onPress={() => setHeatmapsPopupVisible(true)}
+          popupSubtitle={t('settings.homeHeatmaps.popupSubtitle')}
+          value={homeHeatmaps}
+          options={HOME_HEATMAPS_OPTIONS}
+          choices={HOME_HEATMAPS_CHOICES}
+          onChange={(choice) => void SettingsService.set(SETTINGS.homeHeatmaps, choice)}
         />
         {homeHeatmaps !== 'none' ? (
-          <SettingsCard
-            icon={
-              <HeatmapLayoutIcon size={theme.iconSize.xl} color={theme.colors.accent.primary} />
-            }
+          <ChoiceSetting
             title={t('settings.homeHeatmaps.layout.popupTitle')}
-            subtitle={t(`settings.homeHeatmaps.layout.options.${effectiveHeatmapLayout}.label`)}
-            onPress={() => setHeatmapLayoutPopupVisible(true)}
+            popupSubtitle={t('settings.homeHeatmaps.layout.popupSubtitle')}
+            value={effectiveHeatmapLayout}
+            options={heatmapLayouts}
+            choices={HOME_HEATMAP_LAYOUT_CHOICES}
+            onChange={(layout) => void SettingsService.set(SETTINGS.homeHeatmapLayout, layout)}
           />
         ) : null}
-        <SettingsCard
-          icon={<BalanceScoresIcon size={theme.iconSize.xl} color={theme.colors.accent.primary} />}
+        <ChoiceSetting
           title={t('settings.homeBalanceScores.popupTitle')}
-          subtitle={t(`settings.homeBalanceScores.options.${homeBalanceScores}.label`)}
-          onPress={() => setBalanceScoresPopupVisible(true)}
+          popupSubtitle={t('settings.homeBalanceScores.popupSubtitle')}
+          value={homeBalanceScores}
+          options={HOME_BALANCE_SCORES_OPTIONS}
+          choices={HOME_BALANCE_SCORES_CHOICES}
+          onChange={(choice) => void SettingsService.set(SETTINGS.homeBalanceScores, choice)}
         />
       </ListGroup>
       <View className="mt-4">
@@ -311,60 +346,6 @@ export function HomeSettingsSection({ visible }: { visible: boolean }) {
           onChange={handleHomeActionsChange}
         />
       </BottomPopUp>
-      <BottomPopUpMenu
-        visible={homeCardPopupVisible}
-        onClose={() => setHomeCardPopupVisible(false)}
-        title={t('settings.homeSummaryCard.popupTitle')}
-        subtitle={t('settings.homeSummaryCard.popupSubtitle')}
-        items={HOME_SUMMARY_CARD_OPTIONS.map((card) => ({
-          icon: HOME_SUMMARY_CARD_ICON[card],
-          selected: card === homeSummaryCard,
-          title: t(`settings.homeSummaryCard.options.${card}.label`),
-          description: t(`settings.homeSummaryCard.options.${card}.description`),
-          onPress: () => handleHomeSummaryCardChange(card),
-        }))}
-      />
-      <BottomPopUpMenu
-        visible={heatmapsPopupVisible}
-        onClose={() => setHeatmapsPopupVisible(false)}
-        title={t('settings.homeHeatmaps.popupTitle')}
-        subtitle={t('settings.homeHeatmaps.popupSubtitle')}
-        items={HOME_HEATMAPS_OPTIONS.map((choice) => ({
-          icon: HOME_HEATMAPS_ICON[choice],
-          selected: choice === homeHeatmaps,
-          title: t(`settings.homeHeatmaps.options.${choice}.label`),
-          description: t(`settings.homeHeatmaps.options.${choice}.description`),
-          onPress: () => handleHeatmapsChange(choice),
-        }))}
-      />
-      <BottomPopUpMenu
-        visible={balanceScoresPopupVisible}
-        onClose={() => setBalanceScoresPopupVisible(false)}
-        title={t('settings.homeBalanceScores.popupTitle')}
-        subtitle={t('settings.homeBalanceScores.popupSubtitle')}
-        items={HOME_BALANCE_SCORES_OPTIONS.map((choice) => ({
-          icon: HOME_BALANCE_SCORES_ICON[choice],
-          selected: choice === homeBalanceScores,
-          title: t(`settings.homeBalanceScores.options.${choice}.label`),
-          description: t(`settings.homeBalanceScores.options.${choice}.description`),
-          onPress: () => handleBalanceScoresChange(choice),
-        }))}
-      />
-      <BottomPopUpMenu
-        visible={heatmapLayoutPopupVisible}
-        onClose={() => setHeatmapLayoutPopupVisible(false)}
-        title={t('settings.homeHeatmaps.layout.popupTitle')}
-        subtitle={t('settings.homeHeatmaps.layout.popupSubtitle')}
-        items={HOME_HEATMAP_LAYOUT_OPTIONS.filter(
-          (layout) => layout !== 'side_by_side' || homeHeatmaps === 'both'
-        ).map((layout) => ({
-          icon: HOME_HEATMAP_LAYOUT_ICON[layout],
-          selected: layout === effectiveHeatmapLayout,
-          title: t(`settings.homeHeatmaps.layout.options.${layout}.label`),
-          description: t(`settings.homeHeatmaps.layout.options.${layout}.description`),
-          onPress: () => handleHeatmapLayoutChange(layout),
-        }))}
-      />
       <ManageSupplementsModal
         visible={isSupplementsVisible}
         onClose={() => setIsSupplementsVisible(false)}

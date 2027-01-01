@@ -312,7 +312,7 @@
           },
           "localAiModels": {
             "name": "Heruntergeladene Modelle",
-            "description": "Das KI-Modell und auf dem iPhone der Etikettenleser, die auf dieses Telefon heruntergeladen wurden. Du kannst sie in den Einstellungen erneut herunterladen"
+            "description": "Die KI-Modelle und der Etikettenleser, die auf dieses Telefon heruntergeladen wurden. Du kannst sie in den Einstellungen erneut herunterladen"
           }
         },
         "clear": "Leeren",

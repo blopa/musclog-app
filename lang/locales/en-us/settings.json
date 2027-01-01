@@ -308,7 +308,7 @@
           },
           "localAiModels": {
             "name": "Downloaded models",
-            "description": "The AI model and, on iPhone, the label reader downloaded to this phone. You can download them again in Settings"
+            "description": "The AI models and the label reader downloaded to this phone. You can download them again in Settings"
           },
           "temporary": {
             "name": "Temporary files",

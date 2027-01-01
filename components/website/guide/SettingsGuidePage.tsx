@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { pageScreens } from './guideModel';
 import { GuidePageFrame, GuideScreenSection } from './GuideParts';
-import type { SettingsGuidePage as SettingsGuidePageData } from './settingsGuide';
+import type { SettingsGuidePage as SettingsGuidePageData } from './guideTypes';
 
 export function SettingsGuidePage({ page }: { page: SettingsGuidePageData }) {
   const { t } = useTranslation();

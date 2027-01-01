@@ -59,7 +59,7 @@ describe('premiumActivity stages', () => {
     expect(busyLineFor(getPremiumActivity())).toBe('reset');
     reportPremiumProgress('confirming');
     expect(getPremiumActivity()?.stage).toBeNull();
-    endPremiumActivity('reset', { ok: true });
+    endPremiumActivity('reset', { ok: true, asksConsent: false });
 
     beginPremiumActivity('toggle');
     expect(busyLineFor(getPremiumActivity())).toBe('toggle');
@@ -75,7 +75,7 @@ describe('premiumActivity stages', () => {
 describe('premiumActivity results that outlive a screen', () => {
   it('leaves the consent question pending after a successful purchase or restore, once', () => {
     beginPremiumActivity('subscribe');
-    endPremiumActivity('subscribe', { ok: true });
+    endPremiumActivity('subscribe', { ok: true, asksConsent: true });
 
     expect(getPremiumConsentPending()).toBe(true);
     expect(takePremiumConsentPending()).toBe(true);
@@ -86,9 +86,9 @@ describe('premiumActivity results that outlive a screen', () => {
     beginPremiumActivity('restore');
     endPremiumActivity('restore', { ok: false, failure: 'restore_failed' });
     beginPremiumActivity('reset');
-    endPremiumActivity('reset', { ok: true });
+    endPremiumActivity('reset', { ok: true, asksConsent: false });
     beginPremiumActivity('toggle');
-    endPremiumActivity('toggle', { ok: true });
+    endPremiumActivity('toggle', { ok: true, asksConsent: false });
 
     expect(getPremiumConsentPending()).toBe(false);
   });
@@ -112,7 +112,7 @@ describe('premiumActivity results that outlive a screen', () => {
     endPremiumActivity('restore', { ok: false, failure: 'restore_failed' });
     expect(getPremiumActionFailure()).toBe('restore_failed');
     beginPremiumActivity('reset');
-    endPremiumActivity('reset', { ok: true });
+    endPremiumActivity('reset', { ok: true, asksConsent: false });
     expect(getPremiumActionFailure()).toBeNull();
   });
 });

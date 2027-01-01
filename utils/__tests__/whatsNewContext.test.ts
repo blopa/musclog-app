@@ -3,6 +3,7 @@ import { CycleRepository } from '@/database/repositories/CycleRepository';
 import { SettingsService } from '@/database/services/SettingsService';
 import { AiService } from '@/services/AiService';
 import { refreshOnDeviceStatus } from '@/services/localModels/onDeviceStatusStore';
+import { textReader } from '@/services/textReader';
 import { loadWhatsNewContext } from '@/utils/whatsNew/context';
 
 let mockHasCamera = true;
@@ -85,6 +86,16 @@ it('does not announce the label reader where the phone reads labels without it',
   mockRequired = false;
 
   await expect(loadWhatsNewContext()).resolves.toMatchObject({ labelReaderMissing: false });
+});
+
+it('says nothing about the label reader when the phone cannot be asked about it', async () => {
+  mockCanReadText = false;
+  jest.mocked(textReader.refresh).mockRejectedValueOnce(new Error('no reader'));
+
+  await expect(loadWhatsNewContext()).resolves.toMatchObject({
+    labelReaderMissing: false,
+    labelScanWithoutAi: false,
+  });
 });
 
 const labelScan = async () => (await loadWhatsNewContext()).labelScanWithoutAi;

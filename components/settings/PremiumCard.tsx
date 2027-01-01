@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { hasHostedAi } from '@/constants/premiumPlans';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { usePremium } from '@/hooks/usePremium';
+import { DEFAULT_PLAN } from '@/utils/premium/premiumState';
 import type { PremiumViewModel } from '@/utils/premium/premiumUiState';
 
 type PremiumCardProps = {
@@ -20,7 +21,7 @@ function useCardSubtitle(view: PremiumViewModel): string {
     case 'not_subscribed':
       return t('premium.card.notSubscribed');
     case 'active':
-      if (!hasHostedAi(view.plan)) {
+      if (!hasHostedAi(view.plan ?? DEFAULT_PLAN)) {
         return t('premium.card.cloudPlan');
       }
 

@@ -137,8 +137,8 @@ export default function MusclogApiScreen() {
     }
   };
 
-  const premiumPrice = premium.priceString
-    ? t('onboarding.musclogApi.options.premium.price', { price: premium.priceString })
+  const premiumPrice = premium.prices.iron
+    ? t('onboarding.musclogApi.options.premium.price', { price: premium.prices.iron })
     : t('onboarding.musclogApi.options.premium.priceUnknown');
 
   const choiceCards: Record<AiChoice, ChoiceCard> = {

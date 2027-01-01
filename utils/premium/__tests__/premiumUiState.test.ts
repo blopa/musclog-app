@@ -88,17 +88,19 @@ describe('planOffers', () => {
   });
 });
 
-describe('canSubscribeIron', () => {
+describe('Iron subscribe offer', () => {
   it('needs not_subscribed, an enabled accepting config; busy keeps it on screen', () => {
-    expect(view({ status: 'not_enrolled' }).canSubscribeIron).toBe(true);
-    expect(view({ status: 'not_enrolled', busy: true }).canSubscribeIron).toBe(true);
-    expect(view({ status: 'active' }).canSubscribeIron).toBe(false);
-    expect(view({ status: 'not_enrolled', config: null }).canSubscribeIron).toBe(false);
+    expect(view({ status: 'not_enrolled' }).offers.iron === 'subscribe').toBe(true);
+    expect(view({ status: 'not_enrolled', busy: true }).offers.iron === 'subscribe').toBe(true);
+    expect(view({ status: 'active' }).offers.iron === 'subscribe').toBe(false);
+    expect(view({ status: 'not_enrolled', config: null }).offers.iron === 'subscribe').toBe(false);
     expect(
-      view({ status: 'not_enrolled', config: { ...OPEN, enabled: false } }).canSubscribeIron
+      view({ status: 'not_enrolled', config: { ...OPEN, enabled: false } }).offers.iron ===
+        'subscribe'
     ).toBe(false);
     expect(
-      view({ status: 'not_enrolled', config: { ...OPEN, acceptingNew: false } }).canSubscribeIron
+      view({ status: 'not_enrolled', config: { ...OPEN, acceptingNew: false } }).offers.iron ===
+        'subscribe'
     ).toBe(false);
   });
 });
@@ -204,7 +206,7 @@ describe('a revoked subscription can be bought again', () => {
   it('offers Subscribe when the Worker accepts new subscribers, and still Restore', () => {
     const v = view({ status: 'revoked' });
 
-    expect(v.canSubscribeIron).toBe(true);
+    expect(v.offers.iron === 'subscribe').toBe(true);
     expect(v.canRestore).toBe(true);
   });
 });
@@ -217,8 +219,10 @@ describe('the two plans', () => {
   it('sells both to someone with neither', () => {
     const v = view({ config: BOTH });
 
-    expect([v.canSubscribeIron, v.canSubscribeCloud, v.hasCloudPlan]).toEqual([true, true, true]);
-    expect([v.canUpgrade, v.canDowngrade]).toEqual([false, false]);
+    expect([v.offers.iron === 'subscribe', v.offers.cloud === 'subscribe', v.hasCloudPlan]).toEqual(
+      [true, true, true]
+    );
+    expect([v.offers.iron === 'change', v.offers.cloud === 'change']).toEqual([false, false]);
   });
 
   it('gives the Cloud plan no hosted AI and no allowance, only a way up', () => {
@@ -226,13 +230,15 @@ describe('the two plans', () => {
 
     expect(v.canUseHosted).toBe(false);
     expect([v.showUsage, v.usedPct]).toEqual([false, null]);
-    expect([v.canUpgrade, v.canDowngrade]).toEqual([true, false]);
+    expect([v.offers.iron === 'change', v.offers.cloud === 'change']).toEqual([true, false]);
     expect(v.devices).toEqual(USAGE.devices);
   });
 
   it('offers Iron a way down where Cloud is sold', () => {
-    expect(view({ status: 'active', plan: 'iron', config: BOTH }).canDowngrade).toBe(true);
-    expect(view({ status: 'active', plan: 'iron' }).canDowngrade).toBe(false);
+    expect(view({ status: 'active', plan: 'iron', config: BOTH }).offers.cloud === 'change').toBe(
+      true
+    );
+    expect(view({ status: 'active', plan: 'iron' }).offers.cloud === 'change').toBe(false);
   });
 
   it('says nothing about the hosted AI to a Cloud subscriber', () => {
@@ -248,7 +254,7 @@ describe('the two plans', () => {
   it('keeps selling Cloud while Iron takes nobody new, and marks that notice as about Iron', () => {
     const v = view({ config: { ...BOTH, enabled: false, acceptingNew: false } });
 
-    expect([v.canSubscribeIron, v.canSubscribeCloud]).toEqual([false, true]);
+    expect([v.offers.iron === 'subscribe', v.offers.cloud === 'subscribe']).toEqual([false, true]);
     expect([v.notice, v.isIronOnlyNotice]).toEqual(['unavailable', true]);
     expect(view({ config: BOTH, lastActionFailure: 'unavailable' }).isIronOnlyNotice).toBe(false);
   });

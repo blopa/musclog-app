@@ -70,7 +70,7 @@ describe('premiumActions', () => {
     service.getPremiumStatus.mockResolvedValue('not_enrolled');
     const out = await actions.loadPremiumOverview();
 
-    expect(out.priceString).toBe('€4.99');
+    expect(out.prices.iron).toBe('€4.99');
     expect(RC.getPlanPrices).toHaveBeenCalledWith(`mlg1_${'a'.repeat(64)}`);
     expect(service.refreshPremiumUsage).not.toHaveBeenCalled();
   });
@@ -83,7 +83,7 @@ describe('premiumActions', () => {
     });
     const out = await actions.loadPremiumOverview();
 
-    expect(out.priceString).toBeNull();
+    expect(out.prices.iron).toBeNull();
     expect(RC.getPlanPrices).not.toHaveBeenCalled();
   });
 
@@ -92,7 +92,7 @@ describe('premiumActions', () => {
     const out = await actions.loadPremiumOverview();
 
     expect(deviceKeyStore.getOrCreateDeviceKey).toHaveBeenCalled();
-    expect(out.priceString).toBe('€4.99');
+    expect(out.prices.iron).toBe('€4.99');
     expect(RC.getPlanPrices).toHaveBeenCalledWith(`mlg1_${'a'.repeat(64)}`);
   });
 
@@ -101,7 +101,7 @@ describe('premiumActions', () => {
     const out = await actions.loadPremiumOverview();
 
     expect(out.usage).toEqual(USAGE);
-    expect(out.priceString).toBeNull();
+    expect(out.prices.iron).toBeNull();
     expect(RC.getPlanPrices).not.toHaveBeenCalled();
   });
 
@@ -135,7 +135,7 @@ describe('premiumActions', () => {
 
     const out = await actions.loadPremiumOverview();
 
-    expect(out.priceString).toBe('€4.99');
+    expect(out.prices.iron).toBe('€4.99');
   });
 
   it('keeps a config failure as the failure, not a thrown error', async () => {
@@ -155,16 +155,16 @@ describe('premiumActions', () => {
   });
 
   it('a removed or revoked subscription switches hosted AI off', async () => {
-    await expect(actions.disableHostedIfRemoved('removed')).resolves.toBe(true);
-    await expect(actions.disableHostedIfRemoved('revoked')).resolves.toBe(true);
+    await expect(actions.disableHostedIfRemoved('removed', null)).resolves.toBe(true);
+    await expect(actions.disableHostedIfRemoved('revoked', null)).resolves.toBe(true);
     expect(mockSet).toHaveBeenCalledTimes(2);
     expect(mockSet).toHaveBeenCalledWith(SETTINGS.useHostedAi, false);
   });
 
   it('leaves the setting alone for every other status', async () => {
-    await expect(actions.disableHostedIfRemoved('active')).resolves.toBe(false);
-    await expect(actions.disableHostedIfRemoved('not_enrolled')).resolves.toBe(false);
-    await expect(actions.disableHostedIfRemoved('exhausted')).resolves.toBe(false);
+    await expect(actions.disableHostedIfRemoved('active', null)).resolves.toBe(false);
+    await expect(actions.disableHostedIfRemoved('not_enrolled', null)).resolves.toBe(false);
+    await expect(actions.disableHostedIfRemoved('exhausted', null)).resolves.toBe(false);
     expect(mockSet).not.toHaveBeenCalled();
   });
 });
@@ -179,8 +179,7 @@ describe('the two plans in the overview', () => {
 
     await expect(actions.loadPremiumOverview()).resolves.toMatchObject({
       plan: null,
-      priceString: '€4.99',
-      cloudPriceString: '€2.99',
+      prices: { iron: '€4.99', cloud: '€2.99' },
     });
   });
 
@@ -192,8 +191,7 @@ describe('the two plans in the overview', () => {
     });
 
     await expect(actions.loadPremiumOverview()).resolves.toMatchObject({
-      priceString: null,
-      cloudPriceString: '€2.99',
+      prices: { iron: null, cloud: '€2.99' },
     });
   });
 
@@ -206,8 +204,7 @@ describe('the two plans in the overview', () => {
 
     await expect(actions.loadPremiumOverview()).resolves.toMatchObject({
       plan: 'cloud',
-      priceString: '€4.99',
-      cloudPriceString: null,
+      prices: { iron: '€4.99', cloud: null },
     });
   });
 
@@ -216,8 +213,7 @@ describe('the two plans in the overview', () => {
 
     await expect(actions.loadPremiumOverview()).resolves.toMatchObject({
       plan: 'iron',
-      priceString: null,
-      cloudPriceString: '€2.99',
+      prices: { iron: null, cloud: '€2.99' },
     });
   });
 

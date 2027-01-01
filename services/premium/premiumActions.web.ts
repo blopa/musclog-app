@@ -1,6 +1,6 @@
 import type { PremiumOverview, PurchaseResult } from '@/services/premium/premiumActions';
 import type { PremiumProgress } from '@/utils/premium/premiumActivity';
-import type { PremiumPlan, PremiumStatus } from '@/utils/premium/premiumState';
+import { NO_PLAN_PRICES, type PremiumPlan, type PremiumStatus } from '@/utils/premium/premiumState';
 
 export async function loadPremiumOverview(): Promise<PremiumOverview> {
   return {
@@ -9,8 +9,7 @@ export async function loadPremiumOverview(): Promise<PremiumOverview> {
     usage: null,
     config: null,
     configFailure: 'not_available',
-    priceString: null,
-    cloudPriceString: null,
+    prices: NO_PLAN_PRICES,
   };
 }
 
@@ -33,7 +32,7 @@ export async function resetPremiumOnThisDevice(): Promise<void> {}
 
 export async function disableHostedIfRemoved(
   _status: PremiumStatus,
-  _plan: PremiumPlan | null = null
+  _plan: PremiumPlan | null
 ): Promise<boolean> {
   return false;
 }
