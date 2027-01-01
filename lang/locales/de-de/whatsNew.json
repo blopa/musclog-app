@@ -660,6 +660,21 @@
           }
         }
       },
+      "v2_24_10": {
+        "labelScan": {
+          "title": "Etikett scannen",
+          "description": "Richte die Kamera auf eine Nährwerttabelle, und Musclog legt daraus ein neues Lebensmittel an. Ganz ohne KI-Einrichtung.",
+          "items": {
+            "read": "Liest Energie und Makros, während du das Handy hältst",
+            "fill": "Ein Wert fehlt? Tippe auf das Häkchen und trage ihn ein",
+            "private": "Dein Handy liest selbst, nichts wird verschickt"
+          },
+          "action": {
+            "label": "Etikett-Scan ausprobieren",
+            "description": "Später wählst du in der Kamera „Etikett scannen“."
+          }
+        }
+      },
       "v2_25_0": {
         "cloud": {
           "title": "Ein Protokoll auf allen deinen Telefonen",

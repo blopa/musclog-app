@@ -660,6 +660,21 @@
           }
         }
       },
+      "v2_24_10": {
+        "labelScan": {
+          "title": "Zeskanuj etykietę",
+          "description": "Skieruj aparat na tabelę wartości odżywczych, a Musclog utworzy z niej nowy produkt. Bez konfigurowania AI.",
+          "items": {
+            "read": "Odczytuje energię i makro, gdy trzymasz telefon",
+            "fill": "Brakuje liczby? Dotknij znacznika i wpisz ją",
+            "private": "Czyta telefon i nic nie jest nigdzie wysyłane"
+          },
+          "action": {
+            "label": "Wypróbuj skan etykiety",
+            "description": "Później wybierz w aparacie Skan etykiety."
+          }
+        }
+      },
       "v2_25_0": {
         "cloud": {
           "title": "Jeden dziennik na wszystkich telefonach",

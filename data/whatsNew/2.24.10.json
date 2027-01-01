@@ -1,0 +1,45 @@
+{
+  "version": "2.24.10",
+  "pages": [
+    {
+      "id": "labelScan",
+      "requires": "labelScanWithoutAi",
+      "blocks": [
+        {
+          "id": "labelScan",
+          "type": "hero",
+          "pose": "magnify",
+          "icon": "camera",
+          "titleKey": "whatsNew.releases.v2_24_10.labelScan.title",
+          "descriptionKey": "whatsNew.releases.v2_24_10.labelScan.description",
+          "items": [
+            {
+              "id": "read",
+              "icon": "camera",
+              "labelKey": "whatsNew.releases.v2_24_10.labelScan.items.read"
+            },
+            {
+              "id": "fill",
+              "icon": "circleCheck",
+              "labelKey": "whatsNew.releases.v2_24_10.labelScan.items.fill"
+            },
+            {
+              "id": "private",
+              "icon": "shield",
+              "labelKey": "whatsNew.releases.v2_24_10.labelScan.items.private"
+            }
+          ]
+        },
+        {
+          "id": "open",
+          "type": "action",
+          "action": "openLabelScan",
+          "icon": "camera",
+          "primary": true,
+          "labelKey": "whatsNew.releases.v2_24_10.labelScan.action.label",
+          "descriptionKey": "whatsNew.releases.v2_24_10.labelScan.action.description"
+        }
+      ]
+    }
+  ]
+}

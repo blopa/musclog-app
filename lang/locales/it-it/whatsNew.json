@@ -660,6 +660,21 @@
           }
         }
       },
+      "v2_24_10": {
+        "labelScan": {
+          "title": "Scansiona l'etichetta",
+          "description": "Inquadra la tabella nutrizionale e Musclog crea un nuovo alimento. Nessuna IA da configurare.",
+          "items": {
+            "read": "Legge energia e macro mentre tieni il telefono",
+            "fill": "Manca un valore? Tocca il segno di spunta e scrivilo",
+            "private": "Legge il tuo telefono e non viene inviato nulla"
+          },
+          "action": {
+            "label": "Prova la scansione",
+            "description": "In seguito scegli Scansione etichetta nella fotocamera."
+          }
+        }
+      },
       "v2_25_0": {
         "cloud": {
           "title": "Un solo diario su tutti i tuoi telefoni",

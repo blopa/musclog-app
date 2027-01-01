@@ -4,6 +4,8 @@ import { SettingsCard } from 'platework/src/components/SettingsCard';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { isLiveLabelSupported } from '@/components/camera/useLiveLabelReader';
+import { useHasCamera } from '@/components/CameraView';
 import { useMenstrualCycleContext } from '@/components/MenstrualCycleContext';
 import { WhatsNewModal } from '@/components/whatsNew/WhatsNewModal';
 import { tracksNutrition, tracksWorkouts } from '@/constants/trackingFocus';
@@ -25,7 +27,8 @@ export function WhatsNewCard() {
   const router = useRouter();
   const [visible, setVisible] = useState(false);
   const { isActive: cycleTracking } = useMenstrualCycleContext();
-  const { trackingFocus } = useSettings();
+  const { trackingFocus, isAiConfigured } = useSettings();
+  const hasCamera = useHasCamera();
   const hidesIntake = useHidesIntake();
   const onDeviceStatus = useOnDeviceStatus({ refresh: true });
   const onDeviceAiPossible = hasLocalAiOption(onDeviceStatus);
@@ -42,9 +45,11 @@ export function WhatsNewCard() {
           dietBalance: tracksNutrition(trackingFocus) && !hidesIntake,
           trainingBalance: tracksWorkouts(trackingFocus),
           cloud: isCloudAvailable(),
+          labelScanWithoutAi:
+            isLiveLabelSupported && hasCamera && tracksNutrition(trackingFocus) && !isAiConfigured,
         },
       }),
-    [cycleTracking, onDeviceAiPossible, trackingFocus, hidesIntake]
+    [cycleTracking, onDeviceAiPossible, trackingFocus, hidesIntake, hasCamera, isAiConfigured]
   );
   if (!flow.pages.length) {
     return null;

@@ -660,6 +660,21 @@
           }
         }
       },
+      "v2_24_10": {
+        "labelScan": {
+          "title": "Etiketi tarayın",
+          "description": "Kamerayı besin değerleri tablosuna tutun, Musclog ondan yeni bir besin oluştursun. Yapay zekâ kurmanız gerekmez.",
+          "items": {
+            "read": "Telefonu tutarken enerjiyi ve makroları okur",
+            "fill": "Bir değer mi eksik? Onay işaretine dokunup yazın",
+            "private": "Telefonunuz okur, hiçbir yere bir şey gönderilmez"
+          },
+          "action": {
+            "label": "Etiket taramayı dene",
+            "description": "Daha sonra kamerada Etiket tarama'yı seçin."
+          }
+        }
+      },
       "v2_25_0": {
         "cloud": {
           "title": "Tüm telefonlarında tek günlük",

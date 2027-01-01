@@ -179,6 +179,12 @@ async function requestLanguage(): Promise<string> {
 }
 
 export class AiService {
+  static async hasConfiguredProvider(): Promise<boolean> {
+    const probed = await Promise.all(AI_PROVIDER_KINDS.map((kind) => PROVIDER_PROBES[kind]()));
+
+    return probed.some((build) => build !== null);
+  }
+
   static async getAiConfig(): Promise<CoachAIConfig | null> {
     try {
       const [probed, order, fallbackEnabled, language] = await Promise.all([

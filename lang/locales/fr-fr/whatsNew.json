@@ -660,6 +660,21 @@
           }
         }
       },
+      "v2_24_10": {
+        "labelScan": {
+          "title": "Scannez l'étiquette",
+          "description": "Visez le tableau nutritionnel avec l'appareil photo et Musclog crée un nouvel aliment. Aucune IA à configurer.",
+          "items": {
+            "read": "Lit l'énergie et les macros pendant que vous tenez le téléphone",
+            "fill": "Une valeur manque ? Touchez la coche et saisissez-la",
+            "private": "Votre téléphone lit tout seul et rien n'est envoyé"
+          },
+          "action": {
+            "label": "Essayer le scan d'étiquette",
+            "description": "Ensuite, choisissez Scan d'étiquette dans l'appareil photo."
+          }
+        }
+      },
       "v2_25_0": {
         "cloud": {
           "title": "Un seul journal sur tous tes téléphones",

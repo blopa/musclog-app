@@ -660,6 +660,21 @@
           }
         }
       },
+      "v2_24_10": {
+        "labelScan": {
+          "title": "Scan het etiket",
+          "description": "Richt je camera op een voedingswaardetabel en Musclog maakt er een nieuw voedingsmiddel van. Geen AI instellen nodig.",
+          "items": {
+            "read": "Leest energie en macro's terwijl je de telefoon vasthoudt",
+            "fill": "Mist er een getal? Tik op het vinkje en vul het in",
+            "private": "Je telefoon leest het en er wordt niets verstuurd"
+          },
+          "action": {
+            "label": "Probeer etiketscan",
+            "description": "Later kies je Etiketscan in de camera."
+          }
+        }
+      },
       "v2_25_0": {
         "cloud": {
           "title": "Eén logboek op al je telefoons",

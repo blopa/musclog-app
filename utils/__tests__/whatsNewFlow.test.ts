@@ -463,3 +463,33 @@ describe('the bundled 2.25.0 Musclog Cloud release', () => {
     expect(flow.pages).toEqual([]);
   });
 });
+
+describe('the bundled 2.24.10 label scan release', () => {
+  const { whatsNewReleases } = jest.requireActual('@/data/whatsNew/releases') as {
+    whatsNewReleases: WhatsNewRelease[];
+  };
+  const input = {
+    releases: whatsNewReleases,
+    seenThrough: '2.24.9',
+    currentVersion: '2.24.10',
+  };
+
+  it('is a single banner page whose main button opens label scan', () => {
+    const flow = selectWhatsNewFlow({
+      ...input,
+      context: { ...EMPTY_WHATS_NEW_CONTEXT, labelScanWithoutAi: true },
+    });
+
+    expect(flow.releaseVersions).toEqual(['2.24.10']);
+    expect(isSinglePageTour(flow)).toBe(true);
+    const blocks = flow.pages[0].blocks;
+    expect(blocks.map((block) => block.type)).toEqual(['hero', 'action']);
+    expect(blocks[1]).toMatchObject({ action: 'openLabelScan', primary: true });
+  });
+
+  it('says nothing to someone who has AI set up', () => {
+    const flow = selectWhatsNewFlow({ ...input, context: EMPTY_WHATS_NEW_CONTEXT });
+
+    expect(flow.pages).toEqual([]);
+  });
+});

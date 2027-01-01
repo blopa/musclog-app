@@ -660,6 +660,21 @@
           }
         }
       },
+      "v2_24_10": {
+        "labelScan": {
+          "title": "Scan the label",
+          "description": "Point your camera at a nutrition table and Musclog starts a new food from it. No AI setup needed.",
+          "items": {
+            "read": "Reads energy and macros while you hold the phone",
+            "fill": "Missed a number? Tap the check and type it",
+            "private": "Your phone reads it, and nothing is sent anywhere"
+          },
+          "action": {
+            "label": "Try label scan",
+            "description": "Later, pick Label scan in the camera."
+          }
+        }
+      },
       "v2_25_0": {
         "cloud": {
           "title": "One log on all your phones",

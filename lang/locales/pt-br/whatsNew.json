@@ -660,6 +660,21 @@
           }
         }
       },
+      "v2_24_10": {
+        "labelScan": {
+          "title": "Escaneie o rótulo",
+          "description": "Aponte a câmera para a tabela nutricional e o Musclog cria um novo alimento a partir dela. Sem configurar IA.",
+          "items": {
+            "read": "Lê energia e macros enquanto você segura o celular",
+            "fill": "Faltou um número? Toque no botão de confirmar e digite",
+            "private": "Seu celular faz a leitura e nada é enviado"
+          },
+          "action": {
+            "label": "Testar o escaneamento",
+            "description": "Depois, escolha Escanear rótulo na câmera."
+          }
+        }
+      },
       "v2_25_0": {
         "cloud": {
           "title": "Um só registro em todos os seus celulares",

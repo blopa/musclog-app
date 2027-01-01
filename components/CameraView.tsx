@@ -315,7 +315,7 @@ export const useCameraPermissions = (): [
   return [permission, request];
 };
 
-function getHasCameraSnapshot(): boolean {
+export function readDeviceHasCamera(): boolean {
   return readHasCamera(() => Camera.getAvailableCameraDevices());
 }
 
@@ -326,5 +326,5 @@ function subscribeToCameraDevices(onChange: () => void): () => void {
 }
 
 export function useHasCamera(): boolean {
-  return useSyncExternalStore(subscribeToCameraDevices, getHasCameraSnapshot, getHasCameraSnapshot);
+  return useSyncExternalStore(subscribeToCameraDevices, readDeviceHasCamera, readDeviceHasCamera);
 }

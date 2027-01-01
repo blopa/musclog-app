@@ -181,6 +181,31 @@ describe('AiService.getAiConfig stored models', () => {
   });
 });
 
+describe('AiService.hasConfiguredProvider', () => {
+  it('is false when nothing is set up', async () => {
+    setSettings({});
+
+    await expect(AiService.hasConfiguredProvider()).resolves.toBe(false);
+  });
+
+  it.each<[string, SettingOverrides]>([
+    ['the free tier', { useMusclogFreeTier: true }],
+    ['on-device AI', { useOnDeviceAi: true }],
+    ['a local server', { enableLocalLlm: true, localLlmBaseUrl: 'http://x' }],
+    ['an own key', { enableGoogleGemini: true, googleGeminiApiKey: 'g' }],
+  ])('is true with %s', async (_name, settings) => {
+    setSettings(settings);
+
+    await expect(AiService.hasConfiguredProvider()).resolves.toBe(true);
+  });
+
+  it('counts a key only while its provider is switched on', async () => {
+    setSettings({ googleGeminiApiKey: 'g' });
+
+    await expect(AiService.hasConfiguredProvider()).resolves.toBe(false);
+  });
+});
+
 describe('AiService.getAiConfig', () => {
   it('prefers the gateway over every other provider', async () => {
     setSettings({
