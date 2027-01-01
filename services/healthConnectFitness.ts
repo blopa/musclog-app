@@ -1,4 +1,3 @@
-import { isCloudOn } from '@/services/cloud/cloudState';
 import { Q } from '@nozbe/watermelondb';
 import type { RecordResult, RecordType } from 'react-native-health-connect';
 import { DeviceType, RecordingMethod } from 'react-native-health-connect';
@@ -18,6 +17,7 @@ import {
   saveDailySteps,
 } from '@/database/services/dailySteps';
 import { hasWeighInTwin } from '@/database/services/weighInTwins';
+import { isCloudOn } from '@/services/cloud/cloudState';
 import { localDayStartMsFromIsoDateOnly } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
 

@@ -11,11 +11,11 @@ import { AccessibilityInfo, Platform, ScrollView, Text, View } from 'react-nativ
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { CloudSettingsModal } from '@/components/modals/CloudSettingsModal';
-import { TextReaderSettingsModal } from '@/components/modals/TextReaderSettingsModal';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
 import { LogCardioModal } from '@/components/modals/LogCardioModal';
 import { PremiumModal } from '@/components/modals/PremiumModal';
 import { SupporterModal } from '@/components/modals/SupporterModal';
+import { TextReaderSettingsModal } from '@/components/modals/TextReaderSettingsModal';
 import { WorkoutImportModal } from '@/components/modals/WorkoutImportModal';
 import { WorkoutSettingsModal } from '@/components/modals/WorkoutSettingsModal';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';

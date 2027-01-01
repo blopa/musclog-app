@@ -1,4 +1,3 @@
-import { isCloudOn } from '@/services/cloud/cloudState';
 import {
   AuthorizationStatus,
   authorizationStatusFor,
@@ -27,6 +26,7 @@ import {
   saveDailySteps,
 } from '@/database/services/dailySteps';
 import { hasWeighInTwin } from '@/database/services/weighInTwins';
+import { isCloudOn } from '@/services/cloud/cloudState';
 import { handleError } from '@/utils/handleError';
 import { ianaZoneToTimezoneAt } from '@/utils/timezone';
 
