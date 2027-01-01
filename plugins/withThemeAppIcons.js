@@ -46,6 +46,7 @@ const {
   themeIconOpaqueSourcePath,
   themeIconSourcePath,
 } = require('../constants/themeAppIcons');
+const { WEBP_OPTIONS } = require('./withCompressedImages');
 
 const MAIN_ACTIVITY = '.MainActivity';
 /** Must match `ALIAS_PREFIX` in `ThemeAppIconModule.kt`. */
@@ -64,6 +65,21 @@ const ANDROID_FOREGROUND_SIZES = Object.freeze({
   xxhdpi: 324,
   xxxhdpi: 432,
 });
+
+/**
+ * App bundles do not split `mipmap-*` by screen density, so every phone downloads every size of
+ * every alternate icon: WebP keeps that cost about a quarter of PNG's.
+ */
+async function writeAndroidForeground(source, directory, resource, size) {
+  // Loaded lazily: reading app.json must not require the native image library.
+  const sharp = require('sharp');
+  const file = path.join(directory, `${resource}_foreground`);
+
+  await fs.promises.mkdir(directory, { recursive: true });
+  await sharp(source).resize(size, size).webp(WEBP_OPTIONS).toFile(`${file}.webp`);
+  // A prebuild without --clean keeps the old PNG, and Android rejects one resource in two files.
+  await fs.promises.rm(`${file}.png`, { force: true });
+}
 
 function launcherAliasName(iconName) {
   return `${LAUNCHER_ALIAS_PREFIX}${iconName ?? DEFAULT_ICON_ALIAS_SUFFIX}`;
@@ -210,8 +226,6 @@ const withAndroidIconResources = (config) =>
   withDangerousMod(config, [
     'android',
     async (config) => {
-      // Loaded lazily: reading app.json must not require the native image library.
-      const sharp = require('sharp');
       const { projectRoot, platformProjectRoot } = config.modRequest;
       const resDirectory = path.join(platformProjectRoot, 'app', 'src', 'main', 'res');
       const anydpiDirectory = path.join(resDirectory, 'mipmap-anydpi-v26');
@@ -223,11 +237,7 @@ const withAndroidIconResources = (config) =>
         const source = path.join(projectRoot, themeIconSourcePath(themeId, { badged, plated }));
         for (const [density, size] of Object.entries(ANDROID_FOREGROUND_SIZES)) {
           const directory = path.join(resDirectory, `mipmap-${density}`);
-          await fs.promises.mkdir(directory, { recursive: true });
-          await sharp(source)
-            .resize(size, size)
-            .png()
-            .toFile(path.join(directory, `${resource}_foreground.png`));
+          await writeAndroidForeground(source, directory, resource, size);
         }
 
         const xml = adaptiveIconXml(themeId, { badged, plated });
@@ -302,3 +312,4 @@ module.exports.androidIconResourceName = androidIconResourceName;
 module.exports.applyLauncherAliases = applyLauncherAliases;
 module.exports.iosIconSetName = iosIconSetName;
 module.exports.launcherAliasName = launcherAliasName;
+module.exports.writeAndroidForeground = writeAndroidForeground;

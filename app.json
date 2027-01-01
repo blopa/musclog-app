@@ -15,6 +15,7 @@
       "baseUrl": "/"
     },
     "plugins": [
+      "./plugins/withCompressedImages",
       "./plugins/withGradleJvmArgs",
       "./plugins/withNativeBuildJobPools",
       "./plugins/withIosSimulatorBuildFix",

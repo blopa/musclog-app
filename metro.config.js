@@ -2,7 +2,13 @@ const path = require('path');
 const { getSentryExpoConfig } = require('@sentry/react-native/metro');
 const { withNativeWind } = require('nativewind/metro');
 
-const config = getSentryExpoConfig(__dirname);
+// Nothing starts Sentry's web Replay or web feedback widget.
+const config = getSentryExpoConfig(__dirname, {
+  includeWebReplay: false,
+  includeWebFeedback: false,
+});
+// getSentryExpoConfig leaves packages out through this resolver, so ours has to call it.
+const sentryResolveRequest = config.resolver.resolveRequest;
 const storybookEnabled = process.env.STORYBOOK_ENABLED === 'true';
 // The EAS archive excludes the catalogue entirely. Load its redirects only for local Storybook.
 const { previewModules, fixtures } = storybookEnabled
@@ -58,6 +64,8 @@ const WEB_ROUTE_FILE = new RegExp(
 const WEBSITE_TEST_ROUTE = path.join(__dirname, 'app', '(website)', 'test.tsx');
 const TEST_ROUTES_DIR = path.join(__dirname, 'app', 'app', 'test') + path.sep;
 const TEST_ROUTES_LAYOUT = `${TEST_ROUTES_DIR}_layout.tsx`;
+// zod re-exports its error messages in about 50 languages as `z.locales`; it imports English itself.
+const ZOD_LOCALE_BARREL = /[\\/]zod[\\/]v4[\\/]locales[\\/]index\.c?js$/;
 const PREMIUM_HARNESS_ROUTE = `${TEST_ROUTES_DIR}premium-harness.tsx`;
 
 const isWebsiteRouteOnNative = (filePath, platform) =>
@@ -153,7 +161,11 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
     };
   }
 
-  const resolution = context.resolveRequest(context, moduleName, platform);
+  const resolution = sentryResolveRequest(context, moduleName, platform);
+
+  if (resolution.type === 'sourceFile' && ZOD_LOCALE_BARREL.test(resolution.filePath)) {
+    return { type: 'empty' };
+  }
 
   if (storybookEnabled && resolution.type === 'sourceFile') {
     // Real UI, synthetic settings/portion data. Never open the app database

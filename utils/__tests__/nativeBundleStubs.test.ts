@@ -188,6 +188,32 @@ describe('developer test screens', () => {
   });
 });
 
+describe('library code nothing runs', () => {
+  const resolveType = (moduleName: string, platform: string, filePath = moduleName) => {
+    const context = { dev: false, resolveRequest: () => ({ filePath, type: 'sourceFile' }) };
+    return metroConfig.resolver.resolveRequest(context as never, moduleName, platform).type;
+  };
+
+  it("leaves out Sentry's web Replay and feedback widget", () => {
+    for (const moduleName of ['@sentry/replay', '@sentry-internal/feedback']) {
+      expect(resolveType(moduleName, 'android')).toBe('empty');
+      expect(resolveType(moduleName, 'ios')).toBe('empty');
+    }
+    expect(resolveType('@sentry/react', 'android')).toBe('sourceFile');
+  });
+
+  it("leaves out zod's locale barrel but keeps English", () => {
+    const locales = path.join(ROOT, 'node_modules', 'zod', 'v4', 'locales');
+
+    for (const file of ['index.js', 'index.cjs']) {
+      expect(resolveType('../locales/index.js', 'android', path.join(locales, file))).toBe('empty');
+    }
+    expect(resolveType('../locales/en.js', 'android', path.join(locales, 'en.js'))).toBe(
+      'sourceFile'
+    );
+  });
+});
+
 describe('native-empty-stub and empty-route-stub surface', () => {
   it('exports an empty object for the empty stub', () => {
     expect(require('../../native-empty-stub.js')).toEqual({});
