@@ -4,7 +4,9 @@
  * Post-export pass over dist/ for the language-prefixed website:
  *  1. stamps `<html lang="…">` with each locale's hreflang in dist/<prefix>/**.html and the flat
  *     dist/<prefix>.html (the export renders every page with lang="en");
- *  2. deletes the export's template pages for the `[locale]` segment itself (dist/[locale]/…: the
+ *  2. preloads each translated page's language file, which the page would otherwise only ask for
+ *     once the main bundle has run (lang/bootLanguages.ts);
+ *  3. deletes the export's template pages for the `[locale]` segment itself (dist/[locale]/…: the
  *     page rendered for the literal "[locale]", which no address reaches), and any page generated
  *     for a non-English locale although it has no translation (a safety net: the blog is English
  *     only and lives in app/(website)/en/blog, so none is expected).
@@ -20,6 +22,18 @@ const {
 } = require('../components/website/localeRoutes');
 
 const HTML_LANG = /<html\b([^>]*?)\blang="[^"]*"/i;
+
+const CHUNK_DIRECTORY = '_expo/static/js/web';
+
+function languagePackTag(distDir, language) {
+  const directory = path.join(distDir, CHUNK_DIRECTORY);
+  const pattern = new RegExp(`^${language.toLowerCase()}-[0-9a-f]{32}\\.js$`);
+  const chunk = fs.existsSync(directory)
+    ? fs.readdirSync(directory).find((name) => pattern.test(name))
+    : undefined;
+
+  return chunk ? `<link rel="preload" href="/${CHUNK_DIRECTORY}/${chunk}" as="script"/>` : null;
+}
 
 function walkHtml(directory, files = []) {
   for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
@@ -64,6 +78,9 @@ function localizeWebExports(distDir) {
       walkHtml(localeDir, files);
     }
 
+    const preload =
+      locale.prefix === DEFAULT_LOCALE_PREFIX ? null : languagePackTag(distDir, locale.language);
+
     const flat = path.join(distDir, `${locale.prefix}.html`);
     if (fs.existsSync(flat)) {
       files.push(flat);
@@ -81,7 +98,11 @@ function localizeWebExports(distDir) {
       }
 
       const html = fs.readFileSync(file, 'utf8');
-      const next = html.replace(HTML_LANG, `<html$1lang="${locale.hreflang}"`);
+      let next = html.replace(HTML_LANG, `<html$1lang="${locale.hreflang}"`);
+      if (preload && !next.includes(preload)) {
+        next = next.replace('</head>', `${preload}</head>`);
+      }
+
       if (next !== html) {
         fs.writeFileSync(file, next);
         stamped += 1;

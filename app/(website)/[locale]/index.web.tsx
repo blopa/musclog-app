@@ -1,4 +1,3 @@
-import { Link } from 'expo-router';
 import { ArrowRight, Code2, Download, X } from 'lucide-react-native';
 import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { DecorLayer } from 'platework/src/skin/DecorLayer';
@@ -635,14 +634,14 @@ export function Hero() {
             <StoreButtons />
 
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-semibold">
-              <Link
+              <a
                 href="/app"
-                onPress={trackDemoStart}
+                onClick={trackDemoStart}
                 className="inline-flex items-center gap-2 text-text-primary underline underline-offset-4 hover:text-accent-bright"
               >
                 {t('demoButton')}
                 <ArrowRight className="h-4 w-4" />
-              </Link>
+              </a>
             </div>
           </div>
 

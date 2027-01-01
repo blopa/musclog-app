@@ -6,10 +6,10 @@ export function lazyRecord<T extends Loaders>(loaders: T): LazyRecord<T> {
   const record = {} as Record<string, unknown>;
 
   for (const [key, load] of Object.entries(loaders)) {
-    let loaded: { value: unknown } | undefined;
+    let loaded: unknown;
     Object.defineProperty(record, key, {
       enumerable: true,
-      get: () => (loaded ??= { value: load() }).value,
+      get: () => (loaded ??= load()),
     });
   }
 

@@ -102,6 +102,19 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
     }
   }
 
+  // The browser loads a language when it needs it (lang/languagePacks.web.ts); the server that
+  // prerenders the pages has to have all of them at once.
+  if (
+    platform === 'web' &&
+    ['node', 'react-server'].includes(context.customResolverOptions?.environment) &&
+    /(^|\/)languagePacks$/.test(moduleName)
+  ) {
+    return {
+      filePath: path.resolve(__dirname, 'lang/languagePacks.ts'),
+      type: 'sourceFile',
+    };
+  }
+
   if (platform !== 'web' && WEB_ONLY_MODULES.some((pattern) => pattern.test(moduleName))) {
     return {
       filePath: path.resolve(__dirname, 'native-empty-stub.js'),
