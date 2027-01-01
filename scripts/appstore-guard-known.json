@@ -108,6 +108,12 @@
       "file": "services/premium/revenueCat.web.ts",
       "checked": "2026-12-23",
       "reason": "The logInTo exported web stub always rejects; it cannot create a user account or authenticate anyone."
+    },
+    {
+      "id": "APPLE-ACCOUNT-DELETION-WEAK",
+      "file": "app/app/(tabs)/profile.tsx",
+      "checked": "2027-01-01",
+      "reason": "The guard pairs any 'deleteAccount' with any 'mailto:|deactivate' in the sources. The first is Musclog Cloud's real in-app account deletion (CloudSettingsModal -> deleteCloudAccount -> cloudClient.deleteAccount, then the local credential is removed). The second is unrelated: deactivateTracking (pausing cycle tracking) here and the support mailto links (utils/feedbackLinks.ts). Re-check if account deletion changes."
     }
   ]
 }
