@@ -48,14 +48,14 @@
       "import": {
         "button": "Importeren uit bestanden",
         "title": "Modelbestanden importeren",
-        "body": "Heb je het modelbestand al? Download het van Hugging Face op dit of een ander apparaat en kies het hier. Musclog downloadt niets.",
+        "body": "Heb je dit model al? Kies wat hieronder staat. Zo niet, download het dan eerst van Hugging Face, op dit of een ander apparaat. Musclog downloadt niets.",
         "filesLabel": "Bestanden om te kiezen",
         "sizeLine": "{{name}} ({{size}})",
         "optionalFile": "Optioneel: nodig om foto’s te lezen",
         "getFiles": "Open de downloadpagina",
         "pick": "Bestanden kiezen",
         "errors": {
-          "noModelFile": "Het hoofdbestand van het model ontbreekt. Kies het bestand dat hierboven staat.",
+          "noModelFile": "Het hoofdbestand van het model ontbreekt. Kies het samen met de andere bestanden die hierboven staan.",
           "missingFile": "Er ontbreken bestanden. Kies alle vermelde bestanden in één keer.",
           "unknownFile": "Een van deze bestanden hoort niet bij dit model. Kies alleen de bestanden die hierboven staan.",
           "duplicate": "Hetzelfde bestand is twee keer gekozen. Kies elk bestand één keer.",

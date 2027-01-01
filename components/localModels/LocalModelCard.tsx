@@ -1,4 +1,5 @@
 import NetInfo from '@react-native-community/netinfo';
+import { Download, FileUp } from 'lucide-react-native';
 import { Button } from 'platework/src/components/Button';
 import { GenericCard } from 'platework/src/components/GenericCard';
 import { TextButton } from 'platework/src/components/TextButton';
@@ -384,32 +385,32 @@ export function LocalModelCard({
         {idle && smartRouting ? <SmartRoutingCheckbox addOn={smartRouting} /> : null}
 
         {idle && !hideDownloadButton ? (
-          <View className="flex-row flex-wrap gap-2">
-            <View className="grow basis-[140px]">
-              <Button
-                testID="local-model-download"
-                label={t(
-                  state.kind === 'failed'
-                    ? 'onDeviceAi.model.actions.retry'
-                    : 'onDeviceAi.model.actions.download',
-                  { size: formatSize(downloadTotal) }
-                )}
-                variant="accent"
-                width="full"
-                disabled={!space.enough}
-                onPress={() => {
-                  void store.start(selection);
-                  smartRouting?.download();
-                }}
-              />
-            </View>
+          <View className="gap-3">
+            <Button
+              testID="local-model-download"
+              label={t(
+                state.kind === 'failed'
+                  ? 'onDeviceAi.model.actions.retry'
+                  : 'onDeviceAi.model.actions.download',
+                { size: formatSize(downloadTotal) }
+              )}
+              icon={Download}
+              variant="accent"
+              width="full"
+              disabled={!space.enough}
+              onPress={() => {
+                void store.start(selection);
+                smartRouting?.download();
+              }}
+            />
             {canImport ? (
-              <View className="grow basis-[140px]">
-                <TextButton
-                  label={t('onDeviceAi.model.import.button')}
-                  onPress={() => setImportOpen(true)}
-                />
-              </View>
+              <Button
+                label={t('onDeviceAi.model.import.button')}
+                icon={FileUp}
+                variant="outline"
+                width="full"
+                onPress={() => setImportOpen(true)}
+              />
             ) : null}
           </View>
         ) : null}
