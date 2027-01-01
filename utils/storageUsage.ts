@@ -100,5 +100,5 @@ export function formatStorageSize(
   const { value, unit } = splitStorageSize(bytes);
   const digits = unit === 'b' || unit === 'kb' || value >= 100 ? 0 : 1;
 
-  return `${formatAppRoundedDecimal(locale, value, digits)} ${unitLabels[unit]}`;
+  return `${formatAppRoundedDecimal(locale, value, digits)}\u00a0${unitLabels[unit]}`;
 }

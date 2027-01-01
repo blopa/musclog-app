@@ -299,7 +299,10 @@ server that reads the label as text are corrected by code, in four steps:
 2. **A table.** `readTable` (`utils/labelTable.ts`) finds the amounts of each nutrient per column, with
    the names in `data/nutritionLabelTerms.json`, and undoes the common misreads: a "g" read as 9 (also
    one standing apart, when the label has at least two), the letter O as 0, the comma lost after a
-   leading zero ("05g" is 0,5 g) and a name broken by a hyphen across two lines.
+   leading zero ("05g" is 0,5 g) and a name broken by a hyphen across two lines. A figure without a
+   unit is dropped when another line of the same nutrient has one, except a decimal ending in 9: a
+   reader gave "8,99" for "8,9g" on the carbohydrate line, and dropping it took the sugar figure beside
+   the name's Spanish line as the carbs.
 3. **The sum decides.** Fat, carbs and protein are accepted only when they add up to an energy figure
    printed on the label (`labelCheck` in `data/rules/nutrition.json`: 4.5% or 5 kcal; fiber counted
    either way, sugar alcohols at 2.4 kcal/g). The model may supply one of the three when its row is
