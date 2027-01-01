@@ -170,6 +170,34 @@
         "alternativesMyFitnessPal": {
           "title": "Musclog vs MyFitnessPal | Musclog",
           "description": "Musclog vs MyFitnessPal: o leitor de código de barras é só Premium lá e gratuito no Musclog. Dados com data e fonte."
+        },
+        "guide": {
+          "title": "Guia do Musclog: cada configuração explicada",
+          "description": "Encontre qualquer configuração do Musclog e o que ela faz: unidades, notificações, cronômetro de descanso, diário, IA e backups. Pesquise no guia ou veja Configurações."
+        },
+        "guideFindYourWay": {
+          "title": "Onde encontrar as coisas no Musclog",
+          "description": "O caminho mais curto para registrar alimento ou peso, planejar treinos, mudar suas calorias, adicionar um widget, fazer um backup ou levar o Musclog para um celular novo."
+        },
+        "guideGeneral": {
+          "title": "Configurações gerais | Guia do Musclog",
+          "description": "Unidades, idioma, temas, a barra inferior, os cartões do Início, as notificações, o horário silencioso e o bloqueio do app no Musclog, um por um."
+        },
+        "guideTraining": {
+          "title": "Configurações de treino | Guia do Musclog",
+          "description": "Pesos sugeridos, cronômetro de descanso, academias e anilhas, exercícios a evitar, sensores de movimento e o plano de retomada no Musclog, explicados."
+        },
+        "guideFoodHealth": {
+          "title": "Configurações de alimentação e saúde | Guia do Musclog",
+          "description": "O diário alimentar, as bases de dados, a leitura de rótulos, as metas de calorias, Health Connect, Apple Health e o acompanhamento do ciclo no Musclog, explicados."
+        },
+        "guideAiVoice": {
+          "title": "Configurações de IA e voz | Guia do Musclog",
+          "description": "Escolha qual IA responde no Musclog, o que ela pode ler, como seu treinador fala e como funcionam os comandos de voz e o reconhecimento de voz."
+        },
+        "guideData": {
+          "title": "Dados, backups e ajuda | Guia do Musclog",
+          "description": "Como exportar, restaurar, mover, importar ou apagar seus dados do Musclog, liberar espaço e pedir ajuda."
         }
       }
     },
@@ -376,7 +404,8 @@
       "closeMenu": "Fechar menu",
       "preferences": "Preferências",
       "theme": "Tema",
-      "tools": "Ferramentas"
+      "tools": "Ferramentas",
+      "guide": "Guia"
     },
     "blog": {
       "title": "Blog do Musclog",

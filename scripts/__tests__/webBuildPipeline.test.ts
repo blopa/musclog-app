@@ -12,6 +12,7 @@ describe('web build pipeline', () => {
       'scripts/generate-ai-resources.js',
       'scripts/generate-program-pdfs.js',
       'scripts/generate-seo-images.js',
+      'scripts/generate-guide-images.js',
       'scripts/export-web-wrapper.js',
       'scripts/localize-web-exports.js',
       'scripts/write-unprefixed-pages.js',
@@ -30,7 +31,7 @@ describe('web build pipeline', () => {
   it('runs only preparation when requested', () => {
     const spawn = jest.fn(() => ({ status: 0 }));
     expect(runPipeline({ prepareOnly: true, spawn, log: jest.fn() })).toBe(0);
-    expect(spawn).toHaveBeenCalledTimes(6);
+    expect(spawn).toHaveBeenCalledTimes(7);
   });
 
   it('stops on failure and reports a signal', () => {

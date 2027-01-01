@@ -619,6 +619,25 @@ row that fits; a screen has no "other" or "advanced" section.
 `components/__tests__/settingsPlacement.test.ts` lists every setting with its screen, so a new one
 needs its line there, and it pins the order of the Settings screen.
 
+#### The website guide follows the settings
+
+`/guide` on the website explains every setting, screen by screen (`components/website/guide/`).
+**A setting or Settings row that is added, moved, renamed or removed changes the guide in the same
+commit**, and so does one whose behaviour changes.
+
+- Its entry goes in `settingsGuide.ts` and its text in `lang/locales/*/websiteGuide.json`, in all ten
+  languages. Titles and choices reuse the app's own translation keys where there is one.
+- A new thing people will want to do goes in `findYourWay.ts`.
+- `components/website/guide/__tests__/settingsGuide.test.ts` fails when a setting or a row is missing.
+  A label that is only part of a row goes in its `PARTS_OF_A_ROW`. It scans the files listed in
+  `components/__tests__/settingsScreens.ts` and in its own `OTHER_SCREENS`, so a new settings file
+  joins one of the two. It cannot tell that behaviour changed: reread the entry when it does.
+- The only screenshots are Home and Food, copied from the store captures by
+  `npm run generate-guide-images` (part of `npm run web`, `web:site:fast` and the website build) into
+  the git-ignored `public/images/guide/`, with numbered markers placed in `findYourWay.ts`. Moving
+  something on those two screens means rechecking the markers. Add no other screenshot: describe the
+  path in words.
+
 ### Adding and creating
 
 Choose by what is being created, not by which screen you are on. Take the first row that fits.

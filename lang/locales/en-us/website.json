@@ -170,6 +170,34 @@
         "alternativesMyFitnessPal": {
           "title": "Musclog vs MyFitnessPal | Musclog",
           "description": "Musclog vs MyFitnessPal: barcode scanning is Premium-only there and free in Musclog. Facts dated and sourced."
+        },
+        "guide": {
+          "title": "Musclog Guide: Every Setting Explained",
+          "description": "Find any setting in Musclog and what it does: units, notifications, rest timer, food diary, AI, backups. Search the guide or browse the Settings screen."
+        },
+        "guideFindYourWay": {
+          "title": "Where to Find Things in Musclog",
+          "description": "The shortest way to log food or weight, plan workouts, change your calories, add a widget, make a backup or move Musclog to a new phone."
+        },
+        "guideGeneral": {
+          "title": "General Settings | Musclog Guide",
+          "description": "Units, language, themes, the bottom bar, Home cards, notifications, quiet hours and the app lock: every general Musclog setting, explained."
+        },
+        "guideTraining": {
+          "title": "Training Settings | Musclog Guide",
+          "description": "Suggested weights, rest timer, gyms and plates, exercises to avoid, motion sensors and the comeback plan in Musclog, explained."
+        },
+        "guideFoodHealth": {
+          "title": "Food and Health Settings | Musclog Guide",
+          "description": "The food diary, food databases, label scanning, calorie targets, Health Connect, Apple Health and cycle tracking in Musclog, explained."
+        },
+        "guideAiVoice": {
+          "title": "AI and Voice Settings | Musclog Guide",
+          "description": "Choose which AI answers in Musclog, what it may read, how your coach talks, and how voice commands and speech recognition work."
+        },
+        "guideData": {
+          "title": "Data, Backups and Help | Musclog Guide",
+          "description": "How to export, restore, move, import or delete your Musclog data, free up storage and get help."
         }
       }
     },
@@ -376,7 +404,8 @@
       "closeMenu": "Close menu",
       "preferences": "Preferences",
       "theme": "Theme",
-      "tools": "Tools"
+      "tools": "Tools",
+      "guide": "Guide"
     },
     "blog": {
       "title": "Musclog Blog",

@@ -82,6 +82,7 @@ export function buildEnUsTranslation() {
     ...require('./locales/en-us/voiceInput.json'),
     ...require('./locales/en-us/website.json'),
     ...require('./locales/en-us/websiteAlternativesPages.json'),
+    ...require('./locales/en-us/websiteGuide.json'),
     ...require('./locales/en-us/websitePremium.json'),
     ...require('./locales/en-us/websitePrograms.json'),
     ...require('./locales/en-us/websiteToolCalorieDeficit.json'),

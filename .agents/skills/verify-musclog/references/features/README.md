@@ -80,5 +80,5 @@ The block between the markers is generated from page frontmatter by `npm run fea
 
 ### Public website
 
-- [website](website.md): The musclog.app marketing site with calculators, exercise library, programs, blog, legal pages and an open-link bridge, in ten languages. (web only) Also: website, musclog.app, seo, calculators, tools, blog, programs, exercise library, privacy, terms, language.
+- [website](website.md): The musclog.app site with calculators, exercise library, programs, a settings guide, blog, legal pages and an open-link bridge, in ten languages. (web only) Also: website, musclog.app, seo, calculators, tools, blog, programs, exercise library, guide, settings help, privacy, terms, language.
 <!-- feature-index:end -->

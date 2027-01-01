@@ -140,6 +140,9 @@ sentry-issues/
 # Link-preview images, drawn by scripts/generate-seo-images.js on every web start and build
 public/images/seo/
 
+# Guide pictures, made from the store captures by scripts/generate-guide-images.js on every web start and build
+public/images/guide/
+
 # Program PDFs, drawn by scripts/generate-program-pdfs.js on every web start and build
 public/downloads/programs/
 

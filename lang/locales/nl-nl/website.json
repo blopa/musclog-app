@@ -170,6 +170,34 @@
         "alternativesMyFitnessPal": {
           "title": "Musclog vs MyFitnessPal | Musclog",
           "description": "Musclog vs MyFitnessPal: barcodescannen is daar alleen Premium en gratis in Musclog. Gegevens met datum en bron."
+        },
+        "guide": {
+          "title": "Musclog-gids: elke instelling uitgelegd",
+          "description": "Vind elke instelling in Musclog en lees wat die doet: eenheden, meldingen, rusttimer, voedingsdagboek, AI, back-ups. Doorzoek de gids of blader door het scherm Instellingen."
+        },
+        "guideFindYourWay": {
+          "title": "Waar je dingen vindt in Musclog",
+          "description": "De kortste weg om voeding of gewicht te loggen, workouts te plannen, calorieën te wijzigen, een widget toe te voegen, een back-up te maken of naar een nieuwe telefoon te gaan."
+        },
+        "guideGeneral": {
+          "title": "Algemene instellingen | Musclog-gids",
+          "description": "Eenheden, taal, thema's, de onderste balk, kaarten op Home, meldingen, stille uren en appvergrendeling in Musclog, één voor één uitgelegd."
+        },
+        "guideTraining": {
+          "title": "Trainingsinstellingen | Musclog-gids",
+          "description": "Voorgestelde gewichten, rusttimer, sportscholen en schijven, oefeningen om te vermijden, bewegingssensoren en het terugkeerplan in Musclog, uitgelegd."
+        },
+        "guideFoodHealth": {
+          "title": "Instellingen voor voeding en gezondheid | Musclog-gids",
+          "description": "Het voedingsdagboek, voedingsdatabases, het scannen van etiketten, caloriedoelen, Health Connect, Apple Health en cyclusregistratie in Musclog, uitgelegd."
+        },
+        "guideAiVoice": {
+          "title": "Instellingen voor AI en spraak | Musclog-gids",
+          "description": "Kies welke AI in Musclog antwoordt, wat die mag lezen, hoe je coach praat, en hoe spraakopdrachten en spraakherkenning werken."
+        },
+        "guideData": {
+          "title": "Gegevens, back-ups en hulp | Musclog-gids",
+          "description": "Hoe je je Musclog-gegevens exporteert, herstelt, verplaatst, importeert of verwijdert, opslagruimte vrijmaakt en hulp krijgt."
         }
       }
     },
@@ -376,7 +404,8 @@
       "closeMenu": "Menu sluiten",
       "preferences": "Voorkeuren",
       "theme": "Thema",
-      "tools": "Tools"
+      "tools": "Tools",
+      "guide": "Gids"
     },
     "blog": {
       "title": "Musclog-blog",

@@ -1,0 +1,327 @@
+{
+  "websiteGuide": {
+    "dataAndAbout": "Veriler ve hakkında",
+    "layout": {
+      "onByDefault": "Varsayılan olarak açık",
+      "offByDefault": "Varsayılan olarak kapalı",
+      "androidOnly": "Yalnızca Android",
+      "phoneOnly": "Yalnızca telefon uygulaması",
+      "options": "Seçenekler: {{list}}.",
+      "backToGuide": "Kılavuz",
+      "onThisPage": "Bu sayfada",
+      "otherPages": "Diğer sayfalar",
+      "next": "Sonraki sayfa:",
+      "helpTitle": "Hâlâ bir şey mi arıyorsun?",
+      "helpBody": "Bize yaz ve ne yapmaya çalıştığını anlat. Yanıtlıyoruz ve çoğu zaman bu, bu kılavuzda neyin eksik olduğunu bize gösteriyor.",
+      "helpLink": "E-posta gönder"
+    },
+    "index": {
+      "title": "Musclog’da her şey nerede",
+      "intro": "Her ayarın ne yaptığı ve en çok yaptığın şeylere nasıl ulaşacağın. Aradığını yaz ya da aşağıdaki Ayarlar ekranından başla.",
+      "searchLabel": "Kılavuzda ara",
+      "searchPlaceholder": "dinlenme zamanlayıcısı, yedek…",
+      "noResults": "“{{query}}” için bir sonuç bulunamadı",
+      "noResultsHint": "“etiket” ya da “kilo” gibi daha kısa bir kelime dene.",
+      "settingsTitle": "Ayarlar ekranı",
+      "settingsBody": "Uygulamadakiyle aynı gruplar ve aynı sıra. İçinde ne olduğunu okumak için bir satıra dokun. Uygulamada Ayarlar’ı açmak için Ana sayfa’nın sol üstündeki hesap düğmesine dokun.",
+      "tasksTitle": "Şunu yapmak istiyorum…",
+      "tasksBody": "İnsanların en çok sorduğu şeylere en kısa yol.",
+      "allTasks": "Hepsini gör"
+    },
+    "pages": {
+      "general": {
+        "title": "Genel ayarlar",
+        "intro": "Birimler, dil, uygulamanın görünümü, Ana sayfa’da neyin gösterileceği, hangi hatırlatıcıları alacağın ve neyin kilitli olacağı."
+      },
+      "training": {
+        "title": "Antrenman ayarları",
+        "intro": "Antrenmanların nasıl ilerlediği, dinlenme zamanlayıcısının nasıl davrandığı, hangi ekipmanın olduğu ve ara verdikten sonra nasıl geri döneceğin."
+      },
+      "foodAndHealth": {
+        "title": "Beslenme ve sağlık ayarları",
+        "intro": "Besin günlüğü, besin veritabanları, etiket tarama, kalori hedefleri, telefonunun sağlık uygulamasıyla bağlantısı ve döngü takibi."
+      },
+      "aiAndVoice": {
+        "title": "Yapay zekâ ve ses ayarları",
+        "intro": "Yapay zekâ isteğe bağlıdır ve Musclog onsuz da çalışır. Bu sayfa hangi yapay zekânın yanıt verdiğini, neleri okuyabileceğini, koçunun nasıl konuştuğunu ve konuştuğunda neler olduğunu anlatır."
+      },
+      "dataAndAbout": {
+        "title": "Veriler, yedekler ve yardım",
+        "intro": "Günlüğün telefonunda durur. Bu sayfa, onu nasıl kopyalayacağını, taşıyacağını, başka bir uygulamadan nasıl içe aktaracağını ya da nasıl sileceğini ve nereden yardım isteyeceğini anlatır."
+      }
+    },
+    "healthSync": {
+      "title": "Health Connect veya Apple Health"
+    },
+    "legal": {
+      "title": "Koşullar, gizlilik ve bildirimler",
+      "subtitle": "Ayarlar’ın en altındaki bağlantılar"
+    },
+    "screens": {
+      "unitsAndLanguage": "Bunları istediğin zaman değiştirebilirsin. Kaydettiğin her şey yalnızca gösterim için çevrilir, bu yüzden ileri geri geçiş sayılarını hiçbir zaman değiştirmez.",
+      "appearanceAndHome": "Musclog’un görünümü, alt çubukta neyin olduğu ve Ana sayfa ile İlerleme’de hangi kartların görüneceği. Burada bir şeyi gizlemek, kaydettiğin hiçbir şeyi silmez.",
+      "notifications": "Her bildirim, sen açana kadar kapalıdır. Musclog bunları telefonunda planlar, bu yüzden internet olmadan da çalışırlar.",
+      "privacy": "Günlüğün telefonunda tutulur; bu yüzden bu cihazda kimin açabileceğine burada karar verirsin.",
+      "workoutSettings": "Bunlar her antrenman için geçerlidir. Antrenman yaparken yine de herhangi bir seti değiştirebilirsin.",
+      "devices": "Bir set sırasında barın ya da vücudunun nasıl hareket ettiğini kaydeden WitMotion Bluetooth hareket sensörü içindir. Musclog bu sensör olmadan da tam olarak çalışır.",
+      "comeback": "Birkaç hafta ya da birkaç ay uzakta kaldığında kullan. Ne kadar süre uzak kaldığını sorar, daha az set ve daha hafif bir başlangıçla seni başlatır ve yalnızca gerçekten antrenman yaptığında ya da kayıt girdiğinde ilerler. Aynı ekrandan duraklatabilir, düzenleyebilir ya da sonlandırabilirsin. Ana sayfa da iki hafta etkinlik olmadığında bunu kendiliğinden önerir.",
+      "yourYear": "Yıl içindeki antrenmanların, rekorların, öğünlerin ve antrenman günlerin; paylaşabileceğin kısa bir hikâye olarak. Ana sayfa bunu Aralık ve Ocak aylarında önerir. Sen eklemedikçe kilo ve beslenme paylaşılan görselin dışında kalır.",
+      "foodAndNutrition": "Besin günlüğünün nasıl düzenlendiği, bir aramanın hangi veritabanlarını kullandığı, kameranın bir öğünü ya da etiketi nasıl okuduğu ve hedeflerinin nasıl hesaplandığı.",
+      "healthSync": "Android’de Health Connect, iPhone’da Apple Health olarak adlandırılır. Musclog ondan okuyabilir, ona yazabilir ya da ikisini birden yapabilir. Sen açıp telefonunda izin verene kadar hiçbir şey paylaşılmaz.",
+      "cycle": "Döngü takibi isteğe bağlıdır ve sen başlatana kadar kapalıdır. Kayıtları şifrelidir, koç bunları hiçbir zaman görmez ve Musclog Cloud’a asla kopyalanmazlar.",
+      "aiProviders": "Antrenman ya da yiyecek kaydetmek için burada hiçbir şey gerekmez. Koçu, öğün fotoğraflarını ve planları almak için bir seçeneği aç. Telefonun dışına veri gönderen bir seçenek açılmadan önce Musclog, verinin kime gittiğini sana söyler ve sorar.",
+      "aiBehavior": "Hangi yapay zekâyı kullanırsan kullan geçerlidir; bir ayar aksini belirtmedikçe.",
+      "voice": "Orta düğmeye basılı tut, ne istediğini söyle ve bırak. Bir yapay zekâ açıksa Musclog doğru ekranı sözlerinle doldurulmuş olarak açar ve onayını bekler. Yapay zekâ yoksa metni alırsın. Mikrofonu bu düğmeye koymak için Görünüm ve ana ekran’a git ve Sesten metne’yi seç.",
+      "cloud": "İsteğe bağlıdır ve bir abonelik kapsamındadır. Birden çok telefonun aynı kalması için günlüğünün bir kopyasını sunucumuzda tutar ve zaten kullandığın bir yapay zekâ uygulamasının onu okumasına ve ona eklemesine izin verir.",
+      "help": "Bize ulaşmanın yolları ve Musclog’un gösterdiği sayıların arkasındaki araştırma.",
+      "whatsNew": "En son sürümün turunu, sunduğu seçimler dahil yeniden oynatır. Bir şeye dokunmadıkça hiçbir şey değişmez.",
+      "legal": "Ayarlar ekranının son satırının altındaki küçük bağlantılar."
+    },
+    "entries": {
+      "units": "Kilogram ve santimetre ya da pound ve feet. Yeni kurulum telefonunun bölgesini izler. Bir salon ya da tek bir egzersiz kendi ağırlık birimini kullanabilir.",
+      "language": "Tüm uygulamanın dili. Zaten sahip olduğun yiyecekler ve egzersizler, aşağıdaki iki satırla çevirene kadar adlarını korur.",
+      "translateFoods": "Musclog ile gelen yiyecekleri uygulamanın diline çevirerek yeniden adlandırır. Senin oluşturduğun ya da yeniden adlandırdığın yiyecekler olduğu gibi kalır.",
+      "translateExercises": "Musclog ile gelen egzersizleri uygulamanın diline çevirerek yeniden adlandırır. Senin oluşturduğun ya da yeniden adlandırdığın egzersizler olduğu gibi kalır.",
+      "theme": "Açık ya da koyu bir tema seç ya da telefonunu takip et. Uygulama simgesi de onunla değişir. Her tema düz ya da plaka stilinde, arka plan deseniyle ya da desensiz çizilebilir.",
+      "barShortcuts": {
+        "title": "Alt çubuk kısayolları",
+        "hint": "Üç yer var. Dışarıda bıraktığın şey, Ana sayfa’daki hesap menüsünde kalır."
+      },
+      "homeActions": "Ana sayfa’daki büyük düğmeler. İki ile dört arasında seç; dokunduğun sırayla görünürler.",
+      "homeSummaryCardHint": "Yalnızca hem antrenmanları hem yiyecekleri takip ediyorsan gösterilir.",
+      "heatmapLayoutHint": "Yan yana görünüm, iki ısı haritasını da gerektirir.",
+      "showStepsHint": "Adımlar Health Connect ya da Apple Health’ten gelir. Enerji rakamları için bir kalori hedefi gerekir.",
+      "workoutClock": "Etkin antrenman bildirimindeki geçen süre ne sıklıkla yenilensin.",
+      "lockScreenDetails": "Kilitli bir telefonda birisi antrenmanının ne kadarını okuyabilsin.",
+      "reminderStyle": {
+        "title": "Hatırlatıcı stili",
+        "description": "Musclog seni ne kadar çok antrenmana itsin."
+      },
+      "reminderLead": "Tam zamanında ya da 15, 30 veya 60 dakika önce.",
+      "cycleAlertsHint": "Hangi döngü hatırlatıcılarını alacağın ve ne dediklerini Döngü ayarları’nda belirlersin.",
+      "pauseReminders": "Bir tatil ya da hastalık için birkaç gün hatırlatıcıları sessize alır. Kendiliğinden geri dönerler.",
+      "testAlert": "Şimdi bir tane gönderir; ses çıkardığını ve saatine ulaştığını kontrol edebilesin diye.",
+      "systemNotificationSettings": "Telefonunun Musclog için ayrılmış sayfasını açar. Bildirimler engellenmişse oraya git.",
+      "suggestWeightsHint": "Kapalıyken her antrenman tam planladığın gibi başlar. Kendi ilerleme kuralı olan bir egzersiz yine o kuralı izler.",
+      "weightFirstHint": "Kapalıyken Musclog önce tekrar ekler, aralığın üstüne ulaşınca ağırlık ekler. RIR, yedekteki tekrar demektir: yapabileceğin kaç tekrar daha kaldığını gösterir.",
+      "gymsHint": "Bar, diskler ve en küçük adımı gir. Plaka hesaplayıcısı bir antrenmanın içindedir.",
+      "restrictions": {
+        "title": "Listen",
+        "hint": "Egzersizleri kendi ekranlarından ya da bir antrenmanda değiştirirken eklersin. Bir sakatlık birkaç hafta sonra kendiliğinden bitebilir. Burada onları yeniden serbest bırakırsın."
+      },
+      "addDevice": "Sensörü aç ve yakında tut. Musclog onu bulur, sonra senin olduğunu anlayabilmesi için eğmeni ister.",
+      "carbsIncludeFiberHint": "İngiliz birimlerinde açık, metrik birimlerde kapalı başlar.",
+      "foodSources": {
+        "title": "Veritabanları",
+        "cnf": "Health Canada’nın besin veritabanı. Bir kez indirirsin, sonra internet olmadan çalışır."
+      },
+      "labelReader": "Telefonunda besin etiketlerini okuyan, indirilebilir bir model. Bir iPhone, yapay zekâ olmadan etiketleri taramak için buna ihtiyaç duyar. Android etiketleri zaten okuyabilir ve daha büyük model daha çoğunu doğru okur.",
+      "minimumCaloriesHint": "Bir uzman aksini söylemedikçe bunu kapalı tut.",
+      "readHealth": "Tartın, saatin ya da başka bir uygulamanın kaydettiklerini getirir.",
+      "readHealthFood": "Diğer uygulamaların oraya yazdığı öğünler",
+      "writeHealth": "Musclog’da kaydettiğin şeyleri sağlık uygulamasına gönderir; orada diğer uygulamalar da okuyabilir.",
+      "syncNow": "Musclog kendi kendine senkronize olur. Beklediğin bir şey henüz yoksa bunu kullan.",
+      "manageAccess": "Telefonunun izinleri nerede tuttuğunu gösterir; daha fazla izin vermek ya da erişimi almak için.",
+      "doubleCountingHint": "Bu satır, telefonuna hangi kaynağın önce geleceğini nasıl söyleyeceğini anlatır.",
+      "cycleStart": "Başlarken sorulan ilk soru ve bunu daha sonra değiştirme yolu. Atlamak takibi duraklatır ve geçmişini korur.",
+      "cycleReminders": "Her birinin kendi anahtarı vardır.",
+      "cycleLengths": {
+        "title": "Döngü ve adet süresi",
+        "description": "Musclog kendi döngülerinden yeterince toplayana kadar tahminler için kullanılır. Bilmediğini de söyleyebilirsin."
+      },
+      "cycleLifeStage": "Hamilelik, doğum sonrası, menopoz ya da bir doğum kontrol yöntemi. Artık sana uymayan tahminler durur.",
+      "cycleBackup": "Döngü kayıtlarını istersen şifreyle birlikte bir dosyaya kaydeder ve böyle bir dosyayı geri okur. Hiçbir şey eklenmeden önce bir önizleme görürsün.",
+      "cycleCsv": {
+        "title": "Adetler ve günlük kayıt tablo olarak",
+        "description": "Herhangi bir tablo programında açılan CSV dosyaları."
+      },
+      "runByMusclog": "Musclog tarafından işletilir",
+      "iron": "Barındırılan yapay zekâ içeren bir abonelik: kurulacak anahtar yok ve istekler model eğitmek için kullanılmaz. Yalnızca yetişkinler içindir.",
+      "freeTierHint": "Yalnızca yetişkinler içindir. Bu yoldan kişisel ya da hassas hiçbir şey gönderme.",
+      "aiOrder": "Sıra",
+      "smartRouting": "Akıllı yönlendirme",
+      "ownKey": {
+        "section": "Kendi anahtarın",
+        "title": "Gemini, OpenAI ya da Claude",
+        "description": "Bunlardan birinde hesabından bir anahtar yapıştır; sana doğrudan fatura keserler. Anahtar telefonunda şifreli tutulur ve yedeklerin dışında bırakılır."
+      },
+      "aiModel": "Bu sağlayıcının hangi modelinin yanıt vereceği. Daha büyük modeller genellikle daha iyi yanıtlar, daha pahalıya gelir ve daha uzun sürer.",
+      "testKey": "Güvenmeden önce anahtarın çalıştığını sağlayıcıyla kontrol eder.",
+      "localLlm": "Kendi bilgisayarında ya da sunucunda çalışan bir model için; Ollama ya da LM Studio gibi OpenAI biçimini kullanan her şeyle. Adresini ve modelin adını gir.",
+      "appleIntelligence": "Destekleyen bir iPhone’da, Apple Intelligence açıkken.",
+      "downloadedModel": "Tek bir indirme, sonra internet olmadan çalışır. Bir bulut yapay zekâsından daha küçüktür; bu yüzden yanıtları daha sadedir ve antrenman ya da öğün planı yazamaz.",
+      "thinkingLevel": {
+        "title": "Yapay zekâ ne kadar düşünsün",
+        "description": "Daha yüksek düzeyler kendi işlerini daha fazla istekle kontrol eder. Daha yavaş çalışırlar ve planından ya da anahtarının kredisinden daha fazla harcarlar."
+      },
+      "coachPersonality": {
+        "title": "Koçun",
+        "hint": "Karakterlerden birini seç ya da bir adı ve resmiyle kendin yaz. Telefonundaki yapay zekâ her zaman Loggy olarak konuşur."
+      },
+      "promptLanguageHint": "İngilizce çoğu modelle en iyi sonucu verir; bunun için iyi bir nedenin yoksa değiştirme.",
+      "speechSection": "Konuşma tanıma",
+      "speechRecognizer": "Sesini metne çeviren şey. Kayıt hiçbir zaman telefonundan çıkmaz. Yapay zekâ açıksa yalnızca metin ona gider.",
+      "exportHint": "Dosyada fotoğraflar ve yapay zekâ anahtarların yer almaz. Dosyayı şifrelemek için bir parola ekle ve onu sakla: parola olmadan dosya açılamaz.",
+      "importHint": "Telefondaki her şeyi dosyadaki içerikle değiştirir. Musclog önce bir güvenlik kopyası alır.",
+      "opticalHint": "Bir telefon hareketli kodlar gösterir, diğeri bunları filme alır. İnternet, kablo ya da hesap gerekmez.",
+      "importWorkoutsHint": "Hiçbir şey kaydedilmeden önce egzersiz adlarını kontrol edersin ve içe aktarmayı sonra geri alabilirsin.",
+      "advancedDataHint": "Açınca her veri türü için bir satır görünür; burada tek tek kayıtlarda arama yapabilir, düzenleyebilir ve silebilirsin:",
+      "terms": "Musclog’u kullanarak neyi kabul ettiğin.",
+      "privacyPolicy": "Musclog’un neyi sakladığı, telefonundan neyin ne zaman çıktığı.",
+      "supportProject": "Koda yıldız verebileceğin ya da geliştirmeye yardım edebileceğin sayfayı açar."
+    },
+    "way": {
+      "title": "Uygulamada yolunu bul",
+      "intro": "En çok kullanacağın ekranların iki resmi, ardından diğer her şeye giden en kısa yol.",
+      "picturesTitle": "Ana sayfa ve Besin",
+      "groups": {
+        "body": "Vücut ve ilerleme",
+        "app": "Uygulama ve verilerin"
+      },
+      "places": {
+        "account": "Ana sayfa’daki hesap düğmesi",
+        "summaryMenu": "Özet kartındaki menü",
+        "workoutsMenu": "Sağ üstteki menü",
+        "addFood": "Bir öğünün altındaki Besin ekle",
+        "centerButton": "Orta düğme",
+        "holdEntry": "Bir kayda basılı tut",
+        "holdHomeScreen": "Telefonunun ana ekranında boş bir yere basılı tut",
+        "widgets": "Widget’lar",
+        "workoutMenu": "Bir antrenmanın menüsü"
+      },
+      "pictures": {
+        "home": {
+          "title": "Ana sayfa",
+          "alt": "Musclog’un Ana sayfası; numaralı beş nokta var: hesap düğmesi, özet kartındaki menü, büyük eylem düğmeleri, orta düğme ve alt çubuk.",
+          "account": "Hesap düğmesi. Ayarlar, Profil, İlerleme, Notlar, Haftalık değerlendirme ve alt çubukta olmayan her ekran.",
+          "summary": "Özet kartındaki menü. Kalori hedefini düzenle, önceki bir günü kopyala, bir oruç günü işaretle ya da Haftalık değerlendirme’yi aç.",
+          "actions": "Büyük düğmelerin. Hangilerinin görüneceğini Ayarlar’da, Görünüm ve ana ekran altından seç.",
+          "center": "Orta düğme. Yiyecek, etiket ve barkod için kamerayı açar. Basılı tutup yukarı kaydırırsan bunun yerine konuşursun.",
+          "bar": "Alt çubuk. Ana sayfa ve orta düğme sabittir, diğer üçünü sen seçersin."
+        },
+        "food": {
+          "title": "Besin",
+          "alt": "Musclog’un Besin ekranı; numaralı dört nokta var: tarih, bir öğünün menüsü, bir kaydın menüsü ve yiyecek ekleyen düğme.",
+          "day": "Baktığın gün. Hangi günlerde yiyecek olduğunu gösteren takvim için dokun.",
+          "mealMenu": "Bir öğünün menüsü. Öğünü kaydet, başka bir güne kopyala ya da taşı, böl ya da birine gönder.",
+          "entry": "Tek bir kayıt. Görmek ya da değiştirmek için dokun, birden fazla seçmek için basılı tut.",
+          "add": "O öğüne yiyecek ekler: arama, barkod, fotoğraf, kendi yiyeceklerin ve kaydettiğin öğünler."
+        }
+      },
+      "tasks": {
+        "logFood": {
+          "title": "Yediğim bir şeyi kaydetmek",
+          "answer": "Ara, bir barkodu tara, fotoğraf çek ya da kayıtlı bir öğün seç. Ana sayfa’daki Besin kaydet aynı listeyi açar."
+        },
+        "voice": {
+          "title": "Konuşarak kaydetmek",
+          "answer": "Konuşmak için düğmeyi basılı tutup yukarı kaydır ya da Görünüm ve ana ekran’da Sesten metne’ye al; böylece basılı tutmak yeterli olur. Hiçbir şey kaydedilmeden önce onaylarsın."
+        },
+        "calorieGoal": {
+          "title": "Kalorilerimi ve makrolarımı değiştirmek",
+          "answer": "Aynı menü Ana sayfa’daki özet kartında da bulunur."
+        },
+        "repeatDay": {
+          "title": "Başka bir gündeki yemeklerimi tekrarlamak",
+          "answer": "Önce doldurmak istediğin günü aç, sonra kopyalanacak günü seç."
+        },
+        "saveMeal": {
+          "title": "Sık yediğim bir öğünü ya da tarifi kaydetmek",
+          "answer": "Öğünlerim’de bir kez oluştur, sonra iki dokunuşla kaydet. Günlükteki menüsünden zaten kaydettiğin bir öğünü de kaydedebilirsin."
+        },
+        "severalFoods": {
+          "title": "Birden çok yiyeceği birlikte taşımak, kopyalamak ya da silmek",
+          "answer": "Bir kayda basılı tutmak seçimi başlatır. Diğerlerine dokun, sonra beliren çubuğu kullan."
+        },
+        "startNow": {
+          "title": "Plan olmadan hemen antrenman yapmak",
+          "answer": "Boş bir antrenman başlatır; egzersizleri ilerledikçe eklersin."
+        },
+        "createWorkout": {
+          "title": "Bir antrenman oluşturmak",
+          "answer": "Egzersizleri, setleri ve tekrarları seç. Yapay zekâ açıksa senin için bir tane yazabilir; ChatGPT ya da Claude’dan da bir tane getirebilirsin."
+        },
+        "weeklyPlan": {
+          "title": "Antrenman haftamı planlamak",
+          "answer": "Bir plan, antrenmanlarını haftanın belirli günlerine ya da art arda gelecek şekilde gruplar. Bugünün antrenmanı Antrenman ekranının üstünde bekler."
+        },
+        "walkOrRun": {
+          "title": "Yürüyüş ya da koşu kaydetmek",
+          "answer": "Süreyi ve mesafeyi gir. Güç antrenmanlarının yanında geçmişinde görünür."
+        },
+        "pastWorkouts": {
+          "title": "Geçmiş bir antrenmanı görmek ya da düzeltmek",
+          "answer": "Her seti görmek için listeden aç. Menüsünden düzenleyebilir, paylaşabilir ya da silebilirsin."
+        },
+        "strengthGoal": {
+          "title": "Bir güç hedefi belirlemek",
+          "answer": "Bir egzersiz ve bir hedef ya da haftada kaç antrenman yapacağını seç. Musclog yolunda olup olmadığını gösterir."
+        },
+        "plates": {
+          "title": "Hangi diskleri takacağını görmek",
+          "answer": "Salonunu burada bir kez tarif et. Bir antrenman sırasında, bar ile yapılan bir egzersizdeki öneriye dokun ve Plaka hesaplayıcı’yı seç."
+        },
+        "importWorkouts": {
+          "title": "Strong, Hevy ya da FitNotes’tan geçmişimi getirmek",
+          "answer": "Önce diğer uygulamadan bir CSV dosyası dışa aktar, sonra burada aç."
+        },
+        "logWeight": {
+          "title": "Kilomu kaydetmek",
+          "answer": "Yapay zekâ açıkken orta düğmeye “80 kiloyum” demek de işe yarar. Health Connect ya da Apple Health’e yazan bir tartı bunu senin yerine doldurabilir."
+        },
+        "measurements": {
+          "title": "Eski ölçümleri görmek ya da düzeltmek",
+          "answer": "Kilo, vücut yağı, bel ve diğerleri, yaptığın her girişle birlikte. Birine dokunarak değiştir ya da sil."
+        },
+        "charts": {
+          "title": "Grafiklerimi görmek",
+          "answer": "Kilo, beslenme, antrenman hacmi, güç seviyeleri ve rekorlar; hepsi tek ekranda."
+        },
+        "weeklyReview": {
+          "title": "Haftamın nasıl geçtiğini kontrol etmek",
+          "answer": "Musclog haftada bir, yediklerini ve kaldırdıklarını hedefinle karşılaştırır ve neyi değiştirmen gerektiğini önerir. Kabul edene kadar hiçbir şey değişmez."
+        },
+        "cycle": {
+          "title": "Döngümü takip etmek",
+          "answer": "Takibi Ayarlar’da, Döngü ayarları altında açtığında Döngü menüde görünür."
+        },
+        "myDetails": {
+          "title": "Hedefimi, etkinlik düzeyimi ya da vücut bilgilerimi değiştirmek",
+          "answer": "Kalori hedeflerin bunlardan hesaplanır; bu yüzden rutinin değiştiğinde güncelle."
+        },
+        "barScreens": {
+          "title": "Alt çubuğa başka ekranlar koymak",
+          "answer": "Üç yerin her birine neyin gideceğini seç. Geri kalanlar hesap düğmesinin altında kalır."
+        },
+        "theme": {
+          "title": "Temayı ya da uygulama simgesini değiştirmek",
+          "answer": "Uygulama simgesi temayı izler. Android’de uygulamadan çıktıktan sonra değişir."
+        },
+        "widget": {
+          "title": "Telefonuma bir widget eklemek",
+          "answer": "Kalori ve makrolar, kamera, yiyecek kaydı, etkinliğin, denge puanların ve döngü gününün widget’ları var. iPhone’da basılı tuttuktan sonra üstteki Düzenle’ye dokun."
+        },
+        "turnOnAi": {
+          "title": "Yapay zekâ koçunu açmak",
+          "answer": "O ekranda bir seçenek seç: Musclog’un işlettiği, kendi anahtarın ya da telefonundaki bir model. Koç bundan sonra menüden çalışır."
+        },
+        "notes": {
+          "title": "Sonra için bir şey not etmek",
+          "answer": "Sade bir defter; örneğin bu akşam kaydetmek istediğin bir öğün için."
+        },
+        "backup": {
+          "title": "Yedek almak",
+          "answer": "Tüm günlüğünü fotoğrafsız tek bir dosyaya kaydeder. Onu telefonunun dışında bir yerde tut."
+        },
+        "newPhone": {
+          "title": "Yeni bir telefona geçmek",
+          "answer": "İki telefonu yan yana koy ve adımları izle. Eski telefonun artık yanında değilse bunun yerine bir yedek dosyası içe aktar."
+        },
+        "share": {
+          "title": "Bir antrenmanı arkadaşına göndermek",
+          "answer": "Ekranında bir kod olarak ya da onu arkadaşının Musclog’unda açan bir bağlantı içeren mesaj olarak. Öğünler ve yiyecekler de kendi menülerinden aynı şekilde paylaşılabilir."
+        }
+      }
+    }
+  }
+}

@@ -170,6 +170,34 @@
         "alternativesMyFitnessPal": {
           "title": "Musclog a MyFitnessPal | Musclog",
           "description": "Musclog a MyFitnessPal: skanowanie kodów kreskowych jest tam tylko w wersji Premium, a w Musclog jest darmowe. Fakty z datą i źródłem."
+        },
+        "guide": {
+          "title": "Przewodnik Musclog: każde ustawienie wyjaśnione",
+          "description": "Znajdź dowolne ustawienie w Musclog i sprawdź, co robi: jednostki, powiadomienia, timer odpoczynku, dziennik posiłków, AI, kopie zapasowe. Szukaj lub przeglądaj ustawienia."
+        },
+        "guideFindYourWay": {
+          "title": "Gdzie znaleźć rzeczy w Musclog",
+          "description": "Najkrótsza droga, by zapisać jedzenie lub wagę, zaplanować treningi, zmienić kalorie, dodać widżet, zrobić kopię zapasową albo przejść na nowy telefon."
+        },
+        "guideGeneral": {
+          "title": "Ustawienia ogólne | Przewodnik Musclog",
+          "description": "Jednostki, język, motywy, pasek dolny, karty na Starcie, powiadomienia, ciche godziny i blokada aplikacji w Musclog, jedno po drugim."
+        },
+        "guideTraining": {
+          "title": "Ustawienia treningów | Przewodnik Musclog",
+          "description": "Sugerowane ciężary, timer odpoczynku, siłownie i talerze, ćwiczenia do pominięcia, czujniki ruchu i plan powrotu w Musclog, wyjaśnione."
+        },
+        "guideFoodHealth": {
+          "title": "Ustawienia jedzenia i zdrowia | Przewodnik Musclog",
+          "description": "Dziennik posiłków, bazy produktów, skanowanie etykiet, cele kaloryczne, Health Connect, Apple Health i śledzenie cyklu w Musclog, wyjaśnione."
+        },
+        "guideAiVoice": {
+          "title": "Ustawienia AI i głosu | Przewodnik Musclog",
+          "description": "Wybierz, która AI odpowiada w Musclog, co może czytać, jak mówi twój trener, oraz jak działają polecenia głosowe i rozpoznawanie mowy."
+        },
+        "guideData": {
+          "title": "Dane, kopie zapasowe i pomoc | Przewodnik Musclog",
+          "description": "Jak eksportować, przywracać, przenosić, importować lub usuwać dane Musclog, zwolnić miejsce i uzyskać pomoc."
         }
       }
     },
@@ -376,7 +404,8 @@
       "closeMenu": "Zamknij menu",
       "preferences": "Preferencje",
       "theme": "Motyw",
-      "tools": "Narzędzia"
+      "tools": "Narzędzia",
+      "guide": "Przewodnik"
     },
     "blog": {
       "title": "Blog Musclog",

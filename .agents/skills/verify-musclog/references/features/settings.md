@@ -46,7 +46,7 @@ tests:
 testIds: [visual-settings-tracking-focus]
 settings: [tracking_focus, unit_system, energy_unit, language, include_fiber_in_carbs, disable_minimum_calories, show_food_weight_units, show_diet_balance, show_training_balance, theme, app_lock_mode, show_loggy, animated_loggy, anonymous_bug_report, progression_mode, all_in_one_camera]
 tables: [settings]
-related: [tracking-focus, appearance, app-lock, navigation, notifications, data-management, ai-providers, voice-commands, health-integrations, food-diary, devices-bluetooth, cycle-tracking, whats-new, onboarding, smart-camera, label-scan, musclog-cloud]
+related: [tracking-focus, appearance, app-lock, navigation, notifications, data-management, ai-providers, voice-commands, health-integrations, food-diary, devices-bluetooth, cycle-tracking, whats-new, onboarding, smart-camera, label-scan, musclog-cloud, website]
 runtime: []
 ---
 
@@ -143,6 +143,7 @@ The Guided or Inline workout view is switched at the top of the workout screen, 
 - Intended: "Translate foods" and "Translate exercises" are never automatic. They run only on the person's confirmation, from the two rows in "Units and language" → "Localization".
 - Observed: the Musclog Iron (paid plan) row is not in `settings.tsx`; AGENTS.md says it sits inside AI providers. Confirm in [premium](premium.md) before relying on that.
 - Intended: the Anonymous bug report switch is saved at once, not after the usual 500 ms debounce, and on web the browser database is flushed right after (`flushWebDatabase`), so turning it off and reloading straight away keeps it off (`hooks/useDebouncedSettings.ts`, `SettingsService.setAnonymousBugReport`).
+- Intended: the website guide (`/guide`, see [website](website.md)) explains every setting and row here, so a change to one changes the guide too (`docs/DESIGN.md`, Where a setting goes); `components/website/guide/__tests__/settingsGuide.test.ts` fails when one is missing.
 - Observed: the Devices row, the health row and the app lock depend on platform checks, not on a setting, so a person cannot turn them on in the app.
 
 ## Verification status

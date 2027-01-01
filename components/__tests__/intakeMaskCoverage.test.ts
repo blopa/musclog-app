@@ -6,6 +6,7 @@ const ROOT = path.resolve(__dirname, '../..');
 const SETTING_READ_ALLOWED = new Set([
   'components/NutritionReminderSync.tsx',
   'components/settings/FoodDiarySettingsSection.tsx',
+  'components/website/guide/settingsGuide.ts',
   'constants/settingDefinitions.ts',
   'constants/settings.ts',
   'context/SettingsContext.tsx',

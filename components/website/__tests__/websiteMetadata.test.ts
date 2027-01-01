@@ -116,9 +116,13 @@ describe('SDK 58 website metadata', () => {
       const file =
         route.path === '/'
           ? 'index'
-          : ['/blog', '/blog/category', '/blog/tag', '/tools', '/programs'].includes(route.path)
+          : ['/blog', '/blog/category', '/blog/tag', '/tools', '/programs', '/guide'].includes(
+                route.path
+              )
             ? `${route.path.slice(1)}/index`
-            : route.path.slice(1);
+            : route.path.startsWith('/guide/')
+              ? 'guide/[slug]'
+              : route.path.slice(1);
       if (file === 'test') {
         continue;
       }

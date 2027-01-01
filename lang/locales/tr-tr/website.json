@@ -170,6 +170,34 @@
         "alternativesMyFitnessPal": {
           "title": "Musclog ve MyFitnessPal Karşılaştırması | Musclog",
           "description": "Musclog ve MyFitnessPal: barkod taraması orada yalnızca Premium'da, Musclog'da ise ücretsiz. Bilgiler tarihli ve kaynaklıdır."
+        },
+        "guide": {
+          "title": "Musclog Kılavuzu: Her Ayarın Açıklaması",
+          "description": "Musclog’daki her ayarı ve ne yaptığını bul: birimler, bildirimler, dinlenme zamanlayıcısı, besin günlüğü, yapay zekâ, yedekler. Kılavuzda ara ya da Ayarlar ekranına göz at."
+        },
+        "guideFindYourWay": {
+          "title": "Musclog’da Aradığını Nerede Bulursun",
+          "description": "Yiyecek ya da kilo kaydetmenin, antrenman planlamanın, kalorilerini değiştirmenin, widget eklemenin, yedek almanın ya da yeni bir telefona geçmenin en kısa yolu."
+        },
+        "guideGeneral": {
+          "title": "Genel Ayarlar | Musclog Kılavuzu",
+          "description": "Musclog’da birimler, dil, temalar, alt çubuk, Ana sayfa kartları, bildirimler, sessiz saatler ve uygulama kilidi; tek tek açıklanır."
+        },
+        "guideTraining": {
+          "title": "Antrenman Ayarları | Musclog Kılavuzu",
+          "description": "Önerilen ağırlıklar, dinlenme zamanlayıcısı, salonlar ve diskler, kaçınılacak egzersizler, hareket sensörleri ve geri dönüş planı, Musclog’da açıklanır."
+        },
+        "guideFoodHealth": {
+          "title": "Beslenme ve Sağlık Ayarları | Musclog Kılavuzu",
+          "description": "Besin günlüğü, besin veritabanları, etiket tarama, kalori hedefleri, Health Connect, Apple Health ve döngü takibi, Musclog’da açıklanır."
+        },
+        "guideAiVoice": {
+          "title": "Yapay Zekâ ve Ses Ayarları | Musclog Kılavuzu",
+          "description": "Musclog’da hangi yapay zekânın yanıt vereceğini, neleri okuyabileceğini, koçunun nasıl konuşacağını ve sesli komutların nasıl çalıştığını seç."
+        },
+        "guideData": {
+          "title": "Veriler, Yedekler ve Yardım | Musclog Kılavuzu",
+          "description": "Musclog verilerini nasıl dışa aktaracağını, geri yükleyeceğini, taşıyacağını, içe aktaracağını ya da sileceğini; yer açıp yardım almayı öğren."
         }
       }
     },
@@ -376,7 +404,8 @@
       "closeMenu": "Menüyü kapat",
       "preferences": "Tercihler",
       "theme": "Tema",
-      "tools": "Araçlar"
+      "tools": "Araçlar",
+      "guide": "Kılavuz"
     },
     "blog": {
       "title": "Musclog Blogu",
