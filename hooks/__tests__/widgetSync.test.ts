@@ -2,6 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { AppState } from 'react-native';
 
 import { NutritionService } from '@/database/services/NutritionService';
+import { setDayStartMinutes } from '@/utils/dayStart';
 import { widgetEvents } from '@/utils/widgetEvents';
 import ActivityHeatmapWidget from '@/widgets/ActivityHeatmapWidget';
 import BalanceScoresWidget from '@/widgets/BalanceScoresWidget';
@@ -41,6 +42,7 @@ jest.mock('react-i18next', () => ({
 jest.mock('@/context/ThemeContext', () => ({ useThemeContext: () => ({ theme: mockTheme }) }));
 jest.mock('@/hooks/useSettings', () => ({ useSettings: () => ({ isLoading: mockLoading }) }));
 jest.mock('@/hooks/useLocalToday', () => ({ useLocalToday: () => mockDay }));
+jest.mock('@/hooks/useFoodToday', () => ({ useFoodToday: () => mockDay }));
 jest.mock('@/database/dbReady', () => ({ waitForDbReady: jest.fn(async () => {}) }));
 jest.mock('@/database/services/NutritionService', () => ({
   NutritionService: {
@@ -141,6 +143,18 @@ it('waits for settings and publishes resolved targets with a midnight expiration
   expect(entries[1].props.state).toBe('stale');
   expect(entries[0].props.palette.background).toBe('#001122');
   unmount();
+});
+
+it('expires the nutrition figures when a later food day ends', async () => {
+  setDayStartMinutes(360);
+  jest.useFakeTimers({ now: new Date(2026, 9, 18, 1, 30), advanceTimers: true });
+  const { unmount } = renderHook(() => WidgetSync());
+  await waitFor(() => expect(NutritionWidget.updateTimeline).toHaveBeenCalled());
+  const entries = (NutritionWidget.updateTimeline as jest.Mock).mock.calls[0][0];
+  expect(entries[1].date).toEqual(new Date(2026, 9, 18, 6, 0));
+  unmount();
+  jest.useRealTimers();
+  setDayStartMinutes(0);
 });
 
 it('publishes the log food tile with its label and the add-food deep link', async () => {

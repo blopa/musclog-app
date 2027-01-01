@@ -1,3 +1,7 @@
+import { Q } from '@nozbe/watermelondb';
+
+import { setDayStartMinutes } from '@/utils/dayStart';
+
 import { settingsGetMock } from './settingsGetMock';
 import { database } from '@/database/database-instance';
 import { NutritionGoalInput, NutritionGoalService } from '@/database/services/NutritionGoalService';
@@ -73,6 +77,23 @@ const mockDatabase = database as jest.Mocked<typeof database>;
 describe('NutritionGoalService', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+  });
+
+  describe('getGoalForDate', () => {
+    it('applies a goal saved after midnight to the food day still running', async () => {
+      const goal = createMockNutritionGoal({ effectiveUntil: null });
+      (mockDatabase.get('nutrition_goals').query().fetch as jest.Mock).mockResolvedValueOnce([
+        goal,
+      ]);
+      setDayStartMinutes(360);
+
+      await NutritionGoalService.getGoalForDate(new Date(2027, 0, 1));
+      setDayStartMinutes(0);
+
+      expect(Q.where).toHaveBeenCalledWith('created_at', {
+        lte: new Date(2027, 0, 2, 6, 0).getTime() - 1,
+      });
+    });
   });
 
   describe('getCurrent', () => {

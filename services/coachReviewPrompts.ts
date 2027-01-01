@@ -16,6 +16,7 @@ import {
 import { getNutritionPeriodData, getWorkoutsPeriodJson } from '@/services/periodPromptData';
 import { formatLocalCalendarDayIso, parseLocalCalendarDate } from '@/utils/calendarDate';
 import type { CoachContextSource } from '@/utils/coachContext/contextSources';
+import { foodToday } from '@/utils/foodDay';
 import { MEAL_TYPE_ORDER } from '@/utils/mealTypes';
 import {
   type PeriodReviewAreas,
@@ -123,7 +124,7 @@ export const getDiaryCritiquePrompt = async (
           macros: await targetMacroLine(language, nutritionGoal, dateObj),
         })
       : '';
-  const inProgress = !meal && date === formatLocalCalendarDayIso(new Date());
+  const inProgress = !meal && date === formatLocalCalendarDayIso(foodToday());
   const instruction = promptText(
     intuitiveEatingMode ? diary.instructionIntuitive : diary.instructionMacros,
     { scope }

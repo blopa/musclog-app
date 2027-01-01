@@ -97,6 +97,8 @@ Musclog keeps everything on the phone. Musclog Cloud is the opt-in exception, in
 - `/app/test/modals` has "Open Cloud Modal (Off)" and buttons for the other states, "No Iron" among them. The layout audit covers them (`tests/layoutAudit/routes.ts`).
 - The Worker runs locally with `npm --prefix ../musclog-backend/services/cloud-worker run dev` (`../musclog-backend/docs/CLOUD_WORKER.md`). Never drive a real account, store or provider.
 
+- Intended: the assistant tools `get_day`, `get_summary`, `log_food` and `update_entry` use the same food day as the app (`day_start_minutes`, see [food diary](food-diary.md)): food before the day start belongs to the previous day.
+
 ## Verification
 
 - In a normal build without the address the Settings row is absent and no request goes out.

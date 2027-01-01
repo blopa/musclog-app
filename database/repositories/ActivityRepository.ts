@@ -7,11 +7,12 @@ import type UserMetric from '@/database/models/UserMetric';
 import type WorkoutLog from '@/database/models/WorkoutLog';
 import { FastedDayRepository } from '@/database/repositories/FastedDayRepository';
 import {
-  dayKeyRange,
+  combineLocalDateAndTime,
   localDayStartFromUtcMs,
   utcDayKeyFromLocalDate,
   wallClockDateInTimezone,
 } from '@/utils/calendarDate';
+import { foodDayDate, foodDayKeyRange } from '@/utils/foodDay';
 
 export type LastActivity = {
   lastWorkoutAt: number | null;
@@ -44,7 +45,7 @@ export class ActivityRepository {
       return [];
     }
 
-    const days = dayKeyRange(
+    const days = foodDayKeyRange(
       utcDayKeyFromLocalDate(new Date(from)),
       utcDayKeyFromLocalDate(new Date(to - 1))
     );
@@ -55,7 +56,12 @@ export class ActivityRepository {
 
     return days
       .filterRecords(food)
-      .map((log) => wallClockDateInTimezone(log.date, log.timezone).getTime());
+      .map((log) =>
+        combineLocalDateAndTime(
+          foodDayDate(log.date, log.timezone),
+          wallClockDateInTimezone(log.date, log.timezone)
+        ).getTime()
+      );
   }
 
   static async between(from: number, to: number) {

@@ -8,6 +8,7 @@ import {
   type TrackingFocus,
 } from '@/constants/trackingFocus';
 import { createListeners } from '@/utils/createListeners';
+import { parseDayStartMinutes, setDayStartMinutes } from '@/utils/dayStart';
 import { normalizeThemeOption } from '@/utils/themeSelection';
 
 export type MirroredSettings = {
@@ -18,6 +19,7 @@ export type MirroredSettings = {
   units: Units;
   appLockScopesRaw: string;
   trackingFocus: TrackingFocus;
+  dayStartMinutes: number;
 };
 
 let snapshot: MirroredSettings | null = null;
@@ -60,6 +62,7 @@ function parseMirror(raw: string): MirroredSettings | null {
       parsed.trackingFocus === undefined
         ? DEFAULT_TRACKING_FOCUS
         : parseTrackingFocus(parsed.trackingFocus),
+    dayStartMinutes: parseDayStartMinutes(parsed.dayStartMinutes),
   };
 }
 
@@ -73,6 +76,7 @@ async function readMirror(): Promise<void> {
     const mirror = parseMirror(raw);
     if (mirror) {
       snapshot = mirror;
+      setDayStartMinutes(mirror.dayStartMinutes);
       notify();
     }
   } catch {}
@@ -94,6 +98,8 @@ export function getServerSettingsMirror(): null {
 }
 
 export function recordSettingsMirror(next: MirroredSettings): void {
+  setDayStartMinutes(next.dayStartMinutes);
+
   if (
     snapshot?.theme === next.theme &&
     snapshot.themePlated === next.themePlated &&
@@ -101,7 +107,8 @@ export function recordSettingsMirror(next: MirroredSettings): void {
     snapshot.language === next.language &&
     snapshot.units === next.units &&
     snapshot.appLockScopesRaw === next.appLockScopesRaw &&
-    snapshot.trackingFocus === next.trackingFocus
+    snapshot.trackingFocus === next.trackingFocus &&
+    snapshot.dayStartMinutes === next.dayStartMinutes
   ) {
     return;
   }

@@ -15,7 +15,7 @@ import { prepareLocalCreateFromRaw } from '@/database/prepareLocalCreateFromRaw'
 import { prepareSoftDelete } from '@/database/prepareSoftDelete';
 import { fetchByIds } from '@/database/queryByIds';
 import { assertWholeMealPrepDiaryGroups } from '@/database/services/mealPrepDiaryGroups';
-import { dayKeyRange, utcNormalizedDayKey } from '@/utils/calendarDate';
+import { parseDayStartMinutes } from '@/utils/dayStart';
 import {
   deleteExerciseImage,
   deleteFoodImage,
@@ -24,6 +24,7 @@ import {
   saveBase64ImageToFile,
   saveBase64MealImage,
 } from '@/utils/file';
+import { foodDayKey, foodDayKeyRange } from '@/utils/foodDay';
 import { hasCatalogueOnlyExternalId } from '@/utils/foundationFoodSeed';
 import {
   type FoodShareEnvelope,
@@ -393,12 +394,17 @@ interface ReplaceableRecord extends Model {
 
 async function existingRowsOnSharedDays(
   table: string,
-  rows: ShareRow[]
+  rows: ShareRow[],
+  dayStartMinutes: number
 ): Promise<ReplaceableRecord[]> {
   const dayKeys = rows
     .map((row) =>
       typeof row.date === 'number'
-        ? utcNormalizedDayKey(row.date, typeof row.timezone === 'string' ? row.timezone : undefined)
+        ? foodDayKey(
+            row.date,
+            typeof row.timezone === 'string' ? row.timezone : undefined,
+            dayStartMinutes
+          )
         : undefined
     )
     .filter((key): key is number => key !== undefined);
@@ -406,7 +412,9 @@ async function existingRowsOnSharedDays(
     return [];
   }
 
-  const range = dayKeyRange(Math.min(...dayKeys), Math.max(...dayKeys));
+  const range = foodDayKeyRange(Math.min(...dayKeys), Math.max(...dayKeys), {
+    dayStartMinutes,
+  });
   const shared = new Set(dayKeys);
   const candidates = await database
     .get<ReplaceableRecord>(table)
@@ -415,7 +423,7 @@ async function existingRowsOnSharedDays(
 
   return range
     .filterRecords(candidates)
-    .filter((row) => shared.has(utcNormalizedDayKey(row.date, row.timezone)));
+    .filter((row) => shared.has(foodDayKey(row.date, row.timezone, dayStartMinutes)));
 }
 
 async function buildResolutions(
@@ -491,7 +499,13 @@ export async function importShareEnvelope(request: ShareImportRequest): Promise<
       });
 
       const replacing = replaceTable
-        ? await existingRowsOnSharedDays(replaceTable, records[replaceTable] ?? [])
+        ? await existingRowsOnSharedDays(
+            replaceTable,
+            records[replaceTable] ?? [],
+            envelope.kind === 'nutritionDay'
+              ? parseDayStartMinutes(envelope.summary.dayStartMinutes)
+              : 0
+          )
         : [];
 
       if (replaceTable === 'nutrition_logs') {

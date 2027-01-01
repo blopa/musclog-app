@@ -699,6 +699,11 @@
         "slot": "Bouton {{number}}"
       }
     },
+    "dayStart": {
+      "title": "La journée commence à",
+      "description": "Les aliments et l'eau enregistrés avant cette heure comptent pour la veille. L'heure d'enregistrement reste la même.",
+      "midnight": "Minuit"
+    },
     "notificationsSettings": {
       "title": "Notifications",
       "subtitle": "Alertes séances, nutrition et cycle",

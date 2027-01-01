@@ -699,6 +699,11 @@
         "slot": "Pulsante {{number}}"
       }
     },
+    "dayStart": {
+      "title": "La giornata inizia alle",
+      "description": "Cibo e acqua registrati prima di quest'ora contano per il giorno precedente. L'orario di registrazione resta invariato.",
+      "midnight": "Mezzanotte"
+    },
     "notificationsSettings": {
       "title": "Notifiche",
       "subtitle": "Avvisi per allenamenti, alimentazione e ciclo",

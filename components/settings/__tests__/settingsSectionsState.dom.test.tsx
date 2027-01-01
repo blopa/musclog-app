@@ -56,6 +56,7 @@ jest.mock('platework/src/components/SettingsCard', () => ({
     </div>
   ),
 }));
+jest.mock('@/components/settings/DayStartSetting', () => ({ DayStartSetting: () => null }));
 jest.mock('@/components/settings/ChoiceSetting', () => ({
   ChoiceSetting: ({ title, value }: { title: string; value: string }) => (
     <div>
@@ -77,6 +78,7 @@ const baseSettings = {
   homeSummaryCard: 'daily_summary',
   homeActions: ['start_workout', 'track_food'],
   foodDiaryCompact: false,
+  dayStartMinutes: 0,
   foodDiaryGrouping: 'categories',
   intuitiveEatingMode: false,
   nutritionDisplay: '11111',

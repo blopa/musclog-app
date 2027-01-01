@@ -1,7 +1,8 @@
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { FastedDayRepository } from '@/database/repositories/FastedDayRepository';
 import { SettingsService } from '@/database/services/SettingsService';
-import { type DayKeyRange, utcNormalizedDayKey } from '@/utils/calendarDate';
+import type { DayKeyRange } from '@/utils/calendarDate';
+import { foodDayKey } from '@/utils/foodDay';
 
 type NutritionDayRecord = {
   date: number;
@@ -15,7 +16,7 @@ export type NutritionDayCoverage = {
 };
 
 function loggedNutritionDayKeys(records: Iterable<NutritionDayRecord>): Set<number> {
-  return new Set([...records].map((record) => utcNormalizedDayKey(record.date, record.timezone)));
+  return new Set([...records].map((record) => foodDayKey(record.date, record.timezone)));
 }
 
 function fastedDayKeysFor(options: {

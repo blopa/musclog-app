@@ -1819,3 +1819,13 @@ No consumer app was found that documents leaving out bad rows during a restore, 
 The Worker used to refuse the whole request. The phone then sent the same request again, forever, so one bad row would have stopped its sync.
 
 Weigh-ins and diary amounts are plain numbers in a backup. Text that was no number used to be restored as 0; it now counts as damage. Still open: a value the phone itself cannot decrypt reads as 0 in the app, and is exported and sent as 0.
+
+## Day start
+
+`day_start_minutes` (midnight to noon in half hours, default midnight) moves the boundary of a **food day** for food, water and fasted days. FUD AI re-dates a late entry to 23:59 of the previous day; that destroys when the food was eaten and cannot be undone, so Musclog keeps the stored instant and regroups at read time. Changing the setting back restores every day.
+
+- A log before the day start, in its own stored offset, belongs to the previous day. Exact local midnight means "no time recorded" (date-only and imported rows) and never moves; a picked midnight is stored one millisecond later.
+- `fasted_days` rows are chosen day labels and water is a local-midnight day key: only which day is "today" changes for them.
+- Workouts, weight, body metrics, steps, cycle, mood and supplements stay on calendar days. Health Connect and HealthKit keep real instants, so their daily totals can differ for late meals.
+- A `nutritionDay` share carries the sender's `dayStartMinutes`, so "replace" removes exactly the window that was shared.
+- Cloud `diary_day` documents stay keyed by calendar day. The Worker reads a food day from that document and the next one (`assistants/foodDay.ts`).

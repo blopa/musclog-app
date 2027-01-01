@@ -13,7 +13,7 @@ import {
   exportLogsToHealthPlatform,
   removeLogsFromHealthPlatform,
 } from '@/services/nutritionHealthExport';
-import { consumedDateTimeOnDay } from '@/utils/calendarDate';
+import { consumedDateTimeOnFoodDay } from '@/utils/foodDay';
 import { invalidateMacroStreakCache } from '@/utils/macroStreakCache';
 import { getCurrentTimezone } from '@/utils/timezone';
 import { widgetEvents } from '@/utils/widgetEvents';
@@ -186,7 +186,7 @@ export class SavedForLaterService {
     targetDate: Date,
     targetMealType: MealType
   ): Promise<void> {
-    const consumed = consumedDateTimeOnDay(targetDate);
+    const consumed = consumedDateTimeOnFoodDay(targetDate);
 
     const trackedLogs = await withRepair(REPAIR_DESCRIPTORS.savedForLater, async () => {
       return await database.write(async () => {

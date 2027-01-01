@@ -15,6 +15,7 @@ import {
   MS_PER_SOLAR_DAY,
   utcNormalizedDayKey,
 } from '@/utils/calendarDate';
+import { foodDayKey, foodDayKeyRange } from '@/utils/foodDay';
 import { getTimezoneAt } from '@/utils/timezone';
 import {
   averagePointsByDay,
@@ -192,17 +193,18 @@ export class NutritionCheckinService {
       avgBodyFat = bodyFatValues.reduce((a: number, b: number) => a + b, 0) / bodyFatValues.length;
     }
 
+    const foodRange = foodDayKeyRange(periodStartKey, periodEndKey, { inclusiveEnd: false });
     const nutritionLogsRaw = await database
       .get<NutritionLog>('nutrition_logs')
-      .query(...dayRangeClauses(range), Q.where('deleted_at', Q.eq(null)))
+      .query(...dayRangeClauses(foodRange), Q.where('deleted_at', Q.eq(null)))
       .fetch();
 
-    const nutritionLogs = range.filterRecords(nutritionLogsRaw);
+    const nutritionLogs = foodRange.filterRecords(nutritionLogsRaw);
 
     const caloriesByDay = new Map<number, number>();
     for (const log of nutritionLogs) {
       const snapshot = await log.getDecryptedSnapshot();
-      const dayKey = utcNormalizedDayKey(log.date, log.timezone);
+      const dayKey = foodDayKey(log.date, log.timezone);
       caloriesByDay.set(dayKey, (caloriesByDay.get(dayKey) ?? 0) + (snapshot.loggedCalories ?? 0));
     }
 

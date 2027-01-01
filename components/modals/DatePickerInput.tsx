@@ -1,4 +1,4 @@
-import { format, isSameDay, isToday, isYesterday } from 'date-fns';
+import { format, isSameDay, subDays } from 'date-fns';
 import { Calendar, Pencil } from 'lucide-react-native';
 import { PickerField, PickerFieldIcon } from 'platework/src/components/PickerField';
 import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
@@ -25,6 +25,7 @@ export type DatePickerInputProps = {
   showLeadingIcon?: boolean;
   dateDisplay?: 'stacked' | 'single-line';
   showClearButton?: boolean;
+  today?: Date;
 };
 
 export function DatePickerInput({
@@ -44,6 +45,7 @@ export function DatePickerInput({
   showLeadingIcon = true,
   dateDisplay = 'stacked',
   showClearButton = false,
+  today = new Date(),
 }: DatePickerInputProps) {
   const theme = useTheme();
   const displayFont = useDisplayFont();
@@ -54,9 +56,9 @@ export function DatePickerInput({
 
   if (variant === 'inlineNav') {
     let display: string;
-    if (isToday(selectedDate)) {
+    if (isSameDay(selectedDate, today)) {
       display = t('datePicker.today');
-    } else if (isYesterday(selectedDate)) {
+    } else if (isSameDay(selectedDate, subDays(today, 1))) {
       display = t('datePicker.yesterday');
     } else {
       display = format(selectedDate, 'PP', { locale: dateFnsLocale });
@@ -101,7 +103,7 @@ export function DatePickerInput({
           numberOfLines={1}
           ellipsizeMode="tail"
         >
-          {isSameDay(selectedDate, new Date())
+          {isSameDay(selectedDate, today)
             ? t('food.foodDetails.today')
             : format(selectedDate, 'PP', { locale: dateFnsLocale })}
         </Text>
@@ -111,7 +113,7 @@ export function DatePickerInput({
     return (
       <>
         <Text className={`font-medium text-text-primary ${alignDateEnd ? 'text-right' : ''}`}>
-          {isSameDay(selectedDate, new Date())
+          {isSameDay(selectedDate, today)
             ? t('food.foodDetails.today')
             : format(selectedDate, 'EEEE', { locale: dateFnsLocale })}
         </Text>

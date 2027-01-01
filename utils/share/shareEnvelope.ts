@@ -77,6 +77,7 @@ const nutritionDaySummarySchema = tolerantObject({
   totals: nutrientsSchema,
   entries: z.array(nutritionDayEntrySchema).min(1),
   timesUnknown: z.boolean().optional(),
+  dayStartMinutes: z.number().optional(),
 });
 
 const mealSummarySchema = tolerantObject({

@@ -25,6 +25,7 @@ import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisi
 import { useTheme } from '@/hooks/useTheme';
 import type { TrackedMealEntry } from '@/services/trackedMealLogging';
 import { localCalendarDayDate } from '@/utils/calendarDate';
+import { foodToday } from '@/utils/foodDay';
 import { editedMealTime, type FoodDayMeal, foodDayMealTime } from '@/utils/foodDayReview';
 import { handleError } from '@/utils/handleError';
 import { mealNameFromFoods } from '@/utils/mealNameFromFoods';
@@ -245,6 +246,7 @@ export function FoodDayReviewModal({
       <View className="gap-4 px-4 py-6">
         {notice}
         <DatePickerInput
+          today={foodToday()}
           selectedDate={date}
           onPress={() => setShowDatePicker(true)}
           disabled={isSaving}
@@ -285,6 +287,7 @@ export function FoodDayReviewModal({
       </View>
 
       <DatePickerModal
+        today={foodToday()}
         visible={showDatePicker}
         onClose={() => setShowDatePicker(false)}
         selectedDate={date}

@@ -56,6 +56,7 @@ export const REGISTERED_SETTINGS = [
   'writeHealthNutrition',
   'writeHealthWorkouts',
   'trackingFocus',
+  'dayStartMinutes',
   'guestUsername',
   'googleGeminiModel',
   'openAiModel',

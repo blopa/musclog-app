@@ -32,6 +32,17 @@ export function circadianBurnedKcal(tdee: number, minutesSinceMidnight: number):
   return burned;
 }
 
+export function circadianBurnedSinceKcal(
+  tdee: number,
+  minutesSinceMidnight: number,
+  sinceMinutes: number
+): number {
+  const burned =
+    circadianBurnedKcal(tdee, minutesSinceMidnight) - circadianBurnedKcal(tdee, sinceMinutes);
+
+  return minutesSinceMidnight < sinceMinutes ? burned + tdee : burned;
+}
+
 export function currentCircadianBlockKey(minutesSinceMidnight: number): BlockKey {
   for (const segment of CIRCADIAN_SEGMENTS) {
     if (minutesSinceMidnight < segment.end) {

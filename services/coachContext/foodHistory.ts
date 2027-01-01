@@ -12,7 +12,6 @@ import {
 } from '@/services/foodWindow';
 import { attempt } from '@/utils/attempt';
 import {
-  dayKeyRange,
   formatLocalCalendarDayIso,
   localCalendarDayPlusDays,
   parseLocalCalendarDate,
@@ -25,6 +24,7 @@ import {
   formatFoodHistory,
 } from '@/utils/coachContext/formatFoodHistory';
 import type { DateReference, FoodItem, Retriever } from '@/utils/coachContext/types';
+import { foodDayKeyRange } from '@/utils/foodDay';
 import { coachRules } from '@/utils/rules/coach';
 
 type Window = { scope: 'day' | 'range'; from: Date; to: Date };
@@ -77,7 +77,10 @@ async function readWindow(
     const coverage = await getNutritionDayCoverage(
       rows.map(({ log }) => log),
       {
-        range: dayKeyRange(utcDayKeyFromLocalDate(window.from), utcDayKeyFromLocalDate(window.to)),
+        range: foodDayKeyRange(
+          utcDayKeyFromLocalDate(window.from),
+          utcDayKeyFromLocalDate(window.to)
+        ),
       }
     );
     averageDayCount = coverage.effectiveDayCount;

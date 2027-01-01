@@ -699,6 +699,11 @@
         "slot": "Düğme {{number}}"
       }
     },
+    "dayStart": {
+      "title": "Gün şu saatte başlar",
+      "description": "Bu saatten önce kaydedilen yemek ve su bir önceki güne sayılır. Kaydın saati aynı kalır.",
+      "midnight": "Gece yarısı"
+    },
     "notificationsSettings": {
       "title": "Bildirimler",
       "subtitle": "Antrenman, beslenme ve döngü uyarıları",

@@ -1,8 +1,8 @@
 import type NutritionLog from '@/database/models/NutritionLog';
 import { NutritionService } from '@/database/services/NutritionService';
-import { utcNormalizedDayKey } from '@/utils/calendarDate';
 import { digestibleCarbs } from '@/utils/carbsConvention';
 import type { FoodItem } from '@/utils/coachContext/types';
+import { foodDayKey } from '@/utils/foodDay';
 
 export type FoodTotals = {
   calories: number;
@@ -35,7 +35,7 @@ export async function readFoodEntries(from: Date, to: Date): Promise<FoodEntry[]
   const logs = await NutritionService.getNutritionLogsForDateRange(from, to);
 
   return logs
-    .map((log) => ({ log, dayKey: utcNormalizedDayKey(log.date, log.timezone) }))
+    .map((log) => ({ log, dayKey: foodDayKey(log.date, log.timezone) }))
     .sort((a, b) => a.log.date - b.log.date);
 }
 

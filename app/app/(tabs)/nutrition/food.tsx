@@ -139,6 +139,7 @@ import { digestibleCarbs } from '@/utils/carbsConvention';
 import { defaultMealType } from '@/utils/defaultMealType';
 import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
+import { foodToday } from '@/utils/foodDay';
 import { getSimpleServingDisplay } from '@/utils/foodDisplay';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
@@ -1378,6 +1379,7 @@ export default function FoodScreen() {
         lockArea="nutrition"
         center={
           <DateNavigator
+            today={foodToday()}
             compact
             selectedDate={selectedDate}
             onDateChange={setSelectedDate}

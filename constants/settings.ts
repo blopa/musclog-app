@@ -604,6 +604,7 @@ export function serializeAppLockScopes(scopes: readonly AppLockScope[]): string 
 export const YEAR_REVIEW_DISMISSED_YEAR_SETTING_TYPE = 'year_review_dismissed_year';
 
 export const TRACKING_FOCUS_SETTING_TYPE = 'tracking_focus';
+export const DAY_START_MINUTES_SETTING_TYPE = 'day_start_minutes';
 
 export const SETUP_NUDGES_DISMISSED_SETTING_TYPE = 'setup_nudges_dismissed';
 

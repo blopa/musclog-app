@@ -12,6 +12,7 @@ import { inBackground } from '@/utils/inBackground';
 import { DatePickerInput } from './modals/DatePickerInput';
 import { type DatePickerDayStatus, DatePickerModal } from './modals/DatePickerModal';
 type DateNavigatorProps = {
+  today?: Date;
   selectedDate: Date;
   onDateChange: (date: Date) => void | Promise<void>;
   compact?: boolean;
@@ -26,6 +27,7 @@ export function DateNavigator({
   onDateChange,
   compact = false,
   loadDayStatuses,
+  today,
 }: DateNavigatorProps) {
   const { t } = useTranslation();
   const [isDatePickerVisible, setIsDatePickerVisible] = useState(false);
@@ -69,6 +71,7 @@ export function DateNavigator({
         <DatePickerInput
           variant="inlineNav"
           selectedDate={selectedDate}
+          today={today}
           onPress={() => setIsDatePickerVisible(true)}
         />
 
@@ -94,6 +97,7 @@ export function DateNavigator({
         visible={isDatePickerVisible}
         onClose={() => setIsDatePickerVisible(false)}
         selectedDate={selectedDate}
+        today={today}
         loadDayStatuses={loadDayStatuses}
         onDateSelect={(date) => {
           void onDateChange(localCalendarDayDate(date));

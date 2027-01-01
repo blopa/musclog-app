@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { WeeklyHomeSummary } from '@/components/home/WeeklyHomeSummary';
 import { useMacroStreak } from '@/hooks/useMacroStreak';
 
+jest.mock('@/hooks/useLocalToday', () => ({ useLocalToday: () => 0 }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('@/database/services/ComebackProgressService', () => ({ ComebackProgressService: {} }));
 const mockComeback = { state: { status: 'idle' }, phase: null as string | null, today: 0 };

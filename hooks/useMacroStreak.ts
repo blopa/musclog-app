@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+import { useDayStartMinutes } from '@/hooks/useDayStartMinutes';
 import { getMacroStreak, type MacroStreak } from '@/utils/macroStreak';
 
 type UseMacroStreakResult = MacroStreak & {
@@ -18,7 +19,8 @@ export function useMacroStreak({
   const [streak, setStreak] = useState<MacroStreak>({ currentStreak: 0, bestStreak: 0 });
   const [loadedRequestKey, setLoadedRequestKey] = useState<string | null>(null);
   const dateTime = date?.getTime();
-  const requestKey = visible ? String(dateTime ?? 'today') : null;
+  const dayStartMinutes = useDayStartMinutes();
+  const requestKey = visible ? `${dateTime ?? 'today'}|${dayStartMinutes}` : null;
 
   useEffect(() => {
     if (requestKey == null) {

@@ -22,6 +22,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { combineLocalDateAndTime, localCalendarDayDate } from '@/utils/calendarDate';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
 import type { FoodAmountValue } from '@/utils/foodAmountEntry';
+import { foodToday } from '@/utils/foodDay';
 
 import { DatePickerInput } from './DatePickerInput';
 import { DatePickerModal } from './DatePickerModal';
@@ -180,6 +181,7 @@ export function MoveCopyMealModal({
         style={{ opacity: isBusy ? 0.65 : 1 }}
       >
         <DatePickerInput
+          today={foodToday()}
           label={t('food.actions.targetDate')}
           selectedDate={targetDate}
           onPress={() => setIsDatePickerVisible(true)}
@@ -293,6 +295,7 @@ export function MoveCopyMealModal({
 
       {isDatePickerVisible ? (
         <DatePickerModal
+          today={foodToday()}
           visible={isDatePickerVisible}
           onClose={() => setIsDatePickerVisible(false)}
           selectedDate={targetDate}

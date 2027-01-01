@@ -51,6 +51,7 @@ import {
   CYCLE_VARIABILITY_HINT_SETTING_TYPE,
   type CycleNotificationStyle,
   DAILY_NUTRITION_INSIGHTS_SETTING_TYPE,
+  DAY_START_MINUTES_SETTING_TYPE,
   DEFAULT_FOOD_QUICK_ACTIONS,
   DEFAULT_FOOD_SEARCH_SOURCE,
   DEFAULT_REST_SECONDS_SETTING_TYPE,
@@ -210,6 +211,7 @@ import {
   parseComebackState,
   serializeComebackState,
 } from '@/utils/comeback/comebackState';
+import { parseDayStartMinutes } from '@/utils/dayStart';
 import {
   emptyFreshStartState,
   parseFreshStartState,
@@ -560,6 +562,12 @@ export const SETTINGS = {
     },
     serialize: (value: number | null) => (value === null ? '' : String(value)),
   } satisfies SettingDefinition<number | null>,
+  dayStartMinutes: {
+    type: DAY_START_MINUTES_SETTING_TYPE,
+    defaultValue: 0,
+    parse: parseDayStartMinutes,
+    serialize: (value: number) => String(parseDayStartMinutes(value)),
+  } satisfies SettingDefinition<number>,
   trackingFocus: choiceSetting<TrackingFocus>(TRACKING_FOCUS_SETTING_TYPE, parseTrackingFocus),
   setupNudgesDismissed: {
     type: SETUP_NUDGES_DISMISSED_SETTING_TYPE,

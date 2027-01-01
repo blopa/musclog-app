@@ -699,6 +699,11 @@
         "slot": "Przycisk {{number}}"
       }
     },
+    "dayStart": {
+      "title": "Dzień zaczyna się o",
+      "description": "Jedzenie i woda zapisane przed tą godziną liczą się do poprzedniego dnia. Godzina zapisu pozostaje bez zmian.",
+      "midnight": "Północ"
+    },
     "notificationsSettings": {
       "title": "Powiadomienia",
       "subtitle": "Alerty dotyczące treningów, odżywiania i cyklu",

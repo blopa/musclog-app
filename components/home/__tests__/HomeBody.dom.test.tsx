@@ -56,6 +56,9 @@ jest.mock('platework/src/components/Button', () => ({
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
+jest.mock('@/hooks/useLocalToday', () => ({
+  useLocalToday: () => new Date(2026, 5, 11).getTime(),
+}));
 jest.mock('@/hooks/useSettings', () => ({
   useSettings: () => ({
     intuitiveEatingMode: false,
@@ -139,12 +142,15 @@ jest.mock('@/components/home/DailyHomeFooter', () => ({
   DailyHomeFooter: ({
     cardShowsEaten,
     consumedKcal,
+    date,
   }: {
+    date: Date;
     cardShowsEaten: boolean;
     consumedKcal: number | null;
   }) => (
     <div
       data-testid="footer"
+      data-day={date.getDate()}
       data-shows-eaten={String(cardShowsEaten)}
       data-consumed={String(consumedKcal)}
     />
@@ -230,6 +236,12 @@ describe('HomeBody', () => {
 
     expect(queryByTestId('comeback')).not.toBeNull();
     expect(queryByTestId('fresh-start')).toBeNull();
+  });
+
+  it('counts steps on the calendar day while the food day is still the one before', () => {
+    const { getByTestId } = render(<HomeBody {...props('both')} />);
+
+    expect(getByTestId('footer').getAttribute('data-day')).toBe('11');
   });
 
   it('shows neither restart card when the slot is empty', () => {

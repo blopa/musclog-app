@@ -5,10 +5,11 @@ import { readFoodEntries, toFoodItem, withNutrients } from '@/services/foodWindo
 import { attempt } from '@/utils/attempt';
 import { formatTodayFood } from '@/utils/coachContext/formatTodayFood';
 import type { FoodItem, Retriever } from '@/utils/coachContext/types';
+import { foodToday } from '@/utils/foodDay';
 import { coachRules } from '@/utils/rules/coach';
 
 async function readTodayItems(now: Date): Promise<{ items: FoodItem[]; omittedItemCount: number }> {
-  const entries = await readFoodEntries(now, now);
+  const entries = await readFoodEntries(foodToday(now), foodToday(now));
   const shown = entries.slice(-coachRules.retrieval.foodDayMaxItems);
   const items = await Promise.all(
     shown.map(async (entry) => toFoodItem(await withNutrients(entry)))

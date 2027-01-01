@@ -7,7 +7,8 @@ import type NutritionLog from '@/database/models/NutritionLog';
 import type { MealType } from '@/database/models/NutritionLog';
 import { retryOnResetError } from '@/database/retryOnResetError';
 import { NutritionService } from '@/database/services/NutritionService';
-import { dayKeyRange, dayKeyRangeForLocalDate, utcDayKeyFromLocalDate } from '@/utils/calendarDate';
+import { utcDayKeyFromLocalDate } from '@/utils/calendarDate';
+import { foodDayKeyRange, foodDayKeyRangeForLocalDate } from '@/utils/foodDay';
 
 export type DailyNutrients = Awaited<ReturnType<typeof NutritionService.getDailyNutrients>>;
 export type RangeNutrients = Awaited<ReturnType<typeof NutritionService.getRangeNutrients>>;
@@ -115,11 +116,11 @@ export function observedNutritionLogsQuery(request: NutritionLogsRequest): Query
 
   switch (request.mode) {
     case 'daily':
-      return query.extend(...dayRangeClauses(dayKeyRangeForLocalDate(request.date)));
+      return query.extend(...dayRangeClauses(foodDayKeyRangeForLocalDate(request.date)));
     case 'range':
       return query.extend(
         ...dayRangeClauses(
-          dayKeyRange(
+          foodDayKeyRange(
             utcDayKeyFromLocalDate(request.startDate),
             utcDayKeyFromLocalDate(request.endDate)
           )
@@ -128,7 +129,7 @@ export function observedNutritionLogsQuery(request: NutritionLogsRequest): Query
     case 'recent':
     case 'recent-logs':
       return request.date
-        ? query.extend(...dayRangeClauses(dayKeyRangeForLocalDate(request.date)))
+        ? query.extend(...dayRangeClauses(foodDayKeyRangeForLocalDate(request.date)))
         : query;
   }
 }

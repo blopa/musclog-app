@@ -46,11 +46,7 @@ import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { isSuccessFoodDetailProductState, isSuccessStatus } from '@/types/guards/openFoodFacts';
 import type { AiLabelProduct } from '@/utils/aiLabelProduct';
-import {
-  calendarDateFromRecordDay,
-  localCalendarDayDate,
-  wallClockDateInTimezone,
-} from '@/utils/calendarDate';
+import { localCalendarDayDate, wallClockDateInTimezone } from '@/utils/calendarDate';
 import { isCnfProduct } from '@/utils/cnf/cnfProduct';
 import { cnfExternalId } from '@/utils/cnf/cnfTypes';
 import { defaultMealType } from '@/utils/defaultMealType';
@@ -69,6 +65,7 @@ import {
   resolveExternalFoodSource,
 } from '@/utils/externalFoodProduct';
 import { type FoodAmountValue, sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
+import { foodDayDate, foodToday } from '@/utils/foodDay';
 import { foodRecordDisplayQuality } from '@/utils/foodDisplayQuality';
 import type { FoodEditSource } from '@/utils/foodEditForm';
 import { parseVolumeUnit, type VolumeEntry } from '@/utils/foodVolume';
@@ -252,7 +249,7 @@ export function FoodMealTrackingDetailsModal({
   const [selectedDate, setSelectedDate] = useKeyedState<Date>(
     (previous) => {
       if (foodLog && foodLog !== previous?.deps[0]) {
-        return calendarDateFromRecordDay(foodLog.date, foodLog.timezone);
+        return foodDayDate(foodLog.date, foodLog.timezone);
       }
 
       if (initialDateWhileOpen && initialDateWhileOpen !== previous?.deps[1]) {
@@ -260,7 +257,7 @@ export function FoodMealTrackingDetailsModal({
       }
 
       return (
-        previous?.value ?? localCalendarDayDate(initialDate ? new Date(initialDate) : new Date())
+        previous?.value ?? localCalendarDayDate(initialDate ? new Date(initialDate) : foodToday())
       );
     },
     [foodLog, initialDateWhileOpen]
@@ -1268,7 +1265,7 @@ export function FoodMealTrackingDetailsModal({
 
     return t('food.foodDetails.addTo', {
       meal: mealTabs.find((tab) => tab.id === selectedMeal)?.label,
-      day: formatRelativeDay(selectedDate.getTime(), t, dateFnsLocale),
+      day: formatRelativeDay(selectedDate.getTime(), t, dateFnsLocale, undefined, foodToday()),
     });
   };
 
@@ -1379,6 +1376,7 @@ export function FoodMealTrackingDetailsModal({
 
         {isDatePickerVisible ? (
           <DatePickerModal
+            today={foodToday()}
             visible={isDatePickerVisible}
             onClose={() => setIsDatePickerVisible(false)}
             selectedDate={selectedDate}

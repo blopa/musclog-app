@@ -49,6 +49,7 @@ type DatePickerModalProps = {
   onDateSelect: (date: Date) => void | Promise<void>;
   minDate?: Date;
   maxDate?: Date;
+  today?: Date;
   minYear?: number;
   maxYear?: number;
   quickDates?: QuickDateOption[];
@@ -66,6 +67,7 @@ export function DatePickerModal({
   onDateSelect,
   minDate,
   maxDate,
+  today = new Date(),
   minYear,
   maxYear,
   quickDates,
@@ -94,7 +96,6 @@ export function DatePickerModal({
     setSelectedMonthIndex(getMonth(selectedDate));
   }, [selectedDate]);
 
-  const today = new Date();
   const currentLanguage = (i18n.language || DEFAULT_LANG) as LanguageKeys;
   const locale = LOCALE_MAP[currentLanguage] || LOCALE_MAP[DEFAULT_LANG];
 
@@ -285,12 +286,12 @@ export function DatePickerModal({
                 quickDates ?? [
                   {
                     label: t('datePicker.yesterday'),
-                    date: localCalendarDayDate(subDays(new Date(), 1)),
+                    date: localCalendarDayDate(subDays(today, 1)),
                   },
-                  { label: t('datePicker.today'), date: localCalendarDayDate(new Date()) },
+                  { label: t('datePicker.today'), date: localCalendarDayDate(today) },
                   {
                     label: t('datePicker.tomorrow'),
-                    date: localCalendarDayDate(addDays(new Date(), 1)),
+                    date: localCalendarDayDate(addDays(today, 1)),
                   },
                 ]
               ).map((option, index) => {

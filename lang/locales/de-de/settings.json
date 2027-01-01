@@ -699,6 +699,11 @@
         "slot": "Schaltfläche {{number}}"
       }
     },
+    "dayStart": {
+      "title": "Tag beginnt um",
+      "description": "Essen und Wasser, das vor dieser Uhrzeit erfasst wird, zählt zum Vortag. Die Uhrzeit der Erfassung bleibt gleich.",
+      "midnight": "Mitternacht"
+    },
     "notificationsSettings": {
       "title": "Benachrichtigungen",
       "subtitle": "Hinweise zu Training, Ernährung und Zyklus",

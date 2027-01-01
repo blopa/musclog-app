@@ -11,7 +11,8 @@ import { fetchMapByIds } from '@/database/queryByIds';
 import { toWorkoutLogSetSnapshot } from '@/database/workoutLogSetSnapshot';
 import { fetchCompletedSetHistory } from '@/database/workoutSetHistory';
 import { nutritionHeatmapDays, nutritionMealEntries } from '@/utils/activityHeatmapData';
-import { dayKeyRange, utcDayKeyFromLocalDate } from '@/utils/calendarDate';
+import { utcDayKeyFromLocalDate } from '@/utils/calendarDate';
+import { foodDayKeyRange } from '@/utils/foodDay';
 import { storedWeightToKg } from '@/utils/unitConversion';
 import { isWorkingSet } from '@/utils/workoutSetCompletion';
 import {
@@ -199,7 +200,10 @@ export class YearInReviewRepository {
   }
 
   private static async readFoodLogs(yearStart: Date, yearEnd: Date): Promise<NutritionLog[]> {
-    const range = dayKeyRange(utcDayKeyFromLocalDate(yearStart), utcDayKeyFromLocalDate(yearEnd));
+    const range = foodDayKeyRange(
+      utcDayKeyFromLocalDate(yearStart),
+      utcDayKeyFromLocalDate(yearEnd)
+    );
     const logs = await database
       .get<NutritionLog>('nutrition_logs')
       .query(Q.where('deleted_at', Q.eq(null)), ...dayRangeClauses(range))

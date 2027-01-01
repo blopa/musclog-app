@@ -699,6 +699,11 @@
         "slot": "Botón {{number}}"
       }
     },
+    "dayStart": {
+      "title": "El día empieza a las",
+      "description": "La comida y el agua registrados antes de esta hora cuentan para el día anterior. La hora en que los registraste no cambia.",
+      "midnight": "Medianoche"
+    },
     "notificationsSettings": {
       "title": "Notificaciones",
       "subtitle": "Alertas de entrenamiento, nutrición y ciclo",

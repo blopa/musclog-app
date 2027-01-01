@@ -1,6 +1,7 @@
 import type { ActivityHeatmapSource } from '@/constants/settings';
 import type { ActivityHeatmapDay } from '@/utils/activityHeatmap';
-import { formatLocalCalendarDayIso, utcNormalizedDayKey } from '@/utils/calendarDate';
+import { formatLocalCalendarDayIso } from '@/utils/calendarDate';
+import { foodDayKey } from '@/utils/foodDay';
 
 export const NUTRITION_HEATMAP_MAX_VALUE = 4;
 
@@ -23,7 +24,7 @@ type MealLogLike = {
 };
 
 function mealDayIso(log: MealLogLike): string {
-  return new Date(utcNormalizedDayKey(log.date, log.timezone)).toISOString().slice(0, 10);
+  return new Date(foodDayKey(log.date, log.timezone)).toISOString().slice(0, 10);
 }
 
 export function nutritionHeatmapDays(logs: readonly MealLogLike[]): ActivityHeatmapDay[] {

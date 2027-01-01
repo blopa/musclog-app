@@ -8,9 +8,11 @@ import { CircadianScienceModal } from '@/components/modals/CircadianScienceModal
 import { UserMetricDataModal } from '@/components/modals/dataLogModals';
 import { useCircadianBurn } from '@/hooks/useCircadianBurn';
 import { useDailySteps } from '@/hooks/useDailySteps';
+import { useDayStartMinutes } from '@/hooks/useDayStartMinutes';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
+import { circadianBurnedSinceKcal } from '@/utils/circadianBurn';
 import { computeEnergyBalance } from '@/utils/energyBalance';
 
 import { buildDailyStatCells, type StatTone } from './dailyHomeStats';
@@ -45,7 +47,9 @@ export function DailyHomeFooter({
   const [isBurnScienceVisible, setIsBurnScienceVisible] = useState(false);
 
   const steps = useDailySteps(date);
-  const { burned: burnedSoFar } = useCircadianBurn(tdee ?? 0);
+  const { minutesSinceMidnight } = useCircadianBurn(tdee ?? 0);
+  const dayStartMinutes = useDayStartMinutes();
+  const burnedSoFar = circadianBurnedSinceKcal(tdee ?? 0, minutesSinceMidnight, dayStartMinutes);
 
   const energyBalance =
     consumedKcal === null || tdee === null

@@ -54,6 +54,12 @@ export const FOOD_AND_HEALTH_SCREENS = {
             ),
           },
           {
+            id: 'day-starts-at',
+            titleKey: 'settings.dayStart.title',
+            descriptionKey: 'settings.dayStart.description',
+            setting: 'dayStartMinutes',
+          },
+          {
             id: 'visible-macros',
             titleKey: 'settings.nutritionDisplay.popupTitle',
             descriptionKey: 'settings.nutritionDisplay.popupSubtitle',

@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react';
 
 import { NutritionService } from '@/database/services/NutritionService';
 import { UserMetricService } from '@/database/services/UserMetricService';
-import { localDayKeyPlusCalendarDays, localDayStartMs } from '@/utils/calendarDate';
+import { localDayKeyPlusCalendarDays } from '@/utils/calendarDate';
+import { foodTodayMs } from '@/utils/foodDay';
 
 export type FuelingStatus = 'low' | 'optimal' | 'loading' | 'unavailable';
 
@@ -35,7 +36,7 @@ export function useWorkoutFueling(workoutStartTime?: number) {
           weightKg = convert(weightKg, 'lb').to('kg') as number;
         }
 
-        const todayStart = localDayStartMs(start);
+        const todayStart = foodTodayMs(start);
         const yesterdayStart = localDayKeyPlusCalendarDays(todayStart, -1);
 
         const logsToday = await NutritionService.getNutritionLogsForDate(new Date(todayStart));

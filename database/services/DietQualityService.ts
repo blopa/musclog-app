@@ -16,11 +16,7 @@ import { UserMetricService } from '@/database/services/UserMetricService';
 import { UserService } from '@/database/services/UserService';
 import { ageInYears, asBirthday } from '@/utils/ageGate';
 import { calculationProfile } from '@/utils/calculationProfile';
-import {
-  localCalendarDayPlusDays,
-  utcDayKeyFromLocalDate,
-  utcNormalizedDayKey,
-} from '@/utils/calendarDate';
+import { localCalendarDayPlusDays, utcDayKeyFromLocalDate } from '@/utils/calendarDate';
 import { evaluateDietQualityWithTrend } from '@/utils/dietQuality/scoreDietQuality';
 import type {
   DietQualityFoodEntry,
@@ -28,6 +24,7 @@ import type {
   DietQualityWeeklyComparison,
 } from '@/utils/dietQuality/types';
 import { flushLoadingPaint, yieldToUi } from '@/utils/flushLoadingPaint';
+import { foodDayKey, foodToday } from '@/utils/foodDay';
 import { proteinReferenceWeightKg } from '@/utils/nutritionCalculator';
 import { nutritionRules } from '@/utils/rules/nutrition';
 
@@ -82,7 +79,7 @@ const DECRYPT_SLICE = 20;
 const inFlight = new Map<string, Promise<DietQualityWeeklyComparison>>();
 
 async function readWindowRows(now: Date): Promise<DietQualityWindowRows> {
-  const windows = buildDietQualityWindows(now);
+  const windows = buildDietQualityWindows(foodToday(now));
   const [logs, user, weight, height, goal] = await Promise.all([
     NutritionService.getNutritionLogsForDateRange(windows.startDate, windows.endDate),
     UserService.getCurrentUser(),
@@ -118,7 +115,7 @@ async function decryptWindowRows(
     );
 
     return {
-      dayKey: utcNormalizedDayKey(log.date, log.timezone),
+      dayKey: foodDayKey(log.date, log.timezone),
       foodId: log.foodId,
       foodName: food?.name,
       foodSource: food?.source ?? null,
@@ -199,7 +196,7 @@ export class DietQualityService {
 
   static async loadComparison(now: Date = new Date()): Promise<DietQualityWeeklyComparison> {
     const rows = await readWindowRows(now);
-    const fingerprint = dietQualityFingerprint(utcDayKeyFromLocalDate(now), {
+    const fingerprint = dietQualityFingerprint(utcDayKeyFromLocalDate(foodToday(now)), {
       logs: rows.logs,
       foods: [...rows.foodsById.values()],
       portions: [...rows.portionsById.values()],

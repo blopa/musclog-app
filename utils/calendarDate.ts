@@ -181,6 +181,7 @@ export function utcDayKeyFromLocalDate(date: Date): number {
 export interface DayKeyRange {
   lowerMs: number;
   upperMs: number;
+  includesKey: (dayKey: number) => boolean;
   matches: (recordDate: number, timezone?: string | null) => boolean;
   filterRecords: <T extends { date: number; timezone?: string | null }>(records: T[]) => T[];
 }
@@ -191,14 +192,15 @@ export function dayKeyRange(
   opts?: { inclusiveEnd?: boolean }
 ): DayKeyRange {
   const inclusiveEnd = opts?.inclusiveEnd ?? true;
-  const matches = (recordDate: number, timezone?: string | null): boolean => {
-    const key = utcNormalizedDayKey(recordDate, timezone);
-    return key >= startKey && (inclusiveEnd ? key <= endKey : key < endKey);
-  };
+  const includesKey = (key: number): boolean =>
+    key >= startKey && (inclusiveEnd ? key <= endKey : key < endKey);
+  const matches = (recordDate: number, timezone?: string | null): boolean =>
+    includesKey(utcNormalizedDayKey(recordDate, timezone));
 
   return {
     lowerMs: startKey - TIMEZONE_QUERY_BUFFER_MS,
     upperMs: endKey + MS_PER_SOLAR_DAY + TIMEZONE_QUERY_BUFFER_MS,
+    includesKey,
     matches,
     filterRecords: (records) => records.filter((r) => matches(r.date, r.timezone)),
   };

@@ -33,6 +33,7 @@ sources:
   - hooks/usePendingSupplements.ts
   - hooks/useWeeklyWorkoutProgress.ts
   - utils/balanceScores.ts
+  - components/cards/HomeWaterPrompt.tsx
 tests:
   - services/__tests__/appUpdate.test.ts
   - components/home/__tests__/homeActions.test.ts
@@ -120,6 +121,8 @@ Home adapts to `tracking_focus` (`both`, `workout`, `nutrition`; see [tracking-f
 - Stable test ids: `home-account-menu` (account button), `year-in-review-card` and `year-in-review-open` (year card), `app-update-banner`, `app-update-view`, `app-update-dismiss`.
 - Other controls are found by visible text ("Track food", "Start workout", "See all") or the accessibility labels above.
 - Settings that change Home are written through the settings screens; there is no direct toggle route.
+
+- Intended: the day start (`day_start_minutes`, see [food diary](food-diary.md)) moves Home's food figures: today's intake, "Burned" and the water prompt count from it, while the workout, mood and heatmap cards stay on calendar days.
 
 ## Verification
 

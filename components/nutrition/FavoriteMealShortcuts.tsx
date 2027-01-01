@@ -23,8 +23,8 @@ import { useImageFailed } from '@/hooks/useImageFailed';
 import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useTableQuery } from '@/hooks/useTableQuery';
 import { useTheme } from '@/hooks/useTheme';
-import { combineLocalDateAndTime } from '@/utils/calendarDate';
 import { confirmHaptic } from '@/utils/feedbackHaptics';
+import { foodDayDateTime, foodToday } from '@/utils/foodDay';
 import { formatRelativeDay } from '@/utils/formatDateLabels';
 import { handleError } from '@/utils/handleError';
 import { computeMealScaleFactor, defaultMealPortion } from '@/utils/mealPortion';
@@ -166,7 +166,13 @@ export function FavoriteMealShortcuts({
     return null;
   }
 
-  const day = formatRelativeDay((logDate ?? new Date()).getTime(), t, dateLocale);
+  const day = formatRelativeDay(
+    (logDate ?? foodToday()).getTime(),
+    t,
+    dateLocale,
+    undefined,
+    foodToday()
+  );
   const destination = getMealTypeOptions(theme, t).find((option) => option.id === mealType)?.label;
 
   async function add(recipe: ResolvedMeal, scale: number) {
@@ -183,7 +189,7 @@ export function FavoriteMealShortcuts({
         recipe,
         mealType,
         scale,
-        combineLocalDateAndTime(logDate ?? now, now)
+        foodDayDateTime(logDate ?? foodToday(now), now)
       );
     } catch (error) {
       pending.current = false;

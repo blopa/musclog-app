@@ -1,9 +1,15 @@
 import type { MealType } from '@/database/models/NutritionLog';
 import { formatTimeInTimezone, timeOfDayMsInTimezone } from '@/utils/calendarDate';
+import { getDayStartMinutes } from '@/utils/dayStart';
 
 import type { MacroTotals, MealGroup, ResolvedLogEntry } from './foodTypes';
 
 const MS_PER_HOUR = 3_600_000;
+const MS_PER_DAY = 24 * MS_PER_HOUR;
+
+function sinceDayStartMs(timeOfDayMs: number): number {
+  return (timeOfDayMs - getDayStartMinutes() * 60_000 + MS_PER_DAY) % MS_PER_DAY;
+}
 
 export type DiaryItem =
   | { kind: 'log'; mealType: MealType; entry: ResolvedLogEntry }
@@ -40,7 +46,10 @@ export function earliestTimedLog<T extends { date: number; timezone?: string | n
 
   for (const candidate of logs.slice(1)) {
     const candidateTime = usableTimeOfDayMs(candidate);
-    if (candidateTime !== null && (earliestTime === null || candidateTime < earliestTime)) {
+    if (
+      candidateTime !== null &&
+      (earliestTime === null || sinceDayStartMs(candidateTime) < sinceDayStartMs(earliestTime))
+    ) {
       earliest = candidate;
       earliestTime = candidateTime;
     }
@@ -100,7 +109,9 @@ export function buildTimeSections(
         return 1;
       }
 
-      return b.timeOfDayMs === null ? -1 : a.timeOfDayMs - b.timeOfDayMs;
+      return b.timeOfDayMs === null
+        ? -1
+        : sinceDayStartMs(a.timeOfDayMs) - sinceDayStartMs(b.timeOfDayMs);
     }
 
     return a.createdAt - b.createdAt || a.id.localeCompare(b.id);
@@ -109,7 +120,8 @@ export function buildTimeSections(
   const sections = new Map<string, TimeSection>();
   for (const { item, timeOfDayMs } of timed) {
     const hour = timeOfDayMs === null ? null : Math.min(23, Math.floor(timeOfDayMs / MS_PER_HOUR));
-    const key = hour === null ? 'no-time' : `hour-${hour}`;
+    const isAfterMidnight = timeOfDayMs !== null && timeOfDayMs < getDayStartMinutes() * 60_000;
+    const key = hour === null ? 'no-time' : `hour-${hour}${isAfterMidnight ? '-night' : ''}`;
     const section = sections.get(key) ?? {
       key,
       hour,

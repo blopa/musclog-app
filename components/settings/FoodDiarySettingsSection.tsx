@@ -11,6 +11,7 @@ import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { ChoiceSetting } from '@/components/settings/ChoiceSetting';
+import { DayStartSetting } from '@/components/settings/DayStartSetting';
 import { FoodQuickActionsPicker } from '@/components/settings/FoodQuickActionsPicker';
 import { FOOD_DIARY_GROUPING_COPY, NUTRITION_MACRO_COPY } from '@/constants/settingChoices';
 import { SETTINGS } from '@/constants/settingDefinitions';
@@ -72,6 +73,7 @@ export function FoodDiarySettingsSection({ visible }: { visible: boolean }) {
           choices={FOOD_DIARY_GROUPING_COPY}
           onChange={(grouping) => void SettingsService.set(SETTINGS.foodDiaryGrouping, grouping)}
         />
+        <DayStartSetting />
         <SettingsCard
           icon={<BarChart3 size={theme.iconSize.xl} color={theme.colors.accent.primary} />}
           title={t('settings.nutritionDisplay.popupTitle')}

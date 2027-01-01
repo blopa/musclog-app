@@ -699,6 +699,11 @@
         "slot": "Knop {{number}}"
       }
     },
+    "dayStart": {
+      "title": "Dag begint om",
+      "description": "Eten en water dat vóór dit tijdstip wordt gelogd, telt mee voor de dag ervoor. Het tijdstip waarop je het logde, blijft hetzelfde.",
+      "midnight": "Middernacht"
+    },
     "notificationsSettings": {
       "title": "Meldingen",
       "subtitle": "Workout-, voedings- en cyclusmeldingen",

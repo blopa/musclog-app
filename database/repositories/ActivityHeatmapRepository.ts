@@ -10,7 +10,8 @@ import type NutritionLog from '@/database/models/NutritionLog';
 import type WorkoutLog from '@/database/models/WorkoutLog';
 import type { ActivityHeatmapDay } from '@/utils/activityHeatmap';
 import { nutritionHeatmapDays, workoutHeatmapDays } from '@/utils/activityHeatmapData';
-import { dayKeyRange, utcDayKeyFromLocalDate } from '@/utils/calendarDate';
+import { utcDayKeyFromLocalDate } from '@/utils/calendarDate';
+import { foodDayKeyRange } from '@/utils/foodDay';
 
 type SourceRead = {
   observe: () => Observable<ActivityHeatmapDay[]>;
@@ -53,7 +54,10 @@ const SOURCE_READERS: Record<
     }),
 
   nutrition: (startDate, endDate) => {
-    const range = dayKeyRange(utcDayKeyFromLocalDate(startDate), utcDayKeyFromLocalDate(endDate));
+    const range = foodDayKeyRange(
+      utcDayKeyFromLocalDate(startDate),
+      utcDayKeyFromLocalDate(endDate)
+    );
 
     return sourceRead({
       query: database

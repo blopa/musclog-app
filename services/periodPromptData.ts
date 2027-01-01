@@ -16,7 +16,6 @@ import {
 import { buildWorkoutSummariesJson } from '@/services/workoutSummaryJson';
 import { attempt } from '@/utils/attempt';
 import {
-  dayKeyRange,
   formatLocalCalendarDayIso,
   localDayClosedRangeMaxMs,
   localDayStartFromUtcMs,
@@ -24,6 +23,7 @@ import {
   parseLocalCalendarDate,
   utcDayKeyFromLocalDate,
 } from '@/utils/calendarDate';
+import { foodDayKeyRange } from '@/utils/foodDay';
 import { kgToDisplay, storedWeightToKg } from '@/utils/unitConversion';
 
 export type PeriodDay = {
@@ -75,7 +75,7 @@ async function readNutritionDays(
   const logged = intuitiveEatingMode
     ? await loggedMealDays(entries)
     : await loggedTotalDays(entries);
-  const range = dayKeyRange(
+  const range = foodDayKeyRange(
     utcDayKeyFromLocalDate(startDateObj),
     utcDayKeyFromLocalDate(endDateObj)
   );

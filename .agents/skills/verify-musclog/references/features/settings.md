@@ -121,6 +121,8 @@ The Guided or Inline workout view is switched at the top of the workout screen, 
 - State needed: a seeded database (onboarding complete). See [test data](../verification/test-data.md).
 - Existing automation: `tests/layoutAudit/routes.ts` audits the screen. The layout audit's modal flows for Settings are described in `docs/DESIGN.md`.
 
+- Intended: "Day starts at" sits in Food and nutrition → Food diary (`day_start_minutes`); it changes which day food belongs to, not the recorded times (see [food diary](food-diary.md)).
+
 ## Verification
 
 - A row opens its modal; closing it returns to the same scroll position.

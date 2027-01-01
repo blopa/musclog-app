@@ -8,10 +8,10 @@ import {
   localCalendarDayPlusDays,
   localDayClosedRangeMaxMs,
   localDayStartMs,
-  utcNormalizedDayKey,
   wallClockDateInTimezone,
 } from '@/utils/calendarDate';
 import type { CoachContextSource } from '@/utils/coachContext/contextSources';
+import { foodDayKey, foodToday } from '@/utils/foodDay';
 import { prompts, promptText } from '@/utils/promptText';
 import { promptUnit } from '@/utils/promptUnit';
 import { kgToDisplay } from '@/utils/unitConversion';
@@ -127,7 +127,7 @@ async function mergeNutritionLogIntoBuckets(
   log: Awaited<ReturnType<typeof NutritionService.getNutritionLogsForDateRange>>[number],
   buckets: Map<string, NutritionLogBucket>
 ) {
-  const dayKey = utcNormalizedDayKey(log.date, log.timezone);
+  const dayKey = foodDayKey(log.date, log.timezone);
   const bucketKey = log.groupId ? `g:${dayKey}:${log.groupId}` : `l:${log.id}`;
   const existing = buckets.get(bucketKey);
 
@@ -249,7 +249,7 @@ export const nutritionHistorySection = async (): Promise<PromptSection | null> =
       return null;
     }
 
-    const endDate = new Date();
+    const endDate = foodToday();
     const startDate = localCalendarDayPlusDays(endDate, -(days - 1));
     const logs = await NutritionService.getNutritionLogsForDateRange(startDate, endDate);
 
