@@ -22,6 +22,7 @@ jest.mock('@/hooks/useSettings', () => ({
   useSettings: () => ({ trackingFocus: 'both', isAiConfigured: false }),
 }));
 jest.mock('@/hooks/useCanReadText', () => ({ useCanReadText: () => mockCanReadText }));
+jest.mock('@/services/textReader', () => ({ isTextReaderRequired: true }));
 jest.mock('@/hooks/useHidesIntake', () => ({ useHidesIntake: () => false }));
 jest.mock('@/hooks/useOnDeviceStatus', () => ({ useOnDeviceStatus: () => ({}) }));
 jest.mock('@/utils/onDeviceStatus', () => ({ hasLocalAiOption: () => false }));
@@ -36,7 +37,7 @@ jest.mock('@/utils/whatsNew/labelScanWithoutAi', () => ({
   offersLabelScanWithoutAi: () => false,
 }));
 jest.mock('@/utils/offersLabelReader', () => ({
-  offersLabelReader: ({ canReadText }: { canReadText: boolean }) => !canReadText,
+  offersLabelReader: ({ hasReader }: { hasReader: boolean }) => !hasReader,
 }));
 jest.mock('@/utils/whatsNew/flow', () => ({
   selectReplayFlow: ({ context }: { context: { labelReaderMissing: boolean } }) => ({

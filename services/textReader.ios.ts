@@ -1,13 +1,15 @@
 import { localTextReaderStore } from '@/services/localModels/modelStore';
+import { isModelInstalled } from '@/utils/localModels/install';
 
 export const isTextReaderDownloadable = true;
 
-export const textReader = {
-  getSnapshot: (): boolean => {
-    const { state, updateAvailable } = localTextReaderStore.getSnapshot();
+export const isTextReaderRequired = true;
 
-    return state.kind === 'ready' || updateAvailable;
-  },
+const hasDownloadedReader = (): boolean => isModelInstalled(localTextReaderStore.getSnapshot());
+
+export const textReader = {
+  getSnapshot: hasDownloadedReader,
+  hasDownloadedReader,
   subscribe: localTextReaderStore.subscribe,
   refresh: (): Promise<void> => localTextReaderStore.refresh(),
 };

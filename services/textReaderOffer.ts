@@ -16,7 +16,7 @@ async function needsTextReader(focus: TrackingFocus): Promise<boolean> {
   return offersLabelReader({
     hasCamera: readDeviceHasCamera(),
     trackingFocus: focus,
-    canReadText: textReader.getSnapshot(),
+    hasReader: textReader.hasDownloadedReader(),
   });
 }
 

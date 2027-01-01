@@ -22,6 +22,7 @@ import {
   localModelStore,
   localTextModelStore,
 } from '@/services/localModels/modelStore';
+import { isTextReaderRequired } from '@/services/textReader';
 import {
   downloadFraction,
   isTransferState,
@@ -86,10 +87,14 @@ const VARIANT_KEYS: Record<
   },
   reader: {
     heading: null,
-    description: 'textReader.model.description',
+    description: isTextReaderRequired
+      ? 'textReader.model.description'
+      : 'textReader.model.upgradeDescription',
     deleteAction: 'textReader.model.actions.delete',
     deleteTitle: 'textReader.model.delete.title',
-    deleteMessage: 'textReader.model.delete.message',
+    deleteMessage: isTextReaderRequired
+      ? 'textReader.model.delete.message'
+      : 'textReader.model.delete.upgradeMessage',
     ready: 'textReader.model.state.ready',
   },
   text: {

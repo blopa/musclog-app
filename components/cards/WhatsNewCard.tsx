@@ -16,6 +16,7 @@ import { useOnDeviceStatus } from '@/hooks/useOnDeviceStatus';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { isCloudAvailable } from '@/services/cloud/cloudAvailability';
+import { isTextReaderRequired } from '@/services/textReader';
 import { getAppVersion } from '@/utils/appVersion';
 import { offersLabelReader } from '@/utils/offersLabelReader';
 import { hasLocalAiOption } from '@/utils/onDeviceStatus';
@@ -55,7 +56,9 @@ export function WhatsNewCard() {
             hasAi: isAiConfigured,
             canReadText,
           }),
-          labelReaderMissing: offersLabelReader({ hasCamera, trackingFocus, canReadText }),
+          labelReaderMissing:
+            isTextReaderRequired &&
+            offersLabelReader({ hasCamera, trackingFocus, hasReader: canReadText }),
         },
       }),
     [

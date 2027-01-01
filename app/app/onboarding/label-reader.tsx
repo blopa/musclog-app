@@ -5,10 +5,11 @@ import { Text, View } from 'react-native';
 
 import { LocalModelCard } from '@/components/localModels/LocalModelCard';
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
-import { useCanReadText } from '@/hooks/useCanReadText';
+import { useHasDownloadedReader } from '@/hooks/useHasDownloadedReader';
 import { useLocalModel } from '@/hooks/useLocalModel';
 import { useTheme } from '@/hooks/useTheme';
 import { localTextReaderStore } from '@/services/localModels/modelStore';
+import { isTextReaderRequired } from '@/services/textReader';
 import { isTransferState } from '@/utils/localModels/install';
 import { toHref } from '@/utils/onboardingRoutes';
 
@@ -18,18 +19,21 @@ export default function LabelReaderScreen() {
   const theme = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
-  const canReadText = useCanReadText();
+  const hasReader = useHasDownloadedReader();
   const { state } = useLocalModel(localTextReaderStore);
   const { nextRoute, aiReadsPhotos } = useLocalSearchParams<{
     nextRoute?: string;
     aiReadsPhotos?: string;
   }>();
-  const introKey = aiReadsPhotos
-    ? 'textReader.onboarding.introWithAi'
-    : 'textReader.onboarding.intro';
+  let headingKey = 'textReader.onboarding.upgradeHeading';
+  let introKey = 'textReader.onboarding.upgradeIntro';
+  if (isTextReaderRequired) {
+    headingKey = 'textReader.onboarding.heading';
+    introKey = aiReadsPhotos ? 'textReader.onboarding.introWithAi' : 'textReader.onboarding.intro';
+  }
 
   let continueKey = 'textReader.onboarding.later';
-  if (canReadText) {
+  if (hasReader) {
     continueKey = 'textReader.onboarding.continue';
   } else if (isTransferState(state) && state.kind !== 'paused') {
     continueKey = 'textReader.onboarding.continueWhileDownloading';
@@ -41,7 +45,7 @@ export default function LabelReaderScreen() {
         <Button
           testID="label-reader-continue"
           label={t(continueKey)}
-          variant={canReadText ? 'accent' : 'outline'}
+          variant={hasReader ? 'accent' : 'outline'}
           size="lg"
           width="full"
           onPress={() => router.navigate(toHref(nextRoute || '/app'))}
@@ -59,7 +63,7 @@ export default function LabelReaderScreen() {
               lineHeight: theme.typography.fontSize['3xl'] * 1.2,
             }}
           >
-            {t('textReader.onboarding.heading')}
+            {t(headingKey)}
           </Text>
           <Text
             style={{

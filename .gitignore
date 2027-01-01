@@ -24,6 +24,7 @@ public/zxing_reader.wasm
 modules/witmotion-ble/android/build/
 modules/witmotion-ble/android/.gradle/
 **/android/build/
+**/android/.cxx/
 **/.gradle/
 
 # Metro

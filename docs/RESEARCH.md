@@ -144,7 +144,7 @@ Current platform split:
 | Platform | OCR implementation                                          | Reason                                                                               |
 | -------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | iOS      | `@gutenye/ocr-react-native` in `services/OcrService.ios.ts` | On-device and compatible with arm64 simulator/device builds after the local pod fix. |
-| Android  | `rn-mlkit-ocr` in `services/OcrService.android.ts`          | Native ML Kit path used by the Android build.                                        |
+| Android  | `rn-mlkit-ocr`, or the downloaded reader (`modules/ppocr`)  | ML Kit needs no files; the downloaded PP-OCR reader reads more labels (below).       |
 | Web      | `tesseract.js` in `services/OcrService.web.ts`              | Browser-local implementation.                                                        |
 
 The useful conclusion from the earlier comparison remains: simulator compatibility is a native
@@ -164,11 +164,52 @@ in the download. Apple's Vision text recognition, which needs no files, was left
 A phone can therefore have no text reader (an iPhone before the download; an Android phone whose Play
 services has not fetched ML Kit yet). Label features are offered only when something can read a
 label: the reader, or an AI that reads photos. With such an AI and no reader the photo goes straight to
-it, skipping the OCR step. The download is offered after onboarding to every iPhone that tracks food and
-has no reader, in a What's new page to installs that update, and in Settings. Where an AI that reads
-photos is set up the reader is not required, and the offer says what it adds: labels are spotted and
-read on the phone before the AI is asked. The AI's own reading of a photo is unchanged unless "OCR
-before AI" is on or the AI is on-device.
+it, skipping the OCR step. The download is offered after onboarding to everyone on a phone who tracks food,
+has a camera and has not downloaded it, and in Settings; iPhones that update also get a What's new page.
+Where an AI that reads photos is set up the reader is not required, and the offer says what it adds:
+labels are spotted and read on the phone before the AI is asked. The AI's own reading of a photo is
+unchanged unless "OCR before AI" is on or the AI is on-device.
+
+### A larger text reader for both platforms (2027-01-01)
+
+`TEXT_READER_MODEL` is PP-OCRv6 small (detector 9.9 MB, recognizer 21.2 MB), the East Slavic
+PP-OCRv5 recognizer used when the app is in Russian (7.9 MB), the angle classifier the engine loads
+but never runs (0.6 MB) and two character lists: 39.6 MB at a pinned revision. Android offers it as an
+upgrade and falls back to ML Kit when it is not installed or fails
+(`services/OcrService.android.ts`); an iPhone needs it as before, and one with the older files shows
+"Update available" and keeps reading with them until then.
+
+Both platforms run the same C++. Android compiles it in `modules/ppocr`, because the library's own
+Android bridge reads on the JS thread. The patch also raises the recognizer's line width cap from 480
+to 3200 px (a long line was squeezed and lost words), stops copying the whole picture for every line,
+and on Android holds ONNX Runtime to two threads without spinning. The detector uses the thresholds it
+was published with (0.2, 0.45, 1.4; `utils/textReaderFiles.ts`).
+
+Measured on a laptop with that code, one photo per label, code alone, on 497 Open Food Facts label
+photos. "Right": energy, fat, carbs and protein added up and matched. "Wrong": they added up and did
+not match.
+
+| Reader                                  | Right | Wrong |
+| --------------------------------------- | ----- | ----- |
+| ML Kit (read on a Pixel)                | 30%   | 8%    |
+| PP-OCRv4, the earlier iPhone reader     | 27%   | 6%    |
+| PP-OCRv6 small, 480 px lines            | 44%   | 11%   |
+| PP-OCRv6 small, 3200 px lines (shipped) | 46%   | 12%   |
+| PP-OCRv6 medium (139 MB)                | 47%   | 14%   |
+| PP-OCRv6 tiny                           | 34%   | 10%   |
+| PP-OCRv5 Latin                          | 35%   | 12%   |
+
+- On 20 hand-checked kitchen labels (app-size crops): ML Kit read 12, PP-OCRv4 10, the shipped reader
+  16, none wrong. On 20 drawn labels: 20, 6 and 18 read in full, so ML Kit is still better on clean
+  print.
+- On 33 Russian photos: ML Kit 21% right and none wrong, the East Slavic recognizer 24% and 3%, the
+  main recognizer 3%. A Russian label scanned with the app in another language therefore reads worse
+  with the download than without it.
+- On a Pixel 6 (same code, command line, 162 photos): model load 0.18 s, median 1.7 s a photo, p90
+  2.6 s, slowest 4.8 s, peak memory 411 MB. A live reading needs two agreeing looks, so it locks later
+  than with ML Kit.
+- Not measured: anything on an iPhone with the new files, and how often pooling live looks beats one
+  photo.
 
 ### Barcode decision
 
@@ -343,7 +384,7 @@ One reader serves all ten app languages and simplified Chinese, and never asks w
 `data/nutritionLabelTerms.json` are one list, and `readLabelFrame` takes no language. What differs is
 the text recognizer.
 
-- **Android** (ML Kit, Latin script) reads no Cyrillic. It spells Russian with look-alikes, steadily
+- **Android** without the download (ML Kit, Latin script) reads no Cyrillic. It spells Russian with look-alikes, steadily
   enough to undo: "KKan" is ккал, "6enku" белки, "yrneBoAbl" углеводы. `restoreCyrillic`
   (`utils/cyrillicLookalikes.ts`, the spellings in the terms file) puts the words back in
   `services/labelOcr.ts`, after any recognizer, and only when two different giveaway words are found, so Latin-script labels are
@@ -355,7 +396,8 @@ the text recognizer.
   that recognizer the first time it is asked for. The Chinese one also misreads: 钠 as 鈉, 毫 as 亳
   (32 mg of sodium became 32 g), and the energy unit ("1530T"), so a Chinese energy row with no
   readable unit counts as kJ, which GB 28050 prints.
-- **iOS** runs a Chinese and English model, also without Cyrillic. It gets the same step, untested.
+- **The downloaded reader** (both platforms) reads Latin script and Chinese, and reads Cyrillic only
+  when the app is in Russian.
 - **Web** picks the Tesseract pack by app language (`utils/ocr.ts`; Italian, Polish and Turkish use
   English), so a Russian label reads there only with the app in Russian. It has no live reading.
 

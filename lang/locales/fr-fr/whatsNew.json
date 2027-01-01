@@ -680,7 +680,7 @@
           "title": "Lecteur d'étiquettes",
           "description": "Le scan d'étiquettes demande désormais un petit téléchargement.",
           "items": {
-            "size": "16 Mo une fois, ou importez",
+            "size": "40 Mo une fois, ou importez",
             "ai": "Aide aussi votre IA",
             "private": "La lecture reste sur l'iPhone"
           },

@@ -121,11 +121,11 @@ export const VOICE_ROUTER_MODEL: LocalModelManifest = {
 };
 
 export const TEXT_READER_MODEL: LocalModelManifest = {
-  id: 'pp-ocrv4',
-  displayName: 'PP-OCRv4',
+  id: 'pp-ocrv6',
+  displayName: 'PP-OCRv6',
   vendor: 'PaddleOCR',
   repo: 'Jubinganga/musclog-text-reader',
-  revision: 'ddf8a0922c6aca34807d71433ac659d88f5d0496',
+  revision: '4e322d5dd3f7bce7eaadbf3394836dbf75bbd81a',
   licenseName: 'Apache License 2.0',
   licenseUrl: 'https://www.apache.org/licenses/LICENSE-2.0',
   modelCardUrl: 'https://huggingface.co/Jubinganga/musclog-text-reader',
@@ -136,16 +136,16 @@ export const TEXT_READER_MODEL: LocalModelManifest = {
   files: [
     {
       role: 'model',
-      path: 'ch_PP-OCRv4_det_infer.onnx',
-      bytes: 4745517,
-      sha256: '30a86f5731181461d08021402766601e4302a9b9b9666be8aff402696339cdff',
+      path: 'PP-OCRv6_small_det_infer.onnx',
+      bytes: 9880512,
+      sha256: 'd73e0058b7a8086bbd57f3d10b8bcd4ff95363f67e06e2762b5e814fe9c9410e',
       optional: false,
     },
     {
       role: 'model',
-      path: 'ch_PP-OCRv4_rec_infer.onnx',
-      bytes: 10822323,
-      sha256: '06b3e6af6c59a1ba5d53790ed8c2e4b2de389870b6cf5a97f349f3412cb269c0',
+      path: 'PP-OCRv6_small_rec_infer.onnx',
+      bytes: 21159378,
+      sha256: '5435fd747c9e0efe15a96d0b378d5bd157e9492ed8fd80edf08f30d02fa24634',
       optional: false,
     },
     {
@@ -157,9 +157,23 @@ export const TEXT_READER_MODEL: LocalModelManifest = {
     },
     {
       role: 'model',
-      path: 'ppocr_keys_v1.txt',
-      bytes: 26249,
-      sha256: '28b2362ad4ab2dc38769aa72feb535e3a9ddb3fd2a7585a05920e6393b1dc7f7',
+      path: 'ppocrv6_small_keys.txt',
+      bytes: 74947,
+      sha256: 'b5f2bfe2bdd9448429e3e82b51c789775d9b42f2403d082b00662eb77e401c5d',
+      optional: false,
+    },
+    {
+      role: 'model',
+      path: 'eslav_PP-OCRv5_mobile_rec_infer.onnx',
+      bytes: 7887627,
+      sha256: 'b3018ef2b09a0250b6e0c8e871c927098363e5fd4df890cc68e8358eb0aaf1bd',
+      optional: false,
+    },
+    {
+      role: 'model',
+      path: 'eslav_keys.txt',
+      bytes: 1663,
+      sha256: '3e95f1581557162870cacdba5af91a4c6be2890710d395b0c3c7578e7ee5e6eb',
       optional: false,
     },
   ],

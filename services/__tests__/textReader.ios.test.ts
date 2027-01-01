@@ -30,6 +30,7 @@ describe('textReader on iOS', () => {
     store.getSnapshot.mockReturnValue(snapshotWith('ready'));
 
     expect(textReader.getSnapshot()).toBe(true);
+    expect(textReader.hasDownloadedReader()).toBe(true);
   });
 
   it('stays ready while an update to the reader is available', () => {

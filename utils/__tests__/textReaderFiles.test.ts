@@ -1,4 +1,4 @@
-import { textReaderFiles } from '@/utils/textReaderFiles';
+import { detectorSettings, textReaderFiles } from '@/utils/textReaderFiles';
 
 const FILES = [
   'ch_PP-OCRv4_det_infer.onnx',
@@ -34,5 +34,52 @@ describe('textReaderFiles', () => {
 
   it('returns null for an empty folder', () => {
     expect(textReaderFiles([])).toBeNull();
+  });
+});
+
+const V6_FILES = [
+  'PP-OCRv6_small_det_infer.onnx',
+  'eslav_PP-OCRv5_mobile_rec_infer.onnx',
+  'eslav_keys.txt',
+  'PP-OCRv6_small_rec_infer.onnx',
+  'ch_ppocr_mobile_v2.0_cls_infer.onnx',
+  'ppocrv6_small_keys.txt',
+];
+
+describe('textReaderFiles with a Cyrillic recognizer', () => {
+  it.each([undefined, 'en', 'de-DE', 'pt-BR'])('uses the main recognizer for %s', (language) => {
+    expect(textReaderFiles(V6_FILES, language)).toMatchObject({
+      recognition: 'PP-OCRv6_small_rec_infer.onnx',
+      dictionary: 'ppocrv6_small_keys.txt',
+    });
+  });
+
+  it.each(['ru', 'ru-RU'])('uses the Cyrillic recognizer and its dictionary for %s', (language) => {
+    expect(textReaderFiles(V6_FILES, language)).toMatchObject({
+      recognition: 'eslav_PP-OCRv5_mobile_rec_infer.onnx',
+      dictionary: 'eslav_keys.txt',
+    });
+  });
+
+  it('falls back to the main recognizer when an older download has no Cyrillic one', () => {
+    expect(textReaderFiles(FILES, 'ru')).toMatchObject({
+      recognition: 'ch_PP-OCRv4_rec_infer.onnx',
+      dictionary: 'ppocr_keys_v1.txt',
+    });
+  });
+});
+
+describe('detectorSettings', () => {
+  it('uses the thresholds each detector was published with', () => {
+    expect(detectorSettings('PP-OCRv6_small_det_infer.onnx')).toEqual({
+      detectionThreshold: 0.2,
+      detectionBoxThreshold: 0.45,
+      detectionUnclipRatiop: 1.4,
+    });
+    expect(detectorSettings('ch_PP-OCRv4_det_infer.onnx')).toEqual({
+      detectionThreshold: 0.3,
+      detectionBoxThreshold: 0.5,
+      detectionUnclipRatiop: 1.6,
+    });
   });
 });

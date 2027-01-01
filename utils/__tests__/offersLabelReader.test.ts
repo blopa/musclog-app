@@ -8,7 +8,7 @@ jest.mock('@/services/textReader', () => ({
   },
 }));
 
-const ready = { hasCamera: true, trackingFocus: 'both' as const, canReadText: false };
+const ready = { hasCamera: true, trackingFocus: 'both' as const, hasReader: false };
 
 beforeEach(() => {
   mockDownloadable = true;
@@ -34,5 +34,5 @@ it('does not offer the reader to someone who only tracks workouts', () => {
 });
 
 it('does not offer the reader once it is installed', () => {
-  expect(offersLabelReader({ ...ready, canReadText: true })).toBe(false);
+  expect(offersLabelReader({ ...ready, hasReader: true })).toBe(false);
 });

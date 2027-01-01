@@ -6,7 +6,7 @@ import { SettingsService } from '@/database/services/SettingsService';
 import { AiService } from '@/services/AiService';
 import { isCloudAvailable } from '@/services/cloud/cloudAvailability';
 import { refreshOnDeviceStatus } from '@/services/localModels/onDeviceStatusStore';
-import { textReader } from '@/services/textReader';
+import { isTextReaderRequired, textReader } from '@/services/textReader';
 import { offersLabelReader } from '@/utils/offersLabelReader';
 import { hasLocalAiOption } from '@/utils/onDeviceStatus';
 import { isPremiumUiEnabled } from '@/utils/premium/premiumUiFlag';
@@ -64,11 +64,14 @@ export async function loadWhatsNewContext(): Promise<WhatsNewContext> {
     falseOnFailure(async () => {
       const [focus] = await Promise.all([trackingFocus, textReaderRefresh]);
 
-      return offersLabelReader({
-        hasCamera: readDeviceHasCamera(),
-        trackingFocus: focus,
-        canReadText: textReader.getSnapshot(),
-      });
+      return (
+        isTextReaderRequired &&
+        offersLabelReader({
+          hasCamera: readDeviceHasCamera(),
+          trackingFocus: focus,
+          hasReader: textReader.getSnapshot(),
+        })
+      );
     }),
   ]);
 

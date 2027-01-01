@@ -12,7 +12,11 @@ jest.mock('@/services/textReader', () => ({
   get isTextReaderDownloadable() {
     return mockDownloadable;
   },
-  textReader: { refresh: jest.fn(async () => undefined), getSnapshot: jest.fn(() => false) },
+  textReader: {
+    refresh: jest.fn(async () => undefined),
+    getSnapshot: jest.fn(() => true),
+    hasDownloadedReader: jest.fn(() => false),
+  },
 }));
 jest.mock('@/services/AiService', () => ({
   AiService: { getAiConfig: jest.fn(async () => null) },
@@ -25,18 +29,18 @@ const OFFER = `${LABEL_READER_ROUTE}?nextRoute=${encodeURIComponent(ROUTE)}`;
 const OFFER_WITH_AI = `${OFFER}&aiReadsPhotos=true`;
 
 const getAiConfig = AiService.getAiConfig as jest.Mock;
-const getSnapshot = textReader.getSnapshot as jest.Mock;
+const hasDownloadedReader = textReader.hasDownloadedReader as jest.Mock;
 
 beforeEach(() => {
   jest.clearAllMocks();
   mockDownloadable = true;
-  getSnapshot.mockReturnValue(false);
+  hasDownloadedReader.mockReturnValue(false);
   getAiConfig.mockResolvedValue(null);
   (readDeviceHasCamera as jest.Mock).mockReturnValue(true);
 });
 
 describe('withTextReaderOffer', () => {
-  it('offers the reader on the nutrition tab when nothing can read labels', async () => {
+  it('offers the reader even when the phone can already read labels', async () => {
     await expect(withTextReaderOffer(ROUTE, 'both')).resolves.toBe(OFFER);
   });
 
@@ -64,8 +68,8 @@ describe('withTextReaderOffer', () => {
     await expect(withTextReaderOffer(ROUTE, 'both')).resolves.toBe(OFFER);
   });
 
-  it('keeps the route when the reader is already ready', async () => {
-    getSnapshot.mockReturnValue(true);
+  it('keeps the route when the reader is already downloaded', async () => {
+    hasDownloadedReader.mockReturnValue(true);
 
     await expect(withTextReaderOffer(ROUTE, 'both')).resolves.toBe(ROUTE);
     expect(getAiConfig).not.toHaveBeenCalled();

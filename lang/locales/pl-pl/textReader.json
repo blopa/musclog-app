@@ -2,29 +2,34 @@
   "textReader": {
     "settings": {
       "title": "Czytnik etykiet",
-      "subtitle": "Odczytuje etykiety wartości odżywczych na iPhonie",
-      "description": "Skanowanie etykiet odczytuje słowa z opakowania za pomocą małego czytnika tekstu, który działa na iPhonie. Pobierz go raz albo zaimportuj jego pliki z pamięci. To, co zeskanujesz, nie opuszcza telefonu."
+      "subtitle": "Odczytuje etykiety wartości odżywczych w telefonie",
+      "description": "Skanowanie etykiet odczytuje słowa z opakowania za pomocą czytnika tekstu, który działa na iPhonie. Pobierz go raz albo zaimportuj jego pliki z pamięci. To, co zeskanujesz, nie opuszcza telefonu.",
+      "upgradeDescription": "Twój telefon już potrafi odczytywać etykiety. Ten większy czytnik poprawnie odczytuje ich więcej. Pobierz go raz albo zaimportuj jego pliki z pamięci. To, co zeskanujesz, nie opuszcza telefonu."
     },
     "model": {
-      "description": "Odczytuje etykiety wartości odżywczych na tym iPhonie. AI, która czyta zdjęcia, może skanować etykiety bez niego.",
+      "description": "Odczytuje etykiety wartości odżywczych na tym iPhonie. AI, która czyta zdjęcia, może skanować etykiety bez niego. Sprawdź liczby, zanim je zapiszesz.",
+      "upgradeDescription": "Poprawnie odczytuje więcej etykiet niż czytnik wbudowany w telefon, ale działa dłużej. Sprawdź liczby, zanim je zapiszesz.",
       "state": {
-        "ready": "Gotowe. Skanowanie etykiet może odczytywać tekst na tym iPhonie."
+        "ready": "Gotowe. Skanowanie etykiet korzysta z tego czytnika."
       },
       "actions": {
         "delete": "Usuń czytnik etykiet"
       },
       "delete": {
         "title": "Usunąć czytnik etykiet?",
-        "message": "Skanowanie etykiet bez AI przestanie działać, dopóki go ponownie nie pobierzesz."
+        "message": "Skanowanie etykiet bez AI przestanie działać, dopóki go ponownie nie pobierzesz.",
+        "upgradeMessage": "Skanowanie etykiet wróci do czytnika wbudowanego w telefon."
       }
     },
     "onboarding": {
       "heading": "Skanuj etykiety wartości odżywczych",
-      "intro": "Do skanowania etykiet wartości odżywczych ten iPhone potrzebuje małego czytnika tekstu. Pobierz go teraz, zaimportuj z pamięci albo zrób to później w Ustawieniach.",
-      "introWithAi": "Mały czytnik tekstu pomaga Twojej AI z etykietami wartości odżywczych: aparat sam wykrywa etykietę i odczytuje ją, gdy celujesz, a AI przejmuje, gdy to nie wystarcza. Pobierz go teraz, zaimportuj z pamięci albo zrób to później w Ustawieniach.",
+      "upgradeHeading": "Lepiej czytaj etykiety",
+      "intro": "Do skanowania etykiet wartości odżywczych ten iPhone potrzebuje czytnika tekstu. Pobierz go teraz, zaimportuj z pamięci albo zrób to później w Ustawieniach.",
+      "upgradeIntro": "Twój telefon już potrafi odczytywać etykiety wartości odżywczych. Większy czytnik poprawnie odczytuje ich więcej. Pobierz teraz, zaimportuj z pamięci albo zrób to później w Ustawieniach.",
       "continue": "Dalej",
       "continueWhileDownloading": "Dalej, podczas pobierania",
-      "later": "Nie teraz"
+      "later": "Nie teraz",
+      "introWithAi": "Czytnik tekstu pomaga Twojej AI z etykietami wartości odżywczych: aparat sam wykrywa etykietę i odczytuje ją, gdy celujesz, a AI przejmuje, gdy to nie wystarcza. Pobierz go teraz, zaimportuj z pamięci albo zrób to później w Ustawieniach."
     }
   }
 }

@@ -8,6 +8,8 @@ jest.mock('rn-mlkit-ocr', () => ({
   getAvailableLanguages: jest.fn(),
   recognizeText: jest.fn(),
 }));
+jest.mock('@/modules/ppocr', () => ({ ppOcrModule: null }));
+jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 jest.mock('@gutenye/ocr-react-native', () => ({
   __esModule: true,
   default: { create: jest.fn() },

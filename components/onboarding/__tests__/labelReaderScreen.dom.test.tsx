@@ -15,7 +15,13 @@ jest.mock('expo-router', () => ({
 jest.mock('@/hooks/useTheme', () => ({
   useTheme: () => require('@/theme').darkTheme,
 }));
-jest.mock('@/hooks/useCanReadText', () => ({ useCanReadText: () => false }));
+jest.mock('@/hooks/useHasDownloadedReader', () => ({ useHasDownloadedReader: () => false }));
+let mockRequired = true;
+jest.mock('@/services/textReader', () => ({
+  get isTextReaderRequired() {
+    return mockRequired;
+  },
+}));
 jest.mock('@/hooks/useLocalModel', () => ({ useLocalModel: () => ({ state: {} }) }));
 jest.mock('@/services/localModels/modelStore', () => ({ localTextReaderStore: {} }));
 jest.mock('@/utils/localModels/install', () => ({ isTransferState: () => false }));
@@ -37,6 +43,7 @@ jest.mock('@/components/onboarding/OnboardingScrollScaffold', () => ({
 
 beforeEach(() => {
   mockParams = {};
+  mockRequired = true;
 });
 
 it('explains the AI benefit when the configured AI reads photos', () => {
@@ -52,5 +59,16 @@ it('shows the plain intro when no AI reads photos', () => {
   render(<LabelReaderScreen />);
 
   expect(screen.getByText('textReader.onboarding.intro')).toBeTruthy();
+  expect(screen.queryByText('textReader.onboarding.introWithAi')).toBeNull();
+});
+
+it('offers a better reader, not a needed one, where the phone can already read labels', () => {
+  mockRequired = false;
+  mockParams = { aiReadsPhotos: 'true' };
+
+  render(<LabelReaderScreen />);
+
+  expect(screen.getByText('textReader.onboarding.upgradeHeading')).toBeTruthy();
+  expect(screen.getByText('textReader.onboarding.upgradeIntro')).toBeTruthy();
   expect(screen.queryByText('textReader.onboarding.introWithAi')).toBeNull();
 });

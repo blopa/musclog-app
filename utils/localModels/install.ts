@@ -29,6 +29,16 @@ export function isTransferState(state: LocalModelInstallState): state is LocalMo
 
 export type LocalModelSelection = { withProjector: boolean };
 
+export function isModelInstalled({
+  state,
+  updateAvailable,
+}: {
+  state: LocalModelInstallState;
+  updateAvailable: boolean;
+}): boolean {
+  return state.kind === 'ready' || updateAvailable;
+}
+
 export const DEFAULT_LOCAL_MODEL_SELECTION: LocalModelSelection = { withProjector: true };
 
 export function filesFor(

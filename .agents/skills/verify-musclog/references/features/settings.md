@@ -47,7 +47,7 @@ Settings is the Settings tab: a single scrolling list of groups, each row openin
 - Platforms: Android, iOS and web. The tab exists on every platform (`app/app/(tabs)/settings.tsx`).
 - The App lock row is shown only where `isAppLockSupported` is true (native; `utils/appLock.web.ts` sets it false). The same check hides the app-lock toggle in Cycle settings (`components/modals/CycleSettingsModal.tsx`).
 - The Devices row is shown only when `areSensorsSupportedHere()` is true, so it is absent on web (AGENTS.md documents this; the check itself is in the screen).
-- The "Label reader" row is shown on iPhone only (`isTextReaderDownloadable`).
+- The "Label reader" row is shown on Android and iPhone (`isTextReaderDownloadable`), not on web.
 - The AI rows are always listed. AI features behave differently without a provider; see [ai-providers](ai-providers.md).
 - No permission or subscription is needed to open the list.
 
@@ -56,7 +56,7 @@ Settings is the Settings tab: a single scrolling list of groups, each row openin
 - Group "You": Profile and units (`BasicSettingsModal`).
 - Group "App": Appearance and home (`VisualSettingsModal`, including the full-screen live theme picker, "What you track" (`tracking_focus`) at the top, hiding "Home summary card" unless focus is `both`, and showing the resolved center-button value, and the Food diary section with [Food shortcuts](food-logging.md)), Notifications (`NotificationsSettingsModal`), App lock (`AppLockSettingsModal`, native only).
 - Group "Training": Workout settings (`WorkoutSettingsModal`), a comeback plan (route), the year review row (route), Devices (native only).
-- Group "Nutrition and health": Tracking preferences (`AdvancedSettingsModal`), Cycle settings (`CycleSettingsModal`), and on iPhone "Label reader" (`TextReaderSettingsModal`: download, import or delete the text reader that label scanning uses without AI; see [label-scan](label-scan.md)).
+- Group "Nutrition and health": Tracking preferences (`AdvancedSettingsModal`), Cycle settings (`CycleSettingsModal`), and on phones "Label reader" (`TextReaderSettingsModal`: download, import or delete Musclog's label text reader, needed on iPhone and an optional upgrade on Android; see [label-scan](label-scan.md)).
 - Group "AI": AI providers, AI behavior, Speech recognition (modals).
 - Group "Data": Musclog Cloud (only in a build that has it, see [musclog-cloud](musclog-cloud.md)) and Backups and data (`DataSettingsModal`).
 - Group "About": Help & feedback (with a "Sources" row for the research behind the estimates, see [nutrition-goals](nutrition-goals.md)), What's new, and the legal links card.

@@ -680,7 +680,7 @@
           "title": "Etiket okuyucu",
           "description": "Etiket taramak için artık küçük bir indirme gerekiyor.",
           "items": {
-            "size": "Bir kez 16 MB ya da içe aktar",
+            "size": "Bir kez 40 MB ya da içe aktar",
             "ai": "Yapay zekana da yardım eder",
             "private": "Okuma iPhone'unuzda yapılır"
           },

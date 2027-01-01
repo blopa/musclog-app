@@ -1,0 +1,98 @@
+import java.security.MessageDigest
+
+plugins {
+  id 'com.android.library'
+  id 'org.jetbrains.kotlin.android'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'host.exp.exponent'
+version = '0.1.0'
+
+expoModule {
+  canBePublished false
+}
+
+// 1.22 is the oldest release aligned for 16 KB pages and the smallest of those that are.
+def onnxRuntimeVersion = '1.22.0'
+def openCvUrl = 'https://github.com/nihui/opencv-mobile/releases/download/v27/opencv-mobile-4.9.0-android.zip'
+def openCvSha256 = '7eb7374243cf8b2a7009eadec6d4ba7aa49f9996f58a94344880013ace5e19ae'
+
+def nativeDeps = layout.buildDirectory.dir('native-deps').get().asFile
+def pipelineDir = new File(projectDir, '../../../node_modules/@gutenye/ocr-react-native/cpp')
+
+configurations {
+  onnxRuntimeAar
+}
+
+dependencies {
+  onnxRuntimeAar "com.microsoft.onnxruntime:onnxruntime-android:${onnxRuntimeVersion}@aar"
+}
+
+def fetchNativeDeps = tasks.register('fetchPpOcrNativeDeps') {
+  def aar = configurations.onnxRuntimeAar
+  inputs.files(aar)
+  inputs.property('openCvSha256', openCvSha256)
+  outputs.dir(nativeDeps)
+
+  doLast {
+    def zip = new File(nativeDeps, 'opencv-mobile.zip')
+    def sha256 = { File file -> MessageDigest.getInstance('SHA-256').digest(file.bytes).encodeHex().toString() }
+    nativeDeps.mkdirs()
+    if (!zip.exists() || sha256(zip) != openCvSha256) {
+      zip.withOutputStream { out -> new URL(openCvUrl).withInputStream { out << it } }
+    }
+    if (sha256(zip) != openCvSha256) {
+      throw new GradleException("Unexpected contents in ${openCvUrl}")
+    }
+    ant.unzip(src: zip, dest: nativeDeps)
+    ant.unzip(src: aar.singleFile, dest: new File(nativeDeps, 'onnxruntime'))
+  }
+}
+
+android {
+  namespace "com.musclog.ppocr"
+
+  if (rootProject.ext.has('ndkVersion')) {
+    ndkVersion rootProject.ext.ndkVersion
+  }
+
+  defaultConfig {
+    minSdkVersion 24
+    versionCode 1
+    versionName "0.1.0"
+
+    ndk {
+      abiFilters(*(findProperty('reactNativeArchitectures') ?: 'armeabi-v7a,arm64-v8a,x86,x86_64').split(','))
+    }
+
+    externalNativeBuild {
+      cmake {
+        cppFlags '-fexceptions -frtti -ffunction-sections -fdata-sections'
+        arguments '-DANDROID_STL=c++_shared',
+          "-DPIPELINE_DIR=${pipelineDir.canonicalPath}",
+          "-DOPENCV_ROOT=${nativeDeps}/opencv-mobile-4.9.0-android",
+          "-DORT_ROOT=${nativeDeps}/onnxruntime"
+      }
+    }
+  }
+
+  externalNativeBuild {
+    cmake {
+      path 'CMakeLists.txt'
+    }
+  }
+
+  compileOptions {
+    sourceCompatibility JavaVersion.VERSION_17
+    targetCompatibility JavaVersion.VERSION_17
+  }
+
+  kotlinOptions {
+    jvmTarget = '17'
+  }
+}
+
+tasks.named('preBuild') {
+  dependsOn fetchNativeDeps
+}

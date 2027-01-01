@@ -1,3 +1,18 @@
+diff --git a/node_modules/@gutenye/ocr-react-native/GutenOCR.podspec b/node_modules/@gutenye/ocr-react-native/GutenOCR.podspec
+index de46c40..0157738 100644
+--- a/node_modules/@gutenye/ocr-react-native/GutenOCR.podspec
++++ b/node_modules/@gutenye/ocr-react-native/GutenOCR.podspec
+@@ -20,10 +20,6 @@ Pod::Spec.new do |s|
+   #     "CLANG_CXX_LANGUAGE_STANDARD" => "c++2b"
+   # }
+ 
+-  s.resource_bundles = {
+-    'guten-ocr' => ['android/src/main/assets/guten-ocr.bundle/*']
+-  }
+-
+   # s.dependency "onnxruntime-mobile-c", "~>1.14.0"
+   s.dependency "onnxruntime-c"
+   s.dependency "OpenCV", "~>4.3.0" 
 diff --git a/node_modules/@gutenye/ocr-react-native/android/build.gradle b/node_modules/@gutenye/ocr-react-native/android/build.gradle
 index bb5c41d..8c67286 100644
 --- a/node_modules/@gutenye/ocr-react-native/android/build.gradle
@@ -12,10 +27,56 @@ index bb5c41d..8c67286 100644
  }
  
  plugins {
+diff --git a/node_modules/@gutenye/ocr-react-native/cpp/native-ocr.cpp b/node_modules/@gutenye/ocr-react-native/cpp/native-ocr.cpp
+index e74d5f5..b722020 100644
+--- a/node_modules/@gutenye/ocr-react-native/cpp/native-ocr.cpp
++++ b/node_modules/@gutenye/ocr-react-native/cpp/native-ocr.cpp
+@@ -166,8 +166,7 @@ std::vector<TextLine> NativeOcr::detect(std::string &image_path) {
+ }
+ 
+ CropResult get_rotate_crop_image(cv::Mat &source_image, std::vector<std::vector<int>> box) {
+-  cv::Mat image;
+-  source_image.copyTo(image);
++  const cv::Mat &image = source_image;
+   std::vector<std::vector<int>> points = box;
+ 
+   int x_collect[4] = {box[0][0], box[1][0], box[2][0], box[3][0]};
+diff --git a/node_modules/@gutenye/ocr-react-native/cpp/onnx.cpp b/node_modules/@gutenye/ocr-react-native/cpp/onnx.cpp
+index 21a20bc..a12ebe6 100644
+--- a/node_modules/@gutenye/ocr-react-native/cpp/onnx.cpp
++++ b/node_modules/@gutenye/ocr-react-native/cpp/onnx.cpp
+@@ -2,8 +2,17 @@
+ #include <iostream>
+ #include "timer.h"
+ 
++static Ort::SessionOptions session_options() {
++  Ort::SessionOptions options;
++#ifdef __ANDROID__
++  options.SetIntraOpNumThreads(2);
++  options.AddConfigEntry("session.intra_op.allow_spinning", "0");
++#endif
++  return options;
++}
++
+ Onnx::Onnx(const std::string &model_path)
+-    : m_env(ORT_LOGGING_LEVEL_WARNING, "ocr"), m_session {m_env, model_path.c_str(), Ort::SessionOptions()} {
++    : m_env(ORT_LOGGING_LEVEL_WARNING, "ocr"), m_session {m_env, model_path.c_str(), session_options()} {
+   // Get input / output node names
+   size_t input_nodes_num = m_session.GetInputCount();
+   for (int i = 0; i < input_nodes_num; i++) {
 diff --git a/node_modules/@gutenye/ocr-react-native/cpp/recognition_process.cpp b/node_modules/@gutenye/ocr-react-native/cpp/recognition_process.cpp
-index 13e70ad..2a0acd1 100644
+index 13e70ad..9590cf6 100644
 --- a/node_modules/@gutenye/ocr-react-native/cpp/recognition_process.cpp
 +++ b/node_modules/@gutenye/ocr-react-native/cpp/recognition_process.cpp
+@@ -21,7 +21,7 @@
+ // TODO
+ // index: 2 Got: 32 Expected: 48
+ // const std::vector<int> recognition_image_shape {3, 32, 320};
+-const std::vector<int> recognition_image_shape {3, 48, 480};
++const std::vector<int> recognition_image_shape {3, 48, 3200};
+ 
+ cv::Mat recognition_resize_image(cv::Mat image, int resize_height, int resize_max_width, Options &options);
+ template <class ForwardIterator>
 @@ -89,9 +89,10 @@ TextLine RecognitionPredictor::postprocess(ModelOutput &model_output, const Fram
    float max_value = 0.0f;
  
@@ -54,7 +115,7 @@ diff --git a/node_modules/@gutenye/ocr-react-native/ios/RNOcr.mm b/node_modules/
 index c967ee9..81b2fd2 100644
 --- a/node_modules/@gutenye/ocr-react-native/ios/RNOcr.mm
 +++ b/node_modules/@gutenye/ocr-react-native/ios/RNOcr.mm
-@@ -45,12 +45,4 @@ @implementation RNOcr
+@@ -45,12 +45,4 @@ RCT_EXPORT_METHOD(detect
    }
  }
  
@@ -67,18 +128,3 @@ index c967ee9..81b2fd2 100644
 -#endif
 -
  @end
-diff --git a/node_modules/@gutenye/ocr-react-native/GutenOCR.podspec b/node_modules/@gutenye/ocr-react-native/GutenOCR.podspec
-index de46c40..0157738 100644
---- a/node_modules/@gutenye/ocr-react-native/GutenOCR.podspec
-+++ b/node_modules/@gutenye/ocr-react-native/GutenOCR.podspec
-@@ -20,10 +20,6 @@ Pod::Spec.new do |s|
-   #     "CLANG_CXX_LANGUAGE_STANDARD" => "c++2b"
-   # }
- 
--  s.resource_bundles = {
--    'guten-ocr' => ['android/src/main/assets/guten-ocr.bundle/*']
--  }
--
-   # s.dependency "onnxruntime-mobile-c", "~>1.14.0"
-   s.dependency "onnxruntime-c"
-   s.dependency "OpenCV", "~>4.3.0" 

@@ -680,7 +680,7 @@
           "title": "Czytnik etykiet",
           "description": "Skanowanie etykiet na iPhonie wymaga teraz małego pobrania.",
           "items": {
-            "size": "Ok. 16 MB raz lub zaimportuj",
+            "size": "Ok. 40 MB raz lub zaimportuj",
             "ai": "Pomaga też AI w etykietach",
             "private": "Odczyt odbywa się na iPhonie"
           },
