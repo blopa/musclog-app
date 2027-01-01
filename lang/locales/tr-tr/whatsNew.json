@@ -39,7 +39,7 @@
         },
         "workoutView": {
           "title": "Antrenman görünümünü seç",
-          "description": "Bunu daha sonra görsel ayarlarda değiştirebilirsin.",
+          "description": "İstediğin zaman antrenman ekranının üstünden değiştirebilirsin.",
           "guided": {
             "label": "Rehberli",
             "description": "Daha büyük kontrollerle mevcut setine odaklan."
@@ -113,7 +113,7 @@
         "openAiSetup": "Profilimi yapay zekâ ile güncelle",
         "coachPersona": {
           "title": "Yapay zekâ koçunun kim olacağını seç",
-          "description": "Loggy'de kal, ya da Kont Dracula, Cthulhu veya Sherlock Holmes'u seç; ya da bir adı, bir sesi ve bir resmiyle kendininkini yaz. Yalnızca üslup değişir; sayılar ya da güvenlik tavsiyesi asla. Ayarlar → Yapay zekâ'da bul."
+          "description": "Loggy'de kal, ya da Kont Dracula, Cthulhu veya Sherlock Holmes'u seç; ya da bir adı, bir sesi ve bir resmiyle kendininkini yaz. Yalnızca üslup değişir; sayılar ya da güvenlik tavsiyesi asla. Ayarlar → Yapay zekâ davranışı bölümünde bul."
         },
         "appWide": {
           "title": "Uygulama genelinde de yeni",
@@ -131,7 +131,7 @@
           },
           "lock": {
             "label": "Uygulamanın bölümlerini kilitle",
-            "description": "Ayarlar → Uygulama kilidi'nde döngünü, antrenmanlarını, beslenmeni, ilerlemeni ya da tüm uygulamayı cihaz kimliğinle koru."
+            "description": "Ayarlar → Gizlilik ve uygulama kilidi bölümünde döngünü, antrenmanlarını, beslenmeni, ilerlemeni ya da tüm uygulamayı cihaz kimliğinle koru."
           }
         },
         "cycleDiary": {
@@ -267,7 +267,7 @@
           },
           "action": {
             "label": "Musclog Iron'a bak",
-            "description": "Ayarlar → YZ bölümünde de bulabilirsin."
+            "description": "Ayarlar → Yapay zekâ sağlayıcıları bölümünde de bulabilirsin."
           }
         }
       },
@@ -335,7 +335,7 @@
           "description": "Fotoğraf çektikten sonra aynı yemeğin en fazla 5 fotoğrafını ekleyebilir ve tahmin yapılmadan önce Musclog'a biraz daha bilgi verebilirsiniz. Eklediğiniz her şey isteğe bağlıdır.",
           "flow": {
             "title": "Yapay zekâ yemek kamerası nasıl çalışır",
-            "description": "Bunu istediğiniz zaman Ayarlar → Yapay zekâ davranışı bölümünden değiştirebilirsiniz.",
+            "description": "Bunu istediğiniz zaman Ayarlar → Yemek ve beslenme bölümünden değiştirebilirsiniz.",
             "detailed": {
               "label": "Ayrıntılı",
               "description": "Tahmin yapmadan önce fotoğraflarınızı gözden geçirin ve ayrıntı ekleyin."
@@ -468,7 +468,7 @@
           "items": {
             "ai": {
               "label": "Komutlar için yapay zekâyı kur",
-              "description": "Yapay zekâ olmadan söylediklerini yine görürsün, ama hiçbir şey yürütülmez. Yapay zekâ davranışı içindeki Sesli araçlar bölümünde, yapay zekânın hangi komutlardan seçebileceğini belirle. Cihaz içi küçük modeller bir seferde daha az komut arasından seçer."
+              "description": "Yapay zekâ olmadan söylediklerini yine görürsün, ama hiçbir şey yürütülmez. Ayarlar → Sesli giriş → Sesli araçlar bölümünde, yapay zekânın hangi komutlardan seçebileceğini belirle. Cihaz içi küçük modeller bir seferde daha az komut arasından seçer."
             },
             "privacy": {
               "label": "Sesin nasıl işlenir",
@@ -577,7 +577,7 @@
         },
         "foodQuickActions": {
           "title": "Beslenme kısayollarını özelleştirin",
-          "description": "Besin ekranındaki üç düğmeyi Ayarlar → Görünüm ve ana ekran → Besin günlüğü bölümünden seçin. Diğer seçenekler arasından istediğiniz yöntemi belirleyin ve düğmeleri istediğiniz sıraya dizin."
+          "description": "Besin ekranındaki üç düğmeyi Ayarlar → Yemek ve beslenme → Besin günlüğü bölümünden seçin. Diğer seçenekler arasından istediğiniz yöntemi belirleyin ve düğmeleri istediğiniz sıraya dizin."
         }
       },
       "v2_23_11": {
@@ -599,7 +599,7 @@
             },
             "private": {
               "label": "Telefonunda hesaplanır",
-              "description": "Yapay zekâ kullanılmaz. Kartı Ayarlar'da, Takip tercihleri altında gizleyebilirsin."
+              "description": "Yapay zekâ kullanılmaz. Kartı Ayarlar'da, Görünüm ve ana ekran altında gizleyebilirsin."
             }
           },
           "action": {
@@ -627,7 +627,7 @@
             },
             "private": {
               "label": "Telefonunda hesaplanır",
-              "description": "Yapay zekâ kullanılmaz. Kartı Ayarlar'da, Takip tercihleri altında gizleyebilirsin."
+              "description": "Yapay zekâ kullanılmaz. Kartı Ayarlar'da, Görünüm ve ana ekran altında gizleyebilirsin."
             }
           },
           "action": {
@@ -642,7 +642,7 @@
           "description": "Bir barkoda, besin etiketine ya da bir öğüne doğrult; Musclog ne olduğunu anlar.",
           "toggle": {
             "title": "Hepsi bir arada kamerayı kullan",
-            "description": "Sen açana kadar kapalıdır. Bunu daha sonra Ayarlar'da, Takip tercihleri altında değiştirebilirsin."
+            "description": "Sen açana kadar kapalıdır. Bunu daha sonra Ayarlar'da, Yemek ve beslenme altında değiştirebilirsin."
           },
           "items": {
             "barcode": {
@@ -686,7 +686,7 @@
           },
           "action": {
             "label": "Etiket okuyucuyu kur",
-            "description": "Daha sonra Ayarlar'da Etiket okuyucuyu bulun."
+            "description": "Daha sonra Etiket okuyucuyu Ayarlar → Yemek ve beslenme bölümünde bulabilirsin."
           }
         }
       },

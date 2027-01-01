@@ -65,9 +65,9 @@ The meal you log gets a picture, and that is the **first photo** in the strip. T
 
 ## Prefer the old way? It is a setting
 
-The new flow is the default. If you would rather take a photo and get an estimate straight away, switch to **Quick** in **Settings → AI behavior → AI meal camera**. Quick keeps the old behavior, including the context button before the shutter.
+The new flow is the default. If you would rather take a photo and get an estimate straight away, switch to **Quick** in **Settings → Food and nutrition → AI meal camera**. Quick keeps the old behavior, including the context button before the shutter.
 
-![Musclog's AI behavior settings with the AI meal camera section and a Detailed or Quick switch](/images/blog/2026/11/meal-camera-setting.webp 'Detailed is the default. Quick is the old one-step camera.')
+![Musclog's settings with the AI meal camera section and a Detailed or Quick switch](/images/blog/2026/11/meal-camera-setting.webp 'Detailed is the default. Quick is the old one-step camera.')
 
 The same choice is a page of the What's new tour, so you can pick without hunting for the setting.
 

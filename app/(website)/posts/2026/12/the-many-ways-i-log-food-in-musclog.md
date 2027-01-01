@@ -48,7 +48,7 @@ A small convenience like that matters when the same breakfast turns up five morn
 
 ### Where the results come from
 
-You can choose food search sources in **Settings → Profile and units → Food search sources**. Musclog can use:
+You can choose food search sources in **Settings → Food and nutrition → Food search sources**. Musclog can use:
 
 - **Your local foods**, including foods you create and the built-in foundation foods. These stay available when online sources are off.
 - **Open Food Facts** for food search and product information.

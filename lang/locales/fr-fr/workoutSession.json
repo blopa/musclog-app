@@ -420,7 +420,7 @@
       "comeback": "Tu es dans ta progression de reprise, donc la progression la suit."
     },
     "belowFloorTitle": "Sous le plancher calorique minimum",
-    "belowFloorBody": "C’est en dessous de ton minimum de {{minimum}}. Tu as désactivé le plancher calorique minimum dans les réglages avancés ; descendre si bas n’est pas recommandé et peut être dangereux.",
+    "belowFloorBody": "C’est en dessous de ton minimum de {{minimum}}. Tu as désactivé le plancher calorique minimum dans Réglages → Alimentation et nutrition ; descendre si bas n’est pas recommandé et peut être dangereux.",
     "estimateShort": "Estimation",
     "halfStatus": {
       "done": "{{half}} examiné",

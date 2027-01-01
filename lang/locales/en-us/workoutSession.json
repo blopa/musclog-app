@@ -420,7 +420,7 @@
       "comeback": "You are in your comeback ramp, so progression follows it."
     },
     "belowFloorTitle": "Below the minimum calorie floor",
-    "belowFloorBody": "This is below your minimum of {{minimum}}. You turned off the minimum calorie floor in Advanced settings; going this low is not recommended and may be unsafe.",
+    "belowFloorBody": "This is below your minimum of {{minimum}}. You turned off the minimum calorie floor in Settings → Food and nutrition; going this low is not recommended and may be unsafe.",
     "estimateShort": "Estimate",
     "halfStatus": {
       "done": "{{half}} reviewed",

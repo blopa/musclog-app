@@ -8,6 +8,7 @@ status: shipped
 keywords: [track food, add food, log meal, search food, barcode, ai photo, chatgpt food]
 gates: [isAiConfigured, hasCamera]
 sources:
+  - components/settings/FoodDiarySettingsSection.tsx
   - components/modals/RecentNutritionHistoryModal.tsx
   - hooks/useRecentFoodHistory.ts
   - components/cards/FoodInfoCard.tsx
@@ -161,7 +162,7 @@ The set of entry points that write a food into the diary. The person taps "Add f
 - `track-from-saved`: logs a meal saved earlier under "Saved for later".
 - `external-ai-log`: a ChatGPT or Claude hand-off for one meal or a whole day, reviewed before anything is saved (see [external-food-log](external-food-log.md)).
 - `ai-meal-estimate`: a coach-chat or camera estimate, reviewed in `LogMealModal` before logging.
-- `quick-actions`: three configurable buttons in `FoodQuickActions` (default Scan barcode, Search food, My meals). Settings → Appearance and home → Food diary → Food shortcuts assigns any method or My meals; choosing an assigned method swaps slots. Each option has a description. Only available shortcuts appear. What's New 2.22.2 ends with a noninteractive default preview. Food's More options hides the visible shortcuts; other Add food entry points promote available configured shortcuts in order, then list the rest. My meals and Track meal remain distinct.
+- `quick-actions`: three configurable buttons in `FoodQuickActions` (default Scan barcode, Search food, My meals). Settings → Food and nutrition → Food diary → Food shortcuts assigns any method or My meals; choosing an assigned method swaps slots. Each option has a description. Only available shortcuts appear. What's New 2.22.2 ends with a noninteractive default preview. Food's More options hides the visible shortcuts; other Add food entry points promote available configured shortcuts in order, then list the rest. My meals and Track meal remain distinct.
 - `details-edit`: editing an entry after it is logged, in `FoodMealTrackingDetailsModal` and `FoodMealDetailsModal`, which a single food in the diary or on Home and an ingredient row of a grouped meal both open first. The logged entry shows its date and time with a clock directly under the name. Details show everything. `FoodMealDetailsModal` ends with the food's barcode when its code is valid; editing screens do not show it. Plated mode adds a short side rule; unplated mode uses a muted subtitle with no enclosing panel. The Edit button opens the full `EditFoodModal` in draft mode (including brand, barcode, description, photo, favorite, net/total carbs and micronutrients); the same editor is used from `ScannedFoodDetailsModal`. Diary logging controls share `DiaryLogFields` (amount, meal type, date, time) and the unified `FoodAmountInput` (grams/oz, servings, quick portions, ½×–2× meal multipliers, and volume with density for local, scanned, external and draft foods). The unit chips scroll sideways in one row, with a fade when more choices are offscreen. Copying or moving food from the diary also lets the person pick the time it lands at (one time for every entry copied or moved).
 
 ## User navigation
@@ -180,7 +181,7 @@ A home screen widget also reaches this: the Log Food widget opens the food diary
 - Coach: asking the coach to log a meal (see [ai-coach](ai-coach.md)) writes through the same entry logic.
 - Leave: close the sheet or back; nothing is saved until the final button.
 
-- Search and scan fallbacks: `RecentNutritionHistoryModal` lists recently logged foods inside food search (50 at a time; "Load more" appends), and `FoodNotFoundModal` opens when a barcode gives no food: it shows the code read and offers "Search by name", "Create custom", in the smart camera "Read the label" (AI set up), and "Try again" after a failed lookup. `PasteJsonSheet` is the paste step of the ChatGPT/Claude hand-off in `ExternalFoodLogModal`. Advanced settings → Always allow food editing (`always_allow_food_editing`) lets you edit a scanned product or a logged food entry, but not a whole meal.
+- Search and scan fallbacks: `RecentNutritionHistoryModal` lists recently logged foods inside food search (50 at a time; "Load more" appends), and `FoodNotFoundModal` opens when a barcode gives no food: it shows the code read and offers "Search by name", "Create custom", in the smart camera "Read the label" (AI set up), and "Try again" after a failed lookup. `PasteJsonSheet` is the paste step of the ChatGPT/Claude hand-off in `ExternalFoodLogModal`. Settings → Food and nutrition → "Always allow food editing" (`always_allow_food_editing`) lets you edit a scanned product or a logged food entry, but not a whole meal.
 
 ## User journeys
 
@@ -197,7 +198,7 @@ A home screen widget also reaches this: the Log Food widget opens the food diary
 
 11. Reuse something saved. With a cloud AI and at least one saved meal or food of your own, log by voice, the coach's "Track meal" or the meal camera something that includes a saved meal ("a coffee and my oatmeal and berries"). Expected: the review shows one card per dish, the saved one tagged "Your meal" with its own amount and "Change" (a dish with one food is just its tappable row; tap a food row to open "Ingredient details"); each dish becomes its own diary entry, and a saved meal logs its own ingredients scaled to that amount. With a single dish the usual review and portion selector show instead.
 
-12. Customize shortcuts. Settings → Appearance and home → Food diary → Food shortcuts → Button 1 → Quick track meal; Button 2 → Meal planning. On Food, open both shortcuts and close them. More options is still available; verify the visible shortcuts are absent there. Close it and open Add food to Dinner, where those methods are highlighted as buttons exactly once, with the remaining methods in the list. Choose a meal chip and open a highlighted action; verify it receives that meal. Replace My meals and find My meals inside More options. Reload and verify the chosen order persists.
+12. Customize shortcuts. Settings → Food and nutrition → Food diary → Food shortcuts → Button 1 → Quick track meal; Button 2 → Meal planning. On Food, open both shortcuts and close them. More options is still available; verify the visible shortcuts are absent there. Close it and open Add food to Dinner, where those methods are highlighted as buttons exactly once, with the remaining methods in the list. Choose a meal chip and open a highlighted action; verify it receives that meal. Replace My meals and find My meals inside More options. Reload and verify the chosen order persists.
 13. Same rows everywhere. The ChatGPT or Claude food review (journey 6) is the AI meal estimate screen (journey 11); it, the My Meals AI generator and the external meal plan review all list foods the same way: tap a row → "Ingredient details" → "Apply changes". Check the row looks and behaves the same in each, in the dark and a plated theme, and that Remove asks for confirmation and is missing when only one food is left.
 
 ## Programmatic interaction
@@ -210,7 +211,7 @@ A home screen widget also reaches this: the Log Food widget opens the food diary
 
 ## Verification
 
-- For a food logged by weight, enable Settings → Tracking preferences → Nutrition → "Show grams and ounces" if the account uses metric, then switch between "By grams" and "By oz" after a search or barcode scan. The step size changes between 10 g and 0.5 oz. Check that the saved weight in grams matches the amount entered and the next food opens in the account unit.
+- For a food logged by weight, enable Settings → Food and nutrition → "Show grams and ounces" if the account uses metric, then switch between "By grams" and "By oz" after a search or barcode scan. The step size changes between 10 g and 0.5 oz. Check that the saved weight in grams matches the amount entered and the next food opens in the account unit.
 - On a short screen, use the down arrow above the fixed buttons in the custom food form to reach the end. Check that the arrow disappears there.
 
 - After "Add to <meal> · <day>", the diary shows the entry under the chosen meal and the day total moves by its calories.

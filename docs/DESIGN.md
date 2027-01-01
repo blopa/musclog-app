@@ -72,7 +72,7 @@ surface that stays tinted. Tinting every surface spreads the brand across the wh
 strength and leaves the accent nothing to stand out against. There is one accent shade for actions
 and selection (`brandPrimary`); a theme does not add a second, near-identical one.
 
-Users choose one of them, or System, under Settings → Interface → Appearance. System resolves to
+Users choose one of them, or System, under Settings → Appearance and home → Appearance. System resolves to
 Kinetic Light or Kinetic Depth from the device's light/dark setting. The preference is stored in the
 settings table, so writing that row re-themes the app.
 
@@ -587,6 +587,38 @@ accessibility state; React Native Web does not translate `accessibilityState.che
 Switches need an accessible label. The shared `WeekdayChoiceChips` uses abbreviated day labels
 visually and full weekday names for assistive technology.
 
+### Where a setting goes
+
+Place a setting by what it changes, not by when it was added or how advanced it is. Take the first
+row that fits; a screen has no "other" or "advanced" section.
+
+| The setting changes                                                                 | Screen (Settings →)            |
+| ----------------------------------------------------------------------------------- | ------------------------------ |
+| Units, energy unit or language, everywhere in the app                               | Units and language             |
+| How the app looks or moves, the navigation bar, what Home or Progress shows         | Appearance and home            |
+| A system notification                                                               | Notifications                  |
+| Who can see the data on this phone, or what leaves it for diagnostics               | Privacy and app lock           |
+| Planning, progression, rest or gyms                                                 | Workout settings               |
+| Logging food, the diary, food search, the food camera or how targets are worked out | Food and nutrition             |
+| What is read from or written to the phone's health app                              | Health Connect or Apple Health |
+| Cycle tracking                                                                      | Cycle settings                 |
+| Which AI answers: a provider, key, model or download                                | AI providers                   |
+| How the AI thinks, remembers and sounds, or what it is sent                         | AI behavior                    |
+| Speech recognition and voice commands                                               | Voice                          |
+| Export, import, recovery points, storage or the raw records                         | Backups and data               |
+
+- One setting has one screen. Another screen may link to it, never repeat the control. The
+  exceptions are the app lock switch for cycle data, also shown in Cycle settings, and the coach's
+  quick settings.
+- A feature that uses AI stays with its subject (the meal camera is under Food and nutrition). AI
+  behavior holds only what applies to the AI itself.
+- Two or more choices, or a list, open from a `SettingsCard` row with the current value under its
+  title. An on/off choice is a `ToggleInput` row in place.
+- A row that does nothing on a platform is hidden there, the Health row on the web for example.
+
+`components/__tests__/settingsPlacement.test.ts` lists every setting with its screen, so a new one
+needs its line there, and it pins the order of the Settings screen.
+
 ### Adding and creating
 
 Choose by what is being created, not by which screen you are on. Take the first row that fits.
@@ -858,7 +890,7 @@ domain is only soft-hidden (always reachable from the account menu, with all his
   - **He never praises or scolds in words.** The pose may be cheerful on an outcome; the copy next
     to it states a fact. The import is already the densest place (four of its five steps), so it
     gets no more.
-  - **He can be turned off.** Visual settings → Loggy → Show Loggy (`show_loggy`, default on)
+  - **He can be turned off.** Appearance and home → Loggy → Show Loggy (`show_loggy`, default on)
     removes every appearance above; nothing else on the page may depend on him being there. A
     wrapper that would leave a gap (a margin, a positioned box) or stands in for something else
     reads `useLoggyVisible()`: the empty state draws its icon, the year story's text takes the
@@ -888,7 +920,7 @@ domain is only soft-hidden (always reachable from the account menu, with all his
   hold ends.
   `deslopGuards.test.ts` holds the loop allowlist and blur. Every animation uses
   `react-native-reanimated`; ESLint rejects React Native's `Animated` (`docs/FIXES.md`).
-- **A theme change crossfades; it never snaps.** Only a manual pick (Settings → Visual settings, or the website's preferences) goes through `changeThemeAnimated`: natively only the deepest mounted `ThemeTransitionHost` (the screen the person is looking at: the open full-screen modal, else the root) is snapshotted and the old picture fades out over the new theme (320 ms, with a 1.5 s fallback if the theme never changes); never snapshot a host under a full-screen modal, whose view has left the window (`docs/FIXES.md`); on web a class on `<html>` eases colours for about 400 ms. Boot, restore and the OS light/dark flip never animate. A new surface that paints its own window (a new native `Modal`) must mount a `ThemeTransitionHost`, or its part of the snapshot is missing. Reduce-motion skips the crossfade and turns off the web transition.
+- **A theme change crossfades; it never snaps.** Only a manual pick (Settings → Appearance and home, or the website's preferences) goes through `changeThemeAnimated`: natively only the deepest mounted `ThemeTransitionHost` (the screen the person is looking at: the open full-screen modal, else the root) is snapshotted and the old picture fades out over the new theme (320 ms, with a 1.5 s fallback if the theme never changes); never snapshot a host under a full-screen modal, whose view has left the window (`docs/FIXES.md`); on web a class on `<html>` eases colours for about 400 ms. Boot, restore and the OS light/dark flip never animate. A new surface that paints its own window (a new native `Modal`) must mount a `ThemeTransitionHost`, or its part of the snapshot is missing. Reduce-motion skips the crossfade and turns off the web transition.
 - **Switching the coach's conversation eases in.** Choosing another context clears the chat at once, so the previous conversation never shows under the new header; the messages then fade in and slide from the side of the tab chosen (`useConversationTransition`, 220 ms). The same reduce-motion rule applies.
 
 ### Inputs

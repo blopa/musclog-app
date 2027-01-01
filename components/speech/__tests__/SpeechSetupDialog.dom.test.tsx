@@ -40,8 +40,8 @@ jest.mock('@/components/localModels/LocalModelCard', () => ({
     variant: string;
   }) => <div data-testid="model-card" data-store={store.manifest.id} data-variant={variant} />,
 }));
-jest.mock('@/components/modals/SpeechRecognitionSettingsModal', () => ({
-  SpeechRecognitionSettingsModal: ({ visible }: { visible: boolean }) =>
+jest.mock('@/components/modals/VoiceSettingsModal', () => ({
+  VoiceSettingsModal: ({ visible }: { visible: boolean }) =>
     visible ? <div data-testid="settings-modal" /> : null,
 }));
 jest.mock('@/components/modals/CenteredModal', () => ({

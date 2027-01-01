@@ -2,17 +2,16 @@
   "settings": {
     "title": "Configurações",
     "groups": {
-      "you": "Você",
-      "app": "App",
+      "general": "Geral",
       "training": "Treino",
       "nutritionHealth": "Nutrição e saúde",
-      "ai": "IA",
+      "ai": "IA e voz",
       "data": "Dados",
       "about": "Sobre"
     },
     "basicSettings": {
-      "title": "Perfil e unidades",
-      "subtitle": "Perfil, unidades e preferências",
+      "title": "Unidades e idioma",
+      "subtitle": "Medidas, energia e idioma do app",
       "localization": "Localização",
       "language": "Idioma",
       "languageSubtitle": "Escolha o idioma preferido",
@@ -29,7 +28,6 @@
       "translateExercisesNothing": "Os exercícios já estão neste idioma",
       "translateExercisesFailed": "Não foi possível traduzir os exercícios",
       "translateCatalogueConfirm": "Traduzir",
-      "integrations": "Integrações",
       "connectHealthData": "Conectar Dados de Saúde",
       "readHealthData": "Ler Dados de Saúde",
       "writeHealthData": "Escrever Dados de Saúde",
@@ -144,7 +142,7 @@
       "allInOneCamera": "Câmera tudo em um",
       "allInOneCameraSubtitle": "Aponte para comida, um rótulo ou um código de barras e a câmera descobre o que é",
       "title": "Backups e dados",
-      "subtitle": "Exportação de dados, integrações, cache",
+      "subtitle": "Exportar, importar, backups e espaço",
       "dataPortability": "Portabilidade de dados",
       "exportFitnessData": "Exportar Dados de Fitness",
       "exportFitnessDataSubtitle": "Baixar um backup completo (JSON)",
@@ -194,10 +192,8 @@
       "biometricAuthPrompt": "Autentique-se para desativar a exigência de criptografia",
       "exportFailedMessage": "Ocorreu um erro ao exportar. Por favor, tente novamente.",
       "importFailedMessage": "Não foi possível importar o backup. Verifique a frase de criptografia ou escolha um arquivo de backup válido e tente novamente.",
-      "privacyDiagnostics": "Privacidade e diagnósticos",
       "anonymousBugReport": "Relatório Anônimo de Bugs",
       "anonymousBugReportSubtitle": "Ajude a melhorar o Musclog enviando logs de falhas",
-      "reminders": "Lembretes",
       "dailyMoodPrompt": "Pergunta Diária de Humor",
       "dailyMoodPromptSubtitle": "Mostrar um seletor de humor na tela inicial se ainda não tiver sido registrado hoje",
       "dailyWaterPrompt": "Lembrete Diário de Água",
@@ -205,7 +201,7 @@
       "dailySupplementPrompt": "Lembrete Diário de Suplementos",
       "dailySupplementPromptSubtitle": "Mostrar lembretes diários de suplementos na tela inicial",
       "manageSupplements": "Gerenciar Suplementos",
-      "manageSupplementsSubtitle": "Adicione suplementos e escolha quais devem gerar lembretes",
+      "manageSupplementsSubtitle": "Adicione e escolha os lembretes",
       "manageSupplementsEmpty": "Nenhum suplemento foi adicionado ainda.",
       "manageSupplementsEmptyDescription": "Adicione os suplementos que você toma para acompanhá-los todos os dias.",
       "supplementNameLabel": "Nome do Suplemento",
@@ -227,7 +223,6 @@
       "showTrainingBalanceSubtitle": "Mostrar um resumo do equilíbrio de treinos recentes na tela de Progresso",
       "intuitiveEatingMode": "Modo de Rastreamento Intuitivo",
       "intuitiveEatingModeSubtitle": "Oculta as quantidades registradas no cartão de resumo diário, mostrando ?? em vez dos valores exatos",
-      "nutrition": "Nutrição",
       "disableMinimumCalories": "Desativar o mínimo de calorias",
       "disableMinimumCaloriesSubtitle": "Permitir metas de calorias abaixo dos mínimos padrão de 1200 / 1500 kcal",
       "useBfForCalculations": "Usar Gordura Corporal para Cálculos",
@@ -240,10 +235,8 @@
       "disableMinimumCaloriesConfirmMessage": "Isso remove as proteções mínimas de calorias padrão do Musclog e permite metas tão baixas quanto 0 kcal.",
       "disableMinimumCaloriesWarning": "Não é recomendado ficar abaixo das necessidades mínimas de calorias e isso pode não ser seguro. Ao ativar isso, você confirma que está agindo por sua própria responsabilidade, que o Musclog não recomenda ficar abaixo desses mínimos e que entende os riscos antes de prosseguir.",
       "disableMinimumCaloriesConfirmButton": "Eu Entendo",
-      "charts": "Gráficos",
       "chartTooltipLeft": "Tooltip à Esquerda",
       "chartTooltipLeftSubtitle": "Mostrar tooltips de dados do gráfico no canto superior esquerdo em vez do superior direito",
-      "workouts": "Treinos",
       "progressionModeWeightFirst": "Priorizar Progressão de Peso",
       "progressionModeWeightFirstSubtitle": "Aumentar o peso diretamente quando o RIR está alto, em vez de adicionar repetições",
       "enableAdvancedDataManagement": "Habilitar Gerenciamento Avançado de Dados",
@@ -605,7 +598,10 @@
     },
     "visualSettings": {
       "title": "Aparência e início",
-      "subtitle": "Personalizar interface do app",
+      "subtitle": "Tema, barra de navegação e tela inicial",
+      "homeTitle": "Tela inicial",
+      "homeSubtitle": "Escolha o que a tela inicial mostra.",
+      "progressTitle": "Progresso e gráficos",
       "sectionTitle": "Barra de Navegação",
       "sectionSubtitle": "Escolha quais atalhos aparecem na barra inferior. Início e o botão central ficam sempre fixos.",
       "slot1Label": "Slot 1 (à esquerda do botão central)",
@@ -646,11 +642,8 @@
       }
     },
     "nutritionDisplay": {
-      "sectionTitle": "Exibição de Nutrição",
-      "sectionSubtitle": "Escolha quais macros são exibidos no resumo nutricional.",
-      "label": "Macros Visíveis",
       "popupTitle": "Macros Visíveis",
-      "popupSubtitle": "Alternar quais macros são exibidos",
+      "popupSubtitle": "Escolha quais macros são exibidos no resumo nutricional.",
       "allSelected": "Todos os macros",
       "selected": "{{count}} macros",
       "carbs": "Carboidratos",
@@ -791,13 +784,7 @@
     "notifications": "Notificações",
     "termsOfService": "Termos de Serviço",
     "privacyPolicy": "Política de Privacidade",
-    "appBehaviorSettings": {
-      "title": "Preferências de registro",
-      "subtitle": "Preferências de treino, nutrição e gráficos"
-    },
     "homeActions": {
-      "sectionTitle": "Ações da tela inicial",
-      "sectionSubtitle": "Escolha os botões de ação rápida da sua tela inicial.",
       "popupTitle": "Ações da tela inicial",
       "popupSubtitle": "Escolha de {{min}} a {{max}} ações",
       "editActions": "Editar ações",
@@ -807,10 +794,8 @@
       "hintAtMax": "Esse é o máximo. Remova uma para adicionar outra."
     },
     "homeSummaryCard": {
-      "sectionTitle": "Cartão de resumo inicial",
-      "sectionSubtitle": "Escolha qual cartão aparece no topo da sua tela inicial.",
       "popupTitle": "Cartão de resumo inicial",
-      "popupSubtitle": "Selecione um cartão para exibir",
+      "popupSubtitle": "Escolha qual cartão aparece no topo da sua tela inicial.",
       "options": {
         "daily_summary": {
           "label": "Resumo diário",
@@ -903,7 +888,7 @@
     },
     "workoutSettings": {
       "title": "Configurações de treino",
-      "subtitle": "Academias, anilhas e exercícios a evitar"
+      "subtitle": "Academias, descanso e progressão"
     },
     "helpAndFeedback": {
       "title": "Ajuda e feedback",
@@ -920,10 +905,8 @@
       "openFailed": "Não foi possível abrir esse link."
     },
     "homeHeatmaps": {
-      "sectionTitle": "Mapas de atividade",
-      "sectionSubtitle": "Mostre um calendário da sua atividade recente na tela inicial.",
       "popupTitle": "Mapas de atividade",
-      "popupSubtitle": "Escolha quais mapas exibir",
+      "popupSubtitle": "Mostre um calendário da sua atividade recente na tela inicial.",
       "options": {
         "none": {
           "label": "Desligado",
@@ -962,10 +945,8 @@
       }
     },
     "homeBalanceScores": {
-      "sectionTitle": "Pontuações de equilíbrio na tela inicial",
-      "sectionSubtitle": "Mostre suas pontuações de equilíbrio na tela inicial.",
       "popupTitle": "Pontuações de equilíbrio na tela inicial",
-      "popupSubtitle": "Escolha quais pontuações mostrar",
+      "popupSubtitle": "Mostre suas pontuações de equilíbrio na tela inicial.",
       "options": {
         "none": {
           "label": "Desligado",
@@ -1002,6 +983,19 @@
           "description": "Calorias diárias, macros e alimentos recentes"
         }
       }
+    },
+    "nutritionSettings": {
+      "title": "Alimentação e nutrição",
+      "subtitle": "Diário, registro, câmera e metas",
+      "logging": "Registrar alimentos",
+      "camera": "Câmera e rótulos",
+      "targets": "Metas de calorias e macros"
+    },
+    "privacySettings": {
+      "title": "Privacidade e bloqueio do app",
+      "titleWeb": "Privacidade",
+      "subtitle": "PIN ou digital, relatórios de falhas",
+      "crashReports": "Relatórios de falhas"
     }
   }
 }

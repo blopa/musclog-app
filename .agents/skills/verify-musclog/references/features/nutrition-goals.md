@@ -8,6 +8,7 @@ status: shipped
 keywords: [calorie goal, macros, tdee, targets, deficit, surplus, maintenance, check-in, minimum calories, dynamic goal]
 routes: [/app/nutrition/food]
 sources:
+  - components/modals/NutritionSettingsModal.tsx
   - components/modals/NutritionGoalsModal.tsx
   - components/NutritionGoalsBody.tsx
   - components/nutrition/CalorieTargetCard.tsx
@@ -55,9 +56,9 @@ A nutrition goal is your daily calorie target and its protein, carbs, fat and fi
 - Platforms: Android, iOS and web, one code path (`NutritionGoalsBody` is shared by the modal and onboarding).
 - No subscription or permission is needed.
 - Dynamic mode needs enough weight and food history; the form lists the required fields ("Dynamic mode needs more information" in `nutritionGoals.dynamicRequiredFields`).
-- The minimum calorie floor is on by default. "Disable minimum calorie floor" in Settings → Advanced settings lets targets go below the default minimums (1200 / 1500 kcal, per its subtitle).
-- Intuitive tracking mode (`intuitive_eating_mode`, Settings → Basic) hides tracked amounts on the daily summary card and states no calorie goal.
-- Fasting days (`enable_fasted_day`, Settings → Advanced) count a day you mark as fasting as a real 0-calorie day in averages. See [food-diary](food-diary.md).
+- The minimum calorie floor is on by default. "Disable minimum calorie floor" in Settings → Food and nutrition lets targets go below the default minimums (1200 / 1500 kcal, per its subtitle).
+- Intuitive tracking mode (`intuitive_eating_mode`, Settings → Food and nutrition → Food diary) hides tracked amounts on the daily summary card and states no calorie goal.
+- Fasting days (`enable_fasted_day`, Settings → Food and nutrition) count a day you mark as fasting as a real 0-calorie day in averages. See [food-diary](food-diary.md).
 
 ## Sub-features
 
@@ -82,7 +83,7 @@ A nutrition goal is your daily calorie target and its protein, carbs, fat and fi
 - Goal form buttons: "Save goals" for a new goal, "Update goal" when editing; "Adjust goals manually" switches to manual fields.
 - Leave with the Close button or the header back action.
 
-- Advanced settings → Use body fat for calculations (`use_bf_for_calculations`, off by default) makes the calorie and protein formulas use your latest body-fat reading. When it is off they ignore body fat.
+- Settings → Food and nutrition → Use body fat for calculations (`use_bf_for_calculations`, off by default) makes the calorie and protein formulas use your latest body-fat reading. When it is off they ignore body fat.
 
 ## User journeys
 
@@ -91,9 +92,9 @@ A nutrition goal is your daily calorie target and its protein, carbs, fat and fi
 3. Manual values. In the form choose "Adjust goals manually" → type calories or macros → "Save goals". Macros that do not add up to the calories show a warning.
 4. Dynamic goal. Goal mode "Dynamic" → confirm the fields it lists → "Accept and continue". Missing fields show "Dynamic mode needs more information" and nothing is saved.
 5. Safety warning. Enter a calorie target below the minimum → the form shows "This is below the minimum Musclog recommends for you…". Saving is still possible; the warning says to ask a doctor.
-6. Minimum floor off. Settings → Advanced settings → "Disable minimum calorie floor" → confirm → targets may go below 1200 / 1500 kcal.
+6. Minimum floor off. Settings → Food and nutrition → "Disable minimum calorie floor" → confirm → targets may go below 1200 / 1500 kcal.
 7. Check-in. Goals management → Nutrition & body → a check-in row → "Edit check-in" changes its target weight or body fat. "Delete check-in" removes it.
-8. Intuitive tracking. Settings → Basic → "Intuitive tracking mode" on → the summary card shows "0" and hidden macros instead of numbers.
+8. Intuitive tracking. Settings → Food and nutrition → "Intuitive tracking mode" on → the summary card shows "0" and hidden macros instead of numbers.
 9. Error. If a save fails, the form shows "Error saving goals" in a snackbar and keeps your input.
 
 ## Programmatic interaction

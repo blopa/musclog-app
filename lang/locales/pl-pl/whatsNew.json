@@ -39,7 +39,7 @@
         },
         "workoutView": {
           "title": "Wybierz widok treningu",
-          "description": "Możesz to zmienić później w ustawieniach wizualnych.",
+          "description": "Możesz je zmienić w każdej chwili u góry ekranu treningu.",
           "guided": {
             "label": "Z prowadzeniem",
             "description": "Skup się na bieżącej serii z większymi przyciskami."
@@ -113,7 +113,7 @@
         "openAiSetup": "Zaktualizuj profil z AI",
         "coachPersona": {
           "title": "Wybierz, kim jest twój trener AI",
-          "description": "Zostaw Loggy'ego albo wybierz hrabiego Draculę, Cthulhu lub Sherlocka Holmesa, albo napisz własnego z imieniem, głosem i obrazkiem. Zmienia się tylko sposób mówienia, nigdy liczby ani porady dotyczące bezpieczeństwa. Znajdziesz to w Ustawienia → AI."
+          "description": "Zostaw Loggy'ego albo wybierz hrabiego Draculę, Cthulhu lub Sherlocka Holmesa, albo napisz własnego z imieniem, głosem i obrazkiem. Zmienia się tylko sposób mówienia, nigdy liczby ani porady dotyczące bezpieczeństwa. Znajdziesz to w Ustawienia → Zachowanie AI."
         },
         "appWide": {
           "title": "Także nowe w aplikacji",
@@ -131,7 +131,7 @@
           },
           "lock": {
             "label": "Zablokuj części aplikacji",
-            "description": "W Ustawienia → Blokada aplikacji zabezpiecz cykl, treningi, odżywianie, postępy albo całą aplikację kodem zabezpieczającym urządzenia."
+            "description": "W Ustawienia → Prywatność i blokada aplikacji zabezpiecz cykl, treningi, odżywianie, postępy albo całą aplikację kodem zabezpieczającym urządzenia."
           }
         },
         "cycleDiary": {
@@ -267,7 +267,7 @@
           },
           "action": {
             "label": "Zobacz Musclog Iron",
-            "description": "Znajdziesz to też w Ustawienia → AI."
+            "description": "Znajdziesz to też w Ustawienia → Dostawcy AI."
           }
         }
       },
@@ -335,7 +335,7 @@
           "description": "Po zrobieniu zdjęcia możesz teraz dodać do 5 zdjęć tego samego posiłku i opowiedzieć Musclogowi trochę więcej, zanim oszacuje wartości. Wszystko, co dodasz, jest opcjonalne.",
           "flow": {
             "title": "Jak działa aparat AI do posiłków",
-            "description": "Możesz to zmienić w dowolnym momencie w Ustawienia → Zachowanie AI.",
+            "description": "Możesz to zmienić w dowolnym momencie w Ustawienia → Jedzenie i odżywianie.",
             "detailed": {
               "label": "Szczegółowy",
               "description": "Przejrzyj zdjęcia i dodaj szczegóły przed oszacowaniem."
@@ -468,7 +468,7 @@
           "items": {
             "ai": {
               "label": "Skonfiguruj AI do poleceń",
-              "description": "Bez AI nadal zobaczysz, co powiedziałeś, ale nic nie zostanie wykonane. W Narzędziach głosowych w Zachowaniu AI wybierz, spośród jakich poleceń AI może wybierać. Mniejsze modele na urządzeniu wybierają naraz spośród mniejszej liczby."
+              "description": "Bez AI nadal zobaczysz, co powiedziałeś, ale nic nie zostanie wykonane. W Ustawienia → Głos → Narzędzia głosowe wybierz, spośród jakich poleceń AI może wybierać. Mniejsze modele na urządzeniu wybierają naraz spośród mniejszej liczby."
             },
             "privacy": {
               "label": "Jak przetwarzany jest głos",
@@ -577,7 +577,7 @@
         },
         "foodQuickActions": {
           "title": "Dostosuj skróty żywieniowe",
-          "description": "Wybierz trzy przyciski ekranu Jedzenie w Ustawienia → Wygląd i ekran główny → Dziennik posiłków. Wybierz dowolną metodę z Więcej opcji i ustaw przyciski w wybranej kolejności."
+          "description": "Wybierz trzy przyciski ekranu Jedzenie w Ustawienia → Jedzenie i odżywianie → Dziennik posiłków. Wybierz dowolną metodę z Więcej opcji i ustaw przyciski w wybranej kolejności."
         }
       },
       "v2_23_11": {
@@ -599,7 +599,7 @@
             },
             "private": {
               "label": "Liczone na Twoim telefonie",
-              "description": "Nie bierze w tym udziału AI. Kartę możesz ukryć w Ustawieniach, w sekcji Preferencje śledzenia."
+              "description": "Nie bierze w tym udziału AI. Kartę możesz ukryć w Ustawieniach, w sekcji Wygląd i ekran główny."
             }
           },
           "action": {
@@ -627,7 +627,7 @@
             },
             "private": {
               "label": "Liczone na Twoim telefonie",
-              "description": "Nie bierze w tym udziału AI. Kartę możesz ukryć w Ustawieniach, w sekcji Preferencje śledzenia."
+              "description": "Nie bierze w tym udziału AI. Kartę możesz ukryć w Ustawieniach, w sekcji Wygląd i ekran główny."
             }
           },
           "action": {
@@ -642,7 +642,7 @@
           "description": "Skieruj go na kod kreskowy, etykietę z wartościami odżywczymi albo posiłek, a Musclog rozpozna, co to jest.",
           "toggle": {
             "title": "Włącz aparat uniwersalny",
-            "description": "Jest wyłączony, dopóki go nie włączysz. Możesz to zmienić później w Ustawieniach, w sekcji Preferencje śledzenia."
+            "description": "Jest wyłączony, dopóki go nie włączysz. Możesz to zmienić później w Ustawieniach, w sekcji Jedzenie i odżywianie."
           },
           "items": {
             "barcode": {
@@ -686,7 +686,7 @@
           },
           "action": {
             "label": "Skonfiguruj czytnik etykiet",
-            "description": "Później znajdziesz Czytnik etykiet w Ustawieniach."
+            "description": "Później znajdziesz Czytnik etykiet w Ustawienia → Jedzenie i odżywianie."
           }
         }
       },

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { Platform } from 'react-native';
 
-import { SpeechRecognitionSettingsModal } from '@/components/modals/SpeechRecognitionSettingsModal';
+import { VoiceSettingsModal } from '@/components/modals/VoiceSettingsModal';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
 
@@ -12,7 +12,7 @@ type Availability = {
   reason: string | null;
 };
 
-let mockSettings = { speechEngine: 'auto', speechLocalModel: 'auto' };
+let mockSettings = { speechEngine: 'auto', speechLocalModel: 'auto', isAiConfigured: true };
 let mockAvailability: Availability = {
   readiness: 'ready',
   provider: 'local',
@@ -47,6 +47,22 @@ jest.mock('@/components/localModels/LocalModelCard', () => ({
     store: { manifest: { id: string } };
     variant: string;
   }) => <div data-testid={`model-card-${store.manifest.id}`} data-variant={variant} />,
+}));
+jest.mock('lucide-react-native', () => ({ Mic: () => null }));
+jest.mock('platework/src/components/ListGroup', () => ({
+  ListGroup: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+}));
+jest.mock('platework/src/components/SettingsCard', () => ({
+  SettingsCard: ({ title, onPress }: { title: string; onPress: () => void }) => (
+    <button onClick={onPress}>{title}</button>
+  ),
+}));
+jest.mock('@/components/settings/VoiceAutoSendPicker', () => ({
+  VoiceAutoSendPicker: () => <div data-testid="auto-send" />,
+}));
+jest.mock('@/components/settings/VoiceToolsSheet', () => ({
+  VoiceToolsSheet: ({ visible }: { visible: boolean }) =>
+    visible ? <div data-testid="voice-tools-sheet" /> : null,
 }));
 jest.mock('@/components/speech/SpeechSetupDialog', () => ({
   SPEECH_UNAVAILABLE_KEYS: {
@@ -121,14 +137,14 @@ function setPlatform(os: 'android' | 'web') {
 }
 
 function renderModal() {
-  return render(<SpeechRecognitionSettingsModal visible onClose={jest.fn()} />);
+  return render(<VoiceSettingsModal visible onClose={jest.fn()} />);
 }
 
-describe('SpeechRecognitionSettingsModal', () => {
+describe('VoiceSettingsModal', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     setPlatform('android');
-    mockSettings = { speechEngine: 'auto', speechLocalModel: 'auto' };
+    mockSettings = { speechEngine: 'auto', speechLocalModel: 'auto', isAiConfigured: true };
     mockAvailability = { readiness: 'ready', provider: 'local', model: 'base', reason: null };
     mockDeviceOk = () => true;
   });
@@ -218,5 +234,37 @@ describe('SpeechRecognitionSettingsModal', () => {
     expect(screen.queryByText('speechRecognition.models.heading')).toBeNull();
     expect(screen.queryByText('voiceInput.downloadLanguage')).toBeNull();
     expect(screen.queryByTestId('model-card-base')).toBeNull();
+  });
+
+  it('offers the voice tools and auto-send once speech is ready and AI is set up', () => {
+    renderModal();
+
+    expect(screen.getByTestId('auto-send')).toBeTruthy();
+    expect(screen.queryByTestId('voice-tools-sheet')).toBeNull();
+
+    fireEvent.click(screen.getByText('voiceInput.tools.rowTitle'));
+    expect(screen.getByTestId('voice-tools-sheet')).toBeTruthy();
+  });
+
+  it('leaves the tools row out without AI but keeps auto-send', () => {
+    mockSettings = { speechEngine: 'auto', speechLocalModel: 'auto', isAiConfigured: false };
+    renderModal();
+
+    expect(screen.queryByText('voiceInput.tools.rowTitle')).toBeNull();
+    expect(screen.getByTestId('auto-send')).toBeTruthy();
+  });
+
+  it('shows no voice commands while speech still needs a download', () => {
+    mockAvailability = {
+      readiness: 'needsDownload',
+      provider: 'local',
+      model: 'base',
+      reason: null,
+    };
+    renderModal();
+
+    expect(screen.queryByText('voiceInput.tools.sectionTitle')).toBeNull();
+    expect(screen.queryByText('voiceInput.tools.rowTitle')).toBeNull();
+    expect(screen.queryByTestId('auto-send')).toBeNull();
   });
 });

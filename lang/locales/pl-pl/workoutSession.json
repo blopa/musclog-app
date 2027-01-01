@@ -420,7 +420,7 @@
       "comeback": "Jesteś w fazie powrotu, więc progresja za nią podąża."
     },
     "belowFloorTitle": "Poniżej minimalnego progu kalorii",
-    "belowFloorBody": "To poniżej Twojego minimum: {{minimum}}. W ustawieniach zaawansowanych wyłączono minimalny próg kalorii; jedzenie na tak niskim poziomie nie jest zalecane i może być niebezpieczne.",
+    "belowFloorBody": "To poniżej Twojego minimum: {{minimum}}. W Ustawienia → Jedzenie i odżywianie wyłączono minimalny próg kalorii; jedzenie na tak niskim poziomie nie jest zalecane i może być niebezpieczne.",
     "estimateShort": "Szacunek",
     "halfStatus": {
       "done": "{{half}} przejrzany",

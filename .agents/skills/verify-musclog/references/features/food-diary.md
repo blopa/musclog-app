@@ -10,6 +10,8 @@ gates: [enable_fasted_day]
 routes:
   - /app/nutrition/food
 sources:
+  - components/modals/NutritionSettingsModal.tsx
+  - components/settings/FoodDiarySettingsSection.tsx
   - components/DailySummaryBottomMenu.tsx
   - components/nutrition/DiaryInsightsSheet.tsx
   - components/MealSection.tsx
@@ -98,13 +100,13 @@ The Food tab's main view: one page per day listing every food the person logged,
 
 - Platforms: Android, iOS and web. The screen is the same on all three; the diary has no `.web.tsx` sibling.
 - No permission and no AI provider are needed. Adding food from the diary is always available.
-- Fasting days exist only when Advanced → Nutrition turns on `enable_fasted_day` (default off). With it off, no `fasted_days` row is read and the fasting card never appears.
+- Fasting days exist only when Settings → Food and nutrition → "Fasting days" turns on `enable_fasted_day` (default off). With it off, no `fasted_days` row is read and the fasting card never appears.
 - Compact mode and grouping are display-only settings (`food_diary_compact`, `food_diary_grouping`), default off and `categories`.
 - Copy-a-previous-day needs at least one earlier day with logged food; otherwise the list says so.
 
 ## Sub-features
 
-- `quick-actions`: choose three ordered Food shortcuts in Settings → Appearance and home → Food diary; see [food logging](food-logging.md). The loading skeleton uses the same shortcut layout.
+- `quick-actions`: choose three ordered Food shortcuts in Settings → Food and nutrition → Food diary; see [food logging](food-logging.md). The loading skeleton uses the same shortcut layout.
 - `planned-food`: planned meals are separate from consumed totals. [Meal Prep](meal-prep.md) explains the planner, stock and linked diary entries.
 - `no-goal`: with no calculable target and no saved goal, the summary card (`DailyIntakeCard`) shows only what was eaten, with "Set goals" (`diary-set-goals`), or "Finish setup" (`diary-finish-setup`) for someone who skipped onboarding. No target or progress bar is invented. Once that person has logged a food, a setup card takes the place of the button (see [onboarding](onboarding.md)).
 - `by-meal`: the default grouping. Cards sit under each meal type; a meal logged as one group shows as one card.
@@ -139,7 +141,7 @@ The Food tab's main view: one page per day listing every food the person logged,
 ## User journeys
 
 1. Log and review. Open Food, see Breakfast/Lunch/Dinner/Snacks sections with totals. Tap a card to open its details.
-2. Switch grouping. Turn on "by time" in Visual settings → Food diary. Cards regroup into hour sections; the day total does not change.
+2. Switch grouping. Turn on "by time" in Settings → Food and nutrition → Food diary. Cards regroup into hour sections; the day total does not change.
 3. Compact view. Turn on compact in the same settings. Empty meals disappear; "Add food to …" chips stay available.
 4. Bulk move. Long-press a card, tap more cards, open Actions → "Move to another day", pick a day. The cards leave this day. Cancel: "Cancel selection" clears the selection without changes.
 5. Copy a previous day. Open the day menu → "Copy a previous day", pick a recent day, tick items (Select all / Deselect all), confirm. Expected: items added on top of today; if the target already has items, the sheet warns the copy is added on top. With no recent day that has logged food, the sheet shows its empty message and Confirm stays disabled until a source date is picked manually; a manually picked older day then previews and copies like a recent one.

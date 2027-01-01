@@ -420,7 +420,7 @@
       "comeback": "Dönüş rampanda olduğun için ilerleme ona göre ilerler."
     },
     "belowFloorTitle": "Minimum kalori tabanının altında",
-    "belowFloorBody": "Bu, minimumun olan {{minimum}} değerinin altında. Gelişmiş ayarlarda minimum kalori tabanını kapattın; bu kadar düşük gitmek önerilmez ve güvensiz olabilir.",
+    "belowFloorBody": "Bu, minimumun olan {{minimum}} değerinin altında. Ayarlar → Yemek ve beslenme bölümünde minimum kalori tabanını kapattın; bu kadar düşük gitmek önerilmez ve güvensiz olabilir.",
     "estimateShort": "Tahmin",
     "halfStatus": {
       "done": "{{half}} değerlendirildi",

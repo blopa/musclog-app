@@ -85,7 +85,7 @@
       "lowCalloutsHeading": "Niższe w tym tygodniu",
       "lowCalloutsNote": "Śledzone mikroskładniki ze średnią poniżej {{percent}}% dziennych wartości referencyjnych w zapisanych dniach.",
       "lowCalloutRow": "{{name}} osiągnął średnio {{percent}}% zakresu referencyjnego ({{intake}} / {{target}} {{unit}}).",
-      "hideHint": "Możesz w każdej chwili ukryć Równowagę diety w Ustawienia → Preferencje śledzenia."
+      "hideHint": "Możesz w każdej chwili ukryć Równowagę diety w Ustawienia → Wygląd i ekran główny."
     },
     "microNames": {
       "potassium": "Potas",

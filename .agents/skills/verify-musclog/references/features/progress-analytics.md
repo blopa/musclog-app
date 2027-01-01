@@ -10,6 +10,7 @@ gates: [progress app lock scope]
 routes:
   - /app/progress
 sources:
+  - components/settings/ProgressSettingsSection.tsx
   - components/modals/CircadianScienceModal.tsx
   - components/cards/CaloriesBurnedCard.tsx
   - app/app/(tabs)/progress.tsx
@@ -103,13 +104,13 @@ The Progress screen answers "how am I trending?" in one scrolling page. It shows
 
 ## User navigation
 
-- Account menu (the user menu sheet from the navigation bar) → "Progress". The same destination can be pinned to the bottom bar in Settings → Basic settings.
+- Account menu (the user menu sheet from the navigation bar) → "Progress". The same destination can be pinned to the bottom bar in Settings → Appearance and home → Navigation bar.
 - Route: `/app/progress`. No deep link beyond the route.
 - Header menu button, accessibility label "Quick actions", opens a menu with "Manage metrics", "Manage nutrition", "List measurements" and the health sync row ("Sync Health Connect" or "Sync Apple Health", shown as "Syncing..." while it runs).
 - Date range row above the content: the preset chips and "Custom", "Start date", "End date", "Apply".
 - Back leaves to Home (tab back behavior).
 
-- The calories-burned card on Progress opens `CircadianScienceModal`, which explains the circadian burn model, shows a live counter and links its sources. Advanced settings → Tooltip on left (`chart_tooltip_position`) moves chart tooltips to the top-left.
+- The calories-burned card on Progress opens `CircadianScienceModal`, which explains the circadian burn model, shows a live counter and links its sources. Settings → Appearance and home → Progress and charts → Tooltip on left (`chart_tooltip_position`) moves chart tooltips to the top-left. "Show diet balance", "Show training balance" and "Show weight prediction" are in the same section.
 
 ## User journeys
 

@@ -80,7 +80,7 @@
       "howItWorksProfile": "La referencia de series sigue la experiencia de levantamiento de tu perfil: unas {{beginner}} por semana para principiantes, {{intermediate}} para nivel intermedio y {{advanced}} para nivel avanzado. Con un objetivo de pérdida de peso, un ejercicio puede bajar un {{cutDip}} % en lugar de un {{dip}} % antes de costar puntos.",
       "howItWorksWeeks": "Solo cuentan las semanas en las que entrenaste, así que una semana libre no baja tu puntuación de entrenamiento de fuerza. Las semanas más ligeras y las semanas de retorno quedan fuera.",
       "howItWorksOwnMarks": "Estas marcas son decisiones propias de Musclog, no un estándar médico o científico. Se calcula en tu dispositivo, sin IA.",
-      "hideHint": "Puedes ocultar el equilibrio de entrenamiento en cualquier momento en Ajustes → Preferencias de seguimiento."
+      "hideHint": "Puedes ocultar el equilibrio de entrenamiento en cualquier momento en Ajustes → Apariencia e inicio."
     }
   }
 }

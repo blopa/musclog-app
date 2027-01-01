@@ -2,17 +2,16 @@
   "settings": {
     "title": "Instellingen",
     "groups": {
-      "you": "Jij",
-      "app": "App",
+      "general": "Algemeen",
       "training": "Training",
       "nutritionHealth": "Voeding en gezondheid",
-      "ai": "AI",
+      "ai": "AI en spraak",
       "data": "Gegevens",
       "about": "Over"
     },
     "basicSettings": {
-      "title": "Profiel en eenheden",
-      "subtitle": "Profiel, eenheden en voorkeuren",
+      "title": "Eenheden en taal",
+      "subtitle": "Maten, energie en apptaal",
       "localization": "Lokalisatie",
       "language": "Taal",
       "languageSubtitle": "Kies de gewenste taal",
@@ -29,7 +28,6 @@
       "translateExercisesNothing": "Oefeningen staan al in deze taal",
       "translateExercisesFailed": "Oefeningen konden niet worden vertaald",
       "translateCatalogueConfirm": "Vertalen",
-      "integrations": "Integraties",
       "connectHealthData": "Gezondheidsgegevens koppelen",
       "readHealthData": "Gezondheidsgegevens lezen",
       "writeHealthData": "Gezondheidsgegevens schrijven",
@@ -144,7 +142,7 @@
       "allInOneCamera": "Alles-in-één-camera",
       "allInOneCameraSubtitle": "Richt op eten, een etiket of een barcode en de camera herkent wat het is",
       "title": "Back-ups en gegevens",
-      "subtitle": "Gegevensexport, integraties, cache",
+      "subtitle": "Export, import, back-ups en opslag",
       "dataPortability": "Gegevens overdraagbaarheid",
       "exportFitnessData": "Fitnessgegevens exporteren",
       "exportFitnessDataSubtitle": "Download een volledige back-up (JSON)",
@@ -194,10 +192,8 @@
       "biometricAuthPrompt": "Authenticeer om versleutelingsplicht uit te schakelen",
       "exportFailedMessage": "Er is een fout opgetreden bij het exporteren. Probeer het opnieuw.",
       "importFailedMessage": "De back-up kon niet worden geïmporteerd. Controleer de versleutelingszin of kies een geldig back-upbestand en probeer het opnieuw.",
-      "privacyDiagnostics": "Privacy & diagnostiek",
       "anonymousBugReport": "Anoniem foutrapport",
       "anonymousBugReportSubtitle": "Help Musclog verbeteren door crashlogs te sturen",
-      "reminders": "Herinneringen",
       "dailyMoodPrompt": "Dagelijkse stemmingsvraag",
       "dailyMoodPromptSubtitle": "Toon een stemmingskiezer op het startscherm als deze vandaag nog niet is vastgelegd",
       "dailyWaterPrompt": "Dagelijkse waterherinnering",
@@ -205,7 +201,7 @@
       "dailySupplementPrompt": "Dagelijkse Supplementherinnering",
       "dailySupplementPromptSubtitle": "Toon dagelijkse supplementherinneringen op het startscherm",
       "manageSupplements": "Supplementen Beheren",
-      "manageSupplementsSubtitle": "Voeg supplementen toe en kies welke herinneringen moeten geven",
+      "manageSupplementsSubtitle": "Voeg ze toe en kies de herinneringen",
       "manageSupplementsEmpty": "Er zijn nog geen supplementen toegevoegd.",
       "manageSupplementsEmptyDescription": "Voeg de supplementen toe die je gebruikt om ze elke dag bij te houden.",
       "supplementNameLabel": "Naam van het Supplement",
@@ -227,7 +223,6 @@
       "showTrainingBalanceSubtitle": "Toon een samenvatting van je trainingsbalans op basis van je recente trainingen op het Voortgang-scherm",
       "intuitiveEatingMode": "Intuïtieve volgmodus",
       "intuitiveEatingModeSubtitle": "Verberg bijgehouden hoeveelheden in de dagsamenvatting, toont ?? in plaats van exacte waarden",
-      "nutrition": "Voeding",
       "disableMinimumCalories": "Minimale caloriegrens uitschakelen",
       "disableMinimumCaloriesSubtitle": "Sta caloriedoelen toe onder de standaardminimums van 1200 / 1500 kcal",
       "useBfForCalculations": "Vetpercentage gebruiken voor berekeningen",
@@ -240,10 +235,8 @@
       "disableMinimumCaloriesConfirmMessage": "Hiermee verwijder je de standaard minimale caloriebeveiliging van Musclog en kunnen doelen zo laag als 0 kcal worden ingesteld.",
       "disableMinimumCaloriesWarning": "Onder de minimale caloriebehoefte gaan wordt niet aanbevolen en kan onveilig zijn. Door dit in te schakelen bevestig je dat je op eigen verantwoordelijkheid handelt, dat Musclog niet aanbeveelt om onder die minimums te gaan, en dat je de risico's begrijpt voordat je doorgaat.",
       "disableMinimumCaloriesConfirmButton": "Ik Begrijp Het",
-      "charts": "Grafieken",
       "chartTooltipLeft": "Tooltip links",
       "chartTooltipLeftSubtitle": "Toon tooltips van grafiekgegevens linksboven in plaats van rechtsboven",
-      "workouts": "Workouts",
       "progressionModeWeightFirst": "Prioriteit aan gewichtsprogessie",
       "progressionModeWeightFirstSubtitle": "Verhoog het gewicht direct als de RIR hoog is, in plaats van herhalingen toe te voegen",
       "enableAdvancedDataManagement": "Geavanceerd gegevensbeheer inschakelen",
@@ -605,7 +598,10 @@
     },
     "visualSettings": {
       "title": "Uiterlijk en start",
-      "subtitle": "Pas de app-interface aan",
+      "subtitle": "Thema, navigatiebalk en startscherm",
+      "homeTitle": "Startscherm",
+      "homeSubtitle": "Kies wat je startscherm laat zien.",
+      "progressTitle": "Voortgang en grafieken",
       "sectionTitle": "Navigatiebalk",
       "sectionSubtitle": "Kies welke snelkoppelingen in de onderste balk verschijnen. Home en de middelste knop blijven altijd op hun plek.",
       "slot1Label": "Plek 1 (links van de middelste knop)",
@@ -646,11 +642,8 @@
       }
     },
     "nutritionDisplay": {
-      "sectionTitle": "Voedingsweergave",
-      "sectionSubtitle": "Kies welke macro's worden getoond in de voedingssamenvatting.",
-      "label": "Zichtbare macro's",
       "popupTitle": "Zichtbare macro's",
-      "popupSubtitle": "Schakel in welke macro's worden getoond",
+      "popupSubtitle": "Kies welke macro's worden getoond in de voedingssamenvatting.",
       "allSelected": "Alle macro's",
       "selected": "{{count}} macro's",
       "carbs": "Koolhydraten",
@@ -791,13 +784,7 @@
     "notifications": "Meldingen",
     "termsOfService": "Servicevoorwaarden",
     "privacyPolicy": "Privacybeleid",
-    "appBehaviorSettings": {
-      "title": "Trackingvoorkeuren",
-      "subtitle": "Workout-, voedings- & grafiekvoorkeuren"
-    },
     "homeActions": {
-      "sectionTitle": "Startacties",
-      "sectionSubtitle": "Kies de snelle actieknoppen op je startscherm.",
       "popupTitle": "Startacties",
       "popupSubtitle": "Kies {{min}} tot {{max}} acties",
       "editActions": "Acties bewerken",
@@ -807,10 +794,8 @@
       "hintAtMax": "Dit is het maximum. Verwijder er een om een andere toe te voegen."
     },
     "homeSummaryCard": {
-      "sectionTitle": "Startscherm-overzichtskaart",
-      "sectionSubtitle": "Kies welke kaart bovenaan je startscherm verschijnt.",
       "popupTitle": "Startscherm-overzichtskaart",
-      "popupSubtitle": "Selecteer een kaart om weer te geven",
+      "popupSubtitle": "Kies welke kaart bovenaan je startscherm verschijnt.",
       "options": {
         "daily_summary": {
           "label": "Dagoverzicht",
@@ -903,7 +888,7 @@
     },
     "workoutSettings": {
       "title": "Trainingsinstellingen",
-      "subtitle": "Sportscholen, platen en oefeningen om te vermijden"
+      "subtitle": "Sportscholen, rusttimer en progressie"
     },
     "helpAndFeedback": {
       "title": "Hulp en feedback",
@@ -920,10 +905,8 @@
       "openFailed": "Die link kon niet worden geopend."
     },
     "homeHeatmaps": {
-      "sectionTitle": "Activiteitskaarten",
-      "sectionSubtitle": "Toon een kalender van je recente activiteit op het startscherm.",
       "popupTitle": "Activiteitskaarten",
-      "popupSubtitle": "Kies welke kaarten je wilt tonen",
+      "popupSubtitle": "Toon een kalender van je recente activiteit op het startscherm.",
       "options": {
         "none": {
           "label": "Uit",
@@ -962,10 +945,8 @@
       }
     },
     "homeBalanceScores": {
-      "sectionTitle": "Balansscores op startscherm",
-      "sectionSubtitle": "Toon je balansscores op het startscherm.",
       "popupTitle": "Balansscores op startscherm",
-      "popupSubtitle": "Kies welke scores je wilt zien",
+      "popupSubtitle": "Toon je balansscores op het startscherm.",
       "options": {
         "none": {
           "label": "Uit",
@@ -1002,6 +983,19 @@
           "description": "Dagelijkse calorieën, macro's en recente voedingsmiddelen"
         }
       }
+    },
+    "nutritionSettings": {
+      "title": "Eten en voeding",
+      "subtitle": "Dagboek, loggen, camera en doelen",
+      "logging": "Eten loggen",
+      "camera": "Camera en etiketten",
+      "targets": "Calorie- en macrodoelen"
+    },
+    "privacySettings": {
+      "title": "Privacy en appvergrendeling",
+      "titleWeb": "Privacy",
+      "subtitle": "Pincode of vingerafdruk, crashrapporten",
+      "crashReports": "Crashrapporten"
     }
   }
 }

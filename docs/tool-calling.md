@@ -50,7 +50,7 @@ Which shape is used depends on the provider's policy (`utils/providerPolicy.ts`)
 
 ### Which tools are offered
 
-- The person's picks come from `SETTINGS.voiceCommandTools` (AI behaviour → Voice tools). Unset means `DEFAULT_VOICE_TOOL_SELECTION`.
+- The person's picks come from `SETTINGS.voiceCommandTools` (Settings → Voice → Voice tools). Unset means `DEFAULT_VOICE_TOOL_SELECTION`.
 - `needsCamera` tools drop out on a device without a camera.
 - A provider limit applies (`maxVoiceTools`): 3 for the 450M on-device model, 5 for the 1.2B model, Apple's on-device model and a custom local server. Cloud providers have no limit. The first picks that are available are kept, in registry order.
 

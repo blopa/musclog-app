@@ -80,7 +80,7 @@
       "howItWorksProfile": "Der Richtwert für Sätze folgt der Trainingserfahrung in deinem Profil: etwa {{beginner}} pro Woche für Anfänger, {{intermediate}} für Fortgeschrittene und {{advanced}} für Profis. Beim Ziel Gewichtsabnahme darf eine Übung um {{cutDip}} % statt {{dip}} % nachlassen, bevor es Punkte kostet.",
       "howItWorksWeeks": "Nur Wochen mit Training zählen, daher senkt eine Pause deine Bewertung fürs Krafttraining nicht. Leichtere Wochen und Comeback-Wochen bleiben außen vor.",
       "howItWorksOwnMarks": "Diese Maßstäbe sind Musclogs eigene Festlegungen, kein medizinischer oder wissenschaftlicher Standard. Die Berechnung läuft auf deinem Gerät ohne KI.",
-      "hideHint": "Du kannst die Trainingsbalance jederzeit unter Einstellungen → Tracking-Einstellungen ausblenden."
+      "hideHint": "Du kannst die Trainingsbalance jederzeit unter Einstellungen → Darstellung und Startseite ausblenden."
     }
   }
 }

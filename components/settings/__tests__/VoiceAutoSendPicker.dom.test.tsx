@@ -8,14 +8,15 @@ import { useSettings } from '@/hooks/useSettings';
 type MenuItem = { title: string; selected: boolean; onPress: () => void };
 
 jest.mock('lucide-react-native', () => ({ Timer: () => null, TimerOff: () => null }));
+jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
 jest.mock('@/hooks/useSettings', () => ({ useSettings: jest.fn() }));
 jest.mock('@/database/services/SettingsService', () => ({
   __esModule: true,
   SettingsService: { set: jest.fn() },
 }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
-jest.mock('platework/src/components/ListRow', () => ({
-  ListRow: ({
+jest.mock('platework/src/components/SettingsCard', () => ({
+  SettingsCard: ({
     title,
     subtitle,
     onPress,

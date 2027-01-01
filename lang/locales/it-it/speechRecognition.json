@@ -4,13 +4,9 @@
       "label": "Il riconoscimento vocale non è configurato",
       "hint": "Tocca due volte per configurare l’input vocale"
     },
-    "row": {
-      "setupTitle": "Configura il riconoscimento vocale",
-      "setupDescription": "Scarica un modello offline o scegli come Musclog trasforma il parlato in testo."
-    },
     "settings": {
-      "title": "Riconoscimento vocale",
-      "subtitle": "Input vocale e modelli offline"
+      "title": "Voce",
+      "subtitle": "Riconoscimento e comandi vocali"
     },
     "setup": {
       "title": "Configura il riconoscimento vocale",

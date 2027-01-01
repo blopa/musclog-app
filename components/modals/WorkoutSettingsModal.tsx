@@ -121,6 +121,7 @@ export function WorkoutSettingsModal({ visible, onClose }: WorkoutSettingsModalP
   const {
     units,
     workoutAutonomy,
+    progressionMode,
     autoStartRestTimer,
     restGame,
     restTimerHaptics,
@@ -170,6 +171,14 @@ export function WorkoutSettingsModal({ visible, onClose }: WorkoutSettingsModalP
                 value: workoutAutonomy === 'suggest',
                 onValueChange: (value) =>
                   void SettingsService.set(SETTINGS.workoutAutonomy, value ? 'suggest' : 'manual'),
+              },
+              {
+                key: 'progression-mode',
+                label: t('settings.advancedSettings.progressionModeWeightFirst'),
+                subtitle: t('settings.advancedSettings.progressionModeWeightFirstSubtitle'),
+                value: progressionMode === 'weight_first',
+                onValueChange: (value) =>
+                  void SettingsService.setProgressionMode(value ? 'weight_first' : 'reps_first'),
               },
             ]}
           />

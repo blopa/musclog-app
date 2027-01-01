@@ -420,7 +420,7 @@
       "comeback": "Du bist in deiner Wiedereinstiegsphase, deshalb folgt die Steigerung diesem Plan."
     },
     "belowFloorTitle": "Unter der Mindestkalorienmenge",
-    "belowFloorBody": "Das liegt unter deinem Minimum von {{minimum}}. Du hast die Mindestkalorienmenge in den erweiterten Einstellungen ausgeschaltet; so wenig zu essen wird nicht empfohlen und kann unsicher sein.",
+    "belowFloorBody": "Das liegt unter deinem Minimum von {{minimum}}. Du hast die Mindestkalorienmenge in den Einstellungen unter „Essen und Ernährung“ ausgeschaltet; so wenig zu essen wird nicht empfohlen und kann unsicher sein.",
     "estimateShort": "Schätzung",
     "halfStatus": {
       "done": "{{half}} durchgesehen",

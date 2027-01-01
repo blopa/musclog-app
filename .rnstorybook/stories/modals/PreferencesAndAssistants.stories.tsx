@@ -4,7 +4,6 @@ import { type ComponentProps, useState } from 'react';
 import { Text, View } from 'react-native';
 import { action } from 'storybook/actions';
 
-import { AdvancedSettingsModal as AdvancedSettingsComponent } from '@/components/modals/AdvancedSettingsModal';
 import { AIBehaviorSettingsModal as AIBehaviorSettingsComponent } from '@/components/modals/AIBehaviorSettingsModal';
 import { AiContextSheet as AiContextSheetComponent } from '@/components/modals/AiContextSheet';
 import { AiCustomPromptEditModal as AiCustomPromptEditComponent } from '@/components/modals/AiCustomPromptEditModal';
@@ -18,7 +17,6 @@ import {
 } from '@/components/modals/AINutritionTrackingContextModal';
 import { AiProviderConsentModal as AiProviderConsentComponent } from '@/components/modals/AiProviderConsentModal';
 import { AISettingsModal as AISettingsComponent } from '@/components/modals/AISettingsModal';
-import { AppLockSettingsModal as AppLockSettingsComponent } from '@/components/modals/AppLockSettingsModal';
 import { AssistantFilesSheet as AssistantFilesComponent } from '@/components/modals/AssistantFilesSheet';
 import { BasicSettingsModal as BasicSettingsComponent } from '@/components/modals/BasicSettingsModal';
 import { CoachModal as CoachComponent } from '@/components/modals/CoachModal';
@@ -30,6 +28,9 @@ import { CycleSettingsModal as CycleSettingsComponent } from '@/components/modal
 import { DataSettingsModal as DataSettingsComponent } from '@/components/modals/DataSettingsModal';
 import { EditFitnessDetailsModal as EditFitnessDetailsComponent } from '@/components/modals/EditFitnessDetailsModal';
 import { EditPersonalInfoModal as EditPersonalInfoComponent } from '@/components/modals/EditPersonalInfoModal';
+import { HealthSettingsModal as HealthSettingsComponent } from '@/components/modals/HealthSettingsModal';
+import { NutritionSettingsModal as NutritionSettingsComponent } from '@/components/modals/NutritionSettingsModal';
+import { PrivacySettingsModal as PrivacySettingsComponent } from '@/components/modals/PrivacySettingsModal';
 
 import { finishModal, modalStory } from './ModalStoryHost';
 
@@ -37,9 +38,10 @@ const meta = { title: 'Modals/Preferences and assistants' } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const AdvancedSettingsModal: Story = modalStory('advanced settings', (onClose) => (
-  <AdvancedSettingsComponent visible onClose={onClose} />
-));
+export const NutritionSettingsModal: Story = modalStory(
+  'food and nutrition settings',
+  (onClose) => <NutritionSettingsComponent visible onClose={onClose} />
+);
 
 export const AIBehaviorSettingsModal: Story = modalStory('AI behavior', (onClose) => (
   <AIBehaviorSettingsComponent visible onClose={onClose} />
@@ -177,8 +179,12 @@ export const AISettingsModal: Story = modalStory('AI settings', (onClose) => (
   <AISettingsComponent visible onClose={onClose} />
 ));
 
-export const AppLockSettingsModal: Story = modalStory('app lock settings', (onClose) => (
-  <AppLockSettingsComponent visible onClose={onClose} />
+export const PrivacySettingsModal: Story = modalStory('privacy settings', (onClose) => (
+  <PrivacySettingsComponent visible onClose={onClose} />
+));
+
+export const HealthSettingsModal: Story = modalStory('health settings', (onClose) => (
+  <HealthSettingsComponent visible onClose={onClose} />
 ));
 
 export const AssistantFilesSheet: Story = modalStory('assistant files', (onClose) => (

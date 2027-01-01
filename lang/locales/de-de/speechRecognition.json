@@ -4,13 +4,9 @@
       "label": "Spracherkennung ist nicht eingerichtet",
       "hint": "Doppeltippen, um die Spracheingabe einzurichten"
     },
-    "row": {
-      "setupTitle": "Spracherkennung einrichten",
-      "setupDescription": "Lade ein Offline-Modell herunter oder wähle, wie Musclog Sprache in Text umwandelt."
-    },
     "settings": {
-      "title": "Spracherkennung",
-      "subtitle": "Spracheingabe und Offline-Modelle"
+      "title": "Spracheingabe",
+      "subtitle": "Spracherkennung und Sprachbefehle"
     },
     "setup": {
       "title": "Spracherkennung einrichten",

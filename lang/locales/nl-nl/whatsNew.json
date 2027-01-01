@@ -39,7 +39,7 @@
         },
         "workoutView": {
           "title": "Kies je trainingsweergave",
-          "description": "Je kunt dit later wijzigen in de weergave-instellingen.",
+          "description": "Je kunt altijd wisselen bovenaan het trainingsscherm.",
           "guided": {
             "label": "Begeleid",
             "description": "Focus op je huidige set met grotere bedieningselementen."
@@ -113,7 +113,7 @@
         "openAiSetup": "Mijn profiel bijwerken met AI",
         "coachPersona": {
           "title": "Kies wie je AI-coach is",
-          "description": "Houd Loggy, kies graaf Dracula, Cthulhu of Sherlock Holmes, of schrijf je eigen coach met een naam, een stem en een afbeelding. Alleen de woordkeuze verandert, nooit de cijfers of het veiligheidsadvies. Je vindt het in Instellingen → AI."
+          "description": "Houd Loggy, kies graaf Dracula, Cthulhu of Sherlock Holmes, of schrijf je eigen coach met een naam, een stem en een afbeelding. Alleen de woordkeuze verandert, nooit de cijfers of het veiligheidsadvies. Je vindt het in Instellingen → AI-gedrag."
         },
         "appWide": {
           "title": "Ook nieuw in de hele app",
@@ -131,7 +131,7 @@
           },
           "lock": {
             "label": "Vergrendel delen van de app",
-            "description": "Bescherm in Instellingen → App-vergrendeling je cyclus, trainingen, voeding, voortgang of de hele app met de beveiliging van je apparaat."
+            "description": "Bescherm in Instellingen → Privacy en appvergrendeling je cyclus, trainingen, voeding, voortgang of de hele app met de beveiliging van je apparaat."
           }
         },
         "cycleDiary": {
@@ -267,7 +267,7 @@
           },
           "action": {
             "label": "Bekijk Musclog Iron",
-            "description": "Je vindt het ook onder Instellingen → AI."
+            "description": "Je vindt het ook onder Instellingen → AI-aanbieders."
           }
         }
       },
@@ -335,7 +335,7 @@
           "description": "Na het maken van een foto kun je nu tot 5 foto's van dezelfde maaltijd toevoegen en Musclog iets meer vertellen voordat het schat. Alles wat je toevoegt is optioneel.",
           "flow": {
             "title": "Zo werkt de AI-maaltijdcamera",
-            "description": "Je kunt dit altijd wijzigen via Instellingen → AI-gedrag.",
+            "description": "Je kunt dit altijd wijzigen via Instellingen → Eten en voeding.",
             "detailed": {
               "label": "Uitgebreid",
               "description": "Bekijk je foto's en voeg details toe voordat het schat."
@@ -468,7 +468,7 @@
           "items": {
             "ai": {
               "label": "AI instellen voor commando’s",
-              "description": "Zonder AI zie je wat je zei, maar er wordt niets uitgevoerd. Kies onder Spraakhulpmiddelen bij AI-gedrag welke commando’s de AI mag kiezen. Kleinere modellen op het toestel kiezen er tegelijk uit minder."
+              "description": "Zonder AI zie je wat je zei, maar er wordt niets uitgevoerd. Kies onder Instellingen → Spraak → Spraakhulpmiddelen welke commando’s de AI mag kiezen. Kleinere modellen op het toestel kiezen er tegelijk uit minder."
             },
             "privacy": {
               "label": "Zo wordt je stem verwerkt",
@@ -577,7 +577,7 @@
         },
         "foodQuickActions": {
           "title": "Pas je voedingssnelkoppelingen aan",
-          "description": "Kies de drie knoppen op het scherm Voeding via Instellingen → Uiterlijk en start → Voedingsdagboek. Kies een methode uit Meer opties en rangschik de knoppen in de gewenste volgorde."
+          "description": "Kies de drie knoppen op het scherm Voeding via Instellingen → Eten en voeding → Voedingsdagboek. Kies een methode uit Meer opties en rangschik de knoppen in de gewenste volgorde."
         }
       },
       "v2_23_11": {
@@ -599,7 +599,7 @@
             },
             "private": {
               "label": "Berekend op je telefoon",
-              "description": "Er is geen AI bij betrokken. Je kunt de kaart verbergen in Instellingen, onder Trackingvoorkeuren."
+              "description": "Er is geen AI bij betrokken. Je kunt de kaart verbergen in Instellingen, onder Uiterlijk en start."
             }
           },
           "action": {
@@ -627,7 +627,7 @@
             },
             "private": {
               "label": "Berekend op je telefoon",
-              "description": "Er is geen AI bij betrokken. Je kunt de kaart verbergen in Instellingen, onder Trackingvoorkeuren."
+              "description": "Er is geen AI bij betrokken. Je kunt de kaart verbergen in Instellingen, onder Uiterlijk en start."
             }
           },
           "action": {
@@ -642,7 +642,7 @@
           "description": "Richt hem op een barcode, een voedingsetiket of een maaltijd en Musclog ziet wat het is.",
           "toggle": {
             "title": "De alles-in-één-camera gebruiken",
-            "description": "Hij staat uit tot je hem aanzet. Je kunt dit later wijzigen in Instellingen, onder Trackingvoorkeuren."
+            "description": "Hij staat uit tot je hem aanzet. Je kunt dit later wijzigen in Instellingen, onder Eten en voeding."
           },
           "items": {
             "barcode": {
@@ -686,7 +686,7 @@
           },
           "action": {
             "label": "Etiketlezer instellen",
-            "description": "Zoek later Etiketlezer in Instellingen."
+            "description": "Zoek Etiketlezer later in Instellingen → Eten en voeding."
           }
         }
       },

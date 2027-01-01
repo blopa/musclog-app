@@ -51,7 +51,7 @@ A place to write something down now and decide what to do with it later: "70 g b
 
 ## User navigation
 
-- Account menu (the user menu sheet opened from the navigation bar) → "Notes". `notes` is one of the destinations a person can also pin to the bottom bar in Settings → Basic settings.
+- Account menu (the user menu sheet opened from the navigation bar) → "Notes". `notes` is one of the destinations a person can also pin to the bottom bar in Settings → Appearance and home → Navigation bar.
 - Home → "Add note" quick action opens the screen with the new-note form already open.
 - Route: `/app/notes`. `/app/notes?create=1` opens it with the new-note form; closing or saving the form removes the parameter.
 - Back leaves to Home (tab back behavior); on web use the browser back button or open another tab.

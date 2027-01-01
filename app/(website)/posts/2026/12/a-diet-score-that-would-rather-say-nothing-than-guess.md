@@ -140,7 +140,7 @@ It is all worked out on your phone, from what you already logged. There is no AI
 
 It is still a rough tool. It knows nothing about supplements you did not log, about how much of a mineral your body actually absorbs, or about the week you spent ill. I read it as a nudge: the card names the one part costing the most points, and that is usually enough to change what goes in the shopping basket.
 
-If you would rather not have a number about your food at all, turn off "Show diet balance" in Settings, under Tracking preferences. It also stays hidden in intuitive eating mode, behind the nutrition lock and if you only track workouts.
+If you would rather not have a number about your food at all, turn off "Show diet balance" in Settings, under Appearance and home. It also stays hidden in intuitive eating mode, behind the nutrition lock and if you only track workouts.
 
 The code is on [GitHub](https://github.com/blopa/musclog-app), including every threshold above. The numbers live in `data/rules/nutrition.json` under `dietQuality`, and the scoring is in `utils/dietQuality/`. If you think one of them is wrong, you can tell me exactly which.
 

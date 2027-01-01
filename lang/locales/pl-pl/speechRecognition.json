@@ -4,13 +4,9 @@
       "label": "Rozpoznawanie mowy nie jest skonfigurowane",
       "hint": "Dwukrotnie stuknij, aby skonfigurować wprowadzanie głosowe"
     },
-    "row": {
-      "setupTitle": "Skonfiguruj rozpoznawanie mowy",
-      "setupDescription": "Pobierz model offline albo wybierz, jak Musclog zamienia mowę na tekst."
-    },
     "settings": {
-      "title": "Rozpoznawanie mowy",
-      "subtitle": "Wprowadzanie głosowe i modele offline"
+      "title": "Głos",
+      "subtitle": "Rozpoznawanie mowy i polecenia głosowe"
     },
     "setup": {
       "title": "Skonfiguruj rozpoznawanie mowy",

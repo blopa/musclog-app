@@ -29,7 +29,7 @@ A few related cases:
 - **Every macro is zero:** you can ask it to **Try another source**.
 - **No nutrition data at all** on an Open Food Facts product: the screen says so and lets you type it in.
 
-Fields from online sources are locked by default. If you often correct them against the package, turn on **Always allow food editing** in **Settings → Tracking preferences**.
+Fields from online sources are locked by default. If you often correct them against the package, turn on **Always allow food editing** in **Settings → Food and nutrition**.
 
 ## Fiber, extra nutrients and badges
 
@@ -41,13 +41,13 @@ AI meal estimates get their own check. The app compares each new ingredient's ca
 
 ## Reading the day
 
-Once the entries are in, the diary can group them by meal or by the time you ate them. Choose under **Settings → Appearance and home → Food diary**. The same place has **Compact view**, which hides empty meals and shows denser entries.
+Once the entries are in, the diary can group them by meal or by the time you ate them. Choose under **Settings → Food and nutrition → Food diary**. The same place has **Compact view**, which hides empty meals and shows denser entries.
 
 ![The food diary grouped by time, with entries under 8 AM and 1 PM and totals for each](/images/blog/2026/12/nutrition-diary-by-time.webp 'Grouping by time changes the layout, not the day’s total.')
 
 The arrows at the top move between days, and the date picker marks which days have something on them.
 
-An empty day is ambiguous: you might have forgotten to log, or you might have eaten nothing on purpose. Turn on **Fasting days** in Tracking preferences and an empty day can be marked as a fast. It then counts as a real 0 kcal day in averages and streaks, while unmarked empty days are left out. For today, the option appears from 8 PM.
+An empty day is ambiguous: you might have forgotten to log, or you might have eaten nothing on purpose. Turn on **Fasting days** in Food and nutrition and an empty day can be marked as a fast. It then counts as a real 0 kcal day in averages and streaks, while unmarked empty days are left out. For today, the option appears from 8 PM.
 
 ## Targets, with a few warnings
 
@@ -78,9 +78,9 @@ If you edit a recommendation and the macros add up to a different number from th
 The rest is smaller, and each piece is there so that tracking asks less of me:
 
 - **Reminders:** a nightly nutrition overview and a note when the Weekly Review is ready, both under **Settings → Notifications** on a phone.
-- **Home prompts:** an evening water reminder and a daily supplement check, set up in Tracking preferences.
+- **Home prompts:** an evening water reminder and a daily supplement check, set up in **Appearance and home**.
 - **Widgets:** today's calories and macros, or 30 days of logging and workouts, on your Android or iOS home screen.
-- **Health Connect and Apple Health:** turn on **Connect health data** in **Profile and units** to read weight and activity and write your food entries. Your log in Musclog stays the one that counts.
+- **Health Connect and Apple Health:** open **Health Connect** or **Apple Health** in Settings and turn on **Connect health data** to read weight and activity and write your food entries. Your log in Musclog stays the one that counts.
 - **App lock:** ask for your fingerprint, face or PIN before the nutrition screens open. The nutrition widget still shows its totals with the lock on, so leave it off your home screen if that matters to you.
 
 ## The end of the series

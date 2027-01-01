@@ -66,7 +66,7 @@ A widget puts a piece of Musclog on the home screen so a person can see or open 
 3. Smart Camera. Tap the widget. The app opens straight into the camera, whether it was closed or in the background. Close the camera: Home.
 4. Activity Heatmap. Each square is a day. A darker square means more activity. Tap it: the app opens on Home.
 5. Cycle, unlocked. With no lock on the cycle, the widget shows the cycle day. It refreshes when cycle periods, cycle contexts or the cycle record change. Tap it: the cycle screen opens.
-6. Cycle, locked. Turn on a cycle lock in App lock settings. The widget switches to "Musclog / Tap to open". The day is never published while locked.
+6. Cycle, locked. Turn on a cycle lock in Settings → Privacy and app lock. The widget switches to "Musclog / Tap to open". The day is never published while locked.
 7. Midnight. With the app closed, the Cycle widget drops its day number, the Nutrition widgets drop their figures and the heatmap moves its days along (an empty square for each new day).
 8. Removing data. Clearing app data or restoring a backup clears the widget snapshots before the new data loads.
 9. Balance Scores. With training and food logged, the widget shows the two scores and their bands. Tap it: Progress opens. Lock progress: the widget reads "Tap to open".

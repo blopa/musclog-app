@@ -21,7 +21,7 @@ sources:
   - utils/speechAvailability.ts
   - services/speech/
   - components/speech/SpeechSetupDialog.tsx
-  - components/modals/SpeechRecognitionSettingsModal.tsx
+  - components/modals/VoiceSettingsModal.tsx
   - components/navigation/VoiceListeningOverlay.tsx
   - context/VoiceCommandContext.tsx
   - components/modals/VoiceCommandModal.tsx
@@ -38,6 +38,7 @@ sources:
   - components/settings/VoiceAutoSendPicker.tsx
 tests:
   - components/modals/__tests__/VoiceBodyFatSheet.dom.test.tsx
+  - components/modals/__tests__/VoiceSettingsModal.dom.test.tsx
   - components/navigation/__tests__/CenterNavControl.dom.test.tsx
   - components/workout/session/__tests__/WorkoutVoiceControl.dom.test.tsx
   - components/workout/session/__tests__/VoiceLogSetSheet.dom.test.tsx
@@ -66,9 +67,9 @@ Voice input turns speech into text while the person holds the big centre button 
 
 ## Availability
 
-- Platforms: Android and iOS use the phone's own offline recognizer, or the offline Whisper engine when the system one is missing. On web the browser does the recognizing (`VoiceTranscriptModal` shows the browser notice, `voiceInput.failure.browserNotice`). The offline set-up prompt is not shown on web (`Platform.OS !== 'web'` in `AIBehaviorSettingsModal`).
+- Platforms: Android and iOS use the phone's own offline recognizer, or the offline Whisper engine when the system one is missing. On web the browser does the recognizing (`VoiceTranscriptModal` shows the browser notice, `voiceInput.failure.browserNotice`). The recognizer choice, phone language and offline models are not shown on web (`isNative` in `VoiceSettingsModal`).
 - Hold-to-talk needs the microphone. `useSpeechAvailability` decides whether a recording can start. A phone that cannot record draws the microphone disabled and opens the set-up dialog (`SpeechSetupDialog`) instead.
-- Commands need an AI provider: `VoiceCommandContext` treats the AI as ready only when `aiReadiness(...) === 'ready'`, which covers the configured providers including on-device AI. The "Voice tools" rows appear in AI behavior only while speech is ready (`isSpeechReady`).
+- Commands need an AI provider: `VoiceCommandContext` treats the AI as ready only when `aiReadiness(...) === 'ready'`, which covers the configured providers including on-device AI. The "Voice commands" section appears in Settings → Voice only while speech is ready (`isSpeechReady`), and its "Voice tools" row also needs `isAiConfigured`.
 - The `open_camera` command needs a camera (`needsCamera`); without one it is left out of the tools offered.
 - No subscription is required. Commands run through the AI you configured; the Musclog Iron hosted AI is one such provider (see [premium](premium.md)).
 
@@ -81,7 +82,7 @@ Voice input turns speech into text while the person holds the big centre button 
 - `auto-send`: a locked recording can send itself after a pause; the wait is `voice_auto_send_seconds` (off, 2, 3, 5, 10 or 15 seconds, default 2).
 - `voice-command`: the AI picks one of the enabled tools and the app performs it (table below).
 - `voice-tools`: choose which of the 12 tools the AI may use, in the order you pick, with a limit note on how many it chooses between at once.
-- `offline-speech`: the system recognizer, or the Whisper model set-up under Settings → Speech recognition.
+- `offline-speech`: the system recognizer, or the Whisper model set-up under Settings → Voice.
 - `workout-session-voice`: during a live workout session (`WorkoutVoiceControl`), a hold-to-talk control sits beside "Complete set" (Guided) or above the rest bar (Inline). The control is drawn only when the Smart routing model is installed and the workout head is trained. When a trained workout head (`data/workoutVoiceHead.json`) and the on-device encoder are present, it classifies one of five in-session commands (`log_set`, `skip_set`, `next_exercise`, `rest_timer`, `session_note`) locally with deterministic slot parsing and no LLM or AI provider required. Otherwise it falls back on the same embedding to the general voice command flow with mid-workout exclusions (`start_workout`, `log_cardio`, `open_camera`, `add_note`). Nothing writes a workout record without a tap (`rest_timer` runs directly; `log_set`, `skip_set`, `next_exercise` with unresolved sets, and `session_note` confirm first).
 
 Tools (labels from `voiceInput.command.tool.*`; the effect says what happens after the AI picks one):
@@ -103,9 +104,9 @@ Tools (labels from `voiceInput.command.tool.*`; the effect says what happens aft
 
 ## User navigation
 
-- Enable voice: Settings → Visual settings → Center button, choose "Voice to text" (its description: "Hold it and speak: what you say becomes text, recognized offline on your phone"; web: "your browser turns what you say into text"). You can also switch by holding the camera button and swiping sideways.
-- Offline speech and models: Settings → "Speech recognition" (subtitle "Offline voice input and models"), which opens `SpeechRecognitionSettingsModal`. The same set-up is offered from AI behavior as the row "Set up speech recognition" when speech is not ready, and from the microphone button when it is disabled.
-- Voice tools: AI providers → AI behavior → section "Voice commands" → "Voice tools" (the sheet "Voice tools"). The auto-send picker "Send after a pause" sits in the same section.
+- Enable voice: Settings → Appearance and home → Center button, choose "Voice to text" (its description: "Hold it and speak: what you say becomes text, recognized offline on your phone"; web: "your browser turns what you say into text"). You can also switch by holding the camera button and swiping sideways.
+- Offline speech and models: Settings → "Voice" (subtitle "Speech recognition and voice commands"), which opens `VoiceSettingsModal`: "Status", "Voice commands", and on phones "Recognizer", "Phone language" (Android) and "Offline models". The set-up dialog from a disabled microphone button opens the same modal.
+- Voice tools: Settings → "Voice" → section "Voice commands" → "Voice tools" (the sheet "Voice tools"). The auto-send picker "Send after a pause" sits in the same section.
 - Leave a voice command: tap Cancel, or the close control on the sheet. Nothing is saved by leaving.
 - Route: none of its own; voice opens existing screens and sheets.
 
@@ -147,7 +148,7 @@ Tools (labels from `voiceInput.command.tool.*`; the effect says what happens aft
 - Workout session voice: `components/workout/session/WorkoutVoiceControl.tsx`, `components/workout/session/VoiceLogSetSheet.tsx`, `utils/workoutVoice/` (`types.ts`, `head.ts`, `spokenWorkout.ts`, `sessionAction.ts`), `data/workoutVoiceHead.json`, `data/rules/training.json` (`workoutVoice.confidenceThreshold`).
 - Tools: `utils/voiceCommand/tools.ts` (`VOICE_TOOLS`), `utils/voiceCommand/toolSelection.ts` (default order and selection), `utils/voiceCommand/resolve.ts`, `utils/voiceCommand/parse.ts`.
 - Sheets: `components/modals/VoiceCommandModal.tsx`, `components/modals/VoiceTranscriptModal.tsx`, `components/modals/VoiceConfirmSheet.tsx`, `components/navigation/VoiceListeningOverlay.tsx`.
-- Settings: `components/settings/VoiceToolsSheet.tsx`, `components/settings/VoiceAutoSendPicker.tsx`, `components/modals/SpeechRecognitionSettingsModal.tsx`, `components/speech/SpeechSetupDialog.tsx`.
+- Settings: `components/settings/VoiceToolsSheet.tsx`, `components/settings/VoiceAutoSendPicker.tsx`, `components/modals/VoiceSettingsModal.tsx`, `components/speech/SpeechSetupDialog.tsx`.
 - Maintainer reference: `docs/VOICE_INPUT.md`.
 
 ## Gotchas

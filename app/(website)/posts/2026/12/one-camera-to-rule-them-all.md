@@ -14,10 +14,10 @@ So there is now an **all-in-one camera**. You open it, you point it at the food,
 
 ## Turning it on
 
-It is off until you turn it on, so nothing changes if you like the three modes. Switch it on from the **What's new** screen after updating, or later in **Settings → Tracking preferences → Nutrition → All-in-one camera**.
+It is off until you turn it on, so nothing changes if you like the three modes. Switch it on from the **What's new** screen after updating, or later in **Settings → Food and nutrition → All-in-one camera**.
 
 ![The What's new screen titled One camera to rule them all with a switch to use the all-in-one camera](/images/blog/2026/12/all-in-one-camera-whats-new.webp 'The switch is right there in What is new.')
-![The Tracking preferences screen with the All-in-one camera setting switched on](/images/blog/2026/12/all-in-one-camera-setting.webp 'The same switch lives in Settings.')
+![Musclog settings with the All-in-one camera setting switched on](/images/blog/2026/12/all-in-one-camera-setting.webp 'The same switch lives in Settings.')
 
 With it on, the centre camera button, the home screen widget and a voice command that does not name a mode open the all-in-one camera. A button that does name one, such as **Scan barcode** or **AI camera**, still opens that mode.
 

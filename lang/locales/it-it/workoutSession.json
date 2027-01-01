@@ -420,7 +420,7 @@
       "comeback": "Sei nella fase di ripresa, quindi la progressione la segue."
     },
     "belowFloorTitle": "Sotto il minimo calorico",
-    "belowFloorBody": "È sotto il tuo minimo di {{minimum}}. Hai disattivato il minimo calorico nelle impostazioni avanzate; andare così in basso non è consigliato e potrebbe essere rischioso.",
+    "belowFloorBody": "È sotto il tuo minimo di {{minimum}}. Hai disattivato il minimo calorico in Impostazioni → Cibo e nutrizione; andare così in basso non è consigliato e potrebbe essere rischioso.",
     "estimateShort": "Stima",
     "halfStatus": {
       "done": "{{half}} rivisto",

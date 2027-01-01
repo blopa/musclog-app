@@ -1,10 +1,15 @@
+import { Mic } from 'lucide-react-native';
 import { Button } from 'platework/src/components/Button';
+import { ListGroup } from 'platework/src/components/ListGroup';
 import { SegmentedControl } from 'platework/src/components/SegmentedControl';
+import { SettingsCard } from 'platework/src/components/SettingsCard';
 import { useTranslation } from 'react-i18next';
 import { Platform, Text, View } from 'react-native';
 
 import { LocalModelCard } from '@/components/localModels/LocalModelCard';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
+import { VoiceAutoSendPicker } from '@/components/settings/VoiceAutoSendPicker';
+import { VoiceToolsSheet } from '@/components/settings/VoiceToolsSheet';
 import { SPEECH_UNAVAILABLE_KEYS } from '@/components/speech/SpeechSetupDialog';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import {
@@ -18,10 +23,15 @@ import { SettingsService } from '@/database/services/SettingsService';
 import { useSettings } from '@/hooks/useSettings';
 import { useSpeechAvailability } from '@/hooks/useSpeechAvailability';
 import { useSpeechLanguageDownload } from '@/hooks/useSpeechLanguageDownload';
+import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { localSpeechModelStores } from '@/services/localModels/modelStore';
 import { speechModelDeviceOk } from '@/services/speech/speechAvailabilityService';
-import type { SpeechAvailability, SpeechProvider } from '@/utils/speechAvailability';
+import {
+  isSpeechReady,
+  type SpeechAvailability,
+  type SpeechProvider,
+} from '@/utils/speechAvailability';
 
 const ENGINE_LABEL_KEYS: Record<SpeechEngineChoice, string> = {
   auto: 'speechRecognition.engine.auto',
@@ -70,18 +80,16 @@ function statusKey(availability: SpeechAvailability): string {
   }
 }
 
-type SpeechRecognitionSettingsModalProps = {
+type VoiceSettingsModalProps = {
   visible: boolean;
   onClose: () => void;
 };
 
-export function SpeechRecognitionSettingsModal({
-  visible,
-  onClose,
-}: SpeechRecognitionSettingsModalProps) {
+export function VoiceSettingsModal({ visible, onClose }: VoiceSettingsModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const { speechEngine, speechLocalModel } = useSettings();
+  const { speechEngine, speechLocalModel, isAiConfigured } = useSettings();
+  const [isVoiceToolsVisible, setIsVoiceToolsVisible] = useSubModalVisibility(visible);
   const availability = useSpeechAvailability();
   const downloadLanguage = useSpeechLanguageDownload();
   const isNative = Platform.OS !== 'web';
@@ -114,6 +122,23 @@ export function SpeechRecognitionSettingsModal({
             <Text style={textSecondary}>{t(SPEECH_UNAVAILABLE_KEYS[availability.reason])}</Text>
           ) : null}
         </View>
+
+        {isSpeechReady(availability) ? (
+          <View className="gap-2">
+            <Text style={sectionTitle}>{t('voiceInput.tools.sectionTitle')}</Text>
+            <ListGroup>
+              {isAiConfigured ? (
+                <SettingsCard
+                  icon={<Mic size={theme.iconSize.xl} color={theme.colors.text.primary} />}
+                  title={t('voiceInput.tools.rowTitle')}
+                  subtitle={t('voiceInput.tools.rowDescription')}
+                  onPress={() => setIsVoiceToolsVisible(true)}
+                />
+              ) : null}
+              <VoiceAutoSendPicker parentVisible={visible} />
+            </ListGroup>
+          </View>
+        ) : null}
 
         {isNative ? (
           <View className="gap-2">
@@ -190,6 +215,10 @@ export function SpeechRecognitionSettingsModal({
           </View>
         ) : null}
       </View>
+      <VoiceToolsSheet
+        visible={isVoiceToolsVisible}
+        onClose={() => setIsVoiceToolsVisible(false)}
+      />
     </FullScreenModal>
   );
 }

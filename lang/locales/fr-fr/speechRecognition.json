@@ -4,13 +4,9 @@
       "label": "La reconnaissance vocale n’est pas configurée",
       "hint": "Touche deux fois pour configurer la saisie vocale"
     },
-    "row": {
-      "setupTitle": "Configurer la reconnaissance vocale",
-      "setupDescription": "Télécharge un modèle hors ligne ou choisis comment Musclog transforme la parole en texte."
-    },
     "settings": {
-      "title": "Reconnaissance vocale",
-      "subtitle": "Saisie vocale et modèles hors ligne"
+      "title": "Voix",
+      "subtitle": "Reconnaissance et commandes vocales"
     },
     "setup": {
       "title": "Configurer la reconnaissance vocale",

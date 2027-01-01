@@ -2,17 +2,16 @@
   "settings": {
     "title": "Impostazioni",
     "groups": {
-      "you": "Tu",
-      "app": "App",
+      "general": "Generali",
       "training": "Allenamento",
       "nutritionHealth": "Alimentazione e salute",
-      "ai": "AI",
+      "ai": "AI e voce",
       "data": "Dati",
       "about": "Info"
     },
     "basicSettings": {
-      "title": "Profilo e unità",
-      "subtitle": "Profilo, unità e preferenze",
+      "title": "Unità e lingua",
+      "subtitle": "Misure, energia e lingua dell'app",
       "localization": "Localizzazione",
       "language": "Lingua",
       "languageSubtitle": "Scegli la lingua preferita",
@@ -29,7 +28,6 @@
       "translateExercisesNothing": "Gli esercizi sono già in questa lingua",
       "translateExercisesFailed": "Impossibile tradurre gli esercizi",
       "translateCatalogueConfirm": "Traduci",
-      "integrations": "Integrazioni",
       "connectHealthData": "Collega dati della salute",
       "readHealthData": "Leggi dati della salute",
       "writeHealthData": "Scrivi dati della salute",
@@ -144,7 +142,7 @@
       "allInOneCamera": "Fotocamera tuttofare",
       "allInOneCameraSubtitle": "Inquadra cibo, un'etichetta o un codice a barre e la fotocamera capisce cos'è",
       "title": "Backup e dati",
-      "subtitle": "Esportazione dati, integrazioni, cache",
+      "subtitle": "Esporta, importa, backup e spazio",
       "dataPortability": "Trasferimento dei dati",
       "exportFitnessData": "Esporta dati fitness",
       "exportFitnessDataSubtitle": "Scarica un backup completo (JSON)",
@@ -194,10 +192,8 @@
       "biometricAuthPrompt": "Autenticati per disattivare l'obbligo di crittografia",
       "exportFailedMessage": "Si è verificato un errore durante l'esportazione. Riprova.",
       "importFailedMessage": "Impossibile importare il backup. Controlla la frase di crittografia o scegli un file di backup valido, poi riprova.",
-      "privacyDiagnostics": "Privacy e diagnostica",
       "anonymousBugReport": "Segnalazione anonima di errori",
       "anonymousBugReportSubtitle": "Aiuta a migliorare Musclog inviando i log degli arresti anomali",
-      "reminders": "Promemoria",
       "dailyMoodPrompt": "Richiesta dell'umore quotidiana",
       "dailyMoodPromptSubtitle": "Mostra un selettore dell'umore nella home se oggi non è ancora stato registrato",
       "dailyWaterPrompt": "Richiesta dell'acqua quotidiana",
@@ -205,7 +201,7 @@
       "dailySupplementPrompt": "Richiesta degli integratori quotidiana",
       "dailySupplementPromptSubtitle": "Mostra nella home promemoria giornalieri per gli integratori",
       "manageSupplements": "Gestisci integratori",
-      "manageSupplementsSubtitle": "Aggiungi integratori e scegli quali devono attivare un promemoria",
+      "manageSupplementsSubtitle": "Aggiungili e scegli i promemoria",
       "manageSupplementsEmpty": "Nessun integratore aggiunto.",
       "manageSupplementsEmptyDescription": "Aggiungi gli integratori che assumi per tenerli sotto controllo ogni giorno.",
       "supplementNameLabel": "Nome dell'integratore",
@@ -227,7 +223,6 @@
       "showTrainingBalanceSubtitle": "Mostra nella schermata Progressi un riepilogo dell'equilibrio dell'allenamento dagli ultimi allenamenti",
       "intuitiveEatingMode": "Modalità di monitoraggio intuitivo",
       "intuitiveEatingModeSubtitle": "Nasconde le quantità registrate nella scheda del riepilogo giornaliero, mostrando ?? al posto dei valori esatti",
-      "nutrition": "Alimentazione",
       "disableMinimumCalories": "Disattiva il limite minimo di calorie",
       "disableMinimumCaloriesSubtitle": "Consenti obiettivi calorici sotto i minimi predefiniti di 1200 / 1500 kcal",
       "useBfForCalculations": "Usa la massa grassa nei calcoli",
@@ -240,10 +235,8 @@
       "disableMinimumCaloriesConfirmMessage": "Questo rimuove le protezioni predefinite di Musclog sulle calorie minime e permette obiettivi fino a 0 kcal.",
       "disableMinimumCaloriesWarning": "Scendere sotto il fabbisogno minimo di calorie non è consigliato e può essere pericoloso. Attivando questa opzione confermi di agire sotto la tua responsabilità, che Musclog non consiglia di scendere sotto questi minimi e che conosci i rischi prima di procedere.",
       "disableMinimumCaloriesConfirmButton": "Ho capito",
-      "charts": "Grafici",
       "chartTooltipLeft": "Suggerimento a sinistra",
       "chartTooltipLeftSubtitle": "Mostra i suggerimenti dei grafici in alto a sinistra invece che in alto a destra",
-      "workouts": "Allenamenti",
       "progressionModeWeightFirst": "Dai priorità alla progressione del peso",
       "progressionModeWeightFirstSubtitle": "Aumenta direttamente il peso quando l'RIR è alto, invece di aggiungere ripetizioni",
       "enableAdvancedDataManagement": "Attiva la gestione avanzata dei dati",
@@ -605,7 +598,10 @@
     },
     "visualSettings": {
       "title": "Aspetto e home",
-      "subtitle": "Personalizza l'interfaccia dell'app",
+      "subtitle": "Tema, barra di navigazione e home",
+      "homeTitle": "Home",
+      "homeSubtitle": "Scegli cosa mostra la tua schermata home.",
+      "progressTitle": "Progressi e grafici",
       "sectionTitle": "Barra di navigazione",
       "sectionSubtitle": "Scegli quali scorciatoie compaiono nella barra in basso. Home e il pulsante centrale restano sempre al loro posto.",
       "slot1Label": "Posto 1 (a sinistra del pulsante centrale)",
@@ -646,11 +642,8 @@
       }
     },
     "nutritionDisplay": {
-      "sectionTitle": "Visualizzazione alimentare",
-      "sectionSubtitle": "Scegli quali macronutrienti mostrare nel riepilogo alimentare.",
-      "label": "Macronutrienti visibili",
       "popupTitle": "Macronutrienti visibili",
-      "popupSubtitle": "Attiva o disattiva i macronutrienti da mostrare",
+      "popupSubtitle": "Scegli quali macronutrienti mostrare nel riepilogo alimentare.",
       "allSelected": "Tutti i macronutrienti",
       "selected": "{{count}} macronutrienti",
       "carbs": "Carboidrati",
@@ -791,13 +784,7 @@
     "notifications": "Notifiche",
     "termsOfService": "Termini di servizio",
     "privacyPolicy": "Informativa sulla privacy",
-    "appBehaviorSettings": {
-      "title": "Preferenze di monitoraggio",
-      "subtitle": "Preferenze per allenamenti, alimentazione e grafici"
-    },
     "homeActions": {
-      "sectionTitle": "Azioni della home",
-      "sectionSubtitle": "Scegli i pulsanti di azione rapida nella home.",
       "popupTitle": "Azioni della home",
       "popupSubtitle": "Scegli da {{min}} a {{max}} azioni",
       "editActions": "Modifica azioni",
@@ -807,10 +794,8 @@
       "hintAtMax": "È il massimo. Rimuovine una per aggiungerne un'altra."
     },
     "homeSummaryCard": {
-      "sectionTitle": "Scheda di riepilogo della home",
-      "sectionSubtitle": "Scegli quale scheda compare in cima alla home.",
       "popupTitle": "Scheda di riepilogo della home",
-      "popupSubtitle": "Seleziona la scheda da mostrare",
+      "popupSubtitle": "Scegli quale scheda compare in cima alla home.",
       "options": {
         "daily_summary": {
           "label": "Riepilogo giornaliero",
@@ -903,7 +888,7 @@
     },
     "workoutSettings": {
       "title": "Impostazioni allenamento",
-      "subtitle": "Palestre, dischi ed esercizi da evitare"
+      "subtitle": "Palestre, timer di recupero e progressione"
     },
     "helpAndFeedback": {
       "title": "Aiuto e feedback",
@@ -920,10 +905,8 @@
       "openFailed": "Impossibile aprire questo link."
     },
     "homeHeatmaps": {
-      "sectionTitle": "Mappe di calore della home",
-      "sectionSubtitle": "Mostra nella home un calendario della tua attività recente.",
       "popupTitle": "Mappe di calore della home",
-      "popupSubtitle": "Scegli quali mappe di calore mostrare",
+      "popupSubtitle": "Mostra nella home un calendario della tua attività recente.",
       "options": {
         "none": {
           "label": "Disattivate",
@@ -962,10 +945,8 @@
       }
     },
     "homeBalanceScores": {
-      "sectionTitle": "Punteggi di equilibrio in home",
-      "sectionSubtitle": "Mostra i tuoi punteggi di equilibrio nella home.",
       "popupTitle": "Punteggi di equilibrio in home",
-      "popupSubtitle": "Scegli quali punteggi mostrare",
+      "popupSubtitle": "Mostra i tuoi punteggi di equilibrio nella home.",
       "options": {
         "none": {
           "label": "Disattivato",
@@ -1002,6 +983,19 @@
           "description": "Calorie giornaliere, macronutrienti e alimenti recenti"
         }
       }
+    },
+    "nutritionSettings": {
+      "title": "Cibo e nutrizione",
+      "subtitle": "Diario, registro, fotocamera e obiettivi",
+      "logging": "Registrare il cibo",
+      "camera": "Fotocamera ed etichette",
+      "targets": "Obiettivi di calorie e macro"
+    },
+    "privacySettings": {
+      "title": "Privacy e blocco app",
+      "titleWeb": "Privacy",
+      "subtitle": "Blocco con PIN o impronta, arresti anomali",
+      "crashReports": "Segnalazioni di arresti anomali"
     }
   }
 }

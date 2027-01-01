@@ -5,7 +5,7 @@ import { Text, View } from 'react-native';
 
 import { LocalModelCard } from '@/components/localModels/LocalModelCard';
 import { CenteredModal } from '@/components/modals/CenteredModal';
-import { SpeechRecognitionSettingsModal } from '@/components/modals/SpeechRecognitionSettingsModal';
+import { VoiceSettingsModal } from '@/components/modals/VoiceSettingsModal';
 import { SPEECH_MODELS, type SpeechModelId } from '@/constants/speechModels';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { useSpeechAvailability } from '@/hooks/useSpeechAvailability';
@@ -131,10 +131,7 @@ export function SpeechSetupDialog({ visible, onClose }: SpeechSetupDialogProps) 
       scrollable
     >
       {body}
-      <SpeechRecognitionSettingsModal
-        visible={settingsVisible}
-        onClose={() => setSettingsVisible(false)}
-      />
+      <VoiceSettingsModal visible={settingsVisible} onClose={() => setSettingsVisible(false)} />
     </CenteredModal>
   );
 }

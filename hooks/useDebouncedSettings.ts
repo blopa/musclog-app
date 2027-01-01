@@ -19,7 +19,6 @@ const DEBOUNCED_SETTINGS = {
   readHealthNutrition: SETTINGS.readHealthNutrition,
   writeHealthNutrition: SETTINGS.writeHealthNutrition,
   writeHealthWorkouts: SETTINGS.writeHealthWorkouts,
-  anonymousBugReport: SettingsService.setAnonymousBugReport,
   enableGoogleGemini: SETTINGS.enableGoogleGemini,
   enableOpenAi: SETTINGS.enableOpenAi,
   enableClaude: SETTINGS.enableClaude,
@@ -41,24 +40,15 @@ const DEBOUNCED_SETTINGS = {
   units: SettingsService.setUnits,
   foodSearchSource: SettingsService.setFoodSearchSource,
   conversationContext: SettingsService.setCoachConversationContext,
-  chartTooltipPosition: SettingsService.setChartTooltipPosition,
   language: SettingsService.setLanguage,
   maxAiMemories: SettingsService.setMaxAiMemories,
-  showDailyMoodPrompt: SETTINGS.showDailyMoodPrompt,
-  showDailyWaterPrompt: SETTINGS.showDailyWaterPrompt,
-  showDailySupplementPrompt: SETTINGS.showDailySupplementPrompt,
   alwaysAllowFoodEditing: SETTINGS.alwaysAllowFoodEditing,
   showFoodWeightUnits: SETTINGS.showFoodWeightUnits,
-  showWeightPrediction: SETTINGS.showWeightPrediction,
-  showDietBalance: SETTINGS.showDietBalance,
-  showTrainingBalance: SETTINGS.showTrainingBalance,
   requireExportEncryption: SETTINGS.requireExportEncryption,
   disableMinimumCalories: SETTINGS.disableMinimumCalories,
   useBfForCalculations: SETTINGS.useBfForCalculations,
-  intuitiveEatingMode: SETTINGS.intuitiveEatingMode,
   enableFastedDay: SETTINGS.enableFastedDay,
   includeFiberInCarbs: SETTINGS.includeFiberInCarbs,
-  progressionMode: SettingsService.setProgressionMode,
   advancedDataManagement: SETTINGS.advancedDataManagement,
   bleGenerateChartPayload: SETTINGS.bleGenerateChartPayload,
   sensorAutoConnect: SETTINGS.sensorAutoConnect,
@@ -81,8 +71,6 @@ const createStore = () => ({
 });
 
 type DebouncedKey = keyof typeof DEBOUNCED_SETTINGS;
-
-const IMMEDIATE_SETTING_KEYS: ReadonlySet<DebouncedKey> = new Set(['anonymousBugReport']);
 
 const typedSettings: {
   [K in DebouncedKey]:
@@ -155,11 +143,6 @@ export function useDebouncedSettings(debounceMs = 200) {
             setHasPendingChanges(store.pendingKeys.size > 0);
           });
       };
-
-      if (IMMEDIATE_SETTING_KEYS.has(settingKey)) {
-        run();
-        return;
-      }
 
       store.timeouts.set(settingKey, setTimeout(run, debounceMs));
     },

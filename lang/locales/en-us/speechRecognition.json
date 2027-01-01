@@ -4,13 +4,9 @@
       "label": "Speech recognition is not set up",
       "hint": "Double tap to set up voice input"
     },
-    "row": {
-      "setupTitle": "Set up speech recognition",
-      "setupDescription": "Download an offline model or pick how Musclog turns speech into text."
-    },
     "settings": {
-      "title": "Speech recognition",
-      "subtitle": "Offline voice input and models"
+      "title": "Voice",
+      "subtitle": "Speech recognition and voice commands"
     },
     "setup": {
       "title": "Set up speech recognition",

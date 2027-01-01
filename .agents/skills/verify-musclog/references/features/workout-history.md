@@ -53,7 +53,7 @@ Every finished workout is kept as a session that a person can reopen. The histor
 
 - Platforms: Android, iOS and web. No platform sibling exists for these modals.
 - The history list needs no permission. Import reads a file the person picks, on this device; the file is not uploaded. "Paste text instead" is offered only while AI is configured, and sends the pasted text to that AI.
-- The import entry is in Settings → Data (`DataSettingsModal`, "Import workouts": subtitle "From Strong, Hevy or FitNotes"). The What's new tour can also open the import (`WhatsNewModal` renders `WorkoutImportModal`).
+- The import entry is in Settings → Backups and data (`DataSettingsModal`, "Import workouts": subtitle "From Strong, Hevy or FitNotes"). The What's new tour can also open the import (`WhatsNewModal` renders `WorkoutImportModal`).
 - Editing a finished workout is always available; there is no gate.
 - Mirroring to Health Connect or HealthKit is not part of this feature.
 
@@ -77,7 +77,7 @@ Every finished workout is kept as a session that a person can reopen. The histor
 
 - Workouts tab → header menu → "Workout history" (`workouts.history.title`). The modal opens over the Workouts screen.
 - Home also opens the same history modal (`PastWorkoutsHistoryModal` in `app/app/(tabs)/index.tsx`).
-- Settings → Data → "Import workouts" opens the import. Settings is reached from the bottom bar's Settings destination.
+- Settings → Backups and data → "Import workouts" opens the import. Settings is reached from the bottom bar's Settings destination.
 - In the history list, tap a session to open its detail; the menu on a session has Delete. Back closes the sheet.
 - Visible names: "Workout history", "Search sessions...", "Filter workouts", "Apply filters", "Reset", "Load more", "Import workouts", "Choose a file", "Paste text instead", "Undo import", "Import {{count}} sessions".
 - Leave the import with "Done" on its summary, or close it.
@@ -92,17 +92,17 @@ Every finished workout is kept as a session that a person can reopen. The histor
 4. Open a session. Tap it. The detail shows its sets; an unrated set reads "Unrated".
 5. Edit a session. Open it → "Edit" → change a set → "Save changes" (pinned at the bottom). Each set's weight is a stepper: tap the number to type it, or step by 1. It shows at most 1 decimal in pounds and 2 in kilograms, and a weight left untouched is saved with its exact stored value; reps, partials, rest and RIR stay numeric inputs. The list and totals update. Saving recalculates the session's total volume and (for non-cardio sessions) estimated calories burned.
 6. Delete a session. Open it → the menu → Delete → confirm "Delete" in "Delete this workout?". The detail closes and the session disappears from the list and history totals; Cancel keeps it.
-7. Import from a Strong or Hevy export. Settings → Data → "Import workouts" → "Choose a file" → pick the export. If the file does not say whether weights are kg or lb, "Is this file in kg or lb?" asks first → "Continue".
+7. Import from a Strong or Hevy export. Settings → Backups and data → "Import workouts" → "Choose a file" → pick the export. If the file does not say whether weights are kg or lb, "Is this file in kg or lb?" asks first → "Continue".
 8. Review. The review lists new sessions ("Import {{count}} sessions") and exercise names. A name with several possible matches shows "Needs your choice" with "Choose exercise", "Create as custom" or "Skip". "Remember this name" keeps a choice for future imports. Import stays disabled until every name is settled.
 9. Import. Tap "Import N sessions". Progress reads "Importing {{done}} of {{total}} sessions". The summary shows the result with "Done" and "Undo this import".
 10. Re-import the same file. Sessions already present are reported as "Already here" and not duplicated.
-11. Undo. Settings → Data → Import workouts → past imports list → "Undo" on the entry (confirm "Undo this import?" with "Undo import"). Its sessions are removed; custom exercises stay.
+11. Undo. Settings → Backups and data → Import workouts → past imports list → "Undo" on the entry (confirm "Undo this import?" with "Undo import"). Its sessions are removed; custom exercises stay.
 12. Paste. "Paste text instead" → type or paste a log → "Continue" → the same review as step 8. Nothing is saved before "Import N sessions". Pasting the same log again reports it as already here when the AI returns the same dates and names. Unreadable text shows "Couldn't import this text" with "Paste again".
 13. Failure. A file that is not a recognised export shows the file error and "Retry"; a failed save keeps your choices ("The import couldn't be saved. Your choices are still here, so you can try again.").
 
 ## Programmatic interaction
 
-- Route: `/app/workout/workouts`; the history and import open as modals from there or Settings → Data. On web the page is `dist/app/workout/workouts.html`.
+- Route: `/app/workout/workouts`; the history and import open as modals from there or Settings → Backups and data. On web the page is `dist/app/workout/workouts.html`.
 - `testID`s: only `workout-notes` (the session notes block in `PastWorkoutDetailModal`); for everything else use accessible names and visible text from `lang/locales/en-us/pastWorkoutHistory.json` and `workoutImport.json`.
 - The fixtures `tests/fixtures/strong-export.csv` (used by the app-store screenshot suite) is a real Strong export for file-picker tests.
 
