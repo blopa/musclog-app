@@ -18,6 +18,8 @@ const PNG_OPTIONS = Object.freeze({
   dither: 0,
 });
 const WEBP_OPTIONS = Object.freeze({ quality: 90, alphaQuality: 100, effort: 6 });
+/** As small as lossy WebP on the few default launcher icons, and much closer to the original. */
+const NEAR_LOSSLESS_OPTIONS = Object.freeze({ nearLossless: true, quality: 60, effort: 6 });
 
 /** Nine-patches keep their stretch markers in exact pixel values. */
 const COMPRESSIBLE_IMAGE = /(?<!\.9)\.(png|webp)$/;
@@ -32,7 +34,9 @@ async function compressImage(file) {
 
   // Loaded lazily: reading app.json must not require the native image library.
   const image = require('sharp')(input);
-  const output = await (isWebp ? image.webp(WEBP_OPTIONS) : image.png(PNG_OPTIONS)).toBuffer();
+  const output = await (
+    isWebp ? image.webp(NEAR_LOSSLESS_OPTIONS) : image.png(PNG_OPTIONS)
+  ).toBuffer();
   if (output.length < input.length) {
     await fs.promises.writeFile(file, output);
   }
