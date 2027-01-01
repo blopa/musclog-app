@@ -989,6 +989,24 @@ describe('the two label readers', () => {
     expect(small.getSnapshot().state.kind).toBe('ready');
   });
 
+  it('leaves the other reader downloading when there is no room for this one', async () => {
+    const stop = jest.fn(async () => ({}));
+    const held = holdNextDownload(stop);
+    const download = small.start(noProjector);
+    await held.ready;
+
+    mockFree = 1;
+    await large.start(noProjector);
+    await flush();
+
+    expect(large.getSnapshot().state).toEqual({ kind: 'failed', reason: 'noSpace' });
+    expect(stop).not.toHaveBeenCalled();
+    expect(small.getSnapshot().state.kind).toBe('downloading');
+    mockStatus = 500;
+    held.finish({ status: 500, uri: '' });
+    await download;
+  });
+
   it('keeps the new one when it interrupts another download of the installed one', async () => {
     await large.start(noProjector);
     await settle();

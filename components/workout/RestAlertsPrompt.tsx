@@ -40,7 +40,7 @@ export function RestAlertsPrompt({ hasCompletedSet }: { hasCompletedSet: boolean
   }, [hasCompletedSet, alreadyOn]);
 
   const enable = async () => {
-    await SettingsService.setNotifications(true);
+    await SettingsService.set(SETTINGS.notifications, true);
     await SettingsService.set(SETTINGS.notificationsRestTimer, true);
     await NotificationService.requestRestAlertAccess();
   };

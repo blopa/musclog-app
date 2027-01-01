@@ -22,9 +22,12 @@ jest.mock('@/database/services/DebugDumpService', () => ({
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
     get: jest.fn(async (setting: { type: string }) =>
-      setting.type === 'send_foundation_foods_to_llm' ? true : 'medium'
+      setting.type === 'nutrition_display'
+        ? '11101'
+        : setting.type === 'send_foundation_foods_to_llm'
+          ? true
+          : 'medium'
     ),
-    getNutritionDisplay: jest.fn().mockResolvedValue('11101'),
   },
 }));
 
@@ -148,7 +151,10 @@ describe('trackMeal (thinking levels above medium)', () => {
     });
   }
 
-  const setLevel = (level: string) => (SettingsService.get as jest.Mock).mockResolvedValue(level);
+  const setLevel = (level: string) =>
+    (SettingsService.get as jest.Mock).mockImplementation(async (setting: { type: string }) =>
+      setting.type === 'nutrition_display' ? '11101' : level
+    );
 
   beforeEach(() => {
     mockSendOnDeviceStructured.mockReset();

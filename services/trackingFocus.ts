@@ -1,7 +1,5 @@
-import { MAX_HOME_ACTIONS, parseHomeActions } from '@/constants/homeActions';
-import { SETTINGS } from '@/constants/settingDefinitions';
+import { settingEntry, SETTINGS } from '@/constants/settingDefinitions';
 import {
-  HOME_ACTIONS_SETTING_TYPE,
   NAV_SLOT_1_SETTING_TYPE,
   NAV_SLOT_2_SETTING_TYPE,
   NAV_SLOT_3_SETTING_TYPE,
@@ -14,13 +12,13 @@ import { focusSwitchPatch } from '@/utils/trackingFocusPreset';
 
 export async function setTrackingFocus(next: TrackingFocus): Promise<void> {
   await SettingsService.updateSettingValues(async () => {
-    const [currentFocus, navSlot1, navSlot2, navSlot3, homeActionsRaw, homeHeatmaps] =
+    const [currentFocus, navSlot1, navSlot2, navSlot3, homeActions, homeHeatmaps] =
       await Promise.all([
         SettingsService.get(SETTINGS.trackingFocus),
         SettingsService.getNavSlot(1),
         SettingsService.getNavSlot(2),
         SettingsService.getNavSlot(3),
-        SettingsService.getHomeActions(),
+        SettingsService.get(SETTINGS.homeActions),
         SettingsService.get(SETTINGS.homeHeatmaps),
       ]);
 
@@ -29,7 +27,7 @@ export async function setTrackingFocus(next: TrackingFocus): Promise<void> {
         navSlot1,
         navSlot2,
         navSlot3,
-        homeActions: parseHomeActions(homeActionsRaw),
+        homeActions,
         homeHeatmaps,
       },
       currentFocus,
@@ -56,10 +54,7 @@ export async function setTrackingFocus(next: TrackingFocus): Promise<void> {
     }
 
     if (patch.homeActions !== undefined) {
-      updates.push({
-        type: HOME_ACTIONS_SETTING_TYPE,
-        value: JSON.stringify(patch.homeActions.slice(0, MAX_HOME_ACTIONS)),
-      });
+      updates.push(settingEntry(SETTINGS.homeActions, patch.homeActions));
     }
 
     if (patch.homeHeatmaps !== undefined) {

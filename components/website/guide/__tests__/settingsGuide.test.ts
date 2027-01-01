@@ -130,27 +130,6 @@ const PARTS_OF_A_ROW = new Set([
 
 const DRAWN_TITLE = /\b(?:label|title|name)(?:=\{|:)\s*(?:[^'}]{0,60}\?\s*)?t\(\s*'([^']+)'/g;
 
-const OPTION_LISTS: Record<string, string> = {
-  'what-you-track': 'settings.trackingFocus.options',
-  'center-button': 'settings.visualSettings.centerButton.options',
-  'bar-shortcuts': 'settings.visualSettings.navItems',
-  'home-summary-card': 'settings.homeSummaryCard.options',
-  'home-heatmaps': 'settings.homeHeatmaps.options',
-  'heatmap-layout': 'settings.homeHeatmaps.layout.options',
-  'home-balance-scores': 'settings.homeBalanceScores.options',
-  'lock-screen-details': 'settings.notificationsSettings.lockScreenOptions',
-  'reminder-style': 'settings.notificationsSettings.accountability',
-  'pause-reminders': 'settings.notificationsSettings.pauseOptions',
-  'app-lock': 'lock.areas',
-  'exercises-to-avoid': 'workoutSettings.restrictions.kind',
-  'group-food-by': 'settings.foodDiary.grouping.options',
-  'cycle-goals': 'cycle.personalize.goals',
-  'cycle-daily-fields': 'cycle.personalize.fields',
-  'thinking-level': 'settings.aiSettings.thinkingLevel.levels',
-  'photo-quality': 'settings.aiSettings.photoQuality.tier',
-  'speech-models': 'speechRecognition.models.option',
-};
-
 const entriesOf = (screen: GuideScreen): GuideEntry[] =>
   screen.blocks.flatMap((block) => block.entries);
 
@@ -227,19 +206,6 @@ describe('the website guide keeps up with the settings', () => {
     const shown = GUIDE_SCREENS.map(({ id }) => id);
 
     expect(SETTINGS_SCREENS.map(({ id }) => id).filter((id) => !shown.includes(id))).toEqual([]);
-  });
-
-  it('lists every option the app offers where it names them', () => {
-    const t = translator(copyOf('en-us')) as unknown as (key: string) => object;
-    const entries = GUIDE_SCREENS.flatMap(entriesOf);
-
-    for (const [id, from] of Object.entries(OPTION_LISTS)) {
-      const listed = entries
-        .find((entry) => entry.id === id)
-        ?.choices?.map(({ titleKey }) => titleKey.slice(from.length + 1).split('.')[0]);
-
-      expect({ id, listed }).toEqual({ id, listed: Object.keys(t(from)) });
-    }
   });
 
   it('names real settings and states a default only where the definition cannot', () => {

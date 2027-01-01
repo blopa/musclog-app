@@ -56,7 +56,11 @@ jest.mock('@/services/healthBodyMetricsPrefill', () => ({
   fetchHealthProfile: async () => ({}),
 }));
 jest.mock('@/database/services/SettingsService', () => ({
-  SettingsService: { getUnits: jest.fn(async () => 'metric') },
+  SettingsService: {
+    get: require('@/database/services/__tests__/settingsGetMock').settingsGetMock({
+      units: 'metric',
+    }),
+  },
 }));
 jest.mock('react-i18next', () => ({
   initReactI18next: { type: '3rdParty', init: () => undefined },

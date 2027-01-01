@@ -205,7 +205,7 @@ export class ProgressService {
     useWeeklyAverages: boolean = false,
     aggregation: TimeAggregation = 'daily'
   ): Promise<ProgressData> {
-    const units = await SettingsService.getUnits();
+    const units = await SettingsService.get(SETTINGS.units);
     const isImperial = units === 'imperial';
     const dateRange = { startDate, endDate };
 

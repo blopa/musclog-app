@@ -1,12 +1,9 @@
 import {
-  ArrowLeftRight,
-  Camera,
   Crosshair,
   Dumbbell,
   Gamepad2,
   Heart,
   LayoutGrid,
-  Mic,
   Monitor,
   Moon,
   Palette,
@@ -28,6 +25,11 @@ import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
 import { NAV_DESTINATIONS } from '@/components/navigation/navDestinations';
 import { HomeSettingsSection } from '@/components/settings/HomeSettingsSection';
 import { ProgressSettingsSection } from '@/components/settings/ProgressSettingsSection';
+import {
+  NAV_CENTER_ACTION_COPY,
+  NAV_ITEM_COPY,
+  TRACKING_FOCUS_COPY,
+} from '@/constants/settingChoices';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import {
   NAV_CENTER_ACTION_CHOICES,
@@ -60,29 +62,11 @@ type VisualSettingsModalProps = {
 
 type SlotNumber = 1 | 2 | 3;
 
-const NAV_CENTER_ACTION_OPTIONS: Record<
-  NavCenterAction,
-  { icon: typeof Camera; labelKey: string; descriptionKey: string }
-> = {
-  auto: {
-    icon: ArrowLeftRight,
-    labelKey: 'settings.visualSettings.centerButton.options.auto.label',
-    descriptionKey: 'settings.visualSettings.centerButton.options.auto.description',
-  },
-  camera: {
-    icon: Camera,
-    labelKey: 'settings.visualSettings.centerButton.options.camera.label',
-    descriptionKey: 'settings.visualSettings.centerButton.options.camera.description',
-  },
-  voice: {
-    icon: Mic,
-    labelKey: 'settings.visualSettings.centerButton.options.voice.label',
-    descriptionKey:
-      Platform.OS === 'web'
-        ? 'settings.visualSettings.centerButton.options.voice.descriptionWeb'
-        : 'settings.visualSettings.centerButton.options.voice.description',
-  },
-};
+function centerActionDescriptionKey(choice: NavCenterAction): string {
+  const { descriptionKey, webDescriptionKey = descriptionKey } = NAV_CENTER_ACTION_COPY[choice];
+
+  return Platform.OS === 'web' ? webDescriptionKey : descriptionKey;
+}
 
 const TRACKING_FOCUS_ICON: Record<TrackingFocus, typeof LayoutGrid> = {
   both: LayoutGrid,
@@ -160,7 +144,7 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
   };
 
   const canChooseVoice = speechCanBeSetUp(speechAvailability) || centerResolved === 'voice';
-  const centerAction = NAV_CENTER_ACTION_OPTIONS[centerChoice];
+  const centerAction = NAV_CENTER_ACTION_COPY[centerChoice];
   const CenterIcon = centerAction.icon;
   const ThemeIcon = THEME_ICON[themePreference];
 
@@ -172,7 +156,7 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
     3: t('settings.visualSettings.slot3Label'),
   };
 
-  const getItemLabel = (item: NavItemKey): string => t(`settings.visualSettings.navItems.${item}`);
+  const getItemLabel = (item: NavItemKey): string => t(NAV_ITEM_COPY[item].labelKey);
 
   const getItemDescription = (item: NavItemKey): string => {
     const inSlot = ([1, 2, 3] as SlotNumber[]).find(
@@ -238,7 +222,7 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
             icon={
               <TrackingFocusIcon size={theme.iconSize.md} color={theme.colors.accent.primary} />
             }
-            label={t(`settings.trackingFocus.options.${trackingFocus}.label`)}
+            label={t(TRACKING_FOCUS_COPY[trackingFocus].labelKey)}
             onPress={() => setTrackingFocusPopupVisible(true)}
           />
         </View>
@@ -361,8 +345,8 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
         items={TRACKING_FOCUSES.map((focus) => ({
           icon: TRACKING_FOCUS_ICON[focus],
           selected: focus === trackingFocus,
-          title: t(`settings.trackingFocus.options.${focus}.label`),
-          description: t(`settings.trackingFocus.options.${focus}.description`),
+          title: t(TRACKING_FOCUS_COPY[focus].labelKey),
+          description: t(TRACKING_FOCUS_COPY[focus].descriptionKey),
           onPress: () => void handleTrackingFocusChange(focus),
         }))}
       />
@@ -372,10 +356,10 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
         title={t('settings.visualSettings.centerButton.popupTitle')}
         subtitle={t('settings.visualSettings.centerButton.popupSubtitle')}
         items={NAV_CENTER_ACTION_CHOICES.map((choice) => ({
-          icon: NAV_CENTER_ACTION_OPTIONS[choice].icon,
+          icon: NAV_CENTER_ACTION_COPY[choice].icon,
           selected: choice === centerChoice,
-          title: t(NAV_CENTER_ACTION_OPTIONS[choice].labelKey),
-          description: t(NAV_CENTER_ACTION_OPTIONS[choice].descriptionKey),
+          title: t(NAV_CENTER_ACTION_COPY[choice].labelKey),
+          description: t(centerActionDescriptionKey(choice)),
           onPress: () => handleCenterActionChange(choice),
         }))}
       />

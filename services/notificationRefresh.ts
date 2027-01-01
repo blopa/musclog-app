@@ -83,7 +83,7 @@ export async function refreshNutritionOverview(): Promise<void> {
   }
 
   const [isNotificationsEnabled, isOverviewEnabled] = await Promise.all([
-    SettingsService.getNotifications(),
+    SettingsService.get(SETTINGS.notifications),
     SettingsService.get(SETTINGS.notificationsNutritionOverview),
   ]);
   const focus = isNotificationsEnabled && isOverviewEnabled ? await loadTrackingFocus() : null;

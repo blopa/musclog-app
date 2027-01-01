@@ -96,7 +96,11 @@ jest.mock('@/components/modals/DatePickerInput', () => ({ DatePickerInput: () =>
 jest.mock('@/components/modals/DatePickerModal', () => ({ DatePickerModal: () => null }));
 
 jest.mock('@/database/services/SettingsService', () => ({
-  SettingsService: { getUnits: jest.fn(async () => 'metric') },
+  SettingsService: {
+    get: require('@/database/services/__tests__/settingsGetMock').settingsGetMock({
+      units: 'metric',
+    }),
+  },
 }));
 jest.mock('@/hooks/useHealthBodyMetricsPrefill', () => ({
   getHealthBodyMetricsPrefill: jest.fn(async () => ({ weight: '80', height: '180' })),

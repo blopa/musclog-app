@@ -1,6 +1,7 @@
 import { Bluetooth, ChartNoAxesCombined, Dumbbell, TrendingUp } from 'lucide-react-native';
 
 import type { GuideScreenContent } from '@/components/website/guide/guideTypes';
+import { RESTRICTION_KIND_LABEL_KEYS } from '@/components/workout/restrictionLabelKeys';
 import type { SettingsScreenId } from '@/constants/settingsMenu';
 
 export const TRAINING_SCREENS = {
@@ -101,11 +102,7 @@ export const TRAINING_SCREENS = {
             titleKey: 'websiteGuide.entries.restrictions.title',
             descriptionKey: 'workoutSettings.restrictions.subtitle',
             hintKey: 'websiteGuide.entries.restrictions.hint',
-            choices: [
-              { titleKey: 'workoutSettings.restrictions.kind.never' },
-              { titleKey: 'workoutSettings.restrictions.kind.injury' },
-              { titleKey: 'workoutSettings.restrictions.kind.dislike' },
-            ],
+            choices: Object.values(RESTRICTION_KIND_LABEL_KEYS).map((labelKey) => ({ labelKey })),
           },
         ],
       },

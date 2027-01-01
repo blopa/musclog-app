@@ -1,3 +1,4 @@
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { useRouter } from 'expo-router';
 import { Button } from 'platework/src/components/Button';
 import { StepperInlineInput } from 'platework/src/components/StepperInlineInput';
@@ -64,7 +65,7 @@ export default function PersonalizedBodyStatsScreen() {
     async function load() {
       const [saved, storedUnits] = await Promise.all([
         readPersonalizedSetup(),
-        SettingsService.getUnits(),
+        SettingsService.get(SETTINGS.units),
       ]);
       setSetupData(saved);
       const resolvedUnits = saved.units ?? storedUnits;

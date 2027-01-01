@@ -35,7 +35,7 @@ export class FreshStartNotificationService {
     }
 
     await cancelScheduledByType(FRESH_START_NOTIFICATION_TYPE);
-    if (!(await SettingsService.getNotifications())) {
+    if (!(await SettingsService.get(SETTINGS.notifications))) {
       return;
     }
 
@@ -72,6 +72,6 @@ export class FreshStartNotificationService {
       return false;
     }
 
-    return SettingsService.getNotifications();
+    return SettingsService.get(SETTINGS.notifications);
   }
 }

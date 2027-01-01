@@ -1,3 +1,4 @@
+import { SETTINGS } from '@/constants/settingDefinitions';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 
@@ -214,7 +215,7 @@ const BOOT_MIGRATIONS: BootMigration[] = [
   {
     tag: 'FoodPortionService.fixPortionNamesStoredAsI18nKeys',
     run: async () => {
-      const language = await SettingsService.getLanguage();
+      const language = await SettingsService.get(SETTINGS.language);
       if (!language) {
         return;
       }

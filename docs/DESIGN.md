@@ -629,12 +629,13 @@ every setting with its screen, so a new one needs its line there.
 commit**, and so does one whose behaviour changes.
 
 - Its entry goes in the file under `components/website/guide/pages/` for its part of Settings and its
-  text in `lang/locales/*/websiteGuide.json`, in all ten languages. Titles and choices reuse the app's
-  own translation keys where there is one; a row with choices lists them. A new screen fails
-  typecheck until it has an entry.
+  text in `lang/locales/*/websiteGuide.json`, in all ten languages. Titles reuse the app's own
+  translation keys where there is one. A row with choices lists them from the table its settings
+  screen draws them from (`constants/settingChoices.ts`), so the two cannot differ. A new screen
+  fails typecheck until it has an entry.
 - A new thing people will want to do goes in `findYourWay.ts`.
-- `components/website/guide/__tests__/settingsGuide.test.ts` fails when a setting, a row or an option
-  is missing. A label that is only part of a row goes in its `PARTS_OF_A_ROW`. It scans the files listed in
+- `components/website/guide/__tests__/settingsGuide.test.ts` fails when a setting or a row is
+  missing. A label that is only part of a row goes in its `PARTS_OF_A_ROW`. It scans the files listed in
   `components/__tests__/settingsScreens.ts` and in its own `OTHER_SCREENS`, so a new settings file
   joins one of the two. It cannot tell that behaviour changed: reread the entry when it does.
 - The only screenshots are Home and Food, copied from the store captures by

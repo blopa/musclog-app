@@ -67,13 +67,12 @@ describe('planOffers', () => {
   const BOTH = { ...OPEN, cloudPlan: true };
 
   it.each<[Parameters<typeof planOffers>[0], Parameters<typeof planOffers>[1], object]>([
-    ['not_subscribed', null, { iron: 'subscribe', cloud: 'subscribe' }],
+    ['not_subscribed', 'iron', { iron: 'subscribe', cloud: 'subscribe' }],
     ['revoked', 'cloud', { iron: 'subscribe', cloud: 'subscribe' }],
     ['active', 'iron', { iron: null, cloud: 'change' }],
     ['exhausted', 'cloud', { iron: 'change', cloud: null }],
-    ['active', null, { iron: null, cloud: 'change' }],
     ['removed', 'iron', { iron: null, cloud: null }],
-    ['loading', null, { iron: null, cloud: null }],
+    ['loading', 'iron', { iron: null, cloud: null }],
   ])('offers from %s with the %s plan', (phase, plan, offers) => {
     expect(planOffers(phase, plan, BOTH)).toEqual(offers);
   });
@@ -81,10 +80,10 @@ describe('planOffers', () => {
   it('offers no plan that is not on sale', () => {
     const noIron = { ...BOTH, acceptingNew: false };
 
-    expect(planOffers('not_subscribed', null, noIron).iron).toBeNull();
+    expect(planOffers('not_subscribed', 'iron', noIron).iron).toBeNull();
     expect(planOffers('active', 'cloud', { ...BOTH, enabled: false }).iron).toBeNull();
-    expect(planOffers('not_subscribed', null, OPEN).cloud).toBeNull();
-    expect(planOffers('not_subscribed', null, null)).toEqual({ iron: null, cloud: null });
+    expect(planOffers('not_subscribed', 'iron', OPEN).cloud).toBeNull();
+    expect(planOffers('not_subscribed', 'iron', null)).toEqual({ iron: null, cloud: null });
   });
 });
 

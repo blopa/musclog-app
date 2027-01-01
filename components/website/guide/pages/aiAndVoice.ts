@@ -1,7 +1,16 @@
 import { Bot, Brain, Mic } from 'lucide-react-native';
 
 import type { GuideScreenContent } from '@/components/website/guide/guideTypes';
+import {
+  AI_IMAGE_TIER_COPY,
+  SPEECH_ENGINE_COPY,
+  SPEECH_MODEL_COPY,
+  THINKING_LEVEL_COPY,
+} from '@/constants/settingChoices';
+import { SPEECH_ENGINE_CHOICES, SPEECH_LOCAL_MODEL_CHOICES } from '@/constants/settings';
 import type { SettingsScreenId } from '@/constants/settingsMenu';
+import { AI_IMAGE_TIER_ORDER } from '@/utils/aiImagePlan';
+import { THINKING_LEVELS } from '@/utils/aiThinkingLevel';
 
 export const AI_AND_VOICE_SCREENS = {
   'ai-providers': {
@@ -109,11 +118,11 @@ export const AI_AND_VOICE_SCREENS = {
             platform: 'phone',
             choices: [
               {
-                titleKey: 'onDeviceAi.settings.engine.apple',
+                labelKey: 'onDeviceAi.settings.engine.apple',
                 descriptionKey: 'websiteGuide.entries.appleIntelligence',
               },
               {
-                titleKey: 'onDeviceAi.settings.engine.model',
+                labelKey: 'onDeviceAi.settings.engine.model',
                 descriptionKey: 'websiteGuide.entries.downloadedModel',
               },
             ],
@@ -134,14 +143,12 @@ export const AI_AND_VOICE_SCREENS = {
             titleKey: 'settings.aiSettings.dailyNutritionInsights',
             descriptionKey: 'settings.aiSettings.dailyNutritionInsightsSubtitle',
             setting: 'dailyNutritionInsights',
-            byDefault: false,
           },
           {
             id: 'workout-insights',
             titleKey: 'settings.aiSettings.workoutInsights',
             descriptionKey: 'settings.aiSettings.workoutInsightsSubtitle',
             setting: 'workoutInsights',
-            byDefault: false,
           },
         ],
       },
@@ -153,24 +160,7 @@ export const AI_AND_VOICE_SCREENS = {
             titleKey: 'websiteGuide.entries.thinkingLevel.title',
             descriptionKey: 'websiteGuide.entries.thinkingLevel.description',
             setting: 'thinkingLevel',
-            choices: [
-              {
-                titleKey: 'settings.aiSettings.thinkingLevel.levels.off.name',
-                descriptionKey: 'settings.aiSettings.thinkingLevel.levels.off.description',
-              },
-              {
-                titleKey: 'settings.aiSettings.thinkingLevel.levels.medium.name',
-                descriptionKey: 'settings.aiSettings.thinkingLevel.levels.medium.description',
-              },
-              {
-                titleKey: 'settings.aiSettings.thinkingLevel.levels.high.name',
-                descriptionKey: 'settings.aiSettings.thinkingLevel.levels.high.description',
-              },
-              {
-                titleKey: 'settings.aiSettings.thinkingLevel.levels.tokenmaxxing.name',
-                descriptionKey: 'settings.aiSettings.thinkingLevel.levels.tokenmaxxing.description',
-              },
-            ],
+            choices: THINKING_LEVELS.map((level) => THINKING_LEVEL_COPY[level]),
           },
         ],
       },
@@ -218,24 +208,7 @@ export const AI_AND_VOICE_SCREENS = {
             descriptionKey: 'settings.aiSettings.photoQuality.intro',
             setting: 'aiImageQuality',
             platform: 'phone',
-            choices: [
-              {
-                titleKey: 'settings.aiSettings.photoQuality.tier.low.label',
-                descriptionKey: 'settings.aiSettings.photoQuality.tier.low.hint',
-              },
-              {
-                titleKey: 'settings.aiSettings.photoQuality.tier.medium.label',
-                descriptionKey: 'settings.aiSettings.photoQuality.tier.medium.hint',
-              },
-              {
-                titleKey: 'settings.aiSettings.photoQuality.tier.high.label',
-                descriptionKey: 'settings.aiSettings.photoQuality.tier.high.hint',
-              },
-              {
-                titleKey: 'settings.aiSettings.photoQuality.tier.max.label',
-                descriptionKey: 'settings.aiSettings.photoQuality.tier.max.hint',
-              },
-            ],
+            choices: AI_IMAGE_TIER_ORDER.map((tier) => AI_IMAGE_TIER_COPY[tier]),
           },
         ],
       },
@@ -300,20 +273,7 @@ export const AI_AND_VOICE_SCREENS = {
             descriptionKey: 'websiteGuide.entries.speechRecognizer',
             setting: 'speechEngine',
             platform: 'phone',
-            choices: [
-              {
-                titleKey: 'speechRecognition.engine.auto',
-                descriptionKey: 'speechRecognition.engine.autoHint',
-              },
-              {
-                titleKey: 'speechRecognition.engine.system',
-                descriptionKey: 'speechRecognition.engine.systemHint',
-              },
-              {
-                titleKey: 'speechRecognition.engine.local',
-                descriptionKey: 'speechRecognition.engine.localHint',
-              },
-            ],
+            choices: SPEECH_ENGINE_CHOICES.map((engine) => SPEECH_ENGINE_COPY[engine]),
           },
           {
             id: 'speech-language',
@@ -327,21 +287,7 @@ export const AI_AND_VOICE_SCREENS = {
             descriptionKey: 'speechRecognition.models.description',
             setting: 'speechLocalModel',
             platform: 'phone',
-            choices: [
-              { titleKey: 'speechRecognition.models.option.auto' },
-              {
-                titleKey: 'speechRecognition.models.option.tiny',
-                descriptionKey: 'speechRecognition.models.note.tiny',
-              },
-              {
-                titleKey: 'speechRecognition.models.option.base',
-                descriptionKey: 'speechRecognition.models.note.base',
-              },
-              {
-                titleKey: 'speechRecognition.models.option.small',
-                descriptionKey: 'speechRecognition.models.note.small',
-              },
-            ],
+            choices: SPEECH_LOCAL_MODEL_CHOICES.map((model) => SPEECH_MODEL_COPY[model]),
           },
         ],
       },

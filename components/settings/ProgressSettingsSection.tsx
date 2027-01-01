@@ -80,7 +80,7 @@ export function ProgressSettingsSection() {
             ),
             value: chartTooltipPosition === 'left',
             onValueChange: (v: boolean) =>
-              void SettingsService.setChartTooltipPosition(v ? 'left' : 'right'),
+              void SettingsService.set(SETTINGS.chartTooltipPosition, v ? 'left' : 'right'),
           },
         ]}
       />

@@ -1,16 +1,11 @@
 import type { TFunction } from 'i18next';
 
+import type { ChoiceText } from '@/constants/settingChoices';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { foldSpoken } from '@/utils/textTokens';
 
 import { FIND_YOUR_WAY, GUIDE_TASK_GROUPS } from './findYourWay';
-import type {
-  GuideChoice,
-  GuideEntry,
-  GuideScreen,
-  GuideSetting,
-  SettingsGuidePage,
-} from './guideTypes';
+import type { GuideEntry, GuideScreen, GuideSetting, SettingsGuidePage } from './guideTypes';
 import { SETTINGS_GUIDE_PAGES } from './settingsGuide';
 
 export const GUIDE_PATH = '/guide';
@@ -47,11 +42,8 @@ export function pageScreens(page: SettingsGuidePage): GuideScreen[] {
   return page.groups.flatMap((group) => visibleScreens(group.screens));
 }
 
-const hasDefinition = (setting: GuideSetting): setting is keyof typeof SETTINGS =>
-  setting in SETTINGS;
-
 export function defaultState({ setting, byDefault }: GuideEntry): 'off' | 'on' | null {
-  const definition = setting && hasDefinition(setting) ? SETTINGS[setting] : undefined;
+  const definition = setting ? SETTINGS[setting] : undefined;
   const value = byDefault === undefined ? definition?.defaultValue : byDefault;
 
   if (typeof value !== 'boolean') {
@@ -63,11 +55,11 @@ export function defaultState({ setting, byDefault }: GuideEntry): 'off' | 'on' |
 
 export function resolveChoices(
   t: TFunction,
-  choices: readonly GuideChoice[] = []
+  choices: readonly ChoiceText[] = []
 ): ResolvedChoice[] {
-  return choices.map(({ titleKey, descriptionKey }) => ({
-    id: titleKey,
-    title: t(titleKey),
+  return choices.map(({ labelKey, descriptionKey }) => ({
+    id: labelKey,
+    title: t(labelKey),
     description: descriptionKey ? t(descriptionKey) : undefined,
   }));
 }

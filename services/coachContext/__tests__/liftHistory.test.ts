@@ -5,6 +5,7 @@ import { GymService } from '@/database/services/GymService';
 import { SettingsService } from '@/database/services/SettingsService';
 import { retrieveLiftHistory } from '@/services/coachContext/liftHistory';
 import type { RetrieveRequest } from '@/utils/coachContext/types';
+import { settingsGetMock } from '@/database/services/__tests__/settingsGetMock';
 
 jest.mock('@/database/workoutSetHistory', () => ({ fetchCompletedSetHistory: jest.fn() }));
 
@@ -13,7 +14,7 @@ jest.mock('@/database/services/ExerciseUserSettingsService', () => ({
 }));
 
 jest.mock('@/database/services/SettingsService', () => ({
-  SettingsService: { getWorkoutHistoryDays: jest.fn() },
+  SettingsService: { get: jest.fn() },
 }));
 
 jest.mock('@/database/services/GymService', () => ({
@@ -23,7 +24,7 @@ jest.mock('@/database/services/GymService', () => ({
 const mockedHistory = fetchCompletedSetHistory as jest.Mock;
 const mockedResolver = ExerciseUserSettingsService.getWeightUnitsResolver as jest.Mock;
 const mockedGym = GymService.getActiveGym as jest.Mock;
-const mockedWorkoutDays = SettingsService.getWorkoutHistoryDays as jest.Mock;
+const mockedWorkoutDays = SettingsService.get as jest.Mock;
 
 function request(overrides: Partial<RetrieveRequest> = {}): RetrieveRequest {
   return {
@@ -136,14 +137,14 @@ describe('retrieveLiftHistory', () => {
   });
 
   it('sends no lift history to a cloud AI while workout history is set to none', async () => {
-    mockedWorkoutDays.mockResolvedValue('none');
+    mockedWorkoutDays.mockImplementation(settingsGetMock({ workoutHistoryDays: 'none' }));
 
     await expect(retrieveLiftHistory(request({ leavesDevice: true }))).resolves.toBeNull();
     expect(mockedHistory).not.toHaveBeenCalled();
   });
 
   it('sends a cloud AI only the sessions inside the chosen days', async () => {
-    mockedWorkoutDays.mockResolvedValue('7');
+    mockedWorkoutDays.mockImplementation(settingsGetMock({ workoutHistoryDays: '7' }));
     mockedHistory.mockResolvedValue({
       logs: [log('old', Date.UTC(2026, 10, 1, 12)), log('new', Date.UTC(2026, 11, 3, 12))],
       logExercises: [logExercise('le-old', 'old'), logExercise('le-new', 'new')],
@@ -158,7 +159,7 @@ describe('retrieveLiftHistory', () => {
   });
 
   it('ignores the workout history setting for AI on the phone', async () => {
-    mockedWorkoutDays.mockResolvedValue('none');
+    mockedWorkoutDays.mockImplementation(settingsGetMock({ workoutHistoryDays: 'none' }));
     mockedHistory.mockResolvedValue({
       logs: [log('old', Date.UTC(2026, 10, 1, 12))],
       logExercises: [logExercise('le-old', 'old')],

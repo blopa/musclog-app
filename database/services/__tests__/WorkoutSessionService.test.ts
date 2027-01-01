@@ -30,9 +30,12 @@ jest.mock('@/database/database-instance', () => ({
 const mockAutonomy = jest.fn();
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
-    getProgressionMode: jest.fn(async () => 'weight_first'),
     get: jest.fn(async (setting: { type: string; defaultValue: unknown }) =>
-      setting.type === 'workout_autonomy' ? mockAutonomy() : setting.defaultValue
+      setting.type === 'workout_autonomy'
+        ? mockAutonomy()
+        : setting.type === require('@/constants/settingDefinitions').SETTINGS.progressionMode.type
+          ? 'weight_first'
+          : setting.defaultValue
     ),
   },
 }));

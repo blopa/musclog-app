@@ -1,9 +1,11 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 
 import { WhatsNewCard } from '@/components/cards/WhatsNewCard';
 import { WhatsNewModal } from '@/components/whatsNew/WhatsNewModal';
+import { loadWhatsNewContext } from '@/utils/whatsNew/context';
 
-let mockCanReadText = false;
+let mockHasPages = true;
+let mockNutritionLocked = false;
 
 jest.mock('lucide-react-native', () => ({ Megaphone: () => null }));
 jest.mock('react-i18next', () => ({
@@ -14,33 +16,17 @@ jest.mock('expo-router', () => ({ useRouter: () => ({ navigate: jest.fn() }) }))
 jest.mock('@/hooks/useTheme', () => ({
   useTheme: () => require('@/theme').darkTheme,
 }));
-jest.mock('@/components/CameraView', () => ({ useHasCamera: () => true }));
-jest.mock('@/components/MenstrualCycleContext', () => ({
-  useMenstrualCycleContext: () => ({ isActive: false }),
+jest.mock('@/context/AppLockContext', () => ({
+  useAppLock: () => ({ isLocked: () => mockNutritionLocked }),
 }));
-jest.mock('@/hooks/useSettings', () => ({
-  useSettings: () => ({ trackingFocus: 'both', isAiConfigured: false }),
-}));
-jest.mock('@/hooks/useTextReader', () => ({
-  useTextReader: () => ({ canReadText: mockCanReadText, hasDownloadedReader: false }),
-}));
-jest.mock('@/services/textReader', () => ({ isTextReaderRequired: true }));
-jest.mock('@/hooks/useHidesIntake', () => ({ useHidesIntake: () => false }));
-jest.mock('@/hooks/useOnDeviceStatus', () => ({ useOnDeviceStatus: () => ({}) }));
-jest.mock('@/utils/onDeviceStatus', () => ({ hasLocalAiOption: () => false }));
+jest.mock('@/utils/whatsNew/context', () => ({ loadWhatsNewContext: jest.fn() }));
 jest.mock('@/utils/appVersion', () => ({ getAppVersion: () => '2.24.11' }));
 jest.mock('@/data/whatsNew/releases', () => ({ whatsNewReleases: [] }));
-jest.mock('@/services/cloud/cloudAvailability', () => ({ isCloudAvailable: () => false }));
-jest.mock('@/utils/premium/premiumUiFlag', () => ({ isPremiumUiEnabled: () => false }));
-jest.mock('@/utils/supporter/supporterAvailability', () => ({
-  isSupporterSellingEnabled: () => false,
-}));
-jest.mock('@/utils/offersLabelReader', () => ({
-  offersLabelReader: ({ hasReader }: { hasReader: boolean }) => !hasReader,
-}));
 jest.mock('@/utils/whatsNew/flow', () => ({
-  selectReplayFlow: ({ context }: { context: { labelReaderMissing: boolean } }) => ({
-    pages: context.labelReaderMissing ? [{ id: 'labelReader', blocks: [] }] : [],
+  selectReplayFlow: ({ context }: { context?: { labelReaderMissing: boolean } }) => ({
+    pages: mockHasPages
+      ? [{ id: context?.labelReaderMissing ? 'labelReader' : 'unconditional', blocks: [] }]
+      : [],
   }),
 }));
 jest.mock('platework/src/components/SettingsCard', () => ({
@@ -52,30 +38,58 @@ jest.mock('@/components/whatsNew/WhatsNewModal', () => ({ WhatsNewModal: jest.fn
 
 const mockModal = WhatsNewModal as unknown as jest.Mock;
 const lastModalProps = () => mockModal.mock.calls.at(-1)?.[0];
+const load = loadWhatsNewContext as jest.Mock;
+
+const replay = () =>
+  act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'whatsNew.settingsCard.title' }));
+  });
 
 beforeEach(() => {
-  mockCanReadText = false;
+  mockHasPages = true;
+  mockNutritionLocked = false;
   mockModal.mockClear();
+  load.mockReset();
+  load.mockResolvedValue({ labelReaderMissing: true });
 });
 
-it('shows nothing when no page is offered', () => {
-  mockCanReadText = true;
+it('shows nothing when no release has a page to replay', () => {
+  mockHasPages = false;
 
   render(<WhatsNewCard />);
 
   expect(screen.queryByRole('button')).toBeNull();
 });
 
-it('keeps the pages it opened with when the reader finishes downloading inside the replay', () => {
-  const { rerender } = render(<WhatsNewCard />);
+it('reads the facts only when the row is tapped, then opens with their pages', async () => {
+  render(<WhatsNewCard />);
 
-  fireEvent.click(screen.getByRole('button', { name: 'whatsNew.settingsCard.title' }));
+  expect(load).not.toHaveBeenCalled();
+  expect(lastModalProps()).toMatchObject({ visible: false });
+
+  await replay();
+
+  expect(load).toHaveBeenCalledWith({ isNutritionLocked: false });
   expect(lastModalProps()).toMatchObject({
     visible: true,
     flow: { pages: [{ id: 'labelReader' }] },
   });
+});
 
-  mockCanReadText = true;
+it('tells the loader when the nutrition area is locked', async () => {
+  mockNutritionLocked = true;
+  render(<WhatsNewCard />);
+
+  await replay();
+
+  expect(load).toHaveBeenCalledWith({ isNutritionLocked: true });
+});
+
+it('keeps the pages it opened with', async () => {
+  const { rerender } = render(<WhatsNewCard />);
+  await replay();
+
+  load.mockResolvedValue({ labelReaderMissing: false });
   rerender(<WhatsNewCard />);
 
   expect(lastModalProps()).toMatchObject({

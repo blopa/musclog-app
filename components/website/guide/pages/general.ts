@@ -1,7 +1,35 @@
 import { Bell, Languages, Lock, Palette } from 'lucide-react-native';
 
+import { LOCK_AREA_COPY } from '@/components/lock/lockAreas';
 import type { GuideScreenContent } from '@/components/website/guide/guideTypes';
+import {
+  ACCOUNTABILITY_COPY,
+  HOME_BALANCE_SCORES_COPY,
+  HOME_HEATMAP_LAYOUT_COPY,
+  HOME_HEATMAPS_COPY,
+  HOME_SUMMARY_CARD_COPY,
+  LOCK_SCREEN_DETAIL_COPY,
+  NAV_CENTER_ACTION_COPY,
+  NAV_ITEM_COPY,
+  NOTIFICATION_PAUSE_COPY,
+  TRACKING_FOCUS_COPY,
+} from '@/constants/settingChoices';
+import {
+  APP_LOCK_SCOPES,
+  HOME_BALANCE_SCORES_OPTIONS,
+  HOME_HEATMAP_LAYOUT_OPTIONS,
+  HOME_HEATMAPS_OPTIONS,
+  HOME_SUMMARY_CARD_OPTIONS,
+  NAV_CENTER_ACTION_CHOICES,
+  NAV_ITEM_KEYS,
+} from '@/constants/settings';
 import type { SettingsScreenId } from '@/constants/settingsMenu';
+import { TRACKING_FOCUSES } from '@/constants/trackingFocus';
+import {
+  ACCOUNTABILITY_STYLES,
+  LOCK_SCREEN_DETAILS,
+  PAUSE_CHOICES,
+} from '@/utils/notificationPolicy';
 
 export const GENERAL_SCREENS = {
   'units-and-language': {
@@ -16,8 +44,8 @@ export const GENERAL_SCREENS = {
             descriptionKey: 'websiteGuide.entries.units',
             setting: 'units',
             choices: [
-              { titleKey: 'editFitnessDetails.metric' },
-              { titleKey: 'editFitnessDetails.imperial' },
+              { labelKey: 'editFitnessDetails.metric' },
+              { labelKey: 'editFitnessDetails.imperial' },
             ],
           },
           {
@@ -26,8 +54,8 @@ export const GENERAL_SCREENS = {
             descriptionKey: 'settings.basicSettings.energyUnitHint',
             setting: 'energyUnit',
             choices: [
-              { titleKey: 'settings.basicSettings.energyUnitKcal' },
-              { titleKey: 'settings.basicSettings.energyUnitKj' },
+              { labelKey: 'settings.basicSettings.energyUnitKcal' },
+              { labelKey: 'settings.basicSettings.energyUnitKj' },
             ],
           },
         ],
@@ -66,20 +94,7 @@ export const GENERAL_SCREENS = {
             titleKey: 'settings.trackingFocus.sectionTitle',
             descriptionKey: 'settings.trackingFocus.sectionSubtitle',
             setting: 'trackingFocus',
-            choices: [
-              {
-                titleKey: 'settings.trackingFocus.options.both.label',
-                descriptionKey: 'settings.trackingFocus.options.both.description',
-              },
-              {
-                titleKey: 'settings.trackingFocus.options.workout.label',
-                descriptionKey: 'settings.trackingFocus.options.workout.description',
-              },
-              {
-                titleKey: 'settings.trackingFocus.options.nutrition.label',
-                descriptionKey: 'settings.trackingFocus.options.nutrition.description',
-              },
-            ],
+            choices: TRACKING_FOCUSES.map((focus) => TRACKING_FOCUS_COPY[focus]),
           },
           {
             id: 'theme',
@@ -88,11 +103,11 @@ export const GENERAL_SCREENS = {
             setting: 'themePlated',
             choices: [
               {
-                titleKey: 'settings.theme.plated.title',
+                labelKey: 'settings.theme.plated.title',
                 descriptionKey: 'settings.theme.plated.description',
               },
               {
-                titleKey: 'settings.theme.background.title',
+                labelKey: 'settings.theme.background.title',
                 descriptionKey: 'settings.theme.background.description',
               },
             ],
@@ -107,37 +122,14 @@ export const GENERAL_SCREENS = {
             titleKey: 'settings.visualSettings.centerButton.label',
             descriptionKey: 'settings.visualSettings.centerButton.popupSubtitle',
             setting: 'navCenterAction',
-            choices: [
-              {
-                titleKey: 'settings.visualSettings.centerButton.options.auto.label',
-                descriptionKey: 'settings.visualSettings.centerButton.options.auto.description',
-              },
-              {
-                titleKey: 'settings.visualSettings.centerButton.options.camera.label',
-                descriptionKey: 'settings.visualSettings.centerButton.options.camera.description',
-              },
-              {
-                titleKey: 'settings.visualSettings.centerButton.options.voice.label',
-                descriptionKey: 'settings.visualSettings.centerButton.options.voice.description',
-              },
-            ],
+            choices: NAV_CENTER_ACTION_CHOICES.map((action) => NAV_CENTER_ACTION_COPY[action]),
           },
           {
             id: 'bar-shortcuts',
             titleKey: 'websiteGuide.entries.barShortcuts.title',
             descriptionKey: 'settings.visualSettings.sectionSubtitle',
             hintKey: 'websiteGuide.entries.barShortcuts.hint',
-            choices: [
-              { titleKey: 'settings.visualSettings.navItems.workouts' },
-              { titleKey: 'settings.visualSettings.navItems.food' },
-              { titleKey: 'settings.visualSettings.navItems.profile' },
-              { titleKey: 'settings.visualSettings.navItems.coach' },
-              { titleKey: 'settings.visualSettings.navItems.cycle' },
-              { titleKey: 'settings.visualSettings.navItems.settings' },
-              { titleKey: 'settings.visualSettings.navItems.progress' },
-              { titleKey: 'settings.visualSettings.navItems.checkin' },
-              { titleKey: 'settings.visualSettings.navItems.notes' },
-            ],
+            choices: NAV_ITEM_KEYS.map((item) => NAV_ITEM_COPY[item]),
           },
         ],
       },
@@ -156,40 +148,14 @@ export const GENERAL_SCREENS = {
             descriptionKey: 'settings.homeSummaryCard.popupSubtitle',
             hintKey: 'websiteGuide.entries.homeSummaryCardHint',
             setting: 'homeSummaryCard',
-            choices: [
-              {
-                titleKey: 'settings.homeSummaryCard.options.daily_summary.label',
-                descriptionKey: 'settings.homeSummaryCard.options.daily_summary.description',
-              },
-              {
-                titleKey: 'settings.homeSummaryCard.options.weekly_streak.label',
-                descriptionKey: 'settings.homeSummaryCard.options.weekly_streak.description',
-              },
-            ],
+            choices: HOME_SUMMARY_CARD_OPTIONS.map((card) => HOME_SUMMARY_CARD_COPY[card]),
           },
           {
             id: 'home-heatmaps',
             titleKey: 'settings.homeHeatmaps.popupTitle',
             descriptionKey: 'settings.homeHeatmaps.popupSubtitle',
             setting: 'homeHeatmaps',
-            choices: [
-              {
-                titleKey: 'settings.homeHeatmaps.options.none.label',
-                descriptionKey: 'settings.homeHeatmaps.options.none.description',
-              },
-              {
-                titleKey: 'settings.homeHeatmaps.options.workouts.label',
-                descriptionKey: 'settings.homeHeatmaps.options.workouts.description',
-              },
-              {
-                titleKey: 'settings.homeHeatmaps.options.nutrition.label',
-                descriptionKey: 'settings.homeHeatmaps.options.nutrition.description',
-              },
-              {
-                titleKey: 'settings.homeHeatmaps.options.both.label',
-                descriptionKey: 'settings.homeHeatmaps.options.both.description',
-              },
-            ],
+            choices: HOME_HEATMAPS_OPTIONS.map((option) => HOME_HEATMAPS_COPY[option]),
           },
           {
             id: 'heatmap-layout',
@@ -197,44 +163,14 @@ export const GENERAL_SCREENS = {
             descriptionKey: 'settings.homeHeatmaps.layout.popupSubtitle',
             hintKey: 'websiteGuide.entries.heatmapLayoutHint',
             setting: 'homeHeatmapLayout',
-            choices: [
-              {
-                titleKey: 'settings.homeHeatmaps.layout.options.full.label',
-                descriptionKey: 'settings.homeHeatmaps.layout.options.full.description',
-              },
-              {
-                titleKey: 'settings.homeHeatmaps.layout.options.side_by_side.label',
-                descriptionKey: 'settings.homeHeatmaps.layout.options.side_by_side.description',
-              },
-              {
-                titleKey: 'settings.homeHeatmaps.layout.options.compact.label',
-                descriptionKey: 'settings.homeHeatmaps.layout.options.compact.description',
-              },
-            ],
+            choices: HOME_HEATMAP_LAYOUT_OPTIONS.map((layout) => HOME_HEATMAP_LAYOUT_COPY[layout]),
           },
           {
             id: 'home-balance-scores',
             titleKey: 'settings.homeBalanceScores.popupTitle',
             descriptionKey: 'settings.homeBalanceScores.popupSubtitle',
             setting: 'homeBalanceScores',
-            choices: [
-              {
-                titleKey: 'settings.homeBalanceScores.options.none.label',
-                descriptionKey: 'settings.homeBalanceScores.options.none.description',
-              },
-              {
-                titleKey: 'settings.homeBalanceScores.options.training.label',
-                descriptionKey: 'settings.homeBalanceScores.options.training.description',
-              },
-              {
-                titleKey: 'settings.homeBalanceScores.options.diet.label',
-                descriptionKey: 'settings.homeBalanceScores.options.diet.description',
-              },
-              {
-                titleKey: 'settings.homeBalanceScores.options.both.label',
-                descriptionKey: 'settings.homeBalanceScores.options.both.description',
-              },
-            ],
+            choices: HOME_BALANCE_SCORES_OPTIONS.map((option) => HOME_BALANCE_SCORES_COPY[option]),
           },
           {
             id: 'show-steps',
@@ -340,7 +276,6 @@ export const GENERAL_SCREENS = {
             titleKey: 'settings.notificationsSettings.mainToggle',
             descriptionKey: 'settings.notificationsSettings.mainToggleSubtitle',
             setting: 'notifications',
-            byDefault: false,
           },
         ],
       },
@@ -381,10 +316,7 @@ export const GENERAL_SCREENS = {
             id: 'lock-screen-details',
             titleKey: 'settings.notificationsSettings.lockScreen',
             descriptionKey: 'websiteGuide.entries.lockScreenDetails',
-            choices: [
-              { titleKey: 'settings.notificationsSettings.lockScreenOptions.full' },
-              { titleKey: 'settings.notificationsSettings.lockScreenOptions.minimal' },
-            ],
+            choices: LOCK_SCREEN_DETAILS.map((detail) => LOCK_SCREEN_DETAIL_COPY[detail]),
           },
         ],
       },
@@ -395,20 +327,7 @@ export const GENERAL_SCREENS = {
             id: 'reminder-style',
             titleKey: 'websiteGuide.entries.reminderStyle.title',
             descriptionKey: 'websiteGuide.entries.reminderStyle.description',
-            choices: [
-              {
-                titleKey: 'settings.notificationsSettings.accountability.structured',
-                descriptionKey: 'settings.notificationsSettings.accountabilityHints.structured',
-              },
-              {
-                titleKey: 'settings.notificationsSettings.accountability.gentle',
-                descriptionKey: 'settings.notificationsSettings.accountabilityHints.gentle',
-              },
-              {
-                titleKey: 'settings.notificationsSettings.accountability.flexible',
-                descriptionKey: 'settings.notificationsSettings.accountabilityHints.flexible',
-              },
-            ],
+            choices: ACCOUNTABILITY_STYLES.map((style) => ACCOUNTABILITY_COPY[style]),
           },
           {
             id: 'workout-reminders',
@@ -461,11 +380,7 @@ export const GENERAL_SCREENS = {
             id: 'pause-reminders',
             titleKey: 'settings.notificationsSettings.pause',
             descriptionKey: 'websiteGuide.entries.pauseReminders',
-            choices: [
-              { titleKey: 'settings.notificationsSettings.pauseOptions.off' },
-              { titleKey: 'settings.notificationsSettings.pauseOptions.days3' },
-              { titleKey: 'settings.notificationsSettings.pauseOptions.week' },
-            ],
+            choices: PAUSE_CHOICES.map((choice) => NOTIFICATION_PAUSE_COPY[choice]),
           },
         ],
       },
@@ -505,35 +420,16 @@ export const GENERAL_SCREENS = {
             hintKey: 'lock.settings.note',
             setting: 'appLockScopes',
             platform: 'phone',
-            choices: [
-              {
-                titleKey: 'lock.areas.app.label',
-                descriptionKey: 'lock.areas.app.hint',
-              },
-              {
-                titleKey: 'lock.areas.cycle.label',
-                descriptionKey: 'lock.areas.cycle.hint',
-              },
-              {
-                titleKey: 'lock.areas.workout.label',
-                descriptionKey: 'lock.areas.workout.hint',
-              },
-              {
-                titleKey: 'lock.areas.nutrition.label',
-                descriptionKey: 'lock.areas.nutrition.hint',
-              },
-              {
-                titleKey: 'lock.areas.progress.label',
-                descriptionKey: 'lock.areas.progress.hint',
-              },
-            ],
+            choices: APP_LOCK_SCOPES.map((scope) => ({
+              labelKey: LOCK_AREA_COPY[scope].labelKey,
+              descriptionKey: LOCK_AREA_COPY[scope].hintKey,
+            })),
           },
           {
             id: 'bug-reports',
             titleKey: 'settings.advancedSettings.anonymousBugReport',
             descriptionKey: 'settings.advancedSettings.anonymousBugReportSubtitle',
             setting: 'anonymousBugReport',
-            byDefault: true,
           },
         ],
       },

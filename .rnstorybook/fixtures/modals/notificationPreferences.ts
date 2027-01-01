@@ -1,9 +1,9 @@
 import { useState } from 'react';
 
-import type { PauseChoice } from '@/hooks/useNotificationPreferences';
 import {
   DEFAULT_NOTIFICATION_PREFERENCES,
   type NotificationPreferences,
+  type PauseChoice,
 } from '@/utils/notificationPolicy';
 export function useNotificationPreferences() {
   const [prefs, setPrefs] = useState(DEFAULT_NOTIFICATION_PREFERENCES);

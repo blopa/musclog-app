@@ -1,3 +1,4 @@
+import { settingsGetMock } from '@/database/services/__tests__/settingsGetMock';
 import { database } from '@/database/database-instance';
 import { AiCustomPromptService } from '@/database/services/AiCustomPromptService';
 
@@ -41,8 +42,10 @@ jest.mock('../../database-instance', () => {
 });
 
 jest.mock('../SettingsService', () => ({
-  getMaxAiMemories: jest.fn().mockResolvedValue(50),
-  setMaxAiMemories: jest.fn().mockResolvedValue(undefined),
+  get: require('@/database/services/__tests__/settingsGetMock').settingsGetMock({
+    maxAiMemories: 50,
+  }),
+  set: jest.fn().mockResolvedValue(undefined),
 }));
 
 import SettingsServiceMock from '../SettingsService';
@@ -130,7 +133,9 @@ describe('AiCustomPromptService', () => {
       });
       const fetch = jest.fn().mockResolvedValue(rows);
       const query = jest.fn().mockReturnValue({ fetch });
-      (SettingsServiceMock_.getMaxAiMemories as jest.Mock).mockResolvedValue(maxMemories);
+      (SettingsServiceMock_.get as jest.Mock).mockImplementation(
+        settingsGetMock({ maxAiMemories: maxMemories })
+      );
       mockDatabase.get.mockReturnValue({ query, create } as any);
       return { create, query };
     };

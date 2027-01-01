@@ -52,7 +52,7 @@ async function replanNutritionOverview({ backOff }: { backOff?: boolean }) {
 
   const [isEnabled, isNotificationsEnabled, scheduled] = await Promise.all([
     SettingsService.get(SETTINGS.notificationsNutritionOverview),
-    SettingsService.getNotifications(),
+    SettingsService.get(SETTINGS.notifications),
     Notifications.getAllScheduledNotificationsAsync(),
   ]);
 
@@ -131,7 +131,7 @@ export class NutritionNotificationService {
       return;
     }
 
-    const isNotificationsEnabled = await SettingsService.getNotifications();
+    const isNotificationsEnabled = await SettingsService.get(SETTINGS.notifications);
 
     await NutritionNotificationService.scheduleWeeklyReviewNotification({ focus: options.focus });
 
@@ -208,7 +208,7 @@ export class NutritionNotificationService {
       completedWorkouts,
       comeback,
     ] = await Promise.all([
-      SettingsService.getNotifications(),
+      SettingsService.get(SETTINGS.notifications),
       SettingsService.get(SETTINGS.notificationsWeeklyReview),
       SettingsService.get(SETTINGS.reviewWeekday),
       options.focus ?? SettingsService.get(SETTINGS.trackingFocus),

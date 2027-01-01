@@ -1,3 +1,4 @@
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { useRouter } from 'expo-router';
 import { Check, User, Users } from 'lucide-react-native';
 import { Button } from 'platework/src/components/Button';
@@ -47,7 +48,7 @@ export default function PersonalizedPreferencesScreen() {
   useEffect(() => {
     let cancelled = false;
     inBackground(
-      Promise.all([readPersonalizedSetup(), SettingsService.getUnits()]).then(
+      Promise.all([readPersonalizedSetup(), SettingsService.get(SETTINGS.units)]).then(
         ([saved, storedUnits]) => {
           if (cancelled) {
             return;
@@ -81,7 +82,7 @@ export default function PersonalizedPreferencesScreen() {
   const handleContinue = async () => {
     setIsSaving(true);
     try {
-      await SettingsService.setUnits(units);
+      await SettingsService.set(SETTINGS.units, units);
 
       await mergePersonalizedSetup({ fullName: fullName.trim(), gender, units });
 

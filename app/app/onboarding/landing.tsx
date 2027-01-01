@@ -1,3 +1,4 @@
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { useRouter } from 'expo-router';
 import {
   ArrowRight,
@@ -316,7 +317,7 @@ export default function LandingScreen() {
   const handleLanguageChange = async (language: string) => {
     setSavingLanguage(true);
     try {
-      await SettingsService.setLanguage(language);
+      await SettingsService.set(SETTINGS.language, language);
       await i18n.changeLanguage(language);
     } catch (error) {
       handleError(error, 'landing.changeLanguage', {

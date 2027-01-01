@@ -1,3 +1,4 @@
+import { SETTINGS } from '@/constants/settingDefinitions';
 import {
   AuthorizationStatus,
   authorizationStatusFor,
@@ -118,7 +119,7 @@ export async function writeWorkoutToHealthConnect(
 
     const startDate = new Date(payload.startedAt);
     const endDate = new Date(payload.completedAt);
-    const units: Units = payload.units ?? (await SettingsService.getUnits());
+    const units: Units = payload.units ?? (await SettingsService.get(SETTINGS.units));
     const unitLabel = i18n.t(getWeightUnitI18nKey(units));
 
     const noteParts: string[] = [];

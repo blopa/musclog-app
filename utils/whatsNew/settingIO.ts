@@ -30,8 +30,8 @@ export const WHATS_NEW_SETTING_IO: SettingIO = {
     write: (v) => SettingsService.set(SETTINGS.workoutAutonomy, v),
   },
   progressionMode: {
-    read: () => SettingsService.getProgressionMode(),
-    write: (v) => SettingsService.setProgressionMode(v),
+    read: () => SettingsService.get(SETTINGS.progressionMode),
+    write: (v) => SettingsService.set(SETTINGS.progressionMode, v),
   },
   autoStartRestTimer: {
     read: () => SettingsService.get(SETTINGS.autoStartRestTimer),

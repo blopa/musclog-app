@@ -1,6 +1,5 @@
 import * as FileSystem from 'expo-file-system/legacy';
 
-import { installedTextReader } from '@/services/localModels/installedTextReader';
 import { TextReaderMissingError } from '@/utils/ocrErrors';
 import {
   type DetectorSettings,
@@ -35,74 +34,71 @@ export type ReaderEngine = {
 // Both native readers take raw file paths, not file:// URIs.
 const plainPath = (uri: string) => (uri.startsWith('file://') ? uri.slice('file://'.length) : uri);
 
-let activeEngine: ReaderEngine | null = null;
-let loaded: { key: string; ready: Promise<void> } | null = null;
+let loaded: { key: string; engine: ReaderEngine; ready: Promise<void> } | null = null;
 
 export async function releaseDownloadedReader(): Promise<void> {
+  const session = loaded;
   loaded = null;
-  await activeEngine?.unload();
+  await session?.engine.unload();
 }
 
-export function createDownloadedReader(engine: ReaderEngine) {
-  activeEngine = engine;
-
-  async function load(modelPath: string, language?: string): Promise<void> {
-    const folder = modelPath.slice(0, modelPath.lastIndexOf('/'));
-    const files = textReaderFiles(await FileSystem.readDirectoryAsync(folder), language);
-    if (!files) {
-      throw new TextReaderMissingError();
-    }
-
-    const path = (name: string) => plainPath(`${folder}/${name}`);
-
-    await engine.load({
-      ...detectorSettings(files.detection),
-      models: {
-        detectionModelPath: path(files.detection),
-        recognitionModelPath: path(files.recognition),
-        classifierModelPath: path(files.classifier),
-        dictionaryPath: path(files.dictionary),
-      },
-    });
+async function load(engine: ReaderEngine, modelPath: string, language?: string): Promise<void> {
+  const folder = modelPath.slice(0, modelPath.lastIndexOf('/'));
+  const files = textReaderFiles(await FileSystem.readDirectoryAsync(folder), language);
+  if (!files) {
+    throw new TextReaderMissingError();
   }
 
-  return async function recognize(imageUri: string, language?: string): Promise<OcrResult> {
-    const startTime = Date.now();
-    const installed = await installedTextReader.get();
-    if (!installed) {
-      throw new TextReaderMissingError();
-    }
+  const path = (name: string) => plainPath(`${folder}/${name}`);
 
-    const key = `${installed.modelPath}|${needsCyrillicReader(language)}`;
-    if (loaded?.key !== key) {
-      loaded = {
-        key,
-        ready: load(installed.modelPath, language).catch((error) => {
-          loaded = null;
-          throw error;
-        }),
-      };
-    }
+  await engine.load({
+    ...detectorSettings(files.detection),
+    models: {
+      detectionModelPath: path(files.detection),
+      recognitionModelPath: path(files.recognition),
+      classifierModelPath: path(files.classifier),
+      dictionaryPath: path(files.dictionary),
+    },
+  });
+}
 
-    await loaded.ready;
-
-    const lines = await engine.detect(plainPath(imageUri));
-    const scores = lines.map((line) => (Number.isFinite(line.score) ? line.score : 0));
-
-    return {
-      text: lines.map((line) => line.text).join('\n'),
-      confidence: lines.length > 0 ? scores.reduce((sum, s) => sum + s, 0) / lines.length : 0,
-      blocks: lines.map((line, index) => ({
-        text: line.text,
-        confidence: scores[index],
-        frame: {
-          x: line.frame.left,
-          y: line.frame.top,
-          width: line.frame.width,
-          height: line.frame.height,
-        },
-      })),
-      processingTimeMs: Date.now() - startTime,
+export async function readWithDownloadedReader(
+  engine: ReaderEngine,
+  modelPath: string,
+  imageUri: string,
+  language?: string
+): Promise<OcrResult> {
+  const startTime = Date.now();
+  const key = `${modelPath}|${needsCyrillicReader(language)}`;
+  if (loaded?.key !== key) {
+    loaded = {
+      key,
+      engine,
+      ready: load(engine, modelPath, language).catch((error) => {
+        loaded = null;
+        throw error;
+      }),
     };
+  }
+
+  await loaded.ready;
+
+  const lines = await engine.detect(plainPath(imageUri));
+  const scores = lines.map((line) => (Number.isFinite(line.score) ? line.score : 0));
+
+  return {
+    text: lines.map((line) => line.text).join('\n'),
+    confidence: lines.length > 0 ? scores.reduce((sum, s) => sum + s, 0) / lines.length : 0,
+    blocks: lines.map((line, index) => ({
+      text: line.text,
+      confidence: scores[index],
+      frame: {
+        x: line.frame.left,
+        y: line.frame.top,
+        width: line.frame.width,
+        height: line.frame.height,
+      },
+    })),
+    processingTimeMs: Date.now() - startTime,
   };
 }

@@ -168,7 +168,7 @@ const PROVIDER_PROBES: Record<CoachAIProvider, () => Promise<ProviderBuilder | n
 
 async function requestLanguage(): Promise<string> {
   const [language, promptLanguage] = await Promise.all([
-    SettingsService.getLanguage(),
+    SettingsService.get(SETTINGS.language),
     SettingsService.get(SETTINGS.promptLanguage),
   ]);
   setPromptLanguage(promptLanguage);

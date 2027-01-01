@@ -41,6 +41,7 @@ export type FinishLinkRequest = z.infer<typeof schemas.finishLinkRequest>;
 export type FinishLinkResponse = z.infer<typeof schemas.finishLinkResponse>;
 export type FinishSignInMethodRequest = z.infer<typeof schemas.finishSignInMethodRequest>;
 export type FinishSignInMethodResponse = z.infer<typeof schemas.finishSignInMethodResponse>;
+export type ConnectWindowRequest = z.infer<typeof schemas.connectWindowRequest>;
 
 export type CloudStatus = z.infer<typeof schemas.cloudStatus>;
 export type CloudAccount = z.infer<typeof schemas.cloudAccount>;
@@ -65,7 +66,3 @@ export interface SyncRequest extends SyncEnvelope {
 }
 
 export type CloudErrorBody = z.infer<typeof schemas.errorResponse>;
-
-export interface ConnectWindowRequest {
-  app_address?: string;
-}

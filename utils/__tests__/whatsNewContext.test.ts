@@ -48,6 +48,8 @@ const mockGet = SettingsService.get as jest.Mock;
 const mockStatus = refreshOnDeviceStatus as jest.Mock;
 const mockHasAi = AiService.hasConfiguredProvider as jest.Mock;
 
+const UNLOCKED = { isNutritionLocked: false };
+
 beforeEach(() => {
   mockHasCamera = true;
   mockLiveSupported = true;
@@ -62,7 +64,7 @@ beforeEach(() => {
 });
 
 it('reads every fact about the person', async () => {
-  await expect(loadWhatsNewContext()).resolves.toEqual({
+  await expect(loadWhatsNewContext(UNLOCKED)).resolves.toEqual({
     cycleTracking: true,
     premium: true,
     onDeviceAiPossible: true,
@@ -75,30 +77,37 @@ it('reads every fact about the person', async () => {
   });
 });
 
+it('treats a locked nutrition area as hidden intake', async () => {
+  await expect(loadWhatsNewContext({ isNutritionLocked: true })).resolves.toMatchObject({
+    dietBalance: false,
+    trainingBalance: true,
+  });
+});
+
 it('announces the label reader to someone whose phone needs it and has none', async () => {
   mockCanReadText = false;
 
-  await expect(loadWhatsNewContext()).resolves.toMatchObject({ labelReaderMissing: true });
+  await expect(loadWhatsNewContext(UNLOCKED)).resolves.toMatchObject({ labelReaderMissing: true });
 });
 
 it('does not announce the label reader where the phone reads labels without it', async () => {
   mockCanReadText = false;
   mockRequired = false;
 
-  await expect(loadWhatsNewContext()).resolves.toMatchObject({ labelReaderMissing: false });
+  await expect(loadWhatsNewContext(UNLOCKED)).resolves.toMatchObject({ labelReaderMissing: false });
 });
 
 it('says nothing about the label reader when the phone cannot be asked about it', async () => {
   mockCanReadText = false;
   jest.mocked(textReader.refresh).mockRejectedValueOnce(new Error('no reader'));
 
-  await expect(loadWhatsNewContext()).resolves.toMatchObject({
+  await expect(loadWhatsNewContext(UNLOCKED)).resolves.toMatchObject({
     labelReaderMissing: false,
     labelScanWithoutAi: false,
   });
 });
 
-const labelScan = async () => (await loadWhatsNewContext()).labelScanWithoutAi;
+const labelScan = async () => (await loadWhatsNewContext(UNLOCKED)).labelScanWithoutAi;
 
 it('does not announce label scan to someone with AI set up', async () => {
   mockHasAi.mockResolvedValue(true);
@@ -138,7 +147,7 @@ it('answers false only for what could not be read', async () => {
   });
   mockStatus.mockRejectedValue(new Error('no status'));
 
-  await expect(loadWhatsNewContext()).resolves.toMatchObject({
+  await expect(loadWhatsNewContext(UNLOCKED)).resolves.toMatchObject({
     cycleTracking: false,
     onDeviceAiPossible: false,
     dietBalance: true,
@@ -155,7 +164,7 @@ it('answers false for both balances when the tracking focus cannot be read', asy
     return false;
   });
 
-  await expect(loadWhatsNewContext()).resolves.toMatchObject({
+  await expect(loadWhatsNewContext(UNLOCKED)).resolves.toMatchObject({
     cycleTracking: true,
     dietBalance: false,
     trainingBalance: false,

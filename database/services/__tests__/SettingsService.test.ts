@@ -1,6 +1,6 @@
 import { of } from 'rxjs';
 
-import { DEFAULT_HOME_ACTIONS, MAX_HOME_ACTIONS, parseHomeActions } from '@/constants/homeActions';
+import { DEFAULT_HOME_ACTIONS, MAX_HOME_ACTIONS } from '@/constants/homeActions';
 import { settingEntry, SETTINGS } from '@/constants/settingDefinitions';
 import {
   COACH_CUSTOM_PERSONA_SETTING_TYPE,
@@ -280,20 +280,20 @@ describe('SettingsService', () => {
     it('stores metric/imperial as the "0"/"1" flag the schema expects and reads it back', async () => {
       const rows = installSettingsTable();
 
-      await SettingsService.setUnits('imperial');
+      await SettingsService.set(SETTINGS.units, 'imperial');
       expect(valuesFor(rows, UNITS_SETTING_TYPE)).toEqual(['1']);
-      expect(await SettingsService.getUnits()).toBe('imperial');
+      expect(await SettingsService.get(SETTINGS.units)).toBe('imperial');
 
-      await SettingsService.setUnits('metric');
+      await SettingsService.set(SETTINGS.units, 'metric');
       expect(valuesFor(rows, UNITS_SETTING_TYPE)).toEqual(['0']);
-      expect(await SettingsService.getUnits()).toBe('metric');
+      expect(await SettingsService.get(SETTINGS.units)).toBe('metric');
     });
 
     it('upserts rather than appending a second row on every change', async () => {
       const rows = installSettingsTable();
 
-      await SettingsService.setUnits('imperial');
-      await SettingsService.setUnits('metric');
+      await SettingsService.set(SETTINGS.units, 'imperial');
+      await SettingsService.set(SETTINGS.units, 'metric');
 
       expect(rows.filter((row) => row.type === UNITS_SETTING_TYPE)).toHaveLength(1);
     });
@@ -301,10 +301,10 @@ describe('SettingsService', () => {
     it('falls back to the device-derived default when the user never chose', async () => {
       installSettingsTable();
 
-      expect(await SettingsService.getUnits()).toBe('metric');
+      expect(await SettingsService.get(SETTINGS.units)).toBe('metric');
     });
 
-    it('queries inside database.write so concurrent setUnits calls do not create duplicate rows', async () => {
+    it('queries inside database.write so concurrent units writes do not create duplicate rows', async () => {
       const rows = installSettingsTable();
       let queue = Promise.resolve();
       (mockDatabase.write as jest.Mock).mockImplementation((callback: () => Promise<void>) => {
@@ -313,7 +313,10 @@ describe('SettingsService', () => {
         return next;
       });
 
-      await Promise.all([SettingsService.setUnits('imperial'), SettingsService.setUnits('metric')]);
+      await Promise.all([
+        SettingsService.set(SETTINGS.units, 'imperial'),
+        SettingsService.set(SETTINGS.units, 'metric'),
+      ]);
 
       expect(rows.filter((row) => row.type === UNITS_SETTING_TYPE)).toHaveLength(1);
       expect(valuesFor(rows, UNITS_SETTING_TYPE)).toEqual(['0']);
@@ -491,12 +494,12 @@ describe('SettingsService', () => {
     it('stores the chosen actions as a JSON array in display order', async () => {
       const rows = installSettingsTable();
 
-      await SettingsService.setHomeActions(['track_food', 'start_workout', 'add_note']);
+      await SettingsService.set(SETTINGS.homeActions, ['track_food', 'start_workout', 'add_note']);
 
       expect(valuesFor(rows, HOME_ACTIONS_SETTING_TYPE)).toEqual([
         '["track_food","start_workout","add_note"]',
       ]);
-      expect(parseHomeActions(await SettingsService.getHomeActions())).toEqual([
+      expect(await SettingsService.get(SETTINGS.homeActions)).toEqual([
         'track_food',
         'start_workout',
         'add_note',
@@ -506,7 +509,7 @@ describe('SettingsService', () => {
     it('clamps a longer selection to the home screen capacity', async () => {
       installSettingsTable();
 
-      await SettingsService.setHomeActions([
+      await SettingsService.set(SETTINGS.homeActions, [
         'start_workout',
         'track_food',
         'scan_barcode',
@@ -514,17 +517,13 @@ describe('SettingsService', () => {
         'my_meals',
       ]);
 
-      expect(parseHomeActions(await SettingsService.getHomeActions())).toHaveLength(
-        MAX_HOME_ACTIONS
-      );
+      expect(await SettingsService.get(SETTINGS.homeActions)).toHaveLength(MAX_HOME_ACTIONS);
     });
 
     it('returns a value the parser resolves to the default when unset', async () => {
       installSettingsTable();
 
-      expect(parseHomeActions(await SettingsService.getHomeActions())).toEqual([
-        ...DEFAULT_HOME_ACTIONS,
-      ]);
+      expect(await SettingsService.get(SETTINGS.homeActions)).toEqual([...DEFAULT_HOME_ACTIONS]);
     });
   });
 
@@ -545,8 +544,8 @@ describe('SettingsService', () => {
       expect(await SettingsService.get(SETTINGS.thinkingLevel)).toBe('high');
       expect(rows.find((row) => row.type === SETTINGS.thinkingLevel.type)?.value).toBe('high');
       expect(await SettingsService.get(SETTINGS.sendFoundationFoodsToLlm)).toBe(false);
-      expect(await SettingsService.getNutritionLogHistoryDays()).toBe('30');
-      expect(await SettingsService.getWorkoutHistoryDays()).toBe('7');
+      expect(await SettingsService.get(SETTINGS.nutritionLogHistoryDays)).toBe('30');
+      expect(await SettingsService.get(SETTINGS.workoutHistoryDays)).toBe('7');
     });
 
     it('leaves the OCR setting untouched when the caller omits it', async () => {
@@ -929,14 +928,16 @@ describe('SettingsService', () => {
     it('reads legacy values and writes provider lists in the same setting', async () => {
       const rows = installSettingsTable([{ type: 'food_search_source', value: 'both' }]);
 
-      await expect(SettingsService.getFoodSearchSource()).resolves.toBe(
+      await expect(SettingsService.get(SETTINGS.foodSearchSource)).resolves.toBe(
         '["openfood","usda","musclog"]'
       );
       expect(valuesFor(rows, 'food_search_source')).toEqual(['both']);
 
-      await SettingsService.setFoodSearchSource('["openfood","musclog"]');
+      await SettingsService.set(SETTINGS.foodSearchSource, '["openfood","musclog"]');
 
-      await expect(SettingsService.getFoodSearchSource()).resolves.toBe('["openfood","musclog"]');
+      await expect(SettingsService.get(SETTINGS.foodSearchSource)).resolves.toBe(
+        '["openfood","musclog"]'
+      );
       expect(valuesFor(rows, 'food_search_source')).toEqual(['["openfood","musclog"]']);
     });
   });

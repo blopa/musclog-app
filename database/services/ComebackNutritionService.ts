@@ -166,7 +166,8 @@ export class ComebackNutritionService {
     }
 
     await SettingsService.set(SETTINGS.intuitiveEatingMode, false);
-    await SettingsService.setNutritionDisplay(
+    await SettingsService.set(
+      SETTINGS.nutritionDisplay,
       depth === 'caloriesProtein' ? NUTRITION_DISPLAY_PROTEIN_ONLY : NUTRITION_DISPLAY_ALL
     );
   }
@@ -174,7 +175,7 @@ export class ComebackNutritionService {
   static async currentTrackingDepth(): Promise<ComebackTrackingDepth> {
     const [intuitive, display] = await Promise.all([
       SettingsService.get(SETTINGS.intuitiveEatingMode),
-      SettingsService.getNutritionDisplay(),
+      SettingsService.get(SETTINGS.nutritionDisplay),
     ]);
     if (intuitive) {
       return 'mealsOnly';

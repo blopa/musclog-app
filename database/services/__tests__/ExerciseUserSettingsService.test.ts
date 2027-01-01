@@ -192,8 +192,12 @@ describe('bodyweight rep ceiling', () => {
       row({ exerciseId: 'odd', repCeiling: 99 }),
     ];
     jest
-      .spyOn(require('@/database/services/SettingsService').SettingsService, 'getUnits')
-      .mockResolvedValue('metric');
+      .spyOn(require('@/database/services/SettingsService').SettingsService, 'get')
+      .mockImplementation(
+        require('@/database/services/__tests__/settingsGetMock').settingsGetMock({
+          units: 'metric',
+        })
+      );
 
     const { repCeilingFor } = await ExerciseUserSettingsService.getResolvers(null);
 

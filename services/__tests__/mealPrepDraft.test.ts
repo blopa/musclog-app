@@ -1,3 +1,4 @@
+import { SETTINGS } from '@/constants/settingDefinitions';
 import type Food from '@/database/models/Food';
 import { FoodService } from '@/database/services/FoodService';
 import { SettingsService } from '@/database/services/SettingsService';
@@ -11,7 +12,7 @@ jest.mock('@/database/services/FoodService', () => ({
   FoodService: { searchFoodsByTerms: jest.fn() },
 }));
 jest.mock('@/database/services/SettingsService', () => ({
-  SettingsService: { getFoodSearchSource: jest.fn() },
+  SettingsService: { get: jest.fn() },
 }));
 jest.mock('@/lang/lang', () => ({ __esModule: true, default: { t: (key: string) => key } }));
 jest.mock('@/services/AiService', () => ({
@@ -121,7 +122,7 @@ it('rejects provider identity mismatches rather than using nutrition from a diff
   }));
 
   const draft = await generateMealPrepDraft(slot);
-  expect(SettingsService.getFoodSearchSource).toHaveBeenCalled();
+  expect(SettingsService.get).toHaveBeenCalledWith(SETTINGS.foodSearchSource);
   expect(draft.ingredients[0]).toMatchObject({ status: 'unresolved' });
   expect(draft.nutrients).toBeUndefined();
 });

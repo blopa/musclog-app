@@ -1,3 +1,4 @@
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Button } from 'platework/src/components/Button';
 import { useEffect, useRef, useState } from 'react';
@@ -83,7 +84,7 @@ export default function QuickBodyStatsScreen() {
     let cancelled = false;
     async function load() {
       const [resolvedUnits, setup, available] = await Promise.all([
-        SettingsService.getUnits(),
+        SettingsService.get(SETTINGS.units),
         readQuickSetupData(),
         isHealthProfileAvailable(),
       ]);

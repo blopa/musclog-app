@@ -1,16 +1,10 @@
-import type { LucideIcon } from 'lucide-react-native';
 import { SettingsCard } from 'platework/src/components/SettingsCard';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
+import type { ChoiceCopy } from '@/constants/settingChoices';
 import { useTheme } from '@/hooks/useTheme';
-
-export type ChoiceCopy = {
-  icon: LucideIcon;
-  labelKey: string;
-  descriptionKey: string;
-};
 
 type ChoiceSettingProps<T extends string> = {
   title: string;

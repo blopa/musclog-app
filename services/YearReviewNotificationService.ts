@@ -21,7 +21,7 @@ export class YearReviewNotificationService {
     }
 
     await cancelScheduledByType(YEAR_REVIEW_NOTIFICATION_TYPE);
-    if (!(await SettingsService.getNotifications())) {
+    if (!(await SettingsService.get(SETTINGS.notifications))) {
       return;
     }
 

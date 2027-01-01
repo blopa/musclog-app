@@ -8,6 +8,7 @@ import { useThinkingLevelChange } from '@/components/ai/useThinkingLevelChange';
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
 import type { AiProviderKind } from '@/constants/ai';
+import { THINKING_LEVEL_COPY } from '@/constants/settingChoices';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { THINKING_LEVELS, type ThinkingLevel } from '@/utils/aiThinkingLevel';
@@ -19,18 +20,6 @@ type ThinkingLevelPickerProps = {
   parentVisible?: boolean;
 };
 
-const LEVEL_NAME_KEYS: Record<ThinkingLevel, string> = {
-  off: 'settings.aiSettings.thinkingLevel.levels.off.name',
-  medium: 'settings.aiSettings.thinkingLevel.levels.medium.name',
-  high: 'settings.aiSettings.thinkingLevel.levels.high.name',
-  tokenmaxxing: 'settings.aiSettings.thinkingLevel.levels.tokenmaxxing.name',
-};
-const LEVEL_DESCRIPTION_KEYS: Record<ThinkingLevel, string> = {
-  off: 'settings.aiSettings.thinkingLevel.levels.off.description',
-  medium: 'settings.aiSettings.thinkingLevel.levels.medium.description',
-  high: 'settings.aiSettings.thinkingLevel.levels.high.description',
-  tokenmaxxing: 'settings.aiSettings.thinkingLevel.levels.tokenmaxxing.description',
-};
 const IRON_NOTE_KEYS: Record<ThinkingLevel, string | null> = {
   off: null,
   medium: 'settings.aiSettings.thinkingLevel.ironNote.medium',
@@ -67,7 +56,7 @@ export function ThinkingLevelPicker({
   });
 
   const describe = (level: ThinkingLevel) => {
-    const parts = [t(LEVEL_DESCRIPTION_KEYS[level])];
+    const parts = [t(THINKING_LEVEL_COPY[level].descriptionKey)];
     const ironKey = IRON_NOTE_KEYS[level];
 
     if (provider === 'hosted' && ironKey) {
@@ -106,7 +95,7 @@ export function ThinkingLevelPicker({
             <ListRow
               key={level}
               variant="card"
-              title={t(LEVEL_NAME_KEYS[level])}
+              title={t(THINKING_LEVEL_COPY[level].labelKey)}
               subtitle={describe(level)}
               selected={level === value}
               onPress={() => pick(level)}
@@ -137,7 +126,7 @@ export function ThinkingLevelPicker({
         variant="card"
         title={t('settings.aiSettings.thinkingLevel.label')}
         subtitle={subtitle}
-        value={t(LEVEL_NAME_KEYS[value])}
+        value={t(THINKING_LEVEL_COPY[value].labelKey)}
         disabled={!allowed}
         onPress={() => setSheetOpen(true)}
         testID="thinking-level-row"

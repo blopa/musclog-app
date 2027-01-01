@@ -1,3 +1,4 @@
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { type Model, Q } from '@nozbe/watermelondb';
 
 import { REPAIR_DESCRIPTORS } from '@/constants/database';
@@ -434,7 +435,7 @@ export class WorkoutService {
         const personalRecords = await WorkoutAnalytics.detectPersonalRecords(completedWorkout);
 
         try {
-          const units = await SettingsService.getUnits();
+          const units = await SettingsService.get(SETTINGS.units);
           const { sets, exercises } = await this.getWorkoutWithDetails(workoutLogId);
           const exerciseMap = new Map(exercises.map((e) => [e.id, e]));
           const byExercise = new Map<string, EnrichedWorkoutLogSet[]>();

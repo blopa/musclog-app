@@ -112,47 +112,47 @@ export const DATA_SCREENS = {
             setting: 'advancedDataManagement',
             choices: [
               {
-                titleKey: 'settings.advancedSettings.manageFoodData',
+                labelKey: 'settings.advancedSettings.manageFoodData',
                 descriptionKey: 'settings.advancedSettings.manageFoodDataSubtitle',
               },
               {
-                titleKey: 'settings.advancedSettings.manageNutritionLogsData',
+                labelKey: 'settings.advancedSettings.manageNutritionLogsData',
                 descriptionKey: 'settings.advancedSettings.manageNutritionLogsDataSubtitle',
               },
               {
-                titleKey: 'settings.advancedSettings.manageMealsData',
+                labelKey: 'settings.advancedSettings.manageMealsData',
                 descriptionKey: 'settings.advancedSettings.manageMealsDataSubtitle',
               },
               {
-                titleKey: 'settings.advancedSettings.managePortionsData',
+                labelKey: 'settings.advancedSettings.managePortionsData',
                 descriptionKey: 'settings.advancedSettings.managePortionsDataSubtitle',
               },
               {
-                titleKey: 'settings.advancedSettings.manageWorkoutsData',
+                labelKey: 'settings.advancedSettings.manageWorkoutsData',
                 descriptionKey: 'settings.advancedSettings.manageWorkoutsDataSubtitle',
               },
               {
-                titleKey: 'settings.advancedSettings.manageWorkoutsLogData',
+                labelKey: 'settings.advancedSettings.manageWorkoutsLogData',
                 descriptionKey: 'settings.advancedSettings.manageWorkoutsLogDataSubtitle',
               },
               {
-                titleKey: 'settings.advancedSettings.manageMetricsData',
+                labelKey: 'settings.advancedSettings.manageMetricsData',
                 descriptionKey: 'settings.advancedSettings.manageMetricsDataSubtitle',
               },
               {
-                titleKey: 'settings.advancedSettings.manageExercisesData',
+                labelKey: 'settings.advancedSettings.manageExercisesData',
                 descriptionKey: 'settings.advancedSettings.manageExercisesDataSubtitle',
               },
               {
-                titleKey: 'settings.advancedSettings.manageGoalsData',
+                labelKey: 'settings.advancedSettings.manageGoalsData',
                 descriptionKey: 'settings.advancedSettings.manageGoalsDataSubtitle',
               },
               {
-                titleKey: 'settings.advancedSettings.manageCheckinsData',
+                labelKey: 'settings.advancedSettings.manageCheckinsData',
                 descriptionKey: 'settings.advancedSettings.manageCheckinsDataSubtitle',
               },
               {
-                titleKey: 'settings.chatMessages.title',
+                labelKey: 'settings.chatMessages.title',
                 descriptionKey: 'settings.chatMessages.subtitle',
               },
             ],

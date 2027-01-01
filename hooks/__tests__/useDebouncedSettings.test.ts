@@ -164,14 +164,14 @@ describe('useDebouncedSettings', () => {
     consoleError.mockRestore();
   });
 
-  it('saves through the bespoke setter of a setting that has one', async () => {
+  it('saves a units change through SettingsService.set', async () => {
     const { result } = renderHook(() => useDebouncedSettings());
 
     act(() => result.current.handleChange('units', 'imperial'));
     await runDebounce();
 
-    expect(SettingsService.setUnits).toHaveBeenCalledWith('imperial');
-    expect(SettingsService.set).not.toHaveBeenCalled();
+    expect(SettingsService.set).toHaveBeenCalledTimes(1);
+    expect(SettingsService.set).toHaveBeenCalledWith(SETTINGS.units, 'imperial');
   });
 
   it('saves the prompt language and leaves the app language alone', async () => {
@@ -183,7 +183,7 @@ describe('useDebouncedSettings', () => {
 
     expect(SettingsService.set).toHaveBeenCalledTimes(1);
     expect(SettingsService.set).toHaveBeenCalledWith(SETTINGS.promptLanguage, 'es-ES');
-    expect(SettingsService.setLanguage).not.toHaveBeenCalled();
+    expect(SettingsService.set).not.toHaveBeenCalledWith(SETTINGS.language, expect.anything());
   });
 
   it('debounces and flushes aiImageQuality and aiMealCameraFlow through SettingsService.set', async () => {

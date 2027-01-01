@@ -72,11 +72,13 @@ export function resetProgressionDatabase() {
 }
 
 export function installProgressionDefaults() {
-  jest
-    .spyOn(SettingsService, 'get')
-    .mockImplementation(settingsGetMock({ workoutAutonomy: 'suggest' }));
-  jest.spyOn(SettingsService, 'getProgressionMode').mockResolvedValue('weight_first');
-  jest.spyOn(SettingsService, 'getUnits').mockResolvedValue('metric');
+  jest.spyOn(SettingsService, 'get').mockImplementation(
+    settingsGetMock({
+      workoutAutonomy: 'suggest',
+      progressionMode: 'weight_first',
+      units: 'metric',
+    })
+  );
   jest.spyOn(GymService, 'getActiveGym').mockResolvedValue(null);
 }
 

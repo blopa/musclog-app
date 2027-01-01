@@ -20,8 +20,6 @@ jest.mock('@/database/services/SettingsService', () => ({
     get: jest.fn(),
     set: jest.fn(),
     updateComebackState: jest.fn(),
-    setNutritionDisplay: jest.fn(),
-    getNutritionDisplay: jest.fn(),
   },
 }));
 jest.mock('@/database/services/UserMetricService', () => ({
@@ -207,28 +205,31 @@ describe('ComebackNutritionService', () => {
       await ComebackNutritionService.setTrackingDepth('mealsOnly');
 
       expect(SettingsService.set).toHaveBeenCalledWith(SETTINGS.intuitiveEatingMode, true);
-      expect(SettingsService.setNutritionDisplay).not.toHaveBeenCalled();
+      expect(SettingsService.set).not.toHaveBeenCalledWith(
+        SETTINGS.nutritionDisplay,
+        expect.anything()
+      );
     });
 
     it('calories and protein turns numbers on with protein the only macro shown', async () => {
       await ComebackNutritionService.setTrackingDepth('caloriesProtein');
 
       expect(SettingsService.set).toHaveBeenCalledWith(SETTINGS.intuitiveEatingMode, false);
-      expect(SettingsService.setNutritionDisplay).toHaveBeenCalledWith('01000');
+      expect(SettingsService.set).toHaveBeenCalledWith(SETTINGS.nutritionDisplay, '01000');
     });
 
     it('full shows every macro', async () => {
       await ComebackNutritionService.setTrackingDepth('full');
 
-      expect(SettingsService.setNutritionDisplay).toHaveBeenCalledWith('11111');
+      expect(SettingsService.set).toHaveBeenCalledWith(SETTINGS.nutritionDisplay, '11111');
     });
 
     it('reads the depth the settings amount to', async () => {
       mockSettingValues.intuitiveEatingMode = false;
-      (SettingsService.getNutritionDisplay as jest.Mock).mockResolvedValue('01000');
+      mockSettingValues.nutritionDisplay = '01000';
       expect(await ComebackNutritionService.currentTrackingDepth()).toBe('caloriesProtein');
 
-      (SettingsService.getNutritionDisplay as jest.Mock).mockResolvedValue('11111');
+      mockSettingValues.nutritionDisplay = '11111';
       expect(await ComebackNutritionService.currentTrackingDepth()).toBe('full');
 
       mockSettingValues.intuitiveEatingMode = true;

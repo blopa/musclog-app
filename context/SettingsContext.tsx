@@ -13,36 +13,14 @@ import {
   SETTINGS,
 } from '@/constants/settingDefinitions';
 import {
-  ANONYMOUS_BUG_REPORT_SETTING_TYPE,
   type AppLockScope,
-  CHART_TOOLTIP_POSITION_SETTING_TYPE,
-  type ChartTooltipPosition,
   CONVERSATION_CONTEXT,
-  DAILY_NUTRITION_INSIGHTS_SETTING_TYPE,
-  FOOD_SEARCH_SOURCE_SETTING_TYPE,
-  HOME_ACTIONS_SETTING_TYPE,
-  HOME_SUMMARY_CARD_SETTING_TYPE,
-  type HomeSummaryCard,
-  LANGUAGE_SETTING_TYPE,
-  MAX_AI_MEMORIES_SETTING_TYPE,
   NAV_SLOT_1_SETTING_TYPE,
   NAV_SLOT_2_SETTING_TYPE,
   NAV_SLOT_3_SETTING_TYPE,
   type NavItemKey,
-  normalizeFoodSearchSource,
-  NOTIFICATIONS_SETTING_TYPE,
-  NUTRITION_DISPLAY_SETTING_TYPE,
-  NUTRITION_LOG_HISTORY_DAYS_SETTING_TYPE,
-  type NutritionLogHistoryDays,
-  PROGRESSION_MODE_SETTING_TYPE,
-  type ProgressionMode,
   THEME_SETTING_TYPE,
-  type Units,
-  UNITS_SETTING_TYPE,
   USE_ON_DEVICE_AI_SETTING_TYPE,
-  WORKOUT_HISTORY_DAYS_SETTING_TYPE,
-  WORKOUT_INSIGHTS_SETTING_TYPE,
-  type WorkoutHistoryDays,
 } from '@/constants/settings';
 import {
   DEFAULT_SETTINGS_STATE,
@@ -55,7 +33,6 @@ import { decodeSetting } from '@/database/decodeSetting';
 import Setting from '@/database/models/Setting';
 import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { useOnDeviceStatus } from '@/hooks/useOnDeviceStatus';
-import { DEFAULT_LANG } from '@/lang/lang';
 import { useAiModelList } from '@/services/aiModelList';
 import { getInstallLook } from '@/services/installTheme';
 import { refreshOnDeviceStatus } from '@/services/localModels/onDeviceStatusStore';
@@ -78,7 +55,6 @@ const defaultUnits = getDefaultUnits();
 
 const DEFAULT_STATE: SettingsState = {
   ...DEFAULT_SETTINGS_STATE,
-  language: DEFAULT_LANG,
   units: defaultUnits,
   showFoodWeightUnits: defaultUnits === 'imperial',
 };
@@ -125,77 +101,33 @@ function getBoolean(map: Map<string, string>, type: string, defaultVal = false):
   return v === 'true';
 }
 
-function getNumber(map: Map<string, string>, type: string, defaultVal = 0): number {
-  const v = map.get(type);
-  if (v === undefined) {
-    return defaultVal;
-  }
-
-  return parseInt(v, 10) || defaultVal;
-}
-
 function deriveStateFromMap(map: Map<string, string>): SettingsState {
   const rawTheme = getString(map, THEME_SETTING_TYPE);
   const theme = normalizeThemeOption(rawTheme);
 
-  const rawUnits = getString(map, UNITS_SETTING_TYPE);
-  let units: Units;
-  if (rawUnits === '1') {
-    units = 'imperial';
-  } else if (rawUnits === '0') {
-    units = 'metric';
-  } else {
-    units = getDefaultUnits();
-  }
-
   const rawNavSlot1 = getString(map, NAV_SLOT_1_SETTING_TYPE);
   const rawNavSlot2 = getString(map, NAV_SLOT_2_SETTING_TYPE);
   const rawNavSlot3 = getString(map, NAV_SLOT_3_SETTING_TYPE);
-  const rawFoodSearchSource = map.get(FOOD_SEARCH_SOURCE_SETTING_TYPE);
-  const rawNutritionLogHistoryDays = getString(map, NUTRITION_LOG_HISTORY_DAYS_SETTING_TYPE);
-  const rawWorkoutHistoryDays = getString(map, WORKOUT_HISTORY_DAYS_SETTING_TYPE);
   const rawConversationContext = getString(map, CONVERSATION_CONTEXT);
-  const rawChartTooltipPosition = getString(map, CHART_TOOLTIP_POSITION_SETTING_TYPE);
-  const language = getString(map, LANGUAGE_SETTING_TYPE, DEFAULT_LANG);
-  const maxAiMemories = getNumber(map, MAX_AI_MEMORIES_SETTING_TYPE, 50);
-  const rawProgressionMode = getString(map, PROGRESSION_MODE_SETTING_TYPE);
-  const progressionMode: ProgressionMode =
-    rawProgressionMode === 'weight_first' ? 'weight_first' : 'reps_first';
-  const rawHomeSummaryCard = getString(map, HOME_SUMMARY_CARD_SETTING_TYPE);
-  const homeSummaryCard: HomeSummaryCard =
-    rawHomeSummaryCard === 'weekly_streak' ? 'weekly_streak' : 'daily_summary';
+  const registered = readSettings(map, REGISTERED_SETTINGS);
 
   return {
-    ...readSettings(map, REGISTERED_SETTINGS),
-    language,
-    units,
+    ...registered,
     theme,
-    anonymousBugReport: getBoolean(map, ANONYMOUS_BUG_REPORT_SETTING_TYPE, true),
     encryptedSecretsRaw: JSON.stringify(
       ENCRYPTED_SETTING_NAMES.map((name) => map.get(SETTINGS[name].type) ?? null)
     ),
-    dailyNutritionInsights: getBoolean(map, DAILY_NUTRITION_INSIGHTS_SETTING_TYPE, false),
-    workoutInsights: getBoolean(map, WORKOUT_INSIGHTS_SETTING_TYPE),
-    notifications: getBoolean(map, NOTIFICATIONS_SETTING_TYPE, true),
     useOnDeviceAi: getBoolean(map, USE_ON_DEVICE_AI_SETTING_TYPE, false),
     navSlot1: (rawNavSlot1 as NavItemKey) || FOCUS_PRESETS.both.navSlot1,
     navSlot2: (rawNavSlot2 as NavItemKey) || FOCUS_PRESETS.both.navSlot2,
     navSlot3: (rawNavSlot3 as NavItemKey) || FOCUS_PRESETS.both.navSlot3,
-    foodSearchSource: normalizeFoodSearchSource(rawFoodSearchSource),
     conversationContext:
       (rawConversationContext as 'general' | 'exercise' | 'nutrition') || 'general',
-    chartTooltipPosition: (rawChartTooltipPosition as ChartTooltipPosition) || 'right',
-    maxAiMemories,
-    showFoodWeightUnits: readFoodWeightUnits(map, units),
+    showFoodWeightUnits: readFoodWeightUnits(map, registered.units),
     cycleQuickLogRaw: readSetting(map, SETTINGS.cycleQuickLog),
     appLockScopesRaw: map.get(SETTINGS.appLockScopes.type) ?? '',
-    progressionMode,
     activeGymId: readSetting(map, SETTINGS.activeGymId) ?? '',
-    nutritionDisplay: getString(map, NUTRITION_DISPLAY_SETTING_TYPE, '11111'),
-    nutritionLogHistoryDays: (rawNutritionLogHistoryDays as NutritionLogHistoryDays) || 'none',
-    workoutHistoryDays: (rawWorkoutHistoryDays as WorkoutHistoryDays) || 'none',
-    homeSummaryCard,
-    homeActionsRaw: map.get(HOME_ACTIONS_SETTING_TYPE) ?? '',
+    homeActionsRaw: map.get(SETTINGS.homeActions.type) ?? '',
     isLoading: false,
   };
 }

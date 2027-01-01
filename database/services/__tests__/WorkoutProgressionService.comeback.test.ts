@@ -39,11 +39,14 @@ describe('WorkoutProgressionService', () => {
         ...patch,
       });
       const useComeback = (state: ReturnType<typeof comebackState>, autonomy = 'suggest') =>
-        jest
-          .spyOn(SettingsService, 'get')
-          .mockImplementation(
-            settingsGetMock({ workoutAutonomy: autonomy as any, comebackState: state })
-          );
+        jest.spyOn(SettingsService, 'get').mockImplementation(
+          settingsGetMock({
+            progressionMode: 'weight_first',
+            units: 'metric',
+            workoutAutonomy: autonomy as any,
+            comebackState: state,
+          })
+        );
       const four = () => [1, 2, 3, 4].map((n) => planned(`s${n}`, { setOrder: n }));
       const preBreak = (weight: number) =>
         [1, 2, 3, 4].map((n) => ({

@@ -162,7 +162,7 @@ export function applyOnboardingAnswers(
 export async function loadProfileSnapshot(): Promise<ProfileSnapshot> {
   const [user, units, autonomy, weight, height, bodyFat] = await Promise.all([
     UserService.getCurrentUser(),
-    SettingsService.getUnits(),
+    SettingsService.get(SETTINGS.units),
     SettingsService.get(SETTINGS.workoutAutonomy),
     UserMetricService.getLatest('weight'),
     UserMetricService.getLatest('height'),

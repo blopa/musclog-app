@@ -18,9 +18,12 @@ jest.mock('@/database/services/DebugDumpService', () => ({
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
     get: jest.fn(async (setting: { type: string }) =>
-      setting.type === 'send_foundation_foods_to_llm' ? false : 'off'
+      setting.type === 'nutrition_display'
+        ? mockGetNutritionDisplay()
+        : setting.type === 'send_foundation_foods_to_llm'
+          ? false
+          : 'off'
     ),
-    getNutritionDisplay: () => mockGetNutritionDisplay(),
   },
 }));
 jest.mock('@/database/services/NutritionService', () => ({

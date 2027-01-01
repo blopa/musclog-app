@@ -163,8 +163,8 @@ function apply(combo: Combo) {
   }));
 
   for (const key of Object.keys(mockNamed)) delete mockNamed[key];
+  mockStore[SETTINGS.language.type] = 'en-US';
   Object.assign(mockNamed, {
-    getLanguage: 'en-US',
     getUseOnDeviceAi: combo.onDevice,
   });
 }

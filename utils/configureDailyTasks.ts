@@ -1,3 +1,4 @@
+import { SETTINGS } from '@/constants/settingDefinitions';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 
@@ -75,8 +76,8 @@ export async function configureDailyTasks(onInsightsGenerated?: () => void): Pro
     const endDateStr = formatLocalCalendarDayIso(today);
 
     const [workoutInsightsEnabled, nutritionInsightsEnabled] = await Promise.all([
-      SettingsService.getWorkoutInsights(),
-      SettingsService.getDailyNutritionInsights(),
+      SettingsService.get(SETTINGS.workoutInsights),
+      SettingsService.get(SETTINGS.dailyNutritionInsights),
     ]);
 
     if (!workoutInsightsEnabled) {

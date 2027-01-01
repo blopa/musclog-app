@@ -27,8 +27,7 @@ jest.mock('@/database/services/SettingsService', () => {
   const { settingsGetMock } = jest.requireActual('@/database/services/__tests__/settingsGetMock');
   return {
     SettingsService: {
-      get: settingsGetMock(),
-      getUnits: jest.fn().mockResolvedValue('metric'),
+      get: settingsGetMock({ units: 'metric' }),
     },
   };
 });

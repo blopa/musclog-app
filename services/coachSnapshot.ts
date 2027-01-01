@@ -79,7 +79,7 @@ export async function readWeightChange(now: Date): Promise<CoachSnapshotInput['w
   const [latestValue, earlierValue, units] = await Promise.all([
     latest.getDecrypted(),
     earlier.getDecrypted(),
-    SettingsService.getUnits(),
+    SettingsService.get(SETTINGS.units),
   ]);
   const latestKg = storedWeightToKg(latestValue.value, latestValue.unit ?? 'kg');
   const earlierKg = storedWeightToKg(earlierValue.value, earlierValue.unit ?? 'kg');

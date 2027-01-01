@@ -1,3 +1,4 @@
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
 import { attempt } from '@/utils/attempt';
 import { localCalendarDayPlusDays } from '@/utils/calendarDate';
@@ -6,8 +7,8 @@ import type { RetrieveRequest } from '@/utils/coachContext/types';
 export type HistoryReach = { kind: 'all' } | { kind: 'none' } | { kind: 'since'; earliest: Date };
 
 const READERS = {
-  nutrition: () => SettingsService.getNutritionLogHistoryDays(),
-  workout: () => SettingsService.getWorkoutHistoryDays(),
+  nutrition: () => SettingsService.get(SETTINGS.nutritionLogHistoryDays),
+  workout: () => SettingsService.get(SETTINGS.workoutHistoryDays),
 } as const;
 
 export async function historyReach(

@@ -1,3 +1,4 @@
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { roundToDecimalPlaces } from 'platework/src/utils/roundDecimal';
 
 import { withFastedZeroDays } from '@/database/nutritionDayCoverage';
@@ -91,7 +92,7 @@ async function readNutritionDays(
 }
 
 async function readBodyMetrics(startDateObj: Date, endDateObj: Date): Promise<string> {
-  const units = await SettingsService.getUnits();
+  const units = await SettingsService.get(SETTINGS.units);
   const weightKey = units === 'imperial' ? 'weightLbs' : 'weightKg';
   const startTs = localDayStartMs(startDateObj);
   const endTs = localDayClosedRangeMaxMs(endDateObj);
@@ -148,7 +149,7 @@ export async function getWorkoutsPeriodJson(
   language: string,
   maxWorkouts?: number
 ): Promise<{ workoutsJson: string; cappedAt: string | null }> {
-  const units = await SettingsService.getUnits();
+  const units = await SettingsService.get(SETTINGS.units);
   const startTs = localDayStartMs(parseLocalCalendarDate(startDate));
   const endTs = localDayClosedRangeMaxMs(parseLocalCalendarDate(endDate));
   const logs = await WorkoutService.getWorkoutHistory(

@@ -1,5 +1,6 @@
 import {
   SETTINGS_MENU,
+  type SettingsGroupId,
   type SettingsMenuScreen,
   type SettingsScreenId,
 } from '@/constants/settingsMenu';
@@ -41,47 +42,48 @@ function menuGroup({
   };
 }
 
-const [general, training, nutritionHealth, ai, data] = SETTINGS_MENU;
+type GroupPage = Omit<SettingsGuidePage, 'groups' | 'titleKey'> & {
+  titleKey?: string;
+  extraGroups?: readonly SettingsGuideGroup[];
+};
 
-export const SETTINGS_GUIDE_PAGES: readonly SettingsGuidePage[] = [
-  {
+const PAGE_OF_GROUP: Record<SettingsGroupId, GroupPage> = {
+  general: {
     slug: 'general-settings',
     routeKey: 'guideGeneral',
-    titleKey: 'settings.groups.general',
     headingKey: 'websiteGuide.pages.general.title',
     introKey: 'websiteGuide.pages.general.intro',
-    groups: [menuGroup(general)],
   },
-  {
+  training: {
     slug: 'training-settings',
     routeKey: 'guideTraining',
-    titleKey: 'settings.groups.training',
     headingKey: 'websiteGuide.pages.training.title',
     introKey: 'websiteGuide.pages.training.intro',
-    groups: [menuGroup(training)],
   },
-  {
+  nutritionHealth: {
     slug: 'food-and-health-settings',
     routeKey: 'guideFoodHealth',
-    titleKey: 'settings.groups.nutritionHealth',
     headingKey: 'websiteGuide.pages.foodAndHealth.title',
     introKey: 'websiteGuide.pages.foodAndHealth.intro',
-    groups: [menuGroup(nutritionHealth)],
   },
-  {
+  ai: {
     slug: 'ai-and-voice-settings',
     routeKey: 'guideAiVoice',
-    titleKey: 'settings.groups.ai',
     headingKey: 'websiteGuide.pages.aiAndVoice.title',
     introKey: 'websiteGuide.pages.aiAndVoice.intro',
-    groups: [menuGroup(ai)],
   },
-  {
+  data: {
     slug: 'data-settings',
     routeKey: 'guideData',
     titleKey: 'websiteGuide.dataAndAbout',
     headingKey: 'websiteGuide.pages.dataAndAbout.title',
     introKey: 'websiteGuide.pages.dataAndAbout.intro',
-    groups: [menuGroup(data), ABOUT_GROUP],
+    extraGroups: [ABOUT_GROUP],
   },
-];
+};
+
+export const SETTINGS_GUIDE_PAGES: readonly SettingsGuidePage[] = SETTINGS_MENU.map((group) => {
+  const { titleKey = group.titleKey, extraGroups = [], ...page } = PAGE_OF_GROUP[group.id];
+
+  return { ...page, titleKey, groups: [menuGroup(group), ...extraGroups] };
+});

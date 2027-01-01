@@ -79,7 +79,7 @@ function reset(options: { flag?: boolean; hosted?: boolean; baseUrl?: string | n
     ok: true,
     value: { sessionToken: 'session-token', expiresAtMs: 1 },
   });
-  named.getLanguage = 'en-US';
+  store[SETTINGS.language.type] = 'en-US';
 }
 
 describe('AiService hosted (Musclog Iron) probe', () => {

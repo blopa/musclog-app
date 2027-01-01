@@ -1,3 +1,4 @@
+import { SETTINGS } from '@/constants/settingDefinitions';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { openDatabaseAsync } from 'expo-sqlite';
 
@@ -56,10 +57,11 @@ jest.mock('@/database/services/MigrationService', () => ({
 }));
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
-    getLanguage: jest.fn(async () => 'pt-BR'),
-    getUnits: jest.fn(async () => 'imperial'),
-    setLanguage: jest.fn(async () => {}),
-    setUnits: jest.fn(async () => {}),
+    get: require('@/database/services/__tests__/settingsGetMock').settingsGetMock({
+      units: 'imperial',
+      language: 'pt-BR',
+    }),
+    set: jest.fn(async () => {}),
   },
 }));
 jest.mock('@/database/preMigrationBackup', () => ({
@@ -128,8 +130,8 @@ describe('restoreLegacyV1Database', () => {
 
     expect(await AsyncStorage.getItem('currentUserSyncId')).toBe('migrated-user');
     expect(await AsyncStorage.getItem('onboardingCompleted')).toBe('true');
-    expect(SettingsService.setUnits).toHaveBeenCalledWith('imperial');
-    expect(SettingsService.setLanguage).toHaveBeenCalledWith('pt-BR');
+    expect(SettingsService.set).toHaveBeenCalledWith(SETTINGS.units, 'imperial');
+    expect(SettingsService.set).toHaveBeenCalledWith(SETTINGS.language, 'pt-BR');
   });
 
   it('fails loudly when the migration fails, without selecting a user or reloading', async () => {

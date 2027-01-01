@@ -1,7 +1,7 @@
 import { type Model, Q } from '@nozbe/watermelondb';
 
 import { SETTINGS } from '@/constants/settingDefinitions';
-import type { Units } from '@/constants/settings';
+import type { ProgressionMode, Units } from '@/constants/settings';
 import { commitPrepared } from '@/database/commitPrepared';
 import { database } from '@/database/database-instance';
 import type Exercise from '@/database/models/Exercise';
@@ -71,7 +71,7 @@ export type TemplateRecommendation = ExerciseRecommendation & {
 
 type ProgressionContext = {
   automatic: boolean;
-  mode: Awaited<ReturnType<typeof SettingsService.getProgressionMode>>;
+  mode: ProgressionMode;
   gym: GymSnapshot | null;
   lighterWindows: readonly TimeWindow[];
   historyExclusions: readonly TimeWindow[];
@@ -219,7 +219,7 @@ export class WorkoutProgressionService {
   private static async context(): Promise<ProgressionContext> {
     const [autonomy, mode, gym, lighterWindows, comebackState] = await Promise.all([
       SettingsService.get(SETTINGS.workoutAutonomy),
-      SettingsService.getProgressionMode(),
+      SettingsService.get(SETTINGS.progressionMode),
       GymService.getActiveGym().catch(() => null),
       TrainingWeekRepository.lighterWeekWindows(),
       SettingsService.get(SETTINGS.comebackState),

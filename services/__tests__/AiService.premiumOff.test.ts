@@ -86,7 +86,7 @@ function load(settings: Record<string, unknown>, premium: { flag: boolean; hoste
   mockFlag = premium.flag;
   store[SETTINGS.useHostedAi.type] = premium.hosted;
   store[SETTINGS.enableClaude.type] = false;
-  named.getLanguage = 'en-US';
+  store[SETTINGS.language.type] = 'en-US';
   for (const [key, value] of Object.entries(settings)) {
     if (key === 'useOnDeviceAi') {
       named.getUseOnDeviceAi = value;

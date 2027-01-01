@@ -104,7 +104,7 @@ export class WorkoutSessionService {
 
     const [gym, mode, autonomy, bodyWeightKg] = await Promise.all([
       GymService.getActiveGym().catch(() => null),
-      SettingsService.getProgressionMode(),
+      SettingsService.get(SETTINGS.progressionMode),
       SettingsService.get(SETTINGS.workoutAutonomy),
       UserMetricService.getUserBodyWeightKgForVolume(),
     ]);

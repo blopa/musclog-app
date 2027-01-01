@@ -43,7 +43,7 @@ async function loadPrices(
   plan: PremiumPlan | null,
   config: HostedConfig | null
 ): Promise<PlanPrices> {
-  const offers = planOffers(phaseOf(status), plan, config);
+  const offers = planOffers(phaseOf(status), plan ?? DEFAULT_PLAN, config);
 
   if (!offers.iron && !offers.cloud) {
     return NO_PLAN_PRICES;

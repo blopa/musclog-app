@@ -1,7 +1,27 @@
 import { CalendarDays, Heart, Salad } from 'lucide-react-native';
 
 import type { GuideScreenContent } from '@/components/website/guide/guideTypes';
+import {
+  AI_MEAL_CAMERA_FLOW_COPY,
+  CYCLE_GOAL_COPY,
+  CYCLE_NOTIFICATION_STYLE_COPY,
+  FOOD_DIARY_GROUPING_COPY,
+  NUTRITION_MACRO_COPY,
+} from '@/constants/settingChoices';
+import {
+  AI_MEAL_CAMERA_FLOWS,
+  CYCLE_NOTIFICATION_STYLES,
+  FOOD_DIARY_GROUPING_OPTIONS,
+} from '@/constants/settings';
 import type { SettingsScreenId } from '@/constants/settingsMenu';
+import { REMINDER_LABEL_KEYS } from '@/utils/cycle/cycleReminderCopy';
+import {
+  CYCLE_GOALS,
+  OBSERVATION_FIELD_LABEL_KEYS,
+  OBSERVATION_FIELDS,
+} from '@/utils/cycle/preferences';
+import { CYCLE_TRACKING_CHOICES } from '@/utils/cycle/trackingMode';
+import { NUTRITION_DISPLAY_MACROS } from '@/utils/nutritionDisplay';
 
 export const FOOD_AND_HEALTH_SCREENS = {
   'food-and-nutrition': {
@@ -16,29 +36,16 @@ export const FOOD_AND_HEALTH_SCREENS = {
             titleKey: 'settings.foodDiary.grouping.popupTitle',
             descriptionKey: 'settings.foodDiary.grouping.popupSubtitle',
             setting: 'foodDiaryGrouping',
-            choices: [
-              {
-                titleKey: 'settings.foodDiary.grouping.options.categories.label',
-                descriptionKey: 'settings.foodDiary.grouping.options.categories.description',
-              },
-              {
-                titleKey: 'settings.foodDiary.grouping.options.time.label',
-                descriptionKey: 'settings.foodDiary.grouping.options.time.description',
-              },
-            ],
+            choices: FOOD_DIARY_GROUPING_OPTIONS.map(
+              (grouping) => FOOD_DIARY_GROUPING_COPY[grouping]
+            ),
           },
           {
             id: 'visible-macros',
             titleKey: 'settings.nutritionDisplay.popupTitle',
             descriptionKey: 'settings.nutritionDisplay.popupSubtitle',
             setting: 'nutritionDisplay',
-            choices: [
-              { titleKey: 'settings.nutritionDisplay.carbs' },
-              { titleKey: 'settings.nutritionDisplay.protein' },
-              { titleKey: 'settings.nutritionDisplay.fats' },
-              { titleKey: 'settings.nutritionDisplay.fiber' },
-              { titleKey: 'settings.nutritionDisplay.alcohol' },
-            ],
+            choices: NUTRITION_DISPLAY_MACROS.map((macro) => NUTRITION_MACRO_COPY[macro]),
           },
           {
             id: 'compact-view',
@@ -101,19 +108,19 @@ export const FOOD_AND_HEALTH_SCREENS = {
             setting: 'foodSearchSource',
             choices: [
               {
-                titleKey: 'settings.basicSettings.foodSearchOpenFoodFacts',
+                labelKey: 'settings.basicSettings.foodSearchOpenFoodFacts',
                 descriptionKey: 'settings.basicSettings.foodSearchOpenFoodFactsDescription',
               },
               {
-                titleKey: 'settings.basicSettings.foodSearchUSDA',
+                labelKey: 'settings.basicSettings.foodSearchUSDA',
                 descriptionKey: 'settings.basicSettings.foodSearchUSDADescription',
               },
               {
-                titleKey: 'settings.basicSettings.foodSearchMusclog',
+                labelKey: 'settings.basicSettings.foodSearchMusclog',
                 descriptionKey: 'settings.basicSettings.foodSearchMusclogDescription',
               },
               {
-                titleKey: 'settings.basicSettings.foodSearchCnf',
+                labelKey: 'settings.basicSettings.foodSearchCnf',
                 descriptionKey: 'websiteGuide.entries.foodSources.cnf',
               },
             ],
@@ -136,16 +143,7 @@ export const FOOD_AND_HEALTH_SCREENS = {
             titleKey: 'settings.aiSettings.mealCameraFlow.title',
             descriptionKey: 'settings.aiSettings.mealCameraFlow.description',
             setting: 'aiMealCameraFlow',
-            choices: [
-              {
-                titleKey: 'settings.aiSettings.mealCameraFlow.detailed',
-                descriptionKey: 'settings.aiSettings.mealCameraFlow.detailedHint',
-              },
-              {
-                titleKey: 'settings.aiSettings.mealCameraFlow.quick',
-                descriptionKey: 'settings.aiSettings.mealCameraFlow.quickHint',
-              },
-            ],
+            choices: AI_MEAL_CAMERA_FLOWS.map((flow) => AI_MEAL_CAMERA_FLOW_COPY[flow]),
           },
           {
             id: 'label-reader',
@@ -196,11 +194,11 @@ export const FOOD_AND_HEALTH_SCREENS = {
             setting: 'readHealthData',
             choices: [
               {
-                titleKey: 'settings.basicSettings.healthSync.readBodyMetrics',
+                labelKey: 'settings.basicSettings.healthSync.readBodyMetrics',
                 descriptionKey: 'settings.basicSettings.healthSync.readBodyMetricsSubtitle',
               },
               {
-                titleKey: 'settings.basicSettings.healthSync.readNutrition',
+                labelKey: 'settings.basicSettings.healthSync.readNutrition',
                 descriptionKey: 'websiteGuide.entries.readHealthFood',
               },
             ],
@@ -212,15 +210,15 @@ export const FOOD_AND_HEALTH_SCREENS = {
             setting: 'writeHealthData',
             choices: [
               {
-                titleKey: 'settings.basicSettings.healthSync.writeBodyMetrics',
+                labelKey: 'settings.basicSettings.healthSync.writeBodyMetrics',
                 descriptionKey: 'settings.basicSettings.healthSync.writeBodyMetricsSubtitle',
               },
               {
-                titleKey: 'settings.basicSettings.healthSync.writeNutrition',
+                labelKey: 'settings.basicSettings.healthSync.writeNutrition',
                 descriptionKey: 'settings.basicSettings.healthSync.writeNutritionSubtitle',
               },
               {
-                titleKey: 'settings.basicSettings.healthSync.writeWorkouts',
+                labelKey: 'settings.basicSettings.healthSync.writeWorkouts',
                 descriptionKey: 'settings.basicSettings.healthSync.writeWorkoutsSubtitle',
               },
             ],
@@ -256,20 +254,10 @@ export const FOOD_AND_HEALTH_SCREENS = {
             id: 'cycle-start',
             titleKey: 'cycle.personalize.question',
             descriptionKey: 'websiteGuide.entries.cycleStart',
-            choices: [
-              {
-                titleKey: 'cycle.personalize.trackBleeding',
-                descriptionKey: 'cycle.personalize.trackBleedingHint',
-              },
-              {
-                titleKey: 'cycle.personalize.trackSymptoms',
-                descriptionKey: 'cycle.personalize.trackSymptomsHint',
-              },
-              {
-                titleKey: 'cycle.personalize.skip',
-                descriptionKey: 'cycle.personalize.skipHint',
-              },
-            ],
+            choices: CYCLE_TRACKING_CHOICES.map(({ labelKey, hintKey }) => ({
+              labelKey,
+              descriptionKey: hintKey,
+            })),
           },
         ],
       },
@@ -281,16 +269,7 @@ export const FOOD_AND_HEALTH_SCREENS = {
             titleKey: 'cycle.reminders.status.turnOn',
             descriptionKey: 'websiteGuide.entries.cycleReminders',
             platform: 'phone',
-            choices: [
-              { titleKey: 'cycle.reminders.periodStart.label' },
-              { titleKey: 'cycle.reminders.periodDue.label' },
-              { titleKey: 'cycle.reminders.periodLate.label' },
-              { titleKey: 'cycle.reminders.fertileWindow.label' },
-              { titleKey: 'cycle.reminders.dailyLog.label' },
-              { titleKey: 'cycle.reminders.endCheck.label' },
-              { titleKey: 'cycle.reminders.pill.label' },
-              { titleKey: 'cycle.reminders.backup.label' },
-            ],
+            choices: Object.values(REMINDER_LABEL_KEYS).map((labelKey) => ({ labelKey })),
           },
           {
             id: 'cycle-lock-screen',
@@ -298,11 +277,7 @@ export const FOOD_AND_HEALTH_SCREENS = {
             descriptionKey: 'cycle.reminders.style.hint',
             setting: 'cycleNotificationStyle',
             platform: 'phone',
-            choices: [
-              { titleKey: 'cycle.reminders.style.private' },
-              { titleKey: 'cycle.reminders.style.subtle' },
-              { titleKey: 'cycle.reminders.style.detailed' },
-            ],
+            choices: CYCLE_NOTIFICATION_STYLES.map((style) => CYCLE_NOTIFICATION_STYLE_COPY[style]),
           },
           {
             id: 'cycle-pause-reminders',
@@ -351,12 +326,7 @@ export const FOOD_AND_HEALTH_SCREENS = {
             id: 'cycle-goals',
             titleKey: 'cycle.personalize.goalsTitle',
             descriptionKey: 'cycle.personalize.goalsHint',
-            choices: [
-              { titleKey: 'cycle.personalize.goals.timing' },
-              { titleKey: 'cycle.personalize.goals.symptoms' },
-              { titleKey: 'cycle.personalize.goals.mood' },
-              { titleKey: 'cycle.personalize.goals.record' },
-            ],
+            choices: CYCLE_GOALS.map((goal) => CYCLE_GOAL_COPY[goal]),
           },
           {
             id: 'cycle-quick-log',
@@ -367,19 +337,9 @@ export const FOOD_AND_HEALTH_SCREENS = {
             id: 'cycle-daily-fields',
             titleKey: 'cycle.personalize.fieldsTitle',
             descriptionKey: 'cycle.personalize.fieldsHint',
-            choices: [
-              { titleKey: 'cycle.personalize.fields.sleepHours' },
-              { titleKey: 'cycle.personalize.fields.temperatureC' },
-              { titleKey: 'cycle.personalize.fields.discharge' },
-              { titleKey: 'cycle.personalize.fields.medication' },
-              { titleKey: 'cycle.personalize.fields.sex' },
-              { titleKey: 'cycle.personalize.fields.tags' },
-              { titleKey: 'cycle.personalize.fields.impact' },
-              { titleKey: 'cycle.personalize.fields.leakage' },
-              { titleKey: 'cycle.personalize.fields.clots' },
-              { titleKey: 'cycle.personalize.fields.lhTest' },
-              { titleKey: 'cycle.personalize.fields.pregnancyTest' },
-            ],
+            choices: OBSERVATION_FIELDS.map((field) => ({
+              labelKey: OBSERVATION_FIELD_LABEL_KEYS[field],
+            })),
           },
           {
             id: 'cycle-health-store',

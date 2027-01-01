@@ -1,3 +1,4 @@
+import { SETTINGS } from '@/constants/settingDefinitions';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
@@ -22,7 +23,7 @@ export class ComebackNotificationService {
     }
 
     await cancelScheduledByType(COMEBACK_WELCOME_NOTIFICATION_TYPE);
-    if (!(await SettingsService.getNotifications())) {
+    if (!(await SettingsService.get(SETTINGS.notifications))) {
       return;
     }
 

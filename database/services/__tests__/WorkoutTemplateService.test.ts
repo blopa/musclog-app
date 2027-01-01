@@ -2121,7 +2121,9 @@ describe('WorkoutTemplateService', () => {
         getDecrypted: jest.fn().mockResolvedValue({ value: 220, unit: 'lbs' }),
       } as any);
       jest.spyOn(GymService, 'getActiveGym').mockResolvedValue(null);
-      jest.spyOn(SettingsService, 'getUnits').mockResolvedValue('metric');
+      jest
+        .spyOn(SettingsService, 'get')
+        .mockImplementation(settingsGetMock({ units: 'metric', workoutAutonomy: 'suggest' }));
 
       const prepared = await WorkoutTemplateService.prepareWorkoutsFromJsonTemplate(
         {
@@ -2162,7 +2164,9 @@ describe('WorkoutTemplateService', () => {
         getDecrypted: jest.fn().mockResolvedValue({ value: 80, unit: 'kg' }),
       } as any);
       jest.spyOn(GymService, 'getActiveGym').mockResolvedValue(null);
-      jest.spyOn(SettingsService, 'getUnits').mockResolvedValue('metric');
+      jest
+        .spyOn(SettingsService, 'get')
+        .mockImplementation(settingsGetMock({ units: 'metric', workoutAutonomy: 'suggest' }));
 
       const prepared = await WorkoutTemplateService.prepareWorkoutsFromJsonTemplate(
         {
@@ -3521,11 +3525,13 @@ describe('WorkoutTemplateService.getSuggestedWeightAndRepsForExercise', () => {
   beforeEach(() => {
     jest.restoreAllMocks();
     mockDatabase.get.mockReset();
-    jest.spyOn(SettingsService, 'getProgressionMode').mockResolvedValue('weight_first');
-    jest
-      .spyOn(SettingsService, 'get')
-      .mockImplementation(settingsGetMock({ workoutAutonomy: 'suggest' }));
-    jest.spyOn(SettingsService, 'getUnits').mockResolvedValue('metric');
+    jest.spyOn(SettingsService, 'get').mockImplementation(
+      settingsGetMock({
+        workoutAutonomy: 'suggest',
+        progressionMode: 'weight_first',
+        units: 'metric',
+      })
+    );
   });
 
   it('keeps the 2.5 kg step and lands on a plate-loadable weight without a gym', async () => {

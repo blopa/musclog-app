@@ -1,3 +1,4 @@
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { formatAppDecimal, formatAppInteger } from 'platework/src/utils/formatAppNumber';
 import { Platform } from 'react-native';
 import { ExerciseSegmentType, ExerciseType, RecordingMethod } from 'react-native-health-connect';
@@ -156,7 +157,7 @@ export async function writeWorkoutToHealthConnect(
     const startTime = new Date(payload.startedAt).toISOString();
     const endTime = new Date(payload.completedAt).toISOString();
 
-    const units: Units = payload.units ?? (await SettingsService.getUnits());
+    const units: Units = payload.units ?? (await SettingsService.get(SETTINGS.units));
     const unitLabel = i18n.t(getWeightUnitI18nKey(units));
 
     const noteParts: string[] = [];

@@ -7,7 +7,7 @@
 import { recognizeText as mlkitRecognizeText } from 'rn-mlkit-ocr';
 
 import { ppOcrModule } from '@/modules/ppocr';
-import { createDownloadedReader } from '@/services/downloadedTextReader';
+import { type ReaderEngine, readWithDownloadedReader } from '@/services/downloadedTextReader';
 import { installedTextReader } from '@/services/localModels/installedTextReader';
 import { handleError } from '@/utils/handleError';
 import { hasUnnamedFigures, namesNutrient } from '@/utils/nutritionLabelText';
@@ -26,11 +26,11 @@ const requireModule = () => {
   return ppOcrModule;
 };
 
-const readWithDownloadedReader = createDownloadedReader({
+const engine: ReaderEngine = {
   load: (options) => requireModule().load(options),
   detect: (path) => requireModule().detect(path),
   unload: async () => ppOcrModule?.unload(),
-});
+};
 
 async function recognize(imageUri: string, script?: 'chinese') {
   try {
@@ -79,11 +79,12 @@ async function tryDownloadedReader(
   language?: string
 ): Promise<OcrResult | undefined> {
   try {
-    if (!(await installedTextReader.get())) {
+    const installed = await installedTextReader.get();
+    if (!installed) {
       return undefined;
     }
 
-    return await readWithDownloadedReader(imageUri, language);
+    return await readWithDownloadedReader(engine, installed.modelPath, imageUri, language);
   } catch (error) {
     if (!hasReportedReaderFailure) {
       hasReportedReaderFailure = true;

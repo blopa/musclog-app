@@ -1,3 +1,4 @@
+import { settingsGetMock } from '@/database/services/__tests__/settingsGetMock';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import {
@@ -33,7 +34,7 @@ jest.mock('@/database/encryptionHelpers', () => ({
 }));
 jest.mock('@/utils/coachAI', () => ({}));
 jest.mock('@/database/services/SettingsService', () => ({
-  SettingsService: { getUnits: jest.fn(), get: jest.fn(), set: jest.fn() },
+  SettingsService: { get: jest.fn(), set: jest.fn() },
 }));
 jest.mock('@/database/services/UserMetricService', () => ({
   UserMetricService: { getLatest: jest.fn() },
@@ -54,7 +55,6 @@ const mockEnsureGym = ensureGymForLocation as jest.Mock;
 const mockSetStep = setCurrentOnboardingStep as jest.Mock;
 const mockCalc = calculateNutritionPlan as jest.Mock;
 const mockSet = SettingsService.set as jest.Mock;
-const mockUnits = SettingsService.getUnits as jest.Mock;
 const mockGet = SettingsService.get as jest.Mock;
 const mockGetUser = UserService.getCurrentUser as jest.Mock;
 const mockLatest = UserMetricService.getLatest as jest.Mock;
@@ -79,8 +79,7 @@ beforeEach(async () => {
   await AsyncStorage.clear();
   mockPersist.mockResolvedValue({});
   mockEnsureGym.mockResolvedValue(true);
-  mockUnits.mockResolvedValue('metric');
-  mockGet.mockResolvedValue('suggest');
+  mockGet.mockImplementation(settingsGetMock({ units: 'metric', workoutAutonomy: 'suggest' }));
   mockGetUser.mockResolvedValue(null);
   mockLatest.mockResolvedValue(null);
 });

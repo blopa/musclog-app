@@ -171,9 +171,13 @@ describe('WorkoutProgressionService', () => {
     });
 
     it('does nothing in manual mode: the plan is copied exactly as it always was', async () => {
-      jest
-        .spyOn(SettingsService, 'get')
-        .mockImplementation(settingsGetMock({ workoutAutonomy: 'manual' }));
+      jest.spyOn(SettingsService, 'get').mockImplementation(
+        settingsGetMock({
+          progressionMode: 'weight_first',
+          units: 'metric',
+          workoutAutonomy: 'manual',
+        })
+      );
       const sets = [planned('s1')];
       installHistory({ sets, previousSets: lastSession(62, 4) });
 
@@ -525,9 +529,13 @@ describe('WorkoutProgressionService', () => {
       });
 
       it('applies in manual mode, because the user chose it', async () => {
-        jest
-          .spyOn(SettingsService, 'get')
-          .mockImplementation(settingsGetMock({ workoutAutonomy: 'manual' }));
+        jest.spyOn(SettingsService, 'get').mockImplementation(
+          settingsGetMock({
+            progressionMode: 'weight_first',
+            units: 'metric',
+            workoutAutonomy: 'manual',
+          })
+        );
         const sets = four();
         installHistory({ sets, previousSets: lastSession(62, 1) });
         installWeek('lighter');

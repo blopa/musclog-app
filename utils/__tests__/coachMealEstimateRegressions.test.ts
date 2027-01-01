@@ -41,7 +41,6 @@ jest.mock('@/database/services/SettingsService', () => ({
     get: jest.fn(async (setting: { type: string }) =>
       setting.type === 'send_foundation_foods_to_llm' ? false : 'medium'
     ),
-    getNutritionDisplay: jest.fn().mockResolvedValue('11101'),
   },
 }));
 jest.mock('@/database/services/FoodService', () => ({
@@ -77,7 +76,10 @@ jest.mock('@/database/services/NutritionService', () => ({
 }));
 
 const ON_DEVICE = { provider: 'on-device' } as unknown as CoachAIConfig;
-const setLevel = (level: string) => (SettingsService.get as jest.Mock).mockResolvedValue(level);
+const setLevel = (level: string) =>
+  (SettingsService.get as jest.Mock).mockImplementation(async (setting: { type: string }) =>
+    setting.type === 'nutrition_display' ? '11101' : level
+  );
 const label = (name: string, kcal: number, protein: number, carbs: number, fat: number) => ({
   name,
   kcal,

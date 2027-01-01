@@ -1,7 +1,6 @@
 import { Observable } from 'rxjs';
 
 import type { CustomCoachPersona } from '@/constants/coachPersonas';
-import { type HomeActionKey, MAX_HOME_ACTIONS } from '@/constants/homeActions';
 import {
   type SettingDefinition,
   SETTINGS,
@@ -138,9 +137,6 @@ const methods = {
   setLastHomeWaterPromptAnsweredDay: async (dayStartMs: number) => {
     rawValues.set(LAST_HOME_WATER_PROMPT_ANSWERED_DAY_SETTING_TYPE, dayStartMs.toString());
   },
-  getHomeActions: async () => JSON.stringify(readPreviewSettings().homeActions),
-  setHomeActions: async (keys: readonly HomeActionKey[]) =>
-    setPreviewSetting('homeActionsRaw', JSON.stringify(keys.slice(0, MAX_HOME_ACTIONS))),
   resetCycleSettings: async () => {
     for (const setting of [
       SETTINGS.cycleShowPredictions,

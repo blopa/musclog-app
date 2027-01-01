@@ -62,6 +62,7 @@ function setSettings(
 ) {
   const stored: Record<string, unknown> = { [ENABLE_CLAUDE_SETTING_TYPE]: false };
   const defaults: SettingOverrides = {
+    language: 'en-US',
     useMusclogFreeTier: false,
     enableLocalLlm: false,
     localLlmBaseUrl: '',
@@ -85,7 +86,6 @@ function setSettings(
   );
   mockSettings.set = jest.fn().mockResolvedValue(undefined);
   mockSettings.getUseOnDeviceAi = jest.fn().mockResolvedValue(useOnDeviceAi);
-  mockSettings.getLanguage = jest.fn().mockResolvedValue('en-US');
 }
 
 describe('AiService prompt language', () => {
@@ -301,11 +301,11 @@ describe('AiService.getAiConfig', () => {
         order.push('end-gateway');
         return false;
       }
+      if (definition === SETTINGS.language) {
+        order.push('start-language');
+        return 'en-US';
+      }
       return readSetting(definition);
-    });
-    mockSettings.getLanguage = jest.fn(async () => {
-      order.push('start-language');
-      return 'en-US';
     });
 
     const pending = AiService.getAiConfig();
@@ -395,7 +395,13 @@ describe('AiService.getAiConfigForProvider', () => {
 
   it('returns null instead of throwing when a read fails', async () => {
     setSettings({});
-    mockSettings.getLanguage = jest.fn().mockRejectedValue(new Error('db down'));
+    const readSetting = mockSettings.get;
+    mockSettings.get = jest.fn(async (definition: { type: string; defaultValue: unknown }) => {
+      if (definition === SETTINGS.language) {
+        throw new Error('db down');
+      }
+      return readSetting(definition);
+    });
     jest.spyOn(console, 'error').mockImplementation(() => {});
 
     await expect(AiService.getAiConfigForProvider('openai')).resolves.toBeNull();

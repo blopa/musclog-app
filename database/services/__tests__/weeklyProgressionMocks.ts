@@ -18,11 +18,11 @@ jest.mock('@/database/services/GymService', () => ({
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
     get: require('./settingsGetMock').settingsGetMock({
+      progressionMode: 'weight_first',
       workoutAutonomy: 'manual',
       reviewWeekday: 1,
     }),
     updateComebackState: jest.fn(),
-    getProgressionMode: async () => 'weight_first',
     getThemePreference: async () => 'kinetic-depth',
   },
 }));

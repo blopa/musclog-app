@@ -17,9 +17,11 @@ const mockRefreshAllNotifications = jest.fn();
 
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
-    get: (...args: unknown[]) => mockGet(...args),
+    get: (...args: unknown[]) =>
+      args[0] === require('@/constants/settingDefinitions').SETTINGS.homeActions
+        ? mockGetHomeActions()
+        : mockGet(...args),
     getNavSlot: (...args: unknown[]) => mockGetNavSlot(...args),
-    getHomeActions: () => mockGetHomeActions(),
     updateSettingValues: (...args: unknown[]) => mockUpdateSettingValues(...args),
   },
 }));
@@ -56,7 +58,7 @@ describe('setTrackingFocus', () => {
       }
       return FOCUS_PRESETS.both.navSlot3;
     });
-    mockGetHomeActions.mockResolvedValue('');
+    mockGetHomeActions.mockResolvedValue(FOCUS_PRESETS.both.homeActions);
 
     await setTrackingFocus('workout');
 
@@ -101,7 +103,7 @@ describe('setTrackingFocus', () => {
       }
       return 'profile';
     });
-    mockGetHomeActions.mockResolvedValue(JSON.stringify(['start_workout', 'add_note']));
+    mockGetHomeActions.mockResolvedValue(['start_workout', 'add_note']);
 
     await setTrackingFocus('nutrition');
 

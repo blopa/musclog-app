@@ -10,7 +10,7 @@ import { handleError } from '@/utils/handleError';
 import { coachRules } from '@/utils/rules/coach';
 
 jest.mock('@/database/services/SettingsService', () => ({
-  SettingsService: { getUnits: jest.fn(async () => 'metric') },
+  SettingsService: { get: jest.fn(async () => 'metric') },
 }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn(async () => undefined) }));
 jest.mock('@/services/messageEmbedding', () => ({ embedMessage: jest.fn() }));

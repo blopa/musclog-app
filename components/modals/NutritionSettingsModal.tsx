@@ -20,6 +20,7 @@ import { Text, View } from 'react-native';
 
 import { FoodDiarySettingsSection } from '@/components/settings/FoodDiarySettingsSection';
 import { FoodSearchSourcesSection } from '@/components/settings/FoodSearchSourcesSection';
+import { AI_MEAL_CAMERA_FLOW_COPY } from '@/constants/settingChoices';
 import {
   AI_MEAL_CAMERA_FLOWS,
   type AiMealCameraFlow,
@@ -34,17 +35,6 @@ import { inBackground } from '@/utils/inBackground';
 import { ConfirmationModal } from './ConfirmationModal';
 import { FullScreenModal } from './FullScreenModal';
 import { TextReaderSettingsModal } from './TextReaderSettingsModal';
-
-const AI_MEAL_CAMERA_FLOW_KEYS: Record<AiMealCameraFlow, { label: string; hint: string }> = {
-  detailed: {
-    label: 'settings.aiSettings.mealCameraFlow.detailed',
-    hint: 'settings.aiSettings.mealCameraFlow.detailedHint',
-  },
-  quick: {
-    label: 'settings.aiSettings.mealCameraFlow.quick',
-    hint: 'settings.aiSettings.mealCameraFlow.quickHint',
-  },
-};
 
 type NutritionSettingsModalProps = {
   visible: boolean;
@@ -238,11 +228,11 @@ export function NutritionSettingsModal({ visible, onClose }: NutritionSettingsMo
               onValueChange={(value) => handleChange('aiMealCameraFlow', value as AiMealCameraFlow)}
               options={AI_MEAL_CAMERA_FLOWS.map((flow) => ({
                 value: flow,
-                label: t(AI_MEAL_CAMERA_FLOW_KEYS[flow].label),
+                label: t(AI_MEAL_CAMERA_FLOW_COPY[flow].labelKey),
               }))}
             />
             <Text className="text-sm" style={{ color: theme.colors.text.secondary }}>
-              {t(AI_MEAL_CAMERA_FLOW_KEYS[aiMealCameraFlow].hint)}
+              {t(AI_MEAL_CAMERA_FLOW_COPY[aiMealCameraFlow].descriptionKey)}
             </Text>
           </View>
           {isTextReaderDownloadable ? (

@@ -11,9 +11,10 @@ import {
   persistFitnessDetails,
   persistFitnessProfile,
 } from '@/utils/fitnessProfilePersistence';
+import { SETTINGS } from '@/constants/settingDefinitions';
 
 jest.mock('@/database/services/SettingsService', () => ({
-  SettingsService: { setUnits: jest.fn(), get: jest.fn() },
+  SettingsService: { set: jest.fn(), get: jest.fn() },
 }));
 
 jest.mock('@/database/services/UserMetricService', () => ({
@@ -34,7 +35,7 @@ const mockInitializeUser = UserService.initializeUser as jest.MockedFunction<any
 const mockGetMetricsHistory = UserMetricService.getMetricsHistory as jest.MockedFunction<any>;
 const mockCreateMetric = UserMetricService.createMetric as jest.MockedFunction<any>;
 const mockUpdateMetric = UserMetricService.updateMetric as jest.MockedFunction<any>;
-const mockSetUnits = SettingsService.setUnits as jest.MockedFunction<any>;
+const mockSet = SettingsService.set as jest.MockedFunction<any>;
 const mockSettingsGet = SettingsService.get as jest.MockedFunction<any>;
 
 const details = (overrides: Partial<FitnessDetails> = {}): FitnessDetails => ({
@@ -226,7 +227,7 @@ describe('persistFitnessDetails', () => {
   it('persists the chosen unit system last so the form and settings agree', async () => {
     await persistFitnessDetails(details({ units: 'imperial' }));
 
-    expect(mockSetUnits).toHaveBeenCalledWith('imperial');
+    expect(mockSet).toHaveBeenCalledWith(SETTINGS.units, 'imperial');
   });
 });
 
@@ -275,7 +276,7 @@ describe('persistFitnessProfile', () => {
     expect(mockCreateMetric).toHaveBeenCalledWith(
       expect.objectContaining({ type: 'body_fat', value: 22, unit: '%' })
     );
-    expect(mockSetUnits).toHaveBeenCalledWith('imperial');
+    expect(mockSet).toHaveBeenCalledWith(SETTINGS.units, 'imperial');
   });
 
   it('refuses to create a user it does not have the required answers for', async () => {
@@ -294,7 +295,7 @@ describe('persistFitnessProfile', () => {
 
     expect(updateProfile).toHaveBeenCalledWith({ weightGoal: 'lose' });
     expect(mockCreateMetric).not.toHaveBeenCalled();
-    expect(mockSetUnits).not.toHaveBeenCalled();
+    expect(mockSet).not.toHaveBeenCalledWith(SETTINGS.units, expect.anything());
   });
 
   it('is idempotent for a day: a second run updates the readings instead of adding rows', async () => {

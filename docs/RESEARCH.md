@@ -184,9 +184,9 @@ unchanged unless "OCR before AI" is on or the AI is on-device.
 Android falls back to ML Kit when no reader is installed or it fails
 (`services/OcrService.android.ts`); an iPhone needs one.
 
-Each reader has its own store, and one reader is kept: starting a download or import stops the other
-store's, and installing removes the other reader. That makes the choice the person's download, with
-no setting beside it. `services/localModels/installedTextReader.ts` is what the rest of the app asks.
+Each reader has its own store, and one reader is kept: a download or import that is going ahead stops
+the other store's (one refused for lack of room does not), and installing removes the other reader.
+That makes the choice the person's download, with no setting beside it. `services/localModels/installedTextReader.ts` is what the rest of the app asks.
 The small reader keeps the folder and saved download state 2.24.11 used (`reader`), so an iPhone that
 has it stays installed. Replacing its manifest with the larger one under the same store would have
 deleted it instead: a store treats a folder with another model id as a broken install, not as an

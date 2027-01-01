@@ -178,7 +178,10 @@ export function WorkoutSettingsModal({ visible, onClose }: WorkoutSettingsModalP
                 subtitle: t('settings.advancedSettings.progressionModeWeightFirstSubtitle'),
                 value: progressionMode === 'weight_first',
                 onValueChange: (value) =>
-                  void SettingsService.setProgressionMode(value ? 'weight_first' : 'reps_first'),
+                  void SettingsService.set(
+                    SETTINGS.progressionMode,
+                    value ? 'weight_first' : 'reps_first'
+                  ),
               },
             ]}
           />

@@ -1,3 +1,4 @@
+import { SETTINGS } from '@/constants/settingDefinitions';
 import type { Units } from '@/constants/settings';
 import { NutritionService } from '@/database/services/NutritionService';
 import { SettingsService } from '@/database/services/SettingsService';
@@ -238,7 +239,7 @@ export type PromptSection = { text: string; sources: CoachContextSource[] };
 
 export const nutritionHistorySection = async (): Promise<PromptSection | null> => {
   try {
-    const daysSetting = await SettingsService.getNutritionLogHistoryDays();
+    const daysSetting = await SettingsService.get(SETTINGS.nutritionLogHistoryDays);
     if (daysSetting === 'none') {
       return null;
     }
@@ -296,7 +297,7 @@ export const getNutritionLogHistoryPrompt = async (): Promise<string> =>
 
 export const workoutHistorySection = async (): Promise<PromptSection | null> => {
   try {
-    const daysSetting = await SettingsService.getWorkoutHistoryDays();
+    const daysSetting = await SettingsService.get(SETTINGS.workoutHistoryDays);
     if (daysSetting === 'none') {
       return null;
     }
@@ -306,7 +307,7 @@ export const workoutHistorySection = async (): Promise<PromptSection | null> => 
       return null;
     }
 
-    const units = await SettingsService.getUnits();
+    const units = await SettingsService.get(SETTINGS.units);
     const now = new Date();
     const startDay = localCalendarDayPlusDays(now, -(days - 1));
     const startTs = localDayStartMs(startDay);
@@ -355,7 +356,7 @@ export const recentWorkoutsSection = async (
   excludeWorkoutLogIds: readonly string[] = []
 ): Promise<PromptSection | null> => {
   try {
-    const units = await SettingsService.getUnits();
+    const units = await SettingsService.get(SETTINGS.units);
     const excluded = new Set(excludeWorkoutLogIds);
     const fetched = await WorkoutService.getWorkoutHistory(undefined, count + excluded.size);
     const logs = fetched.filter((log) => !excluded.has(log.id)).slice(0, count);

@@ -4,18 +4,7 @@ import {
   SETTINGS,
   type SettingValue,
 } from '@/constants/settingDefinitions';
-import {
-  type ChartTooltipPosition,
-  DEFAULT_FOOD_SEARCH_SOURCE,
-  type FoodSearchSource,
-  type HomeSummaryCard,
-  type NavItemKey,
-  type NutritionLogHistoryDays,
-  type ProgressionMode,
-  type ThemeOption,
-  type Units,
-  type WorkoutHistoryDays,
-} from '@/constants/settings';
+import { type NavItemKey, type ThemeOption } from '@/constants/settings';
 import { FOCUS_PRESETS } from '@/utils/trackingFocusPreset';
 
 export const REGISTERED_SETTINGS = [
@@ -105,36 +94,36 @@ export const REGISTERED_SETTINGS = [
   'includeFiberInCarbs',
   'advancedDataManagement',
   'bleGenerateChartPayload',
+  'units',
+  'language',
+  'anonymousBugReport',
+  'notifications',
+  'dailyNutritionInsights',
+  'workoutInsights',
+  'maxAiMemories',
+  'nutritionLogHistoryDays',
+  'workoutHistoryDays',
+  'nutritionDisplay',
+  'foodSearchSource',
+  'chartTooltipPosition',
+  'progressionMode',
+  'homeSummaryCard',
 ] as const satisfies readonly SettingName[];
 
 export type RegisteredSettings = { [K in (typeof REGISTERED_SETTINGS)[number]]: SettingValue<K> };
 
 export type SettingsState = RegisteredSettings & {
-  units: Units;
   theme: ThemeOption;
-  anonymousBugReport: boolean;
   encryptedSecretsRaw: string;
-  dailyNutritionInsights: boolean;
-  workoutInsights: boolean;
-  notifications: boolean;
   useOnDeviceAi: boolean;
   navSlot1: NavItemKey;
   navSlot2: NavItemKey;
   navSlot3: NavItemKey;
-  foodSearchSource: FoodSearchSource;
   conversationContext: 'general' | 'exercise' | 'nutrition';
-  chartTooltipPosition: ChartTooltipPosition;
-  language: string;
-  maxAiMemories: number;
   showFoodWeightUnits: boolean;
   cycleQuickLogRaw: string;
   appLockScopesRaw: string;
-  progressionMode: ProgressionMode;
   activeGymId: string;
-  nutritionDisplay: string;
-  nutritionLogHistoryDays: NutritionLogHistoryDays;
-  workoutHistoryDays: WorkoutHistoryDays;
-  homeSummaryCard: HomeSummaryCard;
   homeActionsRaw: string;
   isLoading: boolean;
 };
@@ -147,31 +136,18 @@ void _settingsStateIsFlat;
 
 export const DEFAULT_SETTINGS_STATE: SettingsState = {
   ...defaultSettings(REGISTERED_SETTINGS),
-  language: 'en-US',
   units: 'metric',
   theme: 'system',
-  anonymousBugReport: true,
   encryptedSecretsRaw: '',
-  dailyNutritionInsights: false,
-  workoutInsights: false,
-  notifications: true,
   useOnDeviceAi: false,
   navSlot1: FOCUS_PRESETS.both.navSlot1,
   navSlot2: FOCUS_PRESETS.both.navSlot2,
   navSlot3: FOCUS_PRESETS.both.navSlot3,
-  foodSearchSource: DEFAULT_FOOD_SEARCH_SOURCE,
   conversationContext: 'general',
-  chartTooltipPosition: 'right',
-  maxAiMemories: 50,
   showFoodWeightUnits: false,
   cycleQuickLogRaw: SETTINGS.cycleQuickLog.defaultValue,
   appLockScopesRaw: '',
-  progressionMode: 'reps_first',
   activeGymId: '',
-  nutritionDisplay: '11111',
-  nutritionLogHistoryDays: 'none',
-  workoutHistoryDays: 'none',
-  homeSummaryCard: 'daily_summary',
   homeActionsRaw: '',
   isLoading: true,
 };

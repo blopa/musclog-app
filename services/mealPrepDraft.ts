@@ -1,3 +1,4 @@
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { z } from 'zod';
 
 import type Food from '@/database/models/Food';
@@ -331,7 +332,7 @@ export async function generateMealPrepDraft(input: DraftInput): Promise<MealPrep
   const lookup = pending.some((ingredient) => ingredient.source !== 'ai')
     ? await resolveMealPlanIngredients(plan, {
         signal,
-        foodSearchSource: await SettingsService.getFoodSearchSource(),
+        foodSearchSource: await SettingsService.get(SETTINGS.foodSearchSource),
       })
     : undefined;
   abort(signal);

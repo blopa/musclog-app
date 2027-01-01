@@ -1,3 +1,4 @@
+import { SETTINGS } from '@/constants/settingDefinitions';
 import type { Units } from '@/constants/settings';
 import type User from '@/database/models/User';
 import type { FitnessGoal, Gender, LiftingExperience, WeightGoal } from '@/database/models/User';
@@ -179,7 +180,7 @@ export async function persistFitnessProfile(data: FitnessProfileWrite): Promise<
   ]);
 
   if (data.units) {
-    await SettingsService.setUnits(data.units);
+    await SettingsService.set(SETTINGS.units, data.units);
   }
 
   return user;

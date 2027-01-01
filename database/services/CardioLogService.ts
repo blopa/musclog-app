@@ -1,3 +1,4 @@
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { database } from '@/database/database-instance';
 import type WorkoutLog from '@/database/models/WorkoutLog';
 import type WorkoutLogExercise from '@/database/models/WorkoutLogExercise';
@@ -97,7 +98,7 @@ export class CardioLogService {
     }
 
     try {
-      const units = await SettingsService.getUnits();
+      const units = await SettingsService.get(SETTINGS.units);
       const payload = {
         workoutName,
         startedAt,

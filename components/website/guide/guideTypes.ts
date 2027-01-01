@@ -1,20 +1,12 @@
 import type { LucideIcon } from 'lucide-react-native';
 
 import type { WebsiteSeoRouteKey } from '@/components/website/websiteMetadata';
+import type { ChoiceText } from '@/constants/settingChoices';
 import type { SETTINGS } from '@/constants/settingDefinitions';
-import type { SettingsService } from '@/database/services/SettingsService';
 
-type SetterSetting = {
-  [Method in keyof typeof SettingsService]: Method extends `set${infer Name}`
-    ? Uncapitalize<Name>
-    : never;
-}[keyof typeof SettingsService];
-
-export type GuideSetting = keyof typeof SETTINGS | SetterSetting;
+export type GuideSetting = keyof typeof SETTINGS;
 
 export type GuidePlatform = 'android' | 'phone';
-
-export type GuideChoice = { titleKey: string; descriptionKey?: string };
 
 export type GuideEntry = {
   id: string;
@@ -23,7 +15,7 @@ export type GuideEntry = {
   hintKey?: string;
   setting?: GuideSetting;
   byDefault?: boolean | null;
-  choices?: readonly GuideChoice[];
+  choices?: readonly ChoiceText[];
   platform?: GuidePlatform;
 };
 

@@ -1,3 +1,4 @@
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { Q } from '@nozbe/watermelondb';
 
 import { database } from '@/database/database-instance';
@@ -70,7 +71,7 @@ export class AiCustomPromptService {
       const now = Date.now();
 
       if (type === 'memory') {
-        const maxMemories = await SettingsService.getMaxAiMemories();
+        const maxMemories = await SettingsService.get(SETTINGS.maxAiMemories);
         const existingMemories = await database
           .get<AiCustomPrompt>('ai_custom_prompts')
           .query(

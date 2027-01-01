@@ -7,6 +7,7 @@ import {
   getWorkoutLogHistoryPrompt,
 } from '@/utils/coachPromptHistory';
 import { differenceInCalendarDays, startOfDay } from 'date-fns';
+import { settingsGetMock } from '@/database/services/__tests__/settingsGetMock';
 
 jest.mock('@/database/services/NutritionService', () => ({
   NutritionService: { getNutritionLogsForDateRange: jest.fn() },
@@ -14,9 +15,7 @@ jest.mock('@/database/services/NutritionService', () => ({
 
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
-    getNutritionLogHistoryDays: jest.fn(),
-    getUnits: jest.fn(),
-    getWorkoutHistoryDays: jest.fn(),
+    get: jest.fn(),
   },
 }));
 
@@ -24,10 +23,7 @@ jest.mock('@/database/services/WorkoutService', () => ({
   WorkoutService: { getWorkoutHistory: jest.fn(), getWorkoutWithDetails: jest.fn() },
 }));
 
-const mockGetNutritionLogHistoryDays =
-  SettingsService.getNutritionLogHistoryDays as jest.MockedFunction<any>;
-const mockGetWorkoutHistoryDays = SettingsService.getWorkoutHistoryDays as jest.MockedFunction<any>;
-const mockGetUnits = SettingsService.getUnits as jest.MockedFunction<any>;
+const mockGetSetting = SettingsService.get as jest.MockedFunction<any>;
 const mockGetNutritionLogs =
   NutritionService.getNutritionLogsForDateRange as jest.MockedFunction<any>;
 const mockGetWorkoutHistory = WorkoutService.getWorkoutHistory as jest.MockedFunction<any>;
@@ -86,31 +82,31 @@ describe('coachPromptHistory', () => {
 
   describe('getNutritionLogHistoryPrompt', () => {
     it("returns '' without querying when the setting is 'none'", async () => {
-      mockGetNutritionLogHistoryDays.mockResolvedValue('none');
+      mockGetSetting.mockImplementation(settingsGetMock({ nutritionLogHistoryDays: 'none' }));
 
       await expect(getNutritionLogHistoryPrompt()).resolves.toBe('');
       expect(mockGetNutritionLogs).not.toHaveBeenCalled();
     });
 
     it("returns '' without querying for an unparseable or non-positive day count", async () => {
-      mockGetNutritionLogHistoryDays.mockResolvedValue('nonsense');
+      mockGetSetting.mockImplementation(settingsGetMock({ nutritionLogHistoryDays: 'nonsense' }));
       await expect(getNutritionLogHistoryPrompt()).resolves.toBe('');
 
-      mockGetNutritionLogHistoryDays.mockResolvedValue('0');
+      mockGetSetting.mockImplementation(settingsGetMock({ nutritionLogHistoryDays: '0' }));
       await expect(getNutritionLogHistoryPrompt()).resolves.toBe('');
 
       expect(mockGetNutritionLogs).not.toHaveBeenCalled();
     });
 
     it("returns '' when there is no nutrition history in range", async () => {
-      mockGetNutritionLogHistoryDays.mockResolvedValue('7');
+      mockGetSetting.mockImplementation(settingsGetMock({ nutritionLogHistoryDays: '7' }));
       mockGetNutritionLogs.mockResolvedValue([]);
 
       await expect(getNutritionLogHistoryPrompt()).resolves.toBe('');
     });
 
     it('queries a range covering the configured number of days, inclusive of today', async () => {
-      mockGetNutritionLogHistoryDays.mockResolvedValue('7');
+      mockGetSetting.mockImplementation(settingsGetMock({ nutritionLogHistoryDays: '7' }));
       mockGetNutritionLogs.mockResolvedValue([]);
 
       await getNutritionLogHistoryPrompt();
@@ -121,7 +117,7 @@ describe('coachPromptHistory', () => {
     });
 
     it('groups entries by day (oldest day first) and orders each day oldest-first', async () => {
-      mockGetNutritionLogHistoryDays.mockResolvedValue('7');
+      mockGetSetting.mockImplementation(settingsGetMock({ nutritionLogHistoryDays: '7' }));
       mockGetNutritionLogs.mockResolvedValue([
         nutritionLog({ id: 'a', date: localNoon(2026, 5, 20, 8), name: 'Oats' }),
         nutritionLog({ id: 'b', date: localNoon(2026, 5, 20, 19), name: 'Steak' }),
@@ -137,7 +133,7 @@ describe('coachPromptHistory', () => {
     });
 
     it('rounds macros and labels them with the compact kcal/p/c/f keys', async () => {
-      mockGetNutritionLogHistoryDays.mockResolvedValue('7');
+      mockGetSetting.mockImplementation(settingsGetMock({ nutritionLogHistoryDays: '7' }));
       mockGetNutritionLogs.mockResolvedValue([
         nutritionLog({
           date: localNoon(2026, 5, 20, 8),
@@ -162,7 +158,7 @@ describe('coachPromptHistory', () => {
     });
 
     it('merges same-day entries sharing a group_id into one item with summed macros', async () => {
-      mockGetNutritionLogHistoryDays.mockResolvedValue('7');
+      mockGetSetting.mockImplementation(settingsGetMock({ nutritionLogHistoryDays: '7' }));
       mockGetNutritionLogs.mockResolvedValue([
         nutritionLog({
           id: 'i1',
@@ -200,7 +196,7 @@ describe('coachPromptHistory', () => {
     });
 
     it('does not merge the same group_id across two different days', async () => {
-      mockGetNutritionLogHistoryDays.mockResolvedValue('7');
+      mockGetSetting.mockImplementation(settingsGetMock({ nutritionLogHistoryDays: '7' }));
       mockGetNutritionLogs.mockResolvedValue([
         nutritionLog({
           id: 'i1',
@@ -223,7 +219,7 @@ describe('coachPromptHistory', () => {
     });
 
     it('falls back to the log display name when a grouped meal has no stored meal name', async () => {
-      mockGetNutritionLogHistoryDays.mockResolvedValue('7');
+      mockGetSetting.mockImplementation(settingsGetMock({ nutritionLogHistoryDays: '7' }));
       const log = nutritionLog({
         date: localNoon(2026, 5, 20),
         groupId: 'g1',
@@ -239,7 +235,7 @@ describe('coachPromptHistory', () => {
     });
 
     it('caps the prompt at 250 entries, keeping the newest', async () => {
-      mockGetNutritionLogHistoryDays.mockResolvedValue('30');
+      mockGetSetting.mockImplementation(settingsGetMock({ nutritionLogHistoryDays: '30' }));
       const logs = Array.from({ length: 300 }, (_, i) =>
         nutritionLog({ id: `log-${i}`, date: localNoon(2026, 5, 20, 0, i), name: `Food ${i}` })
       );
@@ -254,7 +250,7 @@ describe('coachPromptHistory', () => {
     });
 
     it('explains the carbs convention and the time format in the prompt preamble', async () => {
-      mockGetNutritionLogHistoryDays.mockResolvedValue('7');
+      mockGetSetting.mockImplementation(settingsGetMock({ nutritionLogHistoryDays: '7' }));
       mockGetNutritionLogs.mockResolvedValue([nutritionLog({ date: localNoon(2026, 5, 20) })]);
 
       const prompt = await getNutritionLogHistoryPrompt();
@@ -266,7 +262,7 @@ describe('coachPromptHistory', () => {
     });
 
     it("returns '' when the query throws", async () => {
-      mockGetNutritionLogHistoryDays.mockResolvedValue('7');
+      mockGetSetting.mockImplementation(settingsGetMock({ nutritionLogHistoryDays: '7' }));
       mockGetNutritionLogs.mockRejectedValue(new Error('db down'));
 
       await expect(getNutritionLogHistoryPrompt()).resolves.toBe('');
@@ -301,30 +297,32 @@ describe('coachPromptHistory', () => {
     });
 
     it("returns '' without querying when the setting is 'none'", async () => {
-      mockGetWorkoutHistoryDays.mockResolvedValue('none');
+      mockGetSetting.mockImplementation(settingsGetMock({ workoutHistoryDays: 'none' }));
 
       await expect(getWorkoutLogHistoryPrompt()).resolves.toBe('');
       expect(mockGetWorkoutHistory).not.toHaveBeenCalled();
     });
 
     it("returns '' for an unparseable or non-positive day count", async () => {
-      mockGetWorkoutHistoryDays.mockResolvedValue('abc');
+      mockGetSetting.mockImplementation(settingsGetMock({ workoutHistoryDays: 'abc' }));
       await expect(getWorkoutLogHistoryPrompt()).resolves.toBe('');
 
       expect(mockGetWorkoutHistory).not.toHaveBeenCalled();
     });
 
     it("returns '' when there is no workout history in range", async () => {
-      mockGetWorkoutHistoryDays.mockResolvedValue('30');
-      mockGetUnits.mockResolvedValue('metric');
+      mockGetSetting.mockImplementation(
+        settingsGetMock({ units: 'metric', workoutHistoryDays: '30' })
+      );
       mockGetWorkoutHistory.mockResolvedValue([]);
 
       await expect(getWorkoutLogHistoryPrompt()).resolves.toBe('');
     });
 
     it('caps the query at 60 workouts regardless of the configured day range', async () => {
-      mockGetWorkoutHistoryDays.mockResolvedValue('365');
-      mockGetUnits.mockResolvedValue('metric');
+      mockGetSetting.mockImplementation(
+        settingsGetMock({ units: 'metric', workoutHistoryDays: '365' })
+      );
       mockGetWorkoutHistory.mockResolvedValue([]);
 
       await getWorkoutLogHistoryPrompt();
@@ -333,8 +331,9 @@ describe('coachPromptHistory', () => {
     });
 
     it('groups sets under their exercise name and reports duration and volume', async () => {
-      mockGetWorkoutHistoryDays.mockResolvedValue('30');
-      mockGetUnits.mockResolvedValue('metric');
+      mockGetSetting.mockImplementation(
+        settingsGetMock({ units: 'metric', workoutHistoryDays: '30' })
+      );
       mockGetWorkoutHistory.mockResolvedValue([{ id: 'w1' }]);
       mockGetWorkoutWithDetails.mockResolvedValue(workoutDetails());
 
@@ -349,8 +348,9 @@ describe('coachPromptHistory', () => {
     });
 
     it('does not tell the coach that skipped sets were performed', async () => {
-      mockGetWorkoutHistoryDays.mockResolvedValue('30');
-      mockGetUnits.mockResolvedValue('metric');
+      mockGetSetting.mockImplementation(
+        settingsGetMock({ units: 'metric', workoutHistoryDays: '30' })
+      );
       mockGetWorkoutHistory.mockResolvedValue([{ id: 'w1' }]);
       mockGetWorkoutWithDetails.mockResolvedValue(
         workoutDetails({
@@ -377,8 +377,9 @@ describe('coachPromptHistory', () => {
     });
 
     it('formats weights in the user’s unit and says so in the preamble', async () => {
-      mockGetWorkoutHistoryDays.mockResolvedValue('30');
-      mockGetUnits.mockResolvedValue('imperial');
+      mockGetSetting.mockImplementation(
+        settingsGetMock({ units: 'imperial', workoutHistoryDays: '30' })
+      );
       mockGetWorkoutHistory.mockResolvedValue([{ id: 'w1' }]);
       mockGetWorkoutWithDetails.mockResolvedValue(
         workoutDetails({ sets: [{ exerciseId: 'ex-1', weight: 100, reps: 5 }] })
@@ -392,8 +393,9 @@ describe('coachPromptHistory', () => {
     });
 
     it('reports a zero duration for a workout that was never completed', async () => {
-      mockGetWorkoutHistoryDays.mockResolvedValue('30');
-      mockGetUnits.mockResolvedValue('metric');
+      mockGetSetting.mockImplementation(
+        settingsGetMock({ units: 'metric', workoutHistoryDays: '30' })
+      );
       mockGetWorkoutHistory.mockResolvedValue([{ id: 'w1' }]);
       mockGetWorkoutWithDetails.mockResolvedValue(
         workoutDetails({ workoutLog: { completedAt: null } })
@@ -405,8 +407,9 @@ describe('coachPromptHistory', () => {
     });
 
     it('drops sets whose exercise is missing, and the whole workout when none resolve', async () => {
-      mockGetWorkoutHistoryDays.mockResolvedValue('30');
-      mockGetUnits.mockResolvedValue('metric');
+      mockGetSetting.mockImplementation(
+        settingsGetMock({ units: 'metric', workoutHistoryDays: '30' })
+      );
       mockGetWorkoutHistory.mockResolvedValue([{ id: 'w1' }]);
       mockGetWorkoutWithDetails.mockResolvedValue(
         workoutDetails({
@@ -419,8 +422,9 @@ describe('coachPromptHistory', () => {
     });
 
     it('skips a workout whose details fail to load but keeps the others', async () => {
-      mockGetWorkoutHistoryDays.mockResolvedValue('30');
-      mockGetUnits.mockResolvedValue('metric');
+      mockGetSetting.mockImplementation(
+        settingsGetMock({ units: 'metric', workoutHistoryDays: '30' })
+      );
       mockGetWorkoutHistory.mockResolvedValue([{ id: 'w1' }, { id: 'w2' }]);
       mockGetWorkoutWithDetails.mockImplementation(async (id: string) => {
         if (id === 'w1') {
@@ -435,8 +439,9 @@ describe('coachPromptHistory', () => {
     });
 
     it('groups multiple workouts recorded on the same day under one day heading', async () => {
-      mockGetWorkoutHistoryDays.mockResolvedValue('30');
-      mockGetUnits.mockResolvedValue('metric');
+      mockGetSetting.mockImplementation(
+        settingsGetMock({ units: 'metric', workoutHistoryDays: '30' })
+      );
       mockGetWorkoutHistory.mockResolvedValue([{ id: 'w1' }, { id: 'w2' }]);
       mockGetWorkoutWithDetails.mockImplementation(async (id: string) =>
         workoutDetails({ workoutLog: { workoutName: id === 'w1' ? 'AM' : 'PM' } })
@@ -454,8 +459,9 @@ describe('coachPromptHistory', () => {
     });
 
     it('uses a YYYY-MM-DD Ddd heading for every day and no JSON fence', async () => {
-      mockGetWorkoutHistoryDays.mockResolvedValue('30');
-      mockGetUnits.mockResolvedValue('metric');
+      mockGetSetting.mockImplementation(
+        settingsGetMock({ units: 'metric', workoutHistoryDays: '30' })
+      );
       mockGetWorkoutHistory.mockResolvedValue([{ id: 'w1' }]);
       mockGetWorkoutWithDetails.mockResolvedValue(workoutDetails());
 
@@ -472,7 +478,7 @@ describe('coachPromptHistory', () => {
     });
 
     it('lists the most recent workouts oldest first through getRecentWorkoutsPrompt', async () => {
-      mockGetUnits.mockResolvedValue('metric');
+      mockGetSetting.mockImplementation(settingsGetMock({ units: 'metric' }));
       mockGetWorkoutHistory.mockResolvedValue([{ id: 'new' }, { id: 'old' }]);
       mockGetWorkoutWithDetails.mockImplementation(async (id: string) =>
         workoutDetails({
@@ -497,7 +503,7 @@ describe('coachPromptHistory', () => {
     });
 
     it("getRecentWorkoutsPrompt returns '' when there are no workouts or the read fails", async () => {
-      mockGetUnits.mockResolvedValue('metric');
+      mockGetSetting.mockImplementation(settingsGetMock({ units: 'metric' }));
       mockGetWorkoutHistory.mockResolvedValue([]);
       await expect(getRecentWorkoutsPrompt(5)).resolves.toBe('');
 
@@ -507,8 +513,9 @@ describe('coachPromptHistory', () => {
     });
 
     it("returns '' when the history query throws", async () => {
-      mockGetWorkoutHistoryDays.mockResolvedValue('30');
-      mockGetUnits.mockResolvedValue('metric');
+      mockGetSetting.mockImplementation(
+        settingsGetMock({ units: 'metric', workoutHistoryDays: '30' })
+      );
       mockGetWorkoutHistory.mockRejectedValue(new Error('db down'));
 
       await expect(getWorkoutLogHistoryPrompt()).resolves.toBe('');

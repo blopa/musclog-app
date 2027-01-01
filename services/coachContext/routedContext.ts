@@ -1,3 +1,4 @@
+import { SETTINGS } from '@/constants/settingDefinitions';
 import type { Units } from '@/constants/settings';
 import { SettingsService } from '@/database/services/SettingsService';
 import {
@@ -99,7 +100,7 @@ export async function loadRoutedCoachContext(
       decision: withoutSkippedLabels(decision, input.skipLabels),
       message: input.message,
       language: input.language,
-      units: input.units ?? (await SettingsService.getUnits()),
+      units: input.units ?? (await SettingsService.get(SETTINGS.units)),
       budgetChars: input.budgetChars,
       embedding,
       leavesDevice: input.leavesDevice,

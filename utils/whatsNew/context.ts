@@ -19,7 +19,11 @@ async function readFact<T>(read: () => Promise<T>, fallback: T): Promise<T> {
   }
 }
 
-export async function loadWhatsNewContext(): Promise<WhatsNewContext> {
+export async function loadWhatsNewContext({
+  isNutritionLocked,
+}: {
+  isNutritionLocked: boolean;
+}): Promise<WhatsNewContext> {
   const [
     cycleTracking,
     onDeviceAiPossible,
@@ -35,7 +39,10 @@ export async function loadWhatsNewContext(): Promise<WhatsNewContext> {
     ),
     readFact(async () => hasLocalAiOption(await refreshOnDeviceStatus()), false),
     readFact<TrackingFocus | null>(async () => SettingsService.get(SETTINGS.trackingFocus), null),
-    readFact<boolean | null>(async () => SettingsService.get(SETTINGS.intuitiveEatingMode), null),
+    readFact<boolean | null>(
+      async () => isNutritionLocked || SettingsService.get(SETTINGS.intuitiveEatingMode),
+      null
+    ),
     readFact<boolean | null>(async () => AiService.hasConfiguredProvider(), null),
     readFact<boolean | null>(async () => {
       await textReader.refresh();

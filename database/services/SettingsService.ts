@@ -3,7 +3,6 @@ import type { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 import type { CustomCoachPersona } from '@/constants/coachPersonas';
-import { type HomeActionKey, MAX_HOME_ACTIONS } from '@/constants/homeActions';
 import {
   ENCRYPTED_SETTING_NAMES,
   type PlainSettingDefinition,
@@ -13,38 +12,20 @@ import {
   type SettingWriteEntry,
 } from '@/constants/settingDefinitions';
 import {
-  ANONYMOUS_BUG_REPORT_SETTING_TYPE,
-  CHART_TOOLTIP_POSITION_SETTING_TYPE,
   CONVERSATION_CONTEXT,
-  DAILY_NUTRITION_INSIGHTS_SETTING_TYPE,
-  DEFAULT_FOOD_SEARCH_SOURCE,
   DUMP_LLM_REQUESTS_SETTING_TYPE,
-  FOOD_SEARCH_SOURCE_SETTING_TYPE,
-  type FoodSearchSource,
-  HOME_ACTIONS_SETTING_TYPE,
-  HOME_SUMMARY_CARD_SETTING_TYPE,
-  type HomeSummaryCard,
-  LANGUAGE_SETTING_TYPE,
   LAST_HOME_WATER_PROMPT_ANSWERED_DAY_SETTING_TYPE,
-  MAX_AI_MEMORIES_SETTING_TYPE,
   NAV_SLOT_1_SETTING_TYPE,
   NAV_SLOT_2_SETTING_TYPE,
   NAV_SLOT_3_SETTING_TYPE,
   type NavItemKey,
-  normalizeFoodSearchSource,
   NOTIFICATION_PREFERENCES_SETTING_TYPE,
-  NOTIFICATIONS_SETTING_TYPE,
-  NUTRITION_DISPLAY_SETTING_TYPE,
   NUTRITION_LOG_HISTORY_DAYS_SETTING_TYPE,
   type NutritionLogHistoryDays,
-  PROGRESSION_MODE_SETTING_TYPE,
-  type ProgressionMode,
   THEME_SETTING_TYPE,
   type ThemeOption,
-  UNITS_SETTING_TYPE,
   USE_ON_DEVICE_AI_SETTING_TYPE,
   WORKOUT_HISTORY_DAYS_SETTING_TYPE,
-  WORKOUT_INSIGHTS_SETTING_TYPE,
   type WorkoutHistoryDays,
 } from '@/constants/settings';
 import { commitPrepared } from '@/database/commitPrepared';
@@ -55,7 +36,6 @@ import { encryptOptionalString } from '@/database/encryptionHelpers';
 import { flushWebDatabase } from '@/database/flushWebDatabase';
 import Setting, { type SettingType } from '@/database/models/Setting';
 import { prepareSoftDelete } from '@/database/prepareSoftDelete';
-import { DEFAULT_LANG } from '@/lang/lang';
 import type { ThinkingLevel } from '@/utils/aiThinkingLevel';
 import type { ComebackState } from '@/utils/comeback/comebackState';
 import { syncCrashReporting } from '@/utils/crashReporting';
@@ -67,7 +47,6 @@ import {
 import { createKeyedSerialQueue } from '@/utils/serialQueue';
 import { normalizeThemeOption } from '@/utils/themeSelection';
 import { FOCUS_PRESETS } from '@/utils/trackingFocusPreset';
-import { getDefaultUnits } from '@/utils/units';
 
 type SettingValueUpdate = {
   type: string;
@@ -91,44 +70,6 @@ const navSlotTypes = {
 const settingUpdateQueue = createKeyedSerialQueue();
 
 export class SettingsService {
-  static async getUnits(): Promise<'metric' | 'imperial'> {
-    const settings = await database
-      .get<Setting>('settings')
-      .query(Q.where('type', UNITS_SETTING_TYPE), Q.where('deleted_at', Q.eq(null)))
-      .fetch();
-    if (settings.length === 0) {
-      return getDefaultUnits();
-    }
-
-    return settings[0].value === '1' ? 'imperial' : 'metric';
-  }
-
-  static async setUnits(units: 'metric' | 'imperial') {
-    const unitsValue = units === 'imperial' ? 1 : 0;
-
-    await database.write(async () => {
-      const now = Date.now();
-      const existingUnitsSetting = await database
-        .get<Setting>('settings')
-        .query(Q.where('type', UNITS_SETTING_TYPE), Q.where('deleted_at', Q.eq(null)))
-        .fetch();
-
-      if (existingUnitsSetting.length > 0) {
-        await existingUnitsSetting[0].update((setting) => {
-          setting.value = unitsValue.toString();
-          setting.updatedAt = now;
-        });
-      } else {
-        await database.get<Setting>('settings').create((setting) => {
-          setting.type = UNITS_SETTING_TYPE;
-          setting.value = unitsValue.toString();
-          setting.createdAt = now;
-          setting.updatedAt = now;
-        });
-      }
-    });
-  }
-
   static async getThemePreference(): Promise<ThemeOption> {
     return normalizeThemeOption(
       await SettingsService.getStringSetting(THEME_SETTING_TYPE, 'system')
@@ -140,28 +81,16 @@ export class SettingsService {
   }
 
   static async setAnonymousBugReport(value: boolean) {
-    await SettingsService.setBooleanSetting(ANONYMOUS_BUG_REPORT_SETTING_TYPE, value);
+    await SettingsService.set(SETTINGS.anonymousBugReport, value);
     await syncCrashReporting(value);
     await flushWebDatabase();
   }
 
   static async getAnonymousBugReport(): Promise<boolean> {
-    const value = await SettingsService.getBooleanSetting(ANONYMOUS_BUG_REPORT_SETTING_TYPE, true);
+    const value = await SettingsService.get(SETTINGS.anonymousBugReport);
     void syncCrashReporting(value);
 
     return value;
-  }
-
-  static async setDailyNutritionInsights(value: boolean) {
-    await SettingsService.setBooleanSetting(DAILY_NUTRITION_INSIGHTS_SETTING_TYPE, value);
-  }
-
-  static async setWorkoutInsights(value: boolean) {
-    await SettingsService.setBooleanSetting(WORKOUT_INSIGHTS_SETTING_TYPE, value);
-  }
-
-  static async setNotifications(value: boolean) {
-    await SettingsService.setBooleanSetting(NOTIFICATIONS_SETTING_TYPE, value);
   }
 
   static async setCoachConversationContext(value: 'general' | 'exercise' | 'nutrition') {
@@ -185,18 +114,6 @@ export class SettingsService {
 
   static async setDumpLlmRequests(value: boolean) {
     await SettingsService.setBooleanSetting(DUMP_LLM_REQUESTS_SETTING_TYPE, value);
-  }
-
-  static async setLanguage(language: string) {
-    await SettingsService.setStringSetting(LANGUAGE_SETTING_TYPE, language);
-  }
-
-  static getLanguage(): Promise<string> {
-    return SettingsService.getStringSetting(LANGUAGE_SETTING_TYPE, DEFAULT_LANG);
-  }
-
-  static async getNotifications(): Promise<boolean> {
-    return SettingsService.getBooleanSetting(NOTIFICATIONS_SETTING_TYPE, false);
   }
 
   static async getNotificationPreferences(): Promise<NotificationPreferences> {
@@ -252,37 +169,6 @@ export class SettingsService {
     return SettingsService.getBooleanSetting(DUMP_LLM_REQUESTS_SETTING_TYPE, false);
   }
 
-  static async getDailyNutritionInsights(): Promise<boolean> {
-    return SettingsService.getBooleanSetting(DAILY_NUTRITION_INSIGHTS_SETTING_TYPE, false);
-  }
-
-  static async getWorkoutInsights(): Promise<boolean> {
-    return SettingsService.getBooleanSetting(WORKOUT_INSIGHTS_SETTING_TYPE, false);
-  }
-
-  static async setFoodSearchSource(source: FoodSearchSource) {
-    await SettingsService.setStringSetting(
-      FOOD_SEARCH_SOURCE_SETTING_TYPE,
-      normalizeFoodSearchSource(source)
-    );
-  }
-
-  static async setNutritionLogHistoryDays(days: NutritionLogHistoryDays) {
-    await SettingsService.setStringSetting(NUTRITION_LOG_HISTORY_DAYS_SETTING_TYPE, days);
-  }
-
-  static async setWorkoutHistoryDays(days: WorkoutHistoryDays) {
-    await SettingsService.setStringSetting(WORKOUT_HISTORY_DAYS_SETTING_TYPE, days);
-  }
-
-  static async setChartTooltipPosition(position: 'left' | 'right') {
-    await SettingsService.setStringSetting(CHART_TOOLTIP_POSITION_SETTING_TYPE, position);
-  }
-
-  static async setMaxAiMemories(value: number) {
-    await SettingsService.setStringSetting(MAX_AI_MEMORIES_SETTING_TYPE, value.toString());
-  }
-
   static async setLastHomeWaterPromptAnsweredDay(dayStartMs: number) {
     await SettingsService.setStringSetting(
       LAST_HOME_WATER_PROMPT_ANSWERED_DAY_SETTING_TYPE,
@@ -316,75 +202,6 @@ export class SettingsService {
       SETTINGS.cyclePinSuggested,
       SETTINGS.cycleVariabilityHintDismissed,
     ]);
-  }
-
-  static async getProgressionMode(): Promise<ProgressionMode> {
-    return (await SettingsService.getStringSetting(
-      PROGRESSION_MODE_SETTING_TYPE,
-      'reps_first'
-    )) as ProgressionMode;
-  }
-
-  static async setProgressionMode(mode: ProgressionMode) {
-    await SettingsService.setStringSetting(PROGRESSION_MODE_SETTING_TYPE, mode);
-  }
-
-  static async getHomeSummaryCard(): Promise<HomeSummaryCard> {
-    return (await SettingsService.getStringSetting(
-      HOME_SUMMARY_CARD_SETTING_TYPE,
-      'daily_summary'
-    )) as HomeSummaryCard;
-  }
-
-  static async setHomeSummaryCard(card: HomeSummaryCard) {
-    await SettingsService.setStringSetting(HOME_SUMMARY_CARD_SETTING_TYPE, card);
-  }
-
-  static async getHomeActions(): Promise<string> {
-    return await SettingsService.getStringSetting(HOME_ACTIONS_SETTING_TYPE, '');
-  }
-
-  static async setHomeActions(keys: readonly HomeActionKey[]) {
-    await SettingsService.setStringSetting(
-      HOME_ACTIONS_SETTING_TYPE,
-      JSON.stringify(keys.slice(0, MAX_HOME_ACTIONS))
-    );
-  }
-
-  static async setNutritionDisplay(value: string) {
-    await SettingsService.setStringSetting(NUTRITION_DISPLAY_SETTING_TYPE, value);
-  }
-
-  static async getNutritionDisplay(): Promise<string> {
-    return SettingsService.getStringSetting(NUTRITION_DISPLAY_SETTING_TYPE, '11111');
-  }
-
-  static async getMaxAiMemories(): Promise<number> {
-    const value = await SettingsService.getStringSetting(MAX_AI_MEMORIES_SETTING_TYPE, '50');
-    return parseInt(value, 10) || 50;
-  }
-
-  static async getFoodSearchSource(): Promise<FoodSearchSource> {
-    return normalizeFoodSearchSource(
-      await SettingsService.getStringSetting(
-        FOOD_SEARCH_SOURCE_SETTING_TYPE,
-        DEFAULT_FOOD_SEARCH_SOURCE
-      )
-    );
-  }
-
-  static async getNutritionLogHistoryDays(): Promise<NutritionLogHistoryDays> {
-    return (await SettingsService.getStringSetting(
-      NUTRITION_LOG_HISTORY_DAYS_SETTING_TYPE,
-      'none'
-    )) as NutritionLogHistoryDays;
-  }
-
-  static async getWorkoutHistoryDays(): Promise<WorkoutHistoryDays> {
-    return (await SettingsService.getStringSetting(
-      WORKOUT_HISTORY_DAYS_SETTING_TYPE,
-      'none'
-    )) as WorkoutHistoryDays;
   }
 
   static async get<T>(setting: SettingDefinition<T>): Promise<T> {

@@ -69,7 +69,7 @@ export function PremiumModal({
     (plan) => view.offers[plan] === 'subscribe' && (plan !== 'cloud' || offerCloud)
   );
   const paywallPlan = offered.includes(selectedPlan) ? selectedPlan : (offered[0] ?? DEFAULT_PLAN);
-  const shownPlan = isPaywall ? paywallPlan : (view.plan ?? DEFAULT_PLAN);
+  const shownPlan = isPaywall ? paywallPlan : view.plan;
   const canBuy = offered.includes(shownPlan);
   const offersBoth = offered.length > 1;
   const notice = offered.includes('cloud') && view.isIronOnlyNotice ? null : view.notice;
