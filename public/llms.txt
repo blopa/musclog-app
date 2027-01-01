@@ -31,6 +31,16 @@ Musclog is built and maintained in the open; the full source is on GitHub. This 
 - [Musclog vs Hevy](https://musclog.app/en/alternatives/hevy): Honest comparison of Musclog and Hevy: free plan limits, the warm-up calculator and importing your Hevy history.
 - [Musclog vs MyFitnessPal](https://musclog.app/en/alternatives/myfitnesspal): Honest comparison of Musclog and MyFitnessPal: barcode scanning and what the free version includes.
 
+## Guide
+
+- [Guide](https://musclog.app/en/guide): What every setting in the app does, with a search and a map of the Settings screen.
+- [Find your way around](https://musclog.app/en/guide/find-your-way): Where to find things in the app: logging food and weight, planning workouts, goals, widgets, backups.
+- [General settings](https://musclog.app/en/guide/general-settings): Units, language, themes, Home, notifications, privacy and app lock.
+- [Training settings](https://musclog.app/en/guide/training-settings): Suggested weights, rest timer, gyms, motion sensors, comeback plan.
+- [Food and health settings](https://musclog.app/en/guide/food-and-health-settings): Food diary, food databases, label scanning, calorie targets, health sync, cycle tracking.
+- [AI and voice settings](https://musclog.app/en/guide/ai-and-voice-settings): AI providers, on-device AI, what the AI may read, coach personality, voice commands.
+- [Data, backups and help](https://musclog.app/en/guide/data-settings): Export, restore, moving to a new phone, importing workouts, deleting data, support.
+
 ## Support & Policies
 
 - [FAQ](https://musclog.app/en/faq): Answers about privacy, nutrition math, workout tracking, AI features, and the app's open-source methodology.
