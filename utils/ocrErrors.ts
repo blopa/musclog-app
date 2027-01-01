@@ -10,7 +10,7 @@ export class TextReaderDownloadingError extends Error {
 
 export class TextReaderMissingError extends Error {
   constructor() {
-    super('The text reader is not installed');
+    super('text-reader-missing');
     this.name = 'TextReaderMissingError';
   }
 }
