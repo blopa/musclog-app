@@ -507,6 +507,7 @@
       "createDescription": "Werte selbst eingeben",
       "retake": "Anderes Foto versuchen",
       "aiOff": "Etiketten und Mahlzeiten lesen braucht KI.",
+      "readerOff": "Etiketten lesen braucht den Etikettenleser (Einstellungen) oder KI. Mahlzeiten lesen braucht KI.",
       "mealOff": "Eine Mahlzeit lesen braucht eine KI, die Fotos sehen kann.",
       "openAiSettings": "KI-Einstellungen öffnen",
       "readAsMeal": "Als Mahlzeit gelesen",

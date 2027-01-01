@@ -10,12 +10,9 @@ import { recognizeText as mlkitRecognizeText } from 'rn-mlkit-ocr';
 
 import { handleError } from '@/utils/handleError';
 import { hasUnnamedFigures, namesNutrient } from '@/utils/nutritionLabelText';
-import { TextReaderDownloadingError } from '@/utils/ocrErrors';
+import { isTextReaderStillDownloading, TextReaderDownloadingError } from '@/utils/ocrErrors';
 
 import type { OcrResult } from './OcrService';
-
-// ML Kit's wording while Google Play services is still fetching the recognizer.
-const STILL_DOWNLOADING = /optional module/i;
 
 let hasReportedChineseFailure = false;
 
@@ -25,7 +22,7 @@ async function recognize(imageUri: string, script?: 'chinese') {
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
 
-    throw STILL_DOWNLOADING.test(message) ? new TextReaderDownloadingError(message) : error;
+    throw isTextReaderStillDownloading(message) ? new TextReaderDownloadingError(message) : error;
   }
 }
 

@@ -56,6 +56,7 @@
         "pick": "Choisir les fichiers",
         "errors": {
           "noModelFile": "Le fichier principal du modèle manque. Choisissez le fichier indiqué ci-dessus.",
+          "missingFile": "Certains fichiers manquent. Choisissez tous les fichiers listés en une seule fois.",
           "unknownFile": "L’un de ces fichiers ne fait pas partie de ce modèle. Ne choisissez que les fichiers indiqués ci-dessus.",
           "duplicate": "Le même fichier a été choisi deux fois. Choisissez chaque fichier une seule fois.",
           "wrongSize": "L’un de ces fichiers n’a pas la taille attendue par Musclog, ce n’est donc pas la bonne version. Téléchargez-le à nouveau depuis la page ci-dessus.",

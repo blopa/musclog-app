@@ -9,6 +9,7 @@ import { useMenstrualCycleContext } from '@/components/MenstrualCycleContext';
 import { WhatsNewModal } from '@/components/whatsNew/WhatsNewModal';
 import { tracksNutrition, tracksWorkouts } from '@/constants/trackingFocus';
 import { whatsNewReleases } from '@/data/whatsNew/releases';
+import { useCanReadText } from '@/hooks/useCanReadText';
 import { useHidesIntake } from '@/hooks/useHidesIntake';
 import { useOnDeviceStatus } from '@/hooks/useOnDeviceStatus';
 import { useSettings } from '@/hooks/useSettings';
@@ -29,6 +30,7 @@ export function WhatsNewCard() {
   const { isActive: cycleTracking } = useMenstrualCycleContext();
   const { trackingFocus, isAiConfigured } = useSettings();
   const hasCamera = useHasCamera();
+  const canReadText = useCanReadText();
   const hidesIntake = useHidesIntake();
   const onDeviceStatus = useOnDeviceStatus({ refresh: true });
   const onDeviceAiPossible = hasLocalAiOption(onDeviceStatus);
@@ -49,10 +51,19 @@ export function WhatsNewCard() {
             hasCamera,
             trackingFocus,
             hasAi: isAiConfigured,
+            canReadText,
           }),
         },
       }),
-    [cycleTracking, onDeviceAiPossible, trackingFocus, hidesIntake, hasCamera, isAiConfigured]
+    [
+      cycleTracking,
+      onDeviceAiPossible,
+      trackingFocus,
+      hidesIntake,
+      hasCamera,
+      isAiConfigured,
+      canReadText,
+    ]
   );
   if (!flow.pages.length) {
     return null;

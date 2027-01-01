@@ -29,6 +29,7 @@ export function useLabelScanSession({
   visible,
   ai,
   isAiEnabled,
+  canReadText,
   prefersText,
   onProduct,
   onReading,
@@ -36,6 +37,7 @@ export function useLabelScanSession({
   visible: boolean;
   ai: CameraAiProcessing;
   isAiEnabled: boolean;
+  canReadText: boolean;
   prefersText: boolean;
   onProduct: (product: AiLabelProduct) => void;
   onReading: (capture: LabelCapture) => void;
@@ -63,7 +65,7 @@ export function useLabelScanSession({
           const hint = { energyUnit: labelEnergyUnit, note };
           let product: AiLabelProduct | null;
 
-          if (prefersText || config.provider === 'on-device') {
+          if (canReadText && (prefersText || config.provider === 'on-device')) {
             const { text, blocks } = ocr ?? (await recognizeLabelText(uri, ocrLanguage));
             if (signal.aborted) {
               return null;
@@ -96,7 +98,7 @@ export function useLabelScanSession({
           return null;
         },
       }),
-    [run, t, labelEnergyUnit, note, prefersText, ocrLanguage, onProduct]
+    [run, t, labelEnergyUnit, note, canReadText, prefersText, ocrLanguage, onProduct]
   );
 
   const readWithoutAi = async (uri: string, { ocr, onFailure }: LabelPhotoOptions = {}) => {

@@ -613,7 +613,7 @@
     "privacy": {
       "titleStart": "Gizlilik",
       "titleHighlight": "Politikası",
-      "lastUpdated": "Son güncelleme: 31 Aralık 2026",
+      "lastUpdated": "Son güncelleme: 1 Ocak 2027",
       "highlights": {
         "dataProtection": {
           "title": "Veri koruma",
@@ -787,7 +787,7 @@
           "title": "Kişisel verilerinin paylaşılması",
           "items": [
             "Seçtiğin sağlayıcılarla: besin aramaları seçtiğin besin veritabanına, yapay zekâ istekleri ise yapılandırdığın yapay zekâ sağlayıcısına gider.",
-            "Hugging Face ile, yapay zekâ modelini cihaza indirmeyi veya çevrimdışı konuşma tanıma modelini indirmeyi seçersen: her dosya indirmesinde olduğu gibi, istek Hugging Face'e cihazının IP adresini iletir. Model daha sonra cihazında çalışır ve ona sorduğun veya söylediğin şeyler cihazında kalır.",
+            "Hugging Face ile, yapay zekâ modelini cihaza indirmeyi, çevrimdışı konuşma tanıma modelini veya iPhone'da etiket okuyucuyu indirmeyi seçersen: her dosya indirmesinde olduğu gibi, istek Hugging Face'e cihazının IP adresini iletir. Model daha sonra cihazında çalışır ve ona sorduğun, söylediğin veya onunla taradığın şeyler cihazında kalır.",
             "Hizmetin bir kısmını bizim için yürüten Hizmet Sağlayıcılarıyla: Sentry (çökme raporları, gönderdiğiniz yapay zekâ yanıtı raporları ve Musclog Iron ve Musclog Cloud hizmetlerinden, mesaj içeriği veya tanımlayıcı içermeyen hata raporları), OpenRouter ve Google (ücretsiz Musclog AI seçeneği), Cloudflare, OpenRouter veya Otari ve RevenueCat (Musclog Iron), Cloudflare ve RevenueCat (Musclog Cloud), RevenueCat (destek satın alımları), Cloudflare (web sitesini barındırma) ve Google Analytics (web sitesi; yalnızca analitiği kabul ettiğinizde).",
             "\"Kişisel verilerinin ifşası\" bölümünde anlatıldığı gibi yasa gerektirdiğinde.",
             "Örneğin verilerini kendin dışa aktarır ya da paylaşırsan, senin rızanla.",

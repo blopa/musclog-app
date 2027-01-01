@@ -507,6 +507,7 @@
       "createDescription": "Inserisci tu i valori",
       "retake": "Prova un'altra foto",
       "aiOff": "Leggere etichette e pasti richiede l'IA.",
+      "readerOff": "Leggere le etichette richiede il lettore di etichette (Impostazioni) o l'IA. Leggere un pasto richiede l'IA.",
       "mealOff": "Leggere un pasto richiede un'IA che possa vedere le foto.",
       "openAiSettings": "Apri impostazioni IA",
       "readAsMeal": "Letto come pasto",

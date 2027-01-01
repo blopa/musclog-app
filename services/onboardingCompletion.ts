@@ -7,6 +7,7 @@ import { type EatingPhase } from '@/database/models';
 import { NutritionCheckinService } from '@/database/services/NutritionCheckinService';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { UserMetricService } from '@/database/services/UserMetricService';
+import { withTextReaderOffer } from '@/services/textReaderOffer';
 import { applyTrainingSetup } from '@/utils/applyTrainingSetup';
 import { localDayKeyPlusCalendarDays, localDayStartMs } from '@/utils/calendarDate';
 import {
@@ -141,5 +142,5 @@ export async function finishOnboarding({
 
   await setOnboardingCompleted(CURRENT_ONBOARDING_VERSION);
 
-  return { route: completion.route };
+  return { route: await withTextReaderOffer(completion.route, focus) };
 }

@@ -31,7 +31,7 @@ tests:
   - components/whatsNew/__tests__/WhatsNewThemePreview.dom.test.tsx
   - hooks/__tests__/useThemePreview.dom.test.ts
 settings: [tracking_focus, theme_plated, theme_background]
-related: [tracking-focus, home, settings, onboarding, premium, appearance, meal-prep, musclog-cloud]
+related: [label-scan, tracking-focus, home, settings, onboarding, premium, appearance, meal-prep, musclog-cloud]
 runtime: []
 ---
 
@@ -46,7 +46,7 @@ After an app update, Musclog shows a short tour of what changed: an intro page a
 - Platforms: the tour is the same modal on Android, iOS and web.
 - The automatic tour runs only on Home, once per JavaScript session, after the database is ready and onboarding is complete. It is not shown while Home is unfocused or in a session that started the camera from the widget (`components/camera/CameraLaunch.tsx`).
 - The stored record is the version the person has seen through (`whatsNewSeenThroughVersion`). It only moves forward.
-- A page may be gated by a condition: `cycleTracking` (cycle tracking on), `premium` (`isPremiumUiEnabled()`, see [premium](premium.md)) or `dietBalance` (food tracking on and intuitive eating off, so the Diet Balance card can show) or `cloud` (`isCloudAvailable()`, see [musclog-cloud](musclog-cloud.md)) or `labelScanWithoutAi` (Android or iOS with a camera, food tracking on, and no AI provider set up, the free tier and on-device AI included; see [smart-camera](smart-camera.md)). A gated page is left out when its condition does not hold.
+- A page may be gated by a condition: `cycleTracking` (cycle tracking on), `premium` (`isPremiumUiEnabled()`, see [premium](premium.md)) or `dietBalance` (food tracking on and intuitive eating off, so the Diet Balance card can show) or `cloud` (`isCloudAvailable()`, see [musclog-cloud](musclog-cloud.md)) or `labelScanWithoutAi` (Android or iOS with a camera, food tracking on, a text reader on the phone, and no AI provider set up, the free tier and on-device AI included; see [label-scan](label-scan.md)). A gated page is left out when its condition does not hold.
 - Experimental status: none. Release content is data; no separate release-note screen exists.
 
 ## Sub-features

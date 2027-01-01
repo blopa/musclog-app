@@ -47,7 +47,7 @@ const PROGRESS_TEXT_KEYS: Record<LocalModelTransferState['kind'], string> = {
   importing: 'onDeviceAi.model.state.importing',
 };
 
-type CardVariant = 'main' | 'text' | 'router' | 'speech';
+type CardVariant = 'main' | 'text' | 'router' | 'speech' | 'reader';
 
 const VARIANT_KEYS: Record<
   CardVariant,
@@ -83,6 +83,14 @@ const VARIANT_KEYS: Record<
     deleteTitle: 'speechRecognition.model.delete.title',
     deleteMessage: 'speechRecognition.model.delete.message',
     ready: 'speechRecognition.model.state.ready',
+  },
+  reader: {
+    heading: null,
+    description: 'textReader.model.description',
+    deleteAction: 'textReader.model.actions.delete',
+    deleteTitle: 'textReader.model.delete.title',
+    deleteMessage: 'textReader.model.delete.message',
+    ready: 'textReader.model.state.ready',
   },
   text: {
     heading: 'onDeviceAi.textModel.heading',

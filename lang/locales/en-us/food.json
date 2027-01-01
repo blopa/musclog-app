@@ -507,6 +507,7 @@
       "createDescription": "Enter the values yourself",
       "retake": "Try another photo",
       "aiOff": "Reading labels and meals needs AI.",
+      "readerOff": "Reading labels needs the label reader (Settings) or AI. Reading meals needs AI.",
       "mealOff": "Reading a meal needs an AI that can see photos.",
       "openAiSettings": "Open AI settings",
       "readAsMeal": "Read as a meal",

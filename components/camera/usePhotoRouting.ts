@@ -53,6 +53,7 @@ export function usePhotoRouting({
   visible,
   canReadLabel,
   canReadMeal,
+  canReadText,
   meal,
   onBarcode,
   onOptical,
@@ -106,6 +107,7 @@ export function usePhotoRouting({
         signal: controller.signal,
         canReadLabel,
         canReadMeal,
+        canReadText,
         detectCodes: detectImageCodes,
         readText: (photo) => recognizeLabelText(photo, language),
         onStageError: (error, stage) =>

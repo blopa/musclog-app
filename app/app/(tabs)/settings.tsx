@@ -21,6 +21,7 @@ import { CycleSettingsModal } from '@/components/modals/CycleSettingsModal';
 import { DataSettingsModal } from '@/components/modals/DataSettingsModal';
 import { NotificationsSettingsModal } from '@/components/modals/NotificationsSettingsModal';
 import { SpeechRecognitionSettingsModal } from '@/components/modals/SpeechRecognitionSettingsModal';
+import { TextReaderSettingsModal } from '@/components/modals/TextReaderSettingsModal';
 import { VisualSettingsModal } from '@/components/modals/VisualSettingsModal';
 import { WorkoutSettingsModal } from '@/components/modals/WorkoutSettingsModal';
 import { ScreenLayout } from '@/components/ScreenLayout';
@@ -33,6 +34,7 @@ import { useSavedDevices } from '@/hooks/useSavedDevices';
 import { useTheme } from '@/hooks/useTheme';
 import { isCloudAvailable } from '@/services/cloud/cloudAvailability';
 import { areSensorsSupportedHere } from '@/services/devices/transport';
+import { isTextReaderDownloadable } from '@/services/textReader';
 import { isAppLockSupported } from '@/utils/appLock';
 import { yearReviewSeason } from '@/utils/yearInReview/season';
 
@@ -67,6 +69,7 @@ export default function SettingsScreen() {
   const [isCloudVisible, setCloudVisible] = useState(false);
   const cloudSummary = useCloudSummary();
   const [isSpeechSettingsVisible, setSpeechSettingsVisible] = useState(false);
+  const [isTextReaderVisible, setTextReaderVisible] = useState(false);
 
   const row = (icon: MaterialIconName, title: string, subtitle: string, onPress: () => void) => (
     <SettingsCard
@@ -165,6 +168,14 @@ export default function SettingsScreen() {
               {row('calendar-month', t('cycle.settings.title'), t('cycle.settings.subtitle'), () =>
                 setCycleSettingsVisible(true)
               )}
+              {isTextReaderDownloadable
+                ? row(
+                    'document-scanner',
+                    t('textReader.settings.title'),
+                    t('textReader.settings.subtitle'),
+                    () => setTextReaderVisible(true)
+                  )
+                : null}
             </ListGroup>
 
             <ListGroup title={t('settings.groups.ai')}>
@@ -219,6 +230,10 @@ export default function SettingsScreen() {
       <SpeechRecognitionSettingsModal
         visible={isSpeechSettingsVisible}
         onClose={() => setSpeechSettingsVisible(false)}
+      />
+      <TextReaderSettingsModal
+        visible={isTextReaderVisible}
+        onClose={() => setTextReaderVisible(false)}
       />
       <BasicSettingsModal
         visible={isBasicSettingsVisible}

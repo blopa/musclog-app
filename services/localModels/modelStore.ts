@@ -4,6 +4,7 @@ import {
   DEFAULT_LOCAL_MODEL,
   LOCAL_TEXT_MODEL,
   type LocalModelManifest,
+  TEXT_READER_MODEL,
   VOICE_ROUTER_MODEL,
 } from '@/constants/localModels';
 import {
@@ -13,6 +14,7 @@ import {
   SPEECH_BASE_MODEL_DOWNLOAD_STATE,
   SPEECH_SMALL_MODEL_DOWNLOAD_STATE,
   SPEECH_TINY_MODEL_DOWNLOAD_STATE,
+  TEXT_READER_MODEL_DOWNLOAD_STATE,
 } from '@/constants/misc';
 import { SPEECH_MODELS, type SpeechModelId } from '@/constants/speechModels';
 import { onDeviceAiModule } from '@/modules/on-device-ai';
@@ -704,7 +706,17 @@ const speechStores: Record<SpeechModelId, LocalModelStoreInternals> = {
   small: createSpeechStore('small', SPEECH_SMALL_MODEL_DOWNLOAD_STATE),
 };
 
-const stores = [mainStore, textStore, routerStore, ...Object.values(speechStores)];
+let releaseTextReader: (() => Promise<void>) | null = null;
+
+const textReaderStore = createLocalModelStore({
+  manifest: TEXT_READER_MODEL,
+  subfolder: 'reader',
+  downloadStateKey: TEXT_READER_MODEL_DOWNLOAD_STATE,
+  defaultSelection: { withProjector: false },
+  unload: async () => releaseTextReader?.(),
+});
+
+const stores = [mainStore, textStore, routerStore, textReaderStore, ...Object.values(speechStores)];
 
 export const localModelStore: LocalModelStore = mainStore;
 
@@ -713,6 +725,12 @@ export const localTextModelStore: LocalModelStore = textStore;
 export const localRouterStore: LocalModelStore = routerStore;
 
 export const localSpeechModelStores: Record<SpeechModelId, LocalModelStore> = speechStores;
+
+export const localTextReaderStore: LocalModelStore = textReaderStore;
+
+export function registerTextReaderRelease(fn: () => Promise<void>) {
+  releaseTextReader = fn;
+}
 
 export function registerLocalModelUnloader(fn: () => Promise<void>) {
   unloadRuntime = fn;
@@ -734,7 +752,7 @@ export function deleteLocalModel(): Promise<void> {
 }
 
 export async function deleteAllLocalAiModels(): Promise<void> {
-  await Promise.all([deleteLocalModel(), routerStore.remove()]);
+  await Promise.all([deleteLocalModel(), routerStore.remove(), textReaderStore.remove()]);
 }
 
 export function resetLocalModelStoreForTests() {

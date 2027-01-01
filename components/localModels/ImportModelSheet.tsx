@@ -16,6 +16,7 @@ import { pickModelFiles } from '@/utils/pickModelFiles';
 
 const IMPORT_ERROR_KEYS: Record<ImportRefusal, string> = {
   noModelFile: 'onDeviceAi.model.import.errors.noModelFile',
+  missingFile: 'onDeviceAi.model.import.errors.missingFile',
   unknownFile: 'onDeviceAi.model.import.errors.unknownFile',
   duplicate: 'onDeviceAi.model.import.errors.duplicate',
   busy: 'onDeviceAi.model.import.errors.busy',

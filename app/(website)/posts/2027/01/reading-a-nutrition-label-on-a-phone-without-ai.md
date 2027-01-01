@@ -25,7 +25,7 @@ flowchart TD
     F -- "yes, in two reads" --> G[Open the food form]
 ```
 
-No model is involved. It is all plain code, so there is nothing to download except, on Android, the text reader itself.
+No language model is involved. It is all plain code on top of the text reader, which is the one thing to download: Google Play services fetches it on Android, and on iPhone Musclog asks you to.
 
 ## Rows come from positions
 

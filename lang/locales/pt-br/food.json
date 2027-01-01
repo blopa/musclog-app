@@ -507,6 +507,7 @@
       "createDescription": "Digite os valores você mesmo",
       "retake": "Tentar outra foto",
       "aiOff": "Ler rótulos e refeições precisa de IA.",
+      "readerOff": "Ler rótulos precisa do leitor de rótulos (Configurações) ou de IA. Ler refeições precisa de IA.",
       "mealOff": "Ler uma refeição precisa de uma IA que consiga ver fotos.",
       "openAiSettings": "Abrir configurações de IA",
       "readAsMeal": "Lido como refeição",

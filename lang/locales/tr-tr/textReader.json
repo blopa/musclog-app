@@ -1,0 +1,29 @@
+{
+  "textReader": {
+    "settings": {
+      "title": "Etiket okuyucu",
+      "subtitle": "Besin etiketlerini iPhone'unuzda okur",
+      "description": "Etiket tarama, iPhone'unuzda çalışan küçük bir metin okuyucu ile paketteki kelimeleri okur. Bir kez indirin ya da dosyalarını depolamanızdan içe aktarın. Taradığınız hiçbir şey telefonunuzdan çıkmaz."
+    },
+    "model": {
+      "description": "Besin etiketlerini bu iPhone'da okur. Fotoğrafları okuyabilen bir yapay zekâ, bu okuyucu olmadan da etiketleri tarayabilir.",
+      "state": {
+        "ready": "Hazır. Etiket tarama bu iPhone'da metin okuyabilir."
+      },
+      "actions": {
+        "delete": "Etiket okuyucuyu sil"
+      },
+      "delete": {
+        "title": "Etiket okuyucu silinsin mi?",
+        "message": "Yeniden indirene kadar yapay zekâsız etiket tarama çalışmaz."
+      }
+    },
+    "onboarding": {
+      "heading": "Besin etiketlerini tara",
+      "intro": "Besin etiketlerini taramak için bu iPhone'a küçük bir metin okuyucu gerekir. Şimdi indirin, depolamanızdan içe aktarın ya da daha sonra Ayarlar'dan yapın.",
+      "continue": "Devam",
+      "continueWhileDownloading": "İndirilirken devam et",
+      "later": "Şimdi değil"
+    }
+  }
+}

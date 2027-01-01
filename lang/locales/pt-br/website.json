@@ -613,7 +613,7 @@
     "privacy": {
       "titleStart": "Política de",
       "titleHighlight": "Privacidade",
-      "lastUpdated": "Última atualização: 31 de dezembro de 2026",
+      "lastUpdated": "Última atualização: 1 de janeiro de 2027",
       "highlights": {
         "dataProtection": {
           "title": "Proteção de dados",
@@ -787,7 +787,7 @@
           "title": "Compartilhamento de seus Dados Pessoais",
           "items": [
             "Com os provedores que você escolher: as buscas de alimentos vão para o banco de dados de alimentos que você selecionar, e as solicitações de IA vão para o provedor de IA que você configurar.",
-            "Com o Hugging Face, se você optar por baixar o modelo de IA no dispositivo ou um modelo de reconhecimento de voz offline: como qualquer download de arquivo, a solicitação informa ao Hugging Face o endereço IP do seu dispositivo. Depois, o modelo roda no seu dispositivo, e o que você pergunta ou diz a ele fica no seu dispositivo.",
+            "Com o Hugging Face, se você optar por baixar o modelo de IA no dispositivo, um modelo de reconhecimento de voz offline ou, no iPhone, o leitor de rótulos: como qualquer download de arquivo, a solicitação informa ao Hugging Face o endereço IP do seu dispositivo. Depois, o modelo roda no seu dispositivo, e o que você pergunta, diz a ele ou escaneia com ele fica no seu dispositivo.",
             "Com Provedores de Serviço que executam partes do Serviço para Nós: Sentry (relatórios de falhas, relatórios que você envia sobre respostas da IA e erros dos serviços Musclog Iron e Musclog Cloud que não contêm conteúdo de mensagens nem identificadores), OpenRouter e Google (a opção gratuita Musclog AI), Cloudflare, OpenRouter ou Otari, e RevenueCat (Musclog Iron), Cloudflare e RevenueCat (Musclog Cloud), RevenueCat (compras de apoio), Cloudflare (hospedagem do site) e Google Analytics (o site, somente depois que você aceitar a análise).",
             "Quando exigido por lei, conforme descrito em \"Divulgação de seus Dados Pessoais\".",
             "Com seu consentimento, por exemplo quando você mesmo exporta ou compartilha dados.",

@@ -65,11 +65,20 @@ describe('getSafeCameraMode', () => {
     ['ai-label-scan', false, false, true, 'ai-label-scan'],
     ['ai-meal-photo', true, false, true, 'ai-label-scan'],
     ['ai-meal-photo', true, true, true, 'ai-meal-photo'],
-    ['ai-label-scan', true, false, false, 'ai-label-scan'],
+    ['ai-label-scan', true, false, false, 'barcode-scan'],
     ['barcode-scan', true, false, true, 'barcode-scan'],
-  ])('%s with ai=%s vision=%s live=%s becomes %s', (mode, ai, vision, live, expected) => {
-    expect(getSafeCameraMode(mode, ai, vision, live)).toBe(expected);
-  });
+  ])(
+    '%s with ai=%s vision=%s canReadLabel=%s becomes %s',
+    (mode, ai, vision, canReadLabel, expected) => {
+      expect(
+        getSafeCameraMode(mode, {
+          isAiEnabled: ai,
+          isAIVisionEnabled: vision,
+          canReadLabel,
+        })
+      ).toBe(expected);
+    }
+  );
 });
 
 describe('readsMealPhotos', () => {

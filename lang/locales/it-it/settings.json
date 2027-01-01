@@ -318,8 +318,8 @@
             "description": "Residui di esportazioni, condivisioni e modifica delle foto"
           },
           "localAiModels": {
-            "name": "Modello AI sul dispositivo",
-            "description": "Il modello AI scaricato per funzionare su questo telefono. Puoi scaricarlo di nuovo nelle impostazioni AI"
+            "name": "Modelli scaricati",
+            "description": "Il modello AI e, su iPhone, il lettore di etichette scaricati su questo telefono. Puoi scaricarli di nuovo nelle Impostazioni"
           }
         },
         "clear": "Svuota",
@@ -327,7 +327,7 @@
         "clearMessage": {
           "exerciseImages": "Le immagini si scaricano di nuovo la prossima volta che viene mostrato un esercizio. I tuoi dati non cambiano.",
           "temporary": "Rimuove i file residui più vecchi di un'ora. I tuoi dati e i backup di sicurezza non vengono toccati.",
-          "localAiModels": "L'AI sul dispositivo smette di funzionare finché non scarichi di nuovo il modello nelle impostazioni AI. I tuoi dati non vengono modificati."
+          "localAiModels": "L'AI sul dispositivo e, su iPhone, la scansione delle etichette senza AI smettono di funzionare finché non li scarichi di nuovo nelle Impostazioni. I tuoi dati non vengono modificati."
         },
         "freed": "Liberati {{size}}",
         "nothingToClear": "Niente da svuotare",

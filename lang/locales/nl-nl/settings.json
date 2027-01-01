@@ -318,8 +318,8 @@
             "description": "Restanten van exports, delen en fotobewerking"
           },
           "localAiModels": {
-            "name": "AI-model op het apparaat",
-            "description": "Het AI-model dat is gedownload om op deze telefoon te draaien. Je kunt het opnieuw downloaden in de AI-instellingen"
+            "name": "Gedownloade modellen",
+            "description": "Het AI-model en, op iPhone, de etiketlezer die op deze telefoon zijn gedownload. Je kunt ze opnieuw downloaden in Instellingen"
           }
         },
         "clear": "Wissen",
@@ -327,7 +327,7 @@
         "clearMessage": {
           "exerciseImages": "De afbeeldingen worden opnieuw gedownload zodra een oefening wordt getoond. Je gegevens blijven ongewijzigd.",
           "temporary": "Verwijdert overgebleven bestanden die ouder zijn dan een uur. Je gegevens en veiligheidsback-ups blijven ongewijzigd.",
-          "localAiModels": "On-device AI werkt niet meer totdat je het model opnieuw downloadt in de AI-instellingen. Je gegevens blijven onaangetast."
+          "localAiModels": "AI op het apparaat en, op iPhone, etiketten scannen zonder AI werken niet meer totdat je ze opnieuw downloadt in Instellingen. Je gegevens blijven onaangetast."
         },
         "freed": "{{size}} vrijgemaakt",
         "nothingToClear": "Niets om te wissen",

@@ -5,8 +5,11 @@ export const offersLabelScanWithoutAi = ({
   hasCamera,
   trackingFocus,
   hasAi,
+  canReadText,
 }: {
   hasCamera: boolean;
   trackingFocus: TrackingFocus;
   hasAi: boolean;
-}): boolean => isLiveLabelSupported && hasCamera && tracksNutrition(trackingFocus) && !hasAi;
+  canReadText: boolean;
+}): boolean =>
+  isLiveLabelSupported && canReadText && hasCamera && tracksNutrition(trackingFocus) && !hasAi;

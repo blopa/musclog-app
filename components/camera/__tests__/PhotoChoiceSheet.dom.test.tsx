@@ -6,6 +6,13 @@ jest.mock('react-i18next', () => ({
   initReactI18next: { type: '3rdParty', init: () => undefined },
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en-US' } }),
 }));
+let mockTextReaderDownloadable = false;
+
+jest.mock('@/services/textReader', () => ({
+  get isTextReaderDownloadable() {
+    return mockTextReaderDownloadable;
+  },
+}));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
 jest.mock('@/components/BottomPopUp', () => ({
   BottomPopUp: ({ children, footer }: { children?: React.ReactNode; footer?: React.ReactNode }) => (
@@ -60,6 +67,15 @@ describe('PhotoChoiceSheet', () => {
     expect(screen.queryByTestId('photo-choice-meal')).toBeNull();
     expect(screen.getByText('food.photoChoice.aiOff')).toBeTruthy();
     expect(screen.getByText('food.photoChoice.openAiSettings')).toBeTruthy();
+  });
+
+  it('names the text reader when it can be downloaded and the label reading is unavailable', () => {
+    mockTextReaderDownloadable = true;
+    renderSheet({ canReadLabel: false, canReadMeal: false });
+
+    expect(screen.getByText('food.photoChoice.readerOff')).toBeTruthy();
+    expect(screen.queryByText('food.photoChoice.aiOff')).toBeNull();
+    mockTextReaderDownloadable = false;
   });
 
   it('shows the meal footer when only the label reading is unavailable', () => {

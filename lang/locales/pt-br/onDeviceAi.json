@@ -56,6 +56,7 @@
         "pick": "Escolher arquivos",
         "errors": {
           "noModelFile": "O arquivo principal do modelo está faltando. Escolha o arquivo listado acima.",
+          "missingFile": "Alguns arquivos estão faltando. Escolha todos os arquivos listados de uma vez.",
           "unknownFile": "Um destes arquivos não faz parte deste modelo. Escolha apenas os arquivos listados acima.",
           "duplicate": "O mesmo arquivo foi escolhido duas vezes. Escolha cada arquivo uma vez.",
           "wrongSize": "Um destes arquivos não tem o tamanho que o Musclog espera, então não é a versão certa. Baixe-o de novo pela página acima.",

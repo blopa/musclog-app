@@ -37,7 +37,7 @@ There is no second label mode to choose from. It is still called **AI label**, a
 
 Reading a label this way sends nothing anywhere. The snapshots it looks at are deleted, and the photo pinned on the form is not saved with the food. A photo only goes to an AI if you set one up and ask it to.
 
-On Android there is one catch: the first time, Google Play services downloads the text reader. The camera says so while it waits.
+There is one catch: your phone needs a text reader first. On Android, Google Play services downloads it the first time, and the camera says so while it waits. On iPhone you download it once, about 16 MB, when you set up the app or later in Settings.
 
 ## All ten languages
 

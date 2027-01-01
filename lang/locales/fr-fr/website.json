@@ -613,7 +613,7 @@
     "privacy": {
       "titleStart": "Politique de",
       "titleHighlight": "confidentialité",
-      "lastUpdated": "Dernière mise à jour : 31 décembre 2026",
+      "lastUpdated": "Dernière mise à jour : 1er janvier 2027",
       "highlights": {
         "dataProtection": {
           "title": "Protection des données",
@@ -787,7 +787,7 @@
           "title": "Partage de tes données personnelles",
           "items": [
             "Avec les fournisseurs que tu choisis : les recherches d'aliments vont à la base d'aliments que tu sélectionnes, et les requêtes d'IA vont au fournisseur d'IA que tu configures.",
-            "Avec Hugging Face, si tu choisis de télécharger le modèle d'IA sur l'appareil ou un modèle de reconnaissance vocale hors connexion : comme tout téléchargement de fichier, la requête communique à Hugging Face l'adresse IP de ton appareil. Le modèle fonctionne ensuite sur ton appareil, et ce que tu lui demandes ou lui dis reste sur ton appareil.",
+            "Avec Hugging Face, si tu choisis de télécharger le modèle d'IA sur l'appareil, un modèle de reconnaissance vocale hors connexion ou, sur iPhone, le lecteur d'étiquettes : comme tout téléchargement de fichier, la requête communique à Hugging Face l'adresse IP de ton appareil. Le modèle fonctionne ensuite sur ton appareil, et ce que tu lui demandes, lui dis ou scannes avec lui reste sur ton appareil.",
             "Avec des prestataires de services qui exécutent une partie du Service pour Nous : Sentry (rapports de plantage, rapports que Tu envoies sur une réponse de l'IA, et rapports d'erreurs des services de Musclog Iron et de Musclog Cloud ne contenant aucun contenu de message ni identifiant), OpenRouter et Google (l'option gratuite Musclog AI), Cloudflare, OpenRouter ou Otari, et RevenueCat (Musclog Iron), Cloudflare et RevenueCat (Musclog Cloud), RevenueCat (achats de soutien), Cloudflare (hébergement du site web), et Google Analytics (le site web, uniquement après que Tu as accepté les analyses).",
             "Lorsque la loi l'exige, comme décrit dans « Divulgation de tes données personnelles ».",
             "Avec ton consentement, par exemple lorsque tu exportes ou partages toi-même des données.",

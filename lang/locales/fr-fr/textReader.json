@@ -1,0 +1,29 @@
+{
+  "textReader": {
+    "settings": {
+      "title": "Lecteur d'étiquettes",
+      "subtitle": "Lit les étiquettes nutritionnelles sur votre iPhone",
+      "description": "Le scan d'étiquettes lit les mots d'un emballage grâce à un petit lecteur de texte qui fonctionne sur votre iPhone. Téléchargez-le une fois, ou importez ses fichiers depuis votre stockage. Ce que vous scannez ne quitte pas votre téléphone."
+    },
+    "model": {
+      "description": "Lit les étiquettes nutritionnelles sur cet iPhone. Une IA capable de lire les photos peut scanner les étiquettes sans lui.",
+      "state": {
+        "ready": "Prêt. Le scan d'étiquettes peut lire le texte sur cet iPhone."
+      },
+      "actions": {
+        "delete": "Supprimer le lecteur d'étiquettes"
+      },
+      "delete": {
+        "title": "Supprimer le lecteur d'étiquettes ?",
+        "message": "Le scan d'étiquettes sans IA ne fonctionnera plus tant que vous ne l'aurez pas téléchargé à nouveau."
+      }
+    },
+    "onboarding": {
+      "heading": "Scanner les étiquettes nutritionnelles",
+      "intro": "Pour scanner les étiquettes nutritionnelles, cet iPhone a besoin d'un petit lecteur de texte. Téléchargez-le maintenant, importez-le depuis votre stockage, ou faites-le plus tard dans les Réglages.",
+      "continue": "Continuer",
+      "continueWhileDownloading": "Continuer pendant le téléchargement",
+      "later": "Pas maintenant"
+    }
+  }
+}

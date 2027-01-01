@@ -613,7 +613,7 @@
     "privacy": {
       "titleStart": "Polityka",
       "titleHighlight": "prywatności",
-      "lastUpdated": "Ostatnia aktualizacja: 31 grudnia 2026",
+      "lastUpdated": "Ostatnia aktualizacja: 1 stycznia 2027",
       "highlights": {
         "dataProtection": {
           "title": "Ochrona danych",
@@ -787,7 +787,7 @@
           "title": "Udostępnianie Twoich danych osobowych",
           "items": [
             "Wybranym przez Ciebie dostawcom: wyszukiwania produktów trafiają do wybranej bazy produktów, a zapytania AI do skonfigurowanego dostawcy AI.",
-            "Z Hugging Face, jeśli zdecydujesz się pobrać model AI na urządzenie lub model rozpoznawania mowy offline: jak każde pobieranie pliku, żądanie przekazuje Hugging Face adres IP Twojego urządzenia. Model działa następnie na Twoim urządzeniu, a to, o co go pytasz lub co mu mówisz, pozostaje na Twoim urządzeniu.",
+            "Z Hugging Face, jeśli zdecydujesz się pobrać model AI na urządzenie, model rozpoznawania mowy offline lub, na iPhonie, czytnik etykiet: jak każde pobieranie pliku, żądanie przekazuje Hugging Face adres IP Twojego urządzenia. Model działa następnie na Twoim urządzeniu, a to, o co go pytasz, co mu mówisz lub co nim skanujesz, pozostaje na Twoim urządzeniu.",
             "Dostawcom usług, którzy wykonują dla Nas część Usługi: Sentry (raporty o awariach, zgłoszenia odpowiedzi AI, które wysyłasz, oraz raporty o błędach z usług Musclog Iron i Musclog Cloud, które nie zawierają treści wiadomości ani identyfikatorów), OpenRouter i Google (darmowa opcja Musclog AI), Cloudflare, OpenRouter lub Otari oraz RevenueCat (Musclog Iron), Cloudflare i RevenueCat (Musclog Cloud), RevenueCat (zakupy wspierające), Cloudflare (hosting strony internetowej) oraz Google Analytics (strona internetowa, wyłącznie po zaakceptowaniu analityki przez Ciebie).",
             "Gdy wymaga tego prawo, jak opisano w „Ujawnianie Twoich danych osobowych”.",
             "Za Twoją zgodą, na przykład gdy sam eksportujesz lub udostępniasz dane.",

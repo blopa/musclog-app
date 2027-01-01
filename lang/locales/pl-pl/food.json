@@ -507,6 +507,7 @@
       "createDescription": "Wpisz wartości samodzielnie",
       "retake": "Spróbuj innego zdjęcia",
       "aiOff": "Odczyt etykiet i posiłków wymaga AI.",
+      "readerOff": "Odczyt etykiet wymaga czytnika etykiet (Ustawienia) albo AI. Odczyt posiłków wymaga AI.",
       "mealOff": "Odczyt posiłku wymaga AI, która potrafi widzieć zdjęcia.",
       "openAiSettings": "Otwórz ustawienia AI",
       "readAsMeal": "Odczytano jako posiłek",

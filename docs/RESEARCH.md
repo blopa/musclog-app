@@ -152,6 +152,21 @@ binary-distribution problem, not an OCR-accuracy problem. A cloud service avoids
 changes privacy, cost, offline behavior, and key management, so it should not be introduced merely
 as a development workaround. The Apple Silicon compatibility patch is documented in `docs/FIXES.md`.
 
+### Text reader download (2027-01-01)
+
+The iPhone engine's PP-OCRv4 files (detection, recognition and angle classifier models plus the
+character list, 16.2 MB) used to ship inside the app, so everyone carried them and few used them. They
+are now `TEXT_READER_MODEL` (`constants/localModels.ts`), downloaded or imported like the other
+on-device models: from `Jubinganga/musclog-text-reader` on Hugging Face at a pinned revision, with the
+model mirror as fallback. The app patch removes the library's resource bundle, so the files are only
+in the download. Apple's Vision text recognition, which needs no files, was left for later.
+
+A phone can therefore have no text reader (an iPhone before the download; an Android phone whose Play
+services has not fetched ML Kit yet). Label features are offered only when something can read a
+label: the reader, or an AI that reads photos. With such an AI and no reader the photo goes straight to
+it, skipping the OCR step. The download is offered after onboarding only where nothing else could read
+a label, and in Settings.
+
 ### Barcode decision
 
 Live scanning uses `react-native-vision-camera` on native and `react-zxing` on web. Static image

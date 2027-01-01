@@ -1,36 +1,61 @@
-/**
- * OCR Service for iOS
- * Uses @gutenye/ocr-react-native (ONNX Runtime) — works on arm64 simulators and devices.
- * Android uses rn-mlkit-ocr instead (OcrService.android.ts) because @gutenye/ocr-react-native
- * is incompatible with RN 0.76+ on Android.
- *
- * API: Ocr.create({}) → instance, instance.detect(filePath) → TextLine[]
- * Note: @gutenye/ocr-react-native has no language option; it detects text language automatically.
- */
-
 import Ocr from '@gutenye/ocr-react-native';
+import * as FileSystem from 'expo-file-system/legacy';
+
+import { localTextReaderStore, registerTextReaderRelease } from '@/services/localModels/modelStore';
+import { TextReaderMissingError } from '@/utils/ocrErrors';
+import { textReaderFiles } from '@/utils/textReaderFiles';
 
 import type { OcrResult } from './OcrService';
 
-let ocrInstance: Awaited<ReturnType<typeof Ocr.create>> | null = null;
+type Reader = Awaited<ReturnType<typeof Ocr.create>>;
+type ReaderOptions = Parameters<typeof Ocr.create>[0];
 
-async function initializeOcr(_language?: string): Promise<void> {
-  if (ocrInstance) {
-    return;
+let reader: Promise<Reader> | null = null;
+
+registerTextReaderRelease(async () => {
+  reader = null;
+});
+
+// The native module takes raw file paths, not file:// URIs.
+const plainPath = (uri: string) => (uri.startsWith('file://') ? uri.slice('file://'.length) : uri);
+
+async function createReader(): Promise<Reader> {
+  const installed = await localTextReaderStore.getInstalled();
+  if (!installed) {
+    throw new TextReaderMissingError();
   }
 
-  ocrInstance = await Ocr.create({});
+  const folder = installed.modelPath.slice(0, installed.modelPath.lastIndexOf('/'));
+  const files = textReaderFiles(await FileSystem.readDirectoryAsync(folder));
+  if (!files) {
+    throw new TextReaderMissingError();
+  }
+
+  const path = (name: string) => plainPath(`${folder}/${name}`);
+
+  // The library's types name these keys differently from what its native code requires.
+  return Ocr.create({
+    models: {
+      detectionModelPath: path(files.detection),
+      recognitionModelPath: path(files.recognition),
+      classifierModelPath: path(files.classifier),
+      dictionaryPath: path(files.dictionary),
+    },
+  } as unknown as ReaderOptions);
+}
+
+function loadReader(): Promise<Reader> {
+  reader ??= createReader().catch((error) => {
+    reader = null;
+    throw error;
+  });
+
+  return reader;
 }
 
 export async function recognizeText(imageUri: string, _language?: string): Promise<OcrResult> {
   const startTime = Date.now();
-  if (!ocrInstance) {
-    await initializeOcr();
-  }
-
-  // The native module expects a raw file path, not a file:// URI
-  const filePath = imageUri.startsWith('file://') ? imageUri.slice(7) : imageUri;
-  const lines = await ocrInstance!.detect(filePath);
+  const lines = await (await loadReader()).detect(plainPath(imageUri));
 
   const text = lines.map((l) => l.text).join('\n');
   const avgScore = lines.length > 0 ? lines.reduce((sum, l) => sum + l.score, 0) / lines.length : 0;

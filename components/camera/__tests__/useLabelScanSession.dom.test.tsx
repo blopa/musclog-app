@@ -51,7 +51,12 @@ const ai = {
 const mockedUseSettings = useSettings as unknown as jest.Mock;
 
 function setup(
-  overrides: { isAiEnabled?: boolean; prefersText?: boolean; onProduct?: jest.Mock } = {}
+  overrides: {
+    isAiEnabled?: boolean;
+    prefersText?: boolean;
+    canReadText?: boolean;
+    onProduct?: jest.Mock;
+  } = {}
 ) {
   const onProduct = overrides.onProduct ?? jest.fn();
   const onReading = jest.fn();
@@ -60,6 +65,7 @@ function setup(
       visible: true,
       ai: ai as never,
       isAiEnabled: overrides.isAiEnabled ?? true,
+      canReadText: overrides.canReadText ?? true,
       prefersText: overrides.prefersText ?? false,
       onProduct,
       onReading,
@@ -129,6 +135,38 @@ describe('useLabelScanSession photo reading', () => {
     expect(recognizeText).toHaveBeenCalledWith('file:///label.jpg', 'en-US');
     expect(extractMacrosFromLabelText).toHaveBeenCalled();
     expect(readFileAsStringAsync).not.toHaveBeenCalled();
+  });
+
+  it('sends the photo to the AI when the text reader is not installed, even when the person prefers text', async () => {
+    const { result } = setup({ prefersText: true, canReadText: false });
+
+    await takePhoto(result);
+
+    expect(recognizeText).not.toHaveBeenCalled();
+    expect(extractMacrosFromLabelText).not.toHaveBeenCalled();
+    expect(readFileAsStringAsync).toHaveBeenCalledWith('file:///label.jpg', {
+      encoding: 'base64',
+    });
+    expect(extractMacrosFromLabelPhoto).toHaveBeenCalledWith(mockConfig, 'BASE64', {
+      energyUnit: '',
+      note: '',
+    });
+  });
+
+  it('sends the photo to the AI when the text reader is not installed on an on-device provider', async () => {
+    mockConfig = { provider: 'on-device' };
+    const { result } = setup({ canReadText: false });
+
+    await takePhoto(result);
+
+    expect(recognizeText).not.toHaveBeenCalled();
+    expect(readFileAsStringAsync).toHaveBeenCalledWith('file:///label.jpg', {
+      encoding: 'base64',
+    });
+    expect(extractMacrosFromLabelPhoto).toHaveBeenCalledWith(mockConfig, 'BASE64', {
+      energyUnit: '',
+      note: '',
+    });
   });
 
   it('sends the photo as base64 to a cloud provider by default', async () => {

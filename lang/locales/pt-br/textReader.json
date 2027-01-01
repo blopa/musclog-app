@@ -1,0 +1,29 @@
+{
+  "textReader": {
+    "settings": {
+      "title": "Leitor de rótulos",
+      "subtitle": "Lê rótulos nutricionais no seu iPhone",
+      "description": "A leitura de rótulos usa um pequeno leitor de texto que roda no seu iPhone para ler as palavras da embalagem. Baixe-o uma vez ou importe os arquivos do seu armazenamento. Nada do que você escaneia sai do seu celular."
+    },
+    "model": {
+      "description": "Lê rótulos nutricionais neste iPhone. Uma IA que lê fotos pode escanear rótulos sem ele.",
+      "state": {
+        "ready": "Pronto. A leitura de rótulos pode ler textos neste iPhone."
+      },
+      "actions": {
+        "delete": "Excluir leitor de rótulos"
+      },
+      "delete": {
+        "title": "Excluir o leitor de rótulos?",
+        "message": "Sem IA, a leitura de rótulos deixa de funcionar até você baixar o leitor de novo."
+      }
+    },
+    "onboarding": {
+      "heading": "Escanear rótulos nutricionais",
+      "intro": "Para escanear rótulos nutricionais, este iPhone precisa de um pequeno leitor de texto. Baixe agora, importe do seu armazenamento ou faça depois em Configurações.",
+      "continue": "Continuar",
+      "continueWhileDownloading": "Continuar enquanto baixa",
+      "later": "Agora não"
+    }
+  }
+}

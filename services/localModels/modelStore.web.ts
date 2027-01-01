@@ -1,4 +1,9 @@
-import { DEFAULT_LOCAL_MODEL, LOCAL_TEXT_MODEL, VOICE_ROUTER_MODEL } from '@/constants/localModels';
+import {
+  DEFAULT_LOCAL_MODEL,
+  LOCAL_TEXT_MODEL,
+  TEXT_READER_MODEL,
+  VOICE_ROUTER_MODEL,
+} from '@/constants/localModels';
 import { SPEECH_MODEL_IDS, SPEECH_MODELS, type SpeechModelId } from '@/constants/speechModels';
 import {
   DEFAULT_LOCAL_MODEL_SELECTION,
@@ -79,6 +84,13 @@ export const localRouterStore: LocalModelStore =
 export const localSpeechModelStores = Object.fromEntries(
   SPEECH_MODEL_IDS.map((id) => [id, inertStore(SPEECH_MODELS[id], optionalSnapshot)])
 ) as Record<SpeechModelId, LocalModelStore>;
+
+export const localTextReaderStore: LocalModelStore = inertStore(
+  TEXT_READER_MODEL,
+  optionalSnapshot
+);
+
+export function registerTextReaderRelease(_fn: () => Promise<void>) {}
 
 export function registerLocalModelUnloader(_fn: () => Promise<void>) {}
 

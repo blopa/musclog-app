@@ -24,6 +24,9 @@ jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: { get: jest.fn() },
 }));
 jest.mock('@/services/cloud/cloudAvailability', () => ({ isCloudAvailable: () => true }));
+jest.mock('@/services/textReader', () => ({
+  textReader: { refresh: jest.fn(async () => undefined), getSnapshot: () => true },
+}));
 jest.mock('@/services/localModels/onDeviceStatusStore', () => ({
   refreshOnDeviceStatus: jest.fn(),
 }));

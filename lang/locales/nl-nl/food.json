@@ -507,6 +507,7 @@
       "createDescription": "Voer de waarden zelf in",
       "retake": "Probeer een andere foto",
       "aiOff": "Etiketten en maaltijden lezen heeft AI nodig.",
+      "readerOff": "Etiketten lezen heeft de etiketlezer (Instellingen) of AI nodig. Maaltijden lezen heeft AI nodig.",
       "mealOff": "Een maaltijd lezen heeft een AI nodig die foto's kan zien.",
       "openAiSettings": "AI-instellingen openen",
       "readAsMeal": "Gelezen als maaltijd",

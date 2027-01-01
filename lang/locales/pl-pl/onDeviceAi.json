@@ -56,6 +56,7 @@
         "pick": "Wybierz pliki",
         "errors": {
           "noModelFile": "Brakuje głównego pliku modelu. Wybierz plik wymieniony powyżej.",
+          "missingFile": "Brakuje niektórych plików. Wybierz wszystkie wymienione pliki naraz.",
           "unknownFile": "Jeden z tych plików nie należy do tego modelu. Wybierz tylko pliki wymienione powyżej.",
           "duplicate": "Ten sam plik wybrano dwa razy. Wybierz każdy plik tylko raz.",
           "wrongSize": "Jeden z tych plików ma inny rozmiar, niż oczekuje Musclog, więc nie jest właściwą wersją. Pobierz go ponownie ze strony powyżej.",

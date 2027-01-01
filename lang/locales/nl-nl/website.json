@@ -613,7 +613,7 @@
     "privacy": {
       "titleStart": "Privacybeleid",
       "titleHighlight": "",
-      "lastUpdated": "Laatst bijgewerkt: 31 december 2026",
+      "lastUpdated": "Laatst bijgewerkt: 1 januari 2027",
       "highlights": {
         "dataProtection": {
           "title": "Gegevensbescherming",
@@ -787,7 +787,7 @@
           "title": "Delen van uw Persoonsgegevens",
           "items": [
             "Met de providers die u kiest: zoekopdrachten naar voeding gaan naar de voedingsdatabase die u selecteert en AI-verzoeken gaan naar de AI-provider die u configureert.",
-            "Met Hugging Face, als u het AI-model op het apparaat of een offline spraakherkenningsmodel wilt downloaden: net als bij elk bestandsdownload vertelt het verzoek Hugging Face het IP-adres van uw apparaat. Het model draait daarna op uw apparaat, en wat u het vraagt of zegt blijft op uw apparaat.",
+            "Met Hugging Face, als u het AI-model op het apparaat, een offline spraakherkenningsmodel of, op iPhone, de etiketlezer wilt downloaden: net als bij elk bestandsdownload vertelt het verzoek Hugging Face het IP-adres van uw apparaat. Het model draait daarna op uw apparaat, en wat u het vraagt, zegt of ermee scant blijft op uw apparaat.",
             "Met Dienstverleners die delen van de Dienst voor Ons uitvoeren: Sentry (crashrapporten, rapporten die U over AI-antwoorden verstuurt, en foutrapporten van de diensten van Musclog Iron en Musclog Cloud die geen berichtinhoud of identificaties bevatten), OpenRouter en Google (de gratis Musclog AI-optie), Cloudflare, OpenRouter of Otari, en RevenueCat (Musclog Iron), Cloudflare en RevenueCat (Musclog Cloud), RevenueCat (steunaankopen), Cloudflare (hosting van de website) en Google Analytics (de website, alleen nadat U analyse heeft geaccepteerd).",
             "Wanneer de wet dit vereist, zoals beschreven onder \"Openbaarmaking van uw Persoonsgegevens\".",
             "Met uw toestemming, bijvoorbeeld wanneer u zelf gegevens exporteert of deelt.",

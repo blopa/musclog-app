@@ -1,4 +1,9 @@
-import { LFM_12B, LFM_VL_450M, VOICE_ROUTER_MODEL } from '@/constants/localModels';
+import {
+  LFM_12B,
+  LFM_VL_450M,
+  TEXT_READER_MODEL,
+  VOICE_ROUTER_MODEL,
+} from '@/constants/localModels';
 import type { LocalModelManifest } from '@/constants/localModels';
 import { fileBasename, matchPickedFiles, type PickedModelFile } from '../importMatch';
 
@@ -125,5 +130,25 @@ describe('matchPickedFiles', () => {
       pick(modelName, modelFile.bytes),
     ]);
     expect(result.ok && result.matched.map((m) => m.file)).toEqual([modelFile, projectorFile]);
+  });
+});
+
+describe('matchPickedFiles for a model whose files are all required', () => {
+  const readerFiles = TEXT_READER_MODEL.files;
+  const pickAll = () => readerFiles.map((file) => pick(fileBasename(file.path), file.bytes));
+
+  it('accepts every required file', () => {
+    expect(matchPickedFiles(TEXT_READER_MODEL, pickAll()).ok).toBe(true);
+  });
+
+  it('reports missingFile when a required file is not picked', () => {
+    const withoutDictionary = pickAll().filter(
+      (item) => item.name !== fileBasename(readerFiles[3].path)
+    );
+
+    expect(matchPickedFiles(TEXT_READER_MODEL, withoutDictionary)).toEqual({
+      ok: false,
+      reason: 'missingFile',
+    });
   });
 });

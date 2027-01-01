@@ -507,6 +507,7 @@
       "createDescription": "Introduce los valores tú mismo",
       "retake": "Probar otra foto",
       "aiOff": "Leer etiquetas y comidas necesita IA.",
+      "readerOff": "Leer etiquetas necesita el lector de etiquetas (Ajustes) o IA. Leer comidas necesita IA.",
       "mealOff": "Leer una comida necesita una IA que pueda ver fotos.",
       "openAiSettings": "Abrir ajustes de IA",
       "readAsMeal": "Leído como comida",

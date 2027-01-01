@@ -1,0 +1,29 @@
+{
+  "textReader": {
+    "settings": {
+      "title": "Etiketlezer",
+      "subtitle": "Leest voedingsetiketten op je iPhone",
+      "description": "Etiketscannen leest de woorden op een verpakking met een kleine tekstlezer die op je iPhone draait. Download hem één keer, of importeer de bestanden uit je opslag. Wat je scant verlaat je telefoon niet."
+    },
+    "model": {
+      "description": "Leest voedingsetiketten op deze iPhone. Een AI die foto's leest kan etiketten ook scannen zonder deze lezer.",
+      "state": {
+        "ready": "Klaar. Etiketscannen kan tekst op deze iPhone lezen."
+      },
+      "actions": {
+        "delete": "Etiketlezer verwijderen"
+      },
+      "delete": {
+        "title": "Etiketlezer verwijderen?",
+        "message": "Etiketscannen zonder AI werkt niet meer totdat je hem opnieuw downloadt."
+      }
+    },
+    "onboarding": {
+      "heading": "Voedingsetiketten scannen",
+      "intro": "Om voedingsetiketten te scannen, heeft deze iPhone een kleine tekstlezer nodig. Download hem nu, importeer hem uit je opslag, of doe het later in Instellingen.",
+      "continue": "Doorgaan",
+      "continueWhileDownloading": "Doorgaan terwijl hij downloadt",
+      "later": "Niet nu"
+    }
+  }
+}

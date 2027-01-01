@@ -56,6 +56,7 @@
         "pick": "Bestanden kiezen",
         "errors": {
           "noModelFile": "Het hoofdbestand van het model ontbreekt. Kies het bestand dat hierboven staat.",
+          "missingFile": "Er ontbreken bestanden. Kies alle vermelde bestanden in één keer.",
           "unknownFile": "Een van deze bestanden hoort niet bij dit model. Kies alleen de bestanden die hierboven staan.",
           "duplicate": "Hetzelfde bestand is twee keer gekozen. Kies elk bestand één keer.",
           "wrongSize": "Een van deze bestanden heeft niet de grootte die Musclog verwacht, dus het is niet de juiste versie. Download het opnieuw via de pagina hierboven.",

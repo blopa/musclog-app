@@ -613,7 +613,7 @@
     "privacy": {
       "titleStart": "Informativa",
       "titleHighlight": "sulla privacy",
-      "lastUpdated": "Ultimo aggiornamento: 31 dicembre 2026",
+      "lastUpdated": "Ultimo aggiornamento: 1 gennaio 2027",
       "highlights": {
         "dataProtection": {
           "title": "Protezione dei dati",
@@ -787,7 +787,7 @@
           "title": "Condivisione dei tuoi dati personali",
           "items": [
             "Con i provider che scegli: le ricerche di alimenti vanno al database alimentare che selezioni, e le richieste AI vanno al provider AI che configuri.",
-            "Con Hugging Face, se scegli di scaricare il modello AI sul dispositivo o un modello di riconoscimento vocale offline: come ogni download di file, la richiesta comunica a Hugging Face l'indirizzo IP del tuo dispositivo. Il modello poi viene eseguito sul tuo dispositivo e ciò che gli chiedi o gli dici resta sul tuo dispositivo.",
+            "Con Hugging Face, se scegli di scaricare il modello AI sul dispositivo, un modello di riconoscimento vocale offline o, su iPhone, il lettore di etichette: come ogni download di file, la richiesta comunica a Hugging Face l'indirizzo IP del tuo dispositivo. Il modello poi viene eseguito sul tuo dispositivo e ciò che gli chiedi, gli dici o scansioni con esso resta sul tuo dispositivo.",
             "Con i Fornitori di Servizi che eseguono parti del Servizio per Noi: Sentry (segnalazioni di arresti anomali, segnalazioni che Tu invii su una risposta dell'AI, ed errori dei servizi di Musclog Iron e Musclog Cloud che non contengono contenuto dei messaggi né identificativi), OpenRouter e Google (l'opzione AI gratuita di Musclog), Cloudflare, OpenRouter o Otari, e RevenueCat (Musclog Iron), Cloudflare e RevenueCat (Musclog Cloud), RevenueCat (acquisti di sostegno), Cloudflare (hosting del sito web), e Google Analytics (il sito web, solo dopo che hai accettato le analisi).",
             "Quando richiesto dalla legge, come descritto in «Comunicazione dei tuoi dati personali».",
             "Con il Tuo consenso, per esempio quando esporti o condividi tu stesso i dati.",

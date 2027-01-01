@@ -507,6 +507,7 @@
       "createDescription": "Değerleri kendin gir",
       "retake": "Başka fotoğraf dene",
       "aiOff": "Etiket ve öğün okumak için yapay zekâ gerekir.",
+      "readerOff": "Etiket okumak için etiket okuyucu (Ayarlar) ya da yapay zekâ gerekir. Öğün okumak için yapay zekâ gerekir.",
       "mealOff": "Öğün okumak için fotoğrafları görebilen bir yapay zekâ gerekir.",
       "openAiSettings": "Yapay zekâ ayarlarını aç",
       "readAsMeal": "Öğün olarak okundu",

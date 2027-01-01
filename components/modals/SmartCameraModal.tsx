@@ -44,6 +44,7 @@ import {
   BARCODE_PHOTO_QUALITY,
   useCameraCaptureFlow,
 } from '@/hooks/useCameraCaptureFlow';
+import { useCanReadText } from '@/hooks/useCanReadText';
 import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
 import { useGalleryCaptureFlow } from '@/hooks/useGalleryCaptureFlow';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
@@ -108,10 +109,13 @@ export default function SmartCameraModal({
   const { triggerConfetti, showConfetti } = useConfettiTrigger();
   const router = useRouter();
   const [flashEnabled, setFlashEnabled] = useState(false);
-  const canReadLabel = isAiEnabled || isLiveLabelSupported;
+  const canReadText = useCanReadText();
+  const canReadLive = isLiveLabelSupported && canReadText;
+  const canReadLabelWithAi = isAiEnabled && (isAIVisionEnabled || canReadText);
+  const canReadLabel = canReadLabelWithAi || canReadLive;
   const [cameraMode, setCameraMode] = useKeyedState<CameraSelection>(
-    () => getSafeCameraMode(mode, isAiEnabled, isAIVisionEnabled, isLiveLabelSupported),
-    [mode, isAiEnabled, isAIVisionEnabled]
+    () => getSafeCameraMode(mode, { isAiEnabled, isAIVisionEnabled, canReadLabel }),
+    [mode, isAiEnabled, isAIVisionEnabled, canReadLabel]
   );
   const [pendingBarcode, setPendingBarcode] = useSubModalState<string | undefined>(
     visible,
@@ -144,6 +148,7 @@ export default function SmartCameraModal({
     visible,
     ai,
     isAiEnabled,
+    canReadText,
     prefersText: useOcrBeforeAi || !isAIVisionEnabled,
     onProduct: showLabelProduct,
     onReading: showLabelReading,
@@ -174,6 +179,7 @@ export default function SmartCameraModal({
     visible,
     canReadLabel,
     canReadMeal: isAIVisionEnabled,
+    canReadText,
     meal,
     onBarcode: barcode.lookUpBarcode,
     onOptical: barcode.offerOpticalReceiver,
@@ -227,7 +233,7 @@ export default function SmartCameraModal({
 
   const readsLiveLabel = cameraMode === 'ai-label-scan' || cameraMode === 'auto';
   const isReadingLabelLive =
-    isLiveLabelSupported &&
+    canReadLive &&
     readsLiveLabel &&
     isCameraActive &&
     permissionGranted === true &&
@@ -239,7 +245,7 @@ export default function SmartCameraModal({
     onLocked: showLabelReading,
   });
   const showsLiveReadout =
-    isLiveLabelSupported &&
+    canReadLive &&
     readsLiveLabel &&
     !meal.controls.addingToDraft &&
     (cameraMode === 'ai-label-scan' || live.hasMacro);
@@ -589,7 +595,7 @@ export default function SmartCameraModal({
             initialName={modal.name}
             initialBarcode={modal.barcode}
             labelCapture={modal.labelCapture}
-            onReadLabelWithAi={isAiEnabled ? handleReadLabelWithAi : undefined}
+            onReadLabelWithAi={canReadLabelWithAi ? handleReadLabelWithAi : undefined}
             onFoodTracked={modal.labelCapture ? handleClose : undefined}
             onClose={handleNewCustomFoodClose}
             isAiEnabled={isAiEnabled}

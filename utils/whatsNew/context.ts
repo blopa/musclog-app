@@ -6,6 +6,7 @@ import { SettingsService } from '@/database/services/SettingsService';
 import { AiService } from '@/services/AiService';
 import { isCloudAvailable } from '@/services/cloud/cloudAvailability';
 import { refreshOnDeviceStatus } from '@/services/localModels/onDeviceStatusStore';
+import { textReader } from '@/services/textReader';
 import { hasLocalAiOption } from '@/utils/onDeviceStatus';
 import { isPremiumUiEnabled } from '@/utils/premium/premiumUiFlag';
 import { isSupporterSellingEnabled } from '@/utils/supporter/supporterAvailability';
@@ -42,12 +43,14 @@ export async function loadWhatsNewContext(): Promise<WhatsNewContext> {
         const [focus, hasAi] = await Promise.all([
           trackingFocus,
           AiService.hasConfiguredProvider(),
+          textReader.refresh(),
         ]);
 
         return offersLabelScanWithoutAi({
           hasCamera: readDeviceHasCamera(),
           trackingFocus: focus,
           hasAi,
+          canReadText: textReader.getSnapshot(),
         });
       }),
     ]);
