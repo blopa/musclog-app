@@ -111,7 +111,7 @@ function GuideEntryRow({ entry }: { entry: GuideEntry }) {
   return (
     <div
       id={entry.id}
-      className="scroll-mt-28 gap-x-8 border-t py-5 target:bg-accent-primary/10 md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
+      className="scroll-mt-28 gap-x-8 border-t px-4 py-5 target:bg-accent-primary/10 md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
       style={{ borderColor: ink(0.08) }}
     >
       <dt className="text-base font-bold text-text-primary">
@@ -181,7 +181,7 @@ export function GuideScreenSection({ screen }: { screen: GuideScreen }) {
           {block.titleKey ? (
             <h3 className="mb-3 text-xl font-bold text-text-primary">{t(block.titleKey)}</h3>
           ) : null}
-          <dl className="border-b" style={{ borderColor: ink(0.08) }}>
+          <dl className="-mx-4 border-b" style={{ borderColor: ink(0.08) }}>
             {block.entries.map((entry) => (
               <GuideEntryRow key={entry.id} entry={entry} />
             ))}
