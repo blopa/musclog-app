@@ -207,6 +207,22 @@ export function planOffers(
   return { iron: offerOf('iron'), cloud: offerOf('cloud') };
 }
 
+const PLANS_BY_PRICE: readonly PremiumPlan[] = ['cloud', 'iron'];
+
+export function paywallOffer(
+  view: PremiumViewModel,
+  offerCloud: boolean
+): { plans: PremiumPlan[]; notice: PremiumNotice | null } {
+  const plans = PLANS_BY_PRICE.filter(
+    (plan) => view.offers[plan] === 'subscribe' && (plan !== 'cloud' || offerCloud)
+  );
+
+  return {
+    plans,
+    notice: plans.includes('cloud') && view.isIronOnlyNotice ? null : view.notice,
+  };
+}
+
 export function buildPremiumViewModel(input: PremiumViewInput): PremiumViewModel {
   const plan = input.plan ?? DEFAULT_PLAN;
   const phase = applySignal(phaseOf(input.status), input, plan);

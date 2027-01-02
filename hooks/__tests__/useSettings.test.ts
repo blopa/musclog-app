@@ -198,7 +198,6 @@ describe('useSettings', () => {
         units: 'metric',
         appLockScopesRaw: '',
         trackingFocus: 'workout',
-        dayStartMinutes: 0,
       });
       mockQuery.observeWithColumns.mockReturnValue(neverEmits());
 
@@ -273,7 +272,6 @@ describe('useSettings', () => {
         units: 'metric',
         appLockScopesRaw: 'app',
         trackingFocus: 'both',
-        dayStartMinutes: 0,
       });
       mockQuery.observeWithColumns.mockReturnValue(neverEmits());
 

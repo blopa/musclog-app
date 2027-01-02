@@ -20,7 +20,7 @@ import { muscleGroupsOfFilters } from '@/database/models/muscleGroupFamily';
 import type { MealType } from '@/database/models/NutritionLog';
 import WorkoutLog from '@/database/models/WorkoutLog';
 import { findFoundationFoodExternalIds } from '@/data/foundationFoodCatalogue';
-import { MAX_QUERY_IDS } from '@/database/queryByIds';
+import { MAX_QUERY_IDS } from '@/database/chunkedQuery';
 import { ExerciseService } from '@/database/services/ExerciseService';
 import { FoodService } from '@/database/services/FoodService';
 import { NutritionService } from '@/database/services/NutritionService';

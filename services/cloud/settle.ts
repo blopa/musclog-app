@@ -1,17 +1,12 @@
 import { type Model, Q } from '@nozbe/watermelondb';
 
+import { chunked, MAX_BATCH_OPERATIONS, MAX_QUERY_IDS } from '@/database/chunkedQuery';
 import { commitPrepared } from '@/database/commitPrepared';
 import { database } from '@/database/database-instance';
 import type UserMetric from '@/database/models/UserMetric';
 import { openRow, type TableRow } from '@/database/portableRows';
 import { prepareSoftDelete } from '@/database/prepareSoftDelete';
-import {
-  chunked,
-  fetchByIds,
-  fetchRawByIds,
-  MAX_BATCH_OPERATIONS,
-  MAX_QUERY_IDS,
-} from '@/database/queryByIds';
+import { fetchByIds, fetchRawByIds } from '@/database/queryByIds';
 import { readRows } from '@/database/quietWrites';
 import { readWeighInCandidates } from '@/database/services/weighInTwins';
 import { HC_SENTINEL_FOOD_SOURCE } from '@/services/healthConnectConstants';

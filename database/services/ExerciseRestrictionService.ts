@@ -1,9 +1,9 @@
 import { Q, type Query } from '@nozbe/watermelondb';
 
+import { MAX_QUERY_IDS } from '@/database/chunkedQuery';
 import { database } from '@/database/database-instance';
 import type ExerciseRestriction from '@/database/models/ExerciseRestriction';
 import { prepareSoftDelete } from '@/database/prepareSoftDelete';
-import { MAX_QUERY_IDS } from '@/database/queryByIds';
 import {
   type ActiveRestriction,
   isRestrictionActive,

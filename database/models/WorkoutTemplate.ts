@@ -2,7 +2,7 @@ import { Model, Q, Query } from '@nozbe/watermelondb';
 import { children, field, json, writer } from '@nozbe/watermelondb/decorators';
 
 import { DEFAULT_WORKOUT_TYPE } from '@/constants/workoutTypes';
-import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
+import { fetchByIdsFrom, fetchMapByIdsFrom } from '@/database/chunkedQuery';
 import { planSession, type ShortSession } from '@/utils/shortSession';
 import { getCurrentTimezone } from '@/utils/timezone';
 import { resolveWorkoutLogPlanId } from '@/utils/workoutScheduleOwnership';
@@ -53,7 +53,8 @@ export default class WorkoutTemplate extends Model {
     const exerciseIds = [...new Set(activeTemplateExercises.map((te) => te.exerciseId))].filter(
       Boolean
     );
-    const liveExercisesById = await fetchMapByIds<Exercise>(
+    const liveExercisesById = await fetchMapByIdsFrom<Exercise>(
+      this.database,
       'exercises',
       'id',
       exerciseIds,
@@ -64,7 +65,8 @@ export default class WorkoutTemplate extends Model {
       liveExercisesById.has(te.exerciseId)
     );
     const templateExerciseIds = validTemplateExercises.map((te) => te.id);
-    const templateSets = await fetchByIds<WorkoutTemplateSet>(
+    const templateSets = await fetchByIdsFrom<WorkoutTemplateSet>(
+      this.database,
       'workout_template_sets',
       'template_exercise_id',
       templateExerciseIds,
@@ -89,7 +91,8 @@ export default class WorkoutTemplate extends Model {
               .map((membership) => membership.planId)
           ),
         ];
-    const activePlans = await fetchByIds<WorkoutPlan>(
+    const activePlans = await fetchByIdsFrom<WorkoutPlan>(
+      this.database,
       'workout_plans',
       'id',
       candidatePlanIds,

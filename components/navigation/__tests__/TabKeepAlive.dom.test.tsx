@@ -1,5 +1,5 @@
 import { act, render, screen } from '@testing-library/react';
-import { type ReactElement, use } from 'react';
+import { type ReactElement, use, useEffect } from 'react';
 
 import { BarBelowContext } from '@/components/navigation/BarBelowContext';
 import { ScreenFocusContext } from '@/components/navigation/ScreenFocusContext';
@@ -13,6 +13,7 @@ import {
   usePreloadTabs,
 } from '@/components/navigation/TabKeepAlive';
 import { showBottomBar } from '@/utils/bottomBarInset';
+import { setDayStartMinutes } from '@/utils/foodClock';
 
 const mockPreload = jest.fn();
 const mockSettings = { appLockScopes: [] as string[], appLockScopesPending: false };
@@ -210,5 +211,37 @@ describe('TabKeepAlive bottom bar', () => {
     view.rerender(tree(1));
 
     expect(wrapper.style.paddingBottom).toBe('80px');
+  });
+});
+
+describe('TabKeepAlive and the day start', () => {
+  const mounts: string[] = [];
+
+  function Probe({ name }: { name: string }) {
+    useEffect(() => {
+      mounts.push(name);
+    }, [name]);
+    return <span>{name}</span>;
+  }
+
+  afterEach(() => act(() => setDayStartMinutes(0)));
+
+  it.each([
+    ['nutrition/food', ['nutrition/food', 'nutrition/food']],
+    ['settings', ['settings']],
+  ])('starts %s over only when it shows food', (name, expected) => {
+    mounts.length = 0;
+    mockFocused = name;
+    render(
+      <TabKeepAliveProvider>
+        <Tab name={name}>
+          <Probe name={name} />
+        </Tab>
+      </TabKeepAliveProvider>
+    );
+
+    act(() => setDayStartMinutes(6 * 60));
+
+    expect(mounts).toEqual(expected);
   });
 });

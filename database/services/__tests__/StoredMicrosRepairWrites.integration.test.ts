@@ -6,7 +6,7 @@ import { decryptJson, encryptJson, encryptNumber } from '@/database/encryptionHe
 import type Food from '@/database/models/Food';
 import type { MicrosData } from '@/utils/microsData';
 import type NutritionLog from '@/database/models/NutritionLog';
-import { MAX_BATCH_OPERATIONS } from '@/database/queryByIds';
+import { MAX_BATCH_OPERATIONS } from '@/database/chunkedQuery';
 import { StoredMicrosRepair } from '@/database/services/StoredMicrosRepair';
 
 const BIRTH = 1_760_000_000_000;

@@ -15,9 +15,8 @@ import { localizeFoundationFood } from '@/data/foundationFoodCatalogue';
 import usdaFoundationFoodsData from '@/data/usda_foundation_foods.json';
 import { clearAppAsyncStorage } from '@/database/asyncStorageReset';
 import { database } from '@/database/database-instance';
-import { markDbReady } from '@/database/dbReady';
 import { waitForWebDatabaseIdle } from '@/database/flushWebDatabase';
-import { loadDayStart } from '@/database/loadDayStart';
+import { markDbReadyWithDayStart } from '@/database/markDbReadyWithDayStart';
 import type { ChatMessageContext } from '@/database/models/ChatMessage';
 import Setting from '@/database/models/Setting';
 import { AppExerciseCatalogueService } from '@/database/services/AppExerciseCatalogueService';
@@ -309,8 +308,7 @@ async function runSeedProductionData(options?: SeedProductionDataOptions): Promi
     if (seedingComplete === 'true') {
       console.log('Production data seeding already completed, skipping');
       await persistInstallTheme({ freshInstall: false });
-      await loadDayStart();
-      markDbReady();
+      await markDbReadyWithDayStart();
       return true;
     }
 
@@ -359,7 +357,7 @@ async function runSeedProductionData(options?: SeedProductionDataOptions): Promi
     await AsyncStorage.setItem(SEEDING_COMPLETE_KEY, 'true');
     console.log('Production data seeding completed successfully');
 
-    markDbReady();
+    await markDbReadyWithDayStart();
     return true;
   } catch (error) {
     console.error('Error seeding production data:', error);

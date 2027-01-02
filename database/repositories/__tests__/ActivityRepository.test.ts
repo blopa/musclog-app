@@ -61,7 +61,7 @@ describe('ActivityRepository.lastActivity', () => {
 
     expect(await ActivityRepository.lastActivity()).toEqual({
       lastWorkoutAt: 1_000,
-      lastFoodAt: 2_000,
+      lastFoodAt: new Date(2_000).setHours(0, 0, 0, 0),
       lastWeighInAt: 3_000,
     });
     for (const clauses of Object.values(queries)) {
@@ -81,7 +81,7 @@ describe('ActivityRepository.lastActivity', () => {
       });
 
       expect((await ActivityRepository.lastActivity()).lastFoodAt).toBe(
-        new Date(2026, 11, 22, 1, 0).getTime()
+        new Date(2026, 11, 22).getTime()
       );
     } finally {
       setDayStartMinutes(0);
@@ -108,7 +108,9 @@ describe('ActivityRepository.lastActivity', () => {
     const logAt = new Date(2026, 8, 20, 12).getTime();
     mockTables({ nutrition_logs: [{ date: logAt }] });
 
-    expect((await ActivityRepository.lastActivity()).lastFoodAt).toBe(logAt);
+    expect((await ActivityRepository.lastActivity()).lastFoodAt).toBe(
+      new Date(2026, 8, 20).getTime()
+    );
   });
 });
 
@@ -142,7 +144,9 @@ describe('ActivityRepository.between', () => {
       ],
     });
 
-    expect((await ActivityRepository.between(from, to)).foodAt).toEqual([dinner]);
+    expect((await ActivityRepository.between(from, to)).foodAt).toEqual([
+      new Date(2026, 8, 10).getTime(),
+    ]);
   });
 
   it('excludes the end day when to is an exact local midnight boundary', async () => {
@@ -152,7 +156,9 @@ describe('ActivityRepository.between', () => {
       nutrition_logs: [{ date: inside }, { date: new Date(2026, 8, 11, 8).getTime() }],
     });
 
-    expect((await ActivityRepository.between(from, midnightEnd)).foodAt).toEqual([inside]);
+    expect((await ActivityRepository.between(from, midnightEnd)).foodAt).toEqual([
+      new Date(2026, 8, 10).getTime(),
+    ]);
   });
 
   it('returns empty activity when to <= from', async () => {
@@ -168,8 +174,7 @@ describe('ActivityRepository.between', () => {
 
     const [at] = (await ActivityRepository.between(from, to)).foodAt;
 
-    expect(new Date(at).getDate()).toBe(5);
-    expect(new Date(at).getHours()).toBe(4);
+    expect(at).toBe(new Date(2026, 8, 5).getTime());
   });
 
   it('keeps the recorded food day across a device daylight-saving offset change', async () => {
@@ -183,7 +188,7 @@ describe('ActivityRepository.between', () => {
         new Date(2026, 2, 29).getTime(),
         new Date(2026, 2, 30).getTime()
       );
-      expect(foodAt).toEqual([new Date(2026, 2, 29, 0, 30).getTime()]);
+      expect(foodAt).toEqual([new Date(2026, 2, 29).getTime()]);
     } finally {
       offset.mockRestore();
     }

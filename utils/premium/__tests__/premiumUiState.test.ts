@@ -1,6 +1,7 @@
 import type { HostedConfig, PremiumStatus, UsageSnapshot } from '../premiumState';
 import {
   buildPremiumViewModel,
+  paywallOffer,
   planOffers,
   PREMIUM_WARNING_PCT,
   type PremiumViewInput,
@@ -256,5 +257,24 @@ describe('the two plans', () => {
     expect([v.offers.iron === 'subscribe', v.offers.cloud === 'subscribe']).toEqual([false, true]);
     expect([v.notice, v.isIronOnlyNotice]).toEqual(['unavailable', true]);
     expect(view({ config: BOTH, lastActionFailure: 'unavailable' }).isIronOnlyNotice).toBe(false);
+  });
+});
+
+describe('paywallOffer', () => {
+  const BOTH_PLANS: HostedConfig = { ...OPEN, cloudPlan: true };
+  const ironClosed = view({
+    config: { ...BOTH_PLANS, enabled: false, acceptingNew: false },
+  });
+
+  it('lists the cheaper plan first, and Cloud only where it is offered', () => {
+    const v = view({ config: BOTH_PLANS });
+
+    expect(paywallOffer(v, true).plans).toEqual(['cloud', 'iron']);
+    expect(paywallOffer(v, false).plans).toEqual(['iron']);
+  });
+
+  it('drops a notice about Iron only while Cloud can be bought instead', () => {
+    expect(paywallOffer(ironClosed, true)).toEqual({ plans: ['cloud'], notice: null });
+    expect(paywallOffer(ironClosed, false)).toEqual({ plans: [], notice: 'unavailable' });
   });
 });

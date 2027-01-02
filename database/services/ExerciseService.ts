@@ -1,6 +1,7 @@
 import { Q } from '@nozbe/watermelondb';
 
 import { MUSCLE_SEED_DATA } from '@/data/muscleSeed';
+import { chunked, MAX_BATCH_OPERATIONS, MAX_QUERY_IDS } from '@/database/chunkedQuery';
 import { database } from '@/database/database-instance';
 import { forgetExerciseCatalogueSync } from '@/database/exerciseCatalogueSyncState';
 import { exerciseSearchCondition } from '@/database/exerciseSearchCondition';
@@ -16,13 +17,7 @@ import type ExerciseMuscle from '@/database/models/ExerciseMuscle';
 import type WorkoutTemplateExercise from '@/database/models/WorkoutTemplateExercise';
 import type WorkoutTemplateSet from '@/database/models/WorkoutTemplateSet';
 import { prepareSoftDelete } from '@/database/prepareSoftDelete';
-import {
-  chunked,
-  fetchByIds,
-  fetchMapByIds,
-  MAX_BATCH_OPERATIONS,
-  MAX_QUERY_IDS,
-} from '@/database/queryByIds';
+import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
 import { ExerciseUsageRepository } from '@/database/repositories/ExerciseUsageRepository';
 import { MuscleService } from '@/database/services/MuscleService';
 import i18n from '@/lang/lang';

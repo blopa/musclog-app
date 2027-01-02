@@ -28,6 +28,7 @@ const UNREGISTERED_SETTINGS = [
   'freshStartState',
   'yearReviewDismissedYear',
   'setupNudgesDismissed',
+  'dayStartMinutes',
   'homeActions',
 ] as const satisfies readonly SettingName[];
 

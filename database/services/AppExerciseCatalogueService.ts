@@ -1,6 +1,7 @@
 import { type Model, Q } from '@nozbe/watermelondb';
 
 import { type ExerciseCatalogueEntry, getExerciseCatalogue } from '@/data/exerciseCatalogue';
+import { MAX_BATCH_OPERATIONS } from '@/database/chunkedQuery';
 import { database } from '@/database/database-instance';
 import {
   isExerciseCatalogueSynced,
@@ -15,7 +16,7 @@ import Exercise, {
 import type ExerciseAlias from '@/database/models/ExerciseAlias';
 import ExerciseMuscle, { type MuscleRole } from '@/database/models/ExerciseMuscle';
 import Muscle from '@/database/models/Muscle';
-import { fetchByIds, MAX_BATCH_OPERATIONS } from '@/database/queryByIds';
+import { fetchByIds } from '@/database/queryByIds';
 import { appExerciseId, buildExerciseCloudUrl } from '@/utils/exerciseImage';
 
 import { MuscleService } from './MuscleService';

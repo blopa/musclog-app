@@ -3,7 +3,7 @@ import { Q } from '@nozbe/watermelondb';
 
 import { database } from '@/database/database-instance';
 import * as softDelete from '@/database/prepareSoftDelete';
-import { MAX_BATCH_OPERATIONS } from '@/database/queryByIds';
+import { MAX_BATCH_OPERATIONS } from '@/database/chunkedQuery';
 import { MAX_NOTE_LENGTH } from '@/utils/noteText';
 import { dumpDatabase } from '@/database/exportDb.web';
 import { restoreDatabase } from '@/database/importDb';

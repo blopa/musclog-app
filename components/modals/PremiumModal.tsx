@@ -31,8 +31,7 @@ import {
   takePremiumConsentPending,
 } from '@/utils/premium/premiumActivity';
 import { DEFAULT_PLAN, type PremiumPlan } from '@/utils/premium/premiumState';
-
-const PLANS_BY_PRICE: readonly PremiumPlan[] = ['cloud', 'iron'];
+import { paywallOffer } from '@/utils/premium/premiumUiState';
 
 type PremiumModalProps = {
   visible: boolean;
@@ -65,14 +64,11 @@ export function PremiumModal({
   const [selectedPlan, setSelectedPlan] = useSubModalState<PremiumPlan>(visible, initialPlan);
   const renewal = formatRenewalDate(view.resetsAt, i18n.resolvedLanguage ?? i18n.language);
   const isPaywall = view.phase === 'not_subscribed' || view.phase === 'revoked';
-  const offered = PLANS_BY_PRICE.filter(
-    (plan) => view.offers[plan] === 'subscribe' && (plan !== 'cloud' || offerCloud)
-  );
+  const { plans: offered, notice } = paywallOffer(view, offerCloud);
   const paywallPlan = offered.includes(selectedPlan) ? selectedPlan : (offered[0] ?? DEFAULT_PLAN);
   const shownPlan = isPaywall ? paywallPlan : view.plan;
   const canBuy = offered.includes(shownPlan);
   const offersBoth = offered.length > 1;
-  const notice = offered.includes('cloud') && view.isIronOnlyNotice ? null : view.notice;
 
   useEffect(() => {
     if (!visible) {

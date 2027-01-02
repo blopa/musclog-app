@@ -18,6 +18,7 @@ import { BarBelowContext } from '@/components/navigation/BarBelowContext';
 import { ScreenFocusContext } from '@/components/navigation/ScreenFocusContext';
 import { tabHasBar } from '@/components/navigation/tabRoutes';
 import { ThemeFreeze } from '@/context/ThemeContext';
+import { useFoodDay } from '@/hooks/useFoodDay';
 import { useNavigationItems } from '@/hooks/useNavigationItems';
 import { useSettings } from '@/hooks/useSettings';
 import { useLastBottomBarHeight } from '@/utils/bottomBarInset';
@@ -90,6 +91,8 @@ function TabKeepAlive({ name, children }: { name: string; children: ReactNode })
   const hasBar = tabHasBar(name);
   const barShowing = use(BarShowingContext);
   const barHeight = useLastBottomBarHeight();
+  const { dayStartMinutes } = useFoodDay();
+  const remountKey = name === 'settings' ? name : dayStartMinutes;
 
   useEffect(() => {
     if (focused) {
@@ -100,7 +103,11 @@ function TabKeepAlive({ name, children }: { name: string; children: ReactNode })
   return shouldRenderTab(kept, name, focused) ? (
     <BarBelowContext value={hasBar}>
       <ScreenFocusContext value={focused}>
-        <View className="flex-1" style={{ paddingBottom: hasBar && !barShowing ? barHeight : 0 }}>
+        <View
+          key={remountKey}
+          className="flex-1"
+          style={{ paddingBottom: hasBar && !barShowing ? barHeight : 0 }}
+        >
           <ThemeFreeze frozen={!focused}>{children}</ThemeFreeze>
         </View>
       </ScreenFocusContext>

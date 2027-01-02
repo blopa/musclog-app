@@ -1,5 +1,6 @@
 import { database } from '@/database/database-instance';
-import { fetchByIds, fetchMapByIds, MAX_QUERY_IDS } from '@/database/queryByIds';
+import { MAX_QUERY_IDS } from '@/database/chunkedQuery';
+import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
 
 jest.mock('@nozbe/watermelondb', () => ({
   Q: {

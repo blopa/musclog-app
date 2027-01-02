@@ -12,6 +12,7 @@ import { FoodService } from '@/database/services/FoodService';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { NutritionService } from '@/database/services/NutritionService';
 import { SettingsService } from '@/database/services/SettingsService';
+import { loadAllLanguages } from '@/lang/bootLanguages';
 import i18n from '@/lang/lang';
 import { captureBootException } from '@/utils/bootErrorReporting';
 
@@ -37,6 +38,7 @@ jest.mock('@/utils/bootProgress', () => ({
   finishBootProgress: jest.fn(),
   startBootProgress: jest.fn(),
 }));
+jest.mock('@/lang/bootLanguages', () => ({ loadAllLanguages: jest.fn(async () => undefined) }));
 jest.mock('@/lang/lang', () => ({
   __esModule: true,
   default: { language: 'en-US', changeLanguage: jest.fn(async () => undefined) },
@@ -55,6 +57,12 @@ jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
     getAnonymousBugReport: noop(),
     get: noop(),
+    observe: jest.fn(() => ({
+      subscribe: ({ next }: { next: (minutes: number) => void }) => {
+        next(0);
+        return { unsubscribe: jest.fn() };
+      },
+    })),
     migrateApiKeysToEncrypted: noop(),
     migrateRequireExportEncryptionDefault: noop(),
   },
@@ -131,6 +139,23 @@ describe('exercise catalogue boot sync', () => {
 
     expect(AppExerciseCatalogueService.syncIfStale).toHaveBeenCalledTimes(1);
     expect(AppExerciseCatalogueService.sync).not.toHaveBeenCalled();
+  });
+});
+
+describe('boot migrations without the other languages', () => {
+  beforeEach(async () => {
+    jest.clearAllMocks();
+    await AsyncStorage.clear();
+  });
+
+  it('still runs them when a language fails to load, and reports it', async () => {
+    const failure = new Error('offline');
+    jest.mocked(loadAllLanguages).mockRejectedValueOnce(failure);
+
+    await runDatabaseBootSequence(() => false);
+
+    expect(AppExerciseCatalogueService.syncIfStale).toHaveBeenCalledTimes(1);
+    expect(captureBootException).toHaveBeenCalledWith(failure, 'AppBoot.loadAllLanguages');
   });
 });
 

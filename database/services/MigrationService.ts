@@ -6,6 +6,7 @@ import { openDatabaseSync, type SQLiteDatabase } from 'expo-sqlite';
 
 import { ENCRYPTION_KEY } from '@/constants/database';
 import { ONE_X_UNUSED_FOOD_MICROS } from '@/constants/oneXFoodMicros';
+import { chunked, MAX_BATCH_OPERATIONS } from '@/database/chunkedQuery';
 import { commitPrepared } from '@/database/commitPrepared';
 import { database } from '@/database/database-instance';
 import { encryptNutritionLogSnapshot, encryptUserMetricFields } from '@/database/encryptionHelpers';
@@ -27,7 +28,7 @@ import {
   WorkoutTemplateExercise,
   WorkoutTemplateSet,
 } from '@/database/models';
-import { chunked, fetchByIds, MAX_BATCH_OPERATIONS } from '@/database/queryByIds';
+import { fetchByIds } from '@/database/queryByIds';
 import { loadWorkoutEnergyProfile } from '@/database/services/workoutEnergyProfile';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import i18n from '@/lang/lang';

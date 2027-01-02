@@ -170,11 +170,19 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
   const installed = cachedRead(() => findInstalled());
 
   function enqueue<T>(operation: () => Promise<T>): Promise<T> {
-    return queue.run(operation).finally(() => installed.clear());
+    return queue.run(operation);
+  }
+
+  async function changingModels<T>(change: () => Promise<T>): Promise<T> {
+    installed.clear();
+    try {
+      return await change();
+    } finally {
+      installed.clear();
+    }
   }
 
   function publish(patch: Partial<LocalModelSnapshot>) {
-    installed.clear();
     snapshot = { ...snapshot, ...patch };
     notify();
   }
@@ -182,7 +190,7 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
   function startTask(work: (task: DownloadTask) => Promise<void>): DownloadTask {
     const task = createDownloadTask();
     running = task;
-    task.done = work(task).finally(() => installed.clear());
+    task.done = work(task);
 
     return task;
   }
@@ -204,13 +212,15 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
       return;
     }
 
-    const found = await inspectDisk({
-      root,
-      manifest,
-      selection: snapshot.selection,
-      saved,
-      unload: unloadQuietly,
-    });
+    const found = await changingModels(() =>
+      inspectDisk({
+        root,
+        manifest,
+        selection: snapshot.selection,
+        saved,
+        unload: unloadQuietly,
+      })
+    );
     publish({ supported: true, ...found });
   }
 
@@ -361,19 +371,21 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
         }
 
         task.resumable = null;
-        await verifyAndInstall({
-          root,
-          manifest,
-          selection,
-          sourceDir: partialUri(root, manifest),
-          isCancelled: () => isCancelled(task),
-          releaseSource: async () => {
-            await removeQuietly(`${root}/.partial`);
-            await saved.write(null);
-          },
-          unload: unloadQuietly,
-          onPhase: (kind) => publish({ state: { kind } }),
-        });
+        await changingModels(() =>
+          verifyAndInstall({
+            root,
+            manifest,
+            selection,
+            sourceDir: partialUri(root, manifest),
+            isCancelled: () => isCancelled(task),
+            releaseSource: async () => {
+              await removeQuietly(`${root}/.partial`);
+              await saved.write(null);
+            },
+            unload: unloadQuietly,
+            onPhase: (kind) => publish({ state: { kind } }),
+          })
+        );
         if (isCancelled(task)) {
           return;
         }
@@ -531,16 +543,18 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
         publish({ state: { kind: 'importing', receivedBytes, totalBytes } });
       }
 
-      await verifyAndInstall({
-        root,
-        manifest,
-        selection,
-        sourceDir,
-        isCancelled: () => isCancelled(task),
-        releaseSource,
-        unload: unloadQuietly,
-        onPhase: (kind) => publish({ state: { kind } }),
-      });
+      await changingModels(() =>
+        verifyAndInstall({
+          root,
+          manifest,
+          selection,
+          sourceDir,
+          isCancelled: () => isCancelled(task),
+          releaseSource,
+          unload: unloadQuietly,
+          onPhase: (kind) => publish({ state: { kind } }),
+        })
+      );
       if (!isCancelled(task)) {
         config.onInstalled?.();
       }
@@ -571,10 +585,12 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
 
   async function removeDownloadLeftovers(root: string) {
     const folderName = installFolderName(manifest);
-    await removeQuietly(`${modelsUri(root)}/.${folderName}.staging`);
-    if (snapshot.state.kind === 'installing') {
-      await removeQuietly(`${modelsUri(root)}/${folderName}`);
-    }
+    await changingModels(async () => {
+      await removeQuietly(`${modelsUri(root)}/.${folderName}.staging`);
+      if (snapshot.state.kind === 'installing') {
+        await removeQuietly(`${modelsUri(root)}/${folderName}`);
+      }
+    });
 
     await removeQuietly(`${root}/.partial`);
     await removeQuietly(`${root}/.import`);
@@ -642,7 +658,7 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
         }
 
         await beforeFiles();
-        await removeQuietly(modelsUri(root));
+        await changingModels(() => removeQuietly(modelsUri(root)));
         await removeQuietly(`${root}/.partial`);
         await removeQuietly(`${root}/.import`);
         await saved.write(null);

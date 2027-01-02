@@ -30,7 +30,6 @@ import { refreshOnDeviceStatus } from '@/services/localModels/onDeviceStatusStor
 import { resolveAiModel } from '@/utils/aiModelList';
 import { parseAiProviderOrder, usableProvidersInOrder } from '@/utils/aiProviderOrder';
 import { setHapticFeedbackEnabled } from '@/utils/feedbackHaptics';
-import { setDayStartMinutes } from '@/utils/foodClock';
 import { effectiveUseMusclogGateway } from '@/utils/musclogGatewayAvailability';
 import { isPremiumUiEnabled } from '@/utils/premium/premiumUiFlag';
 import { setPromptLanguage } from '@/utils/promptLanguage';
@@ -99,7 +98,7 @@ type DecryptedSecrets = Record<EncryptedSettingName, string>;
 
 export type SettingsContextType = Omit<
   SettingsState,
-  'homeActionsRaw' | 'appLockScopesRaw' | 'encryptedSecretsRaw' | 'dayStartMinutes'
+  'homeActionsRaw' | 'appLockScopesRaw' | 'encryptedSecretsRaw'
 > &
   DecryptedSecrets & {
     weightUnit: 'kg' | 'lbs';
@@ -162,7 +161,6 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
             const next = deriveStateFromMap(buildSettingsMap(settings));
             recordSettingsMirror(mirroredSettingsOf(next));
             setPromptLanguage(next.promptLanguage);
-            setDayStartMinutes(next.dayStartMinutes);
             setState((prev) => {
               const keys = Object.keys(next) as (keyof SettingsState)[];
               const hasChanged = keys.some((k) => prev[k] !== next[k]);
