@@ -44,6 +44,7 @@ export type AreaChartSeriesConfig = {
 };
 
 export type AreaChartProps = {
+  accessibilityLabel?: string;
   title?: string;
   subtitle?: string;
   data: AreaChartDatum[];
@@ -90,6 +91,7 @@ export function AreaChart({
   className,
   interactive = true,
   tooltipFormatter,
+  accessibilityLabel,
 }: AreaChartProps) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -159,7 +161,12 @@ export function AreaChart({
         </View>
       ) : null}
 
-      <View style={{ width: '100%', height, minHeight: 220 }}>
+      <View
+        style={{ width: '100%', height, minHeight: 220 }}
+        accessible={Boolean(accessibilityLabel)}
+        accessibilityRole={accessibilityLabel ? 'image' : undefined}
+        accessibilityLabel={accessibilityLabel}
+      >
         <VictoryChart
           height={chartHeight}
           padding={padding}

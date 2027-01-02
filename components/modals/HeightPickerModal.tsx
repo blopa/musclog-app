@@ -53,7 +53,7 @@ export function HeightPickerModal({
             variant="gradientCta"
             width="full"
           />
-          <Pressable hitSlop={16} onPress={onClose}>
+          <Pressable hitSlop={16} accessibilityRole="button" onPress={onClose}>
             <Text
               style={{
                 color: theme.colors.text.secondary,

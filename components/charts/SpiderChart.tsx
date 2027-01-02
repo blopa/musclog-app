@@ -7,6 +7,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { chartSkinStyle } from './chartConstants';
 
 export type SpiderChartProps = {
+  accessibilityLabel?: string;
   title?: string;
   subtitle?: string;
   axes: string[];
@@ -62,6 +63,7 @@ export function SpiderChart({
   gridLevels = 4,
   size = 300,
   className,
+  accessibilityLabel,
 }: SpiderChartProps) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -149,7 +151,12 @@ export function SpiderChart({
         </View>
       ) : null}
 
-      <View style={{ width: size, height: size, alignSelf: 'center' }}>
+      <View
+        style={{ width: size, height: size, alignSelf: 'center' }}
+        accessible={Boolean(accessibilityLabel)}
+        accessibilityRole={accessibilityLabel ? 'image' : undefined}
+        accessibilityLabel={accessibilityLabel}
+      >
         <Svg
           viewBox={`0 0 ${size} ${size}`}
           width="100%"

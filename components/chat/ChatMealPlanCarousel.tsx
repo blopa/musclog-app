@@ -144,6 +144,7 @@ export function ChatMealPlanCarousel({ meals, onSeeAll }: ChatMealPlanCarouselPr
 
         {onSeeAll && hasMoreMeals ? (
           <SkinPressable
+            accessibilityRole="button"
             onPress={onSeeAll}
             className="items-center justify-center rounded-control border px-1.5 py-2 active:opacity-70"
             style={{

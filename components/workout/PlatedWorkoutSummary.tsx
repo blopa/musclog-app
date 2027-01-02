@@ -58,7 +58,7 @@ export function PlatedWorkoutSummary({
         faceClassName="flex-row items-start gap-3 px-5 py-4"
         decor={DECOR}
       >
-        <Pressable className="min-w-0 flex-1" onPress={onEditTime}>
+        <Pressable accessibilityRole="button" className="min-w-0 flex-1" onPress={onEditTime}>
           <Text className="text-sm font-semibold" style={{ color: ink }}>
             {t('workoutDetail.totalTime')}
           </Text>

@@ -105,7 +105,12 @@ function GoalOptionCard({
   }
 
   return (
-    <Pressable onPress={onPress} className="active:opacity-85">
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected: selected }}
+      onPress={onPress}
+      className="active:opacity-85"
+    >
       <View
         style={{
           borderRadius: 16,

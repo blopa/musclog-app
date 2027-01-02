@@ -45,6 +45,7 @@ export type MultipleLinesChartCallout = {
 };
 
 export type MultipleLinesChartProps = {
+  accessibilityLabel?: string;
   title?: string;
   subtitle?: string;
   data: MultipleLinesChartDatum[];
@@ -84,6 +85,7 @@ export function MultipleLinesChart({
   className,
   interactive = true,
   tooltipFormatter,
+  accessibilityLabel,
 }: MultipleLinesChartProps) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -141,7 +143,12 @@ export function MultipleLinesChart({
         </View>
       ) : null}
 
-      <View style={{ height, position: 'relative' }}>
+      <View
+        style={{ height, position: 'relative' }}
+        accessible={Boolean(accessibilityLabel)}
+        accessibilityRole={accessibilityLabel ? 'image' : undefined}
+        accessibilityLabel={accessibilityLabel}
+      >
         {yAxisLabels != null && yAxisLabels.length > 0 ? (
           <View
             style={{

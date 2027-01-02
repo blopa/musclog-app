@@ -239,6 +239,7 @@ export function GenericEditModal({
               <View className="flex-row items-center justify-between">
                 <Text className="ml-1 text-sm font-medium text-text-secondary">{label}</Text>
                 <Pressable
+                  accessibilityRole="button"
                   onPress={() => handleFieldChange(field.key, numberField.min ?? 0)}
                   className="active:opacity-70"
                 >
@@ -264,6 +265,7 @@ export function GenericEditModal({
               <View className="flex-row items-center justify-between">
                 <Text className="ml-1 text-sm font-medium text-text-secondary">{label}</Text>
                 <Pressable
+                  accessibilityRole="button"
                   onPress={() => handleFieldChange(field.key, null)}
                   className="active:opacity-70"
                 >
@@ -362,6 +364,7 @@ export function GenericEditModal({
           <View key={field.key} className="gap-2">
             <Text className="ml-1 text-sm font-medium text-text-secondary">{label}</Text>
             <SkinPressable
+              accessibilityRole="button"
               onPress={() => {
                 setCurrentSelectFieldKey(field.key);
                 setSelectMenuVisible(true);

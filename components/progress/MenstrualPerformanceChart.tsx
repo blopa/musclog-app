@@ -5,6 +5,8 @@ import { Text, View } from 'react-native';
 import { MultipleLinesChart } from '@/components/charts/MultipleLinesChart';
 import { useAppLock } from '@/context/AppLockContext';
 import { CycleBandPoint, TimeAggregation } from '@/database/services/ProgressService';
+import { useChartSummary } from '@/hooks/useChartSummary';
+import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { formatUtcNormalizedDayIntl } from '@/utils/calendarDate';
 import { getXAxisLabels } from '@/utils/chartUtils';
@@ -19,6 +21,8 @@ interface MenstrualPerformanceChartProps {
 
 export function MenstrualPerformanceChart({ allData }: MenstrualPerformanceChartProps) {
   const { t, i18n } = useTranslation();
+  const { formatRoundedDecimal } = useFormatAppNumber();
+  const { describeSeries } = useChartSummary();
   const theme = useTheme();
   const [aggregation, setAggregation] = useState<TimeAggregation>('daily');
   const timeOptions = useTimeAggregationOptions();
@@ -57,12 +61,16 @@ export function MenstrualPerformanceChart({ allData }: MenstrualPerformanceChart
   );
   const series = [
     {
-      key: 'workoutScore',
+      key: 'workoutScore' as const,
       label: t('progress.workoutScore'),
       color: theme.colors.accent.primary,
     },
-    { key: 'energyLevel', label: t('progress.energyLevel'), color: theme.colors.macros.fat.bg },
-    { key: 'weight', label: t('progress.weight'), color: theme.colors.macros.protein.bg },
+    {
+      key: 'energyLevel' as const,
+      label: t('progress.energyLevel'),
+      color: theme.colors.macros.fat.bg,
+    },
+    { key: 'weight' as const, label: t('progress.weight'), color: theme.colors.macros.protein.bg },
   ];
 
   const chartData = data.map((d) => ({
@@ -82,6 +90,13 @@ export function MenstrualPerformanceChart({ allData }: MenstrualPerformanceChart
       <ChartPeriodToggle options={timeOptions} value={aggregation} onChange={setAggregation} />
       <View>
         <MultipleLinesChart
+          accessibilityLabel={describeSeries(
+            series.map(({ key, label }) => ({
+              label,
+              values: data.map((d) => d[key]),
+              format: (value) => formatRoundedDecimal(value, 1),
+            }))
+          )}
           data={chartData}
           series={series}
           height={250}

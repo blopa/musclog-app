@@ -39,6 +39,7 @@ import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { tracksNutrition, tracksWorkouts } from '@/constants/trackingFocus';
 import { useAppLock } from '@/context/AppLockContext';
 import { ChartTooltipProvider, useChartTooltip } from '@/context/ChartTooltipContext';
+import { useChartSummary } from '@/hooks/useChartSummary';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useHidesIntake } from '@/hooks/useHidesIntake';
 import { useMuscleLoad } from '@/hooks/useMuscleLoad';
@@ -256,6 +257,7 @@ function ProgressScreenContent({
 }: any) {
   const { dismissAll } = useChartTooltip();
   const { formatRoundedDecimal } = useFormatAppNumber();
+  const { describeSeries } = useChartSummary();
   const muscleLoad = useMuscleLoad();
   const supplementSeriesDefinitions = Array.from(
     (['daily', 'weekly', 'monthly'] as const).reduce((map, aggregationKey) => {
@@ -510,6 +512,13 @@ function ProgressScreenContent({
                             title={t(`progress.measurement.${type}`)}
                           >
                             <LineChart
+                              accessibilityLabel={describeSeries([
+                                {
+                                  values: history.map((p: any) => p.value),
+                                  format: (value) =>
+                                    `${formatRoundedDecimal(value, 1)} ${units === 'imperial' ? 'in' : 'cm'}`,
+                                },
+                              ])}
                               data={history.map((p: any) => ({ x: p.date, y: p.value }))}
                               height={150}
                               xDomain={[history[0].date, history[history.length - 1].date]}

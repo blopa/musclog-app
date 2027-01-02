@@ -19,6 +19,7 @@ export type StackedBarChartDatum = {
 };
 
 export type StackedBarChartProps = {
+  accessibilityLabel?: string;
   data: StackedBarChartDatum[];
   height?: number;
   stackColors?: [string, string?, string?, string?];
@@ -58,6 +59,7 @@ export function StackedBarChart({
   domainPadding = { left: 20, right: 20, top: 10 },
   interactive = true,
   tooltipFormatter,
+  accessibilityLabel,
 }: StackedBarChartProps) {
   const theme = useTheme();
   const chartSkin = chartSkinStyle(theme);
@@ -155,6 +157,9 @@ export function StackedBarChart({
     <View className={className} style={{ marginTop }}>
       <View
         style={{ height, position: 'relative' }}
+        accessible={Boolean(accessibilityLabel)}
+        accessibilityRole={accessibilityLabel ? 'image' : undefined}
+        accessibilityLabel={accessibilityLabel}
         onLayout={(e) => {
           containerWidthRef.current = e.nativeEvent.layout.width;
         }}

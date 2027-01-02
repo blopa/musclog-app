@@ -5,6 +5,7 @@ import { Text, View } from 'react-native';
 import { BarLineChart } from '@/components/charts/BarLineChart';
 import type { Units } from '@/constants/settings';
 import { MoodVolumePoint, TimeAggregation } from '@/database/services/ProgressService';
+import { useChartSummary } from '@/hooks/useChartSummary';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { formatUtcNormalizedDayIntl } from '@/utils/calendarDate';
@@ -29,6 +30,7 @@ const MOOD_KEYS: ('poor' | 'low' | 'okay' | 'good' | 'great')[] = [
 
 export function MoodVolumeChart({ allData, units }: MoodVolumeChartProps) {
   const { t, i18n } = useTranslation();
+  const { describeSeries } = useChartSummary();
   const theme = useTheme();
   const { formatDecimal, formatInteger } = useFormatAppNumber();
   const [aggregation, setAggregation] = useState<TimeAggregation>('daily');
@@ -63,6 +65,21 @@ export function MoodVolumeChart({ allData, units }: MoodVolumeChartProps) {
     <ProgressChartSection title={t('progress.correlationView.moodVolume')}>
       {aggregationToggle}
       <BarLineChart
+        accessibilityLabel={describeSeries([
+          {
+            label: t('progress.workoutVolume'),
+            values: data.map((d) => kgToDisplay(d.volume, resolvedUnits)),
+            format: (value) => `${formatInteger(Math.round(value))} ${weightLabel}`,
+          },
+          {
+            label: t('progress.mood.moodScore'),
+            values: data.map((d) => d.mood),
+            format: (value) => {
+              const key = MOOD_KEYS[Math.round(value)];
+              return key ? t(`progress.mood.${key}`) : formatDecimal(value, 1);
+            },
+          },
+        ])}
         data={data.map((d, i) => ({
           x: i,
           steps: kgToDisplay(d.volume, resolvedUnits),

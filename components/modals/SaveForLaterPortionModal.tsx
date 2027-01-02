@@ -125,6 +125,8 @@ export function SaveForLaterPortionModal({
                     ? theme.colors.tint.primary10
                     : theme.colors.background.tint,
               }}
+              accessibilityRole="button"
+              accessibilityState={{ selected: percentage === preset }}
               onPress={() => setPercentage(preset)}
             >
               <Text

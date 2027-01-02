@@ -209,7 +209,8 @@
       "scrollDown": "Прокрутить вниз",
       "holdToSpeak": "Удерживайте, чтобы говорить",
       "shareImage": "Поделиться изображением",
-      "downloadImage": "Скачать изображение"
+      "downloadImage": "Скачать изображение",
+      "chartSummary": "минимум {{lowest}}, максимум {{highest}}, последнее значение {{latest}}"
     },
     "externalAssistant": {
       "copied": "Инструкции скопированы",

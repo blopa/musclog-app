@@ -141,6 +141,8 @@ export function FoodNutritionFields({ form, setField }: FoodNutritionFieldsProps
       <View>
         <Pressable
           className="flex-row items-center justify-between py-4"
+          accessibilityRole="button"
+          accessibilityState={{ expanded: microOpen }}
           onPress={() => setMicroOpen(!microOpen)}
         >
           <View className="flex-row items-center gap-2">

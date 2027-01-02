@@ -167,6 +167,7 @@ export function ImportWorkoutsModal({ visible, onClose, onParsed }: ImportWorkou
       <View className="border-t px-4 py-4" style={{ borderColor: theme.colors.border.light }}>
         <SkinPressable
           tone="primary"
+          accessibilityRole="button"
           onPress={handleProcessText}
           disabled={!rawText.trim() || isProcessing}
           className="mb-2 rounded-control px-4 py-3"
@@ -190,6 +191,7 @@ export function ImportWorkoutsModal({ visible, onClose, onParsed }: ImportWorkou
         </SkinPressable>
 
         <SkinPressable
+          accessibilityRole="button"
           onPress={guard.requestClose}
           disabled={isProcessing}
           className="rounded-control border px-4 py-3"

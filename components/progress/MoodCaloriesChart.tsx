@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 
 import { BarLineChart } from '@/components/charts/BarLineChart';
 import { MoodCaloriesPoint, TimeAggregation } from '@/database/services/ProgressService';
+import { useChartSummary } from '@/hooks/useChartSummary';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
@@ -27,6 +28,7 @@ const MOOD_KEYS: ('poor' | 'low' | 'okay' | 'good' | 'great')[] = [
 
 export function MoodCaloriesChart({ allData }: MoodCaloriesChartProps) {
   const { t, i18n } = useTranslation();
+  const { describeSeries } = useChartSummary();
   const theme = useTheme();
   const { formatDecimal, formatInteger } = useFormatAppNumber();
   const { toDisplay, unitLabel } = useEnergyUnit();
@@ -60,6 +62,21 @@ export function MoodCaloriesChart({ allData }: MoodCaloriesChartProps) {
     <ProgressChartSection title={t('progress.correlationView.moodCalories')}>
       {aggregationToggle}
       <BarLineChart
+        accessibilityLabel={describeSeries([
+          {
+            label: t('progress.dailyCalories'),
+            values: data.map((d) => toDisplay(d.calories)),
+            format: (value) => `${formatInteger(Math.round(value))} ${unitLabel}`,
+          },
+          {
+            label: t('progress.mood.moodScore'),
+            values: data.map((d) => d.mood),
+            format: (value) => {
+              const key = MOOD_KEYS[Math.round(value)];
+              return key ? t(`progress.mood.${key}`) : formatDecimal(value, 1);
+            },
+          },
+        ])}
         data={data.map((d, i) => ({
           x: i,
           steps: toDisplay(d.calories),

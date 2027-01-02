@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 
 import { LineChart } from '@/components/charts/LineChart';
 import { AdherencePoint, TimeAggregation } from '@/database/services/ProgressService';
+import { useChartSummary } from '@/hooks/useChartSummary';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { formatUtcNormalizedDayIntl } from '@/utils/calendarDate';
@@ -32,6 +33,7 @@ export function AdherenceHistoryChart({
   areaOpacity = 0.1,
 }: AdherenceHistoryChartProps) {
   const { t, i18n } = useTranslation();
+  const { describeSeries } = useChartSummary();
   const theme = useTheme();
   const { formatInteger } = useFormatAppNumber();
   const [aggregation, setAggregation] = useState<TimeAggregation>('daily');
@@ -59,10 +61,25 @@ export function AdherenceHistoryChart({
     (x) => formatUtcNormalizedDayIntl(x, i18n.language)
   );
 
+  const formatAdherence = (adherence: number) => {
+    if (adherence >= 0.999) {
+      return positiveLabel;
+    }
+
+    if (adherence <= 0.001) {
+      return negativeLabel;
+    }
+
+    return `${formatInteger(Math.round(adherence * 100))}%`;
+  };
+
   return (
     <ProgressChartSection title={title} subtitle={subtitle}>
       {aggregationToggle}
       <LineChart
+        accessibilityLabel={describeSeries([
+          { values: data.map((d) => d.adherence), format: formatAdherence },
+        ])}
         data={chartData}
         height={200}
         yDomain={[0, 1]}
@@ -75,17 +92,7 @@ export function AdherenceHistoryChart({
           { label: negativeLabel, yDomainValue: 0 },
         ]}
         interactive
-        tooltipFormatter={(point) => {
-          if (point.y >= 0.999) {
-            return positiveLabel;
-          }
-
-          if (point.y <= 0.001) {
-            return negativeLabel;
-          }
-
-          return `${formatInteger(Math.round(point.y * 100))}%`;
-        }}
+        tooltipFormatter={(point) => formatAdherence(point.y)}
       />
     </ProgressChartSection>
   );

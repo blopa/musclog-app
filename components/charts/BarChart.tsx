@@ -15,6 +15,7 @@ export type BarChartDataPoint = {
 };
 
 export type BarChartProps = {
+  accessibilityLabel?: string;
   data: BarChartDataPoint[];
   height?: number;
   barColor?: string;
@@ -59,6 +60,7 @@ export function BarChart({
   tooltipFormatter,
   onInteractionStart,
   onInteractionEnd,
+  accessibilityLabel,
 }: BarChartProps) {
   const theme = useTheme();
   const chartSkin = chartSkinStyle(theme);
@@ -107,6 +109,9 @@ export function BarChart({
     <View className={className || 'relative w-full'} style={{ marginTop }}>
       <View
         style={{ height, position: 'relative' }}
+        accessible={Boolean(accessibilityLabel)}
+        accessibilityRole={accessibilityLabel ? 'image' : undefined}
+        accessibilityLabel={accessibilityLabel}
         onLayout={(e) => {
           containerWidthRef.current = e.nativeEvent.layout.width;
         }}

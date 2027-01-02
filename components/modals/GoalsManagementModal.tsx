@@ -366,6 +366,8 @@ export default function GoalsManagementModal({ visible, onClose, tab }: GoalsMan
       ) : (
         <View className="flex-row flex-wrap gap-x-6 border-b border-border-light px-4">
           <Pressable
+            accessibilityRole="tab"
+            accessibilityState={{ selected: activeTab === 'nutrition' }}
             onPress={() => setActiveTab('nutrition')}
             className={`py-4 ${activeTab === 'nutrition' ? 'border-b-2 border-accent-primary' : ''}`}
           >
@@ -376,6 +378,8 @@ export default function GoalsManagementModal({ visible, onClose, tab }: GoalsMan
             </Text>
           </Pressable>
           <Pressable
+            accessibilityRole="tab"
+            accessibilityState={{ selected: activeTab === 'fitness' }}
             onPress={() => setActiveTab('fitness')}
             className={`py-4 ${activeTab === 'fitness' ? 'border-b-2 border-accent-primary' : ''}`}
           >

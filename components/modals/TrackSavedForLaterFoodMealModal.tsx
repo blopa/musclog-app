@@ -146,6 +146,8 @@ export function TrackSavedForLaterFoodMealModal({
                     ? theme.colors.tint.primary10
                     : theme.colors.background.tint,
               }}
+              accessibilityRole="button"
+              accessibilityState={{ selected: splitPercentage === preset }}
               onPress={() => handlePresetPress(preset)}
             >
               <Text

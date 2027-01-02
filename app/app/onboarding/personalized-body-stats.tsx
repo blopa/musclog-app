@@ -299,6 +299,7 @@ export default function PersonalizedBodyStatsScreen() {
               </Text>
               {bodyFat.value === null ? (
                 <Pressable
+                  accessibilityRole="button"
                   onPress={() => typeBodyFat(20)}
                   className="ml-auto shrink active:opacity-70"
                 >
@@ -310,7 +311,11 @@ export default function PersonalizedBodyStatsScreen() {
                   </Text>
                 </Pressable>
               ) : (
-                <Pressable onPress={() => typeBodyFat(null)} className="active:opacity-70">
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => typeBodyFat(null)}
+                  className="active:opacity-70"
+                >
                   <Text
                     className="text-sm font-medium"
                     style={{ color: theme.colors.text.tertiary }}

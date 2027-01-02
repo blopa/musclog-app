@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 
 import { StackedBarLineChart } from '@/components/charts/StackedBarLineChart';
 import { MoodMacrosPoint, TimeAggregation } from '@/database/services/ProgressService';
+import { useChartSummary } from '@/hooks/useChartSummary';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { formatUtcNormalizedDayIntl } from '@/utils/calendarDate';
@@ -18,6 +19,7 @@ interface MoodMacrosChartProps {
 
 export function MoodMacrosChart({ allData }: MoodMacrosChartProps) {
   const { t, i18n } = useTranslation();
+  const { describeSeries } = useChartSummary();
   const theme = useTheme();
   const { formatDecimal, formatInteger } = useFormatAppNumber();
   const moodLabels = [
@@ -63,6 +65,19 @@ export function MoodMacrosChart({ allData }: MoodMacrosChartProps) {
     <ProgressChartSection title={t('progress.correlationView.moodMacros')}>
       {aggregationToggle}
       <StackedBarLineChart
+        accessibilityLabel={describeSeries([
+          ...(['protein', 'carbs', 'fat'] as const).map((macro) => ({
+            label: t(`nutrition.${macro}`),
+            values: data.map((d) => d[macro]),
+            format: (value: number) =>
+              t('common.weightFormatG', { value: formatInteger(Math.round(value)) }),
+          })),
+          {
+            label: t('progress.mood.moodScore'),
+            values: data.map((d) => d.mood),
+            format: (value) => moodLabels[Math.round(value)] ?? formatDecimal(value, 1),
+          },
+        ])}
         data={chartData}
         height={250}
         barSeriesLabel={`${t('nutrition.protein')} + ${t('nutrition.carbs')} + ${t('nutrition.fat')}`}

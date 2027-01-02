@@ -189,6 +189,8 @@ function UnderlineTabs({ tabs, activeTab, onTabChange }: UnderlineTabsProps) {
         return (
           <Pressable
             key={tab.id}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: isActive }}
             onPress={() => onTabChange(tab.id)}
             className="pb-3"
             style={{

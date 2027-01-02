@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 
 import { LineChart } from '@/components/charts/LineChart';
 import { MoodPoint, TimeAggregation } from '@/database/services/ProgressService';
+import { useChartSummary } from '@/hooks/useChartSummary';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { formatUtcNormalizedDayIntl } from '@/utils/calendarDate';
@@ -26,6 +27,7 @@ const MOOD_KEYS: ('poor' | 'low' | 'okay' | 'good' | 'great')[] = [
 
 export function MoodHistoryChart({ allData }: MoodHistoryChartProps) {
   const { t, i18n } = useTranslation();
+  const { describeSeries } = useChartSummary();
   const theme = useTheme();
   const { formatDecimal } = useFormatAppNumber();
   const [aggregation, setAggregation] = useState<TimeAggregation>('daily');
@@ -64,6 +66,15 @@ export function MoodHistoryChart({ allData }: MoodHistoryChartProps) {
     >
       <ChartPeriodToggle options={timeOptions} value={aggregation} onChange={setAggregation} />
       <LineChart
+        accessibilityLabel={describeSeries([
+          {
+            values: data.map((d) => d.mood),
+            format: (value) => {
+              const key = MOOD_KEYS[Math.round(value)];
+              return key ? t(`progress.mood.${key}`) : formatDecimal(value, 1);
+            },
+          },
+        ])}
         data={chartData}
         height={200}
         yDomain={[0, 4]}

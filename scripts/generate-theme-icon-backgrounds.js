@@ -46,6 +46,13 @@ const PALETTE_THEME_ID_OVERRIDES = {
   'kinetic-depth': 'kinetic-light',
   'kinetic-light': 'kinetic-depth',
 };
+const LIGHT_ICON_BLUE = '#1d6fd6';
+
+function iconPalette(themeId) {
+  const { mode, palette } = THEME_DEFINITIONS[PALETTE_THEME_ID_OVERRIDES[themeId] ?? themeId];
+
+  return mode === 'light' ? { ...palette, statusInfo: LIGHT_ICON_BLUE } : palette;
+}
 
 async function renderStandaloneIcon() {
   if (skinIdOf(NEW_INSTALL_LOOK.themeId, NEW_INSTALL_LOOK.isPlated) !== 'plated') {
@@ -192,7 +199,7 @@ function iosBackdropColors(themeId, { plated = false } = {}) {
     return { top: surface, bottom: surface };
   }
 
-  const { palette } = THEME_DEFINITIONS[PALETTE_THEME_ID_OVERRIDES[themeId] ?? themeId];
+  const palette = iconPalette(themeId);
 
   return {
     top: shadeColor(palette[RECOLOR_STOPS[0].token], BACKDROP_SHADE.top),
@@ -257,9 +264,8 @@ async function generateThemeIconBackgrounds(options = {}) {
   // Each skin draws its own artwork: `adaptive` is the transparent icon, `opaque` the one that goes
   // on the iOS backdrop.
   const drawGlossy = async (themeId, badged) => {
-    const paletteThemeId = PALETTE_THEME_ID_OVERRIDES[themeId] ?? themeId;
     const pixels = Buffer.from(data);
-    recolorPixels(pixels, info.width, info.height, THEME_DEFINITIONS[paletteThemeId].palette);
+    recolorPixels(pixels, info.width, info.height, iconPalette(themeId));
     const compose = (layers) =>
       sharp(pixels, { raw: { channels: 4, height: info.height, width: info.width } })
         .composite(layers)

@@ -54,6 +54,7 @@ export function AiContextSheet({
 
         <View className="flex-row flex-wrap gap-3">
           <SkinPressable
+            accessibilityRole="button"
             onPress={onClose}
             className="grow basis-[110px] overflow-hidden rounded-control border px-4 py-4 active:opacity-70"
             {...ripple}
@@ -70,6 +71,7 @@ export function AiContextSheet({
             tone="primary"
             onPress={handleApply}
             disabled={applyDisabled}
+            accessibilityRole="button"
             accessibilityState={{ disabled: applyDisabled }}
             className={`grow-[2] basis-[150px] overflow-hidden rounded-control px-4 py-4 active:scale-[0.98] ${
               applyDisabled ? 'opacity-50' : ''

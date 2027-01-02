@@ -35,6 +35,7 @@ export const MigrationSection = () => {
           className={`flex-1 flex-row items-center justify-center gap-2 rounded-control p-3 ${
             checkingOldDatabase ? 'bg-border-light' : 'bg-accent-primary'
           }`}
+          accessibilityRole="button"
           onPress={checkMigrationData}
           disabled={checkingOldDatabase}
         >
@@ -60,6 +61,7 @@ export const MigrationSection = () => {
           className={`flex-1 flex-row items-center justify-center gap-2 rounded-control p-3 ${
             migrating ? 'bg-border-light' : 'bg-status-success'
           }`}
+          accessibilityRole="button"
           onPress={executeMigration}
           disabled={migrating || !migrationSummary}
         >
@@ -234,6 +236,7 @@ export const MigrationSection = () => {
       {migrationResult ? (
         <SkinPressable
           className="mt-2 self-center rounded-control border border-border-light bg-bg-primary px-4 py-2"
+          accessibilityRole="button"
           onPress={resetMigration}
         >
           <Text className="text-sm text-text-secondary">

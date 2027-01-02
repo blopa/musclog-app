@@ -25,7 +25,7 @@ export function FoodSearchSectionHeader({
         <Text className="text-xs font-semibold text-text-secondary">{title}</Text>
       </View>
       {rightAction ? (
-        <Pressable onPress={rightAction.onPress} className="p-3">
+        <Pressable accessibilityRole="button" onPress={rightAction.onPress} className="p-3">
           <Text className="text-xs font-semibold text-accent-primary">{rightAction.label}</Text>
         </Pressable>
       ) : null}

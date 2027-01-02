@@ -238,7 +238,7 @@ function CreateExerciseForm({
           </Text>
 
           <View className="gap-1.5">
-            <Pressable onPress={() => setIsPickerVisible(true)}>
+            <Pressable accessibilityRole="button" onPress={() => setIsPickerVisible(true)}>
               <View className="flex-col gap-2">
                 <Text className="ml-1 text-sm font-medium text-text-secondary">
                   {t('exercises.createExercise.primaryMuscleGroup')}
@@ -277,6 +277,8 @@ function CreateExerciseForm({
                   <SkinPressable
                     tone={isSelected ? 'primary' : 'neutral'}
                     key={muscle.value}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: isSelected }}
                     onPress={() => toggleSecondaryMuscle(muscle.value)}
                     className="rounded-full border px-4 py-2"
                     style={{
@@ -323,6 +325,7 @@ function CreateExerciseForm({
           <View className="flex-row">
             <SkinPressable
               tone={imageUri ? 'primary' : 'neutral'}
+              accessibilityRole="button"
               onPress={handleUploadImage}
               className="flex-1 flex-col items-center justify-center gap-2 rounded-control border-2 border-dashed p-4"
               style={{

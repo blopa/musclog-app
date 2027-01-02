@@ -591,6 +591,8 @@ A pressable that is one accessibility element hides its children from VoiceOver 
 backdrop or a wrapper that only catches presses takes `accessible={false}`; a card or chat bubble with
 its own buttons, menu or long press offers them as `accessibilityActions`, or is not grouped.
 
+Every touchable with an `onPress` says what it is (`accessibilityRole`, with the selected, checked or expanded state), or takes `accessible={false}`. One that holds another button takes neither role, because `button` renders a `<button>` on the web and they may not nest (`components/__tests__/pressableRoles.test.ts`). A chart takes an `accessibilityLabel` that states its values in the units on screen, built with `useChartSummary`: some charts are given rescaled plotting points, so a chart never describes its own data (`chartTextAlternative.test.ts`). Status colours are text colours and stay at 4.5:1 on every surface (`platework`'s palette audit).
+
 ### Where a setting goes
 
 Place a setting by what it changes, not by when it was added or how advanced it is. Take the first

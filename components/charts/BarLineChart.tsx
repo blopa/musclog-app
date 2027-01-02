@@ -17,6 +17,7 @@ export type BarLineChartDatum = {
 };
 
 export type BarLineChartProps = {
+  accessibilityLabel?: string;
   title?: string;
   subtitle?: string;
   barSeriesLabel?: string;
@@ -59,6 +60,7 @@ export function BarLineChart({
   heartRateFormatter: heartRateFormatterProp,
   interactive = true,
   className,
+  accessibilityLabel,
 }: BarLineChartProps) {
   const theme = useTheme();
   const { t: translate } = useTranslation();
@@ -163,6 +165,9 @@ export function BarLineChart({
 
       <View
         style={{ height, position: 'relative' }}
+        accessible={Boolean(accessibilityLabel)}
+        accessibilityRole={accessibilityLabel ? 'image' : undefined}
+        accessibilityLabel={accessibilityLabel}
         onLayout={(e) => {
           containerWidthRef.current = e.nativeEvent.layout.width;
         }}

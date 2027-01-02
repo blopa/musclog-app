@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { LineChart } from '@/components/charts/LineChart';
 import { CalculationSourcesLink } from '@/components/health/CalculationSourcesLink';
 import { MetricPoint } from '@/database/services/ProgressService';
+import { useChartSummary } from '@/hooks/useChartSummary';
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
@@ -30,6 +31,7 @@ export function BodyMetricsCharts({
   units,
 }: BodyMetricsChartsProps) {
   const { t, i18n } = useTranslation();
+  const { describeSeries } = useChartSummary();
   const theme = useTheme();
   const dateFnsLocale = useDateFnsLocale();
   const { formatInteger, formatRoundedDecimal } = useFormatAppNumber();
@@ -49,6 +51,12 @@ export function BodyMetricsCharts({
           subtitle={t('progress.bodyFatSubtitle')}
         >
           <LineChart
+            accessibilityLabel={describeSeries([
+              {
+                values: fatHistory.map((p) => p.value),
+                format: (value) => `${formatRoundedDecimal(value, 1)}%`,
+              },
+            ])}
             data={fatHistory.map((p) => ({ x: p.date, y: p.value }))}
             height={200}
             lineColor={theme.colors.status.error}
@@ -77,6 +85,12 @@ export function BodyMetricsCharts({
       {ffmiHistory.length >= 2 ? (
         <ProgressChartSection title={t('progress.ffmi')} subtitle={t('progress.ffmiSubtitle')}>
           <LineChart
+            accessibilityLabel={describeSeries([
+              {
+                values: ffmiHistory.map((p) => p.value),
+                format: (value) => formatRoundedDecimal(value, 1),
+              },
+            ])}
             data={ffmiHistory.map((p) => ({ x: p.date, y: p.value }))}
             height={200}
             lineColor={theme.colors.accent.primary}

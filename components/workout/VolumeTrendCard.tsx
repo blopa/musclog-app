@@ -30,6 +30,7 @@ export function VolumeTrendCard({
   });
   const chart = (
     <LineChart
+      accessibilityLabel={t('common.labelColonValue', { label: title, value: change })}
       data={data}
       height={128}
       chartWidth={400}

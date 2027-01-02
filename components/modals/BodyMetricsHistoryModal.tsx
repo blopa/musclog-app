@@ -17,6 +17,7 @@ import { HistoryBodyMetricCard } from '@/components/cards/HistoryBodyMetricCard'
 import { LineChart } from '@/components/charts/LineChart';
 import { LoadableContent } from '@/components/LoadableContent';
 import { UserMetricService } from '@/database/services/UserMetricService';
+import { useChartSummary } from '@/hooks/useChartSummary';
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeyedAsync } from '@/hooks/useKeyedAsync';
@@ -139,6 +140,7 @@ export default function BodyMetricsHistoryModal({
   const displayFont = useDisplayFont();
   const primaryInk = useSkinInk('primary');
   const { t } = useTranslation();
+  const { describeSeries } = useChartSummary();
   const dateFnsLocale = useDateFnsLocale();
   const { units } = useSettings();
   const { formatDecimal, formatInteger } = useFormatAppNumber();
@@ -546,6 +548,20 @@ export default function BodyMetricsHistoryModal({
     formatDecimal,
   ]);
 
+  const chartSummary = describeSeries([
+    {
+      values: oldestFirst(allMetricsForChart ?? [], (metric) => metric.decrypted.date).map(
+        (metric) =>
+          getDisplayValue(
+            normalizeChartValue(metric),
+            ['weight', 'bmi', 'ffmi'].includes(selectedMetric) ? 'kg' : undefined
+          ) ?? Number.NaN
+      ),
+      format: (value) =>
+        [formatDecimal(value, 1), getMetricUnit(selectedMetric)].filter(Boolean).join(' '),
+    },
+  ]);
+
   const xAxisLabels = useMemo(() => {
     if (!allMetricsForChart || allMetricsForChart.length === 0) {
       return [];
@@ -754,6 +770,7 @@ export default function BodyMetricsHistoryModal({
                       </View>
 
                       <LineChart
+                        accessibilityLabel={chartSummary}
                         data={chartData}
                         xAxisLabels={xAxisLabels}
                         yAxisLabels={yAxisLabels}
@@ -789,6 +806,7 @@ export default function BodyMetricsHistoryModal({
                 ) : (
                   <Pressable
                     className="flex-row items-center gap-1"
+                    accessibilityRole="button"
                     onPress={() => setIsFilterMenuVisible(true)}
                   >
                     <SlidersHorizontal

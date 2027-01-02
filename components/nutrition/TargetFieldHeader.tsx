@@ -18,7 +18,11 @@ export function TargetFieldHeader({ label, required = false, action }: TargetFie
         {required ? <Text style={{ color: theme.colors.status.error }}> *</Text> : null}
       </Text>
       {action ? (
-        <Pressable onPress={action.onPress} className="shrink active:opacity-70">
+        <Pressable
+          accessibilityRole="button"
+          onPress={action.onPress}
+          className="shrink active:opacity-70"
+        >
           <Text
             className="text-right text-sm font-medium"
             style={{ color: theme.colors.text.tertiary }}

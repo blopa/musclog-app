@@ -284,6 +284,7 @@ export function CoachMessageBubble({
       {currentMessage?.showSettingsButton && actions.onGoToSettings ? (
         <SkinPressable
           tone="primary"
+          accessibilityRole="button"
           onPress={actions.onGoToSettings}
           className="mt-2 rounded-full px-4 py-2 active:opacity-70"
           style={{ backgroundColor: theme.colors.accent.primary, alignSelf: 'flex-start' }}

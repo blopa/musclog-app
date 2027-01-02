@@ -16,6 +16,7 @@ export type StackedBarLineChartDatum = {
 };
 
 export type StackedBarLineChartProps = {
+  accessibilityLabel?: string;
   title?: string;
   subtitle?: string;
   barSeriesLabel?: string;
@@ -65,6 +66,7 @@ export function StackedBarLineChart({
   lineFormatter = (v) => String(Math.round(v)),
   interactive = true,
   className,
+  accessibilityLabel,
 }: StackedBarLineChartProps) {
   const theme = useTheme();
   const { t: translate } = useTranslation();
@@ -204,6 +206,9 @@ export function StackedBarLineChart({
 
       <View
         style={{ height, position: 'relative' }}
+        accessible={Boolean(accessibilityLabel)}
+        accessibilityRole={accessibilityLabel ? 'image' : undefined}
+        accessibilityLabel={accessibilityLabel}
         onLayout={(e) => {
           containerWidthRef.current = e.nativeEvent.layout.width;
         }}

@@ -190,6 +190,7 @@ export function PeriodLogModal({
 
         {mode !== 'end' ? (
           <TouchableOpacity
+            accessibilityRole="button"
             onPress={() => {
               setSelectedDate(today);
             }}
