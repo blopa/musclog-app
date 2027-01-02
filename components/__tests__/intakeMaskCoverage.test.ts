@@ -8,6 +8,7 @@ const SETTING_READ_ALLOWED = new Set([
   'components/settings/FoodDiarySettingsSection.tsx',
   'components/website/guide/pages/foodAndHealth.ts',
   'constants/settingDefinitions.ts',
+  'constants/settingRows.ts',
   'constants/settings.ts',
   'context/SettingsContext.tsx',
   'context/settingsDefaults.ts',
