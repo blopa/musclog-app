@@ -1,7 +1,8 @@
 import type { BlockKey } from '@/constants/circadian';
 import { useClock } from '@/hooks/useClock';
+import { useFoodDay } from '@/hooks/useFoodDay';
 import {
-  circadianBurnedKcal,
+  circadianBurnedSinceKcal,
   currentCircadianBlockKey,
   MINUTES_PER_DAY,
   minutesSinceLocalMidnight,
@@ -24,12 +25,15 @@ export function useCircadianBurn(
   { enabled = true, tickMs = 60_000 }: UseCircadianBurnOptions = {}
 ): UseCircadianBurnResult {
   const tickAtMs = useClock(tickMs, enabled);
+  const { dayStartMinutes } = useFoodDay();
   const minutesSinceMidnight = minutesSinceLocalMidnight(new Date(tickAtMs));
+  const minutesIntoDay =
+    (minutesSinceMidnight - dayStartMinutes + MINUTES_PER_DAY) % MINUTES_PER_DAY;
 
   return {
     blockKey: currentCircadianBlockKey(minutesSinceMidnight),
-    burned: circadianBurnedKcal(tdee, minutesSinceMidnight),
-    dayProgress: Math.min(minutesSinceMidnight / MINUTES_PER_DAY, 1),
+    burned: circadianBurnedSinceKcal(tdee, minutesSinceMidnight, dayStartMinutes),
+    dayProgress: minutesIntoDay / MINUTES_PER_DAY,
     minutesSinceMidnight,
   };
 }

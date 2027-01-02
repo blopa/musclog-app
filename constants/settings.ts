@@ -380,10 +380,9 @@ export function parseChartTooltipPosition(raw: string): ChartTooltipPosition {
 }
 
 export const HISTORY_DAYS_OPTIONS = ['none', '7', '30', '60', '90'] as const;
-export type NutritionLogHistoryDays = (typeof HISTORY_DAYS_OPTIONS)[number];
-export type WorkoutHistoryDays = (typeof HISTORY_DAYS_OPTIONS)[number];
+export type HistoryDays = (typeof HISTORY_DAYS_OPTIONS)[number];
 
-export function parseHistoryDays(raw: string): NutritionLogHistoryDays {
+export function parseHistoryDays(raw: string): HistoryDays {
   return HISTORY_DAYS_OPTIONS.find((option) => option === raw) ?? 'none';
 }
 

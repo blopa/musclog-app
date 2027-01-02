@@ -42,7 +42,9 @@ jest.mock('react-i18next', () => ({
 jest.mock('@/context/ThemeContext', () => ({ useThemeContext: () => ({ theme: mockTheme }) }));
 jest.mock('@/hooks/useSettings', () => ({ useSettings: () => ({ isLoading: mockLoading }) }));
 jest.mock('@/hooks/useLocalToday', () => ({ useLocalToday: () => mockDay }));
-jest.mock('@/hooks/useFoodToday', () => ({ useFoodToday: () => mockDay }));
+jest.mock('@/hooks/useFoodDay', () => ({
+  useFoodDay: () => ({ todayMs: mockDay, dayStartMinutes: 0, key: `${mockDay}:0` }),
+}));
 jest.mock('@/database/dbReady', () => ({ waitForDbReady: jest.fn(async () => {}) }));
 jest.mock('@/database/services/NutritionService', () => ({
   NutritionService: {

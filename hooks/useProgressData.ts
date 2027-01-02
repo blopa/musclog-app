@@ -2,6 +2,7 @@ import { subYears } from 'date-fns';
 import { useCallback, useEffect, useState } from 'react';
 
 import { ProgressData, ProgressService } from '@/database/services/ProgressService';
+import { useFoodDay } from '@/hooks/useFoodDay';
 import { localDayClosedRangeMaxMs, localDayStartMs } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
 import {
@@ -53,6 +54,7 @@ export function useProgressData({
   }>({ daily: null, weekly: null, monthly: null });
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
+  const { key: foodDayKey } = useFoodDay();
 
   const fetchData = useCallback(async () => {
     setIsLoading(true);
@@ -84,7 +86,7 @@ export function useProgressData({
     };
 
     run();
-  }, [fetchData]);
+  }, [fetchData, foodDayKey]);
 
   const changePreset = (newPreset: DateRangePreset) => {
     if (newPreset !== 'custom') {

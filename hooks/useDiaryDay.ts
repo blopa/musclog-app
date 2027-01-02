@@ -1,7 +1,7 @@
 import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import type { Dispatch, SetStateAction } from 'react';
 
-import { useFoodToday } from '@/hooks/useFoodToday';
+import { useFoodDay } from '@/hooks/useFoodDay';
 import {
   followTodayAfterRollover,
   localCalendarDayFromParam,
@@ -22,7 +22,7 @@ export function useDiaryDay({
   dateParam: DiaryDayDeps[0];
   addFoodKey: DiaryDayDeps[2];
 }): [Date, Dispatch<SetStateAction<Date>>] {
-  const today = useFoodToday();
+  const { todayMs: today } = useFoodDay();
 
   const [selectedDate, setSelectedDate] = useKeyedState<Date>(
     (previous) => {

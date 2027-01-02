@@ -8,10 +8,9 @@ import {
 } from '@/constants/settingDefinitions';
 import {
   DUMP_LLM_REQUESTS_SETTING_TYPE,
+  type HistoryDays,
   LAST_HOME_WATER_PROMPT_ANSWERED_DAY_SETTING_TYPE,
   NOTIFICATION_PREFERENCES_SETTING_TYPE,
-  type NutritionLogHistoryDays,
-  type WorkoutHistoryDays,
 } from '@/constants/settings';
 import type { ThinkingLevel } from '@/utils/aiThinkingLevel';
 import type { ComebackState } from '@/utils/comeback/comebackState';
@@ -107,8 +106,8 @@ const methods = {
   setCoachQuickSettings: async (settings: {
     thinkingLevel: ThinkingLevel;
     sendFoundationFoodsToLlm: boolean;
-    nutritionLogHistoryDays: NutritionLogHistoryDays;
-    workoutHistoryDays: WorkoutHistoryDays;
+    nutritionLogHistoryDays: HistoryDays;
+    workoutHistoryDays: HistoryDays;
     useOcrBeforeAi?: boolean;
   }) => {
     setPreviewSetting('thinkingLevel', settings.thinkingLevel);

@@ -25,7 +25,7 @@ workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the in
 
 **Cause:** only iOS got a timeline entry for midnight. Android stores one snapshot, `expo-widgets` writes `updatePeriodMillis="0"`, and nothing else redrew the widget.
 
-**Fix:** a dated snapshot carries `expiresAt` and each Android layout checks it (the heatmap moves its days along instead). `DatedWidgetProvider`, written by `plugins/withWidgetDeepLinks.js`, sets an alarm for the next local midnight and redraws; the six-hour update period stays as a fallback for a lost alarm.
+**Fix:** a dated snapshot carries `expiresAt` and each Android layout checks it (the heatmap moves its days along instead). `DatedWidgetProvider`, written by `plugins/withWidgetDeepLinks.js`, sets an alarm for the next local midnight, or for a stored `expiresAt` that comes sooner (a food day that starts after midnight), and redraws; the six-hour update period stays as a fallback for a lost alarm.
 
 **Why this alarm:** an exact one needs a permission Android 14 withholds by default. A six-hour or hourly update period leaves old figures on screen for that long and wakes the phone all day. `setWindow` with the non-waking `RTC` type needs no permission, costs one alarm a day and is delivered within ten minutes of midnight, or when a sleeping phone next wakes.
 

@@ -189,17 +189,18 @@ export interface DayKeyRange {
 export function dayKeyRange(
   startKey: number,
   endKey: number,
-  opts?: { inclusiveEnd?: boolean }
+  opts?: { inclusiveEnd?: boolean; keyOf?: typeof utcNormalizedDayKey; upperPadMs?: number }
 ): DayKeyRange {
   const inclusiveEnd = opts?.inclusiveEnd ?? true;
+  const keyOf = opts?.keyOf ?? utcNormalizedDayKey;
   const includesKey = (key: number): boolean =>
     key >= startKey && (inclusiveEnd ? key <= endKey : key < endKey);
   const matches = (recordDate: number, timezone?: string | null): boolean =>
-    includesKey(utcNormalizedDayKey(recordDate, timezone));
+    includesKey(keyOf(recordDate, timezone));
 
   return {
     lowerMs: startKey - TIMEZONE_QUERY_BUFFER_MS,
-    upperMs: endKey + MS_PER_SOLAR_DAY + TIMEZONE_QUERY_BUFFER_MS,
+    upperMs: endKey + MS_PER_SOLAR_DAY + TIMEZONE_QUERY_BUFFER_MS + (opts?.upperPadMs ?? 0),
     includesKey,
     matches,
     filterRecords: (records) => records.filter((r) => matches(r.date, r.timezone)),

@@ -8,10 +8,8 @@ import { useTranslation } from 'react-i18next';
 import { Text } from 'react-native';
 
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
-import type { NutritionLogHistoryDays, WorkoutHistoryDays } from '@/constants/settings';
+import type { HistoryDays } from '@/constants/settings';
 import { useTheme } from '@/hooks/useTheme';
-
-type HistoryDays = NutritionLogHistoryDays | WorkoutHistoryDays;
 
 type HistoryKind = 'nutrition' | 'workout';
 

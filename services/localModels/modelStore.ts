@@ -21,6 +21,7 @@ import {
 import { SPEECH_MODELS, type SpeechModelId } from '@/constants/speechModels';
 import { onDeviceAiModule } from '@/modules/on-device-ai';
 import { releaseDownloadedReader } from '@/services/downloadedTextReader';
+import { cachedRead } from '@/services/localModels/installedCache';
 import { inspectDisk } from '@/services/localModels/modelDiskScan';
 import {
   checkDownloadSpace,
@@ -164,20 +165,16 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
   const { subscribe, notify, clear: clearListeners } = createListeners();
 
   let running: DownloadTask | null = null;
-  let installed: Promise<InstalledLocalModel | null> | null = null;
   const queue = createSerialQueue();
   const saved = savedDownloadRecord(config.downloadStateKey, manifest);
+  const installed = cachedRead(() => findInstalled());
 
   function enqueue<T>(operation: () => Promise<T>): Promise<T> {
     return queue.run(operation);
   }
 
-  function forgetInstalled() {
-    installed = null;
-  }
-
   function publish(patch: Partial<LocalModelSnapshot>) {
-    forgetInstalled();
+    installed.clear();
     snapshot = { ...snapshot, ...patch };
     notify();
   }
@@ -224,12 +221,7 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
   }
 
   function getInstalled(): Promise<InstalledLocalModel | null> {
-    installed ??= findInstalled().catch((error) => {
-      forgetInstalled();
-      throw error;
-    });
-
-    return installed;
+    return installed.get();
   }
 
   async function findInstalled(): Promise<InstalledLocalModel | null> {
@@ -404,7 +396,7 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
         }
       }
     } finally {
-      forgetInstalled();
+      installed.clear();
       task.handoff = stopOf(task) !== null;
       if (!task.handoff && running === task) {
         running = null;
@@ -570,7 +562,7 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
         reportModelFailure(error, 'import');
       }
     } finally {
-      forgetInstalled();
+      installed.clear();
       if (running === task) {
         running = null;
       }
@@ -662,7 +654,7 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
       } catch (error) {
         reportModelFailure(error, 'delete');
       } finally {
-        forgetInstalled();
+        installed.clear();
         if (task && running === task) {
           running = null;
         }
@@ -686,7 +678,7 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
     removeAfter,
     resetForTests() {
       running = null;
-      forgetInstalled();
+      installed.clear();
       queue.reset();
       clearListeners();
       snapshot = {

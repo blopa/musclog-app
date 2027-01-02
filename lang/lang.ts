@@ -25,6 +25,7 @@ import {
   initialLanguage,
   languagePack,
   loadLanguagePacks,
+  translatedPack,
 } from './languagePacks';
 // untranslated
 
@@ -70,15 +71,15 @@ export const WORKOUT_TEMPLATE_COPIES_BY_LOCALE = lazyRecord({
 
 // Foundation food copy exports
 export const FOUNDATION_FOOD_COPIES_BY_LOCALE = lazyRecord({
-  [DE_DE]: () => languagePack(DE_DE).foundationFoods!(),
-  [ES_ES]: () => languagePack(ES_ES).foundationFoods!(),
-  [FR_FR]: () => languagePack(FR_FR).foundationFoods!(),
-  [IT_IT]: () => languagePack(IT_IT).foundationFoods!(),
-  [NL_NL]: () => languagePack(NL_NL).foundationFoods!(),
-  [PL_PL]: () => languagePack(PL_PL).foundationFoods!(),
-  [PT_BR]: () => languagePack(PT_BR).foundationFoods!(),
-  [RU_RU]: () => languagePack(RU_RU).foundationFoods!(),
-  [TR_TR]: () => languagePack(TR_TR).foundationFoods!(),
+  [DE_DE]: () => translatedPack(DE_DE).foundationFoods(),
+  [ES_ES]: () => translatedPack(ES_ES).foundationFoods(),
+  [FR_FR]: () => translatedPack(FR_FR).foundationFoods(),
+  [IT_IT]: () => translatedPack(IT_IT).foundationFoods(),
+  [NL_NL]: () => translatedPack(NL_NL).foundationFoods(),
+  [PL_PL]: () => translatedPack(PL_PL).foundationFoods(),
+  [PT_BR]: () => translatedPack(PT_BR).foundationFoods(),
+  [RU_RU]: () => translatedPack(RU_RU).foundationFoods(),
+  [TR_TR]: () => translatedPack(TR_TR).foundationFoods(),
 });
 
 function resourceFor(language: string) {
@@ -90,7 +91,6 @@ function resourceFor(language: string) {
 // Only the website leaves languages out of its first download.
 const languagePackBackend: BackendModule = {
   type: 'backend',
-  callbackApi: true,
   init: () => {},
   read: (language, _namespace, callback) => {
     loadLanguagePacks([language]).then(

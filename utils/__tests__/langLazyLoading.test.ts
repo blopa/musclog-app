@@ -163,3 +163,26 @@ describe('lang with real locale files', () => {
     expect(i18n?.t('lazyTest.onlyEnglish', { lng: 'de-DE' })).toBe('English only');
   });
 });
+
+describe('language list at boot', () => {
+  it('the web boot list is the same as the languages lang.ts offers', () => {
+    jest.isolateModules(() => {
+      const { LANGUAGE_TAGS } = jest.requireActual<typeof import('@/lang/languagePacks.web')>(
+        '@/lang/languagePacks.web'
+      );
+      const { AVAILABLE_LANGUAGES } = jest.requireActual<LangModule>('@/lang/lang');
+
+      expect([...LANGUAGE_TAGS].sort()).toEqual([...AVAILABLE_LANGUAGES].sort());
+    });
+  });
+
+  it('the native boot list is the same as the languages lang.ts offers', () => {
+    jest.isolateModules(() => {
+      const { LANGUAGE_TAGS } =
+        jest.requireActual<typeof import('@/lang/languagePacks')>('@/lang/languagePacks');
+      const { AVAILABLE_LANGUAGES } = jest.requireActual<LangModule>('@/lang/lang');
+
+      expect([...LANGUAGE_TAGS].sort()).toEqual([...AVAILABLE_LANGUAGES].sort());
+    });
+  });
+});

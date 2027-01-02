@@ -13,11 +13,10 @@ import {
 } from '@/constants/settingDefinitions';
 import {
   DUMP_LLM_REQUESTS_SETTING_TYPE,
+  type HistoryDays,
   LAST_HOME_WATER_PROMPT_ANSWERED_DAY_SETTING_TYPE,
   type NavItemKey,
   NOTIFICATION_PREFERENCES_SETTING_TYPE,
-  type NutritionLogHistoryDays,
-  type WorkoutHistoryDays,
 } from '@/constants/settings';
 import { commitPrepared } from '@/database/commitPrepared';
 import { database } from '@/database/database-instance';
@@ -45,8 +44,8 @@ type SettingValueUpdate = {
 type CoachQuickSettingsUpdate = {
   thinkingLevel: ThinkingLevel;
   sendFoundationFoodsToLlm: boolean;
-  nutritionLogHistoryDays: NutritionLogHistoryDays;
-  workoutHistoryDays: WorkoutHistoryDays;
+  nutritionLogHistoryDays: HistoryDays;
+  workoutHistoryDays: HistoryDays;
   useOcrBeforeAi?: boolean;
 };
 

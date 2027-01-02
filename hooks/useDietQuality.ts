@@ -1,7 +1,7 @@
 import { useIsFocused } from 'expo-router';
 
 import { DietQualityService } from '@/database/services/DietQualityService';
-import { useLocalToday } from '@/hooks/useLocalToday';
+import { useFoodDay } from '@/hooks/useFoodDay';
 import { useTableQuery } from '@/hooks/useTableQuery';
 import { BALANCE_SCORE_TABLES } from '@/utils/balanceScores';
 import type { DietQualityWeeklyComparison } from '@/utils/dietQuality/types';
@@ -25,12 +25,12 @@ export function useDietQuality({
   enabled = true,
 }: UseDietQualityOptions = {}): UseDietQualityResult {
   const isFocused = useIsFocused();
-  const today = useLocalToday();
+  const foodDay = useFoodDay();
   const { data, isLoading } = useTableQuery<DietQualityWeeklyComparison | null>({
     tables: BALANCE_SCORE_TABLES.diet,
     load: readComparison,
     empty: null,
-    key: String(today),
+    key: foodDay.key,
     scope: 'useDietQuality',
     enabled,
     debounceMs: RELOAD_DEBOUNCE_MS,

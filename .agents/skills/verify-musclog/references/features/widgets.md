@@ -99,7 +99,7 @@ A widget puts a piece of Musclog on the home screen so a person can see or open 
 - Data loaders: `widgets/activityWidgetData.ts`, `widgets/cycleWidgetData.ts`, `widgets/balanceWidgetData.ts`, `widgets/absoluteFileUri.ts`, `widgets/cameraArtwork.ts`, and both shortcut tiles' generated images: `assets/camera-widget-layers/` and `assets/log-food-widget.png` (`scripts/generate-camera-widget-art.js`).
 - Stickers: `widgets/scoreStickers.ts` and `widgets/scoreStickerGeometry.ts` (Android pictures of the scores, the calorie total and the cycle day).
 - Sync: `widgets/WidgetSync.tsx` (owns readiness, subscriptions, refresh and palette snapshots), `widgets/widgetRefreshQueue.ts`, `widgets/resetWidgets.ts`.
-- Config: `app.json` (the `expo-widgets` plugin entry lists every widget and its sizes), `plugins/withWidgetDeepLinks.js` (shortcut taps after process death, and `DatedWidgetProvider`, the Android midnight alarm), `plugins/withWidgetUpdatePeriod.js` (the list of dated widgets and their six-hourly fallback redraw).
+- Config: `app.json` (the `expo-widgets` plugin entry lists every widget and its sizes), `plugins/withWidgetDeepLinks.js` (shortcut taps after process death, and `DatedWidgetProvider`, the Android redraw alarm for midnight and for a later food-day expiry), `plugins/withWidgetUpdatePeriod.js` (the list of dated widgets and their six-hourly fallback redraw).
 - Deep links: `app/+native-intent.tsx`.
 
 ## Gotchas

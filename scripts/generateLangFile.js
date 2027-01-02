@@ -12,8 +12,8 @@ const localesDir = path.join(DIRNAME, '..', 'lang', 'locales');
 const untranslatedJsonPath = path.join(localesDir, 'untranslated.json');
 const outputFilePath = path.join(DIRNAME, '..', 'lang', 'lang.ts');
 const packsDir = path.join(DIRNAME, '..', 'lang', 'packs');
-const syncPacksFilePath = path.join(DIRNAME, '..', 'lang', 'languagePacks.ts');
-const webPacksFilePath = path.join(DIRNAME, '..', 'lang', 'languagePacks.web.ts');
+const syncLoadersFilePath = path.join(DIRNAME, '..', 'lang', 'syncPackLoaders.ts');
+const asyncLoadersFilePath = path.join(DIRNAME, '..', 'lang', 'asyncPackLoaders.ts');
 const enUsResourcesFilePath = path.join(DIRNAME, '..', 'lang', 'enUsResources.ts');
 const dateFnsLocalePath = path.join(DIRNAME, '..', 'node_modules', 'date-fns', 'locale.d.ts');
 const dataDir = path.join(DIRNAME, '..', 'data');
@@ -179,6 +179,7 @@ function dataFileFor(files, prefix, tag) {
 function packSource(lang, dataFiles) {
   const tag = dirToLanguageTag(lang.dir);
   const isEnglish = lang.dir === 'en-us';
+  const packType = isEnglish ? 'EnglishLanguagePack' : 'TranslatedLanguagePack';
   const typedJson = (file, typeFile = file) =>
     `() => require('../../data/${file}') as typeof import('../../data/${typeFile}')`;
 
@@ -197,12 +198,12 @@ function packSource(lang, dataFiles) {
 
   return [
     ...HEADER,
-    "import type { LanguagePack } from '@/lang/languagePack';",
+    `import type { ${packType} } from '@/lang/languagePack';`,
     isEnglish
       ? "import { buildEnUsTranslation } from '../enUsResources';"
       : "import untranslated from '@/lang/locales/untranslated.json';",
     '',
-    'const pack: LanguagePack = {',
+    `const pack: ${packType} = {`,
     ...translation,
     `  exercises: ${typedJson(exercises)},`,
     `  workoutTemplates: ${typedJson(workoutTemplates)},`,
@@ -218,97 +219,33 @@ function packSource(lang, dataFiles) {
   ].join('\n');
 }
 
-function syncPacksSource(languages) {
+function syncLoadersSource(languages) {
   return [
     ...HEADER,
     "import { lazyRecord } from '@/utils/lazyRecord';",
     '',
-    "import type { LanguagePack } from './languagePack';",
+    "import type { EnglishLanguagePack, TranslatedLanguagePack } from './languagePack';",
     '',
-    'const PACKS = lazyRecord({',
-    ...languages.map(
-      (lang) =>
-        `  '${dirToLanguageTag(lang.dir)}': () => require('./packs/${lang.dir}').default as LanguagePack,`
-    ),
+    'export const SYNC_PACK_LOADERS = lazyRecord({',
+    ...languages.map((lang) => {
+      const type = lang.dir === 'en-us' ? 'EnglishLanguagePack' : 'TranslatedLanguagePack';
+      return `  '${dirToLanguageTag(lang.dir)}': () => require('./packs/${lang.dir}').default as ${type},`;
+    }),
     '});',
-    '',
-    'export const ALL_LANGUAGES_BUNDLED: boolean = true;',
-    '',
-    'export function findLanguagePack(language: string): LanguagePack | undefined {',
-    '  return (PACKS as Record<string, LanguagePack>)[language];',
-    '}',
-    '',
-    'export function languagePack(language: string): LanguagePack {',
-    '  const pack = findLanguagePack(language);',
-    '',
-    '  if (!pack) {',
-    '    throw new Error(`No language pack for ${language}`);',
-    '  }',
-    '',
-    '  return pack;',
-    '}',
-    '',
-    'export function loadLanguagePacks(_languages: readonly string[]): Promise<void> {',
-    '  return Promise.resolve();',
-    '}',
-    '',
-    'export function setInitialLanguage(_language: string): void {}',
-    '',
-    'export function initialLanguage(): string | undefined {',
-    '  return undefined;',
-    '}',
     '',
   ].join('\n');
 }
 
-function webPacksSource(languages) {
+function asyncLoadersSource(languages) {
   return [
     ...HEADER,
-    "import type { LanguagePack } from './languagePack';",
-    "import english from './packs/en-us';",
+    "import type { TranslatedLanguagePack } from './languagePack';",
     '',
-    'const LOADERS: Record<string, () => Promise<{ default: LanguagePack }>> = {',
+    'export const ASYNC_PACK_LOADERS: Record<string, () => Promise<{ default: TranslatedLanguagePack }>> = {',
     ...languages
       .filter((lang) => lang.dir !== 'en-us')
       .map((lang) => `  '${dirToLanguageTag(lang.dir)}': () => import('./packs/${lang.dir}'),`),
     '};',
-    '',
-    "const loaded: Record<string, LanguagePack> = { 'en-US': english };",
-    'let bootLanguage: string | undefined;',
-    '',
-    'export const ALL_LANGUAGES_BUNDLED: boolean = false;',
-    '',
-    'export function findLanguagePack(language: string): LanguagePack | undefined {',
-    '  return loaded[language];',
-    '}',
-    '',
-    'export function languagePack(language: string): LanguagePack {',
-    '  const pack = findLanguagePack(language);',
-    '',
-    '  if (!pack) {',
-    '    throw new Error(`The language pack for ${language} is not loaded`);',
-    '  }',
-    '',
-    '  return pack;',
-    '}',
-    '',
-    'export async function loadLanguagePacks(languages: readonly string[]): Promise<void> {',
-    '  await Promise.all(',
-    '    languages',
-    '      .filter((language) => !loaded[language] && LOADERS[language])',
-    '      .map(async (language) => {',
-    '        loaded[language] = (await LOADERS[language]()).default;',
-    '      })',
-    '  );',
-    '}',
-    '',
-    'export function setInitialLanguage(language: string): void {',
-    '  bootLanguage = language;',
-    '}',
-    '',
-    'export function initialLanguage(): string | undefined {',
-    '  return bootLanguage;',
-    '}',
     '',
   ].join('\n');
 }
@@ -438,7 +375,7 @@ fs.readdir(localesDir, { withFileTypes: true }, (err, entries) => {
     foundationFoodFiles.forEach((file) => {
       const { constantName: languageConstant } = localizedDataFileNames(file, 'foundationFoods');
       foundationFoodExports.push(
-        `  [${languageConstant}]: () => languagePack(${languageConstant}).foundationFoods!(),`
+        `  [${languageConstant}]: () => translatedPack(${languageConstant}).foundationFoods(),`
       );
     });
     foundationFoodExports.push('});');
@@ -514,6 +451,7 @@ fs.readdir(localesDir, { withFileTypes: true }, (err, entries) => {
       '  initialLanguage,',
       '  languagePack,',
       '  loadLanguagePacks,',
+      '  translatedPack,',
       "} from './languagePacks';",
       '',
       constantLines.join('\n'),
@@ -644,8 +582,8 @@ fs.readdir(localesDir, { withFileTypes: true }, (err, entries) => {
       ...languages.map((lang) =>
         writeFormattedTsFile(path.join(packsDir, `${lang.dir}.ts`), packSource(lang, dataFiles))
       ),
-      writeFormattedTsFile(syncPacksFilePath, syncPacksSource(languages)),
-      writeFormattedTsFile(webPacksFilePath, webPacksSource(languages)),
+      writeFormattedTsFile(syncLoadersFilePath, syncLoadersSource(languages)),
+      writeFormattedTsFile(asyncLoadersFilePath, asyncLoadersSource(languages)),
       writeFormattedTsFile(enUsResourcesFilePath, enUsOutput),
       writeFormattedTsFile(outputFilePath, output),
     ]).catch((lintErr) => {

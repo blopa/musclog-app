@@ -8,7 +8,7 @@ import { waitForDbReady } from '@/database/dbReady';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { NutritionService } from '@/database/services/NutritionService';
 import { NutritionTargetService } from '@/database/services/NutritionTargetService';
-import { useFoodToday } from '@/hooks/useFoodToday';
+import { useFoodDay } from '@/hooks/useFoodDay';
 import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useLocalToday } from '@/hooks/useLocalToday';
 import { useSettings } from '@/hooks/useSettings';
@@ -150,7 +150,7 @@ export function WidgetSync() {
   const intake = useIntakeMask();
   const { i18n, t } = useTranslation();
   const today = useLocalToday();
-  const foodTodayStart = useFoodToday();
+  const { key: foodDayKey } = useFoodDay();
   const locale = i18n.resolvedLanguage ?? i18n.language;
 
   useEffect(() => {
@@ -318,17 +318,7 @@ export function WidgetSync() {
       unsubscribeReset();
       subscription.remove();
     };
-  }, [
-    isLoading,
-    locale,
-    t,
-    theme,
-    today,
-    foodTodayStart,
-    appLockScopes,
-    energyUnit,
-    intake.isHidden,
-  ]);
+  }, [isLoading, locale, t, theme, today, foodDayKey, appLockScopes, energyUnit, intake.isHidden]);
 
   useEffect(() => {
     if (isLoading) {

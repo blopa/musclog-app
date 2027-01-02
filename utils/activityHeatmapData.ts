@@ -23,14 +23,17 @@ type MealLogLike = {
   type: string;
 };
 
-function mealDayIso(log: MealLogLike): string {
-  return new Date(foodDayKey(log.date, log.timezone)).toISOString().slice(0, 10);
+function mealDayIso(log: MealLogLike, dayStartMinutes?: number): string {
+  return new Date(foodDayKey(log.date, log.timezone, dayStartMinutes)).toISOString().slice(0, 10);
 }
 
-export function nutritionHeatmapDays(logs: readonly MealLogLike[]): ActivityHeatmapDay[] {
+export function nutritionHeatmapDays(
+  logs: readonly MealLogLike[],
+  dayStartMinutes?: number
+): ActivityHeatmapDay[] {
   const mealsByDay = new Map<string, Set<string>>();
   for (const log of logs) {
-    const iso = mealDayIso(log);
+    const iso = mealDayIso(log, dayStartMinutes);
     const meals = mealsByDay.get(iso) ?? new Set<string>();
     meals.add(log.type);
     mealsByDay.set(iso, meals);

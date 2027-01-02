@@ -13,7 +13,7 @@ import { useSmartCamera } from '@/context/SmartCameraContext';
 import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
 import { useDailyNutritionSummary } from '@/hooks/useDailyNutritionSummary';
 import { useEmpiricalTDEE } from '@/hooks/useEmpiricalTDEE';
-import { useFoodToday } from '@/hooks/useFoodToday';
+import { useFoodDay } from '@/hooks/useFoodDay';
 import { useNutritionLogs } from '@/hooks/useNutritionLogs';
 import { useSettings } from '@/hooks/useSettings';
 import { useWorkoutHistory } from '@/hooks/useWorkoutHistory';
@@ -32,7 +32,7 @@ export function useHomeShell() {
   const workoutLocked = isLocked('workout');
   const { triggerConfetti, showConfetti } = useConfettiTrigger();
 
-  const todayStartMs = useFoodToday();
+  const { todayMs: todayStartMs } = useFoodDay();
   const today = useMemo(() => localCalendarDayDate(new Date(todayStartMs)), [todayStartMs]);
   const sections = homeSections(trackingFocus, homeSummaryCard, showHomeSteps);
 

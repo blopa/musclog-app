@@ -64,8 +64,7 @@ sources:
   - utils/foodDay.ts
   - utils/dayStart.ts
   - utils/dayBoundary.ts
-  - hooks/useFoodToday.ts
-  - hooks/useDayStartMinutes.ts
+  - hooks/useFoodDay.ts
   - components/settings/DayStartSetting.tsx
 tests:
   - utils/__tests__/foodDay.test.ts
@@ -140,7 +139,7 @@ The Food tab's main view: one page per day listing every food the person logged,
 - A food's ⋮ menu → "Increase portion" (right under Edit; shown when the entry has an amount to add to). Inside a grouped meal's details, each ingredient row has a + button (accessibility label "Increase portion of <name>") that opens the same sheet.
 - Long-press a diary card to start selection; the selection bar shows "Cancel selection" (accessibility label) and "Actions".
 - Bulk actions sheet titles: "Copy to another day", "Move to another day", "Change portion", "Combine into meal", "Create meal", "Delete selected".
-- Day start: `utils/foodDay.ts` (day keys and ranges for food, water and fasting), `utils/dayStart.ts` (the stored minutes, read by `getDayStartMinutes`), `utils/dayBoundary.ts` (midnight of the food day changes), `hooks/useFoodToday.ts` and `hooks/useDayStartMinutes.ts` for components, and `components/settings/DayStartSetting.tsx` for the row.
+- Day start: `utils/foodDay.ts` (day keys and ranges for food, water and fasting), `utils/dayStart.ts` (the stored minutes, read by `getDayStartMinutes`), `utils/dayBoundary.ts` (midnight of the food day changes), `hooks/useFoodDay.ts` for components, and `components/settings/DayStartSetting.tsx` for the row.
 - Fasting: Food daily summary menu or fasting card → "Mark as fasting day", confirmation title "Mark as fasting day?", button "Unmark fasting day" on the card once marked.
 - Deep links: the screen accepts `?date=yyyy-MM-dd` (opens that day) and `?open=myMeals|copyDay` (opens My Meals or the copy-day sheet).
 - Leave: back goes to Home; the Food tab stays mounted and follows midnight.

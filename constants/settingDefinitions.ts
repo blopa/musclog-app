@@ -74,6 +74,7 @@ import {
   GOOGLE_GEMINI_MODEL_SETTING_TYPE,
   GUEST_USERNAME_SETTING_TYPE,
   HAPTIC_FEEDBACK_SETTING_TYPE,
+  type HistoryDays,
   HOME_ACTIONS_SETTING_TYPE,
   HOME_BALANCE_SCORES_SETTING_TYPE,
   HOME_HEATMAP_LAYOUT_SETTING_TYPE,
@@ -111,7 +112,6 @@ import {
   NOTIFICATIONS_WORKOUT_REMINDERS_SETTING_TYPE,
   NUTRITION_DISPLAY_SETTING_TYPE,
   NUTRITION_LOG_HISTORY_DAYS_SETTING_TYPE,
-  type NutritionLogHistoryDays,
   ON_DEVICE_ENGINE_SETTING_TYPE,
   OPENAI_API_KEY_SETTING_TYPE,
   OPENAI_MODEL_SETTING_TYPE,
@@ -194,7 +194,6 @@ import {
   WORKOUT_INSIGHTS_SETTING_TYPE,
   WORKOUT_VIEW_SETTING_TYPE,
   type WorkoutAutonomy,
-  type WorkoutHistoryDays,
   WRITE_HEALTH_BODY_METRICS_SETTING_TYPE,
   WRITE_HEALTH_DATA_SETTING_TYPE,
   WRITE_HEALTH_NUTRITION_SETTING_TYPE,
@@ -604,11 +603,11 @@ export const SETTINGS = {
     parse: (raw) => parseInt(raw, 10) || DEFAULT_MAX_AI_MEMORIES,
     serialize: (value) => String(value),
   } satisfies SettingDefinition<number>,
-  nutritionLogHistoryDays: choiceSetting<NutritionLogHistoryDays>(
+  nutritionLogHistoryDays: choiceSetting<HistoryDays>(
     NUTRITION_LOG_HISTORY_DAYS_SETTING_TYPE,
     parseHistoryDays
   ),
-  workoutHistoryDays: choiceSetting<WorkoutHistoryDays>(
+  workoutHistoryDays: choiceSetting<HistoryDays>(
     WORKOUT_HISTORY_DAYS_SETTING_TYPE,
     parseHistoryDays
   ),

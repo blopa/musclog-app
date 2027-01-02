@@ -3,20 +3,20 @@ import * as Localization from 'expo-localization';
 import { parsePublicPath } from '@/components/website/localeRoutes';
 import { ONBOARDING_COMPLETED } from '@/constants/misc';
 
-import { loadLanguagePacks, setInitialLanguage } from './languagePacks';
+import { LANGUAGE_TAGS, loadLanguagePacks, setInitialLanguage } from './languagePacks';
 
-const LANGUAGES = [
-  'de-DE',
-  'en-US',
-  'es-ES',
-  'fr-FR',
-  'it-IT',
-  'nl-NL',
-  'pl-PL',
-  'pt-BR',
-  'ru-RU',
-  'tr-TR',
-];
+const FALLBACK_LANGUAGE = 'en-US';
+const BOOT_LANGUAGE_ATTEMPTS = 3;
+const BOOT_LANGUAGE_BACKOFF_MS = 300;
+
+type BootLanguageOptions = {
+  attempts?: number;
+  wait?: (ms: number) => Promise<void>;
+};
+
+function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 function usesTheApp(pathname: string): boolean {
   if (pathname === '/app' || pathname.startsWith('/app/')) {
@@ -30,15 +30,47 @@ function usesTheApp(pathname: string): boolean {
   }
 }
 
-export function loadBootLanguages(pathname = window.location.pathname): Promise<void> {
+async function loadWithRetry(
+  languages: readonly string[],
+  attempts: number,
+  wait: (ms: number) => Promise<void>
+): Promise<void> {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      await loadLanguagePacks(languages);
+      return;
+    } catch (error) {
+      if (attempt >= attempts) {
+        throw error;
+      }
+
+      await wait(BOOT_LANGUAGE_BACKOFF_MS * attempt);
+    }
+  }
+}
+
+export async function loadBootLanguages(
+  pathname = window.location.pathname,
+  options: BootLanguageOptions = {}
+): Promise<void> {
+  const { attempts = BOOT_LANGUAGE_ATTEMPTS, wait = delay } = options;
   const language =
     parsePublicPath(pathname).locale?.language ??
-    Localization.getLocales().find(({ languageTag }) => LANGUAGES.includes(languageTag))
+    Localization.getLocales().find(({ languageTag }) => LANGUAGE_TAGS.includes(languageTag))
       ?.languageTag ??
-    'en-US';
+    FALLBACK_LANGUAGE;
+  const theApp = usesTheApp(pathname);
 
   setInitialLanguage(language);
 
-  // The app reads every language synchronously (exercise search, catalogue sync, imports).
-  return loadLanguagePacks(usesTheApp(pathname) ? LANGUAGES : [language]);
+  try {
+    await loadWithRetry(theApp ? LANGUAGE_TAGS : [language], attempts, wait);
+  } catch (error) {
+    if (theApp) {
+      throw error;
+    }
+
+    console.error('[boot] Failed to load the language, starting in English:', error);
+    setInitialLanguage(FALLBACK_LANGUAGE);
+  }
 }
