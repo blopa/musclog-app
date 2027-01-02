@@ -15,6 +15,7 @@ import { DayStartSetting } from '@/components/settings/DayStartSetting';
 import { FoodQuickActionsPicker } from '@/components/settings/FoodQuickActionsPicker';
 import { FOOD_DIARY_GROUPING_COPY, NUTRITION_MACRO_COPY } from '@/constants/settingChoices';
 import { SETTINGS } from '@/constants/settingDefinitions';
+import { SETTING_ROWS } from '@/constants/settingRows';
 import { FOOD_DIARY_GROUPING_OPTIONS } from '@/constants/settings';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useSettings } from '@/hooks/useSettings';
@@ -86,8 +87,8 @@ export function FoodDiarySettingsSection({ visible }: { visible: boolean }) {
           items={[
             {
               key: 'food_diary_compact',
-              label: t('settings.foodDiary.compact.title'),
-              subtitle: t('settings.foodDiary.compact.description'),
+              label: t(SETTING_ROWS.foodDiaryCompact.titleKey),
+              subtitle: t(SETTING_ROWS.foodDiaryCompact.descriptionKey),
               icon: (
                 <IconBadge
                   icon={Rows3}
@@ -100,8 +101,8 @@ export function FoodDiarySettingsSection({ visible }: { visible: boolean }) {
             },
             {
               key: 'intuitive-eating-mode',
-              label: t('settings.advancedSettings.intuitiveEatingMode'),
-              subtitle: t('settings.advancedSettings.intuitiveEatingModeSubtitle'),
+              label: t(SETTING_ROWS.intuitiveEatingMode.titleKey),
+              subtitle: t(SETTING_ROWS.intuitiveEatingMode.descriptionKey),
               icon: (
                 <IconBadge
                   icon={EyeOff}

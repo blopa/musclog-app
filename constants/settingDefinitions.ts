@@ -7,6 +7,7 @@ import {
   parseCustomPersona,
   serializeCustomPersona,
 } from '@/constants/coachPersonas';
+import { parseDayStartMinutes } from '@/constants/dayStart';
 import {
   DEFAULT_HOME_ACTIONS,
   type HomeActionKey,
@@ -210,7 +211,6 @@ import {
   parseComebackState,
   serializeComebackState,
 } from '@/utils/comeback/comebackState';
-import { parseDayStartMinutes } from '@/utils/dayStart';
 import {
   emptyFreshStartState,
   parseFreshStartState,

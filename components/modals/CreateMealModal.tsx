@@ -1245,7 +1245,7 @@ function CreateMealForm({
 
         {isQuickTrack ? (
           <DatePickerModal
-            today={foodToday()}
+            calendar="food"
             visible={showDatePicker}
             onClose={() => setShowDatePicker(false)}
             selectedDate={selectedDate}

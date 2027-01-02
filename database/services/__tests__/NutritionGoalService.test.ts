@@ -1,6 +1,6 @@
 import { Q } from '@nozbe/watermelondb';
 
-import { setDayStartMinutes } from '@/utils/dayStart';
+import { mirrorDayStart } from '@/utils/__tests__/mirrorDayStart';
 
 import { settingsGetMock } from './settingsGetMock';
 import { database } from '@/database/database-instance';
@@ -85,10 +85,10 @@ describe('NutritionGoalService', () => {
       (mockDatabase.get('nutrition_goals').query().fetch as jest.Mock).mockResolvedValueOnce([
         goal,
       ]);
-      setDayStartMinutes(360);
+      mirrorDayStart(360);
 
       await NutritionGoalService.getGoalForDate(new Date(2027, 0, 1));
-      setDayStartMinutes(0);
+      mirrorDayStart(0);
 
       expect(Q.where).toHaveBeenCalledWith('created_at', {
         lte: new Date(2027, 0, 2, 6, 0).getTime() - 1,

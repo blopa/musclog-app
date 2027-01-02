@@ -25,6 +25,7 @@ import {
   LOCK_SCREEN_DETAIL_COPY,
   NOTIFICATION_PAUSE_COPY,
 } from '@/constants/settingChoices';
+import { SETTING_ROWS } from '@/constants/settingRows';
 import { tracksNutrition, tracksWorkouts } from '@/constants/trackingFocus';
 import { useDebouncedSettings } from '@/hooks/useDebouncedSettings';
 import { useNotificationDelivery } from '@/hooks/useNotificationDelivery';
@@ -247,8 +248,8 @@ export function NotificationsSettingsModal({ visible, onClose }: NotificationsSe
   const mainItem = [
     {
       key: 'notifications',
-      label: t('settings.notificationsSettings.mainToggle'),
-      subtitle: t('settings.notificationsSettings.mainToggleSubtitle'),
+      label: t(SETTING_ROWS.notifications.titleKey),
+      subtitle: t(SETTING_ROWS.notifications.descriptionKey),
       icon: (
         <View
           className="h-10 w-10 items-center justify-center rounded-control"

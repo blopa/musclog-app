@@ -20,6 +20,7 @@ import {
 import { PremiumCard } from '@/components/settings/PremiumCard';
 import { SmartRoutingSection } from '@/components/settings/SmartRoutingSection';
 import { SETTINGS } from '@/constants/settingDefinitions';
+import { SETTING_ROWS } from '@/constants/settingRows';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useAiConsentGate } from '@/hooks/useAiConsentGate';
@@ -223,8 +224,8 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
           items={[
             {
               key: 'auto-update-ai-models',
-              label: t('settings.aiSettings.modelList.toggle'),
-              subtitle: t('settings.aiSettings.modelList.toggleSubtitle'),
+              label: t(SETTING_ROWS.autoUpdateAiModels.titleKey),
+              subtitle: t(SETTING_ROWS.autoUpdateAiModels.descriptionKey),
               value: autoUpdateAiModels,
               onValueChange: (value: boolean) => {
                 setAutoUpdateAiModels(value);

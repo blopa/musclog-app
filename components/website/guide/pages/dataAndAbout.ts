@@ -1,6 +1,7 @@
 import { Cloud, FileText, HardDrive, LifeBuoy, Megaphone } from 'lucide-react-native';
 
 import type { GuideScreenContent, SettingsGuideGroup } from '@/components/website/guide/guideTypes';
+import { settingRow } from '@/constants/settingRows';
 import type { SettingsScreenId } from '@/constants/settingsMenu';
 import { cloudBaseUrl } from '@/utils/cloud/cloudBaseUrl';
 
@@ -85,9 +86,7 @@ export const DATA_SCREENS = {
           },
           {
             id: 'export-encryption',
-            titleKey: 'settings.advancedSettings.requireExportEncryption',
-            descriptionKey: 'settings.advancedSettings.requireExportEncryptionSubtitle',
-            setting: 'requireExportEncryption',
+            ...settingRow('requireExportEncryption'),
           },
         ],
       },

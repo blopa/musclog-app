@@ -6,7 +6,10 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
+import { useFoodDay } from '@/hooks/useFoodDay';
 import { useTheme } from '@/hooks/useTheme';
+
+export type DatePickerCalendar = 'food';
 
 export type DatePickerInputProps = {
   selectedDate: Date;
@@ -25,7 +28,7 @@ export type DatePickerInputProps = {
   showLeadingIcon?: boolean;
   dateDisplay?: 'stacked' | 'single-line';
   showClearButton?: boolean;
-  today?: Date;
+  calendar?: DatePickerCalendar;
 };
 
 export function DatePickerInput({
@@ -45,9 +48,11 @@ export function DatePickerInput({
   showLeadingIcon = true,
   dateDisplay = 'stacked',
   showClearButton = false,
-  today = new Date(),
+  calendar,
 }: DatePickerInputProps) {
   const theme = useTheme();
+  const { todayMs } = useFoodDay();
+  const today = calendar === 'food' ? new Date(todayMs) : new Date();
   const displayFont = useDisplayFont();
   const { t } = useTranslation();
   const dateFnsLocale = useDateFnsLocale();

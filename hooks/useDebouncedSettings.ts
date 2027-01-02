@@ -1,64 +1,15 @@
 import { useKeyedState } from 'platework/src/hooks/useKeyedState';
 import { useCallback, useState } from 'react';
 
-import { type SettingDefinition, type SettingName, SETTINGS } from '@/constants/settingDefinitions';
+import { type SettingDefinition, SETTINGS } from '@/constants/settingDefinitions';
 import type { SettingsContextType } from '@/context/SettingsContext';
+import type { RegisteredSettingName } from '@/context/settingsDefaults';
 import { SettingsService } from '@/database/services/SettingsService';
 
 import { useSettings } from './useSettings';
 
-type SettingValue = string | boolean | number;
+type SettingValue = string | boolean | number | null;
 type PendingSave = { save: () => Promise<void> };
-
-const DEBOUNCED_SETTING_KEYS = [
-  'connectHealthData',
-  'readHealthData',
-  'writeHealthData',
-  'readHealthBodyMetrics',
-  'writeHealthBodyMetrics',
-  'readHealthNutrition',
-  'writeHealthNutrition',
-  'writeHealthWorkouts',
-  'enableGoogleGemini',
-  'enableOpenAi',
-  'enableClaude',
-  'autoUpdateAiModels',
-  'enableLocalLlm',
-  'dailyNutritionInsights',
-  'workoutInsights',
-  'notifications',
-  'notificationsWorkoutReminders',
-  'notificationsActiveWorkout',
-  'notificationsNutritionOverview',
-  'notificationsMenstrualCycle',
-  'notificationsRestTimer',
-  'notificationsWorkoutDuration',
-  'useOcrBeforeAi',
-  'useMusclogFreeTier',
-  'sendFoundationFoodsToLlm',
-  'thinkingLevel',
-  'units',
-  'foodSearchSource',
-  'conversationContext',
-  'language',
-  'maxAiMemories',
-  'alwaysAllowFoodEditing',
-  'showFoodWeightUnits',
-  'requireExportEncryption',
-  'disableMinimumCalories',
-  'useBfForCalculations',
-  'enableFastedDay',
-  'includeFiberInCarbs',
-  'advancedDataManagement',
-  'bleGenerateChartPayload',
-  'sensorAutoConnect',
-  'nutritionLogHistoryDays',
-  'workoutHistoryDays',
-  'aiImageQuality',
-  'aiMealCameraFlow',
-  'promptLanguage',
-  'allInOneCamera',
-] as const satisfies readonly (SettingName & keyof SettingsContextType)[];
 
 const createStore = () => ({
   pendingKeys: new Set<string>(),
@@ -67,11 +18,9 @@ const createStore = () => ({
   generations: new Map<string, number>(),
 });
 
-type DebouncedKey = (typeof DEBOUNCED_SETTING_KEYS)[number];
+type DebouncedKey = (RegisteredSettingName & keyof SettingsContextType) | 'showFoodWeightUnits';
 
 const definitions: { [K in DebouncedKey]: SettingDefinition<SettingsContextType[K]> } = SETTINGS;
-
-type OptimisticValues = { [K in DebouncedKey]: SettingsContextType[K] };
 
 export function useDebouncedSettings(debounceMs = 200) {
   const actualSettings = useSettings();
@@ -86,11 +35,9 @@ export function useDebouncedSettings(debounceMs = 200) {
         return current;
       }
 
-      const keys: string[] =
-        Object.keys(current).length === 0 ? [...DEBOUNCED_SETTING_KEYS] : Object.keys(current);
       const next = { ...current };
       let changed = false;
-      for (const key of keys) {
+      for (const key of Object.keys(current)) {
         if (store.pendingKeys.has(key)) {
           continue;
         }
@@ -168,13 +115,9 @@ export function useDebouncedSettings(debounceMs = 200) {
     store.timeouts.clear();
   }, [store]);
 
-  const optimistic = {} as Record<string, unknown>;
-  for (const key of DEBOUNCED_SETTING_KEYS) {
-    optimistic[key] = localSettings[key] ?? actualSettings[key];
-  }
-
   return {
-    ...(optimistic as OptimisticValues),
+    ...actualSettings,
+    ...(localSettings as Partial<Pick<SettingsContextType, DebouncedKey>>),
 
     actualConnectHealthData: actualSettings.connectHealthData,
     actualReadHealthData: actualSettings.readHealthData,

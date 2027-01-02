@@ -356,7 +356,7 @@ export function ExternalMealPlanModal({
             placeholder={t('food.externalLog.paste.placeholder')}
           />
           <DatePickerModal
-            today={foodToday()}
+            calendar="food"
             visible={review ? datePickerOpen : false}
             onClose={() => setDatePickerOpen(false)}
             selectedDate={review?.startDate ?? foodToday()}
@@ -427,7 +427,7 @@ export function ExternalMealPlanModal({
           ) : null}
           <AiOutputNotice kind="plan" />
           <DatePickerInput
-            today={foodToday()}
+            calendar="food"
             label={t('food.externalMealPlan.startDate')}
             selectedDate={review.startDate}
             onPress={() => setDatePickerOpen(true)}

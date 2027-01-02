@@ -108,7 +108,7 @@ export function LogMealModal({
         onPressDate={() => setShowDatePicker(true)}
       />
       <DatePickerModal
-        today={foodToday()}
+        calendar="food"
         visible={showDatePicker}
         onClose={() => setShowDatePicker(false)}
         selectedDate={date}

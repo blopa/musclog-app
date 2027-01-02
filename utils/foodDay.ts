@@ -13,7 +13,7 @@ import {
   utcDayKeyFromLocalDate,
   utcNormalizedDayKey,
 } from '@/utils/calendarDate';
-import { getDayStartMinutes } from '@/utils/dayStart';
+import { getDayStartMinutes } from '@/utils/foodClock';
 import { parseTimezoneOffsetMinutes } from '@/utils/timezoneOffset';
 
 const MS_PER_MINUTE = 60_000;

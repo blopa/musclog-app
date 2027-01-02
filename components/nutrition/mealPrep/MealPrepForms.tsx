@@ -467,7 +467,7 @@ export function PortionForm({
   if (activePicker === 'date') {
     activePickerModal = (
       <DatePickerModal
-        today={foodToday()}
+        calendar="food"
         visible
         selectedDate={parseLocalCalendarDate(date)}
         maxDate={foodToday()}

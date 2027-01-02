@@ -1,7 +1,6 @@
 import { NutritionService } from '@/database/services/NutritionService';
 import { UserMetricService } from '@/database/services/UserMetricService';
-import { getDayStartMinutes } from '@/utils/dayStart';
-import { foodDayDate, foodDayKey } from '@/utils/foodDay';
+import { foodDayDate, foodDayEndMs, foodDayKey } from '@/utils/foodDay';
 import { nutritionRules } from '@/utils/rules/nutrition';
 
 import {
@@ -123,7 +122,7 @@ async function pastWindowAnchors(asOfDate: Date): Promise<number[]> {
   const asOfDayMs = localDayStartMs(asOfDate);
   const maxMs = localDayClosedRangeMaxMs(asOfDate);
   const [lastFood, lastWeight] = await Promise.all([
-    NutritionService.getLatestLogOnOrBefore(maxMs + getDayStartMinutes() * 60_000),
+    NutritionService.getLatestLogOnOrBefore(foodDayEndMs(asOfDate) - 1),
     UserMetricService.getLatestOnOrBefore('weight', maxMs),
   ]);
 

@@ -15,6 +15,7 @@ import { type ResolvedLogEntry, sumNutrients } from '@/components/nutrition/food
 import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
 import { scaleMealNutritionLogsToTotalGrams } from '@/database/services/NutritionService';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
+import { useFoodDay } from '@/hooks/useFoodDay';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
@@ -55,6 +56,7 @@ export function MealGroupDetailsModal({
   const theme = useTheme();
   const { t, i18n } = useTranslation();
   const { units } = useSettings();
+  const { dayStartMinutes } = useFoodDay();
   const intake = useIntakeMask();
   const isCramped = useIsCramped();
   const [isUpdating, setIsUpdating] = useState(false);
@@ -74,7 +76,12 @@ export function MealGroupDetailsModal({
   const batchOperationId = mealPrepOperationId(entries[0]?.log.groupId);
   const totals = sumNutrients(entries);
   const summaryLog =
-    entries.length > 0 ? earliestTimedLog(entries.map((entry) => entry.log)) : null;
+    entries.length > 0
+      ? earliestTimedLog(
+          entries.map((entry) => entry.log),
+          dayStartMinutes
+        )
+      : null;
 
   const handleSaved = () => {
     onSaved();

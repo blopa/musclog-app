@@ -6,7 +6,7 @@ import {
   foodDayKeyRange,
   foodToday,
 } from '@/utils/foodDay';
-import { DAY_START_CHOICES, parseDayStartMinutes } from '@/utils/dayStart';
+import { DAY_START_CHOICES, parseDayStartMinutes } from '@/constants/dayStart';
 
 const SIX = 6 * 60;
 const utc = (day: number, hour: number, minute = 0) => Date.UTC(2026, 11, day, hour, minute);

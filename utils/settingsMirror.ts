@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { parseDayStartMinutes } from '@/constants/dayStart';
 import { SETTINGS_MIRROR_STORAGE_KEY } from '@/constants/misc';
 import type { ThemeOption, Units } from '@/constants/settings';
 import {
@@ -8,7 +9,6 @@ import {
   type TrackingFocus,
 } from '@/constants/trackingFocus';
 import { createListeners } from '@/utils/createListeners';
-import { parseDayStartMinutes, setDayStartMinutes } from '@/utils/dayStart';
 import { normalizeThemeOption } from '@/utils/themeSelection';
 
 export type MirroredSettings = {
@@ -76,7 +76,6 @@ async function readMirror(): Promise<void> {
     const mirror = parseMirror(raw);
     if (mirror) {
       snapshot = mirror;
-      setDayStartMinutes(mirror.dayStartMinutes);
       notify();
     }
   } catch {}
@@ -98,8 +97,6 @@ export function getServerSettingsMirror(): null {
 }
 
 export function recordSettingsMirror(next: MirroredSettings): void {
-  setDayStartMinutes(next.dayStartMinutes);
-
   if (
     snapshot?.theme === next.theme &&
     snapshot.themePlated === next.themePlated &&

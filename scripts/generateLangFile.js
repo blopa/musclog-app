@@ -10,39 +10,16 @@ const eslintBaseConfig = require('../eslint.config.js');
 const DIRNAME = __dirname;
 const localesDir = path.join(DIRNAME, '..', 'lang', 'locales');
 const untranslatedJsonPath = path.join(localesDir, 'untranslated.json');
-const outputFilePath = path.join(DIRNAME, '..', 'lang', 'lang.ts');
 const packsDir = path.join(DIRNAME, '..', 'lang', 'packs');
 const syncLoadersFilePath = path.join(DIRNAME, '..', 'lang', 'syncPackLoaders.ts');
 const asyncLoadersFilePath = path.join(DIRNAME, '..', 'lang', 'asyncPackLoaders.ts');
 const enUsResourcesFilePath = path.join(DIRNAME, '..', 'lang', 'enUsResources.ts');
-const dateFnsLocalePath = path.join(DIRNAME, '..', 'node_modules', 'date-fns', 'locale.d.ts');
 const dataDir = path.join(DIRNAME, '..', 'data');
-
-// en-us → EN_US
-function dirToConstantName(dir) {
-  return dir.toUpperCase().replace(/-/g, '_');
-}
 
 // en-us → en-US (BCP 47)
 function dirToLanguageTag(dir) {
   const [lang, region] = dir.split('-');
   return `${lang}-${region.toUpperCase()}`;
-}
-
-// date-fns locale key (e.g. "ru", "en-US", "pt-BR") → JS export name (ru, enUS, ptBR)
-function dateFnsLocaleKeyToVarName(localeKey) {
-  const parts = localeKey.split('-');
-  if (parts.length === 1) {
-    return parts[0];
-  }
-
-  return (
-    parts[0] +
-    parts
-      .slice(1)
-      .map((p) => p.charAt(0).toUpperCase() + p.slice(1))
-      .join('')
-  );
 }
 
 function defaultUntranslatedLabel(dir) {
@@ -99,21 +76,6 @@ function getFoundationFoodFiles() {
   }
 }
 
-function localizedDataFileNames(file, prefix) {
-  const localeSuffix = path.basename(file, '.json').slice(prefix.length);
-  const match = localeSuffix.match(/^([A-Z][a-z]+)([A-Z][A-Za-z]*)$/);
-
-  if (!match) {
-    throw new Error(`Invalid localized data filename: ${file}`);
-  }
-
-  const [, language, region] = match;
-  return {
-    constantName: `${language.toUpperCase()}_${region.toUpperCase()}`,
-    variableName: `${prefix}${language}${region.charAt(0).toUpperCase()}${region.slice(1).toLowerCase()}`,
-  };
-}
-
 function writeUntranslatedJson(langDirs) {
   let existing = {};
   try {
@@ -139,25 +101,6 @@ function writeUntranslatedJson(langDirs) {
   const out = `${JSON.stringify({ untranslated }, null, 2)}\n`;
   fs.writeFileSync(untranslatedJsonPath, out, 'utf8');
   console.log(`Generated ${untranslatedJsonPath}`);
-}
-
-function getDateFnsLocales(callback) {
-  fs.readFile(dateFnsLocalePath, 'utf8', (err, data) => {
-    if (err) {
-      console.error('Error reading date-fns locale definitions:', err);
-      return;
-    }
-
-    const localeExports = {};
-    const regex = /export \* from "\.\/locale\/([a-zA-Z-]+)\.ts";/g;
-    let match;
-
-    while ((match = regex.exec(data)) !== null) {
-      localeExports[match[1]] = match[1];
-    }
-
-    callback(localeExports);
-  });
 }
 
 const HEADER = [
@@ -250,32 +193,6 @@ function asyncLoadersSource(languages) {
   ].join('\n');
 }
 
-// Expansion factors relative to English, sourced from IBM Globalization Design Guide.
-// Keys are BCP 47 base language codes. English (en) is the baseline at 1.0.
-const IBM_EXPANSION_TABLE = {
-  en: 1.0,
-  ar: 0.8,
-  da: 1.05,
-  de: 1.3,
-  es: 1.25,
-  fi: 1.1,
-  fr: 1.28,
-  he: 0.8,
-  it: 1.18,
-  ja: 0.55,
-  ko: 0.65,
-  nl: 1.22,
-  no: 1.05,
-  pl: 1.2,
-  pt: 1.2,
-  ru: 0.95,
-  sv: 1.05,
-  th: 1.0,
-  tr: 1.2,
-  vi: 1.15,
-  zh: 0.55,
-};
-
 // Scan locales dir for language subdirectories, sorted (en-us first alphabetically)
 fs.readdir(localesDir, { withFileTypes: true }, (err, entries) => {
   if (err) {
@@ -293,302 +210,84 @@ fs.readdir(localesDir, { withFileTypes: true }, (err, entries) => {
     return;
   }
 
-  getDateFnsLocales((dateFnsLocales) => {
-    writeUntranslatedJson(langDirs);
+  writeUntranslatedJson(langDirs);
 
-    // Get exercise files
-    const exerciseFiles = getExerciseFiles();
-    const workoutTemplateFiles = getWorkoutTemplateFiles();
-    const foundationFoodFiles = getFoundationFoodFiles();
+  const dataFiles = {
+    exercises: getExerciseFiles(),
+    workoutTemplates: getWorkoutTemplateFiles(),
+    foundationFoods: getFoundationFoodFiles(),
+  };
 
-    // For each language, collect its JSON files
-    const languages = langDirs.map((dir) => {
-      const dirPath = path.join(localesDir, dir);
-      const files = fs
-        .readdirSync(dirPath)
-        .filter((f) => f.endsWith('.json'))
-        .sort();
+  const languages = langDirs.map((dir) => ({
+    dir,
+    files: fs
+      .readdirSync(path.join(localesDir, dir))
+      .filter((f) => f.endsWith('.json'))
+      .sort(),
+  }));
 
-      // Resolve date-fns locale for this language
-      let dateFnsLocaleName = null;
-      const candidates = [
-        dir, // en-us
-        dirToLanguageTag(dir).replace('-', '-'), // en-US (same as dirToLanguageTag)
-        dir.split('-')[0], // en
-      ];
+  const enUsLang = languages.find((lang) => lang.dir === 'en-us');
+  if (!enUsLang) {
+    console.error('Missing en-us locale directory in', localesDir);
+    return;
+  }
 
-      for (const candidate of candidates) {
-        if (dateFnsLocales[candidate]) {
-          dateFnsLocaleName = candidate;
-          break;
-        }
+  const enUsSpreads = [
+    '    ...untranslated,',
+    ...enUsLang.files.map((file) => `    ...require('./locales/${enUsLang.dir}/${file}'),`),
+  ];
+  const enUsOutput = [
+    '// ATTENTION: This file is generated by scripts/generateLangFile.js',
+    '// Do not edit this file manually. Changes will be overwritten.',
+    '',
+    "import untranslated from './locales/untranslated.json';",
+    '',
+    'export function buildEnUsTranslation() {',
+    '  return {',
+    enUsSpreads.join('\n'),
+    '  };',
+    '}',
+    '',
+    'export function enUsResources() {',
+    '  return {',
+    "    'en-US': {",
+    '      translation: buildEnUsTranslation(),',
+    '    },',
+    '  };',
+    '}',
+    '',
+  ].join('\n');
 
-        // Also try uppercase region: pt-BR
-        const upperCandidate = dirToLanguageTag(dir);
-        if (dateFnsLocales[upperCandidate]) {
-          dateFnsLocaleName = upperCandidate;
-          break;
-        }
-      }
+  const eslint = new ESLint({
+    baseConfig: eslintBaseConfig,
+    fix: true,
+  });
 
-      return { dir, files, dateFnsLocaleName };
-    });
-
-    // Build the output sections
-    const constantName = (lang) => dirToConstantName(lang.dir);
-
-    // date-fns imports (one per language that has a matching locale)
-    const dateFnsImports = languages
-      .filter((l) => l.dateFnsLocaleName)
-      .map((l) => {
-        const dfVar = dateFnsLocaleKeyToVarName(l.dateFnsLocaleName);
-        return `import { ${dfVar} as locale${dfVar.charAt(0).toUpperCase() + dfVar.slice(1)} } from 'date-fns/locale/${l.dateFnsLocaleName}';`;
+  const writeFormattedTsFile = (targetPath, sourceText) =>
+    eslint
+      .lintText(sourceText, { filePath: targetPath })
+      .then((results) => {
+        const fixed = results[0].output || sourceText;
+        return prettier
+          .resolveConfig(targetPath)
+          .then((config) => prettier.format(fixed, { ...config, filepath: targetPath }));
+      })
+      .then((formatted) => fs.promises.writeFile(targetPath, formatted, 'utf8'))
+      .then(() => {
+        console.log(`Generated ${targetPath}`);
       });
 
-    const dataFiles = {
-      exercises: exerciseFiles,
-      workoutTemplates: workoutTemplateFiles,
-      foundationFoods: foundationFoodFiles,
-    };
-    const exerciseExports = ['export const EXERCISES_JSON = lazyRecord({'];
-    exerciseFiles.forEach((file) => {
-      const { constantName: languageConstant } = localizedDataFileNames(file, 'exercises');
-      exerciseExports.push(
-        `  [${languageConstant}]: () => languagePack(${languageConstant}).exercises(),`
-      );
-    });
-    exerciseExports.push('});');
+  fs.mkdirSync(packsDir, { recursive: true });
 
-    const workoutTemplateExports = [
-      'export const WORKOUT_TEMPLATE_COPIES_BY_LOCALE = lazyRecord({',
-    ];
-    workoutTemplateFiles.forEach((file) => {
-      const { constantName: languageConstant } = localizedDataFileNames(file, 'workoutTemplates');
-      workoutTemplateExports.push(
-        `  [${languageConstant}]: () => languagePack(${languageConstant}).workoutTemplates(),`
-      );
-    });
-    workoutTemplateExports.push('});');
-
-    // English is not among them: it is the text of the two seed files.
-    const foundationFoodExports = ['export const FOUNDATION_FOOD_COPIES_BY_LOCALE = lazyRecord({'];
-    foundationFoodFiles.forEach((file) => {
-      const { constantName: languageConstant } = localizedDataFileNames(file, 'foundationFoods');
-      foundationFoodExports.push(
-        `  [${languageConstant}]: () => translatedPack(${languageConstant}).foundationFoods(),`
-      );
-    });
-    foundationFoodExports.push('});');
-
-    // Language constants
-    const constantLines = languages.map(
-      (lang) => `export const ${constantName(lang)} = '${dirToLanguageTag(lang.dir)}';`
-    );
-
-    const enUsLang = languages.find((lang) => lang.dir === 'en-us');
-    if (!enUsLang) {
-      console.error('Missing en-us locale directory in', localesDir);
-      return;
-    }
-
-    const enUsSpreads = [
-      '    ...untranslated,',
-      ...enUsLang.files.map((file) => `    ...require('./locales/${enUsLang.dir}/${file}'),`),
-    ];
-    const enUsOutput = [
-      '// ATTENTION: This file is generated by scripts/generateLangFile.js',
-      '// Do not edit this file manually. Changes will be overwritten.',
-      '',
-      "import untranslated from './locales/untranslated.json';",
-      '',
-      'export function buildEnUsTranslation() {',
-      '  return {',
-      enUsSpreads.join('\n'),
-      '  };',
-      '}',
-      '',
-      'export function enUsResources() {',
-      '  return {',
-      "    'en-US': {",
-      '      translation: buildEnUsTranslation(),',
-      '    },',
-      '  };',
-      '}',
-      '',
-    ].join('\n');
-
-    const resourceEntries = languages.map(
-      (lang) => `  [${constantName(lang)}]: () => resourceFor(${constantName(lang)}),`
-    );
-
-    // LOCALE_MAP entries
-    const localeMapEntries = languages
-      .filter((l) => l.dateFnsLocaleName)
-      .map((lang) => {
-        const dfVar = dateFnsLocaleKeyToVarName(lang.dateFnsLocaleName);
-        const localeAlias = `locale${dfVar.charAt(0).toUpperCase() + dfVar.slice(1)}`;
-        return `  [${constantName(lang)}]: ${localeAlias},`;
-      });
-
-    const output = [
-      '// ATTENTION: This file and locales/untranslated.json are generated by scripts/generateLangFile.js',
-      '// Do not edit this file manually. Changes will be overwritten.',
-      '',
-      "import 'intl-pluralrules';",
-      '',
-      dateFnsImports.join('\n'),
-      "import * as Localization from 'expo-localization';",
-      "import i18n, { type BackendModule, type Resource } from 'i18next';",
-      "import { initReactI18next } from 'react-i18next';",
-      '',
-      "import { lazyRecord } from '@/utils/lazyRecord';",
-      '',
-      '// untranslated',
-      "import untranslated from './locales/untranslated.json';",
-      'import {',
-      '  ALL_LANGUAGES_BUNDLED,',
-      '  findLanguagePack,',
-      '  initialLanguage,',
-      '  languagePack,',
-      '  loadLanguagePacks,',
-      '  translatedPack,',
-      "} from './languagePacks';",
-      '',
-      constantLines.join('\n'),
-      'export const DEFAULT_LANG = EN_US;',
-      '',
-      '// Exercise exports',
-      ...exerciseExports,
-      '',
-      '// Workout template copy exports',
-      ...workoutTemplateExports,
-      '',
-      '// Foundation food copy exports',
-      ...foundationFoodExports,
-      '',
-      'function resourceFor(language: string) {',
-      '  const pack = findLanguagePack(language);',
-      '',
-      '  return (pack && { translation: pack.translation() }) as Resource[string];',
-      '}',
-      '',
-      '// Only the website leaves languages out of its first download.',
-      'const languagePackBackend: BackendModule = {',
-      "  type: 'backend',",
-      '  init: () => {},',
-      '  read: (language, _namespace, callback) => {',
-      '    loadLanguagePacks([language]).then(',
-      '      () => callback(null, findLanguagePack(language) ? {} : false),',
-      '      (error: Error) => callback(error, false)',
-      '    );',
-      '  },',
-      '};',
-      '',
-      'const resources = lazyRecord({',
-      resourceEntries.join('\n'),
-      '});',
-      '',
-      'export type LanguageKeys = keyof typeof resources;',
-      '',
-      'export const LOCALE_MAP = {',
-      localeMapEntries.join('\n'),
-      '};',
-      '',
-      'export const AVAILABLE_LANGUAGES = Object.keys(resources) as LanguageKeys[];',
-      '',
-      'const systemLocales = Localization.getLocales();',
-      '',
-      'if (!ALL_LANGUAGES_BUNDLED) {',
-      '  i18n.use(languagePackBackend);',
-      '}',
-      '',
-      'void i18n.use(initReactI18next).init({',
-      "  ...(ALL_LANGUAGES_BUNDLED ? {} : { partialBundledLanguages: true, load: 'currentOnly' }),",
-      "  // compatibilityJSON: 'v3',",
-      '  debug: __DEV__,',
-      '  fallbackLng: DEFAULT_LANG,',
-      '  interpolation: {',
-      '    escapeValue: false,',
-      '  },',
-      '  lng:',
-      '    initialLanguage() ||',
-      `    systemLocales.find((locale) => AVAILABLE_LANGUAGES.includes(locale.languageTag as LanguageKeys))`,
-      '      ?.languageTag || DEFAULT_LANG,',
-      '  resources,',
-      '});',
-      '',
-      'export const languageLabels: Record<string, string> = {',
-      languages
-        .map((lang) => `  [${constantName(lang)}]: i18n.t('untranslated.${lang.dir}.name'),`)
-        .join('\n'),
-      '};',
-      '',
-      "export const LANDING_LANGUAGE_STORAGE_KEY = 'musclog_lang';",
-      '',
-      '// Language multipliers for UI layout calculations based on IBM Globalization Design Guide expansion factors.',
-      'export const LANGUAGE_MULTIPLIERS: Record<string, number> = {',
-      languages
-        .map((lang) => {
-          const baseLang = lang.dir.split('-')[0];
-          const multiplier = IBM_EXPANSION_TABLE[baseLang];
-          if (multiplier === undefined || multiplier === 1.0) {
-            return null;
-          }
-
-          return `  '${dirToLanguageTag(lang.dir)}': ${multiplier},`;
-        })
-        .filter(Boolean)
-        .join('\n'),
-      '};',
-      '',
-      '// Mirror the active language to localStorage so the static landing panel',
-      '// (+html.tsx) can pick it up before React boots.',
-      "if (typeof window !== 'undefined' && typeof window.localStorage !== 'undefined') {",
-      "  i18n.on('languageChanged', (lng) => {",
-      '    try {',
-      '      window.localStorage.setItem(LANDING_LANGUAGE_STORAGE_KEY, lng);',
-      '    } catch (_) {',
-      '      // private/storage-full — ignore',
-      '    }',
-      '  });',
-      '}',
-      '',
-      'export default i18n;',
-      '',
-    ].join('\n');
-
-    const eslint = new ESLint({
-      baseConfig: eslintBaseConfig,
-      fix: true,
-    });
-
-    const writeFormattedTsFile = (targetPath, sourceText) =>
-      eslint
-        .lintText(sourceText, { filePath: targetPath })
-        .then((results) => {
-          const fixed = results[0].output || sourceText;
-          return prettier
-            .resolveConfig(targetPath)
-            .then((config) => prettier.format(fixed, { ...config, filepath: targetPath }));
-        })
-        .then((formatted) => fs.promises.writeFile(targetPath, formatted, 'utf8'))
-        .then(() => {
-          console.log(`Generated ${targetPath}`);
-        });
-
-    fs.mkdirSync(packsDir, { recursive: true });
-
-    Promise.all([
-      ...languages.map((lang) =>
-        writeFormattedTsFile(path.join(packsDir, `${lang.dir}.ts`), packSource(lang, dataFiles))
-      ),
-      writeFormattedTsFile(syncLoadersFilePath, syncLoadersSource(languages)),
-      writeFormattedTsFile(asyncLoadersFilePath, asyncLoadersSource(languages)),
-      writeFormattedTsFile(enUsResourcesFilePath, enUsOutput),
-      writeFormattedTsFile(outputFilePath, output),
-    ]).catch((lintErr) => {
-      console.error('Error generating language files:', lintErr);
-      process.exitCode = 1;
-    });
+  Promise.all([
+    ...languages.map((lang) =>
+      writeFormattedTsFile(path.join(packsDir, `${lang.dir}.ts`), packSource(lang, dataFiles))
+    ),
+    writeFormattedTsFile(syncLoadersFilePath, syncLoadersSource(languages)),
+    writeFormattedTsFile(asyncLoadersFilePath, asyncLoadersSource(languages)),
+    writeFormattedTsFile(enUsResourcesFilePath, enUsOutput),
+  ]).catch((lintErr) => {
+    console.error('Error generating language files:', lintErr);
+    process.exitCode = 1;
   });
 });

@@ -16,6 +16,7 @@ import {
   TRACKING_FOCUS_COPY,
   UNITS_COPY,
 } from '@/constants/settingChoices';
+import { settingRow } from '@/constants/settingRows';
 import {
   APP_LOCK_SCOPES,
   HOME_BALANCE_SCORES_OPTIONS,
@@ -176,28 +177,20 @@ export const GENERAL_SCREENS = {
           },
           {
             id: 'show-steps',
-            titleKey: 'settings.homeDailyStats.showHomeSteps.title',
-            descriptionKey: 'settings.homeDailyStats.showHomeSteps.description',
+            ...settingRow('showHomeSteps'),
             hintKey: 'websiteGuide.entries.showStepsHint',
-            setting: 'showHomeSteps',
           },
           {
             id: 'mood-prompt',
-            titleKey: 'settings.advancedSettings.dailyMoodPrompt',
-            descriptionKey: 'settings.advancedSettings.dailyMoodPromptSubtitle',
-            setting: 'showDailyMoodPrompt',
+            ...settingRow('showDailyMoodPrompt'),
           },
           {
             id: 'water-prompt',
-            titleKey: 'settings.advancedSettings.dailyWaterPrompt',
-            descriptionKey: 'settings.advancedSettings.dailyWaterPromptSubtitle',
-            setting: 'showDailyWaterPrompt',
+            ...settingRow('showDailyWaterPrompt'),
           },
           {
             id: 'supplement-prompt',
-            titleKey: 'settings.advancedSettings.dailySupplementPrompt',
-            descriptionKey: 'settings.advancedSettings.dailySupplementPromptSubtitle',
-            setting: 'showDailySupplementPrompt',
+            ...settingRow('showDailySupplementPrompt'),
           },
           {
             id: 'manage-supplements',
@@ -211,27 +204,19 @@ export const GENERAL_SCREENS = {
         entries: [
           {
             id: 'diet-balance',
-            titleKey: 'settings.advancedSettings.showDietBalance',
-            descriptionKey: 'settings.advancedSettings.showDietBalanceSubtitle',
-            setting: 'showDietBalance',
+            ...settingRow('showDietBalance'),
           },
           {
             id: 'training-balance',
-            titleKey: 'settings.advancedSettings.showTrainingBalance',
-            descriptionKey: 'settings.advancedSettings.showTrainingBalanceSubtitle',
-            setting: 'showTrainingBalance',
+            ...settingRow('showTrainingBalance'),
           },
           {
             id: 'weight-prediction',
-            titleKey: 'settings.advancedSettings.showWeightPrediction',
-            descriptionKey: 'settings.advancedSettings.showWeightPredictionSubtitle',
-            setting: 'showWeightPrediction',
+            ...settingRow('showWeightPrediction'),
           },
           {
             id: 'chart-tooltip',
-            titleKey: 'settings.advancedSettings.chartTooltipLeft',
-            descriptionKey: 'settings.advancedSettings.chartTooltipLeftSubtitle',
-            setting: 'chartTooltipPosition',
+            ...settingRow('chartTooltipPosition'),
             byDefault: false,
           },
         ],
@@ -241,15 +226,11 @@ export const GENERAL_SCREENS = {
         entries: [
           {
             id: 'show-loggy',
-            titleKey: 'settings.loggy.show.title',
-            descriptionKey: 'settings.loggy.show.description',
-            setting: 'showLoggy',
+            ...settingRow('showLoggy'),
           },
           {
             id: 'animated-loggy',
-            titleKey: 'settings.loggy.animated.title',
-            descriptionKey: 'settings.loggy.animated.description',
-            setting: 'animatedLoggy',
+            ...settingRow('animatedLoggy'),
           },
         ],
       },
@@ -258,9 +239,7 @@ export const GENERAL_SCREENS = {
         entries: [
           {
             id: 'haptic-feedback',
-            titleKey: 'settings.haptics.feedback.title',
-            descriptionKey: 'settings.haptics.feedback.description',
-            setting: 'hapticFeedback',
+            ...settingRow('hapticFeedback'),
           },
         ],
       },
@@ -275,9 +254,7 @@ export const GENERAL_SCREENS = {
         entries: [
           {
             id: 'enable-notifications',
-            titleKey: 'settings.notificationsSettings.mainToggle',
-            descriptionKey: 'settings.notificationsSettings.mainToggleSubtitle',
-            setting: 'notifications',
+            ...settingRow('notifications'),
           },
         ],
       },
@@ -429,9 +406,7 @@ export const GENERAL_SCREENS = {
           },
           {
             id: 'bug-reports',
-            titleKey: 'settings.advancedSettings.anonymousBugReport',
-            descriptionKey: 'settings.advancedSettings.anonymousBugReportSubtitle',
-            setting: 'anonymousBugReport',
+            ...settingRow('anonymousBugReport'),
           },
         ],
       },

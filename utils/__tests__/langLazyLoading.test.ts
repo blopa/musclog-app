@@ -167,9 +167,8 @@ describe('lang with real locale files', () => {
 describe('language list at boot', () => {
   it('the web boot list is the same as the languages lang.ts offers', () => {
     jest.isolateModules(() => {
-      const { LANGUAGE_TAGS } = jest.requireActual<typeof import('@/lang/languagePacks.web')>(
-        '@/lang/languagePacks.web'
-      );
+      const { LANGUAGE_TAGS } =
+        jest.requireActual<typeof import('@/lang/packSource.web')>('@/lang/packSource.web');
       const { AVAILABLE_LANGUAGES } = jest.requireActual<LangModule>('@/lang/lang');
 
       expect([...LANGUAGE_TAGS].sort()).toEqual([...AVAILABLE_LANGUAGES].sort());
@@ -179,7 +178,7 @@ describe('language list at boot', () => {
   it('the native boot list is the same as the languages lang.ts offers', () => {
     jest.isolateModules(() => {
       const { LANGUAGE_TAGS } =
-        jest.requireActual<typeof import('@/lang/languagePacks')>('@/lang/languagePacks');
+        jest.requireActual<typeof import('@/lang/packSource')>('@/lang/packSource');
       const { AVAILABLE_LANGUAGES } = jest.requireActual<LangModule>('@/lang/lang');
 
       expect([...LANGUAGE_TAGS].sort()).toEqual([...AVAILABLE_LANGUAGES].sort());

@@ -28,6 +28,7 @@ import {
   type PromptLanguage,
 } from '@/constants/promptLanguages';
 import { AI_IMAGE_TIER_COPY } from '@/constants/settingChoices';
+import { SETTING_ROWS } from '@/constants/settingRows';
 import { useDebouncedSettings } from '@/hooks/useDebouncedSettings';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
@@ -98,8 +99,8 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
   const insightsItems = [
     {
       key: 'nutrition-insights',
-      label: t('settings.aiSettings.dailyNutritionInsights'),
-      subtitle: t('settings.aiSettings.dailyNutritionInsightsSubtitle'),
+      label: t(SETTING_ROWS.dailyNutritionInsights.titleKey),
+      subtitle: t(SETTING_ROWS.dailyNutritionInsights.descriptionKey),
       value: debouncedDailyNutritionInsights,
       onValueChange: handleChange.bind(null, 'dailyNutritionInsights'),
       icon: (
@@ -112,8 +113,8 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
     },
     {
       key: 'workout-insights',
-      label: t('settings.aiSettings.workoutInsights'),
-      subtitle: t('settings.aiSettings.workoutInsightsSubtitle'),
+      label: t(SETTING_ROWS.workoutInsights.titleKey),
+      subtitle: t(SETTING_ROWS.workoutInsights.descriptionKey),
       value: debouncedWorkoutInsights,
       onValueChange: handleChange.bind(null, 'workoutInsights'),
       icon: (

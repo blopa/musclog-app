@@ -9,6 +9,7 @@ import {
   FOOD_SEARCH_SOURCE_COPY,
   NUTRITION_MACRO_COPY,
 } from '@/constants/settingChoices';
+import { settingRow } from '@/constants/settingRows';
 import {
   AI_MEAL_CAMERA_FLOWS,
   CYCLE_NOTIFICATION_STYLES,
@@ -68,15 +69,11 @@ export const FOOD_AND_HEALTH_SCREENS = {
           },
           {
             id: 'compact-view',
-            titleKey: 'settings.foodDiary.compact.title',
-            descriptionKey: 'settings.foodDiary.compact.description',
-            setting: 'foodDiaryCompact',
+            ...settingRow('foodDiaryCompact'),
           },
           {
             id: 'intuitive-tracking',
-            titleKey: 'settings.advancedSettings.intuitiveEatingMode',
-            descriptionKey: 'settings.advancedSettings.intuitiveEatingModeSubtitle',
-            setting: 'intuitiveEatingMode',
+            ...settingRow('intuitiveEatingMode'),
           },
           {
             id: 'food-shortcuts',
@@ -91,29 +88,21 @@ export const FOOD_AND_HEALTH_SCREENS = {
         entries: [
           {
             id: 'grams-and-ounces',
-            titleKey: 'settings.advancedSettings.showFoodWeightUnits',
-            descriptionKey: 'settings.advancedSettings.showFoodWeightUnitsSubtitle',
-            setting: 'showFoodWeightUnits',
+            ...settingRow('showFoodWeightUnits'),
           },
           {
             id: 'carbs-include-fiber',
-            titleKey: 'settings.advancedSettings.includeFiberInCarbs',
-            descriptionKey: 'settings.advancedSettings.includeFiberInCarbsSubtitle',
+            ...settingRow('includeFiberInCarbs'),
             hintKey: 'websiteGuide.entries.carbsIncludeFiberHint',
-            setting: 'includeFiberInCarbs',
             byDefault: null,
           },
           {
             id: 'always-edit-food',
-            titleKey: 'settings.advancedSettings.alwaysAllowFoodEditing',
-            descriptionKey: 'settings.advancedSettings.alwaysAllowFoodEditingSubtitle',
-            setting: 'alwaysAllowFoodEditing',
+            ...settingRow('alwaysAllowFoodEditing'),
           },
           {
             id: 'fasting-days',
-            titleKey: 'settings.advancedSettings.enableFastedDay',
-            descriptionKey: 'settings.advancedSettings.enableFastedDaySubtitle',
-            setting: 'enableFastedDay',
+            ...settingRow('enableFastedDay'),
           },
         ],
       },
@@ -151,9 +140,7 @@ export const FOOD_AND_HEALTH_SCREENS = {
         entries: [
           {
             id: 'all-in-one-camera',
-            titleKey: 'settings.advancedSettings.allInOneCamera',
-            descriptionKey: 'settings.advancedSettings.allInOneCameraSubtitle',
-            setting: 'allInOneCamera',
+            ...settingRow('allInOneCamera'),
             byDefault: true,
             platform: 'phone',
           },
@@ -177,16 +164,12 @@ export const FOOD_AND_HEALTH_SCREENS = {
         entries: [
           {
             id: 'body-fat-calculations',
-            titleKey: 'settings.advancedSettings.useBfForCalculations',
-            descriptionKey: 'settings.advancedSettings.useBfForCalculationsSubtitle',
-            setting: 'useBfForCalculations',
+            ...settingRow('useBfForCalculations'),
           },
           {
             id: 'minimum-calories',
-            titleKey: 'settings.advancedSettings.disableMinimumCalories',
-            descriptionKey: 'settings.advancedSettings.disableMinimumCaloriesSubtitle',
+            ...settingRow('disableMinimumCalories'),
             hintKey: 'websiteGuide.entries.minimumCaloriesHint',
-            setting: 'disableMinimumCalories',
           },
         ],
       },
@@ -326,15 +309,11 @@ export const FOOD_AND_HEALTH_SCREENS = {
         entries: [
           {
             id: 'cycle-predictions',
-            titleKey: 'cycle.settings.showPredictions',
-            descriptionKey: 'cycle.settings.showPredictionsHint',
-            setting: 'cycleShowPredictions',
+            ...settingRow('cycleShowPredictions'),
           },
           {
             id: 'cycle-fertility',
-            titleKey: 'cycle.settings.showFertility',
-            descriptionKey: 'cycle.settings.showFertilityHint',
-            setting: 'cycleShowFertility',
+            ...settingRow('cycleShowFertility'),
           },
         ],
       },

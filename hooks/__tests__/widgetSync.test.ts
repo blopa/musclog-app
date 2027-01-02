@@ -2,7 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { AppState } from 'react-native';
 
 import { NutritionService } from '@/database/services/NutritionService';
-import { setDayStartMinutes } from '@/utils/dayStart';
+import { mirrorDayStart } from '@/utils/__tests__/mirrorDayStart';
 import { widgetEvents } from '@/utils/widgetEvents';
 import ActivityHeatmapWidget from '@/widgets/ActivityHeatmapWidget';
 import BalanceScoresWidget from '@/widgets/BalanceScoresWidget';
@@ -148,7 +148,7 @@ it('waits for settings and publishes resolved targets with a midnight expiration
 });
 
 it('expires the nutrition figures when a later food day ends', async () => {
-  setDayStartMinutes(360);
+  mirrorDayStart(360);
   jest.useFakeTimers({ now: new Date(2026, 9, 18, 1, 30), advanceTimers: true });
   const { unmount } = renderHook(() => WidgetSync());
   await waitFor(() => expect(NutritionWidget.updateTimeline).toHaveBeenCalled());
@@ -156,7 +156,7 @@ it('expires the nutrition figures when a later food day ends', async () => {
   expect(entries[1].date).toEqual(new Date(2026, 9, 18, 6, 0));
   unmount();
   jest.useRealTimers();
-  setDayStartMinutes(0);
+  mirrorDayStart(0);
 });
 
 it('publishes the log food tile with its label and the add-food deep link', async () => {

@@ -6,7 +6,7 @@ import { useCircadianBurn } from '@/hooks/useCircadianBurn';
 import { useDietQuality } from '@/hooks/useDietQuality';
 import { useTableQuery } from '@/hooks/useTableQuery';
 import { circadianBurnedSinceKcal, MINUTES_PER_DAY } from '@/utils/circadianBurn';
-import { setDayStartMinutes } from '@/utils/dayStart';
+import { mirrorDayStart } from '@/utils/__tests__/mirrorDayStart';
 
 jest.mock('expo-router', () => ({ useIsFocused: () => true }));
 jest.mock('@/database/repositories/ActivityHeatmapRepository', () => ({
@@ -31,14 +31,14 @@ describe('changing when the food day starts', () => {
   });
 
   afterEach(() => {
-    act(() => setDayStartMinutes(0));
+    act(() => mirrorDayStart(0));
     jest.useRealTimers();
   });
 
   it('counts burned energy from the day start', () => {
     const { result } = renderHook(() => useCircadianBurn(TDEE));
 
-    act(() => setDayStartMinutes(SIX));
+    act(() => mirrorDayStart(SIX));
 
     expect(result.current.burned).toBeCloseTo(circadianBurnedSinceKcal(TDEE, 8 * 60, SIX), 6);
     expect(result.current.dayProgress).toBeCloseTo((2 * 60) / MINUTES_PER_DAY, 6);
@@ -47,7 +47,7 @@ describe('changing when the food day starts', () => {
   it('reads the heatmap again with the new day start', () => {
     renderHook(() => useActivityHeatmapDays('nutrition', END, 4));
 
-    act(() => setDayStartMinutes(SIX));
+    act(() => mirrorDayStart(SIX));
 
     expect(ActivityHeatmapRepository.observeDays).toHaveBeenLastCalledWith(
       'nutrition',
@@ -61,7 +61,7 @@ describe('changing when the food day starts', () => {
     renderHook(() => useDietQuality());
     const before = jest.mocked(useTableQuery).mock.lastCall?.[0].key;
 
-    act(() => setDayStartMinutes(SIX));
+    act(() => mirrorDayStart(SIX));
 
     expect(jest.mocked(useTableQuery).mock.lastCall?.[0].key).not.toBe(before);
   });

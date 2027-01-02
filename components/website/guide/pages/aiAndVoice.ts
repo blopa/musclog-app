@@ -8,6 +8,7 @@ import {
   SPEECH_MODEL_COPY,
   THINKING_LEVEL_COPY,
 } from '@/constants/settingChoices';
+import { settingRow } from '@/constants/settingRows';
 import { SPEECH_ENGINE_CHOICES, SPEECH_LOCAL_MODEL_CHOICES } from '@/constants/settings';
 import type { SettingsScreenId } from '@/constants/settingsMenu';
 import { AI_IMAGE_TIER_ORDER } from '@/utils/aiImagePlan';
@@ -48,9 +49,7 @@ export const AI_AND_VOICE_SCREENS = {
           },
           {
             id: 'ai-fallback',
-            titleKey: 'settings.aiSettings.fallback.toggle',
-            descriptionKey: 'settings.aiSettings.fallback.toggleSubtitle',
-            setting: 'aiFallback',
+            ...settingRow('aiFallback'),
           },
           {
             id: 'smart-routing',
@@ -80,9 +79,7 @@ export const AI_AND_VOICE_SCREENS = {
           },
           {
             id: 'model-list',
-            titleKey: 'settings.aiSettings.modelList.toggle',
-            descriptionKey: 'settings.aiSettings.modelList.toggleSubtitle',
-            setting: 'autoUpdateAiModels',
+            ...settingRow('autoUpdateAiModels'),
           },
         ],
       },
@@ -141,15 +138,11 @@ export const AI_AND_VOICE_SCREENS = {
         entries: [
           {
             id: 'nutrition-insights',
-            titleKey: 'settings.aiSettings.dailyNutritionInsights',
-            descriptionKey: 'settings.aiSettings.dailyNutritionInsightsSubtitle',
-            setting: 'dailyNutritionInsights',
+            ...settingRow('dailyNutritionInsights'),
           },
           {
             id: 'workout-insights',
-            titleKey: 'settings.aiSettings.workoutInsights',
-            descriptionKey: 'settings.aiSettings.workoutInsightsSubtitle',
-            setting: 'workoutInsights',
+            ...settingRow('workoutInsights'),
           },
         ],
       },

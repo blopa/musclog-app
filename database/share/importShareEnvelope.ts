@@ -1,5 +1,6 @@
 import { type Model, Q } from '@nozbe/watermelondb';
 
+import { parseDayStartMinutes } from '@/constants/dayStart';
 import { commitPrepared } from '@/database/commitPrepared';
 import { database } from '@/database/database-instance';
 import { dayRangeClauses } from '@/database/dayKeyQuery';
@@ -15,7 +16,6 @@ import { prepareLocalCreateFromRaw } from '@/database/prepareLocalCreateFromRaw'
 import { prepareSoftDelete } from '@/database/prepareSoftDelete';
 import { fetchByIds } from '@/database/queryByIds';
 import { assertWholeMealPrepDiaryGroups } from '@/database/services/mealPrepDiaryGroups';
-import { parseDayStartMinutes } from '@/utils/dayStart';
 import {
   deleteExerciseImage,
   deleteFoodImage,

@@ -13,7 +13,6 @@ import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisi
 import { useTheme } from '@/hooks/useTheme';
 import { localCalendarDayDate } from '@/utils/calendarDate';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
-import { foodToday } from '@/utils/foodDay';
 
 import { DatePickerModal } from './DatePickerModal';
 import { FullScreenModal } from './FullScreenModal';
@@ -243,7 +242,7 @@ export function TrackSavedForLaterFoodMealModal({
 
       {isDatePickerVisible ? (
         <DatePickerModal
-          today={foodToday()}
+          calendar="food"
           visible={isDatePickerVisible}
           onClose={() => setIsDatePickerVisible(false)}
           selectedDate={targetDate}

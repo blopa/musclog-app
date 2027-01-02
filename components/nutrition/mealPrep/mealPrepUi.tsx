@@ -333,7 +333,7 @@ export function WeekNavigator({
       )}
       {picking ? (
         <DatePickerModal
-          today={foodToday()}
+          calendar="food"
           visible
           selectedDate={parseLocalCalendarDate(start)}
           onDateSelect={(value) => {
@@ -363,14 +363,14 @@ export function PrepDate({
   return (
     <>
       <DatePickerInput
-        today={foodToday()}
+        calendar="food"
         label={label}
         selectedDate={selected}
         onPress={() => setOpen(true)}
       />
       {open ? (
         <DatePickerModal
-          today={foodToday()}
+          calendar="food"
           visible
           selectedDate={selected}
           maxDate={maxDate}

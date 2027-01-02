@@ -35,7 +35,6 @@ import {
 } from '@/utils/copyDaySelection';
 import { toggleHaptic } from '@/utils/feedbackHaptics';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
-import { foodToday } from '@/utils/foodDay';
 
 import { DatePickerInput } from './DatePickerInput';
 import { DatePickerModal } from './DatePickerModal';
@@ -433,7 +432,7 @@ export function CopyDayFromHistoryModal({
         </View>
 
         <DatePickerInput
-          today={foodToday()}
+          calendar="food"
           label={t('food.actions.sourceDate')}
           selectedDate={sourceDate ?? latestSelectableSourceDate}
           onPress={() => setIsDatePickerVisible(true)}
@@ -447,7 +446,7 @@ export function CopyDayFromHistoryModal({
 
       {isDatePickerVisible ? (
         <DatePickerModal
-          today={foodToday()}
+          calendar="food"
           visible={isDatePickerVisible}
           onClose={() => setIsDatePickerVisible(false)}
           selectedDate={sourceDate ?? latestSelectableSourceDate}

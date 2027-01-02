@@ -20,6 +20,7 @@ import {
   HOME_SUMMARY_CARD_COPY,
 } from '@/constants/settingChoices';
 import { SETTINGS } from '@/constants/settingDefinitions';
+import { SETTING_ROWS } from '@/constants/settingRows';
 import {
   HOME_BALANCE_SCORES_OPTIONS,
   HOME_HEATMAP_LAYOUT_OPTIONS,
@@ -88,8 +89,8 @@ export function HomeSettingsSection({ visible }: { visible: boolean }) {
   const toggleItems = [
     {
       key: 'show_home_steps',
-      label: t('settings.homeDailyStats.showHomeSteps.title'),
-      subtitle: t('settings.homeDailyStats.showHomeSteps.description'),
+      label: t(SETTING_ROWS.showHomeSteps.titleKey),
+      subtitle: t(SETTING_ROWS.showHomeSteps.descriptionKey),
       icon: (
         <IconBadge
           icon={Footprints}
@@ -102,8 +103,8 @@ export function HomeSettingsSection({ visible }: { visible: boolean }) {
     },
     {
       key: 'daily-mood-prompt',
-      label: t('settings.advancedSettings.dailyMoodPrompt'),
-      subtitle: t('settings.advancedSettings.dailyMoodPromptSubtitle'),
+      label: t(SETTING_ROWS.showDailyMoodPrompt.titleKey),
+      subtitle: t(SETTING_ROWS.showDailyMoodPrompt.descriptionKey),
       icon: (
         <IconBadge
           icon={Activity}
@@ -116,8 +117,8 @@ export function HomeSettingsSection({ visible }: { visible: boolean }) {
     },
     {
       key: 'daily-water-prompt',
-      label: t('settings.advancedSettings.dailyWaterPrompt'),
-      subtitle: t('settings.advancedSettings.dailyWaterPromptSubtitle'),
+      label: t(SETTING_ROWS.showDailyWaterPrompt.titleKey),
+      subtitle: t(SETTING_ROWS.showDailyWaterPrompt.descriptionKey),
       icon: (
         <IconBadge
           icon={Droplets}
@@ -131,8 +132,8 @@ export function HomeSettingsSection({ visible }: { visible: boolean }) {
     },
     {
       key: 'daily-supplement-prompt',
-      label: t('settings.advancedSettings.dailySupplementPrompt'),
-      subtitle: t('settings.advancedSettings.dailySupplementPromptSubtitle'),
+      label: t(SETTING_ROWS.showDailySupplementPrompt.titleKey),
+      subtitle: t(SETTING_ROWS.showDailySupplementPrompt.descriptionKey),
       icon: (
         <IconBadge
           icon={Pill}

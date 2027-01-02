@@ -11,7 +11,7 @@ import type WorkoutLog from '@/database/models/WorkoutLog';
 import type { ActivityHeatmapDay } from '@/utils/activityHeatmap';
 import { nutritionHeatmapDays, workoutHeatmapDays } from '@/utils/activityHeatmapData';
 import { utcDayKeyFromLocalDate } from '@/utils/calendarDate';
-import { getDayStartMinutes } from '@/utils/dayStart';
+import { getDayStartMinutes } from '@/utils/foodClock';
 import { foodDayKeyRange } from '@/utils/foodDay';
 
 type SourceRead = {

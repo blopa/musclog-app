@@ -2,6 +2,7 @@ import { Bluetooth, ChartNoAxesCombined, Dumbbell, TrendingUp } from 'lucide-rea
 
 import type { GuideScreenContent } from '@/components/website/guide/guideTypes';
 import { RESTRICTION_KIND_LABEL_KEYS } from '@/components/workout/restrictionLabelKeys';
+import { settingRow } from '@/constants/settingRows';
 import type { SettingsScreenId } from '@/constants/settingsMenu';
 
 export const TRAINING_SCREENS = {
@@ -14,18 +15,14 @@ export const TRAINING_SCREENS = {
         entries: [
           {
             id: 'suggest-weights',
-            titleKey: 'workoutSettings.autonomy.suggest',
-            descriptionKey: 'workoutSettings.autonomy.suggestHint',
+            ...settingRow('workoutAutonomy'),
             hintKey: 'websiteGuide.entries.suggestWeightsHint',
-            setting: 'workoutAutonomy',
             byDefault: true,
           },
           {
             id: 'weight-first',
-            titleKey: 'settings.advancedSettings.progressionModeWeightFirst',
-            descriptionKey: 'settings.advancedSettings.progressionModeWeightFirstSubtitle',
+            ...settingRow('progressionMode'),
             hintKey: 'websiteGuide.entries.weightFirstHint',
-            setting: 'progressionMode',
             byDefault: false,
           },
         ],
@@ -35,36 +32,26 @@ export const TRAINING_SCREENS = {
         entries: [
           {
             id: 'rest-auto-start',
-            titleKey: 'workoutSettings.restTimer.autoStart',
-            descriptionKey: 'workoutSettings.restTimer.autoStartHint',
-            setting: 'autoStartRestTimer',
+            ...settingRow('autoStartRestTimer'),
           },
           {
             id: 'rest-game',
-            titleKey: 'workoutSettings.restTimer.restGame',
-            descriptionKey: 'workoutSettings.restTimer.restGameDescription',
-            setting: 'restGame',
+            ...settingRow('restGame'),
           },
           {
             id: 'rest-haptics',
-            titleKey: 'workoutSettings.restTimer.haptics',
-            descriptionKey: 'workoutSettings.restTimer.hapticsHint',
-            setting: 'restTimerHaptics',
+            ...settingRow('restTimerHaptics'),
             platform: 'phone',
           },
           {
             id: 'stronger-haptics',
-            titleKey: 'workoutSettings.restTimer.strongHaptics',
-            descriptionKey: 'workoutSettings.restTimer.strongHapticsHint',
-            setting: 'restHapticStrength',
+            ...settingRow('restHapticStrength'),
             byDefault: false,
             platform: 'phone',
           },
           {
             id: 'alert-sound',
-            titleKey: 'workoutSettings.restTimer.alertSound',
-            descriptionKey: 'workoutSettings.restTimer.alertSoundHint',
-            setting: 'restAlertSound',
+            ...settingRow('restAlertSound'),
             byDefault: true,
             platform: 'phone',
           },

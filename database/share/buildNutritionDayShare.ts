@@ -7,7 +7,7 @@ import type FoodFoodPortion from '@/database/models/FoodFoodPortion';
 import type FoodPortion from '@/database/models/FoodPortion';
 import type NutritionLog from '@/database/models/NutritionLog';
 import { formatLocalCalendarDayIso } from '@/utils/calendarDate';
-import { getDayStartMinutes } from '@/utils/dayStart';
+import { getDayStartMinutes } from '@/utils/foodClock';
 import {
   MUSCLOG_SHARE_ENVELOPE_VERSION,
   MusclogShareError,

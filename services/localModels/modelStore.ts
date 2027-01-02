@@ -179,6 +179,14 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
     notify();
   }
 
+  function startTask(work: (task: DownloadTask) => Promise<void>): DownloadTask {
+    const task = createDownloadTask();
+    running = task;
+    task.done = work(task).finally(() => installed.clear());
+
+    return task;
+  }
+
   function baseUri(): string | null {
     const root = rootUri();
     if (!root) {
@@ -303,11 +311,7 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
     }
 
     const { root } = admission;
-    const task = createDownloadTask();
-    running = task;
-    task.done = runLocalModelDownload(root, selection, task);
-
-    return task;
+    return startTask((task) => runLocalModelDownload(root, selection, task));
   }
 
   async function start(selection: LocalModelSelection = snapshot.selection): Promise<void> {
@@ -396,7 +400,6 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
         }
       }
     } finally {
-      installed.clear();
       task.handoff = stopOf(task) !== null;
       if (!task.handoff && running === task) {
         running = null;
@@ -478,36 +481,30 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
     }
   }
 
-  async function importFiles(picked: readonly PickedModelFile[]): Promise<ImportResult> {
-    const admitted = await enqueue(() => admitImport(picked));
-
-    return typeof admitted === 'string' ? { ok: false, reason: admitted } : { ok: true };
+  function importFiles(picked: readonly PickedModelFile[]): Promise<ImportResult> {
+    return enqueue(() => admitImport(picked));
   }
 
-  async function admitImport(
-    picked: readonly PickedModelFile[]
-  ): Promise<DownloadTask | ImportRefusal> {
+  async function admitImport(picked: readonly PickedModelFile[]): Promise<ImportResult> {
     const admission = admissionRoot('import');
     if ('refused' in admission) {
-      return admission.refused;
+      return { ok: false, reason: admission.refused };
     }
 
     const match = matchPickedFiles(manifest, picked);
     if (!match.ok) {
-      return match.reason;
+      return { ok: false, reason: match.reason };
     }
 
     const space = await getSpaceCheck(match.selection);
     if (!space.enough) {
-      return 'noSpace';
+      return { ok: false, reason: 'noSpace' };
     }
 
-    const task = createDownloadTask();
-    running = task;
     config.onAccepted?.();
-    task.done = runImport(admission.root, match.selection, match.matched, task);
+    startTask((task) => runImport(admission.root, match.selection, match.matched, task));
 
-    return task;
+    return { ok: true };
   }
 
   async function runImport(
@@ -562,7 +559,6 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
         reportModelFailure(error, 'import');
       }
     } finally {
-      installed.clear();
       if (running === task) {
         running = null;
       }

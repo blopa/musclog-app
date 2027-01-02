@@ -6,6 +6,7 @@ import { SettingsService } from '@/database/services/SettingsService';
 import { AiService } from '@/services/AiService';
 import { refreshOnDeviceStatus } from '@/services/localModels/onDeviceStatusStore';
 import { textReader } from '@/services/textReader';
+import { handleError } from '@/utils/handleError';
 import { hasLocalAiOption } from '@/utils/onDeviceStatus';
 
 import { buildWhatsNewContext } from './buildContext';
@@ -14,7 +15,8 @@ import type { WhatsNewContext } from './catalog';
 async function readFact<T>(read: () => Promise<T>, fallback: T): Promise<T> {
   try {
     return await read();
-  } catch {
+  } catch (error) {
+    handleError(error, 'whatsNew.loadContext', { showSnackbar: false });
     return fallback;
   }
 }

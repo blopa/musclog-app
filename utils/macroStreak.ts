@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { MACRO_STREAK_BEST, MACRO_STREAK_STATE } from '@/constants/misc';
 import { NutritionService } from '@/database/services/NutritionService';
 import { utcDayKeyFromLocalDate } from '@/utils/calendarDate';
-import { getDayStartMinutes } from '@/utils/dayStart';
+import { getDayStartMinutes } from '@/utils/foodClock';
 import { foodToday } from '@/utils/foodDay';
 
 export type MacroStreak = {

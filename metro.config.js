@@ -102,15 +102,15 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
     }
   }
 
-  // The browser loads a language when it needs it (lang/languagePacks.web.ts); the server that
+  // The browser loads a language when it needs it (lang/packSource.web.ts); the server that
   // prerenders the pages has to have all of them at once.
   if (
     platform === 'web' &&
     ['node', 'react-server'].includes(context.customResolverOptions?.environment) &&
-    /(^|\/)languagePacks$/.test(moduleName)
+    /(^|\/)packSource$/.test(moduleName)
   ) {
     return {
-      filePath: path.resolve(__dirname, 'lang/languagePacks.ts'),
+      filePath: path.resolve(__dirname, 'lang/packSource.ts'),
       type: 'sourceFile',
     };
   }

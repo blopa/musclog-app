@@ -7,6 +7,7 @@ import { View } from 'react-native';
 
 import { MealSectionHeader } from '@/components/MealSection';
 import type { MealType } from '@/database/models/NutritionLog';
+import { useFoodDay } from '@/hooks/useFoodDay';
 import { defaultMealType } from '@/utils/defaultMealType';
 
 import { type DiaryCardsProps, DiaryFoodCard, DiaryGroupCard } from './DiaryCards';
@@ -27,10 +28,11 @@ export function TimeGroupedDiary({
 }: TimeGroupedDiaryProps) {
   const { t } = useTranslation();
   const { compact, callbacks } = cards;
+  const { dayStartMinutes } = useFoodDay();
 
   const sections = useMemo(
-    () => buildTimeSections(ungroupedByType, mealGroupsByType),
-    [ungroupedByType, mealGroupsByType]
+    () => buildTimeSections(ungroupedByType, mealGroupsByType, dayStartMinutes),
+    [ungroupedByType, mealGroupsByType, dayStartMinutes]
   );
   const addFood = () => callbacks.onAddFood(defaultMealType());
 
@@ -52,7 +54,7 @@ export function TimeGroupedDiary({
           />
           <View className={compact ? 'gap-2' : 'gap-3'}>
             {section.items.map((item) => {
-              const timeLabel = formatItemTime(item, localeTag);
+              const timeLabel = formatItemTime(item, localeTag, dayStartMinutes);
 
               return item.kind === 'group' ? (
                 <DiaryGroupCard

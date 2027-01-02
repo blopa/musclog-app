@@ -31,6 +31,7 @@ import {
   TRACKING_FOCUS_COPY,
 } from '@/constants/settingChoices';
 import { SETTINGS } from '@/constants/settingDefinitions';
+import { SETTING_ROWS } from '@/constants/settingRows';
 import {
   NAV_CENTER_ACTION_CHOICES,
   NAV_ITEM_KEYS,
@@ -289,8 +290,8 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
             items={[
               {
                 key: 'show_loggy',
-                label: t('settings.loggy.show.title'),
-                subtitle: t('settings.loggy.show.description'),
+                label: t(SETTING_ROWS.showLoggy.titleKey),
+                subtitle: t(SETTING_ROWS.showLoggy.descriptionKey),
                 value: showLoggy,
                 onValueChange: (v: boolean) => void SettingsService.set(SETTINGS.showLoggy, v),
               },
@@ -298,8 +299,8 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
                 ? [
                     {
                       key: 'animated_loggy',
-                      label: t('settings.loggy.animated.title'),
-                      subtitle: t('settings.loggy.animated.description'),
+                      label: t(SETTING_ROWS.animatedLoggy.titleKey),
+                      subtitle: t(SETTING_ROWS.animatedLoggy.descriptionKey),
                       value: animatedLoggy,
                       onValueChange: (v: boolean) =>
                         void SettingsService.set(SETTINGS.animatedLoggy, v),
@@ -321,8 +322,8 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
             items={[
               {
                 key: 'haptic_feedback',
-                label: t('settings.haptics.feedback.title'),
-                subtitle: t('settings.haptics.feedback.description'),
+                label: t(SETTING_ROWS.hapticFeedback.titleKey),
+                subtitle: t(SETTING_ROWS.hapticFeedback.descriptionKey),
                 value: hapticFeedback,
                 onValueChange: (v: boolean) => void SettingsService.set(SETTINGS.hapticFeedback, v),
               },

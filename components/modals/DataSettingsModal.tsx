@@ -35,6 +35,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { LegalLinksCard } from '@/components/cards/LegalLinksCard';
+import { SETTING_ROWS } from '@/constants/settingRows';
 import { APP_LOCK_SCOPES } from '@/constants/settings';
 import { useAppLock } from '@/context/AppLockContext';
 import { useSnackbar } from '@/context/SnackbarContext';
@@ -379,8 +380,8 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
             items={[
               {
                 key: 'require-export-encryption',
-                label: t('settings.advancedSettings.requireExportEncryption'),
-                subtitle: t('settings.advancedSettings.requireExportEncryptionSubtitle'),
+                label: t(SETTING_ROWS.requireExportEncryption.titleKey),
+                subtitle: t(SETTING_ROWS.requireExportEncryption.descriptionKey),
                 icon: (
                   <View
                     style={{

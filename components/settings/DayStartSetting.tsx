@@ -2,10 +2,10 @@ import { Sunrise } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 
 import { type PreparedChoice, PreparedChoiceSetting } from '@/components/settings/ChoiceSetting';
+import { DAY_START_CHOICES } from '@/constants/dayStart';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useSettings } from '@/hooks/useSettings';
-import { DAY_START_CHOICES } from '@/utils/dayStart';
 
 function formatDayStart(minutes: number, locale: string): string {
   const hours = Math.floor(minutes / 60);

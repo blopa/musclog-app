@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { AppLockSettings } from '@/components/lock/AppLockSettings';
+import { SETTING_ROWS } from '@/constants/settingRows';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
@@ -27,8 +28,8 @@ export function PrivacySettingsModal({ visible, onClose }: PrivacySettingsModalP
   const crashReportItems = [
     {
       key: 'bug-report',
-      label: t('settings.advancedSettings.anonymousBugReport'),
-      subtitle: t('settings.advancedSettings.anonymousBugReportSubtitle'),
+      label: t(SETTING_ROWS.anonymousBugReport.titleKey),
+      subtitle: t(SETTING_ROWS.anonymousBugReport.descriptionKey),
       icon: (
         <IconBadge
           icon={Bug}

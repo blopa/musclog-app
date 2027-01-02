@@ -3,7 +3,8 @@ import * as Localization from 'expo-localization';
 import { parsePublicPath } from '@/components/website/localeRoutes';
 import { ONBOARDING_COMPLETED } from '@/constants/misc';
 
-import { LANGUAGE_TAGS, loadLanguagePacks, setInitialLanguage } from './languagePacks';
+import { setInitialLanguage } from './languagePacks';
+import { LANGUAGE_TAGS, loadLanguagePacks } from './packSource';
 
 const FALLBACK_LANGUAGE = 'en-US';
 const BOOT_LANGUAGE_ATTEMPTS = 3;

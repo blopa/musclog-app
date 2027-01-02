@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { SETTINGS } from '@/constants/settingDefinitions';
+import { SETTING_ROWS } from '@/constants/settingRows';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
@@ -93,8 +94,8 @@ export function AiProviderOrderSection() {
         items={[
           {
             key: 'ai-fallback',
-            label: t('settings.aiSettings.fallback.toggle'),
-            subtitle: t('settings.aiSettings.fallback.toggleSubtitle'),
+            label: t(SETTING_ROWS.aiFallback.titleKey),
+            subtitle: t(SETTING_ROWS.aiFallback.descriptionKey),
             value: aiFallback,
             onValueChange: (value: boolean) => {
               SettingsService.set(SETTINGS.aiFallback, value).catch((error) =>

@@ -1,5 +1,6 @@
 import { loadBootLanguages } from '@/lang/bootLanguages';
-import { loadLanguagePacks, setInitialLanguage } from '@/lang/languagePacks';
+import { setInitialLanguage } from '@/lang/languagePacks';
+import { loadLanguagePacks } from '@/lang/packSource';
 
 jest.mock('expo-localization', () => ({
   getLocales: () => [{ languageTag: 'fr-FR' }],
@@ -8,9 +9,12 @@ jest.mock('expo-localization', () => ({
 jest.mock('@/constants/misc', () => ({ ONBOARDING_COMPLETED: 'onboardingCompleted' }));
 
 jest.mock('@/lang/languagePacks', () => ({
+  setInitialLanguage: jest.fn(),
+}));
+
+jest.mock('@/lang/packSource', () => ({
   LANGUAGE_TAGS: ['de-DE', 'en-US', 'fr-FR'],
   loadLanguagePacks: jest.fn(),
-  setInitialLanguage: jest.fn(),
 }));
 
 const loadMock = loadLanguagePacks as jest.MockedFunction<typeof loadLanguagePacks>;

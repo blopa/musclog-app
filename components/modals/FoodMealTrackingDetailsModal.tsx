@@ -1376,7 +1376,7 @@ export function FoodMealTrackingDetailsModal({
 
         {isDatePickerVisible ? (
           <DatePickerModal
-            today={foodToday()}
+            calendar="food"
             visible={isDatePickerVisible}
             onClose={() => setIsDatePickerVisible(false)}
             selectedDate={selectedDate}
