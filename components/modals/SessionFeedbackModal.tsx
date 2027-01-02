@@ -57,6 +57,7 @@ function RatingSlider({ label, value, onChange, leftLabel, rightLabel }: RatingS
 
       <View className="mb-2" style={webSliderContainerStyle}>
         <Slider
+          accessibilityLabel={label}
           value={value}
           min={1}
           max={10}

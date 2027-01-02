@@ -587,6 +587,10 @@ accessibility state; React Native Web does not translate `accessibilityState.che
 Switches need an accessible label. The shared `WeekdayChoiceChips` uses abbreviated day labels
 visually and full weekday names for assistive technology.
 
+A pressable that is one accessibility element hides its children from VoiceOver on iOS. A dialog
+backdrop or a wrapper that only catches presses takes `accessible={false}`; a card or chat bubble with
+its own buttons, menu or long press offers them as `accessibilityActions`, or is not grouped.
+
 ### Where a setting goes
 
 Place a setting by what it changes, not by when it was added or how advanced it is. Take the first

@@ -257,6 +257,7 @@ export function MoveCopyMealModal({
               ))}
             </View>
             <Slider
+              accessibilityLabel={t('food.actions.splitPercentage')}
               value={splitPercentage}
               min={1}
               max={99}

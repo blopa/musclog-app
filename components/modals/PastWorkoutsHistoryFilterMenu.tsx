@@ -334,6 +334,7 @@ export function PastWorkoutsHistoryFilterMenu({
             }}
           >
             <Slider
+              accessibilityLabel={t('pastWorkoutHistory.filters.minDuration')}
               value={minDuration}
               min={0}
               max={120}

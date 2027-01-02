@@ -143,7 +143,14 @@ export function SaveForLaterPortionModal({
           ))}
         </View>
 
-        <Slider value={percentage} min={1} max={100} step={1} onChange={setPercentage} />
+        <Slider
+          accessibilityLabel={t('food.mealGroup.saveForLaterPercentageLabel')}
+          value={percentage}
+          min={1}
+          max={100}
+          step={1}
+          onChange={setPercentage}
+        />
 
         <TextInput
           label={t('food.mealGroup.saveForLaterNoteLabel')}

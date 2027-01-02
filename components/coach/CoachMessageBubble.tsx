@@ -2,6 +2,7 @@ import { Images, Info } from 'lucide-react-native';
 import { SkinBox, SkinPressable } from 'platework/src/skin/SkinBox';
 import { isPlated } from 'platework/src/theme/skin';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Image, Pressable, Text, View } from 'react-native';
 import type { BubbleProps } from 'react-native-gifted-chat';
 
@@ -200,13 +201,24 @@ export function CoachMessageBubble({
   goToSettingsLabel,
   contextLabel,
 }: CoachMessageBubbleProps) {
+  const { t } = useTranslation();
   const { currentMessage, user } = bubbleProps;
   const isUser = user && currentMessage?.user._id === user._id;
+
+  const longPressActions = [{ name: 'longpress', label: t('common.a11y.moreOptions') }];
+  const handleAccessibilityAction = () => {
+    if (currentMessage) {
+      actions.onLongPress?.(currentMessage);
+    }
+  };
 
   if (isUser) {
     return (
       <Pressable
         className="ml-auto mr-0 max-w-[85%] items-end"
+        accessible={!currentMessage?.workout}
+        accessibilityActions={longPressActions}
+        onAccessibilityAction={handleAccessibilityAction}
         onLongPress={() => currentMessage && actions.onLongPress?.(currentMessage)}
         delayLongPress={350}
       >
@@ -244,9 +256,17 @@ export function CoachMessageBubble({
     currentMessage?.mealPlan
   );
 
+  const hasNestedControls =
+    hasCustomView ||
+    Boolean(currentMessage?.showSettingsButton && actions.onGoToSettings) ||
+    Boolean(currentMessage?.contextReport && actions.onShowContext);
+
   return (
     <Pressable
       className="ml-0 mr-auto max-w-full items-start"
+      accessible={!hasNestedControls}
+      accessibilityActions={longPressActions}
+      onAccessibilityAction={handleAccessibilityAction}
       onLongPress={() => currentMessage && actions.onLongPress?.(currentMessage)}
       delayLongPress={350}
     >

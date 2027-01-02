@@ -361,11 +361,18 @@ export function DatePickerModal({
           statusBarTranslucent={Platform.OS !== 'web'}
         >
           <Pressable
+            accessible={false}
+            focusable={false}
             className="flex-1 items-center justify-center p-4"
             style={[{ backgroundColor: theme.colors.overlay.scrim60 }, webMonthYearLayerStyle]}
             onPress={() => setIsMonthYearPickerVisible(false)}
           >
-            <Pressable className="w-full max-w-sm" onPress={(e) => e.stopPropagation()}>
+            <Pressable
+              accessible={false}
+              focusable={false}
+              className="w-full max-w-sm"
+              onPress={(e) => e.stopPropagation()}
+            >
               <MonthYearPicker
                 title={t('datePicker.selectMonthYear')}
                 monthHeading={t('datePicker.month')}

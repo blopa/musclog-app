@@ -316,6 +316,12 @@ export function WorkoutSettingsModal({ visible, onClose }: WorkoutSettingsModalP
                   variant="flat"
                   isPressable
                   onPress={() => openEditor(gym)}
+                  accessibilityActions={
+                    isActive
+                      ? undefined
+                      : [{ name: 'activate', label: t('workoutSettings.gyms.makeActive') }]
+                  }
+                  onAccessibilityAction={() => void GymService.setActiveGym(gym.id)}
                 >
                   <View className="gap-3 p-4">
                     <View className="flex-row items-center justify-between gap-3">

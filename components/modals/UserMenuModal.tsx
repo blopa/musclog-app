@@ -199,6 +199,8 @@ export function UserMenuModal({
       statusBarTranslucent={Platform.OS !== 'web'}
     >
       <Pressable
+        accessible={false}
+        focusable={false}
         className="flex-1"
         style={[{ backgroundColor: theme.colors.overlay.scrim60 }, webBackdropStyle]}
         onPress={onClose}

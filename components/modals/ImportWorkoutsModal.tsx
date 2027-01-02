@@ -114,6 +114,7 @@ export function ImportWorkoutsModal({ visible, onClose, onParsed }: ImportWorkou
           {isPlated(theme.skin) ? (
             <FieldSurface className="mb-4" faceClassName="p-4">
               <TextInput
+                accessibilityLabel={t('workout.import.pasteWorkoutDataPlaceholder')}
                 value={rawText}
                 onChangeText={setRawText}
                 placeholder={t('workout.import.pasteWorkoutDataPlaceholder')}
@@ -127,6 +128,7 @@ export function ImportWorkoutsModal({ visible, onClose, onParsed }: ImportWorkou
             </FieldSurface>
           ) : (
             <TextInput
+              accessibilityLabel={t('workout.import.pasteWorkoutDataPlaceholder')}
               value={rawText}
               onChangeText={setRawText}
               placeholder={t('workout.import.pasteWorkoutDataPlaceholder')}

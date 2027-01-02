@@ -169,6 +169,11 @@ export const FoodItemCard = memo(function FoodItemCard({
       );
   }
 
+  const accessibilityActions = [
+    ...(onLongPress ? [{ name: 'longpress', label: t('common.a11y.select') }] : []),
+    ...(onMorePress ? [{ name: 'more', label: t('common.a11y.moreOptions') }] : []),
+  ];
+
   const card = (
     <GenericCard
       variant="flat"
@@ -176,6 +181,14 @@ export const FoodItemCard = memo(function FoodItemCard({
       onPress={onPress}
       onLongPress={onLongPress}
       selected={selected}
+      accessibilityActions={accessibilityActions}
+      onAccessibilityAction={({ nativeEvent }) => {
+        if (nativeEvent.actionName === 'longpress') {
+          onLongPress?.();
+        } else if (nativeEvent.actionName === 'more') {
+          onMorePress?.();
+        }
+      }}
     >
       <View
         className={`flex-row items-center gap-3 px-4 ${variant === 'compact' ? 'py-2' : 'py-3'}`}

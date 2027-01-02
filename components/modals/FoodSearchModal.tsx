@@ -309,7 +309,10 @@ function MealSearchCard({ mealData, onAddPress, index }: MealSearchCardProps) {
   }
 
   return (
-    <Pressable className="flex-row items-center gap-3 rounded-card border border-border-light bg-bg-tint p-3 active:scale-[0.98]">
+    <Pressable
+      accessible={false}
+      className="flex-row items-center gap-3 rounded-card border border-border-light bg-bg-tint p-3 active:scale-[0.98]"
+    >
       <View
         className="shrink-0 items-center justify-center overflow-hidden rounded-control border"
         style={{

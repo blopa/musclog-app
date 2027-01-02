@@ -163,7 +163,14 @@ export function TrackSavedForLaterFoodMealModal({
             </SkinPressable>
           ))}
         </View>
-        <Slider value={splitPercentage} min={1} max={99} step={1} onChange={setSplitPercentage} />
+        <Slider
+          accessibilityLabel={t('food.actions.splitPercentage')}
+          value={splitPercentage}
+          min={1}
+          max={99}
+          step={1}
+          onChange={setSplitPercentage}
+        />
       </View>
     ) : undefined;
 

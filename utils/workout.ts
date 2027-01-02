@@ -50,6 +50,14 @@ export function getWeekdayLabels(): string[] {
   ];
 }
 
+export function getWeekdayNames(): string[] {
+  const format = new Intl.DateTimeFormat(i18n.resolvedLanguage ?? i18n.language, {
+    weekday: 'long',
+  });
+
+  return Array.from({ length: 7 }, (_, index) => format.format(new Date(2024, 0, 1 + index)));
+}
+
 export interface ExerciseIconConfig {
   icon: LucideIcon;
   iconBgColor: string;

@@ -16,6 +16,12 @@ export function NoteCard({ note, relativeTime, onPress, onMenuPress }: NoteListI
   return (
     <SkinPressable
       onPress={onPress}
+      accessibilityActions={[{ name: 'more', label: t('common.a11y.moreOptions') }]}
+      onAccessibilityAction={({ nativeEvent }) => {
+        if (nativeEvent.actionName === 'more') {
+          onMenuPress();
+        }
+      }}
       {...ripple}
       className="flex-1 overflow-hidden active:opacity-80"
       style={{

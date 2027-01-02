@@ -89,6 +89,7 @@ export function MealInsightsModal({
             {isPlated(theme.skin) ? (
               <FieldSurface faceStyle={{ padding: theme.spacing.padding.md, minHeight: 80 }}>
                 <TextInput
+                  accessibilityLabel={t('food.mealInsights.contextInputLabel')}
                   value={remarks}
                   onChangeText={setRemarks}
                   placeholder={placeholder}
@@ -104,6 +105,7 @@ export function MealInsightsModal({
               </FieldSurface>
             ) : (
               <TextInput
+                accessibilityLabel={t('food.mealInsights.contextInputLabel')}
                 value={remarks}
                 onChangeText={setRemarks}
                 placeholder={placeholder}

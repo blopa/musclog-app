@@ -33,6 +33,7 @@ jest.mock('@/services/FreshStartNotificationService', () => ({
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 jest.mock('@/utils/workout', () => ({
   getWeekdayLabels: () => ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
+  getWeekdayNames: () => ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
 }));
 jest.mock('@/components/LoggyPose', () => ({
   LoggyPose: ({ pose }: { pose: string }) => <div data-testid={`loggy-${pose}`} />,

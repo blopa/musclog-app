@@ -21,7 +21,7 @@ import type { UseFreshStartResult } from '@/hooks/useFreshStart';
 import { FreshStartNotificationService } from '@/services/FreshStartNotificationService';
 import { handleError } from '@/utils/handleError';
 import { progressionRules } from '@/utils/rules/progression';
-import { getWeekdayLabels } from '@/utils/workout';
+import { getWeekdayLabels, getWeekdayNames } from '@/utils/workout';
 
 const LOGGY_HEIGHT = 96;
 const MIN_PER_WEEK = 1;
@@ -275,6 +275,7 @@ export function FreshStartSheet({ visible, onClose, freshStart, mode }: FreshSta
                   </Text>
                   <WeekdayPicker
                     days={getWeekdayLabels()}
+                    dayNames={getWeekdayNames()}
                     selectedDays={form.weekdays}
                     onToggleDay={toggleDay}
                   />
