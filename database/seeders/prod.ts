@@ -17,6 +17,7 @@ import { clearAppAsyncStorage } from '@/database/asyncStorageReset';
 import { database } from '@/database/database-instance';
 import { markDbReady } from '@/database/dbReady';
 import { waitForWebDatabaseIdle } from '@/database/flushWebDatabase';
+import { loadDayStart } from '@/database/loadDayStart';
 import type { ChatMessageContext } from '@/database/models/ChatMessage';
 import Setting from '@/database/models/Setting';
 import { AppExerciseCatalogueService } from '@/database/services/AppExerciseCatalogueService';
@@ -308,6 +309,7 @@ async function runSeedProductionData(options?: SeedProductionDataOptions): Promi
     if (seedingComplete === 'true') {
       console.log('Production data seeding already completed, skipping');
       await persistInstallTheme({ freshInstall: false });
+      await loadDayStart();
       markDbReady();
       return true;
     }

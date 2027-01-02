@@ -12,6 +12,7 @@ import {
   trackBootMigrations,
   waitForDbReady,
 } from '@/database/dbReady';
+import { loadDayStart } from '@/database/loadDayStart';
 import { waitForPreMigrationBackup } from '@/database/preMigrationBackup';
 import { AppExerciseCatalogueService } from '@/database/services/AppExerciseCatalogueService';
 import { ComebackStateUpgrade } from '@/database/services/ComebackStateUpgrade';
@@ -37,6 +38,7 @@ import { TimezoneMigrationService } from '@/database/services/TimezoneMigrationS
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import { WorkoutSetStatusMigration } from '@/database/services/WorkoutSetStatusMigration';
+import { loadAllLanguages } from '@/lang/bootLanguages';
 import i18n from '@/lang/lang';
 import { captureBootException } from '@/utils/bootErrorReporting';
 import {
@@ -399,6 +401,7 @@ export async function runDatabaseBootSequence(cancelled: Cancelled): Promise<voi
       }
 
       advanceBootProgressStep();
+      await loadDayStart();
       markDbReady();
     } else {
       await waitForDbReady();
@@ -409,6 +412,7 @@ export async function runDatabaseBootSequence(cancelled: Cancelled): Promise<voi
       startBootProgress(migrations.map(() => 1));
     }
 
+    await loadAllLanguages();
     await trackBootMigrations(runBootMigrations(migrations, cancelled));
 
     if (!cancelled()) {

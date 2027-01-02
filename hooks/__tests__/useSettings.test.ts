@@ -234,7 +234,6 @@ describe('useSettings', () => {
         units: 'metric',
         appLockScopesRaw: 'cycle',
         trackingFocus: 'both',
-        dayStartMinutes: 0,
       });
     });
   });

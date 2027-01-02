@@ -21,7 +21,7 @@ export type NutritionLogsQuery =
   | { mode: 'recent'; limit: number; date?: Date; mealType?: MealType }
   | { mode: 'recent-logs'; limit: number; date?: Date };
 
-export type NutritionLogsRequest = NutritionLogsQuery & { dayStartMinutes: number };
+export type NutritionLogsRequest = NutritionLogsQuery & { foodClockKey: string };
 
 export type NutritionLogsData =
   | { mode: 'daily'; logs: NutritionLog[]; dailyNutrients: DailyNutrients; totalCount: number }
@@ -118,25 +118,20 @@ export function observedNutritionLogsQuery(request: NutritionLogsRequest): Query
 
   switch (request.mode) {
     case 'daily':
-      return query.extend(
-        ...dayRangeClauses(foodDayKeyRangeForLocalDate(request.date, request.dayStartMinutes))
-      );
+      return query.extend(...dayRangeClauses(foodDayKeyRangeForLocalDate(request.date)));
     case 'range':
       return query.extend(
         ...dayRangeClauses(
           foodDayKeyRange(
             utcDayKeyFromLocalDate(request.startDate),
-            utcDayKeyFromLocalDate(request.endDate),
-            { dayStartMinutes: request.dayStartMinutes }
+            utcDayKeyFromLocalDate(request.endDate)
           )
         )
       );
     case 'recent':
     case 'recent-logs':
       return request.date
-        ? query.extend(
-            ...dayRangeClauses(foodDayKeyRangeForLocalDate(request.date, request.dayStartMinutes))
-          )
+        ? query.extend(...dayRangeClauses(foodDayKeyRangeForLocalDate(request.date)))
         : query;
   }
 }

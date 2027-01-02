@@ -1,44 +1,46 @@
+import { createListeners } from '@/utils/createListeners';
 import { subscribeToDayBoundary } from '@/utils/dayBoundary';
-import { getSettingsMirror, subscribeToSettingsMirror } from '@/utils/settingsMirror';
 
-const listeners = new Set<() => void>();
-let stopClock: (() => void) | undefined;
+let dayStart = 0;
+let stopBoundary: (() => void) | undefined;
+const { subscribe, notify } = createListeners();
+let subscribers = 0;
 
 export function getDayStartMinutes(): number {
-  return getSettingsMirror()?.dayStartMinutes ?? 0;
+  return dayStart;
 }
 
-function startClock(): () => void {
-  const emit = () => listeners.forEach((listener) => listener());
-  let armedFor = getDayStartMinutes();
-  let stopBoundary = subscribeToDayBoundary(emit, getDayStartMinutes);
-  const stopSetting = subscribeToSettingsMirror(() => {
-    if (getDayStartMinutes() === armedFor) {
-      return;
-    }
+function armBoundary(): () => void {
+  return subscribeToDayBoundary(notify, getDayStartMinutes);
+}
 
-    armedFor = getDayStartMinutes();
-    stopBoundary();
-    stopBoundary = subscribeToDayBoundary(emit, getDayStartMinutes);
-    emit();
-  });
+export function setDayStartMinutes(next: number): void {
+  if (next === dayStart) {
+    return;
+  }
 
-  return () => {
-    stopSetting();
+  dayStart = next;
+
+  if (stopBoundary) {
     stopBoundary();
-  };
+    stopBoundary = armBoundary();
+  }
+
+  notify();
 }
 
 export function subscribeToFoodClock(listener: () => void): () => void {
-  listeners.add(listener);
-  stopClock ??= startClock();
+  const unsubscribe = subscribe(listener);
+  subscribers += 1;
+  stopBoundary ??= armBoundary();
 
   return () => {
-    listeners.delete(listener);
+    unsubscribe();
+    subscribers -= 1;
 
-    if (listeners.size === 0) {
-      stopClock?.();
-      stopClock = undefined;
+    if (subscribers === 0) {
+      stopBoundary?.();
+      stopBoundary = undefined;
     }
   };
 }

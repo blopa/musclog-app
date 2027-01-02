@@ -3,6 +3,7 @@ import { ReactNode, useEffect, useState } from 'react';
 import { ErrorFallbackScreen } from '@/components/ErrorFallbackScreen';
 import { SplashLoading } from '@/components/SplashLoading';
 import { getDbReadyError, waitForDbReady } from '@/database/dbReady';
+import { loadAllLanguages } from '@/lang/bootLanguages';
 import i18n from '@/lang/lang';
 import { resolveInstallTheme } from '@/services/installTheme';
 import { reloadApp } from '@/utils/app';
@@ -40,6 +41,7 @@ export function AppDbReadyGate({ children }: { children: ReactNode }) {
           await resolveInstallTheme();
         }
 
+        await loadAllLanguages();
         await settingsMirrorReady;
         await applyMirroredLanguage();
       } catch (err) {

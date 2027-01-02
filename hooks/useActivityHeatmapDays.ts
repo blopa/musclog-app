@@ -17,7 +17,7 @@ export function useActivityHeatmapDays(
 ): ActivityHeatmapDay[] {
   const [days, setDays] = useState<ActivityHeatmapDay[]>([]);
   const endMs = endDate.getTime();
-  const { dayStartMinutes } = useFoodDay();
+  const { key: foodClockKey } = useFoodDay();
 
   useEffect(() => {
     if (!enabled) {
@@ -26,18 +26,13 @@ export function useActivityHeatmapDays(
 
     const end = new Date(endMs);
     const start = addDays(end, -(weeks + 1) * 7);
-    const subscription = ActivityHeatmapRepository.observeDays(
-      source,
-      start,
-      end,
-      dayStartMinutes
-    ).subscribe({
+    const subscription = ActivityHeatmapRepository.observeDays(source, start, end).subscribe({
       next: setDays,
       error: (error) => handleError(error, `useActivityHeatmapDays.${source}`),
     });
 
     return () => subscription.unsubscribe();
-  }, [source, endMs, weeks, enabled, dayStartMinutes]);
+  }, [source, endMs, weeks, enabled, foodClockKey]);
 
   return enabled ? days : NO_DAYS;
 }

@@ -1,5 +1,5 @@
 import encoderRecord from '@/data/voiceRouterModel.json';
-import { languagePack } from '@/lang/languagePacks';
+import { languagePack } from '@/lang/loadedPacks';
 import { parseCoachContextHead } from '@/utils/coachContext/head';
 import type { VectorIndex } from '@/utils/coachContext/nearestVector';
 import { parseVectorIndex } from '@/utils/coachContext/vectorIndexFile';

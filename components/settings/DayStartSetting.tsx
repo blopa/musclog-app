@@ -5,7 +5,7 @@ import { type PreparedChoice, PreparedChoiceSetting } from '@/components/setting
 import { DAY_START_CHOICES } from '@/constants/dayStart';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
-import { useSettings } from '@/hooks/useSettings';
+import { useFoodDay } from '@/hooks/useFoodDay';
 
 function formatDayStart(minutes: number, locale: string): string {
   const hours = Math.floor(minutes / 60);
@@ -17,7 +17,7 @@ function formatDayStart(minutes: number, locale: string): string {
 
 export function DayStartSetting() {
   const { i18n, t } = useTranslation();
-  const { dayStartMinutes } = useSettings();
+  const { dayStartMinutes } = useFoodDay();
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const label = (minutes: number) =>
     minutes === 0 ? t('settings.dayStart.midnight') : formatDayStart(minutes, locale);

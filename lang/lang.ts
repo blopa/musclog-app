@@ -16,7 +16,7 @@ import { initReactI18next } from 'react-i18next';
 
 import { lazyRecord } from '@/utils/lazyRecord';
 
-import { initialLanguage, languagePack, translatedPack } from './languagePacks';
+import { initialLanguage, languagePack, translatedPack } from './loadedPacks';
 import { ALL_LANGUAGES_BUNDLED, findLanguagePack, loadLanguagePacks } from './packSource';
 
 export const DE_DE = 'de-DE';
@@ -71,7 +71,7 @@ const languagePackBackend: BackendModule = {
   init: () => {},
   read: (language, _namespace, callback) => {
     loadLanguagePacks([language]).then(
-      () => callback(null, findLanguagePack(language) ? {} : false),
+      () => callback(null, findLanguagePack(language)?.translation() ?? false),
       (error: Error) => callback(error, false)
     );
   },

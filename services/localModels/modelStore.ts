@@ -170,7 +170,7 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
   const installed = cachedRead(() => findInstalled());
 
   function enqueue<T>(operation: () => Promise<T>): Promise<T> {
-    return queue.run(operation);
+    return queue.run(operation).finally(() => installed.clear());
   }
 
   function publish(patch: Partial<LocalModelSnapshot>) {
@@ -650,7 +650,6 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
       } catch (error) {
         reportModelFailure(error, 'delete');
       } finally {
-        installed.clear();
         if (task && running === task) {
           running = null;
         }

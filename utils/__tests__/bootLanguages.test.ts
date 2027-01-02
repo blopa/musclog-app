@@ -1,5 +1,5 @@
-import { loadBootLanguages } from '@/lang/bootLanguages';
-import { setInitialLanguage } from '@/lang/languagePacks';
+import { loadAllLanguages, loadBootLanguages } from '@/lang/bootLanguages';
+import { setInitialLanguage } from '@/lang/loadedPacks';
 import { loadLanguagePacks } from '@/lang/packSource';
 
 jest.mock('expo-localization', () => ({
@@ -8,7 +8,7 @@ jest.mock('expo-localization', () => ({
 
 jest.mock('@/constants/misc', () => ({ ONBOARDING_COMPLETED: 'onboardingCompleted' }));
 
-jest.mock('@/lang/languagePacks', () => ({
+jest.mock('@/lang/loadedPacks', () => ({
   setInitialLanguage: jest.fn(),
 }));
 
@@ -62,12 +62,31 @@ describe('loadBootLanguages', () => {
     expect(initialMock).toHaveBeenLastCalledWith('en-US');
   });
 
-  it('does not start the app on an app path when every attempt fails', async () => {
+  it('starts in English on an app path when the page language cannot load', async () => {
     loadMock.mockRejectedValue(new Error('network'));
 
-    await expect(loadBootLanguages('/app/workouts', { wait: noWait })).rejects.toThrow('network');
+    await expect(loadBootLanguages('/app/workouts', { wait: noWait })).resolves.toBeUndefined();
 
     expect(loadMock).toHaveBeenCalledTimes(3);
+    expect(loadMock.mock.calls[0][0]).toEqual(['fr-FR']);
+    expect(initialMock).toHaveBeenLastCalledWith('en-US');
+  });
+
+  it('loads every language and rejects when an attempt keeps failing', async () => {
+    loadMock.mockRejectedValue(new Error('network'));
+
+    await expect(loadAllLanguages({ wait: noWait })).rejects.toThrow('network');
+
+    expect(loadMock).toHaveBeenCalledTimes(3);
+    expect(loadMock.mock.calls[0][0]).toEqual(['de-DE', 'en-US', 'fr-FR']);
+  });
+
+  it('resolves once every language loads', async () => {
+    loadMock.mockResolvedValue(undefined);
+
+    await expect(loadAllLanguages({ wait: noWait })).resolves.toBeUndefined();
+
+    expect(loadMock).toHaveBeenCalledTimes(1);
     expect(loadMock.mock.calls[0][0]).toEqual(['de-DE', 'en-US', 'fr-FR']);
   });
 });

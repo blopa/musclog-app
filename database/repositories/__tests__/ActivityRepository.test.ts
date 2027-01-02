@@ -1,6 +1,7 @@
 import { database } from '@/database/database-instance';
 import { ActivityRepository } from '@/database/repositories/ActivityRepository';
 import { FastedDayRepository } from '@/database/repositories/FastedDayRepository';
+import { setDayStartMinutes } from '@/utils/foodClock';
 
 jest.mock('@nozbe/watermelondb', () => ({
   Q: {
@@ -70,6 +71,21 @@ describe('ActivityRepository.lastActivity', () => {
       field: 'completed_at',
       condition: { notEq: null },
     });
+  });
+
+  it('reports a 01:00 log as the previous food day when the day starts at 04:00', async () => {
+    setDayStartMinutes(4 * 60);
+    try {
+      mockTables({
+        nutrition_logs: [{ date: new Date(2026, 11, 23, 1, 0).getTime(), timezone: null }],
+      });
+
+      expect((await ActivityRepository.lastActivity()).lastFoodAt).toBe(
+        new Date(2026, 11, 22, 1, 0).getTime()
+      );
+    } finally {
+      setDayStartMinutes(0);
+    }
   });
 
   it('counts a flagged fasting day as food activity when it is newer than the last log', async () => {

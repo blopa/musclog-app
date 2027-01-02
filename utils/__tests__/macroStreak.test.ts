@@ -1,7 +1,7 @@
 import { MACRO_STREAK_BEST, MACRO_STREAK_STATE } from '@/constants/misc';
 import { NutritionService } from '@/database/services/NutritionService';
 import { utcDayKeyFromLocalDate } from '@/utils/calendarDate';
-import { mirrorDayStart } from '@/utils/__tests__/mirrorDayStart';
+import { setDayStartMinutes } from '@/utils/foodClock';
 import { getMacroStreak } from '@/utils/macroStreak';
 import { invalidateMacroStreakCache } from '@/utils/macroStreakCache';
 
@@ -144,9 +144,9 @@ describe('utils/macroStreak', () => {
     mockGetStreak.mockResolvedValueOnce(2).mockResolvedValueOnce(3);
     await getMacroStreak();
 
-    mirrorDayStart(360);
+    setDayStartMinutes(360);
     const result = await getMacroStreak();
-    mirrorDayStart(0);
+    setDayStartMinutes(0);
 
     expect(result.currentStreak).toBe(3);
   });

@@ -20,6 +20,13 @@ export type LastActivity = {
   lastWeighInAt: number | null;
 };
 
+function foodDayInstant(log: NutritionLog): number {
+  return combineLocalDateAndTime(
+    foodDayDate(log.date, log.timezone),
+    wallClockDateInTimezone(log.date, log.timezone)
+  ).getTime();
+}
+
 export class ActivityRepository {
   private static workoutRangeClauses(from: number, to: number): Q.Clause[] {
     return [
@@ -54,14 +61,7 @@ export class ActivityRepository {
       .query(...dayRangeClauses(days), Q.where('deleted_at', Q.eq(null)))
       .fetch();
 
-    return days
-      .filterRecords(food)
-      .map((log) =>
-        combineLocalDateAndTime(
-          foodDayDate(log.date, log.timezone),
-          wallClockDateInTimezone(log.date, log.timezone)
-        ).getTime()
-      );
+    return days.filterRecords(food).map(foodDayInstant);
   }
 
   static async between(from: number, to: number) {
@@ -109,7 +109,7 @@ export class ActivityRepository {
 
     const latestFast = fastedKeys.size > 0 ? Math.max(...fastedKeys) : null;
     const foodCandidates = [
-      food[0]?.date ?? null,
+      food[0] ? foodDayInstant(food[0]) : null,
       latestFast === null ? null : localDayStartFromUtcMs(latestFast),
     ].filter((value): value is number => value !== null);
 

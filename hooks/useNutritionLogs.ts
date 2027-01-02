@@ -90,14 +90,14 @@ export function useNutritionLogs(params: UseNutritionLogsParams): UseNutritionLo
   const { mode = 'daily', date, startDate, endDate, mealType, initialLimit } = params;
   const { enableReactivity = true, visible = true } = params;
 
-  const { dayStartMinutes } = useFoodDay();
+  const { key: foodClockKey } = useFoodDay();
 
   const request = useMemo(
     () => ({
       ...queryFrom({ mode, date, startDate, endDate, mealType, initialLimit }),
-      dayStartMinutes,
+      foodClockKey,
     }),
-    [mode, date, startDate, endDate, mealType, initialLimit, dayStartMinutes]
+    [mode, date, startDate, endDate, mealType, initialLimit, foodClockKey]
   );
 
   const {

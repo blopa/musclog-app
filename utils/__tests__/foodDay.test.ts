@@ -7,6 +7,7 @@ import {
   foodToday,
 } from '@/utils/foodDay';
 import { DAY_START_CHOICES, parseDayStartMinutes } from '@/constants/dayStart';
+import { setDayStartMinutes } from '@/utils/foodClock';
 
 const SIX = 6 * 60;
 const utc = (day: number, hour: number, minute = 0) => Date.UTC(2026, 11, day, hour, minute);
@@ -62,26 +63,35 @@ describe('foodDayKeyRange', () => {
 });
 
 describe('foodToday', () => {
+  afterEach(() => setDayStartMinutes(0));
+
   it('stays on the previous day until the day starts', () => {
-    expect(foodToday(local(23, 5, 59), SIX)).toEqual(local(22, 0));
-    expect(foodToday(local(23, 6), SIX)).toEqual(local(23, 0));
-    expect(foodToday(local(23, 0), 0)).toEqual(local(23, 0));
+    setDayStartMinutes(SIX);
+    expect(foodToday(local(23, 5, 59))).toEqual(local(22, 0));
+    expect(foodToday(local(23, 6))).toEqual(local(23, 0));
+
+    setDayStartMinutes(0);
+    expect(foodToday(local(23, 0))).toEqual(local(23, 0));
   });
 });
 
 describe('foodDayDateTime', () => {
+  afterEach(() => setDayStartMinutes(0));
+
   it('puts a time before the day start on the next calendar date', () => {
-    expect(foodDayDateTime(local(22, 0), local(1, 1, 30), SIX)).toEqual(local(23, 1, 30));
-    expect(foodDayDateTime(local(22, 0), local(1, 21), SIX)).toEqual(local(22, 21));
+    setDayStartMinutes(SIX);
+    expect(foodDayDateTime(local(22, 0), local(1, 1, 30))).toEqual(local(23, 1, 30));
+    expect(foodDayDateTime(local(22, 0), local(1, 21))).toEqual(local(22, 21));
   });
 
   it('keeps a picked midnight on the chosen food day', () => {
-    const picked = foodDayDateTime(local(22, 0), local(1, 0), SIX);
+    setDayStartMinutes(SIX);
+    const picked = foodDayDateTime(local(22, 0), local(1, 0));
 
-    expect(foodDayDate(picked.getTime(), null, SIX)).toEqual(local(22, 0));
+    expect(foodDayDate(picked.getTime(), null)).toEqual(local(22, 0));
   });
 
   it('is the plain combination when the day starts at midnight', () => {
-    expect(foodDayDateTime(local(22, 0), local(1, 0), 0)).toEqual(local(22, 0));
+    expect(foodDayDateTime(local(22, 0), local(1, 0))).toEqual(local(22, 0));
   });
 });

@@ -1,9 +1,8 @@
 import * as Localization from 'expo-localization';
 
 import { parsePublicPath } from '@/components/website/localeRoutes';
-import { ONBOARDING_COMPLETED } from '@/constants/misc';
 
-import { setInitialLanguage } from './languagePacks';
+import { setInitialLanguage } from './loadedPacks';
 import { LANGUAGE_TAGS, loadLanguagePacks } from './packSource';
 
 const FALLBACK_LANGUAGE = 'en-US';
@@ -17,18 +16,6 @@ type BootLanguageOptions = {
 
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-function usesTheApp(pathname: string): boolean {
-  if (pathname === '/app' || pathname.startsWith('/app/')) {
-    return true;
-  }
-
-  try {
-    return window.localStorage.getItem(ONBOARDING_COMPLETED) === 'true';
-  } catch {
-    return false;
-  }
 }
 
 async function loadWithRetry(
@@ -50,6 +37,12 @@ async function loadWithRetry(
   }
 }
 
+export function loadAllLanguages(options: BootLanguageOptions = {}): Promise<void> {
+  const { attempts = BOOT_LANGUAGE_ATTEMPTS, wait = delay } = options;
+
+  return loadWithRetry(LANGUAGE_TAGS, attempts, wait);
+}
+
 export async function loadBootLanguages(
   pathname = window.location.pathname,
   options: BootLanguageOptions = {}
@@ -60,17 +53,12 @@ export async function loadBootLanguages(
     Localization.getLocales().find(({ languageTag }) => LANGUAGE_TAGS.includes(languageTag))
       ?.languageTag ??
     FALLBACK_LANGUAGE;
-  const theApp = usesTheApp(pathname);
 
   setInitialLanguage(language);
 
   try {
-    await loadWithRetry(theApp ? LANGUAGE_TAGS : [language], attempts, wait);
+    await loadWithRetry([language], attempts, wait);
   } catch (error) {
-    if (theApp) {
-      throw error;
-    }
-
     console.error('[boot] Failed to load the language, starting in English:', error);
     setInitialLanguage(FALLBACK_LANGUAGE);
   }

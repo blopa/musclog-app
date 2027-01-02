@@ -13,7 +13,6 @@ const STORED: MirroredSettings = {
   units: 'imperial',
   appLockScopesRaw: 'cycle',
   trackingFocus: 'workout',
-  dayStartMinutes: 360,
 };
 
 function loadMirror(): Mirror {
@@ -72,7 +71,6 @@ describe('settings mirror', () => {
   it('defaults trackingFocus, themePlated and themeBackground when parsing an older mirror without them', async () => {
     const {
       trackingFocus: _omittedFocus,
-      dayStartMinutes: _omittedDayStart,
       themePlated: _omittedPlated,
       themeBackground: _omittedBackground,
       ...legacy
@@ -87,7 +85,6 @@ describe('settings mirror', () => {
       themePlated: null,
       themeBackground: null,
       trackingFocus: 'both',
-      dayStartMinutes: 0,
     });
   });
 
