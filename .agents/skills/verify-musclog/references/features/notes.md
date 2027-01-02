@@ -55,6 +55,7 @@ A place to write something down now and decide what to do with it later: "70 g b
 - Home → "Add note" quick action opens the screen with the new-note form already open.
 - Route: `/app/notes`. `/app/notes?create=1` opens it with the new-note form; closing or saving the form removes the parameter.
 - Back leaves to Home (tab back behavior); on web use the browser back button or open another tab.
+- Screen readers get a "More options" action on each note, the same as its ⋮ menu button.
 - Screen header "New note" button (shown once there is a note) or the empty state's "Write your first note" opens the form. Tapping a note opens its edit form. Each note also has a ⋮ menu button → Edit, Duplicate, Track this, Delete.
 
 ## User journeys

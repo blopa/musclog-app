@@ -354,6 +354,7 @@ export default function Test() {
     chartBody = (
       <div className="rounded-[1.75rem] border border-ink/10 bg-bg-primary p-3 md:p-4">
         <MultipleLinesChart
+          formatValue={(value) => String(Math.round(value))}
           title={undefined}
           subtitle={undefined}
           data={displayRows}

@@ -115,9 +115,9 @@ export interface BodyCompProteinPoint {
 export interface CycleBandPoint {
   date: number;
   band: PeriodBand;
-  workoutScore: number;
-  energyLevel: number;
-  weight: number;
+  workoutScore: number | null;
+  energyLevel: number | null;
+  weight: number | null;
 }
 
 export interface RecoveryTrainingPoint {
@@ -1036,7 +1036,7 @@ export class ProgressService {
         workoutsInPeriod.length > 0
           ? workoutsInPeriod.reduce((acc, wl) => acc + (wl.workoutScore || 0), 0) /
             workoutsInPeriod.length
-          : 0;
+          : null;
 
       const weight = weightPoints.find((wp) => Math.abs(wp.date - dayTs) < MS_PER_SOLAR_DAY);
       const energiesInPeriod = energyPoints.filter((ep) => {
@@ -1046,14 +1046,14 @@ export class ProgressService {
       const avgEnergy =
         energiesInPeriod.length > 0
           ? energiesInPeriod.reduce((acc, ep) => acc + ep.value, 0) / energiesInPeriod.length
-          : 0;
+          : null;
 
       history.push({
         date: dayTs,
         band,
         workoutScore: avgWorkoutScore,
         energyLevel: avgEnergy,
-        weight: weight?.value || 0,
+        weight: weight?.value ?? null,
       });
     }
 

@@ -5,7 +5,6 @@ import { Text, View } from 'react-native';
 import { AreaChart } from '@/components/charts/AreaChart';
 import type { Units } from '@/constants/settings';
 import { MacroMusclePoint, TimeAggregation } from '@/database/services/ProgressService';
-import { useChartSummary } from '@/hooks/useChartSummary';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { formatUtcNormalizedDayIntl } from '@/utils/calendarDate';
@@ -23,7 +22,6 @@ interface MacroMuscleChartProps {
 
 export function MacroMuscleChart({ allData, units }: MacroMuscleChartProps) {
   const { t, i18n } = useTranslation();
-  const { describeSeries } = useChartSummary();
   const theme = useTheme();
   const { formatInteger } = useFormatAppNumber();
   const [aggregation, setAggregation] = useState<TimeAggregation>('daily');
@@ -52,14 +50,24 @@ export function MacroMuscleChart({ allData, units }: MacroMuscleChartProps) {
   const yAxisLabels = getYAxisLabels(0, maxY, 3, (v) =>
     t('common.weightFormatG', { value: formatInteger(Math.round(v)) })
   );
+  const formatGrams = (value: number) =>
+    t('common.weightFormatG', { value: formatInteger(Math.round(value)) });
   const macroSeries = [
     {
       key: 'protein' as const,
       label: t('nutrition.protein'),
       color: theme.colors.macros.protein.bg,
     },
-    { key: 'carbs' as const, label: t('nutrition.carbs'), color: theme.colors.macros.carbs.bg },
-    { key: 'fat' as const, label: t('nutrition.fat'), color: theme.colors.macros.fat.bg },
+    {
+      key: 'carbs' as const,
+      label: t('nutrition.carbs'),
+      color: theme.colors.macros.carbs.bg,
+    },
+    {
+      key: 'fat' as const,
+      label: t('nutrition.fat'),
+      color: theme.colors.macros.fat.bg,
+    },
   ];
 
   const muscleGroups = Array.from(
@@ -71,14 +79,6 @@ export function MacroMuscleChart({ allData, units }: MacroMuscleChartProps) {
       <ChartPeriodToggle options={timeOptions} value={aggregation} onChange={setAggregation} />
       <View>
         <AreaChart
-          accessibilityLabel={describeSeries(
-            macroSeries.map(({ key, label }) => ({
-              label,
-              values: data.map((d) => d[key]),
-              format: (value) =>
-                t('common.weightFormatG', { value: formatInteger(Math.round(value)) }),
-            }))
-          )}
           data={data.map((d) => ({
             x: d.date,
             protein: d.protein,
@@ -86,6 +86,7 @@ export function MacroMuscleChart({ allData, units }: MacroMuscleChartProps) {
             fat: d.fat,
           }))}
           series={macroSeries}
+          formatValue={formatGrams}
           height={200}
           xAxisLabels={xAxisLabels}
           yAxisLabels={yAxisLabels}

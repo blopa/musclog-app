@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
+import { customAccessibilityActions } from '@/utils/customAccessibilityActions';
 
 import type { NoteListItemProps } from './noteListItem';
 
@@ -16,12 +17,9 @@ export function NoteRow({ note, relativeTime, onPress, onMenuPress }: NoteListIt
   return (
     <SkinPressable
       onPress={onPress}
-      accessibilityActions={[{ name: 'more', label: t('common.a11y.moreOptions') }]}
-      onAccessibilityAction={({ nativeEvent }) => {
-        if (nativeEvent.actionName === 'more') {
-          onMenuPress();
-        }
-      }}
+      {...customAccessibilityActions([
+        { name: 'more', label: t('common.a11y.moreOptions'), run: onMenuPress },
+      ])}
       {...ripple}
       className="overflow-hidden bg-bg-card active:opacity-80"
       style={{ borderRadius: theme.borderRadius.lg }}

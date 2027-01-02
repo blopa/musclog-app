@@ -4,8 +4,7 @@ import { Text, View } from 'react-native';
 
 import { LineChart } from '@/components/charts/LineChart';
 import { MoodPoint, TimeAggregation } from '@/database/services/ProgressService';
-import { useChartSummary } from '@/hooks/useChartSummary';
-import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useMoodLabel } from '@/hooks/useMoodLabel';
 import { useTheme } from '@/hooks/useTheme';
 import { formatUtcNormalizedDayIntl } from '@/utils/calendarDate';
 import { getXAxisLabels } from '@/utils/chartUtils';
@@ -17,19 +16,10 @@ interface MoodHistoryChartProps {
   allData: Record<TimeAggregation, MoodPoint[]>;
 }
 
-const MOOD_KEYS: ('poor' | 'low' | 'okay' | 'good' | 'great')[] = [
-  'poor',
-  'low',
-  'okay',
-  'good',
-  'great',
-];
-
 export function MoodHistoryChart({ allData }: MoodHistoryChartProps) {
   const { t, i18n } = useTranslation();
-  const { describeSeries } = useChartSummary();
+  const formatMood = useMoodLabel();
   const theme = useTheme();
-  const { formatDecimal } = useFormatAppNumber();
   const [aggregation, setAggregation] = useState<TimeAggregation>('daily');
   const timeOptions = useTimeAggregationOptions();
   const data = (allData && allData[aggregation]) || [];
@@ -66,15 +56,7 @@ export function MoodHistoryChart({ allData }: MoodHistoryChartProps) {
     >
       <ChartPeriodToggle options={timeOptions} value={aggregation} onChange={setAggregation} />
       <LineChart
-        accessibilityLabel={describeSeries([
-          {
-            values: data.map((d) => d.mood),
-            format: (value) => {
-              const key = MOOD_KEYS[Math.round(value)];
-              return key ? t(`progress.mood.${key}`) : formatDecimal(value, 1);
-            },
-          },
-        ])}
+        formatValue={formatMood}
         data={chartData}
         height={200}
         yDomain={[0, 4]}
@@ -84,10 +66,6 @@ export function MoodHistoryChart({ allData }: MoodHistoryChartProps) {
         xAxisLabels={xAxisLabels}
         yAxisLabels={yAxisLabels}
         interactive
-        tooltipFormatter={(p) => {
-          const key = MOOD_KEYS[Math.round(p.y)];
-          return key ? t(`progress.mood.${key}`) : formatDecimal(p.y, 1);
-        }}
       />
     </ProgressChartSection>
   );

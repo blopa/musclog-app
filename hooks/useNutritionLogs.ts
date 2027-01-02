@@ -8,6 +8,7 @@ import {
   observedNutritionLogsQuery,
   readNutritionLogs,
 } from '@/database/nutritionLogsRead';
+import { useFoodDay } from '@/hooks/useFoodDay';
 import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
@@ -89,9 +90,14 @@ export function useNutritionLogs(params: UseNutritionLogsParams): UseNutritionLo
   const { mode = 'daily', date, startDate, endDate, mealType, initialLimit } = params;
   const { enableReactivity = true, visible = true } = params;
 
+  const { dayStartMinutes } = useFoodDay();
+
   const request = useMemo(
-    () => requestFrom({ mode, date, startDate, endDate, mealType, initialLimit }),
-    [mode, date, startDate, endDate, mealType, initialLimit]
+    () => ({
+      ...requestFrom({ mode, date, startDate, endDate, mealType, initialLimit }),
+      dayStartMinutes,
+    }),
+    [mode, date, startDate, endDate, mealType, initialLimit, dayStartMinutes]
   );
 
   const {

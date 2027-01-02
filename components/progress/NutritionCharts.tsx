@@ -15,7 +15,6 @@ import {
   CALORIES_FOR_PROTEIN,
 } from '@/constants/nutrition';
 import { DailyNutrition, MetricPoint } from '@/database/services/ProgressService';
-import { useChartSummary } from '@/hooks/useChartSummary';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
@@ -35,7 +34,6 @@ type NutritionView = 'calories' | 'macros' | 'combined' | 'macrosCombined';
 
 export function NutritionCharts({ nutritionHistory, weightHistory, units }: NutritionChartsProps) {
   const { t, i18n } = useTranslation();
-  const { describeSeries } = useChartSummary();
   const theme = useTheme();
   const { formatDecimal, formatInteger } = useFormatAppNumber();
 
@@ -90,7 +88,7 @@ export function NutritionCharts({ nutritionHistory, weightHistory, units }: Nutr
       return {
         x: n.date,
         calories: n.calories,
-        weight: closestWeight?.value || 0,
+        weight: closestWeight?.value ?? null,
         protein: n.protein,
         carbs: n.carbs,
         fat: n.fat,
@@ -126,7 +124,7 @@ export function NutritionCharts({ nutritionHistory, weightHistory, units }: Nutr
   const weightLabel = units === 'imperial' ? 'lbs' : 'kg';
 
   const getWeightAxis = () => {
-    const weights = combinedData.map((d) => d.weight);
+    const weights = combinedData.map((d) => d.weight ?? 0);
     const ticks = getPaddedAxisTicks(Math.min(...weights), Math.max(...weights));
 
     return {
@@ -145,8 +143,6 @@ export function NutritionCharts({ nutritionHistory, weightHistory, units }: Nutr
   };
 
   const formatEnergy = (value: number) => `${formatInteger(Math.round(value))} ${unitLabel}`;
-  const formatGrams = (value: number) =>
-    t('common.weightFormatG', { value: formatInteger(Math.round(value)) });
 
   const renderViewSelector = () => (
     <ChipScroller gap={theme.spacing.gap.xs}>
@@ -178,17 +174,11 @@ export function NutritionCharts({ nutritionHistory, weightHistory, units }: Nutr
       case 'calories': {
         return (
           <BarChart
-            accessibilityLabel={describeSeries([
-              {
-                label: t('progress.nutritionView.calories'),
-                values: nutritionHistory.map((d) => toDisplay(d.calories)),
-                format: formatEnergy,
-              },
-            ])}
+            formatValue={formatEnergy}
+            seriesLabel={t('progress.nutritionView.calories')}
             data={nutritionHistory.map((d) => ({ x: d.date, y: toDisplay(d.calories) }))}
             height={200}
             barColor={theme.colors.accent.primary}
-            tooltipFormatter={(p) => `${formatInteger(Math.round(p.y))} ${unitLabel}`}
             xAxisLabels={xAxisLabels}
           />
         );
@@ -197,13 +187,10 @@ export function NutritionCharts({ nutritionHistory, weightHistory, units }: Nutr
       case 'macros': {
         return (
           <StackedBarChart
-            accessibilityLabel={describeSeries([
-              ...(['protein', 'carbs', 'fat', 'fiber'] as const).map((macro) => ({
-                label: t(`nutrition.${macro}`),
-                values: nutritionHistory.map((d) => d[macro]),
-                format: formatGrams,
-              })),
-            ])}
+            formatValue={formatEnergy}
+            segmentLabels={(['protein', 'carbs', 'fat', 'fiber'] as const).map((macro) =>
+              t(`nutrition.${macro}`)
+            )}
             data={nutritionHistory.map((d) => ({
               x: d.date,
               segments: [
@@ -228,18 +215,6 @@ export function NutritionCharts({ nutritionHistory, weightHistory, units }: Nutr
 
         return (
           <BarLineChart
-            accessibilityLabel={describeSeries([
-              {
-                label: t('progress.nutritionView.calories'),
-                values: nutritionHistory.map((d) => toDisplay(d.calories)),
-                format: formatEnergy,
-              },
-              {
-                label: t('progress.weight'),
-                values: combinedData.map((d) => d.weight),
-                format: (value) => `${formatDecimal(value, 1)} ${weightLabel}`,
-              },
-            ])}
             data={combinedData.map((d, i) => ({
               x: i,
               steps: toDisplay(d.calories),
@@ -277,18 +252,10 @@ export function NutritionCharts({ nutritionHistory, weightHistory, units }: Nutr
 
         return (
           <StackedBarLineChart
-            accessibilityLabel={describeSeries([
-              ...(['protein', 'carbs', 'fat', 'fiber'] as const).map((macro) => ({
-                label: t(`nutrition.${macro}`),
-                values: nutritionHistory.map((d) => d[macro]),
-                format: formatGrams,
-              })),
-              {
-                label: t('progress.weight'),
-                values: combinedData.map((d) => d.weight),
-                format: (value) => `${formatDecimal(value, 1)} ${weightLabel}`,
-              },
-            ])}
+            segmentLabels={(['protein', 'carbs', 'fat', 'fiber'] as const).map((macro) =>
+              t(`nutrition.${macro}`)
+            )}
+            segmentFormatter={formatEnergy}
             data={bars}
             height={200}
             barSeriesLabel={`${t('progress.nutritionView.macros')} (${unitLabel})`}

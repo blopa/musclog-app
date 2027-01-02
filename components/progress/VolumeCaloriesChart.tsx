@@ -5,7 +5,6 @@ import { Text, View } from 'react-native';
 import { BarLineChart } from '@/components/charts/BarLineChart';
 import type { Units } from '@/constants/settings';
 import { CorrelationPoint, TimeAggregation } from '@/database/services/ProgressService';
-import { useChartSummary } from '@/hooks/useChartSummary';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { formatUtcNormalizedDayIntl } from '@/utils/calendarDate';
@@ -22,7 +21,6 @@ interface VolumeCaloriesChartProps {
 
 export function VolumeCaloriesChart({ allData, units }: VolumeCaloriesChartProps) {
   const { t, i18n } = useTranslation();
-  const { describeSeries } = useChartSummary();
   const { formatInteger } = useFormatAppNumber();
   const { toDisplay, unitLabel } = useEnergyUnit();
   const [aggregation, setAggregation] = useState<TimeAggregation>('daily');
@@ -53,18 +51,6 @@ export function VolumeCaloriesChart({ allData, units }: VolumeCaloriesChartProps
     <ProgressChartSection title={t('progress.correlationView.volumeCalories')}>
       <ChartPeriodToggle options={timeOptions} value={aggregation} onChange={setAggregation} />
       <BarLineChart
-        accessibilityLabel={describeSeries([
-          {
-            label: t('progress.weeklyVolume'),
-            values: data.map((d) => kgToDisplay(d.weeklyVolume, resolvedUnits)),
-            format: (value) => `${formatInteger(Math.round(value))} ${weightLabel}`,
-          },
-          {
-            label: t('progress.dailyCalories'),
-            values: data.map((d) => toDisplay(d.dailyCalories)),
-            format: (value) => `${formatInteger(Math.round(value))} ${unitLabel}`,
-          },
-        ])}
         data={data.map((d, i) => ({
           x: i,
           steps: kgToDisplay(d.weeklyVolume, resolvedUnits),

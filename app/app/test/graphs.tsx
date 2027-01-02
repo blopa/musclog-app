@@ -418,6 +418,7 @@ export default function GraphsTestScreen() {
 
             <View className="mb-4 rounded-control border border-border-default bg-bg-card p-4">
               <LineChart
+                formatValue={(value) => String(Math.round(value))}
                 data={lineChartData}
                 height={200}
                 chartWidth={400}
@@ -457,6 +458,7 @@ export default function GraphsTestScreen() {
 
             <View className="mb-4 rounded-control border border-border-default bg-bg-card p-4">
               <BarChart
+                formatValue={(value) => String(Math.round(value))}
                 data={barChartData}
                 height={200}
                 showGridLines={showGridLines}
@@ -493,6 +495,7 @@ export default function GraphsTestScreen() {
             </View>
             <View className="mb-4 rounded-control border border-border-default bg-bg-card p-4">
               <StackedBarChart
+                formatValue={(value) => String(Math.round(value))}
                 data={stackedBarData}
                 height={200}
                 yDomain={[0, 25]}
@@ -535,6 +538,7 @@ export default function GraphsTestScreen() {
             </View>
             <View className="mb-4 rounded-control border border-border-default bg-bg-card p-4">
               <AreaChart
+                formatValue={(value) => String(Math.round(value))}
                 title="Metabolic Flow"
                 subtitle="Fat, Carb & Protein Burn"
                 data={areaChartData}
@@ -567,6 +571,7 @@ export default function GraphsTestScreen() {
             </Text>
             <View className="mb-4 rounded-control border border-border-default bg-bg-card p-4">
               <MultipleLinesChart
+                formatValue={(value) => String(Math.round(value))}
                 title="Activity Comparison"
                 subtitle="Active vs. Resting Energy"
                 data={multipleLinesData}
@@ -678,6 +683,7 @@ export default function GraphsTestScreen() {
             </Text>
             <View className="rounded-control border border-border-default bg-bg-card p-6">
               <SpiderChart
+                formatValue={(value) => String(Math.round(value))}
                 title="Performance Profile"
                 subtitle="Weekly Analysis"
                 axes={['Strength', 'Stamina', 'Recovery', 'Flexibility', 'Speed']}
@@ -755,7 +761,7 @@ export default function GraphsTestScreen() {
                   showGridLines={false}
                   showLastPoint={true}
                   lineWidth={2}
-                  tooltipFormatter={(point) => `${Math.round(point.y)} lbs`}
+                  formatValue={(value) => `${Math.round(value)} lbs`}
                 />
               </View>
 
@@ -784,6 +790,7 @@ export default function GraphsTestScreen() {
               <View className="rounded-control border border-border-default bg-bg-card p-4">
                 <Text className="mb-2 text-sm font-semibold text-text-primary">Step Chart</Text>
                 <LineChart
+                  formatValue={(value) => String(Math.round(value))}
                   data={[
                     { x: 0, y: 30 },
                     { x: 100, y: 45 },

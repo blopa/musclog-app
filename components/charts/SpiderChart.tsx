@@ -2,12 +2,13 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 import { Line, Polygon, Svg, Text as SvgText } from 'react-native-svg';
 
+import { useChartSummary } from '@/hooks/useChartSummary';
 import { useTheme } from '@/hooks/useTheme';
 
 import { chartSkinStyle } from './chartConstants';
+import type { ChartTextAlternative } from './ChartFigure';
 
-export type SpiderChartProps = {
-  accessibilityLabel?: string;
+export type SpiderChartProps = ChartTextAlternative & {
   title?: string;
   subtitle?: string;
   axes: string[];
@@ -64,9 +65,11 @@ export function SpiderChart({
   size = 300,
   className,
   accessibilityLabel,
+  formatValue,
 }: SpiderChartProps) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const { describeItems } = useChartSummary();
   const chartSkin = chartSkinStyle(theme);
 
   const DEFAULT_DATA_COLOR = theme.colors.status.brandBright;
@@ -75,6 +78,14 @@ export function SpiderChart({
   if (n === 0) {
     return null;
   }
+
+  const spokeLabel =
+    accessibilityLabel ??
+    (formatValue
+      ? describeItems(
+          axes.slice(0, n).map((label, i) => ({ label, value: formatValue(values[i]) }))
+        )
+      : undefined);
 
   const cx = size / 2;
   const cy = size / 2;
@@ -153,9 +164,9 @@ export function SpiderChart({
 
       <View
         style={{ width: size, height: size, alignSelf: 'center' }}
-        accessible={Boolean(accessibilityLabel)}
-        accessibilityRole={accessibilityLabel ? 'image' : undefined}
-        accessibilityLabel={accessibilityLabel}
+        accessible={Boolean(spokeLabel)}
+        accessibilityRole={spokeLabel ? 'image' : undefined}
+        accessibilityLabel={spokeLabel}
       >
         <Svg
           viewBox={`0 0 ${size} ${size}`}

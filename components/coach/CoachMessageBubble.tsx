@@ -16,6 +16,7 @@ import type { ExtendedIMessage } from '@/hooks/useChatMessages';
 import type { Theme } from '@/theme';
 import { formatTimeInTimezone } from '@/utils/calendarDate';
 import type { CoachContextReport } from '@/utils/coachContext/contextSources';
+import { customAccessibilityActions } from '@/utils/customAccessibilityActions';
 import { FALLBACK_EXERCISE_IMAGE } from '@/utils/exerciseImage';
 
 export type CoachMessageActions = {
@@ -205,20 +206,24 @@ export function CoachMessageBubble({
   const { currentMessage, user } = bubbleProps;
   const isUser = user && currentMessage?.user._id === user._id;
 
-  const longPressActions = [{ name: 'longpress', label: t('common.a11y.moreOptions') }];
-  const handleAccessibilityAction = () => {
-    if (currentMessage) {
-      actions.onLongPress?.(currentMessage);
-    }
-  };
+  const longPressActions = customAccessibilityActions([
+    {
+      name: 'longpress',
+      label: t('common.a11y.moreOptions'),
+      run: () => {
+        if (currentMessage) {
+          actions.onLongPress?.(currentMessage);
+        }
+      },
+    },
+  ]);
 
   if (isUser) {
     return (
       <Pressable
         className="ml-auto mr-0 max-w-[85%] items-end"
         accessible={!currentMessage?.workout}
-        accessibilityActions={longPressActions}
-        onAccessibilityAction={handleAccessibilityAction}
+        {...longPressActions}
         onLongPress={() => currentMessage && actions.onLongPress?.(currentMessage)}
         delayLongPress={350}
       >
@@ -265,8 +270,7 @@ export function CoachMessageBubble({
     <Pressable
       className="ml-0 mr-auto max-w-full items-start"
       accessible={!hasNestedControls}
-      accessibilityActions={longPressActions}
-      onAccessibilityAction={handleAccessibilityAction}
+      {...longPressActions}
       onLongPress={() => currentMessage && actions.onLongPress?.(currentMessage)}
       delayLongPress={350}
     >

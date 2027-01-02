@@ -5,7 +5,6 @@ import { Text, View } from 'react-native';
 import { MultipleLinesChart } from '@/components/charts/MultipleLinesChart';
 import { useAppLock } from '@/context/AppLockContext';
 import { CycleBandPoint, TimeAggregation } from '@/database/services/ProgressService';
-import { useChartSummary } from '@/hooks/useChartSummary';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { formatUtcNormalizedDayIntl } from '@/utils/calendarDate';
@@ -15,6 +14,8 @@ import { type PeriodBand } from '@/utils/cycle/periodBands';
 import { ChartPeriodToggle, useTimeAggregationOptions } from './ChartPeriodToggle';
 import { ProgressChartSection } from './ProgressChartSection';
 
+const PLOT_SCALE = 10;
+
 interface MenstrualPerformanceChartProps {
   allData: Record<TimeAggregation, CycleBandPoint[]>;
 }
@@ -22,7 +23,6 @@ interface MenstrualPerformanceChartProps {
 export function MenstrualPerformanceChart({ allData }: MenstrualPerformanceChartProps) {
   const { t, i18n } = useTranslation();
   const { formatRoundedDecimal } = useFormatAppNumber();
-  const { describeSeries } = useChartSummary();
   const theme = useTheme();
   const [aggregation, setAggregation] = useState<TimeAggregation>('daily');
   const timeOptions = useTimeAggregationOptions();
@@ -61,25 +61,29 @@ export function MenstrualPerformanceChart({ allData }: MenstrualPerformanceChart
   );
   const series = [
     {
-      key: 'workoutScore' as const,
+      key: 'workoutScore',
       label: t('progress.workoutScore'),
       color: theme.colors.accent.primary,
+      format: (value: number) => formatRoundedDecimal(value / PLOT_SCALE, 1),
     },
     {
-      key: 'energyLevel' as const,
+      key: 'energyLevel',
       label: t('progress.energyLevel'),
       color: theme.colors.macros.fat.bg,
+      format: (value: number) => formatRoundedDecimal(value / PLOT_SCALE, 1),
     },
-    { key: 'weight' as const, label: t('progress.weight'), color: theme.colors.macros.protein.bg },
+    { key: 'weight', label: t('progress.weight'), color: theme.colors.macros.protein.bg },
   ];
 
   const chartData = data.map((d) => ({
     x: d.date,
-    workoutScore: d.workoutScore * 10,
-    energyLevel: d.energyLevel * 10,
+    workoutScore: d.workoutScore === null ? null : d.workoutScore * PLOT_SCALE,
+    energyLevel: d.energyLevel === null ? null : d.energyLevel * PLOT_SCALE,
     weight: d.weight,
   }));
-  const plottedValues = chartData.flatMap((d) => [d.workoutScore, d.energyLevel, d.weight]);
+  const plottedValues = chartData
+    .flatMap((d) => [d.workoutScore, d.energyLevel, d.weight])
+    .filter((value) => value !== null);
   const yDomain: [number, number] = [
     Math.min(0, ...plottedValues),
     Math.ceil(Math.max(...plottedValues, 1) * 1.1),
@@ -90,13 +94,7 @@ export function MenstrualPerformanceChart({ allData }: MenstrualPerformanceChart
       <ChartPeriodToggle options={timeOptions} value={aggregation} onChange={setAggregation} />
       <View>
         <MultipleLinesChart
-          accessibilityLabel={describeSeries(
-            series.map(({ key, label }) => ({
-              label,
-              values: data.map((d) => d[key]),
-              format: (value) => formatRoundedDecimal(value, 1),
-            }))
-          )}
+          formatValue={(value) => formatRoundedDecimal(value, 1)}
           data={chartData}
           series={series}
           height={250}

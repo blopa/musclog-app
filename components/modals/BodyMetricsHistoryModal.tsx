@@ -463,15 +463,17 @@ export default function BodyMetricsHistoryModal({
     t,
   ]);
 
+  const chartDisplayUnit = ['weight', 'bmi', 'ffmi'].includes(selectedMetric) ? 'kg' : undefined;
+
   const normalizeChartValue = useCallback(
     (metric: UserMetricWithDecrypted): number => {
-      if (selectedMetric === 'weight' || selectedMetric === 'bmi' || selectedMetric === 'ffmi') {
+      if (chartDisplayUnit === 'kg') {
         return storedWeightToKg(metric.decrypted.value, metric.decrypted.unit);
       }
 
       return metric.decrypted.value;
     },
-    [selectedMetric]
+    [chartDisplayUnit]
   );
 
   const chartData = useMemo(() => {
@@ -511,12 +513,8 @@ export default function BodyMetricsHistoryModal({
     const toDomainY = (v: number) =>
       Math.max(0, Math.min(150, ((v - minStored + padding) / (range + padding * 2)) * 150));
 
-    const normalizedUnit =
-      selectedMetric === 'weight' || selectedMetric === 'bmi' || selectedMetric === 'ffmi'
-        ? 'kg'
-        : undefined;
-    const minDisplay = getDisplayValue(minStored, normalizedUnit);
-    const maxDisplay = getDisplayValue(maxStored, normalizedUnit);
+    const minDisplay = getDisplayValue(minStored, chartDisplayUnit);
+    const maxDisplay = getDisplayValue(maxStored, chartDisplayUnit);
     if (minDisplay === null || maxDisplay === null) {
       return [];
     }
@@ -542,6 +540,7 @@ export default function BodyMetricsHistoryModal({
   }, [
     allMetricsForChart,
     selectedMetric,
+    chartDisplayUnit,
     normalizeChartValue,
     getDisplayValue,
     getMetricUnit,
@@ -551,11 +550,7 @@ export default function BodyMetricsHistoryModal({
   const chartSummary = describeSeries([
     {
       values: oldestFirst(allMetricsForChart ?? [], (metric) => metric.decrypted.date).map(
-        (metric) =>
-          getDisplayValue(
-            normalizeChartValue(metric),
-            ['weight', 'bmi', 'ffmi'].includes(selectedMetric) ? 'kg' : undefined
-          ) ?? Number.NaN
+        (metric) => getDisplayValue(normalizeChartValue(metric), chartDisplayUnit) ?? Number.NaN
       ),
       format: (value) =>
         [formatDecimal(value, 1), getMetricUnit(selectedMetric)].filter(Boolean).join(' '),

@@ -8,7 +8,6 @@ import { ScrollView, Text, View } from 'react-native';
 
 import { LineChart, type LineChartDataPoint } from '@/components/charts/LineChart';
 import type ExerciseGoal from '@/database/models/ExerciseGoal';
-import { useChartSummary } from '@/hooks/useChartSummary';
 import { useExerciseGoalProgress } from '@/hooks/useExerciseGoalProgress';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
@@ -40,7 +39,6 @@ export function ExerciseGoalDetailModal({
   children,
 }: ExerciseGoalDetailModalProps) {
   const { t } = useTranslation();
-  const { describeSeries } = useChartSummary();
   const theme = useTheme();
   const successInk = useSkinInk('success');
   const infoInk = useSkinInk('info');
@@ -273,13 +271,9 @@ export function ExerciseGoalDetailModal({
                 {t('exerciseGoals.detail.progressChart')}
               </Text>
               <LineChart
-                accessibilityLabel={describeSeries([
-                  {
-                    values: chartData.map((point) => point.y),
-                    format: (value) =>
-                      `${formatDisplayWeightKg(locale, units, value)} ${t(weightUnitKey)}`,
-                  },
-                ])}
+                formatValue={(value) =>
+                  `${formatDisplayWeightKg(locale, units, value)} ${t(weightUnitKey)}`
+                }
                 data={chartData}
                 height={200}
                 chartWidth={xDomain[1] - xDomain[0]}
@@ -290,9 +284,6 @@ export function ExerciseGoalDetailModal({
                 lineColor={theme.colors.accent.primary}
                 marginTop={8}
                 marginBottom={8}
-                tooltipFormatter={(point) =>
-                  `${formatDisplayWeightKg(locale, units, point.y)} ${t(weightUnitKey)}`
-                }
                 yAxisLabels={
                   goal.targetWeight != null
                     ? [

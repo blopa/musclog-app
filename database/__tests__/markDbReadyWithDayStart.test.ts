@@ -1,5 +1,4 @@
 import { markDbReady } from '@/database/dbReady';
-import { markDbReadyWithDayStart } from '@/database/markDbReadyWithDayStart';
 import { SettingsService } from '@/database/services/SettingsService';
 import { captureBootException } from '@/utils/bootErrorReporting';
 import { setDayStartMinutes } from '@/utils/foodClock';
@@ -14,15 +13,18 @@ jest.mock('@/utils/foodClock', () => ({ setDayStartMinutes: jest.fn() }));
 type Observer = { next: (minutes: number) => void; error: (error: unknown) => void };
 
 const observers: Observer[] = [];
-const unsubscribe = jest.fn();
+let markDbReadyWithDayStart: () => Promise<void>;
 
 beforeEach(() => {
   jest.clearAllMocks();
   observers.length = 0;
+  jest.isolateModules(() => {
+    ({ markDbReadyWithDayStart } = require('@/database/markDbReadyWithDayStart'));
+  });
   jest.mocked(SettingsService.observe).mockReturnValue({
     subscribe: (observer: Observer) => {
       observers.push(observer);
-      return { unsubscribe };
+      return { unsubscribe: jest.fn() };
     },
   } as never);
 });
@@ -41,17 +43,14 @@ it('marks the database ready only once the day start is known, then follows chan
   expect(setDayStartMinutes).toHaveBeenLastCalledWith(360);
 });
 
-it('keeps one subscription', async () => {
+it('subscribes once, however many callers arrive before the first value', async () => {
   const first = markDbReadyWithDayStart();
-  observers[0].next(0);
-  await first;
-  unsubscribe.mockClear();
-
   const second = markDbReadyWithDayStart();
-  observers[1].next(0);
-  await second;
+  expect(observers).toHaveLength(1);
 
-  expect(unsubscribe).toHaveBeenCalledTimes(1);
+  observers[0].next(240);
+  await Promise.all([first, second]);
+  expect(markDbReady).toHaveBeenCalledTimes(2);
 });
 
 it('still marks the database ready when the setting cannot be read', async () => {
@@ -61,4 +60,15 @@ it('still marks the database ready when the setting cannot be read', async () =>
 
   expect(captureBootException).toHaveBeenCalledWith(expect.any(Error), 'followDayStart');
   expect(markDbReady).toHaveBeenCalled();
+});
+
+it('reads the setting again after a failure', async () => {
+  const first = markDbReadyWithDayStart();
+  observers[0].error(new Error('unreadable'));
+  await first;
+
+  const second = markDbReadyWithDayStart();
+  expect(observers).toHaveLength(2);
+  observers[1].next(0);
+  await second;
 });

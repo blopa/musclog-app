@@ -23,12 +23,13 @@ import {
   MULTIPLE_LINES_TOOLTIP_HEIGHT as TOOLTIP_HEIGHT,
   MULTIPLE_LINES_TOOLTIP_WIDTH as TOOLTIP_WIDTH,
 } from './chartConstants';
+import { ChartFigure, type ChartTextAlternative, type ChartValueFormatter } from './ChartFigure';
 
 type ViewWithMouseProps = ViewProps & {
   onClick?: (e: MouseEvent<HTMLElement>) => void;
 };
 
-export type MultipleLinesChartDatum = { x: number; [key: string]: number };
+export type MultipleLinesChartDatum = { x: number; [key: string]: number | null };
 
 export type MultipleLinesChartSeriesConfig = {
   key: string;
@@ -36,6 +37,7 @@ export type MultipleLinesChartSeriesConfig = {
   color: string;
   value?: string;
   dashed?: boolean;
+  format?: ChartValueFormatter;
 };
 
 export type MultipleLinesChartCallout = {
@@ -44,8 +46,7 @@ export type MultipleLinesChartCallout = {
   label: string;
 };
 
-export type MultipleLinesChartProps = {
-  accessibilityLabel?: string;
+export type MultipleLinesChartProps = ChartTextAlternative & {
   title?: string;
   subtitle?: string;
   data: MultipleLinesChartDatum[];
@@ -86,6 +87,7 @@ export function MultipleLinesChart({
   interactive = true,
   tooltipFormatter,
   accessibilityLabel,
+  formatValue,
 }: MultipleLinesChartProps) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -143,10 +145,14 @@ export function MultipleLinesChart({
         </View>
       ) : null}
 
-      <View
+      <ChartFigure
         style={{ height, position: 'relative' }}
-        accessible={Boolean(accessibilityLabel)}
-        accessibilityRole={accessibilityLabel ? 'image' : undefined}
+        data={data}
+        series={series.map((item) => ({
+          label: item.label,
+          pick: (datum: MultipleLinesChartDatum) => datum[item.key],
+          format: item.format ?? formatValue,
+        }))}
         accessibilityLabel={accessibilityLabel}
       >
         {yAxisLabels != null && yAxisLabels.length > 0 ? (
@@ -209,10 +215,10 @@ export function MultipleLinesChart({
               />
             ) : null}
             {series.slice(0, 4).map((s) => {
-              const seriesData = data.map((d) => ({
-                x: d.x,
-                y: (d as Record<string, number>)[s.key] ?? 0,
-              }));
+              const seriesData = data.flatMap((d) => {
+                const y = d[s.key];
+                return y == null ? [] : [{ x: d.x, y }];
+              });
               return (
                 <VictoryLine
                   key={s.key}
@@ -271,10 +277,11 @@ export function MultipleLinesChart({
                   const label = tooltipFormatter
                     ? tooltipFormatter(nearest)
                     : series
+                        .filter((s) => nearest[s.key] != null)
                         .map((s) =>
                           t('common.labelColonValue', {
                             label: s.label,
-                            value: formatRoundedDecimal(nearest[s.key] ?? 0, 1),
+                            value: formatRoundedDecimal(Number(nearest[s.key]), 1),
                           })
                         )
                         .join('\n');
@@ -372,7 +379,7 @@ export function MultipleLinesChart({
             </View>
           );
         })}
-      </View>
+      </ChartFigure>
 
       {xAxisLabels != null && xAxisLabels.length > 0 ? (
         <View

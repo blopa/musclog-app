@@ -29,6 +29,7 @@ import {
   AREA_TOOLTIP_WIDTH as TOOLTIP_WIDTH,
   chartSkinStyle,
 } from './chartConstants';
+import { ChartFigure, type ChartTextAlternative, type ChartValueFormatter } from './ChartFigure';
 
 type ViewWithMouseProps = ViewProps & {
   onClick?: (e: MouseEvent<HTMLElement>) => void;
@@ -41,10 +42,10 @@ export type AreaChartSeriesConfig = {
   label: string;
   color: string;
   value?: string;
+  format?: ChartValueFormatter;
 };
 
-export type AreaChartProps = {
-  accessibilityLabel?: string;
+export type AreaChartProps = ChartTextAlternative & {
   title?: string;
   subtitle?: string;
   data: AreaChartDatum[];
@@ -92,6 +93,7 @@ export function AreaChart({
   interactive = true,
   tooltipFormatter,
   accessibilityLabel,
+  formatValue,
 }: AreaChartProps) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -161,11 +163,15 @@ export function AreaChart({
         </View>
       ) : null}
 
-      <View
-        style={{ width: '100%', height, minHeight: 220 }}
-        accessible={Boolean(accessibilityLabel)}
-        accessibilityRole={accessibilityLabel ? 'image' : undefined}
+      <ChartFigure
+        data={data}
+        series={series.map((s) => ({
+          label: s.label,
+          pick: (datum: AreaChartDatum) => datum[s.key],
+          format: s.format ?? formatValue,
+        }))}
         accessibilityLabel={accessibilityLabel}
+        style={{ width: '100%', height, minHeight: 220 }}
       >
         <VictoryChart
           height={chartHeight}
@@ -323,12 +329,15 @@ export function AreaChart({
                 const label = tooltipFormatter
                   ? tooltipFormatter(nearest)
                   : series
-                      .map((s) =>
-                        t('common.labelColonValue', {
+                      .map((s) => {
+                        const format = s.format ?? formatValue;
+                        return t('common.labelColonValue', {
                           label: s.label,
-                          value: formatRoundedDecimal(nearest[s.key] ?? 0, 1),
-                        })
-                      )
+                          value:
+                            format?.(nearest[s.key] ?? 0) ??
+                            formatRoundedDecimal(nearest[s.key] ?? 0, 1),
+                        });
+                      })
                       .join('\n');
                 notifyChartActive(chartId);
                 setActiveLabel(label);
@@ -370,7 +379,7 @@ export function AreaChart({
             </Text>
           </View>
         ) : null}
-      </View>
+      </ChartFigure>
 
       {xAxisLabels != null && xAxisLabels.length > 0 ? (
         <View

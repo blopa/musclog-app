@@ -22,7 +22,7 @@ interface WorkoutChartsProps {
 
 export function WorkoutCharts({ workoutVolumeHistory, muscleGroupSets }: WorkoutChartsProps) {
   const { t, i18n } = useTranslation();
-  const { describeItems, describeSeries } = useChartSummary();
+  const { describeItems } = useChartSummary();
   const theme = useTheme();
   const dateFnsLocale = useDateFnsLocale();
   const { formatInteger } = useFormatAppNumber();
@@ -36,12 +36,7 @@ export function WorkoutCharts({ workoutVolumeHistory, muscleGroupSets }: Workout
           subtitle={t('progress.workoutVolumeSubtitle')}
         >
           <LineChart
-            accessibilityLabel={describeSeries([
-              {
-                values: workoutVolumeHistory.map((p) => p.volume),
-                format: (value) => formatInteger(Math.round(value)),
-              },
-            ])}
+            formatValue={(value) => formatInteger(Math.round(value))}
             data={workoutVolumeHistory.map((p) => ({ x: p.date, y: p.volume }))}
             height={200}
             lineColor={theme.colors.status.purple}
@@ -54,7 +49,6 @@ export function WorkoutCharts({ workoutVolumeHistory, muscleGroupSets }: Workout
               Math.min(...workoutVolumeHistory.map((p) => p.volume)) * 0.5,
               Math.max(...workoutVolumeHistory.map((p) => p.volume)) * 1.2,
             ]}
-            tooltipFormatter={(p) => formatInteger(Math.round(p.y))}
             xAxisLabels={getXAxisLabels(
               workoutVolumeHistory.map((p) => ({ x: p.date })),
               (x) => formatUtcNormalizedDayIntl(x, i18n.language),

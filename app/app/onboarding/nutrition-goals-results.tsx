@@ -28,7 +28,6 @@ import {
 } from '@/constants/nutrition';
 import { type EatingPhase } from '@/database/models';
 import type { Gender } from '@/database/models/User';
-import { useChartSummary } from '@/hooks/useChartSummary';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useNutritionGoalForDate } from '@/hooks/useNutritionGoalForDate';
@@ -53,7 +52,6 @@ import { getWeightUnitI18nKey } from '@/utils/units';
 
 export default function NutritionGoalsResults() {
   const theme = useTheme();
-  const { describeSeries } = useChartSummary();
   const { t } = useTranslation();
   const router = useRouter();
   const scrollViewRef = useRef<ScrollViewInstance>(null);
@@ -783,13 +781,9 @@ export default function NutritionGoalsResults() {
                 {projectionData.length > 0 ? (
                   <View className="relative mt-0 w-full">
                     <LineChart
-                      accessibilityLabel={describeSeries([
-                        {
-                          values: projectionData.map((d) => d.y),
-                          format: (value) =>
-                            `${formatDecimal(kgToDisplay(value, units), 1)} ${t(weightUnitKey)}`,
-                        },
-                      ])}
+                      formatValue={(value) =>
+                        `${formatDecimal(kgToDisplay(value, units), 1)} ${t(weightUnitKey)}`
+                      }
                       data={projectionData.map(({ x, y }) => ({ x, y }))}
                       height={96}
                       chartHeight={72}

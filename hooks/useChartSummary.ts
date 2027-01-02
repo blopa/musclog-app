@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 export type ChartSummarySeries = {
   label?: string;
-  values: number[];
+  values: readonly (number | null | undefined)[];
   format: (value: number) => string;
 };
 
@@ -14,7 +14,7 @@ export function useChartSummary() {
 
   const describeSeries = (series: ChartSummarySeries[]) => {
     const sentences = series.flatMap(({ label, values, format }) => {
-      const finite = values.filter(Number.isFinite);
+      const finite = values.filter((value): value is number => Number.isFinite(value));
       if (finite.length === 0) {
         return [];
       }

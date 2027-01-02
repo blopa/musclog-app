@@ -14,8 +14,6 @@ const CONTAINS_A_BUTTON = new Set([
   'components/cards/FoodSearchItemCard.tsx',
   'components/cards/NoteCard.tsx',
   'components/cards/NoteRow.tsx',
-  'node_modules/platework/src/components/InfoCard.tsx',
-  'node_modules/platework/src/flat/FlatInfoCardSurface.tsx',
 ]);
 
 function sourceFiles(dir: string, out: string[] = []): string[] {
@@ -83,7 +81,6 @@ describe('pressable roles', () => {
     for (const file of [
       ...sourceFiles(join(root, 'app')),
       ...sourceFiles(join(root, 'components')),
-      ...sourceFiles(join(root, 'node_modules', 'platework', 'src')),
     ]) {
       const rel = relative(root, file).replace(/\\/g, '/');
       if (CONTAINS_A_BUTTON.has(rel)) {
