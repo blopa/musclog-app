@@ -7,6 +7,7 @@ import type FoodFoodPortion from '@/database/models/FoodFoodPortion';
 import type FoodPortion from '@/database/models/FoodPortion';
 import type NutritionLog from '@/database/models/NutritionLog';
 import { formatLocalCalendarDayIso } from '@/utils/calendarDate';
+import { getDayStartMinutes } from '@/utils/foodClock';
 import {
   MUSCLOG_SHARE_ENVELOPE_VERSION,
   MusclogShareError,
@@ -147,6 +148,8 @@ export async function buildNutritionDayShareEnvelope(
     { calories: 0, carbs: 0, fat: 0, fiber: 0, protein: 0 }
   );
 
+  const dayStartMinutes = getDayStartMinutes();
+
   return {
     envelope: {
       _musclogShare: MUSCLOG_SHARE_ENVELOPE_VERSION,
@@ -165,6 +168,7 @@ export async function buildNutritionDayShareEnvelope(
       },
       summary: {
         dayKey: options.dayKey,
+        ...(dayStartMinutes ? { dayStartMinutes } : undefined),
         entries: entries.map((entry) => entry.summary),
         totals,
       },

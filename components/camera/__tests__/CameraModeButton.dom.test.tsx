@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 
 import { CameraModeButton, CameraModeMenu } from '@/components/camera/CameraModeButton';
+import { availableCameraModes } from '@/components/camera/cameraModeTraits';
 
 jest.mock('react-i18next', () => ({
   initReactI18next: { type: '3rdParty', init: () => undefined },
@@ -60,7 +61,12 @@ describe('CameraModeMenu', () => {
   });
 
   it('offers only auto and barcode when no AI is available', () => {
-    render(<CameraModeMenu {...baseProps} canReadLabel={false} canReadMeal={false} />);
+    render(
+      <CameraModeMenu
+        {...baseProps}
+        modes={availableCameraModes({ canReadLabel: false, canReadMeal: false })}
+      />
+    );
 
     expect(screen.getByTestId('camera-mode-auto')).toBeTruthy();
     expect(screen.getByTestId('camera-mode-barcode-scan')).toBeTruthy();
@@ -69,14 +75,24 @@ describe('CameraModeMenu', () => {
   });
 
   it('offers label and meal when both are available', () => {
-    render(<CameraModeMenu {...baseProps} canReadLabel canReadMeal />);
+    render(
+      <CameraModeMenu
+        {...baseProps}
+        modes={availableCameraModes({ canReadLabel: true, canReadMeal: true })}
+      />
+    );
 
     expect(screen.getByTestId('camera-mode-ai-label-scan')).toBeTruthy();
     expect(screen.getByTestId('camera-mode-ai-meal-photo')).toBeTruthy();
   });
 
   it('calls onSelect with the chosen mode', () => {
-    render(<CameraModeMenu {...baseProps} canReadLabel canReadMeal={false} />);
+    render(
+      <CameraModeMenu
+        {...baseProps}
+        modes={availableCameraModes({ canReadLabel: true, canReadMeal: false })}
+      />
+    );
 
     fireEvent.click(screen.getByTestId('camera-mode-ai-label-scan'));
 

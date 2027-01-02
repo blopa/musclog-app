@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppState, type AppStateStatus } from 'react-native';
 
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { runDatabaseBootSequence } from '@/database/dbBootCoordinator';
 import { AppExerciseCatalogueService } from '@/database/services/AppExerciseCatalogueService';
 import { DuplicateFoodMerge } from '@/database/services/DuplicateFoodMerge';
@@ -53,7 +54,7 @@ jest.mock('@/database/services/NutritionGoalService', () => ({
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
     getAnonymousBugReport: noop(),
-    getLanguage: noop(),
+    get: noop(),
     migrateApiKeysToEncrypted: noop(),
     migrateRequireExportEncryptionDefault: noop(),
   },
@@ -190,7 +191,9 @@ describe('portion name repair boot task', () => {
   });
 
   it('runs on every boot, after switching to the stored language', async () => {
-    (SettingsService.getLanguage as jest.Mock).mockResolvedValue('pt-BR');
+    (SettingsService.get as jest.Mock).mockImplementation(async (setting: unknown) =>
+      setting === SETTINGS.language ? 'pt-BR' : undefined
+    );
 
     await bootTwice();
 
@@ -204,7 +207,7 @@ describe('portion name repair boot task', () => {
   });
 
   it('is skipped while no language is stored', async () => {
-    (SettingsService.getLanguage as jest.Mock).mockResolvedValue(undefined);
+    (SettingsService.get as jest.Mock).mockImplementation(async () => undefined);
 
     await runDatabaseBootSequence(() => false);
 

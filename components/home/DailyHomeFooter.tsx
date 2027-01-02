@@ -45,13 +45,13 @@ export function DailyHomeFooter({
   const [isBurnScienceVisible, setIsBurnScienceVisible] = useState(false);
 
   const steps = useDailySteps(date);
-  const { burned: burnedSoFar } = useCircadianBurn(tdee ?? 0);
+  const { burned } = useCircadianBurn(tdee ?? 0);
 
   const energyBalance =
     consumedKcal === null || tdee === null
       ? null
       : computeEnergyBalance({
-          burnedKcal: Math.round(burnedSoFar),
+          burnedKcal: Math.round(burned),
           consumedKcal,
         });
 

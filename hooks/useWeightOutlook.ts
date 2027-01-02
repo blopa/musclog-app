@@ -2,8 +2,8 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useRef } from 'react';
 
 import { useEmpiricalTDEE } from '@/hooks/useEmpiricalTDEE';
+import { useFoodDay } from '@/hooks/useFoodDay';
 import { useKeyedAsync } from '@/hooks/useKeyedAsync';
-import { useLocalToday } from '@/hooks/useLocalToday';
 import { useSettings } from '@/hooks/useSettings';
 import { useUser } from '@/hooks/useUser';
 import { type UserMetrics, useUserMetrics } from '@/hooks/useUserMetrics';
@@ -23,7 +23,7 @@ export type UseWeightOutlookOptions = {
 type OutlookQueryKey = {
   request: WeightOutlookRequest;
   metrics: UserMetrics | null;
-  today: number;
+  foodDayKey: string;
 };
 
 const runWeightOutlook = ({ request }: OutlookQueryKey) => loadWeightOutlook(request);
@@ -35,7 +35,7 @@ export function useWeightOutlook({
   const { user, isLoading: userLoading } = useUser();
   const { metrics, isLoading: metricsLoading } = useUserMetrics();
   const { showWeightPrediction, units } = useSettings();
-  const today = useLocalToday();
+  const { key: foodDayKey } = useFoodDay();
   const userGoal = user?.weightGoal ?? 'maintain';
   const includeForecast = Boolean(showForecast && showWeightPrediction);
   const heightCm =
@@ -53,10 +53,10 @@ export function useWeightOutlook({
               heightCm,
             },
             metrics,
-            today,
+            foodDayKey,
           }
         : null,
-    [ready, tdee, userGoal, includeForecast, heightCm, metrics, today]
+    [ready, tdee, userGoal, includeForecast, heightCm, metrics, foodDayKey]
   );
 
   const { value, previous, isLoading, reload } = useKeyedAsync(

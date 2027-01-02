@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+import { useFoodDay } from '@/hooks/useFoodDay';
 import { getMacroStreak, type MacroStreak } from '@/utils/macroStreak';
 
 type UseMacroStreakResult = MacroStreak & {
@@ -18,7 +19,8 @@ export function useMacroStreak({
   const [streak, setStreak] = useState<MacroStreak>({ currentStreak: 0, bestStreak: 0 });
   const [loadedRequestKey, setLoadedRequestKey] = useState<string | null>(null);
   const dateTime = date?.getTime();
-  const requestKey = visible ? String(dateTime ?? 'today') : null;
+  const { key: foodDayKey } = useFoodDay();
+  const requestKey = visible ? `${dateTime ?? 'today'}|${foodDayKey}` : null;
 
   useEffect(() => {
     if (requestKey == null) {

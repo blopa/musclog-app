@@ -8,6 +8,7 @@ import { SettingsService } from '@/database/services/SettingsService';
 import i18n from '@/lang/lang';
 import { isAreaLockProtected } from '@/utils/appLockState';
 import { formatEnergyWithUnitLabel } from '@/utils/energyLabel';
+import { foodToday } from '@/utils/foodDay';
 import { handleError } from '@/utils/handleError';
 import type { LockScreenDetail } from '@/utils/notificationPolicy';
 import { nutritionOverviewFigures } from '@/utils/nutritionOverview';
@@ -23,7 +24,7 @@ async function readFigures(now: Date) {
   }
 
   const [nutrients, goal] = await Promise.all([
-    NutritionService.getDailyNutrients(now),
+    NutritionService.getDailyNutrients(foodToday(now)),
     NutritionGoalService.getGoalForDate(now),
   ]);
   if (!goal) {

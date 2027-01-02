@@ -36,7 +36,6 @@ jest.mock('@/database/services/SettingsService', () => ({
     get: jest.fn(async (setting: { type: string }) =>
       setting.type === 'send_foundation_foods_to_llm' ? true : 'medium'
     ),
-    getNutritionDisplay: jest.fn().mockResolvedValue('11101'),
   },
 }));
 jest.mock('@/database/services/FoodService', () => ({
@@ -132,7 +131,9 @@ describe('trackMeal: unmatched ingredients are matched to the person’s foods b
     mockSendOnDeviceStructured.mockReset();
     mockCreate.mockReset();
     mockSearchFoods.mockReset();
-    (SettingsService.get as jest.Mock).mockResolvedValue('medium');
+    (SettingsService.get as jest.Mock).mockImplementation(async (setting: { type: string }) =>
+      setting.type === 'nutrition_display' ? '11101' : 'medium'
+    );
   });
 
   it('gives a name match its own food and numbers and does not send it to the estimate request', async () => {
@@ -356,10 +357,16 @@ describe('trackMeal: an ingredient a review adds is matched by name too', () => 
   beforeEach(() => {
     mockSendOnDeviceStructured.mockReset();
     mockSearchFoods.mockReset();
-    (SettingsService.get as jest.Mock).mockResolvedValue('high');
+    (SettingsService.get as jest.Mock).mockImplementation(async (setting: { type: string }) =>
+      setting.type === 'nutrition_display' ? '11101' : 'high'
+    );
   });
 
-  afterAll(() => (SettingsService.get as jest.Mock).mockResolvedValue('medium'));
+  afterAll(() =>
+    (SettingsService.get as jest.Mock).mockImplementation(async (setting: { type: string }) =>
+      setting.type === 'nutrition_display' ? '11101' : 'medium'
+    )
+  );
 
   it('takes an added ingredient from the person’s own food instead of estimating it', async () => {
     useFoods([stored('own-olive', 'Olive oil')]);
@@ -407,10 +414,16 @@ describe('trackMeal: a remembered pick', () => {
     mockCreate.mockReset();
     mockSearchFoods.mockReset();
     mockSearchFoods.mockResolvedValue([]);
-    (SettingsService.get as jest.Mock).mockResolvedValue('medium');
+    (SettingsService.get as jest.Mock).mockImplementation(async (setting: { type: string }) =>
+      setting.type === 'nutrition_display' ? '11101' : 'medium'
+    );
   });
 
-  afterAll(() => (SettingsService.get as jest.Mock).mockResolvedValue('medium'));
+  afterAll(() =>
+    (SettingsService.get as jest.Mock).mockImplementation(async (setting: { type: string }) =>
+      setting.type === 'nutrition_display' ? '11101' : 'medium'
+    )
+  );
 
   it('beats a food id the model claimed, and needs no estimate request', async () => {
     remember({ rice: 'picked-rice' });
@@ -448,7 +461,9 @@ describe('trackMeal: a remembered pick', () => {
   });
 
   it('replaces the model numbers with the food numbers when thinking is off', async () => {
-    (SettingsService.get as jest.Mock).mockResolvedValue('off');
+    (SettingsService.get as jest.Mock).mockImplementation(async (setting: { type: string }) =>
+      setting.type === 'nutrition_display' ? '11101' : 'off'
+    );
     remember({ rice: 'picked-rice' });
     mockSendOnDeviceStructured.mockResolvedValueOnce(
       recipe([{ name: 'Rice', grams: 150, kcal: 100, protein: 2, carbs: 20, fat: 1 } as never])
@@ -463,7 +478,9 @@ describe('trackMeal: a remembered pick', () => {
   });
 
   it('asks for no estimate when thinking is off and the model gave only an invented id', async () => {
-    (SettingsService.get as jest.Mock).mockResolvedValue('off');
+    (SettingsService.get as jest.Mock).mockImplementation(async (setting: { type: string }) =>
+      setting.type === 'nutrition_display' ? '11101' : 'off'
+    );
     remember({ rice: 'picked-rice' });
     mockSendOnDeviceStructured.mockResolvedValueOnce(
       recipe([
@@ -486,7 +503,9 @@ describe('trackMeal: a remembered pick', () => {
   });
 
   it('is used for an ingredient a review adds, with no estimate for it', async () => {
-    (SettingsService.get as jest.Mock).mockResolvedValue('high');
+    (SettingsService.get as jest.Mock).mockImplementation(async (setting: { type: string }) =>
+      setting.type === 'nutrition_display' ? '11101' : 'high'
+    );
     remember({ 'olive oil': 'own-olive' });
     const labelPrompts: string[] = [];
     mockSendOnDeviceStructured.mockImplementation(async (_config, prompt: string) => {

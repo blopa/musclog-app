@@ -17,7 +17,7 @@ export function WebsiteThemeSync(): null {
       return;
     }
 
-    SettingsService.setTheme(preference).catch((error) =>
+    SettingsService.set(SETTINGS.theme, preference).catch((error) =>
       console.warn('[WebsiteThemeSync] Failed to save the website theme:', error)
     );
   }, [isLoading, preference, theme]);

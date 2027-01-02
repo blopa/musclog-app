@@ -1,6 +1,7 @@
 import type { CameraMode } from '@/constants/camera';
 import { localCalendarDayDate, localCalendarDayPlusDays } from '@/utils/calendarDate';
 import { defaultMealType } from '@/utils/defaultMealType';
+import { foodToday } from '@/utils/foodDay';
 import { isFoodSaid, isMostlySaid } from '@/utils/voiceCommand/grounding';
 import { mealOfWord } from '@/utils/voiceCommand/mealWords';
 import { readSpokenBodyFat } from '@/utils/voiceCommand/spokenBodyFat';
@@ -60,8 +61,8 @@ export function resolveCopyMeal(
   command: VoiceCommand,
   { now, chosen }: VoiceResolveContext
 ): VoiceResolution {
-  const targetDay = relativeDay(command.day, now);
-  let from = command.fromDay ? sourceDay(command.fromDay, now, targetDay) : null;
+  const targetDay = relativeDay(command.day, foodToday(now));
+  let from = command.fromDay ? sourceDay(command.fromDay, foodToday(now), targetDay) : null;
   if (from && from.getTime() >= targetDay.getTime()) {
     if (!chosen) {
       return { ok: false, reason: 'sourceNotEarlier' };
@@ -122,7 +123,7 @@ export function resolveSearchFood(
     ok: true,
     action: {
       kind: 'searchFood',
-      day: relativeDay(command.day, now),
+      day: relativeDay(command.day, foodToday(now)),
       mealType: command.meal ?? defaultMealType(now),
       query,
     },
@@ -201,7 +202,7 @@ export function resolveLogMeal(
     ok: true,
     action: {
       kind: 'logMeal',
-      day: relativeDay(command.day, now),
+      day: relativeDay(command.day, foodToday(now)),
       mealType: command.meal ?? defaultMealType(now),
       description: transcript.trim(),
     },

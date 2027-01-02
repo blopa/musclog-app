@@ -9,7 +9,6 @@ import { setTrackingFocus } from '@/services/trackingFocus';
 import { FOCUS_PRESETS } from '@/utils/trackingFocusPreset';
 
 const mockGet = jest.fn();
-const mockGetNavSlot = jest.fn();
 const mockGetHomeActions = jest.fn();
 const mockUpdateSettingValues = jest.fn();
 const mockSetSettingValues = jest.fn();
@@ -17,9 +16,10 @@ const mockRefreshAllNotifications = jest.fn();
 
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
-    get: (...args: unknown[]) => mockGet(...args),
-    getNavSlot: (...args: unknown[]) => mockGetNavSlot(...args),
-    getHomeActions: () => mockGetHomeActions(),
+    get: (...args: unknown[]) =>
+      args[0] === require('@/constants/settingDefinitions').SETTINGS.homeActions
+        ? mockGetHomeActions()
+        : mockGet(...args),
     updateSettingValues: (...args: unknown[]) => mockUpdateSettingValues(...args),
   },
 }));
@@ -45,26 +45,26 @@ describe('setTrackingFocus', () => {
       if (def === SETTINGS.homeHeatmaps) {
         return FOCUS_PRESETS.both.homeHeatmaps;
       }
-      return undefined;
-    });
-    mockGetNavSlot.mockImplementation(async (slot: 1 | 2 | 3) => {
-      if (slot === 1) {
+      if (def === SETTINGS.navSlot1) {
         return FOCUS_PRESETS.both.navSlot1;
       }
-      if (slot === 2) {
+      if (def === SETTINGS.navSlot2) {
         return FOCUS_PRESETS.both.navSlot2;
       }
-      return FOCUS_PRESETS.both.navSlot3;
+      if (def === SETTINGS.navSlot3) {
+        return FOCUS_PRESETS.both.navSlot3;
+      }
+      return undefined;
     });
-    mockGetHomeActions.mockResolvedValue('');
+    mockGetHomeActions.mockResolvedValue(FOCUS_PRESETS.both.homeActions);
 
     await setTrackingFocus('workout');
 
     expect(mockGet).toHaveBeenCalledWith(SETTINGS.trackingFocus);
     expect(mockGet).toHaveBeenCalledWith(SETTINGS.homeHeatmaps);
-    expect(mockGetNavSlot).toHaveBeenCalledWith(1);
-    expect(mockGetNavSlot).toHaveBeenCalledWith(2);
-    expect(mockGetNavSlot).toHaveBeenCalledWith(3);
+    expect(mockGet).toHaveBeenCalledWith(SETTINGS.navSlot1);
+    expect(mockGet).toHaveBeenCalledWith(SETTINGS.navSlot2);
+    expect(mockGet).toHaveBeenCalledWith(SETTINGS.navSlot3);
     expect(mockGetHomeActions).toHaveBeenCalledTimes(1);
 
     expect(mockUpdateSettingValues).toHaveBeenCalledTimes(1);
@@ -90,18 +90,18 @@ describe('setTrackingFocus', () => {
       if (def === SETTINGS.homeHeatmaps) {
         return 'both';
       }
-      return undefined;
-    });
-    mockGetNavSlot.mockImplementation(async (slot: 1 | 2 | 3) => {
-      if (slot === 1) {
+      if (def === SETTINGS.navSlot1) {
         return 'notes';
       }
-      if (slot === 2) {
+      if (def === SETTINGS.navSlot2) {
         return 'progress';
       }
-      return 'profile';
+      if (def === SETTINGS.navSlot3) {
+        return 'profile';
+      }
+      return undefined;
     });
-    mockGetHomeActions.mockResolvedValue(JSON.stringify(['start_workout', 'add_note']));
+    mockGetHomeActions.mockResolvedValue(['start_workout', 'add_note']);
 
     await setTrackingFocus('nutrition');
 

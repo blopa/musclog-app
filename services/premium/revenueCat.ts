@@ -11,7 +11,7 @@ import { reportPremiumFailure } from '@/services/premium/premiumTelemetry';
 import { noteCustomerInfo } from '@/services/supporter/supporterStore';
 import { RC_ID_PATTERN } from '@/utils/premium/deviceKeyCrypto';
 import { summarizeCustomerInfo, summarizePurchase } from '@/utils/premium/harnessResult';
-import { PREMIUM_PLANS, type PremiumPlan } from '@/utils/premium/premiumState';
+import { type PlanPrices, PREMIUM_PLANS, type PremiumPlan } from '@/utils/premium/premiumState';
 
 const NOT_CONFIGURED = 'RevenueCat is not configured: call configure first';
 
@@ -268,8 +268,6 @@ function withStoreTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
 
   return Promise.race([work, timedOut]).finally(() => clearTimeout(timer));
 }
-
-export type PlanPrices = Record<PremiumPlan, string | null>;
 
 export async function getPlanPrices(rcId: string): Promise<PlanPrices> {
   try {

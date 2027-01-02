@@ -1,3 +1,4 @@
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { NutritionService } from '@/database/services/NutritionService';
 import { SettingsService } from '@/database/services/SettingsService';
 import { DEFAULT_LANG } from '@/lang/lang';
@@ -222,7 +223,7 @@ async function estimateMissingIngredientsOnDevice(
     return { ingredients: [] };
   }
 
-  const withFiber = isFiberTracked(await SettingsService.getNutritionDisplay())
+  const withFiber = isFiberTracked(await SettingsService.get(SETTINGS.nutritionDisplay))
     ? await bestEffort(
         'coachAI.estimateOnDeviceFiber',
         () => addOnDeviceFiber(config, computed),

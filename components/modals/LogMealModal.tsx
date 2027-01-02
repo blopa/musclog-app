@@ -9,6 +9,7 @@ import type { TrackedMeal } from '@/services/trackedMealLogging';
 import { localCalendarDayDate } from '@/utils/calendarDate';
 import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
+import { foodToday } from '@/utils/foodDay';
 import { handleError } from '@/utils/handleError';
 import type { MealType } from '@/utils/mealTypes';
 
@@ -47,7 +48,7 @@ export function LogMealModal({
     initialTime,
     reviewEdit,
   });
-  const [date, setDate] = useState<Date>(() => localCalendarDayDate(initialDate ?? new Date()));
+  const [date, setDate] = useState<Date>(() => localCalendarDayDate(initialDate ?? foodToday()));
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [isLogging, setIsLogging] = useState(false);
 
@@ -107,6 +108,7 @@ export function LogMealModal({
         onPressDate={() => setShowDatePicker(true)}
       />
       <DatePickerModal
+        calendar="food"
         visible={showDatePicker}
         onClose={() => setShowDatePicker(false)}
         selectedDate={date}

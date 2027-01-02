@@ -39,6 +39,7 @@ import { LandingHero } from '@/components/onboarding/LandingHero';
 import { LandingSetupFailed } from '@/components/onboarding/LandingSetupFailed';
 import { ScreenLayout } from '@/components/ScreenLayout';
 import { CURRENT_ONBOARDING_VERSION } from '@/constants/misc';
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { type TrackingFocus } from '@/constants/trackingFocus';
 import { useConfettiInteractions } from '@/context/ConfettiInteractionsContext';
 import { useSnackbar } from '@/context/SnackbarContext';
@@ -316,7 +317,7 @@ export default function LandingScreen() {
   const handleLanguageChange = async (language: string) => {
     setSavingLanguage(true);
     try {
-      await SettingsService.setLanguage(language);
+      await SettingsService.set(SETTINGS.language, language);
       await i18n.changeLanguage(language);
     } catch (error) {
       handleError(error, 'landing.changeLanguage', {

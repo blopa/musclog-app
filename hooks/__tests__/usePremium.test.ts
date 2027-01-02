@@ -75,8 +75,7 @@ const OVERVIEW = {
     cloudPlan: false,
   },
   configFailure: null,
-  priceString: '€2.99',
-  cloudPriceString: null,
+  prices: { iron: '€2.99', cloud: null },
 };
 
 beforeEach(() => {
@@ -99,7 +98,7 @@ describe('usePremium', () => {
 
     expect(result.current.enabled).toBe(false);
     expect(result.current.view.phase).toBe('loading');
-    expect(result.current.priceString).toBeNull();
+    expect(result.current.prices.iron).toBeNull();
     expect(mockActions.loadPremiumOverview).not.toHaveBeenCalled();
 
     await act(async () => {
@@ -116,7 +115,7 @@ describe('usePremium', () => {
     });
     expect(mockActions.loadPremiumOverview).not.toHaveBeenCalled();
     expect(result.current.view.phase).toBe('loading');
-    expect(result.current.priceString).toBeNull();
+    expect(result.current.prices.iron).toBeNull();
   });
 
   it('loads the overview once when asked and exposes the view and price', async () => {
@@ -124,8 +123,8 @@ describe('usePremium', () => {
 
     await waitFor(() => expect(result.current.view.phase).toBe('not_subscribed'));
     expect(mockActions.loadPremiumOverview).toHaveBeenCalledTimes(1);
-    expect(result.current.view.canSubscribeIron).toBe(true);
-    expect(result.current.priceString).toBe('€2.99');
+    expect(result.current.view.offers.iron === 'subscribe').toBe(true);
+    expect(result.current.prices.iron).toBe('€2.99');
   });
 
   it('subscribe returns true, reloads, and clears the last failure', async () => {
@@ -273,7 +272,7 @@ describe('usePremium busy tracking and closing mid-action', () => {
     expect(result.current.activity).toEqual({ kind: 'subscribe', stage: 'store' });
 
     await act(async () => {
-      finish({ ok: true, value: {} });
+      finish({ ok: true, value: { plan: 'iron' } });
       await pending;
     });
     expect(result.current.busy).toBe(false);
@@ -305,7 +304,7 @@ describe('usePremium busy tracking and closing mid-action', () => {
     expect(mockActions.subscribe).toHaveBeenCalledTimes(1);
 
     await act(async () => {
-      finish({ ok: true, value: {} });
+      finish({ ok: true, value: { plan: 'iron' } });
       await pending;
     });
     expect(getPremiumActivity()).toBeNull();
@@ -348,7 +347,7 @@ describe('usePremium busy tracking and closing mid-action', () => {
     });
     first.unmount();
     await act(async () => {
-      finish({ ok: true, value: {} });
+      finish({ ok: true, value: { plan: 'iron' } });
       await pending;
     });
 

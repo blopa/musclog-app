@@ -1,7 +1,6 @@
 import { Observable } from 'rxjs';
 
 import type { CustomCoachPersona } from '@/constants/coachPersonas';
-import { type HomeActionKey, MAX_HOME_ACTIONS } from '@/constants/homeActions';
 import {
   type SettingDefinition,
   SETTINGS,
@@ -9,10 +8,9 @@ import {
 } from '@/constants/settingDefinitions';
 import {
   DUMP_LLM_REQUESTS_SETTING_TYPE,
+  type HistoryDays,
   LAST_HOME_WATER_PROMPT_ANSWERED_DAY_SETTING_TYPE,
   NOTIFICATION_PREFERENCES_SETTING_TYPE,
-  type NutritionLogHistoryDays,
-  type WorkoutHistoryDays,
 } from '@/constants/settings';
 import type { ThinkingLevel } from '@/utils/aiThinkingLevel';
 import type { ComebackState } from '@/utils/comeback/comebackState';
@@ -85,9 +83,6 @@ const methods = {
       await set(setting, setting.defaultValue);
     }
   },
-  getThemePreference: async () => readPreviewSettings().theme,
-  getNavSlot: async (slot: 1 | 2 | 3) => readPreviewSettings()[`navSlot${slot}`],
-  setNavSlot: async (slot: 1 | 2 | 3, value: string) => setPreviewSetting(`navSlot${slot}`, value),
   swapNavSlots: async (a: number, x: string, b: number, y: string) => {
     setPreviewSetting(`navSlot${a}`, x);
     setPreviewSetting(`navSlot${b}`, y);
@@ -108,14 +103,11 @@ const methods = {
     ),
   updateCoachCustomPersona: (patch: Partial<CustomCoachPersona>) =>
     update(SETTINGS.coachCustomPersona, (value) => ({ ...value, ...patch })),
-  getCoachConversationContext: async () => readPreviewSettings().conversationContext,
-  setCoachConversationContext: async (value: 'general' | 'exercise' | 'nutrition') =>
-    setPreviewSetting('conversationContext', value),
   setCoachQuickSettings: async (settings: {
     thinkingLevel: ThinkingLevel;
     sendFoundationFoodsToLlm: boolean;
-    nutritionLogHistoryDays: NutritionLogHistoryDays;
-    workoutHistoryDays: WorkoutHistoryDays;
+    nutritionLogHistoryDays: HistoryDays;
+    workoutHistoryDays: HistoryDays;
     useOcrBeforeAi?: boolean;
   }) => {
     setPreviewSetting('thinkingLevel', settings.thinkingLevel);
@@ -138,9 +130,6 @@ const methods = {
   setLastHomeWaterPromptAnsweredDay: async (dayStartMs: number) => {
     rawValues.set(LAST_HOME_WATER_PROMPT_ANSWERED_DAY_SETTING_TYPE, dayStartMs.toString());
   },
-  getHomeActions: async () => JSON.stringify(readPreviewSettings().homeActions),
-  setHomeActions: async (keys: readonly HomeActionKey[]) =>
-    setPreviewSetting('homeActionsRaw', JSON.stringify(keys.slice(0, MAX_HOME_ACTIONS))),
   resetCycleSettings: async () => {
     for (const setting of [
       SETTINGS.cycleShowPredictions,
@@ -154,7 +143,7 @@ const methods = {
     }
   },
   enableOnDeviceAi: async (engine: 'apple' | 'gguf') => {
-    setPreviewSetting('useOnDeviceAi', true);
+    await set(SETTINGS.useOnDeviceAi, true);
     await set(SETTINGS.onDeviceEngine, engine);
   },
   migrateRequireExportEncryptionDefault: async () => undefined,

@@ -78,7 +78,9 @@ describe('setTrackingFocus with the Loki database', () => {
       [HOME_HEATMAPS_SETTING_TYPE]: FOCUS_PRESETS.nutrition.homeHeatmaps,
     });
     await expect(SettingsService.get(SETTINGS.trackingFocus)).resolves.toBe('nutrition');
-    await expect(SettingsService.getNavSlot(3)).resolves.toBe(FOCUS_PRESETS.nutrition.navSlot3);
+    await expect(SettingsService.get(SETTINGS.navSlot3)).resolves.toBe(
+      FOCUS_PRESETS.nutrition.navSlot3
+    );
     batch.mockRestore();
   });
 
@@ -126,11 +128,14 @@ describe('setTrackingFocus with the Loki database', () => {
       [HOME_HEATMAPS_SETTING_TYPE]: FOCUS_PRESETS.both.homeHeatmaps,
     });
 
-    await Promise.all([SettingsService.setNavSlot(1, 'notes'), setTrackingFocus('nutrition')]);
+    await Promise.all([
+      SettingsService.set(SETTINGS.navSlot1, 'notes'),
+      setTrackingFocus('nutrition'),
+    ]);
 
     const rows = await readSettings();
     expect(await SettingsService.get(SETTINGS.trackingFocus)).toBe('nutrition');
-    expect(await SettingsService.getNavSlot(1)).toBe('notes');
+    expect(await SettingsService.get(SETTINGS.navSlot1)).toBe('notes');
     expect(rows.filter((row) => row.type === NAV_SLOT_1_SETTING_TYPE)).toHaveLength(1);
     expect(rows.filter((row) => row.type === TRACKING_FOCUS_SETTING_TYPE)).toHaveLength(1);
   });

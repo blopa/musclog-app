@@ -1,7 +1,7 @@
 import type { PurchasesOfferings, PurchasesPackage } from 'react-native-purchases';
 
 import type { SupporterProductId } from '@/constants/supporter';
-import type { PremiumPlan } from '@/utils/premium/premiumState';
+import type { PlanPrices, PremiumPlan } from '@/utils/premium/premiumState';
 
 const UNAVAILABLE = 'RevenueCat is not available on web';
 
@@ -68,8 +68,6 @@ export async function restorePurchases(): Promise<never> {
 export async function logInTo(_appUserId: string): Promise<never> {
   throw new Error(UNAVAILABLE);
 }
-
-export type PlanPrices = Record<PremiumPlan, string | null>;
 
 export async function getPlanPrices(_rcId: string): Promise<PlanPrices> {
   return { iron: null, cloud: null };

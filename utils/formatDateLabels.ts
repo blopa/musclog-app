@@ -1,5 +1,5 @@
 import type { Locale } from 'date-fns';
-import { format, isThisWeek, isToday, isYesterday } from 'date-fns';
+import { format, isSameDay, isThisWeek, isToday, isYesterday, subDays } from 'date-fns';
 import type { TFunction } from 'i18next';
 
 export function formatMonthDay(date: Date | number, locale: Locale): string {
@@ -10,14 +10,15 @@ export function formatRelativeDay(
   timestamp: number,
   t: TFunction,
   locale: Locale,
-  olderPattern?: 'P' | 'PP'
+  olderPattern?: 'P' | 'PP',
+  today: Date = new Date()
 ): string {
   const date = new Date(timestamp);
-  if (isToday(date)) {
+  if (isSameDay(date, today)) {
     return t('common.today');
   }
 
-  if (isYesterday(date)) {
+  if (isSameDay(date, subDays(today, 1))) {
     return t('common.yesterday');
   }
 

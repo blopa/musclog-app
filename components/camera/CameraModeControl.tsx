@@ -1,6 +1,6 @@
 import { CameraModeButton } from '@/components/camera/CameraModeButton';
 import { SmartCameraModePicker } from '@/components/SmartCameraModePicker';
-import type { CameraSelection } from '@/constants/camera';
+import type { CameraMode, CameraSelection } from '@/constants/camera';
 
 type CameraModeControlProps = {
   isAllInOne: boolean;
@@ -8,8 +8,7 @@ type CameraModeControlProps = {
   disabled: boolean;
   isSmallScreen: boolean;
   isAiEnabled: boolean;
-  isAIVisionEnabled: boolean;
-  canReadLabel: boolean;
+  modes: readonly CameraSelection[];
   onModeChange: (newMode: CameraSelection, barcodeForLabel?: string) => void;
   onOpenMenu: () => void;
 };
@@ -20,8 +19,7 @@ export function CameraModeControl({
   disabled,
   isSmallScreen,
   isAiEnabled,
-  isAIVisionEnabled,
-  canReadLabel,
+  modes,
   onModeChange,
   onOpenMenu,
 }: CameraModeControlProps) {
@@ -37,7 +35,7 @@ export function CameraModeControl({
     );
   }
 
-  if (cameraMode === 'auto' || !canReadLabel) {
+  if (cameraMode === 'auto' || !modes.includes('ai-label-scan')) {
     return null;
   }
 
@@ -46,8 +44,8 @@ export function CameraModeControl({
       cameraMode={cameraMode}
       disabled={disabled}
       isAiEnabled={isAiEnabled}
-      isAIVisionEnabled={isAIVisionEnabled}
       isSmallScreen={isSmallScreen}
+      modes={modes.filter((mode): mode is CameraMode => mode !== 'auto')}
       onModeChange={onModeChange}
     />
   );

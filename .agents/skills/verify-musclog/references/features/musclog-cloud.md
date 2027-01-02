@@ -73,7 +73,7 @@ Musclog keeps everything on the phone. Musclog Cloud is the opt-in exception, in
 
 - Settings → "Musclog Cloud", the first row of the Data group, above Backups and data. Also from the What's new page of its release ("See Musclog Cloud") and named as a benefit on the Musclog Iron paywall.
 - Leave with the header's back button. A sync goes on in the background.
-- An AI app is connected in two steps. In Musclog, "Connect an app" opens ten minutes for one app and shows the address. In the AI app the person adds it as a custom connector, signs in on Musclog's page and ticks food, body weight or workouts.
+- An AI app is connected in two steps. In Musclog, "Connect an app" opens ten minutes for one app and shows the address. A web app other than Claude or ChatGPT needs its own web address typed in the field above that button first; without it Musclog's page names the address and refuses. In the AI app the person adds it as a custom connector, signs in on Musclog's page and ticks food, body weight or workouts.
 - No route of its own. The sign-in ends on a page with a link to `https://musclog.app/cloud-link`, which the browser sheet hands back to the app (iOS 17.4 or newer). `public/cloud-link.html` is what shows if the system opens it in a browser instead.
 
 ## User journeys
@@ -96,6 +96,8 @@ Musclog keeps everything on the phone. Musclog Cloud is the opt-in exception, in
 - Without a server or an account: on the web, set localStorage `musclog_cloud_simulation` to `off`, `on`, `lapsed`, `paused`, `outdated`, `phoneLimit`, `otherSignIn` or `noAccount` before loading, in a development or screenshot build. The Settings row and the whole modal then work against made-up answers.
 - `/app/test/modals` has "Open Cloud Modal (Off)" and buttons for the other states, "No Iron" among them. The layout audit covers them (`tests/layoutAudit/routes.ts`).
 - The Worker runs locally with `npm --prefix ../musclog-backend/services/cloud-worker run dev` (`../musclog-backend/docs/CLOUD_WORKER.md`). Never drive a real account, store or provider.
+
+- Intended: the assistant tools `get_day`, `get_summary`, `log_food` and `update_entry` use the same food day as the app (`day_start_minutes`, see [food diary](food-diary.md)): food before the day start belongs to the previous day.
 
 ## Verification
 

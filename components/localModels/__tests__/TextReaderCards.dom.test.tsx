@@ -8,8 +8,8 @@ jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 jest.mock('@/services/textReader', () => ({ isTextReaderRequired: true }));
-jest.mock('@/hooks/useHasDownloadedReader', () => ({
-  useHasDownloadedReader: () => mockInstalled.length > 0,
+jest.mock('@/hooks/useTextReader', () => ({
+  useTextReader: () => ({ canReadText: false, hasDownloadedReader: mockInstalled.length > 0 }),
 }));
 jest.mock('@/services/localModels/modelStore', () => ({
   localTextReaderStores: { large: { id: 'large' }, small: { id: 'small' } },

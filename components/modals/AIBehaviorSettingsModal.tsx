@@ -27,6 +27,8 @@ import {
   PROMPT_LANGUAGES,
   type PromptLanguage,
 } from '@/constants/promptLanguages';
+import { AI_IMAGE_TIER_COPY } from '@/constants/settingChoices';
+import { SETTING_ROWS } from '@/constants/settingRows';
 import { useDebouncedSettings } from '@/hooks/useDebouncedSettings';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
@@ -36,25 +38,6 @@ import { inBackground } from '@/utils/inBackground';
 
 import { AiCustomPromptsModal } from './AiCustomPromptsModal';
 import { FullScreenModal } from './FullScreenModal';
-
-const AI_IMAGE_TIER_KEYS: Record<AiImageTier, { label: string; hint: string }> = {
-  low: {
-    label: 'settings.aiSettings.photoQuality.tier.low.label',
-    hint: 'settings.aiSettings.photoQuality.tier.low.hint',
-  },
-  medium: {
-    label: 'settings.aiSettings.photoQuality.tier.medium.label',
-    hint: 'settings.aiSettings.photoQuality.tier.medium.hint',
-  },
-  high: {
-    label: 'settings.aiSettings.photoQuality.tier.high.label',
-    hint: 'settings.aiSettings.photoQuality.tier.high.hint',
-  },
-  max: {
-    label: 'settings.aiSettings.photoQuality.tier.max.label',
-    hint: 'settings.aiSettings.photoQuality.tier.max.hint',
-  },
-};
 
 type AIBehaviorSettingsModalProps = {
   visible: boolean;
@@ -116,8 +99,8 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
   const insightsItems = [
     {
       key: 'nutrition-insights',
-      label: t('settings.aiSettings.dailyNutritionInsights'),
-      subtitle: t('settings.aiSettings.dailyNutritionInsightsSubtitle'),
+      label: t(SETTING_ROWS.dailyNutritionInsights.titleKey),
+      subtitle: t(SETTING_ROWS.dailyNutritionInsights.descriptionKey),
       value: debouncedDailyNutritionInsights,
       onValueChange: handleChange.bind(null, 'dailyNutritionInsights'),
       icon: (
@@ -130,8 +113,8 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
     },
     {
       key: 'workout-insights',
-      label: t('settings.aiSettings.workoutInsights'),
-      subtitle: t('settings.aiSettings.workoutInsightsSubtitle'),
+      label: t(SETTING_ROWS.workoutInsights.titleKey),
+      subtitle: t(SETTING_ROWS.workoutInsights.descriptionKey),
       value: debouncedWorkoutInsights,
       onValueChange: handleChange.bind(null, 'workoutInsights'),
       icon: (
@@ -226,11 +209,11 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
                 onValueChange={(value) => handleChange('aiImageQuality', value as AiImageTier)}
                 options={AI_IMAGE_TIER_ORDER.map((tier) => ({
                   value: tier,
-                  label: t(AI_IMAGE_TIER_KEYS[tier].label),
+                  label: t(AI_IMAGE_TIER_COPY[tier].labelKey),
                 }))}
               />
               <Text className="text-sm" style={{ color: theme.colors.text.secondary }}>
-                {t(AI_IMAGE_TIER_KEYS[debouncedAiImageQuality].hint)}
+                {t(AI_IMAGE_TIER_COPY[debouncedAiImageQuality].descriptionKey)}
               </Text>
             </View>
           ) : null}

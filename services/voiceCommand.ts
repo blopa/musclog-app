@@ -113,7 +113,7 @@ export async function interpretVoiceCommand(
   try {
     const [stored, units] = await Promise.all([
       SettingsService.get(SETTINGS.voiceCommandTools),
-      SettingsService.getUnits(),
+      SettingsService.get(SETTINGS.units),
     ]);
     const { maxVoiceTools, nativeToolCalls, routesVoiceWithRouter } = providerPolicyFor(config);
     const excluded = excludeTools?.length ? new Set<VoiceActionTool>(excludeTools) : null;

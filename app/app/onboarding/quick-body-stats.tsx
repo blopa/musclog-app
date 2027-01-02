@@ -12,6 +12,7 @@ import { MoreSetupOptionsLink } from '@/components/onboarding/MoreSetupOptionsLi
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { QuestionLabel } from '@/components/onboarding/QuestionLabel';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
+import { SETTINGS } from '@/constants/settingDefinitions';
 import type { Units } from '@/constants/settings';
 import { tracksNutrition } from '@/constants/trackingFocus';
 import { type Gender } from '@/database/models/User';
@@ -83,7 +84,7 @@ export default function QuickBodyStatsScreen() {
     let cancelled = false;
     async function load() {
       const [resolvedUnits, setup, available] = await Promise.all([
-        SettingsService.getUnits(),
+        SettingsService.get(SETTINGS.units),
         readQuickSetupData(),
         isHealthProfileAvailable(),
       ]);

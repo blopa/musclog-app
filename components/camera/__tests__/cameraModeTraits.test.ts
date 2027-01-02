@@ -1,6 +1,7 @@
 import type { CameraSelection } from '@/constants/camera';
 
 import {
+  availableCameraModes,
   cameraModeTraits,
   getSafeCameraMode,
   processingModeFor,
@@ -107,6 +108,63 @@ describe('processingModeFor', () => {
     ['auto', { isReadingLabel: true, isProcessing: true }, 'ai-label-scan'],
   ])('%s with %j resolves to %s', (mode, flags, expected) => {
     expect(processingModeFor(mode, { ...idle, ...flags })).toBe(expected);
+  });
+});
+
+describe('cameraModeTraits liveLabel', () => {
+  const base = {
+    isAiEnabled: true,
+    isAIVisionEnabled: true,
+    showBarcodeTextSearch: false,
+    collectsPhotos: false,
+    draftPhotoCount: 0,
+  };
+
+  it.each<[CameraSelection, boolean, false | 'always' | 'whenSeen']>([
+    ['auto', false, 'whenSeen'],
+    ['auto', true, false],
+    ['barcode-scan', false, false],
+    ['barcode-scan', true, false],
+    ['ai-label-scan', false, 'always'],
+    ['ai-label-scan', true, false],
+    ['ai-meal-photo', false, false],
+    ['ai-meal-photo', true, false],
+  ])('%s with addingToDraft=%s reads live labels as %s', (mode, addingToDraft, expected) => {
+    expect(cameraModeTraits({ ...base, mode, addingToDraft }).liveLabel).toBe(expected);
+  });
+});
+
+describe('availableCameraModes', () => {
+  it('offers auto and barcode only when no AI is available', () => {
+    expect(availableCameraModes({ canReadLabel: false, canReadMeal: false })).toEqual([
+      'auto',
+      'barcode-scan',
+    ]);
+  });
+
+  it('adds the label scan when it can be read', () => {
+    expect(availableCameraModes({ canReadLabel: true, canReadMeal: false })).toEqual([
+      'auto',
+      'barcode-scan',
+      'ai-label-scan',
+    ]);
+  });
+
+  it('adds the meal photo last when it can be read', () => {
+    expect(availableCameraModes({ canReadLabel: false, canReadMeal: true })).toEqual([
+      'auto',
+      'barcode-scan',
+      'ai-meal-photo',
+    ]);
+  });
+
+  it('lists every mode in order when both can be read', () => {
+    expect(availableCameraModes({ canReadLabel: true, canReadMeal: true })).toEqual([
+      'auto',
+      'barcode-scan',
+      'ai-label-scan',
+      'ai-meal-photo',
+    ]);
   });
 });
 

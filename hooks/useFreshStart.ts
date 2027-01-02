@@ -2,6 +2,7 @@ import { useCallback, useMemo } from 'react';
 
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { useAppLock } from '@/context/AppLockContext';
+import { useFoodDay } from '@/hooks/useFoodDay';
 import { useLocalToday } from '@/hooks/useLocalToday';
 import { useObservedSetting } from '@/hooks/useObservedSetting';
 import { useSettings } from '@/hooks/useSettings';
@@ -56,6 +57,7 @@ async function loadSeasonData(seasonYear: number, today: number): Promise<Season
 
 export function useFreshStart(): UseFreshStartResult {
   const today = useLocalToday();
+  const { dayStartMinutes } = useFoodDay();
   const { value: state, isLoading: stateLoading } = useObservedSetting(
     SETTINGS.freshStartState,
     'freshStart.observeState'
@@ -71,7 +73,7 @@ export function useFreshStart(): UseFreshStartResult {
     load: async () => (seasonYear === null ? NO_DATA : loadSeasonData(seasonYear, today)),
     empty: NO_DATA,
     scope: 'freshStart.loadSeason',
-    key: `${seasonYear}:${today}`,
+    key: `${seasonYear}:${today}:${dayStartMinutes}`,
     enabled: seasonYear !== null,
   });
   const days = season.data?.days;

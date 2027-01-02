@@ -18,6 +18,7 @@ import { Pressable, Text, View } from 'react-native';
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { QuestionLabel } from '@/components/onboarding/QuestionLabel';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { type Gender } from '@/database/models/User';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useSettings } from '@/hooks/useSettings';
@@ -47,7 +48,7 @@ export default function PersonalizedPreferencesScreen() {
   useEffect(() => {
     let cancelled = false;
     inBackground(
-      Promise.all([readPersonalizedSetup(), SettingsService.getUnits()]).then(
+      Promise.all([readPersonalizedSetup(), SettingsService.get(SETTINGS.units)]).then(
         ([saved, storedUnits]) => {
           if (cancelled) {
             return;
@@ -81,7 +82,7 @@ export default function PersonalizedPreferencesScreen() {
   const handleContinue = async () => {
     setIsSaving(true);
     try {
-      await SettingsService.setUnits(units);
+      await SettingsService.set(SETTINGS.units, units);
 
       await mergePersonalizedSetup({ fullName: fullName.trim(), gender, units });
 

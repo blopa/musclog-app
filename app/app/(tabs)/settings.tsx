@@ -1,10 +1,10 @@
 import MaterialIcons from '@react-native-vector-icons/material-icons/static';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { type Href, useLocalSearchParams, useRouter } from 'expo-router';
 import { AnimatedContent } from 'platework/src/components/AnimatedContent';
 import { ListGroup } from 'platework/src/components/ListGroup';
 import { SettingsCard } from 'platework/src/components/SettingsCard';
 import { useKeyedState } from 'platework/src/hooks/useKeyedState';
-import { type ComponentProps, useState } from 'react';
+import type { ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, ScrollView, View } from 'react-native';
 
@@ -28,6 +28,14 @@ import { ScreenLayout } from '@/components/ScreenLayout';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { COMEBACK_ROUTE } from '@/constants/comebackRoute';
 import { DEVICES_ROUTE } from '@/constants/devicesRoute';
+import {
+  SETTINGS_MENU,
+  SETTINGS_SCREENS,
+  type SettingsMenuScreen,
+  type SettingsRouteId,
+  type SettingsScreenId,
+  type SettingsSheetId,
+} from '@/constants/settingsMenu';
 import { YEAR_IN_REVIEW_ROUTE } from '@/constants/yearInReviewRoute';
 import { useCloudSummary } from '@/hooks/useCloudSummary';
 import { useSavedDevices } from '@/hooks/useSavedDevices';
@@ -37,7 +45,27 @@ import { areSensorsSupportedHere } from '@/services/devices/transport';
 import { isAppLockSupported } from '@/utils/appLock';
 import { yearReviewSeason } from '@/utils/yearInReview/season';
 
-type MaterialIconName = ComponentProps<typeof MaterialIcons>['name'];
+const SHEETS: Record<SettingsSheetId, ComponentType<{ visible: boolean; onClose: () => void }>> = {
+  'units-and-language': BasicSettingsModal,
+  'appearance-and-home': VisualSettingsModal,
+  notifications: NotificationsSettingsModal,
+  'privacy-and-app-lock': PrivacySettingsModal,
+  'workout-settings': WorkoutSettingsModal,
+  'food-and-nutrition': NutritionSettingsModal,
+  'health-sync': HealthSettingsModal,
+  'cycle-settings': CycleSettingsModal,
+  'ai-providers': AISettingsModal,
+  'ai-behavior': AIBehaviorSettingsModal,
+  voice: VoiceSettingsModal,
+  'musclog-cloud': CloudSettingsModal,
+  'backups-and-data': DataSettingsModal,
+};
+
+const ROUTES: Record<SettingsRouteId, () => Href> = {
+  devices: () => DEVICES_ROUTE,
+  'comeback-plan': () => COMEBACK_ROUTE,
+  'your-year': () => `${YEAR_IN_REVIEW_ROUTE}?year=${yearReviewSeason(new Date()).year}`,
+};
 
 export default function SettingsScreen() {
   const router = useRouter();
@@ -45,42 +73,61 @@ export default function SettingsScreen() {
   const { t } = useTranslation();
   const { openAi } = useLocalSearchParams<{ openAi?: string }>();
   const { devices: savedSensors } = useSavedDevices();
-  const [isAISettingsVisible, setAISettingsVisible] = useKeyedState<boolean>(
-    (previous) => Boolean(openAi) || (previous?.value ?? false),
+  const cloudSummary = useCloudSummary();
+  const [openSheet, setOpenSheet] = useKeyedState<SettingsSheetId | null>(
+    (previous) => (openAi ? 'ai-providers' : (previous?.value ?? null)),
     [openAi]
   );
-  const closeAISettings = () => {
-    setAISettingsVisible(false);
+  const closeSheet = () => {
+    setOpenSheet(null);
     if (openAi) {
       router.setParams({ openAi: undefined });
     }
   };
 
-  const [isAIBehaviorVisible, setAIBehaviorVisible] = useState(false);
-  const [isCycleSettingsVisible, setCycleSettingsVisible] = useState(false);
-  const [isBasicSettingsVisible, setBasicSettingsVisible] = useState(false);
-  const [isDataSettingsVisible, setDataSettingsVisible] = useState(false);
-  const [isNutritionSettingsVisible, setNutritionSettingsVisible] = useState(false);
-  const [isHealthSettingsVisible, setHealthSettingsVisible] = useState(false);
-  const [isVisualSettingsVisible, setVisualSettingsVisible] = useState(false);
-  const [isNotificationsSettingsVisible, setNotificationsSettingsVisible] = useState(false);
-  const [isPrivacySettingsVisible, setPrivacySettingsVisible] = useState(false);
-  const [isWorkoutSettingsVisible, setWorkoutSettingsVisible] = useState(false);
-  const [isCloudVisible, setCloudVisible] = useState(false);
-  const cloudSummary = useCloudSummary();
-  const [isVoiceSettingsVisible, setVoiceSettingsVisible] = useState(false);
+  const available: Partial<Record<SettingsScreenId, boolean>> = {
+    devices: areSensorsSupportedHere(),
+    'health-sync': Platform.OS !== 'web',
+    'musclog-cloud': isCloudAvailable(),
+  };
 
-  const row = (icon: MaterialIconName, title: string, subtitle: string, onPress: () => void) => (
-    <SettingsCard
-      key={title}
-      icon={
-        <MaterialIcons name={icon} size={theme.iconSize.md} color={theme.colors.text.secondary} />
-      }
-      title={title}
-      subtitle={subtitle}
-      onPress={onPress}
-    />
-  );
+  const copy: Partial<Record<SettingsScreenId, { title?: string; subtitle?: string }>> = {
+    'privacy-and-app-lock': isAppLockSupported
+      ? {}
+      : {
+          title: t('settings.privacySettings.titleWeb'),
+          subtitle: t('settings.privacySettings.crashReports'),
+        },
+    devices: savedSensors.length > 0 ? { subtitle: t('devices.settingsRow.sensorAdded') } : {},
+    'health-sync':
+      Platform.OS === 'ios' ? { title: t('settings.basicSettings.healthSync.appIos') } : {},
+    'musclog-cloud': { subtitle: cloudSummary },
+  };
+
+  const open = (screen: SettingsMenuScreen) => {
+    if (screen.opens === 'sheet') {
+      setOpenSheet(screen.id);
+    } else {
+      router.push(ROUTES[screen.id]());
+    }
+  };
+
+  const row = (screen: SettingsMenuScreen) =>
+    (available[screen.id] ?? true) ? (
+      <SettingsCard
+        key={screen.id}
+        icon={
+          <MaterialIcons
+            name={screen.icon}
+            size={theme.iconSize.md}
+            color={theme.colors.text.secondary}
+          />
+        }
+        title={copy[screen.id]?.title ?? t(screen.titleKey)}
+        subtitle={copy[screen.id]?.subtitle ?? t(screen.subtitleKey)}
+        onPress={() => open(screen)}
+      />
+    ) : null;
 
   return (
     <ScreenLayout>
@@ -96,126 +143,11 @@ export default function SettingsScreen() {
         <AnimatedContent>
           <View style={{ height: theme.size['6'] }} />
           <View style={{ gap: theme.spacing.gap.xl }}>
-            <ListGroup title={t('settings.groups.general')}>
-              {row(
-                'language',
-                t('settings.basicSettings.title'),
-                t('settings.basicSettings.subtitle'),
-                () => setBasicSettingsVisible(true)
-              )}
-              {row(
-                'palette',
-                t('settings.visualSettings.title'),
-                t('settings.visualSettings.subtitle'),
-                () => setVisualSettingsVisible(true)
-              )}
-              {row(
-                'notifications',
-                t('settings.notificationsSettings.title'),
-                t('settings.notificationsSettings.subtitle'),
-                () => setNotificationsSettingsVisible(true)
-              )}
-              {isAppLockSupported
-                ? row(
-                    'lock',
-                    t('settings.privacySettings.title'),
-                    t('settings.privacySettings.subtitle'),
-                    () => setPrivacySettingsVisible(true)
-                  )
-                : row(
-                    'lock',
-                    t('settings.privacySettings.titleWeb'),
-                    t('settings.privacySettings.crashReports'),
-                    () => setPrivacySettingsVisible(true)
-                  )}
-            </ListGroup>
-
-            <ListGroup title={t('settings.groups.training')}>
-              {row(
-                'fitness-center',
-                t('settings.workoutSettings.title'),
-                t('settings.workoutSettings.subtitle'),
-                () => setWorkoutSettingsVisible(true)
-              )}
-              {areSensorsSupportedHere()
-                ? row(
-                    'bluetooth',
-                    t('devices.title'),
-                    savedSensors.length > 0
-                      ? t('devices.settingsRow.sensorAdded')
-                      : t('devices.settingsRow.addSensor'),
-                    () => router.push(DEVICES_ROUTE)
-                  )
-                : null}
-              {row(
-                'trending-up',
-                t('comeback.settings.title'),
-                t('comeback.settings.subtitle'),
-                () => router.push(COMEBACK_ROUTE)
-              )}
-              {row(
-                'insights',
-                t('yearInReview.settingsRow.title'),
-                t('yearInReview.settingsRow.subtitle'),
-                () =>
-                  router.push(`${YEAR_IN_REVIEW_ROUTE}?year=${yearReviewSeason(new Date()).year}`)
-              )}
-            </ListGroup>
-
-            <ListGroup title={t('settings.groups.nutritionHealth')}>
-              {row(
-                'restaurant',
-                t('settings.nutritionSettings.title'),
-                t('settings.nutritionSettings.subtitle'),
-                () => setNutritionSettingsVisible(true)
-              )}
-              {Platform.OS !== 'web'
-                ? row(
-                    'favorite',
-                    Platform.OS === 'ios'
-                      ? t('settings.basicSettings.healthSync.appIos')
-                      : t('settings.basicSettings.healthSync.appAndroid'),
-                    t('settings.basicSettings.healthDataSubtitle'),
-                    () => setHealthSettingsVisible(true)
-                  )
-                : null}
-              {row('calendar-month', t('cycle.settings.title'), t('cycle.settings.subtitle'), () =>
-                setCycleSettingsVisible(true)
-              )}
-            </ListGroup>
-
-            <ListGroup title={t('settings.groups.ai')}>
-              {row(
-                'smart-toy',
-                t('settings.aiSettings.title'),
-                t('settings.aiSettings.subtitle'),
-                () => setAISettingsVisible(true)
-              )}
-              {row(
-                'psychology',
-                t('settings.aiBehavior.title'),
-                t('settings.aiBehavior.subtitle'),
-                () => setAIBehaviorVisible(true)
-              )}
-              {row(
-                'mic',
-                t('speechRecognition.settings.title'),
-                t('speechRecognition.settings.subtitle'),
-                () => setVoiceSettingsVisible(true)
-              )}
-            </ListGroup>
-
-            <ListGroup title={t('settings.groups.data')}>
-              {isCloudAvailable()
-                ? row('cloud-queue', t('cloud.title'), cloudSummary, () => setCloudVisible(true))
-                : null}
-              {row(
-                'sd-storage',
-                t('settings.advancedSettings.title'),
-                t('settings.advancedSettings.subtitle'),
-                () => setDataSettingsVisible(true)
-              )}
-            </ListGroup>
+            {SETTINGS_MENU.map((group) => (
+              <ListGroup key={group.id} title={t(group.titleKey)}>
+                {group.screens.map(row)}
+              </ListGroup>
+            ))}
 
             <ListGroup title={t('settings.groups.about')}>
               <HelpAndFeedbackCard />
@@ -228,52 +160,15 @@ export default function SettingsScreen() {
         </AnimatedContent>
       </ScrollView>
 
-      <AISettingsModal visible={isAISettingsVisible} onClose={closeAISettings} />
-      <AIBehaviorSettingsModal
-        visible={isAIBehaviorVisible}
-        onClose={() => setAIBehaviorVisible(false)}
-      />
-      <VoiceSettingsModal
-        visible={isVoiceSettingsVisible}
-        onClose={() => setVoiceSettingsVisible(false)}
-      />
-      <BasicSettingsModal
-        visible={isBasicSettingsVisible}
-        onClose={() => setBasicSettingsVisible(false)}
-      />
-      <CloudSettingsModal visible={isCloudVisible} onClose={() => setCloudVisible(false)} />
-      <DataSettingsModal
-        visible={isDataSettingsVisible}
-        onClose={() => setDataSettingsVisible(false)}
-      />
-      <NutritionSettingsModal
-        visible={isNutritionSettingsVisible}
-        onClose={() => setNutritionSettingsVisible(false)}
-      />
-      <HealthSettingsModal
-        visible={isHealthSettingsVisible}
-        onClose={() => setHealthSettingsVisible(false)}
-      />
-      <VisualSettingsModal
-        visible={isVisualSettingsVisible}
-        onClose={() => setVisualSettingsVisible(false)}
-      />
-      <WorkoutSettingsModal
-        visible={isWorkoutSettingsVisible}
-        onClose={() => setWorkoutSettingsVisible(false)}
-      />
-      <CycleSettingsModal
-        visible={isCycleSettingsVisible}
-        onClose={() => setCycleSettingsVisible(false)}
-      />
-      <PrivacySettingsModal
-        visible={isPrivacySettingsVisible}
-        onClose={() => setPrivacySettingsVisible(false)}
-      />
-      <NotificationsSettingsModal
-        visible={isNotificationsSettingsVisible}
-        onClose={() => setNotificationsSettingsVisible(false)}
-      />
+      {SETTINGS_SCREENS.map((screen) => {
+        if (screen.opens !== 'sheet') {
+          return null;
+        }
+
+        const Sheet = SHEETS[screen.id];
+
+        return <Sheet key={screen.id} visible={openSheet === screen.id} onClose={closeSheet} />;
+      })}
     </ScreenLayout>
   );
 }

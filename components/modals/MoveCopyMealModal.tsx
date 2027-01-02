@@ -180,6 +180,7 @@ export function MoveCopyMealModal({
         style={{ opacity: isBusy ? 0.65 : 1 }}
       >
         <DatePickerInput
+          calendar="food"
           label={t('food.actions.targetDate')}
           selectedDate={targetDate}
           onPress={() => setIsDatePickerVisible(true)}
@@ -293,6 +294,7 @@ export function MoveCopyMealModal({
 
       {isDatePickerVisible ? (
         <DatePickerModal
+          calendar="food"
           visible={isDatePickerVisible}
           onClose={() => setIsDatePickerVisible(false)}
           selectedDate={targetDate}

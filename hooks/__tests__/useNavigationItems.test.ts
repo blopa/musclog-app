@@ -4,6 +4,7 @@
 
 import { act, renderHook } from '@testing-library/react';
 
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { NAV_ITEM_KEYS, type NavItemKey } from '@/constants/settings';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useMenstrualCycle } from '@/hooks/useMenstrualCycle';
@@ -14,7 +15,7 @@ jest.mock('../../hooks/useSettings');
 jest.mock('../../hooks/useMenstrualCycle');
 jest.mock('../../database/services/SettingsService', () => ({
   SettingsService: {
-    setNavSlot: jest.fn(),
+    set: jest.fn(),
     swapNavSlots: jest.fn(),
   },
 }));
@@ -76,7 +77,7 @@ describe('useNavigationItems', () => {
 
     await act(() => result.current.setNavSlot(2, 'settings'));
 
-    expect(mockSettingsService.setNavSlot).toHaveBeenCalledWith(2, 'settings');
+    expect(mockSettingsService.set).toHaveBeenCalledWith(SETTINGS.navSlot2, 'settings');
     expect(mockSettingsService.swapNavSlots).not.toHaveBeenCalled();
   });
 
@@ -86,7 +87,7 @@ describe('useNavigationItems', () => {
     await act(() => result.current.setNavSlot(3, 'workouts'));
 
     expect(mockSettingsService.swapNavSlots).toHaveBeenCalledWith(3, 'workouts', 1, 'profile');
-    expect(mockSettingsService.setNavSlot).not.toHaveBeenCalled();
+    expect(mockSettingsService.set).not.toHaveBeenCalled();
   });
 
   it('uses the latest slots after a rerender when deciding how to swap', async () => {

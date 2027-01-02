@@ -3,18 +3,19 @@ import { SettingsService } from '@/database/services/SettingsService';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import { retrieveRecentTraining } from '@/services/coachContext/recentTraining';
 import type { RetrieveRequest } from '@/utils/coachContext/types';
+import { settingsGetMock } from '@/database/services/__tests__/settingsGetMock';
 
 jest.mock('@/database/services/WorkoutService', () => ({
   WorkoutService: { getWorkoutHistory: jest.fn(), getWorkoutWithDetails: jest.fn() },
 }));
 
 jest.mock('@/database/services/SettingsService', () => ({
-  SettingsService: { getWorkoutHistoryDays: jest.fn() },
+  SettingsService: { get: jest.fn() },
 }));
 
 const mockedHistory = WorkoutService.getWorkoutHistory as jest.Mock;
 const mockedDetails = WorkoutService.getWorkoutWithDetails as jest.Mock;
-const mockedHistoryDays = SettingsService.getWorkoutHistoryDays as jest.Mock;
+const mockedHistoryDays = SettingsService.get as jest.Mock;
 
 const request: RetrieveRequest = {
   message: 'what did I train',
@@ -39,7 +40,7 @@ function workout(id: string, startedAt: number, name: string) {
 describe('retrieveRecentTraining', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockedHistoryDays.mockResolvedValue('30');
+    mockedHistoryDays.mockImplementation(settingsGetMock({ workoutHistoryDays: '30' }));
   });
 
   it('reads the recent completed workouts with the configured cap', async () => {
@@ -146,7 +147,7 @@ describe('retrieveRecentTraining', () => {
   it('leaves out a workout older than the history setting when it leaves the device', async () => {
     const recent = Date.UTC(2026, 11, 3, 6);
     const old = Date.UTC(2026, 9, 1, 6);
-    mockedHistoryDays.mockResolvedValue('7');
+    mockedHistoryDays.mockImplementation(settingsGetMock({ workoutHistoryDays: '7' }));
     mockedHistory.mockResolvedValue([
       workout('recent', recent, 'Push A'),
       workout('old', old, 'Legs'),
@@ -167,7 +168,7 @@ describe('retrieveRecentTraining', () => {
   });
 
   it('returns null when the history setting is none and the data leaves the device', async () => {
-    mockedHistoryDays.mockResolvedValue('none');
+    mockedHistoryDays.mockImplementation(settingsGetMock({ workoutHistoryDays: 'none' }));
 
     await expect(retrieveRecentTraining({ ...request, leavesDevice: true })).resolves.toBeNull();
     expect(mockedHistory).not.toHaveBeenCalled();
@@ -177,7 +178,7 @@ describe('retrieveRecentTraining', () => {
   it('shows every workout when the data stays on the device, whatever the setting', async () => {
     const recent = Date.UTC(2026, 11, 3, 6);
     const old = Date.UTC(2026, 9, 1, 6);
-    mockedHistoryDays.mockResolvedValue('none');
+    mockedHistoryDays.mockImplementation(settingsGetMock({ workoutHistoryDays: 'none' }));
     mockedHistory.mockResolvedValue([
       workout('recent', recent, 'Push A'),
       workout('old', old, 'Legs'),

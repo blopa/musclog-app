@@ -1,15 +1,8 @@
-import {
-  readSource,
-  SCREEN_ORDER,
-  SCREENS,
-  SETTINGS_SCREEN_SOURCE,
-  type SettingsScreenKey,
-  settingsWrittenBy,
-} from './settingsScreens';
+import { SCREENS, type SettingsScreenKey, settingsWrittenBy } from './settingsScreens';
 
 const PLACEMENT: Record<SettingsScreenKey, string[]> = {
-  unitsAndLanguage: ['energyUnit', 'language', 'units'],
-  appearanceAndHome: [
+  'units-and-language': ['energyUnit', 'language', 'units'],
+  'appearance-and-home': [
     'animatedLoggy',
     'chartTooltipPosition',
     'hapticFeedback',
@@ -28,8 +21,8 @@ const PLACEMENT: Record<SettingsScreenKey, string[]> = {
     'showTrainingBalance',
     'showWeightPrediction',
   ],
-  privacy: ['anonymousBugReport'],
-  workouts: [
+  'privacy-and-app-lock': ['anonymousBugReport'],
+  'workout-settings': [
     'autoStartRestTimer',
     'defaultRestSeconds',
     'progressionMode',
@@ -40,7 +33,7 @@ const PLACEMENT: Record<SettingsScreenKey, string[]> = {
     'restTimerHaptics',
     'workoutAutonomy',
   ],
-  foodAndNutrition: [
+  'food-and-nutrition': [
     'aiMealCameraFlow',
     'allInOneCamera',
     'alwaysAllowFoodEditing',
@@ -55,7 +48,7 @@ const PLACEMENT: Record<SettingsScreenKey, string[]> = {
     'showFoodWeightUnits',
     'useBfForCalculations',
   ],
-  health: [
+  'health-sync': [
     'connectHealthData',
     'readHealthBodyMetrics',
     'readHealthData',
@@ -65,7 +58,7 @@ const PLACEMENT: Record<SettingsScreenKey, string[]> = {
     'writeHealthNutrition',
     'writeHealthWorkouts',
   ],
-  aiBehavior: [
+  'ai-behavior': [
     'aiImageQuality',
     'dailyNutritionInsights',
     'maxAiMemories',
@@ -78,7 +71,7 @@ const PLACEMENT: Record<SettingsScreenKey, string[]> = {
     'workoutInsights',
   ],
   voice: ['speechEngine', 'speechLocalModel', 'voiceAutoSendSeconds', 'voiceCommandTools'],
-  backupsAndData: ['advancedDataManagement', 'requireExportEncryption'],
+  'backups-and-data': ['advancedDataManagement', 'requireExportEncryption'],
 };
 
 describe('where each setting lives', () => {
@@ -93,13 +86,5 @@ describe('where each setting lives', () => {
     const keys = Object.values(PLACEMENT).flat();
 
     expect(keys.filter((key, index) => keys.indexOf(key) !== index)).toEqual([]);
-  });
-
-  it('keeps the groups and rows of the Settings screen in order', () => {
-    const source = readSource(SETTINGS_SCREEN_SOURCE);
-    const positions = SCREEN_ORDER.map((key) => source.indexOf(`t('${key}')`));
-
-    expect(positions).not.toContain(-1);
-    expect(positions).toEqual([...positions].sort((a, b) => a - b));
   });
 });

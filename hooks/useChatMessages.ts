@@ -54,11 +54,7 @@ import {
 } from '@/services/coachReplyStream';
 import { logTrackedMeal, type TrackedMeal } from '@/services/trackedMealLogging';
 import { describeAiError } from '@/utils/aiErrors';
-import {
-  formatLocalCalendarDayIso,
-  localCalendarDayDate,
-  localCalendarDayPlusDays,
-} from '@/utils/calendarDate';
+import { formatLocalCalendarDayIso, localCalendarDayPlusDays } from '@/utils/calendarDate';
 import {
   AiCreditsError,
   type ChatHistoryEntry,
@@ -71,6 +67,7 @@ import {
 } from '@/utils/coachContext/contextSources';
 import { HISTORY_WINDOW_TURNS, historyText } from '@/utils/coachHistory';
 import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
+import { foodToday } from '@/utils/foodDay';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import type { MealEstimateProgressLine } from '@/utils/mealEstimateProgress';
@@ -703,7 +700,7 @@ export function useChatMessages(
               throw new Error('The message was not saved');
             }
 
-            const end = localCalendarDayDate(new Date());
+            const end = foodToday();
             const start = localCalendarDayPlusDays(end, -7);
 
             void startCoachReply({

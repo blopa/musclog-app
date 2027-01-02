@@ -30,7 +30,11 @@ jest.mock('@/hooks/useSyncTracking', () => ({
   useSyncTracking: () => ({ enableSync: mockEnableSync }),
 }));
 jest.mock('@/database/services/SettingsService', () => ({
-  SettingsService: { getUnits: jest.fn(async () => 'metric') },
+  SettingsService: {
+    get: require('@/database/services/__tests__/settingsGetMock').settingsGetMock({
+      units: 'metric',
+    }),
+  },
 }));
 jest.mock('@/hooks/useHealthBodyMetricsPrefill', () => ({
   getLocalBodyMetricsPrefill: (...args: unknown[]) => mockGetLocalBodyMetricsPrefill(...args),

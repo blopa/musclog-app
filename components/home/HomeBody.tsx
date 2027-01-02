@@ -1,7 +1,7 @@
 import { Lock } from 'lucide-react-native';
 import { Button } from 'platework/src/components/Button';
 import { GenericCard } from 'platework/src/components/GenericCard';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -32,6 +32,7 @@ import { useAppLock } from '@/context/AppLockContext';
 import { type ConfettiActivity } from '@/context/ConfettiInteractionsContext';
 import { type DailyNutritionSummary } from '@/hooks/useDailyNutritionSummary';
 import { useIntakeMask } from '@/hooks/useIntakeMask';
+import { useLocalToday } from '@/hooks/useLocalToday';
 import { useReconciledHomeActions } from '@/hooks/useReconciledHomeActions';
 import { useRestartSlot } from '@/hooks/useRestartSlot';
 import { useSettings } from '@/hooks/useSettings';
@@ -181,6 +182,8 @@ export function HomeBody({
 }: HomeBodyProps) {
   const { t } = useTranslation();
   const { nutritionDisplay, homeActions } = useSettings();
+  const calendarTodayMs = useLocalToday();
+  const calendarToday = useMemo(() => new Date(calendarTodayMs), [calendarTodayMs]);
   const intake = useIntakeMask();
   const { isLocked, pending: lockPending, unlock } = useAppLock();
   const view = homeLockView(
@@ -280,7 +283,7 @@ export function HomeBody({
         {renderSummary()}
         {sections.steps ? (
           <DailyHomeFooter
-            date={today}
+            date={calendarToday}
             tdee={currentTdee}
             cardShowsEaten={sections.footerCardShowsEaten}
             consumedKcal={consumedKcal}
@@ -298,7 +301,7 @@ export function HomeBody({
       </View>
       <HomeBalanceScores />
 
-      <HomeHeatmaps today={today} />
+      <HomeHeatmaps today={calendarToday} />
       {renderRecentFoods()}
       {renderRecentWorkouts()}
     </>

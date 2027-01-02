@@ -14,6 +14,7 @@ import {
   localDayClosedRangeForLastCalendarDays,
   utcDayKeyFromLocalDate,
 } from '@/utils/calendarDate';
+import { foodToday } from '@/utils/foodDay';
 
 export const DATE_RANGE_PRESETS = ['all', '7d', '30d', '90d'] as const;
 export type DateRangePreset = (typeof DATE_RANGE_PRESETS)[number];
@@ -290,11 +291,13 @@ export function resolveDateRange(
   const days = PRESET_DAYS[preset];
   const { startDate, endDate } = localDayClosedRangeForLastCalendarDays(now, days);
 
+  const foodDayLag = utcDayKeyFromLocalDate(now) - utcDayKeyFromLocalDate(foodToday(now));
+
   return {
     startDate,
     endDate,
-    startDayKey: utcDayKeyFromLocalDate(new Date(startDate)),
-    endDayKey: utcDayKeyFromLocalDate(now),
+    startDayKey: utcDayKeyFromLocalDate(new Date(startDate)) - foodDayLag,
+    endDayKey: utcDayKeyFromLocalDate(now) - foodDayLag,
   };
 }
 

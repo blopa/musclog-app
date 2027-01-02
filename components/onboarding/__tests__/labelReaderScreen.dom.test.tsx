@@ -15,7 +15,9 @@ jest.mock('expo-router', () => ({
 jest.mock('@/hooks/useTheme', () => ({
   useTheme: () => require('@/theme').darkTheme,
 }));
-jest.mock('@/hooks/useHasDownloadedReader', () => ({ useHasDownloadedReader: () => false }));
+jest.mock('@/hooks/useTextReader', () => ({
+  useTextReader: () => ({ canReadText: false, hasDownloadedReader: false }),
+}));
 let mockRequired = true;
 jest.mock('@/services/textReader', () => ({
   get isTextReaderRequired() {

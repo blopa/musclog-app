@@ -49,13 +49,14 @@ import { useOpenSession } from '@/hooks/useOpenSession';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
-import { combineLocalDateAndTime, localCalendarDayDate } from '@/utils/calendarDate';
+import { localCalendarDayDate } from '@/utils/calendarDate';
 import { defaultMealType } from '@/utils/defaultMealType';
 import { fromStoredImage, toStoredImage } from '@/utils/drafts/draftImages';
 import { type MealDraft, mealDraftSchema } from '@/utils/drafts/schemas';
 import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { deleteMealImage, saveMealImage } from '@/utils/file';
 import { VOLUME_UNIT_LABEL_KEYS } from '@/utils/foodAmountEntry';
+import { foodDayDateTime, foodToday } from '@/utils/foodDay';
 import { pickAndCropImageFromGallery } from '@/utils/galleryImagePicker';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
@@ -188,7 +189,7 @@ function CreateMealForm({
   const [selectedDate, setSelectedDate] = useKeyedState<Date>(
     (previous) => {
       if (previous === undefined) {
-        return localCalendarDayDate(logDate ?? new Date());
+        return localCalendarDayDate(logDate ?? foodToday());
       }
 
       if (quickLogDate) {
@@ -514,7 +515,7 @@ function CreateMealForm({
         await syncMealPortion(savedMeal);
       }
 
-      const loggedDateTime = combineLocalDateAndTime(selectedDate, selectedTime);
+      const loggedDateTime = foodDayDateTime(selectedDate, selectedTime);
       const foodEntries = ingredients
         .filter((ing): ing is FoodIngredient => ing.kind === 'food')
         .map((ing) => ({
@@ -1244,6 +1245,7 @@ function CreateMealForm({
 
         {isQuickTrack ? (
           <DatePickerModal
+            calendar="food"
             visible={showDatePicker}
             onClose={() => setShowDatePicker(false)}
             selectedDate={selectedDate}

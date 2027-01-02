@@ -4,15 +4,15 @@ import { ToggleInput } from 'platework/src/components/ToggleInput';
 import { useTranslation } from 'react-i18next';
 
 import { HistoryPickerField } from '@/components/modals/aiHistorySettings';
-import type { NutritionLogHistoryDays, WorkoutHistoryDays } from '@/constants/settings';
-import { useCanReadText } from '@/hooks/useCanReadText';
+import type { HistoryDays } from '@/constants/settings';
+import { useTextReader } from '@/hooks/useTextReader';
 import { useTheme } from '@/hooks/useTheme';
 
 type AiHistoryPickersProps = {
-  nutritionLogHistoryDays: NutritionLogHistoryDays;
-  onNutritionLogHistoryDaysChange: (value: NutritionLogHistoryDays) => void;
-  workoutHistoryDays: WorkoutHistoryDays;
-  onWorkoutHistoryDaysChange: (value: WorkoutHistoryDays) => void;
+  nutritionLogHistoryDays: HistoryDays;
+  onNutritionLogHistoryDaysChange: (value: HistoryDays) => void;
+  workoutHistoryDays: HistoryDays;
+  onWorkoutHistoryDaysChange: (value: HistoryDays) => void;
 };
 
 export function AiHistoryPickers({
@@ -26,12 +26,12 @@ export function AiHistoryPickers({
       <HistoryPickerField
         kind="nutrition"
         value={nutritionLogHistoryDays}
-        onChange={(value) => onNutritionLogHistoryDaysChange(value as NutritionLogHistoryDays)}
+        onChange={(value) => onNutritionLogHistoryDaysChange(value as HistoryDays)}
       />
       <HistoryPickerField
         kind="workout"
         value={workoutHistoryDays}
-        onChange={(value) => onWorkoutHistoryDaysChange(value as WorkoutHistoryDays)}
+        onChange={(value) => onWorkoutHistoryDaysChange(value as HistoryDays)}
       />
     </>
   );
@@ -56,7 +56,7 @@ export function AiOcrAndFoundationToggles({
 }: AiOcrAndFoundationTogglesProps) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const canReadText = useCanReadText();
+  const { canReadText } = useTextReader();
 
   const items = [
     ...(!canReadText || (hideOcrWhenOnDevice && isOnDevice)

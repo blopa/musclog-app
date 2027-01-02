@@ -1819,9 +1819,9 @@ export async function seedDevData({
 
   const chatSeeded = await seedChatHistory();
 
-  await SettingsService.setNavSlot(1, 'workouts');
-  await SettingsService.setNavSlot(2, 'food');
-  await SettingsService.setNavSlot(3, 'coach');
+  await SettingsService.set(SETTINGS.navSlot1, 'workouts');
+  await SettingsService.set(SETTINGS.navSlot2, 'food');
+  await SettingsService.set(SETTINGS.navSlot3, 'coach');
   console.log('Set default navigation bar slots: workouts, food, coach');
 
   await setOnboardingCompleted();

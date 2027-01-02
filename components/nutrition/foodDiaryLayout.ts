@@ -4,6 +4,11 @@ import { formatTimeInTimezone, timeOfDayMsInTimezone } from '@/utils/calendarDat
 import type { MacroTotals, MealGroup, ResolvedLogEntry } from './foodTypes';
 
 const MS_PER_HOUR = 3_600_000;
+const MS_PER_DAY = 24 * MS_PER_HOUR;
+
+function sinceDayStartMs(timeOfDayMs: number, dayStartMinutes: number): number {
+  return (timeOfDayMs - dayStartMinutes * 60_000 + MS_PER_DAY) % MS_PER_DAY;
+}
 
 export type DiaryItem =
   | { kind: 'log'; mealType: MealType; entry: ResolvedLogEntry }
@@ -29,7 +34,8 @@ type TimedItem = {
 };
 
 export function earliestTimedLog<T extends { date: number; timezone?: string | null }>(
-  logs: readonly T[]
+  logs: readonly T[],
+  dayStartMinutes: number
 ): T | undefined {
   if (logs.length === 0) {
     return undefined;
@@ -40,7 +46,12 @@ export function earliestTimedLog<T extends { date: number; timezone?: string | n
 
   for (const candidate of logs.slice(1)) {
     const candidateTime = usableTimeOfDayMs(candidate);
-    if (candidateTime !== null && (earliestTime === null || candidateTime < earliestTime)) {
+    if (
+      candidateTime !== null &&
+      (earliestTime === null ||
+        sinceDayStartMs(candidateTime, dayStartMinutes) <
+          sinceDayStartMs(earliestTime, dayStartMinutes))
+    ) {
       earliest = candidate;
       earliestTime = candidateTime;
     }
@@ -49,16 +60,17 @@ export function earliestTimedLog<T extends { date: number; timezone?: string | n
   return earliest;
 }
 
-function representativeTime(item: DiaryItem) {
+function representativeTime(item: DiaryItem, dayStartMinutes: number) {
   const log = earliestTimedLog(
-    item.kind === 'log' ? [item.entry.log] : item.group.entries.map((entry) => entry.log)
+    item.kind === 'log' ? [item.entry.log] : item.group.entries.map((entry) => entry.log),
+    dayStartMinutes
   );
 
   return { log, timeOfDayMs: log ? usableTimeOfDayMs(log) : null };
 }
 
-function timedItem(item: DiaryItem): TimedItem {
-  const { log, timeOfDayMs } = representativeTime(item);
+function timedItem(item: DiaryItem, dayStartMinutes: number): TimedItem {
+  const { log, timeOfDayMs } = representativeTime(item, dayStartMinutes);
 
   return {
     item,
@@ -79,18 +91,19 @@ function itemMacros(item: DiaryItem): MacroTotals {
 
 export function buildTimeSections(
   ungroupedByType: Record<MealType, ResolvedLogEntry[]>,
-  mealGroupsByType: Record<MealType, MealGroup[]>
+  mealGroupsByType: Record<MealType, MealGroup[]>,
+  dayStartMinutes: number
 ): TimeSection[] {
   const timed: TimedItem[] = [];
 
   (Object.keys(mealGroupsByType) as MealType[]).forEach((mealType) => {
     mealGroupsByType[mealType].forEach((group) => {
-      timed.push(timedItem({ kind: 'group', mealType, group }));
+      timed.push(timedItem({ kind: 'group', mealType, group }, dayStartMinutes));
     });
   });
   (Object.keys(ungroupedByType) as MealType[]).forEach((mealType) => {
     ungroupedByType[mealType].forEach((entry) => {
-      timed.push(timedItem({ kind: 'log', mealType, entry }));
+      timed.push(timedItem({ kind: 'log', mealType, entry }, dayStartMinutes));
     });
   });
 
@@ -100,7 +113,10 @@ export function buildTimeSections(
         return 1;
       }
 
-      return b.timeOfDayMs === null ? -1 : a.timeOfDayMs - b.timeOfDayMs;
+      return b.timeOfDayMs === null
+        ? -1
+        : sinceDayStartMs(a.timeOfDayMs, dayStartMinutes) -
+            sinceDayStartMs(b.timeOfDayMs, dayStartMinutes);
     }
 
     return a.createdAt - b.createdAt || a.id.localeCompare(b.id);
@@ -109,7 +125,8 @@ export function buildTimeSections(
   const sections = new Map<string, TimeSection>();
   for (const { item, timeOfDayMs } of timed) {
     const hour = timeOfDayMs === null ? null : Math.min(23, Math.floor(timeOfDayMs / MS_PER_HOUR));
-    const key = hour === null ? 'no-time' : `hour-${hour}`;
+    const isAfterMidnight = timeOfDayMs !== null && timeOfDayMs < dayStartMinutes * 60_000;
+    const key = hour === null ? 'no-time' : `hour-${hour}${isAfterMidnight ? '-night' : ''}`;
     const section = sections.get(key) ?? {
       key,
       hour,
@@ -137,8 +154,12 @@ export function formatHourLabel(hour: number, localeTag: string): string {
   );
 }
 
-export function formatItemTime(item: DiaryItem, localeTag: string): string | undefined {
-  const { log, timeOfDayMs } = representativeTime(item);
+export function formatItemTime(
+  item: DiaryItem,
+  localeTag: string,
+  dayStartMinutes: number
+): string | undefined {
+  const { log, timeOfDayMs } = representativeTime(item, dayStartMinutes);
   if (!log || timeOfDayMs === null) {
     return undefined;
   }

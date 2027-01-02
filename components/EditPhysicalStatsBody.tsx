@@ -1,5 +1,4 @@
 import { subYears } from 'date-fns';
-import { Ruler, Scale } from 'lucide-react-native';
 import { SegmentedControl } from 'platework/src/components/SegmentedControl';
 import { StepperInlineInput } from 'platework/src/components/StepperInlineInput';
 import { useKeyedState } from 'platework/src/hooks/useKeyedState';
@@ -7,6 +6,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
+import { UNITS_COPY } from '@/constants/settingChoices';
 import { type Gender } from '@/database/models';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
@@ -112,22 +112,16 @@ export function EditPhysicalStatsBody({
             {t('editFitnessDetails.units')}
           </Text>
           <SegmentedControl
-            options={[
-              {
-                label: t('editFitnessDetails.imperial'),
-                value: 'imperial',
+            options={(['imperial', 'metric'] as const).map((value) => {
+              const Icon = UNITS_COPY[value].icon;
+              return {
+                label: t(UNITS_COPY[value].labelKey),
+                value,
                 icon: (_selected: boolean, color: string) => (
-                  <Scale size={theme.iconSize.md} color={color} />
+                  <Icon size={theme.iconSize.md} color={color} />
                 ),
-              },
-              {
-                label: t('editFitnessDetails.metric'),
-                value: 'metric',
-                icon: (_selected: boolean, color: string) => (
-                  <Ruler size={theme.iconSize.md} color={color} />
-                ),
-              },
-            ]}
+              };
+            })}
             value={units}
             onValueChange={(val) => onUnitsChange?.(val as 'imperial' | 'metric')}
           />

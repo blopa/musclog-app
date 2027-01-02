@@ -632,6 +632,22 @@ describe('importShareEnvelope — nutritionDay', () => {
     expect(result.replaced).toBe(1);
   });
 
+  it('replaces the window the sender shared when their day starts later', async () => {
+    const hour = 3_600_000;
+    const midnight = DAY_MS - 12 * hour;
+    const previousNight = storedLog({ date: midnight + hour, id: 'local-previous-night' });
+    const followingNight = storedLog({ date: midnight + 25 * hour, id: 'local-following-night' });
+    wire({ foods: [storedFood()], nutrition_logs: [previousNight, followingNight] });
+    const envelope = dayEnvelope([{ date: midnight + 14 * hour }]);
+    envelope.summary.dayStartMinutes = 6 * 60;
+
+    const result = await importShareEnvelope({ dayMode: 'replace', envelope });
+
+    expect(previousNight.prepareUpdate).not.toHaveBeenCalled();
+    expect(followingNight.prepareUpdate).toHaveBeenCalledTimes(1);
+    expect(result.replaced).toBe(1);
+  });
+
   it('soft-deletes the replaced rows in the same batch as the new ones', async () => {
     const existing = storedLog();
     wire({ foods: [storedFood()], nutrition_logs: [existing] });

@@ -1,12 +1,13 @@
 import { hasHostedAi } from '@/constants/premiumPlans';
 
 import type { HostedSignal } from './hostedSignal';
-import type {
-  HostedConfig,
-  PremiumActionFailure,
-  PremiumPlan,
-  PremiumStatus,
-  UsageSnapshot,
+import {
+  DEFAULT_PLAN,
+  type HostedConfig,
+  type PremiumActionFailure,
+  type PremiumPlan,
+  type PremiumStatus,
+  type UsageSnapshot,
 } from './premiumState';
 
 export const PREMIUM_WARNING_PCT = 80;
@@ -33,13 +34,10 @@ export type PremiumPhase =
 export type PremiumViewModel = {
   phase: PremiumPhase;
   notice: PremiumNotice | null;
-  plan: PremiumPlan | null;
+  plan: PremiumPlan;
   hasCloudPlan: boolean;
   isIronOnlyNotice: boolean;
-  canSubscribeIron: boolean;
-  canSubscribeCloud: boolean;
-  canUpgrade: boolean;
-  canDowngrade: boolean;
+  offers: Record<PremiumPlan, PlanOffer | null>;
   canRestore: boolean;
   showUsage: boolean;
   usedPct: number | null;
@@ -90,7 +88,11 @@ export function phaseOf(status: PremiumStatus | null): PremiumPhase {
   }
 }
 
-function applySignal(phase: PremiumPhase, input: PremiumViewInput): PremiumPhase {
+function applySignal(
+  phase: PremiumPhase,
+  input: PremiumViewInput,
+  plan: PremiumPlan
+): PremiumPhase {
   if (phase === 'loading') {
     return phase;
   }
@@ -99,14 +101,18 @@ function applySignal(phase: PremiumPhase, input: PremiumViewInput): PremiumPhase
     return 'removed';
   }
 
-  if (input.signal === 'exhausted' && phase === 'active' && hasHostedAi(input.plan)) {
+  if (input.signal === 'exhausted' && phase === 'active' && hasHostedAi(plan)) {
     return 'exhausted';
   }
 
   return phase;
 }
 
-function noticeOf(input: PremiumViewInput, phase: PremiumPhase): PremiumNotice | null {
+function noticeOf(
+  input: PremiumViewInput,
+  phase: PremiumPhase,
+  plan: PremiumPlan
+): PremiumNotice | null {
   const { lastActionFailure: failure, config, configFailure, signal, usage } = input;
 
   // The store has the purchase but RevenueCat has not caught up: not "nothing found".
@@ -141,14 +147,14 @@ function noticeOf(input: PremiumViewInput, phase: PremiumPhase): PremiumNotice |
   }
 
   if (phase === 'revoked') {
-    return hasHostedAi(input.plan) ? 'revoked' : 'revoked_cloud';
+    return hasHostedAi(plan) ? 'revoked' : 'revoked_cloud';
   }
 
   if (phase === 'exhausted') {
     return 'exhausted';
   }
 
-  if (!hasHostedAi(input.plan)) {
+  if (!hasHostedAi(plan)) {
     return null;
   }
 
@@ -180,11 +186,11 @@ const plansOnSale = (config: HostedConfig | null): Record<PremiumPlan, boolean> 
 
 export function planOffers(
   phase: PremiumPhase,
-  plan: PremiumPlan | null,
+  plan: PremiumPlan,
   config: HostedConfig | null
 ): Record<PremiumPlan, PlanOffer | null> {
   const onSale = plansOnSale(config);
-  const held = phase === 'active' || phase === 'exhausted' ? (plan ?? 'iron') : null;
+  const held = phase === 'active' || phase === 'exhausted' ? plan : null;
 
   const offerOf = (target: PremiumPlan): PlanOffer | null => {
     if (!onSale[target]) {
@@ -202,15 +208,16 @@ export function planOffers(
 }
 
 export function buildPremiumViewModel(input: PremiumViewInput): PremiumViewModel {
-  const phase = applySignal(phaseOf(input.status), input);
-  const { config, plan, usage } = input;
+  const plan = input.plan ?? DEFAULT_PLAN;
+  const phase = applySignal(phaseOf(input.status), input, plan);
+  const { config, usage } = input;
   const usesAi = hasHostedAi(plan);
   const usable = phase === 'active' || phase === 'exhausted';
   const allowance = usable && usesAi ? usage : null;
   const onSale = plansOnSale(config);
   const offers = planOffers(phase, plan, config);
 
-  const notice = phase === 'loading' ? null : noticeOf(input, phase);
+  const notice = phase === 'loading' ? null : noticeOf(input, phase, plan);
 
   return {
     phase,
@@ -222,10 +229,7 @@ export function buildPremiumViewModel(input: PremiumViewInput): PremiumViewModel
       config !== null &&
       !onSale.iron &&
       (notice === 'unavailable' || notice === 'not_accepting'),
-    canSubscribeIron: offers.iron === 'subscribe',
-    canSubscribeCloud: offers.cloud === 'subscribe',
-    canUpgrade: offers.iron === 'change',
-    canDowngrade: offers.cloud === 'change',
+    offers,
     canRestore: phase === 'not_subscribed' || phase === 'revoked' || phase === 'removed',
     showUsage: allowance !== null,
     usedPct: allowance?.usedPct ?? null,

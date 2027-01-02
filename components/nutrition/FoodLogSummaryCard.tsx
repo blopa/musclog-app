@@ -16,8 +16,8 @@ import {
   formatUtcNormalizedDayIntl,
   MS_PER_SOLAR_DAY,
   utcDayKeyFromLocalDate,
-  utcNormalizedDayKey,
 } from '@/utils/calendarDate';
+import { foodDayKey, foodToday } from '@/utils/foodDay';
 import { formatDisplayGrams } from '@/utils/formatDisplayWeight';
 import type { MealType } from '@/utils/mealTypes';
 import { getMassUnitLabel } from '@/utils/unitConversion';
@@ -36,8 +36,8 @@ function formatLogDateTime(
 ): string {
   const timeStr = formatTimeInTimezone(logDate, timezone, localeTag);
 
-  const logDayKey = utcNormalizedDayKey(logDate, timezone);
-  const todayKey = utcDayKeyFromLocalDate(new Date());
+  const logDayKey = foodDayKey(logDate, timezone);
+  const todayKey = utcDayKeyFromLocalDate(foodToday());
   const yesterdayKey = todayKey - MS_PER_SOLAR_DAY;
 
   if (logDayKey === todayKey) {

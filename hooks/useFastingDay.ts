@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { FastedDayRepository } from '@/database/repositories/FastedDayRepository';
 import { utcDayKeyFromLocalDate } from '@/utils/calendarDate';
+import { foodToday, isFoodDayEvening } from '@/utils/foodDay';
 import { handleError } from '@/utils/handleError';
 
 const FASTING_DAY_TODAY_MIN_HOUR = 20;
@@ -89,10 +90,10 @@ export function useFastingDay({
     enabled && resolved?.dayKey === selectedDayKey ? resolved.fasted : null;
 
   const now = new Date();
-  const todayKey = utcDayKeyFromLocalDate(now);
+  const todayKey = utcDayKeyFromLocalDate(foodToday(now));
   const isPastDay = selectedDayKey < todayKey;
   const isToday = selectedDayKey === todayKey;
-  const isTodayEvening = isToday && now.getHours() >= FASTING_DAY_TODAY_MIN_HOUR;
+  const isTodayEvening = isToday && isFoodDayEvening(now, FASTING_DAY_TODAY_MIN_HOUR);
   // The unsolicited card waits until evening, but an explicit menu action can mark today earlier.
   const canMarkFastingDay =
     enabled &&

@@ -26,7 +26,6 @@ jest.mock('@/database/services/SettingsService', () => ({
     get: jest.fn(async (setting: { type: string }) =>
       setting.type === 'send_foundation_foods_to_llm' ? true : 'off'
     ),
-    getNutritionDisplay: jest.fn().mockResolvedValue('11101'),
   },
 }));
 

@@ -14,6 +14,7 @@ import {
   formatCoachSnapshot,
   type SnapshotMacros,
 } from '@/utils/coachSnapshot';
+import { foodToday } from '@/utils/foodDay';
 import { kgToDisplay, storedWeightToKg } from '@/utils/unitConversion';
 import { getWeightUnit } from '@/utils/units';
 
@@ -29,7 +30,7 @@ export async function readNutrition(
 
   const [goal, daily] = await Promise.all([
     NutritionGoalService.getCurrent(),
-    NutritionService.getDailyNutrients(now),
+    NutritionService.getDailyNutrients(foodToday(now)),
   ]);
   const resolved = goal ? await NutritionTargetService.resolve(goal, now) : null;
   const targets: SnapshotMacros | null = resolved
@@ -79,7 +80,7 @@ export async function readWeightChange(now: Date): Promise<CoachSnapshotInput['w
   const [latestValue, earlierValue, units] = await Promise.all([
     latest.getDecrypted(),
     earlier.getDecrypted(),
-    SettingsService.getUnits(),
+    SettingsService.get(SETTINGS.units),
   ]);
   const latestKg = storedWeightToKg(latestValue.value, latestValue.unit ?? 'kg');
   const earlierKg = storedWeightToKg(earlierValue.value, earlierValue.unit ?? 'kg');

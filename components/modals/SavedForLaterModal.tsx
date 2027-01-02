@@ -21,6 +21,7 @@ import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedMo
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { formatLocalCalendarDayIso, localCalendarDayDateFromDayKeyMs } from '@/utils/calendarDate';
+import { foodToday } from '@/utils/foodDay';
 import { handleError } from '@/utils/handleError';
 import { mealLabelKey } from '@/utils/mealTypes';
 
@@ -305,7 +306,7 @@ export function SavedForLaterModal({
             sourceMealType={
               (initialMealType as MealType) ?? (selectedGroup.group.originalMealType as MealType)
             }
-            sourceDate={initialDate || new Date()}
+            sourceDate={initialDate || foodToday()}
             isLoading={isActionLoading}
             mealName={selectedGroup.group.name}
             calories={selectedGroup.nutrients.calories}

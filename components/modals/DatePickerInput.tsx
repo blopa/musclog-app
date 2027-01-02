@@ -1,4 +1,4 @@
-import { format, isSameDay, isToday, isYesterday } from 'date-fns';
+import { format, isSameDay, subDays } from 'date-fns';
 import { Calendar, Pencil } from 'lucide-react-native';
 import { PickerField, PickerFieldIcon } from 'platework/src/components/PickerField';
 import { useDisplayFont } from 'platework/src/hooks/useDisplayFont';
@@ -6,7 +6,10 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
+import { useFoodDay } from '@/hooks/useFoodDay';
 import { useTheme } from '@/hooks/useTheme';
+
+export type DatePickerCalendar = 'food';
 
 export type DatePickerInputProps = {
   selectedDate: Date;
@@ -25,6 +28,7 @@ export type DatePickerInputProps = {
   showLeadingIcon?: boolean;
   dateDisplay?: 'stacked' | 'single-line';
   showClearButton?: boolean;
+  calendar?: DatePickerCalendar;
 };
 
 export function DatePickerInput({
@@ -44,8 +48,11 @@ export function DatePickerInput({
   showLeadingIcon = true,
   dateDisplay = 'stacked',
   showClearButton = false,
+  calendar,
 }: DatePickerInputProps) {
   const theme = useTheme();
+  const { todayMs } = useFoodDay();
+  const today = calendar === 'food' ? new Date(todayMs) : new Date();
   const displayFont = useDisplayFont();
   const { t } = useTranslation();
   const dateFnsLocale = useDateFnsLocale();
@@ -54,9 +61,9 @@ export function DatePickerInput({
 
   if (variant === 'inlineNav') {
     let display: string;
-    if (isToday(selectedDate)) {
+    if (isSameDay(selectedDate, today)) {
       display = t('datePicker.today');
-    } else if (isYesterday(selectedDate)) {
+    } else if (isSameDay(selectedDate, subDays(today, 1))) {
       display = t('datePicker.yesterday');
     } else {
       display = format(selectedDate, 'PP', { locale: dateFnsLocale });
@@ -101,7 +108,7 @@ export function DatePickerInput({
           numberOfLines={1}
           ellipsizeMode="tail"
         >
-          {isSameDay(selectedDate, new Date())
+          {isSameDay(selectedDate, today)
             ? t('food.foodDetails.today')
             : format(selectedDate, 'PP', { locale: dateFnsLocale })}
         </Text>
@@ -111,7 +118,7 @@ export function DatePickerInput({
     return (
       <>
         <Text className={`font-medium text-text-primary ${alignDateEnd ? 'text-right' : ''}`}>
-          {isSameDay(selectedDate, new Date())
+          {isSameDay(selectedDate, today)
             ? t('food.foodDetails.today')
             : format(selectedDate, 'EEEE', { locale: dateFnsLocale })}
         </Text>

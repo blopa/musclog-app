@@ -432,6 +432,7 @@ export function CopyDayFromHistoryModal({
         </View>
 
         <DatePickerInput
+          calendar="food"
           label={t('food.actions.sourceDate')}
           selectedDate={sourceDate ?? latestSelectableSourceDate}
           onPress={() => setIsDatePickerVisible(true)}
@@ -445,6 +446,7 @@ export function CopyDayFromHistoryModal({
 
       {isDatePickerVisible ? (
         <DatePickerModal
+          calendar="food"
           visible={isDatePickerVisible}
           onClose={() => setIsDatePickerVisible(false)}
           selectedDate={sourceDate ?? latestSelectableSourceDate}

@@ -19,7 +19,6 @@ import {
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
     set: jest.fn(() => Promise.resolve()),
-    setTheme: jest.fn(() => Promise.resolve()),
   },
 }));
 
@@ -29,12 +28,10 @@ jest.mock('@/hooks/useSettings', () => ({
 
 const mockUseSettings = useSettings as jest.Mock;
 const mockSet = SettingsService.set as jest.Mock;
-const mockSetTheme = SettingsService.setTheme as jest.Mock;
 
 describe('WebsiteThemeSync', () => {
   beforeEach(() => {
     mockSet.mockClear();
-    mockSetTheme.mockClear();
     recordResolvedTheme('kinetic-volt', 'kinetic-volt', undefined, null, null);
     setMirroredThemePreference('kinetic-volt');
   });
@@ -44,9 +41,9 @@ describe('WebsiteThemeSync', () => {
 
     render(createElement(WebsiteThemeSync));
 
-    expect(mockSetTheme).toHaveBeenCalledTimes(1);
-    expect(mockSetTheme).toHaveBeenCalledWith('kinetic-volt');
-    expect(mockSet).not.toHaveBeenCalled();
+    expect(mockSet).toHaveBeenCalledTimes(1);
+    expect(mockSet).toHaveBeenCalledWith(SETTINGS.theme, 'kinetic-volt');
+    expect(mockSet).not.toHaveBeenCalledWith(SETTINGS.themePlated, expect.anything());
   });
 
   it('does nothing while the row cannot be read', () => {
@@ -54,7 +51,6 @@ describe('WebsiteThemeSync', () => {
 
     render(createElement(WebsiteThemeSync));
 
-    expect(mockSetTheme).not.toHaveBeenCalled();
     expect(mockSet).not.toHaveBeenCalled();
   });
 
@@ -68,7 +64,6 @@ describe('WebsiteThemeSync', () => {
 
     render(createElement(WebsiteThemeSync));
 
-    expect(mockSetTheme).not.toHaveBeenCalled();
     expect(mockSet).not.toHaveBeenCalled();
   });
 
@@ -84,7 +79,7 @@ describe('WebsiteThemeSync', () => {
 
     render(createElement(WebsiteThemeSync));
 
-    expect(mockSetTheme).not.toHaveBeenCalled();
+    expect(mockSet).not.toHaveBeenCalledWith(SETTINGS.theme, expect.anything());
     expect(mockSet).toHaveBeenCalledTimes(2);
     expect(mockSet).toHaveBeenCalledWith(SETTINGS.themePlated, true);
     expect(mockSet).toHaveBeenCalledWith(SETTINGS.themeBackground, false);

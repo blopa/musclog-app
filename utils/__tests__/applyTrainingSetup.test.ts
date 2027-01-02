@@ -4,6 +4,7 @@ import { SettingsService } from '@/database/services/SettingsService';
 import { type ComebackState, parseComebackState } from '@/utils/comeback/comebackState';
 import { UserService } from '@/database/services/UserService';
 import { applyQuickTraining, applyTrainingSetup } from '@/utils/applyTrainingSetup';
+import { settingsGetMock } from '@/database/services/__tests__/settingsGetMock';
 
 jest.mock('i18next', () => ({
   __esModule: true,
@@ -14,7 +15,7 @@ jest.mock('@/database/services/GymService', () => ({
   GymService: { getGyms: jest.fn(), createGym: jest.fn() },
 }));
 jest.mock('@/database/services/SettingsService', () => ({
-  SettingsService: { set: jest.fn(), getUnits: jest.fn(), updateComebackState: jest.fn() },
+  SettingsService: { set: jest.fn(), get: jest.fn(), updateComebackState: jest.fn() },
 }));
 
 jest.mock('@/database/services/UserService', () => ({
@@ -30,7 +31,7 @@ describe('applyTrainingSetup', () => {
     jest.clearAllMocks();
     users.getCurrentUser.mockResolvedValue(null);
     gyms.getGyms.mockResolvedValue([]);
-    settings.getUnits.mockResolvedValue('metric');
+    settings.get.mockImplementation(settingsGetMock({ units: 'metric' }));
   });
 
   describe('applyQuickTraining', () => {

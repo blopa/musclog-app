@@ -4,9 +4,13 @@ import { DatePickerInput } from '@/components/modals/DatePickerInput';
 import { TimePickerInput } from '@/components/modals/TimePickerInput';
 
 let mockDateFnsLocale: unknown;
+let mockFoodTodayMs = 0;
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
+}));
+jest.mock('@/hooks/useFoodDay', () => ({
+  useFoodDay: () => ({ todayMs: mockFoodTodayMs, dayStartMinutes: 0, key: '' }),
 }));
 jest.mock('@/hooks/useDateFnsLocale', () => ({ useDateFnsLocale: () => mockDateFnsLocale }));
 jest.mock('platework/src/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
@@ -113,5 +117,28 @@ describe('DatePickerInput in a non-US locale', () => {
     render(<DatePickerInput selectedDate={selected} onPress={jest.fn()} variant="inlineNav" />);
 
     expect(screen.getByText('15. Jan. 2020')).toBeTruthy();
+  });
+});
+
+describe('DatePickerInput food calendar', () => {
+  it('reads today from the food day when calendar is food', () => {
+    mockFoodTodayMs = new Date(2020, 0, 15, 3).getTime();
+    render(
+      <DatePickerInput
+        selectedDate={selected}
+        onPress={() => undefined}
+        variant="inlineNav"
+        calendar="food"
+      />
+    );
+    expect(screen.getByText('datePicker.today')).toBeTruthy();
+  });
+
+  it('uses the device day without calendar', () => {
+    mockFoodTodayMs = new Date(2020, 0, 15, 3).getTime();
+    render(
+      <DatePickerInput selectedDate={selected} onPress={() => undefined} variant="inlineNav" />
+    );
+    expect(screen.queryByText('datePicker.today')).toBeNull();
   });
 });

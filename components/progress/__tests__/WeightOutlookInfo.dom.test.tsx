@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 
 import { WeightOutlookInfo } from '@/components/progress/WeightOutlookInfo';
 import { useEmpiricalTDEE } from '@/hooks/useEmpiricalTDEE';
-import { useLocalToday } from '@/hooks/useLocalToday';
+import { useFoodDay } from '@/hooks/useFoodDay';
 import { useSettings } from '@/hooks/useSettings';
 import { useUser } from '@/hooks/useUser';
 import { useUserMetrics } from '@/hooks/useUserMetrics';
@@ -29,7 +29,7 @@ jest.mock('@/hooks/useTheme', () => ({ useTheme: () => mockTheme() }));
 jest.mock('@/hooks/useEmpiricalTDEE', () => ({ useEmpiricalTDEE: jest.fn() }));
 jest.mock('@/hooks/useUser', () => ({ useUser: jest.fn() }));
 jest.mock('@/hooks/useUserMetrics', () => ({ useUserMetrics: jest.fn() }));
-jest.mock('@/hooks/useLocalToday', () => ({ useLocalToday: jest.fn() }));
+jest.mock('@/hooks/useFoodDay', () => ({ useFoodDay: jest.fn() }));
 jest.mock('@/hooks/useSettings', () => ({ useSettings: jest.fn() }));
 jest.mock('@/services/weightOutlook', () => ({
   NO_WEIGHT_OUTLOOK: { jump: null, forecast: null },
@@ -110,7 +110,11 @@ describe('useWeightOutlook', () => {
     jest
       .mocked(useSettings)
       .mockReturnValue({ units: 'metric', showWeightPrediction: true } as never);
-    jest.mocked(useLocalToday).mockReturnValue(1700000000000);
+    jest.mocked(useFoodDay).mockReturnValue({
+      todayMs: 1700000000000,
+      dayStartMinutes: 0,
+      key: '1700000000000:0',
+    });
   });
 
   it('does not double-load on initial mount focus and reloads only on subsequent focus', async () => {

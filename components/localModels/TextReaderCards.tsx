@@ -2,8 +2,8 @@ import { useTranslation } from 'react-i18next';
 
 import { LocalModelCard } from '@/components/localModels/LocalModelCard';
 import { TEXT_READER_IDS, type TextReaderId } from '@/constants/localModels';
-import { useHasDownloadedReader } from '@/hooks/useHasDownloadedReader';
 import { useLocalModel } from '@/hooks/useLocalModel';
+import { useTextReader } from '@/hooks/useTextReader';
 import { localTextReaderStores } from '@/services/localModels/modelStore';
 import { isTextReaderRequired } from '@/services/textReader';
 import { isModelInstalled } from '@/utils/localModels/install';
@@ -16,7 +16,7 @@ const NOTE_KEYS: Record<TextReaderId, string> = isTextReaderRequired
 
 function TextReaderCard({ id, allowDelete }: { id: TextReaderId; allowDelete: boolean }) {
   const { t } = useTranslation();
-  const hasReader = useHasDownloadedReader();
+  const { hasDownloadedReader: hasReader } = useTextReader();
   const model = useLocalModel(localTextReaderStores[id]);
 
   return (

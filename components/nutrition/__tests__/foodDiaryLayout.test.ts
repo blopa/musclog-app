@@ -66,19 +66,19 @@ describe('usableTimeOfDayMs', () => {
 
 describe('earliestTimedLog', () => {
   it('returns undefined for an empty list', () => {
-    expect(earliestTimedLog([])).toBeUndefined();
+    expect(earliestTimedLog([], 0)).toBeUndefined();
   });
 });
 
 describe('buildTimeSections', () => {
   it('returns no sections for an empty diary', () => {
-    expect(buildTimeSections(emptyByType(), emptyByType())).toEqual([]);
+    expect(buildTimeSections(emptyByType(), emptyByType(), 0)).toEqual([]);
   });
 
   it('puts a single entry in its hour', () => {
     const ungrouped = emptyByType<ResolvedLogEntry>();
     ungrouped.lunch.push(entry('a', '2026-03-01T12:30:00Z', 400));
-    const sections = buildTimeSections(ungrouped, emptyByType());
+    const sections = buildTimeSections(ungrouped, emptyByType(), 0);
     expect(sections).toHaveLength(1);
     expect(sections[0]).toMatchObject({ key: 'hour-12', hour: 12 });
     expect(sections[0].totals.calories).toBe(400);
@@ -89,7 +89,7 @@ describe('buildTimeSections', () => {
     ungrouped.dinner.push(entry('late', '2026-03-01T19:10:00Z', 700));
     ungrouped.breakfast.push(entry('early', '2026-03-01T07:45:00Z', 300));
     ungrouped.snack.push(entry('mid', '2026-03-01T07:15:00Z', 100));
-    const sections = buildTimeSections(ungrouped, emptyByType());
+    const sections = buildTimeSections(ungrouped, emptyByType(), 0);
     expect(sections.map((s) => s.key)).toEqual(['hour-7', 'hour-19']);
     expect(sections[0].items.map((i) => (i.kind === 'log' ? i.entry.log.id : ''))).toEqual([
       'mid',
@@ -102,7 +102,7 @@ describe('buildTimeSections', () => {
     const ungrouped = emptyByType<ResolvedLogEntry>();
     ungrouped.other.push(entry('legacy', '2026-03-01T00:00:00Z', 50));
     ungrouped.lunch.push(entry('real', '2026-03-01T13:00:00Z', 500));
-    const sections = buildTimeSections(ungrouped, emptyByType());
+    const sections = buildTimeSections(ungrouped, emptyByType(), 0);
     expect(sections.map((s) => s.key)).toEqual(['hour-13', 'no-time']);
     expect(sections[1].hour).toBeNull();
   });
@@ -114,7 +114,7 @@ describe('buildTimeSections', () => {
     ]);
     const groups = emptyByType<MealGroup>();
     groups.lunch.push(g);
-    const sections = buildTimeSections(emptyByType(), groups);
+    const sections = buildTimeSections(emptyByType(), groups, 0);
     expect(sections).toHaveLength(1);
     expect(sections[0].items).toHaveLength(1);
     expect(sections[0].items[0].kind).toBe('group');
@@ -153,11 +153,11 @@ describe('buildTimeSections', () => {
     const groups = emptyByType<MealGroup>();
     groups.lunch.push(group('meal', entries));
 
-    const sections = buildTimeSections(emptyByType(), groups);
+    const sections = buildTimeSections(emptyByType(), groups, 0);
 
     expect(sections).toHaveLength(1);
     expect(sections[0].hour).toBe(hour);
-    expect(formatItemTime(sections[0].items[0], 'de-DE')).toBe(label);
+    expect(formatItemTime(sections[0].items[0], 'de-DE', 0)).toBe(label);
   });
 
   it('omits the group card time when every member has only a midnight placeholder', () => {
@@ -169,23 +169,23 @@ describe('buildTimeSections', () => {
       ])
     );
 
-    const sections = buildTimeSections(emptyByType(), groups);
+    const sections = buildTimeSections(emptyByType(), groups, 0);
 
     expect(sections[0].key).toBe('no-time');
-    expect(formatItemTime(sections[0].items[0], 'de-DE')).toBeUndefined();
+    expect(formatItemTime(sections[0].items[0], 'de-DE', 0)).toBeUndefined();
   });
 
   it("buckets by each entry's recorded timezone, so travel does not move a meal", () => {
     const ungrouped = emptyByType<ResolvedLogEntry>();
     ungrouped.dinner.push(entry('tz', '2026-03-02T04:30:00Z', 600, '-05:00'));
-    expect(buildTimeSections(ungrouped, emptyByType())[0].key).toBe('hour-23');
+    expect(buildTimeSections(ungrouped, emptyByType(), 0)[0].key).toBe('hour-23');
   });
 
   it('puts a 23:xx entry after midnight-adjacent 00:xx entries of the same day only by wall-clock time', () => {
     const ungrouped = emptyByType<ResolvedLogEntry>();
     ungrouped.snack.push(entry('night', '2026-03-01T23:50:00Z', 100));
     ungrouped.snack.push(entry('after', '2026-03-01T00:20:00Z', 100));
-    expect(buildTimeSections(ungrouped, emptyByType()).map((s) => s.key)).toEqual([
+    expect(buildTimeSections(ungrouped, emptyByType(), 0).map((s) => s.key)).toEqual([
       'hour-0',
       'hour-23',
     ]);
@@ -198,7 +198,7 @@ describe('buildTimeSections', () => {
     ungrouped.other.push(entry('c', '2026-03-01T00:00:00Z', 100));
     const groups = emptyByType<MealGroup>();
     groups.dinner.push(group('g', [entry('d', '2026-03-01T19:00:00Z', 800)]));
-    const total = buildTimeSections(ungrouped, groups).reduce(
+    const total = buildTimeSections(ungrouped, groups, 0).reduce(
       (sum, s) => sum + s.totals.calories,
       0
     );
@@ -209,7 +209,7 @@ describe('buildTimeSections', () => {
     const ungrouped = emptyByType<ResolvedLogEntry>();
     ungrouped.lunch.push(entry('second', '2026-03-01T12:00:00Z', 1, '+00:00', 20));
     ungrouped.lunch.push(entry('first', '2026-03-01T12:00:00Z', 1, '+00:00', 10));
-    const ids = buildTimeSections(ungrouped, emptyByType())[0].items.map((i) =>
+    const ids = buildTimeSections(ungrouped, emptyByType(), 0)[0].items.map((i) =>
       i.kind === 'log' ? i.entry.log.id : ''
     );
     expect(ids).toEqual(['first', 'second']);
@@ -224,12 +224,12 @@ describe('formatting', () => {
 
   it('formats an item time in its recorded timezone and omits unusable times', () => {
     const ok = entry('t', '2026-03-01T14:05:00Z', 1);
-    expect(formatItemTime({ kind: 'log', mealType: 'lunch', entry: ok }, 'de-DE')).toContain(
+    expect(formatItemTime({ kind: 'log', mealType: 'lunch', entry: ok }, 'de-DE', 0)).toContain(
       '14:05'
     );
     const none = entry('n', '2026-03-01T00:00:00Z', 1);
     expect(
-      formatItemTime({ kind: 'log', mealType: 'lunch', entry: none }, 'en-US')
+      formatItemTime({ kind: 'log', mealType: 'lunch', entry: none }, 'en-US', 0)
     ).toBeUndefined();
   });
 });

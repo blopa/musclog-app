@@ -18,6 +18,7 @@ import {
 import { nutritionOverviewBody } from '@/services/nutritionOverviewBody';
 import { localDayKeyPlusCalendarDaysFromNow, localDayStartMs } from '@/utils/calendarDate';
 import { isComebackPaused } from '@/utils/comeback/comebackPause';
+import { foodTodayMs } from '@/utils/foodDay';
 import { isSuppressed, planNutritionOverview } from '@/utils/notificationPolicy';
 import { createSerialQueue } from '@/utils/serialQueue';
 import { weeklyReviewHalves } from '@/utils/weeklyReviewEmptyState';
@@ -52,7 +53,7 @@ async function replanNutritionOverview({ backOff }: { backOff?: boolean }) {
 
   const [isEnabled, isNotificationsEnabled, scheduled] = await Promise.all([
     SettingsService.get(SETTINGS.notificationsNutritionOverview),
-    SettingsService.getNotifications(),
+    SettingsService.get(SETTINGS.notifications),
     Notifications.getAllScheduledNotificationsAsync(),
   ]);
 
@@ -75,7 +76,10 @@ async function replanNutritionOverview({ backOff }: { backOff?: boolean }) {
   const title = i18n.t('notifications.types.nutritionOverview.title');
   const genericBody = i18n.t('notifications.types.nutritionOverview.body');
   const hasToday = dates.some((date) => localDayStartMs(date) === today);
-  const todayBody = hasToday ? await nutritionOverviewBody(now, prefs.lockScreenDetail) : null;
+  const todayBody =
+    hasToday && foodTodayMs(now) === today
+      ? await nutritionOverviewBody(now, prefs.lockScreenDetail)
+      : null;
 
   const desired: DesiredOverviewNotification[] = dates.map((date) => {
     const dayKey = localDayStartMs(date);
@@ -131,7 +135,7 @@ export class NutritionNotificationService {
       return;
     }
 
-    const isNotificationsEnabled = await SettingsService.getNotifications();
+    const isNotificationsEnabled = await SettingsService.get(SETTINGS.notifications);
 
     await NutritionNotificationService.scheduleWeeklyReviewNotification({ focus: options.focus });
 
@@ -208,7 +212,7 @@ export class NutritionNotificationService {
       completedWorkouts,
       comeback,
     ] = await Promise.all([
-      SettingsService.getNotifications(),
+      SettingsService.get(SETTINGS.notifications),
       SettingsService.get(SETTINGS.notificationsWeeklyReview),
       SettingsService.get(SETTINGS.reviewWeekday),
       options.focus ?? SettingsService.get(SETTINGS.trackingFocus),

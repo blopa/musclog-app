@@ -206,7 +206,7 @@ export const getAppleIntelligenceContext = async (
 ): Promise<string> => {
   let context = `${prompts.chat.smallModel.workoutsHeading}\n`;
 
-  const units = await SettingsService.getUnits();
+  const units = await SettingsService.get(SETTINGS.units);
 
   if (workoutHistory.length > 0) {
     const summaries: string[] = [];
@@ -294,7 +294,7 @@ export const getUserDetailsPrompt = async (
     );
   }
 
-  const units = await SettingsService.getUnits();
+  const units = await SettingsService.get(SETTINGS.units);
   const weightUnit = promptUnit(getWeightUnit(units));
 
   try {
@@ -331,7 +331,7 @@ export const getMinimalUserStats = async (user: User | null): Promise<string> =>
     return '';
   }
 
-  const units = await SettingsService.getUnits();
+  const units = await SettingsService.get(SETTINGS.units);
   const weightUnit = promptUnit(getWeightUnit(units));
   const parts: string[] = [];
 
@@ -377,7 +377,7 @@ export const getMinimalWorkoutSummary = async (
     const exerciseCount = new Set(loggedSets.map((set) => set.exerciseId).filter(Boolean)).size;
     const setCount = loggedSets.length;
 
-    const resolvedUnits = units ?? (await SettingsService.getUnits());
+    const resolvedUnits = units ?? (await SettingsService.get(SETTINGS.units));
     const totalVolumeKg = workoutLog.totalVolume ?? 0;
     const totalVolumeStr = `${formatDisplayWeightKg(locale, resolvedUnits, totalVolumeKg)} ${promptUnit(resolvedUnits === 'imperial' ? 'lbs' : 'kg')}`;
 
@@ -714,7 +714,7 @@ export const getCalculateNextWorkoutVolumePrompt = async (
 
   let pastOccurrencesJson = '[]';
   try {
-    const units = await SettingsService.getUnits();
+    const units = await SettingsService.get(SETTINGS.units);
     const logs = await WorkoutService.getWorkoutLogsByWorkoutName(workoutTitle);
     pastOccurrencesJson = await buildWorkoutSummariesJson(logs, units, language);
   } catch (error) {
@@ -834,7 +834,7 @@ export const getRecentWorkoutInsightsPromptByLogId = async (
   options: Pick<InsightPromptOptions, 'eatingPhase' | 'provider'> = {}
 ): Promise<string> => {
   const details = await WorkoutService.getWorkoutWithDetails(workoutLogId);
-  const units = await SettingsService.getUnits();
+  const units = await SettingsService.get(SETTINGS.units);
   const workoutJson = buildWorkoutSummaryFromDetails(details, units, language);
   return getRecentWorkoutInsightsPrompt(
     details.workoutLog.workoutName,
@@ -856,7 +856,7 @@ export const getWorkoutVolumeInsightsPrompt = async (
 
   let historyJson = '[]';
   try {
-    const units = await SettingsService.getUnits();
+    const units = await SettingsService.get(SETTINGS.units);
     const logs = await WorkoutService.getWorkoutLogsByWorkoutName(workoutTitle);
     historyJson = await buildWorkoutSummariesJson(logs, units, language);
   } catch (error) {

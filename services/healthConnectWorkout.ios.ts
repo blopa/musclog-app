@@ -8,6 +8,7 @@ import {
 import type { ObjectTypeIdentifier } from '@kingstinct/react-native-healthkit/types';
 import { formatAppDecimal, formatAppInteger } from 'platework/src/utils/formatAppNumber';
 
+import { SETTINGS } from '@/constants/settingDefinitions';
 import type { Units } from '@/constants/settings';
 import { SettingsService } from '@/database/services/SettingsService';
 import i18n from '@/lang/lang';
@@ -118,7 +119,7 @@ export async function writeWorkoutToHealthConnect(
 
     const startDate = new Date(payload.startedAt);
     const endDate = new Date(payload.completedAt);
-    const units: Units = payload.units ?? (await SettingsService.getUnits());
+    const units: Units = payload.units ?? (await SettingsService.get(SETTINGS.units));
     const unitLabel = i18n.t(getWeightUnitI18nKey(units));
 
     const noteParts: string[] = [];

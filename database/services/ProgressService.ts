@@ -16,13 +16,13 @@ import { CycleRepository, readPeriods } from '@/database/repositories/CycleRepos
 import i18n from '@/lang/lang';
 import { calculationProfile } from '@/utils/calculationProfile';
 import {
-  dayKeyRange,
   localDayKeyPlusCalendarDays,
   MS_PER_SOLAR_DAY,
   utcDayKeyFromLocalDate,
   utcNormalizedDayKey,
 } from '@/utils/calendarDate';
 import { type PeriodBand, periodBandAt } from '@/utils/cycle/periodBands';
+import { foodDayKey, foodDayKeyRange } from '@/utils/foodDay';
 import {
   calculateBMR,
   calculateBMRKatchMcArdle,
@@ -205,7 +205,7 @@ export class ProgressService {
     useWeeklyAverages: boolean = false,
     aggregation: TimeAggregation = 'daily'
   ): Promise<ProgressData> {
-    const units = await SettingsService.getUnits();
+    const units = await SettingsService.get(SETTINGS.units);
     const isImperial = units === 'imperial';
     const dateRange = { startDate, endDate };
 
@@ -246,7 +246,7 @@ export class ProgressService {
       new Date(endDate)
     );
     let nutritionDaily = await this.aggregateNutritionDaily(nutritionLogs);
-    const nutritionDayRange = dayKeyRange(
+    const nutritionDayRange = foodDayKeyRange(
       utcDayKeyFromLocalDate(new Date(startDate)),
       utcDayKeyFromLocalDate(new Date(endDate))
     );
@@ -499,7 +499,7 @@ export class ProgressService {
 
     for (const log of logs) {
       const nutrients = await log.getNutrients();
-      const date = utcNormalizedDayKey(log.date, log.timezone);
+      const date = foodDayKey(log.date, log.timezone);
       const existing = dailyMap.get(date) || {
         date,
         calories: 0,

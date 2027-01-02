@@ -9,7 +9,7 @@ import {
   AiOcrAndFoundationToggles,
 } from '@/components/ai/AiContextAndOcrControls';
 import { ThinkingLevelPicker } from '@/components/ai/ThinkingLevelPicker';
-import { type NutritionLogHistoryDays, type WorkoutHistoryDays } from '@/constants/settings';
+import { type HistoryDays } from '@/constants/settings';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useSettings } from '@/hooks/useSettings';
 import type { ThinkingLevel } from '@/utils/aiThinkingLevel';
@@ -39,13 +39,12 @@ export function CoachQuickSettingsModal({ visible, onClose }: CoachQuickSettings
       previous === undefined || visible ? settings.sendFoundationFoodsToLlm : previous.value,
     [visible]
   );
-  const [nutritionLogHistoryDays, setNutritionLogHistoryDays] =
-    useKeyedState<NutritionLogHistoryDays>(
-      (previous) =>
-        previous === undefined || visible ? settings.nutritionLogHistoryDays : previous.value,
-      [visible]
-    );
-  const [workoutHistoryDays, setWorkoutHistoryDays] = useKeyedState<WorkoutHistoryDays>(
+  const [nutritionLogHistoryDays, setNutritionLogHistoryDays] = useKeyedState<HistoryDays>(
+    (previous) =>
+      previous === undefined || visible ? settings.nutritionLogHistoryDays : previous.value,
+    [visible]
+  );
+  const [workoutHistoryDays, setWorkoutHistoryDays] = useKeyedState<HistoryDays>(
     (previous) =>
       previous === undefined || visible ? settings.workoutHistoryDays : previous.value,
     [visible]

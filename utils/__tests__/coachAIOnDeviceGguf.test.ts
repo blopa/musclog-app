@@ -43,9 +43,12 @@ jest.mock('@/database/services/DebugDumpService', () => ({
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
     get: jest.fn(async (setting: { type: string }) =>
-      setting.type === 'send_foundation_foods_to_llm' ? false : mockGetThinkingLevel()
+      setting.type === 'nutrition_display'
+        ? '11101'
+        : setting.type === 'send_foundation_foods_to_llm'
+          ? false
+          : mockGetThinkingLevel()
     ),
-    getNutritionDisplay: jest.fn().mockResolvedValue('11101'),
   },
 }));
 jest.mock('@/database/services/FoodService', () => ({

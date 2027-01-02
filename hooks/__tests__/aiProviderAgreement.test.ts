@@ -20,7 +20,6 @@ import { useSettings } from '@/hooks/useSettings';
 import AiService from '@/services/AiService';
 
 const mockStore: Record<string, unknown> = {};
-const mockNamed: Record<string, unknown> = {};
 const mockFlagValue = { on: false };
 const mockPremium = {
   status: 'active' as string,
@@ -46,9 +45,6 @@ jest.mock('@/database/services/SettingsService', () => ({
         if (name === 'get') {
           return async (definition: { type: string; defaultValue: unknown }) =>
             definition.type in mockStore ? mockStore[definition.type] : definition.defaultValue;
-        }
-        if (name in mockNamed) {
-          return jest.fn().mockResolvedValue(mockNamed[name]);
         }
         return jest.fn().mockResolvedValue('');
       },
@@ -162,11 +158,8 @@ function apply(combo: Combo) {
     value,
   }));
 
-  for (const key of Object.keys(mockNamed)) delete mockNamed[key];
-  Object.assign(mockNamed, {
-    getLanguage: 'en-US',
-    getUseOnDeviceAi: combo.onDevice,
-  });
+  mockStore[SETTINGS.language.type] = 'en-US';
+  mockStore[SETTINGS.useOnDeviceAi.type] = combo.onDevice;
 }
 
 const combos: Combo[] = [];

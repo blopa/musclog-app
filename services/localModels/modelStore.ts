@@ -20,6 +20,8 @@ import {
 } from '@/constants/misc';
 import { SPEECH_MODELS, type SpeechModelId } from '@/constants/speechModels';
 import { onDeviceAiModule } from '@/modules/on-device-ai';
+import { releaseDownloadedReader } from '@/services/downloadedTextReader';
+import { cachedRead } from '@/services/localModels/installedCache';
 import { inspectDisk } from '@/services/localModels/modelDiskScan';
 import {
   checkDownloadSpace,
@@ -105,7 +107,7 @@ type LocalModelStoreConfig = {
   defaultSelection: LocalModelSelection;
   currentRevisionOnly?: boolean;
   unload?: () => Promise<void>;
-  onTransferStarted?: () => void;
+  onAccepted?: () => void;
   onInstalled?: () => void;
 };
 
@@ -165,14 +167,24 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
   let running: DownloadTask | null = null;
   const queue = createSerialQueue();
   const saved = savedDownloadRecord(config.downloadStateKey, manifest);
+  const installed = cachedRead(() => findInstalled());
 
   function enqueue<T>(operation: () => Promise<T>): Promise<T> {
     return queue.run(operation);
   }
 
   function publish(patch: Partial<LocalModelSnapshot>) {
+    installed.clear();
     snapshot = { ...snapshot, ...patch };
     notify();
+  }
+
+  function startTask(work: (task: DownloadTask) => Promise<void>): DownloadTask {
+    const task = createDownloadTask();
+    running = task;
+    task.done = work(task).finally(() => installed.clear());
+
+    return task;
   }
 
   function baseUri(): string | null {
@@ -216,7 +228,11 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
     });
   }
 
-  async function getInstalled(): Promise<InstalledLocalModel | null> {
+  function getInstalled(): Promise<InstalledLocalModel | null> {
+    return installed.get();
+  }
+
+  async function findInstalled(): Promise<InstalledLocalModel | null> {
     const root = baseUri();
     if (!root) {
       return null;
@@ -295,12 +311,7 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
     }
 
     const { root } = admission;
-    const task = createDownloadTask();
-    running = task;
-    config.onTransferStarted?.();
-    task.done = runLocalModelDownload(root, selection, task);
-
-    return task;
+    return startTask((task) => runLocalModelDownload(root, selection, task));
   }
 
   async function start(selection: LocalModelSelection = snapshot.selection): Promise<void> {
@@ -325,6 +336,7 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
         return;
       }
 
+      config.onAccepted?.();
       publish({
         selection,
         state: {
@@ -489,10 +501,8 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
       return { ok: false, reason: 'noSpace' };
     }
 
-    const task = createDownloadTask();
-    running = task;
-    config.onTransferStarted?.();
-    task.done = runImport(admission.root, match.selection, match.matched, task);
+    config.onAccepted?.();
+    startTask((task) => runImport(admission.root, match.selection, match.matched, task));
 
     return { ok: true };
   }
@@ -640,6 +650,7 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
       } catch (error) {
         reportModelFailure(error, 'delete');
       } finally {
+        installed.clear();
         if (task && running === task) {
           running = null;
         }
@@ -663,6 +674,7 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
     removeAfter,
     resetForTests() {
       running = null;
+      installed.clear();
       queue.reset();
       clearListeners();
       snapshot = {
@@ -718,9 +730,6 @@ const speechStores: Record<SpeechModelId, LocalModelStoreInternals> = {
   small: createSpeechStore('small', SPEECH_SMALL_MODEL_DOWNLOAD_STATE),
 };
 
-let releaseTextReader: (() => Promise<void>) | null = null;
-
-// One reader is kept, so getting one stops and then replaces the other.
 function createTextReaderStore(
   id: TextReaderId,
   other: TextReaderId,
@@ -732,8 +741,8 @@ function createTextReaderStore(
     subfolder,
     downloadStateKey,
     defaultSelection: { withProjector: false },
-    unload: async () => releaseTextReader?.(),
-    onTransferStarted: () => inBackground(textReaderStores[other].cancel(), 'textReader.cancel'),
+    unload: releaseDownloadedReader,
+    onAccepted: () => inBackground(textReaderStores[other].cancel(), 'textReader.cancel'),
     onInstalled: () => inBackground(textReaderStores[other].remove(), 'textReader.replace'),
   });
 }
@@ -766,10 +775,6 @@ export const localRouterStore: LocalModelStore = routerStore;
 export const localSpeechModelStores: Record<SpeechModelId, LocalModelStore> = speechStores;
 
 export const localTextReaderStores: Record<TextReaderId, LocalModelStore> = textReaderStores;
-
-export function registerTextReaderRelease(fn: () => Promise<void>) {
-  releaseTextReader = fn;
-}
 
 export function registerLocalModelUnloader(fn: () => Promise<void>) {
   unloadRuntime = fn;

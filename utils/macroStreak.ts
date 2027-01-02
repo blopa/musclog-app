@@ -3,6 +3,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { MACRO_STREAK_BEST, MACRO_STREAK_STATE } from '@/constants/misc';
 import { NutritionService } from '@/database/services/NutritionService';
 import { utcDayKeyFromLocalDate } from '@/utils/calendarDate';
+import { getDayStartMinutes } from '@/utils/foodClock';
+import { foodToday } from '@/utils/foodDay';
 
 export type MacroStreak = {
   currentStreak: number;
@@ -11,6 +13,7 @@ export type MacroStreak = {
 
 type MacroStreakState = {
   computedDayKey: number;
+  dayStartMinutes?: number;
   currentStreak: number;
 };
 
@@ -55,12 +58,13 @@ async function writeBestIfGrew(best: number, storedBest: number): Promise<void> 
   } catch {}
 }
 
-export async function getMacroStreak(date: Date = new Date()): Promise<MacroStreak> {
+export async function getMacroStreak(date: Date = foodToday()): Promise<MacroStreak> {
   const todayKey = utcDayKeyFromLocalDate(date);
+  const dayStartMinutes = getDayStartMinutes();
   const [stored, storedBest] = await Promise.all([readState(), readBest()]);
   const legacyBest = stored?.bestStreak ?? 0;
 
-  if (stored && stored.computedDayKey === todayKey) {
+  if (stored?.computedDayKey === todayKey && (stored.dayStartMinutes ?? 0) === dayStartMinutes) {
     const bestStreak = Math.max(storedBest, legacyBest, stored.currentStreak);
     await writeBestIfGrew(bestStreak, storedBest);
 
@@ -70,7 +74,11 @@ export async function getMacroStreak(date: Date = new Date()): Promise<MacroStre
   const currentStreak = await NutritionService.getMacroLoggingStreak(date);
   const bestStreak = Math.max(storedBest, legacyBest, currentStreak);
 
-  const nextState: MacroStreakState = { computedDayKey: todayKey, currentStreak };
+  const nextState: MacroStreakState = {
+    computedDayKey: todayKey,
+    dayStartMinutes,
+    currentStreak,
+  };
   try {
     await AsyncStorage.setItem(MACRO_STREAK_STATE, JSON.stringify(nextState));
   } catch {}

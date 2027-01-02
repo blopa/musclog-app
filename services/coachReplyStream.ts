@@ -4,6 +4,7 @@ import { AppState, type AppStateStatus } from 'react-native';
 
 import { CHAT_INTENTION_KEY, type ConversationContext } from '@/constants/chat';
 import { COACH_REPLY_JOURNAL, COACH_RESTORED_COMPOSER } from '@/constants/misc';
+import { SETTINGS } from '@/constants/settingDefinitions';
 import type ChatMessage from '@/database/models/ChatMessage';
 import { AiCustomPromptService } from '@/database/services/AiCustomPromptService';
 import { ChatService } from '@/database/services/ChatService';
@@ -321,7 +322,7 @@ export async function startCoachFeedback(
   const { jobId, startedAt } = claimReply(context);
   let userRecord: ChatMessage;
   try {
-    await SettingsService.setCoachConversationContext(context);
+    await SettingsService.set(SETTINGS.conversationContext, context);
     userRecord = await ChatService.saveMessage({
       sender: 'user',
       message: await question(),

@@ -66,7 +66,7 @@ export async function ensureGymForLocation(location: TrainingLocation): Promise<
     return false;
   }
 
-  const units = await SettingsService.getUnits();
+  const units = await SettingsService.get(SETTINGS.units);
   await GymService.createGym(
     {
       name: i18n.t(`onboarding.trainingSetup.gymNames.${location}`),

@@ -4,9 +4,10 @@ import { UserMetricService } from '@/database/services/UserMetricService';
 import { MS_PER_SOLAR_DAY } from '@/utils/calendarDate';
 
 import { getUserDetailsPrompt } from '../prompts';
+import { settingsGetMock } from '@/database/services/__tests__/settingsGetMock';
 
 jest.mock('@/database/services/SettingsService', () => ({
-  SettingsService: { getUnits: jest.fn() },
+  SettingsService: { get: jest.fn() },
 }));
 
 jest.mock('@/database/services/UserMetricService', () => ({
@@ -23,7 +24,7 @@ const userWith = (fields: Partial<User>) => fields as unknown as User;
 
 beforeEach(() => {
   jest.clearAllMocks();
-  (SettingsService.getUnits as jest.Mock).mockResolvedValue('metric');
+  (SettingsService.get as jest.Mock).mockImplementation(settingsGetMock({ units: 'metric' }));
   mockGetLatest.mockResolvedValue(null);
 });
 

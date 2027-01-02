@@ -7,6 +7,7 @@ import {
   SETTINGS,
 } from '@/constants/settingDefinitions';
 import { DEFAULT_WORKOUT_AUTONOMY } from '@/constants/settings';
+import { DEFAULT_LANG } from '@/lang/lang';
 
 describe('SETTINGS', () => {
   it('keeps the defaults the service and the context each used to spell out', () => {
@@ -41,6 +42,29 @@ describe('SETTINGS', () => {
       reviewWeekday: 1,
       notificationsWeeklyReview: false,
     });
+  });
+
+  it('keeps the stored form of the settings that had their own methods', () => {
+    expect(SETTINGS.language.defaultValue).toBe(DEFAULT_LANG);
+    expect(SETTINGS.notifications.defaultValue).toBe(false);
+    expect(SETTINGS.anonymousBugReport.defaultValue).toBe(true);
+    expect(SETTINGS.units.serialize('imperial')).toBe('1');
+    expect(SETTINGS.units.serialize('metric')).toBe('0');
+    expect(SETTINGS.units.parse('1')).toBe('imperial');
+    expect(SETTINGS.units.parse('0')).toBe('metric');
+    expect(SETTINGS.maxAiMemories.parse('abc')).toBe(50);
+    expect(SETTINGS.progressionMode.parse('weight_first')).toBe('weight_first');
+    expect(SETTINGS.progressionMode.parse('')).toBe('reps_first');
+    expect(SETTINGS.homeSummaryCard.parse('weekly_streak')).toBe('weekly_streak');
+    expect(SETTINGS.nutritionLogHistoryDays.parse('30')).toBe('30');
+    expect(SETTINGS.workoutHistoryDays.parse('31')).toBe('none');
+    expect(SETTINGS.chartTooltipPosition.defaultValue).toBe('right');
+    expect(SETTINGS.homeActions.parse(SETTINGS.homeActions.serialize(['track_food']))).toEqual(
+      SETTINGS.homeActions.defaultValue
+    );
+    expect(
+      SETTINGS.homeActions.parse(SETTINGS.homeActions.serialize(['track_food', 'start_workout']))
+    ).toEqual(['track_food', 'start_workout']);
   });
 
   it('gives every setting its own storage key', () => {

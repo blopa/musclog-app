@@ -9,6 +9,7 @@ import { CameraErrorNotice } from '@/components/camera/CameraErrorNotice';
 import { CameraModeMenu } from '@/components/camera/CameraModeButton';
 import { CameraModeControl } from '@/components/camera/CameraModeControl';
 import {
+  availableCameraModes,
   cameraModeTraits,
   getSafeCameraMode,
   processingModeFor,
@@ -44,12 +45,12 @@ import {
   BARCODE_PHOTO_QUALITY,
   useCameraCaptureFlow,
 } from '@/hooks/useCameraCaptureFlow';
-import { useCanReadText } from '@/hooks/useCanReadText';
 import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
 import { useGalleryCaptureFlow } from '@/hooks/useGalleryCaptureFlow';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
+import { useTextReader } from '@/hooks/useTextReader';
 import type { TrackedMeal } from '@/services/trackedMealLogging';
 import type { AiLabelProduct } from '@/utils/aiLabelProduct';
 import { formatLocalCalendarDayIso } from '@/utils/calendarDate';
@@ -109,7 +110,7 @@ export default function SmartCameraModal({
   const { triggerConfetti, showConfetti } = useConfettiTrigger();
   const router = useRouter();
   const [flashEnabled, setFlashEnabled] = useState(false);
-  const canReadText = useCanReadText();
+  const { canReadText } = useTextReader();
   const canReadLive = isLiveLabelSupported && canReadText;
   const canReadLabelWithAi = isAiEnabled && (isAIVisionEnabled || canReadText);
   const canReadLabel = canReadLabelWithAi || canReadLive;
@@ -231,24 +232,16 @@ export default function SmartCameraModal({
     !routing.isChecking &&
     activeModal === null;
 
-  const readsLiveLabel = cameraMode === 'ai-label-scan' || cameraMode === 'auto';
-  const isReadingLabelLive =
-    canReadLive &&
-    readsLiveLabel &&
-    isCameraActive &&
-    permissionGranted === true &&
-    !meal.controls.addingToDraft;
+  const liveLabel = canReadLive ? traits.liveLabel : false;
+  const isReadingLabelLive = liveLabel !== false && isCameraActive && permissionGranted === true;
   const live = useLiveLabelReader({
     cameraRef,
     isReading: isReadingLabelLive,
-    onlyLabels: cameraMode === 'auto',
+    onlyLabels: liveLabel === 'whenSeen',
     onLocked: showLabelReading,
   });
-  const showsLiveReadout =
-    canReadLive &&
-    readsLiveLabel &&
-    !meal.controls.addingToDraft &&
-    (cameraMode === 'ai-label-scan' || live.hasMacro);
+  const showsLiveReadout = liveLabel === 'always' || (liveLabel === 'whenSeen' && live.hasMacro);
+  const cameraModes = availableCameraModes({ canReadLabel, canReadMeal: isAIVisionEnabled });
 
   useEffect(() => {
     if (!visible) {
@@ -448,8 +441,7 @@ export default function SmartCameraModal({
       disabled={disabled}
       isSmallScreen={isSmallScreen}
       isAiEnabled={isAiEnabled}
-      isAIVisionEnabled={isAIVisionEnabled}
-      canReadLabel={canReadLabel}
+      modes={cameraModes}
       onModeChange={handleModeChange}
       onOpenMenu={() => setActiveOverlay({ kind: 'modeMenu' })}
     />
@@ -496,8 +488,7 @@ export default function SmartCameraModal({
             visible={true}
             selection={cameraMode}
             isAiEnabled={isAiEnabled}
-            canReadLabel={canReadLabel}
-            canReadMeal={isAIVisionEnabled}
+            modes={cameraModes}
             onSelect={handleModeChange}
             onClose={() => setActiveOverlay((prev) => (prev?.kind === 'modeMenu' ? null : prev))}
           />

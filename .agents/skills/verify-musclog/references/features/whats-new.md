@@ -26,6 +26,7 @@ tests:
   - utils/__tests__/whatsNewSettingIO.test.ts
   - data/__tests__/whatsNewReleases.test.ts
   - hooks/__tests__/useWhatsNewAutoFlow.test.ts
+  - components/cards/__tests__/WhatsNewCard.dom.test.tsx
   - hooks/__tests__/whatsNewModal.test.ts
   - components/whatsNew/__tests__/WhatsNewPhrases.dom.test.tsx
   - components/whatsNew/__tests__/WhatsNewThemePreview.dom.test.tsx
@@ -46,13 +47,13 @@ After an app update, Musclog shows a short tour of what changed: an intro page a
 - Platforms: the tour is the same modal on Android, iOS and web.
 - The automatic tour runs only on Home, once per JavaScript session, after the database is ready and onboarding is complete. It is not shown while Home is unfocused or in a session that started the camera from the widget (`components/camera/CameraLaunch.tsx`).
 - The stored record is the version the person has seen through (`whatsNewSeenThroughVersion`). It only moves forward.
-- A page may be gated by a condition: `cycleTracking` (cycle tracking on), `premium` (`isPremiumUiEnabled()`, see [premium](premium.md)) or `dietBalance` (food tracking on and intuitive eating off, so the Diet Balance card can show) or `cloud` (`isCloudAvailable()`, see [musclog-cloud](musclog-cloud.md)) or `labelScanWithoutAi` (Android or iOS with a camera, food tracking on, a text reader on the phone, and no AI provider set up, the free tier and on-device AI included; see [label-scan](label-scan.md)) or `labelReaderMissing` (iPhone with a camera, food tracking on and no label reader yet, with or without AI). A gated page is left out when its condition does not hold.
+- A page may be gated by a condition: `cycleTracking` (cycle tracking on), `premium` (`isPremiumUiEnabled()`, see [premium](premium.md)) or `dietBalance` (food tracking on and intuitive eating off, so the Diet Balance card can show; the Settings replay also leaves it out while the nutrition area is locked) or `cloud` (`isCloudAvailable()`, see [musclog-cloud](musclog-cloud.md)) or `labelScanWithoutAi` (Android or iOS with a camera, food tracking on, a text reader on the phone, and no AI provider set up, the free tier and on-device AI included; see [label-scan](label-scan.md)) or `labelReaderMissing` (iPhone with a camera, food tracking on and no label reader yet, with or without AI). A gated page is left out when its condition does not hold.
 - Experimental status: none. Release content is data; no separate release-note screen exists.
 
 ## Sub-features
 
 - `auto-tour`: the tour after an upgrade, shown on Home.
-- `replay`: Settings → "What's new" card (subtitle "Revisit the latest features and preferences") shows the newest release again without changing the stored record.
+- `replay`: Settings → "What's new" card (subtitle "Revisit the latest features and preferences") shows the newest release again without changing the stored record. Its conditions are read when the card is tapped, by the same `utils/whatsNew/context.ts` the tour after an upgrade uses.
 - `intro-page`: a release's first page, with the title "What's new in Musclog" when the tour has several releases.
 - `feature-pages`: one page per feature with an icon, Loggy pose, phrases, steps, choice blocks, or a hero banner. Release `2.20.16` (`data/whatsNew/2.20.16.json`) introduces Tracking focus with an `info` block and a `choice` block bound to `trackingFocus`. Each choice option has a description of what changes for that focus, and Nutrition uses the `utensils` icon (`WHATS_NEW_ICONS` in `utils/whatsNew/catalog.ts`, drawn by `components/whatsNew/whatsNewIcons.ts`). The page text names Settings → Appearance and home → What you track. Release `2.20.19` (`data/whatsNew/2.20.19.json`) adds the `themeStyle` page with an `info` block and two boolean `choice` blocks bound to `themePlated` and `themeBackground`, toggling the plated card style and patterned background.
 - `theme-preview`: the Retro Dark page (2.20.2) shows a poster drawn in Retro Dark whatever theme is active, with a "Try the Retro Dark theme" switch. On changes the app's theme at once; off restores the theme used before, remembered across tour replays and restarts, or System when none was remembered. The launcher icon changes once, when the tour is closed with a different theme than it opened with.
@@ -104,7 +105,7 @@ After an app update, Musclog shows a short tour of what changed: an intro page a
 - Auto prompt: `components/whatsNew/WhatsNewAutoPrompt.tsx`, `hooks/useWhatsNewAutoFlow.ts`.
 - Settings replay: `components/cards/WhatsNewCard.tsx` (rendered in `app/app/(tabs)/settings.tsx`).
 - Releases: `data/whatsNew/releases.ts` (explicit imports), one JSON per release including `data/whatsNew/2.20.16.json` (`trackingFocus` page), `data/whatsNew/2.20.19.json` (`themeStyle` page with `themePlated` and `themeBackground` boolean toggles) `data/whatsNew/2.22.2.json` (`mealPlanning`, `mealIdeas` and `foodQuickActions` pages) and `data/whatsNew/2.23.11.json` (`dietBalance` page).
-- Flow and rules: `utils/whatsNew/flow.ts` (selection, single-page tours), `utils/whatsNew/schema.ts`, `utils/whatsNew/storage.ts`, `utils/whatsNew/version.ts`, `utils/whatsNew/pageSwipe.ts` (swipe distance and direction rule, used by the pan in `WhatsNewModal.tsx`), `utils/whatsNew/catalog.ts` (`trackingFocus`, `themePlated`, `themeBackground` settings), `utils/whatsNew/settingIO.ts` (`trackingFocus` delegating to `setTrackingFocus`, `themePlated` and `themeBackground` backed by `SETTINGS.themePlated` / `SETTINGS.themeBackground` and `changeThemeAnimated`, `navCenterAction` reading `'auto'` as `'camera'`), `utils/whatsNew/context.ts`, `utils/whatsNew/labelScanWithoutAi.ts`, `utils/offersLabelReader.ts`.
+- Flow and rules: `utils/whatsNew/flow.ts` (selection, single-page tours), `utils/whatsNew/schema.ts`, `utils/whatsNew/storage.ts`, `utils/whatsNew/version.ts`, `utils/whatsNew/pageSwipe.ts` (swipe distance and direction rule, used by the pan in `WhatsNewModal.tsx`), `utils/whatsNew/catalog.ts` (`trackingFocus`, `themePlated`, `themeBackground` settings), `utils/whatsNew/settingIO.ts` (`trackingFocus` delegating to `setTrackingFocus`, `themePlated` and `themeBackground` backed by `SETTINGS.themePlated` / `SETTINGS.themeBackground` and `changeThemeAnimated`, `navCenterAction` reading `'auto'` as `'camera'`), `utils/whatsNew/context.ts`, `utils/whatsNew/buildContext.ts`, `utils/offersLabelReader.ts`.
 - Debug: `app/app/test/debug.tsx`, `components/whatsNew/WhatsNewDebugSection.tsx`.
 
 ## Gotchas

@@ -1,5 +1,6 @@
 import { Q } from '@nozbe/watermelondb';
 
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { database } from '@/database/database-instance';
 import Exercise from '@/database/models/Exercise';
 import WorkoutLog from '@/database/models/WorkoutLog';
@@ -634,7 +635,7 @@ export class WorkoutAnalytics {
     }
 
     const best = maxBy(dataPoints, (dp) => dp.weight);
-    const units = await SettingsService.getUnits();
+    const units = await SettingsService.get(SETTINGS.units);
     const unit = units === 'imperial' ? 'lbs' : 'kg';
     return { weight: Math.round(best.weight * 10) / 10, unit };
   }

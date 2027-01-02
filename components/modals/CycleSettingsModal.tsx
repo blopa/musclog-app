@@ -18,6 +18,7 @@ import { AreaLockGate } from '@/components/lock/AreaLockGate';
 import { CyclePortabilityModal } from '@/components/modals/CyclePortabilityModal';
 import { DataSettingsModal } from '@/components/modals/DataSettingsModal';
 import { SETTINGS } from '@/constants/settingDefinitions';
+import { SETTING_ROWS } from '@/constants/settingRows';
 import { deleteBackup, getStoredBackups } from '@/database/preMigrationBackup';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useMenstrualCycle } from '@/hooks/useMenstrualCycle';
@@ -262,8 +263,8 @@ export function CycleSettingsModal({ visible, onClose }: CycleSettingsModalProps
                   items={[
                     {
                       key: 'predictions',
-                      label: t('cycle.settings.showPredictions'),
-                      subtitle: t('cycle.settings.showPredictionsHint'),
+                      label: t(SETTING_ROWS.cycleShowPredictions.titleKey),
+                      subtitle: t(SETTING_ROWS.cycleShowPredictions.descriptionKey),
                       value: cycleShowPredictions,
                       onValueChange: (value) =>
                         void guarded('CycleSettingsModal.predictions', () =>
@@ -272,8 +273,8 @@ export function CycleSettingsModal({ visible, onClose }: CycleSettingsModalProps
                     },
                     {
                       key: 'fertility',
-                      label: t('cycle.settings.showFertility'),
-                      subtitle: t('cycle.settings.showFertilityHint'),
+                      label: t(SETTING_ROWS.cycleShowFertility.titleKey),
+                      subtitle: t(SETTING_ROWS.cycleShowFertility.descriptionKey),
                       value: cycleShowFertility,
                       onValueChange: (value) => {
                         if (value) {

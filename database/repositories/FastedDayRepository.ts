@@ -119,7 +119,7 @@ export class FastedDayRepository {
       .fetch();
 
     return new Set(
-      range.filterRecords(raw).map((row) => utcNormalizedDayKey(row.date, row.timezone))
+      raw.map((row) => utcNormalizedDayKey(row.date, row.timezone)).filter(range.includesKey)
     );
   }
 

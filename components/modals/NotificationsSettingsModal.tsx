@@ -20,10 +20,16 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Text, View } from 'react-native';
 
+import {
+  ACCOUNTABILITY_COPY,
+  LOCK_SCREEN_DETAIL_COPY,
+  NOTIFICATION_PAUSE_COPY,
+} from '@/constants/settingChoices';
+import { SETTING_ROWS } from '@/constants/settingRows';
 import { tracksNutrition, tracksWorkouts } from '@/constants/trackingFocus';
 import { useDebouncedSettings } from '@/hooks/useDebouncedSettings';
 import { useNotificationDelivery } from '@/hooks/useNotificationDelivery';
-import { type PauseChoice, useNotificationPreferences } from '@/hooks/useNotificationPreferences';
+import { useNotificationPreferences } from '@/hooks/useNotificationPreferences';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { refreshAllNotifications } from '@/services/notificationRefresh';
@@ -38,6 +44,8 @@ import {
   LOCK_SCREEN_DETAILS,
   type LockScreenDetail,
   parseClockTime,
+  PAUSE_CHOICES,
+  type PauseChoice,
   REMINDER_LEAD_MINUTES,
 } from '@/utils/notificationPolicy';
 
@@ -240,8 +248,8 @@ export function NotificationsSettingsModal({ visible, onClose }: NotificationsSe
   const mainItem = [
     {
       key: 'notifications',
-      label: t('settings.notificationsSettings.mainToggle'),
-      subtitle: t('settings.notificationsSettings.mainToggleSubtitle'),
+      label: t(SETTING_ROWS.notifications.titleKey),
+      subtitle: t(SETTING_ROWS.notifications.descriptionKey),
       icon: (
         <View
           className="h-10 w-10 items-center justify-center rounded-control"
@@ -320,7 +328,7 @@ export function NotificationsSettingsModal({ visible, onClose }: NotificationsSe
                   }
                   options={LOCK_SCREEN_DETAILS.map((value) => ({
                     value,
-                    label: t(`settings.notificationsSettings.lockScreenOptions.${value}`),
+                    label: t(LOCK_SCREEN_DETAIL_COPY[value].labelKey),
                   }))}
                 />
               </View>
@@ -339,13 +347,11 @@ export function NotificationsSettingsModal({ visible, onClose }: NotificationsSe
                     }
                     options={ACCOUNTABILITY_STYLES.map((value) => ({
                       value,
-                      label: t(`settings.notificationsSettings.accountability.${value}`),
+                      label: t(ACCOUNTABILITY_COPY[value].labelKey),
                     }))}
                   />
                   <Text className="px-4 text-xs" style={{ color: theme.colors.text.secondary }}>
-                    {t(
-                      `settings.notificationsSettings.accountabilityHints.${prefs.accountability}`
-                    )}
+                    {t(ACCOUNTABILITY_COPY[prefs.accountability].descriptionKey)}
                   </Text>
                 </View>
                 <View className="px-4">
@@ -418,11 +424,10 @@ export function NotificationsSettingsModal({ visible, onClose }: NotificationsSe
                   fullWidth
                   value={pauseChoice}
                   onValueChange={(value) => void setPause(value as PauseChoice)}
-                  options={[
-                    { value: 'off', label: t('settings.notificationsSettings.pauseOptions.off') },
-                    { value: '3', label: t('settings.notificationsSettings.pauseOptions.days3') },
-                    { value: '7', label: t('settings.notificationsSettings.pauseOptions.week') },
-                  ]}
+                  options={PAUSE_CHOICES.map((value) => ({
+                    value,
+                    label: t(NOTIFICATION_PAUSE_COPY[value].labelKey),
+                  }))}
                 />
               </View>
             </View>

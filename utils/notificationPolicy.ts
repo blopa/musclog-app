@@ -6,6 +6,9 @@ export type AccountabilityStyle = (typeof ACCOUNTABILITY_STYLES)[number];
 export const LOCK_SCREEN_DETAILS = ['full', 'minimal'] as const;
 export type LockScreenDetail = (typeof LOCK_SCREEN_DETAILS)[number];
 
+export const PAUSE_CHOICES = ['off', '3', '7'] as const;
+export type PauseChoice = (typeof PAUSE_CHOICES)[number];
+
 export const REMINDER_LEAD_MINUTES = [0, 15, 30, 60] as const;
 export type ReminderLeadMinutes = (typeof REMINDER_LEAD_MINUTES)[number];
 

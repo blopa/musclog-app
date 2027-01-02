@@ -66,11 +66,11 @@ import { useTheme } from '@/hooks/useTheme';
 import { type UnifiedFoodResult, useUnifiedFoodSearch } from '@/hooks/useUnifiedFoodSearch';
 import { useYesterdayMealData } from '@/hooks/useYesterdayMealData';
 import { cnfCatalogueStore } from '@/services/cnf/cnfCatalogueStore';
-import { localCalendarDayDate, withCurrentTimeOnDay } from '@/utils/calendarDate';
 import { CNF_DATASET } from '@/utils/cnf/cnfDataset';
 import { prefersCnfFirst } from '@/utils/cnf/cnfRegion';
 import { defaultMealType } from '@/utils/defaultMealType';
 import { confirmHaptic } from '@/utils/feedbackHaptics';
+import { foodDayDateTime, foodToday } from '@/utils/foodDay';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import { mealLabelKey } from '@/utils/mealTypes';
@@ -717,7 +717,7 @@ export function FoodSearchModal({
       return;
     }
 
-    const targetDate = withCurrentTimeOnDay(localCalendarDayDate(logDate ?? new Date()));
+    const targetDate = foodDayDateTime(logDate ?? foodToday());
     setIsAddingSameAsYesterday(true);
     try {
       await NutritionService.logFoods(

@@ -3,15 +3,14 @@ import path from 'node:path';
 
 import {
   readSource,
-  SCREEN_ORDER,
   SCREENS,
-  SETTINGS_SCREEN_SOURCE,
   type SettingsScreenKey,
   settingsWrittenBy,
 } from '@/components/__tests__/settingsScreens';
 import { hreflangAlternatePaths, WEBSITE_LOCALES } from '@/components/website/localeRoutes';
 import websiteRoutes from '@/components/website/websiteRoutes.json';
 import { SETTINGS } from '@/constants/settingDefinitions';
+import { SETTINGS_SCREENS } from '@/constants/settingsMenu';
 
 import { FIND_YOUR_WAY, GUIDE_PICTURES, GUIDE_TASK_GROUPS, POPULAR_TASKS } from '../findYourWay';
 import {
@@ -23,27 +22,16 @@ import {
   resolveChoices,
   searchGuide,
 } from '../guideModel';
-import { type GuideEntry, type GuideScreen, SETTINGS_GUIDE_PAGES } from '../settingsGuide';
+import type { GuideEntry, GuideScreen } from '../guideTypes';
+import { SETTINGS_GUIDE_PAGES } from '../settingsGuide';
 
 const ROOT = path.resolve(__dirname, '../../../..');
 const HOW_TO_FIX =
-  'Describe it in components/website/guide/settingsGuide.ts (docs/DESIGN.md, Where a setting goes)';
+  'Describe it in components/website/guide/pages/ (docs/DESIGN.md, Where a setting goes)';
 
 const GUIDE_SCREENS = SETTINGS_GUIDE_PAGES.flatMap((page) =>
   page.groups.flatMap((group) => group.screens)
 );
-
-const GUIDE_SCREEN_OF: Record<SettingsScreenKey, string> = {
-  unitsAndLanguage: 'units-and-language',
-  appearanceAndHome: 'appearance-and-home',
-  privacy: 'privacy-and-app-lock',
-  workouts: 'workout-settings',
-  foodAndNutrition: 'food-and-nutrition',
-  health: 'health-sync',
-  aiBehavior: 'ai-behavior',
-  voice: 'voice',
-  backupsAndData: 'backups-and-data',
-};
 
 const EXPLAINED_WITH: Record<string, string> = {
   readHealthBodyMetrics: 'readHealthData',
@@ -125,9 +113,6 @@ const PARTS_OF_A_ROW = new Set([
   'settings.basicSettings.healthSync.installHealthConnect',
   'settings.basicSettings.syncing',
   'settings.notificationsSettings.leadOnTime',
-  'settings.notificationsSettings.pauseOptions.days3',
-  'settings.notificationsSettings.pauseOptions.off',
-  'settings.notificationsSettings.pauseOptions.week',
   'settings.notificationsSettings.quietFrom',
   'settings.notificationsSettings.quietUntil',
   'settings.notificationsSettings.updateIntervalOption',
@@ -144,14 +129,6 @@ const PARTS_OF_A_ROW = new Set([
 ]);
 
 const DRAWN_TITLE = /\b(?:label|title|name)(?:=\{|:)\s*(?:[^'}]{0,60}\?\s*)?t\(\s*'([^']+)'/g;
-
-const SETTINGS_ROW = /\brow\(\s*'[\w-]+',\s*(?:[^'()]{0,60}\?\s*)?t\(\s*'([^']+)'/g;
-
-const SAME_ROW_AS: Record<string, string> = {
-  'settings.basicSettings.healthSync.appAndroid': 'websiteGuide.healthSync.title',
-  'settings.basicSettings.healthSync.appIos': 'websiteGuide.healthSync.title',
-  'settings.privacySettings.titleWeb': 'settings.privacySettings.title',
-};
 
 const entriesOf = (screen: GuideScreen): GuideEntry[] =>
   screen.blocks.flatMap((block) => block.entries);
@@ -199,11 +176,11 @@ function translator(copy: Record<string, unknown>) {
 }
 
 describe('the website guide keeps up with the settings', () => {
-  it.each(Object.entries(GUIDE_SCREEN_OF) as [SettingsScreenKey, string][])(
+  it.each(Object.keys(SCREENS) as SettingsScreenKey[])(
     'explains every setting of the %s screen',
-    (screen, guideId) => {
-      const explained = new Set(
-        entriesOf(guideScreen(guideId)).flatMap(({ setting }) => (setting ? [setting] : []))
+    (screen) => {
+      const explained = new Set<string>(
+        entriesOf(guideScreen(screen)).flatMap(({ setting }) => (setting ? [setting] : []))
       );
       const missing = settingsWrittenBy(SCREENS[screen]).filter(
         (setting) => !explained.has(EXPLAINED_WITH[setting] ?? setting)
@@ -225,30 +202,16 @@ describe('the website guide keeps up with the settings', () => {
     expect([...PARTS_OF_A_ROW].filter((key) => !drawn.has(key) || explained.has(key))).toEqual([]);
   });
 
-  it('has the groups and screens in the order of the Settings screen', () => {
-    const shown = SETTINGS_GUIDE_PAGES.flatMap((page) =>
-      page.groups.flatMap((group) => [group.titleKey, ...group.screens.map((s) => s.titleKey)])
-    );
-    const appOrder = SCREEN_ORDER.map((key) => SAME_ROW_AS[key] ?? key);
+  it('shows every screen of the Settings menu', () => {
+    const shown = GUIDE_SCREENS.map(({ id }) => id);
 
-    expect(shown.filter((key) => appOrder.includes(key))).toEqual(appOrder);
-  });
-
-  it('explains every row of the Settings screen', () => {
-    const rows = [...readSource(SETTINGS_SCREEN_SOURCE).matchAll(SETTINGS_ROW)].map(
-      ([, key]) => SAME_ROW_AS[key] ?? key
-    );
-    const explained = GUIDE_SCREENS.map(({ titleKey }) => titleKey);
-    const missing = rows.filter((key) => !explained.includes(key));
-
-    expect(rows.length).toBeGreaterThan(10);
-    expect({ missing, fix: HOW_TO_FIX }).toEqual({ missing: [], fix: HOW_TO_FIX });
+    expect(SETTINGS_SCREENS.map(({ id }) => id).filter((id) => !shown.includes(id))).toEqual([]);
   });
 
   it('names real settings and states a default only where the definition cannot', () => {
     const entries = GUIDE_SCREENS.flatMap(entriesOf);
 
-    const known = new Set([
+    const known = new Set<string>([
       ...Object.keys(SETTINGS),
       ...settingsWrittenBy([
         ...Object.values(SCREENS).flat(),
@@ -291,7 +254,7 @@ describe('the guide copy', () => {
     expect(broken).toEqual([]);
   });
 
-  it.each(LOCALE_FOLDERS)('reads the choices out of the app copy in %s', (folder) => {
+  it.each(LOCALE_FOLDERS)('has words for every choice in %s', (folder) => {
     const t = translator(copyOf(folder));
     const empty = GUIDE_SCREENS.flatMap(entriesOf).filter(
       (entry) => entry.choices && resolveChoices(t, entry.choices).length === 0

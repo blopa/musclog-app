@@ -43,19 +43,22 @@ import {
 } from '@/services/nutritionHealthExport';
 import type { EditedFoodOverrides } from '@/types/foodEditing';
 import {
-  combineLocalDateAndTime,
   consumedDateTimeFromDate,
-  consumedDateTimeOnDay,
-  dayKeyRange,
-  dayKeyRangeForLocalDate,
   MS_PER_SOLAR_DAY,
   utcDayKeyFromLocalDate,
-  utcNormalizedDayKey,
   wallClockDateInTimezone,
 } from '@/utils/calendarDate';
 import { totalCarbsForFoodSource } from '@/utils/carbsConvention';
 import { getEncryptionKey } from '@/utils/encryption';
 import { sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
+import {
+  consumedDateTimeOnFoodDay,
+  foodDayDateTime,
+  foodDayKey,
+  foodDayKeyRange,
+  foodDayKeyRangeForLocalDate,
+  foodToday,
+} from '@/utils/foodDay';
 import { deleteFoodImage, replacedLocalFoodImage } from '@/utils/foodImageFiles';
 import { type FoodLogFoodPatch, planFoodLogEdits } from '@/utils/foodLogEdits';
 import type { VolumeEntry } from '@/utils/foodVolume';
@@ -91,7 +94,7 @@ async function readDayRangePage(
   limit: number,
   offset: number
 ): Promise<NutritionLog[]> {
-  const range = dayKeyRange(startDayKey, endDayKey);
+  const range = foodDayKeyRange(startDayKey, endDayKey);
   const inRange = range.filterRecords(await query.extend(...dayRangeClauses(range)).fetch());
   const start = Math.max(offset, 0);
 
@@ -146,7 +149,7 @@ export function publishNutritionChanges(
 
 function reanchoredOnDay(log: NutritionLog, targetDate: Date) {
   return consumedDateTimeFromDate(
-    combineLocalDateAndTime(targetDate, wallClockDateInTimezone(log.date, log.timezone))
+    foodDayDateTime(targetDate, wallClockDateInTimezone(log.date, log.timezone))
   );
 }
 
@@ -295,7 +298,7 @@ export class NutritionService {
   }
 
   static async getNutritionLogsForDate(date: Date): Promise<NutritionLog[]> {
-    const range = dayKeyRangeForLocalDate(date);
+    const range = foodDayKeyRangeForLocalDate(date);
 
     return withRepair(REPAIR_DESCRIPTORS.nutritionLogs, async () => {
       const raw = await retryOnResetError(() =>
@@ -339,7 +342,10 @@ export class NutritionService {
     startDate: Date,
     endDate: Date
   ): Promise<NutritionLog[]> {
-    const range = dayKeyRange(utcDayKeyFromLocalDate(startDate), utcDayKeyFromLocalDate(endDate));
+    const range = foodDayKeyRange(
+      utcDayKeyFromLocalDate(startDate),
+      utcDayKeyFromLocalDate(endDate)
+    );
 
     const raw = await retryOnResetError(() =>
       database
@@ -352,7 +358,7 @@ export class NutritionService {
   }
 
   static async getNutritionLogsForMeal(date: Date, mealType: MealType): Promise<NutritionLog[]> {
-    const range = dayKeyRangeForLocalDate(date);
+    const range = foodDayKeyRangeForLocalDate(date);
 
     const raw = await database
       .get<NutritionLog>('nutrition_logs')
@@ -482,7 +488,10 @@ export class NutritionService {
 
     let days = differenceInCalendarDays(endDate, startDate) + 1;
     let effectiveDayCount: number | undefined;
-    const range = dayKeyRange(utcDayKeyFromLocalDate(startDate), utcDayKeyFromLocalDate(endDate));
+    const range = foodDayKeyRange(
+      utcDayKeyFromLocalDate(startDate),
+      utcDayKeyFromLocalDate(endDate)
+    );
     const coverage = await getNutritionDayCoverage(logs, { range });
     if (coverage.fastedDaysEnabled) {
       effectiveDayCount = coverage.effectiveDayCount;
@@ -803,7 +812,7 @@ export class NutritionService {
 
     const placementOf = (log: NutritionLog) => ({
       consumed: targetTime
-        ? consumedDateTimeOnDay(targetDate, targetTime)
+        ? consumedDateTimeOnFoodDay(targetDate, targetTime)
         : reanchoredOnDay(log, targetDate),
       type: target === KEEP_MEAL_TYPES ? log.type : target,
     });
@@ -891,7 +900,7 @@ export class NutritionService {
         continue;
       }
 
-      const dayKey = utcNormalizedDayKey(log.date, log.timezone);
+      const dayKey = foodDayKey(log.date, log.timezone);
       if (options?.excludeDayKey !== undefined && dayKey === options.excludeDayKey) {
         continue;
       }
@@ -1055,7 +1064,7 @@ export class NutritionService {
     }: { excludedFoodIds?: readonly string[]; date?: Date; mealType?: MealType } = {}
   ): Promise<RecentFoodRef[]> {
     type LogRow = { id: string; food_id: string; date: number; timezone: string | null };
-    const range = date ? dayKeyRangeForLocalDate(date) : null;
+    const range = date ? foodDayKeyRangeForLocalDate(date) : null;
     const window = count * 5;
     const clauses: Q.Clause[] = [
       Q.where('deleted_at', Q.eq(null)),
@@ -1131,7 +1140,7 @@ export class NutritionService {
       displayName: string;
     }[]
   > {
-    const range = date ? dayKeyRangeForLocalDate(date) : null;
+    const range = date ? foodDayKeyRangeForLocalDate(date) : null;
     let query = database
       .get<NutritionLog>('nutrition_logs')
       .query(Q.where('deleted_at', Q.eq(null)));
@@ -1233,8 +1242,8 @@ export class NutritionService {
       return [];
     }
 
-    const endKey = utcNormalizedDayKey(latest.date, latest.timezone);
-    const range = dayKeyRange(
+    const endKey = foodDayKey(latest.date, latest.timezone);
+    const range = foodDayKeyRange(
       endKey - (nutritionRules.frequentFoods.lookbackDays - 1) * MS_PER_SOLAR_DAY,
       endKey
     );
@@ -1280,7 +1289,7 @@ export class NutritionService {
     const uniqueDayStarts = [...dayKeys].sort((a, b) => b - a);
 
     let streak = 0;
-    const todayKey = utcDayKeyFromLocalDate(new Date());
+    const todayKey = utcDayKeyFromLocalDate(foodToday());
 
     for (const dayKey of uniqueDayStarts) {
       const diff = Math.round((todayKey - dayKey) / MS_PER_SOLAR_DAY);
@@ -1294,7 +1303,7 @@ export class NutritionService {
     return streak;
   }
 
-  static async getMacroLoggingStreak(date: Date = new Date()): Promise<number> {
+  static async getMacroLoggingStreak(date: Date = foodToday()): Promise<number> {
     const logs = await database
       .get<NutritionLog>('nutrition_logs')
       .query(Q.where('deleted_at', Q.eq(null)))
@@ -1372,7 +1381,7 @@ export class NutritionService {
     amount: number = 100,
     options?: { groupId?: string; loggedMealName?: string; consumedTime?: Date }
   ): Promise<NutritionLog> {
-    const consumed = consumedDateTimeOnDay(date, options?.consumedTime);
+    const consumed = consumedDateTimeOnFoodDay(date, options?.consumedTime);
 
     if (mealData.foodId) {
       const [created] = await NutritionService.logFoods([

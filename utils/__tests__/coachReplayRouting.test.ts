@@ -52,8 +52,6 @@ jest.mock('@/database/services/NutritionService', () => ({
 
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
-    getUnits: jest.fn(),
-    getNutritionLogHistoryDays: jest.fn(),
     get: jest.fn(async (setting: { type: string; defaultValue: unknown }) =>
       setting.type === 'intuitive_eating_mode' ? mockIntuitiveEating.value : setting.defaultValue
     ),
@@ -207,11 +205,13 @@ function mockToday(fixture: Fixture) {
 function setUpMocks(c: RoutingCase) {
   jest.mocked(UserService.getCurrentUser).mockResolvedValue(profile as never);
   jest.mocked(UserMetricService.getLatest).mockResolvedValue(null);
-  jest.mocked(SettingsService.getUnits).mockResolvedValue('metric');
-  jest.mocked(SettingsService.getNutritionLogHistoryDays).mockResolvedValue('7');
   jest.mocked(AiCustomPromptService.getActivePrompts).mockResolvedValue([]);
   jest.mocked(AiCustomPromptService.getMemoriesForPrompt).mockResolvedValue([]);
-  (SettingsService.get as jest.Mock) = settingsGetMock({ coachPersona: 'loggy' });
+  (SettingsService.get as jest.Mock) = settingsGetMock({
+    coachPersona: 'loggy',
+    units: 'metric',
+    nutritionLogHistoryDays: '7',
+  });
   mockToday(c.todayFixture);
 }
 

@@ -31,8 +31,6 @@ jest.mock('@/database/services/NutritionService', () => ({
 
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
-    getUnits: jest.fn(),
-    getNutritionLogHistoryDays: jest.fn(),
     get: jest.fn(),
   },
 }));
@@ -58,9 +56,11 @@ beforeEach(() => {
   mockLatest.mockResolvedValue(null);
   mockNutrition.mockResolvedValue([]);
   mockSnapshot.mockResolvedValue('SNAPSHOT-LINE');
-  (SettingsService.get as jest.Mock) = settingsGetMock({ coachPersona: 'dracula' });
-  (SettingsService.getUnits as jest.Mock).mockResolvedValue('metric');
-  (SettingsService.getNutritionLogHistoryDays as jest.Mock).mockResolvedValue('7');
+  (SettingsService.get as jest.Mock) = settingsGetMock({
+    coachPersona: 'dracula',
+    units: 'metric',
+    nutritionLogHistoryDays: '7',
+  });
   (AiCustomPromptService.getActivePrompts as jest.Mock).mockResolvedValue([]);
   (AiCustomPromptService.getMemoriesForPrompt as jest.Mock).mockResolvedValue([]);
 });
@@ -72,7 +72,11 @@ const onDevicePrompt = () => chatPrompt('en-US', undefined, 'general', 'on-devic
 
 describe('on-device chat prompt', () => {
   it('reads recent food logs in Nutrition mode whatever the cloud history setting says', async () => {
-    (SettingsService.getNutritionLogHistoryDays as jest.Mock).mockResolvedValue('none');
+    SettingsService.get = settingsGetMock({
+      coachPersona: 'dracula',
+      units: 'metric',
+      nutritionLogHistoryDays: 'none',
+    });
 
     await chatPrompt('en-US', undefined, 'nutrition', 'on-device');
 
@@ -167,7 +171,12 @@ describe('on-device chat prompt', () => {
   it('tells the model not to volunteer calorie or macro figures to an intuitive eater', async () => {
     expect(await onDevicePrompt()).not.toContain('tracks food intuitively');
 
-    SettingsService.get = settingsGetMock({ coachPersona: 'dracula', intuitiveEatingMode: true });
+    SettingsService.get = settingsGetMock({
+      coachPersona: 'dracula',
+      intuitiveEatingMode: true,
+      units: 'metric',
+      nutritionLogHistoryDays: '7',
+    });
     const prompt = await onDevicePrompt();
 
     expect(prompt).toContain('- This person tracks food intuitively');

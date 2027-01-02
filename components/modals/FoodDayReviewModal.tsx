@@ -245,6 +245,7 @@ export function FoodDayReviewModal({
       <View className="gap-4 px-4 py-6">
         {notice}
         <DatePickerInput
+          calendar="food"
           selectedDate={date}
           onPress={() => setShowDatePicker(true)}
           disabled={isSaving}
@@ -285,6 +286,7 @@ export function FoodDayReviewModal({
       </View>
 
       <DatePickerModal
+        calendar="food"
         visible={showDatePicker}
         onClose={() => setShowDatePicker(false)}
         selectedDate={date}

@@ -1,13 +1,14 @@
 import { getNutritionDayStatuses, type NutritionDayStatus } from '@/database/nutritionDayCoverage';
 import { NutritionService } from '@/database/services/NutritionService';
-import { dayKeyRange, utcDayKeyFromLocalDate } from '@/utils/calendarDate';
+import { utcDayKeyFromLocalDate } from '@/utils/calendarDate';
+import { foodDayKeyRange } from '@/utils/foodDay';
 
 export async function loadNutritionDayStatuses(
   startDate: Date,
   endDate: Date
 ): Promise<Map<number, NutritionDayStatus>> {
   const logs = await NutritionService.getNutritionLogsForDateRange(startDate, endDate);
-  const range = dayKeyRange(utcDayKeyFromLocalDate(startDate), utcDayKeyFromLocalDate(endDate));
+  const range = foodDayKeyRange(utcDayKeyFromLocalDate(startDate), utcDayKeyFromLocalDate(endDate));
 
   return getNutritionDayStatuses(logs, range);
 }

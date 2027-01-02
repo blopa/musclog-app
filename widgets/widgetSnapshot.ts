@@ -3,9 +3,9 @@ import { formatAppInteger } from 'platework/src/utils/formatAppNumber';
 
 import { ENERGY_UNIT_LABEL_KEYS, type EnergyUnit } from '@/constants/settings';
 import type { Theme } from '@/theme';
-import { localNextDayStartMsFromDate } from '@/utils/calendarDate';
 import { digestibleCarbs } from '@/utils/carbsConvention';
 import { energyToDisplay } from '@/utils/energyUnit';
+import { foodDayEndMs } from '@/utils/foodDay';
 
 // eslint-disable-next-line no-relative-import-paths/no-relative-import-paths -- Expo's initial-layout registry stubs project aliases.
 import { WIDGET_ACTIONS, widgetActionUrl } from '../constants/widgetDeepLinks';
@@ -286,7 +286,7 @@ export function buildNutritionWidgetSnapshot({
     palette,
     refreshMessage: translate('widgets.refresh'),
     url: NUTRITION_WIDGET_URL,
-    expiresAt: localNextDayStartMsFromDate(date),
+    expiresAt: foodDayEndMs(date),
   };
 
   return hideAmounts

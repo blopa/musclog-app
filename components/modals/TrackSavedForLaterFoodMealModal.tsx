@@ -242,6 +242,7 @@ export function TrackSavedForLaterFoodMealModal({
 
       {isDatePickerVisible ? (
         <DatePickerModal
+          calendar="food"
           visible={isDatePickerVisible}
           onClose={() => setIsDatePickerVisible(false)}
           selectedDate={targetDate}

@@ -22,12 +22,14 @@ import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { Modal } from '@/components/theme/Modal';
+import { useFoodDay } from '@/hooks/useFoodDay';
 import { useTheme } from '@/hooks/useTheme';
 import i18n, { DEFAULT_LANG, LanguageKeys, LOCALE_MAP } from '@/lang/lang';
 import { localCalendarDayDate, utcDayKeyFromLocalDate } from '@/utils/calendarDate';
 import { monthGridDays } from '@/utils/monthGrid';
 import { useWebModalLayerStyle } from '@/utils/webPhoneFrame';
 
+import type { DatePickerCalendar } from './DatePickerInput';
 import { FullScreenModal } from './FullScreenModal';
 
 type QuickDateOption = {
@@ -49,6 +51,7 @@ type DatePickerModalProps = {
   onDateSelect: (date: Date) => void | Promise<void>;
   minDate?: Date;
   maxDate?: Date;
+  calendar?: DatePickerCalendar;
   minYear?: number;
   maxYear?: number;
   quickDates?: QuickDateOption[];
@@ -66,6 +69,7 @@ export function DatePickerModal({
   onDateSelect,
   minDate,
   maxDate,
+  calendar,
   minYear,
   maxYear,
   quickDates,
@@ -75,6 +79,8 @@ export function DatePickerModal({
   const theme = useTheme();
   const displayFont = useDisplayFont();
   const { t } = useTranslation();
+  const { todayMs } = useFoodDay();
+  const today = calendar === 'food' ? new Date(todayMs) : new Date();
   const webMonthYearLayerStyle = useWebModalLayerStyle({ variant: 'centered' });
   const [currentMonth, setCurrentMonth] = useState(selectedDate);
   const [tempSelectedDate, setTempSelectedDate] = useState(selectedDate);
@@ -94,7 +100,6 @@ export function DatePickerModal({
     setSelectedMonthIndex(getMonth(selectedDate));
   }, [selectedDate]);
 
-  const today = new Date();
   const currentLanguage = (i18n.language || DEFAULT_LANG) as LanguageKeys;
   const locale = LOCALE_MAP[currentLanguage] || LOCALE_MAP[DEFAULT_LANG];
 
@@ -285,12 +290,12 @@ export function DatePickerModal({
                 quickDates ?? [
                   {
                     label: t('datePicker.yesterday'),
-                    date: localCalendarDayDate(subDays(new Date(), 1)),
+                    date: localCalendarDayDate(subDays(today, 1)),
                   },
-                  { label: t('datePicker.today'), date: localCalendarDayDate(new Date()) },
+                  { label: t('datePicker.today'), date: localCalendarDayDate(today) },
                   {
                     label: t('datePicker.tomorrow'),
-                    date: localCalendarDayDate(addDays(new Date(), 1)),
+                    date: localCalendarDayDate(addDays(today, 1)),
                   },
                 ]
               ).map((option, index) => {

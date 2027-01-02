@@ -312,7 +312,7 @@
           },
           "localAiModels": {
             "name": "Modèles téléchargés",
-            "description": "Le modèle d'IA et, sur iPhone, le lecteur d'étiquettes téléchargés sur ce téléphone. Vous pouvez les télécharger à nouveau dans les Réglages"
+            "description": "Les modèles d'IA et le lecteur d'étiquettes téléchargés sur ce téléphone. Vous pouvez les télécharger à nouveau dans les Réglages"
           }
         },
         "clear": "Vider",
@@ -698,6 +698,11 @@
         "description": "Choisissez les actions affichées sur l’écran Alimentation et leur ordre. Les raccourcis apparaissent lorsqu’ils sont disponibles.",
         "slot": "Bouton {{number}}"
       }
+    },
+    "dayStart": {
+      "title": "La journée commence à",
+      "description": "Les aliments et l'eau enregistrés avant cette heure comptent pour la veille. L'heure d'enregistrement reste la même.",
+      "midnight": "Minuit"
     },
     "notificationsSettings": {
       "title": "Notifications",

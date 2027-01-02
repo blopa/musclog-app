@@ -44,9 +44,14 @@ import {
 } from '@/utils/workoutSetCompletion';
 
 import { FullScreenModal } from './FullScreenModal';
-import PastWorkoutsHistoryModal from './PastWorkoutsHistoryModal';
 
 export type { SetData } from '../WorkoutHistorySetRow';
+
+export type TemplateHistoryProps = {
+  onClose: () => void;
+  templateId: string;
+  title: string;
+};
 
 export type WorkoutHistoryModalProps = {
   visible: boolean;
@@ -64,6 +69,7 @@ export type WorkoutHistoryModalProps = {
   onStartWorkout?: () => void;
   onStartQuickComeback?: () => void;
   onStartTimeBudget?: (minutes: number) => void;
+  renderTemplateHistory?: (props: TemplateHistoryProps) => ReactNode;
 };
 
 export function WorkoutSessionHistoryModal({
@@ -82,6 +88,7 @@ export function WorkoutSessionHistoryModal({
   onStartWorkout,
   onStartQuickComeback,
   onStartTimeBudget,
+  renderTemplateHistory,
 }: WorkoutHistoryModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -592,7 +599,7 @@ export function WorkoutSessionHistoryModal({
           </View>
         )}
 
-        {isPreview && workoutTemplate && hasPastSessions ? (
+        {isPreview && workoutTemplate && hasPastSessions && renderTemplateHistory ? (
           <Button
             label={t('workoutHistory.viewHistory')}
             icon={History}
@@ -611,14 +618,13 @@ export function WorkoutSessionHistoryModal({
         <View className="h-8" />
       </View>
 
-      {isPreview && workoutTemplate && isTemplateHistoryVisible ? (
-        <PastWorkoutsHistoryModal
-          visible={true}
-          onClose={() => setIsTemplateHistoryVisible(false)}
-          templateId={workoutTemplate.id}
-          title={workoutName}
-        />
-      ) : null}
+      {isPreview && workoutTemplate && isTemplateHistoryVisible
+        ? renderTemplateHistory?.({
+            onClose: () => setIsTemplateHistoryVisible(false),
+            templateId: workoutTemplate.id,
+            title: workoutName,
+          })
+        : null}
     </FullScreenModal>
   );
 }

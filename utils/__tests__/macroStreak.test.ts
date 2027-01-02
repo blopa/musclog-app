@@ -1,6 +1,7 @@
 import { MACRO_STREAK_BEST, MACRO_STREAK_STATE } from '@/constants/misc';
 import { NutritionService } from '@/database/services/NutritionService';
 import { utcDayKeyFromLocalDate } from '@/utils/calendarDate';
+import { mirrorDayStart } from '@/utils/__tests__/mirrorDayStart';
 import { getMacroStreak } from '@/utils/macroStreak';
 import { invalidateMacroStreakCache } from '@/utils/macroStreakCache';
 
@@ -130,8 +131,24 @@ describe('utils/macroStreak', () => {
     await getMacroStreak();
 
     const persisted = JSON.parse(await mockStorage.getItem(MACRO_STREAK_STATE));
-    expect(persisted).toEqual({ computedDayKey: expect.any(Number), currentStreak: 6 });
+    expect(persisted).toEqual({
+      computedDayKey: expect.any(Number),
+      dayStartMinutes: 0,
+      currentStreak: 6,
+    });
     expect(await mockStorage.getItem(MACRO_STREAK_BEST)).toBe('6');
+  });
+
+  it('recomputes when the day start changes within the same day', async () => {
+    jest.setSystemTime(NOON_DAY_1);
+    mockGetStreak.mockResolvedValueOnce(2).mockResolvedValueOnce(3);
+    await getMacroStreak();
+
+    mirrorDayStart(360);
+    const result = await getMacroStreak();
+    mirrorDayStart(0);
+
+    expect(result.currentStreak).toBe(3);
   });
 
   it('folds a legacy bestStreak from the state into the best store once', async () => {

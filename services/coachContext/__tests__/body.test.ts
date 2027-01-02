@@ -7,7 +7,7 @@ jest.mock('@/database/services/UserMetricService', () => ({
 }));
 
 jest.mock('@/database/services/SettingsService', () => ({
-  SettingsService: { getUnits: jest.fn().mockResolvedValue('metric') },
+  SettingsService: { get: jest.fn().mockResolvedValue('metric') },
 }));
 
 const NOW = new Date(2026, 11, 3, 18, 0, 0);

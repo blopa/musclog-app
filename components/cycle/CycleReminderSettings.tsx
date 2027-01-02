@@ -16,6 +16,7 @@ import { DatePickerInput } from '@/components/modals/DatePickerInput';
 import { DatePickerModal } from '@/components/modals/DatePickerModal';
 import { TimePickerInput } from '@/components/modals/TimePickerInput';
 import { TimePickerModal } from '@/components/modals/TimePickerModal';
+import { CYCLE_NOTIFICATION_STYLE_COPY } from '@/constants/settingChoices';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { CYCLE_NOTIFICATION_STYLES, type CycleNotificationStyle } from '@/constants/settings';
 import { useSnackbar } from '@/context/SnackbarContext';
@@ -50,12 +51,6 @@ import {
 import { addCalendarDays } from '@/utils/cycle/dates';
 import type { CycleReminderPreferences, PillSchedule } from '@/utils/cycle/types';
 import { handleError } from '@/utils/handleError';
-
-const STYLE_LABEL_KEYS: Record<CycleNotificationStyle, string> = {
-  discreet: 'cycle.reminders.style.private',
-  subtle: 'cycle.reminders.style.subtle',
-  detailed: 'cycle.reminders.style.detailed',
-};
 
 const TOGGLES: {
   kind: CycleReminderKind;
@@ -562,7 +557,7 @@ export function CycleReminderSettings() {
           {CYCLE_NOTIFICATION_STYLES.map((style) => (
             <Chip
               key={style}
-              label={t(STYLE_LABEL_KEYS[style])}
+              label={t(CYCLE_NOTIFICATION_STYLE_COPY[style].labelKey)}
               selected={cycleNotificationStyle === style}
               onPress={() => setStyle(style)}
             />

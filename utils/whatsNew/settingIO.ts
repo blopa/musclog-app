@@ -30,8 +30,8 @@ export const WHATS_NEW_SETTING_IO: SettingIO = {
     write: (v) => SettingsService.set(SETTINGS.workoutAutonomy, v),
   },
   progressionMode: {
-    read: () => SettingsService.getProgressionMode(),
-    write: (v) => SettingsService.setProgressionMode(v),
+    read: () => SettingsService.get(SETTINGS.progressionMode),
+    write: (v) => SettingsService.set(SETTINGS.progressionMode, v),
   },
   autoStartRestTimer: {
     read: () => SettingsService.get(SETTINGS.autoStartRestTimer),
@@ -76,7 +76,7 @@ export const WHATS_NEW_SETTING_IO: SettingIO = {
         return stored;
       }
 
-      const preference = await SettingsService.getThemePreference();
+      const preference = await SettingsService.get(SETTINGS.theme);
       return defaultPlatedFor(resolveThemeId(preference, Appearance.getColorScheme()));
     },
     write: (v) => changeThemeAnimated(() => SettingsService.set(SETTINGS.themePlated, v)),
@@ -88,7 +88,7 @@ export const WHATS_NEW_SETTING_IO: SettingIO = {
         return stored;
       }
 
-      const preference = await SettingsService.getThemePreference();
+      const preference = await SettingsService.get(SETTINGS.theme);
       return defaultBackgroundFor(resolveThemeId(preference, Appearance.getColorScheme()));
     },
     write: (v) => changeThemeAnimated(() => SettingsService.set(SETTINGS.themeBackground, v)),

@@ -7,16 +7,25 @@ import { setTrackingFocus } from '@/services/trackingFocus';
 
 import { WHATS_NEW_SETTING_IO, writeWhatsNewSetting } from '../whatsNew/settingIO';
 
-jest.mock('@/database/services/SettingsService', () => ({
-  SettingsService: {
-    get: require('@/database/services/__tests__/settingsGetMock').settingsGetMock({
-      workoutView: 'guided',
-      reviewWeekday: 1,
-    }),
-    set: jest.fn(async () => undefined),
-    getThemePreference: jest.fn(async () => 'kinetic-depth'),
-  },
-}));
+let mockThemePreference = 'kinetic-depth';
+
+jest.mock('@/database/services/SettingsService', () => {
+  const readDefault = require('@/database/services/__tests__/settingsGetMock').settingsGetMock({
+    workoutView: 'guided',
+    reviewWeekday: 1,
+  });
+
+  return {
+    SettingsService: {
+      get: jest.fn((setting: { type: string }) =>
+        setting.type === require('@/constants/settingDefinitions').SETTINGS.theme.type
+          ? Promise.resolve(mockThemePreference)
+          : readDefault(setting)
+      ),
+      set: jest.fn(async () => undefined),
+    },
+  };
+});
 jest.mock('@/services/NutritionNotificationService', () => ({
   NutritionNotificationService: {
     scheduleWeeklyReviewNotification: jest.fn(async () => undefined),
@@ -101,24 +110,15 @@ test('themePlated and themeBackground read stored booleans when explicitly set',
 });
 
 test('themePlated and themeBackground fall back to the active theme default when unset', async () => {
-  jest
-    .mocked(SettingsService.getThemePreference)
-    .mockResolvedValueOnce('kinetic-depth')
-    .mockResolvedValueOnce('kinetic-depth');
+  mockThemePreference = 'kinetic-depth';
   expect(await WHATS_NEW_SETTING_IO.themePlated.read()).toBe(false);
   expect(await WHATS_NEW_SETTING_IO.themeBackground.read()).toBe(false);
 
-  jest
-    .mocked(SettingsService.getThemePreference)
-    .mockResolvedValueOnce('kinetic-scope')
-    .mockResolvedValueOnce('kinetic-scope');
+  mockThemePreference = 'kinetic-scope';
   expect(await WHATS_NEW_SETTING_IO.themePlated.read()).toBe(false);
   expect(await WHATS_NEW_SETTING_IO.themeBackground.read()).toBe(false);
 
-  jest
-    .mocked(SettingsService.getThemePreference)
-    .mockResolvedValueOnce('kinetic-retro')
-    .mockResolvedValueOnce('kinetic-retro');
+  mockThemePreference = 'kinetic-retro';
   expect(await WHATS_NEW_SETTING_IO.themePlated.read()).toBe(true);
   expect(await WHATS_NEW_SETTING_IO.themeBackground.read()).toBe(true);
 });

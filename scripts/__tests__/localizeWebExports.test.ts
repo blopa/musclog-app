@@ -46,6 +46,23 @@ describe('localizeWebExports', () => {
     expect(await readFile(path.join(dist, 'es/download.html'), 'utf8')).toContain('lang="es"');
   });
 
+  it('preloads the language file on translated pages only, once', async () => {
+    const chunk = `ru-ru-${'a'.repeat(32)}.js`;
+    await put(`_expo/static/js/web/${chunk}`, '');
+    await put('ru.html');
+    await put('en.html');
+
+    localizeWebExports(dist);
+    localizeWebExports(dist);
+
+    const russian = await readFile(path.join(dist, 'ru.html'), 'utf8');
+    expect(russian.split(chunk)).toHaveLength(2);
+    expect(russian).toContain(
+      `<link rel="preload" href="/_expo/static/js/web/${chunk}" as="script"/></head>`
+    );
+    expect(await readFile(path.join(dist, 'en.html'), 'utf8')).not.toContain('preload');
+  });
+
   it('removes untranslated blog pages from non-English locales only', async () => {
     await put('es/blog.html');
     await put('es/blog/index.html');

@@ -1,5 +1,4 @@
 import { type Model, Q } from '@nozbe/watermelondb';
-import { endOfDay } from 'date-fns';
 
 import { REPAIR_DESCRIPTORS } from '@/constants/database';
 import { SETTINGS } from '@/constants/settingDefinitions';
@@ -13,6 +12,7 @@ import type NutritionTargetPeriod from '@/database/models/NutritionTargetPeriod'
 import type UserMetric from '@/database/models/UserMetric';
 import { calculationProfile } from '@/utils/calculationProfile';
 import { localDayKeyPlusCalendarDays, localDayStartFromUtcMs } from '@/utils/calendarDate';
+import { foodDayEndMs } from '@/utils/foodDay';
 import {
   calculateNutritionPlan,
   eatingPhaseToWeightGoal,
@@ -85,7 +85,7 @@ export class NutritionGoalService {
 
   static async getGoalForDate(date: Date): Promise<NutritionGoal | null> {
     return withRepair(REPAIR_DESCRIPTORS.nutritionGoals, async () => {
-      const endOfDayTs = endOfDay(date).getTime();
+      const endOfDayTs = foodDayEndMs(date) - 1;
       const rows = await database
         .get<NutritionGoal>('nutrition_goals')
         .query(

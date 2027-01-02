@@ -1,5 +1,6 @@
 import { roundToDecimalPlaces } from 'platework/src/utils/roundDecimal';
 
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { withFastedZeroDays } from '@/database/nutritionDayCoverage';
 import { SettingsService } from '@/database/services/SettingsService';
 import { UserMetricService } from '@/database/services/UserMetricService';
@@ -15,7 +16,6 @@ import {
 import { buildWorkoutSummariesJson } from '@/services/workoutSummaryJson';
 import { attempt } from '@/utils/attempt';
 import {
-  dayKeyRange,
   formatLocalCalendarDayIso,
   localDayClosedRangeMaxMs,
   localDayStartFromUtcMs,
@@ -23,6 +23,7 @@ import {
   parseLocalCalendarDate,
   utcDayKeyFromLocalDate,
 } from '@/utils/calendarDate';
+import { foodDayKeyRange } from '@/utils/foodDay';
 import { kgToDisplay, storedWeightToKg } from '@/utils/unitConversion';
 
 export type PeriodDay = {
@@ -74,7 +75,7 @@ async function readNutritionDays(
   const logged = intuitiveEatingMode
     ? await loggedMealDays(entries)
     : await loggedTotalDays(entries);
-  const range = dayKeyRange(
+  const range = foodDayKeyRange(
     utcDayKeyFromLocalDate(startDateObj),
     utcDayKeyFromLocalDate(endDateObj)
   );
@@ -91,7 +92,7 @@ async function readNutritionDays(
 }
 
 async function readBodyMetrics(startDateObj: Date, endDateObj: Date): Promise<string> {
-  const units = await SettingsService.getUnits();
+  const units = await SettingsService.get(SETTINGS.units);
   const weightKey = units === 'imperial' ? 'weightLbs' : 'weightKg';
   const startTs = localDayStartMs(startDateObj);
   const endTs = localDayClosedRangeMaxMs(endDateObj);
@@ -148,7 +149,7 @@ export async function getWorkoutsPeriodJson(
   language: string,
   maxWorkouts?: number
 ): Promise<{ workoutsJson: string; cappedAt: string | null }> {
-  const units = await SettingsService.getUnits();
+  const units = await SettingsService.get(SETTINGS.units);
   const startTs = localDayStartMs(parseLocalCalendarDate(startDate));
   const endTs = localDayClosedRangeMaxMs(parseLocalCalendarDate(endDate));
   const logs = await WorkoutService.getWorkoutHistory(

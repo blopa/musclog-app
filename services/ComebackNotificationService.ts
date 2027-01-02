@@ -2,6 +2,7 @@ import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
 import { COMEBACK_WELCOME_NOTIFICATION_TYPE } from '@/constants/notificationActions';
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
 import i18n from '@/lang/lang';
 import {
@@ -22,7 +23,7 @@ export class ComebackNotificationService {
     }
 
     await cancelScheduledByType(COMEBACK_WELCOME_NOTIFICATION_TYPE);
-    if (!(await SettingsService.getNotifications())) {
+    if (!(await SettingsService.get(SETTINGS.notifications))) {
       return;
     }
 

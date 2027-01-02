@@ -312,7 +312,7 @@
           },
           "localAiModels": {
             "name": "Modelos baixados",
-            "description": "O modelo de IA e, no iPhone, o leitor de rótulos baixados neste celular. Você pode baixá-los de novo em Configurações"
+            "description": "Os modelos de IA e o leitor de rótulos baixados neste celular. Você pode baixá-los de novo em Configurações"
           }
         },
         "clear": "Limpar",
@@ -698,6 +698,11 @@
         "description": "Escolha quais ações aparecem na tela Alimentação e em que ordem. Os atalhos aparecem quando estão disponíveis.",
         "slot": "Botão {{number}}"
       }
+    },
+    "dayStart": {
+      "title": "O dia começa às",
+      "description": "Comida e água registradas antes deste horário contam para o dia anterior. O horário do registro continua o mesmo.",
+      "midnight": "Meia-noite"
     },
     "notificationsSettings": {
       "title": "Notificações",

@@ -15,7 +15,6 @@ jest.mock('@/services/localModels/modelStore', () => ({
     large: { getInstalled: jest.fn(async () => null) },
     small: { getInstalled: jest.fn(async () => null) },
   },
-  registerTextReaderRelease: jest.fn(),
 }));
 jest.mock('expo-file-system/legacy', () => ({
   readDirectoryAsync: jest.fn(async () => [

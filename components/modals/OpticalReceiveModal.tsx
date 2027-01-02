@@ -41,7 +41,7 @@ import { RestoreConfirmationModal } from './RestoreConfirmationModal';
 import { resolveShareImportPanel } from './shareImportPanels';
 import { shareSavedSentence } from './shareSavedSentence';
 
-interface OpticalReceiveModalProps {
+export interface OpticalReceiveModalProps {
   visible: boolean;
   onClose: () => void;
   accept?: 'any' | 'database' | 'share';

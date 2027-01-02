@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { CnfDatasetControls } from '@/components/settings/CnfDatasetControls';
+import { FOOD_SEARCH_SOURCE_COPY } from '@/constants/settingChoices';
 import {
   type FoodSearchSource,
   isFoodSourceEnabled,
@@ -25,18 +26,18 @@ export function FoodSearchSourcesSection({ selected, onChange }: FoodSearchSourc
   const foodSourceItems = [
     {
       key: 'openfood',
-      label: t('settings.basicSettings.foodSearchOpenFoodFacts'),
-      subtitle: t('settings.basicSettings.foodSearchOpenFoodFactsDescription'),
+      label: t(FOOD_SEARCH_SOURCE_COPY.openfood.labelKey),
+      subtitle: t(FOOD_SEARCH_SOURCE_COPY.openfood.descriptionKey),
       value: isFoodSourceEnabled(selected, 'openfood'),
       onValueChange: (value: boolean) =>
         onChange(setFoodSourceEnabled(selected, 'openfood', value)),
     },
     {
       key: 'usda',
-      label: t('settings.basicSettings.foodSearchUSDA'),
+      label: t(FOOD_SEARCH_SOURCE_COPY.usda.labelKey),
       subtitle: t(
         hasUsdaApiKey
-          ? 'settings.basicSettings.foodSearchUSDADescription'
+          ? FOOD_SEARCH_SOURCE_COPY.usda.descriptionKey
           : 'settings.basicSettings.foodSearchUSDAKeyRequired'
       ),
       value: hasUsdaApiKey && isFoodSourceEnabled(selected, 'usda'),
@@ -45,15 +46,15 @@ export function FoodSearchSourcesSection({ selected, onChange }: FoodSearchSourc
     },
     {
       key: 'musclog',
-      label: t('settings.basicSettings.foodSearchMusclog'),
-      subtitle: t('settings.basicSettings.foodSearchMusclogDescription'),
+      label: t(FOOD_SEARCH_SOURCE_COPY.musclog.labelKey),
+      subtitle: t(FOOD_SEARCH_SOURCE_COPY.musclog.descriptionKey),
       value: isFoodSourceEnabled(selected, 'musclog'),
       onValueChange: (value: boolean) => onChange(setFoodSourceEnabled(selected, 'musclog', value)),
     },
     {
       key: 'cnf',
-      label: t('settings.basicSettings.foodSearchCnf'),
-      subtitle: t('settings.basicSettings.foodSearchCnfDescription', {
+      label: t(FOOD_SEARCH_SOURCE_COPY.cnf.labelKey),
+      subtitle: t(FOOD_SEARCH_SOURCE_COPY.cnf.descriptionKey, {
         size: formatStorageSize(CNF_DATASET.bytes),
       }),
       value: isFoodSourceEnabled(selected, 'cnf'),

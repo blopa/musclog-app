@@ -3,6 +3,8 @@ import { NutritionService } from '@/database/services/NutritionService';
 import { SettingsService } from '@/database/services/SettingsService';
 import { retrieveFoodHistory } from '@/services/coachContext/foodHistory';
 import type { DateReference, RetrieveRequest } from '@/utils/coachContext/types';
+import { settingsGetMock } from '@/database/services/__tests__/settingsGetMock';
+import { SETTINGS } from '@/constants/settingDefinitions';
 
 const mockIntuitiveEating = { value: false };
 jest.mock('@/database/nutritionDayCoverage', () => ({
@@ -15,7 +17,6 @@ jest.mock('@/database/services/NutritionService', () => ({
 
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
-    getNutritionLogHistoryDays: jest.fn(),
     get: jest.fn(async (setting: { type: string; defaultValue: unknown }) =>
       setting.type === 'intuitive_eating_mode' ? mockIntuitiveEating.value : setting.defaultValue
     ),
@@ -61,13 +62,18 @@ function log(
   };
 }
 
-const getHistoryDays = SettingsService.getNutritionLogHistoryDays as jest.Mock;
+const getHistoryDays = SettingsService.get as jest.Mock;
 const getLogs = NutritionService.getNutritionLogsForDateRange as jest.Mock;
 const coverage = getNutritionDayCoverage as jest.Mock;
 
 beforeEach(() => {
   jest.clearAllMocks();
-  getHistoryDays.mockResolvedValue('30');
+  const settingValues = settingsGetMock({ nutritionLogHistoryDays: '30' });
+  getHistoryDays.mockImplementation((setting: { type: string; defaultValue: unknown }) =>
+    setting.type === 'intuitive_eating_mode'
+      ? Promise.resolve(mockIntuitiveEating.value)
+      : settingValues(setting)
+  );
   mockIntuitiveEating.value = false;
   coverage.mockResolvedValue({ effectiveDayCount: 2 });
 });
@@ -82,7 +88,7 @@ describe('retrieveFoodHistory', () => {
   });
 
   it('sends nothing to a cloud AI when the history setting is off', async () => {
-    getHistoryDays.mockResolvedValue('none');
+    getHistoryDays.mockImplementation(settingsGetMock({ nutritionLogHistoryDays: 'none' }));
 
     await expect(retrieveFoodHistory(makeRequest(null))).resolves.toBeNull();
     expect(getLogs).not.toHaveBeenCalled();
@@ -150,7 +156,7 @@ describe('retrieveFoodHistory', () => {
   });
 
   it('sends nothing for a day older than the history setting allows', async () => {
-    getHistoryDays.mockResolvedValue('7');
+    getHistoryDays.mockImplementation(settingsGetMock({ nutritionLogHistoryDays: '7' }));
 
     await expect(
       retrieveFoodHistory(makeRequest({ kind: 'day', day: new Date(2026, 10, 20) }))
@@ -159,7 +165,7 @@ describe('retrieveFoodHistory', () => {
   });
 
   it('cuts a range back to the days the history setting allows', async () => {
-    getHistoryDays.mockResolvedValue('7');
+    getHistoryDays.mockImplementation(settingsGetMock({ nutritionLogHistoryDays: '7' }));
     getLogs.mockResolvedValue([]);
 
     await retrieveFoodHistory(
@@ -173,7 +179,7 @@ describe('retrieveFoodHistory', () => {
   });
 
   it('keeps the default window inside a shorter history setting', async () => {
-    getHistoryDays.mockResolvedValue('7');
+    getHistoryDays.mockImplementation(settingsGetMock({ nutritionLogHistoryDays: '7' }));
     getLogs.mockResolvedValue([]);
 
     await retrieveFoodHistory(makeRequest(null));
@@ -182,7 +188,7 @@ describe('retrieveFoodHistory', () => {
   });
 
   it('ignores the history setting for AI on the phone', async () => {
-    getHistoryDays.mockResolvedValue('none');
+    getHistoryDays.mockImplementation(settingsGetMock({ nutritionLogHistoryDays: 'none' }));
     getLogs.mockResolvedValue([]);
 
     const block = await retrieveFoodHistory({
@@ -190,7 +196,7 @@ describe('retrieveFoodHistory', () => {
       leavesDevice: false,
     });
 
-    expect(getHistoryDays).not.toHaveBeenCalled();
+    expect(getHistoryDays).not.toHaveBeenCalledWith(SETTINGS.nutritionLogHistoryDays);
   });
 
   it('rejects when the food read fails, for the assembler to report', async () => {

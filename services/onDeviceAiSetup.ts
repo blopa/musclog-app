@@ -39,7 +39,7 @@ export function enableOnDeviceAi(
 
 export function disableOnDeviceAi(): Promise<boolean> {
   return saved('onDeviceAi.disable', async () => {
-    await SettingsService.setUseOnDeviceAi(false);
+    await SettingsService.set(SETTINGS.useOnDeviceAi, false);
     await refreshOnDeviceStatus();
   });
 }

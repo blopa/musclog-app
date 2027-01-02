@@ -36,7 +36,7 @@ jest.mock('platework/src/hooks/useScrollFade', () => ({
   }),
 }));
 jest.mock('@/hooks/usePremium', () => ({
-  usePremium: () => ({ enabled: true, useHostedAi: false, priceString: '$4.99' }),
+  usePremium: () => ({ enabled: true, useHostedAi: false, prices: { iron: '$4.99', cloud: null } }),
 }));
 jest.mock('@/hooks/useSettings', () => ({
   useSettings: () => ({ isAiConfigured: false }),

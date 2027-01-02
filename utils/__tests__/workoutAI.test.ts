@@ -11,6 +11,7 @@ import {
   prepareWorkoutPlan,
   saveWorkoutPlan,
 } from '@/utils/workoutAI';
+import { settingsGetMock } from '@/database/services/__tests__/settingsGetMock';
 
 jest.mock('lucide-react-native', () => ({ Dumbbell: jest.fn() }));
 
@@ -29,7 +30,7 @@ jest.mock('@/database/services/ExerciseSuggestionService', () => ({
 }));
 
 jest.mock('@/database/services/SettingsService', () => ({
-  SettingsService: { getUnits: jest.fn() },
+  SettingsService: { get: jest.fn() },
 }));
 
 jest.mock('@/database/services/WorkoutAnalytics', () => ({
@@ -342,7 +343,7 @@ describe('prepareWorkoutPlan and saveWorkoutPlan', () => {
 describe('completed workout AI summaries', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    (SettingsService.getUnits as jest.Mock).mockResolvedValue('metric');
+    (SettingsService.get as jest.Mock).mockImplementation(settingsGetMock({ units: 'metric' }));
     mockWorkoutService.getWorkoutWithDetails.mockResolvedValue({
       workoutLog: {
         workoutName: 'Push Day',
@@ -391,7 +392,7 @@ describe('completed workout AI summaries', () => {
   });
 
   it('sends set weights in the displayed unit, not the stored kilograms', async () => {
-    (SettingsService.getUnits as jest.Mock).mockResolvedValue('imperial');
+    (SettingsService.get as jest.Mock).mockImplementation(settingsGetMock({ units: 'imperial' }));
 
     const summary = await buildWorkoutCompletedSummaryForLLM('workout-1', {
       volumeStr: '1763.7 lbs',

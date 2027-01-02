@@ -1378,6 +1378,7 @@ export default function FoodScreen() {
         lockArea="nutrition"
         center={
           <DateNavigator
+            calendar="food"
             compact
             selectedDate={selectedDate}
             onDateChange={setSelectedDate}

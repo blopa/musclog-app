@@ -4,6 +4,8 @@ import { SETTINGS } from '@/constants/settingDefinitions';
 import { tracksWorkouts } from '@/constants/trackingFocus';
 import { commitPrepared } from '@/database/commitPrepared';
 import { database } from '@/database/database-instance';
+import { dayRangeClauses } from '@/database/dayKeyQuery';
+import type NutritionLog from '@/database/models/NutritionLog';
 import type NutritionGoal from '@/database/models/NutritionGoal';
 import type NutritionTargetPeriod from '@/database/models/NutritionTargetPeriod';
 import type WeeklyReview from '@/database/models/WeeklyReview';
@@ -12,7 +14,6 @@ import { getNutritionDayCoverage } from '@/database/nutritionDayCoverage';
 import { TrainingWeekRepository } from '@/database/repositories/TrainingWeekRepository';
 import { WorkoutTodayRepository } from '@/database/repositories/WorkoutTodayRepository';
 import {
-  dayKeyRange,
   localDayKeyPlusCalendarDays,
   localDayStartMs,
   utcDayKeyFromLocalDate,
@@ -20,6 +21,7 @@ import {
 } from '@/utils/calendarDate';
 import { currentWorkoutRamp } from '@/utils/comeback/comebackProgram';
 import { resolveWeeklyRecommendation } from '@/utils/dynamicNutritionTarget';
+import { foodDayKeyRange } from '@/utils/foodDay';
 import { progressionRules } from '@/utils/rules/progression';
 import { parseSetPrescription } from '@/utils/setPrescription';
 import {
@@ -169,6 +171,11 @@ export class WeeklyReviewService {
   }
 
   static async weekActivity(start: number, end: number): Promise<WeeklyActivity> {
+    const foodWeek = foodDayKeyRange(
+      utcDayKeyFromLocalDate(new Date(start)),
+      utcDayKeyFromLocalDate(new Date(end)),
+      { inclusiveEnd: false }
+    );
     const [workouts, foodLogs, weighIns, everWorkout, everFood] = await Promise.all([
       database
         .get('workout_logs')
@@ -179,13 +186,9 @@ export class WeeklyReviewService {
         )
         .fetchCount(),
       database
-        .get('nutrition_logs')
-        .query(
-          Q.where('date', Q.gte(start)),
-          Q.where('date', Q.lt(end)),
-          Q.where('deleted_at', Q.eq(null))
-        )
-        .fetchCount(),
+        .get<NutritionLog>('nutrition_logs')
+        .query(...dayRangeClauses(foodWeek), Q.where('deleted_at', Q.eq(null)))
+        .fetch(),
       database
         .get('user_metrics')
         .query(
@@ -206,7 +209,7 @@ export class WeeklyReviewService {
     ]);
     return {
       workouts,
-      foodLogs,
+      foodLogs: foodWeek.filterRecords(foodLogs).length,
       weighIns,
       everWorkout: everWorkout > 0,
       everFood: everFood > 0,
@@ -474,7 +477,7 @@ export class WeeklyReviewService {
     );
     const weightDays = weightDayKeys.size;
     const { effectiveDayKeys: foodDayKeys } = await getNutritionDayCoverage(logs, {
-      range: dayKeyRange(startKey, utcDayKeyFromLocalDate(lastDay)),
+      range: foodDayKeyRange(startKey, utcDayKeyFromLocalDate(lastDay)),
     });
     const foodDays = foodDayKeys.size;
     const evidence = { foodDays, weightDays };

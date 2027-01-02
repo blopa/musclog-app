@@ -61,7 +61,14 @@ sources:
   - database/nutritionDayStatusRange.ts
   - database/repositories/FastedDayRepository.ts
   - database/models/FastedDay.ts
+  - utils/foodDay.ts
+  - constants/dayStart.ts
+  - utils/foodClock.ts
+  - utils/dayBoundary.ts
+  - hooks/useFoodDay.ts
+  - components/settings/DayStartSetting.tsx
 tests:
+  - utils/__tests__/foodDay.test.ts
   - components/nutrition/__tests__/foodDiaryLayout.test.ts
   - components/nutrition/__tests__/foodDiarySelection.test.ts
   - components/nutrition/__tests__/diaryActions.test.ts
@@ -84,7 +91,7 @@ tests:
   - components/__tests__/addFoodSheetWiring.test.ts
   - components/nutrition/__tests__/foodMergeDuplicates.test.ts
 testIds: [food-selection-bar, food-selection-actions, copy-portion-edit-, copy-saved-meal-info, diary-set-goals, diary-finish-setup]
-settings: [food_diary_compact, food_diary_grouping, enable_fasted_day]
+settings: [food_diary_compact, food_diary_grouping, enable_fasted_day, day_start_minutes]
 tables: [nutrition_logs, fasted_days]
 related: [food-logging, food-database, meals, nutrition-goals, navigation, smart-camera, meal-prep]
 runtime: [web]
@@ -119,6 +126,7 @@ The Food tab's main view: one page per day listing every food the person logged,
 - `copy-previous-day`: copies everything logged on an earlier day into the selected day. A prompt card offers it on empty days.
 - `fasting-day`: on an empty, non-future day, the Food summary menu offers "Mark as fasting day" at any time. The unsolicited card still waits until 20:00 for today. Marked days count as 0 kcal in averages, TDEE and streaks.
 - `day-status-picker`: the date picker marks each day as tracked or fasted.
+- `day-start`: Settings → Food and nutrition → Food diary → "Day starts at" (`day_start_minutes`, midnight by default, up to noon in half hours). Food eaten before that time belongs to the previous day; the recorded time never changes, and switching back restores every day.
 - `diary-insights`: "Get day insights" in the daily summary menu (shown only when the day has logged food) and "Get meal insights" in a meal section's or grouped meal's menu, both only when AI is set up. Each opens a sheet with an optional note, posts your question in the nutrition thread of the AI coach chat and writes the coach's reply under it. The coach reads those foods from the diary, with carbs as net carbs, the way the daily carbs target counts them.
 - `increase-portion`: add more to a food already logged ("I finished the milk and added 17 g of cereal") without working out the new total. The amount is added in the entry's own unit: grams or ounces, servings for a per-serving food, or the volume it was typed in. The sheet shows what the addition brings (signed calories and macro tiles, captioned "Adding 17 g"), the amount field, chips ("Half again", "Same again", up to three of the food's own portions) and a small table of Now and New total. The entry keeps its id, time and meal.
 
@@ -132,6 +140,7 @@ The Food tab's main view: one page per day listing every food the person logged,
 - A food's ⋮ menu → "Increase portion" (right under Edit; shown when the entry has an amount to add to). Inside a grouped meal's details, each ingredient row has a + button (accessibility label "Increase portion of <name>") that opens the same sheet.
 - Long-press a diary card to start selection; the selection bar shows "Cancel selection" (accessibility label) and "Actions".
 - Bulk actions sheet titles: "Copy to another day", "Move to another day", "Change portion", "Combine into meal", "Create meal", "Delete selected".
+- Day start: `utils/foodDay.ts` (day keys and ranges for food, water and fasting), `constants/dayStart.ts` (the offered times), `utils/foodClock.ts` (`getDayStartMinutes` and the one subscription), `utils/dayBoundary.ts` (midnight of the food day changes), `hooks/useFoodDay.ts` for components, and `components/settings/DayStartSetting.tsx` for the row.
 - Fasting: Food daily summary menu or fasting card → "Mark as fasting day", confirmation title "Mark as fasting day?", button "Unmark fasting day" on the card once marked.
 - Deep links: the screen accepts `?date=yyyy-MM-dd` (opens that day) and `?open=myMeals|copyDay` (opens My Meals or the copy-day sheet).
 - Leave: back goes to Home; the Food tab stays mounted and follows midnight.
@@ -140,6 +149,7 @@ The Food tab's main view: one page per day listing every food the person logged,
 
 ## User journeys
 
+0. Late-night food. Set "Day starts at" to 04:00 in Settings → Food and nutrition → Food diary. A meal logged at 01:00 now shows under yesterday, and today's Food screen starts at 04:00. Set it back to midnight and the meal returns to its own day with its time unchanged.
 1. Log and review. Open Food, see Breakfast/Lunch/Dinner/Snacks sections with totals. Tap a card to open its details.
 2. Switch grouping. Turn on "by time" in Settings → Food and nutrition → Food diary. Cards regroup into hour sections; the day total does not change.
 3. Compact view. Turn on compact in the same settings. Empty meals disappear; "Add food to …" chips stay available.
@@ -186,6 +196,7 @@ The Food tab's main view: one page per day listing every food the person logged,
 - Carbs wording: the daily summary card (`components/cards/DailySummaryCard/DailySummaryCard.tsx`) and the intake card (`DailyIntakeCard.tsx`) label the daily carbs figure "Net carbs" (`dailySummaryCard.carbsNet`; a narrow window uses the short "Net C", `carbsNetShort`), because the daily goal counts digestible carbs (carbs minus fiber). The weekly-average tiles show raw carbs and say "Total carbs" (`dailySummaryCard.carbsTotal`; short form `carbsShort`). The meal section header (`components/MealSection.tsx`) and the food entries show total carbs including fiber, and the header's accessible name lists "Total carbs" (`food.macros.carbsTotal`).
 - Intended: opening the diary shows the skeleton, then the skeleton fades out over the content (about 220 ms), which is already at full opacity underneath; there is no blank frame between them and the content is never left dimmed (`foodScreenLoadingGate.test.ts`, `SkeletonCrossfade.dom.test.tsx`). Changing the day shows the skeleton on the first render of the new day (`useNutritionLogs.test.ts`); it never paints the previous day's logs as loaded under the new date. Not measured in a browser (`docs/FIXES.md`).
 - Intended: a saved barcode does not say which kind it was, so an 8-digit code starting with 0 whose check digit is right for UPC-E is drawn as UPC-E, even when it is also a valid EAN-8. Either way a scanner reads the same 8 digits.
+- Intended: the day start moves only food, water and fasting days. Workouts, weight, body metrics, steps, heatmaps, cycle and mood stay on calendar days, and Health Connect or Apple Health keep real times, so their daily totals can differ for late meals.
 - Intended: a fasting day counts as 0 kcal in averages only when `enable_fasted_day` is on; with it off, `fasted_days` is not consulted at all.
 - Intended: exactly local midnight means "no usable time" in time grouping and goes to "No time", not to 00:00.
 - Intended: a copied day is added on top of the target's existing items, never replacing them.

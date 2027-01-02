@@ -58,7 +58,6 @@ jest.mock('@/database/services/NutritionTargetService', () => ({
 
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
-    getNotifications: jest.fn(),
     get: jest.fn(),
     getNotificationPreferences: jest.fn(),
   },
@@ -105,12 +104,12 @@ describe('NutritionNotificationService', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     jest.useFakeTimers().setSystemTime(now);
-    mockSettingsService.getNotifications.mockResolvedValue(true);
     mockSettingsService.getNotificationPreferences.mockResolvedValue(
       DEFAULT_NOTIFICATION_PREFERENCES
     );
     mockSettingsService.get.mockImplementation(
       settingsGetMock({
+        notifications: true,
         notificationsNutritionOverview: true,
         notificationsWeeklyReview: true,
         reviewWeekday: 1,
@@ -144,6 +143,7 @@ describe('NutritionNotificationService', () => {
     it('schedules nothing while the comeback is paused', async () => {
       mockSettingsService.get.mockImplementation(
         settingsGetMock({
+          notifications: true,
           notificationsNutritionOverview: true,
           notificationsWeeklyReview: true,
           reviewWeekday: 1,
@@ -207,6 +207,7 @@ describe('NutritionNotificationService', () => {
     it('with workout focus, ignores an unreviewed nutrition goal once training is reviewed', async () => {
       mockSettingsService.get.mockImplementation(
         settingsGetMock({
+          notifications: true,
           notificationsNutritionOverview: true,
           notificationsWeeklyReview: true,
           reviewWeekday: 1,
@@ -236,6 +237,7 @@ describe('NutritionNotificationService', () => {
     it('with nutrition focus, ignores past workouts once nutrition is reviewed', async () => {
       mockSettingsService.get.mockImplementation(
         settingsGetMock({
+          notifications: true,
           notificationsNutritionOverview: true,
           notificationsWeeklyReview: true,
           reviewWeekday: 1,
@@ -265,6 +267,7 @@ describe('NutritionNotificationService', () => {
     it('moves to period.next when neither half counts under the active focus', async () => {
       mockSettingsService.get.mockImplementation(
         settingsGetMock({
+          notifications: true,
           notificationsNutritionOverview: true,
           notificationsWeeklyReview: true,
           reviewWeekday: 1,
@@ -290,6 +293,7 @@ describe('NutritionNotificationService', () => {
     it('with workout focus, cancels existing check-ins, skips scheduling new ones, and still schedules weekly review', async () => {
       mockSettingsService.get.mockImplementation(
         settingsGetMock({
+          notifications: true,
           notificationsNutritionOverview: true,
           notificationsWeeklyReview: true,
           reviewWeekday: 1,
@@ -330,6 +334,7 @@ describe('NutritionNotificationService', () => {
     it('with nutrition focus, schedules pending check-ins and passes focus to weekly review', async () => {
       mockSettingsService.get.mockImplementation(
         settingsGetMock({
+          notifications: true,
           notificationsNutritionOverview: true,
           notificationsWeeklyReview: true,
           reviewWeekday: 1,
@@ -364,6 +369,7 @@ describe('NutritionNotificationService', () => {
     it('sends no check-in reminder while the Weekly Review reminder is off', async () => {
       mockSettingsService.get.mockImplementation(
         settingsGetMock({
+          notifications: true,
           notificationsNutritionOverview: true,
           notificationsWeeklyReview: false,
           reviewWeekday: 1,
@@ -386,6 +392,7 @@ describe('NutritionNotificationService', () => {
     it('reads trackingFocus from settings when options.focus is omitted and skips check-ins on workout focus', async () => {
       mockSettingsService.get.mockImplementation(
         settingsGetMock({
+          notifications: true,
           notificationsNutritionOverview: true,
           notificationsWeeklyReview: true,
           reviewWeekday: 1,
@@ -425,6 +432,7 @@ describe('NutritionNotificationService', () => {
     beforeEach(() => {
       mockSettingsService.get.mockImplementation(
         settingsGetMock({
+          notifications: true,
           notificationsNutritionOverview: true,
           notificationsWeeklyReview: true,
           reviewWeekday: 1,
@@ -462,6 +470,7 @@ describe('NutritionNotificationService', () => {
     it('uses the generic body for every day in intuitive eating mode', async () => {
       mockSettingsService.get.mockImplementation(
         settingsGetMock({
+          notifications: true,
           notificationsNutritionOverview: true,
           notificationsWeeklyReview: true,
           reviewWeekday: 1,
@@ -478,6 +487,7 @@ describe('NutritionNotificationService', () => {
     it('uses the generic body while the nutrition lock scope is on', async () => {
       mockSettingsService.get.mockImplementation(
         settingsGetMock({
+          notifications: true,
           notificationsNutritionOverview: true,
           notificationsWeeklyReview: true,
           reviewWeekday: 1,
@@ -494,6 +504,7 @@ describe('NutritionNotificationService', () => {
     it('uses the generic body while the whole-app lock is on', async () => {
       mockSettingsService.get.mockImplementation(
         settingsGetMock({
+          notifications: true,
           notificationsNutritionOverview: true,
           notificationsWeeklyReview: true,
           reviewWeekday: 1,

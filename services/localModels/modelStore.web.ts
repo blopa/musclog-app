@@ -91,8 +91,6 @@ export const localTextReaderStores = Object.fromEntries(
   TEXT_READER_IDS.map((id) => [id, inertStore(TEXT_READER_MODELS[id], optionalSnapshot)])
 ) as Record<TextReaderId, LocalModelStore>;
 
-export function registerTextReaderRelease(_fn: () => Promise<void>) {}
-
 export function registerLocalModelUnloader(_fn: () => Promise<void>) {}
 
 export function getLocalModelRoot(): string | null {

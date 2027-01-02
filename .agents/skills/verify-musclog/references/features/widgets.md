@@ -79,6 +79,8 @@ A widget puts a piece of Musclog on the home screen so a person can see or open 
 - Testing a home screen widget requires a real launcher. Android emulators with a launcher and an iOS device or simulator with a widget gallery are the only places the widget renders.
 - Snapshots are plain JSON in the widget storage. Layouts branch on a `state` field, never an empty string. A dated snapshot also carries `expiresAt` (epoch ms of the next local midnight; Balance Scores carries one per row), which the Android layouts compare with the clock. Plated snapshots include serializable skin tokens; older snapshots without them stay flat until the next refresh.
 
+- Intended: the Nutrition widgets show the food day, which starts at the person's day start (`day_start_minutes`, see [food diary](food-diary.md)); the Activity Heatmap and Cycle widgets stay on calendar days.
+
 ## Verification
 
 - Without a launcher: Jest covers snapshot building, data loaders, refresh queueing, the Android layout size and the Cycle lock rule (see Verification status).
@@ -97,7 +99,7 @@ A widget puts a piece of Musclog on the home screen so a person can see or open 
 - Data loaders: `widgets/activityWidgetData.ts`, `widgets/cycleWidgetData.ts`, `widgets/balanceWidgetData.ts`, `widgets/absoluteFileUri.ts`, `widgets/cameraArtwork.ts`, and both shortcut tiles' generated images: `assets/camera-widget-layers/` and `assets/log-food-widget.png` (`scripts/generate-camera-widget-art.js`).
 - Stickers: `widgets/scoreStickers.ts` and `widgets/scoreStickerGeometry.ts` (Android pictures of the scores, the calorie total and the cycle day).
 - Sync: `widgets/WidgetSync.tsx` (owns readiness, subscriptions, refresh and palette snapshots), `widgets/widgetRefreshQueue.ts`, `widgets/resetWidgets.ts`.
-- Config: `app.json` (the `expo-widgets` plugin entry lists every widget and its sizes), `plugins/withWidgetDeepLinks.js` (shortcut taps after process death, and `DatedWidgetProvider`, the Android midnight alarm), `plugins/withWidgetUpdatePeriod.js` (the list of dated widgets and their six-hourly fallback redraw).
+- Config: `app.json` (the `expo-widgets` plugin entry lists every widget and its sizes), `plugins/withWidgetDeepLinks.js` (shortcut taps after process death, and `DatedWidgetProvider`, the Android redraw alarm for midnight and for a later food-day expiry), `plugins/withWidgetUpdatePeriod.js` (the list of dated widgets and their six-hourly fallback redraw).
 - Deep links: `app/+native-intent.tsx`.
 
 ## Gotchas

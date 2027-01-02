@@ -18,7 +18,7 @@ import { useClock } from '@/hooks/useClock';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
-import { localDayStartMs } from '@/utils/calendarDate';
+import { foodTodayMs, isFoodDayEvening } from '@/utils/foodDay';
 import { getProposedDailyWaterIntake } from '@/utils/nutritionCalculator';
 import { showSnackbar } from '@/utils/snackbarService';
 import { getCurrentTimezone } from '@/utils/timezone';
@@ -77,8 +77,8 @@ export function HomeWaterPrompt({
   const nowMs = useClock(CLOCK_TICK_MS);
   const now = useMemo(() => new Date(nowMs), [nowMs]);
 
-  const todayDayStartMs = useMemo(() => localDayStartMs(now), [now]);
-  const isAfterPromptTime = now.getHours() >= 20;
+  const todayDayStartMs = useMemo(() => foodTodayMs(now), [now]);
+  const isAfterPromptTime = isFoodDayEvening(now, 20);
   const proposedWaterIntakeLiters = useMemo(() => getProposedDailyWaterIntake(tdee ?? 0), [tdee]);
   const formattedWaterIntake = useMemo(
     () => formatRoundedDecimal(proposedWaterIntakeLiters, 1),

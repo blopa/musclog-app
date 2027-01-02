@@ -3,7 +3,12 @@ import { z } from 'zod';
 
 import { isRecord } from '../isRecord';
 import { isColumnName, MAX_COLUMNS } from '../rows/rowSchema';
-import { CLOUD_ERROR_CODES, MAX_PUSHED_DOCUMENTS, MAX_PUSHED_ROWS } from './apiContract';
+import {
+  CLOUD_ERROR_CODES,
+  MAX_APP_ADDRESS_LENGTH,
+  MAX_PUSHED_DOCUMENTS,
+  MAX_PUSHED_ROWS,
+} from './apiContract';
 import { isDocumentKey } from './documentKeys';
 
 const MAX_LABEL_LENGTH = 60;
@@ -43,6 +48,9 @@ export const finishLinkRequest = z.object({
 export const startSignInMethodRequest = z.object({ language });
 export const finishSignInMethodRequest = z.object({ code: token });
 export const consentRequest = z.object({ consent_version: count });
+export const connectWindowRequest = z.object({
+  app_address: z.string().max(MAX_APP_ADDRESS_LENGTH).optional(),
+});
 
 const columnName = z.string().refine(isColumnName);
 

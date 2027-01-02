@@ -5,7 +5,7 @@ import { ExternalFoodLogModal } from '@/components/modals/ExternalFoodLogModal';
 import { FoodMealTrackingDetailsModal } from '@/components/modals/FoodMealTrackingDetailsModal';
 import { SavedForLaterModal } from '@/components/modals/SavedForLaterModal';
 import type { AddFoodSheetState } from '@/hooks/useAddFoodSheet';
-import { useLocalToday } from '@/hooks/useLocalToday';
+import { useFoodDay } from '@/hooks/useFoodDay';
 import type { IncomingOpenLink } from '@/hooks/useOpenLinkHandler';
 
 type AddFoodSheetModalsProps = {
@@ -27,7 +27,7 @@ export function AddFoodSheetModals({
   incomingFoodLog,
   onExternalLogClosed,
 }: AddFoodSheetModalsProps) {
-  const todayMs = useLocalToday();
+  const { todayMs } = useFoodDay();
   const today = useMemo(() => new Date(todayMs), [todayMs]);
 
   const panel = sheet.panel;

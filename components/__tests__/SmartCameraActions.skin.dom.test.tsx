@@ -129,7 +129,7 @@ describe('SmartCameraActions skin', () => {
           disabled={false}
           isSmallScreen={false}
           isAiEnabled
-          isAIVisionEnabled
+          modes={['barcode-scan', 'ai-label-scan', 'ai-meal-photo']}
           onModeChange={onModeChange}
         />
       );
@@ -148,7 +148,7 @@ describe('SmartCameraActions skin', () => {
           disabled={false}
           isSmallScreen={false}
           isAiEnabled={false}
-          isAIVisionEnabled={false}
+          modes={['barcode-scan', 'ai-label-scan']}
           onModeChange={jest.fn()}
         />
       );
@@ -164,7 +164,7 @@ describe('SmartCameraActions skin', () => {
           disabled={false}
           isSmallScreen={false}
           isAiEnabled
-          isAIVisionEnabled={false}
+          modes={['barcode-scan', 'ai-label-scan']}
           onModeChange={jest.fn()}
         />
       );

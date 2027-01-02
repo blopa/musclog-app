@@ -1,3 +1,4 @@
+import { settingsGetMock } from '@/database/services/__tests__/settingsGetMock';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { NutritionService } from '@/database/services/NutritionService';
 import { NutritionTargetService } from '@/database/services/NutritionTargetService';
@@ -9,6 +10,9 @@ import { loadCoachSnapshot } from '@/services/coachSnapshot';
 import { handleError } from '@/utils/handleError';
 
 const mockIntuitiveEating = { value: false };
+const withIntuitive =
+  (read: (setting: { type: string }) => Promise<unknown>) => async (setting: { type: string }) =>
+    setting.type === 'intuitive_eating_mode' ? mockIntuitiveEating.value : read(setting);
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn(async () => undefined) }));
 jest.mock('@/database/services/NutritionGoalService', () => ({
   NutritionGoalService: { getCurrent: jest.fn() },
@@ -27,7 +31,6 @@ jest.mock('@/database/services/SettingsService', () => ({
     get: jest.fn(async (setting: { type: string; defaultValue: unknown }) =>
       setting.type === 'intuitive_eating_mode' ? mockIntuitiveEating.value : setting.defaultValue
     ),
-    getUnits: jest.fn(),
   },
 }));
 
@@ -49,7 +52,7 @@ const NOW = new Date(2026, 10, 22, 12, 0, 0);
 const getCurrent = NutritionGoalService.getCurrent as jest.Mock;
 const getDailyNutrients = NutritionService.getDailyNutrients as jest.Mock;
 const resolve = NutritionTargetService.resolve as jest.Mock;
-const getUnits = SettingsService.getUnits as jest.Mock;
+const getSettings = SettingsService.get as jest.Mock;
 const getLatest = UserMetricService.getLatest as jest.Mock;
 const getLatestOnOrBefore = UserMetricService.getLatestOnOrBefore as jest.Mock;
 const activeTrainingWeek = TrainingWeekRepository.activeTrainingWeek as jest.Mock;
@@ -84,7 +87,7 @@ function setFullData() {
   getCurrent.mockResolvedValue({ id: 'goal-1' });
   resolve.mockResolvedValue(TARGETS);
   getDailyNutrients.mockResolvedValue(DAILY);
-  getUnits.mockResolvedValue('metric');
+  getSettings.mockImplementation(withIntuitive(settingsGetMock({ units: 'metric' })));
   getLatest.mockResolvedValue(metric('latest', NOW.getTime(), 82));
   getLatestOnOrBefore.mockResolvedValue(metric('earlier', NOW.getTime() - 28 * DAY_MS, 82.8));
   upcoming.mockResolvedValue([
@@ -109,7 +112,7 @@ describe('loadCoachSnapshot', () => {
     getCurrent.mockResolvedValue(null);
     getDailyNutrients.mockResolvedValue({ calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 });
     resolve.mockResolvedValue(null);
-    getUnits.mockResolvedValue('metric');
+    getSettings.mockImplementation(withIntuitive(settingsGetMock({ units: 'metric' })));
     getLatest.mockResolvedValue(null);
     getLatestOnOrBefore.mockResolvedValue(null);
     upcoming.mockResolvedValue([]);
@@ -192,7 +195,7 @@ describe('loadCoachSnapshot', () => {
 
   it('states the weight change in pounds in imperial units', async () => {
     setFullData();
-    getUnits.mockResolvedValue('imperial');
+    getSettings.mockImplementation(withIntuitive(settingsGetMock({ units: 'imperial' })));
 
     const text = await loadCoachSnapshot(NOW);
 

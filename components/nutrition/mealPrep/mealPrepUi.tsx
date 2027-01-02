@@ -25,6 +25,7 @@ import {
   localCalendarDayPlusDays,
   parseLocalCalendarDate,
 } from '@/utils/calendarDate';
+import { foodToday } from '@/utils/foodDay';
 
 export type PrepState = Awaited<ReturnType<typeof mealPrep.list>>;
 export type PrepBatch = PrepState['batches'][number];
@@ -32,7 +33,7 @@ export type PrepCook = PrepState['cookPlans'][number];
 export type PrepReservation = PrepState['reservations'][number];
 export type PrepShoppingItem = Awaited<ReturnType<typeof mealPrep.shoppingList>>[number];
 
-export const TODAY = () => formatLocalCalendarDayIso(new Date());
+export const TODAY = () => formatLocalCalendarDayIso(foodToday());
 export const MEALS: MealType[] = ['breakfast', 'lunch', 'dinner', 'snack', 'other'];
 export const EMPTY_PREP: PrepState = { batches: [], cookPlans: [], reservations: [], budgets: [] };
 
@@ -332,6 +333,7 @@ export function WeekNavigator({
       )}
       {picking ? (
         <DatePickerModal
+          calendar="food"
           visible
           selectedDate={parseLocalCalendarDate(start)}
           onDateSelect={(value) => {
@@ -360,9 +362,15 @@ export function PrepDate({
   const selected = parseLocalCalendarDate(date);
   return (
     <>
-      <DatePickerInput label={label} selectedDate={selected} onPress={() => setOpen(true)} />
+      <DatePickerInput
+        calendar="food"
+        label={label}
+        selectedDate={selected}
+        onPress={() => setOpen(true)}
+      />
       {open ? (
         <DatePickerModal
+          calendar="food"
           visible
           selectedDate={selected}
           maxDate={maxDate}

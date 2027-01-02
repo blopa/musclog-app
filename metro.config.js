@@ -102,6 +102,19 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
     }
   }
 
+  // The browser loads a language when it needs it (lang/packSource.web.ts); the server that
+  // prerenders the pages has to have all of them at once.
+  if (
+    platform === 'web' &&
+    ['node', 'react-server'].includes(context.customResolverOptions?.environment) &&
+    /(^|\/)packSource$/.test(moduleName)
+  ) {
+    return {
+      filePath: path.resolve(__dirname, 'lang/packSource.ts'),
+      type: 'sourceFile',
+    };
+  }
+
   if (platform !== 'web' && WEB_ONLY_MODULES.some((pattern) => pattern.test(moduleName))) {
     return {
       filePath: path.resolve(__dirname, 'native-empty-stub.js'),
@@ -151,6 +164,20 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
   if (moduleName === '@anthropic-ai/sdk') {
     return {
       filePath: require.resolve('@anthropic-ai/sdk'),
+      type: 'sourceFile',
+    };
+  }
+
+  // @sentry/react-native 8.28 (the version Expo SDK 58 pins) asks for this inside a try/catch, and
+  // expo-router 58 no longer ships it. Sentry 8.41 no longer asks.
+  if (moduleName === 'expo-router/build/global-state/router-store') {
+    return { type: 'empty' };
+  }
+
+  // expo-notifications subscribes to push tokens on import, which browsers do not support.
+  if (platform === 'web' && /(^|\/)DevicePushTokenAutoRegistration\.fx$/.test(moduleName)) {
+    return {
+      filePath: path.resolve(__dirname, 'push-token-registration-stub.js'),
       type: 'sourceFile',
     };
   }

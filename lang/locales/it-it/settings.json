@@ -312,7 +312,7 @@
           },
           "localAiModels": {
             "name": "Modelli scaricati",
-            "description": "Il modello AI e, su iPhone, il lettore di etichette scaricati su questo telefono. Puoi scaricarli di nuovo nelle Impostazioni"
+            "description": "I modelli AI e il lettore di etichette scaricati su questo telefono. Puoi scaricarli di nuovo nelle Impostazioni"
           }
         },
         "clear": "Svuota",
@@ -698,6 +698,11 @@
         "description": "Scegli quali azioni mostrare nella schermata Alimentazione e in quale ordine. Le scorciatoie appaiono quando sono disponibili.",
         "slot": "Pulsante {{number}}"
       }
+    },
+    "dayStart": {
+      "title": "La giornata inizia alle",
+      "description": "Cibo e acqua registrati prima di quest'ora contano per il giorno precedente. L'orario di registrazione resta invariato.",
+      "midnight": "Mezzanotte"
     },
     "notificationsSettings": {
       "title": "Notifiche",

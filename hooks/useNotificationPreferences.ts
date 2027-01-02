@@ -6,11 +6,10 @@ import { NotificationService } from '@/services/NotificationService';
 import {
   DEFAULT_NOTIFICATION_PREFERENCES,
   type NotificationPreferences,
+  type PauseChoice,
 } from '@/utils/notificationPolicy';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-
-export type PauseChoice = 'off' | '3' | '7';
 
 function pauseChoiceFor(pausedUntil: number | null): PauseChoice {
   const remaining = pausedUntil === null ? 0 : pausedUntil - Date.now();

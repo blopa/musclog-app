@@ -12,6 +12,8 @@ sources:
   - components/modals/ManageSupplementsModal.tsx
   - components/modals/ThirdPartyNoticesModal.tsx
   - app/app/(tabs)/settings.tsx
+  - constants/settingsMenu.ts
+  - components/settings/ChoiceSetting.tsx
   - components/cards/HelpAndFeedbackCard.tsx
   - components/cards/WhatsNewCard.tsx
   - components/cards/LegalLinksCard.tsx
@@ -119,17 +121,20 @@ The Guided or Inline workout view is switched at the top of the workout screen, 
 - State needed: a seeded database (onboarding complete). See [test data](../verification/test-data.md).
 - Existing automation: `tests/layoutAudit/routes.ts` audits the screen. The layout audit's modal flows for Settings are described in `docs/DESIGN.md`.
 
+- Intended: "Day starts at" sits in Food and nutrition → Food diary (`day_start_minutes`); it changes which day food belongs to, not the recorded times (see [food diary](food-diary.md)).
+
 ## Verification
 
 - A row opens its modal; closing it returns to the same scroll position.
 - A changed setting persists after reload: the `settings` table holds one row per setting `type` with the new `value`.
 - The mirrored first-frame values (theme, language, units, app lock scopes, and `trackingFocus`, optional on pre-upgrade mirrors and defaulting to `both`) are read back at launch from AsyncStorage before the database opens (`utils/settingsMirror.ts`). Their table rows stay the authority.
 - Platform differences are in Availability; check the privacy, health and Devices rows on each platform.
-- Covered by Jest: `constants/__tests__/settingDefinitions.test.ts` (definitions and parsing), `utils/__tests__/settingsMirror.test.ts` (mirror read and write), the DOM tests of the Food and nutrition, health, privacy and Voice modals, and `utils/__tests__/crashReportSettingsPath.test.ts` (where the crash report switch lives). `components/__tests__/settingsPlacement.test.ts` reads the source to pin which screen holds each setting and the order of the Settings list; no test drives the list.
+- Covered by Jest: `constants/__tests__/settingDefinitions.test.ts` (definitions and parsing), `utils/__tests__/settingsMirror.test.ts` (mirror read and write), the DOM tests of the Food and nutrition, health, privacy and Voice modals, and `utils/__tests__/crashReportSettingsPath.test.ts` (where the crash report switch lives). `components/__tests__/settingsPlacement.test.ts` reads the source to pin which screen holds each setting; no test drives the list.
 
 ## Implementation references
 
-- Hub: `app/app/(tabs)/settings.tsx` (rows, modal state, `openAi` parameter).
+- Screen list: `constants/settingsMenu.ts` (groups, order, titles, subtitles, icons).
+- Hub: `app/app/(tabs)/settings.tsx` (draws the list, one open sheet at a time, `openAi` parameter).
 - Row component: `SettingsCard` in the `platework` package; its flat drawing is `platework/src/flat/FlatSettingsCard.tsx`.
 - Stored settings: `constants/settingDefinitions.ts` (`SETTINGS` definitions with key, default, parse and serialize), read and written through `SettingsService`.
 - First-frame values: `utils/settingsMirror.ts`.

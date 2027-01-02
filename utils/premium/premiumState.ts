@@ -15,6 +15,12 @@ export const PREMIUM_PLANS = ['iron', 'cloud'] as const;
 
 export type PremiumPlan = (typeof PREMIUM_PLANS)[number];
 
+export const DEFAULT_PLAN: PremiumPlan = 'iron';
+
+export type PlanPrices = Record<PremiumPlan, string | null>;
+
+export const NO_PLAN_PRICES: PlanPrices = { iron: null, cloud: null };
+
 export type PremiumFailureKind =
   | (typeof IDENTITY_ERROR_CODES)[number]
   | 'unavailable'
@@ -132,7 +138,7 @@ export function parseIsoDate(value: unknown): string | null {
 
 /** A Worker that sells one plan names none, and that plan is Iron. */
 export function parsePlan(value: unknown): PremiumPlan {
-  return PREMIUM_PLANS.find((plan) => plan === value) ?? 'iron';
+  return PREMIUM_PLANS.find((plan) => plan === value) ?? DEFAULT_PLAN;
 }
 
 export function parseSessionGrant(body: unknown): SessionGrant | null {

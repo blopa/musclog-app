@@ -4,6 +4,7 @@ import { Image, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CameraModeMenu } from '@/components/camera/CameraModeButton';
+import { availableCameraModes } from '@/components/camera/cameraModeTraits';
 import { MealPhotoDetailsModal } from '@/components/camera/MealPhotoDetailsModal';
 import { PhotoChoiceSheet } from '@/components/camera/PhotoChoiceSheet';
 import { useHasCamera } from '@/components/CameraView';
@@ -2364,8 +2365,7 @@ export default function ModalsTestScreen() {
           visible
           selection="auto"
           isAiEnabled
-          canReadLabel
-          canReadMeal
+          modes={availableCameraModes({ canReadLabel: true, canReadMeal: true })}
           onSelect={() => setCameraFixture(null)}
           onClose={() => setCameraFixture(null)}
         />

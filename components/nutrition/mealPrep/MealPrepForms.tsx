@@ -30,6 +30,7 @@ import {
   localCalendarDayDate,
   parseLocalCalendarDate,
 } from '@/utils/calendarDate';
+import { foodToday } from '@/utils/foodDay';
 import { distributeMealPrepBudget } from '@/utils/mealPrepBudgetAllocation';
 import {
   defaultShoppingUnit,
@@ -310,7 +311,7 @@ export function BatchForm({
         label={t('meals.prep.cookedOn')}
         date={date}
         onChange={setDate}
-        maxDate={new Date()}
+        maxDate={foodToday()}
       />
       <NoteField value={note} onChange={setNote} />
       {cook ? (
@@ -466,9 +467,10 @@ export function PortionForm({
   if (activePicker === 'date') {
     activePickerModal = (
       <DatePickerModal
+        calendar="food"
         visible
         selectedDate={parseLocalCalendarDate(date)}
-        maxDate={new Date()}
+        maxDate={foodToday()}
         onDateSelect={(picked) => {
           setDate(formatLocalCalendarDayIso(localCalendarDayDate(picked)));
           setActivePicker(null);

@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { parseDayStartMinutes } from '@/constants/dayStart';
 import { SETTINGS_MIRROR_STORAGE_KEY } from '@/constants/misc';
 import type { ThemeOption, Units } from '@/constants/settings';
 import {
@@ -18,6 +19,7 @@ export type MirroredSettings = {
   units: Units;
   appLockScopesRaw: string;
   trackingFocus: TrackingFocus;
+  dayStartMinutes: number;
 };
 
 let snapshot: MirroredSettings | null = null;
@@ -60,6 +62,7 @@ function parseMirror(raw: string): MirroredSettings | null {
       parsed.trackingFocus === undefined
         ? DEFAULT_TRACKING_FOCUS
         : parseTrackingFocus(parsed.trackingFocus),
+    dayStartMinutes: parseDayStartMinutes(parsed.dayStartMinutes),
   };
 }
 
@@ -101,7 +104,8 @@ export function recordSettingsMirror(next: MirroredSettings): void {
     snapshot.language === next.language &&
     snapshot.units === next.units &&
     snapshot.appLockScopesRaw === next.appLockScopesRaw &&
-    snapshot.trackingFocus === next.trackingFocus
+    snapshot.trackingFocus === next.trackingFocus &&
+    snapshot.dayStartMinutes === next.dayStartMinutes
   ) {
     return;
   }

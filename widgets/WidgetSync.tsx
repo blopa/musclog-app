@@ -8,10 +8,12 @@ import { waitForDbReady } from '@/database/dbReady';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { NutritionService } from '@/database/services/NutritionService';
 import { NutritionTargetService } from '@/database/services/NutritionTargetService';
+import { useFoodDay } from '@/hooks/useFoodDay';
 import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useLocalToday } from '@/hooks/useLocalToday';
 import { useSettings } from '@/hooks/useSettings';
 import { localNextDayStartMsFromDate } from '@/utils/calendarDate';
+import { foodDayEndMs, foodToday } from '@/utils/foodDay';
 import { handleError } from '@/utils/handleError';
 import { widgetEvents } from '@/utils/widgetEvents';
 
@@ -103,19 +105,20 @@ type DailyWidget<T> = {
 };
 
 /**
- * iOS keeps a timeline, so it also gets the entry that replaces today's figures at midnight;
+ * iOS keeps a timeline, so it also gets the entry that replaces today's figures when the day ends;
  * Android has no timeline and is refreshed again by the day change.
  */
 function publishDaily<T>(
   widget: DailyWidget<T>,
   date: Date,
+  endsAt: number,
   snapshot: T,
   expire: (snapshot: T) => T
 ) {
   if (Platform.OS === 'ios') {
     widget.updateTimeline([
       { date, props: snapshot },
-      { date: new Date(localNextDayStartMsFromDate(date)), props: expire(snapshot) },
+      { date: new Date(endsAt), props: expire(snapshot) },
     ]);
   } else {
     widget.updateSnapshot(snapshot);
@@ -147,6 +150,7 @@ export function WidgetSync() {
   const intake = useIntakeMask();
   const { i18n, t } = useTranslation();
   const today = useLocalToday();
+  const { key: foodDayKey } = useFoodDay();
   const locale = i18n.resolvedLanguage ?? i18n.language;
 
   useEffect(() => {
@@ -159,7 +163,7 @@ export function WidgetSync() {
     const nutritionQueue = createWidgetRefreshQueue(
       async () => {
         await waitForDbReady();
-        const date = new Date();
+        const date = foodToday();
         const [nutrients, goal] = await Promise.all([
           NutritionService.getDailyNutrients(date),
           NutritionGoalService.getGoalForDate(date),
@@ -185,8 +189,9 @@ export function WidgetSync() {
         };
       },
       ({ date, snapshot }) => {
-        publishDaily(NutritionWidget, date, snapshot, expiredWidgetSnapshot);
-        publishDaily(NutritionCompactWidget, date, snapshot, expiredWidgetSnapshot);
+        const endsAt = foodDayEndMs(date);
+        publishDaily(NutritionWidget, date, endsAt, snapshot, expiredWidgetSnapshot);
+        publishDaily(NutritionCompactWidget, date, endsAt, snapshot, expiredWidgetSnapshot);
         if (stickerDirectory) {
           pruneStickers('nutrition', [snapshot.sticker], stickerDirectory);
         }
@@ -214,7 +219,13 @@ export function WidgetSync() {
         };
       },
       ({ date, snapshot }) => {
-        publishDaily(CycleWidget, date, snapshot, expiredCycleWidgetSnapshot);
+        publishDaily(
+          CycleWidget,
+          date,
+          localNextDayStartMsFromDate(date),
+          snapshot,
+          expiredCycleWidgetSnapshot
+        );
         if (stickerDirectory) {
           pruneStickers('cycle', [snapshot.sticker], stickerDirectory);
         }
@@ -237,7 +248,13 @@ export function WidgetSync() {
         };
       },
       ({ date, snapshot }) =>
-        publishDaily(ActivityHeatmapWidget, date, snapshot, expiredActivityWidgetSnapshot),
+        publishDaily(
+          ActivityHeatmapWidget,
+          date,
+          localNextDayStartMsFromDate(date),
+          snapshot,
+          expiredActivityWidgetSnapshot
+        ),
       reportRefreshError
     );
 
@@ -301,7 +318,7 @@ export function WidgetSync() {
       unsubscribeReset();
       subscription.remove();
     };
-  }, [isLoading, locale, t, theme, today, appLockScopes, energyUnit, intake.isHidden]);
+  }, [isLoading, locale, t, theme, today, foodDayKey, appLockScopes, energyUnit, intake.isHidden]);
 
   useEffect(() => {
     if (isLoading) {

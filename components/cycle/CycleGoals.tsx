@@ -2,6 +2,7 @@ import { Chip } from 'platework/src/components/Chip';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { CYCLE_GOAL_COPY } from '@/constants/settingChoices';
 import { CYCLE_GOALS, toggleChoice } from '@/utils/cycle/preferences';
 import type { CycleGoal } from '@/utils/cycle/types';
 
@@ -23,7 +24,7 @@ export function CycleGoals({
         {CYCLE_GOALS.map((goal) => (
           <Chip
             key={goal}
-            label={t(`cycle.personalize.goals.${goal}`)}
+            label={t(CYCLE_GOAL_COPY[goal].labelKey)}
             role="checkbox"
             selected={value.includes(goal)}
             onPress={() => onChange(toggleChoice(value, goal))}

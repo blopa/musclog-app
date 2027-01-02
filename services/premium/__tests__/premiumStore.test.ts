@@ -33,7 +33,7 @@ const OVERVIEW = {
   usage: null,
   config: null,
   configFailure: null,
-  priceString: null,
+  prices: { iron: null, cloud: null },
 };
 
 function deferred<T>() {
@@ -118,7 +118,7 @@ describe('refreshPremiumOverview', () => {
 
 describe('runPremiumAction', () => {
   it('returns true and reloads the overview after a success', async () => {
-    const ok = await runPremiumAction('subscribe', async () => ({ ok: true }));
+    const ok = await runPremiumAction('subscribe', async () => ({ ok: true, asksConsent: false }));
 
     expect(ok).toBe(true);
     expect(mockLoad).toHaveBeenCalledTimes(1);
@@ -126,7 +126,7 @@ describe('runPremiumAction', () => {
   });
 
   it.each([
-    [undefined, true],
+    [true, true],
     [false, false],
   ])('leaves consent pending after a purchase that asks %s: %s', async (asksConsent, pending) => {
     await runPremiumAction('subscribe', async () => ({ ok: true, asksConsent }));
@@ -135,7 +135,9 @@ describe('runPremiumAction', () => {
   });
 
   it('does not reload the overview with { reload: false }', async () => {
-    const ok = await runPremiumAction('toggle', async () => ({ ok: true }), { reload: false });
+    const ok = await runPremiumAction('toggle', async () => ({ ok: true, asksConsent: false }), {
+      reload: false,
+    });
 
     expect(ok).toBe(true);
     expect(mockLoad).not.toHaveBeenCalled();
@@ -163,14 +165,14 @@ describe('runPremiumAction', () => {
   });
 
   it('returns false without running when another action is already active', async () => {
-    const pending = deferred<{ ok: true }>();
+    const pending = deferred<{ ok: true; asksConsent: boolean }>();
     const running = runPremiumAction('subscribe', () => pending.promise);
     const action = jest.fn(async () => ({ ok: true as const }));
 
     await expect(runPremiumAction('restore', action)).resolves.toBe(false);
     expect(action).not.toHaveBeenCalled();
 
-    pending.resolve({ ok: true });
+    pending.resolve({ ok: true, asksConsent: false });
     await running;
   });
 
@@ -180,7 +182,7 @@ describe('runPremiumAction', () => {
     mockLoad.mockReturnValueOnce(stale.promise).mockResolvedValueOnce(fresh);
 
     const preAction = refreshPremiumOverview();
-    const ok = await runPremiumAction('subscribe', async () => ({ ok: true }));
+    const ok = await runPremiumAction('subscribe', async () => ({ ok: true, asksConsent: true }));
 
     expect(ok).toBe(true);
     expect(getPremiumOverview()).toEqual(fresh);

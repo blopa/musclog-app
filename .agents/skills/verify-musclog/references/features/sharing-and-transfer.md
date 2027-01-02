@@ -66,6 +66,7 @@ sources:
   - hooks/useOpenLinkHandler.ts
   - app/+native-intent.tsx
   - app/(website)/open.web.tsx
+  - database/share/buildNutritionDayShare.ts
 tests:
   - database/share/__tests__/importShareEnvelope.test.ts
   - database/share/__tests__/importShareEnvelope.workout.test.ts
@@ -167,6 +168,8 @@ Musclog moves data between phones without a server. A saved workout or plan can 
 - The share-link codec is pure: `encodeShareLinkPayload` / `readShareLinkPayload` in `utils/share/shareLink.ts` build and read a payload in Jest or Node with no app.
 - Open-link parsing is pure and tested in Jest; a browser can drive `/open#workout=<percent-encoded JSON>` through the static page at `/open` (see `app/(website)/open.web.tsx`).
 - Frame decoding and the camera need a device or a browser with a camera. Jest drives the frame probe and receiver with recorded frames.
+
+- Intended: a shared nutrition day carries the sender's day start, so "Replace" on the receiver removes exactly the window that was shared (see [food diary](food-diary.md)).
 
 ## Verification
 

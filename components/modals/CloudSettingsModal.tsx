@@ -13,6 +13,7 @@ import { CloudAccountPanel } from '@/components/cloud/CloudAccountPanel';
 import { cloudFailureText, providerName } from '@/components/cloud/cloudCopy';
 import { type CloudDialog, cloudDialogCopy } from '@/components/cloud/cloudDialogs';
 import { CloudIntro } from '@/components/cloud/CloudIntro';
+import { ConnectApp } from '@/components/cloud/ConnectApp';
 import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
 import { PremiumModal } from '@/components/modals/PremiumModal';
@@ -65,7 +66,8 @@ export function CloudSettingsModal({ visible, onClose }: CloudSettingsModalProps
   const isLinking = step.name === 'signingIn' || step.name === 'connecting';
   const { phase } = premium.view;
   const isSubscriber = phase === 'active' || phase === 'exhausted';
-  const canOfferCloud = premium.view.canSubscribeCloud && status.data?.accepting !== false;
+  const canOfferCloud =
+    premium.view.offers.cloud === 'subscribe' && status.data?.accepting !== false;
   const accountFailure =
     account.error && !state?.hasLapsed ? asCloudError(account.error, 'cloud.account') : null;
   const failure = isOn ? (actionFailure ?? accountFailure) : linkFailure;
@@ -92,9 +94,9 @@ export function CloudSettingsModal({ visible, onClose }: CloudSettingsModalProps
     }
   };
 
-  const connectApp = () =>
+  const connectApp = (address: string) =>
     act('cloud.connectApp', async () => {
-      await openConnectWindow();
+      await openConnectWindow(address);
       openConnect();
     });
 
@@ -202,8 +204,13 @@ export function CloudSettingsModal({ visible, onClose }: CloudSettingsModalProps
           isLoading={account.isLoading}
           isBusy={isBusy}
           offeredProviders={status.data?.providers.map(({ id }) => id) ?? []}
-          isConnectOpen={isConnectOpen}
-          onConnectApp={() => inBackground(connectApp(), 'cloud.connectApp')}
+          connectSlot={
+            <ConnectApp
+              isOpen={isConnectOpen}
+              isBusy={isBusy}
+              onConnect={(address) => inBackground(connectApp(address), 'cloud.connectApp')}
+            />
+          }
           onAsk={ask}
           onReviewConsent={() => ask({ name: 'consent' })}
           onAddSignIn={() => inBackground(addSignIn(), 'cloud.addSignIn')}

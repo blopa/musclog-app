@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 
 import { isStaticExport } from '@/constants/platform';
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { BootForegroundClock } from '@/database/bootForegroundClock';
 import { startDbDurabilityMonitoring } from '@/database/dbDurability';
 import {
@@ -214,7 +215,7 @@ const BOOT_MIGRATIONS: BootMigration[] = [
   {
     tag: 'FoodPortionService.fixPortionNamesStoredAsI18nKeys',
     run: async () => {
-      const language = await SettingsService.getLanguage();
+      const language = await SettingsService.get(SETTINGS.language);
       if (!language) {
         return;
       }

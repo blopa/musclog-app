@@ -39,7 +39,7 @@ jest.mock('@/database/services/AiCustomPromptService', () => ({
 }));
 
 jest.mock('@/database/services/SettingsService', () => ({
-  SettingsService: { get: jest.fn(), getUnits: jest.fn() },
+  SettingsService: { get: jest.fn() },
 }));
 
 jest.mock('@/database/services/UserService', () => ({
@@ -90,7 +90,7 @@ beforeEach(() => {
   SettingsService.get = settingsGetMock(mockSettings);
   mockSettings.coachPersona = 'loggy';
   mockSettings.intuitiveEatingMode = false;
-  jest.mocked(SettingsService.getUnits).mockResolvedValue('metric');
+  mockSettings.units = 'metric';
   jest.mocked(UserService.getCurrentUser).mockResolvedValue(null);
   jest.mocked(NutritionGoalService.getCurrent).mockResolvedValue(null);
   jest.mocked(NutritionTargetService.resolve).mockResolvedValue(null);
@@ -607,7 +607,7 @@ describe('numbers sent to the AI', () => {
     ['metric', 'weightKg', 80],
     ['imperial', 'weightLbs', 176.4],
   ] as const)('sends weigh-ins with their unit in %s', async (units, key, value) => {
-    jest.mocked(SettingsService.getUnits).mockResolvedValue(units);
+    mockSettings.units = units;
     jest.mocked(UserMetricService.getMetricsHistory).mockImplementation(async (type) =>
       type === 'weight'
         ? [

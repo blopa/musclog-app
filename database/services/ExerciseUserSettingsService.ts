@@ -1,5 +1,6 @@
 import { Q, type Query } from '@nozbe/watermelondb';
 
+import { SETTINGS } from '@/constants/settingDefinitions';
 import type { Units } from '@/constants/settings';
 import { database } from '@/database/database-instance';
 import type ExerciseUserSettings from '@/database/models/ExerciseUserSettings';
@@ -52,7 +53,7 @@ export class ExerciseUserSettingsService {
     repCeilingFor: (exercise: RepCeilingExercise) => number;
   }> {
     const [account, rows] = await Promise.all([
-      SettingsService.getUnits(),
+      SettingsService.get(SETTINGS.units),
       ExerciseUserSettingsService.settingsQuery().fetch(),
     ]);
     const overrides = weightUnitOverridesOf(rows);

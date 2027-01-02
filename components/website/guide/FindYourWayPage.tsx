@@ -46,12 +46,12 @@ export function FindYourWayPage() {
           <h2 className="mb-4 text-3xl font-bold tracking-tight text-text-primary">
             {t(titleKey)}
           </h2>
-          <div className="border-b" style={{ borderColor: ink(0.08) }}>
+          <div className="-mx-4 border-b" style={{ borderColor: ink(0.08) }}>
             {tasks.map((task) => (
               <div
                 key={task.id}
                 id={task.id}
-                className="scroll-mt-28 border-t py-5 target:bg-accent-primary/10"
+                className="scroll-mt-28 border-t px-4 py-5 target:bg-accent-primary/10"
                 style={{ borderColor: ink(0.08) }}
               >
                 <h3 className="mb-2 text-lg font-bold text-text-primary">{t(task.titleKey)}</h3>

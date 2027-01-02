@@ -88,6 +88,44 @@ function bottomSlotFor({
   return { kind: 'photoContext', withTextSearch: offersTextSearch };
 }
 
+export type LiveLabelMode = 'always' | 'whenSeen' | false;
+
+function liveLabelFor(mode: CameraSelection, addingToDraft: boolean): LiveLabelMode {
+  if (addingToDraft) {
+    return false;
+  }
+
+  switch (mode) {
+    case 'ai-label-scan':
+      return 'always';
+    case 'auto':
+      return 'whenSeen';
+    case 'barcode-scan':
+    case 'ai-meal-photo':
+      return false;
+  }
+}
+
+export function availableCameraModes({
+  canReadLabel,
+  canReadMeal,
+}: {
+  canReadLabel: boolean;
+  canReadMeal: boolean;
+}): CameraSelection[] {
+  const modes: CameraSelection[] = ['auto', 'barcode-scan'];
+
+  if (canReadLabel) {
+    modes.push('ai-label-scan');
+  }
+
+  if (canReadMeal) {
+    modes.push('ai-meal-photo');
+  }
+
+  return modes;
+}
+
 export function cameraModeTraits(state: CameraModeState) {
   const { mode, addingToDraft } = state;
   const isAuto = mode === 'auto';
@@ -99,6 +137,7 @@ export function cameraModeTraits(state: CameraModeState) {
     codesAreIncidental: isAuto,
     showsMealError: isAuto || mode === 'ai-meal-photo',
     notes: mode === 'ai-label-scan' ? ('label' as const) : ('meal' as const),
+    liveLabel: liveLabelFor(mode, addingToDraft),
     bottomSlot: bottomSlotFor(state),
   };
 }

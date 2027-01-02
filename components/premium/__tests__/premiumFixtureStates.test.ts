@@ -42,7 +42,7 @@ describe('PREMIUM_FIXTURE_STATES', () => {
     expect(byId('loading').view.notice).toBeNull();
 
     expect(byId('not-subscribed').view.phase).toBe('not_subscribed');
-    expect(byId('not-subscribed').view.canSubscribeIron).toBe(true);
+    expect(byId('not-subscribed').view.offers.iron === 'subscribe').toBe(true);
 
     expect(byId('active').view.phase).toBe('active');
     expect(byId('active').view.usedPct).toBe(40);
@@ -66,8 +66,8 @@ describe('PREMIUM_FIXTURE_STATES', () => {
   });
 
   it('shows the price where one is shown, and the no-op actions resolve', async () => {
-    expect(byId('not-subscribed').priceString).toBe('€4.99');
-    expect(byId('loading').priceString).toBeNull();
+    expect(byId('not-subscribed').prices.iron).toBe('€4.99');
+    expect(byId('loading').prices.iron).toBeNull();
     await expect(byId('active').subscribe()).resolves.toBe(false);
     await expect(byId('active').restore()).resolves.toBe(false);
     expect(byId('active').consentNeeded(true)).toBe(false);
@@ -79,6 +79,6 @@ describe('PREMIUM_FIXTURE_STATES', () => {
     expect(byId('confirming-slow').activity).toEqual({ kind: 'restore', stage: 'slow' });
     expect(byId('resetting').activity?.kind).toBe('reset');
     expect(byId('confirming').busy).toBe(true);
-    expect(byId('confirming').view.canSubscribeIron).toBe(true);
+    expect(byId('confirming').view.offers.iron === 'subscribe').toBe(true);
   });
 });

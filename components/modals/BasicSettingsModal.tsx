@@ -1,4 +1,4 @@
-import { Apple, ChevronRight, Dumbbell, Languages, Ruler, Scale } from 'lucide-react-native';
+import { Apple, ChevronRight, Dumbbell, Languages } from 'lucide-react-native';
 import { ChevronIndicator } from 'platework/src/components/ChevronIndicator';
 import { ListGroup } from 'platework/src/components/ListGroup';
 import { SegmentedControl } from 'platework/src/components/SegmentedControl';
@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
+import { ENERGY_UNIT_COPY, UNITS_COPY } from '@/constants/settingChoices';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { type EnergyUnit } from '@/constants/settings';
 import { useSnackbar } from '@/context/SnackbarContext';
@@ -110,23 +111,19 @@ export function BasicSettingsModal({ visible, onClose }: BasicSettingsModalProps
     }
   };
 
-  const unitsOptions = [
-    {
-      label: t('editFitnessDetails.imperial'),
-      value: 'imperial',
-      icon: (_selected: boolean, color: string) => <Scale size={theme.iconSize.md} color={color} />,
-    },
-    {
-      label: t('editFitnessDetails.metric'),
-      value: 'metric',
-      icon: (_selected: boolean, color: string) => <Ruler size={theme.iconSize.md} color={color} />,
-    },
-  ];
+  const unitsOptions = (['imperial', 'metric'] as const).map((value) => {
+    const Icon = UNITS_COPY[value].icon;
+    return {
+      label: t(UNITS_COPY[value].labelKey),
+      value,
+      icon: (_selected: boolean, color: string) => <Icon size={theme.iconSize.md} color={color} />,
+    };
+  });
 
-  const energyUnitOptions = [
-    { label: t('settings.basicSettings.energyUnitKcal'), value: 'kcal' },
-    { label: t('settings.basicSettings.energyUnitKj'), value: 'kj' },
-  ];
+  const energyUnitOptions = (['kcal', 'kj'] as const).map((value) => ({
+    label: t(ENERGY_UNIT_COPY[value].labelKey),
+    value,
+  }));
 
   return (
     <FullScreenModal visible={visible} onClose={onClose} title={t('settings.basicSettings.title')}>

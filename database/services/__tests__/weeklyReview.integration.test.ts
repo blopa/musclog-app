@@ -373,6 +373,20 @@ it('reports what the week holds and whether the user has ever logged', async () 
   expect(overview.activity).toEqual(after);
 });
 
+it("counts food by the day it was eaten on in the log's own timezone", async () => {
+  const period = weeklyReviewPeriod();
+  const sixAmAtUtcPlus14 = utcDayKeyFromLocalDate(new Date(period.start)) - 8 * 60 * 60 * 1000;
+  await database.write(() =>
+    database.get<NutritionLog>('nutrition_logs').create((log) => {
+      log.date = sixAmAtUtcPlus14;
+      log.timezone = '+14:00';
+      log.type = 'breakfast';
+    })
+  );
+
+  expect((await WeeklyReviewService.weekActivity(period.start, period.end)).foodLogs).toBe(1);
+});
+
 it.each(['manual', 'daily'] as const)(
   'goal editors leave weekly periods when switching to %s',
   async (mode) => {

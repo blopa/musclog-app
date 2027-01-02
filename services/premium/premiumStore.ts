@@ -61,7 +61,7 @@ export function refreshPremiumOverview({ force = false }: { force?: boolean } = 
 }
 
 type ActionResult =
-  { ok: true; asksConsent?: boolean } | { ok: false; failure: PremiumActionFailure };
+  { ok: true; asksConsent: boolean } | { ok: false; failure: PremiumActionFailure };
 
 export async function runPremiumAction(
   kind: PremiumActivityKind,
@@ -104,7 +104,7 @@ export const resetPremiumDevice = () =>
   runPremiumAction('reset', async () => {
     await resetPremiumOnThisDevice();
 
-    return { ok: true };
+    return { ok: true, asksConsent: false };
   });
 
 export async function setUseHostedAi(on: boolean): Promise<void> {
@@ -113,7 +113,7 @@ export async function setUseHostedAi(on: boolean): Promise<void> {
     async () => {
       await SettingsService.set(SETTINGS.useHostedAi, on);
 
-      return { ok: true };
+      return { ok: true, asksConsent: false };
     },
     { reload: false }
   );

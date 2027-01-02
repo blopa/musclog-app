@@ -312,7 +312,7 @@
           },
           "localAiModels": {
             "name": "Modelos descargados",
-            "description": "El modelo de IA y, en iPhone, el lector de etiquetas descargados en este teléfono. Puedes volver a descargarlos en Ajustes"
+            "description": "Los modelos de IA y el lector de etiquetas descargados en este teléfono. Puedes volver a descargarlos en Ajustes"
           }
         },
         "clear": "Borrar",
@@ -698,6 +698,11 @@
         "description": "Elige qué acciones aparecen en la pantalla Comida y en qué orden. Los accesos aparecen cuando están disponibles.",
         "slot": "Botón {{number}}"
       }
+    },
+    "dayStart": {
+      "title": "El día empieza a las",
+      "description": "La comida y el agua registrados antes de esta hora cuentan para el día anterior. La hora en que los registraste no cambia.",
+      "midnight": "Medianoche"
     },
     "notificationsSettings": {
       "title": "Notificaciones",

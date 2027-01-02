@@ -312,7 +312,7 @@
           },
           "localAiModels": {
             "name": "Pobrane modele",
-            "description": "Model AI i, na iPhonie, czytnik etykiet pobrane na ten telefon. Możesz pobrać je ponownie w Ustawieniach"
+            "description": "Modele AI i czytnik etykiet pobrane na ten telefon. Możesz pobrać je ponownie w Ustawieniach"
           }
         },
         "clear": "Wyczyść",
@@ -698,6 +698,11 @@
         "description": "Wybierz działania wyświetlane na ekranie Żywienie i ustal ich kolejność. Skróty pojawiają się, gdy są dostępne.",
         "slot": "Przycisk {{number}}"
       }
+    },
+    "dayStart": {
+      "title": "Dzień zaczyna się o",
+      "description": "Jedzenie i woda zapisane przed tą godziną liczą się do poprzedniego dnia. Godzina zapisu pozostaje bez zmian.",
+      "midnight": "Północ"
     },
     "notificationsSettings": {
       "title": "Powiadomienia",

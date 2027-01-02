@@ -8,6 +8,7 @@ import {
   localDayStartMs,
   MS_PER_SOLAR_DAY,
 } from '@/utils/calendarDate';
+import { foodTodayMs } from '@/utils/foodDay';
 import { computeWeightChangeFromCalorieDelta } from '@/utils/nutritionCalculator';
 import { storedHeightToCm, storedWeightToKg } from '@/utils/unitConversion';
 import { calculateCaloriesBurnedBySteps } from '@/utils/workoutCalculator';
@@ -89,7 +90,7 @@ export function useWeightPrediction(): UseWeightPredictionResult {
 
         const caloriesPerDay: number[] = [];
         for (let i = 1; i <= daysSinceLastWeight; i++) {
-          const dayStart = localDayKeyPlusCalendarDays(todayStart, -i);
+          const dayStart = localDayKeyPlusCalendarDays(foodTodayMs(today), -i);
           const nutrients = await NutritionService.getDailyNutrients(new Date(dayStart));
           if (nutrients.calories > 0) {
             caloriesPerDay.push(nutrients.calories);

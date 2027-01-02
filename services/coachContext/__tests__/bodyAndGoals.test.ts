@@ -1,7 +1,6 @@
 import { ExerciseGoalService } from '@/database/services/ExerciseGoalService';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { NutritionTargetService } from '@/database/services/NutritionTargetService';
-import { SettingsService } from '@/database/services/SettingsService';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { UserService } from '@/database/services/UserService';
 import { assembleCoachContext, type AssembleDeps } from '@/services/coachContext/assemble';
@@ -24,9 +23,12 @@ jest.mock('@/database/services/NutritionTargetService', () => ({
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
     get: jest.fn(async (setting: { type: string; defaultValue: unknown }) =>
-      setting.type === 'intuitive_eating_mode' ? mockIntuitiveEating.value : setting.defaultValue
+      setting.type === 'unit_system'
+        ? 'metric'
+        : setting.type === 'intuitive_eating_mode'
+          ? mockIntuitiveEating.value
+          : setting.defaultValue
     ),
-    getUnits: jest.fn(),
   },
 }));
 
@@ -53,7 +55,6 @@ const metric = (date: Date, value: number) => ({
 beforeEach(() => {
   jest.clearAllMocks();
   mockIntuitiveEating.value = false;
-  (SettingsService.getUnits as jest.Mock).mockResolvedValue('metric');
   (NutritionTargetService.resolve as jest.Mock).mockResolvedValue({
     totalCalories: 2400,
     protein: 180,

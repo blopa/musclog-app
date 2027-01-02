@@ -27,8 +27,8 @@ sources:
   - utils/offersLabelReader.ts
   - services/downloadedTextReader.ts
   - modules/ppocr/**
-  - hooks/useCanReadText.ts
-  - hooks/useHasDownloadedReader.ts
+  - hooks/useTextReader.ts
+  - components/localModels/TextReaderCards.tsx
   - utils/ocrErrors.ts
   - components/nutrition/LabelCapturePanel.tsx
   - utils/labelTable.ts
@@ -123,7 +123,7 @@ The camera's label mode reads the nutrition table on a package and turns it into
 
 - Live label: `components/camera/useLiveLabelReader.ts` (snapshot, OCR, repeat), `utils/liveLabelSession.ts` (frames and photo kept), `utils/liveLabel.ts` (pooling, check, status), `components/camera/LiveLabelPanel.tsx` (status and tiles), `utils/liveLabelFields.ts` and `components/nutrition/LabelCapturePanel.tsx` (prefilled form); numbers in `data/rules/nutrition.json` → `liveLabel`.
 - Label text: one name list for ten languages and Chinese; `services/labelOcr.ts`, `utils/cyrillicLookalikes.ts` (`docs/RESEARCH.md` → Label languages).
-- Text reader availability: `services/textReader.ios.ts` (downloaded or imported files, `services/localModels/installedTextReader.ts` over `localTextReaderStores`), `services/textReader.android.ts` (probes the Play services recognizer, or the download), `services/textReader.ts` (web: always able), `hooks/useCanReadText.ts`, `hooks/useHasDownloadedReader.ts`.
+- Text reader availability: `services/textReader.ios.ts` (downloaded or imported files, `services/localModels/installedTextReader.ts` over `localTextReaderStores`), `services/textReader.android.ts` (probes the Play services recognizer, or the download), `services/textReader.ts` (web: always able), `hooks/useTextReader.ts`.
 - Downloaded reader: `services/downloadedTextReader.ts` loads the files and maps lines, `utils/textReaderFiles.ts` picks the recognizer (Russian has its own) and thresholds; the engine is `@gutenye/ocr-react-native` on iPhone (`services/OcrService.ios.ts`) and `modules/ppocr` on Android (`services/OcrService.android.ts`).
 - Label photo: `components/camera/useLabelScanSession.ts` (AI, or code alone without AI); `utils/labelEnergy.ts` reads the energy, `utils/aiLabelProduct.ts` makes the AI reply the reviewed product, `FoodService.createFromAiLabel` saves it.
 - Offer after onboarding and in Settings: `services/textReaderOffer.ts`, `app/app/onboarding/label-reader.tsx`, `components/modals/TextReaderSettingsModal.tsx`; the files are `TEXT_READER_MODEL` in `constants/localModels.ts`.

@@ -10,6 +10,7 @@ import {
   localDayKeyPlusCalendarDays,
   localDayStartMs,
 } from '@/utils/calendarDate';
+import { foodToday } from '@/utils/foodDay';
 
 export type YesterdayMealData = {
   logs: NutritionLog[];
@@ -51,7 +52,7 @@ export function useYesterdayMealData({ visible, mealType, logDate }: UseYesterda
     }
 
     let mounted = true;
-    const baseDay = localCalendarDayDate(logDate ?? new Date());
+    const baseDay = localCalendarDayDate(logDate ?? foodToday());
     const yesterdayDay = localCalendarDayDateFromDayKeyMs(
       localDayKeyPlusCalendarDays(localDayStartMs(baseDay), -1)
     );

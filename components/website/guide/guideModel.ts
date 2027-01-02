@@ -1,16 +1,12 @@
 import type { TFunction } from 'i18next';
 
+import type { ChoiceText } from '@/constants/settingChoices';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { foldSpoken } from '@/utils/textTokens';
 
 import { FIND_YOUR_WAY, GUIDE_TASK_GROUPS } from './findYourWay';
-import {
-  type GuideChoices,
-  type GuideEntry,
-  type GuideScreen,
-  SETTINGS_GUIDE_PAGES,
-  type SettingsGuidePage,
-} from './settingsGuide';
+import type { GuideEntry, GuideScreen, SettingsGuidePage } from './guideTypes';
+import { SETTINGS_GUIDE_PAGES } from './settingsGuide';
 
 export const GUIDE_PATH = '/guide';
 
@@ -46,9 +42,9 @@ export function pageScreens(page: SettingsGuidePage): GuideScreen[] {
   return page.groups.flatMap((group) => visibleScreens(group.screens));
 }
 
-export function defaultState(entry: GuideEntry): 'off' | 'on' | null {
-  const definition = Object.entries(SETTINGS).find(([name]) => name === entry.setting)?.[1];
-  const value = entry.byDefault === undefined ? definition?.defaultValue : entry.byDefault;
+export function defaultState({ setting, byDefault }: GuideEntry): 'off' | 'on' | null {
+  const definition = setting ? SETTINGS[setting] : undefined;
+  const value = byDefault === undefined ? definition?.defaultValue : byDefault;
 
   if (typeof value !== 'boolean') {
     return null;
@@ -57,47 +53,13 @@ export function defaultState(entry: GuideEntry): 'off' | 'on' | null {
   return value ? 'on' : 'off';
 }
 
-const text = (value: unknown): string | undefined =>
-  typeof value === 'string' && value !== '' ? value : undefined;
-
-function choicesFromCopy(
+export function resolveChoices(
   t: TFunction,
-  { from, hintsFrom }: Extract<GuideChoices, { from: string }>
+  choices: readonly ChoiceText[] = []
 ): ResolvedChoice[] {
-  const copy = t(from, { returnObjects: true }) as Record<string, unknown>;
-  const hints = hintsFrom
-    ? (t(hintsFrom, { returnObjects: true }) as Record<string, unknown>)
-    : ({} as Record<string, unknown>);
-
-  return Object.entries(copy).flatMap(([id, value]) => {
-    const fields =
-      typeof value === 'string' ? { label: value } : (value as Record<string, unknown>);
-    const title = text(fields.label) ?? text(fields.name);
-
-    return title
-      ? [
-          {
-            id,
-            title,
-            description: text(fields.description) ?? text(fields.hint) ?? text(hints[id]),
-          },
-        ]
-      : [];
-  });
-}
-
-export function resolveChoices(t: TFunction, choices: GuideChoices | undefined): ResolvedChoice[] {
-  if (!choices) {
-    return [];
-  }
-
-  if ('from' in choices) {
-    return choicesFromCopy(t, choices);
-  }
-
-  return choices.map(({ titleKey, descriptionKey }) => ({
-    id: titleKey,
-    title: t(titleKey),
+  return choices.map(({ labelKey, descriptionKey }) => ({
+    id: labelKey,
+    title: t(labelKey),
     description: descriptionKey ? t(descriptionKey) : undefined,
   }));
 }

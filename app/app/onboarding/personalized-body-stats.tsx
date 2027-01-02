@@ -12,6 +12,7 @@ import { DatePickerModal } from '@/components/modals/DatePickerModal';
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { QuestionLabel } from '@/components/onboarding/QuestionLabel';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
+import { SETTINGS } from '@/constants/settingDefinitions';
 import type { Units } from '@/constants/settings';
 import { SettingsService } from '@/database/services/SettingsService';
 import { getHealthBodyMetricsPrefill } from '@/hooks/useHealthBodyMetricsPrefill';
@@ -64,7 +65,7 @@ export default function PersonalizedBodyStatsScreen() {
     async function load() {
       const [saved, storedUnits] = await Promise.all([
         readPersonalizedSetup(),
-        SettingsService.getUnits(),
+        SettingsService.get(SETTINGS.units),
       ]);
       setSetupData(saved);
       const resolvedUnits = saved.units ?? storedUnits;

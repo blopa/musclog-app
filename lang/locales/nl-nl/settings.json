@@ -312,7 +312,7 @@
           },
           "localAiModels": {
             "name": "Gedownloade modellen",
-            "description": "Het AI-model en, op iPhone, de etiketlezer die op deze telefoon zijn gedownload. Je kunt ze opnieuw downloaden in Instellingen"
+            "description": "De AI-modellen en de etiketlezer die op deze telefoon zijn gedownload. Je kunt ze opnieuw downloaden in Instellingen"
           }
         },
         "clear": "Wissen",
@@ -698,6 +698,11 @@
         "description": "Kies welke acties en in welke volgorde op het scherm Voeding verschijnen. Snelkoppelingen worden getoond wanneer ze beschikbaar zijn.",
         "slot": "Knop {{number}}"
       }
+    },
+    "dayStart": {
+      "title": "Dag begint om",
+      "description": "Eten en water dat vóór dit tijdstip wordt gelogd, telt mee voor de dag ervoor. Het tijdstip waarop je het logde, blijft hetzelfde.",
+      "midnight": "Middernacht"
     },
     "notificationsSettings": {
       "title": "Meldingen",

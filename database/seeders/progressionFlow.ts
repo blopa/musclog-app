@@ -25,9 +25,9 @@ export async function seedProgressionFlow(locale = 'en-US', theme: 'light' | 'da
     throw new Error('Development fixture');
   }
 
-  await SettingsService.setLanguage(locale);
-  await SettingsService.setTheme(DEFAULT_THEME_BY_MODE[theme]);
-  await SettingsService.setUnits('metric');
+  await SettingsService.set(SETTINGS.language, locale);
+  await SettingsService.set(SETTINGS.theme, DEFAULT_THEME_BY_MODE[theme]);
+  await SettingsService.set(SETTINGS.units, 'metric');
   await SettingsService.set(SETTINGS.workoutAutonomy, 'manual');
   await SettingsService.set(SETTINGS.autoStartRestTimer, true);
   await SettingsService.set(SETTINGS.workoutView, 'inline');

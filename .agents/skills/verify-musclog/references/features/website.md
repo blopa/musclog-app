@@ -69,6 +69,7 @@ sources:
   - app/(website)/[locale]/faq.web.tsx
   - app/(website)/[locale]/guide/
   - components/website/guide/
+  - constants/settingsMenu.ts
   - scripts/generate-guide-images.js
   - app/(website)/[locale]/premium.web.tsx
   - app/(website)/open.web.tsx
@@ -125,7 +126,7 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 - `download`: Google Play and TestFlight store buttons.
 - `faq`, `contact`, `privacy`, `terms`: static copy pages. The FAQ's General category explains that Musclog is pronounced “Muscle Log” and tells the story behind the name. The privacy policy and the terms each have a Musclog Cloud section in every build, because they must be published before the feature is; the FAQ answer and the `/premium` section about it appear only when the site is built with `EXPO_PUBLIC_CLOUD_BASE_URL` (see [musclog-cloud](musclog-cloud.md)).
 - `exercises`: the exercise library. `/exercises?q=<name>` opens already searching.
-- `guide`: `/guide` with a search box and the Settings screen as a list, `/guide/find-your-way` (common tasks and two numbered pictures of Home and Food) and five pages that explain each setting. Its text is `lang/locales/*/websiteGuide.json`; which settings each page holds is `components/website/guide/settingsGuide.ts`.
+- `guide`: `/guide` with a search box and the Settings screen as a list, `/guide/find-your-way` (common tasks and two numbered pictures of Home and Food) and five pages that explain each setting. Its text is `lang/locales/*/websiteGuide.json`; which screens each page holds and their order come from `constants/settingsMenu.ts`, and their rows from `components/website/guide/pages/`.
 - `programs`: fifteen bundled workout programs, one page each at `/programs/<slug>`. Push Pull Legs and Upper/Lower 4-day end with a link to their English blog guide (`PROGRAM_GUIDE_POSTS` in `programRoutes.js`). Bro Split, PHUL and Arnold Split also carry a who-it-is-for, week, progression and FAQ section (with FAQ structured data) and a list of related programs (`about` in `websitePrograms.json`, `PROGRAM_RELATED`). Push Pull Legs also has a "Print it" section with two download links, the program as a PDF in A4 and US Letter (`PROGRAM_PDF_SLUGS`): one page per workout and four blank weight columns, drawn per language by `scripts/generate-program-pdfs.js` into the git-ignored `public/downloads/programs/` on every `npm run web` and `npm run build-android-web`.
 - `tools`: calculators and printable logs under `/tools/<slug>`.
 - `workout-builder`: a public English editor for single workouts, weekly plans or rotating plans. It is a `tools` page (the standard tool layout, with the store buttons under it) whose route is English only. Drafts auto-save to the current browser and transfer by QR, a downloadable looping QR GIF or a compatible workout file without a Musclog account. Loads are typed in the kg or lb choice shared with the calculators.

@@ -50,6 +50,22 @@ it('redraws at midnight without an exact alarm, a wake-up or the JS process', ()
   expect(source).toContain('glanceAppWidget.refresh(');
 });
 
+it('also wakes when a stored figure expires before midnight, as a late day start makes it', () => {
+  const source = datedWidgetProviderSource(packageName);
+  const storage = readFileSync(
+    join(
+      __dirname,
+      '../../node_modules/expo-widgets/android/src/main/java/expo/modules/widgets/WidgetObject.kt'
+    ),
+    'utf8'
+  );
+
+  expect(source).toContain('getSharedPreferences("expo.modules.widgets"');
+  expect(source).toContain('"__expo_widgets_${widgetName}_props"');
+  expect(source).toContain('optLong("expiresAt"');
+  expect(storage).toContain('"__expo_widgets_${name}_props"');
+});
+
 it('the committed providers are the ones the plugin writes', () => {
   expect(committed('DatedWidgetProvider')).toBe(datedWidgetProviderSource(packageName));
   for (const [name, action] of Object.entries(WIDGET_ACTIONS)) {

@@ -1,5 +1,6 @@
 import { roundToDecimalPlaces } from 'platework/src/utils/roundDecimal';
 
+import { SETTINGS } from '@/constants/settingDefinitions';
 import type { RawWorkoutTemplate } from '@/data/workoutTemplates';
 import type Exercise from '@/database/models/Exercise';
 import { ExerciseService } from '@/database/services/ExerciseService';
@@ -196,7 +197,7 @@ export async function buildWorkoutCompletedSummaryForLLM(
   }
 ): Promise<string> {
   const unit = options.weightUnit ?? 'kg';
-  const units = await SettingsService.getUnits();
+  const units = await SettingsService.get(SETTINGS.units);
   const toDisplay = (kg: number) => roundToDecimalPlaces(kgToDisplay(kg, units), 1);
   const format = options.format ?? 'json';
   try {

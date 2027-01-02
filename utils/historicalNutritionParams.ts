@@ -1,5 +1,6 @@
 import { NutritionService } from '@/database/services/NutritionService';
 import { UserMetricService } from '@/database/services/UserMetricService';
+import { foodDayDate, foodDayEndMs, foodDayKey } from '@/utils/foodDay';
 import { nutritionRules } from '@/utils/rules/nutrition';
 
 import {
@@ -121,14 +122,12 @@ async function pastWindowAnchors(asOfDate: Date): Promise<number[]> {
   const asOfDayMs = localDayStartMs(asOfDate);
   const maxMs = localDayClosedRangeMaxMs(asOfDate);
   const [lastFood, lastWeight] = await Promise.all([
-    NutritionService.getLatestLogOnOrBefore(maxMs),
+    NutritionService.getLatestLogOnOrBefore(foodDayEndMs(asOfDate) - 1),
     UserMetricService.getLatestOnOrBefore('weight', maxMs),
   ]);
 
   const anchors: number[] = [];
-  const lastFoodDayMs = lastFood
-    ? calendarDateFromRecordDay(lastFood.date, lastFood.timezone).getTime()
-    : null;
+  const lastFoodDayMs = lastFood ? foodDayDate(lastFood.date, lastFood.timezone).getTime() : null;
   if (lastFoodDayMs !== null) {
     anchors.push(localDayKeyPlusCalendarDays(lastFoodDayMs, 1));
   }
@@ -208,7 +207,7 @@ async function readHistoricalWindow(
   ]);
   const loggedDayKeys = new Set(
     nutritionLogs
-      .map((log) => utcNormalizedDayKey(log.date, log.timezone))
+      .map((log) => foodDayKey(log.date, log.timezone))
       .filter((day) => day >= firstTrendInWindow.date && day < finalTrend.date)
   );
   if (loggedDayKeys.size < minNutritionDays || rangeNutrients.calories <= 0) {

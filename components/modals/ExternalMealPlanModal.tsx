@@ -39,6 +39,7 @@ import {
 import { saveExternalMealPlan } from '@/services/saveExternalMealPlan';
 import { localCalendarDayDate } from '@/utils/calendarDate';
 import { sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
+import { foodToday } from '@/utils/foodDay';
 import type { IngredientDraft } from '@/utils/ingredientDraft';
 import {
   buildMealPlanPrompt,
@@ -148,7 +149,7 @@ export function ExternalMealPlanModal({
       });
       if (!request.signal.aborted) {
         const loaded = { plan, localFoods: new Map() };
-        const startDate = localCalendarDayDate(new Date());
+        const startDate = foodToday();
         setReview({ ...loaded, startDate, loaded, loadedStartDate: startDate });
       }
 
@@ -355,9 +356,10 @@ export function ExternalMealPlanModal({
             placeholder={t('food.externalLog.paste.placeholder')}
           />
           <DatePickerModal
+            calendar="food"
             visible={review ? datePickerOpen : false}
             onClose={() => setDatePickerOpen(false)}
-            selectedDate={review?.startDate ?? new Date()}
+            selectedDate={review?.startDate ?? foodToday()}
             onDateSelect={(date) => {
               setReview((current) =>
                 current ? { ...current, startDate: localCalendarDayDate(date) } : null
@@ -425,6 +427,7 @@ export function ExternalMealPlanModal({
           ) : null}
           <AiOutputNotice kind="plan" />
           <DatePickerInput
+            calendar="food"
             label={t('food.externalMealPlan.startDate')}
             selectedDate={review.startDate}
             onPress={() => setDatePickerOpen(true)}

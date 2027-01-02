@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { WeeklyStreakCard } from '@/components/cards/WeeklyStreakCard';
 import { ComebackProgressService } from '@/database/services/ComebackProgressService';
 import { useComebackState } from '@/hooks/useComebackState';
+import { useLocalToday } from '@/hooks/useLocalToday';
 import { useMacroStreak } from '@/hooks/useMacroStreak';
 import { useWeeklyWorkoutProgress } from '@/hooks/useWeeklyWorkoutProgress';
 
@@ -27,6 +28,7 @@ export function WeeklyHomeSummary({
   includeFoodStreak = true,
 }: WeeklyHomeSummaryProps) {
   const { t } = useTranslation();
+  const calendarToday = useLocalToday();
   const {
     currentStreak: macroStreak,
     bestStreak: bestMacroStreak,
@@ -59,7 +61,7 @@ export function WeeklyHomeSummary({
     weeklyGoal,
     isLoading: isLoadingWeeklyWorkoutProgress,
   } = useWeeklyWorkoutProgress({
-    date,
+    date: new Date(calendarToday),
     visible: true,
   });
 

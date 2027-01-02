@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { SETTINGS } from '@/constants/settingDefinitions';
+import { SETTING_ROWS } from '@/constants/settingRows';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
@@ -24,8 +25,8 @@ export function ProgressSettingsSection() {
         items={[
           {
             key: 'show-diet-balance',
-            label: t('settings.advancedSettings.showDietBalance'),
-            subtitle: t('settings.advancedSettings.showDietBalanceSubtitle'),
+            label: t(SETTING_ROWS.showDietBalance.titleKey),
+            subtitle: t(SETTING_ROWS.showDietBalance.descriptionKey),
             icon: (
               <IconBadge
                 icon={Leaf}
@@ -38,8 +39,8 @@ export function ProgressSettingsSection() {
           },
           {
             key: 'show-training-balance',
-            label: t('settings.advancedSettings.showTrainingBalance'),
-            subtitle: t('settings.advancedSettings.showTrainingBalanceSubtitle'),
+            label: t(SETTING_ROWS.showTrainingBalance.titleKey),
+            subtitle: t(SETTING_ROWS.showTrainingBalance.descriptionKey),
             icon: (
               <IconBadge
                 icon={Dumbbell}
@@ -53,8 +54,8 @@ export function ProgressSettingsSection() {
           },
           {
             key: 'show-weight-prediction',
-            label: t('settings.advancedSettings.showWeightPrediction'),
-            subtitle: t('settings.advancedSettings.showWeightPredictionSubtitle'),
+            label: t(SETTING_ROWS.showWeightPrediction.titleKey),
+            subtitle: t(SETTING_ROWS.showWeightPrediction.descriptionKey),
             icon: (
               <IconBadge
                 icon={BrainCircuit}
@@ -69,8 +70,8 @@ export function ProgressSettingsSection() {
           },
           {
             key: 'chart-tooltip-left',
-            label: t('settings.advancedSettings.chartTooltipLeft'),
-            subtitle: t('settings.advancedSettings.chartTooltipLeftSubtitle'),
+            label: t(SETTING_ROWS.chartTooltipPosition.titleKey),
+            subtitle: t(SETTING_ROWS.chartTooltipPosition.descriptionKey),
             icon: (
               <IconBadge
                 icon={AlignHorizontalJustifyStart}
@@ -80,7 +81,7 @@ export function ProgressSettingsSection() {
             ),
             value: chartTooltipPosition === 'left',
             onValueChange: (v: boolean) =>
-              void SettingsService.setChartTooltipPosition(v ? 'left' : 'right'),
+              void SettingsService.set(SETTINGS.chartTooltipPosition, v ? 'left' : 'right'),
           },
         ]}
       />

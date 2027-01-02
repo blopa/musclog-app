@@ -907,6 +907,21 @@ describe('the label reader an iPhone downloaded with 2.24.11', () => {
   });
 });
 
+describe('what is installed', () => {
+  it('is read from disk once until the store publishes again', async () => {
+    await localModelStore.start({ withProjector: false });
+    const first = await localModelStore.getInstalled();
+    const listing = jest.requireMock('expo-file-system/legacy').readDirectoryAsync as jest.Mock;
+    listing.mockClear();
+
+    expect(await localModelStore.getInstalled()).toBe(first);
+    expect(listing).not.toHaveBeenCalled();
+
+    await localModelStore.remove();
+    expect(await localModelStore.getInstalled()).toBeNull();
+  });
+});
+
 describe('deleteAllLocalAiModels', () => {
   it('removes both text reader folders with the other local models', async () => {
     const readerFolders = [`${ROOT}/reader/models`, `${ROOT}/reader-large/models`];
@@ -987,6 +1002,41 @@ describe('the two label readers', () => {
 
     expect(large.getSnapshot().state.kind).toBe('notInstalled');
     expect(small.getSnapshot().state.kind).toBe('ready');
+  });
+
+  it('leaves the other reader downloading when there is no room for this one', async () => {
+    const stop = jest.fn(async () => ({}));
+    const held = holdNextDownload(stop);
+    const download = small.start(noProjector);
+    await held.ready;
+
+    mockFree = 1;
+    await large.start(noProjector);
+    await flush();
+
+    expect(large.getSnapshot().state).toEqual({ kind: 'failed', reason: 'noSpace' });
+    expect(stop).not.toHaveBeenCalled();
+    expect(small.getSnapshot().state.kind).toBe('downloading');
+    mockStatus = 500;
+    held.finish({ status: 500, uri: '' });
+    await download;
+  });
+
+  it('keeps the new one when it interrupts another download of the installed one', async () => {
+    await large.start(noProjector);
+    await settle();
+    const held = holdNextDownload(async () => ({}));
+    const again = large.start(noProjector);
+    await held.ready;
+
+    const replacement = small.start(noProjector);
+    await flush();
+    held.finish({ status: 200, uri: '' });
+    await Promise.all([again, replacement]);
+    await settle();
+
+    expect(small.getSnapshot().state.kind).toBe('ready');
+    expect(await large.getInstalled()).toBeNull();
   });
 });
 

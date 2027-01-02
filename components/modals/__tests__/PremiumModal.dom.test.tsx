@@ -1,9 +1,10 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { Linking } from 'react-native';
 
-import { PREMIUM_BUSY_KEYS, PremiumModal } from '@/components/modals/PremiumModal';
+import { PremiumModal } from '@/components/modals/PremiumModal';
 import { PREMIUM_NOTICES } from '@/components/premium/premiumNotices';
 import { PREMIUM_BENEFITS } from '@/components/premium/PremiumPaywall';
+import { PREMIUM_BUSY_KEYS } from '@/components/premium/PremiumStatusLines';
 import { useCloudAiBlockedForAge } from '@/hooks/useCloudAiAge';
 import { usePremium } from '@/hooks/usePremium';
 import { isCloudAvailable } from '@/services/cloud/cloudAvailability';
@@ -90,8 +91,7 @@ function premiumWith(view: PremiumViewModel, extra: Record<string, unknown> = {}
   return {
     enabled: true,
     view,
-    priceString: null,
-    cloudPriceString: null,
+    prices: { iron: null, cloud: null },
     busy: false,
     activity: null,
     useHostedAi: false,
@@ -402,7 +402,9 @@ describe('PremiumModal', () => {
 
     it('labels the CTA with the price when the store gave one', () => {
       mockUsePremium.mockReturnValue(
-        premiumWith(buildPremiumViewModel(input({ config: CONFIG_ON })), { priceString: '$4.99' })
+        premiumWith(buildPremiumViewModel(input({ config: CONFIG_ON })), {
+          prices: { iron: '$4.99', cloud: null },
+        })
       );
 
       renderModal();
@@ -415,7 +417,9 @@ describe('PremiumModal', () => {
 
     it('falls back to the plain Subscribe label with no price', () => {
       mockUsePremium.mockReturnValue(
-        premiumWith(buildPremiumViewModel(input({ config: CONFIG_ON })), { priceString: null })
+        premiumWith(buildPremiumViewModel(input({ config: CONFIG_ON })), {
+          prices: { iron: null, cloud: null },
+        })
       );
 
       renderModal();
@@ -462,7 +466,7 @@ describe('PremiumModal', () => {
   describe('the two plans', () => {
     const BOTH = { enabled: true, acceptingNew: true, cloudPlan: true } as never;
     const USAGE = { usedPct: 0, resetsAt: null, devices: { count: 1, max: 3 } } as never;
-    const prices = { priceString: '$4.99', cloudPriceString: '$2.99' };
+    const prices = { prices: { iron: '$4.99', cloud: '$2.99' } };
 
     function renderBoth(premium: ReturnType<typeof premiumWith>, offerCloud = true) {
       mockUsePremium.mockReturnValue(premium);
@@ -642,7 +646,7 @@ describe('PremiumModal busy feedback', () => {
 
   it('asks the consent question on open when a purchase finished while it was closed', async () => {
     beginPremiumActivity('subscribe');
-    endPremiumActivity('subscribe', { ok: true });
+    endPremiumActivity('subscribe', { ok: true, asksConsent: true });
     mockUsePremium.mockReturnValue(premiumWith(activeView, { consentNeeded: jest.fn(() => true) }));
 
     renderModal();
@@ -652,7 +656,7 @@ describe('PremiumModal busy feedback', () => {
 
   it('does not ask again when consent is already on record, and asks only once', async () => {
     beginPremiumActivity('restore');
-    endPremiumActivity('restore', { ok: true });
+    endPremiumActivity('restore', { ok: true, asksConsent: true });
     mockUsePremium.mockReturnValue(
       premiumWith(activeView, { consentNeeded: jest.fn(() => false) })
     );

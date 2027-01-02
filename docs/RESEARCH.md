@@ -184,9 +184,9 @@ unchanged unless "OCR before AI" is on or the AI is on-device.
 Android falls back to ML Kit when no reader is installed or it fails
 (`services/OcrService.android.ts`); an iPhone needs one.
 
-Each reader has its own store, and one reader is kept: starting a download or import stops the other
-store's, and installing removes the other reader. That makes the choice the person's download, with
-no setting beside it. `services/localModels/installedTextReader.ts` is what the rest of the app asks.
+Each reader has its own store, and one reader is kept: a download or import that is going ahead stops
+the other store's (one refused for lack of room does not), and installing removes the other reader.
+That makes the choice the person's download, with no setting beside it. `services/localModels/installedTextReader.ts` is what the rest of the app asks.
 The small reader keeps the folder and saved download state 2.24.11 used (`reader`), so an iPhone that
 has it stays installed. Replacing its manifest with the larger one under the same store would have
 deleted it instead: a store treats a folder with another model id as a broken install, not as an
@@ -1597,7 +1597,8 @@ Before adding a path to that list, check that no script of `build-android-web` a
 
 Before Home can draw, Hermes evaluates every module the root layout reaches. The Android release bundle then held about 36 MB of JavaScript: 12 MB of `data/`, 5 MB of locale JSON and 2.3 MB of lucide icons, nearly all of it run at launch whatever the person's language or screen. Four changes, chosen to need no call-site edits:
 
-- **A language is read when first asked for.** `scripts/generateLangFile.js` wraps the i18next `resources`, `EXERCISES_JSON` and the workout template and foundation food copies in `lazyRecord` (`utils/lazyRecord.ts`: one getter per language that `require`s on first read). i18next keeps the `resources` object by reference and reads only the active language and the fallback, so switching language stays synchronous. Code that walks every value still loads every language, on purpose: an exercise's `search_text` and the voice command's meal words.
+- **A language is read when first asked for.** `lang/lang.ts` wraps the i18next `resources`, `EXERCISES_JSON` and the workout template and foundation food copies in `lazyRecord` (`utils/lazyRecord.ts`: one getter per language that `require`s on first read). i18next keeps the `resources` object by reference and reads only the active language and the fallback, so switching language stays synchronous. Code that walks every value still loads every language, on purpose: an exercise's `search_text` and the voice command's meal words.
+- **The website downloads one language (2027-01).** `require` on first read does not shrink a download, so each language's data moved into `lang/packs/`, loaded with `import()` on web only. Measured on a local export (brotli): every page 8.1 MB before; 4.9 MB for an English page and 5.2–5.6 MB for a translated one after. `/app` and onboarded browsers still take all ten (about 8.2 MB): making the app's synchronous language reads asynchronous was not worth it. The prerender keeps every language synchronous.
 - **The built-in exercise catalogue is synced once per app build**, not on every launch. `database/exerciseCatalogueSyncState.ts` records app version, build number and database version in WatermelonDB's `local_storage`, which `unsafeResetDatabase` clears, so a restore or a wipe syncs again. Editing a built-in exercise forgets the record, so the next launch still puts its structural fields back. Development builds always sync, because the data changes without a version bump. A content hash was rejected: computing it would load every language. The other every-launch tasks already had cheap preflights except the retired-catalogue migration, which loaded every exercise and now counts the retired ones.
 - **`lucide-react-native` and `date-fns` imports are split per file** by `scripts/barrelImports.js` on native and web dev builds, so an app using a few hundred icons does not ship and run all of them.
 - **Metro `inlineRequires` is on for Android and iOS**, off for web. A module is evaluated when a value it exports is first used. The trap: a module needed for its side effect at launch must be imported as `import 'x'` or called directly, never only through an import binding that nothing reads until later.
@@ -1818,3 +1819,13 @@ No consumer app was found that documents leaving out bad rows during a restore, 
 The Worker used to refuse the whole request. The phone then sent the same request again, forever, so one bad row would have stopped its sync.
 
 Weigh-ins and diary amounts are plain numbers in a backup. Text that was no number used to be restored as 0; it now counts as damage. Still open: a value the phone itself cannot decrypt reads as 0 in the app, and is exported and sent as 0.
+
+## Day start
+
+`day_start_minutes` (midnight to noon in half hours, default midnight) moves the boundary of a **food day** for food, water and fasted days. FUD AI re-dates a late entry to 23:59 of the previous day; that destroys when the food was eaten and cannot be undone, so Musclog keeps the stored instant and regroups at read time. Changing the setting back restores every day.
+
+- A log before the day start, in its own stored offset, belongs to the previous day. Exact local midnight means "no time recorded" (date-only and imported rows) and never moves; a picked midnight is stored one millisecond later.
+- `fasted_days` rows are chosen day labels and water is a local-midnight day key: only which day is "today" changes for them.
+- Workouts, weight, body metrics, steps, cycle, mood and supplements stay on calendar days. Health Connect and HealthKit keep real instants, so their daily totals can differ for late meals.
+- A `nutritionDay` share carries the sender's `dayStartMinutes`, so "replace" removes exactly the window that was shared.
+- Cloud `diary_day` documents stay keyed by calendar day. The Worker reads a food day from that document and the next one (`assistants/foodDay.ts`).

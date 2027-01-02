@@ -3,6 +3,7 @@ import type { z } from 'zod';
 import type {
   CloudErrorCode,
   CloudPhone,
+  ConnectWindowRequest,
   FinishLinkRequest,
   FinishSignInMethodRequest,
   StartLinkRequest,
@@ -127,8 +128,8 @@ export const cloudClient = {
     }),
   removePhone: (token: string, id: string) =>
     call(schemas.deletedResponse, 'DELETE', `/v1/phones/${encodeURIComponent(id)}`, { token }),
-  openConnectWindow: (token: string) =>
-    call(schemas.openedResponse, 'POST', '/v1/assistants/window', { token }),
+  openConnectWindow: (token: string, body: ConnectWindowRequest) =>
+    call(schemas.openedResponse, 'POST', '/v1/assistants/window', { token, body }),
   disconnectAssistant: (token: string, id: string) =>
     call(schemas.deletedResponse, 'DELETE', `/v1/assistants/${encodeURIComponent(id)}`, { token }),
   agreeToConsent: (token: string, consentVersion: number) =>

@@ -15,11 +15,8 @@ import { resolveMeals } from '@/database/services/mealResolution';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { publishNutritionChanges } from '@/database/services/NutritionService';
 import { NutritionTargetService } from '@/database/services/NutritionTargetService';
-import {
-  consumedDateTimeOnDay,
-  formatLocalCalendarDayIso,
-  parseLocalCalendarDate,
-} from '@/utils/calendarDate';
+import { formatLocalCalendarDayIso, parseLocalCalendarDate } from '@/utils/calendarDate';
+import { consumedDateTimeOnFoodDay, foodToday } from '@/utils/foodDay';
 import {
   distributeMealPrepBudget,
   MEAL_PREP_BUDGET_MEAL_TYPES,
@@ -127,7 +124,7 @@ function timestamp(date: Date, consumedTime?: Date) {
     throw new Error('Choose a valid logging date and time');
   }
 
-  return consumedDateTimeOnDay(date, consumedTime);
+  return consumedDateTimeOnFoodDay(date, consumedTime);
 }
 
 function validateMealType(value: MealType): void {
@@ -404,7 +401,7 @@ async function writeDiscard(
     kind,
     servings: quantity,
     grams: cookedGramsOf(batch, quantity),
-    date: formatLocalCalendarDayIso(new Date()),
+    date: formatLocalCalendarDayIso(foodToday()),
   } satisfies MealPrepPortionData;
   await commitMealPrep(reservationRows, () => [
     prepareRecord('portion', data, id),

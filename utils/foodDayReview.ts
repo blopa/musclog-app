@@ -1,5 +1,6 @@
-import { clockTime, combineLocalDateAndTime, localDayStartMs } from '@/utils/calendarDate';
+import { clockTime, localDayStartMs } from '@/utils/calendarDate';
 import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
+import { foodDayDateTime, foodTodayMs } from '@/utils/foodDay';
 import { mealTypeForHour } from '@/utils/mealTypeForHour';
 import type { MealType } from '@/utils/mealTypes';
 import { nutritionRules } from '@/utils/rules/nutrition';
@@ -14,7 +15,7 @@ export type FoodDayMeal = {
 };
 
 function timeOnDay(day: Date, hours: number, minutes: number): Date {
-  return combineLocalDateAndTime(day, new Date(2000, 0, 1, hours, minutes));
+  return foodDayDateTime(day, new Date(2000, 0, 1, hours, minutes));
 }
 
 export function foodDayMealType(
@@ -45,7 +46,7 @@ export function foodDayMealTime(
   }
 
   const typical = timeOnDay(day, nutritionRules.mealTypeInference.typicalHours[meal.mealType], 0);
-  const isToday = localDayStartMs(day) === localDayStartMs(now);
+  const isToday = localDayStartMs(day) === foodTodayMs(now);
 
   return isToday && typical > now ? now : typical;
 }

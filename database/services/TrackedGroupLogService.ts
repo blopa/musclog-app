@@ -13,9 +13,10 @@ import { FoodService } from '@/database/services/FoodService';
 import { resolveMeals } from '@/database/services/mealResolution';
 import { MealService } from '@/database/services/MealService';
 import i18n from '@/lang/lang';
-import { consumedDateTimeFromDate, consumedDateTimeOnDay } from '@/utils/calendarDate';
+import { consumedDateTimeFromDate } from '@/utils/calendarDate';
 import { aiIngredientMacrosPer100g } from '@/utils/carbsConvention';
 import { sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
+import { consumedDateTimeOnFoodDay } from '@/utils/foodDay';
 import { collapseDensities } from '@/utils/foodDensity';
 import type { VolumeEntry } from '@/utils/foodVolume';
 import { handleError } from '@/utils/handleError';
@@ -389,7 +390,7 @@ export class TrackedGroupLogService {
         for (const { groups: entryGroups, mealType, consumedTime } of entries) {
           const slot: WriteSlot = {
             mealType,
-            consumed: consumedDateTimeOnDay(date, consumedTime),
+            consumed: consumedDateTimeOnFoodDay(date, consumedTime),
           };
 
           for (const group of entryGroups) {

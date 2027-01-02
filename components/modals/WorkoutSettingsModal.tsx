@@ -19,6 +19,7 @@ import {
   REST_SECONDS_STEP,
 } from '@/constants/restTimer';
 import { SETTINGS } from '@/constants/settingDefinitions';
+import { SETTING_ROWS } from '@/constants/settingRows';
 import { REST_HEADS_UP_OPTIONS, type RestHeadsUpSeconds } from '@/constants/settings';
 import type ExerciseRestriction from '@/database/models/ExerciseRestriction';
 import { ExerciseRestrictionService } from '@/database/services/ExerciseRestrictionService';
@@ -166,19 +167,22 @@ export function WorkoutSettingsModal({ visible, onClose }: WorkoutSettingsModalP
             items={[
               {
                 key: 'suggest',
-                label: t('workoutSettings.autonomy.suggest'),
-                subtitle: t('workoutSettings.autonomy.suggestHint'),
+                label: t(SETTING_ROWS.workoutAutonomy.titleKey),
+                subtitle: t(SETTING_ROWS.workoutAutonomy.descriptionKey),
                 value: workoutAutonomy === 'suggest',
                 onValueChange: (value) =>
                   void SettingsService.set(SETTINGS.workoutAutonomy, value ? 'suggest' : 'manual'),
               },
               {
                 key: 'progression-mode',
-                label: t('settings.advancedSettings.progressionModeWeightFirst'),
-                subtitle: t('settings.advancedSettings.progressionModeWeightFirstSubtitle'),
+                label: t(SETTING_ROWS.progressionMode.titleKey),
+                subtitle: t(SETTING_ROWS.progressionMode.descriptionKey),
                 value: progressionMode === 'weight_first',
                 onValueChange: (value) =>
-                  void SettingsService.setProgressionMode(value ? 'weight_first' : 'reps_first'),
+                  void SettingsService.set(
+                    SETTINGS.progressionMode,
+                    value ? 'weight_first' : 'reps_first'
+                  ),
               },
             ]}
           />
@@ -193,31 +197,31 @@ export function WorkoutSettingsModal({ visible, onClose }: WorkoutSettingsModalP
             items={[
               {
                 key: 'autoStart',
-                label: t('workoutSettings.restTimer.autoStart'),
-                subtitle: t('workoutSettings.restTimer.autoStartHint'),
+                label: t(SETTING_ROWS.autoStartRestTimer.titleKey),
+                subtitle: t(SETTING_ROWS.autoStartRestTimer.descriptionKey),
                 value: autoStartRestTimer,
                 onValueChange: (value) =>
                   void SettingsService.set(SETTINGS.autoStartRestTimer, value),
               },
               {
                 key: 'restGame',
-                label: t('workoutSettings.restTimer.restGame'),
-                subtitle: t('workoutSettings.restTimer.restGameDescription'),
+                label: t(SETTING_ROWS.restGame.titleKey),
+                subtitle: t(SETTING_ROWS.restGame.descriptionKey),
                 value: restGame,
                 onValueChange: (value) => void SettingsService.set(SETTINGS.restGame, value),
               },
               {
                 key: 'haptics',
-                label: t('workoutSettings.restTimer.haptics'),
-                subtitle: t('workoutSettings.restTimer.hapticsHint'),
+                label: t(SETTING_ROWS.restTimerHaptics.titleKey),
+                subtitle: t(SETTING_ROWS.restTimerHaptics.descriptionKey),
                 value: restTimerHaptics,
                 onValueChange: (value) =>
                   void SettingsService.set(SETTINGS.restTimerHaptics, value),
               },
               {
                 key: 'strongHaptics',
-                label: t('workoutSettings.restTimer.strongHaptics'),
-                subtitle: t('workoutSettings.restTimer.strongHapticsHint'),
+                label: t(SETTING_ROWS.restHapticStrength.titleKey),
+                subtitle: t(SETTING_ROWS.restHapticStrength.descriptionKey),
                 value: restHapticStrength === 'strong',
                 disabled: !restTimerHaptics,
                 onValueChange: (value) =>
@@ -228,8 +232,8 @@ export function WorkoutSettingsModal({ visible, onClose }: WorkoutSettingsModalP
               },
               {
                 key: 'alertSound',
-                label: t('workoutSettings.restTimer.alertSound'),
-                subtitle: t('workoutSettings.restTimer.alertSoundHint'),
+                label: t(SETTING_ROWS.restAlertSound.titleKey),
+                subtitle: t(SETTING_ROWS.restAlertSound.descriptionKey),
                 value: restAlertSound === 'on',
                 onValueChange: (value) =>
                   void SettingsService.set(SETTINGS.restAlertSound, value ? 'on' : 'off'),

@@ -288,7 +288,12 @@ export type Units = 'metric' | 'imperial';
 export type ThemeId = keyof typeof THEME_DEFINITIONS;
 export const THEME_IDS = REGISTRY_THEME_IDS as readonly ThemeId[];
 export type ThemeOption = 'system' | ThemeId;
-export type ProgressionMode = 'reps_first' | 'weight_first';
+export const PROGRESSION_MODES = ['reps_first', 'weight_first'] as const;
+export type ProgressionMode = (typeof PROGRESSION_MODES)[number];
+
+export function parseProgressionMode(raw: string): ProgressionMode {
+  return PROGRESSION_MODES.find((option) => option === raw) ?? 'reps_first';
+}
 
 export type WorkoutAutonomy = 'manual' | 'suggest';
 
@@ -369,9 +374,24 @@ export function setFoodSourceEnabled(
 
 export type FoodSource = 'user' | 'usda' | 'ai' | 'openfood' | 'foundation' | 'musclog' | 'cnf';
 export type ChartTooltipPosition = 'left' | 'right';
-export type NutritionLogHistoryDays = 'none' | '7' | '30' | '60' | '90';
-export type WorkoutHistoryDays = 'none' | '7' | '30' | '60' | '90';
-export type HomeSummaryCard = 'daily_summary' | 'weekly_streak';
+
+export function parseChartTooltipPosition(raw: string): ChartTooltipPosition {
+  return raw === 'left' ? 'left' : 'right';
+}
+
+export const HISTORY_DAYS_OPTIONS = ['none', '7', '30', '60', '90'] as const;
+export type HistoryDays = (typeof HISTORY_DAYS_OPTIONS)[number];
+
+export function parseHistoryDays(raw: string): HistoryDays {
+  return HISTORY_DAYS_OPTIONS.find((option) => option === raw) ?? 'none';
+}
+
+export const HOME_SUMMARY_CARD_OPTIONS = ['daily_summary', 'weekly_streak'] as const;
+export type HomeSummaryCard = (typeof HOME_SUMMARY_CARD_OPTIONS)[number];
+
+export function parseHomeSummaryCard(raw: string): HomeSummaryCard {
+  return HOME_SUMMARY_CARD_OPTIONS.find((option) => option === raw) ?? 'daily_summary';
+}
 
 export const ACTIVITY_HEATMAP_SOURCES = ['workouts', 'nutrition'] as const;
 export type ActivityHeatmapSource = (typeof ACTIVITY_HEATMAP_SOURCES)[number];
@@ -583,6 +603,7 @@ export function serializeAppLockScopes(scopes: readonly AppLockScope[]): string 
 export const YEAR_REVIEW_DISMISSED_YEAR_SETTING_TYPE = 'year_review_dismissed_year';
 
 export const TRACKING_FOCUS_SETTING_TYPE = 'tracking_focus';
+export const DAY_START_MINUTES_SETTING_TYPE = 'day_start_minutes';
 
 export const SETUP_NUDGES_DISMISSED_SETTING_TYPE = 'setup_nudges_dismissed';
 

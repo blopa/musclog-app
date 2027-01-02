@@ -1,33 +1,25 @@
-import {
-  BarChart3,
-  Beef,
-  Clock,
-  Droplets,
-  EyeOff,
-  Leaf,
-  Rows3,
-  Wheat,
-  Wine,
-} from 'lucide-react-native';
+import { BarChart3, Beef, Droplets, EyeOff, Leaf, Rows3, Wheat, Wine } from 'lucide-react-native';
 import { IconBadge } from 'platework/src/components/IconBadge';
 import { ListGroup } from 'platework/src/components/ListGroup';
 import { OptionsMultiSelector } from 'platework/src/components/OptionsMultiSelector/OptionsMultiSelector';
 import { SectionLabel } from 'platework/src/components/SectionLabel';
 import { SettingsCard } from 'platework/src/components/SettingsCard';
 import { ToggleInput } from 'platework/src/components/ToggleInput';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
-import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
+import { ChoiceSetting } from '@/components/settings/ChoiceSetting';
+import { DayStartSetting } from '@/components/settings/DayStartSetting';
 import { FoodQuickActionsPicker } from '@/components/settings/FoodQuickActionsPicker';
+import { FOOD_DIARY_GROUPING_COPY, NUTRITION_MACRO_COPY } from '@/constants/settingChoices';
 import { SETTINGS } from '@/constants/settingDefinitions';
-import { FOOD_DIARY_GROUPING_OPTIONS, type FoodDiaryGrouping } from '@/constants/settings';
+import { SETTING_ROWS } from '@/constants/settingRows';
+import { FOOD_DIARY_GROUPING_OPTIONS } from '@/constants/settings';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
-import { inBackground } from '@/utils/inBackground';
 import {
   binaryToSelectedMacros,
   NUTRITION_DISPLAY_MACROS,
@@ -46,54 +38,17 @@ const MACRO_ICON: Record<MacroKey, typeof Wheat> = {
   alcohol: Wine,
 };
 
-const FOOD_DIARY_GROUPING_CHOICES: Record<
-  FoodDiaryGrouping,
-  { icon: typeof Clock; labelKey: string; descriptionKey: string }
-> = {
-  categories: {
-    icon: Rows3,
-    labelKey: 'settings.foodDiary.grouping.options.categories.label',
-    descriptionKey: 'settings.foodDiary.grouping.options.categories.description',
-  },
-  time: {
-    icon: Clock,
-    labelKey: 'settings.foodDiary.grouping.options.time.label',
-    descriptionKey: 'settings.foodDiary.grouping.options.time.description',
-  },
-};
-
 export function FoodDiarySettingsSection({ visible }: { visible: boolean }) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const { foodDiaryCompact, foodDiaryGrouping, intuitiveEatingMode } = useSettings();
+  const { foodDiaryCompact, foodDiaryGrouping, intuitiveEatingMode, nutritionDisplay } =
+    useSettings();
 
   const [macrosPopupVisible, setMacrosPopupVisible] = useState(false);
-  const [selectedMacros, setSelectedMacros] = useState<MacroKey[]>([...MACRO_KEYS]);
-  const [foodGroupingPopupVisible, setFoodGroupingPopupVisible] = useState(false);
-
-  useEffect(() => {
-    if (!visible) {
-      return;
-    }
-
-    inBackground(
-      SettingsService.getNutritionDisplay().then((binary) => {
-        setSelectedMacros(binaryToSelectedMacros(binary));
-      }),
-      'FoodDiarySettingsSection.SettingsService.getNutritionDisplay'
-    );
-  }, [visible]);
-
-  const foodGrouping = FOOD_DIARY_GROUPING_CHOICES[foodDiaryGrouping];
-
-  const handleFoodGroupingChange = async (grouping: FoodDiaryGrouping) => {
-    setFoodGroupingPopupVisible(false);
-    await SettingsService.set(SETTINGS.foodDiaryGrouping, grouping);
-  };
+  const selectedMacros = binaryToSelectedMacros(nutritionDisplay);
 
   const handleMacrosChange = async (ids: MacroKey[]) => {
-    setSelectedMacros(ids);
-    await SettingsService.setNutritionDisplay(selectedMacrosToBinary(ids));
+    await SettingsService.set(SETTINGS.nutritionDisplay, selectedMacrosToBinary(ids));
   };
 
   const macroSummaryLabel = (): string => {
@@ -111,12 +66,15 @@ export function FoodDiarySettingsSection({ visible }: { visible: boolean }) {
         {t('settings.foodDiary.sectionSubtitle')}
       </Text>
       <ListGroup>
-        <SettingsCard
-          icon={<foodGrouping.icon size={theme.iconSize.xl} color={theme.colors.accent.primary} />}
+        <ChoiceSetting
           title={t('settings.foodDiary.grouping.popupTitle')}
-          subtitle={t(foodGrouping.labelKey)}
-          onPress={() => setFoodGroupingPopupVisible(true)}
+          popupSubtitle={t('settings.foodDiary.grouping.popupSubtitle')}
+          value={foodDiaryGrouping}
+          options={FOOD_DIARY_GROUPING_OPTIONS}
+          choices={FOOD_DIARY_GROUPING_COPY}
+          onChange={(grouping) => void SettingsService.set(SETTINGS.foodDiaryGrouping, grouping)}
         />
+        <DayStartSetting />
         <SettingsCard
           icon={<BarChart3 size={theme.iconSize.xl} color={theme.colors.accent.primary} />}
           title={t('settings.nutritionDisplay.popupTitle')}
@@ -129,8 +87,8 @@ export function FoodDiarySettingsSection({ visible }: { visible: boolean }) {
           items={[
             {
               key: 'food_diary_compact',
-              label: t('settings.foodDiary.compact.title'),
-              subtitle: t('settings.foodDiary.compact.description'),
+              label: t(SETTING_ROWS.foodDiaryCompact.titleKey),
+              subtitle: t(SETTING_ROWS.foodDiaryCompact.descriptionKey),
               icon: (
                 <IconBadge
                   icon={Rows3}
@@ -143,8 +101,8 @@ export function FoodDiarySettingsSection({ visible }: { visible: boolean }) {
             },
             {
               key: 'intuitive-eating-mode',
-              label: t('settings.advancedSettings.intuitiveEatingMode'),
-              subtitle: t('settings.advancedSettings.intuitiveEatingModeSubtitle'),
+              label: t(SETTING_ROWS.intuitiveEatingMode.titleKey),
+              subtitle: t(SETTING_ROWS.intuitiveEatingMode.descriptionKey),
               icon: (
                 <IconBadge
                   icon={EyeOff}
@@ -170,20 +128,6 @@ export function FoodDiarySettingsSection({ visible }: { visible: boolean }) {
           <FoodQuickActionsPicker visible={visible} />
         </View>
       </View>
-      {/* eslint-disable local/no-sibling-modals -- only one opens at a time, under the settings modal that hosts this section */}
-      <BottomPopUpMenu
-        visible={foodGroupingPopupVisible}
-        onClose={() => setFoodGroupingPopupVisible(false)}
-        title={t('settings.foodDiary.grouping.popupTitle')}
-        subtitle={t('settings.foodDiary.grouping.popupSubtitle')}
-        items={FOOD_DIARY_GROUPING_OPTIONS.map((grouping) => ({
-          icon: FOOD_DIARY_GROUPING_CHOICES[grouping].icon,
-          selected: grouping === foodDiaryGrouping,
-          title: t(FOOD_DIARY_GROUPING_CHOICES[grouping].labelKey),
-          description: t(FOOD_DIARY_GROUPING_CHOICES[grouping].descriptionKey),
-          onPress: () => handleFoodGroupingChange(grouping),
-        }))}
-      />
       <BottomPopUp
         visible={macrosPopupVisible}
         onClose={() => setMacrosPopupVisible(false)}
@@ -195,7 +139,7 @@ export function FoodDiarySettingsSection({ visible }: { visible: boolean }) {
           hasGroups={false}
           options={MACRO_KEYS.map((key) => ({
             id: key,
-            label: t(`settings.nutritionDisplay.${key}`),
+            label: t(NUTRITION_MACRO_COPY[key].labelKey),
             description: '',
             icon: MACRO_ICON[key],
             iconColor: theme.colors.accent.primary,
@@ -205,7 +149,6 @@ export function FoodDiarySettingsSection({ visible }: { visible: boolean }) {
           onChange={(ids) => handleMacrosChange(ids as MacroKey[])}
         />
       </BottomPopUp>
-      {/* eslint-enable local/no-sibling-modals */}
     </View>
   );
 }

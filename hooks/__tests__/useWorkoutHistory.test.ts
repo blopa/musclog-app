@@ -64,6 +64,10 @@ const mockCollection = {
   query: jest.fn(() => mockQuery),
 };
 
+jest.mock('../../utils/handleError', () => ({
+  handleError: jest.fn(),
+}));
+
 jest.mock('../../database/database-instance', () => ({
   database: {
     get: jest.fn(() => mockCollection),

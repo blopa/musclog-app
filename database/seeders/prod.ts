@@ -206,11 +206,11 @@ export async function seedDatabaseContents(
     systemLocales.find((locale) => AVAILABLE_LANGUAGES.includes(locale.languageTag as any))
       ?.languageTag || EN_US;
 
-  await SettingsService.setLanguage(deviceLanguage);
+  await SettingsService.set(SETTINGS.language, deviceLanguage);
   console.log(`Set language to: ${deviceLanguage}`);
 
   const defaultUnits = getDefaultUnits();
-  await SettingsService.setUnits(defaultUnits);
+  await SettingsService.set(SETTINGS.units, defaultUnits);
   await SettingsService.set(SETTINGS.workoutView, 'inline');
 
   await SettingsService.set(SETTINGS.includeFiberInCarbs, defaultUnits === 'imperial');
@@ -221,7 +221,7 @@ export async function seedDatabaseContents(
   await SettingsService.setAnonymousBugReport(true);
   console.log('Set anonymous bug report to true by default');
 
-  await SettingsService.setNotifications(false);
+  await SettingsService.set(SETTINGS.notifications, false);
   await SettingsService.set(SETTINGS.notificationsWorkoutReminders, false);
   await SettingsService.set(SETTINGS.notificationsActiveWorkout, false);
   await SettingsService.set(SETTINGS.notificationsNutritionOverview, false);
@@ -230,15 +230,16 @@ export async function seedDatabaseContents(
   await SettingsService.set(SETTINGS.notificationsWorkoutDuration, false);
   console.log('Set default notification settings to false');
 
-  await SettingsService.setCoachConversationContext('general');
+  await SettingsService.set(SETTINGS.conversationContext, 'general');
   console.log('Set default coach conversation context to general');
 
-  await SettingsService.setNavSlot(1, 'workouts');
-  await SettingsService.setNavSlot(2, 'food');
-  await SettingsService.setNavSlot(3, 'coach');
+  await SettingsService.set(SETTINGS.navSlot1, 'workouts');
+  await SettingsService.set(SETTINGS.navSlot2, 'food');
+  await SettingsService.set(SETTINGS.navSlot3, 'coach');
   console.log('Set default navigation bar slots: workouts, food, coach');
 
-  await SettingsService.setFoodSearchSource(
+  await SettingsService.set(
+    SETTINGS.foodSearchSource,
     defaultFoodSearchSourceForRegion(Localization.getLocales()[0]?.regionCode)
   );
   console.log('Set default food search sources');
@@ -246,7 +247,7 @@ export async function seedDatabaseContents(
   await SettingsService.set(SETTINGS.sendFoundationFoodsToLlm, true);
   console.log('Set default send foundation foods to LLM to true');
 
-  await SettingsService.setMaxAiMemories(50);
+  await SettingsService.set(SETTINGS.maxAiMemories, 50);
   console.log('Set default max AI memories to 50');
 
   await SettingsService.set(SETTINGS.thinkingLevel, 'off');
@@ -266,10 +267,10 @@ export async function seedDatabaseContents(
   await SettingsService.set(SETTINGS.enableFastedDay, false);
   console.log("Set default fasting-day feature to 'false'");
 
-  await SettingsService.setNutritionLogHistoryDays('none');
+  await SettingsService.set(SETTINGS.nutritionLogHistoryDays, 'none');
   console.log('Set default nutrition log history days sent to LLM to none');
 
-  await SettingsService.setWorkoutHistoryDays('none');
+  await SettingsService.set(SETTINGS.workoutHistoryDays, 'none');
   console.log('Set default workout history days sent to LLM to none');
 
   if (!migrationResult) {
@@ -278,7 +279,7 @@ export async function seedDatabaseContents(
   }
 
   if (Platform.OS === 'ios') {
-    await SettingsService.setUseOnDeviceAi(true);
+    await SettingsService.set(SETTINGS.useOnDeviceAi, true);
     console.log('Set default use on-device AI (Apple Intelligence) to true on iOS');
   }
 

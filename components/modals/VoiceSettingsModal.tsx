@@ -10,7 +10,8 @@ import { LocalModelCard } from '@/components/localModels/LocalModelCard';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
 import { VoiceAutoSendPicker } from '@/components/settings/VoiceAutoSendPicker';
 import { VoiceToolsSheet } from '@/components/settings/VoiceToolsSheet';
-import { SPEECH_UNAVAILABLE_KEYS } from '@/components/speech/SpeechSetupDialog';
+import { SPEECH_UNAVAILABLE_KEYS } from '@/components/speech/speechUnavailableKeys';
+import { SPEECH_ENGINE_COPY, SPEECH_MODEL_COPY } from '@/constants/settingChoices';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import {
   SPEECH_ENGINE_CHOICES,
@@ -18,7 +19,7 @@ import {
   type SpeechEngineChoice,
   type SpeechLocalModelChoice,
 } from '@/constants/settings';
-import { SPEECH_MODEL_IDS, SPEECH_MODELS, type SpeechModelId } from '@/constants/speechModels';
+import { SPEECH_MODEL_IDS, SPEECH_MODELS } from '@/constants/speechModels';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useSettings } from '@/hooks/useSettings';
 import { useSpeechAvailability } from '@/hooks/useSpeechAvailability';
@@ -32,31 +33,6 @@ import {
   type SpeechAvailability,
   type SpeechProvider,
 } from '@/utils/speechAvailability';
-
-const ENGINE_LABEL_KEYS: Record<SpeechEngineChoice, string> = {
-  auto: 'speechRecognition.engine.auto',
-  system: 'speechRecognition.engine.system',
-  local: 'speechRecognition.engine.local',
-};
-
-const ENGINE_HINT_KEYS: Record<SpeechEngineChoice, string> = {
-  auto: 'speechRecognition.engine.autoHint',
-  system: 'speechRecognition.engine.systemHint',
-  local: 'speechRecognition.engine.localHint',
-};
-
-const MODEL_OPTION_KEYS: Record<SpeechLocalModelChoice, string> = {
-  auto: 'speechRecognition.models.option.auto',
-  tiny: 'speechRecognition.models.option.tiny',
-  base: 'speechRecognition.models.option.base',
-  small: 'speechRecognition.models.option.small',
-};
-
-const MODEL_NOTE_KEYS: Record<SpeechModelId, string> = {
-  tiny: 'speechRecognition.models.note.tiny',
-  base: 'speechRecognition.models.note.base',
-  small: 'speechRecognition.models.note.small',
-};
 
 const NO_PROJECTOR = { withProjector: false };
 
@@ -149,13 +125,13 @@ export function VoiceSettingsModal({ visible, onClose }: VoiceSettingsModalProps
               value={speechEngine}
               options={SPEECH_ENGINE_CHOICES.map((choice) => ({
                 value: choice,
-                label: t(ENGINE_LABEL_KEYS[choice]),
+                label: t(SPEECH_ENGINE_COPY[choice].labelKey),
               }))}
               onValueChange={(value) =>
                 void SettingsService.set(SETTINGS.speechEngine, value as SpeechEngineChoice)
               }
             />
-            <Text style={textSecondary}>{t(ENGINE_HINT_KEYS[speechEngine])}</Text>
+            <Text style={textSecondary}>{t(SPEECH_ENGINE_COPY[speechEngine].descriptionKey)}</Text>
           </View>
         ) : null}
 
@@ -190,7 +166,7 @@ export function VoiceSettingsModal({ visible, onClose }: VoiceSettingsModalProps
                       (choice) => choice === 'auto' || models.includes(choice)
                     ).map((choice) => ({
                       value: choice,
-                      label: t(MODEL_OPTION_KEYS[choice]),
+                      label: t(SPEECH_MODEL_COPY[choice].labelKey),
                     }))}
                     onValueChange={(value) =>
                       void SettingsService.set(
@@ -206,7 +182,7 @@ export function VoiceSettingsModal({ visible, onClose }: VoiceSettingsModalProps
                     store={localSpeechModelStores[id]}
                     variant="speech"
                     selection={NO_PROJECTOR}
-                    note={t(MODEL_NOTE_KEYS[id])}
+                    note={t(SPEECH_MODEL_COPY[id].descriptionKey)}
                     allowDelete
                   />
                 ))}

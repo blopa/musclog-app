@@ -1,4 +1,5 @@
 import { AI_PROVIDER_KINDS } from '@/constants/ai';
+import { CONVERSATION_CONTEXTS, type ConversationContext } from '@/constants/chat';
 import {
   type CoachPersonaId,
   type CustomCoachPersona,
@@ -6,6 +7,13 @@ import {
   parseCustomPersona,
   serializeCustomPersona,
 } from '@/constants/coachPersonas';
+import { parseDayStartMinutes } from '@/constants/dayStart';
+import {
+  DEFAULT_HOME_ACTIONS,
+  type HomeActionKey,
+  MAX_HOME_ACTIONS,
+  parseHomeActions,
+} from '@/constants/homeActions';
 import { parsePromptLanguage, type PromptLanguage } from '@/constants/promptLanguages';
 import { DEFAULT_REST_SECONDS } from '@/constants/restTimer';
 import {
@@ -21,17 +29,21 @@ import {
   ALL_IN_ONE_CAMERA_SETTING_TYPE,
   ALWAYS_ALLOW_FOOD_EDITING_SETTING_TYPE,
   ANIMATED_LOGGY_SETTING_TYPE,
+  ANONYMOUS_BUG_REPORT_SETTING_TYPE,
   APP_LOCK_SCOPES_SETTING_TYPE,
   type AppLockScope,
   AUTO_START_REST_TIMER_SETTING_TYPE,
   AUTO_UPDATE_AI_MODELS_SETTING_TYPE,
   BLE_GENERATE_CHART_PAYLOAD_SETTING_TYPE,
+  CHART_TOOLTIP_POSITION_SETTING_TYPE,
+  type ChartTooltipPosition,
   CLAUDE_API_KEY_SETTING_TYPE,
   CLAUDE_MODEL_SETTING_TYPE,
   COACH_CUSTOM_PERSONA_SETTING_TYPE,
   COACH_PERSONA_SETTING_TYPE,
   COMEBACK_STATE_SETTING_TYPE,
   CONNECT_HEALTH_DATA_SETTING_TYPE,
+  CONVERSATION_CONTEXT,
   CYCLE_NOTIFICATION_STYLE_SETTING_TYPE,
   CYCLE_PIN_SUGGESTED_SETTING_TYPE,
   CYCLE_QUICK_LOG_SETTING_TYPE,
@@ -39,7 +51,10 @@ import {
   CYCLE_SHOW_PREDICTIONS_SETTING_TYPE,
   CYCLE_VARIABILITY_HINT_SETTING_TYPE,
   type CycleNotificationStyle,
+  DAILY_NUTRITION_INSIGHTS_SETTING_TYPE,
+  DAY_START_MINUTES_SETTING_TYPE,
   DEFAULT_FOOD_QUICK_ACTIONS,
+  DEFAULT_FOOD_SEARCH_SOURCE,
   DEFAULT_REST_SECONDS_SETTING_TYPE,
   DISABLE_MINIMUM_CALORIES_SETTING_TYPE,
   ENABLE_CLAUDE_SETTING_TYPE,
@@ -52,49 +67,70 @@ import {
   FOOD_DIARY_COMPACT_SETTING_TYPE,
   FOOD_DIARY_GROUPING_SETTING_TYPE,
   FOOD_QUICK_ACTIONS_SETTING_TYPE,
+  FOOD_SEARCH_SOURCE_SETTING_TYPE,
   type FoodDiaryGrouping,
+  type FoodSearchSource,
   FRESH_START_STATE_SETTING_TYPE,
   GOOGLE_GEMINI_API_KEY_SETTING_TYPE,
   GOOGLE_GEMINI_MODEL_SETTING_TYPE,
   GUEST_USERNAME_SETTING_TYPE,
   HAPTIC_FEEDBACK_SETTING_TYPE,
+  type HistoryDays,
+  HOME_ACTIONS_SETTING_TYPE,
   HOME_BALANCE_SCORES_SETTING_TYPE,
   HOME_HEATMAP_LAYOUT_SETTING_TYPE,
   HOME_HEATMAPS_SETTING_TYPE,
+  HOME_SUMMARY_CARD_SETTING_TYPE,
   type HomeBalanceScores,
   type HomeHeatmapLayout,
   type HomeHeatmaps,
+  type HomeSummaryCard,
   INCLUDE_FIBER_IN_CARBS_SETTING_TYPE,
   INTUITIVE_EATING_MODE_SETTING_TYPE,
   LABEL_ENERGY_UNIT_SETTING_TYPE,
   type LabelEnergyUnitChoice,
+  LANGUAGE_SETTING_TYPE,
   LOCAL_LLM_API_KEY_SETTING_TYPE,
   LOCAL_LLM_BASE_URL_SETTING_TYPE,
   LOCAL_LLM_HEADERS_SETTING_TYPE,
   LOCAL_LLM_MODEL_SETTING_TYPE,
+  MAX_AI_MEMORIES_SETTING_TYPE,
   NAV_CENTER_ACTION_SETTING_TYPE,
+  NAV_ITEM_KEYS,
+  NAV_SLOT_1_SETTING_TYPE,
+  NAV_SLOT_2_SETTING_TYPE,
+  NAV_SLOT_3_SETTING_TYPE,
   type NavCenterAction,
+  type NavItemKey,
+  normalizeFoodSearchSource,
   NOTIFICATIONS_ACTIVE_WORKOUT_SETTING_TYPE,
   NOTIFICATIONS_MENSTRUAL_CYCLE_SETTING_TYPE,
   NOTIFICATIONS_NUTRITION_OVERVIEW_SETTING_TYPE,
   NOTIFICATIONS_REST_TIMER_SETTING_TYPE,
+  NOTIFICATIONS_SETTING_TYPE,
   NOTIFICATIONS_WEEKLY_REVIEW_SETTING_TYPE,
   NOTIFICATIONS_WORKOUT_DURATION_SETTING_TYPE,
   NOTIFICATIONS_WORKOUT_REMINDERS_SETTING_TYPE,
+  NUTRITION_DISPLAY_SETTING_TYPE,
+  NUTRITION_LOG_HISTORY_DAYS_SETTING_TYPE,
   ON_DEVICE_ENGINE_SETTING_TYPE,
   OPENAI_API_KEY_SETTING_TYPE,
   OPENAI_MODEL_SETTING_TYPE,
   parseAiMealCameraFlow,
   parseAppLockScopes,
+  parseChartTooltipPosition,
   parseCycleNotificationStyle,
   parseEnergyUnit,
   parseFoodDiaryGrouping,
   parseFoodQuickActions,
+  parseHistoryDays,
   parseHomeBalanceScores,
   parseHomeHeatmapLayout,
   parseHomeHeatmaps,
+  parseHomeSummaryCard,
   parseLabelEnergyUnitChoice,
   parseNavCenterAction,
+  parseProgressionMode,
   parseRestAlertSound,
   parseRestHapticStrength,
   parseRestHeadsUpSeconds,
@@ -103,6 +139,8 @@ import {
   parseVoiceAutoSendSeconds,
   parseWorkoutAutonomy,
   PREMIUM_CONSENT_VERSION_SETTING_TYPE,
+  PROGRESSION_MODE_SETTING_TYPE,
+  type ProgressionMode,
   READ_HEALTH_BODY_METRICS_SETTING_TYPE,
   READ_HEALTH_DATA_SETTING_TYPE,
   READ_HEALTH_NUTRITION_SETTING_TYPE,
@@ -136,19 +174,25 @@ import {
   type SpeechLocalModelChoice,
   THEME_BACKGROUND_SETTING_TYPE,
   THEME_PLATED_SETTING_TYPE,
+  THEME_SETTING_TYPE,
+  type ThemeOption,
   TRACKING_FOCUS_SETTING_TYPE,
   TRAINING_BALANCE_EXCLUDED_GROUPS_SETTING_TYPE,
   type Units,
+  UNITS_SETTING_TYPE,
   USE_BF_FOR_CALCULATIONS_SETTING_TYPE,
   USE_HOSTED_AI_SETTING_TYPE,
   USE_MUSCLOG_FREE_TIER_SETTING_TYPE,
   USE_OCR_BEFORE_AI_SETTING_TYPE,
+  USE_ON_DEVICE_AI_SETTING_TYPE,
   USE_THINKING_MODE_SETTING_TYPE,
   VOICE_AUTO_SEND_SECONDS_SETTING_TYPE,
   VOICE_COMMAND_TOOLS_SETTING_TYPE,
   type VoiceAutoSendSeconds,
   WEEKLY_REVIEW_WELCOME_SEEN_SETTING_TYPE,
   WORKOUT_AUTONOMY_SETTING_TYPE,
+  WORKOUT_HISTORY_DAYS_SETTING_TYPE,
+  WORKOUT_INSIGHTS_SETTING_TYPE,
   WORKOUT_VIEW_SETTING_TYPE,
   type WorkoutAutonomy,
   WRITE_HEALTH_BODY_METRICS_SETTING_TYPE,
@@ -180,8 +224,21 @@ import {
   serializeDismissedSetupNudges,
   type SetupNudgeTrigger,
 } from '@/utils/setupNudge';
+import { normalizeThemeOption } from '@/utils/themeSelection';
+import { FOCUS_PRESETS } from '@/utils/trackingFocusPreset';
 import { parseExcludedGroups, serializeExcludedGroups } from '@/utils/trainingBalance/muscleGroups';
 import type { TrainingBalanceGroup } from '@/utils/trainingBalance/types';
+import { getDefaultUnits } from '@/utils/units';
+
+const DEFAULT_MAX_AI_MEMORIES = 50;
+
+function parseUnits(raw: string): Units {
+  if (raw === '1') {
+    return 'imperial';
+  }
+
+  return raw === '0' ? 'metric' : getDefaultUnits();
+}
 
 export type SettingDefinition<T> = {
   type: string;
@@ -247,6 +304,9 @@ const choiceSetting = <T extends string>(
   parse,
   serialize: (value) => value,
 });
+
+const navSlotSetting = (type: string, fallback: NavItemKey) =>
+  choiceSetting<NavItemKey>(type, (raw) => NAV_ITEM_KEYS.find((key) => key === raw) ?? fallback);
 
 const DEFAULT_REVIEW_WEEKDAY = 1;
 const isWeekday = (value: number) => Number.isInteger(value) && value >= 0 && value <= 6;
@@ -501,6 +561,12 @@ export const SETTINGS = {
     },
     serialize: (value: number | null) => (value === null ? '' : String(value)),
   } satisfies SettingDefinition<number | null>,
+  dayStartMinutes: {
+    type: DAY_START_MINUTES_SETTING_TYPE,
+    defaultValue: 0,
+    parse: parseDayStartMinutes,
+    serialize: (value: number) => String(parseDayStartMinutes(value)),
+  } satisfies SettingDefinition<number>,
   trackingFocus: choiceSetting<TrackingFocus>(TRACKING_FOCUS_SETTING_TYPE, parseTrackingFocus),
   setupNudgesDismissed: {
     type: SETUP_NUDGES_DISMISSED_SETTING_TYPE,
@@ -509,6 +575,67 @@ export const SETTINGS = {
     serialize: serializeDismissedSetupNudges,
   } satisfies SettingDefinition<SetupNudgeTrigger[]>,
   guestUsername: textSetting(GUEST_USERNAME_SETTING_TYPE),
+  units: {
+    type: UNITS_SETTING_TYPE,
+    get defaultValue() {
+      return getDefaultUnits();
+    },
+    parse: parseUnits,
+    serialize: (value: Units) => (value === 'imperial' ? '1' : '0'),
+  } satisfies SettingDefinition<Units>,
+  language: textSetting(LANGUAGE_SETTING_TYPE, 'en-US'),
+  theme: choiceSetting<ThemeOption>(THEME_SETTING_TYPE, normalizeThemeOption),
+  useOnDeviceAi: booleanSetting(USE_ON_DEVICE_AI_SETTING_TYPE, false),
+  navSlot1: navSlotSetting(NAV_SLOT_1_SETTING_TYPE, FOCUS_PRESETS.both.navSlot1),
+  navSlot2: navSlotSetting(NAV_SLOT_2_SETTING_TYPE, FOCUS_PRESETS.both.navSlot2),
+  navSlot3: navSlotSetting(NAV_SLOT_3_SETTING_TYPE, FOCUS_PRESETS.both.navSlot3),
+  conversationContext: choiceSetting<ConversationContext>(
+    CONVERSATION_CONTEXT,
+    (raw) => CONVERSATION_CONTEXTS.find((context) => context === raw) ?? 'general'
+  ),
+  anonymousBugReport: booleanSetting(ANONYMOUS_BUG_REPORT_SETTING_TYPE, true),
+  notifications: booleanSetting(NOTIFICATIONS_SETTING_TYPE, false),
+  dailyNutritionInsights: booleanSetting(DAILY_NUTRITION_INSIGHTS_SETTING_TYPE, false),
+  workoutInsights: booleanSetting(WORKOUT_INSIGHTS_SETTING_TYPE, false),
+  maxAiMemories: {
+    type: MAX_AI_MEMORIES_SETTING_TYPE,
+    defaultValue: DEFAULT_MAX_AI_MEMORIES,
+    parse: (raw) => parseInt(raw, 10) || DEFAULT_MAX_AI_MEMORIES,
+    serialize: (value) => String(value),
+  } satisfies SettingDefinition<number>,
+  nutritionLogHistoryDays: choiceSetting<HistoryDays>(
+    NUTRITION_LOG_HISTORY_DAYS_SETTING_TYPE,
+    parseHistoryDays
+  ),
+  workoutHistoryDays: choiceSetting<HistoryDays>(
+    WORKOUT_HISTORY_DAYS_SETTING_TYPE,
+    parseHistoryDays
+  ),
+  nutritionDisplay: textSetting(NUTRITION_DISPLAY_SETTING_TYPE, '11111'),
+  foodSearchSource: {
+    type: FOOD_SEARCH_SOURCE_SETTING_TYPE,
+    defaultValue: DEFAULT_FOOD_SEARCH_SOURCE,
+    parse: normalizeFoodSearchSource,
+    serialize: normalizeFoodSearchSource,
+  } satisfies SettingDefinition<FoodSearchSource>,
+  chartTooltipPosition: choiceSetting<ChartTooltipPosition>(
+    CHART_TOOLTIP_POSITION_SETTING_TYPE,
+    parseChartTooltipPosition
+  ),
+  progressionMode: choiceSetting<ProgressionMode>(
+    PROGRESSION_MODE_SETTING_TYPE,
+    parseProgressionMode
+  ),
+  homeSummaryCard: choiceSetting<HomeSummaryCard>(
+    HOME_SUMMARY_CARD_SETTING_TYPE,
+    parseHomeSummaryCard
+  ),
+  homeActions: {
+    type: HOME_ACTIONS_SETTING_TYPE,
+    defaultValue: DEFAULT_HOME_ACTIONS,
+    parse: parseHomeActions,
+    serialize: (keys) => JSON.stringify(keys.slice(0, MAX_HOME_ACTIONS)),
+  } satisfies SettingDefinition<readonly HomeActionKey[]>,
 } as const;
 
 export type SettingName = keyof typeof SETTINGS;

@@ -190,7 +190,9 @@ function setUp({
 } = {}) {
   jest.mocked(useCloudState).mockReturnValue(state);
   jest.mocked(useCloudAiBlockedForAge).mockReturnValue(isUnderAge);
-  jest.mocked(usePremium).mockReturnValue({ view: { phase } } as never);
+  jest
+    .mocked(usePremium)
+    .mockReturnValue({ view: { phase, offers: { iron: null, cloud: null } } } as never);
   jest.mocked(useCloudStatus).mockReturnValue({ data: { accepting, providers: [] } } as never);
   const show = (data: CloudAccount) =>
     jest.mocked(useCloudAccount).mockReturnValue({ data, isLoading: false, error: null } as never);
@@ -405,6 +407,7 @@ describe('CloudSettingsModal', () => {
       await press('cloud.assistants.connect');
 
       expect(openConnectWindow).toHaveBeenCalledTimes(1);
+      expect(openConnectWindow).toHaveBeenCalledWith('');
       expect(screen.getByText('cloud.assistants.howTo:{"count":10}')).toBeTruthy();
       expect(screen.getByText('https://cloud.example/mcp')).toBeTruthy();
       expect(screen.queryByRole('button', { name: 'cloud.assistants.connect' })).toBeNull();

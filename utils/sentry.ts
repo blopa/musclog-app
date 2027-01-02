@@ -1,15 +1,22 @@
 import type { CaptureContext, EventHint, SeverityLevel } from '@sentry/core';
 import * as Sentry from '@sentry/react-native';
 
-import { SettingsService } from '@/database/services/SettingsService';
 import i18n from '@/lang/lang';
 import { initializeSentry } from '@/sentry-init';
 import { readRememberedCrashReportConsent } from '@/utils/crashReportConsent';
 import { showSnackbar } from '@/utils/snackbarService';
 
+function readConsentSetting(): Promise<boolean> {
+  const { SettingsService } =
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    require('@/database/services/SettingsService') as typeof import('@/database/services/SettingsService');
+
+  return SettingsService.getAnonymousBugReport();
+}
+
 async function checkConsentAndInitialize(notifyOnFailure = true): Promise<boolean> {
   try {
-    const settings = await SettingsService.getAnonymousBugReport();
+    const settings = await readConsentSetting();
 
     if (!settings) {
       return false;

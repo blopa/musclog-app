@@ -20,6 +20,8 @@ import { Text, View } from 'react-native';
 
 import { FoodDiarySettingsSection } from '@/components/settings/FoodDiarySettingsSection';
 import { FoodSearchSourcesSection } from '@/components/settings/FoodSearchSourcesSection';
+import { AI_MEAL_CAMERA_FLOW_COPY } from '@/constants/settingChoices';
+import { SETTING_ROWS } from '@/constants/settingRows';
 import {
   AI_MEAL_CAMERA_FLOWS,
   type AiMealCameraFlow,
@@ -34,17 +36,6 @@ import { inBackground } from '@/utils/inBackground';
 import { ConfirmationModal } from './ConfirmationModal';
 import { FullScreenModal } from './FullScreenModal';
 import { TextReaderSettingsModal } from './TextReaderSettingsModal';
-
-const AI_MEAL_CAMERA_FLOW_KEYS: Record<AiMealCameraFlow, { label: string; hint: string }> = {
-  detailed: {
-    label: 'settings.aiSettings.mealCameraFlow.detailed',
-    hint: 'settings.aiSettings.mealCameraFlow.detailedHint',
-  },
-  quick: {
-    label: 'settings.aiSettings.mealCameraFlow.quick',
-    hint: 'settings.aiSettings.mealCameraFlow.quickHint',
-  },
-};
 
 type NutritionSettingsModalProps = {
   visible: boolean;
@@ -91,8 +82,8 @@ export function NutritionSettingsModal({ visible, onClose }: NutritionSettingsMo
   const loggingItems = [
     {
       key: 'show-food-weight-units',
-      label: t('settings.advancedSettings.showFoodWeightUnits'),
-      subtitle: t('settings.advancedSettings.showFoodWeightUnitsSubtitle'),
+      label: t(SETTING_ROWS.showFoodWeightUnits.titleKey),
+      subtitle: t(SETTING_ROWS.showFoodWeightUnits.descriptionKey),
       icon: (
         <IconBadge
           icon={Scale}
@@ -105,8 +96,8 @@ export function NutritionSettingsModal({ visible, onClose }: NutritionSettingsMo
     },
     {
       key: 'include-fiber-in-carbs',
-      label: t('settings.advancedSettings.includeFiberInCarbs'),
-      subtitle: t('settings.advancedSettings.includeFiberInCarbsSubtitle'),
+      label: t(SETTING_ROWS.includeFiberInCarbs.titleKey),
+      subtitle: t(SETTING_ROWS.includeFiberInCarbs.descriptionKey),
       icon: (
         <IconBadge
           icon={Wheat}
@@ -120,8 +111,8 @@ export function NutritionSettingsModal({ visible, onClose }: NutritionSettingsMo
     },
     {
       key: 'always-allow-food-editing',
-      label: t('settings.advancedSettings.alwaysAllowFoodEditing'),
-      subtitle: t('settings.advancedSettings.alwaysAllowFoodEditingSubtitle'),
+      label: t(SETTING_ROWS.alwaysAllowFoodEditing.titleKey),
+      subtitle: t(SETTING_ROWS.alwaysAllowFoodEditing.descriptionKey),
       icon: (
         <IconBadge
           icon={AlignLeft}
@@ -135,8 +126,8 @@ export function NutritionSettingsModal({ visible, onClose }: NutritionSettingsMo
     },
     {
       key: 'enable-fasted-day',
-      label: t('settings.advancedSettings.enableFastedDay'),
-      subtitle: t('settings.advancedSettings.enableFastedDaySubtitle'),
+      label: t(SETTING_ROWS.enableFastedDay.titleKey),
+      subtitle: t(SETTING_ROWS.enableFastedDay.descriptionKey),
       icon: (
         <IconBadge
           icon={Coffee}
@@ -152,8 +143,8 @@ export function NutritionSettingsModal({ visible, onClose }: NutritionSettingsMo
   const cameraItems = [
     {
       key: 'all-in-one-camera',
-      label: t('settings.advancedSettings.allInOneCamera'),
-      subtitle: t('settings.advancedSettings.allInOneCameraSubtitle'),
+      label: t(SETTING_ROWS.allInOneCamera.titleKey),
+      subtitle: t(SETTING_ROWS.allInOneCamera.descriptionKey),
       icon: (
         <IconBadge
           icon={ScanLine}
@@ -169,8 +160,8 @@ export function NutritionSettingsModal({ visible, onClose }: NutritionSettingsMo
   const targetItems = [
     {
       key: 'use-bf-for-calculations',
-      label: t('settings.advancedSettings.useBfForCalculations'),
-      subtitle: t('settings.advancedSettings.useBfForCalculationsSubtitle'),
+      label: t(SETTING_ROWS.useBfForCalculations.titleKey),
+      subtitle: t(SETTING_ROWS.useBfForCalculations.descriptionKey),
       icon: (
         <IconBadge
           icon={Activity}
@@ -183,8 +174,8 @@ export function NutritionSettingsModal({ visible, onClose }: NutritionSettingsMo
     },
     {
       key: 'disable-minimum-calories',
-      label: t('settings.advancedSettings.disableMinimumCalories'),
-      subtitle: t('settings.advancedSettings.disableMinimumCaloriesSubtitle'),
+      label: t(SETTING_ROWS.disableMinimumCalories.titleKey),
+      subtitle: t(SETTING_ROWS.disableMinimumCalories.descriptionKey),
       icon: (
         <IconBadge
           icon={AlertTriangle}
@@ -238,11 +229,11 @@ export function NutritionSettingsModal({ visible, onClose }: NutritionSettingsMo
               onValueChange={(value) => handleChange('aiMealCameraFlow', value as AiMealCameraFlow)}
               options={AI_MEAL_CAMERA_FLOWS.map((flow) => ({
                 value: flow,
-                label: t(AI_MEAL_CAMERA_FLOW_KEYS[flow].label),
+                label: t(AI_MEAL_CAMERA_FLOW_COPY[flow].labelKey),
               }))}
             />
             <Text className="text-sm" style={{ color: theme.colors.text.secondary }}>
-              {t(AI_MEAL_CAMERA_FLOW_KEYS[aiMealCameraFlow].hint)}
+              {t(AI_MEAL_CAMERA_FLOW_COPY[aiMealCameraFlow].descriptionKey)}
             </Text>
           </View>
           {isTextReaderDownloadable ? (

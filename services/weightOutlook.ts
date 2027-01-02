@@ -5,13 +5,13 @@ import { NutritionService } from '@/database/services/NutritionService';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import {
   calendarDateFromRecordDay,
-  dayKeyRange,
   localDayClosedRangeMaxMs,
   localDayKeyPlusCalendarDays,
   localDayStartMs,
   utcDayKeyFromLocalDate,
   utcNormalizedDayKey,
 } from '@/utils/calendarDate';
+import { foodDayKeyRange } from '@/utils/foodDay';
 import { nutritionRules } from '@/utils/rules/nutrition';
 import { averagePointsByDay } from '@/utils/trendWeight';
 import { storedWeightToKg } from '@/utils/unitConversion';
@@ -67,7 +67,7 @@ async function readIntake(dayKeys: number[], maintenanceKcal: number): Promise<(
     return [];
   }
 
-  const range = dayKeyRange(Math.min(...dayKeys), Math.max(...dayKeys));
+  const range = foodDayKeyRange(Math.min(...dayKeys), Math.max(...dayKeys));
   const [{ effectiveDayKeys: fastedDayKeys }, dailyNutrients] = await Promise.all([
     getNutritionDayCoverage([], { range }),
     Promise.all(

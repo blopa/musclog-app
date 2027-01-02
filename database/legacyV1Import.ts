@@ -1,6 +1,7 @@
 import { Q } from '@nozbe/watermelondb';
 import { openDatabaseAsync, type SQLiteDatabase } from 'expo-sqlite';
 
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { leaveCloud } from '@/services/cloud/leaveCloud';
 import { reloadApp } from '@/utils/app';
 import {
@@ -52,8 +53,8 @@ export async function restoreLegacyV1Database(dump: LegacyV1Dump): Promise<void>
     await loadLegacyTables(source, planLegacyV1Tables(dump));
     const migrationService = new MigrationService({ database: source, valuesEncrypted: false });
 
-    const units = await SettingsService.getUnits();
-    const language = await SettingsService.getLanguage();
+    const units = await SettingsService.get(SETTINGS.units);
+    const language = await SettingsService.get(SETTINGS.language);
 
     // A reset under a running boot migration throws (see docs/FIXES.md).
     await waitForBootMigrations();
@@ -69,8 +70,8 @@ export async function restoreLegacyV1Database(dump: LegacyV1Dump): Promise<void>
       throw new Error(`Musclog 1.x backup import failed: ${result?.error ?? 'no 1.x data found'}`);
     }
 
-    await SettingsService.setUnits(units);
-    await SettingsService.setLanguage(language);
+    await SettingsService.set(SETTINGS.units, units);
+    await SettingsService.set(SETTINGS.language, language);
 
     const users = await database
       .get<User>('users')

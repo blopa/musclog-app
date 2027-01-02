@@ -28,6 +28,7 @@ export const MAX_PHONES = 3;
 export const RETENTION_DAYS = 30;
 export const CLOUD_CONSENT_VERSION = 1;
 export const CONNECT_WINDOW_MINUTES = 10;
+export const MAX_APP_ADDRESS_LENGTH = 200;
 export const MAX_PUSHED_DOCUMENTS = 8;
 export const MAX_PUSHED_ROWS = 600;
 export const MAX_SYNC_BODY_BYTES = 512 * 1024;
@@ -40,6 +41,7 @@ export type FinishLinkRequest = z.infer<typeof schemas.finishLinkRequest>;
 export type FinishLinkResponse = z.infer<typeof schemas.finishLinkResponse>;
 export type FinishSignInMethodRequest = z.infer<typeof schemas.finishSignInMethodRequest>;
 export type FinishSignInMethodResponse = z.infer<typeof schemas.finishSignInMethodResponse>;
+export type ConnectWindowRequest = z.infer<typeof schemas.connectWindowRequest>;
 
 export type CloudStatus = z.infer<typeof schemas.cloudStatus>;
 export type CloudAccount = z.infer<typeof schemas.cloudAccount>;
