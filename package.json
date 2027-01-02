@@ -260,7 +260,7 @@
     "nativewind": "4.2.7",
     "openai": "7.83.0",
     "otsu": "^0.0.5",
-    "platework": "github:blopa/platework#0.8.0",
+    "platework": "github:blopa/platework#0.8.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-i18next": "18.0.6",
