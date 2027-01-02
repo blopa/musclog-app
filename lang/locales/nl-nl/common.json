@@ -189,6 +189,7 @@
       "increase": "Verhogen",
       "decrease": "Verlagen",
       "moreInfo": "Meer informatie",
+      "select": "Selecteren",
       "moreOptions": "Meer opties",
       "add": "Toevoegen",
       "dismiss": "Negeren",
@@ -208,7 +209,8 @@
       "scrollDown": "Naar beneden scrollen",
       "holdToSpeak": "Houd ingedrukt om te spreken",
       "shareImage": "Afbeelding delen",
-      "downloadImage": "Afbeelding downloaden"
+      "downloadImage": "Afbeelding downloaden",
+      "chartSummary": "laagste {{lowest}}, hoogste {{highest}}, laatste {{latest}}"
     },
     "externalAssistant": {
       "copied": "Instructies gekopieerd",

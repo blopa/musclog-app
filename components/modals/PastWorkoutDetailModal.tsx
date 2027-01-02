@@ -116,7 +116,7 @@ function FlatWorkoutSummaryCard({
           </View>
         ) : null}
         <View className="flex-row gap-2">
-          <Pressable className="flex-1 flex-col" onPress={onEditTime}>
+          <Pressable className="flex-1 flex-col" accessibilityRole="button" onPress={onEditTime}>
             <Text className="text-xs font-semibold text-text-primary" style={{ opacity: 0.8 }}>
               {t('workoutDetail.totalTime')}
             </Text>

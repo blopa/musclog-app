@@ -55,83 +55,63 @@ export function foodDayKeyRange(
   });
 }
 
-export function foodDayKeyRangeForLocalDate(date: Date, dayStartMinutes?: number): DayKeyRange {
+export function foodDayKeyRangeForLocalDate(date: Date): DayKeyRange {
   const key = utcDayKeyFromLocalDate(date);
-  return foodDayKeyRange(key, key, { dayStartMinutes });
+  return foodDayKeyRange(key, key);
 }
 
-export function foodDayDate(
-  recordDate: number,
-  timezone: string | null | undefined,
-  dayStartMinutes: number = getDayStartMinutes()
-): Date {
-  const key = new Date(foodDayKey(recordDate, timezone, dayStartMinutes));
+export function foodDayDate(recordDate: number, timezone: string | null | undefined): Date {
+  const key = new Date(foodDayKey(recordDate, timezone));
   return new Date(key.getUTCFullYear(), key.getUTCMonth(), key.getUTCDate());
 }
 
-export function foodToday(
-  now: Date = new Date(),
-  dayStartMinutes: number = getDayStartMinutes()
-): Date {
-  return minutesOfDay(now) < dayStartMinutes
+export function foodToday(now: Date = new Date()): Date {
+  return minutesOfDay(now) < getDayStartMinutes()
     ? localCalendarDayPlusDays(now, -1)
     : localCalendarDayDate(now);
 }
 
-export function foodTodayMs(now?: Date, dayStartMinutes?: number): number {
-  return foodToday(now, dayStartMinutes).getTime();
+export function foodTodayMs(now?: Date): number {
+  return foodToday(now).getTime();
 }
 
-export function foodDayEndMs(day: Date, dayStartMinutes: number = getDayStartMinutes()): number {
+export function foodDayEndMs(day: Date): number {
   const next = localCalendarDayPlusDays(day, 1);
   return new Date(
     next.getFullYear(),
     next.getMonth(),
     next.getDate(),
     0,
-    dayStartMinutes
+    getDayStartMinutes()
   ).getTime();
 }
 
-export function isFoodDayEvening(
-  now: Date,
-  fromHour: number,
-  dayStartMinutes: number = getDayStartMinutes()
-): boolean {
-  return now.getHours() >= fromHour || minutesOfDay(now) < dayStartMinutes;
+export function isFoodDayEvening(now: Date, fromHour: number): boolean {
+  return now.getHours() >= fromHour || minutesOfDay(now) < getDayStartMinutes();
 }
 
-export function foodDayDateTime(
-  day: Date,
-  time: Date = new Date(),
-  dayStartMinutes: number = getDayStartMinutes()
-): Date {
-  const isAfterMidnight = minutesOfDay(time) < dayStartMinutes;
-  const calendarDay = isAfterMidnight ? localCalendarDayPlusDays(day, 1) : day;
-  const combined = combineLocalDateAndTime(calendarDay, time);
+const isAfterMidnight = (time: Date): boolean => minutesOfDay(time) < getDayStartMinutes();
 
-  return isAfterMidnight && combined.getTime() === localCalendarDayDate(combined).getTime()
-    ? new Date(combined.getTime() + 1)
-    : combined;
+function keepPickedMidnight(instant: number, time: Date, timezone?: string | null): number {
+  return isAfterMidnight(time) && !hasTimeOfDay(instant, timezone) ? instant + 1 : instant;
+}
+
+export function foodDayDateTime(day: Date, time: Date = new Date()): Date {
+  const calendarDay = isAfterMidnight(time) ? localCalendarDayPlusDays(day, 1) : day;
+
+  return new Date(keepPickedMidnight(combineLocalDateAndTime(calendarDay, time).getTime(), time));
 }
 
 export function foodDayInstantInTimezone(
   day: Date,
   time: Date,
-  timezone: string | null | undefined,
-  dayStartMinutes: number = getDayStartMinutes()
+  timezone: string | null | undefined
 ): number {
-  const calendarDay = foodDayDateTime(day, time, dayStartMinutes);
-  const instant = instantForDateTimeInTimezone(calendarDay, time, timezone);
-  const isPickedMidnight = minutesOfDay(time) < dayStartMinutes && !hasTimeOfDay(instant, timezone);
+  const instant = instantForDateTimeInTimezone(foodDayDateTime(day, time), time, timezone);
 
-  return isPickedMidnight ? instant + 1 : instant;
+  return keepPickedMidnight(instant, time, timezone);
 }
 
-export function consumedDateTimeOnFoodDay(
-  day: Date,
-  time?: Date,
-  dayStartMinutes?: number
-): ConsumedDateTime {
-  return consumedDateTimeFromDate(foodDayDateTime(day, time, dayStartMinutes));
+export function consumedDateTimeOnFoodDay(day: Date, time?: Date): ConsumedDateTime {
+  return consumedDateTimeFromDate(foodDayDateTime(day, time));
 }

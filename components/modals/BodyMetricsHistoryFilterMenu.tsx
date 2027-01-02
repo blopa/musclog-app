@@ -187,6 +187,8 @@ export function BodyMetricsHistoryFilterMenu({
                 <SkinPressable
                   tone={isSelected ? 'primary' : 'neutral'}
                   key={option.id}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isSelected }}
                   onPress={() => setTrend(option.id)}
                   className="flex-row items-center gap-2 rounded-full border px-4 py-2 active:scale-95"
                   style={{

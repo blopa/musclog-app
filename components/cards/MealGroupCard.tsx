@@ -11,6 +11,7 @@ import { ENERGY_TONE, MACRO_TONES } from '@/constants/macroTones';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useImageFailed } from '@/hooks/useImageFailed';
 import { useTheme } from '@/hooks/useTheme';
+import { customAccessibilityActions } from '@/utils/customAccessibilityActions';
 
 import { CardSelectionCheck } from './CardSelectionCheck';
 import { MacroItem, MacroRow } from './MacroItem';
@@ -70,6 +71,19 @@ export const MealGroupCard = memo(function MealGroupCard({
     );
   }
 
+  const accessibilityActions = customAccessibilityActions([
+    {
+      name: 'longpress',
+      label: t('common.a11y.select'),
+      run: onLongPress ? () => onLongPress() : undefined,
+    },
+    {
+      name: 'more',
+      label: t('common.a11y.moreOptions'),
+      run: onMorePress ? () => onMorePress() : undefined,
+    },
+  ]);
+
   return (
     <GenericCard
       variant="flat"
@@ -77,6 +91,7 @@ export const MealGroupCard = memo(function MealGroupCard({
       onPress={onPress}
       onLongPress={onLongPress}
       selected={selected}
+      {...accessibilityActions}
     >
       <View className={`flex-row items-center ${isCompact ? 'gap-3 px-4 py-2' : 'gap-4 p-4'}`}>
         <View

@@ -10,13 +10,15 @@ import { useTheme } from '@/hooks/useTheme';
 import { getXAxisLabelEdgeMargin, XAxisLabel } from '@/utils/chartUtils';
 
 import { chartSkinStyle } from './chartConstants';
+import { ChartFigure, type ChartTextAlternative } from './ChartFigure';
 
 export type LineChartDataPoint = {
   x: number;
   y: number;
 };
 
-export type LineChartProps = {
+export type LineChartProps = ChartTextAlternative & {
+  seriesLabel?: string;
   data: LineChartDataPoint[];
   height?: number;
   chartWidth?: number;
@@ -45,7 +47,6 @@ export type LineChartProps = {
   scatterData?: LineChartDataPoint[];
   scatterColor?: string;
   scatterRadius?: number;
-  accessibilityLabel?: string;
   onInteractionStart?: () => void;
   onInteractionEnd?: () => void;
 };
@@ -94,6 +95,8 @@ export function LineChart({
   scatterColor,
   scatterRadius = 3,
   accessibilityLabel,
+  formatValue,
+  seriesLabel,
   onInteractionStart,
   onInteractionEnd,
 }: LineChartProps) {
@@ -165,7 +168,9 @@ export function LineChart({
     // eslint-disable-next-line react-hooks/immutability
     activeXPos.value = pixelX;
     activeYPos.value = pixelY;
-    const label = tooltipFormatter ? tooltipFormatter(nearest) : formatRoundedDecimal(nearest.y, 1);
+    const label = tooltipFormatter
+      ? tooltipFormatter(nearest)
+      : (formatValue?.(nearest.y) ?? formatRoundedDecimal(nearest.y, 1));
 
     notifyChartActive(chartId);
     setActiveLabel(label);
@@ -180,12 +185,14 @@ export function LineChart({
   }));
 
   return (
-    <View
+    <ChartFigure
+      data={data}
+      series={[
+        { label: seriesLabel, pick: (point: LineChartDataPoint) => point.y, format: formatValue },
+      ]}
+      accessibilityLabel={accessibilityLabel}
       className={className || 'relative w-full'}
       style={{ marginTop }}
-      accessible={Boolean(accessibilityLabel)}
-      accessibilityRole="image"
-      accessibilityLabel={accessibilityLabel}
     >
       <View
         style={{ height, position: 'relative' }}
@@ -397,6 +404,6 @@ export function LineChart({
           ))}
         </View>
       ) : null}
-    </View>
+    </ChartFigure>
   );
 }

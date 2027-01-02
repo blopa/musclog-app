@@ -45,11 +45,15 @@ export function EndWorkoutModal({
       statusBarTranslucent={Platform.OS !== 'web'}
     >
       <Pressable
+        accessible={false}
+        focusable={false}
         className="flex-1 items-center justify-center p-4"
         style={[{ backgroundColor: theme.colors.overlay.scrim60 }, webBackdropStyle]}
         onPress={isBusy ? undefined : onClose}
       >
         <Pressable
+          accessible={false}
+          focusable={false}
           onPress={(e) => e.stopPropagation()}
           style={{ width: '100%', maxWidth: theme.size['384'] }}
         >

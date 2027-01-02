@@ -6,12 +6,7 @@ import type NutritionLog from '@/database/models/NutritionLog';
 import type UserMetric from '@/database/models/UserMetric';
 import type WorkoutLog from '@/database/models/WorkoutLog';
 import { FastedDayRepository } from '@/database/repositories/FastedDayRepository';
-import {
-  combineLocalDateAndTime,
-  localDayStartFromUtcMs,
-  utcDayKeyFromLocalDate,
-  wallClockDateInTimezone,
-} from '@/utils/calendarDate';
+import { localDayStartFromUtcMs, utcDayKeyFromLocalDate } from '@/utils/calendarDate';
 import { foodDayDate, foodDayKeyRange } from '@/utils/foodDay';
 
 export type LastActivity = {
@@ -19,6 +14,10 @@ export type LastActivity = {
   lastFoodAt: number | null;
   lastWeighInAt: number | null;
 };
+
+function foodDayStartMs(log: NutritionLog): number {
+  return foodDayDate(log.date, log.timezone).getTime();
+}
 
 export class ActivityRepository {
   private static workoutRangeClauses(from: number, to: number): Q.Clause[] {
@@ -54,14 +53,7 @@ export class ActivityRepository {
       .query(...dayRangeClauses(days), Q.where('deleted_at', Q.eq(null)))
       .fetch();
 
-    return days
-      .filterRecords(food)
-      .map((log) =>
-        combineLocalDateAndTime(
-          foodDayDate(log.date, log.timezone),
-          wallClockDateInTimezone(log.date, log.timezone)
-        ).getTime()
-      );
+    return days.filterRecords(food).map(foodDayStartMs);
   }
 
   static async between(from: number, to: number) {
@@ -109,7 +101,7 @@ export class ActivityRepository {
 
     const latestFast = fastedKeys.size > 0 ? Math.max(...fastedKeys) : null;
     const foodCandidates = [
-      food[0]?.date ?? null,
+      food[0] ? foodDayStartMs(food[0]) : null,
       latestFast === null ? null : localDayStartFromUtcMs(latestFast),
     ].filter((value): value is number => value !== null);
 

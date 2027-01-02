@@ -6,6 +6,7 @@ import { BarLineChart } from '@/components/charts/BarLineChart';
 import type { Units } from '@/constants/settings';
 import { MoodVolumePoint, TimeAggregation } from '@/database/services/ProgressService';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useMoodLabel } from '@/hooks/useMoodLabel';
 import { useTheme } from '@/hooks/useTheme';
 import { formatUtcNormalizedDayIntl } from '@/utils/calendarDate';
 import { getXAxisLabels } from '@/utils/chartUtils';
@@ -19,18 +20,11 @@ interface MoodVolumeChartProps {
   units: string;
 }
 
-const MOOD_KEYS: ('poor' | 'low' | 'okay' | 'good' | 'great')[] = [
-  'poor',
-  'low',
-  'okay',
-  'good',
-  'great',
-];
-
 export function MoodVolumeChart({ allData, units }: MoodVolumeChartProps) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
-  const { formatDecimal, formatInteger } = useFormatAppNumber();
+  const { formatInteger } = useFormatAppNumber();
+  const formatMood = useMoodLabel();
   const [aggregation, setAggregation] = useState<TimeAggregation>('daily');
   const timeOptions = useTimeAggregationOptions();
   const data = (allData && allData[aggregation]) || [];
@@ -84,10 +78,7 @@ export function MoodVolumeChart({ allData, units }: MoodVolumeChartProps) {
           t('progress.mood.great'),
         ]}
         stepsFormatter={(v) => `${formatInteger(Math.round(v))} ${weightLabel}`}
-        heartRateFormatter={(v) => {
-          const key = MOOD_KEYS[Math.round(v)];
-          return key ? t(`progress.mood.${key}`) : formatDecimal(v, 1);
-        }}
+        heartRateFormatter={formatMood}
         lineColor={theme.colors.status.indigo}
         xAxisLabels={xAxisLabels}
       />

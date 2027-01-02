@@ -15,6 +15,7 @@ import {
   MULTIPLE_LINES_TOOLTIP_HEIGHT as TOOLTIP_HEIGHT,
   MULTIPLE_LINES_TOOLTIP_WIDTH as TOOLTIP_WIDTH,
 } from './chartConstants';
+import { ChartFigure, type ChartTextAlternative, type ChartValueFormatter } from './ChartFigure';
 
 function toPointsArray(
   pts: { x: number; y: number }[]
@@ -22,7 +23,7 @@ function toPointsArray(
   return pts.map((p) => ({ x: p.x, y: p.y, xValue: p.x, yValue: p.y }));
 }
 
-export type MultipleLinesChartDatum = { x: number; [key: string]: number };
+export type MultipleLinesChartDatum = { x: number; [key: string]: number | null };
 
 export type MultipleLinesChartSeriesConfig = {
   key: string;
@@ -30,6 +31,7 @@ export type MultipleLinesChartSeriesConfig = {
   color: string;
   value?: string;
   dashed?: boolean;
+  format?: ChartValueFormatter;
 };
 
 export type MultipleLinesChartCallout = {
@@ -38,7 +40,7 @@ export type MultipleLinesChartCallout = {
   label: string;
 };
 
-export type MultipleLinesChartProps = {
+export type MultipleLinesChartProps = ChartTextAlternative & {
   title?: string;
   subtitle?: string;
   data: MultipleLinesChartDatum[];
@@ -78,6 +80,8 @@ export function MultipleLinesChart({
   className,
   interactive = true,
   tooltipFormatter,
+  accessibilityLabel,
+  formatValue,
 }: MultipleLinesChartProps) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -113,6 +117,7 @@ export function MultipleLinesChart({
   const yRange = yDomainFinal[1] - yDomainFinal[0] || 1;
   const gridColor = gridLineColor ?? theme.colors.border.light;
 
+  // victory-native leaves a gap for a null value, which its types do not allow for.
   const chartData = data as Record<string, number>[];
 
   const handleTouchAt = (touchX: number) => {
@@ -128,10 +133,11 @@ export function MultipleLinesChart({
     const label = tooltipFormatter
       ? tooltipFormatter(nearest)
       : series
+          .filter((s) => nearest[s.key] != null)
           .map((s) =>
             t('common.labelColonValue', {
               label: s.label,
-              value: formatRoundedDecimal(nearest[s.key] ?? 0, 1),
+              value: formatRoundedDecimal(Number(nearest[s.key]), 1),
             })
           )
           .join('\n');
@@ -162,7 +168,16 @@ export function MultipleLinesChart({
         </View>
       ) : null}
 
-      <View style={{ height, position: 'relative' }}>
+      <ChartFigure
+        style={{ height, position: 'relative' }}
+        data={data}
+        series={series.map((item) => ({
+          label: item.label,
+          pick: (datum: MultipleLinesChartDatum) => datum[item.key],
+          format: item.format ?? formatValue,
+        }))}
+        accessibilityLabel={accessibilityLabel}
+      >
         {yAxisLabels != null && yAxisLabels.length > 0 ? (
           <View
             style={{
@@ -230,6 +245,7 @@ export function MultipleLinesChart({
                       <Line
                         key={s.key}
                         points={toPointsArray(pts)}
+                        connectMissingData
                         curveType="monotoneX"
                         color={s.color}
                         strokeWidth={lineWidth}
@@ -342,7 +358,7 @@ export function MultipleLinesChart({
             </View>
           );
         })}
-      </View>
+      </ChartFigure>
 
       {xAxisLabels != null && xAxisLabels.length > 0 ? (
         <View

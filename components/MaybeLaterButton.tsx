@@ -13,6 +13,7 @@ export function MaybeLaterButton({ onPress, text, fullWidth = true }: MaybeLater
   return (
     <Pressable
       className={`${fullWidth ? 'w-full' : ''} items-center py-2 active:opacity-70`}
+      accessibilityRole="button"
       onPress={onPress}
     >
       <Text className="text-sm font-medium" style={{ color: theme.colors.text.tertiary }}>

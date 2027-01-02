@@ -5,6 +5,7 @@ import { Text, View } from 'react-native';
 import { StackedBarLineChart } from '@/components/charts/StackedBarLineChart';
 import { MoodMacrosPoint, TimeAggregation } from '@/database/services/ProgressService';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useMoodLabel } from '@/hooks/useMoodLabel';
 import { useTheme } from '@/hooks/useTheme';
 import { formatUtcNormalizedDayIntl } from '@/utils/calendarDate';
 import { getXAxisLabels } from '@/utils/chartUtils';
@@ -19,14 +20,8 @@ interface MoodMacrosChartProps {
 export function MoodMacrosChart({ allData }: MoodMacrosChartProps) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
-  const { formatDecimal, formatInteger } = useFormatAppNumber();
-  const moodLabels = [
-    t('progress.mood.poor'),
-    t('progress.mood.low'),
-    t('progress.mood.okay'),
-    t('progress.mood.good'),
-    t('progress.mood.great'),
-  ];
+  const { formatInteger } = useFormatAppNumber();
+  const formatMood = useMoodLabel();
   const [aggregation, setAggregation] = useState<TimeAggregation>('daily');
   const timeOptions = useTimeAggregationOptions();
   const data = (allData && allData[aggregation]) || [];
@@ -63,6 +58,10 @@ export function MoodMacrosChart({ allData }: MoodMacrosChartProps) {
     <ProgressChartSection title={t('progress.correlationView.moodMacros')}>
       {aggregationToggle}
       <StackedBarLineChart
+        segmentLabels={[t('nutrition.protein'), t('nutrition.carbs'), t('nutrition.fat')]}
+        segmentFormatter={(value) =>
+          t('common.weightFormatG', { value: formatInteger(Math.round(value)) })
+        }
         data={chartData}
         height={250}
         barSeriesLabel={`${t('nutrition.protein')} + ${t('nutrition.carbs')} + ${t('nutrition.fat')}`}
@@ -89,7 +88,7 @@ export function MoodMacrosChart({ allData }: MoodMacrosChartProps) {
         totalFormatter={(total) =>
           t('common.weightFormatG', { value: formatInteger(Math.round(total)) })
         }
-        lineFormatter={(v) => moodLabels[Math.round(v)] ?? formatDecimal(v, 1)}
+        lineFormatter={formatMood}
       />
     </ProgressChartSection>
   );

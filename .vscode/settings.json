@@ -26,5 +26,6 @@
     "**/node_modules": true,
     "**/dist": true,
     "**/layout-audit-report": true
-  }
+  },
+  "cmake.sourceDirectory": "/var/home/blopa/Documents/Projects/musclog-app/modules/ppocr/android"
 }

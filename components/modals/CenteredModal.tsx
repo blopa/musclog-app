@@ -48,7 +48,12 @@ export function CenteredModal({
         className="flex-1"
         style={[{ backgroundColor: theme.colors.overlay.scrim60 }, webBackdropStyle]}
       >
-        <Pressable style={StyleSheet.absoluteFill} onPress={isLoading ? undefined : onClose} />
+        <Pressable
+          accessible={false}
+          focusable={false}
+          style={StyleSheet.absoluteFill}
+          onPress={isLoading ? undefined : onClose}
+        />
         <View className="flex-1 items-center justify-center p-4" pointerEvents="box-none">
           <CenteredDialog
             title={title}

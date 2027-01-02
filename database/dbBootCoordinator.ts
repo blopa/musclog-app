@@ -12,6 +12,7 @@ import {
   trackBootMigrations,
   waitForDbReady,
 } from '@/database/dbReady';
+import { markDbReadyWithDayStart } from '@/database/markDbReadyWithDayStart';
 import { waitForPreMigrationBackup } from '@/database/preMigrationBackup';
 import { AppExerciseCatalogueService } from '@/database/services/AppExerciseCatalogueService';
 import { ComebackStateUpgrade } from '@/database/services/ComebackStateUpgrade';
@@ -37,6 +38,7 @@ import { TimezoneMigrationService } from '@/database/services/TimezoneMigrationS
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import { WorkoutSetStatusMigration } from '@/database/services/WorkoutSetStatusMigration';
+import { loadAllLanguages } from '@/lang/bootLanguages';
 import i18n from '@/lang/lang';
 import { captureBootException } from '@/utils/bootErrorReporting';
 import {
@@ -378,6 +380,14 @@ async function runBootMigrations(migrations: BootMigration[], cancelled: Cancell
   }
 }
 
+async function loadLanguagesForMigrations(): Promise<void> {
+  try {
+    await loadAllLanguages();
+  } catch (error) {
+    captureBootException(error, 'AppBoot.loadAllLanguages');
+  }
+}
+
 export async function runDatabaseBootSequence(cancelled: Cancelled): Promise<void> {
   if (isStaticExport) {
     markDbReady();
@@ -399,7 +409,7 @@ export async function runDatabaseBootSequence(cancelled: Cancelled): Promise<voi
       }
 
       advanceBootProgressStep();
-      markDbReady();
+      await markDbReadyWithDayStart();
     } else {
       await waitForDbReady();
       if (cancelled()) {
@@ -409,7 +419,9 @@ export async function runDatabaseBootSequence(cancelled: Cancelled): Promise<voi
       startBootProgress(migrations.map(() => 1));
     }
 
-    await trackBootMigrations(runBootMigrations(migrations, cancelled));
+    await trackBootMigrations(
+      loadLanguagesForMigrations().then(() => runBootMigrations(migrations, cancelled))
+    );
 
     if (!cancelled()) {
       finishBootProgress();

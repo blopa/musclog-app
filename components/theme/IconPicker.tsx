@@ -87,6 +87,7 @@ export function IconPicker({ value, onSelect, label }: IconPickerProps) {
     <View className="gap-2">
       {label ? <Text className="ml-1 text-sm font-medium text-text-secondary">{label}</Text> : null}
       <Pressable
+        accessibilityRole="button"
         onPress={() => setModalVisible(true)}
         {...(plated ? undefined : ripple)}
         className={
@@ -111,6 +112,8 @@ export function IconPicker({ value, onSelect, label }: IconPickerProps) {
               return (
                 <Pressable
                   key={iconName}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isSelected }}
                   onPress={() => {
                     onSelect(iconName);
                     setModalVisible(false);

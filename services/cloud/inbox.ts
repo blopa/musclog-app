@@ -2,10 +2,11 @@ import type { Model } from '@nozbe/watermelondb';
 import { Q } from '@nozbe/watermelondb';
 import { randomUUID } from 'expo-crypto';
 
+import { chunked, MAX_BATCH_OPERATIONS } from '@/database/chunkedQuery';
 import { commitPrepared } from '@/database/commitPrepared';
 import { database } from '@/database/database-instance';
 import { sealRow, type TableRow } from '@/database/portableRows';
-import { chunked, fetchMapByIds, fetchRawByIds, MAX_BATCH_OPERATIONS } from '@/database/queryByIds';
+import { fetchMapByIds, fetchRawByIds } from '@/database/queryByIds';
 import { markSynced, markUnsynced, prepareQuietWrite, readRows } from '@/database/quietWrites';
 import { UserService } from '@/database/services/UserService';
 import type { PushedDocument, ReceivedDocument } from '@/utils/cloud/apiContract';

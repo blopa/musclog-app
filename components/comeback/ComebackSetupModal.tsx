@@ -393,7 +393,12 @@ function ComebackSetupBody({
           <Text className="text-sm font-semibold text-text-secondary">
             {t('comeback.setup.days.pickDays')}
           </Text>
-          <WeekdayPicker days={weekdayLabels} selectedDays={picked} onToggleDay={toggleWeekDay} />
+          <WeekdayPicker
+            days={weekdayLabels}
+            dayNames={weekdayLabels.map((_, index) => weekdayLong(index))}
+            selectedDays={picked}
+            onToggleDay={toggleWeekDay}
+          />
           {picked.length > 0 ? (
             <>
               <Text className="text-sm text-text-secondary">{selectedLabel}</Text>

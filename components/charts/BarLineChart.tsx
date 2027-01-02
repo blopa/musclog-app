@@ -9,14 +9,16 @@ import { useTheme } from '@/hooks/useTheme';
 import { getXAxisLabelEdgeMargin, XAxisLabel } from '@/utils/chartUtils';
 
 import { chartLineInk, chartSkinStyle } from './chartConstants';
+import { ChartFigure } from './ChartFigure';
 
 export type BarLineChartDatum = {
   x: number;
   steps: number;
-  heartRate: number;
+  heartRate: number | null;
 };
 
 export type BarLineChartProps = {
+  accessibilityLabel?: string;
   title?: string;
   subtitle?: string;
   barSeriesLabel?: string;
@@ -59,6 +61,7 @@ export function BarLineChart({
   heartRateFormatter: heartRateFormatterProp,
   interactive = true,
   className,
+  accessibilityLabel,
 }: BarLineChartProps) {
   const theme = useTheme();
   const { t: translate } = useTranslation();
@@ -119,10 +122,14 @@ export function BarLineChart({
 
     notifyChartActive(chartId);
     setActiveLabel(stepsFormatter(datum.steps));
-    setActiveLabelSecondary(heartRateFormatter(datum.heartRate));
+    setActiveLabelSecondary(datum.heartRate == null ? null : heartRateFormatter(datum.heartRate));
   };
 
-  const chartData = data as { x: number; steps: number; heartRate: number }[];
+  const chartData = data.map((datum) => ({
+    x: datum.x,
+    steps: datum.steps,
+    heartRate: datum.heartRate ?? 0,
+  }));
 
   const tooltipPillStyle = {
     minWidth: 72,
@@ -161,7 +168,21 @@ export function BarLineChart({
         </View>
       ) : null}
 
-      <View
+      <ChartFigure
+        data={data}
+        series={[
+          {
+            label: barSeriesLabel,
+            pick: (datum: BarLineChartDatum) => datum.steps,
+            format: stepsFormatter,
+          },
+          {
+            label: lineSeriesLabel,
+            pick: (datum: BarLineChartDatum) => datum.heartRate,
+            format: heartRateFormatter,
+          },
+        ]}
+        accessibilityLabel={accessibilityLabel}
         style={{ height, position: 'relative' }}
         onLayout={(e) => {
           containerWidthRef.current = e.nativeEvent.layout.width;
@@ -332,7 +353,7 @@ export function BarLineChart({
             onResponderRelease={(e) => handleTouchAt(e.nativeEvent.locationX)}
           />
         ) : null}
-      </View>
+      </ChartFigure>
 
       {xAxisLabels && xAxisLabels.length > 0 ? (
         <View

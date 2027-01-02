@@ -83,7 +83,7 @@ function CalorieValue({
   }
 
   return (
-    <Pressable onPress={onPressValue}>
+    <Pressable accessibilityRole="button" onPress={onPressValue}>
       <Text className={className} style={style}>
         {value}
       </Text>

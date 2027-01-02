@@ -19,6 +19,7 @@ import {
   STACKED_BAR_TOOLTIP_HEIGHT as TOOLTIP_HEIGHT,
   STACKED_BAR_TOOLTIP_WIDTH as TOOLTIP_WIDTH,
 } from './chartConstants';
+import { ChartFigure, type ChartTextAlternative, stackedChartSeries } from './ChartFigure';
 
 type ViewWithMouseProps = ViewProps & {
   onClick?: (e: MouseEvent<HTMLElement>) => void;
@@ -29,7 +30,8 @@ export type StackedBarChartDatum = {
   segments: [number, number?, number?, number?];
 };
 
-export type StackedBarChartProps = {
+export type StackedBarChartProps = ChartTextAlternative & {
+  segmentLabels?: readonly string[];
   data: StackedBarChartDatum[];
   height?: number;
   stackColors?: [string, string?, string?, string?];
@@ -67,6 +69,9 @@ export function StackedBarChart({
   domainPadding: _domainPadding = { left: 20, right: 20, top: 10 },
   interactive = true,
   tooltipFormatter,
+  accessibilityLabel,
+  formatValue,
+  segmentLabels,
 }: StackedBarChartProps) {
   const theme = useTheme();
   const chartSkin = chartSkinStyle(theme);
@@ -140,7 +145,16 @@ export function StackedBarChart({
 
   return (
     <View className={className} style={{ marginTop }}>
-      <View style={{ height, position: 'relative' }}>
+      <ChartFigure
+        data={data}
+        series={stackedChartSeries<StackedBarChartDatum>({
+          segmentLabels,
+          segmentFormatter: formatValue,
+          totalFormatter: formatValue,
+        })}
+        accessibilityLabel={accessibilityLabel}
+        style={{ height, position: 'relative' }}
+      >
         {yAxisLabels?.map(({ label, yDomainValue }) => {
           const yRange = yMax - yMin;
           const topOffset = (1 - (yDomainValue - yMin) / yRange) * height;
@@ -249,7 +263,7 @@ export function StackedBarChart({
                   (nearest.segments[3] ?? 0);
                 const label = tooltipFormatter
                   ? tooltipFormatter(nearest)
-                  : String(Math.round(total));
+                  : (formatValue?.(total) ?? String(Math.round(total)));
                 notifyChartActive(chartId);
                 setActiveLabel(label);
               },
@@ -287,7 +301,7 @@ export function StackedBarChart({
             </Text>
           </View>
         ) : null}
-      </View>
+      </ChartFigure>
 
       {xAxisLabels && xAxisLabels.length > 0 ? (
         <View

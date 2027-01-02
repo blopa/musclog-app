@@ -1,7 +1,7 @@
 import Mustache from 'mustache';
 
 import type { PromptLanguage } from '@/constants/promptLanguages';
-import { languagePack } from '@/lang/languagePacks';
+import { languagePack } from '@/lang/loadedPacks';
 import { getPromptLanguage } from '@/utils/promptLanguage';
 
 // eslint-disable-next-line no-relative-import-paths/no-relative-import-paths -- jiti, which loads the hand-off contracts for scripts/generate-ai-resources.js, does not apply the @/ alias to a .json import

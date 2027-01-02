@@ -102,6 +102,8 @@ export function AvatarSelector({
               className={`h-14 w-14 flex-shrink-0 items-center justify-center rounded-full border-2 ${
                 selectedAvatar === icon ? 'border-transparent' : 'border-transparent bg-bg-card'
               }`}
+              accessibilityRole="button"
+              accessibilityState={{ selected: selectedAvatar === icon }}
               onPress={() => onAvatarSelect(icon)}
             >
               {plated && selectedAvatar === icon ? (

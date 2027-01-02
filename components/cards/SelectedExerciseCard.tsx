@@ -82,7 +82,11 @@ export function SelectedExerciseCard({
         </View>
 
         {onChange ? (
-          <Pressable onPress={onChange} className="flex-col items-center justify-center gap-0.5">
+          <Pressable
+            accessibilityRole="button"
+            onPress={onChange}
+            className="flex-col items-center justify-center gap-0.5"
+          >
             <MaterialIcons
               name="swap-horiz"
               size={theme.iconSize.lg}

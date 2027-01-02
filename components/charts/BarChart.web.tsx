@@ -16,6 +16,7 @@ import {
 } from '@/utils/chartUtils';
 
 import { chartSkinStyle } from './chartConstants';
+import { ChartFigure, type ChartTextAlternative } from './ChartFigure';
 
 type ViewWithMouseProps = ViewProps & {
   onClick?: (e: MouseEvent<HTMLElement>) => void;
@@ -26,7 +27,8 @@ export type BarChartDataPoint = {
   y: number;
 };
 
-export type BarChartProps = {
+export type BarChartProps = ChartTextAlternative & {
+  seriesLabel?: string;
   data: BarChartDataPoint[];
   height?: number;
   barColor?: string;
@@ -66,6 +68,9 @@ export function BarChart({
   domainPadding: _domainPadding = { left: 20, right: 20, top: 10 },
   interactive = true,
   tooltipFormatter,
+  accessibilityLabel,
+  formatValue,
+  seriesLabel,
 }: BarChartProps) {
   const theme = useTheme();
   const chartSkin = chartSkinStyle(theme);
@@ -123,7 +128,14 @@ export function BarChart({
           </Text>
         );
       })}
-      <View style={{ position: 'relative', height }}>
+      <ChartFigure
+        data={data}
+        series={[
+          { label: seriesLabel, pick: (point: BarChartDataPoint) => point.y, format: formatValue },
+        ]}
+        accessibilityLabel={accessibilityLabel}
+        style={{ position: 'relative', height }}
+      >
         {interactive ? (
           <View
             {...({
@@ -155,7 +167,7 @@ export function BarChart({
 
                 const label = tooltipFormatter
                   ? tooltipFormatter(nearest)
-                  : formatRoundedDecimal(nearest.y, 1);
+                  : (formatValue?.(nearest.y) ?? formatRoundedDecimal(nearest.y, 1));
                 notifyChartActive(chartId);
                 setActiveLabel(label);
               },
@@ -241,7 +253,7 @@ export function BarChart({
             </Text>
           </View>
         ) : null}
-      </View>
+      </ChartFigure>
       {xAxisLabels && xAxisLabels.length > 0 ? (
         <View
           style={{

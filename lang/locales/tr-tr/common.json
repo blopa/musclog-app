@@ -189,6 +189,7 @@
       "increase": "Artır",
       "decrease": "Azalt",
       "moreInfo": "Daha fazla bilgi",
+      "select": "Seç",
       "moreOptions": "Daha fazla seçenek",
       "add": "Ekle",
       "dismiss": "Kapat",
@@ -208,7 +209,8 @@
       "scrollDown": "Aşağı kaydır",
       "holdToSpeak": "Konuşmak için basılı tut",
       "shareImage": "Görseli paylaş",
-      "downloadImage": "Görseli indir"
+      "downloadImage": "Görseli indir",
+      "chartSummary": "en düşük {{lowest}}, en yüksek {{highest}}, son {{latest}}"
     },
     "externalAssistant": {
       "copied": "Talimatlar kopyalandı",

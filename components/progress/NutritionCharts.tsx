@@ -88,7 +88,7 @@ export function NutritionCharts({ nutritionHistory, weightHistory, units }: Nutr
       return {
         x: n.date,
         calories: n.calories,
-        weight: closestWeight?.value || 0,
+        weight: closestWeight?.value ?? null,
         protein: n.protein,
         carbs: n.carbs,
         fat: n.fat,
@@ -124,7 +124,7 @@ export function NutritionCharts({ nutritionHistory, weightHistory, units }: Nutr
   const weightLabel = units === 'imperial' ? 'lbs' : 'kg';
 
   const getWeightAxis = () => {
-    const weights = combinedData.map((d) => d.weight);
+    const weights = combinedData.map((d) => d.weight ?? 0);
     const ticks = getPaddedAxisTicks(Math.min(...weights), Math.max(...weights));
 
     return {
@@ -142,6 +142,8 @@ export function NutritionCharts({ nutritionHistory, weightHistory, units }: Nutr
     };
   };
 
+  const formatEnergy = (value: number) => `${formatInteger(Math.round(value))} ${unitLabel}`;
+
   const renderViewSelector = () => (
     <ChipScroller gap={theme.spacing.gap.xs}>
       {(['calories', 'macros', 'combined', 'macrosCombined'] as NutritionView[]).map((v) => (
@@ -149,6 +151,8 @@ export function NutritionCharts({ nutritionHistory, weightHistory, units }: Nutr
           as="touchable"
           tone={view === v ? 'primary' : 'neutral'}
           key={v}
+          accessibilityRole="button"
+          accessibilityState={{ selected: view === v, disabled: isTransitioning }}
           onPress={() => handleViewChange(v)}
           disabled={isTransitioning}
           className={`rounded-tag px-2 py-1 ${
@@ -170,10 +174,11 @@ export function NutritionCharts({ nutritionHistory, weightHistory, units }: Nutr
       case 'calories': {
         return (
           <BarChart
+            formatValue={formatEnergy}
+            seriesLabel={t('progress.nutritionView.calories')}
             data={nutritionHistory.map((d) => ({ x: d.date, y: toDisplay(d.calories) }))}
             height={200}
             barColor={theme.colors.accent.primary}
-            tooltipFormatter={(p) => `${formatInteger(Math.round(p.y))} ${unitLabel}`}
             xAxisLabels={xAxisLabels}
           />
         );
@@ -182,6 +187,10 @@ export function NutritionCharts({ nutritionHistory, weightHistory, units }: Nutr
       case 'macros': {
         return (
           <StackedBarChart
+            formatValue={formatEnergy}
+            segmentLabels={(['protein', 'carbs', 'fat', 'fiber'] as const).map((macro) =>
+              t(`nutrition.${macro}`)
+            )}
             data={nutritionHistory.map((d) => ({
               x: d.date,
               segments: [
@@ -243,6 +252,10 @@ export function NutritionCharts({ nutritionHistory, weightHistory, units }: Nutr
 
         return (
           <StackedBarLineChart
+            segmentLabels={(['protein', 'carbs', 'fat', 'fiber'] as const).map((macro) =>
+              t(`nutrition.${macro}`)
+            )}
+            segmentFormatter={formatEnergy}
             data={bars}
             height={200}
             barSeriesLabel={`${t('progress.nutritionView.macros')} (${unitLabel})`}

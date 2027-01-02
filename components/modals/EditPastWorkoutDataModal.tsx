@@ -143,7 +143,11 @@ function SetCard({
                 </View>
               ) : null}
             </View>
-            <Pressable onPress={() => onRemove(item.id)} className="flex-row items-center gap-1">
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => onRemove(item.id)}
+              className="flex-row items-center gap-1"
+            >
               <Trash2 size={theme.iconSize.xs} color={theme.colors.status.error} />
               <Text className="text-xs font-semibold" style={{ color: theme.colors.status.error }}>
                 {t('workoutDetail.remove')}

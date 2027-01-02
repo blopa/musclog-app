@@ -274,6 +274,8 @@ export function PastWorkoutsHistoryFilterMenu({
                 <SkinPressable
                   tone={isSelected ? 'primary' : 'neutral'}
                   key={muscle.id}
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: isSelected }}
                   onPress={() => toggleMuscleGroup(muscle.id as FilterMuscleGroup)}
                   {...ripple}
                   className="flex-row items-center gap-2 overflow-hidden rounded-full border px-4 py-2 active:scale-95"
@@ -334,6 +336,7 @@ export function PastWorkoutsHistoryFilterMenu({
             }}
           >
             <Slider
+              accessibilityLabel={t('pastWorkoutHistory.filters.minDuration')}
               value={minDuration}
               min={0}
               max={120}

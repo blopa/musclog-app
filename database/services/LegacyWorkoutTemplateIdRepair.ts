@@ -1,10 +1,10 @@
 import { Q } from '@nozbe/watermelondb';
 
+import { chunked, MAX_BATCH_OPERATIONS } from '@/database/chunkedQuery';
 import { commitPrepared } from '@/database/commitPrepared';
 import { database } from '@/database/database-instance';
 import type WorkoutLog from '@/database/models/WorkoutLog';
 import type WorkoutTemplate from '@/database/models/WorkoutTemplate';
-import { chunked, MAX_BATCH_OPERATIONS } from '@/database/queryByIds';
 
 export class LegacyWorkoutTemplateIdRepair {
   static async run(): Promise<number> {

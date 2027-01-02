@@ -85,6 +85,7 @@ export function BarcodeTextSearchSheet({
 
         <SkinPressable
           tone="primary"
+          accessibilityRole="button"
           onPress={onSubmit}
           className="rounded-control px-6 py-4 active:scale-[0.98]"
           style={{ backgroundColor: theme.colors.accent.primary }}

@@ -202,6 +202,7 @@ export function OwnKeyProviderSection({
       </ProviderCardBlock>
 
       <Pressable
+        accessibilityRole="button"
         onPress={() => onOpenModelMenu(provider)}
         className="overflow-hidden active:bg-bg-tint"
       >

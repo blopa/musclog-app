@@ -1,6 +1,7 @@
 import { type Model, Q } from '@nozbe/watermelondb';
 import { randomUUID } from 'expo-crypto';
 
+import { chunked, MAX_BATCH_OPERATIONS } from '@/database/chunkedQuery';
 import { database } from '@/database/database-instance';
 import { computeExerciseSearchText } from '@/database/exerciseSearchText';
 import type Exercise from '@/database/models/Exercise';
@@ -10,7 +11,7 @@ import type WorkoutLogExercise from '@/database/models/WorkoutLogExercise';
 import type WorkoutLogSet from '@/database/models/WorkoutLogSet';
 import { createPreRestoreBackup } from '@/database/preMigrationBackup';
 import { prepareSoftDelete } from '@/database/prepareSoftDelete';
-import { chunked, fetchByIds, MAX_BATCH_OPERATIONS } from '@/database/queryByIds';
+import { fetchByIds } from '@/database/queryByIds';
 import { type CardioActivity, estimateCardioKcal } from '@/utils/cardioEnergy';
 import { appExerciseId } from '@/utils/exerciseImage';
 import { normalizeNote } from '@/utils/noteText';

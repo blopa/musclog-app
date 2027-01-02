@@ -32,6 +32,7 @@ import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
+import { customAccessibilityActions } from '@/utils/customAccessibilityActions';
 import { isRestrictionActive } from '@/utils/exerciseSubstitution';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import type { GymSnapshot } from '@/utils/gym';
@@ -316,6 +317,13 @@ export function WorkoutSettingsModal({ visible, onClose }: WorkoutSettingsModalP
                   variant="flat"
                   isPressable
                   onPress={() => openEditor(gym)}
+                  {...customAccessibilityActions([
+                    {
+                      name: 'makeActive',
+                      label: t('workoutSettings.gyms.makeActive'),
+                      run: isActive ? undefined : () => void GymService.setActiveGym(gym.id),
+                    },
+                  ])}
                 >
                   <View className="gap-3 p-4">
                     <View className="flex-row items-center justify-between gap-3">

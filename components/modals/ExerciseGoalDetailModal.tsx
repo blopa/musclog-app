@@ -271,6 +271,9 @@ export function ExerciseGoalDetailModal({
                 {t('exerciseGoals.detail.progressChart')}
               </Text>
               <LineChart
+                formatValue={(value) =>
+                  `${formatDisplayWeightKg(locale, units, value)} ${t(weightUnitKey)}`
+                }
                 data={chartData}
                 height={200}
                 chartWidth={xDomain[1] - xDomain[0]}
@@ -281,9 +284,6 @@ export function ExerciseGoalDetailModal({
                 lineColor={theme.colors.accent.primary}
                 marginTop={8}
                 marginBottom={8}
-                tooltipFormatter={(point) =>
-                  `${formatDisplayWeightKg(locale, units, point.y)} ${t(weightUnitKey)}`
-                }
                 yAxisLabels={
                   goal.targetWeight != null
                     ? [

@@ -20,6 +20,7 @@ import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
+import { customAccessibilityActions } from '@/utils/customAccessibilityActions';
 import { getMassUnitLabel, gramsToDisplay } from '@/utils/unitConversion';
 
 import { CardSelectionCheck } from './CardSelectionCheck';
@@ -169,6 +170,19 @@ export const FoodItemCard = memo(function FoodItemCard({
       );
   }
 
+  const accessibilityActions = customAccessibilityActions([
+    {
+      name: 'longpress',
+      label: t('common.a11y.select'),
+      run: onLongPress ? () => onLongPress() : undefined,
+    },
+    {
+      name: 'more',
+      label: t('common.a11y.moreOptions'),
+      run: onMorePress ? () => onMorePress() : undefined,
+    },
+  ]);
+
   const card = (
     <GenericCard
       variant="flat"
@@ -176,6 +190,7 @@ export const FoodItemCard = memo(function FoodItemCard({
       onPress={onPress}
       onLongPress={onLongPress}
       selected={selected}
+      {...accessibilityActions}
     >
       <View
         className={`flex-row items-center gap-3 px-4 ${variant === 'compact' ? 'py-2' : 'py-3'}`}

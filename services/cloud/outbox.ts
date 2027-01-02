@@ -1,7 +1,8 @@
 import { Q } from '@nozbe/watermelondb';
 
+import { chunked } from '@/database/chunkedQuery';
 import { openRow, type TableRow } from '@/database/portableRows';
-import { chunked, fetchRawByIds } from '@/database/queryByIds';
+import { fetchRawByIds } from '@/database/queryByIds';
 import { markSynced, readRows, type RowVersion, setAside } from '@/database/quietWrites';
 import { UserService } from '@/database/services/UserService';
 import { localDayStartMs } from '@/utils/calendarDate';

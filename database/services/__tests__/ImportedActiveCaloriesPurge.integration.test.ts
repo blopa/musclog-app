@@ -6,7 +6,7 @@ import { database } from '@/database/database-instance';
 import { encryptUserMetricFields } from '@/database/encryptionHelpers';
 import type UserMetric from '@/database/models/UserMetric';
 import type UserMetricsNote from '@/database/models/UserMetricsNote';
-import { MAX_BATCH_OPERATIONS } from '@/database/queryByIds';
+import { MAX_BATCH_OPERATIONS } from '@/database/chunkedQuery';
 import { ImportedActiveCaloriesPurge } from '@/database/services/ImportedActiveCaloriesPurge';
 
 const DAY = new Date(2026, 10, 26).getTime();

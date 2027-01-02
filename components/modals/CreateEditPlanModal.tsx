@@ -20,7 +20,7 @@ import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { useWorkoutTemplates } from '@/hooks/useWorkoutTemplates';
 import { handleError } from '@/utils/handleError';
-import { getWeekdayLabels } from '@/utils/workout';
+import { getWeekdayLabels, getWeekdayNames } from '@/utils/workout';
 import { getWorkoutIcon, WORKOUT_ICON_OPTIONS } from '@/utils/workoutIconUtils';
 
 import { ConfirmationModal } from './ConfirmationModal';
@@ -306,7 +306,8 @@ export function CreateEditPlanModal({
                     <SkinPressable
                       tone={selected ? 'primary' : 'neutral'}
                       accessibilityRole="button"
-                      accessibilityLabel={t('common.a11y.chooseIcon')}
+                      accessibilityLabel={t(option.label)}
+                      accessibilityState={{ selected }}
                       key={option.value}
                       onPress={() => setIcon(option.value)}
                       className={`h-12 w-12 items-center justify-center rounded-control ${selected ? 'bg-accent-primary' : 'bg-bg-primary'}`}
@@ -401,6 +402,7 @@ export function CreateEditPlanModal({
                   <>
                     <WeekdayPicker
                       days={getWeekdayLabels()}
+                      dayNames={getWeekdayNames()}
                       selectedDays={member.weekDays}
                       onToggleDay={(day) => toggleMemberDay(member.templateId, day)}
                     />

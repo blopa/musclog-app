@@ -11,7 +11,6 @@ import type WorkoutLog from '@/database/models/WorkoutLog';
 import type { ActivityHeatmapDay } from '@/utils/activityHeatmap';
 import { nutritionHeatmapDays, workoutHeatmapDays } from '@/utils/activityHeatmapData';
 import { utcDayKeyFromLocalDate } from '@/utils/calendarDate';
-import { getDayStartMinutes } from '@/utils/foodClock';
 import { foodDayKeyRange } from '@/utils/foodDay';
 
 type SourceRead = {
@@ -39,7 +38,7 @@ function sourceRead<T extends Model>({
 
 const SOURCE_READERS: Record<
   ActivityHeatmapSource,
-  (startDate: Date, endDate: Date, dayStartMinutes: number) => SourceRead
+  (startDate: Date, endDate: Date) => SourceRead
 > = {
   workouts: (startDate, endDate) =>
     sourceRead({
@@ -54,11 +53,10 @@ const SOURCE_READERS: Record<
       toDays: (logs) => workoutHeatmapDays(logs.map((log) => log.startedAt)),
     }),
 
-  nutrition: (startDate, endDate, dayStartMinutes) => {
+  nutrition: (startDate, endDate) => {
     const range = foodDayKeyRange(
       utcDayKeyFromLocalDate(startDate),
-      utcDayKeyFromLocalDate(endDate),
-      { dayStartMinutes }
+      utcDayKeyFromLocalDate(endDate)
     );
 
     return sourceRead({
@@ -66,7 +64,7 @@ const SOURCE_READERS: Record<
         .get<NutritionLog>('nutrition_logs')
         .query(Q.where('deleted_at', Q.eq(null)), ...dayRangeClauses(range)),
       watchedColumns: ['type', 'date', 'timezone'],
-      toDays: (logs) => nutritionHeatmapDays(range.filterRecords(logs), dayStartMinutes),
+      toDays: (logs) => nutritionHeatmapDays(range.filterRecords(logs)),
     });
   },
 };
@@ -75,10 +73,9 @@ export class ActivityHeatmapRepository {
   static observeDays(
     source: ActivityHeatmapSource,
     startDate: Date,
-    endDate: Date,
-    dayStartMinutes: number = getDayStartMinutes()
+    endDate: Date
   ): Observable<ActivityHeatmapDay[]> {
-    return SOURCE_READERS[source](startDate, endDate, dayStartMinutes).observe();
+    return SOURCE_READERS[source](startDate, endDate).observe();
   }
 
   static async fetchDays(
@@ -86,6 +83,6 @@ export class ActivityHeatmapRepository {
     startDate: Date,
     endDate: Date
   ): Promise<ActivityHeatmapDay[]> {
-    return SOURCE_READERS[source](startDate, endDate, getDayStartMinutes()).fetch();
+    return SOURCE_READERS[source](startDate, endDate).fetch();
   }
 }

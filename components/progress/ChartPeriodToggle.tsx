@@ -22,6 +22,8 @@ export function ChartPeriodToggle<T extends string>({
           as="touchable"
           tone={value === option.id ? 'primary' : 'neutral'}
           key={option.id}
+          accessibilityRole="button"
+          accessibilityState={{ selected: value === option.id }}
           onPress={() => onChange(option.id)}
           className={`rounded-control px-3 py-1.5 ${
             value === option.id ? 'bg-accent-primary' : 'bg-bg-tint'

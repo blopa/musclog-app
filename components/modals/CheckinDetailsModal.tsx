@@ -17,6 +17,7 @@ import {
   NutritionCheckinService,
 } from '@/database/services/NutritionCheckinService';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
+import { useChartSummary } from '@/hooks/useChartSummary';
 import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
 import { useDefaultNutritionGoals } from '@/hooks/useDefaultNutritionGoals';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
@@ -65,6 +66,7 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
   const theme = useTheme();
   const warningInk = useSkinInk('warning');
   const { t } = useTranslation();
+  const { describeSeries } = useChartSummary();
   const { triggerConfetti, showConfetti } = useConfettiTrigger();
   const { goal: currentGoal } = useNutritionGoalForDate();
   const { units } = useSettings();
@@ -355,6 +357,13 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
           </View>
 
           <BarChart
+            accessibilityLabel={describeSeries([
+              {
+                values: dailyWeights.filter((weight) => weight > 0),
+                format: (value) =>
+                  t(weightUnitKey, { value: formatDecimal(kgToDisplay(value, units), 1) }),
+              },
+            ])}
             data={dailyWeights.map((y: number, i: number): BarChartDataPoint => ({ x: i, y }))}
             height={100}
             barColor={theme.colors.accent.primary}

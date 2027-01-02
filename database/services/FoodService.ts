@@ -3,6 +3,7 @@ import convert from 'convert';
 
 import { findFoundationFoodExternalIds } from '@/data/foundationFoodCatalogue';
 import { barcodeCondition, barcodeLookupCandidates } from '@/database/barcodeQuery';
+import { MAX_QUERY_IDS } from '@/database/chunkedQuery';
 import { database } from '@/database/database-instance';
 import { fetchSearchPage, nameSearch, splitSafeLikeChunks } from '@/database/likeSearch';
 import Food from '@/database/models/Food';
@@ -10,7 +11,7 @@ import FoodAlias from '@/database/models/FoodAlias';
 import FoodFoodPortion from '@/database/models/FoodFoodPortion';
 import FoodPortion from '@/database/models/FoodPortion';
 import MealFood from '@/database/models/MealFood';
-import { fetchByIds, fetchMapByIds, MAX_QUERY_IDS } from '@/database/queryByIds';
+import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
 import i18n from '@/lang/lang';
 import { ProductV3 } from '@/types/openFoodFacts';
 import type { AiLabelProduct } from '@/utils/aiLabelProduct';

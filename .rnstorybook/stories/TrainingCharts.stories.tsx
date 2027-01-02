@@ -17,6 +17,8 @@ import type { ActivityHeatmapDay } from '@/utils/activityHeatmap';
 import { formatLocalCalendarDayIso } from '@/utils/calendarDate';
 import { getXAxisLabels } from '@/utils/chartUtils';
 
+const formatStoryValue = (value: number) => String(Math.round(value));
+
 const meta = { title: 'Charts/Chart gallery' } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -103,6 +105,7 @@ export const AreaChart: Story = {
     const { colors } = useTheme();
     return (
       <Area
+        formatValue={formatStoryValue}
         title="Training load"
         data={week.map(({ x, y }) => ({ x, active: y, resting: Math.round(y * 0.6) }))}
         series={[
@@ -118,6 +121,7 @@ export const AreaChart: Story = {
 export const BarChart: Story = {
   render: (_args) => (
     <Bar
+      formatValue={formatStoryValue}
       data={week}
       height={220}
       xAxisLabels={axis}
@@ -128,7 +132,7 @@ export const BarChart: Story = {
   ),
 };
 export const BarChartEmpty: Story = {
-  render: (_args) => <Bar data={[]} height={160} />,
+  render: (_args) => <Bar formatValue={formatStoryValue} data={[]} height={160} />,
 };
 export const BarLineChart: Story = {
   render: (_args) => (
@@ -142,17 +146,28 @@ export const BarLineChart: Story = {
 };
 export const LineChart: Story = {
   render: (_args) => (
-    <Line data={samples} height={230} showGridLines interactive showLastPoint lineWidth={3} />
+    <Line
+      formatValue={formatStoryValue}
+      data={samples}
+      height={230}
+      showGridLines
+      interactive
+      showLastPoint
+      lineWidth={3}
+    />
   ),
 };
 export const LineChartSparse: Story = {
-  render: (_args) => <Line data={[{ x: 0, y: 40 }]} height={160} showLastPoint />,
+  render: (_args) => (
+    <Line formatValue={formatStoryValue} data={[{ x: 0, y: 40 }]} height={160} showLastPoint />
+  ),
 };
 export const MultipleLinesChart: Story = {
   render: function Render(_args) {
     const { colors } = useTheme();
     return (
       <MultipleLines
+        formatValue={formatStoryValue}
         title="Actual versus target"
         data={week.map(({ x, y }) => ({ x, actual: y, target: 65 }))}
         series={[
@@ -169,6 +184,7 @@ export const MultipleLinesChart: Story = {
 export const SpiderChart: Story = {
   render: (_args) => (
     <Spider
+      formatValue={formatStoryValue}
       title="Muscle balance"
       axes={['Chest', 'Back', 'Legs', 'Core', 'Arms']}
       values={[80, 65, 90, 45, 75]}
@@ -178,7 +194,15 @@ export const SpiderChart: Story = {
   ),
 };
 export const StackedBarChart: Story = {
-  render: (_args) => <Stacked data={stack} xAxisLabels={axis} showTotalLabels interactive />,
+  render: (_args) => (
+    <Stacked
+      formatValue={formatStoryValue}
+      data={stack}
+      xAxisLabels={axis}
+      showTotalLabels
+      interactive
+    />
+  ),
 };
 export const StackedBarLineChart: Story = {
   render: (_args) => (

@@ -49,6 +49,7 @@ export function BodyMetricsCharts({
           subtitle={t('progress.bodyFatSubtitle')}
         >
           <LineChart
+            formatValue={(value) => `${formatRoundedDecimal(value, 1)}%`}
             data={fatHistory.map((p) => ({ x: p.date, y: p.value }))}
             height={200}
             lineColor={theme.colors.status.error}
@@ -64,7 +65,6 @@ export function BodyMetricsCharts({
               3,
               (v) => `${formatInteger(Math.round(v))}%`
             )}
-            tooltipFormatter={(p) => `${formatRoundedDecimal(p.y, 1)}%`}
             xAxisLabels={getXAxisLabels(
               fatHistory.map((p) => ({ x: p.date })),
               formatDay,
@@ -77,6 +77,7 @@ export function BodyMetricsCharts({
       {ffmiHistory.length >= 2 ? (
         <ProgressChartSection title={t('progress.ffmi')} subtitle={t('progress.ffmiSubtitle')}>
           <LineChart
+            formatValue={(value) => formatRoundedDecimal(value, 1)}
             data={ffmiHistory.map((p) => ({ x: p.date, y: p.value }))}
             height={200}
             lineColor={theme.colors.accent.primary}
@@ -92,7 +93,6 @@ export function BodyMetricsCharts({
               3,
               (v) => formatInteger(Math.round(v))
             )}
-            tooltipFormatter={(p) => formatRoundedDecimal(p.y, 1)}
             xAxisLabels={getXAxisLabels(
               ffmiHistory.map((p) => ({ x: p.date })),
               formatDay,

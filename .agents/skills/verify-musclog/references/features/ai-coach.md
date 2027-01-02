@@ -69,6 +69,7 @@ The coach is a chat with an AI that knows your recent meals, workouts, weigh-ins
 - `failed-send`: a reply that fails while the chat is open removes the sent message, puts its text back in the composer and shows an error banner; a reply interrupted by the app being killed is recovered at the next start.
 - `intention-chips`: five armable intentions, each a chip that parks a prompt and runs on the next send: Create workout (`GENERATE_MY_WORKOUTS`), Meal plan (`GENERATE_MEAL_PLAN`), Analyze progress (`ANALYZE_PROGRESS`), Track meal (`TRACK_MEAL`), Nutrition check (`NUTRITION_CHECK`). Registry: `components/coach/coachIntentions.ts`.
 - `persona`: Loggy (default), Dracula, Cthulhu, Sherlock Holmes or a custom coach with its own name, voice and avatar.
+- `message-actions`: a screen reader gets a "More options" action on each chat message, the same as the long press (`components/coach/CoachMessageBubble.tsx`).
 - `free-tier-notice`: a notice while the free tier (`gateway`) is the provider.
 - `message-actions`: copy, share, delete, and "Report a problem" (sends one reply to Musclog after confirmation; if the report cannot be sent, the app opens the mail composer with the reply and the subject "Problem with a Musclog AI reply").
 - `older-messages`: a chat opens on its latest messages and loads earlier ones as you scroll up, with a spinner at the top while it reads.

@@ -399,6 +399,7 @@ export function FoodNutritionSectionCard({
               pointerEvents="none"
             />
             <Pressable
+              accessibilityRole="button"
               onPress={() => setNutritionExpanded(true)}
               hitSlop={12}
               className="items-center py-1"

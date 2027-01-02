@@ -17,6 +17,7 @@ import {
 } from '@/utils/comboChartGeometry';
 
 import { chartLineInk, chartSkinStyle } from './chartConstants';
+import { ChartFigure } from './ChartFigure';
 
 type ViewWithMouseProps = ViewProps & {
   onClick?: (e: MouseEvent<HTMLElement>) => void;
@@ -25,10 +26,11 @@ type ViewWithMouseProps = ViewProps & {
 export type BarLineChartDatum = {
   x: number;
   steps: number;
-  heartRate: number;
+  heartRate: number | null;
 };
 
 export type BarLineChartProps = {
+  accessibilityLabel?: string;
   title?: string;
   subtitle?: string;
   barSeriesLabel?: string;
@@ -69,6 +71,7 @@ export function BarLineChart({
   heartRateFormatter,
   interactive = true,
   className,
+  accessibilityLabel,
 }: BarLineChartProps) {
   const theme = useTheme();
   const { t: translate } = useTranslation();
@@ -113,8 +116,8 @@ export function BarLineChart({
   // Transform heart rate to steps scale so both plot on same chart
   const lineData = data.map((d) => ({
     x: d.x,
-    y: ((d.heartRate - hrMin) / hrRange) * stepsRange + stepsMin,
-    heartRate: d.heartRate,
+    y: (((d.heartRate ?? 0) - hrMin) / hrRange) * stepsRange + stepsMin,
+    heartRate: d.heartRate ?? 0,
   }));
 
   const activeDatum = hoveredIndex != null ? data[hoveredIndex] : null;
@@ -146,7 +149,23 @@ export function BarLineChart({
         </View>
       ) : null}
 
-      <View style={{ height, position: 'relative' }}>
+      <ChartFigure
+        data={data}
+        series={[
+          {
+            label: barSeriesLabel,
+            pick: (datum: BarLineChartDatum) => datum.steps,
+            format: resolvedStepsFormatter,
+          },
+          {
+            label: lineSeriesLabel,
+            pick: (datum: BarLineChartDatum) => datum.heartRate,
+            format: resolvedHeartRateFormatter,
+          },
+        ]}
+        accessibilityLabel={accessibilityLabel}
+        style={{ height, position: 'relative' }}
+      >
         <View
           style={{
             position: 'absolute',
@@ -374,32 +393,34 @@ export function BarLineChart({
                   {resolvedStepsFormatter(activeDatum.steps)}
                 </Text>
               </View>
-              <View
-                style={{
-                  minWidth: 72,
-                  height: 32,
-                  backgroundColor: lineColorResolved,
-                  borderRadius: theme.borderRadius.xs,
-                  paddingHorizontal: theme.spacing.padding.sm,
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  boxShadow: `0 2px 4px ${theme.colors.background.scrim20}`,
-                }}
-              >
-                <Text
+              {activeDatum.heartRate == null ? null : (
+                <View
                   style={{
-                    color: lineInk,
-                    fontSize: theme.typography.fontSize.xs,
-                    fontWeight: '700',
+                    minWidth: 72,
+                    height: 32,
+                    backgroundColor: lineColorResolved,
+                    borderRadius: theme.borderRadius.xs,
+                    paddingHorizontal: theme.spacing.padding.sm,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    boxShadow: `0 2px 4px ${theme.colors.background.scrim20}`,
                   }}
                 >
-                  {resolvedHeartRateFormatter(activeDatum.heartRate)}
-                </Text>
-              </View>
+                  <Text
+                    style={{
+                      color: lineInk,
+                      fontSize: theme.typography.fontSize.xs,
+                      fontWeight: '700',
+                    }}
+                  >
+                    {resolvedHeartRateFormatter(activeDatum.heartRate)}
+                  </Text>
+                </View>
+              )}
             </View>
           ) : null}
         </View>
-      </View>
+      </ChartFigure>
 
       <View
         style={{

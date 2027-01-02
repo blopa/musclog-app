@@ -1,8 +1,9 @@
 import { Q } from '@nozbe/watermelondb';
 
+import { chunked, MAX_BATCH_OPERATIONS } from '@/database/chunkedQuery';
 import { database } from '@/database/database-instance';
 import Food from '@/database/models/Food';
-import { chunked, fetchByIds, MAX_BATCH_OPERATIONS } from '@/database/queryByIds';
+import { fetchByIds } from '@/database/queryByIds';
 import { FOUNDATION_FOOD_DENSITY_IDS, foundationFoodDensity } from '@/utils/foodDensity';
 
 export class FoodDensityBackfill {

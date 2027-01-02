@@ -8,13 +8,15 @@ import { useTheme } from '@/hooks/useTheme';
 import { getXAxisLabelEdgeMargin, XAxisLabel } from '@/utils/chartUtils';
 
 import { chartSkinStyle } from './chartConstants';
+import { ChartFigure, type ChartTextAlternative } from './ChartFigure';
 
 export type BarChartDataPoint = {
   x: number;
   y: number;
 };
 
-export type BarChartProps = {
+export type BarChartProps = ChartTextAlternative & {
+  seriesLabel?: string;
   data: BarChartDataPoint[];
   height?: number;
   barColor?: string;
@@ -59,6 +61,9 @@ export function BarChart({
   tooltipFormatter,
   onInteractionStart,
   onInteractionEnd,
+  accessibilityLabel,
+  formatValue,
+  seriesLabel,
 }: BarChartProps) {
   const theme = useTheme();
   const chartSkin = chartSkinStyle(theme);
@@ -93,7 +98,9 @@ export function BarChart({
     const nearest = data.reduce((prev, curr) =>
       Math.abs(curr.x - domainX) < Math.abs(prev.x - domainX) ? curr : prev
     );
-    const label = tooltipFormatter ? tooltipFormatter(nearest) : formatRoundedDecimal(nearest.y, 1);
+    const label = tooltipFormatter
+      ? tooltipFormatter(nearest)
+      : (formatValue?.(nearest.y) ?? formatRoundedDecimal(nearest.y, 1));
     notifyChartActive(chartId);
     setActiveLabel(label);
   };
@@ -105,7 +112,12 @@ export function BarChart({
 
   return (
     <View className={className || 'relative w-full'} style={{ marginTop }}>
-      <View
+      <ChartFigure
+        data={data}
+        series={[
+          { label: seriesLabel, pick: (point: BarChartDataPoint) => point.y, format: formatValue },
+        ]}
+        accessibilityLabel={accessibilityLabel}
         style={{ height, position: 'relative' }}
         onLayout={(e) => {
           containerWidthRef.current = e.nativeEvent.layout.width;
@@ -199,7 +211,7 @@ export function BarChart({
             </Text>
           );
         })}
-      </View>
+      </ChartFigure>
       {xAxisLabels && xAxisLabels.length > 0 ? (
         <View
           style={{

@@ -796,6 +796,7 @@ function CreateMealForm({
                 </View>
               ) : (
                 <SkinPressable
+                  accessibilityRole="button"
                   onPress={handlePickImage}
                   className="h-32 w-full flex-col items-center justify-center rounded-card border-2 border-dashed border-ink/10 bg-bg-tint"
                 >

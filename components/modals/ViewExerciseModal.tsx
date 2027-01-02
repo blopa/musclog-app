@@ -668,7 +668,10 @@ export default function ViewExerciseModal({
                       areaOpacity={0.2}
                       marginTop={8}
                       marginBottom={8}
-                      accessibilityLabel={t('exercises.viewExercise.oneRepMaxTrend')}
+                      seriesLabel={t('exercises.viewExercise.oneRepMaxTrend')}
+                      formatValue={(value) =>
+                        `${formatDisplayWeightKg(locale, units, value)} ${t(weightUnitKey)}`
+                      }
                       yAxisLabels={[
                         {
                           label: `${formatDisplayWeightKg(locale, units, latestOneRepMaxKg)} ${t(weightUnitKey)}`,

@@ -189,6 +189,7 @@
       "increase": "Zwiększ",
       "decrease": "Zmniejsz",
       "moreInfo": "Więcej informacji",
+      "select": "Zaznacz",
       "moreOptions": "Więcej opcji",
       "add": "Dodaj",
       "dismiss": "Odrzuć",
@@ -208,7 +209,8 @@
       "scrollDown": "Przewiń w dół",
       "holdToSpeak": "Przytrzymaj, aby mówić",
       "shareImage": "Udostępnij obraz",
-      "downloadImage": "Pobierz obraz"
+      "downloadImage": "Pobierz obraz",
+      "chartSummary": "najniższa {{lowest}}, najwyższa {{highest}}, ostatnia {{latest}}"
     },
     "externalAssistant": {
       "copied": "Instrukcje skopiowane",

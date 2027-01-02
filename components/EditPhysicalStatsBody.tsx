@@ -195,6 +195,7 @@ export function EditPhysicalStatsBody({
               </Text>
               {fatPercentage === null ? (
                 <Pressable
+                  accessibilityRole="button"
                   onPress={() => setFatPercentage(20)}
                   className="ml-auto shrink active:opacity-70"
                 >
@@ -207,7 +208,11 @@ export function EditPhysicalStatsBody({
                 </Pressable>
               ) : (
                 <View className="flex-row items-center gap-2">
-                  <Pressable onPress={() => setFatPercentage(null)} className="active:opacity-70">
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => setFatPercentage(null)}
+                    className="active:opacity-70"
+                  >
                     <Text
                       className="text-sm font-medium"
                       style={{ color: theme.colors.text.tertiary }}

@@ -381,7 +381,7 @@ describe('generate-theme-icon-backgrounds', () => {
       expect([...depthOutput.subarray(0, 3)]).toEqual(rgb(lightPalette.brandBright));
       expect([
         ...depthOutput.subarray((height - 1) * width * 4, (height - 1) * width * 4 + 3),
-      ]).toEqual(rgb(lightPalette.statusInfo));
+      ]).toEqual(rgb('#1d6fd6'));
       expect([...lightOutput.subarray(0, 3)]).toEqual(rgb(depthPalette.brandBright));
       expect([
         ...lightOutput.subarray((height - 1) * width * 4, (height - 1) * width * 4 + 3),

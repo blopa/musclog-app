@@ -50,10 +50,24 @@ export function MacroMuscleChart({ allData, units }: MacroMuscleChartProps) {
   const yAxisLabels = getYAxisLabels(0, maxY, 3, (v) =>
     t('common.weightFormatG', { value: formatInteger(Math.round(v)) })
   );
+  const formatGrams = (value: number) =>
+    t('common.weightFormatG', { value: formatInteger(Math.round(value)) });
   const macroSeries = [
-    { key: 'protein', label: t('nutrition.protein'), color: theme.colors.macros.protein.bg },
-    { key: 'carbs', label: t('nutrition.carbs'), color: theme.colors.macros.carbs.bg },
-    { key: 'fat', label: t('nutrition.fat'), color: theme.colors.macros.fat.bg },
+    {
+      key: 'protein' as const,
+      label: t('nutrition.protein'),
+      color: theme.colors.macros.protein.bg,
+    },
+    {
+      key: 'carbs' as const,
+      label: t('nutrition.carbs'),
+      color: theme.colors.macros.carbs.bg,
+    },
+    {
+      key: 'fat' as const,
+      label: t('nutrition.fat'),
+      color: theme.colors.macros.fat.bg,
+    },
   ];
 
   const muscleGroups = Array.from(
@@ -72,6 +86,7 @@ export function MacroMuscleChart({ allData, units }: MacroMuscleChartProps) {
             fat: d.fat,
           }))}
           series={macroSeries}
+          formatValue={formatGrams}
           height={200}
           xAxisLabels={xAxisLabels}
           yAxisLabels={yAxisLabels}

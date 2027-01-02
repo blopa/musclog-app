@@ -78,6 +78,8 @@ export function ConfirmationModal({
       statusBarTranslucent={Platform.OS !== 'web'}
     >
       <Pressable
+        accessible={false}
+        focusable={false}
         className="flex-1 items-center justify-center p-4"
         style={[
           { backgroundColor: backdropColor },

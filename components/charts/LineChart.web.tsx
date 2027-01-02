@@ -17,6 +17,7 @@ import {
 } from '@/utils/chartUtils';
 
 import { chartSkinStyle } from './chartConstants';
+import { ChartFigure, type ChartTextAlternative } from './ChartFigure';
 
 type ViewWithMouseProps = ViewProps & {
   onClick?: (e: MouseEvent<HTMLElement>) => void;
@@ -27,7 +28,8 @@ export type LineChartDataPoint = {
   y: number;
 };
 
-export type LineChartProps = {
+export type LineChartProps = ChartTextAlternative & {
+  seriesLabel?: string;
   data: LineChartDataPoint[];
   height?: number;
   chartWidth?: number;
@@ -56,7 +58,6 @@ export type LineChartProps = {
   scatterData?: LineChartDataPoint[];
   scatterColor?: string;
   scatterRadius?: number;
-  accessibilityLabel?: string;
   onInteractionStart?: () => void;
   onInteractionEnd?: () => void;
 };
@@ -90,6 +91,8 @@ export function LineChart({
   scatterColor,
   scatterRadius = 3,
   accessibilityLabel,
+  formatValue,
+  seriesLabel,
 }: LineChartProps) {
   const theme = useTheme();
   const chartSkin = chartSkinStyle(theme);
@@ -128,12 +131,14 @@ export function LineChart({
   const lastPoint = data[data.length - 1];
 
   return (
-    <View
+    <ChartFigure
+      data={data}
+      series={[
+        { label: seriesLabel, pick: (point: LineChartDataPoint) => point.y, format: formatValue },
+      ]}
+      accessibilityLabel={accessibilityLabel}
       className={className || `relative w-full`}
       style={{ marginTop }}
-      accessible={Boolean(accessibilityLabel)}
-      accessibilityRole="image"
-      accessibilityLabel={accessibilityLabel}
     >
       {yAxisLabels?.map(({ label, yDomainValue }, i) => {
         const yRange = yDomainFinal[1] - yDomainFinal[0];
@@ -191,7 +196,7 @@ export function LineChart({
 
                 const label = tooltipFormatter
                   ? tooltipFormatter(nearest)
-                  : formatRoundedDecimal(nearest.y, 1);
+                  : (formatValue?.(nearest.y) ?? formatRoundedDecimal(nearest.y, 1));
                 notifyChartActive(chartId);
                 setActiveLabel(label);
               },
@@ -359,6 +364,6 @@ export function LineChart({
           ))}
         </View>
       ) : null}
-    </View>
+    </ChartFigure>
   );
 }

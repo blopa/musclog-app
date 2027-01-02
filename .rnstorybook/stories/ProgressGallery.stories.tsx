@@ -45,6 +45,8 @@ import type { DateRangePreset } from '@/hooks/useProgressData';
 import type { MuscleSlug } from '@/utils/muscleGroupMapping';
 import type { MuscleLoadEntry } from '@/utils/muscleLoad';
 
+const formatStoryValue = (value: number) => String(Math.round(value));
+
 const meta = { title: 'Progress/Charts and insights' } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -219,7 +221,12 @@ export const NutritionCharts: Story = {
 export const ProgressChartSection: Story = {
   render: (_args) => (
     <Section title="Weekly training volume" subtitle="Tap a point to inspect a session">
-      <LineChart data={volume.map((p) => ({ x: p.date, y: p.volume }))} height={180} interactive />
+      <LineChart
+        formatValue={formatStoryValue}
+        data={volume.map((p) => ({ x: p.date, y: p.volume }))}
+        height={180}
+        interactive
+      />
     </Section>
   ),
 };

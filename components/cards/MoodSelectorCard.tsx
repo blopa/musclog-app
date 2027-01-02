@@ -90,6 +90,7 @@ export function MoodSelectorCard({
         <View className={platedSkin ? 'relative' : 'relative px-2'}>
           {variant === 'enhanced' ? (
             <Slider
+              accessibilityLabel={t('bodyMetrics.addEntry.moodQuestion')}
               value={value}
               min={0}
               max={4}

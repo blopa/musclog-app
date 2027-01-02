@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { BarChart } from '@/components/charts/BarChart';
 import { LineChart } from '@/components/charts/LineChart';
 import { MuscleGroupSets, WorkoutVolumePoint } from '@/database/services/ProgressService';
+import { useChartSummary } from '@/hooks/useChartSummary';
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
@@ -21,6 +22,7 @@ interface WorkoutChartsProps {
 
 export function WorkoutCharts({ workoutVolumeHistory, muscleGroupSets }: WorkoutChartsProps) {
   const { t, i18n } = useTranslation();
+  const { describeItems } = useChartSummary();
   const theme = useTheme();
   const dateFnsLocale = useDateFnsLocale();
   const { formatInteger } = useFormatAppNumber();
@@ -34,6 +36,7 @@ export function WorkoutCharts({ workoutVolumeHistory, muscleGroupSets }: Workout
           subtitle={t('progress.workoutVolumeSubtitle')}
         >
           <LineChart
+            formatValue={(value) => formatInteger(Math.round(value))}
             data={workoutVolumeHistory.map((p) => ({ x: p.date, y: p.volume }))}
             height={200}
             lineColor={theme.colors.status.purple}
@@ -46,7 +49,6 @@ export function WorkoutCharts({ workoutVolumeHistory, muscleGroupSets }: Workout
               Math.min(...workoutVolumeHistory.map((p) => p.volume)) * 0.5,
               Math.max(...workoutVolumeHistory.map((p) => p.volume)) * 1.2,
             ]}
-            tooltipFormatter={(p) => formatInteger(Math.round(p.y))}
             xAxisLabels={getXAxisLabels(
               workoutVolumeHistory.map((p) => ({ x: p.date })),
               (x) => formatUtcNormalizedDayIntl(x, i18n.language),
@@ -62,6 +64,12 @@ export function WorkoutCharts({ workoutVolumeHistory, muscleGroupSets }: Workout
           subtitle={t('progress.setsPerMuscleGroupSubtitle')}
         >
           <BarChart
+            accessibilityLabel={describeItems(
+              groupedSets.map((m) => ({
+                label: t(MUSCLE_FILTER_LABEL_KEYS[m.muscleGroup]),
+                value: formatInteger(Math.round(m.sets)),
+              }))
+            )}
             data={groupedSets.map((m, i) => ({ x: i, y: m.sets }))}
             height={200}
             barColor={theme.colors.status.pink}

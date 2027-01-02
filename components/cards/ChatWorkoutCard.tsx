@@ -78,6 +78,7 @@ export function ChatWorkoutCard({
           tone="primary"
           className="w-full flex-row items-center justify-center gap-2 rounded-control py-2.5 active:scale-95"
           style={{ backgroundColor: theme.colors.accent.primary }}
+          accessibilityRole="button"
           onPress={onStartWorkout}
         >
           <Text className="font-bold" style={{ color: primaryInk }}>

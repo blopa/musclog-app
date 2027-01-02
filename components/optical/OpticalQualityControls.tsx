@@ -42,6 +42,8 @@ export function OpticalQualityControls({
     <View className="w-full gap-2">
       <Pressable
         className="flex-row items-center justify-center gap-2 py-2"
+        accessibilityRole="button"
+        accessibilityState={{ expanded }}
         onPress={() => setExpanded((previous) => !previous)}
       >
         <Text className="text-sm font-semibold" style={{ color: theme.colors.accent.primary }}>

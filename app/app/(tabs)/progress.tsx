@@ -51,6 +51,10 @@ import { inBackground } from '@/utils/inBackground';
 import { emptyProgressSections } from '@/utils/progressEmptyPeriod';
 import { scheduleIdle } from '@/utils/scheduleIdle';
 
+function measurementUnitLabel(units: string) {
+  return units === 'imperial' ? 'in' : 'cm';
+}
+
 function UnlessLocked({ area, children }: { area: 'workout'; children: ReactNode }) {
   const { isLocked } = useAppLock();
   return isLocked(area) ? null : <>{children}</>;
@@ -510,6 +514,9 @@ function ProgressScreenContent({
                             title={t(`progress.measurement.${type}`)}
                           >
                             <LineChart
+                              formatValue={(value) =>
+                                `${formatRoundedDecimal(value, 1)} ${measurementUnitLabel(units)}`
+                              }
                               data={history.map((p: any) => ({ x: p.date, y: p.value }))}
                               height={150}
                               xDomain={[history[0].date, history[history.length - 1].date]}
@@ -517,9 +524,6 @@ function ProgressScreenContent({
                                 Math.min(...history.map((p: any) => p.value)) * 0.95,
                                 Math.max(...history.map((p: any) => p.value)) * 1.05,
                               ]}
-                              tooltipFormatter={(p) =>
-                                `${formatRoundedDecimal(p.y, 1)} ${units === 'imperial' ? 'in' : 'cm'}`
-                              }
                             />
                           </ProgressChartSection>
                         )

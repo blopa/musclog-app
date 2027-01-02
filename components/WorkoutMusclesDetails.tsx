@@ -7,6 +7,7 @@ import { ScrollView, Text, View } from 'react-native';
 
 import BodyHighlighter from '@/components/BodyHighlighter';
 import { SpiderChart } from '@/components/charts/SpiderChart';
+import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { buildSlugIntensityMap, MuscleSlug } from '@/utils/muscleGroupMapping';
 
@@ -34,6 +35,7 @@ export function WorkoutMusclesDetails({
 }: WorkoutMusclesDetailsProps) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const { formatInteger } = useFormatAppNumber();
   const { width: chartRoom, onLayout: onChartRoomLayout } = useMeasuredWidth();
   const chartSize =
     embedded && chartRoom ? Math.min(SPIDER_CHART_SIZE, chartRoom) : SPIDER_CHART_SIZE;
@@ -71,6 +73,7 @@ export function WorkoutMusclesDetails({
           <View pointerEvents="none" style={{ height: theme.spacing.padding.base }} />
           <View onLayout={onChartRoomLayout}>
             <SpiderChart
+              formatValue={(value) => `${formatInteger(value)}%`}
               axes={spiderAxes}
               values={spiderValues}
               primaryFocus={primaryFocus}

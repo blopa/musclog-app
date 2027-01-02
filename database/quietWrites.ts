@@ -1,9 +1,10 @@
 import { type Model, Q } from '@nozbe/watermelondb';
 import { sanitizedRaw } from '@nozbe/watermelondb/RawRecord';
 
+import { chunked, MAX_BATCH_OPERATIONS } from '@/database/chunkedQuery';
+
 import { database } from './database-instance';
 import type { TableRow } from './portableRows';
-import { chunked, MAX_BATCH_OPERATIONS } from './queryByIds';
 import { schema } from './schema';
 
 type SqlValue = string | number | null;

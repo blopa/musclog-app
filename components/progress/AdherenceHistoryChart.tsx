@@ -59,10 +59,23 @@ export function AdherenceHistoryChart({
     (x) => formatUtcNormalizedDayIntl(x, i18n.language)
   );
 
+  const formatAdherence = (adherence: number) => {
+    if (adherence >= 0.999) {
+      return positiveLabel;
+    }
+
+    if (adherence <= 0.001) {
+      return negativeLabel;
+    }
+
+    return `${formatInteger(Math.round(adherence * 100))}%`;
+  };
+
   return (
     <ProgressChartSection title={title} subtitle={subtitle}>
       {aggregationToggle}
       <LineChart
+        formatValue={formatAdherence}
         data={chartData}
         height={200}
         yDomain={[0, 1]}
@@ -75,17 +88,6 @@ export function AdherenceHistoryChart({
           { label: negativeLabel, yDomainValue: 0 },
         ]}
         interactive
-        tooltipFormatter={(point) => {
-          if (point.y >= 0.999) {
-            return positiveLabel;
-          }
-
-          if (point.y <= 0.001) {
-            return negativeLabel;
-          }
-
-          return `${formatInteger(Math.round(point.y * 100))}%`;
-        }}
       />
     </ProgressChartSection>
   );

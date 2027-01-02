@@ -8,14 +8,16 @@ import { useTheme } from '@/hooks/useTheme';
 import { getXAxisLabelEdgeMargin, XAxisLabel } from '@/utils/chartUtils';
 
 import { chartLineInk, chartSkinStyle } from './chartConstants';
+import { ChartFigure, type ChartValueFormatter, stackedChartSeries } from './ChartFigure';
 
 export type StackedBarLineChartDatum = {
   x: number;
   segments: [number, number?, number?, number?];
-  lineValue: number;
+  lineValue: number | null;
 };
 
 export type StackedBarLineChartProps = {
+  accessibilityLabel?: string;
   title?: string;
   subtitle?: string;
   barSeriesLabel?: string;
@@ -30,8 +32,10 @@ export type StackedBarLineChartProps = {
   leftAxisLabels?: string[];
   rightAxisLabels?: string[];
   xAxisLabels?: XAxisLabel[];
-  totalFormatter?: (total: number, datum: StackedBarLineChartDatum) => string;
-  lineFormatter?: (value: number) => string;
+  totalFormatter?: ChartValueFormatter;
+  lineFormatter?: ChartValueFormatter;
+  segmentLabels?: readonly string[];
+  segmentFormatter?: ChartValueFormatter;
   interactive?: boolean;
   className?: string;
 };
@@ -63,8 +67,11 @@ export function StackedBarLineChart({
   xAxisLabels,
   totalFormatter = (t) => String(Math.round(t)),
   lineFormatter = (v) => String(Math.round(v)),
+  segmentLabels,
+  segmentFormatter,
   interactive = true,
   className,
+  accessibilityLabel,
 }: StackedBarLineChartProps) {
   const theme = useTheme();
   const { t: translate } = useTranslation();
@@ -138,7 +145,7 @@ export function StackedBarLineChart({
     seg1: d.segments[1] ?? 0,
     seg2: d.segments[2] ?? 0,
     seg3: d.segments[3] ?? 0,
-    lineValue: d.lineValue,
+    lineValue: d.lineValue ?? 0,
   }));
 
   const handleTouchAt = (touchX: number) => {
@@ -161,8 +168,8 @@ export function StackedBarLineChart({
     }
 
     notifyChartActive(chartId);
-    setActiveLabel(totalFormatter(sumSegments(datum), datum));
-    setActiveLabelSecondary(lineFormatter(datum.lineValue));
+    setActiveLabel(totalFormatter(sumSegments(datum)));
+    setActiveLabelSecondary(datum.lineValue == null ? null : lineFormatter(datum.lineValue));
   };
 
   const tooltipPillStyle = {
@@ -202,7 +209,22 @@ export function StackedBarLineChart({
         </View>
       ) : null}
 
-      <View
+      <ChartFigure
+        data={data}
+        series={[
+          ...stackedChartSeries<StackedBarLineChartDatum>({
+            segmentLabels,
+            segmentFormatter,
+            totalLabel: barSeriesLabel,
+            totalFormatter,
+          }),
+          {
+            label: lineSeriesLabel,
+            pick: (datum: StackedBarLineChartDatum) => datum.lineValue,
+            format: lineFormatter,
+          },
+        ]}
+        accessibilityLabel={accessibilityLabel}
         style={{ height, position: 'relative' }}
         onLayout={(e) => {
           containerWidthRef.current = e.nativeEvent.layout.width;
@@ -375,7 +397,7 @@ export function StackedBarLineChart({
             onResponderRelease={(e) => handleTouchAt(e.nativeEvent.locationX)}
           />
         ) : null}
-      </View>
+      </ChartFigure>
 
       {xAxisLabels && xAxisLabels.length > 0 ? (
         <View

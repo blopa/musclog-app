@@ -781,6 +781,9 @@ export default function NutritionGoalsResults() {
                 {projectionData.length > 0 ? (
                   <View className="relative mt-0 w-full">
                     <LineChart
+                      formatValue={(value) =>
+                        `${formatDecimal(kgToDisplay(value, units), 1)} ${t(weightUnitKey)}`
+                      }
                       data={projectionData.map(({ x, y }) => ({ x, y }))}
                       height={96}
                       chartHeight={72}

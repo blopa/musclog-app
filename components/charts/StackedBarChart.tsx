@@ -12,13 +12,15 @@ import {
   STACKED_BAR_TOOLTIP_HEIGHT as TOOLTIP_HEIGHT,
   STACKED_BAR_TOOLTIP_WIDTH as TOOLTIP_WIDTH,
 } from './chartConstants';
+import { ChartFigure, type ChartTextAlternative, stackedChartSeries } from './ChartFigure';
 
 export type StackedBarChartDatum = {
   x: number;
   segments: [number, number?, number?, number?];
 };
 
-export type StackedBarChartProps = {
+export type StackedBarChartProps = ChartTextAlternative & {
+  segmentLabels?: readonly string[];
   data: StackedBarChartDatum[];
   height?: number;
   stackColors?: [string, string?, string?, string?];
@@ -58,6 +60,9 @@ export function StackedBarChart({
   domainPadding = { left: 20, right: 20, top: 10 },
   interactive = true,
   tooltipFormatter,
+  accessibilityLabel,
+  formatValue,
+  segmentLabels,
 }: StackedBarChartProps) {
   const theme = useTheme();
   const chartSkin = chartSkinStyle(theme);
@@ -146,14 +151,23 @@ export function StackedBarChart({
       (nearest.segments[1] ?? 0) +
       (nearest.segments[2] ?? 0) +
       (nearest.segments[3] ?? 0);
-    const label = tooltipFormatter ? tooltipFormatter(nearest) : formatRoundedDecimal(total, 1);
+    const label = tooltipFormatter
+      ? tooltipFormatter(nearest)
+      : (formatValue?.(total) ?? formatRoundedDecimal(total, 1));
     notifyChartActive(chartId);
     setActiveLabel(label);
   };
 
   return (
     <View className={className} style={{ marginTop }}>
-      <View
+      <ChartFigure
+        data={data}
+        series={stackedChartSeries<StackedBarChartDatum>({
+          segmentLabels,
+          segmentFormatter: formatValue,
+          totalFormatter: formatValue,
+        })}
+        accessibilityLabel={accessibilityLabel}
         style={{ height, position: 'relative' }}
         onLayout={(e) => {
           containerWidthRef.current = e.nativeEvent.layout.width;
@@ -249,7 +263,7 @@ export function StackedBarChart({
             </Text>
           );
         })}
-      </View>
+      </ChartFigure>
 
       {xAxisLabels && xAxisLabels.length > 0 ? (
         <View

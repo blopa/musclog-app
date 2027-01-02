@@ -372,6 +372,7 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
                   {t('workouts.addExercise.setType.label')}
                 </Text>
                 <SkinPressable
+                  accessibilityRole="button"
                   onPress={() => setIsSetTypePickerVisible(true)}
                   className="overflow-hidden rounded-control border border-border-default bg-bg-tint active:opacity-70"
                 >

@@ -159,6 +159,8 @@ export function CopyDayFromHistoryModal({
           borderColor: isSelected ? theme.colors.accent.primary : theme.colors.background.ink10,
           backgroundColor: isSelected ? theme.colors.tint.primary10 : theme.colors.background.tint,
         }}
+        accessibilityRole="button"
+        accessibilityState={{ selected: isSelected }}
         onPress={() => chooseSourceDate(localDateFromDayKey(day.dayKey))}
       >
         <Text

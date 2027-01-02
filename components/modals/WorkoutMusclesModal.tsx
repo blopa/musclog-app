@@ -144,6 +144,10 @@ export function WorkoutMusclesModal({
                 {t('workoutDetail.setLabel', { index: set.setNumber })}
               </Text>
               <LineChart
+                accessibilityLabel={t('common.labelColonValue', {
+                  label: t('workoutDetail.repMotion'),
+                  value: t('workoutDetail.setLabel', { index: set.setNumber }),
+                })}
                 data={points}
                 height={100}
                 chartWidth={chartWidth}

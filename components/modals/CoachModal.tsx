@@ -846,6 +846,8 @@ export function CoachModal({
               tone={isArmed ? 'primary' : 'neutral'}
               key={intention}
               disabled={photoSendInProgress}
+              accessibilityRole="button"
+              accessibilityState={{ selected: isArmed }}
               onPress={() => void toggleIntention(intention)}
               className="flex-row items-center gap-2 whitespace-nowrap rounded-full border bg-bg-card px-4 py-2 active:scale-95"
               style={{

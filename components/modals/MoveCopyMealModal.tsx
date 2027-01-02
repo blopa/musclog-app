@@ -239,6 +239,8 @@ export function MoveCopyMealModal({
                         ? theme.colors.tint.primary10
                         : theme.colors.background.tint,
                   }}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: splitPercentage === preset }}
                   onPress={() => handlePresetPress(preset)}
                 >
                   <Text
@@ -257,6 +259,7 @@ export function MoveCopyMealModal({
               ))}
             </View>
             <Slider
+              accessibilityLabel={t('food.actions.splitPercentage')}
               value={splitPercentage}
               min={1}
               max={99}

@@ -102,6 +102,7 @@ export function EditCycleSetupData({
                 </Text>
                 <SkinPressable
                   as="touchable"
+                  accessibilityRole="button"
                   onPress={() => setIsDatePickerVisible(true)}
                   className="rounded-control border border-border-default px-4 py-4"
                   style={{ borderColor: theme.colors.border.default }}
@@ -113,7 +114,11 @@ export function EditCycleSetupData({
               </View>
             )}
             {selectedDate != null ? (
-              <TouchableOpacity onPress={() => setSelectedDate(null)} className="mt-2 self-start">
+              <TouchableOpacity
+                accessibilityRole="button"
+                onPress={() => setSelectedDate(null)}
+                className="mt-2 self-start"
+              >
                 <Text style={{ color: theme.colors.accent.primary }} className="text-sm">
                   {t('onboarding.cycleSetup.anchor.skipInstead')}
                 </Text>

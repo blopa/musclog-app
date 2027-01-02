@@ -246,6 +246,7 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
             {t('settings.aiSettings.customPrompts')}
           </SectionLabel>
           <SkinPressable
+            accessibilityRole="button"
             onPress={() => setIsCustomPromptsVisible(true)}
             className="overflow-hidden rounded-control border bg-bg-card active:bg-bg-tint"
             style={{

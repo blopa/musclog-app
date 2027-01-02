@@ -47,6 +47,8 @@ export function ErrorFallbackScreen({ error, resetError, errorInfo }: ErrorFallb
       {!isProduction() ? (
         <View className="mb-4 w-full">
           <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ expanded: showDetails }}
             onPress={() => setShowDetails(!showDetails)}
             className="mb-2 rounded-tag bg-bg-primary p-2"
           >
@@ -83,6 +85,7 @@ export function ErrorFallbackScreen({ error, resetError, errorInfo }: ErrorFallb
       ) : null}
 
       <Pressable
+        accessibilityRole="button"
         onPress={handleReload}
         className="rounded-control bg-accent-primary px-6 py-3 active:opacity-80"
       >

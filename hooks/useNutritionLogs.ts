@@ -4,7 +4,7 @@ import type { MealType } from '@/database/models/NutritionLog';
 import {
   emptyNutritionLogs,
   type NutritionLogsData,
-  type NutritionLogsQuery,
+  type NutritionLogsRequest,
   observedNutritionLogsQuery,
   readNutritionLogs,
 } from '@/database/nutritionLogsRead';
@@ -14,7 +14,7 @@ import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 
 export interface UseNutritionLogsParams {
-  mode?: NutritionLogsQuery['mode'];
+  mode?: NutritionLogsRequest['mode'];
   date?: Date;
   startDate?: Date;
   endDate?: Date;
@@ -42,14 +42,14 @@ export type UseNutritionLogsResult =
 
 const DEFAULT_RECENT_LIMIT = 20;
 
-function queryFrom({
+function requestFrom({
   mode = 'daily',
   date,
   startDate,
   endDate,
   mealType,
   initialLimit = DEFAULT_RECENT_LIMIT,
-}: UseNutritionLogsParams): NutritionLogsQuery {
+}: UseNutritionLogsParams): NutritionLogsRequest {
   switch (mode) {
     case 'daily':
       if (!date) {
@@ -94,7 +94,7 @@ export function useNutritionLogs(params: UseNutritionLogsParams): UseNutritionLo
 
   const request = useMemo(
     () => ({
-      ...queryFrom({ mode, date, startDate, endDate, mealType, initialLimit }),
+      ...requestFrom({ mode, date, startDate, endDate, mealType, initialLimit }),
       dayStartMinutes,
     }),
     [mode, date, startDate, endDate, mealType, initialLimit, dayStartMinutes]

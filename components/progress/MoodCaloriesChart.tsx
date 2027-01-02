@@ -6,6 +6,7 @@ import { BarLineChart } from '@/components/charts/BarLineChart';
 import { MoodCaloriesPoint, TimeAggregation } from '@/database/services/ProgressService';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useMoodLabel } from '@/hooks/useMoodLabel';
 import { useTheme } from '@/hooks/useTheme';
 import { formatUtcNormalizedDayIntl } from '@/utils/calendarDate';
 import { getXAxisLabels } from '@/utils/chartUtils';
@@ -17,18 +18,11 @@ interface MoodCaloriesChartProps {
   allData: Record<TimeAggregation, MoodCaloriesPoint[]>;
 }
 
-const MOOD_KEYS: ('poor' | 'low' | 'okay' | 'good' | 'great')[] = [
-  'poor',
-  'low',
-  'okay',
-  'good',
-  'great',
-];
-
 export function MoodCaloriesChart({ allData }: MoodCaloriesChartProps) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
-  const { formatDecimal, formatInteger } = useFormatAppNumber();
+  const { formatInteger } = useFormatAppNumber();
+  const formatMood = useMoodLabel();
   const { toDisplay, unitLabel } = useEnergyUnit();
   const [aggregation, setAggregation] = useState<TimeAggregation>('daily');
   const timeOptions = useTimeAggregationOptions();
@@ -81,10 +75,7 @@ export function MoodCaloriesChart({ allData }: MoodCaloriesChartProps) {
           t('progress.mood.great'),
         ]}
         stepsFormatter={(v) => `${formatInteger(Math.round(v))} ${unitLabel}`}
-        heartRateFormatter={(v) => {
-          const key = MOOD_KEYS[Math.round(v)];
-          return key ? t(`progress.mood.${key}`) : formatDecimal(v, 1);
-        }}
+        heartRateFormatter={formatMood}
         lineColor={theme.colors.status.indigo}
         xAxisLabels={xAxisLabels}
       />

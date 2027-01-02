@@ -23,11 +23,12 @@ import {
 } from '@/utils/comboChartGeometry';
 
 import { chartLineInk, chartSkinStyle } from './chartConstants';
+import { ChartFigure, type ChartValueFormatter, stackedChartSeries } from './ChartFigure';
 
 export type StackedBarLineChartDatum = {
   x: number;
   segments: [number, number?, number?, number?];
-  lineValue: number;
+  lineValue: number | null;
 };
 
 type ViewWithMouseProps = ViewProps & {
@@ -35,6 +36,9 @@ type ViewWithMouseProps = ViewProps & {
 };
 
 export type StackedBarLineChartProps = {
+  accessibilityLabel?: string;
+  segmentLabels?: readonly string[];
+  segmentFormatter?: ChartValueFormatter;
   title?: string;
   subtitle?: string;
   barSeriesLabel?: string;
@@ -49,8 +53,8 @@ export type StackedBarLineChartProps = {
   leftAxisLabels?: string[];
   rightAxisLabels?: string[];
   xAxisLabels?: XAxisLabel[];
-  totalFormatter?: (total: number, datum: StackedBarLineChartDatum) => string;
-  lineFormatter?: (value: number) => string;
+  totalFormatter?: ChartValueFormatter;
+  lineFormatter?: ChartValueFormatter;
   interactive?: boolean;
   className?: string;
 };
@@ -82,6 +86,9 @@ export function StackedBarLineChart({
   lineFormatter = (v) => String(Math.round(v)),
   interactive = true,
   className,
+  accessibilityLabel,
+  segmentLabels,
+  segmentFormatter,
 }: StackedBarLineChartProps) {
   const theme = useTheme();
   const { t: translate } = useTranslation();
@@ -151,8 +158,8 @@ export function StackedBarLineChart({
   // Transform line values to stacked scale so line and bars share one y-axis in Victory
   const lineData = data.map((d) => ({
     x: d.x,
-    y: ((d.lineValue - lineMin) / lineRange) * stackedRange + stackedMin,
-    lineValue: d.lineValue,
+    y: (((d.lineValue ?? 0) - lineMin) / lineRange) * stackedRange + stackedMin,
+    lineValue: d.lineValue ?? 0,
   }));
 
   const segmentData = [
@@ -191,7 +198,24 @@ export function StackedBarLineChart({
         </View>
       ) : null}
 
-      <View style={{ height, position: 'relative' }}>
+      <ChartFigure
+        data={data}
+        series={[
+          ...stackedChartSeries<StackedBarLineChartDatum>({
+            segmentLabels,
+            segmentFormatter,
+            totalLabel: barSeriesLabel,
+            totalFormatter,
+          }),
+          {
+            label: lineSeriesLabel,
+            pick: (datum: StackedBarLineChartDatum) => datum.lineValue,
+            format: lineFormatter,
+          },
+        ]}
+        accessibilityLabel={accessibilityLabel}
+        style={{ height, position: 'relative' }}
+      >
         <View
           style={{
             position: 'absolute',
@@ -421,35 +445,37 @@ export function StackedBarLineChart({
                     fontWeight: '700',
                   }}
                 >
-                  {totalFormatter(sumSegments(activeDatum), activeDatum)}
+                  {totalFormatter(sumSegments(activeDatum))}
                 </Text>
               </View>
-              <View
-                style={{
-                  minWidth: 72,
-                  height: 32,
-                  backgroundColor: lineColorResolved,
-                  borderRadius: theme.borderRadius.xs,
-                  paddingHorizontal: theme.spacing.padding.sm,
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  boxShadow: `0 2px 4px ${theme.colors.background.scrim20}`,
-                }}
-              >
-                <Text
+              {activeDatum.lineValue == null ? null : (
+                <View
                   style={{
-                    color: lineInk,
-                    fontSize: theme.typography.fontSize.xs,
-                    fontWeight: '700',
+                    minWidth: 72,
+                    height: 32,
+                    backgroundColor: lineColorResolved,
+                    borderRadius: theme.borderRadius.xs,
+                    paddingHorizontal: theme.spacing.padding.sm,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    boxShadow: `0 2px 4px ${theme.colors.background.scrim20}`,
                   }}
                 >
-                  {lineFormatter(activeDatum.lineValue)}
-                </Text>
-              </View>
+                  <Text
+                    style={{
+                      color: lineInk,
+                      fontSize: theme.typography.fontSize.xs,
+                      fontWeight: '700',
+                    }}
+                  >
+                    {lineFormatter(activeDatum.lineValue)}
+                  </Text>
+                </View>
+              )}
             </View>
           ) : null}
         </View>
-      </View>
+      </ChartFigure>
 
       <View
         style={{

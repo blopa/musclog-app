@@ -45,7 +45,7 @@ A gym is a named set of equipment: its bar weight, the plate sizes it has, the s
 ## Sub-features
 
 - `gym-profile`: name, optional per-gym weight unit, bar weight, smallest weight step, plates and equipment.
-- `active-gym`: "Use this gym" marks one gym active; "Don't use a gym" clears it.
+- `active-gym`: "Use this gym" marks one gym active; "Don't use a gym" clears it. A screen reader gets a "Make active" action on each inactive gym in My gyms, and a double tap on a gym opens its editor (`components/modals/WorkoutSettingsModal.tsx`).
 - `plate-calculator`: the plates for a target load, per side, with the closest loadable weight when exact is not possible.
 - `equipment`: the types a gym has; bodyweight and "other" are always available.
 - `weight-steps`: the step used for the weight stepper and the rounding of progressions.

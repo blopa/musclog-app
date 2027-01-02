@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
+import { customAccessibilityActions } from '@/utils/customAccessibilityActions';
 
 import type { NoteListItemProps } from './noteListItem';
 
@@ -16,6 +17,9 @@ export function NoteCard({ note, relativeTime, onPress, onMenuPress }: NoteListI
   return (
     <SkinPressable
       onPress={onPress}
+      {...customAccessibilityActions([
+        { name: 'more', label: t('common.a11y.moreOptions'), run: onMenuPress },
+      ])}
       {...ripple}
       className="flex-1 overflow-hidden active:opacity-80"
       style={{

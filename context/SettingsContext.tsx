@@ -57,7 +57,6 @@ function mirroredSettingsOf(state: SettingsState): MirroredSettings {
     units: state.units,
     appLockScopesRaw: state.appLockScopesRaw,
     trackingFocus: state.trackingFocus,
-    dayStartMinutes: state.dayStartMinutes,
   };
 }
 

@@ -102,6 +102,7 @@ export function ChatWorkoutCompletedCard({
         <View className="gap-2 px-4 pb-4">
           {onViewDetails ? (
             <SkinPressable
+              accessibilityRole="button"
               onPress={onViewDetails}
               className="w-full flex-row items-center justify-center gap-2 rounded-control py-2.5 active:scale-95"
               style={{
@@ -119,6 +120,7 @@ export function ChatWorkoutCompletedCard({
           {onViewMuscles ? (
             <SkinPressable
               tone="info"
+              accessibilityRole="button"
               onPress={onViewMuscles}
               className="w-full flex-row items-center justify-center gap-2 rounded-control py-2.5 active:scale-95"
               style={{

@@ -1,5 +1,6 @@
 import { type Model, Q } from '@nozbe/watermelondb';
 
+import { chunked, MAX_BATCH_OPERATIONS } from '@/database/chunkedQuery';
 import { database } from '@/database/database-instance';
 import Exercise from '@/database/models/Exercise';
 import ExerciseGoal from '@/database/models/ExerciseGoal';
@@ -7,7 +8,7 @@ import ExerciseMuscle from '@/database/models/ExerciseMuscle';
 import WorkoutLogExercise from '@/database/models/WorkoutLogExercise';
 import WorkoutTemplateExercise from '@/database/models/WorkoutTemplateExercise';
 import { createPreExerciseCatalogueBackup } from '@/database/preMigrationBackup';
-import { chunked, fetchByIds, MAX_BATCH_OPERATIONS } from '@/database/queryByIds';
+import { fetchByIds } from '@/database/queryByIds';
 import { APP_EXERCISE_ID_PREFIX, buildLegacyExerciseCloudUrl } from '@/utils/exerciseImage';
 import { purgeRetiredExerciseImageCache } from '@/utils/exerciseImageCache';
 

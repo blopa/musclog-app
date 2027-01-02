@@ -15,13 +15,11 @@ export type RangeNutrients = Awaited<ReturnType<typeof NutritionService.getRange
 export type RecentFoodEntries = { food: Food; lastGramWeight: number }[];
 export type RecentLogEntries = Awaited<ReturnType<typeof NutritionService.getRecentNutritionLogs>>;
 
-export type NutritionLogsQuery =
+export type NutritionLogsRequest =
   | { mode: 'daily'; date: Date }
   | { mode: 'range'; startDate: Date; endDate: Date }
   | { mode: 'recent'; limit: number; date?: Date; mealType?: MealType }
   | { mode: 'recent-logs'; limit: number; date?: Date };
-
-export type NutritionLogsRequest = NutritionLogsQuery & { dayStartMinutes: number };
 
 export type NutritionLogsData =
   | { mode: 'daily'; logs: NutritionLog[]; dailyNutrients: DailyNutrients; totalCount: number }
@@ -47,14 +45,14 @@ const EMPTY_RANGE_NUTRIENTS: RangeNutrients = {
   dailyAverages: { calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 },
 };
 
-const EMPTY_NUTRITION_LOGS: Record<NutritionLogsQuery['mode'], NutritionLogsData> = {
+const EMPTY_NUTRITION_LOGS: Record<NutritionLogsRequest['mode'], NutritionLogsData> = {
   daily: { mode: 'daily', logs: [], dailyNutrients: EMPTY_DAILY_NUTRIENTS, totalCount: 0 },
   range: { mode: 'range', logs: [], rangeNutrients: EMPTY_RANGE_NUTRIENTS },
   recent: { mode: 'recent', recentFoods: [] },
   'recent-logs': { mode: 'recent-logs', recentNutritionLogs: [] },
 };
 
-export function emptyNutritionLogs(mode: NutritionLogsQuery['mode']): NutritionLogsData {
+export function emptyNutritionLogs(mode: NutritionLogsRequest['mode']): NutritionLogsData {
   return EMPTY_NUTRITION_LOGS[mode];
 }
 
@@ -118,25 +116,20 @@ export function observedNutritionLogsQuery(request: NutritionLogsRequest): Query
 
   switch (request.mode) {
     case 'daily':
-      return query.extend(
-        ...dayRangeClauses(foodDayKeyRangeForLocalDate(request.date, request.dayStartMinutes))
-      );
+      return query.extend(...dayRangeClauses(foodDayKeyRangeForLocalDate(request.date)));
     case 'range':
       return query.extend(
         ...dayRangeClauses(
           foodDayKeyRange(
             utcDayKeyFromLocalDate(request.startDate),
-            utcDayKeyFromLocalDate(request.endDate),
-            { dayStartMinutes: request.dayStartMinutes }
+            utcDayKeyFromLocalDate(request.endDate)
           )
         )
       );
     case 'recent':
     case 'recent-logs':
       return request.date
-        ? query.extend(
-            ...dayRangeClauses(foodDayKeyRangeForLocalDate(request.date, request.dayStartMinutes))
-          )
+        ? query.extend(...dayRangeClauses(foodDayKeyRangeForLocalDate(request.date)))
         : query;
   }
 }

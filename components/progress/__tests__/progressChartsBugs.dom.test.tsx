@@ -44,6 +44,7 @@ jest.mock('@/hooks/useFormatAppNumber', () => ({
   useFormatAppNumber: () => ({
     formatDecimal: (v: number, d = 1) => v.toFixed(d),
     formatInteger: (v: number) => String(Math.round(v)),
+    formatRoundedDecimal: (v: number, d = 1) => v.toFixed(d),
   }),
 }));
 jest.mock('@/context/AppLockContext', () => ({

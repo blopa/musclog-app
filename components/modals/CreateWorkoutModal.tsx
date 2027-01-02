@@ -29,7 +29,7 @@ import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { useWorkoutForm } from '@/hooks/useWorkoutForm';
 import { workoutDraftSchema } from '@/utils/drafts/schemas';
-import { getWeekdayLabels } from '@/utils/workout';
+import { getWeekdayLabels, getWeekdayNames } from '@/utils/workout';
 import { getWorkoutIcon, WORKOUT_ICON_OPTIONS } from '@/utils/workoutIconUtils';
 import { parseWorkoutInsightsType } from '@/utils/workoutInsightsType';
 
@@ -395,6 +395,8 @@ function CreateWorkoutForm({
             >
               <SkinPressable
                 tone={icon === undefined ? 'primary' : 'neutral'}
+                accessibilityRole="button"
+                accessibilityState={{ selected: icon === undefined }}
                 onPress={() => setIcon(undefined)}
                 style={{
                   width: 48,
@@ -425,6 +427,9 @@ function CreateWorkoutForm({
                 return (
                   <SkinPressable
                     key={option.value}
+                    accessibilityRole="button"
+                    accessibilityLabel={t(option.label)}
+                    accessibilityState={{ selected: isSelected }}
                     onPress={() => setIcon(option.value)}
                     style={{
                       width: 48,
@@ -524,6 +529,7 @@ function CreateWorkoutForm({
           >
             <SkinPressable
               nested
+              accessibilityRole="button"
               onPress={() => planAssignment.openPicker()}
               className="mb-4 flex-row items-center justify-between rounded-card border border-border-light bg-bg-primary p-4"
             >
@@ -579,6 +585,7 @@ function CreateWorkoutForm({
 
                 <WeekdayPicker
                   days={getWeekdayLabels()}
+                  dayNames={getWeekdayNames()}
                   selectedDays={selectedDays}
                   onToggleDay={toggleDay}
                 />

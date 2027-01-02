@@ -121,6 +121,8 @@ function ModePickerTab({
 
   return (
     <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled, selected: isActive }}
       onPress={() => onSelect(mode)}
       disabled={disabled}
       className="flex-1 rounded-control px-2"
